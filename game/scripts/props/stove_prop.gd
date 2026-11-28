@@ -12,6 +12,7 @@ extends FunctionalProp
 ## Burners, caps, jets, grates and both door cavities are geometry because
 ## the service activity asks the player to touch every one of them.
 
+const DialGrip := preload("res://scripts/props/dial_grip.gd")
 const W := 0.64
 const D := 0.60
 ## Load-bearing plane, not the enamel deck. Tape and radios in 2C/5B are
@@ -662,7 +663,8 @@ func _set_gas_opening(index: int, value: float) -> void:
 func gas_grip(index: int) -> Dictionary:
 	if index < 0 or index >= _knobs.size(): return {}
 	var knob := _knobs[index]
-	return {"owner":self,"part":knob,"frame":self,"kind":"hinge",
+	# The hand uses the shared dial convention: right opens, left shuts.
+	return DialGrip.apply({"owner":self,"part":knob,"frame":self,"kind":"hinge",
 		"axis":Vector3.FORWARD,"minimum":0.0,"maximum":deg_to_rad(58),
 		"read":func(): return _gas_openings[index]*deg_to_rad(58),
 		"write":func(value: float):
@@ -673,7 +675,8 @@ func gas_grip(index: int) -> Dictionary:
 			_cancel_knob_motion(index)
 			_hand_part = knob
 			return true,
-		"end":func(): _hand_part=null;manipulation_changed.emit()}
+		"end":func(): _hand_part=null;manipulation_changed.emit()},
+		"GAS",["OFF","ON"])
 
 func _cancel_starter_motion() -> void:
 	if _starter_motion != null and _starter_motion.is_valid(): _starter_motion.kill()

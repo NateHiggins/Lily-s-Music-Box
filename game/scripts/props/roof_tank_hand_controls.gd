@@ -17,7 +17,7 @@ func configure(owner: Node3D) -> void:
 	refresh()
 
 func grip(key: String) -> Dictionary:
-	return {"owner":tank,"part":parts[key],"frame":tank,
+	var held_grip := {"owner":tank,"part":parts[key],"frame":tank,
 		"kind":"hinge" if key=="stop" else "slide",
 		"axis":Vector3.FORWARD if key=="stop" else (Vector3.RIGHT if key=="weight" else Vector3.UP),
 		"minimum":0.0,"maximum":TAU*2 if key=="stop" else (.46 if key=="weight" else (.16 if key=="float" else 1.35)),
@@ -28,6 +28,12 @@ func grip(key: String) -> Dictionary:
 			return true,
 		"owns":func(): return held==key,
 		"end":func(): held="";tank.manipulation_changed.emit()}
+	if key!="stop": return held_grip
+	# The wheel still seats clockwise about its spindle. The hand uses the
+	# shared dial convention, so the grip reads the opening: right opens.
+	held_grip.read=func(): return TAU*2-stop_angle
+	held_grip.write=func(value: float): move("stop",TAU*2-value)
+	return preload("res://scripts/props/dial_grip.gd").apply(held_grip,"SUPPLY",["SHUT","OPEN"],preload("res://scripts/props/dial_grip.gd").COLD)
 
 func read(key: String) -> float:
 	match key:

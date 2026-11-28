@@ -5,6 +5,7 @@ extends FunctionalProp
 ## the angle valve is either open or shut, while a replaceable air-vent orifice
 ## decides how quickly this radiator wins steam from the building's fixed cycle.
 const MultiMeshPoses := preload("res://scripts/rendering/multimesh_poses.gd")
+const DialGrip := preload("res://scripts/props/dial_grip.gd")
 
 signal supply_changed(open: bool, position: float)
 signal vent_changed(grade: int)
@@ -86,7 +87,8 @@ var _supply_grab_start := 1.0
 var _supply_case_start := ""
 
 func supply_grip() -> Dictionary:
-	return {"owner":self,"part":_wheel,"frame":_wheel.get_parent(),"kind":"hinge","axis":Vector3.UP,
+	# The hand uses the shared dial convention: right opens, left shuts.
+	return DialGrip.apply({"owner":self,"part":_wheel,"frame":_wheel.get_parent(),"kind":"hinge","axis":Vector3.UP,
 		"minimum":0.0,"maximum":TAU*3.5,"read":func():return supply_position*TAU*3.5,
 		"owns":func(): return _supply_held,
 		"begin":func():
@@ -112,7 +114,8 @@ func supply_grip() -> Dictionary:
 					if partial: open_shift_condition="wrong_valve_partial"
 					elif supply_position>=.98: open_shift_condition="sounding"
 				physical_action.emit("turn_valve",{"action":"turn_valve","condition":_supply_case_start,
-					"observation":"valve_at_%.2f"%supply_position,"supply_partial":partial,"supply_position":supply_position})}
+					"observation":"valve_at_%.2f"%supply_position,"supply_partial":partial,"supply_position":supply_position})},
+		"SUPPLY",["SHUT","OPEN"],DialGrip.HOT)
 var vent_grade := 2
 var pitch_toward_supply := 0.35
 

@@ -5,6 +5,7 @@ var failures := 0
 var checks := 0
 var results: Array[Dictionary] = []
 var wheel_follows_cursor := true
+var dial_right_opens := true
 var out := ""
 var batch_mode := false
 
@@ -51,6 +52,15 @@ func move_to(goal: float) -> bool:
 		var screen: Vector2=(player.camera.unproject_position(point+tangent*.01)-player.camera.unproject_position(point))/.01
 		var event := InputEventMouseMotion.new()
 		event.relative=screen*clampf(goal-value,-.15 if target.kind=="hinge" else -.04,.15 if target.kind=="hinge" else .04)
+		if target.get("control")=="dial":
+			# A dial takes horizontal travel alone: right raises the opening.
+			var span: float=float(target.maximum)-float(target.minimum)
+			event.relative=Vector2(clampf((goal-value)*float(target.gesture_travel_px)/span,-24.,24.),0)
+			player._unhandled_input(event)
+			await get_tree().physics_frame
+			var moved: float=float(target.read.call())-value
+			if absf(moved)>.0001 and signf(moved)!=signf(event.relative.x): dial_right_opens=false
+			continue
 		var before_screen: Vector2=player.camera.unproject_position(point)
 		player._unhandled_input(event)
 		await get_tree().physics_frame
@@ -124,14 +134,14 @@ func exercise() -> void:
 	check(tank.float_waterlogged and is_zero_approx(tank.float_lift),"live riser refuses float withdrawal")
 	if player._grab.active(): click()
 	check(await acquire("stop"),"wheel can be reacquired")
-	check(await move_to(2.0),"wheel preserves intermediate rotation")
+	check(await move_to(TAU*2-2.0),"wheel preserves intermediate rotation")
 	click()
 	var saved := tank.mechanism_snapshot()
 	check(tank.valid_mechanism(saved),"partial state validates")
 	tank.restore_mechanism(JSON.parse_string(JSON.stringify(saved)))
 	check(is_equal_approx(tank._hand_controls.stop_angle,2.0),"partial rotation survives serialization")
 	check(await acquire("stop"),"restored wheel selectable")
-	check(await move_to(TAU*2),"clockwise turns close the riser")
+	check(await move_to(0),"mouse left turns the wheel clockwise and closes the riser")
 	click()
 	check(not tank.riser_open and not tank.ballcock_serviced,"isolation does not certify repair")
 	check(await acquire("float"),"isolated float selectable")
@@ -148,12 +158,13 @@ func exercise() -> void:
 	click()
 	var indicator: float=tank.tell_tale
 	check(await acquire("stop"),"supply wheel selectable for reopening")
-	check(await move_to(0),"counterclockwise turns restore supply")
+	check(await move_to(TAU*2),"mouse right turns the wheel counterclockwise and restores supply")
 	click()
 	await get_tree().create_timer(1.9).timeout
 	check(tank.ballcock_serviced and not tank.overflow_running(),"sustained physical hold publishes repair")
 	check(is_equal_approx(tank.tell_tale,indicator),"repair publication does not snap the physical indicator")
-	check(wheel_follows_cursor,"wheel rim follows the direction of mouse travel")
+	check(wheel_follows_cursor,"slide parts follow the direction of mouse travel")
+	check(dial_right_opens,"stop wheel: mouse right opens and left shuts, from this side")
 	check(player.camera.global_transform.is_equal_approx(camera_before),"inspection camera remains fixed")
 	var invalid := tank.mechanism_snapshot();invalid.stop_angle=NAN
 	check(not tank.valid_mechanism(invalid),"nonfinite save rejected")
