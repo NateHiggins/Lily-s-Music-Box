@@ -102,9 +102,20 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--take", required=True, type=Path)
     parser.add_argument("--out", required=True, type=Path)
+    parser.add_argument("--video", action="store_true",
+                        help="full music video: the whole song, cards filling the end")
     args = parser.parse_args()
-    frames = sorted(args.take.glob("frame_*.png"))
-    if not frames or frames[0].name != "frame_00000.png":
+    frames = sorted(args.take.glob("frame_*.png")) or sorted(args.take.glob("frame_*.jpg"))
+    ext = frames[0].suffix if frames else ".png"
+    cards = CARDS
+    fade_out = FADE_OUT
+    if args.video:
+        song_s = float(json.loads(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries",
+            "format=duration", "-of", "json", str(SONG)]))["format"]["duration"])
+        rest = song_s - len(frames) / FPS
+        cards = [(CARDS[0][0], round(rest * 0.56, 3)), (CARDS[1][0], round(rest - round(rest * 0.56, 3), 4))]
+        fade_out = 1.5
+    if not frames or frames[0].stem != "frame_00000":
         raise SystemExit("take needs frame_00000.png onward")
     numbers = [int(p.stem.split("_")[1]) for p in frames]
     if numbers != list(range(len(frames))):
@@ -113,7 +124,7 @@ def main():
     args.out.mkdir(parents=True, exist_ok=True)
     work = args.out / "cards"
     work.mkdir(exist_ok=True)
-    inputs = ["-framerate", str(FPS), "-i", str(args.take / "frame_%05d.png")]
+    inputs = ["-framerate", str(FPS), "-i", str(args.take / ("frame_%05d" + ext))]
     chain = ["[0:v]format=rgba,setsar=1[v0]"]
     last = "v0"
     subtitles = []
@@ -133,13 +144,13 @@ def main():
     chain.append(f"[{last}]format=yuv420p[shot]")
     pieces = ["[shot]"]
     clock = shot_s
-    for i, (lines, seconds) in enumerate(CARDS):
+    for i, (lines, seconds) in enumerate(cards):
         path = work / f"card_{i}.png"
         card(lines, path)
         inputs += ["-loop", "1", "-framerate", str(FPS), "-t", f"{seconds:.3f}", "-i", str(path)]
         fade_in = "fade=t=in:st=0:d=0.5:color=0x181410" if i == 0 else "fade=t=in:st=0:d=0.6"
-        fade_out = f",fade=t=out:st={seconds - 1.2}:d=1.2:color=0x181410" if i == len(CARDS) - 1 else ""
-        chain.append(f"[{index}:v]setsar=1,{fade_in}{fade_out},format=yuv420p[k{i}]")
+        tail = f",fade=t=out:st={seconds - 1.2}:d=1.2:color=0x181410" if i == len(cards) - 1 else ""
+        chain.append(f"[{index}:v]setsar=1,{fade_in}{tail},format=yuv420p[k{i}]")
         pieces.append(f"[k{i}]")
         subtitles.append((clock, clock + seconds, " / ".join(t for t, _, _ in lines)))
         clock += seconds
@@ -148,7 +159,7 @@ def main():
     chain.append(f"{''.join(pieces)}concat=n={len(pieces)}:v=1:a=0[video]")
     inputs += ["-i", str(SONG)]
     chain.append(f"[{index}:a]atrim=0:{total:.4f},asetpts=PTS-STARTPTS,"
-                 f"afade=t=out:st={total - FADE_OUT:.4f}:d={FADE_OUT},aresample=48000[audio]")
+                 f"afade=t=out:st={total - fade_out:.4f}:d={fade_out},aresample=48000[audio]")
     movie = args.out / "teaser.mp4"
     command = ["ffmpeg", "-y", "-v", "error", *inputs, "-filter_complex", ";".join(chain),
                "-map", "[video]", "-map", "[audio]", "-r", str(FPS), "-c:v", "libx264", "-preset", "slow",
@@ -174,7 +185,7 @@ def main():
     report = {"take": str(args.take), "take_frames": len(frames), "shot_seconds": shot_s,
               "first_frame_sha256": sha(frames[0]), "last_frame_sha256": sha(frames[-1]),
               "song": str(SONG.relative_to(ROOT)), "song_sha256": sha(SONG), "song_from_s": 0.0,
-              "song_to_s": total, "over": OVER, "cards": CARDS, "total_seconds": total,
+              "song_to_s": total, "over": OVER, "cards": cards, "total_seconds": total,
               "movie_sha256": sha(movie), "probe": probe}
     (args.out / "cut_teaser.json").write_text(json.dumps(report, indent=2))
     print(json.dumps({"movie": str(movie), "seconds": total, "sheet": str(sheet)}))
