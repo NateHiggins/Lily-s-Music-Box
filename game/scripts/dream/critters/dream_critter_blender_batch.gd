@@ -10,6 +10,8 @@ const LEGACY_VERTICES := 4432
 const LEGACY_INDICES := 21000
 const TRIANGLE_BUDGET := 84000
 const MEMBRANE_SHADER := "res://shaders/dream_critter_membrane.gdshader"
+const CELL_SKIN_SHADER := "res://shaders/tardigrade_cell_skin.gdshader"
+const CYTOPLASM_WEB := "res://assets/dream/waking_colony/cytoplasm_web.png"
 
 var assets: DreamCritterBlenderAssets
 var error := ""
@@ -89,7 +91,11 @@ func setup(controller: DreamCritterController, legacy_mesh: ArrayMesh, companion
 	controller.mesh_instance.add_child(_membrane_instance)
 	for part in ["interior", "membrane", "vacuole"]:
 		var micro := _material.duplicate(false) as ShaderMaterial
-		micro.shader = load("res://shaders/tardigrade_" + part + ".gdshader")
+		# The companion wears the waking cell's skin (tardi_cell_skin_20261128).
+		var cell_skin: bool = companion_only and part == "membrane"
+		micro.shader = load(CELL_SKIN_SHADER if cell_skin else "res://shaders/tardigrade_" + part + ".gdshader")
+		if cell_skin:
+			micro.set_shader_parameter("cytoplasm_web", load(CYTOPLASM_WEB))
 		micro.render_priority = 10 if part == "membrane" else 0
 		for substance in ["membrane", "organ", "mineral"]:
 			for channel in ["albedo", "roughness", "normal"]:

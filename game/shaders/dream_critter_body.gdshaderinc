@@ -677,7 +677,11 @@ void vertex() {
 
 void fragment() {
 #ifdef MICRO_TARDIGRADE
+#ifdef TARDI_CELL_SKIN
+#include "res://shaders/tardigrade_cell_skin.gdshaderinc"
+#else
 #include "res://shaders/tardigrade_response.gdshaderinc"
+#endif
 #else
 #ifdef DREAM_CRITTER_MEMBRANE
 	// Only authored thin-window triangles enter this shared transparent pass.
