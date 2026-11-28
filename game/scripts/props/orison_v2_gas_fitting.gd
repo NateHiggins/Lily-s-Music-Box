@@ -242,7 +242,8 @@ func set_opening(value: float) -> void:
 
 
 func cock_grip() -> Dictionary:
-	return {"owner": self, "part": key, "frame": self, "kind": "hinge",
+	# The hand uses the shared dial convention: right opens, left shuts.
+	return preload("res://scripts/props/dial_grip.gd").apply({"owner": self, "part": key, "frame": self, "kind": "hinge",
 		"axis": Vector3.UP, "minimum": 0.0, "maximum": PI * 0.5,
 		"read": func(): return opening * PI * 0.5,
 		"write": func(angle: float):
@@ -252,7 +253,8 @@ func cock_grip() -> Dictionary:
 			if not _held.is_empty(): return false
 			_held = "cock"
 			return true,
-		"end": func(): _held = ""; manipulation_changed.emit()}
+		"end": func(): _held = ""; manipulation_changed.emit()},
+		"GAS", ["OFF", "ON"])
 
 
 func mechanism_snapshot() -> Dictionary:
