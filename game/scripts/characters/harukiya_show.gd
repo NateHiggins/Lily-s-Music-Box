@@ -2,6 +2,9 @@ extends Node3D
 ## Coordinates the usual cast stations, single-file stage access and the song.
 const Session := preload("res://scripts/characters/harukiya_show_session.gd")
 const Walk := preload("res://scripts/characters/harukiya_show_walk.gd")
+const Audience := preload("res://scripts/characters/harukiya_show_audience.gd")
+## How often the set looks again at who is sitting in the house.
+const LISTEN_SECONDS := 1.0
 const ORDER := ["adela_voss", "stacy", "lily"]
 const RETRY_SECONDS := 15.0
 const APPROACH_TIMEOUT := 25.0
@@ -22,6 +25,7 @@ var _played_day := ""
 var _wait := 0.0
 var _audience_seconds := 0.0
 var _walking_seconds := 0.0
+var _listen_wait := 0.0
 
 
 func _physics_process(delta: float) -> void:
@@ -42,6 +46,11 @@ func _physics_process(delta: float) -> void:
 			_session.stop()
 		else:
 			_return()
+	if phase == Phase.SET and is_instance_valid(_session):
+		_listen_wait -= delta
+		if _listen_wait <= 0.0:
+			_listen_wait = LISTEN_SECONDS
+			_session.set_listeners(Audience.collect(cast_owner.world))
 	if _motor == null:
 		return
 	_walking_seconds += delta

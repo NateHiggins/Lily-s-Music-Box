@@ -15,9 +15,12 @@ extends Node
 ##   TEASER_FRAMES   frames to run (default the whole move)
 ##   TEASER_EVERY    save every Nth frame (default 1; a proof uses 24)
 ##   TEASER_FIRST    first frame to save (frames before it run unsaved)
+##   TEASER_PROBE    review close-ups instead of the cut, comma-separated:
+##                   brushes, brushes_side, trio, adela, lily, house (one image each per saved frame)
 
 const Runtime := preload("res://scenes/building/orison_v2_runtime.tscn")
 const Session := preload("res://scripts/characters/harukiya_show_session.gd")
+const Audience := preload("res://scripts/characters/harukiya_show_audience.gd")
 const Places := preload("res://scripts/building/orison_v2_bar_resident_places.gd")
 const Bell := preload("res://scripts/dream/critters/guide_bell.gd")
 const Policy := preload("res://scripts/rendering/shadow_policy.gd")
@@ -357,6 +360,8 @@ func _stage_band() -> bool:
 	var transport: Node3D = session._transport
 	transport.set_process(false)
 	transport._player.stop()
+	session.set_listeners(Audience.collect(world))
+	record.listeners = session._audience.listeners.keys()
 	session._seek(0.0)
 	var adela: Node3D = cast.performers.adela_voss
 	record.adela = {"position": _v(adela.global_position), "body": str(adela.get_path())}
@@ -449,6 +454,7 @@ func _shoot() -> void:
 	_jpg = OS.get_environment("TEASER_FORMAT") != "png"
 	var every := maxi(1, int(OS.get_environment("TEASER_EVERY")) if OS.has_environment("TEASER_EVERY") else 1)
 	var first := int(OS.get_environment("TEASER_FIRST")) if OS.has_environment("TEASER_FIRST") else 0
+	var probes: PackedStringArray = OS.get_environment("TEASER_PROBE").split(",", false)
 	var presentation: Node = null
 	for node: Node in player.find_children("*", "Node", true, false):
 		if node.has_method("look") and "presence" in node:
@@ -487,7 +493,15 @@ func _shoot() -> void:
 		row.shot = _shot
 		row.pov = _pov_state
 		frames.append(row)
-		if index >= first and (index - first) % every == 0:
+		if index >= first and (index - first) % every == 0 and not probes.is_empty():
+			for probe: String in probes:
+				_probe_camera(probe)
+				await RenderingServer.frame_post_draw
+				var shot := get_viewport().get_texture().get_image()
+				if shot.save_jpg(out_dir.path_join("probe_%s_%05d.jpg" % [probe, index]), 0.94) != OK:
+					_fail("could not write probe " + probe)
+					return
+		elif index >= first and (index - first) % every == 0:
 			var image := get_viewport().get_texture().get_image()
 			var path := out_dir.path_join(("frame_%05d.jpg" if _jpg else "frame_%05d.png") % index)
 			if (image.save_jpg(path, 0.94) if _jpg else image.save_png(path)) != OK:
@@ -501,6 +515,46 @@ func _shoot() -> void:
 	_write()
 	print("TEASER: PASS frames=%d look=%s" % [total, str(record.look)])
 	get_tree().quit(0)
+
+
+## A review camera on the band or the house, from the instruments' own frames.
+func _probe_camera(probe: String) -> void:
+	var contacts: RefCounted = session._contacts
+	var kb: Basis = (contacts.kit as Node3D).global_basis.orthonormalized()
+	var hands := Vector3.ZERO
+	for brush: Node3D in contacts.brushes.values():
+		hands += brush.global_position / float(contacts.brushes.size())
+	var at := Vector3.ZERO
+	var aim := Vector3.ZERO
+	var fov := 30.0
+	match probe:
+		"brushes":
+			# Over the drummer's shoulder, under the cymbals' edge.
+			aim = hands + Vector3.DOWN * .06
+			at = aim + kb * Vector3(.12, .62, .55)
+			fov = 34.0
+		"brushes_side":
+			# From above the floor tom, across the kit to the snare.
+			aim = hands + Vector3.DOWN * .06
+			at = aim + kb * Vector3(.75, .55, -.15)
+			fov = 30.0
+		"trio":
+			at = _g([-3.75, -32.05, -1.20])
+			aim = _g([-2.40, -36.20, -1.70])
+			fov = 46.0
+		"adela":
+			at = _point("world", {"actor": "adela_voss", "off": [0.45, 1.30, -1.75]})
+			aim = _point("world", {"actor": "adela_voss", "off": [0.0, 1.15, 0.0]})
+		"lily":
+			at = _point("world", {"actor": "lily", "off": [-0.90, 1.30, -2.30]})
+			aim = _point("world", {"actor": "lily", "off": [0.0, 1.20, 0.0]})
+		"house":
+			at = contacts.placements.adela_voss.origin + Vector3.UP * 1.7
+			aim = contacts.audience_eyeline
+			fov = 62.0
+	camera.global_transform = Transform3D(Basis.looking_at(aim - at, Vector3.UP), at)
+	camera.fov = fov
+	camera.make_current()
 
 
 ## Everything on screen at one film time.

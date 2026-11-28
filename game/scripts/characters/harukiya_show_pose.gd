@@ -16,6 +16,9 @@ var _active_sample := false
 var _cues: Array = []
 var _prior := {}
 var _arrival_pose: Array[Transform3D] = []
+var _face_sample := -1.0
+## Eye travel limits from the head's own facing, degrees: side, up/down.
+const EYE_LIMIT := Vector2(18.0, 12.0)
 
 
 func attach(owner: Node3D) -> bool:
@@ -42,6 +45,7 @@ func acquire(cues: Array) -> void:
 	actor.attention.pipeline.active = false
 	actor.face.set_process(false)
 	actor.face.stop_speaking()
+	_face_sample = -1.0
 	_arrival_pose.clear()
 	for index in skeleton.get_bone_count():
 		_arrival_pose.append(skeleton.get_bone_pose(index))
@@ -55,6 +59,8 @@ func release() -> void:
 	if _prior.is_empty() or not is_instance_valid(actor):
 		return
 	actor.face.stop_speaking()
+	actor.face.express("neutral", 0.0)
+	actor.face.look(Vector2.ZERO)
 	actor.face.step(0.25)
 	actor.face.set_process(bool(_prior.face) and actor.visible)
 	actor.attention.pipeline.active = bool(_prior.modifier) and actor.visible
@@ -68,8 +74,10 @@ func seek(seconds: float, state: Dictionary) -> void:
 	_state = state
 	_active_sample = true
 	var pose := str(state.pose)
+	if state.get("pose_data") is Dictionary:
+		stand.poses[pose] = state.pose_data
 	skeleton.reset_bone_poses()
-	stand.apply(skeleton, pose, false, seconds, 0.0)
+	stand.apply(skeleton, pose, false, seconds, float(state.get("life", 0.0)))
 
 
 func settle(weight: float, state: Dictionary) -> void:
@@ -97,6 +105,7 @@ func _process_modification_with_delta(_delta: float) -> void:
 	step(0.0)
 	if contact.is_valid():
 		contact.call(self)
+	_aim_eyes()
 	_apply_mouth()
 	frames += 1
 
@@ -123,4 +132,30 @@ func _apply_mouth() -> void:
 			mouth[shape] = float(mouth.get(shape, 0.0)) + float(targets[shape]) * tap.y * float(cue.strength)
 	face.set("_mouth", mouth)
 	face.set("_talk", 0.0 if mouth.is_empty() else 1.0)
-	face.step(0.0)
+	if _state.get("expression") is Array:
+		var feeling: Array = _state.expression
+		if face.expression() != str(feeling[0]) or not is_equal_approx(float(face.get("_intensity")), float(feeling[1])):
+			face.express(str(feeling[0]), float(feeling[1]))
+	# Song time drives the face too, so blinks and feelings ease at the music's pace.
+	var elapsed := 0.0 if _face_sample < 0.0 else clampf(_sample - _face_sample, 0.0, .1)
+	_face_sample = _sample
+	face.step(elapsed)
+
+
+## The eyes arrive at a new look before the head does.
+func _aim_eyes() -> void:
+	if _state.get("eye_target") is not Vector3:
+		return
+	var facing := facing_world()
+	var to: Vector3 = (_state.eye_target as Vector3) - eye_world()
+	if to.length_squared() < .01 or facing.length_squared() < .5:
+		return
+	to = to.normalized()
+	var level := Vector3(facing.x, 0.0, facing.z)
+	if level.length_squared() < .0001:
+		return
+	level = level.normalized()
+	var left := Vector3.UP.cross(level)
+	var yaw := rad_to_deg(atan2(to.dot(left), to.dot(level)))
+	var pitch := rad_to_deg(asin(clampf(to.y, -1.0, 1.0)) - asin(clampf(facing.y, -1.0, 1.0)))
+	actor.face.look(Vector2(clampf(yaw, -EYE_LIMIT.x, EYE_LIMIT.x), clampf(pitch, -EYE_LIMIT.y, EYE_LIMIT.y)))

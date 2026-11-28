@@ -4,6 +4,11 @@ const Contacts := preload("res://scripts/characters/harukiya_show_contacts.gd")
 const Pose := preload("res://scripts/characters/harukiya_show_pose.gd")
 const Transport := preload("res://scripts/characters/harukiya_show_transport.gd")
 const Timing := preload("res://scripts/characters/harukiya_ensemble_timing.gd")
+const Feel := preload("res://scripts/characters/harukiya_show_feel.gd")
+const Motion := preload("res://scripts/characters/harukiya_show_motion.gd")
+const Audience := preload("res://scripts/characters/harukiya_show_audience.gd")
+## How much of the ordinary breath and sway the stage pose keeps.
+const LIFE := .7
 const PERFORMERS := ["adela_voss", "lily", "stacy"]
 const TRANSFER_SECONDS := .75
 
@@ -18,6 +23,9 @@ var _standing := {}
 var _transition := 0
 var _progress := 0.0
 var _timing := Timing.new()
+var _feel := Feel.new()
+var _motion := Motion.new()
+var _audience := Audience.new()
 
 
 func prepare(room: OrisonV2BarRegion, actors: Dictionary) -> bool:
@@ -41,13 +49,29 @@ func prepare(room: OrisonV2BarRegion, actors: Dictionary) -> bool:
 		if not pose.attach(actors[id]):
 			_clear()
 			return false
+	if not _feel.load_map():
+		_clear()
+		return false
 	_contacts = Contacts.new()
+	_contacts.feel = _feel
 	if not _contacts.prepare(room, _poses, _transport.score):
 		_clear()
 		return false
+	var bases := {}
+	for id: String in PERFORMERS:
+		bases[id] = _poses[id].stand.poses.trio
+	_motion.prepare(_feel, _transport.score.voices, float(_transport.score.duration), bases)
+	_audience.prepare(_feel, _motion)
 	_transport.played_at.connect(_seek)
 	_transport.ended.connect(_on_end)
 	return true
+
+
+## Who is in the house to play to: residents seated in the room, by id. The
+## owner calls this as people come and go; listeners are let go at the end.
+func set_listeners(found: Dictionary) -> void:
+	if _contacts != null:
+		_audience.refresh(found)
 
 
 func destinations() -> Dictionary:
@@ -146,19 +170,38 @@ func reset() -> void:
 
 func _seek(seconds: float) -> void:
 	_contacts.seconds = seconds
-	var lead: Vector3 = _contacts.placements.adela_voss.origin + Vector3.UP * .9
+	var heads := {}
+	var work := {}
+	for id: String in PERFORMERS:
+		var pose: SkeletonModifier3D = _poses[id]
+		heads[id] = pose.eye_world() if pose.frames > 0 else _contacts.placements[id].origin + Vector3.UP * 1.2
+		work[id] = _contacts.state_for(id).gaze_target
+	# The pianist's work is her hands on the keys.
+	work["adela_voss"] = _contacts.piano_frame * Vector3(0.0, .70, -.45)
+	var points := {"heads": heads, "work": work, "house": _audience.heads(), "eyeline": _contacts.audience_eyeline}
+	var lead: Vector3 = heads.adela_voss
 	for id: String in PERFORMERS:
 		var state: Dictionary = _contacts.state_for(id)
-		var look := _timing.look_to_lead(id, seconds)
-		if look > 0.0:
-			var home: Vector3 = state.gaze_target
-			state.gaze_target = home.lerp(lead, look)
-			state.gaze_weight = lerpf(float(state.gaze_weight), .55, look)
+		var look: Dictionary = _motion.gaze(id, seconds, points)
+		state.gaze_target = look.head
+		state.eye_target = look.eyes
+		state.gaze_weight = look.weight
+		var cue := _timing.look_to_lead(id, seconds)
+		if cue > 0.0:
+			state.gaze_target = (state.gaze_target as Vector3).lerp(lead, cue)
+			state.eye_target = (state.eye_target as Vector3).lerp(lead, minf(cue * 1.6, 1.0))
+			state.gaze_weight = lerpf(float(state.gaze_weight), .55, cue)
+		state.pose = "trio_live"
+		state.pose_data = _motion.pose(id, seconds)
+		state.life = LIFE
+		state.expression = _motion.face(id, seconds, "adela_voss" if cue > .5 else str(look.kind))
 		_poses[id].seek(seconds, state)
+	_audience.sample(seconds, heads)
 
 
 func _on_end() -> void:
 	_performing = false
+	_audience.release()
 	_transition = -1
 	for pose: SkeletonModifier3D in _poses.values():
 		pose.contact = Callable()
@@ -186,6 +229,7 @@ func _clear() -> void:
 			pose.queue_free()
 	_poses.clear()
 	_standing.clear()
+	_audience.release()
 	if _contacts != null:
 		_contacts.release()
 		_contacts = null
