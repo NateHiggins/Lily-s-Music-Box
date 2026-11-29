@@ -153,7 +153,15 @@ func marker_record(original: Dictionary) -> Dictionary:
 		result.pos = spec.architecture.darts_ledge.actor_at
 		result.yaw_deg = float(original.get("yaw_deg", 0.0)) - float(spec.relocations.darts.source_yaw_delta_deg)
 	elif str(original.id) == "F01_BAR_STAGE_SIGN":
-		result.pos = _source(relocation("stage_curtains") * GameBoot.b2g(original.pos))
+		# The wave-and-sun fan hangs centred on the curtain under the ceiling.
+		var sign: Dictionary = spec.stage_dressing.sign
+		result.pos = sign.at
+		result.emblem = {"radius": sign.radius, "ceiling_rise": sign.ceiling_rise}
+	for speaker: Dictionary in spec.stage_dressing.speakers:
+		# The loudspeakers sit on the rear-wall brackets flanking the curtain.
+		if str(speaker.id) == str(original.id):
+			result.pos = speaker.at
+			result.yaw_deg = speaker.yaw_deg
 	for row: Dictionary in spec.get("fixture_relocations", []):
 		if str(original.id) == str(row.id):
 			if original.pos != row.source_at: return {}
@@ -203,6 +211,18 @@ func fit_actors(region: OrisonV2BarRegion) -> bool:
 	jukebox.position = GameBoot.b2g(placement.at)
 	jukebox.rotation.y = deg_to_rad(float(placement.yaw_deg))
 	region.actors.add_child(jukebox)
+	var gear := preload("res://scripts/building/harukiya_stage_gear.gd").new()
+	gear.name = "HarukiyaStageGear"
+	if not gear.build(region.actors.get_node_or_null("F01_BAR_STAGE_SIGN")):
+		gear.free(); return false
+	region.actors.add_child(gear)
+	var board := region.actors.get_node_or_null("F01_BAR_SIGNAGE") as Node3D
+	if board == null: return false
+	var blade := preload("res://scripts/props/harukiya_emblem_blade.gd").new()
+	blade.name = "HarukiyaEmblemBlade"
+	blade.transform = board.transform
+	blade.build(board)
+	region.actors.add_child(blade)
 	return jukebox.ready_for_play
 
 func calibrate() -> void:

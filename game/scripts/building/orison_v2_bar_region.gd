@@ -12,6 +12,7 @@ const Entry := preload("res://scripts/building/orison_v2_bar_entry.gd")
 const ENTRY_DATA := "res://data/orison_v2/harukiya_entry.json"
 const EntryDoor := preload("res://scripts/building/orison_v2_bar_entry_door.gd")
 const EntryLight := preload("res://scripts/building/orison_v2_bar_entry_light.gd")
+const StageNeon := preload("res://scripts/props/harukiya_stage_neon.gd")
 const PROP_SCRIPTS := {
 	"bar_signage": preload("res://scripts/props/harukiya_signage_prop.gd"),
 	"neon_sign": preload("res://scripts/props/neon_sign_prop.gd"),
@@ -211,8 +212,11 @@ func _mount_marker(marker: Dictionary) -> bool:
 		light.navigation_light = bool(marker.get("navigation", false))
 		prop = light
 	elif PROP_SCRIPTS.has(kind):
-		prop = PROP_SCRIPTS[kind].new()
+		prop = PROP_SCRIPTS[kind].new() if not marker.has("emblem") else StageNeon.new()
 		prop.prop_type = kind
+		if marker.has("emblem"):
+			prop.radius = float(marker.emblem.radius)
+			prop.ceiling_rise = float(marker.emblem.ceiling_rise)
 		if prop is TapProp:
 			prop.unit = str(marker.get("unit", ""))
 			prop.fixture = str(marker.get("fixture", "bath_sink"))
