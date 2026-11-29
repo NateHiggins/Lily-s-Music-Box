@@ -178,6 +178,17 @@ func _ready() -> void:
 			var button_event := InputEventJoypadButton.new()
 			button_event.button_index = button
 			_ensure_action_event(action, button_event)
+	_apply_saved_bindings()
+
+
+## The player's remapped controls (design/INPUT_SYSTEM_2026-11-29.md). Only a
+## saved override touches InputMap; with no file the tables above stand.
+func _apply_saved_bindings() -> void:
+	var bindings := preload("res://scripts/input/input_bindings.gd").new()
+	if bindings.load_file() and not bindings.overrides.is_empty():
+		bindings.apply_to_input_map()
+	for warning: String in bindings.warnings:
+		push_warning("controls: " + warning)
 
 
 func _ensure_action_event(action: StringName, event: InputEvent) -> void:

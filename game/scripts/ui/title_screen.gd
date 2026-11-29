@@ -85,6 +85,8 @@ var _controller_look_sensitivity: HSlider
 var _controller_look_deadzone: HSlider
 var _controller_look_curve: HSlider
 var _controller_invert_y: CheckBox
+var _controls_button: Button
+var _controls: CanvasLayer
 var _record_label: Label
 var _record_note: Label
 var _record_time: Label
@@ -387,6 +389,8 @@ func _build_settings() -> void:
 	_controller_invert_y.name = "ControllerInvertY"
 	_controller_invert_y.text = "INVERT Y"
 	controller_grid.add_child(_controller_invert_y)
+	_controls_button = _add_button(box, "CONTROLS", _open_controls, true)
+	_controls_button.name = "OpenControls"
 	var footer := MarginContainer.new()
 	for side in ["left", "top", "right", "bottom"]:
 		footer.add_theme_constant_override("margin_" + side, 12)
@@ -454,6 +458,16 @@ func _close_settings() -> void:
 	_menu_scroll.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_INHERITED
 	_set_main_buttons_disabled(false)
 	_services_button.grab_focus()
+
+
+## The remap screen sits over the services sheet; BACK or SAVE returns here.
+func _open_controls() -> void:
+	if not is_instance_valid(_controls):
+		_controls = preload("res://scripts/ui/controls_remap_panel.gd").new()
+		_controls.name = "ControlsRemapLayer"
+		add_child(_controls)
+		_controls.connect(&"closed", func(_saved: bool): _controls_button.grab_focus())
+	_controls.call(&"open")
 
 
 func _build_music() -> void:
