@@ -395,11 +395,15 @@ func cancel() -> bool:
 
 ## Include a queued-for-deletion presentation until it actually leaves the tree.
 ## Logical FIFO pruning is never evidence that its physical space is clear.
+## A hidden player is nobody to wait for: the route's own clearance and the squeeze
+## already skip a body that is not visible, and the squeeze can never admit one, so
+## counting it here held a resident behind it for good.
 func _people() -> Array[Node3D]:
 	var people: Array[Node3D] = []
 	for node in route.get_tree().get_nodes_in_group("animated_residents"):
 		if is_instance_valid(node) and node is Node3D and node.is_inside_tree() and node.visible: people.append(node)
-	if is_instance_valid(route.world.player): people.append(route.world.player)
+	var player: Node3D = route.world.player
+	if is_instance_valid(player) and player.is_visible_in_tree(): people.append(player)
 	return people
 
 func _people_clear(next: Vector3, absolute: bool = false) -> bool:

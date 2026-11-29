@@ -425,7 +425,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	if reading and not _player.inspecting() and event.is_action_pressed("companion_type"):
 		if session.begin(): get_viewport().set_input_as_handled()
 		return
-	if event.is_action_pressed("teletype_read"):
+	# A held part's depth gesture shares D-pad down (step M3); it owns the press.
+	if event.is_action_pressed("teletype_read") and not _player.grab_gesture_owns(event):
 		if _player.inspecting() and _player.inspect_owner == self: _player.end_inspection()
 		reading = not reading
 		if reading:

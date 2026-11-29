@@ -27,19 +27,28 @@ var transform_rotating:=false
 var pressed_part: Node3D
 var pressed_until := 0
 
+## Named actions (design/INPUT_SYSTEM_2026-11-29.md, step M1). Their defaults
+## are the right button and X Y Z, as the literal checks were.
+const AXIS_ACTIONS: Array[StringName] = [&"grab_axis_x", &"grab_axis_y", &"grab_axis_z"]
+
 func transform_input(event: InputEvent) -> bool:
 	# Precision manipulation belongs to the existing static inspection view;
 	# ordinary FPS look and hinged controls retain their established gestures.
 	if not active() or target.kind!="free" or not player.inspecting():return false
-	if event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_RIGHT:
+	if event.is_action(&"grab_turn_hold"):
 		if not target.get("read_basis") is Callable or not target.get("write_basis") is Callable:return false
-		transform_rotating=event.pressed;return true
-	if event is InputEventKey and event.pressed and not event.echo:
-		var code: int=event.physical_keycode if event.physical_keycode else event.keycode
-		var axis: int=[KEY_X,KEY_Y,KEY_Z].find(code)
-		if axis>=0:
+		transform_rotating=event.is_pressed();return true
+	for axis: int in AXIS_ACTIONS.size():
+		if event.is_action_pressed(AXIS_ACTIONS[axis]):
 			transform_axis=-1 if transform_axis==axis else axis
 			return true
+	# The controller cycles none, X, Y, Z with the D-pad (step M3).
+	if event.is_action_pressed(&"grab_axis_next"):
+		transform_axis=transform_axis+1 if transform_axis<2 else -1
+		return true
+	if event.is_action_pressed(&"grab_axis_previous"):
+		transform_axis=2 if transform_axis<0 else transform_axis-1
+		return true
 	return false
 
 func _translation_step(relative: Vector2,point: Vector3) -> Vector3:
@@ -93,7 +102,7 @@ func find_target() -> Dictionary:
 		last_hit={}
 		return carried.find_manipulation_target()
 	var camera: Camera3D = player.camera
-	var cursor: Vector2 = player.get_viewport().get_mouse_position() if player.inspecting() else camera.get_viewport().get_visible_rect().size*.5
+	var cursor: Vector2 = player.close_look_cursor() if player.inspecting() else camera.get_viewport().get_visible_rect().size*.5
 	var origin := camera.project_ray_origin(cursor)
 	var query := PhysicsRayQueryParameters3D.create(origin,origin+camera.project_ray_normal(cursor)*2.1)
 	query.collide_with_areas = true

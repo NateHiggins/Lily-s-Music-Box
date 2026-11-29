@@ -1,7 +1,7 @@
 extends RefCounted
 ## Uses the real player input route on a selected free stock owner.
 func _axis(bench: Node,index: int) -> void:
-	var event:=InputEventKey.new();event.pressed=true;event.keycode=[KEY_X,KEY_Y,KEY_Z][index]
+	var event:=InputEventKey.new();event.pressed=true;event.keycode=[KEY_X,KEY_Y,KEY_Z][index];event.physical_keycode=event.keycode
 	bench.player._unhandled_input(event)
 func _motion(bench: Node,pixels: float) -> void:
 	var event:=InputEventMouseMotion.new();event.relative=Vector2(pixels,0)

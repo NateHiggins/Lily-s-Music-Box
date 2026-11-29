@@ -420,9 +420,9 @@ events through `Input.parse_input_event`, not direct calls (the interaction test
 | Step | Change | Files |
 |---|---|---|
 | M0 (this PR) | Registry, remap store, remap menu, title button. Bindings of already-named actions become remappable. No handler changes. | `game/scripts/input/*`, `game_boot.gd` (apply after register), `title_screen.gd` |
-| M1 | `interact` gets `mouse:left` in `InputMap`; the four HARD left-click paths in `player_controller.gd` read the action. Wheel and right button become `grab_*` and `inspect_zoom_*`. X Y Z become `grab_axis_*`. | `player_controller.gd`, `constrained_grab.gd` |
-| M2 | `InputContext` layers; panels push and pop. The three hand-written retire-press fixes (C6) go. F and H only with the developer switch. | `game_boot.gd`, the panels in 2.5, `companion_session.gd`, `pause_services.gd` |
-| M3 | Controller close-look cursor and the grab additions from 7.1. | `player_controller.gd`, `constrained_grab.gd` |
+| M1 (built, section 13) | `interact` gets `mouse:left` in `InputMap`; the four HARD left-click paths in `player_controller.gd` read the action. Wheel and right button become `grab_*` and `inspect_zoom_*`. X Y Z become `grab_axis_*`. | `player_controller.gd`, `constrained_grab.gd` |
+| M2 (built, section 14) | `InputContext` layers; panels push and pop. The three hand-written retire-press fixes (C6) go. F and H only with the developer switch. | `game_boot.gd`, the panels in 2.5, `companion_session.gd`, `pause_services.gd` |
+| M3 (built, section 16) | Controller close-look cursor and the grab additions from 7.1. | `player_controller.gd`, `constrained_grab.gd` |
 | M4 | Panel keys: Escape checks to `ui_cancel`; case turn, dialogue choices, songbook, bookshelf, darts, phone and arcade to named actions with pad defaults. | the files in 3.4 |
 | M5 | Teletype controller typing: the teletype's keys as a picker (ruling **input_pad_typing_20261129**). | `companion_session.gd`, `companion_mechanism.gd` |
 | M6 | Field-slip tutorials and prompt slips with controller glyphs; CONTROLS in the pause sheet. | tutorials, `pause_services.gd` |
@@ -444,3 +444,166 @@ Built with this document:
 - `game/tests/input_bindings_test.gd` (`InputBindingsTest.tscn`), which drives the menu with real
   input events and writes its own `runtime_contract` receipt. Its scope is the store and the menu, not
   any gameplay handler.
+
+## 13. Migration step M1 as built
+
+The inventory in section 2 still describes `f40591b9d`. Step M1 changes these rows:
+
+- `GameBoot.MOUSE_ACTIONS` registers the left click as `interact`, the wheel as `grab_depth_in` /
+  `grab_depth_out` and `inspect_zoom_in` / `inspect_zoom_out`, and the right button as
+  `grab_turn_hold`. `GameBoot.ACTIONS` registers X Y Z as `grab_axis_x` / `grab_axis_y` / `grab_axis_z`.
+  Every default is the old literal, so nothing a player presses changes.
+- `player_controller.gd` reads the actions in the four places of 2.2 and 2.3 (the world click, the
+  close-look click, depth and zoom). `constrained_grab.gd` reads `grab_turn_hold` and the three axis
+  actions. Mouse motion stays the pointer; it is not an action.
+- **One press, one path.** A mouse button bound to `interact` is handled as an event, under the
+  pointer's own gates (pointer captured, not released, not touch), as the literal click was.
+  `PlayerController._input` retires that press from the polled path, so a click is never also the
+  polled press (it would grab and let go in one frame) and a click a GUI control takes is no world
+  press. A key the player binds to `interact` takes the polled path, as pad A does.
+- A touch-emulated click is not `interact`: the registered event belongs to the real mouse device,
+  and the test holds that, so a tap neither grabs nor retires the touch HUD's own press.
+- **Clock.** The clock winds while `interact` is held (`clock_prop.gd:355`). With the click now in
+  `InputMap`, holding the mouse button winds it as section 2.1 intends; before M1 only pad A held
+  could, because the literal click never set the action.
+- The registry drops `fixed` from `interact`'s keyboard and mouse side and from the keyboard and
+  mouse side of the eight `grab_*` and `inspect_zoom_*` rows. Their controller side stays fixed until
+  M3 gives them pad defaults. `registry_revision` is 2; an older file still loads, and a revision-1
+  build reading a revision-2 file drops what it cannot bind, with a warning.
+- `InputBindingsTest` gains the contract `m1_handlers_read_actions`. Real clicks and keys go through
+  `Input.parse_input_event` into a production `PlayerController`: a click grabs a cabinet leaf once
+  and a second click lets go, and a bound Q does the same through the polled path. The axis, turn,
+  depth and zoom routing runs with remapped and default bindings against a stand-in free part and
+  reading owner. A real free stock part is exercised by the existing benches with the default
+  bindings (`grab_transform_stock_programme.gd`, whose axis keys now carry a physical keycode as a
+  real keyboard's do).
+
+## 14. Migration step M2 as built
+
+- **One registry.** GameBoot's six binding tables are gone. `GameBoot._ready` registers every
+  default each registry row names for a family that is not `fixed`, then applies the player's saved
+  overrides as before. The one non-registry binding, controller B on the engine's `ui_cancel`, is
+  `GameBoot.ENGINE_UI_EXTRAS`. `InputBindingsTest` keeps the six tables as they stood at `586138a18`,
+  frozen in the test, and holds InputMap to them, so moving the list changed nothing a player
+  presses. `resident_keys_test.gd` reads the registry instead of the old tables.
+- **`InputContext`** (`game/scripts/input/input_context.gd`, owned by GameBoot as
+  `GameBoot.input_context`) names the layer on top. It reads the layers from the state that already
+  owns them, so no flag can drift from its layer:
+
+  | Layer | Read from |
+  |---|---|
+  | `menu` | a holder (the pause sheet holds it while open) or a paused tree |
+  | `typing` | the player's text lease |
+  | `panel` | the player's protected lock, which every modal reader, activity, call and seat already sets |
+  | `inspecting` | the close look |
+  | `grabbed` | a latched part (`PlayerController.holding_part`) |
+  | `reading` | the carried device's raised paper |
+  | `world` | always |
+
+  The panels therefore declare their layer through the lock they already take; none needed a
+  second call. `hold` and `release` are there for any owner without such a flag. `live_layers`
+  follows the table in section 6, and the test holds every answer it saw to one of the registry's
+  `STACKS`.
+- **A press belongs to the layer it went down in.** The context records the top layer after every
+  node's `_process`, which is the layer the next frame's presses arrive in. `fresh(action)` is a just
+  pressed action whose layer has not changed since. When an editor or a menu takes a press and
+  closes on it, the top layer changed under the press, and the world's poll refuses it. That rule
+  replaces the hand-written fixes of C6: `PlayerController.retire_interact_press`, its call in
+  `companion_session.gd` and its call in `pause_services.gd` are gone. The companion editor still
+  releases the held action, so a held A does not wind a clock behind the console.
+- M1's rule for a mouse-borne `interact` stays as the player's own (`_pointer_press_frame`): one
+  device, one path. It is not a C6 fix.
+- The carried lamp and radio poll `pressed(action, "switch")`, which is the old "not while typing"
+  test written as a layer, plus press ownership.
+- **C6 closes.** `companion_type` declares that it shadows `interact`; the registry no longer lists
+  their shared A as a known conflict. Registry revision 3.
+- **F and H** answer only with the developer switch, `GameBoot.developer_keys_enabled()`: a debug
+  launch or `ORISON_DEVELOPER_OVERLAYS=1`, the F8 inspection camera's gate (ruling
+  **input_capture_keys_20261129**). `ShotCapture.capture()` stays callable by tools.
+- What M2 does not do: the gates in the player's poll (`call_locked`, `seated_interaction`,
+  `inspecting()`) are unchanged, and the panels' own Escape and literal keys wait for M4. C1 and C2
+  close with the radio's own interface.
+- **Test.** `InputBindingsTest` gains the contract `m2_input_context`. Real events go through
+  `Input.parse_input_event` into a production `PlayerController` in front of a cabinet leaf:
+  - controller A grabs the leaf and lets go;
+  - A that submits a stand-in editor, closing its lease in `_input` as the companion's does, does
+    not also grab the leaf, and the next A does;
+  - L does nothing while typing, and works beneath a panel and in the world;
+  - A on the open pause sheet closes it and does not grab;
+  - F and H do nothing in a player's run and answer in a debug launch.
+
+## 15. The carried lamp, always on awake
+
+Lily's rulings **input_switch_in_panels_20261129** ("change the lamp to always on") and
+**lamp_always_on_dreams_20261129** ("Always on while awake; in dreams the flashlight keeps its switch
+on the same key and buttons (Bible stands)"), work order w6214b29e9de6:
+
+- `PlayerController.lamp_switch_live` is off for a waking body. While it is off, the poll ignores
+  `lamp_toggle` and `set_lamp_enabled(false)` keeps the lamp lit, so no key, button, lever, script or
+  saved dark lamp can put it out. The lamp's light, power, optical and shadow owners are unchanged.
+- The dream maze turns the switch on for its own body, so the Bible's dream decision (light shows the
+  route and gives the Tenant a target; darkness breaks its sight) keeps L, LB and X. Nothing else
+  turns it on except the roof weather preview, a development view that keeps the beam out of frame,
+  and the lamp diagnostics that measure the switch.
+- The service set's lamp knob does not move while awake. The touch HUD loses its LAMP button; touch
+  controls exist only in the waking world. The `lamp_toggle` row is relabelled "Flashlight (in
+  dreams)" and stays remappable. Registry revision 4. Section 5's L, LB and X are free while awake
+  only; a waking action bound there would share them with the dream's switch.
+- The companion's authored line **m_sky_1** names a witness "on the roof with the lamp off", which can
+  no longer happen while awake. Nothing reads that witness today (it has no owner in
+  `companion_witness.gd`), so no live line is lost. The line is Lily's to re-word or retire.
+- `InputBindingsTest` gains the contract `lamp_always_on_awake`, which uses real L, LB and X events:
+  - awake, the lamp stays lit, and `set_lamp_enabled(false)` is refused;
+  - on a dream body the three switch it;
+  - the touch HUD has no lamp button.
+
+  The M2 switch-layer checks now run on a dream body.
+
+## 16. Migration step M3 as built
+
+The controller now does in a close look and on a held part what the mouse does (section 7.1):
+
+- **Cursor.** In a close look the right stick (the `look_*` actions) moves the cursor, through
+  the controller look deadzone, curve and sensitivity settings, at 0.85 screen heights a second at
+  full stick. The cursor is the player's own (`PlayerController.close_look_cursor()`), not only the
+  OS pointer. It starts where the pointer last was: the centre the close look opened on, or the
+  mouse's last position. A moved mouse takes it back.
+  - **Deviation from section 7.1.** Section 7.1 proposed writing the stick into the OS pointer with
+    `warp_mouse`. That pointer does not move headless or on the hidden desktop the windowed runs
+    use, which is why the hand tests' mouse aims fail on this machine. So the five readers of the
+    pointer now ask the player: the reticle mark, the zoom pivot, `ConstrainedGrab.find_target`,
+    and the service set hand's two rays. The OS pointer is still warped to the cursor for the eye.
+- **Zoom.** RT zooms the reading view in and LT zooms it out, by trigger strength, at 12 wheel
+  notches a second.
+- **A held part.**
+  - The stick moves it, as it already did outside a close look.
+  - D-pad up and down push it away and draw it near.
+  - D-pad right and left cycle the axis lock: none, width, height, depth.
+  - LT held turns it. It never zooms while a part is held.
+  - B lets go of any held part.
+  - With nothing held, B leaves the close look.
+- **New actions** `grab_axis_next`, `grab_axis_previous`, `grab_release` and `inspect_leave` have
+  controller defaults only. The eight grab and zoom rows lose `fixed` and gain controller defaults,
+  so `fixed` is left only on the case's R and the companion's cancel key (M4). Registry revision 5.
+- **Shadows.** A held part's buttons shadow what the same buttons mean beneath it, and the
+  registry declares each shadow:
+  - D-pad up shadows the key, and D-pad down shadows raising the paper;
+  - LT shadows running;
+  - B shadows the stone kick and leaving the close look.
+
+  The code agrees. The key's poll and both carriers' paper raise stand aside for a press the grab
+  took (`PlayerController.grab_gesture_owns`), and the stone kick is not available while a part is
+  held.
+- **Not in M3.** The prompt slip and the field-slip tutorials' controller glyphs belong to M6.
+  Section 5's controller additions for the carried case, the record library, the plate camera, the
+  paper's page turns and the service set function belong to M4.
+- **Test.** `InputBindingsTest` gains the contract `m3_controller_close_look`. Real pad events go
+  through `Input.parse_input_event` into a production `PlayerController` in a close look, against
+  the stand-in free part and reading owner. It covers:
+  - the stick moving the cursor, and the mouse taking it back;
+  - RT and LT zoom;
+  - the stick moving a held part;
+  - D-pad depth, and the lock cycle;
+  - LT turning without zooming;
+  - B releasing the part, then B leaving the close look.
+

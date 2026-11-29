@@ -92,7 +92,9 @@ func _build() -> void:
 	player=world.player
 	player.set_process(false);player.set_process_input(false);player.set_process_unhandled_input(false)
 	player.global_position=world.adapter.root.to_global(ROOF_STANCE)
-	player.velocity=Vector3.ZERO;player.set_lamp_enabled(false)
+	# A development sky preview: the carried beam stays out of the frame. Awake
+	# the lamp has no off for a player, so the preview takes the switch itself.
+	player.velocity=Vector3.ZERO;player.lamp_switch_live=true;player.set_lamp_enabled(false)
 	player.global_basis=world.adapter.root.global_basis.orthonormalized()
 	player.rotate_y(.1);player.camera.rotation=Vector3(.34,0,0);player.camera.fov=78.0;player.camera.make_current()
 	for layer: CanvasLayer in world.find_children("*","CanvasLayer",true,false):layer.hide()

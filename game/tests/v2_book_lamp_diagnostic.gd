@@ -45,6 +45,9 @@ func _accept_nook_book(book: Node3D) -> bool:
 func _inspect_stock_review(book: Node3D) -> void:
 	profile_active=false # Readback, hashing and queries are not frame-budget proof.
 	var sources_before: Dictionary=_optics_sources()
+	# This diagnostic works the lamp switch, which awake has no off; it takes the
+	# switch as the dream body does (lamp_always_on_dreams_20261129).
+	player.lamp_switch_live=true
 	var original_power: bool=player.lamp_is_enabled()
 	await _observe_book("inspection",book)
 	for pressed: bool in [true,false]:

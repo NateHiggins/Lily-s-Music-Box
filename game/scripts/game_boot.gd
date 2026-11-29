@@ -2,74 +2,22 @@ extends Node
 ## Autoload "GameBoot": registers input actions in code so the project file
 ## stays free of hand-serialized InputEvent blobs.
 
-const ACTIONS := {
-	"move_forward": KEY_W, "move_back": KEY_S,
-	"move_left": KEY_A, "move_right": KEY_D,
-	"run": KEY_SHIFT, "crouch": KEY_C, "jump": KEY_SPACE,
-	"shot_capture": KEY_F,
-	"capture_device_toggle": KEY_H,
-	"door_key": KEY_K,
-	"street_rock_kick": KEY_G,
-	"lamp_toggle": KEY_L, "radio_toggle": KEY_R,
-	"music_player": KEY_M,
-	"pause_services": KEY_ESCAPE,
-	"noclip": KEY_V, "debug_panel": KEY_F1,
-	"intro": KEY_F2,
-	"release_mouse": KEY_QUOTELEFT,
-	"teletype_read": KEY_E, "teletype_next": KEY_BRACKETRIGHT, "teletype_previous": KEY_BRACKETLEFT,
-	"companion_type": KEY_ENTER,
-	"teletype_closer": KEY_EQUAL, "teletype_farther": KEY_MINUS, "teletype_service": KEY_Y,
-	"inspect_care": KEY_I, "pocket_ledger": KEY_P, "carried_case": KEY_TAB,
+## Input actions are a view of the one registry (design/INPUT_SYSTEM_2026-11-29.md,
+## section 4; step M2): every default a row names for a family whose handler reads
+## InputMap is registered here, then the player's saved overrides replace them.
+## Keys go in by physical keycode, so they follow key position, not layout.
+## Families a row marks `fixed` stay out: their handlers still read literals.
+const InputActions := preload("res://scripts/input/input_actions.gd")
+const InputBindings := preload("res://scripts/input/input_bindings.gd")
+
+## The engine's own menu actions are not registry rows. Controller B backs out
+## of menus as Escape does.
+const ENGINE_UI_EXTRAS := {
+	"ui_cancel": ["pad:b"],
 }
 
-## Shoulder switches remain reachable while both thumbs steer and look. They
-## feed the same named actions as keyboard and touch; PlayerController never
-## branches on input device.
-const JOYPAD_ACTIONS := {
-	"interact": JOY_BUTTON_A,
-	"door_key": JOY_BUTTON_DPAD_UP,
-	"street_rock_kick": JOY_BUTTON_B,
-	"jump": JOY_BUTTON_Y,
-	"crouch": JOY_BUTTON_LEFT_STICK,
-	"lamp_toggle": JOY_BUTTON_LEFT_SHOULDER,
-	"radio_toggle": JOY_BUTTON_RIGHT_SHOULDER,
-	"teletype_read": JOY_BUTTON_DPAD_DOWN,
-	"companion_type": JOY_BUTTON_A,
-	"companion_cancel": JOY_BUTTON_B,
-	"activity_adjust_left": JOY_BUTTON_DPAD_LEFT,
-	"activity_adjust_right": JOY_BUTTON_DPAD_RIGHT,
-	"activity_commit": JOY_BUTTON_A,
-	"pause_services": JOY_BUTTON_START,
-	"case_turn": JOY_BUTTON_Y,
-	"inspect_care": JOY_BUTTON_RIGHT_STICK,
-	"pocket_ledger": JOY_BUTTON_BACK,
-}
-
-const JOYPAD_AXES := {
-	"move_left": [JOY_AXIS_LEFT_X, -1.0],
-	"move_right": [JOY_AXIS_LEFT_X, 1.0],
-	"move_forward": [JOY_AXIS_LEFT_Y, -1.0],
-	"move_back": [JOY_AXIS_LEFT_Y, 1.0],
-	"look_left": [JOY_AXIS_RIGHT_X, -1.0],
-	"look_right": [JOY_AXIS_RIGHT_X, 1.0],
-	"look_up": [JOY_AXIS_RIGHT_Y, -1.0],
-	"look_down": [JOY_AXIS_RIGHT_Y, 1.0],
-	"run": [JOY_AXIS_TRIGGER_LEFT, 1.0],
-}
-
-const JOYPAD_EXTRA_BUTTONS := {
-	"lamp_toggle": [JOY_BUTTON_X],
-	"ui_cancel": [JOY_BUTTON_B],
-}
-
-## Maintenance panels consume meanings, never device keycodes. Keep commit
-## separate from `interact`: PlayerController polls interact before call_locked
-## can protect the newly opened panel, so sharing it can double-fire one press.
-const ACTIVITY_KEY_ACTIONS := {
-	"activity_adjust_left": [KEY_A, KEY_LEFT],
-	"activity_adjust_right": [KEY_D, KEY_RIGHT],
-	"activity_commit": [KEY_E, KEY_SPACE],
-}
+## Which input layer is on top, and whose a press is (step M2).
+var input_context: InputContext
 
 const SETTINGS_PATH := "user://orison_settings.cfg"
 const BuildingSelector := preload("res://scripts/building/building_root_selector.gd")
@@ -142,53 +90,49 @@ static func developer_overlays_enabled() -> bool:
 	return OS.get_environment("ORISON_DEVELOPER_OVERLAYS") == "1"
 
 
+## The developer switch for developer keys (F screenshot, H hide the device;
+## Lily's ruling input_capture_keys_20261129): a debug launch or the overlay
+## environment, the same gate as the F8 inspection camera.
+func developer_keys_enabled() -> bool:
+	return launch_mode == LaunchMode.DEBUG or developer_overlays_enabled()
+
+
 func _ready() -> void:
 	_load_settings()
 	apply_user_settings()
-	for action in ACTIONS:
-		if not InputMap.has_action(action):
-			InputMap.add_action(action)
-		var key_event := InputEventKey.new()
-		key_event.physical_keycode = ACTIONS[action]
-		_ensure_action_event(action, key_event)
-	for action in JOYPAD_ACTIONS:
-		if not InputMap.has_action(action):
-			InputMap.add_action(action)
-		var button_event := InputEventJoypadButton.new()
-		button_event.button_index = JOYPAD_ACTIONS[action]
-		_ensure_action_event(action, button_event)
-	for action in ACTIVITY_KEY_ACTIONS:
-		if not InputMap.has_action(action):
-			InputMap.add_action(action)
-		for keycode in ACTIVITY_KEY_ACTIONS[action]:
-			var key_event := InputEventKey.new()
-			key_event.physical_keycode = keycode
-			_ensure_action_event(action, key_event)
-	for action in JOYPAD_AXES:
-		if not InputMap.has_action(action):
-			InputMap.add_action(action)
-		var axis_event := InputEventJoypadMotion.new()
-		axis_event.axis = JOYPAD_AXES[action][0]
-		axis_event.axis_value = JOYPAD_AXES[action][1]
-		_ensure_action_event(action, axis_event)
-	for action in JOYPAD_EXTRA_BUTTONS:
-		if not InputMap.has_action(action):
-			InputMap.add_action(action)
-		for button in JOYPAD_EXTRA_BUTTONS[action]:
-			var button_event := InputEventJoypadButton.new()
-			button_event.button_index = button
-			_ensure_action_event(action, button_event)
+	for entry: Dictionary in InputActions.ACTIONS:
+		for family: String in InputActions.FAMILIES:
+			if family in entry.get("fixed", []):
+				continue
+			for binding: String in entry.get(family, []):
+				_ensure_binding(entry.id, binding)
+	for action: String in ENGINE_UI_EXTRAS:
+		for binding: String in ENGINE_UI_EXTRAS[action]:
+			_ensure_binding(action, binding)
 	_apply_saved_bindings()
+	input_context = InputContext.new()
+	input_context.name = "InputContext"
+	add_child(input_context)
 
 
 ## The player's remapped controls (design/INPUT_SYSTEM_2026-11-29.md). Only a
-## saved override touches InputMap; with no file the tables above stand.
+## saved override touches InputMap; with no file the registry defaults stand.
 func _apply_saved_bindings() -> void:
-	var bindings := preload("res://scripts/input/input_bindings.gd").new()
+	var bindings := InputBindings.new()
 	if bindings.load_file() and not bindings.overrides.is_empty():
 		bindings.apply_to_input_map()
 	for warning: String in bindings.warnings:
 		push_warning("controls: " + warning)
+
+
+func _ensure_binding(action: String, binding: String) -> void:
+	var event := InputBindings.binding_to_event(binding)
+	if event == null:
+		push_error("controls: registry default %s for %s names no event" % [binding, action])
+		return
+	if not InputMap.has_action(action):
+		InputMap.add_action(action)
+	_ensure_action_event(action, event)
 
 
 func _ensure_action_event(action: StringName, event: InputEvent) -> void:

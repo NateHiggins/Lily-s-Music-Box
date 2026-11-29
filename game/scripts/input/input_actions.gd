@@ -4,9 +4,9 @@ extends RefCounted
 ## Every row names an InputMap action, the words the controls screen prints
 ## for it, the context layer that owns it and its default bindings per device
 ## family ("kbm" keyboard and mouse, "pad" controller), written as binding
-## strings (see input_bindings.gd). Defaults here equal what GameBoot and the
-## plate camera register today; InputBindingsTest holds the two equal until
-## GameBoot reads this table itself (migration step M2).
+## strings (see input_bindings.gd). GameBoot registers these defaults itself
+## (migration step M2); InputBindingsTest holds them equal to the bindings the
+## game shipped before M2, so moving the table changed nothing a player presses.
 ##
 ## `fixed` names the families whose handler still reads a literal key or
 ## button instead of the action (section 3.4). They are drawn, so the player
@@ -14,7 +14,7 @@ extends RefCounted
 ## to InputMap and cannot be changed until their migration step lands.
 ## `dev` rows are developer keys: never shown, never saved.
 
-const REVISION := 1
+const REVISION := 5
 
 const KBM := "kbm"
 const PAD := "pad"
@@ -70,7 +70,7 @@ const ACTIONS := [
 	{"id": "jump", "label": "Jump / look closely", "layer": "world",
 		"kbm": ["key:Space"], "pad": ["pad:y"]},
 	{"id": "interact", "label": "Grab, use, let go", "layer": "world",
-		"kbm": ["mouse:left"], "pad": ["pad:a"], "fixed": ["kbm"]},
+		"kbm": ["mouse:left"], "pad": ["pad:a"]},
 	{"id": "door_key", "label": "Use a key", "layer": "world",
 		"kbm": ["key:K"], "pad": ["pad:dpad_up"]},
 	{"id": "teletype_read", "label": "Raise the paper", "layer": "world",
@@ -93,8 +93,10 @@ const ACTIONS := [
 		"kbm": ["key:QuoteLeft"], "pad": []},
 	{"id": "pause_services", "label": "Pause", "layer": "world",
 		"kbm": ["key:Escape"], "pad": ["pad:start"]},
-	# Physical switches in the hand: live in every layer but typing.
-	{"id": "lamp_toggle", "label": "Carried lamp", "layer": "switch",
+	# Physical switches in the hand: live in every layer but typing. Awake the
+	# carried lamp is always on; its switch answers only in a dream, where the
+	# flashlight is the one continuous decision (lamp_always_on_dreams_20261129).
+	{"id": "lamp_toggle", "label": "Flashlight (in dreams)", "layer": "switch",
 		"kbm": ["key:L"], "pad": ["pad:left_shoulder", "pad:x"]},
 	{"id": "radio_toggle", "label": "Carried radio", "layer": "switch",
 		"kbm": ["key:R"], "pad": ["pad:right_shoulder"]},
@@ -109,28 +111,43 @@ const ACTIONS := [
 		"kbm": ["key:Minus"], "pad": []},
 	{"id": "teletype_service", "label": "Service set function", "layer": "reading",
 		"kbm": ["key:Y"], "pad": []},
+	# A at the console starts typing; the press is the typing layer's, never
+	# also the world's (InputContext.fresh, step M2), so it shadows interact.
 	{"id": "companion_type", "label": "Type to the companion", "layer": "reading",
-		"kbm": ["key:Enter"], "pad": ["pad:a"]},
-	# Direct manipulation of a latched part. Literal in the handlers until M1.
+		"kbm": ["key:Enter"], "pad": ["pad:a"], "shadows": ["interact"]},
+	# Direct manipulation of a latched part (design section 7.1). Named actions
+	# since M1; controller defaults since M3. A layer above shadows what the same
+	# button means beneath it while a part is held.
 	{"id": "grab_depth_in", "label": "Push the part away", "layer": "grabbed",
-		"kbm": ["mouse:wheel_up"], "pad": [], "fixed": ["kbm", "pad"],
-		"shadows": ["inspect_zoom_in"]},
+		"kbm": ["mouse:wheel_up"], "pad": ["pad:dpad_up"],
+		"shadows": ["inspect_zoom_in", "door_key"]},
 	{"id": "grab_depth_out", "label": "Draw the part near", "layer": "grabbed",
-		"kbm": ["mouse:wheel_down"], "pad": [], "fixed": ["kbm", "pad"],
-		"shadows": ["inspect_zoom_out"]},
+		"kbm": ["mouse:wheel_down"], "pad": ["pad:dpad_down"],
+		"shadows": ["inspect_zoom_out", "teletype_read"]},
 	{"id": "grab_turn_hold", "label": "Turn the part (hold)", "layer": "grabbed",
-		"kbm": ["mouse:right"], "pad": [], "fixed": ["kbm", "pad"]},
+		"kbm": ["mouse:right"], "pad": ["pad_axis:trigger_left+"],
+		"shadows": ["run", "inspect_zoom_out"]},
 	{"id": "grab_axis_x", "label": "Lock to the part's width", "layer": "grabbed",
-		"kbm": ["key:X"], "pad": [], "fixed": ["kbm", "pad"]},
+		"kbm": ["key:X"], "pad": []},
 	{"id": "grab_axis_y", "label": "Lock to the part's height", "layer": "grabbed",
-		"kbm": ["key:Y"], "pad": [], "fixed": ["kbm", "pad"]},
+		"kbm": ["key:Y"], "pad": []},
 	{"id": "grab_axis_z", "label": "Lock to the part's depth", "layer": "grabbed",
-		"kbm": ["key:Z"], "pad": [], "fixed": ["kbm", "pad"]},
-	# The free-cursor close look. Literal in the handlers until M1.
+		"kbm": ["key:Z"], "pad": []},
+	{"id": "grab_axis_next", "label": "Next lock (none, width, height, depth)", "layer": "grabbed",
+		"kbm": [], "pad": ["pad:dpad_right"]},
+	{"id": "grab_axis_previous", "label": "Previous lock", "layer": "grabbed",
+		"kbm": [], "pad": ["pad:dpad_left"]},
+	{"id": "grab_release", "label": "Let go of the part", "layer": "grabbed",
+		"kbm": [], "pad": ["pad:b"],
+		"shadows": ["street_rock_kick", "inspect_leave"]},
+	# The free-cursor close look. Named actions since M1; controller since M3.
+	# The right stick (the look actions) moves its cursor.
 	{"id": "inspect_zoom_in", "label": "Look nearer", "layer": "inspecting",
-		"kbm": ["mouse:wheel_up"], "pad": [], "fixed": ["kbm", "pad"]},
+		"kbm": ["mouse:wheel_up"], "pad": ["pad_axis:trigger_right+"]},
 	{"id": "inspect_zoom_out", "label": "Look wider", "layer": "inspecting",
-		"kbm": ["mouse:wheel_down"], "pad": [], "fixed": ["kbm", "pad"]},
+		"kbm": ["mouse:wheel_down"], "pad": ["pad_axis:trigger_left+"]},
+	{"id": "inspect_leave", "label": "Stop looking closely", "layer": "inspecting",
+		"kbm": [], "pad": ["pad:b"]},
 	# Modal panels: activities, the notebook, the case.
 	{"id": "activity_adjust_left", "label": "Adjust left", "layer": "panel",
 		"kbm": ["key:A", "key:Left"], "pad": ["pad:dpad_left"]},
@@ -151,7 +168,7 @@ const ACTIONS := [
 	{"id": "noclip", "label": "Noclip", "layer": "dev",
 		"kbm": ["key:V"], "pad": [], "dev": true},
 	# Lily, input_capture_keys_20261129: developer tools, hidden from the
-	# controls screen. Their handler still answers in every run until M2 gates it.
+	# controls screen, and live only with the developer switch (M2).
 	{"id": "shot_capture", "label": "Screenshot", "layer": "dev",
 		"kbm": ["key:F"], "pad": [], "dev": true},
 	{"id": "capture_device_toggle", "label": "Hide the device", "layer": "dev",
@@ -162,10 +179,9 @@ const ACTIONS := [
 ## shows them but does not refuse to save over them; each closes with a
 ## migration step. Keys are sorted action pairs joined by "|" plus the binding.
 const KNOWN_DEFAULT_CONFLICTS := {
-	"case_turn|radio_toggle@key:R": "C1: the case's literal R also reaches the polled radio (M2)",
+	"case_turn|radio_toggle@key:R": "C1: the case's literal R also reaches the polled radio (closes with the radio's own interface)",
 	"grab_axis_x|plate_camera_lower@key:X": "C3: axis lock X and lowering the camera (M1)",
 	"grab_axis_y|teletype_service@key:Y": "C4: axis lock Y and the service set function (M1)",
-	"companion_type|interact@pad:a": "C6: A starts typing and is also the polled interact (M2)",
 }
 
 
