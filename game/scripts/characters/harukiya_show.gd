@@ -10,6 +10,10 @@ const RETRY_SECONDS := 15.0
 const APPROACH_TIMEOUT := 25.0
 const AUDIENCE_DWELL := 1.25
 
+## Emitted when a set is over and the trio are home, or when a set could not
+## prepare or start, so a caller waiting on it never hangs.
+signal show_finished
+
 enum Phase { IDLE, ARRIVING, SET, RETURNING }
 var phase := Phase.IDLE
 var cast_owner: Node3D
@@ -26,6 +30,7 @@ var _wait := 0.0
 var _audience_seconds := 0.0
 var _walking_seconds := 0.0
 var _listen_wait := 0.0
+var _finale := false
 
 
 func _physics_process(delta: float) -> void:
@@ -41,7 +46,7 @@ func _physics_process(delta: float) -> void:
 			if not day.is_empty() and day != _played_day and _audience_seconds >= AUDIENCE_DWELL:
 				_begin(day)
 		return
-	if phase != Phase.RETURNING and _evening() != _held_day:
+	if phase != Phase.RETURNING and not _finale and _evening() != _held_day:
 		if phase == Phase.SET:
 			_session.stop()
 		else:
@@ -63,6 +68,23 @@ func _physics_process(delta: float) -> void:
 
 func busy() -> bool:
 	return phase != Phase.IDLE
+
+
+## The ending night: play the set now, past the evening's own gates (day,
+## hour, the bass in hand, nobody speaking, the audience's dwell). The cast's
+## `finale` flag must already be set so all three are present. False when a
+## set is already running; otherwise show_finished always follows.
+func begin_finale() -> bool:
+	if phase != Phase.IDLE:
+		return false
+	_finale = true
+	cast_owner.refresh_presence()
+	var clock: RefCounted = cast_owner.world.campaign_clock
+	var day := "finale"
+	if clock != null:
+		day = str(clock.datetime_string()).get_slice("T", 0)
+	_begin(day)
+	return true
 
 
 func _evening() -> String:
@@ -163,6 +185,8 @@ func _release_motor() -> void:
 
 
 func _reset() -> void:
+	var ran := phase != Phase.IDLE or _finale
+	_finale = false
 	_release_motor()
 	if is_instance_valid(_session):
 		_session.reset()
@@ -174,6 +198,8 @@ func _reset() -> void:
 	_queue.clear()
 	_returns.clear()
 	_home.clear()
+	if ran:
+		show_finished.emit()
 
 
 func shutdown() -> void:
