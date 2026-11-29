@@ -4,9 +4,9 @@ extends RefCounted
 ## Every row names an InputMap action, the words the controls screen prints
 ## for it, the context layer that owns it and its default bindings per device
 ## family ("kbm" keyboard and mouse, "pad" controller), written as binding
-## strings (see input_bindings.gd). Defaults here equal what GameBoot and the
-## plate camera register today; InputBindingsTest holds the two equal until
-## GameBoot reads this table itself (migration step M2).
+## strings (see input_bindings.gd). GameBoot registers these defaults itself
+## (migration step M2); InputBindingsTest holds them equal to the bindings the
+## game shipped before M2, so moving the table changed nothing a player presses.
 ##
 ## `fixed` names the families whose handler still reads a literal key or
 ## button instead of the action (section 3.4). They are drawn, so the player
@@ -14,7 +14,7 @@ extends RefCounted
 ## to InputMap and cannot be changed until their migration step lands.
 ## `dev` rows are developer keys: never shown, never saved.
 
-const REVISION := 2
+const REVISION := 3
 
 const KBM := "kbm"
 const PAD := "pad"
@@ -109,8 +109,10 @@ const ACTIONS := [
 		"kbm": ["key:Minus"], "pad": []},
 	{"id": "teletype_service", "label": "Service set function", "layer": "reading",
 		"kbm": ["key:Y"], "pad": []},
+	# A at the console starts typing; the press is the typing layer's, never
+	# also the world's (InputContext.fresh, step M2), so it shadows interact.
 	{"id": "companion_type", "label": "Type to the companion", "layer": "reading",
-		"kbm": ["key:Enter"], "pad": ["pad:a"]},
+		"kbm": ["key:Enter"], "pad": ["pad:a"], "shadows": ["interact"]},
 	# Direct manipulation of a latched part. Named actions since M1; their
 	# controller defaults arrive with M3.
 	{"id": "grab_depth_in", "label": "Push the part away", "layer": "grabbed",
@@ -152,7 +154,7 @@ const ACTIONS := [
 	{"id": "noclip", "label": "Noclip", "layer": "dev",
 		"kbm": ["key:V"], "pad": [], "dev": true},
 	# Lily, input_capture_keys_20261129: developer tools, hidden from the
-	# controls screen. Their handler still answers in every run until M2 gates it.
+	# controls screen, and live only with the developer switch (M2).
 	{"id": "shot_capture", "label": "Screenshot", "layer": "dev",
 		"kbm": ["key:F"], "pad": [], "dev": true},
 	{"id": "capture_device_toggle", "label": "Hide the device", "layer": "dev",
@@ -163,10 +165,9 @@ const ACTIONS := [
 ## shows them but does not refuse to save over them; each closes with a
 ## migration step. Keys are sorted action pairs joined by "|" plus the binding.
 const KNOWN_DEFAULT_CONFLICTS := {
-	"case_turn|radio_toggle@key:R": "C1: the case's literal R also reaches the polled radio (M2)",
+	"case_turn|radio_toggle@key:R": "C1: the case's literal R also reaches the polled radio (closes with the radio's own interface)",
 	"grab_axis_x|plate_camera_lower@key:X": "C3: axis lock X and lowering the camera (M1)",
 	"grab_axis_y|teletype_service@key:Y": "C4: axis lock Y and the service set function (M1)",
-	"companion_type|interact@pad:a": "C6: A starts typing and is also the polled interact (M2)",
 }
 
 

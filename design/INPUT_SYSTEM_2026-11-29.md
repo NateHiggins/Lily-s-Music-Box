@@ -421,7 +421,7 @@ events through `Input.parse_input_event`, not direct calls (the interaction test
 |---|---|---|
 | M0 (this PR) | Registry, remap store, remap menu, title button. Bindings of already-named actions become remappable. No handler changes. | `game/scripts/input/*`, `game_boot.gd` (apply after register), `title_screen.gd` |
 | M1 (built, section 13) | `interact` gets `mouse:left` in `InputMap`; the four HARD left-click paths in `player_controller.gd` read the action. Wheel and right button become `grab_*` and `inspect_zoom_*`. X Y Z become `grab_axis_*`. | `player_controller.gd`, `constrained_grab.gd` |
-| M2 | `InputContext` layers; panels push and pop. The three hand-written retire-press fixes (C6) go. F and H only with the developer switch. | `game_boot.gd`, the panels in 2.5, `companion_session.gd`, `pause_services.gd` |
+| M2 (built, section 14) | `InputContext` layers; panels push and pop. The three hand-written retire-press fixes (C6) go. F and H only with the developer switch. | `game_boot.gd`, the panels in 2.5, `companion_session.gd`, `pause_services.gd` |
 | M3 | Controller close-look cursor and the grab additions from 7.1. | `player_controller.gd`, `constrained_grab.gd` |
 | M4 | Panel keys: Escape checks to `ui_cancel`; case turn, dialogue choices, songbook, bookshelf, darts, phone and arcade to named actions with pad defaults. | the files in 3.4 |
 | M5 | Teletype controller typing: the teletype's keys as a picker (ruling **input_pad_typing_20261129**). | `companion_session.gd`, `companion_mechanism.gd` |
@@ -477,3 +477,58 @@ The inventory in section 2 still describes `f40591b9d`. Step M1 changes these ro
   reading owner. A real free stock part is exercised by the existing benches with the default
   bindings (`grab_transform_stock_programme.gd`, whose axis keys now carry a physical keycode as a
   real keyboard's do).
+
+## 14. Migration step M2 as built
+
+- **One registry.** GameBoot's six binding tables are gone. `GameBoot._ready` registers every
+  default each registry row names for a family that is not `fixed`, then applies the player's saved
+  overrides as before. The one non-registry binding, controller B on the engine's `ui_cancel`, is
+  `GameBoot.ENGINE_UI_EXTRAS`. `InputBindingsTest` keeps the six tables as they stood at `586138a18`,
+  frozen in the test, and holds InputMap to them, so moving the list changed nothing a player
+  presses. `resident_keys_test.gd` reads the registry instead of the old tables.
+- **`InputContext`** (`game/scripts/input/input_context.gd`, owned by GameBoot as
+  `GameBoot.input_context`) names the layer on top. It reads the layers from the state that already
+  owns them, so no flag can drift from its layer:
+
+  | Layer | Read from |
+  |---|---|
+  | `menu` | a holder (the pause sheet holds it while open) or a paused tree |
+  | `typing` | the player's text lease |
+  | `panel` | the player's protected lock, which every modal reader, activity, call and seat already sets |
+  | `inspecting` | the close look |
+  | `grabbed` | a latched part (`PlayerController.holding_part`) |
+  | `reading` | the carried device's raised paper |
+  | `world` | always |
+
+  The panels therefore declare their layer through the lock they already take; none needed a
+  second call. `hold` and `release` are there for any owner without such a flag. `live_layers`
+  follows the table in section 6, and the test holds every answer it saw to one of the registry's
+  `STACKS`.
+- **A press belongs to the layer it went down in.** The context records the top layer after every
+  node's `_process`, which is the layer the next frame's presses arrive in. `fresh(action)` is a just
+  pressed action whose layer has not changed since. When an editor or a menu takes a press and
+  closes on it, the top layer changed under the press, and the world's poll refuses it. That rule
+  replaces the hand-written fixes of C6: `PlayerController.retire_interact_press`, its call in
+  `companion_session.gd` and its call in `pause_services.gd` are gone. The companion editor still
+  releases the held action, so a held A does not wind a clock behind the console.
+- M1's rule for a mouse-borne `interact` stays as the player's own (`_pointer_press_frame`): one
+  device, one path. It is not a C6 fix.
+- The carried lamp and radio poll `pressed(action, "switch")`, which is the old "not while typing"
+  test written as a layer, plus press ownership.
+- **C6 closes.** `companion_type` declares that it shadows `interact`; the registry no longer lists
+  their shared A as a known conflict. Registry revision 3.
+- **F and H** answer only with the developer switch, `GameBoot.developer_keys_enabled()`: a debug
+  launch or `ORISON_DEVELOPER_OVERLAYS=1`, the F8 inspection camera's gate (ruling
+  **input_capture_keys_20261129**). `ShotCapture.capture()` stays callable by tools.
+- What M2 does not do: the gates in the player's poll (`call_locked`, `seated_interaction`,
+  `inspecting()`) are unchanged, and the panels' own Escape and literal keys wait for M4. C1 and C2
+  close with the radio's own interface.
+- **Test.** `InputBindingsTest` gains the contract `m2_input_context`. Real events go through
+  `Input.parse_input_event` into a production `PlayerController` in front of a cabinet leaf:
+  - controller A grabs the leaf and lets go;
+  - A that submits a stand-in editor, closing its lease in `_input` as the companion's does, does
+    not also grab the leaf, and the next A does;
+  - L does nothing while typing, and works beneath a panel and in the world;
+  - A on the open pause sheet closes it and does not grab;
+  - F and H do nothing in a player's run and answer in a debug launch.
+

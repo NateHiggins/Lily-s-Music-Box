@@ -23,9 +23,72 @@ class RecordingGrab extends "res://scripts/player/constrained_grab.gd":
 		pass
 
 ## A close-look owner that reports a reading view, so the zoom branch is live.
+## A stand-in for the companion's editor: it holds the player's text lease and
+## lets go of it on the Interact press that submits it, before the player's
+## poll, as companion_session.gd does with controller A.
+class ClosingEditor extends Node:
+	var player: Node
+	var closed_on_press := 0
+	func _input(event: InputEvent) -> void:
+		if event.is_action_pressed("interact") and player.get("text_input_owner") == self:
+			player.call("release_text_input", self)
+			closed_on_press += 1
+
+
+## ShotCapture with its two developer actions recorded instead of performed.
+class RecordingShot extends ShotCapture:
+	var shots := 0
+	var hides := 0
+	func capture() -> void:
+		shots += 1
+	func toggle_device_visibility() -> void:
+		hides += 1
+
+
 class ReadingOwner extends Node3D:
 	func reading_view_active() -> bool:
 		return true
+
+## The bindings GameBoot's own tables registered before M2 (at 586138a18),
+## frozen here so the registry view can be held to them.
+const PRE_M2_KEYS := {
+	"move_forward": KEY_W, "move_back": KEY_S, "move_left": KEY_A, "move_right": KEY_D,
+	"run": KEY_SHIFT, "crouch": KEY_C, "jump": KEY_SPACE,
+	"shot_capture": KEY_F, "capture_device_toggle": KEY_H, "door_key": KEY_K,
+	"street_rock_kick": KEY_G, "lamp_toggle": KEY_L, "radio_toggle": KEY_R,
+	"music_player": KEY_M, "pause_services": KEY_ESCAPE,
+	"noclip": KEY_V, "debug_panel": KEY_F1, "intro": KEY_F2, "release_mouse": KEY_QUOTELEFT,
+	"teletype_read": KEY_E, "teletype_next": KEY_BRACKETRIGHT, "teletype_previous": KEY_BRACKETLEFT,
+	"companion_type": KEY_ENTER, "teletype_closer": KEY_EQUAL, "teletype_farther": KEY_MINUS,
+	"teletype_service": KEY_Y, "inspect_care": KEY_I, "pocket_ledger": KEY_P, "carried_case": KEY_TAB,
+	"grab_axis_x": KEY_X, "grab_axis_y": KEY_Y, "grab_axis_z": KEY_Z,
+}
+const PRE_M2_MOUSE := {
+	"interact": [MOUSE_BUTTON_LEFT],
+	"grab_depth_in": [MOUSE_BUTTON_WHEEL_UP], "grab_depth_out": [MOUSE_BUTTON_WHEEL_DOWN],
+	"grab_turn_hold": [MOUSE_BUTTON_RIGHT],
+	"inspect_zoom_in": [MOUSE_BUTTON_WHEEL_UP], "inspect_zoom_out": [MOUSE_BUTTON_WHEEL_DOWN],
+}
+const PRE_M2_PAD := {
+	"interact": JOY_BUTTON_A, "door_key": JOY_BUTTON_DPAD_UP, "street_rock_kick": JOY_BUTTON_B,
+	"jump": JOY_BUTTON_Y, "crouch": JOY_BUTTON_LEFT_STICK, "lamp_toggle": JOY_BUTTON_LEFT_SHOULDER,
+	"radio_toggle": JOY_BUTTON_RIGHT_SHOULDER, "teletype_read": JOY_BUTTON_DPAD_DOWN,
+	"companion_type": JOY_BUTTON_A, "companion_cancel": JOY_BUTTON_B,
+	"activity_adjust_left": JOY_BUTTON_DPAD_LEFT, "activity_adjust_right": JOY_BUTTON_DPAD_RIGHT,
+	"activity_commit": JOY_BUTTON_A, "pause_services": JOY_BUTTON_START, "case_turn": JOY_BUTTON_Y,
+	"inspect_care": JOY_BUTTON_RIGHT_STICK, "pocket_ledger": JOY_BUTTON_BACK,
+}
+const PRE_M2_AXES := {
+	"move_left": [JOY_AXIS_LEFT_X, -1.0], "move_right": [JOY_AXIS_LEFT_X, 1.0],
+	"move_forward": [JOY_AXIS_LEFT_Y, -1.0], "move_back": [JOY_AXIS_LEFT_Y, 1.0],
+	"look_left": [JOY_AXIS_RIGHT_X, -1.0], "look_right": [JOY_AXIS_RIGHT_X, 1.0],
+	"look_up": [JOY_AXIS_RIGHT_Y, -1.0], "look_down": [JOY_AXIS_RIGHT_Y, 1.0],
+	"run": [JOY_AXIS_TRIGGER_LEFT, 1.0],
+}
+const PRE_M2_ACTIVITY_KEYS := {
+	"activity_adjust_left": [KEY_A, KEY_LEFT], "activity_adjust_right": [KEY_D, KEY_RIGHT],
+	"activity_commit": [KEY_E, KEY_SPACE],
+}
 
 var checks: Array[Dictionary] = []
 var failures: Array[String] = []
@@ -60,6 +123,7 @@ func run() -> void:
 	await _store_round_trip()
 	_refusals()
 	await _m1_handlers()
+	await _m2_context()
 	await _screen()
 	_restore()
 	_write_receipt()
@@ -71,38 +135,44 @@ func run() -> void:
 func _registry_matches_boot() -> void:
 	var c := "registry_matches_boot_tables"
 	var mismatches: Array[String] = []
+	# Since M2 GameBoot registers the registry itself. What it must still equal
+	# is the set of bindings the game shipped with before: those tables, frozen.
 	var tables := [
-		[GameBoot.ACTIONS, Actions.KBM, "key"],
-		[GameBoot.JOYPAD_ACTIONS, Actions.PAD, "pad"],
+		[PRE_M2_KEYS, Actions.KBM, "key"],
+		[PRE_M2_PAD, Actions.PAD, "pad"],
 		[PlateCamera.KEYS, Actions.KBM, "key"],
 	]
 	for table: Array in tables:
 		for action: String in table[0]:
 			var binding := _code_binding(table[2], table[0][action])
-			if not binding in Actions.defaults(action, table[1]):
+			if not binding in Actions.defaults(action, table[1]) or not _boot_registers(action, binding):
 				mismatches.append("%s %s" % [action, binding])
-	for action: String in GameBoot.MOUSE_ACTIONS:
-		for button: int in GameBoot.MOUSE_ACTIONS[action]:
-			if not _code_binding("mouse", button) in Actions.defaults(action, Actions.KBM):
+	for action: String in PRE_M2_MOUSE:
+		for button: int in PRE_M2_MOUSE[action]:
+			var binding := _code_binding("mouse", button)
+			if not binding in Actions.defaults(action, Actions.KBM) or not _boot_registers(action, binding):
 				mismatches.append("%s mouse %d" % [action, button])
-	for action: String in GameBoot.ACTIVITY_KEY_ACTIONS:
-		for code: int in GameBoot.ACTIVITY_KEY_ACTIONS[action]:
-			if not _code_binding("key", code) in Actions.defaults(action, Actions.KBM):
+	for action: String in PRE_M2_ACTIVITY_KEYS:
+		for code: int in PRE_M2_ACTIVITY_KEYS[action]:
+			var binding := _code_binding("key", code)
+			if not binding in Actions.defaults(action, Actions.KBM) or not _boot_registers(action, binding):
 				mismatches.append("%s key %d" % [action, code])
-	for action: String in GameBoot.JOYPAD_AXES:
-		var pair: Array = GameBoot.JOYPAD_AXES[action]
+	for action: String in PRE_M2_AXES:
+		var pair: Array = PRE_M2_AXES[action]
 		var axis := InputEventJoypadMotion.new()
 		axis.axis = pair[0]
 		axis.axis_value = pair[1]
-		if not Bindings.event_to_binding(axis) in Actions.defaults(action, Actions.PAD):
+		var binding := Bindings.event_to_binding(axis)
+		if not binding in Actions.defaults(action, Actions.PAD) or not _boot_registers(action, binding):
 			mismatches.append("%s axis" % action)
-	for action: String in GameBoot.JOYPAD_EXTRA_BUTTONS:
-		if action.begins_with("ui_"):
-			continue
-		for button: int in GameBoot.JOYPAD_EXTRA_BUTTONS[action]:
-			if not _code_binding("pad", button) in Actions.defaults(action, Actions.PAD):
-				mismatches.append("%s pad %d" % [action, button])
-	check(mismatches.is_empty(), "every GameBoot and plate camera binding is a registry default %s" % [mismatches], c)
+	for button: int in [JOY_BUTTON_X]:
+		var binding := _code_binding("pad", button)
+		if not binding in Actions.defaults("lamp_toggle", Actions.PAD) or not _boot_registers("lamp_toggle", binding):
+			mismatches.append("lamp_toggle pad %d" % button)
+	var back := _pad(JOY_BUTTON_B, true)
+	if not InputMap.event_is_action(back, "ui_cancel"):
+		mismatches.append("ui_cancel pad B")
+	check(mismatches.is_empty(), "every binding shipped before M2 is a registry default and registered %s" % [mismatches], c)
 	# And the other way: each remappable default is something boot registers today.
 	var extra: Array[String] = []
 	for entry: Dictionary in Actions.ACTIONS:
@@ -135,27 +205,9 @@ func _registry_matches_boot() -> void:
 		check(changed.is_empty(), "applying the defaults leaves the boot InputMap unchanged %s" % [changed], c)
 
 
+## Whether InputMap, as GameBoot left it, holds this binding for the action.
 func _boot_registers(action: String, binding: String) -> bool:
-	for code: Variant in [GameBoot.ACTIONS.get(action), PlateCamera.KEYS.get(action)]:
-		if code != null and _code_binding("key", code) == binding:
-			return true
-	for code: int in GameBoot.ACTIVITY_KEY_ACTIONS.get(action, []):
-		if _code_binding("key", code) == binding:
-			return true
-	for button: int in GameBoot.MOUSE_ACTIONS.get(action, []):
-		if _code_binding("mouse", button) == binding:
-			return true
-	if GameBoot.JOYPAD_ACTIONS.has(action) and _code_binding("pad", GameBoot.JOYPAD_ACTIONS[action]) == binding:
-		return true
-	for button: int in GameBoot.JOYPAD_EXTRA_BUTTONS.get(action, []):
-		if _code_binding("pad", button) == binding:
-			return true
-	if GameBoot.JOYPAD_AXES.has(action):
-		var axis := InputEventJoypadMotion.new()
-		axis.axis = GameBoot.JOYPAD_AXES[action][0]
-		axis.axis_value = GameBoot.JOYPAD_AXES[action][1]
-		return Bindings.event_to_binding(axis) == binding
-	return false
+	return _binds(action, binding)
 
 
 func _code_binding(kind: String, code: int) -> String:
@@ -213,7 +265,7 @@ func _default_conflicts() -> void:
 	var known: Array = Actions.KNOWN_DEFAULT_CONFLICTS.keys()
 	known.sort()
 	observations["default_conflicts"] = keys
-	check(keys == known, "the defaults carry exactly the documented conflicts C1 C3 C4 C6", c)
+	check(keys == known, "the defaults carry exactly the documented conflicts C1 C3 C4 (C6 is a declared shadow since M2)", c)
 	check(store.new_conflicts().is_empty(), "no player-made conflict in the defaults", c)
 	check(store.set_slot("lamp_toggle", "kbm", 0, "key:W"), "the lamp can be put on W", c)
 	var made := store.new_conflicts()
@@ -440,6 +492,141 @@ func _m1_handlers() -> void:
 	await _frames(2)
 
 
+# --- M2: the input context ---------------------------------------------------
+
+func _m2_context() -> void:
+	var c := "m2_input_context"
+	var ctx := GameBoot.input_context
+	check(ctx is InputContext and ctx.get_parent() == GameBoot, "GameBoot owns the input context", c)
+	RealityState.persistence_enabled = false
+	var player := PlayerController.new()
+	add_child(player)
+	player.set_physics_process(false)
+	player.position = Vector3(.4, 0, -1.7)
+	player.camera.current = true
+	player.set_beam_mask_enabled(false)
+	player.set_lamp_enabled(false)
+	var door := DoorProp.new()
+	door.door_kind = "cabinet"
+	door.width = .55
+	door.height = .72
+	door.position.y = .74
+	add_child(door)
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	var leaf := door._body.to_global(Vector3(door.width * .5, door.height * .5, 0))
+	player.camera.look_at(leaf)
+	await _frames(2)
+	var stacks: Array[String] = []
+	for stack: Array in Actions.STACKS:
+		stacks.append(",".join(stack))
+	var seen := {}
+	seen["world"] = _live(ctx)
+	check(ctx.top() == InputContext.WORLD and seen.world == "world,switch", "the bound player stands in the world layer", c)
+
+	# Controller A reaches the world: it grabs the leaf, and lets go.
+	await _tap(_pad(JOY_BUTTON_A, true), _pad(JOY_BUTTON_A, false))
+	var pad_grabs: bool = player._grab.active() and player._grab.target.get("part") == door._body
+	seen["grabbed"] = _live(ctx)
+	await _tap(_pad(JOY_BUTTON_A, true), _pad(JOY_BUTTON_A, false))
+	check(pad_grabs and not player._grab.active(), "controller A grabs the leaf in the world and lets go", c)
+
+	# C6, the editor: A submits it and its lease closes before the poll. The
+	# press went down in the typing layer, so the world must not take it.
+	var editor := ClosingEditor.new()
+	editor.player = player
+	add_child(editor)
+	check(player.acquire_text_input(editor), "the stand-in editor takes the text lease", c)
+	await _frames(2)
+	seen["typing"] = _live(ctx)
+	Input.parse_input_event(_key(KEY_L, true))
+	await _frames(2)
+	Input.parse_input_event(_key(KEY_L, false))
+	await _frames(1)
+	check(not player.lamp_is_enabled(), "the lamp switch is not live while typing", c)
+	await _tap(_pad(JOY_BUTTON_A, true), _pad(JOY_BUTTON_A, false))
+	var typed_grab: bool = player._grab.active()
+	observations["editor_press_reaches_world"] = typed_grab
+	check(editor.closed_on_press == 1 and player.text_input_owner == null and not typed_grab,
+			"A that closes the editor does not also grab the leaf behind it", c)
+	await _tap(_pad(JOY_BUTTON_A, true), _pad(JOY_BUTTON_A, false))
+	check(player._grab.active(), "the next A is the world's again", c)
+	await _tap(_pad(JOY_BUTTON_A, true), _pad(JOY_BUTTON_A, false))
+	editor.queue_free()
+
+	# A panel: the hand's switches stay live beneath it.
+	player.call_locked = true
+	await _frames(2)
+	seen["panel"] = _live(ctx)
+	await _tap(_key(KEY_L, true), _key(KEY_L, false))
+	var lamp_in_panel := player.lamp_is_enabled()
+	player.call_locked = false
+	await _tap(_key(KEY_L, true), _key(KEY_L, false))
+	check(lamp_in_panel and not player.lamp_is_enabled(), "the lamp switch is live beneath a panel and in the world", c)
+
+	# C6, the pause sheet: A on its button closes it; the world must not take it.
+	var menu: Node = player.pause_services
+	var opened: bool = menu.call("open")
+	await _frames(2)
+	seen["menu"] = _live(ctx)
+	check(opened and ctx.top() == InputContext.MENU and not ctx.is_live(InputContext.SWITCH),
+			"the open pause sheet is a menu layer with nothing live beneath", c)
+	await _tap(_pad(JOY_BUTTON_A, true), _pad(JOY_BUTTON_A, false))
+	var menu_closed := not bool(menu.get("is_open")) and not get_tree().paused
+	var menu_grab: bool = player._grab.active()
+	observations["pause_press_reaches_world"] = menu_grab
+	check(menu_closed and not menu_grab, "A that closes the pause sheet does not also grab the leaf", c)
+	if menu_grab:
+		await _tap(_pad(JOY_BUTTON_A, true), _pad(JOY_BUTTON_A, false))
+	if bool(menu.get("is_open")):
+		menu.call("close")
+	await _frames(2)
+	check(ctx.top() == InputContext.WORLD, "closing the sheet gives the world back", c)
+
+	observations["live_layers"] = seen
+	var strays: Array[String] = []
+	for state: String in seen:
+		if state != "menu" and not seen[state] in stacks:
+			strays.append("%s=%s" % [state, seen[state]])
+	check(strays.is_empty() and seen.typing == "typing" and seen.panel == "panel,switch"
+			and seen.grabbed == "grabbed,world,switch" and seen.menu == "menu",
+			"each live set is one of the registry's stacks %s" % [strays], c)
+	door.queue_free()
+	player.queue_free()
+	await _frames(2)
+
+	# F and H, developer keys: live only with the developer switch.
+	var shot := RecordingShot.new()
+	add_child(shot)
+	var mode := GameBoot.launch_mode
+	var overlays := GameBoot.developer_overlays_enabled()
+	GameBoot.launch_mode = GameBoot.LaunchMode.CINEMATIC
+	await _tap(_key(KEY_F, true), _key(KEY_F, false))
+	await _tap(_key(KEY_H, true), _key(KEY_H, false))
+	var player_run := [shot.shots, shot.hides]
+	GameBoot.launch_mode = GameBoot.LaunchMode.DEBUG
+	await _tap(_key(KEY_F, true), _key(KEY_F, false))
+	await _tap(_key(KEY_H, true), _key(KEY_H, false))
+	GameBoot.launch_mode = mode
+	observations["developer_keys"] = {"overlays_env": overlays, "player_run": player_run,
+		"debug_run": [shot.shots, shot.hides]}
+	if overlays:
+		check(shot.shots >= 1 and shot.hides >= 1, "F and H answer with the overlay switch on", c)
+	else:
+		check(player_run == [0, 0], "F and H do nothing in a player's run", c)
+	check(shot.shots - player_run[0] == 1 and shot.hides - player_run[1] == 1,
+			"F and H answer in a debug launch", c)
+	shot.queue_free()
+	await _frames(1)
+
+
+func _live(ctx: InputContext) -> String:
+	var names := PackedStringArray()
+	for layer: StringName in ctx.live_layers():
+		names.append(String(layer))
+	return ",".join(names)
+
+
 # --- the screen -------------------------------------------------------------
 
 func _screen() -> void:
@@ -617,14 +804,15 @@ func _write_receipt() -> void:
 	for path: String in ["res://tests/input_bindings_test.gd", "res://scripts/input/input_actions.gd",
 			"res://scripts/input/input_bindings.gd", "res://scripts/ui/controls_remap_panel.gd",
 			"res://scripts/game_boot.gd", "res://scripts/player/player_controller.gd",
-			"res://scripts/player/constrained_grab.gd"]:
+			"res://scripts/player/constrained_grab.gd", "res://scripts/input/input_context.gd",
+			"res://scripts/ui/pause_services.gd", "res://scripts/ui/shot_capture.gd"]:
 		sources[path.replace("res://", "game/")] = FileAccess.get_file_as_string(path).replace("\r\n", "\n").sha256_text()
 	var status := "PASS" if failures.is_empty() else "FAIL"
 	for key: String in contracts:
 		contracts[key]["status"] = "PASS" if int(contracts[key].failures) == 0 else "FAIL"
 	var receipt := {
 		"schema_version": 2, "evidence_kind": "runtime_contract", "selector": "v2", "production_runtime": false,
-		"scope": "Controls registry parity with GameBoot, binding strings, conflict detection, the versioned per-user remap file, apply to InputMap, reset, the controls screen driven by real key and pad events, and migration M1: real clicks, keys, wheel and right-button events through the production PlayerController and ConstrainedGrab routing, with default and remapped bindings (a cabinet leaf for interact; a stand-in free part and reading owner for axis, turn, depth and zoom). Does not exercise a real free stock part, the panels' own keys, the title screen button, a physical controller, or human acceptance.",
+		"scope": "Controls registry parity with GameBoot, binding strings, conflict detection, the versioned per-user remap file, apply to InputMap, reset, the controls screen driven by real key and pad events, and migration M1: real clicks, keys, wheel and right-button events through the production PlayerController and ConstrainedGrab routing, with default and remapped bindings (a cabinet leaf for interact; a stand-in free part and reading owner for axis, turn, depth and zoom), and migration M2: GameBoot registering the registry (held to the frozen pre-M2 tables), the input context's layers and press ownership with real controller A against a stand-in editor and the production pause sheet, the lamp switch by layer, and F/H behind the developer switch. Does not exercise the companion's own editor, a real free stock part, the panels' own keys, the title screen button, a physical controller, or human acceptance.",
 		"execution": {"completed": true, "exit_code": 0 if failures.is_empty() else 1, "timed_out": false,
 			"elapsed_s": (Time.get_ticks_msec() - started) / 1000.0},
 		"source": {"test_path": "game/tests/input_bindings_test.gd",
