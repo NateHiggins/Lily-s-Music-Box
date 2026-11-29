@@ -1246,7 +1246,7 @@ func pace_plan() -> Dictionary:
 
 func _set_pace() -> void:
 	var owner := _pace_owner()
-	if owner == null or owner.held() or owner.stopped():
+	if owner == null or owner.held():
 		return
 	var plan := pace_plan()
 	if plan.is_empty():
