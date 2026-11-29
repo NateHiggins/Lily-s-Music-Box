@@ -8,16 +8,17 @@ extends Node
 ##   "comic"  ink on manila (shaders/comic_world.compute): tone bands with a dim
 ##            night band, halftone shade, ink lines, lettering kept real, the
 ##            real render in Adela's aura, and only the lamp casting shadows
-## A further look (the finale's neon) adds an effect class, a LOOKS entry and
-## a branch in _effect_for() and _set_look(); a look that is named but not
-## built falls back to "comic" with a warning.
+##   "neon"   the finale (rulings finale_performance/finale_staging_20261128):
+##            the render as it is, every light casting, no aura; its owner
+##            (scripts/game/finale_director.gd) brings the stage light and air
+## A look that is named but not built falls back to "comic" with a warning.
 
 const NATIVE_LAYER := 1 << 25
 const DEVICE_NATIVE_LAYER := 1 << 26
 const DEVICE_WORLD_LAYER := 1 << 1
 const COMPUTE := "res://shaders/cel_style.compute"
 const COMIC_COMPUTE := "res://shaders/comic_world.compute"
-const LOOKS := ["stock", "cel", "comic"]
+const LOOKS := ["stock", "cel", "comic", "neon"]
 const ShadowPolicy := preload("res://scripts/rendering/shadow_policy.gd")
 const AdelaPresence := preload("res://scripts/rendering/adela_presence.gd")
 ## Lettering is drawn with Label3D. In the comic look it joins the native
@@ -286,7 +287,7 @@ func _process(_delta: float) -> void:
 	var look := _wanted_look()
 	if look != _look:
 		_set_look(look)
-	if look == "stock" or not is_instance_valid(camera):
+	if look in ["stock", "neon"] or not is_instance_valid(camera):
 		if is_instance_valid(_camera):
 			_detach()
 		if is_instance_valid(_mask) and _mask.render_target_update_mode != SubViewport.UPDATE_DISABLED:
