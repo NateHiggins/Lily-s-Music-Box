@@ -1,4 +1,5 @@
 extends Node3D
+const Momentum := preload("res://scripts/characters/momentum.gd")
 const StandingOccupancy := preload("res://scripts/characters/standing_occupancy.gd")
 ## A resident's walking body in V2 (design/ORISON_RESIDENT_BODIES_2026-10-25.md).
 ## The resident's agenda (timetable bent by motives) selects destinations; this
@@ -55,6 +56,13 @@ var _capsule := CapsuleShape3D.new()
 var _doors: Array[DoorProp] = []
 var _door_passages: Dictionary = {}
 var route_speed := 1.05
+## The body comes round with momentum as she walks: it gathers its turn and
+## settles onto the new heading instead of swinging at one rate.
+var _yaw_velocity := 0.0
+## Walking pace as a share of the route's pace: it builds from a standstill
+## over the first steps and eases off into the last half metre of the route.
+var _stride := 0.0
+var _stride_velocity := 0.0
 var _bar_route
 var _bodega_route
 
@@ -512,6 +520,7 @@ func _route_tick(delta: float) -> void:
 	# On a stair the step is capped at the climbing pace, as the squeeze caps it; route_speed stays the base pace.
 	var pace := _pace_on(graph.get_point_position(current_id), target)
 	if pace < route_speed: next = at + (next-at).limit_length(delta * pace)
+	next = at + (next - at) * _stride_share(flat.length(), delta)
 	var proposed := next - at
 	if not next.is_finite() or absf(proposed.y) > .00001 or proposed.length() > delta*route_speed+.00001:
 		blocked_reason = "invalid walking velocity proposal"
@@ -581,7 +590,25 @@ func _route_tick(delta: float) -> void:
 	actor.set_route_motion(true, edge.y / maxf(Vector2(edge.x, edge.z).length(), .01),
 			Vector2(walked.x, walked.z).length() / delta if delta > 0.0 else route_speed)
 	if walked.length_squared() > .00001:
-		actor.global_rotation.y = lerp_angle(actor.global_rotation.y,atan2(walked.x,walked.z),minf(1,delta*7))
+		var yawed := Momentum.glide_angle(actor.global_rotation.y, atan2(walked.x,walked.z), _yaw_velocity, .16, delta, deg_to_rad(260.0))
+		actor.global_rotation.y = yawed.x
+		_yaw_velocity = yawed.y
+
+## How much of this frame's step she takes. Setting off from a standstill she
+## gathers pace; on the route's last leg she draws up onto her mark. Never
+## below a third, so an arrival always completes.
+func _stride_share(to_waypoint: float, delta: float) -> float:
+	if not bool(actor.get("_walking")):
+		_stride = 0.0
+		_stride_velocity = 0.0
+	var wanted := 1.0
+	if path.size() == 1:
+		wanted = clampf(to_waypoint / .55, .34, 1.0)
+	var paced := Momentum.glide(_stride, wanted, _stride_velocity, .22, delta)
+	_stride = clampf(paced.x, 0.0, 1.0)
+	_stride_velocity = paced.y
+	return maxf(_stride, .34 if path.size() == 1 else .12)
+
 
 ## A velocity proposal never moves the body or bypasses the motor's owners,
 ## support/capsule checks or authored waypoint completion.
@@ -706,7 +733,10 @@ func _face_door(door: DoorProp) -> void:
 	var toward := door.to_global(Vector3(door.width * .75, 0, 0)) - actor.global_position
 	if Vector2(toward.x, toward.z).length_squared() < .001: return
 	var yaw := actor.global_rotation.y + wrapf(atan2(toward.x, toward.z) - actor.global_rotation.y, -PI, PI)
-	actor.create_tween().tween_property(actor, "global_rotation:y", yaw, .3)
+	# A deliberate turn to the leaf: eased in and out, longer for a larger turn.
+	var turn := absf(yaw - actor.global_rotation.y)
+	_yaw_velocity = 0.0
+	actor.create_tween().tween_property(actor, "global_rotation:y", yaw, Momentum.turn_seconds(turn, .3, .5)).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 
 ## Conservative swept-box clearance for people, including the player. This
 ## never excludes the leaf from movement queries or modifies its collision.

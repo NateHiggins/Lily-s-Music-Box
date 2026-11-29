@@ -20,6 +20,10 @@ extends Node
 
 const DATA := "res://data/characters/face_performance.json"
 
+const Momentum := preload("res://scripts/characters/momentum.gd")
+## Seconds: about half a saccade's travel time.
+const EYE_SETTLE := 0.03
+var _eye_velocity := Vector2.ZERO
 var bound := false
 ## Shape name to an array of [MeshInstance3D, blend shape index].
 var targets: Dictionary = {}
@@ -340,7 +344,13 @@ func step(delta: float) -> void:
 		_last_gaze = aim
 	if _capture_eye == null:
 		var limits := Vector2(float(eyes.yaw_degrees), float(eyes.pitch_degrees))
-		_eye = _eye.move_toward(aim.clamp(-limits, limits), rad_to_deg(12.0) * delta)
+		# A saccade is quick but still a movement: it gathers speed and brakes
+		# onto the new mark rather than travelling at one rate.
+		var goal := aim.clamp(-limits, limits)
+		var across := Momentum.glide(_eye.x, goal.x, _eye_velocity.x, EYE_SETTLE, delta, rad_to_deg(12.0))
+		var up_down := Momentum.glide(_eye.y, goal.y, _eye_velocity.y, EYE_SETTLE, delta, rad_to_deg(12.0))
+		_eye = Vector2(across.x, up_down.x)
+		_eye_velocity = Vector2(across.y, up_down.y)
 	var yaw := clampf(_eye.x / float(eyes.yaw_degrees), -1.0, 1.0)
 	var pitch := clampf(_eye.y / float(eyes.pitch_degrees), -1.0, 1.0)
 	if yaw > 0.0:
