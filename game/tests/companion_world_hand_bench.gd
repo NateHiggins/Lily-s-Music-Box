@@ -50,6 +50,9 @@ func _run() -> void:
 	add_child(light)
 	player = PlayerController.new()
 	add_child(player)
+	# This diagnostic works the lamp switch, which awake has no off; it takes the
+	# switch as the dream body does (lamp_always_on_dreams_20261129).
+	player.lamp_switch_live = true
 	player.set_physics_process(false)
 	player.camera.make_current()
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED

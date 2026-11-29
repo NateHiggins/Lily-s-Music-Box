@@ -185,6 +185,12 @@ var seated_on: Node3D
 var _sway_clock := 0.0
 ## The switch's position. The filament lags it; the rules never do.
 var _lamp_on := true
+## Awake, the carried lamp is always on; in a dream the flashlight keeps its
+## switch, the dream's one continuous decision (Bible, the dream; Lily's
+## rulings input_switch_in_panels_20261129 and lamp_always_on_dreams_20261129).
+## The dream turns this on for its own body. While it is off,
+## set_lamp_enabled() refuses to switch the lamp off.
+var lamp_switch_live := false
 var _lamp_phase := 0.0
 var _lamp_phase_total := 0.0
 var _lamp_last_transient := -99.0
@@ -311,8 +317,8 @@ func _ready() -> void:
 	flashlight.shadow_enabled = true
 	# The one shadow caster the comic world keeps (rendering/shadow_policy.gd).
 	flashlight.add_to_group(&"lamp_shadow_caster")
-	# On from the first frame, but no longer welded on: L operates the guarded
-	# physical lever and every input surface reaches set_lamp_enabled().
+	# On from the first frame. Awake it stays on; in a dream L, LB and X work
+	# its switch, and every input surface reaches set_lamp_enabled().
 	flashlight.visible = true
 	# The lamp lights the building, not the isolated object holding it.
 	flashlight.light_cull_mask = 0xFFFFF & ~(1 << 1)
@@ -517,7 +523,7 @@ func _process(_delta: float) -> void:
 	# These are physical switches in the hand, not modal UI. They remain usable
 	# while seated or in a protected conversation. A native text editor owns
 	# letters while typing, including the polled L/R actions.
-	if GameBoot.input_context.pressed(&"lamp_toggle", &"switch"):
+	if lamp_switch_live and GameBoot.input_context.pressed(&"lamp_toggle", &"switch"):
 		toggle_lamp()
 	if GameBoot.input_context.pressed(&"radio_toggle", &"switch") \
 			and carried_device and carried_device.has_method("toggle_radio_power"):
@@ -859,6 +865,10 @@ func _set_crouched(on: bool) -> void:
 ## 160 ms after they turned it off. N3 measured that switching off buys 7.800
 ## seconds; a visual flourish is not allowed to spend any of them.
 func set_lamp_enabled(on: bool) -> void:
+	# Awake there is no off: a saved dark lamp, a lever or a script asking for
+	# darkness all leave it lit (see lamp_switch_live).
+	if not on and not lamp_switch_live:
+		on = true
 	var changed := on != _lamp_on
 	_lamp_on = on
 	if on:

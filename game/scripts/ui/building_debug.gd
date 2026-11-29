@@ -884,7 +884,7 @@ func _build_keys() -> void:
 	var box := _section("KEYS", Color(0.7, 0.7, 0.75))
 	var hint := Label.new()
 	hint.text = "WASD move · Shift run · C crouch · E interact\n" \
-			+ "L / left shoulder: lamp · R / right shoulder: radio\n" \
+			+ "L / left shoulder: flashlight (dreams only) · R / right shoulder: radio\n" \
 			+ "F screenshot · H hide/show device · V noclip · F8 fly camera\n" \
 			+ "F2 intro · F3 distort · F4 chaos\n" \
 			+ "` (backtick) releases or recaptures the mouse in play\n" \

@@ -532,3 +532,30 @@ The inventory in section 2 still describes `f40591b9d`. Step M1 changes these ro
   - A on the open pause sheet closes it and does not grab;
   - F and H do nothing in a player's run and answer in a debug launch.
 
+## 15. The carried lamp, always on awake
+
+Lily's rulings **input_switch_in_panels_20261129** ("change the lamp to always on") and
+**lamp_always_on_dreams_20261129** ("Always on while awake; in dreams the flashlight keeps its switch
+on the same key and buttons (Bible stands)"), work order w6214b29e9de6:
+
+- `PlayerController.lamp_switch_live` is off for a waking body. While it is off, the poll ignores
+  `lamp_toggle` and `set_lamp_enabled(false)` keeps the lamp lit, so no key, button, lever, script or
+  saved dark lamp can put it out. The lamp's light, power, optical and shadow owners are unchanged.
+- The dream maze turns the switch on for its own body, so the Bible's dream decision (light shows the
+  route and gives the Tenant a target; darkness breaks its sight) keeps L, LB and X. Nothing else
+  turns it on except the roof weather preview, a development view that keeps the beam out of frame,
+  and the lamp diagnostics that measure the switch.
+- The service set's lamp knob does not move while awake. The touch HUD loses its LAMP button; touch
+  controls exist only in the waking world. The `lamp_toggle` row is relabelled "Flashlight (in
+  dreams)" and stays remappable. Registry revision 4. Section 5's L, LB and X are free while awake
+  only; a waking action bound there would share them with the dream's switch.
+- The companion's authored line **m_sky_1** names a witness "on the roof with the lamp off", which can
+  no longer happen while awake. Nothing reads that witness today (it has no owner in
+  `companion_witness.gd`), so no live line is lost. The line is Lily's to re-word or retire.
+- `InputBindingsTest` gains the contract `lamp_always_on_awake`, which uses real L, LB and X events:
+  - awake, the lamp stays lit, and `set_lamp_enabled(false)` is refused;
+  - on a dream body the three switch it;
+  - the touch HUD has no lamp button.
+
+  The M2 switch-layer checks now run on a dream body.
+
