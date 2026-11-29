@@ -406,7 +406,7 @@ func _physics_process(delta: float) -> void:
 	for identity: String in routes:
 		var route: Node3D = routes[identity]
 		var at: Vector3 = route.actor.global_position
-		if at.distance_to(last[identity]) > 1.1 * delta + .035:
+		if at.distance_to(last[identity]) > 1.1 * delta * route.OFF_FLOOR_STEP_TICKS + .035: # an unseen off-storey step carries its four ticks
 			_check(false, case_label + " continuous unforced movement " + identity)
 		if not str(route.force_destination).is_empty() or not is_equal_approx(float(route.route_speed), 1.05):
 			_check(false, case_label + " phase selects normal-speed route " + identity)
