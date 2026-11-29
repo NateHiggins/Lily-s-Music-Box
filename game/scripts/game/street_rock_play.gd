@@ -157,6 +157,7 @@ func _can_play() -> bool:
 		and not _player.mouse_released and not _player.protected_input_active() \
 		and not _player.noclip and not is_instance_valid(_player.seated_on) \
 		and not _player.inspecting() and not is_instance_valid(_player.text_input_owner) \
+		and not _player.holding_part() \
 		and (_player.touch_input or _player.pointer_captured())
 
 

@@ -128,6 +128,40 @@ func release_text_input(owner: Node) -> void:
 ## A press that a menu or an editor took is refused by the input context
 ## instead (GameBoot.input_context.fresh; step M2).
 var _pointer_press_frame := -2
+## The frame a held part's gesture (depth, axis, release) took a press, so a
+## world action sharing that controller button does not fire too (step M3).
+var _gesture_press_frame := -2
+## The close-look cursor a controller drives (step M3, design section 7.1).
+## The right stick moves it; the mouse takes it back by moving. It is the
+## player's own, not the OS pointer, so it works headless and on any desktop;
+## the OS pointer is warped to it as well for the eye.
+var _pad_cursor := Vector2.ZERO
+var _pad_cursor_live := false
+## Close-look zoom from the triggers: the last strength each sent (step M3).
+var _pad_zoom := {&"inspect_zoom_in": 0.0, &"inspect_zoom_out": 0.0}
+## Close-look cursor speed at full stick, in screen heights per second.
+const CLOSE_LOOK_CURSOR_RATE := 0.85
+## Close-look zoom at full trigger, in wheel notches per second.
+const CLOSE_LOOK_ZOOM_RATE := 12.0
+
+## Where the close look points: the controller's cursor while it drives,
+## otherwise the mouse.
+func close_look_cursor() -> Vector2:
+	return _pad_cursor if _pad_cursor_live else get_viewport().get_mouse_position()
+
+## True when a held part's gesture owns this event, so an owner of the same
+## binding beneath it (the paper's raise on D-pad down) stands aside.
+func grab_gesture_owns(event: InputEvent) -> bool:
+	if _grab == null or not _grab.active():
+		return false
+	if event.is_action_pressed(&"grab_release"):
+		return true
+	if _grab.target.get("kind", "") != "free":
+		return false
+	for action: StringName in [&"grab_depth_in", &"grab_depth_out"]:
+		if event.is_action_pressed(action):
+			return true
+	return inspecting() and (event.is_action_pressed(&"grab_axis_next") or event.is_action_pressed(&"grab_axis_previous"))
 
 func holding_part() -> bool:
 	return _grab != null and _grab.active()
@@ -412,7 +446,7 @@ func _update_prompt() -> void:
 		if call_locked or mouse_released or (not inspecting() and not touch_input and not pointer_captured()): feedback.state="hidden"
 		# The mark sits on the held part, and the arrow it draws is the hand's own projection.
 		var guide: Dictionary=feedback.get("guide",{}) if feedback.state!="hidden" else {}
-		var mark: Vector2=get_viewport().get_mouse_position() if inspecting() else get_viewport().get_visible_rect().size*.5
+		var mark: Vector2=close_look_cursor() if inspecting() else get_viewport().get_visible_rect().size*.5
 		if _grab.active() and not inspecting() and guide.get("archetype","")!="take" and guide.has("anchor") and get_viewport().get_visible_rect().grow(-48.).has_point(guide.anchor): mark=guide.anchor
 		_target_dot.present(feedback.state,feedback.inspectable,mark,feedback.get("transform_axis",-1),feedback.get("transform_rotating",false),guide)
 		_part_outline.present(guide.get("part"),guide.get("tint",Color(0,0,0,0)))
@@ -512,9 +546,12 @@ func _process(_delta: float) -> void:
 		if stick_look.length_squared() > 0.0:
 			if _grab != null and _grab.active(): _grab.move(stick_look*_delta*450.0)
 			else: apply_look_rate(stick_look, _delta)
+	elif not call_locked and inspecting():
+		_close_look_pad(_delta)
 	# E is the universal physical verb. A seat is deliberately allowed through
 	# call_locked; every other locked panel continues to own its input.
-	if Input.is_action_just_pressed("door_key") and not call_locked:
+	if Input.is_action_just_pressed("door_key") and not call_locked \
+			and Engine.get_process_frames() - _gesture_press_frame > 1:
 		use_key_interaction()
 	elif GameBoot.input_context.fresh(&"interact") \
 			and Engine.get_process_frames() - _pointer_press_frame > 1 \
@@ -554,7 +591,18 @@ func _process(_delta: float) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if _grab!=null and _grab.transform_input(event):
+		if event.is_pressed(): _gesture_press_frame = Engine.get_process_frames()
 		get_viewport().set_input_as_handled();return
+	# B lets go of any held part, so the controller's back-out button is never
+	# a trap (design section 7.1).
+	if event.is_action_pressed(&"grab_release") and _grab!=null and _grab.active():
+		_gesture_press_frame = Engine.get_process_frames()
+		_grab.release(true, true)
+		get_viewport().set_input_as_handled();return
+	if event is InputEventJoypadMotion:
+		for action: StringName in _pad_zoom:
+			if event.is_action(action):
+				_pad_zoom[action] = event.get_action_strength(action)
 	if event.is_action_pressed("jump") and not event.is_echo():
 		if inspecting():
 			_inspection_jump_consumed=true
@@ -567,26 +615,21 @@ func _unhandled_input(event: InputEvent) -> void:
 			return
 	var depth_step := _paired_step(event, &"grab_depth_in", &"grab_depth_out")
 	if depth_step != 0.0 and _grab!=null and _grab.active() and _grab.target.kind=="free":
+		_gesture_press_frame = Engine.get_process_frames()
 		_grab.move_depth(.025*depth_step)
 		get_viewport().set_input_as_handled()
 		return
 	var zoom_step := _paired_step(event, &"inspect_zoom_in", &"inspect_zoom_out")
-	if inspecting() and zoom_step != 0.0 and not _grab.active() and inspect_owner.has_method("reading_view_active") and inspect_owner.reading_view_active():
-		_inspect_manual_zoom=true
-		var pixel:=get_viewport().get_mouse_position()
-		var old_ray:=camera.global_basis.inverse()*camera.project_ray_normal(pixel)
-		camera.fov=clampf(camera.fov+2.*zoom_step,8.,65.)
-		var new_ray:=camera.global_basis.inverse()*camera.project_ray_normal(pixel)
-		# Zoom about the free cursor with a rotation at the same eye position.
-		# The inspected stock and the physical camera anchor never translate.
-		_inspect_anchor.basis=_inspect_anchor.basis*Basis(Quaternion(new_ray,old_ray))
-		camera.global_transform=_inspect_anchor
+	if zoom_step != 0.0 and _zoom_close_look(zoom_step):
 		get_viewport().set_input_as_handled();return
 	if inspecting():
-		if event.is_action_pressed("pause_services") or event.is_action_pressed("release_mouse"):
+		if event.is_action_pressed("pause_services") or event.is_action_pressed("release_mouse") \
+				or event.is_action_pressed(&"inspect_leave"):
 			end_inspection()
 			get_viewport().set_input_as_handled()
 		elif event is InputEventMouseMotion:
+			_pad_cursor_live = false
+			_pad_cursor = (event as InputEventMouseMotion).position
 			if _grab.active(): _grab.move(event.relative)
 			get_viewport().set_input_as_handled()
 		elif _pointer_interact(event):
@@ -641,7 +684,51 @@ func _pointer_interact(event: InputEvent) -> bool:
 
 ## -1 for a press of `toward`, +1 for `away`, scaled by a wheel's factor; 0 for
 ## anything else. A key binding repeats while held.
+## Zooms the reading view by wheel notches about the close-look cursor.
+## False when there is no reading view to zoom or a part is held.
+func _zoom_close_look(step: float) -> bool:
+	if not inspecting() or _grab.active() or not inspect_owner.has_method("reading_view_active") or not inspect_owner.reading_view_active():
+		return false
+	_inspect_manual_zoom=true
+	var pixel:=close_look_cursor()
+	var old_ray:=camera.global_basis.inverse()*camera.project_ray_normal(pixel)
+	camera.fov=clampf(camera.fov+2.*step,8.,65.)
+	var new_ray:=camera.global_basis.inverse()*camera.project_ray_normal(pixel)
+	# Zoom about the free cursor with a rotation at the same eye position.
+	# The inspected stock and the physical camera anchor never translate.
+	_inspect_anchor.basis=_inspect_anchor.basis*Basis(Quaternion(new_ray,old_ray))
+	camera.global_transform=_inspect_anchor
+	return true
+
+## The controller in a close look (design section 7.1): the right stick moves
+## the cursor, or the held part as the mouse does; the triggers zoom.
+func _close_look_pad(delta: float) -> void:
+	var stick := Input.get_vector("look_left", "look_right", "look_up", "look_down", 0.0)
+	if stick.length_squared() > 0.0:
+		if _grab != null and _grab.active():
+			_grab.move(stick*delta*450.0)
+		else:
+			var shaped := resolved_stick_axis(stick,
+					float(GameBoot.settings.get("controller_look_deadzone", 0.18)),
+					float(GameBoot.settings.get("controller_look_curve", 1.65)))
+			if shaped != Vector2.ZERO:
+				var rect := get_viewport().get_visible_rect()
+				var sensitivity := clampf(float(GameBoot.settings.get("controller_look_sensitivity", 1.0)), 0.25, 2.0)
+				# From where the pointer last was: the centre the close look
+				# opened on, or wherever the mouse last moved it.
+				var start := _pad_cursor
+				_pad_cursor = (start + shaped*rect.size.y*CLOSE_LOOK_CURSOR_RATE*sensitivity*delta).clamp(rect.position, rect.end - Vector2.ONE)
+				_pad_cursor_live = true
+				get_viewport().warp_mouse(_pad_cursor)
+	var zoom: float = float(_pad_zoom[&"inspect_zoom_out"]) - float(_pad_zoom[&"inspect_zoom_in"])
+	if absf(zoom) > 0.0:
+		_zoom_close_look(zoom*CLOSE_LOOK_ZOOM_RATE*delta)
+
+
 func _paired_step(event: InputEvent, toward: StringName, away: StringName) -> float:
+	# Trigger zoom is polled by strength in _close_look_pad, not stepped here.
+	if event is InputEventJoypadMotion:
+		return 0.0
 	var factor := 1.0
 	if event is InputEventMouseButton:
 		factor = (event as InputEventMouseButton).factor
@@ -1877,6 +1964,10 @@ func begin_inspection() -> bool:
 	velocity=Vector3.ZERO
 	Input.mouse_mode=Input.MOUSE_MODE_VISIBLE
 	Input.warp_mouse(get_viewport().get_visible_rect().size*.5)
+	_pad_cursor=get_viewport().get_visible_rect().size*.5
+	_pad_cursor_live=false
+	_pad_zoom[&"inspect_zoom_in"]=0.0
+	_pad_zoom[&"inspect_zoom_out"]=0.0
 	if owner.has_method("inspection_started"): owner.call("inspection_started")
 	return true
 

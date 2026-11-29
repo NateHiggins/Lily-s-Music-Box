@@ -42,6 +42,13 @@ func transform_input(event: InputEvent) -> bool:
 		if event.is_action_pressed(AXIS_ACTIONS[axis]):
 			transform_axis=-1 if transform_axis==axis else axis
 			return true
+	# The controller cycles none, X, Y, Z with the D-pad (step M3).
+	if event.is_action_pressed(&"grab_axis_next"):
+		transform_axis=transform_axis+1 if transform_axis<2 else -1
+		return true
+	if event.is_action_pressed(&"grab_axis_previous"):
+		transform_axis=2 if transform_axis<0 else transform_axis-1
+		return true
 	return false
 
 func _translation_step(relative: Vector2,point: Vector3) -> Vector3:
@@ -95,7 +102,7 @@ func find_target() -> Dictionary:
 		last_hit={}
 		return carried.find_manipulation_target()
 	var camera: Camera3D = player.camera
-	var cursor: Vector2 = player.get_viewport().get_mouse_position() if player.inspecting() else camera.get_viewport().get_visible_rect().size*.5
+	var cursor: Vector2 = player.close_look_cursor() if player.inspecting() else camera.get_viewport().get_visible_rect().size*.5
 	var origin := camera.project_ray_origin(cursor)
 	var query := PhysicsRayQueryParameters3D.create(origin,origin+camera.project_ray_normal(cursor)*2.1)
 	query.collide_with_areas = true
