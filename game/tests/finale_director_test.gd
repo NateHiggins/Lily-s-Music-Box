@@ -129,7 +129,7 @@ func _run() -> void:
 	var env: Environment = world.player.camera.environment
 	_check(env != null and env.volumetric_fog_enabled and env.tonemap_mode == Environment.TONE_MAPPER_FILMIC and env.glow_enabled,
 			"the player's camera carries the video's interior air")
-	await _capture("finale_neon")
+	await _capture("finale_carry")
 	_contract("staging", before)
 
 	before = failures.size()
@@ -149,6 +149,13 @@ func _run() -> void:
 		_check(director.skipped.is_empty() and show.busy(), "the Harukiya cast plays its own show (skipped: %s)" % director.skipped)
 		var cast: Node = world.harukiya_counter.cast
 		_check(bool(cast.get("finale")) and cast._adela_is_here(), "Adela is at the Harukiya for the finale")
+		# The player's own view once the veil lifts, as the trio walks on, and in the song.
+		await _hold(1.5)
+		await _capture("finale_lit")
+		for at: float in [25.0, 70.0]:
+			await _hold(at - (1.5 if at == 25.0 else 25.0))
+			if director.playing():
+				await _capture("finale_song_%02d" % int(at))
 		await _settle(280.0, func() -> bool: return not director.playing())
 		_check(not director.playing() and director.skipped.is_empty(), "the show ends the finale itself (%s)" % director.skipped)
 	else:
