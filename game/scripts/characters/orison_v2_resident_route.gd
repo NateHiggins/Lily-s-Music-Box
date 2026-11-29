@@ -338,17 +338,49 @@ func _pace_on(from: Vector3, target: Vector3) -> float:
 ## A resident far from the player, or on another storey, steps every second physics tick with the two ticks' time
 ## (frame time, 20 Nov: the route step's floor ray and clearance query, run every tick for every resident and
 ## multiplied by physics catch-up, were the largest physics cost). Near the player every tick still steps.
+## On another storey and out of the camera's sight, every fourth tick with the four ticks' time (Lily 2026-11-29,
+## ruling resident_offfloor_step_20261128): same routes, pace and arrivals, coarser steps nobody can see.
 const FAR_STEP_TICKS := 2
+const OFF_FLOOR_STEP_TICKS := 4
 const FAR_STEP_METRES := 14.0
 var _far_delta := 0.0
 var _far_ticks := 0
+const SEEN_RECHECK_MSEC := 500
+var _seen := true
+var _seen_due := 0
 
-func _far_from_player() -> bool:
+## The ticks between this resident's steps: 1 near the player, else FAR_STEP_TICKS or OFF_FLOOR_STEP_TICKS.
+func _far_step_ticks() -> int:
 	var player: Node3D = world.get("player")
 	if player == null or actor == null:
-		return false
+		return 1
 	var offset := actor.global_position - player.global_position
-	return absf(offset.y) > 2.4 or Vector2(offset.x, offset.z).length() > FAR_STEP_METRES
+	if absf(offset.y) > 2.4:
+		# Three rays from the camera (feet, chest, head) through the floors, looked at twice a second.
+		var now := Time.get_ticks_msec()
+		if now >= _seen_due:
+			_seen_due = now + SEEN_RECHECK_MSEC
+			_seen = _in_sight(player)
+		return FAR_STEP_TICKS if _seen else OFF_FLOOR_STEP_TICKS
+	_seen_due = 0
+	return FAR_STEP_TICKS if Vector2(offset.x, offset.z).length() > FAR_STEP_METRES else 1
+
+## A cheap look for the off-storey cadence only; `_observed` stays the authority for dressing and off-map returns.
+func _in_sight(player: Node3D) -> bool:
+	var camera: Camera3D = player.get("camera")
+	if camera == null:
+		return true
+	var space := actor.get_world_3d().direct_space_state
+	for y in [.1, 1.0, 1.7]:
+		var target: Vector3 = actor.global_position + Vector3.UP * y
+		if not camera.is_position_in_frustum(target): continue
+		var ray := PhysicsRayQueryParameters3D.create(camera.global_position, target, 1)
+		ray.exclude = [player.get_rid()]
+		if space.intersect_ray(ray).is_empty(): return true
+	return false
+
+func _far_from_player() -> bool:
+	return _far_step_ticks() > 1
 
 ## A parked resident skips its route tick until the 0.5 s re-selection is due (Lily 2026-11-24, 30 fps target:
 ## ~18 idle residents cost ~1.5 ms a physics tick). Parked means the last full tick ended at the ordinary
@@ -385,10 +417,11 @@ func _physics_process(delta: float) -> void:
 		_route_tick(delta)
 		return
 	# The courtesy timer requires consecutive contacts before a pass.
-	if _far_from_player() and not squeeze.has_recent_contact():
+	var step_ticks := _far_step_ticks()
+	if step_ticks > 1 and not squeeze.has_recent_contact():
 		_far_delta += delta
 		_far_ticks += 1
-		if _far_ticks < FAR_STEP_TICKS: return
+		if _far_ticks < step_ticks: return
 		delta = _far_delta
 	_far_delta = 0.0
 	_far_ticks = 0
