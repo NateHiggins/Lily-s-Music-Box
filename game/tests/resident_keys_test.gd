@@ -171,8 +171,10 @@ func _run() -> void:
 	RealityState.save_path = previous_path
 	for suffix in ["",".bak",".txn",".tmp"]:
 		if FileAccess.file_exists(SAVE+suffix): DirAccess.remove_absolute(SAVE+suffix)
-	_check(GameBoot.ACTIONS.door_key==KEY_K and GameBoot.JOYPAD_ACTIONS.door_key==JOY_BUTTON_DPAD_UP,"key controls assigned")
-	_check(GameBoot.ACTIONS.lamp_toggle==KEY_L and GameBoot.JOYPAD_ACTIONS.jump==JOY_BUTTON_Y,"existing lamp and jump controls retained")
+	# GameBoot registers the controls registry (input step M2); hold its defaults.
+	var Controls := preload("res://scripts/input/input_actions.gd")
+	_check(Controls.defaults("door_key","kbm")==["key:K"] and Controls.defaults("door_key","pad")==["pad:dpad_up"],"key controls assigned")
+	_check(Controls.defaults("lamp_toggle","kbm")==["key:L"] and Controls.defaults("jump","pad")==["pad:y"],"existing lamp and jump controls retained")
 	var asset := preload("res://assets/props/resident_key.glb").instantiate()
 	for mesh: MeshInstance3D in asset.find_children("*","MeshInstance3D",true,false):
 		for surface in mesh.mesh.get_surface_count():

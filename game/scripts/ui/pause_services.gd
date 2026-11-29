@@ -86,6 +86,8 @@ func open() -> bool:
 	_case_button.visible = is_instance_valid(_case_view)
 	_case_button.disabled = _case_button.visible and not _case_view.call("can_open_from_pause")
 	is_open = true
+	# The sheet is a menu layer: a press that closes it is not the world's.
+	GameBoot.input_context.hold(InputContext.MENU, self)
 	_host_debug_controls(true)
 	center.show()
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -106,9 +108,9 @@ func close(save := false) -> void:
 		# Preview is deliberately reversible. Leaving without saving must restore
 		# the persisted/user baseline, including whatever mix state is active.
 		GameBoot.apply_audio_settings()
-	# GUI handling leaves controller A visible to the polled world action.
-	if is_instance_valid(player) and Input.is_action_just_pressed("interact"):
-		player.call("retire_interact_press")
+	# Controller A that pressed a button here stays just pressed for the rest
+	# of the frame; the input context refuses it to the world (step M2).
+	GameBoot.input_context.release(self)
 	center.hide()
 	_host_debug_controls(false)
 	_release_pause()

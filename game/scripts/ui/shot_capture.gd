@@ -180,6 +180,10 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and event.physical_keycode==KEY_F8:
 		if toggle_inspection_camera():get_viewport().set_input_as_handled()
 		return
+	# Lily, input_capture_keys_20261129: F and H are developer tools, live only
+	# with the developer switch. capture() itself stays callable by tools.
+	if not GameBoot.developer_keys_enabled():
+		return
 	if event.is_action_pressed("capture_device_toggle"):
 		toggle_device_visibility()
 		get_viewport().set_input_as_handled()

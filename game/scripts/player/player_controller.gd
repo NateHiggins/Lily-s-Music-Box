@@ -123,12 +123,14 @@ func acquire_text_input(owner: Node) -> bool:
 func release_text_input(owner: Node) -> void:
 	if text_input_owner == owner: text_input_owner = null
 
-## A text owner that consumed an Interact press (controller A submitting its
-## editor) retires that press. Input still reports a press released in the
-## same frame as just pressed, so the poll below skips it explicitly.
-var _retired_interact_frame := -2
-func retire_interact_press() -> void:
-	_retired_interact_frame = Engine.get_process_frames()
+## A mouse button bound to interact is handled as an event (one press, one
+## path; design section 13). _input marks its frame so the poll skips it.
+## A press that a menu or an editor took is refused by the input context
+## instead (GameBoot.input_context.fresh; step M2).
+var _pointer_press_frame := -2
+
+func holding_part() -> bool:
+	return _grab != null and _grab.active()
 ## Test hook: when non-zero, drives movement instead of player input.
 var autopilot := Vector3.ZERO
 var _stride_travel := 0.0
@@ -371,6 +373,7 @@ func _build_hud() -> void:
 	pause_services.name = "PauseServices"
 	add_child(pause_services)
 	pause_services.call("bind_player", self)
+	GameBoot.input_context.bind_player(self)
 
 func set_physical_display_enabled(enabled: bool) -> void:
 	# The carried paper owns the words. The aiming mark stays on the glass:
@@ -507,16 +510,16 @@ func _process(_delta: float) -> void:
 	# call_locked; every other locked panel continues to own its input.
 	if Input.is_action_just_pressed("door_key") and not call_locked:
 		use_key_interaction()
-	elif Input.is_action_just_pressed("interact") \
-			and Engine.get_process_frames() - _retired_interact_frame > 1 \
+	elif GameBoot.input_context.fresh(&"interact") \
+			and Engine.get_process_frames() - _pointer_press_frame > 1 \
 			and (not call_locked or is_instance_valid(seated_interaction)):
 		use_primary_interaction()
 	# These are physical switches in the hand, not modal UI. They remain usable
 	# while seated or in a protected conversation. A native text editor owns
 	# letters while typing, including the polled L/R actions.
-	if Input.is_action_just_pressed("lamp_toggle") and not is_instance_valid(text_input_owner):
+	if GameBoot.input_context.pressed(&"lamp_toggle", &"switch"):
 		toggle_lamp()
-	if Input.is_action_just_pressed("radio_toggle") and not is_instance_valid(text_input_owner) \
+	if GameBoot.input_context.pressed(&"radio_toggle", &"switch") \
 			and carried_device and carried_device.has_method("toggle_radio_power"):
 		carried_device.toggle_radio_power()
 	if call_locked:
@@ -611,7 +614,7 @@ func _input(event: InputEvent) -> void:
 	# polled path so one click is never two presses, and a click that a GUI
 	# control takes is no world press at all.
 	if _pointer_interact(event):
-		retire_interact_press()
+		_pointer_press_frame = Engine.get_process_frames()
 	if event is InputEventScreenTouch or event is InputEventScreenDrag:
 		_prompt_input_family = &"touch"
 	elif event is InputEventJoypadButton and event.pressed:
