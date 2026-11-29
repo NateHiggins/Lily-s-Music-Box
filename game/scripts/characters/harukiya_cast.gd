@@ -14,6 +14,10 @@ var actors: Dictionary = {}
 var performers: Dictionary = {}
 var bar_region: OrisonV2BarRegion
 var ready_ok := false
+## The ending night (Lily's ruling finale_staging_20261128): the finale director
+## holds this true while the trio play at 23:59, whatever the timetable or
+## Adela's lives_until say. Only the director sets or clears it.
+var finale := false
 var _accum := 0.0
 var _speaker := ""
 var _line_actor: CastModel
@@ -124,11 +128,13 @@ func _setup_performer() -> bool:
 	return true
 
 func _adela_is_here() -> bool:
+	if finale and not _retired:return true
 	if _retired or not is_instance_valid(world) or not world.has_method("resident_whereabouts"):return false
 	var where: Dictionary=world.call("resident_whereabouts","adela_voss")
 	return str(where.get("place",""))=="harukiya_bar"
 
 func lily_is_here() -> bool:
+	if finale and not _retired: return true
 	if _retired or not is_instance_valid(world): return false
 	# Counter-only hosts predate the installed resident timetable.
 	if not world.has_method("resident_whereabouts"): return counter.on_shift()
@@ -220,7 +226,7 @@ func _process(delta: float) -> void:
 func refresh_presence() -> void:
 	if _retired or not ready_ok:return
 	_refresh_performer()
-	var stacy_here: bool = counter.on_shift()
+	var stacy_here: bool = finale or counter.on_shift()
 	var lily_here := lily_is_here()
 	# The evening's clothes are chosen as the shift starts and again when the evening changes.
 	if stacy_here or lily_here:
