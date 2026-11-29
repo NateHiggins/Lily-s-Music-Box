@@ -222,6 +222,17 @@ func _case(spec: Dictionary, locked: bool) -> bool:
 		_check(_speak(str(spec.host)), case_label + " host optional line leaves case and knowledge intact")
 	watching = false; host.set_physics_process(false); guest.set_physics_process(false)
 	if reached:
+		# The presence layer (loop_presence.gd) takes up a presented host: a
+		# chosen look, its sway fitted, and the authored gaze owner untouched.
+		for frame in 40:
+			await get_tree().process_frame
+		var presence: Node = performance.get_node_or_null("LoopPresence")
+		var rows: Dictionary = presence.get("_rows") if presence != null else {}
+		var row: Dictionary = rows.get(str(spec.host), {})
+		details["presence_" + case_label] = {"presenting": performance._presenting.keys(), "rows": rows.keys(),
+			"host_look": str(row.get("kind", "")), "host_mode": str(row.get("mode", ""))}
+		_check(presence != null and performance._presenting.has(str(spec.host)) and not str(row.get("kind", "")).is_empty()
+				and is_instance_valid(row.get("sway")), case_label + " presence layer drives the presented host")
 		await _capture(str(spec.host), "host_front", false)
 		await _capture(str(spec.host), "host_side", true)
 		if not locked:
