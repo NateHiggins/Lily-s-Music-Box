@@ -131221,6 +131221,62 @@
    "target_exists": true
   },
   {
+   "key": "196e6012f6a70694",
+   "kind": "id_reference",
+   "token": "F01_KARAOKE_SPK_0",
+   "file": "game/data/orison_v2/harukiya_destination_layout.json",
+   "tier": "data",
+   "subsystem": "data",
+   "symbols": [
+    "/stage_dressing/speakers[0]/id"
+   ],
+   "lines": [
+    0
+   ],
+   "count": 1,
+   "context": [],
+   "gameplay_binding": false,
+   "authority": [
+    "DATA_FOREIGN_KEY"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "PRESERVE_OR_ALIAS",
+   "confidence": "MEDIUM",
+   "rationale": "Data file keys on a layout id; the id (or an alias) must survive or this data silently stops applying.",
+   "resolved_target": "F01/marker+acoustic_node",
+   "target_exists": true
+  },
+  {
+   "key": "e865a1b5806de107",
+   "kind": "id_reference",
+   "token": "F01_KARAOKE_SPK_1",
+   "file": "game/data/orison_v2/harukiya_destination_layout.json",
+   "tier": "data",
+   "subsystem": "data",
+   "symbols": [
+    "/stage_dressing/speakers[1]/id"
+   ],
+   "lines": [
+    0
+   ],
+   "count": 1,
+   "context": [],
+   "gameplay_binding": false,
+   "authority": [
+    "DATA_FOREIGN_KEY"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "PRESERVE_OR_ALIAS",
+   "confidence": "MEDIUM",
+   "rationale": "Data file keys on a layout id; the id (or an alias) must survive or this data silently stops applying.",
+   "resolved_target": "F01/marker+acoustic_node",
+   "target_exists": true
+  },
+  {
    "key": "7b3c1d7e58349a18",
    "kind": "id_reference",
    "token": "retail_bar_bal0_0",
@@ -215191,7 +215247,7 @@
     "<module>"
    ],
    "lines": [
-    7
+    8
    ],
    "count": 1,
    "context": [],
@@ -215220,15 +215276,15 @@
     "_apply"
    ],
    "lines": [
-    63,
-    74,
-    85,
-    96,
-    107,
-    118,
-    129,
-    140,
-    295
+    64,
+    75,
+    86,
+    97,
+    108,
+    119,
+    130,
+    141,
+    300
    ],
    "count": 9,
    "context": [
@@ -215261,7 +215317,7 @@
     "_apply_atrium"
    ],
    "lines": [
-    615
+    620
    ],
    "count": 1,
    "context": [
@@ -215291,7 +215347,7 @@
     "_apply_atrium"
    ],
    "lines": [
-    620
+    625
    ],
    "count": 1,
    "context": [
@@ -215321,7 +215377,7 @@
     "_apply_atrium"
    ],
    "lines": [
-    615
+    620
    ],
    "count": 1,
    "context": [
@@ -215351,7 +215407,7 @@
     "_apply_atrium"
    ],
    "lines": [
-    620
+    625
    ],
    "count": 1,
    "context": [
@@ -218485,6 +218541,36 @@
    "target_exists": true
   },
   {
+   "key": "ab39f604cdf917d6",
+   "kind": "id_reference",
+   "token": "F01_BAR_SIGNAGE",
+   "file": "game/scripts/building/orison_v2_bar_destination.gd",
+   "tier": "production",
+   "subsystem": "building",
+   "symbols": [
+    "fit_actors"
+   ],
+   "lines": [
+    219
+   ],
+   "count": 1,
+   "context": [
+    "var board := region.actors.get_node_or_null(\"F01_BAR_SIGNAGE\") as Node3D"
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "RUNTIME_LOOKUP"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "PRESERVE_OR_ALIAS",
+   "confidence": "MEDIUM",
+   "rationale": "Production code looks up a layout id at runtime.",
+   "resolved_target": "F01/marker",
+   "target_exists": true
+  },
+  {
    "key": "65708ae843c089c4",
    "kind": "id_reference",
    "token": "F01_BAR_STAGE_SIGN",
@@ -218492,14 +218578,17 @@
    "tier": "production",
    "subsystem": "building",
    "symbols": [
-    "marker_record"
+    "marker_record",
+    "fit_actors"
    ],
    "lines": [
-    155
+    155,
+    216
    ],
-   "count": 1,
+   "count": 2,
    "context": [
-    "elif str(original.id) == \"F01_BAR_STAGE_SIGN\":"
+    "elif str(original.id) == \"F01_BAR_STAGE_SIGN\":",
+    "if not gear.build(region.actors.get_node_or_null(\"F01_BAR_STAGE_SIGN\")):"
    ],
    "gameplay_binding": false,
    "authority": [
@@ -218513,6 +218602,66 @@
    "rationale": "Production code looks up a layout id at runtime.",
    "resolved_target": "F01/marker+acoustic_node",
    "target_exists": true
+  },
+  {
+   "key": "dda3411c18cec625",
+   "kind": "node_path",
+   "token": "F01_BAR_SIGNAGE",
+   "file": "game/scripts/building/orison_v2_bar_destination.gd",
+   "tier": "production",
+   "subsystem": "building",
+   "symbols": [
+    "fit_actors"
+   ],
+   "lines": [
+    219
+   ],
+   "count": 1,
+   "context": [
+    "var board := region.actors.get_node_or_null(\"F01_BAR_SIGNAGE\") as Node3D"
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "SCENE_NODE_PATH"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "PRESERVE_OR_ALIAS",
+   "confidence": "MEDIUM",
+   "rationale": "Node-path lookup embeds spatial identity.",
+   "resolved_target": "F01/marker",
+   "target_exists": null
+  },
+  {
+   "key": "2db0a0b16ab0d405",
+   "kind": "node_path",
+   "token": "F01_BAR_STAGE_SIGN",
+   "file": "game/scripts/building/orison_v2_bar_destination.gd",
+   "tier": "production",
+   "subsystem": "building",
+   "symbols": [
+    "fit_actors"
+   ],
+   "lines": [
+    216
+   ],
+   "count": 1,
+   "context": [
+    "if not gear.build(region.actors.get_node_or_null(\"F01_BAR_STAGE_SIGN\")):"
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "SCENE_NODE_PATH"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "PRESERVE_OR_ALIAS",
+   "confidence": "MEDIUM",
+   "rationale": "Node-path lookup embeds spatial identity.",
+   "resolved_target": "F01/marker+acoustic_node",
+   "target_exists": null
   },
   {
    "key": "d62fa7269c98beed",
@@ -219215,8 +219364,8 @@
     "_ready"
    ],
    "lines": [
-    120,
-    149
+    121,
+    150
    ],
    "count": 2,
    "context": [
@@ -219247,7 +219396,7 @@
     "_mount_entry_lights"
    ],
    "lines": [
-    250
+    254
    ],
    "count": 1,
    "context": [
@@ -219277,7 +219426,7 @@
     "_mount_entry_lights"
    ],
    "lines": [
-    250
+    254
    ],
    "count": 1,
    "context": [
@@ -219307,7 +219456,7 @@
     "_mount_marker"
    ],
    "lines": [
-    193
+    194
    ],
    "count": 1,
    "context": [
@@ -219337,7 +219486,7 @@
     "_mount_marker"
    ],
    "lines": [
-    192
+    193
    ],
    "count": 1,
    "context": [
@@ -219367,7 +219516,7 @@
     "_ready"
    ],
    "lines": [
-    155
+    156
    ],
    "count": 1,
    "context": [
@@ -231556,7 +231705,7 @@
     "_compose_service_round_props"
    ],
    "lines": [
-    1655
+    1667
    ],
    "count": 1,
    "context": [
@@ -231586,7 +231735,7 @@
     "_redistribute_first_floor"
    ],
    "lines": [
-    1762
+    1774
    ],
    "count": 1,
    "context": [
@@ -231616,8 +231765,8 @@
     "_compose_vantry"
    ],
    "lines": [
-    1735,
-    1738
+    1747,
+    1750
    ],
    "count": 2,
    "context": [
@@ -231648,7 +231797,7 @@
     "_compose_authorities"
    ],
    "lines": [
-    1014
+    1015
    ],
    "count": 1,
    "context": [
@@ -231858,7 +232007,7 @@
     "player_agenda_place"
    ],
    "lines": [
-    2036
+    2048
    ],
    "count": 1,
    "context": [
@@ -231919,9 +232068,9 @@
     "_compose_hot_water"
    ],
    "lines": [
-    1649,
-    1652,
-    1714
+    1661,
+    1664,
+    1726
    ],
    "count": 3,
    "context": [
@@ -231953,7 +232102,7 @@
     "_compose_service_round_props"
    ],
    "lines": [
-    1664
+    1676
    ],
    "count": 1,
    "context": [
@@ -231983,7 +232132,7 @@
     "_compose_service_round_props"
    ],
    "lines": [
-    1656
+    1668
    ],
    "count": 1,
    "context": [
@@ -232013,7 +232162,7 @@
     "_compose_service_round_props"
    ],
    "lines": [
-    1673
+    1685
    ],
    "count": 1,
    "context": [
@@ -232043,7 +232192,7 @@
     "player_agenda_place"
    ],
    "lines": [
-    2034
+    2046
    ],
    "count": 1,
    "context": [
@@ -232103,7 +232252,7 @@
     "_compose_service_round_props"
    ],
    "lines": [
-    1665
+    1677
    ],
    "count": 1,
    "context": [
@@ -232133,7 +232282,7 @@
     "_ready"
    ],
    "lines": [
-    426
+    427
    ],
    "count": 1,
    "context": [
@@ -232163,7 +232312,7 @@
     "player_agenda_place"
    ],
    "lines": [
-    2030
+    2042
    ],
    "count": 1,
    "context": [
@@ -232193,7 +232342,7 @@
     "player_agenda_place"
    ],
    "lines": [
-    2032
+    2044
    ],
    "count": 1,
    "context": [
@@ -232223,7 +232372,7 @@
     "_compose_authorities"
    ],
    "lines": [
-    914
+    915
    ],
    "count": 1,
    "context": [
@@ -232253,7 +232402,7 @@
     "player_agenda_place"
    ],
    "lines": [
-    2032
+    2044
    ],
    "count": 1,
    "context": [
@@ -232283,7 +232432,7 @@
     "player_agenda_place"
    ],
    "lines": [
-    2030
+    2042
    ],
    "count": 1,
    "context": [
@@ -232313,7 +232462,7 @@
     "_ready"
    ],
    "lines": [
-    252
+    253
    ],
    "count": 1,
    "context": [
@@ -232343,7 +232492,7 @@
     "_compose_authorities"
    ],
    "lines": [
-    915
+    916
    ],
    "count": 1,
    "context": [
@@ -232373,7 +232522,7 @@
     "_compose_authorities"
    ],
    "lines": [
-    915
+    916
    ],
    "count": 1,
    "context": [
@@ -232403,7 +232552,7 @@
     "player_agenda_place"
    ],
    "lines": [
-    2030
+    2042
    ],
    "count": 1,
    "context": [
@@ -232433,7 +232582,7 @@
     "player_agenda_place"
    ],
    "lines": [
-    2030
+    2042
    ],
    "count": 1,
    "context": [
@@ -232463,7 +232612,7 @@
     "_compose_authorities"
    ],
    "lines": [
-    914
+    915
    ],
    "count": 1,
    "context": [
@@ -232523,9 +232672,9 @@
     "_compose_vantry"
    ],
    "lines": [
-    1732,
-    1736,
-    1739
+    1744,
+    1748,
+    1751
    ],
    "count": 3,
    "context": [
@@ -232557,7 +232706,7 @@
     "_compose_authorities"
    ],
    "lines": [
-    702
+    703
    ],
    "count": 1,
    "context": [
@@ -232587,7 +232736,7 @@
     "_compose_authorities"
    ],
    "lines": [
-    702
+    703
    ],
    "count": 1,
    "context": [
@@ -232617,7 +232766,7 @@
     "_compose_authorities"
    ],
    "lines": [
-    701
+    702
    ],
    "count": 1,
    "context": [
@@ -232647,7 +232796,7 @@
     "_compose_authorities"
    ],
    "lines": [
-    701
+    702
    ],
    "count": 1,
    "context": [
@@ -232677,7 +232826,7 @@
     "_compose_service_round_props"
    ],
    "lines": [
-    1640
+    1652
    ],
    "count": 1,
    "context": [
@@ -232707,7 +232856,7 @@
     "_compose_service_round_props"
    ],
    "lines": [
-    1641
+    1653
    ],
    "count": 1,
    "context": [
@@ -232737,7 +232886,7 @@
     "_compose_authorities"
    ],
    "lines": [
-    702
+    703
    ],
    "count": 1,
    "context": [
@@ -232827,7 +232976,7 @@
     "_compose_call_station"
    ],
    "lines": [
-    1542
+    1554
    ],
    "count": 1,
    "context": [
@@ -232857,7 +233006,7 @@
     "_compose_authorities"
    ],
    "lines": [
-    753
+    754
    ],
    "count": 1,
    "context": [
@@ -232888,8 +233037,8 @@
     "_compose_call_station"
    ],
    "lines": [
-    1358,
-    1527
+    1370,
+    1539
    ],
    "count": 2,
    "context": [
@@ -232920,7 +233069,7 @@
     "_compose_call_station"
    ],
    "lines": [
-    1528
+    1540
    ],
    "count": 1,
    "context": [
@@ -233040,7 +233189,7 @@
     "_ready"
    ],
    "lines": [
-    312
+    313
    ],
    "count": 1,
    "context": [
@@ -233070,7 +233219,7 @@
     "_ready"
    ],
    "lines": [
-    426
+    427
    ],
    "count": 1,
    "context": [
@@ -233100,7 +233249,7 @@
     "_bind_first_shift_station"
    ],
    "lines": [
-    1698
+    1710
    ],
    "count": 1,
    "context": [
@@ -233130,7 +233279,7 @@
     "_bind_first_shift_station"
    ],
    "lines": [
-    1699
+    1711
    ],
    "count": 1,
    "context": [
@@ -233160,7 +233309,7 @@
     "_bind_first_shift_station"
    ],
    "lines": [
-    1700
+    1712
    ],
    "count": 1,
    "context": [
@@ -233190,7 +233339,7 @@
     "_bind_first_shift_station"
    ],
    "lines": [
-    1697
+    1709
    ],
    "count": 1,
    "context": [
@@ -233251,7 +233400,7 @@
     "_compose_authorities"
    ],
    "lines": [
-    745
+    746
    ],
    "count": 1,
    "context": [
@@ -233283,8 +233432,8 @@
     "_bind_first_shift_station"
    ],
    "lines": [
-    1633,
-    1698
+    1645,
+    1710
    ],
    "count": 2,
    "context": [
@@ -233317,8 +233466,8 @@
     "_bind_first_shift_station"
    ],
    "lines": [
-    1636,
-    1699
+    1648,
+    1711
    ],
    "count": 2,
    "context": [
@@ -233351,8 +233500,8 @@
     "_bind_first_shift_station"
    ],
    "lines": [
-    1639,
-    1700
+    1651,
+    1712
    ],
    "count": 2,
    "context": [
@@ -233385,8 +233534,8 @@
     "_bind_first_shift_station"
    ],
    "lines": [
-    1630,
-    1697
+    1642,
+    1709
    ],
    "count": 2,
    "context": [
@@ -233418,7 +233567,7 @@
     "_compose_authorities"
    ],
    "lines": [
-    743
+    744
    ],
    "count": 1,
    "context": [
@@ -233449,7 +233598,7 @@
     "_compose_authorities"
    ],
    "lines": [
-    615
+    616
    ],
    "count": 1,
    "context": [
@@ -233481,8 +233630,8 @@
     "_compose_authorities"
    ],
    "lines": [
-    307,
-    620
+    308,
+    621
    ],
    "count": 2,
    "context": [
@@ -233514,7 +233663,7 @@
     "_compose_authorities"
    ],
    "lines": [
-    750
+    751
    ],
    "count": 1,
    "context": [
@@ -233545,7 +233694,7 @@
     "_compose_authorities"
    ],
    "lines": [
-    623
+    624
    ],
    "count": 1,
    "context": [
@@ -233577,8 +233726,8 @@
     "_compose_vantry"
    ],
    "lines": [
-    743,
-    1738
+    744,
+    1750
    ],
    "count": 2,
    "context": [
@@ -233609,7 +233758,7 @@
     "_compose_observation_ledger"
    ],
    "lines": [
-    1597
+    1609
    ],
    "count": 1,
    "context": [
@@ -233639,7 +233788,7 @@
     "_compose_observation_ledger"
    ],
    "lines": [
-    1598
+    1610
    ],
    "count": 1,
    "context": [
@@ -237393,7 +237542,7 @@
     "apply"
    ],
    "lines": [
-    178
+    196
    ],
    "count": 1,
    "context": [],
@@ -237421,7 +237570,7 @@
     "apply"
    ],
    "lines": [
-    209
+    227
    ],
    "count": 1,
    "context": [],
@@ -239262,7 +239411,7 @@
     "configure"
    ],
    "lines": [
-    40
+    44
    ],
    "count": 1,
    "context": [
@@ -239292,7 +239441,7 @@
     "_ready"
    ],
    "lines": [
-    57
+    61
    ],
    "count": 1,
    "context": [
@@ -239322,7 +239471,7 @@
     "configure"
    ],
    "lines": [
-    42
+    46
    ],
    "count": 1,
    "context": [
@@ -239340,6 +239489,36 @@
    "rationale": "Production code looks up a layout id at runtime.",
    "resolved_target": "F01/furniture",
    "target_exists": true
+  },
+  {
+   "key": "b38fee5617f3f5af",
+   "kind": "generated_name",
+   "token": "prepare",
+   "file": "game/scripts/characters/harukiya_show_contacts.gd",
+   "tier": "production",
+   "subsystem": "characters",
+   "symbols": [
+    "prepare"
+   ],
+   "lines": [
+    76
+   ],
+   "count": 1,
+   "context": [
+    "\"ShowBrush\" + side"
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "GENERATED_IDENTITY"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "REGENERATE_CONSUMER",
+   "confidence": "MEDIUM",
+   "rationale": "Node name is generated from layout data; consumers of the pattern regenerate with the new layout, but the TEMPLATE is a contract for any find_child/save use.",
+   "resolved_target": null,
+   "target_exists": null
   },
   {
    "key": "a586bda5d454deb3",
@@ -240706,8 +240885,8 @@
     "build"
    ],
    "lines": [
-    127,
-    137
+    136,
+    146
    ],
    "count": 2,
    "context": [
@@ -240738,7 +240917,7 @@
     "configure"
    ],
    "lines": [
-    112
+    129
    ],
    "count": 1,
    "context": [
@@ -240798,7 +240977,7 @@
     "setup"
    ],
    "lines": [
-    99
+    105
    ],
    "count": 1,
    "context": [
@@ -241724,7 +241903,7 @@
     "configure"
    ],
    "lines": [
-    100
+    106
    ],
    "count": 1,
    "context": [
@@ -241754,7 +241933,7 @@
     "_process"
    ],
    "lines": [
-    458
+    525
    ],
    "count": 1,
    "context": [
@@ -241774,6 +241953,66 @@
    "target_exists": true
   },
   {
+   "key": "89d33a6284fa8964",
+   "kind": "id_reference",
+   "token": "F04_DOOR_03",
+   "file": "game/scripts/game/prologue_director.gd",
+   "tier": "production",
+   "subsystem": "game",
+   "symbols": [
+    "_hold_front_door"
+   ],
+   "lines": [
+    433
+   ],
+   "count": 1,
+   "context": [
+    "var opening := world.adapter.resolve(\"F04_DOOR_03\") as Node3D"
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "RUNTIME_LOOKUP"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "PRESERVE_OR_ALIAS",
+   "confidence": "MEDIUM",
+   "rationale": "Production code looks up a layout id at runtime.",
+   "resolved_target": "F04/marker+v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "8dbda500f6b4ef7f",
+   "kind": "node_path",
+   "token": "F04_DOOR_03_Leaf",
+   "file": "game/scripts/game/prologue_director.gd",
+   "tier": "production",
+   "subsystem": "game",
+   "symbols": [
+    "_hold_front_door"
+   ],
+   "lines": [
+    434
+   ],
+   "count": 1,
+   "context": [
+    "var door: DoorProp=opening.get_node_or_null(\"F04_DOOR_03_Leaf\") as DoorProp if opening!=null else null"
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "SCENE_NODE_PATH"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "PRESERVE_OR_ALIAS",
+   "confidence": "MEDIUM",
+   "rationale": "Node-path lookup embeds spatial identity.",
+   "resolved_target": null,
+   "target_exists": null
+  },
+  {
    "key": "a2276f4c94e83697",
    "kind": "unit_reference",
    "token": "4B",
@@ -241784,8 +242023,8 @@
     "configure"
    ],
    "lines": [
-    121,
-    128
+    127,
+    134
    ],
    "count": 2,
    "context": [
@@ -241902,7 +242141,7 @@
     "start"
    ],
    "lines": [
-    47
+    61
    ],
    "count": 1,
    "context": [
@@ -242040,6 +242279,36 @@
    "target_exists": true
   },
   {
+   "key": "f3f2c8c0c435ddb3",
+   "kind": "generated_name",
+   "token": "_spawn_echo",
+   "file": "game/scripts/game/signal_surface_writing.gd",
+   "tier": "production",
+   "subsystem": "game",
+   "symbols": [
+    "_spawn_echo"
+   ],
+   "lines": [
+    104
+   ],
+   "count": 1,
+   "context": [
+    "\"SignalEcho%d\" % _echoes.size()"
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "GENERATED_IDENTITY"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "REGENERATE_CONSUMER",
+   "confidence": "MEDIUM",
+   "rationale": "Node name is generated from layout data; consumers of the pattern regenerate with the new layout, but the TEMPLATE is a contract for any find_child/save use.",
+   "resolved_target": null,
+   "target_exists": null
+  },
+  {
    "key": "58a1ccf0a453a7c7",
    "kind": "generated_name",
    "token": "show_message",
@@ -242050,7 +242319,7 @@
     "show_message"
    ],
    "lines": [
-    43
+    62
    ],
    "count": 1,
    "context": [
@@ -247100,6 +247369,68 @@
    "target_exists": null
   },
   {
+   "key": "b40eb6eb90043224",
+   "kind": "generated_name",
+   "token": "build",
+   "file": "game/scripts/props/harukiya_emblem_blade.gd",
+   "tier": "production",
+   "subsystem": "props",
+   "symbols": [
+    "build"
+   ],
+   "lines": [
+    37
+   ],
+   "count": 1,
+   "context": [
+    "\"EmblemFace%s\" % (\"West\" if side < 0.0 else \"East\")"
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "GENERATED_IDENTITY"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "REGENERATE_CONSUMER",
+   "confidence": "MEDIUM",
+   "rationale": "Node name is generated from layout data; consumers of the pattern regenerate with the new layout, but the TEMPLATE is a contract for any find_child/save use.",
+   "resolved_target": null,
+   "target_exists": null
+  },
+  {
+   "key": "051120260c04116b",
+   "kind": "generated_name",
+   "token": "build_face",
+   "file": "game/scripts/props/harukiya_neon_emblem.gd",
+   "tier": "production",
+   "subsystem": "props",
+   "symbols": [
+    "build_face"
+   ],
+   "lines": [
+    189,
+    198
+   ],
+   "count": 2,
+   "context": [
+    "\"EmblemRay%d\" % rays.size()",
+    "\"Emblem\" + group.capitalize()"
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "GENERATED_IDENTITY"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "REGENERATE_CONSUMER",
+   "confidence": "MEDIUM",
+   "rationale": "Node name is generated from layout data; consumers of the pattern regenerate with the new layout, but the TEMPLATE is a contract for any find_child/save use.",
+   "resolved_target": null,
+   "target_exists": null
+  },
+  {
    "key": "b20f390b4e52cd7d",
    "kind": "unit_reference",
    "token": "1A",
@@ -247377,8 +247708,8 @@
     "_build_entry_lantern"
    ],
    "lines": [
-    427,
-    472
+    428,
+    473
    ],
    "count": 2,
    "context": [],
@@ -247406,8 +247737,8 @@
     "_build_body"
    ],
    "lines": [
-    383,
-    405
+    384,
+    406
    ],
    "count": 2,
    "context": [
@@ -247439,9 +247770,9 @@
     "_build_body"
    ],
    "lines": [
-    93,
-    179,
-    283
+    94,
+    180,
+    284
    ],
    "count": 3,
    "context": [
@@ -249453,7 +249784,7 @@
     "warehouse_variants"
    ],
    "lines": [
-    170
+    173
    ],
    "count": 1,
    "context": [
@@ -249484,8 +249815,8 @@
     "native_union_grip"
    ],
    "lines": [
-    111,
-    385
+    113,
+    388
    ],
    "count": 2,
    "context": [
@@ -249606,9 +249937,9 @@
     "_build_burner"
    ],
    "lines": [
-    271,
-    275,
-    287
+    272,
+    276,
+    288
    ],
    "count": 3,
    "context": [
@@ -249640,7 +249971,7 @@
     "_build_controls"
    ],
    "lines": [
-    249
+    250
    ],
    "count": 1,
    "context": [
@@ -249670,8 +250001,8 @@
     "_build_flame"
    ],
    "lines": [
-    304,
-    327
+    305,
+    328
    ],
    "count": 2,
    "context": [
@@ -249702,7 +250033,7 @@
     "warehouse_variants"
    ],
    "lines": [
-    82
+    83
    ],
    "count": 1,
    "context": [
@@ -249732,7 +250063,7 @@
     "_build_visual"
    ],
    "lines": [
-    134
+    135
    ],
    "count": 1,
    "context": [
@@ -249762,7 +250093,7 @@
     "_build_visual"
    ],
    "lines": [
-    132
+    133
    ],
    "count": 1,
    "context": [
@@ -249792,7 +250123,7 @@
     "_build_visual"
    ],
    "lines": [
-    134
+    135
    ],
    "count": 1,
    "context": [
@@ -249822,7 +250153,7 @@
     "_build_visual"
    ],
    "lines": [
-    136
+    137
    ],
    "count": 1,
    "context": [
@@ -252495,7 +252826,7 @@
     "_build_music"
    ],
    "lines": [
-    463
+    477
    ],
    "count": 1,
    "context": [
@@ -255638,6 +255969,103 @@
    "target_exists": null
   },
   {
+   "key": "25838ccf4eaee971",
+   "kind": "runtime_id",
+   "token": "ROOF_TANK_BALLCOCK",
+   "file": "game/tests/dial_rotaries_bench.gd",
+   "tier": "test",
+   "subsystem": "tests",
+   "symbols": [
+    "run"
+   ],
+   "lines": [
+    175,
+    177
+   ],
+   "count": 2,
+   "context": [
+    "var tank:=RoofTankBallcockProp.new();tank.name=\"ROOF_TANK_BALLCOCK\";tank.position=Vector3(12,.75,0);add_child(tank)",
+    "data.actors=data.actors.filter(func(a): return a.id==\"ROOF_TANK_BALLCOCK\")"
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "GENERATED_IDENTITY",
+    "TEST_CONTRACT"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "UPDATE_TEST_FIXTURE",
+   "confidence": "HIGH",
+   "rationale": "Stable identifier created at runtime by production code (station/register/service anchor); not in the layout JSON but a contract for props, saves and tests.",
+   "resolved_target": "v2_blockout+runtime_created",
+   "target_exists": true
+  },
+  {
+   "key": "4f02a29b3c262118",
+   "kind": "unit_reference",
+   "token": "4B",
+   "file": "game/tests/dial_rotaries_bench.gd",
+   "tier": "test",
+   "subsystem": "tests",
+   "symbols": [
+    "run"
+   ],
+   "lines": [
+    157
+   ],
+   "count": 1,
+   "context": [
+    "var kitchen:=KitchenSink.new();kitchen.prop_type=\"sink\";kitchen.fixture=\"kitchen_sink\";kitchen.unit=\"4B\";kitchen.position=Vector3(-12,0,0);add_child(kitchen)"
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "TEST_CONTRACT"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "UPDATE_TEST_FIXTURE",
+   "confidence": "MEDIUM",
+   "rationale": "Test names a layout id; regenerate or update the fixture when the id moves.",
+   "resolved_target": "unit",
+   "target_exists": true
+  },
+  {
+   "key": "6ff343b14ffd0a86",
+   "kind": "vector3_coordinate",
+   "token": "run",
+   "file": "game/tests/dial_rotaries_bench.gd",
+   "tier": "test",
+   "subsystem": "tests",
+   "symbols": [
+    "run"
+   ],
+   "lines": [
+    157,
+    234,
+    234
+   ],
+   "count": 3,
+   "context": [
+    "var kitchen:=KitchenSink.new();kitchen.prop_type=\"sink\";kitchen.fixture=\"kitchen_sink\";kitchen.unit=\"4B\";kitchen.position=Vector3(-12,0,0);add_child(kitchen)",
+    "await stand(Vector3(0,0,-6),Vector3(0,3,-12))"
+   ],
+   "gameplay_binding": true,
+   "authority": [
+    "TEST_CONTRACT"
+   ],
+   "spatial": [
+    "CAMERA_STATION",
+    "RAW_GODOT_COORDINATE"
+   ],
+   "disposition": "UPDATE_TEST_FIXTURE",
+   "confidence": "MEDIUM",
+   "rationale": "Test/capture Godot-space coordinate.",
+   "resolved_target": null,
+   "target_exists": null
+  },
+  {
    "key": "5fb697733216f836",
    "kind": "vector3_coordinate",
    "token": "_run",
@@ -256119,6 +256547,65 @@
    "rationale": "Test/capture Godot-space coordinate.",
    "resolved_target": null,
    "target_exists": null
+  },
+  {
+   "key": "375e775c144b83fa",
+   "kind": "asset_path",
+   "token": "res://scenes/building/orison_v2_runtime.tscn",
+   "file": "game/tests/finale_director_test.gd",
+   "tier": "test",
+   "subsystem": "tests",
+   "symbols": [
+    "<module>"
+   ],
+   "lines": [
+    10
+   ],
+   "count": 1,
+   "context": [],
+   "gameplay_binding": false,
+   "authority": [
+    "TEST_CONTRACT"
+   ],
+   "spatial": [
+    "ASSET_PATH"
+   ],
+   "disposition": "UPDATE_TEST_FIXTURE",
+   "confidence": "MEDIUM",
+   "rationale": "Building asset path; the rebuild will re-bake these files or remap the reference.",
+   "resolved_target": null,
+   "target_exists": null
+  },
+  {
+   "key": "aed5ac7fc68266d3",
+   "kind": "runtime_id",
+   "token": "F04_B_BED",
+   "file": "game/tests/finale_director_test.gd",
+   "tier": "test",
+   "subsystem": "tests",
+   "symbols": [
+    "_run"
+   ],
+   "lines": [
+    78
+   ],
+   "count": 1,
+   "context": [
+    "RealityState.data.core_loop = {\"safe_return_anchor\": \"F04_B_BED\", \"boundary\": \"wake_complete\", \"active_job_id\": \"\","
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "GENERATED_IDENTITY",
+    "TEST_CONTRACT"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "UPDATE_TEST_FIXTURE",
+   "confidence": "HIGH",
+   "rationale": "Stable identifier created at runtime by production code (station/register/service anchor); not in the layout JSON but a contract for props, saves and tests.",
+   "resolved_target": "v2_blockout+runtime_created",
+   "target_exists": true
   },
   {
    "key": "7438d4c3ebac36ff",
@@ -261327,6 +261814,65 @@
    "target_exists": null
   },
   {
+   "key": "71f7cb4d7522eaa9",
+   "kind": "asset_path",
+   "token": "res://scenes/building/orison_v2_runtime.tscn",
+   "file": "game/tests/maintenance_income_test.gd",
+   "tier": "test",
+   "subsystem": "tests",
+   "symbols": [
+    "<module>"
+   ],
+   "lines": [
+    8
+   ],
+   "count": 1,
+   "context": [],
+   "gameplay_binding": false,
+   "authority": [
+    "TEST_CONTRACT"
+   ],
+   "spatial": [
+    "ASSET_PATH"
+   ],
+   "disposition": "UPDATE_TEST_FIXTURE",
+   "confidence": "MEDIUM",
+   "rationale": "Building asset path; the rebuild will re-bake these files or remap the reference.",
+   "resolved_target": null,
+   "target_exists": null
+  },
+  {
+   "key": "1f1aa14cafca3673",
+   "kind": "runtime_id",
+   "token": "F04_B_BED",
+   "file": "game/tests/maintenance_income_test.gd",
+   "tier": "test",
+   "subsystem": "tests",
+   "symbols": [
+    "_run"
+   ],
+   "lines": [
+    74
+   ],
+   "count": 1,
+   "context": [
+    "RealityState.data.core_loop = {\"safe_return_anchor\": \"F04_B_BED\", \"boundary\": \"wake_complete\", \"active_job_id\": \"\","
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "GENERATED_IDENTITY",
+    "TEST_CONTRACT"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "UPDATE_TEST_FIXTURE",
+   "confidence": "HIGH",
+   "rationale": "Stable identifier created at runtime by production code (station/register/service anchor); not in the layout JSON but a contract for props, saves and tests.",
+   "resolved_target": "v2_blockout+runtime_created",
+   "target_exists": true
+  },
+  {
    "key": "503b6306d064d34b",
    "kind": "vector3_coordinate",
    "token": "_route",
@@ -261417,6 +261963,37 @@
    "rationale": "Test names a layout id; regenerate or update the fixture when the id moves.",
    "resolved_target": "v2_blockout",
    "target_exists": true
+  },
+  {
+   "key": "e4875042adc85c34",
+   "kind": "vector3_coordinate",
+   "token": "_aim",
+   "file": "game/tests/npc_close_conversation_shot.gd",
+   "tier": "test",
+   "subsystem": "tests",
+   "symbols": [
+    "_aim"
+   ],
+   "lines": [
+    123
+   ],
+   "count": 1,
+   "context": [
+    "camera.global_position = face + forward * metres + Vector3(0, 0.03, 0)"
+   ],
+   "gameplay_binding": true,
+   "authority": [
+    "TEST_CONTRACT"
+   ],
+   "spatial": [
+    "CAMERA_STATION",
+    "RAW_GODOT_COORDINATE"
+   ],
+   "disposition": "UPDATE_TEST_FIXTURE",
+   "confidence": "MEDIUM",
+   "rationale": "Test/capture Godot-space coordinate.",
+   "resolved_target": null,
+   "target_exists": null
   },
   {
    "key": "b1dce18bf083ab27",
@@ -269505,7 +270082,7 @@
     "validate_in_world"
    ],
    "lines": [
-    110
+    125
    ],
    "count": 1,
    "context": [
@@ -269535,7 +270112,7 @@
     "validate_in_world"
    ],
    "lines": [
-    110
+    125
    ],
    "count": 1,
    "context": [
@@ -269565,7 +270142,7 @@
     "validate_in_world"
    ],
    "lines": [
-    110
+    125
    ],
    "count": 1,
    "context": [
@@ -269595,7 +270172,7 @@
     "validate_in_world"
    ],
    "lines": [
-    110
+    125
    ],
    "count": 1,
    "context": [
@@ -269625,7 +270202,7 @@
     "validate_in_world"
    ],
    "lines": [
-    110
+    125
    ],
    "count": 1,
    "context": [
@@ -269655,8 +270232,8 @@
     "validate_in_world"
    ],
    "lines": [
-    122,
-    125
+    137,
+    140
    ],
    "count": 2,
    "context": [
@@ -269687,7 +270264,7 @@
     "_capture_light"
    ],
    "lines": [
-    164
+    179
    ],
    "count": 1,
    "context": [
@@ -269717,11 +270294,13 @@
     "validate_in_world"
    ],
    "lines": [
-    10
+    15,
+    35
    ],
-   "count": 1,
+   "count": 2,
    "context": [
-    "var former_names: Array = former.parts.filter(func(p):return str(p.name).begins_with(\"F01_BAR_LT_\")).map(func(p):return str(p.name))"
+    "var former_names: Array = former.parts.filter(func(p):return str(p.name).begins_with(\"F01_BAR_LT_\") and str(p.name) not in venue_retired).map(func(p):return str",
+    "if script != null and identity.begins_with(\"F01_BAR_LT_\") and script.resource_path == \"res://scripts/building/harukiya_light_fixture.gd\":"
    ],
    "gameplay_binding": false,
    "authority": [
@@ -269747,7 +270326,7 @@
     "_capture_light"
    ],
    "lines": [
-    165
+    180
    ],
    "count": 1,
    "context": [
@@ -269777,8 +270356,8 @@
     "validate_in_world"
    ],
    "lines": [
-    40,
-    98
+    49,
+    113
    ],
    "count": 2,
    "context": [
@@ -269809,7 +270388,7 @@
     "validate_in_world"
    ],
    "lines": [
-    125
+    140
    ],
    "count": 1,
    "context": [
@@ -269838,8 +270417,8 @@
     "_capture_light"
    ],
    "lines": [
-    126,
-    162
+    141,
+    177
    ],
    "count": 2,
    "context": [
@@ -269868,41 +270447,11 @@
     "_capture_light"
    ],
    "lines": [
-    164
+    179
    ],
    "count": 1,
    "context": [
     "elif identity.begins_with(\"F01_BAR_\"): floor_y = 0. if identity == \"F01_BAR_LT_LOBBY\" else -2.8"
-   ],
-   "gameplay_binding": false,
-   "authority": [
-    "TEST_CONTRACT"
-   ],
-   "spatial": [
-    "SEMANTIC_ANCHOR"
-   ],
-   "disposition": "UPDATE_TEST_FIXTURE",
-   "confidence": "MEDIUM",
-   "rationale": "Test names a layout id; regenerate or update the fixture when the id moves.",
-   "resolved_target": "F01/marker+acoustic_node+fixture",
-   "target_exists": true
-  },
-  {
-   "key": "a6f0771897df4d7f",
-   "kind": "id_reference",
-   "token": "F01_BAR_LT_TAB1",
-   "file": "game/tests/orison_v2_fixed_lighting_test.gd",
-   "tier": "test",
-   "subsystem": "tests",
-   "symbols": [
-    "validate_in_world"
-   ],
-   "lines": [
-    83
-   ],
-   "count": 1,
-   "context": [
-    "if identity in [\"F01_BAR_LT_WELL\",\"F01_BAR_LT_TAB1\",\"F01_BAR_LT_TAB2\"]:"
    ],
    "gameplay_binding": false,
    "authority": [
@@ -269928,12 +270477,10 @@
     "validate_in_world"
    ],
    "lines": [
-    83,
-    128
+    143
    ],
-   "count": 2,
+   "count": 1,
    "context": [
-    "if identity in [\"F01_BAR_LT_WELL\",\"F01_BAR_LT_TAB1\",\"F01_BAR_LT_TAB2\"]:",
     "var well_pendant: LightFixtureProp = factory.installed[\"F01_BAR_LT_TAB2\"].get_ref()"
    ],
    "gameplay_binding": false,
@@ -269960,7 +270507,7 @@
     "_capture_light"
    ],
    "lines": [
-    167
+    182
    ],
    "count": 1,
    "context": [
@@ -269987,17 +270534,14 @@
    "tier": "test",
    "subsystem": "tests",
    "symbols": [
-    "validate_in_world",
-    "_retained_face_contact"
+    "validate_in_world"
    ],
    "lines": [
-    83,
-    200
+    92
    ],
-   "count": 2,
+   "count": 1,
    "context": [
-    "if identity in [\"F01_BAR_LT_WELL\",\"F01_BAR_LT_TAB1\",\"F01_BAR_LT_TAB2\"]:",
-    "var expected := \"F01_OWN_SHOP_BAR_furnish_\"+(\"rubber_aged\" if identity==\"F01_BAR_LT_WELL\" else \"metal\")"
+    "if identity == \"F01_BAR_LT_WELL\":"
    ],
    "gameplay_binding": false,
    "authority": [
@@ -270023,7 +270567,7 @@
     "validate_in_world"
    ],
    "lines": [
-    130
+    145
    ],
    "count": 1,
    "context": [
@@ -286578,9 +287122,9 @@
     "_save_rebuild_bath"
    ],
    "lines": [
-    725,
-    796,
-    816
+    728,
+    799,
+    819
    ],
    "count": 3,
    "context": [
@@ -286612,7 +287156,7 @@
     "_save_rebuild_bath"
    ],
    "lines": [
-    825
+    828
    ],
    "count": 1,
    "context": [
@@ -286642,7 +287186,7 @@
     "_route"
    ],
    "lines": [
-    149
+    152
    ],
    "count": 1,
    "context": [
@@ -286670,7 +287214,7 @@
     "_route"
    ],
    "lines": [
-    159
+    162
    ],
    "count": 1,
    "context": [
@@ -286698,7 +287242,7 @@
     "_route"
    ],
    "lines": [
-    158
+    161
    ],
    "count": 1,
    "context": [
@@ -286726,9 +287270,9 @@
     "_check_return_anchor_resolution"
    ],
    "lines": [
-    1088,
-    1100,
-    1103
+    1131,
+    1143,
+    1146
    ],
    "count": 3,
    "context": [
@@ -286748,6 +287292,36 @@
    "target_exists": true
   },
   {
+   "key": "50ff35c39701f3fb",
+   "kind": "id_reference",
+   "token": "F04_DOOR_03",
+   "file": "game/tests/prologue_tutorial_route.gd",
+   "tier": "test",
+   "subsystem": "tests",
+   "symbols": [
+    "_review_skyline_wake"
+   ],
+   "lines": [
+    881
+   ],
+   "count": 1,
+   "context": [
+    "var opening := world.adapter.resolve(\"F04_DOOR_03\") as Node3D"
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "TEST_CONTRACT"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "UPDATE_TEST_FIXTURE",
+   "confidence": "MEDIUM",
+   "rationale": "Test names a layout id; regenerate or update the fixture when the id moves.",
+   "resolved_target": "F04/marker+v2_blockout",
+   "target_exists": true
+  },
+  {
    "key": "a22a9c7c48b78bfe",
    "kind": "node_path",
    "token": "F04_B_BATH_WINDOW_E/WindowTreatment",
@@ -286758,11 +287332,42 @@
     "_route"
    ],
    "lines": [
-    173
+    176
    ],
    "count": 1,
    "context": [
     "var window := world.adapter.root.get_node_or_null(\"F04_B_BATH_WINDOW_E/WindowTreatment\") as Node3D"
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "SCENE_NODE_PATH",
+    "TEST_CONTRACT"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "UPDATE_TEST_FIXTURE",
+   "confidence": "MEDIUM",
+   "rationale": "Node-path lookup embeds spatial identity.",
+   "resolved_target": null,
+   "target_exists": null
+  },
+  {
+   "key": "e3815588e0ac7e2a",
+   "kind": "node_path",
+   "token": "F04_DOOR_03_Leaf",
+   "file": "game/tests/prologue_tutorial_route.gd",
+   "tier": "test",
+   "subsystem": "tests",
+   "symbols": [
+    "_review_skyline_wake"
+   ],
+   "lines": [
+    882
+   ],
+   "count": 1,
+   "context": [
+    "var door: DoorProp=opening.get_node_or_null(\"F04_DOOR_03_Leaf\") as DoorProp if opening!=null else null"
    ],
    "gameplay_binding": false,
    "authority": [
@@ -286789,13 +287394,13 @@
     "_check_return_anchor_resolution"
    ],
    "lines": [
-    1090,
-    1092,
-    1095,
-    1097,
-    1098,
-    1101,
-    1104
+    1133,
+    1135,
+    1138,
+    1140,
+    1141,
+    1144,
+    1147
    ],
    "count": 7,
    "context": [
@@ -286829,7 +287434,7 @@
     "_review_installed_bath"
    ],
    "lines": [
-    728
+    731
    ],
    "count": 1,
    "context": [
@@ -286860,14 +287465,14 @@
     "_route"
    ],
    "lines": [
-    147,
-    147,
-    147,
-    147,
     150,
     150,
-    182,
-    190
+    150,
+    150,
+    153,
+    153,
+    185,
+    193
    ],
    "count": 8,
    "context": [
@@ -288414,8 +289019,8 @@
     "_run"
    ],
    "lines": [
-    80,
-    82
+    90,
+    92
    ],
    "count": 2,
    "context": [
@@ -289757,7 +290362,7 @@
     "_ready"
    ],
    "lines": [
-    608
+    610
    ],
    "count": 1,
    "context": [
@@ -289789,10 +290394,10 @@
    ],
    "lines": [
     144,
-    381,
-    869,
-    911,
-    928
+    383,
+    871,
+    919,
+    936
    ],
    "count": 5,
    "context": [
@@ -289823,8 +290428,8 @@
     "_ready"
    ],
    "lines": [
-    476,
-    485
+    478,
+    487
    ],
    "count": 2,
    "context": [
@@ -289854,8 +290459,8 @@
     "_ready"
    ],
    "lines": [
-    518,
-    607
+    520,
+    609
    ],
    "count": 2,
    "context": [
@@ -289886,8 +290491,8 @@
     "_ready"
    ],
    "lines": [
-    383,
-    520
+    385,
+    522
    ],
    "count": 2,
    "context": [
@@ -292937,7 +293542,7 @@
     "<module>"
    ],
    "lines": [
-    13
+    14
    ],
    "count": 1,
    "context": [],
@@ -292965,7 +293570,7 @@
     "_check_place"
    ],
    "lines": [
-    472
+    473
    ],
    "count": 1,
    "context": [
@@ -292995,7 +293600,7 @@
     "_check_place"
    ],
    "lines": [
-    472
+    473
    ],
    "count": 1,
    "context": [
@@ -293023,8 +293628,8 @@
     "_check_place"
    ],
    "lines": [
-    469,
-    471
+    470,
+    472
    ],
    "count": 2,
    "context": [
@@ -293053,8 +293658,8 @@
     "_captures"
    ],
    "lines": [
-    784,
-    784
+    785,
+    785
    ],
    "count": 2,
    "context": [
@@ -293229,7 +293834,7 @@
     "_paid_gasket_route"
    ],
    "lines": [
-    172
+    175
    ],
    "count": 1,
    "context": [
@@ -293260,19 +293865,19 @@
     "_paid_gasket_route"
    ],
    "lines": [
-    205,
-    206,
-    206,
-    206,
-    208,
-    212,
-    212,
-    212,
-    213,
-    213,
-    213,
     214,
-    214
+    215,
+    215,
+    215,
+    217,
+    222,
+    222,
+    222,
+    223,
+    223,
+    223,
+    224,
+    224
    ],
    "count": 13,
    "context": [
@@ -293306,12 +293911,12 @@
     "_street_route"
    ],
    "lines": [
-    119,
-    119,
-    119,
-    119,
-    123,
-    123
+    122,
+    122,
+    122,
+    122,
+    126,
+    126
    ],
    "count": 6,
    "context": [
@@ -296981,7 +297586,7 @@
     "<module>"
    ],
    "lines": [
-    39
+    41
    ],
    "count": 1,
    "context": [
@@ -297009,7 +297614,7 @@
     "<module>"
    ],
    "lines": [
-    41
+    43
    ],
    "count": 1,
    "context": [
@@ -300244,96 +300849,6 @@
    "rationale": "Test names a layout id; regenerate or update the fixture when the id moves.",
    "resolved_target": "unit",
    "target_exists": true
-  },
-  {
-   "key": "89d33a6284fa8964",
-   "kind": "id_reference",
-   "token": "F04_DOOR_03",
-   "file": "game/scripts/game/prologue_director.gd",
-   "tier": "production",
-   "subsystem": "game",
-   "symbols": [
-    "_hold_front_door"
-   ],
-   "lines": [
-    433
-   ],
-   "count": 1,
-   "context": [
-    "var opening := world.adapter.resolve(\"F04_DOOR_03\") as Node3D"
-   ],
-   "gameplay_binding": false,
-   "authority": [
-    "RUNTIME_LOOKUP"
-   ],
-   "spatial": [
-    "SEMANTIC_ANCHOR"
-   ],
-   "disposition": "PRESERVE_OR_ALIAS",
-   "confidence": "MEDIUM",
-   "rationale": "Production code looks up a layout id at runtime.",
-   "resolved_target": "F04/marker+v2_blockout",
-   "target_exists": true
-  },
-  {
-   "key": "8dbda500f6b4ef7f",
-   "kind": "node_path",
-   "token": "F04_DOOR_03_Leaf",
-   "file": "game/scripts/game/prologue_director.gd",
-   "tier": "production",
-   "subsystem": "game",
-   "symbols": [
-    "_hold_front_door"
-   ],
-   "lines": [
-    434
-   ],
-   "count": 1,
-   "context": [
-    "var door: DoorProp=opening.get_node_or_null(\"F04_DOOR_03_Leaf\") as DoorProp if opening!=null else null"
-   ],
-   "gameplay_binding": false,
-   "authority": [
-    "SCENE_NODE_PATH"
-   ],
-   "spatial": [
-    "SEMANTIC_ANCHOR"
-   ],
-   "disposition": "PRESERVE_OR_ALIAS",
-   "confidence": "MEDIUM",
-   "rationale": "Node-path lookup embeds spatial identity.",
-   "resolved_target": null,
-   "target_exists": null
-  },
-  {
-   "key": "f3f2c8c0c435ddb3",
-   "kind": "generated_name",
-   "token": "_spawn_echo",
-   "file": "game/scripts/game/signal_surface_writing.gd",
-   "tier": "production",
-   "subsystem": "game",
-   "symbols": [
-    "_spawn_echo"
-   ],
-   "lines": [
-    104
-   ],
-   "count": 1,
-   "context": [
-    "\"SignalEcho%d\" % _echoes.size()"
-   ],
-   "gameplay_binding": false,
-   "authority": [
-    "GENERATED_IDENTITY"
-   ],
-   "spatial": [
-    "SEMANTIC_ANCHOR"
-   ],
-   "disposition": "REGENERATE_CONSUMER",
-   "confidence": "MEDIUM",
-   "rationale": "Node name is generated from layout data; consumers of the pattern regenerate with the new layout, but the TEMPLATE is a contract for any find_child/save use.",
-   "resolved_target": null,
-   "target_exists": null
   }
  ]
 }

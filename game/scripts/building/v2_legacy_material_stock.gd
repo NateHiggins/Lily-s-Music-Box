@@ -118,6 +118,24 @@ const PALETTES := {
 		[Color(.85,.82,.72),"trim"],[Color(.95,.80,.55),"milk_glass"],
 		[Color(.95,.85,.62),"milk_glass"],[Color(.35,.33,.30),"iron_neutral"],
 		[Color(.72,.14,.08),"paper"]],
+	# Wave-and-sun neon blade beside the frontage board (owner direction 2026-11-29).
+	"harukiya_emblem_blade": [
+		[Color(1.0,.16,.10),"milk_glass"],[Color(.26,.50,1.0),"milk_glass"],[Color(.80,.93,1.0),"milk_glass"],
+		[Color(1.0,.70,.30),"milk_glass"],[Color(.045,.047,.055),"iron_blackened"],[Color(.42,.33,.17),"brass_dull"]],
+	# The stage's wave-and-sun fan, its chains and transformer.
+	"harukiya_stage_neon": [
+		[Color(1.0,.16,.10),"milk_glass"],[Color(.26,.50,1.0),"milk_glass"],[Color(.80,.93,1.0),"milk_glass"],
+		[Color(1.0,.70,.30),"milk_glass"],[Color(.045,.047,.055),"iron_blackened"],[Color(.42,.33,.17),"brass_dull"],
+		[Color(.16,.15,.14),"iron_blackened"],[Color(.055,.055,.062),"iron_blackened"]],
+	# Period stage equipment: tin, iron, brass, nickel, walnut, panels, cloth cable, lamps.
+	"harukiya_stage_gear": [
+		[Color(.11,.105,.10),"iron_neutral"],[Color(.16,.155,.15),"iron_blackened"],
+		[Color(.58,.44,.20),"brass_dull"],[Color(.66,.65,.62),"nickel_plated"],
+		[Color(.20,.12,.07),"wood_dark"],[Color(.035,.034,.033),"bakelite_black"],
+		[Color(.06,.055,.05),"rubber_aged"],[Color(.30,.22,.14),"linen"],
+		[Color(.86,.82,.70),"paper"],[Color(.92,.86,.72),"milk_glass"],
+		[Color(1.0,.72,.42),"milk_glass"],[Color(1.0,.48,.20),"milk_glass"],
+		[Color(1.0,.86,.66),"milk_glass"]],
 	# Painted timber board and blade, iron lamp arms, enamelled shades (bodega_sign_period_20261124).
 	"bodega_signage_prop": [[Color(.10,.22,.15),"door_paint"],[Color(.16,.16,.17),"iron_blackened"],[Color(.12,.26,.18),"enamel_appliance"],[Color(1.,.90,.70),"milk_glass"]],
 	"otis_prop": [

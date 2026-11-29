@@ -177,6 +177,17 @@ for i,(x,y,ground) in enumerate(bal['support_columns']):
     box('Balcony column base '+str(i),(x,y,ground+.035),(.18,.18,.07),'metal','Balcony')
     box('Balcony column capital '+str(i),(x,y,under-.045),(.24,.24,.09),'oak','Balcony')
     support_contacts.append({'id':'Balcony column '+str(i),'foot':[x,y,ground],'head':[x,y,under]})
+# The return's stage corner hangs from the soffit instead of standing on the
+# stage: a steel tie rod rises through the gallery corner post to a plate on
+# the retained slab, with a turnbuckle at hand height and a nut under the slab.
+for i,h in enumerate(bal.get('hangers',[])):
+    x,y=h['at'];low=Vector((x,y,under-.05));high=Vector((x,y,h['bearing_z']))
+    rod('Balcony hanger rod '+str(i),low,high-Vector((0,0,.004)),.014,'metal','Balcony',16)
+    box('Balcony hanger under plate '+str(i),(x,y,under-.012),(.16,.16,.024),'metal','Balcony')
+    rod('Balcony hanger nut '+str(i),low,low+Vector((0,0,.038)),.026,'metal','Balcony',6)
+    box('Balcony hanger soffit plate '+str(i),(x,y,h['bearing_z']-.006),(.14,.14,.012),'metal','Balcony')
+    t=h['turnbuckle_z'];rod('Balcony hanger turnbuckle '+str(i),(x,y,t-.07),(x,y,t+.07),.024,'brass','Balcony',8)
+    support_contacts.append({'id':'Balcony hanger '+str(i),'foot':[x,y,under],'head':[x,y,h['bearing_z']],'kind':'tension hanger'})
 st=arch['stair']
 sx0,sx1=st['x0'],st['x1']
 sy0,sy1=st['flight_y']
@@ -290,11 +301,9 @@ for dx in [-.36, .36]:
     for dy in [-.13, .13]:
         leg_center = bench_origin + bench_rotation @ Vector((dx, dy, .205))
         box('Piano bench leg ' + str((dx, dy)), leg_center, (.048, .048, .41), 'oak', 'Stage', bench_yaw)
-# Two conventional timber PA cabinets bear on visible rear-wall brackets.
+# Two rear-wall brackets carry the venue's own loudspeaker actors
+# (F01_KARAOKE_SPK_0/1), seated on them by the destination layout.
 for i,x in enumerate([-4.04,.92]):
-    box('Stage PA cabinet '+str(i),(x,-37.65,-1.08),(.36,.25,.72),'oak','Stage')
-    box('Stage PA grille field '+str(i),(x,-37.518,-1.08),(.29,.016,.63),'cloth','Stage')
-    for j in range(8):box('Stage PA grille louvre '+str((i,j)),(x,-37.505,-1.35+j*.075),(.30,.018,.014),'metal','Stage')
     box('Stage PA bracket shelf '+str(i),(x,-37.69,-1.465),(.40,.40,.045),'metal','Stage')
     for dx in [-.12,.12]:
         beam('Stage PA bracket brace '+str((i,dx)),(x+dx,-37.88,-1.78),(x+dx,-37.52,-1.49),.026,.026,'metal','Stage')
