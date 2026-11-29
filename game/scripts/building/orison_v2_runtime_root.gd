@@ -155,6 +155,7 @@ var carried_case_view: CanvasLayer
 var shop_counters: Dictionary = {}
 var luncheonette_counter: Node3D
 var harukiya_counter: Node3D
+var finale: Node
 var harukiya_strips: Node3D
 var seat_gestures: Node3D
 var otis_fountain: Node3D
@@ -1208,6 +1209,12 @@ func _compose_authorities() -> void:
 	adela_encounters.name = "AdelaDatedEncounters"
 	adela_encounters.world = self
 	add_child(adela_encounters)
+	# The last night's finale at the Harukiya (rulings finale_performance/finale_staging_20261128).
+	finale = preload("res://scripts/game/finale_director.gd").new()
+	finale.name = "FinaleDirector"
+	add_child(finale)
+	if not finale.setup(self, temporal_loop):
+		push_error("ORISON V2 RUNTIME: finale has no temporal loop")
 	harukiya_strips=preload("res://scripts/props/harukiya_strip_stack.gd").new()
 	harukiya_strips.name="HarukiyaStripStack"
 	if not harukiya_strips.configure(self,bar_region,ShopSales.new("harukiya",shop_catalogue,shop_stock,shop_clearing),harukiya_counter.notice):

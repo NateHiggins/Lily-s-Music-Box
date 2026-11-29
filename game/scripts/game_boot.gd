@@ -83,6 +83,8 @@ var _last_launch_result: Dictionary = {}
 ## True once a night has opened through begin_game. Scenes run on their own
 ## (tests, tools, benches) keep the look they had before the comic world.
 var game_launched := false
+## A look an owner stages for a while ("neon" for the finale), or "".
+var look_override := ""
 # Only the scene operation is replaceable in the button-handler fixture;
 # campaign validation, archival, persistence and launch gates remain real.
 var _scene_change_for_tests := Callable()
@@ -261,12 +263,15 @@ func apply_render_profile() -> void:
 	RenderingServer.directional_shadow_atlas_set_size(atlas_size, true)
 
 
-## The world look the presentation draws: "stock", "cel" or "comic" (and a
-## later finale look). ORISON_WORLD_LOOK pins it for captures and tests.
+## The world look the presentation draws: "stock", "cel", "comic" or the
+## finale's "neon". ORISON_WORLD_LOOK pins it for captures and tests; an owner
+## that stages a look for a while (the finale) sets look_override.
 func world_look() -> String:
 	var pinned := OS.get_environment("ORISON_WORLD_LOOK").strip_edges().to_lower()
 	if not pinned.is_empty():
 		return pinned
+	if not look_override.is_empty():
+		return look_override
 	if not bool(settings.get("cel_shading", true)):
 		return "stock"
 	if not game_launched:

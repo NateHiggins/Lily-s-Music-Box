@@ -130,7 +130,7 @@ func _check_box_clock() -> void:
 ## by the companion suite. The final morning remains on its civil deadline.
 func _check_last_night_custody() -> void:
 	var arc: Dictionary = loop.ledger().arc
-	for key: String in ["ending", "told", "asked", "choice"]:
+	for key: String in ["ending", "told", "asked", "choice", "finale"]:
 		arc.erase(key)
 	var old_outbox: Array = loop.ledger().get("outbox", []).duplicate()
 	loop.ledger().erase("outbox")
@@ -151,6 +151,8 @@ func _check_last_night_custody() -> void:
 	check(loop._attend_last_night() and loop._attend_last_night() and loop.awaiting_choice(), "late eligible roof arrival still offers the authored choice with a full printer")
 	check(paper._loop_slips == full and arc.get("last_night_paper") == expected.slice(0, 3), "all three refused lines wait in authored order")
 	check(clock.rebase_calendar(end_time) and loop._attend_last_night() and loop.ending() == "left" and not loop.awaiting_choice(), "leaving the line at the close commits its ending despite a full printer")
+	check(loop.finale_due() and arc.get("last_night_paper") == expected.slice(0, 3), "the epilogue waits for the Harukiya finale")
+	loop.finale_done()
 	check(arc.get("last_night_paper") == expected and RealityState.save_game(), "all four pending texts save with the ending")
 	RealityState.load_game()
 	check(clock.bind_state() and loop.ending() == "left", "Continue retains the recorded ending")
@@ -886,16 +888,22 @@ func _ready() -> void:
 	check(str(card.get("text", "")).contains("NIGHT MAN, 4B.") and str(card.text).ends_with("A.V.") and loop.arc_draft() == ""
 			and loop.ending() == "", "sending it prints her correction card; the bridge has not closed yet")
 	check(clock.rebase_calendar(CampaignClock.calendar_minute_of(1929, 11, 9, 23.0 * 60.0 + 59.0)) and loop._attend_last_night()
-			and loop.ending() == "finished" and str(slips.back()).contains("ENTIRELY HIS OWN") and not loop.last_night_open(),
-			"at the close the finished line's morning follows")
+			and loop.ending() == "finished" and loop.finale_due() and not str(slips.back()).contains("ENTIRELY HIS OWN")
+			and not loop.last_night_open(), "at the close the Harukiya finale is due and the morning waits for it")
+	loop.finale_done()
+	check(str(slips.back()).contains("ENTIRELY HIS OWN") and not loop.finale_due(), "after the finale the finished line's morning follows")
+	loop.finale_done()
+	check(slips.filter(func(s: Variant) -> bool: return str(s).contains("ENTIRELY HIS OWN")).size() == 1, "a second finale_done prints nothing more")
 	check(str(loop.command("last").get("text", "")) == "THE YEAR IS OVER.", "and the night does not open again")
-	for key: String in ["ending", "choice", "told", "asked"]:
+	for key: String in ["ending", "choice", "told", "asked", "finale"]:
 		(loop.ledger().arc as Dictionary).erase(key)
 	check(loop.go_last_night().ok and clock.rebase_calendar(CampaignClock.calendar_minute_of(1929, 11, 9, 23.0 * 60.0 + 45.0))
 			and loop._attend_last_night() and clock.rebase_calendar(CampaignClock.calendar_minute_of(1929, 11, 9, 23.0 * 60.0 + 57.0))
 			and loop._attend_last_night() and clock.rebase_calendar(CampaignClock.calendar_minute_of(1929, 11, 9, 23.0 * 60.0 + 59.0))
-			and loop._attend_last_night() and loop.ending() == "left" and str(slips.back()).contains("BOX 4B IS EMPTY"),
-			"left unfinished, the bridge closes on the empty box")
+			and loop._attend_last_night() and loop.ending() == "left" and loop.finale_due(),
+			"left unfinished, the bridge closes and the finale is due in this ending too")
+	loop.finale_done()
+	check(str(slips.back()).contains("BOX 4B IS EMPTY"), "after the finale, the empty box")
 	_check_last_night_custody()
 	loop.here = ""
 	# The Tenant's received copies: presence, not the calendar, delivers them.
