@@ -332,6 +332,11 @@ func _first_person_guest(identity: String) -> bool:
 	if not _check(not panel.attention_active() and not player.call_locked, "player owns input before speaking"): return false
 	player.global_position = foot
 	player.face_world_point(eyes)
+	# The loop polls once a second (temporal_loop.gd _process) and the tea visit's first step is being
+	# in 6C: let that poll land at the mark before the conversation is measured.
+	var settle_until := Time.get_ticks_msec() + 1300
+	while Time.get_ticks_msec() < settle_until: await get_tree().process_frame
+	player.face_world_point(eyes)
 	player.camera.make_current()
 	var caller_pose := player.global_transform
 	var caller_eye := player.camera.transform
