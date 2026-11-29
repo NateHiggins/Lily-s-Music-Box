@@ -195,6 +195,7 @@ func _ready() -> void:
 		var worst_step := 0.0
 		var first_step := -1.0
 		var previous := before
+		var steps: Array[float] = []
 		pipeline.attend(point)
 		for index in 150:
 			await get_tree().process_frame
@@ -203,13 +204,28 @@ func _ready() -> void:
 			if first_step < 0.0:
 				first_step = moved
 			worst_step = maxf(worst_step, moved)
+			steps.append(moved)
 			previous = now_facing
+		# Momentum: the turn gathers speed, peaks, and slows to rest; its
+		# speed never changes abruptly from one frame to the next.
+		var peak := 0
+		var jolt := 0.0
+		for index in steps.size():
+			if steps[index] > steps[peak]:
+				peak = index
+			if index > 0:
+				jolt = maxf(jolt, absf(steps[index] - steps[index - 1]))
+		var tail: float = steps.slice(steps.size() - 10).max()
+		print("NPC POSE PIPELINE: %s head speed by frame (degrees) %s" % [id, ", ".join(steps.slice(0, 60).map(func(step: float) -> String: return "%.2f" % step))])
 		var error := _degrees(pipeline.facing_world(), point - pipeline.eye_world())
 		reach_errors[id] = error
 		_check(error < 2.5, "%s's face is on the point (%.2f degrees off)" % [id, error])
 		_check(_degrees(before, pipeline.facing_world()) > 20.0, "%s's head really turned (%.1f degrees)" % [id, _degrees(before, pipeline.facing_world())])
 		_check(first_step < 1.5, "%s's head does not jump when attention starts (%.2f degrees in the first frame)" % [id, first_step])
 		_check(worst_step < 6.0, "%s's head never moves faster than a head does (%.2f degrees in a frame)" % [id, worst_step])
+		_check(peak > 3 and steps[peak] > steps[0] * 2.0, "%s's head gathers speed before its fastest frame (frame %d, %.2f degrees)" % [id, peak, steps[peak]])
+		_check(tail < steps[peak] * 0.1, "%s's head slows to rest on the point (%.3f degrees a frame at the end)" % [id, tail])
+		_check(jolt < maxf(steps[peak] * 0.35, 0.3), "%s's head speed changes smoothly frame to frame (largest change %.2f degrees)" % [id, jolt])
 		var written: Dictionary = pipeline.writers
 		_check(written.size() == 4, "%s has four bones written: lower spine, chest, neck, head (%d)" % [id, written.size()])
 		_check(written.values().count("gaze") == 3 and written.values().count("posture") == 1, "%s's bones each belong to one layer" % id)
