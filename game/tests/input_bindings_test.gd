@@ -1,14 +1,31 @@
 extends Node
 ## The controls registry, the per-user remap file and the controls screen
-## (design/INPUT_SYSTEM_2026-11-29.md, prototype M0). The screen is driven by
-## real input events through Input.parse_input_event: focus, accept, the
-## captured key or pad button, Escape, SAVE. It does not exercise any gameplay
-## handler; the migrations of section 11 bring their own tests.
+## (design/INPUT_SYSTEM_2026-11-29.md, prototype M0), and migration step M1:
+## the player's click, wheel, right button and X Y Z read named actions. The
+## screen and the M1 handlers are driven by real input events through
+## Input.parse_input_event: focus, accept, the captured key or pad button,
+## Escape, SAVE; a click on a cabinet leaf, a remapped interact key, remapped
+## axis, turn, depth and zoom bindings on the production PlayerController.
 
 const Actions := preload("res://scripts/input/input_actions.gd")
 const Bindings := preload("res://scripts/input/input_bindings.gd")
 const RemapPanel := preload("res://scripts/ui/controls_remap_panel.gd")
 const PlateCamera := preload("res://scripts/props/plate_camera.gd")
+
+## The real grab, with depth recorded instead of moved and no validation of
+## the stand-in target: transform_input and the player's routing are real.
+class RecordingGrab extends "res://scripts/player/constrained_grab.gd":
+	var depths: Array[float] = []
+	func move_depth(distance: float) -> bool:
+		depths.append(distance)
+		return true
+	func validate() -> void:
+		pass
+
+## A close-look owner that reports a reading view, so the zoom branch is live.
+class ReadingOwner extends Node3D:
+	func reading_view_active() -> bool:
+		return true
 
 var checks: Array[Dictionary] = []
 var failures: Array[String] = []
@@ -42,6 +59,7 @@ func run() -> void:
 	_default_conflicts()
 	await _store_round_trip()
 	_refusals()
+	await _m1_handlers()
 	await _screen()
 	_restore()
 	_write_receipt()
@@ -63,6 +81,10 @@ func _registry_matches_boot() -> void:
 			var binding := _code_binding(table[2], table[0][action])
 			if not binding in Actions.defaults(action, table[1]):
 				mismatches.append("%s %s" % [action, binding])
+	for action: String in GameBoot.MOUSE_ACTIONS:
+		for button: int in GameBoot.MOUSE_ACTIONS[action]:
+			if not _code_binding("mouse", button) in Actions.defaults(action, Actions.KBM):
+				mismatches.append("%s mouse %d" % [action, button])
 	for action: String in GameBoot.ACTIVITY_KEY_ACTIONS:
 		for code: int in GameBoot.ACTIVITY_KEY_ACTIONS[action]:
 			if not _code_binding("key", code) in Actions.defaults(action, Actions.KBM):
@@ -120,6 +142,9 @@ func _boot_registers(action: String, binding: String) -> bool:
 	for code: int in GameBoot.ACTIVITY_KEY_ACTIONS.get(action, []):
 		if _code_binding("key", code) == binding:
 			return true
+	for button: int in GameBoot.MOUSE_ACTIONS.get(action, []):
+		if _code_binding("mouse", button) == binding:
+			return true
 	if GameBoot.JOYPAD_ACTIONS.has(action) and _code_binding("pad", GameBoot.JOYPAD_ACTIONS[action]) == binding:
 		return true
 	for button: int in GameBoot.JOYPAD_EXTRA_BUTTONS.get(action, []):
@@ -139,6 +164,11 @@ func _code_binding(kind: String, code: int) -> String:
 		key.physical_keycode = code
 		key.pressed = true
 		return Bindings.event_to_binding(key)
+	if kind == "mouse":
+		var mouse := InputEventMouseButton.new()
+		mouse.button_index = code
+		mouse.pressed = true
+		return Bindings.event_to_binding(mouse)
 	var button := InputEventJoypadButton.new()
 	button.button_index = code
 	button.pressed = true
@@ -193,8 +223,10 @@ func _default_conflicts() -> void:
 	check(store.set_slot("activity_adjust_left", "kbm", 0, "key:W") and store.new_conflicts().is_empty(),
 			"a panel key on W is no conflict: panels and walking are never live together", c)
 	store.reset_all()
-	check(store.set_slot("grab_depth_in", "kbm", 0, "key:Q") == false,
-			"a fixed gesture cannot be rebound before its migration", c)
+	check(store.set_slot("grab_depth_in", "pad", 0, "pad:dpad_up") == false,
+			"a controller gesture cannot be bound before its migration (M3)", c)
+	check(store.set_slot("grab_depth_in", "kbm", 0, "key:Q"),
+			"since M1 the keyboard and mouse side of a grab gesture can be rebound", c)
 
 
 # --- the file ---------------------------------------------------------------
@@ -205,7 +237,10 @@ func _store_round_trip() -> void:
 	var store := Bindings.new(path)
 	check(store.load_file() and store.overrides.is_empty(), "no file reads as all defaults", c)
 	check(store.set_slot("lamp_toggle", "kbm", 0, "key:T"), "lamp keyboard slot takes T", c)
-	check(not store.set_slot("interact", "kbm", 0, "key:E"), "interact's literal click is refused until M1", c)
+	var interact_store := Bindings.new(_temp("interact_key"))
+	check(interact_store.set_slot("interact", "kbm", 1, "key:Q")
+			and interact_store.effective("interact", "kbm") == ["mouse:left", "key:Q"],
+			"since M1 interact keeps its click and takes a key beside it", c)
 	check(not store.set_slot("debug_panel", "kbm", 0, "key:F3"), "developer keys are refused", c)
 	check(not store.set_slot("lamp_toggle", "kbm", 0, "pad:a"), "a pad button never lands in a keyboard slot", c)
 	check(store.set_slot("radio_toggle", "pad", 1, "pad:guide"), "radio takes a second pad slot", c)
@@ -258,7 +293,8 @@ func _refusals() -> void:
 	_write(path, {"schema": Bindings.SCHEMA, "registry_revision": Actions.REVISION + 1, "bindings": {
 		"no_such_action": {"kbm": ["key:T"]},
 		"noclip": {"kbm": ["key:N"]},
-		"interact": {"kbm": ["key:E"], "pad": ["pad:b"]},
+		"interact": {"pad": ["pad:b"]},
+		"grab_depth_in": {"pad": ["pad:dpad_up"]},
 		"crouch": {"kbm": ["key:NoSuchKey", "key:Ctrl"]},
 	}})
 	var mixed := Bindings.new(path)
@@ -267,6 +303,141 @@ func _refusals() -> void:
 	check(mixed.overrides == {"interact": {"pad": ["pad:b"]}, "crouch": {"kbm": ["key:Ctrl"]}},
 			"unknown, developer, fixed and unreadable entries are dropped; the rest stand", c)
 	check(mixed.warnings.size() == 5, "each dropped entry and the newer revision are warned (%d)" % mixed.warnings.size(), c)
+
+
+# --- M1: the player's handlers read actions ---------------------------------
+
+func _m1_handlers() -> void:
+	var c := "m1_handlers_read_actions"
+	check(_binds("interact", "mouse:left") and _binds("grab_depth_in", "mouse:wheel_up")
+			and _binds("grab_depth_out", "mouse:wheel_down") and _binds("grab_turn_hold", "mouse:right")
+			and _binds("grab_axis_x", "key:X") and _binds("grab_axis_y", "key:Y") and _binds("grab_axis_z", "key:Z")
+			and _binds("inspect_zoom_in", "mouse:wheel_up") and _binds("inspect_zoom_out", "mouse:wheel_down"),
+			"GameBoot registers the old literal click, wheel, right button and X Y Z as actions", c)
+	# A tap on a touch screen arrives as an emulated left click as well. It
+	# must not be interact, or every tap would grab and the touch HUD's own
+	# interact press would be retired as a mouse click.
+	var emulated := _mouse(MOUSE_BUTTON_LEFT, true)
+	emulated.device = InputEvent.DEVICE_ID_EMULATION
+	observations["emulated_click_is_interact"] = InputMap.event_is_action(emulated, "interact")
+	check(not InputMap.event_is_action(emulated, "interact"), "a touch-emulated click is not interact", c)
+
+	RealityState.persistence_enabled = false
+	var player := PlayerController.new()
+	add_child(player)
+	player.set_physics_process(false)
+	player.position = Vector3(.4, 0, -1.7)
+	player.camera.current = true
+	player.set_beam_mask_enabled(false)
+	player.set_lamp_enabled(false)
+	var door := DoorProp.new()
+	door.door_kind = "cabinet"
+	door.width = .55
+	door.height = .72
+	door.position.y = .74
+	add_child(door)
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	var leaf := door._body.to_global(Vector3(door.width * .5, door.height * .5, 0))
+	player.camera.look_at(leaf)
+	await _frames(1)
+	# One real click: the event path acquires, the polled path must not also
+	# fire and release in the same press.
+	await _tap(_mouse(MOUSE_BUTTON_LEFT, true), _mouse(MOUSE_BUTTON_LEFT, false))
+	await _frames(2)
+	var held: bool = player._grab.active() and player._grab.target.get("part") == door._body
+	observations["click_acquires"] = held
+	check(held, "a real left click grabs the cabinet leaf once and keeps it", c)
+	await _tap(_mouse(MOUSE_BUTTON_LEFT, true), _mouse(MOUSE_BUTTON_LEFT, false))
+	await _frames(2)
+	check(not player._grab.active(), "a second real click lets go", c)
+	# A key the player binds to interact: the polled path, as pad A.
+	var store := Bindings.new(_temp("m1"))
+	store.set_slot("interact", "kbm", 1, "key:Q")
+	store.apply_to_input_map()
+	check(_binds("interact", "key:Q") and _binds("interact", "mouse:left") and _binds("interact", "pad:a"),
+			"InputMap: interact keeps its click and pad A and gains Q", c)
+	player.camera.look_at(leaf)
+	await _frames(1)
+	await _tap(_key(KEY_Q, true), _key(KEY_Q, false))
+	await _frames(1)
+	check(player._grab.active() and player._grab.target.get("part") == door._body, "a bound Q grabs the leaf", c)
+	await _tap(_key(KEY_Q, true), _key(KEY_Q, false))
+	await _frames(1)
+	check(not player._grab.active(), "the bound Q lets go again", c)
+	store.reset_all()
+
+	# The grab and close-look gestures, with remapped and default bindings.
+	# The player's process is held so only its input routing runs; the grab is
+	# the real ConstrainedGrab with depth recorded and a stand-in free target.
+	player.set_process(false)
+	var real_grab: RefCounted = player._grab
+	var grab := RecordingGrab.new(player)
+	var owner := ReadingOwner.new()
+	add_child(owner)
+	var turned: Array[Basis] = []
+	grab.target = {"kind": "free", "owner": owner, "part": owner, "frame": owner,
+		"read_basis": func() -> Basis: return owner.basis,
+		"write_basis": func(basis: Basis) -> void: turned.append(basis)}
+	player._grab = grab
+	player.inspect_owner = owner
+	player._inspection_active = true
+	store.set_slot("grab_axis_x", "kbm", 0, "key:J")
+	store.set_slot("grab_turn_hold", "kbm", 0, "key:U")
+	store.set_slot("grab_depth_in", "kbm", 0, "key:PageUp")
+	store.set_slot("inspect_zoom_in", "kbm", 0, "key:Home")
+	store.apply_to_input_map()
+	await _tap(_key(KEY_X, true), _key(KEY_X, false))
+	var x_after_move := grab.transform_axis
+	await _tap(_key(KEY_J, true), _key(KEY_J, false))
+	var j_axis := grab.transform_axis
+	await _tap(_key(KEY_J, true), _key(KEY_J, false))
+	observations["axis_lock"] = {"x_after_moving_to_j": x_after_move, "j": j_axis, "j_again": grab.transform_axis}
+	check(x_after_move == -1 and j_axis == 0 and grab.transform_axis == -1,
+			"the width lock follows its binding to J and leaves X", c)
+	await _tap(_key(KEY_Z, true), _key(KEY_Z, false))
+	check(grab.transform_axis == 2, "Z, still the default, locks the depth axis", c)
+	await _tap(_key(KEY_Z, true), _key(KEY_Z, false))
+	Input.parse_input_event(_key(KEY_U, true))
+	await _frames(2)
+	var turning := grab.transform_rotating
+	Input.parse_input_event(_key(KEY_U, false))
+	await _frames(2)
+	check(turning and not grab.transform_rotating, "turn-the-part follows its binding to U, held and let go", c)
+	Input.parse_input_event(_mouse(MOUSE_BUTTON_RIGHT, true))
+	await _frames(2)
+	var right_turns := grab.transform_rotating
+	Input.parse_input_event(_mouse(MOUSE_BUTTON_RIGHT, false))
+	await _frames(1)
+	check(not right_turns, "the right button no longer turns once turning moved to U", c)
+	await _tap(_key(KEY_PAGEUP, true), _key(KEY_PAGEUP, false))
+	var wheel_down := _mouse(MOUSE_BUTTON_WHEEL_DOWN, true)
+	wheel_down.factor = 0.5
+	await _tap(wheel_down, _mouse(MOUSE_BUTTON_WHEEL_DOWN, false))
+	await _tap(_mouse(MOUSE_BUTTON_WHEEL_UP, true), _mouse(MOUSE_BUTTON_WHEEL_UP, false))
+	observations["depths"] = grab.depths
+	check(grab.depths.size() == 2 and is_equal_approx(grab.depths[0], -.025) and is_equal_approx(grab.depths[1], .0125),
+			"PageUp pushes the part, the default wheel-down draws it near by its factor, wheel-up no longer pushes", c)
+	# The close look without a held part zooms the reading view.
+	grab.target = {}
+	player.camera.fov = 40.0
+	await _tap(_key(KEY_HOME, true), _key(KEY_HOME, false))
+	var nearer := player.camera.fov
+	await _tap(_mouse(MOUSE_BUTTON_WHEEL_DOWN, true), _mouse(MOUSE_BUTTON_WHEEL_DOWN, false))
+	observations["zoom_fov"] = [40.0, nearer, player.camera.fov]
+	check(is_equal_approx(nearer, 38.0) and is_equal_approx(player.camera.fov, 40.0),
+			"Home zooms the reading view in and the default wheel-down zooms it out", c)
+	player._inspection_active = false
+	player.inspect_owner = null
+	player._grab = real_grab
+	store.reset_all()
+	store.apply_to_input_map()
+	check(_binds("grab_axis_x", "key:X") and _binds("grab_turn_hold", "mouse:right") and not _binds("interact", "key:Q"),
+			"reset puts the M1 gestures back on their defaults", c)
+	owner.queue_free()
+	door.queue_free()
+	player.queue_free()
+	await _frames(2)
 
 
 # --- the screen -------------------------------------------------------------
@@ -285,8 +456,10 @@ func _screen() -> void:
 		if not bool(entry.get("dev", false)):
 			shown += 1
 	check(panel.rows.size() == shown and not panel.rows.has("noclip"), "every player action has a row and no developer key does", c)
-	var fixed: Button = panel.rows["interact"].slots["kbm"][0]
-	check(fixed.disabled and fixed.text == "LEFT CLICK", "interact's click is shown fixed", c)
+	var click_slot: Button = panel.rows["interact"].slots["kbm"][0]
+	check(not click_slot.disabled and click_slot.text == "LEFT CLICK", "interact's click is shown and can be changed (M1)", c)
+	var fixed: Button = panel.rows["grab_depth_in"].slots["pad"][0]
+	check(fixed.disabled, "a grab gesture's controller slot is still fixed until M3", c)
 	# Keyboard: focus the lamp's first slot, accept with Enter, press T.
 	var lamp_key: Button = panel.rows["lamp_toggle"].slots["kbm"][0]
 	lamp_key.grab_focus()
@@ -365,6 +538,13 @@ func _key(code: Key, pressed: bool) -> InputEventKey:
 	return event
 
 
+func _mouse(button: MouseButton, pressed: bool) -> InputEventMouseButton:
+	var event := InputEventMouseButton.new()
+	event.button_index = button
+	event.pressed = pressed
+	return event
+
+
 func _pad(button: JoyButton, pressed: bool) -> InputEventJoypadButton:
 	var event := InputEventJoypadButton.new()
 	event.button_index = button
@@ -436,14 +616,15 @@ func _write_receipt() -> void:
 	var sources := {}
 	for path: String in ["res://tests/input_bindings_test.gd", "res://scripts/input/input_actions.gd",
 			"res://scripts/input/input_bindings.gd", "res://scripts/ui/controls_remap_panel.gd",
-			"res://scripts/game_boot.gd"]:
+			"res://scripts/game_boot.gd", "res://scripts/player/player_controller.gd",
+			"res://scripts/player/constrained_grab.gd"]:
 		sources[path.replace("res://", "game/")] = FileAccess.get_file_as_string(path).replace("\r\n", "\n").sha256_text()
 	var status := "PASS" if failures.is_empty() else "FAIL"
 	for key: String in contracts:
 		contracts[key]["status"] = "PASS" if int(contracts[key].failures) == 0 else "FAIL"
 	var receipt := {
 		"schema_version": 2, "evidence_kind": "runtime_contract", "selector": "v2", "production_runtime": false,
-		"scope": "Controls registry parity with GameBoot, binding strings, conflict detection, the versioned per-user remap file, apply to InputMap, reset, and the controls screen driven by real key and pad events. Does not exercise any gameplay handler, the title screen button, a physical controller, or human acceptance.",
+		"scope": "Controls registry parity with GameBoot, binding strings, conflict detection, the versioned per-user remap file, apply to InputMap, reset, the controls screen driven by real key and pad events, and migration M1: real clicks, keys, wheel and right-button events through the production PlayerController and ConstrainedGrab routing, with default and remapped bindings (a cabinet leaf for interact; a stand-in free part and reading owner for axis, turn, depth and zoom). Does not exercise a real free stock part, the panels' own keys, the title screen button, a physical controller, or human acceptance.",
 		"execution": {"completed": true, "exit_code": 0 if failures.is_empty() else 1, "timed_out": false,
 			"elapsed_s": (Time.get_ticks_msec() - started) / 1000.0},
 		"source": {"test_path": "game/tests/input_bindings_test.gd",

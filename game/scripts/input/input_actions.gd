@@ -14,7 +14,7 @@ extends RefCounted
 ## to InputMap and cannot be changed until their migration step lands.
 ## `dev` rows are developer keys: never shown, never saved.
 
-const REVISION := 1
+const REVISION := 2
 
 const KBM := "kbm"
 const PAD := "pad"
@@ -70,7 +70,7 @@ const ACTIONS := [
 	{"id": "jump", "label": "Jump / look closely", "layer": "world",
 		"kbm": ["key:Space"], "pad": ["pad:y"]},
 	{"id": "interact", "label": "Grab, use, let go", "layer": "world",
-		"kbm": ["mouse:left"], "pad": ["pad:a"], "fixed": ["kbm"]},
+		"kbm": ["mouse:left"], "pad": ["pad:a"]},
 	{"id": "door_key", "label": "Use a key", "layer": "world",
 		"kbm": ["key:K"], "pad": ["pad:dpad_up"]},
 	{"id": "teletype_read", "label": "Raise the paper", "layer": "world",
@@ -111,26 +111,27 @@ const ACTIONS := [
 		"kbm": ["key:Y"], "pad": []},
 	{"id": "companion_type", "label": "Type to the companion", "layer": "reading",
 		"kbm": ["key:Enter"], "pad": ["pad:a"]},
-	# Direct manipulation of a latched part. Literal in the handlers until M1.
+	# Direct manipulation of a latched part. Named actions since M1; their
+	# controller defaults arrive with M3.
 	{"id": "grab_depth_in", "label": "Push the part away", "layer": "grabbed",
-		"kbm": ["mouse:wheel_up"], "pad": [], "fixed": ["kbm", "pad"],
+		"kbm": ["mouse:wheel_up"], "pad": [], "fixed": ["pad"],
 		"shadows": ["inspect_zoom_in"]},
 	{"id": "grab_depth_out", "label": "Draw the part near", "layer": "grabbed",
-		"kbm": ["mouse:wheel_down"], "pad": [], "fixed": ["kbm", "pad"],
+		"kbm": ["mouse:wheel_down"], "pad": [], "fixed": ["pad"],
 		"shadows": ["inspect_zoom_out"]},
 	{"id": "grab_turn_hold", "label": "Turn the part (hold)", "layer": "grabbed",
-		"kbm": ["mouse:right"], "pad": [], "fixed": ["kbm", "pad"]},
+		"kbm": ["mouse:right"], "pad": [], "fixed": ["pad"]},
 	{"id": "grab_axis_x", "label": "Lock to the part's width", "layer": "grabbed",
-		"kbm": ["key:X"], "pad": [], "fixed": ["kbm", "pad"]},
+		"kbm": ["key:X"], "pad": [], "fixed": ["pad"]},
 	{"id": "grab_axis_y", "label": "Lock to the part's height", "layer": "grabbed",
-		"kbm": ["key:Y"], "pad": [], "fixed": ["kbm", "pad"]},
+		"kbm": ["key:Y"], "pad": [], "fixed": ["pad"]},
 	{"id": "grab_axis_z", "label": "Lock to the part's depth", "layer": "grabbed",
-		"kbm": ["key:Z"], "pad": [], "fixed": ["kbm", "pad"]},
-	# The free-cursor close look. Literal in the handlers until M1.
+		"kbm": ["key:Z"], "pad": [], "fixed": ["pad"]},
+	# The free-cursor close look. Named actions since M1; controller in M3.
 	{"id": "inspect_zoom_in", "label": "Look nearer", "layer": "inspecting",
-		"kbm": ["mouse:wheel_up"], "pad": [], "fixed": ["kbm", "pad"]},
+		"kbm": ["mouse:wheel_up"], "pad": [], "fixed": ["pad"]},
 	{"id": "inspect_zoom_out", "label": "Look wider", "layer": "inspecting",
-		"kbm": ["mouse:wheel_down"], "pad": [], "fixed": ["kbm", "pad"]},
+		"kbm": ["mouse:wheel_down"], "pad": [], "fixed": ["pad"]},
 	# Modal panels: activities, the notebook, the case.
 	{"id": "activity_adjust_left", "label": "Adjust left", "layer": "panel",
 		"kbm": ["key:A", "key:Left"], "pad": ["pad:dpad_left"]},

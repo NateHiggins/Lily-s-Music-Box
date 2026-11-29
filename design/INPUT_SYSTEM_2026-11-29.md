@@ -420,7 +420,7 @@ events through `Input.parse_input_event`, not direct calls (the interaction test
 | Step | Change | Files |
 |---|---|---|
 | M0 (this PR) | Registry, remap store, remap menu, title button. Bindings of already-named actions become remappable. No handler changes. | `game/scripts/input/*`, `game_boot.gd` (apply after register), `title_screen.gd` |
-| M1 | `interact` gets `mouse:left` in `InputMap`; the four HARD left-click paths in `player_controller.gd` read the action. Wheel and right button become `grab_*` and `inspect_zoom_*`. X Y Z become `grab_axis_*`. | `player_controller.gd`, `constrained_grab.gd` |
+| M1 (built, section 13) | `interact` gets `mouse:left` in `InputMap`; the four HARD left-click paths in `player_controller.gd` read the action. Wheel and right button become `grab_*` and `inspect_zoom_*`. X Y Z become `grab_axis_*`. | `player_controller.gd`, `constrained_grab.gd` |
 | M2 | `InputContext` layers; panels push and pop. The three hand-written retire-press fixes (C6) go. F and H only with the developer switch. | `game_boot.gd`, the panels in 2.5, `companion_session.gd`, `pause_services.gd` |
 | M3 | Controller close-look cursor and the grab additions from 7.1. | `player_controller.gd`, `constrained_grab.gd` |
 | M4 | Panel keys: Escape checks to `ui_cancel`; case turn, dialogue choices, songbook, bookshelf, darts, phone and arcade to named actions with pad defaults. | the files in 3.4 |
@@ -444,3 +444,36 @@ Built with this document:
 - `game/tests/input_bindings_test.gd` (`InputBindingsTest.tscn`), which drives the menu with real
   input events and writes its own `runtime_contract` receipt. Its scope is the store and the menu, not
   any gameplay handler.
+
+## 13. Migration step M1 as built
+
+The inventory in section 2 still describes `f40591b9d`. Step M1 changes these rows:
+
+- `GameBoot.MOUSE_ACTIONS` registers the left click as `interact`, the wheel as `grab_depth_in` /
+  `grab_depth_out` and `inspect_zoom_in` / `inspect_zoom_out`, and the right button as
+  `grab_turn_hold`. `GameBoot.ACTIONS` registers X Y Z as `grab_axis_x` / `grab_axis_y` / `grab_axis_z`.
+  Every default is the old literal, so nothing a player presses changes.
+- `player_controller.gd` reads the actions in the four places of 2.2 and 2.3 (the world click, the
+  close-look click, depth and zoom). `constrained_grab.gd` reads `grab_turn_hold` and the three axis
+  actions. Mouse motion stays the pointer; it is not an action.
+- **One press, one path.** A mouse button bound to `interact` is handled as an event, under the
+  pointer's own gates (pointer captured, not released, not touch), as the literal click was.
+  `PlayerController._input` retires that press from the polled path, so a click is never also the
+  polled press (it would grab and let go in one frame) and a click a GUI control takes is no world
+  press. A key the player binds to `interact` takes the polled path, as pad A does.
+- A touch-emulated click is not `interact`: the registered event belongs to the real mouse device,
+  and the test holds that, so a tap neither grabs nor retires the touch HUD's own press.
+- **Clock.** The clock winds while `interact` is held (`clock_prop.gd:355`). With the click now in
+  `InputMap`, holding the mouse button winds it as section 2.1 intends; before M1 only pad A held
+  could, because the literal click never set the action.
+- The registry drops `fixed` from `interact`'s keyboard and mouse side and from the keyboard and
+  mouse side of the eight `grab_*` and `inspect_zoom_*` rows. Their controller side stays fixed until
+  M3 gives them pad defaults. `registry_revision` is 2; an older file still loads, and a revision-1
+  build reading a revision-2 file drops what it cannot bind, with a warning.
+- `InputBindingsTest` gains the contract `m1_handlers_read_actions`. Real clicks and keys go through
+  `Input.parse_input_event` into a production `PlayerController`: a click grabs a cabinet leaf once
+  and a second click lets go, and a bound Q does the same through the polled path. The axis, turn,
+  depth and zoom routing runs with remapped and default bindings against a stand-in free part and
+  reading owner. A real free stock part is exercised by the existing benches with the default
+  bindings (`grab_transform_stock_programme.gd`, whose axis keys now carry a physical keycode as a
+  real keyboard's do).
