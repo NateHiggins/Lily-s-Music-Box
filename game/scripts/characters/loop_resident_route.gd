@@ -87,5 +87,4 @@ static func face_sewing_station(body: Node3D, machine: Node3D, delta: float) -> 
 	var toward := (machine.global_position - body.global_position).slide(Vector3.UP)
 	if toward.is_zero_approx(): return true
 	var yaw := atan2(toward.x, toward.z)
-	body.global_rotation.y = rotate_toward(body.global_rotation.y, yaw, deg_to_rad(120.0) * maxf(0.0, delta))
-	return absf(angle_difference(body.global_rotation.y, yaw)) < .001
+	return Momentum.turn_body(body, yaw, maxf(0.0, delta), .2, deg_to_rad(120.0))
