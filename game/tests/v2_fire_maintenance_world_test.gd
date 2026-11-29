@@ -196,13 +196,18 @@ func _paid_gasket_route(_door_z: float, path: String, report: Dictionary) -> voi
 		report["packed_primary_sha256"] = FileAccess.get_sha256(destination)
 		_require(report.packed_primary_sha256 == FileAccess.get_sha256(path), "archived primary matches the actual packed save")
 		return
+	# Held objects live in the inventory (Lily, 24 Nov) and let-go stock goes
+	# back to its preset place (20 Nov). A hand needed for a door therefore
+	# stows the washer in the valise rather than parking it on the floor.
+	var packed := using_case
 	for point: Vector3 in [_aisle_point(), _door_point(1.45), _door_point(.9), _door_point(-1.4)]:
 		if point == _door_point(-1.4) and not door.is_ready_for_passage():
-			if not using_case and not await _paid_park(washer): return
+			if not packed:
+				if not await _paid_pack_in_case(washer, path): return
+				packed = true
 			if not await _open_shop(): return
-			if not using_case and not await _paid_take(washer): return
 		if not await _walk_world(point): return
-		if not _require(_paid_in_transit(washer, using_case), "same paid washer crosses the hardware threshold"): return
+		if not _require(_paid_in_transit(washer, packed), "same paid washer crosses the hardware threshold"): return
 	if not await _walk_world(Vector3(14., .01, _door_point(-1.4).z)): return
 	for z: float in [44., 38., 32., 27.5, 20., 17.3]:
 		if not await _walk_world(Vector3(14., .01, z)): return
@@ -210,17 +215,17 @@ func _paid_gasket_route(_door_z: float, path: String, report: Dictionary) -> voi
 			Vector3(14,0,4.2), Vector3(14,0,3), Vector3(0,0,3)]:
 		if not await _walk_world(point): return
 	if not await _walk(Vector3(0,0,-13.15)): return
-	if not using_case and not await _paid_park(washer): return
+	if not packed:
+		if not await _paid_pack_in_case(washer, path): return
+		packed = true
 	if not await _open_front_entrance(): return
-	if not using_case and not await _paid_take(washer): return
 	for point: Vector3 in [Vector3(0,0,-10.2), Vector3(0,0,-8.5), Vector3(1.925,0,-6.5),
 			Vector3(1.925,0,-3.5), Vector3(1.925,1.6,1.3), Vector3(3.975,1.6,1.3),
 			Vector3(3.975,3.2,-2.4), Vector3(3.65,3.2,-3.), Vector3(4.5,3.2,-2.95)]:
 		if not await _walk(point): return
-		if not _require(_paid_in_transit(washer, using_case) and player.is_on_floor() and not player.crouched
+		if not _require(_paid_in_transit(washer, packed) and player.is_on_floor() and not player.crouched
 				and is_equal_approx(player._capsule.height, 1.524) and is_equal_approx(player._capsule.radius, .33),
 				"standing capsule and same paid washer reach " + str(point)): return
-	if not using_case and not await _paid_park(washer): return
 	var actor := _paid_station()
 	if not _require(actor != null and actor.has_method("preview_purchased_gasket_fit"), "installed F02 replacement receiver is present"): return
 	var driver := preload("res://tests/orison_v2_first_slice_contract_test.gd").PatrolHand.new()
@@ -240,10 +245,8 @@ func _paid_gasket_route(_door_z: float, path: String, report: Dictionary) -> voi
 	if not _require(actor.door_open and actor._loose_union.active and not actor.coupling_made_up and not actor.gasket_seated
 			and absf(actor._wheel_angle) <= .0001 and actor._gasket_body.position.is_equal_approx(actor._gasket_body.home_position),
 			"receiver is vacant with supply shut and native washer still parked"): return
-	if using_case:
-		await hands.aim(player.camera.global_position - actor.global_basis.z)
-		if not await _paid_return_from_case(washer, path): return
-	elif not await _paid_take(washer): return
+	await hands.aim(player.camera.global_position - actor.global_basis.z)
+	if not await _paid_return_from_case(washer, path): return
 	# Existing static stock inspection enables free XYZ without changing the body pose.
 	await hands.aim(player.camera.global_position - actor.global_basis.z)
 	hands.key(KEY_SPACE)
@@ -631,15 +634,6 @@ func _observe_paid_washer_impact(washer: Node3D) -> void:
 				"path":str(collider.get_path()) if collider != null else "", "rid":str(hit.rid), "shape":hit.shape})
 	print("PAID WASHER IMPACT WITNESS ", JSON.stringify({"pose":var_to_str(pose),
 		"motion":str(motion), "unsafe":unsafe, "overlaps":overlaps, "support":support}))
-
-
-func _paid_park(washer: Node3D) -> bool:
-	if not _require(player.held_stock_body() == washer, "explicit floor release starts with the paid washer in hand"): return false
-	hands.click()
-	for frame in 240:
-		if washer.sleeping: break
-		await get_tree().physics_frame
-	return _require(not player._grab.active() and washer.sleeping and not washer.freeze, "paid washer parks on original floor support while the hand opens the next fitting")
 
 
 func _paid_move_face(washer: Node3D, face: Callable, goal: Vector3) -> bool:
