@@ -85,8 +85,14 @@ func _route() -> void:
 	_require(cast.actors.size() == 2 and cast.actors.has("lily") and cast.actors.has("stacy"), "only Lily and Stacy are presented")
 	_require(cast.get_parent().find_children("HarukiyaCast", "Node3D", false, false).size() == 1,
 			"the bar has one cast manager")
-	_require(cast.find_children("Harukiya_*", "Node3D", false, false).size() == 2,
-			"each person has exactly one actor")
+	# The cast holds the two counter staff and, apart from them, the stage performer (Adela, 8167702af).
+	# Every person it presents has exactly one actor node, and no node presents anyone else.
+	var people: Array = cast.actors.keys() + cast.performers.keys()
+	var names: Array = cast.find_children("Harukiya_*", "Node3D", false, false).map(func(n: Node) -> String: return str(n.name))
+	var one_each := names.size() == people.size()
+	for id: String in people:
+		one_each = one_each and names.count("Harukiya_" + id) == 1
+	_require(one_each, "each person has exactly one actor: %s for %s" % [names, people])
 	for actor: CastModel in cast.actors.values():
 		_require(actor.ready_ok and actor.is_visible_in_tree(), actor.person_id + " appears during the staff attendance window")
 	await _capture_interaction("harukiya_counter")
