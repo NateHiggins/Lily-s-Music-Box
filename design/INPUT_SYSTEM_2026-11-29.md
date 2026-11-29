@@ -422,7 +422,7 @@ events through `Input.parse_input_event`, not direct calls (the interaction test
 | M0 (this PR) | Registry, remap store, remap menu, title button. Bindings of already-named actions become remappable. No handler changes. | `game/scripts/input/*`, `game_boot.gd` (apply after register), `title_screen.gd` |
 | M1 (built, section 13) | `interact` gets `mouse:left` in `InputMap`; the four HARD left-click paths in `player_controller.gd` read the action. Wheel and right button become `grab_*` and `inspect_zoom_*`. X Y Z become `grab_axis_*`. | `player_controller.gd`, `constrained_grab.gd` |
 | M2 (built, section 14) | `InputContext` layers; panels push and pop. The three hand-written retire-press fixes (C6) go. F and H only with the developer switch. | `game_boot.gd`, the panels in 2.5, `companion_session.gd`, `pause_services.gd` |
-| M3 | Controller close-look cursor and the grab additions from 7.1. | `player_controller.gd`, `constrained_grab.gd` |
+| M3 (built, section 16) | Controller close-look cursor and the grab additions from 7.1. | `player_controller.gd`, `constrained_grab.gd` |
 | M4 | Panel keys: Escape checks to `ui_cancel`; case turn, dialogue choices, songbook, bookshelf, darts, phone and arcade to named actions with pad defaults. | the files in 3.4 |
 | M5 | Teletype controller typing: the teletype's keys as a picker (ruling **input_pad_typing_20261129**). | `companion_session.gd`, `companion_mechanism.gd` |
 | M6 | Field-slip tutorials and prompt slips with controller glyphs; CONTROLS in the pause sheet. | tutorials, `pause_services.gd` |
@@ -558,4 +558,52 @@ on the same key and buttons (Bible stands)"), work order w6214b29e9de6:
   - the touch HUD has no lamp button.
 
   The M2 switch-layer checks now run on a dream body.
+
+## 16. Migration step M3 as built
+
+The controller now does in a close look and on a held part what the mouse does (section 7.1):
+
+- **Cursor.** In a close look the right stick (the `look_*` actions) moves the cursor, through
+  the controller look deadzone, curve and sensitivity settings, at 0.85 screen heights a second at
+  full stick. The cursor is the player's own (`PlayerController.close_look_cursor()`), not only the
+  OS pointer. It starts where the pointer last was: the centre the close look opened on, or the
+  mouse's last position. A moved mouse takes it back.
+  - **Deviation from section 7.1.** Section 7.1 proposed writing the stick into the OS pointer with
+    `warp_mouse`. That pointer does not move headless or on the hidden desktop the windowed runs
+    use, which is why the hand tests' mouse aims fail on this machine. So the five readers of the
+    pointer now ask the player: the reticle mark, the zoom pivot, `ConstrainedGrab.find_target`,
+    and the service set hand's two rays. The OS pointer is still warped to the cursor for the eye.
+- **Zoom.** RT zooms the reading view in and LT zooms it out, by trigger strength, at 12 wheel
+  notches a second.
+- **A held part.**
+  - The stick moves it, as it already did outside a close look.
+  - D-pad up and down push it away and draw it near.
+  - D-pad right and left cycle the axis lock: none, width, height, depth.
+  - LT held turns it. It never zooms while a part is held.
+  - B lets go of any held part.
+  - With nothing held, B leaves the close look.
+- **New actions** `grab_axis_next`, `grab_axis_previous`, `grab_release` and `inspect_leave` have
+  controller defaults only. The eight grab and zoom rows lose `fixed` and gain controller defaults,
+  so `fixed` is left only on the case's R and the companion's cancel key (M4). Registry revision 5.
+- **Shadows.** A held part's buttons shadow what the same buttons mean beneath it, and the
+  registry declares each shadow:
+  - D-pad up shadows the key, and D-pad down shadows raising the paper;
+  - LT shadows running;
+  - B shadows the stone kick and leaving the close look.
+
+  The code agrees. The key's poll and both carriers' paper raise stand aside for a press the grab
+  took (`PlayerController.grab_gesture_owns`), and the stone kick is not available while a part is
+  held.
+- **Not in M3.** The prompt slip and the field-slip tutorials' controller glyphs belong to M6.
+  Section 5's controller additions for the carried case, the record library, the plate camera, the
+  paper's page turns and the service set function belong to M4.
+- **Test.** `InputBindingsTest` gains the contract `m3_controller_close_look`. Real pad events go
+  through `Input.parse_input_event` into a production `PlayerController` in a close look, against
+  the stand-in free part and reading owner. It covers:
+  - the stick moving the cursor, and the mouse taking it back;
+  - RT and LT zoom;
+  - the stick moving a held part;
+  - D-pad depth, and the lock cycle;
+  - LT turning without zooming;
+  - B releasing the part, then B leaving the close look.
 
