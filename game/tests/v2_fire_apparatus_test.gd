@@ -10,6 +10,7 @@ extends Node
 ## player's own input handler. With SHOT_DIR set in a windowed run it also
 ## writes the captures.
 const Apparatus := preload("res://scripts/building/orison_v2_fire_apparatus.gd")
+const Poses := preload("res://scripts/rendering/multimesh_poses.gd")
 const WORLD := "res://scenes/building/orison_v2_runtime.tscn"
 
 
@@ -477,9 +478,9 @@ func _check_place(check: Node3D, blockout: Node3D) -> void:
 	var casing := anchor.get_node_or_null("DoorCasings") as MultiMeshInstance3D
 	if _check(casing != null, "the leaf's opening is cased"):
 		var stock_box: AABB = casing.multimesh.mesh.get_aabb()
-		var box: AABB = casing.multimesh.get_instance_transform(0) * stock_box
+		var box: AABB = Poses.pose(casing.multimesh, 0) * stock_box
 		for index in casing.multimesh.instance_count:
-			box = box.merge(casing.multimesh.get_instance_transform(index) * stock_box)
+			box = box.merge(Poses.pose(casing.multimesh, index) * stock_box)
 		box = (leaf.global_transform.affine_inverse() * casing.global_transform) * box
 		_check(_near(box.end.z, float(made.head_face_z), 0.003) and _near(box.end.y, float(made.leaf_height) + 0.09, 0.01),
 				"the plate's back is the face of the head casing (%.3f)" % box.end.z)
