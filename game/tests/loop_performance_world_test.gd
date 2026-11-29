@@ -332,6 +332,11 @@ func _first_person_guest(identity: String) -> bool:
 	if not _check(not panel.attention_active() and not player.call_locked, "player owns input before speaking"): return false
 	player.global_position = foot
 	player.face_world_point(eyes)
+	# The loop polls once a second (temporal_loop.gd _process) and the tea visit's first step is being
+	# in 6C: let that poll land at the mark before the conversation is measured.
+	var settle_until := Time.get_ticks_msec() + 1300
+	while Time.get_ticks_msec() < settle_until: await get_tree().process_frame
+	player.face_world_point(eyes)
 	player.camera.make_current()
 	var caller_pose := player.global_transform
 	var caller_eye := player.camera.transform
@@ -390,6 +395,9 @@ func _route_details() -> Dictionary:
 			"arrived": performance._arrived(identity)}
 	return result
 
+## Physics time each resident has stood since their last move (the four-tick cadence check).
+var held: Dictionary = {}
+
 func _physics_process(delta: float) -> void:
 	if not watching or finishing: return
 	samples_due -= delta; progress_due -= delta
@@ -406,7 +414,10 @@ func _physics_process(delta: float) -> void:
 	for identity: String in routes:
 		var route: Node3D = routes[identity]
 		var at: Vector3 = route.actor.global_position
-		if at.distance_to(last[identity]) > 1.1 * delta + .035:
+		# An unseen off-storey resident steps every few ticks with their time (PR 634): a move may cover only the
+		# time held since the last move, never more than OFF_FLOOR_STEP_TICKS, so a body stepping every tick still can't jump.
+		var since := minf(float(held.get(identity, 0.0)) + delta, delta * route.OFF_FLOOR_STEP_TICKS)
+		if at.distance_to(last[identity]) > 1.1 * since + .035:
 			_check(false, case_label + " continuous unforced movement " + identity)
 		if not str(route.force_destination).is_empty() or not is_equal_approx(float(route.route_speed), 1.05):
 			_check(false, case_label + " phase selects normal-speed route " + identity)
@@ -416,6 +427,7 @@ func _physics_process(delta: float) -> void:
 		var hits: Array = world.get_world_3d().direct_space_state.intersect_shape(query, 1)
 		if not hits.is_empty():
 			_check(false, case_label + " native capsule/leaf clearance " + identity + ": " + str(hits[0].collider.get_path()))
+		held[identity] = 0.0 if at.distance_squared_to(last[identity]) > 1e-10 else since
 		last[identity] = at
 	var a: Vector3 = routes[host].actor.global_position
 	var b: Vector3 = routes[guest].actor.global_position

@@ -18,6 +18,7 @@ extends SkeletonModifier3D
 ## decides what to look at: `attend` is told by whoever owns attention.
 
 const Profile := preload("res://scripts/characters/rig_profile.gd")
+const Momentum := preload("res://scripts/characters/momentum.gd")
 const LAYERS: Array[String] = ["posture", "gaze", "contact", "secondary"]
 
 var profile: RefCounted
@@ -26,6 +27,10 @@ var writers: Dictionary = {}
 var refused_writes := 0
 ## How quickly attention turns the head, as the time to cover most of the way.
 var gaze_seconds := 0.35
+## The head carries momentum: it gathers speed from rest and slows onto what it
+## attends to, like someone adjusting their attention, never a machine's snap.
+## About half the time a turn from rest takes to arrive.
+var gaze_settle := 0.42
 ## The fastest a head turns, in degrees a second.
 var gaze_degrees_per_second := rad_to_deg(3.2)
 const HEAD_LAG_SECONDS := 0.14
@@ -44,6 +49,8 @@ var _target_points: Array[Vector3] = []
 var _weight := 0.0
 ## The direction being looked in now, in the skeleton's own space, eased.
 var _looking := Vector3.ZERO
+var _looking_velocity := Vector3.ZERO
+var _weight_velocity := 0.0
 var _clock := 0.0
 ## A set frame time, for a test that needs the same motion every run.
 var fixed_delta := 0.0
@@ -218,8 +225,14 @@ func _gaze(body: Skeleton3D, delta: float) -> void:
 			_head_engaged = true
 	# Absolute stage poses supply the head direction/weight and call step(0).
 	var head_attending := _attending and (_head_engaged or delta == 0.0)
-	var ease := 1.0 - exp(-delta * 3.0 / maxf(gaze_seconds, 0.01))
-	_weight = move_toward(_weight, 1.0 if head_attending else 0.0, delta / maxf(gaze_seconds * 1.4, 0.01))
+	# The weight comes on and lets go with momentum too, so taking up or
+	# dropping a look begins gently and settles rather than ramping.
+	var weighed := Momentum.glide(_weight, 1.0 if head_attending else 0.0, _weight_velocity, gaze_seconds * 0.6, delta)
+	_weight = clampf(weighed.x, 0.0, 1.0)
+	_weight_velocity = weighed.y
+	if not head_attending and _weight <= 0.0005:
+		_weight = 0.0
+		_weight_velocity = 0.0
 	var chest := int(profile.bones.chest)
 	var neck := int(profile.bones.neck)
 	var head := int(profile.bones.head)
@@ -236,17 +249,20 @@ func _gaze(body: Skeleton3D, delta: float) -> void:
 		if aim.length() > 0.05:
 			wanted = _bounded(aim.normalized(), chest_forward)
 	if head_attending:
-		# Eased, never faster than a head turns, and kept inside the neck's
-		# limits on the way: the short way between two allowed directions can
-		# pass over the top.
-		var apart := _looking.angle_to(wanted)
-		if apart > 0.0001:
-			var turn_by := minf(apart * ease, deg_to_rad(gaze_degrees_per_second) * delta)
-			_looking = _bounded(_looking.slerp(wanted, turn_by / apart).normalized(), chest_forward)
+		# Turned with momentum, never faster than a head turns, and kept inside
+		# the neck's limits on the way: the short way between two allowed
+		# directions can pass over the top.
+		if _looking.length_squared() < 0.000001:
+			_looking = clip_facing
+		var turned: Array = Momentum.glide_direction(_looking, wanted, _looking_velocity, gaze_settle, delta, deg_to_rad(gaze_degrees_per_second))
+		var bounded := _bounded(turned[0], chest_forward)
+		_looking_velocity = turned[1] if bounded.is_equal_approx(turned[0]) else Vector3.ZERO
+		_looking = bounded
 	# Released, the direction is held and only its weight lets go, so the head
 	# goes back at the pace it came.
 	if _weight <= 0.0005:
 		_looking = clip_facing
+		_looking_velocity = Vector3.ZERO
 		return
 	var goal := clip_facing.slerp(_looking, smoothstep(0.0, 1.0, _weight)).normalized()
 	last_goal = goal
