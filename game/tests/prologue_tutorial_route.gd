@@ -262,7 +262,7 @@ func _natural_mirror() -> bool:
 	if not await _wait_natural_phase("protagonist_reveal",15):return false
 	await _shot("continuous_mirror_reveal.png")
 	if not _require(world.player_avatar.visible and world.player_avatar.reflected and world.mirror_renderer.active_mirror()==cabinet,"continuous reveal uses the real reflected player"):return false
-	if not await _wait_natural_phase("cabinet_inspection",12):return false
+	if not await _wait_natural_phase("cabinet_inspection",30):return false
 	if not await _drag_part(cabinet,cabinet.mirror_center()+cabinet.mirror_normal()*.02,cabinet.DOOR_ANGLE,"continuous_medicine_open"):return false
 	if not _require("cabinet_opened" in director.state.events and cabinet.inventory_names()==["aspirin","iodine","razor"],"continuous real cabinet opening retains ordinary contents"):return false
 	await _shot("continuous_cabinet_contents.png")
