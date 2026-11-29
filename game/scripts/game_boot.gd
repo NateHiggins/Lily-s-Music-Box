@@ -20,6 +20,17 @@ const ACTIONS := {
 	"companion_type": KEY_ENTER,
 	"teletype_closer": KEY_EQUAL, "teletype_farther": KEY_MINUS, "teletype_service": KEY_Y,
 	"inspect_care": KEY_I, "pocket_ledger": KEY_P, "carried_case": KEY_TAB,
+	"grab_axis_x": KEY_X, "grab_axis_y": KEY_Y, "grab_axis_z": KEY_Z,
+}
+
+## Mouse buttons as actions (design/INPUT_SYSTEM_2026-11-29.md, step M1). The
+## pointer's motion stays a pointer. PlayerController handles a mouse-borne
+## interact as an event and keeps the polled path for keys, pads and touch.
+const MOUSE_ACTIONS := {
+	"interact": [MOUSE_BUTTON_LEFT],
+	"grab_depth_in": [MOUSE_BUTTON_WHEEL_UP], "grab_depth_out": [MOUSE_BUTTON_WHEEL_DOWN],
+	"grab_turn_hold": [MOUSE_BUTTON_RIGHT],
+	"inspect_zoom_in": [MOUSE_BUTTON_WHEEL_UP], "inspect_zoom_out": [MOUSE_BUTTON_WHEEL_DOWN],
 }
 
 ## Shoulder switches remain reachable while both thumbs steer and look. They
@@ -164,6 +175,13 @@ func _ready() -> void:
 			var key_event := InputEventKey.new()
 			key_event.physical_keycode = keycode
 			_ensure_action_event(action, key_event)
+	for action in MOUSE_ACTIONS:
+		if not InputMap.has_action(action):
+			InputMap.add_action(action)
+		for button in MOUSE_ACTIONS[action]:
+			var mouse_event := InputEventMouseButton.new()
+			mouse_event.button_index = button
+			_ensure_action_event(action, mouse_event)
 	for action in JOYPAD_AXES:
 		if not InputMap.has_action(action):
 			InputMap.add_action(action)

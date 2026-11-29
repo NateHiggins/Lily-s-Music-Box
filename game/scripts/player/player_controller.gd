@@ -556,16 +556,17 @@ func _unhandled_input(event: InputEvent) -> void:
 			_inspection_jump_consumed=true
 			get_viewport().set_input_as_handled()
 			return
-	if event is InputEventMouseButton and event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN] \
-			and _grab!=null and _grab.active() and _grab.target.kind=="free":
-		_grab.move_depth((-.025 if event.button_index==MOUSE_BUTTON_WHEEL_UP else .025)*event.factor)
+	var depth_step := _paired_step(event, &"grab_depth_in", &"grab_depth_out")
+	if depth_step != 0.0 and _grab!=null and _grab.active() and _grab.target.kind=="free":
+		_grab.move_depth(.025*depth_step)
 		get_viewport().set_input_as_handled()
 		return
-	if inspecting() and event is InputEventMouseButton and event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN] and not _grab.active() and inspect_owner.has_method("reading_view_active") and inspect_owner.reading_view_active():
+	var zoom_step := _paired_step(event, &"inspect_zoom_in", &"inspect_zoom_out")
+	if inspecting() and zoom_step != 0.0 and not _grab.active() and inspect_owner.has_method("reading_view_active") and inspect_owner.reading_view_active():
 		_inspect_manual_zoom=true
 		var pixel:=get_viewport().get_mouse_position()
 		var old_ray:=camera.global_basis.inverse()*camera.project_ray_normal(pixel)
-		camera.fov=clampf(camera.fov+(-2. if event.button_index==MOUSE_BUTTON_WHEEL_UP else 2.)*event.factor,8.,65.)
+		camera.fov=clampf(camera.fov+2.*zoom_step,8.,65.)
 		var new_ray:=camera.global_basis.inverse()*camera.project_ray_normal(pixel)
 		# Zoom about the free cursor with a rotation at the same eye position.
 		# The inspected stock and the physical camera anchor never translate.
@@ -579,7 +580,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif event is InputEventMouseMotion:
 			if _grab.active(): _grab.move(event.relative)
 			get_viewport().set_input_as_handled()
-		elif event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT:
+		elif _pointer_interact(event):
 			use_primary_interaction()
 			get_viewport().set_input_as_handled()
 		return
@@ -594,7 +595,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 	elif event is InputEventMouseButton and event.pressed \
 			and not touch_input and not mouse_released:
-		if event.button_index == MOUSE_BUTTON_LEFT and pointer_captured():
+		if _pointer_interact(event) and pointer_captured():
 			use_primary_interaction()
 			get_viewport().set_input_as_handled()
 			return
@@ -605,6 +606,12 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _input(event: InputEvent) -> void:
+	# A mouse button bound to interact is handled as an event in
+	# _unhandled_input, under the pointer's own gates. Retire it from the
+	# polled path so one click is never two presses, and a click that a GUI
+	# control takes is no world press at all.
+	if _pointer_interact(event):
+		retire_interact_press()
 	if event is InputEventScreenTouch or event is InputEventScreenDrag:
 		_prompt_input_family = &"touch"
 	elif event is InputEventJoypadButton and event.pressed:
@@ -615,6 +622,25 @@ func _input(event: InputEvent) -> void:
 		_prompt_input_family = &"keyboard"
 	elif event is InputEventMouseButton and event.pressed:
 		_prompt_input_family = &"keyboard"
+
+
+## A pressed mouse button bound to interact (left click by default; the
+## controls screen may move it). Keys, pad buttons and touch take the polled path.
+func _pointer_interact(event: InputEvent) -> bool:
+	return event is InputEventMouseButton and event.is_action_pressed(&"interact")
+
+
+## -1 for a press of `toward`, +1 for `away`, scaled by a wheel's factor; 0 for
+## anything else. A key binding repeats while held.
+func _paired_step(event: InputEvent, toward: StringName, away: StringName) -> float:
+	var factor := 1.0
+	if event is InputEventMouseButton:
+		factor = (event as InputEventMouseButton).factor
+	if event.is_action_pressed(toward, true):
+		return -factor
+	if event.is_action_pressed(away, true):
+		return factor
+	return 0.0
 
 
 ## The service set chases the eye instead of being bolted to it. Every frame
