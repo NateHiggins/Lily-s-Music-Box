@@ -10,7 +10,7 @@ extends RefCounted
 ## with run_to() and takes the request back with settle(). Anything that needs
 ## time to be ordinary for a while (a conversation, a call) takes a hold. The
 ## clock driver, the one writer of campaign time, asks seconds_for() each
-## frame.
+## frame. A stop (the last night's finale) holds the clock where it stands.
 
 ## No request may run the clock faster than this, whatever its data says.
 ## 360 since ruling allowance_wait_pace_20261122: WAIT with no lead affordable
@@ -26,6 +26,7 @@ var _top := 1.0
 var _landing := 3.0
 var _ramp := 2.0
 var _holds: Dictionary = {}
+var _stops: Dictionary = {}
 
 
 ## Run toward `elapsed_minute` (the player's own elapsed minutes) at up to
@@ -63,6 +64,20 @@ func held() -> bool:
 	return not _holds.is_empty()
 
 
+## The clock stands still while any stop is taken (the finale holds 23:59).
+func stop(token: String) -> void:
+	_stops[token] = true
+	rate = 1.0
+
+
+func resume(token: String) -> void:
+	_stops.erase(token)
+
+
+func stopped() -> bool:
+	return not _stops.is_empty()
+
+
 func running() -> bool:
 	return _goal < INF and _holds.is_empty()
 
@@ -73,10 +88,10 @@ func goal() -> float:
 
 
 ## Campaign seconds to add for a frame of `delta` real seconds, given the
-## player's elapsed minutes now. Never less than `delta`, never past the goal
-## by more than an ordinary frame.
+## player's elapsed minutes now. Never less than `delta` (none at all while a
+## stop is taken), never past the goal by more than an ordinary frame.
 func seconds_for(delta: float, elapsed_now: float) -> float:
-	if delta <= 0.0 or not is_finite(delta):
+	if delta <= 0.0 or not is_finite(delta) or not _stops.is_empty():
 		return 0.0
 	if _goal == INF or not _holds.is_empty():
 		rate = 1.0

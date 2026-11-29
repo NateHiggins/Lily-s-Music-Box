@@ -331,7 +331,12 @@ func adopt_purchased_gasket_handoff(value: Dictionary) -> void:
 	_suspended_stock.erase(GASKET_ID)
 	if _inspection_stock==pickup:_inspection_stock=null
 	if _pending_inspection_stock==pickup:_pending_inspection_stock=null
+	# A release away from a shelf place now snaps stock back where it was
+	# taken (no prop physics). The fitted washer instead stays at the pose
+	# the paired save just committed, so the live and saved rows agree.
+	var fitted_pose: Transform3D=pickup.transform
 	pickup._release()
+	pickup.transform=fitted_pose
 	pickup.set_gasket_retired(true)
 	_restoring=was_restoring
 

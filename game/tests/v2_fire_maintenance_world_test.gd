@@ -24,8 +24,8 @@ func _ready() -> void:
 func _prepare_player_start() -> void:
 	door=world.passage_region.doors.get("SITE_SHOP_DOOR_HARDWARE_PAINT")
 	if door==null:return
-	var centre: Vector3=door.to_global(Vector3(door.width*.5,0,0))
-	player.global_position=Vector3(14,.03,centre.z)
+	var start := _door_point(-2.2)
+	player.global_position=Vector3(start.x,.03,start.z)
 	player.velocity=Vector3.ZERO
 
 func _route() -> void:
@@ -40,9 +40,9 @@ func _street_route() -> void:
 	hands=Hands.new();hands.set_meta("shared_world_validation",true);add_child(hands);hands.player=player
 	var centre: Vector3=door.to_global(Vector3(door.width*.5,0,0))
 	_phase="hardware_entry"
-	if not await _walk_world(Vector3(12.4,.01,centre.z)):return
+	if not await _walk_world(_door_point(-.9)):return
 	if not await _open_shop():return
-	for point in [Vector3(10.8,.01,centre.z),Vector3(9.7,.01,centre.z)]:
+	for point in [_door_point(.9),_door_point(1.45),_aisle_point()]:
 		if not await _walk_world(point):return
 	var front: Vector3=counter.to_global(Vector3(0,-counter.global_position.y+.01,-.95))
 	if not await _walk_world(front):return
@@ -66,6 +66,7 @@ func _street_route() -> void:
 	if not _require(world.service_set_carrier.radio_is_powered(),"same handheld radio switch supplies settlement carrier"):return
 	if not _require(await hands._stroke(terminal,.04),"actual full pull settles bottle purchase"):return
 	if not _require(world.maintenance_inventory.has_item("fire_hose_rubber_protectant") and int(economy.book().cash)==initial_cash-25,"original inventory and cash ledger record exactly25c"):return
+	var preset_pose: Transform3D=bottle.global_transform
 	await hands.aim(bottle.to_global(Vector3(0,.08,-.034)))
 	hands.click()
 	if not _require(player._grab.active() and player._grab.target.part==bottle,"paid native bottle is picked up through its specific target"):return
@@ -89,32 +90,34 @@ func _street_route() -> void:
 	hands.key(KEY_SPACE)
 	if not _require(not player.inspecting() and player._grab.holding_pickup(),"leaving inspection returns bottle to hand"):return
 	await get_tree().physics_frame;await get_tree().physics_frame
-	if not _require(bottle.get_collision_exceptions().has(door._body),"unlocked door grants the carrier's held stock the same passage priority"):return
+	# RUL-018 passage keeps real collision: the open pair holds at its stops
+	# around the carrier and held stock rather than excepting either.
+	if not _require(door.is_ready_for_passage() and not bottle.get_collision_exceptions().has(door._body),"the open pair stands clear for the carrier's held stock without a collision exception"):return
 	_phase="carry_out_of_shop"
-	for point in [Vector3(9.7,.01,centre.z),Vector3(10.8,.01,centre.z),Vector3(14,.01,centre.z)]:
-		if point.x==14 and not await _open_shop():return
+	for point in [_aisle_point(),_door_point(1.45),_door_point(.9),_door_point(-1.4)]:
+		if point==_door_point(-1.4) and not await _open_shop():return
 		if not await _walk_world(point):return
 	if not _require(_in_hand(bottle) and bottle.get_parent()==counter,"held stock physically follows through the shop threshold"):
 		_stock_diagnostic(bottle);return
-	# Drop onto the original arcade floor, then wait for real physical sleep.
-	_phase="released_stock_settle"
+	# No prop physics (Lily, 20 Nov): let go in the arcade, the stock goes
+	# back to the preset place it was taken from, frozen; it never settles.
+	_phase="released_stock_preset"
 	hands.click()
 	await get_tree().physics_frame;await get_tree().physics_frame
-	if not _require(not bottle.get_collision_exceptions().has(door._body),"release restores ordinary stock collision with the door"):return
-	for frame in 600:
-		if bottle.sleeping:break
-		await get_tree().physics_frame
-	if not _require(bottle.sleeping and not bottle.freeze and absf(bottle.global_position.y)<.20,"released bottle settles on actual arcade floor"):
+	if not _require(not bottle.get_collision_exceptions().has(door._body),"released stock keeps ordinary collision with the door"):return
+	if not _require(not _in_hand(bottle) and bottle.freeze and bottle.global_position.distance_to(preset_pose.origin)<.002,"released bottle returns frozen to its preset place on the counter"):
 		_stock_diagnostic(bottle);return
 	var before: Dictionary=counter.mechanism_snapshot()
 	world.household_state.capture_now()
 	var household: Dictionary=world.household_state.snapshot()
-	if not _require(household.records.has(str(counter.name)) and household.records[str(counter.name)].value==before,"sole household owner captures dropped pose and cap"):return
-	await _picture("bottle_on_arcade_floor")
-	# Actual walking to the street must retire the arcade; its sleeping loose
-	# stock must suspend before the original floor is removed.
+	if not _require(household.records.has(str(counter.name)) and household.records[str(counter.name)].value==before,"sole household owner captures the returned pose and cap"):return
+	await _picture("bottle_returned_to_counter")
+	# Actual walking to the street must retire the arcade; its stock must
+	# stay suspended before the original floor is removed.
 	_phase="walk_to_street"
-	for z in [32.,27.5,20.,17.3]:
+	# Clear of the news pushcart, onto the passage's centre line first.
+	if not await _walk_world(Vector3(14,.01,_door_point(-1.4).z)):return
+	for z in [44.,38.,32.,27.5,20.,17.3]:
 		if not await _walk_world(Vector3(14,.01,z)):return
 	for point in [Vector3(14,0,15),Vector3(14,-.1,13.6),Vector3(14,-.1,8),Vector3(14,0,4.2),Vector3(14,0,3),Vector3(0,0,3)]:
 		if not await _walk_world(point):return
@@ -156,7 +159,7 @@ func _paid_gasket_case(door_z: float) -> void:
 	if file != null: file.store_string(JSON.stringify(report, "\t", true, true))
 
 
-func _paid_gasket_route(door_z: float, path: String, report: Dictionary) -> void:
+func _paid_gasket_route(_door_z: float, path: String, report: Dictionary) -> void:
 	var washer: Node3D = counter.pickups[PAID_GASKET]
 	var terminal: Node3D = counter.terminals[PAID_GASKET]
 	var economy: Node = world.get_node("CaretakerEconomy")
@@ -193,30 +196,36 @@ func _paid_gasket_route(door_z: float, path: String, report: Dictionary) -> void
 		report["packed_primary_sha256"] = FileAccess.get_sha256(destination)
 		_require(report.packed_primary_sha256 == FileAccess.get_sha256(path), "archived primary matches the actual packed save")
 		return
-	for x: float in [9.7, 10.8, 14.0]:
-		if x == 14. and not door.is_ready_for_passage():
-			if not using_case and not await _paid_park(washer): return
+	# Held objects live in the inventory (Lily, 24 Nov) and let-go stock goes
+	# back to its preset place (20 Nov). A hand needed for a door therefore
+	# stows the washer in the valise rather than parking it on the floor.
+	var packed := using_case
+	for point: Vector3 in [_aisle_point(), _door_point(1.45), _door_point(.9), _door_point(-1.4)]:
+		if point == _door_point(-1.4) and not door.is_ready_for_passage():
+			if not packed:
+				if not await _paid_pack_in_case(washer, path): return
+				packed = true
 			if not await _open_shop(): return
-			if not using_case and not await _paid_take(washer): return
-		if not await _walk_world(Vector3(x, .01, door_z)): return
-		if not _require(_paid_in_transit(washer, using_case), "same paid washer crosses the hardware threshold"): return
-	for z: float in [32., 27.5, 20., 17.3]:
+		if not await _walk_world(point): return
+		if not _require(_paid_in_transit(washer, packed), "same paid washer crosses the hardware threshold"): return
+	if not await _walk_world(Vector3(14., .01, _door_point(-1.4).z)): return
+	for z: float in [44., 38., 32., 27.5, 20., 17.3]:
 		if not await _walk_world(Vector3(14., .01, z)): return
 	for point: Vector3 in [Vector3(14,0,15), Vector3(14,-.1,13.6), Vector3(14,-.1,8),
 			Vector3(14,0,4.2), Vector3(14,0,3), Vector3(0,0,3)]:
 		if not await _walk_world(point): return
 	if not await _walk(Vector3(0,0,-13.15)): return
-	if not using_case and not await _paid_park(washer): return
+	if not packed:
+		if not await _paid_pack_in_case(washer, path): return
+		packed = true
 	if not await _open_front_entrance(): return
-	if not using_case and not await _paid_take(washer): return
 	for point: Vector3 in [Vector3(0,0,-10.2), Vector3(0,0,-8.5), Vector3(1.925,0,-6.5),
 			Vector3(1.925,0,-3.5), Vector3(1.925,1.6,1.3), Vector3(3.975,1.6,1.3),
 			Vector3(3.975,3.2,-2.4), Vector3(3.65,3.2,-3.), Vector3(4.5,3.2,-2.95)]:
 		if not await _walk(point): return
-		if not _require(_paid_in_transit(washer, using_case) and player.is_on_floor() and not player.crouched
+		if not _require(_paid_in_transit(washer, packed) and player.is_on_floor() and not player.crouched
 				and is_equal_approx(player._capsule.height, 1.524) and is_equal_approx(player._capsule.radius, .33),
 				"standing capsule and same paid washer reach " + str(point)): return
-	if not using_case and not await _paid_park(washer): return
 	var actor := _paid_station()
 	if not _require(actor != null and actor.has_method("preview_purchased_gasket_fit"), "installed F02 replacement receiver is present"): return
 	var driver := preload("res://tests/orison_v2_first_slice_contract_test.gd").PatrolHand.new()
@@ -236,10 +245,8 @@ func _paid_gasket_route(door_z: float, path: String, report: Dictionary) -> void
 	if not _require(actor.door_open and actor._loose_union.active and not actor.coupling_made_up and not actor.gasket_seated
 			and absf(actor._wheel_angle) <= .0001 and actor._gasket_body.position.is_equal_approx(actor._gasket_body.home_position),
 			"receiver is vacant with supply shut and native washer still parked"): return
-	if using_case:
-		await hands.aim(player.camera.global_position - actor.global_basis.z)
-		if not await _paid_return_from_case(washer, path): return
-	elif not await _paid_take(washer): return
+	await hands.aim(player.camera.global_position - actor.global_basis.z)
+	if not await _paid_return_from_case(washer, path): return
 	# Existing static stock inspection enables free XYZ without changing the body pose.
 	await hands.aim(player.camera.global_position - actor.global_basis.z)
 	hands.key(KEY_SPACE)
@@ -629,15 +636,6 @@ func _observe_paid_washer_impact(washer: Node3D) -> void:
 		"motion":str(motion), "unsafe":unsafe, "overlaps":overlaps, "support":support}))
 
 
-func _paid_park(washer: Node3D) -> bool:
-	if not _require(player.held_stock_body() == washer, "explicit floor release starts with the paid washer in hand"): return false
-	hands.click()
-	for frame in 240:
-		if washer.sleeping: break
-		await get_tree().physics_frame
-	return _require(not player._grab.active() and washer.sleeping and not washer.freeze, "paid washer parks on original floor support while the hand opens the next fitting")
-
-
 func _paid_move_face(washer: Node3D, face: Callable, goal: Vector3) -> bool:
 	# Same projection and wheel delivery as the original fire hand bench,
 	# with release kept separate so only the verified explicit click can commit.
@@ -707,13 +705,29 @@ func _in_hand(body: Node3D) -> bool:
 func _stock_diagnostic(body: Node3D) -> void:
 	print("STOCK WORLD DIAGNOSTIC ",JSON.stringify({"position":str(body.global_position),"camera":str(player.camera.global_position),"held":body._held,"freeze":body.freeze,"sleeping":body.sleeping,"velocity":str(body.linear_velocity),"blocked":body._hold_blocked,"contact":str(body._last_motion),"inspection":player.inspecting()}))
 
+## The hardware storefront pair is hung across the shop's north front; route
+## points are measured along the door's own normal (positive is inside).
+func _door_point(depth: float) -> Vector3:
+	var at: Vector3=door.to_global(Vector3(door.width*.5,0,-depth))
+	return Vector3(at.x,.01,at.z)
+
+## The tool racks stand on the door's axis; the counter aisle is reached
+## along the row between the open leaves' edges and the racks.
+func _aisle_point() -> Vector3:
+	var front: Vector3=counter.to_global(Vector3(0,-counter.global_position.y+.01,-.95))
+	var inside := _door_point(1.45)
+	return Vector3(front.x,.01,inside.z)
+
 func _open_shop() -> bool:
 	if door.open and not door._moving:return true
+	# RUL-018: a traversable storefront opens on an explicit primary click,
+	# without a grip; the commanded pair then swings to its stops.
 	await hands.aim(door._body.to_global(Vector3(door.width*.35,1.1,door._hinge_offset)))
 	hands.click()
-	if not _require(player._grab.active() and player._grab.target.owner==door,"primary click reaches hardware door part"):return false
-	if not await hands._gesture_to(door.motion_target_angle(true)):return _require(false,"hardware door gesture reaches open stop")
-	hands.click()
+	if not _require(not player._grab.active() and door.open,"primary click commands the hardware door open"):return false
+	for tick in 240:
+		if not door._moving:break
+		await get_tree().physics_frame
 	return _require(door.is_ready_for_passage(),"hardware door allows immediate player passage")
 
 func _move_front_entrance(identity: String,want_open: bool) -> bool:

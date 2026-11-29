@@ -1202,8 +1202,8 @@ func _box_exchange_pending() -> bool:
 ## What the clock should run to now, and why: {} when the player has
 ## something to do, or has said STEADY. `until` is in elapsed minutes.
 func pace_plan() -> Dictionary:
-	if table.is_empty() or clock == null or bool(aide().get("steady", false)):
-		return {}
+	if table.is_empty() or clock == null or bool(aide().get("steady", false)) or finale_due():
+		return {} # The finale holds 23:59; nothing may run the clock past it.
 	var rules: Dictionary = table.pace
 	var now := clock.elapsed_minutes()
 	if in_visit():
@@ -1700,6 +1700,23 @@ func last_night_open() -> bool:
 	return case_closed() and table.arc.has("last_night") and ending() == ""
 
 
+## The bridge has closed and the Harukiya finale has not yet played. A save made
+## during it plays it again on load. Saves from before the finale have no mark.
+func finale_due() -> bool:
+	return not table.is_empty() and table.get("arc") is Dictionary and table.arc.has("last_night") 			and ending() != "" and str(_arc_state().get("finale", "")) == "due"
+
+
+## The finale is over (played, or unable to stage): the night's epilogue prints.
+func finale_done() -> void:
+	if not finale_due():
+		return
+	var arc := _arc_state()
+	arc["finale"] = "played"
+	_send_night_paper(arc, [str(table.arc.last_night.epilogues[arc.ending])])
+	RealityState.commit()
+	changed.emit()
+
+
 static func _clock_minutes(time: String) -> int:
 	var parts := time.split(":")
 	return int(parts[0]) * 60 + int(parts[1]) if parts.size() == 2 else -1
@@ -1770,7 +1787,9 @@ func _attend_last_night() -> bool:
 	var begun := bool(arc.get("told", false))
 	if begun and (not tonight or minute >= _clock_minutes(str(night.close_at))):
 		arc["ending"] = "finished" if str(arc.get("choice", "")) == "finished" else "left"
-		_send_night_paper(arc, [str(night.epilogues[arc.ending])])
+		# The finale (rulings finale_performance/finale_staging_20261128) plays first,
+		# in either ending; its owner calls finale_done() and the epilogue prints then.
+		arc["finale"] = "due"
 		RealityState.commit()
 		changed.emit()
 		return true

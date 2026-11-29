@@ -1,6 +1,7 @@
 extends RefCounted
 ## Visual joinery only. The semantic opening and DoorProp retain all authority.
 const SOURCE := preload("res://assets/props/millwork_profile.glb")
+const Poses := preload("res://scripts/rendering/multimesh_poses.gd")
 
 static func mount(adapter: OrisonV2AnchorAdapter, layout: Dictionary) -> bool:
 	var stock:=preload("res://scripts/building/orison_v2_casing_mitre_stock.gd").new()
@@ -77,7 +78,8 @@ static func _emit(parent: Node3D, label: String, mesh: Mesh, material: Material,
 	batch.transform_format = MultiMesh.TRANSFORM_3D
 	batch.mesh = mesh
 	batch.instance_count = transforms.size()
-	for index in transforms.size(): batch.set_instance_transform(index,transforms[index])
+	# Written through the CPU pose copy so readers agree under every renderer.
+	for index in transforms.size(): Poses.set_pose(batch,index,transforms[index])
 	node.multimesh = batch
 	parent.add_child(node)
 	return node
