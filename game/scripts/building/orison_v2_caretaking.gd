@@ -53,18 +53,22 @@ func tick() -> void:
 	if economy==null or RealityState.save_write_blocked or _syncing: return
 	_syncing = true
 	var now: float = economy.clock.elapsed_minutes()
+	# Lily 2026-11-29: the player can earn by maintenance from the start. Wear and
+	# requests wait for the opening (the tutorial's own shower and cabinet stay sound);
+	# after it, the first week's spread begins at once (~40 a day, the first within minutes).
+	var opening_done := str(RealityState.data.get("prologue",{}).get("phase","prologue_complete"))=="prologue_complete"
 	for identity: String in subjects:
 		if not economy.book().care.has(identity):
 			# An older save loaded into a live world starts a fresh care schedule.
 			var fresh: Dictionary = _defaults[identity].duplicate(true)
 			fresh.last = -1.0
-			fresh.due = now+1440.0+float(posmod(identity.hash(),10080))
+			fresh.due = now+float(posmod(identity.hash(),10080))
 			fresh.cycle = 0
 			fresh.request = ""
 			economy.book().care[identity] = fresh
 		var record: Dictionary = economy.book().care.get(identity,{})
 		if record.is_empty(): continue
-		var overdue: bool = now>=float(record.due)
+		var overdue: bool = opening_done and now>=float(record.due)
 		var prop: Node = subjects[identity]
 		if not is_instance_valid(prop) or not prop.is_inside_tree(): continue
 		if prop is TapProp: prop.drain_capacity = .18 if overdue else 1.0
