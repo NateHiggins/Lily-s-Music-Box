@@ -2,6 +2,7 @@ extends Node
 ## Authored visit activity, beneath the existing clock, route and dialogue owners.
 ## Phase time selects a destination; only the route's actual arrival admits a
 ## performance. No evidence, trust, inventory, door key or calendar writes here.
+const Momentum := preload("res://scripts/characters/momentum.gd")
 const SOURCE := "res://data/temporal/performances.json"
 const Encounters := preload("res://scripts/characters/loop_encounters.gd")
 const VISIT_PAIRS := {"tea": ["mae_kessler", "nadia_quell"], "box": ["mae_kessler", "nadia_quell"],
@@ -33,6 +34,8 @@ var _talk_encounter: Dictionary = {}
 var _standing_speaker: AnimatedResident
 var _standing_yaw := 0.0
 var _standing_elapsed := 0.0
+var _standing_from := 0.0
+var _standing_span := -1.0
 var _standing_node := ""
 var _standing_voice: LoopVoicePlayback
 var _listener_attention: Node
@@ -471,6 +474,7 @@ func _open_standing_reply(resident: String) -> void:
 	_standing_yaw = caller_yaw + clampf(angle_difference(caller_yaw, partner_yaw) * .5, -PI / 5.0, PI / 5.0)
 	_standing_speaker = body
 	_standing_elapsed = 0.0
+	_standing_span = -1.0
 	_standing_node = conversations.dialogue.current_node_id
 	_standing_voice = world.get_node_or_null("LoopVoicePlayback") as LoopVoicePlayback
 
@@ -480,11 +484,19 @@ func _open_standing_reply(resident: String) -> void:
 ## during a slow render. Time already spent turning is counted only once.
 func _advance_standing_turn(delta: float, audible: float) -> void:
 	var elapsed := maxf(_standing_elapsed, audible) if audible >= 0.0 else _standing_elapsed + delta
-	var step := deg_to_rad(210.0) * (elapsed - _standing_elapsed)
 	_standing_elapsed = elapsed
-	_standing_speaker.global_rotation.y = rotate_toward(_standing_speaker.global_rotation.y, _standing_yaw, step)
-	if absf(angle_difference(_standing_speaker.global_rotation.y, _standing_yaw)) < .001:
+	# The turn is a minimum-jerk curve on that timeline: it starts gently,
+	# carries through, and slows onto the listener, and a caught-up frame
+	# lands where the curve already is rather than leaping at a fixed rate.
+	if _standing_span < 0.0:
+		_standing_from = _standing_speaker.global_rotation.y
+		_standing_span = Momentum.turn_seconds(angle_difference(_standing_from, _standing_yaw), .35, .75)
+	var share := Momentum.settle_curve(elapsed / maxf(_standing_span, .001))
+	_standing_speaker.global_rotation.y = _standing_from + angle_difference(_standing_from, _standing_yaw) * share
+	if share >= 1.0:
+		_standing_speaker.global_rotation.y = _standing_yaw
 		_standing_speaker = null
+		_standing_span = -1.0
 
 
 func _on_speaker_ended(_resident: String) -> void:

@@ -1,6 +1,7 @@
 extends RefCounted
 ## One real chair lease beneath the timetable. This owner alone transfers roots;
 ## presentation supplies an atomic, preflighted pose and never moves the body.
+const Momentum := preload("res://scripts/characters/momentum.gd")
 const CHAIR := "2B_din_dc2"
 const MACHINE := "2B_sewing_machine"
 const RESIDENT := "lena_ortiz"
@@ -114,8 +115,7 @@ func tick(delta: float) -> bool:
 			return true
 		body._set_walking(false)
 		var yaw := atan2(_seated.basis.z.x, _seated.basis.z.z)
-		body.global_rotation.y = rotate_toward(body.global_rotation.y, yaw, deg_to_rad(120.0)*delta)
-		if absf(angle_difference(body.global_rotation.y, yaw)) > .001: return true
+		if not Momentum.turn_body(body, yaw, delta, .2, deg_to_rad(120.0)): return true
 		_standing = body.global_transform
 		if not body.set_sewing_seat_pose(machine, chair, 0.0, false):
 			_fail("standing sewing pose refused")

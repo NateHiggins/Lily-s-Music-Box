@@ -27,6 +27,7 @@ extends Node3D
 ## it, are hidden for a moment, and step out upstairs. People do vanish into
 ## lifts, so the cheapest abstraction available is also the honest one.
 
+const Momentum := preload("res://scripts/characters/momentum.gd")
 const WALK_SPEED := 1.05
 const RING_X := 4.38          # corridor ring, from the movement audit
 const RING_Z := 8.30
@@ -629,7 +630,8 @@ func _play(actor: Dictionary, role: String) -> void:
 	var clip := _resolve_clip(anim, characterized_role)
 	if clip != "" and anim.has_animation(clip) \
 			and anim.current_animation != clip:
-		anim.play(clip)
+		# Weight passes from one action into the next; no clip cuts in.
+		anim.play(clip, 0.35)
 
 
 ## Debug inspection: the cast holds still while lined up in the lobby.
@@ -654,6 +656,7 @@ func _process(delta: float) -> void:
 				"player_controller") as Node3D
 	for actor in actors:
 		_step(actor, delta)
+		_settle_facing(actor, delta)
 		_yield_to_player(actor, delta)
 		_keep_floor_parent(actor)
 
@@ -749,7 +752,7 @@ func _step(actor: Dictionary, delta: float) -> void:
 				var unit := _unit_of(actor)
 				if _tv.has(unit):
 					var to: Vector3 = _tv[unit] - node.global_position
-					node.rotation.y = atan2(-to.x, -to.z)
+					node.set_meta(&"momentum_face", atan2(-to.x, -to.z))
 				if not bool(actor.get("tv_latched", false)):
 					actor.tv_latched = true
 					_set_unit_tv(unit, true)
@@ -888,7 +891,7 @@ func _step(actor: Dictionary, delta: float) -> void:
 				# couch, not toward wherever the walk left them pointed.
 				var seat: Node3D = actor.get("seat")
 				if seat != null and is_instance_valid(seat):
-					node.rotation.y = seat.rotation.y
+					node.set_meta(&"momentum_face", seat.global_rotation.y)
 		Stage.RETURNING:
 			# Walk back to the lift, ride it, and reappear walking home.
 			if node.visible:
@@ -1083,14 +1086,34 @@ func _follow(actor: Dictionary, node: Node3D, delta: float) -> bool:
 		if to.length() < 0.16:
 			actor.leg = int(actor.leg) + 1
 			continue
-		node.global_position += to.normalized() * WALK_SPEED * delta
+		# Pace builds from a standstill and draws up onto the last mark.
+		var wanted := clampf(to.length() / .55, .34, 1.0) if int(actor.leg) == actor.path.size() - 1 else 1.0
+		var paced := Momentum.glide(float(node.get_meta(&"momentum_stride", 0.0)), wanted,
+				float(node.get_meta(&"momentum_stride_velocity", 0.0)), .22, delta)
+		node.set_meta(&"momentum_stride", clampf(paced.x, 0.0, 1.0))
+		node.set_meta(&"momentum_stride_velocity", paced.y)
+		var share := maxf(clampf(paced.x, 0.0, 1.0), .34 if wanted < 1.0 else .12)
+		node.global_position += to.normalized() * minf(WALK_SPEED * delta * share, to.length())
+		node.remove_meta(&"momentum_face")
 		var facing := Vector2(to.x, to.z)
 		if facing.length() > 0.01:
 			# Imported walk faces +Z while Godot's conventional forward is -Z.
 			# Correct at locomotion, not by scaling or rewriting the skeleton.
-			node.rotation.y = atan2(-to.x, -to.z) + PI
+			Momentum.turn_body(node, atan2(-to.x, -to.z) + PI, delta, .16, 4.5)
 		return false
+	node.remove_meta(&"momentum_stride")
+	node.remove_meta(&"momentum_stride_velocity")
 	return true
+
+
+## A body that has arrived turns to the facing it was given (the set, the
+## seat's) with momentum, instead of being set there in one frame.
+func _settle_facing(actor: Dictionary, delta: float) -> void:
+	var node: Node3D = actor.get("node")
+	if not is_instance_valid(node) or not node.has_meta(&"momentum_face"):
+		return
+	if Momentum.turn_body(node, float(node.get_meta(&"momentum_face")), delta):
+		node.remove_meta(&"momentum_face")
 
 
 func stats() -> Dictionary:
