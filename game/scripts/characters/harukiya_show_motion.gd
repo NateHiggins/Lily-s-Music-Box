@@ -9,7 +9,12 @@ extends RefCounted
 ## band and glances out at the house. Nothing here chooses words or decides
 ## anything about the story.
 const PHRASE_GAP := 1.0
-const TURN_SECONDS := .32
+const Momentum := preload("res://scripts/characters/momentum.gd")
+## The head starts this late after the eyes, and turns at a person's pace: a
+## glance in a third of a second, a quarter turn in a little under one.
+const HEAD_LAG := .08
+## The eyes' own travel to a new mark.
+const EYE_SECONDS := .09
 const HOUSE := "house"
 const WORK := "work"
 
@@ -157,11 +162,19 @@ func gaze(id: String, seconds: float, points: Dictionary) -> Dictionary:
 	var row: Dictionary = rows[index]
 	var now := _point(id, row, points)
 	var head := now
+	var eyes := now
 	var into := seconds - float(row.start)
-	if index > 0 and into < TURN_SECONDS:
+	if index > 0:
 		var before := _point(id, rows[index - 1], points)
-		# The eyes go first; the head starts a beat late and settles.
-		head = before.lerp(now, smoothstep(.06, TURN_SECONDS, into))
+		var from: Vector3 = points.heads.get(id, before)
+		var turn := (before - from).angle_to(now - from)
+		var lasting := Momentum.turn_seconds(turn)
+		# The eyes go first; the head gathers speed a beat later and slows
+		# onto the new mark, never at one rate and never in one frame.
+		if into < HEAD_LAG + lasting:
+			head = before.lerp(now, Momentum.settle_curve((into - HEAD_LAG) / lasting))
+		if into < EYE_SECONDS:
+			eyes = before.lerp(now, Momentum.settle_curve(into / EYE_SECONDS))
 	var kind := str(row.kind)
 	var weight := .38 if kind == WORK else .62 if kind == HOUSE else .58
 	# A nod rides the beat: the head dips toward the downbeat and recovers.
@@ -171,7 +184,7 @@ func gaze(id: String, seconds: float, points: Dictionary) -> Dictionary:
 	var eye: Vector3 = points.heads.get(id, now)
 	var reach := maxf(head.distance_to(eye), .4)
 	head -= Vector3.UP * reach * tan(deg_to_rad(nod))
-	return {"head": head, "eyes": now, "weight": weight, "kind": kind}
+	return {"head": head, "eyes": eyes, "weight": weight, "kind": kind}
 
 
 ## The trio pose for this moment: the base contact pose with the beat in it.
