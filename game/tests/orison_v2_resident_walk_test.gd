@@ -251,3 +251,10 @@ func _print_block_state() -> void:
 			print("BLOCK DOOR ", door.name, " open=", door.open, " moving=", door._moving, " state=", door.leaf_state,
 					" local=", door.to_local(_route.actor.global_position), " width=", door.width,
 					" route=", root.to_local(door.global_position), " passage=", _route._door_passages.get(door, {}))
+	# Whoever the grocery and bar routes are waiting for: every body within reach, seen or not.
+	var bodies: Array = _route.get_tree().get_nodes_in_group("animated_residents")
+	bodies.append(_route.world.player)
+	for body: Node in bodies:
+		if body is Node3D and body != _route.actor and body.is_inside_tree() 				and (body as Node3D).global_position.distance_to(_route.actor.global_position) < 2.5:
+			print("BLOCK PERSON ", body.name, " at ", root.to_local((body as Node3D).global_position), " visible=", (body as Node3D).visible,
+					" in_group=", body.is_in_group("animated_residents"))
