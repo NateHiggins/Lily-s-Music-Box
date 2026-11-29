@@ -1274,7 +1274,7 @@ func _full_sequence_wake() -> bool:
 	if use_installed_director:
 		if not _require(director.state.phase=="dream" and is_instance_valid(director.waking) and director.waking.active,"actual title launch already owns the natural DREAM"):return false
 	elif not _require(director.resume_opening(preload("res://assets/props/prologue_wake_cover.glb")),"full sequence begins actual DREAM through public resume"):return false
-	var deadline:=Time.get_ticks_msec()+30000
+	var deadline:=Time.get_ticks_msec()+75000 # the 11-28 wake adds the skyline, the typed line and the stand (~26 s before hitches)
 	var captured:=false
 	while director.state.phase in ["dream","awakening"] and Time.get_ticks_msec()<deadline:
 		await get_tree().process_frame
