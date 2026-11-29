@@ -1202,8 +1202,8 @@ func _box_exchange_pending() -> bool:
 ## What the clock should run to now, and why: {} when the player has
 ## something to do, or has said STEADY. `until` is in elapsed minutes.
 func pace_plan() -> Dictionary:
-	if table.is_empty() or clock == null or bool(aide().get("steady", false)):
-		return {}
+	if table.is_empty() or clock == null or bool(aide().get("steady", false)) or finale_due():
+		return {} # The finale holds 23:59; nothing may run the clock past it.
 	var rules: Dictionary = table.pace
 	var now := clock.elapsed_minutes()
 	if in_visit():
@@ -1246,7 +1246,7 @@ func pace_plan() -> Dictionary:
 
 func _set_pace() -> void:
 	var owner := _pace_owner()
-	if owner == null or owner.held():
+	if owner == null or owner.held() or owner.stopped():
 		return
 	var plan := pace_plan()
 	if plan.is_empty():

@@ -134,6 +134,7 @@ func _run() -> void:
 
 	before = failures.size()
 	_check(pace.stopped() and pace.seconds_for(1.0, world.campaign_clock.elapsed_minutes()) == 0.0, "the pace stands still")
+	_check(loop.pace_plan().is_empty() and not pace.reason.begins_with("loop:"), "the loop plans no clock run while the finale holds (%s)" % pace.reason)
 	if hooked:
 		var minute: float = world.campaign_clock.calendar_minutes()
 		CampaignTime.set_frozen_for_tests(false)
