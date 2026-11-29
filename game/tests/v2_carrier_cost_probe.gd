@@ -73,6 +73,9 @@ func _run() -> void:
 	if world.startup_failed:
 		check(false, "production world composes: " + world.startup_failure_reason); finish(); return
 	player = world.player; carrier = world.service_set_carrier
+	# This diagnostic works the lamp switch, which awake has no off; it takes the
+	# switch as the dream body does (lamp_always_on_dreams_20261129).
+	player.lamp_switch_live = true
 	player.profile_physics = true; player._grab.profiling = true
 	world.household_state.profiling = true
 	carrier.profile_callbacks = true

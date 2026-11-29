@@ -14,7 +14,7 @@ extends RefCounted
 ## to InputMap and cannot be changed until their migration step lands.
 ## `dev` rows are developer keys: never shown, never saved.
 
-const REVISION := 3
+const REVISION := 4
 
 const KBM := "kbm"
 const PAD := "pad"
@@ -93,8 +93,10 @@ const ACTIONS := [
 		"kbm": ["key:QuoteLeft"], "pad": []},
 	{"id": "pause_services", "label": "Pause", "layer": "world",
 		"kbm": ["key:Escape"], "pad": ["pad:start"]},
-	# Physical switches in the hand: live in every layer but typing.
-	{"id": "lamp_toggle", "label": "Carried lamp", "layer": "switch",
+	# Physical switches in the hand: live in every layer but typing. Awake the
+	# carried lamp is always on; its switch answers only in a dream, where the
+	# flashlight is the one continuous decision (lamp_always_on_dreams_20261129).
+	{"id": "lamp_toggle", "label": "Flashlight (in dreams)", "layer": "switch",
 		"kbm": ["key:L"], "pad": ["pad:left_shoulder", "pad:x"]},
 	{"id": "radio_toggle", "label": "Carried radio", "layer": "switch",
 		"kbm": ["key:R"], "pad": ["pad:right_shoulder"]},

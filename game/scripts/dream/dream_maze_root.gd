@@ -522,6 +522,9 @@ func _build_world() -> void:
 	player = PlayerController.new()
 	player.position = start_marker.position
 	add_child(player)
+	# The flashlight is the dream's one continuous decision (Bible): only this
+	# body may switch it off. Awake the lamp is always on.
+	player.lamp_switch_live = true
 	player.set_lamp_enabled(true)
 	_setup_channel_grammar()
 	# The dream has no LightRig, so nothing would otherwise tell the beam's

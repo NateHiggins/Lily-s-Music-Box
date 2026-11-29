@@ -124,6 +124,7 @@ func run() -> void:
 	_refusals()
 	await _m1_handlers()
 	await _m2_context()
+	await _lamp_always_on()
 	await _screen()
 	_restore()
 	_write_receipt()
@@ -505,6 +506,8 @@ func _m2_context() -> void:
 	player.position = Vector3(.4, 0, -1.7)
 	player.camera.current = true
 	player.set_beam_mask_enabled(false)
+	# The switch layer is tested on a dream body: awake the lamp has no off.
+	player.lamp_switch_live = true
 	player.set_lamp_enabled(false)
 	var door := DoorProp.new()
 	door.door_kind = "cabinet"
@@ -625,6 +628,47 @@ func _live(ctx: InputContext) -> String:
 	for layer: StringName in ctx.live_layers():
 		names.append(String(layer))
 	return ",".join(names)
+
+
+# --- the carried lamp: always on awake, a switch in dreams -------------------
+
+func _lamp_always_on() -> void:
+	var c := "lamp_always_on_awake"
+	RealityState.persistence_enabled = false
+	var player := PlayerController.new()
+	add_child(player)
+	player.set_physics_process(false)
+	await _frames(2)
+	check(not player.lamp_switch_live and player.lamp_is_enabled(), "a waking body starts with the lamp on and no switch", c)
+	await _tap(_key(KEY_L, true), _key(KEY_L, false))
+	var after_l := player.lamp_is_enabled()
+	await _tap(_pad(JOY_BUTTON_LEFT_SHOULDER, true), _pad(JOY_BUTTON_LEFT_SHOULDER, false))
+	var after_lb := player.lamp_is_enabled()
+	await _tap(_pad(JOY_BUTTON_X, true), _pad(JOY_BUTTON_X, false))
+	var after_x := player.lamp_is_enabled()
+	observations["awake_lamp_after_l_lb_x"] = [after_l, after_lb, after_x]
+	check(after_l and after_lb and after_x, "awake, real L, LB and X leave the lamp on", c)
+	player.set_lamp_enabled(false)
+	check(player.lamp_is_enabled(), "awake, no caller can switch the lamp off (a saved dark lamp loads lit)", c)
+	# The dream's body: the same keys work the flashlight's switch (Bible).
+	player.lamp_switch_live = true
+	await _tap(_key(KEY_L, true), _key(KEY_L, false))
+	var dream_off := not player.lamp_is_enabled()
+	await _tap(_pad(JOY_BUTTON_LEFT_SHOULDER, true), _pad(JOY_BUTTON_LEFT_SHOULDER, false))
+	var dream_on := player.lamp_is_enabled()
+	await _tap(_pad(JOY_BUTTON_X, true), _pad(JOY_BUTTON_X, false))
+	observations["dream_lamp_l_lb_x"] = [not dream_off, dream_on, player.lamp_is_enabled()]
+	check(dream_off and dream_on and not player.lamp_is_enabled(), "in a dream, L, LB and X switch the flashlight", c)
+	player.queue_free()
+	var touch := TouchControls.new()
+	add_child(touch)
+	var touch_actions: Array[String] = []
+	for button: Dictionary in touch._buttons:
+		touch_actions.append(str(button.action))
+	observations["touch_actions"] = touch_actions
+	check(not "lamp_toggle" in touch_actions and "radio_toggle" in touch_actions, "the touch HUD has no lamp button", c)
+	touch.queue_free()
+	await _frames(2)
 
 
 # --- the screen -------------------------------------------------------------
@@ -805,14 +849,15 @@ func _write_receipt() -> void:
 			"res://scripts/input/input_bindings.gd", "res://scripts/ui/controls_remap_panel.gd",
 			"res://scripts/game_boot.gd", "res://scripts/player/player_controller.gd",
 			"res://scripts/player/constrained_grab.gd", "res://scripts/input/input_context.gd",
-			"res://scripts/ui/pause_services.gd", "res://scripts/ui/shot_capture.gd"]:
+			"res://scripts/ui/pause_services.gd", "res://scripts/ui/shot_capture.gd",
+			"res://scripts/ui/touch_controls.gd"]:
 		sources[path.replace("res://", "game/")] = FileAccess.get_file_as_string(path).replace("\r\n", "\n").sha256_text()
 	var status := "PASS" if failures.is_empty() else "FAIL"
 	for key: String in contracts:
 		contracts[key]["status"] = "PASS" if int(contracts[key].failures) == 0 else "FAIL"
 	var receipt := {
 		"schema_version": 2, "evidence_kind": "runtime_contract", "selector": "v2", "production_runtime": false,
-		"scope": "Controls registry parity with GameBoot, binding strings, conflict detection, the versioned per-user remap file, apply to InputMap, reset, the controls screen driven by real key and pad events, and migration M1: real clicks, keys, wheel and right-button events through the production PlayerController and ConstrainedGrab routing, with default and remapped bindings (a cabinet leaf for interact; a stand-in free part and reading owner for axis, turn, depth and zoom), and migration M2: GameBoot registering the registry (held to the frozen pre-M2 tables), the input context's layers and press ownership with real controller A against a stand-in editor and the production pause sheet, the lamp switch by layer, and F/H behind the developer switch. Does not exercise the companion's own editor, a real free stock part, the panels' own keys, the title screen button, a physical controller, or human acceptance.",
+		"scope": "Controls registry parity with GameBoot, binding strings, conflict detection, the versioned per-user remap file, apply to InputMap, reset, the controls screen driven by real key and pad events, and migration M1: real clicks, keys, wheel and right-button events through the production PlayerController and ConstrainedGrab routing, with default and remapped bindings (a cabinet leaf for interact; a stand-in free part and reading owner for axis, turn, depth and zoom), and migration M2: GameBoot registering the registry (held to the frozen pre-M2 tables), the input context's layers and press ownership with real controller A against a stand-in editor and the production pause sheet, the lamp switch by layer, and F/H behind the developer switch; the carried lamp always on awake (real L, LB, X and set_lamp_enabled(false) refused) and switchable on a dream body, and no touch lamp button. Does not exercise the companion's own editor, a real free stock part, the panels' own keys, the title screen button, a physical controller, or human acceptance.",
 		"execution": {"completed": true, "exit_code": 0 if failures.is_empty() else 1, "timed_out": false,
 			"elapsed_s": (Time.get_ticks_msec() - started) / 1000.0},
 		"source": {"test_path": "game/tests/input_bindings_test.gd",

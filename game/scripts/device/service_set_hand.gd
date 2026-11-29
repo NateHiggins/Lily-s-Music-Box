@@ -92,6 +92,8 @@ func read(key: String) -> float:
 
 func write(value: float,key: String) -> void:
 	if not enabled() or printer.hand_control!=controls[key] or not is_finite(value):return
+	# Awake the lamp is always on: its knob stays where it is (lamp_switch_live).
+	if key=="lamp" and not bool(carrier._player.lamp_switch_live):return
 	if key in ["lamp","radio"]:
 		controls[key].rotation.z=value
 		if key=="lamp":

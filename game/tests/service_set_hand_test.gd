@@ -76,6 +76,19 @@ func exercise() -> void:
 	if not check(player.inspecting() and player.inspect_owner==carrier,"Space explicitly frees pointer for carried mechanisms"):
 		return
 	var pose:=player.camera.global_transform
+	# Awake the lamp is always on: its knob holds and the lamp stays lit
+	# (lamp_always_on_dreams_20261129). The gestures below work the switch as
+	# the dream body does, and the waking state is put back afterwards.
+	var switch_was: bool=player.lamp_switch_live
+	player.lamp_switch_live=false
+	var knob: Node3D=carrier._hand.controls["lamp"]
+	if check(await aim(knob),"free cursor targets the lamp knob awake"):
+		var rest: float=carrier._hand.read("lamp")
+		await click()
+		await drag(Vector2(0,20))
+		check(is_equal_approx(carrier._hand.read("lamp"),rest) and player.lamp_is_enabled() and carrier.device.lamp_enabled,"awake the lamp knob holds and the lamp stays lit")
+		if player._grab.active():await click()
+	player.lamp_switch_live=true
 	for name: String in ["lamp","radio","cover","focus","feed0","feed1"]:
 		var part: Node3D=carrier._hand.controls[name]
 		if not check(await aim(part),"free cursor targets specific "+name):continue
@@ -120,6 +133,8 @@ func exercise() -> void:
 		if name=="radio":check(not carrier.radio_is_powered() and not carrier.device.teletype.powered,"radio contact gates original printer authority")
 		await click()
 		check(not player._grab.active(),"full travel releases "+name)
+	player.lamp_switch_live=switch_was
+	player.set_lamp_enabled(true)
 	check(player.camera.global_transform.is_equal_approx(pose),"all device gestures retain world camera")
 	await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_png(directory.path_join("physical_controls.png"))
