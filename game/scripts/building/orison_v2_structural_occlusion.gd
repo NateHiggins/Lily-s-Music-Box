@@ -1,7 +1,9 @@
 extends Node3D
 ## Conservative interior occluders from complete solid wall/slab boxes.
-## Slabs require actual six-face closure; one-sided sheets cannot become
-## double-sided occluders. Apertures never acquire an invented backing.
+## Slabs require actual closure; one-sided sheets cannot become double-sided
+## occluders. Apertures never acquire an invented backing. A floor slab may
+## leave its underside to the storey below's ceiling (2026-11-29: 117 of 210
+## room floors draw top and sides only); its walking face and edges must close.
 ## Never infer an occluder across a door, window, service bore or moving leaf.
 ## V1's coincident-facade self-occlusion failure is explicitly excluded here:
 ## volumes sit inside solid stock and their source walls cannot occlude themselves.
@@ -22,7 +24,7 @@ func setup(blockout: Node3D) -> int:
 		var shape:=collisions[0] as CollisionShape3D
 		if slab and shape.disabled:rejected_slabs += 1;continue
 		var box:=shape.shape as BoxShape3D
-		if not _complete_solid(draw.mesh,box.size): rejected+=1;continue
+		if not _complete_solid(draw.mesh,box.size,str(draw.name)=="Floor"): rejected+=1;continue
 		var extent:=box.size-Vector3.ONE*.012
 		if minf(extent.x,minf(extent.y,extent.z))<=.01: rejected+=1;continue
 		var volume:=BoxOccluder3D.new();volume.size=extent
@@ -53,8 +55,9 @@ static func _opaque_slab(draw: MeshInstance3D) -> bool:
 		else:return false
 	return true
 
-static func _complete_solid(mesh: Mesh, size: Vector3) -> bool:
-	# Actual rendered triangles must cover all six original box faces exactly.
+static func _complete_solid(mesh: Mesh, size: Vector3, open_underside := false) -> bool:
+	# Actual rendered triangles must cover all six original box faces exactly; with
+	# open_underside the -Y face may be partial or absent (a floor over the ceiling below).
 	# Retired/parted skins and service penetrations cannot supply a solid proxy.
 	if mesh==null or mesh.get_aabb().position.distance_to(-size*.5)>.00005 or mesh.get_aabb().size.distance_to(size)>.00005: return false
 	var areas: Array[float]=[0.,0.,0.,0.,0.,0.]
@@ -79,6 +82,9 @@ static func _complete_solid(mesh: Mesh, size: Vector3) -> bool:
 	for axis in 3:
 		var expected: float=size[(axis+1)%3]*size[(axis+2)%3]
 		for side in 2:
+			if open_underside and axis==1 and side==0:
+				if areas[2]>expected+maxf(.00001,expected*.00005): return false
+				continue
 			if absf(areas[axis*2+side]-expected)>maxf(.00001,expected*.00005): return false
 	return true
 
