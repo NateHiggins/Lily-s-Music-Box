@@ -14,6 +14,7 @@ var _home := Vector3.ZERO
 var _pace_direction := 1.0
 var _pace_clock := 0.0
 var _walking := false
+var _pace_turn_velocity := 0.0
 ## ResidentRoutines owns building navigation once the actor is registered.
 ## The local Mina-era pacing behavior remains available for isolated tests.
 var externally_driven := false
@@ -29,6 +30,7 @@ var mina_animation: MinaAnimationBehavior
 ## Distance matching on the generic path (NPC repair pilot, order w3473eaaf58a9): the walk is measured on the
 ## rebuilt body and played each frame at the rate that keeps its planted foot on the floor. Residents join in
 ## batches once the pilot qualifies; the rest keep the plain 1x walk.
+const Momentum := preload("res://scripts/characters/momentum.gd")
 const GAIT_PILOT := ["malcolm_reed",
 		"evelyn_marsh", "teresa_vale", "peter_wren", "noel_price",
 		"lena_ortiz", "juno_kells", "rhea_sato", "cal_dwyer", "jonah_price", "transient_guests",
@@ -325,9 +327,11 @@ func _process(delta: float) -> void:
 	_set_walking(position.distance_to(before) > 0.0001)
 	_ground_speed = 0.48 if _walking else 0.0
 	if _walking:
-		rotation.y = lerp_angle(rotation.y,
-				PI * 0.5 if _pace_direction > 0 else -PI * 0.5,
-				minf(1.0, delta * 7.0))
+		# Turning at each end of the pace with momentum, not at one rate.
+		var yawed := Momentum.glide_angle(rotation.y, PI * 0.5 if _pace_direction > 0 else -PI * 0.5,
+				_pace_turn_velocity, 0.18, delta, 4.0)
+		rotation.y = yawed.x
+		_pace_turn_velocity = yawed.y
 
 
 func _set_walking(on: bool) -> void:
