@@ -1097,6 +1097,11 @@ func _compose_authorities() -> void:
 		loop_performances = null
 	else:
 		loop_performances.install_yard_tableau()
+		# Looks, nods, weight and faces on top of the authored visits.
+		var presence: Node = preload("res://scripts/characters/loop_presence.gd").new()
+		presence.name = "LoopPresence"
+		presence.setup(loop_performances)
+		loop_performances.add_child(presence)
 	# Voiced performed lines (doc408 voice pilot): the released takes, none until Lily accepts them, so the
 	# loop stays silent. ORISON_LOOP_VOICE_MANIFEST names a pilot manifest for development evidence only.
 	var loop_voice := LoopVoicePlayback.new()
