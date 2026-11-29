@@ -25,7 +25,7 @@ func setup(root: Node, wallet: Node) -> bool:
 		subjects[identity] = prop
 		if not economy.book().care.has(identity):
 			economy.book().care[identity] = {"kind":kind,"unit":unit,"last":-1.0,
-				"due":economy.clock.elapsed_minutes()+1440.0+float(posmod(identity.hash(),10080)),
+				"due":economy.clock.elapsed_minutes()+float(posmod(identity.hash(),10080)),
 				"cycle":0,"request":""}
 		var record: Dictionary = economy.book().care[identity]
 		if record.kind!=kind or record.unit!=unit: return false

@@ -91,7 +91,6 @@ func _run() -> void:
 	var before := failures.size()
 	var phase_before: String = str(RealityState.data.prologue.phase)
 	RealityState.data.prologue.phase = "bedroom_exploration"
-	economy.book().care = {}
 	var orders_before: int = RealityState.data.get("work_orders", {}).size()
 	care.tick()
 	var held_taps: Array = care.subjects.values().filter(func(prop: Node) -> bool: return prop is TapProp and prop.drain_capacity < 1.0)
