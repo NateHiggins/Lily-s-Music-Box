@@ -727,3 +727,5 @@ section 7.2), with the `LineEdit` still the text authority:
   - real pad events through the production `CompanionSession` input against a stand-in rig carrier:
     the first A marks G, then D-pad and stick moves, A strikes, Y spaces, X erases and RT sends.
   - It does not drive the real carrier's opening keyboard; the companion benches cover that.
+- **Benches.** `CompanionSessionBench` and `CompanionSessionWorldTest` sent the typed line with
+  controller A; they now send with RT (`send_pad`). A still opens the keyboard from the raised paper.
