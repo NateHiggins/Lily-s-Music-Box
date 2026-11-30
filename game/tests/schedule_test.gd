@@ -49,7 +49,9 @@ func _flavour_days(director: ScheduleDirector) -> int:
 		["lena_ortiz", 286, 0, 120, "roof"],
 		["teresa_vale", 285, 1380, 1440, "roof"],
 		["teresa_vale", 286, 0, 90, "roof"],
-		["malcolm_reed", 302, 1170, 1230, "unit"]]
+		["malcolm_reed", 302, 1170, 1230, "unit"],
+		# S15, canon since s15_photo_supplies_20261130: Nadia in Photo Supplies, 9 November 21:30-23:20.
+		["nadia_quell", 313, 1290, 1400, "photo_supplies"]]
 	for c in cases:
 		var slug := str(c[0])
 		var doy := int(c[1])
