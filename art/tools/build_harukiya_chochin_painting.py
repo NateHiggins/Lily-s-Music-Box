@@ -12,8 +12,8 @@ prompts stay outside the repository, their hashes are recorded here):
          centred on the street face.
   back   pine, clouds and cranes; centred on the wall-side seam, so the wrap
          seam falls inside one continuous image.
-The front is squashed vertically so that its picture keeps its proportions
-on the lantern's equator, and the two meet in soft vertical cross-fades.
+Both pictures keep their proportions on the lantern's equator, widened to
+fill the height, and overlap each other in soft vertical cross-fades.
 No reference image enters; RUL-007. No lettering; RUL-008.
 
     python art/tools/build_harukiya_chochin_painting.py --front F.png --back B.png
@@ -35,7 +35,7 @@ KEY = "harukiya_chochin_painting"
 SOURCE_SET = ROOT / "art/textures/procedural" / KEY
 RUNTIME = ROOT / "game/assets/building/textures" / f"T_ai_materials_{KEY}_albedo.png"
 WIDTH, HEIGHT = 2048, 1024
-FADE = 160
+FADE = 100  # minimum half-overlap; the fit usually gives more
 # Mirrors the envelope in signage_geometry.py.
 HALF, RADIUS, NECK = .305, .19, .090
 
@@ -56,38 +56,45 @@ def compose(front: Image.Image, back: Image.Image) -> tuple[Image.Image, dict]:
     circumference = math.tau * RADIUS
     meridian = meridian_m()
     # One panel pixel spans circumference/WIDTH across and meridian/HEIGHT
-    # down. Keep the front picture square on the equator.
+    # down. Keep both pictures square on the lantern's equator.
     squash = (circumference / WIDTH) / (meridian / HEIGHT)
-    tall = int(round(HEIGHT * squash))
-    f = np.asarray(front.convert("RGB").resize((HEIGHT, tall), Image.LANCZOS), dtype=np.float32)
-    b = np.asarray(back.convert("RGB").resize((HEIGHT, tall), Image.LANCZOS), dtype=np.float32)
+    # Each picture is widened until it fills the full height; the extra width
+    # becomes a real overlap with its neighbour, cross-faded, never padded.
+    wide = max(HEIGHT + 2 * FADE, math.ceil(HEIGHT / squash))
+    tall = int(round(wide * squash))
+    top = (tall - HEIGHT) // 2
 
-    def pad(img):
-        # Continue the edge rows into the neck bands rather than painting new
-        # content there; the necks are narrow and meet the rims.
-        top = (HEIGHT - tall) // 2
-        rows = [img[0]] * top + list(img) + [img[-1]] * (HEIGHT - tall - top)
-        return np.stack(rows)
+    def fit(img):
+        img = img.convert("RGB").resize((wide, tall), Image.LANCZOS)
+        return np.asarray(img, dtype=np.float32)[top:top + HEIGHT]
 
-    f, b = pad(f), pad(b)
-    half = HEIGHT // 2
-    # Back image centred on u=0: its right half starts the panel, its left
-    # half ends it, so the wrap seam is inside one continuous picture.
-    back_panel = np.concatenate([b[:, half:], np.zeros((HEIGHT, WIDTH - HEIGHT, 3), np.float32), b[:, :half]], axis=1)
-    front_panel = np.zeros((HEIGHT, WIDTH, 3), np.float32)
-    front_panel[:, half:half + HEIGHT] = f
+    f, b = fit(front), fit(back)
+    overlap = (wide - WIDTH // 2) // 2 * 2
+    cx = WIDTH // 2
+    x = np.arange(WIDTH)
+    # Front centred on the street face (u=0.5).
+    fx = x - (cx - wide // 2)
+    front_in = (fx >= 0) & (fx < wide)
+    # Back centred on the wall-side seam (u=0), wrapping across it.
+    bx = (x + wide // 2) % WIDTH
+    back_in = bx < wide
+    panel = np.zeros((HEIGHT, WIDTH, 3), np.float32)
     weight = np.zeros(WIDTH, np.float32)
-    weight[half:half + HEIGHT] = 1.0
-    ramp = 0.5 - 0.5 * np.cos(np.linspace(0, math.pi, FADE))
-    weight[half:half + FADE] = ramp
-    weight[half + HEIGHT - FADE:half + HEIGHT] = ramp[::-1]
-    # Inside the fades the back image must exist too: extend it by its edges.
-    back_panel[:, half:half + FADE] = np.repeat(b[:, -1:], FADE, axis=1)
-    back_panel[:, half + HEIGHT - FADE:half + HEIGHT] = np.repeat(b[:, :1], FADE, axis=1)
-    panel = front_panel * weight[None, :, None] + back_panel * (1 - weight[None, :, None])
+    for i in range(WIDTH):
+        if front_in[i] and back_in[i]:
+            # Smooth step across the overlap, front rising toward the centre.
+            edge = min(fx[i], wide - 1 - fx[i]) / max(1, wide - WIDTH // 2 - 1)
+            weight[i] = 0.5 - 0.5 * math.cos(math.pi * min(1.0, edge))
+        elif front_in[i]:
+            weight[i] = 1.0
+    for i in range(WIDTH):
+        fc = f[:, fx[i]] if front_in[i] else 0
+        bc = b[:, bx[i]] if back_in[i] else 0
+        panel[:, i] = fc * weight[i] + bc * (1 - weight[i])
     image = Image.fromarray(np.clip(panel + .5, 0, 255).astype(np.uint8), "RGB")
     return image, {"circumference_m": circumference, "meridian_m": meridian,
-                   "front_vertical_squash": squash, "picture_rows": tall}
+                   "equator_squash": squash, "picture_px": [wide, tall],
+                   "overlap_px": int(wide - WIDTH // 2)}
 
 
 def main() -> None:
