@@ -238,7 +238,6 @@
 		"threshold": 1.1,
 		"clips": {
 			"amusement": [
-				"agree_gesture",
 				"cheer_with_both_hands"
 			],
 			"frustration": [
@@ -258,7 +257,6 @@
 			],
 			"recognition": [
 				"mina_recognition",
-				"agree_gesture",
 				"formal_bow"
 			],
 			"interest": [

@@ -93,13 +93,19 @@ static func reader() -> RefCounted:
 	return _reader
 
 
+## Whether this body has the gesture at all; state such as walking or sitting is the actor's own check.
+func can_emote(clip: String) -> bool:
+	var actor := get_parent()
+	return actor != null and actor.has_method("can_emote") and bool(actor.call("can_emote", clip))
+
+
 func _perform(words: String, exchange: Dictionary) -> void:
 	var mood := reader()
 	if mood == null:
 		return
 	var trust := _trust()
 	exchange["trust_delta"] = trust - _trust_seen
-	last_reading = mood.read(resident_id, words, trust, exchange)
+	last_reading = mood.read(resident_id, words, trust, exchange, Callable(self, "can_emote"))
 	_trust_seen = trust
 	body.express(str(last_reading.expression), float(last_reading.intensity))
 	var emote := str(last_reading.emote)
