@@ -1,10 +1,10 @@
 {
   "evidence_class": "INERT",
   "schema": "orison.front-pavement-consumed-source-review.v1",
-  "original_fixture_sha256": "b20b7a75564235c178d29411de167ff9c10a662e0206a4f5d325304cce043814",
+  "original_fixture_sha256": "04bce9ab090d3ea362d6d32888a8252d8d104734323944b02d5876e32dc9cd7d",
   "source_bindings": {
     "game/data/orison_v2_blockout.json": "f7d557faa3b44b4e82972673d766491c45f63d73a96c414643a716505e585aa1",
-    "game/data/orison_v2/exterior/exterior_geometry.json": "12f804076d06d91b59f657bc5049c44a2bf487185d60fc799ef3d9cc8c532fc9",
+    "game/data/orison_v2/exterior/exterior_geometry.json": "68c5fcb043743eed4bfe9149483fd1ff26c97cfafa08b91d5c5cdd17b48117cc",
     "game/data/orison_v2/exterior/regions.json": "40d7f4809b55dee3af9768d13f92a1e65265c09a630f44f80c8a22f0554b3c35",
     "game/data/orison_v2/exterior/construction_shed.json": "c2b5428d39021826a1f56622727bd81723c13d920817f20c8eb2471db26a05a1",
     "game/data/orison_v2/world_connection.json": "60200e89511d8e3725726b9039a5046ccabb46cb2e227625ed591b9d79dd9a0e",
@@ -12,8 +12,8 @@
     "art/blender/roof_drainage_reservations.json": "1a8a15d3f42a3e498d8ef12240d95adfb4c3096d84d84f8338de49011d06ddc9",
     "art/blender/scripts/build_front_pavement.py": "3ee27182b7fe15efc3988866ac2c485b74a17a3cb76214cc56ba8d9eb4c754fa"
   },
-  "asset_sha256": "976f5493a0c135cfbfe48d5d7af52743c9b27fae947e1be5e41cdda40c89b4d1",
-  "native_sha256": "1cc86875c899366efcda3f73cc9247b0fb17324e4f6fb5c1ee861836494485ce",
+  "asset_sha256": "e831ca11121e62ae5a3833c26ac764984aea41b80993e7310b3781a58e13528c",
+  "native_sha256": "269a38a27943b187e2af8fdc30d92d8764f8b53596b99fd64bf39bc228f681c2",
   "blockout_projection": {
     "door": {
       "id": "F01_DOOR_06",
@@ -597,7 +597,7 @@
     ]
   },
   "mask_max_difference_m": 0.0,
-  "closed_union_volume_m3": 27.5837696313187,
+  "closed_union_volume_m3": 27.583769631318702,
   "parts": 34,
   "scope": "Exact consumed layout, shed floor masks and native masonry mask comparison. Source-binding metadata reviewed separately; original native paving/export geometry unchanged. No runtime proof."
 }
