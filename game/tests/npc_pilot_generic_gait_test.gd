@@ -47,6 +47,8 @@ func _walk(actor: Node, seconds: float, mps: float, slope: float = 0.0, lowest: 
 	var off := 0
 	var rates := {}
 	var slowest := INF
+	var total := 0.0
+	var counted := 0
 	actor.set_route_motion(true, slope, mps)
 	while walked < seconds:
 		await get_tree().process_frame
@@ -55,8 +57,12 @@ func _walk(actor: Node, seconds: float, mps: float, slope: float = 0.0, lowest: 
 		rates[snappedf(player.speed_scale, .05)] = true
 		if gait != null and str(player.current_animation) == actor.preferred_walk:
 			slowest = minf(slowest, player.speed_scale)
-			off += 1 if absf(player.speed_scale - gait.scale_for(player.current_animation_position, mps, lowest)) > .25 else 0
-	return {"off": off, "rates": rates.size(), "clip": str(player.current_animation), "slowest": snappedf(slowest, .001)}
+			total += player.speed_scale
+			counted += 1
+			# A shorter stair step plays quicker by the same share (ruling npc_stair_step_length_20261130).
+			var share := maxf(float(actor.walking_feet.stride_shown), 0.2) if actor.walking_feet != null else 1.0
+			off += 1 if absf(player.speed_scale - gait.scale_for(player.current_animation_position, mps / share, lowest)) > .25 else 0
+	return {"off": off, "rates": rates.size(), "clip": str(player.current_animation), "slowest": snappedf(slowest, .001), "mean": snappedf(total / maxf(counted, 1), .001)}
 
 
 func run() -> void:
@@ -86,13 +92,16 @@ func run() -> void:
 	details["stair_pace"] = stair
 	check(int(stair.off) <= 4, "the rate follows the stair pace too (%d frames off)" % int(stair.off))
 	check(float(stair.slowest) >= ClipGait.MIN_SCALE - .001, "on the level the walk never plays below %.2fx (slowest %.3f)" % [ClipGait.MIN_SCALE, float(stair.slowest)])
-	# Lily's ruling npc_male_stair_slide_20261125: on a stair the long-legged walk may slow to a third.
+	# Lily's ruling npc_stair_step_length_20261130 (replacing npc_male_stair_slide_20261125): on a stair his step is
+	# pulled in to about one tread and his walk plays quicker by the same share.
 	check(bool(malcolm.long_legged), "his long shin marks the long-legged walk")
-	var climb: Dictionary = await _walk(malcolm, 3.0, .55, RISE_PER_TREAD, ClipGait.STAIR_MIN_SCALE)
+	var climb: Dictionary = await _walk(malcolm, 3.0, .55, RISE_PER_TREAD)
 	details["stair_climb"] = climb
-	check(int(climb.off) <= 4, "on a stair his rate follows the stair floor (%d frames off)" % int(climb.off))
-	check(float(climb.slowest) < ClipGait.MIN_SCALE - .02 and float(climb.slowest) >= ClipGait.STAIR_MIN_SCALE - .001,
-			"on a stair his walk slows below %.2fx, down to a third (slowest %.3f)" % [ClipGait.MIN_SCALE, float(climb.slowest)])
+	details["stair_stride"] = snappedf(malcolm.stair_stride(), .001)
+	check(float(malcolm.stair_stride()) < .6, "his stair step is about one tread, under %.0f%% of his own (%.2f)" % [60.0, float(malcolm.stair_stride())])
+	check(int(climb.off) <= 4, "on a stair his rate follows the shorter step (%d frames off)" % int(climb.off))
+	check(float(climb.slowest) >= ClipGait.MIN_SCALE - .001 and float(climb.mean) > float(stair.mean) * 1.4,
+			"on a stair his walk plays quicker than at the same pace on the level (mean %.2fx vs %.2fx)" % [float(climb.mean), float(stair.mean)])
 	malcolm.set_route_motion(false, 0.0, 0.0)
 	for _frame in 4:
 		await get_tree().process_frame
