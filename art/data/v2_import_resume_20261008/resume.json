@@ -286,70 +286,16 @@
       ],
       "passage_paving": [
         {
-          "id": "passage_pavement_slab_west",
+          "id": "passage_pavement_slab",
           "size_m": [
-            20.255,
+            42.3,
             0.16,
             4.422000000000001
           ],
           "position_m": [
-            -10.172500000000001,
+            0.85,
             -0.08,
             16.310000000000002
-          ],
-          "yaw_degrees": 0,
-          "material_id": "pavement",
-          "collision": true,
-          "visible": true,
-          "presentation_role": "environment"
-        },
-        {
-          "id": "passage_pavement_slab_east",
-          "size_m": [
-            17.905,
-            0.16,
-            4.422000000000001
-          ],
-          "position_m": [
-            13.0475,
-            -0.08,
-            16.310000000000002
-          ],
-          "yaw_degrees": 0,
-          "material_id": "pavement",
-          "collision": true,
-          "visible": true,
-          "presentation_role": "environment"
-        },
-        {
-          "id": "passage_pavement_slab_street",
-          "size_m": [
-            4.14,
-            0.16,
-            1.3759999999999994
-          ],
-          "position_m": [
-            2.025,
-            -0.08,
-            14.786999999999999
-          ],
-          "yaw_degrees": 0,
-          "material_id": "pavement",
-          "collision": true,
-          "visible": true,
-          "presentation_role": "environment"
-        },
-        {
-          "id": "passage_pavement_slab_arcade",
-          "size_m": [
-            4.14,
-            0.16,
-            1.9960000000000022
-          ],
-          "position_m": [
-            2.025,
-            -0.08,
-            17.523
           ],
           "yaw_degrees": 0,
           "material_id": "pavement",

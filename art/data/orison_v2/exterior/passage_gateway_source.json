@@ -3,7 +3,7 @@
   "source": "game/assets/building/floor_01_cells/site_street_common.gltf",
   "source_sha256": "51fca69e631da9944eb1050a7e4422dc4c2046dc030590925c5c8d2f15f2025f",
   "output": "game/assets/building/orison_v2/exterior/passage_gateway.gltf",
-  "output_sha256": "6437bfd9833ef9fe09ea18b3047c0803d7257cc2e7bba574756e6f903b5a1655",
+  "output_sha256": "33a6b4437681cf1f163f26fed7bbe7977fd7150472b32d97c7161c9716233d38",
   "authored_nodes": [
     "F01_OWN_STREET_retail_passage_proxy_common_brick-col",
     "F01_OWN_STREET_retail_passage_proxy_gateway_cast_iron",
@@ -104,46 +104,41 @@
   },
   "geometry_changed": true,
   "runtime_adopted": true,
-  "subway_relocation": {
-    "source_center_m": [
-      19.375,
-      0,
-      30.525
-    ],
-    "target_world_center_m": [
-      2.5,
-      0,
-      16
-    ],
-    "yaw_degrees": 90,
-    "moved": {
+  "scope": "Existing gateway extraction with the subway kiosk removed; other triangles unchanged.",
+  "subway_removal": {
+    "ruling": "Owner, 2026-11-30: the subway entrance in front of the Harukiya is removed.",
+    "tool": "tools/remove_v2_subway_kiosk.py",
+    "removed": {
       "F01_OWN_STREET_retail_passage_proxy_gateway_cast_iron": {
-        "vertices": 1266,
-        "triangles": 640
+        "triangles": 640,
+        "vertices": 1266
       },
       "F01_OWN_STREET_retail_passage_proxy_gateway_cast_iron-col": {
-        "vertices": 1008,
-        "triangles": 504
+        "triangles": 504,
+        "vertices": 1008
       },
       "F01_OWN_STREET_retail_passage_proxy_gateway_glassish-col": {
-        "vertices": 312,
-        "triangles": 156
+        "triangles": 156,
+        "vertices": 312
       },
       "F01_OWN_STREET_retail_passage_proxy_gateway_limestone-col": {
-        "vertices": 336,
-        "triangles": 168
+        "triangles": 168,
+        "vertices": 336
       },
       "F01_OWN_STREET_retail_passage_proxy_gateway_soot-col": {
-        "vertices": 3720,
-        "triangles": 1860
+        "triangles": 1860,
+        "vertices": 3720
       },
       "F01_OWN_STREET_retail_passage_proxy_gateway_subway_tile-col": {
-        "vertices": 72,
-        "triangles": 36
+        "triangles": 36,
+        "vertices": 72
       }
     },
-    "buffer": "game/assets/building/orison_v2/exterior/passage_gateway_subway.bin",
-    "buffer_sha256": "a6158d5440da0bc74695710e8afb911a97e4d01afef1dce8b4914103c5a6a2e0"
-  },
-  "scope": "Existing gateway extraction with subway kiosk turned along the opposite sidewalk outside the arcade; other triangles unchanged."
+    "removed_nodes": [
+      "F01_OWN_STREET_retail_passage_proxy_gateway_glassish-col",
+      "F01_OWN_STREET_retail_passage_proxy_gateway_subway_tile-col"
+    ],
+    "index_buffer": "game/assets/building/orison_v2/exterior/passage_gateway_indices.bin",
+    "index_buffer_sha256": "0d480269fc64bee5d9a7c45d6bdb82a73f46bae469e0a0062ea3fcdb38a5d6ee"
+  }
 }
