@@ -99,6 +99,11 @@ func _resident_standing() -> void:
 	for index in 40:
 		face.step(1.0 / 60.0)
 	check(face.expression() == str(reading.get("expression", "")), "his face shows that feeling (%s)" % face.expression())
+	if str(reading.get("emote", "")) == "":
+		# His opening reads as sadness, which offers him no gesture (ruling npc_face_emote_sets_20261130); one of his
+		# own authored lines whose reading offers a gesture his body has stands in.
+		reading = _perform_gesture_line(speech)
+		await frames(1)
 	var emote := str(reading.get("emote", ""))
 	check(emote != "" and str(player.current_animation) == emote, "the permitted gesture plays on his body (%s, playing %s)" % [emote, player.current_animation])
 	var length := player.get_animation(emote).length if emote != "" and player.has_animation(emote) else 0.0
@@ -118,6 +123,8 @@ func _resident_seated() -> void:
 	await frames(2)
 	check(await _open("jonah_price"), "the same conversation opens while he sits")
 	var reading: Dictionary = speech.get("last_reading")
+	if str(reading.get("emote", "")) == "":
+		reading = _perform_gesture_line(speech)
 	check(str(reading.get("emote", "")) != "", "the reading asks for a gesture (%s)" % str(reading.get("emote", "")))
 	var held := true
 	for index in 90:
@@ -314,3 +321,29 @@ func _check_reaction(speech: Node, node_id: String, metadata: Dictionary, delta:
 func _clips(speech: Node) -> Array:
 	var player: AnimationPlayer = speech.get_parent().get("_animation_player")
 	return Array(player.get_animation_list()) if player != null else []
+
+
+## Performs the first of Jonah's authored lines whose reading offers a gesture his body has; returns that reading.
+func _perform_gesture_line(speech: Node) -> Dictionary:
+	var lines: Array = []
+	_collect_lines(JSON.parse_string(FileAccess.get_file_as_string("res://data/dialogue/jonah_price.json")), lines)
+	var mood: RefCounted = preload("res://scripts/characters/cast_resident_speech.gd").reader()
+	var trust := int(RealityState.resident_trust("jonah_price"))
+	for line: String in lines:
+		if str(mood.read("jonah_price", line, trust, {"trust_delta": 0}, Callable(speech, "can_emote")).emote) != "":
+			print("  Jonah's gesture line: ", line.left(80))
+			speech.call("_perform", line, {})
+			return speech.get("last_reading")
+	return {}
+
+
+func _collect_lines(value: Variant, into: Array) -> void:
+	if value is Dictionary:
+		for key: Variant in value:
+			if str(key) == "line" and value[key] is String:
+				into.append(value[key])
+			else:
+				_collect_lines(value[key], into)
+	elif value is Array:
+		for item: Variant in value:
+			_collect_lines(item, into)
