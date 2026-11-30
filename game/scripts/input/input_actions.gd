@@ -13,8 +13,14 @@ extends RefCounted
 ## can see them and conflicts with them are found, but they are never written
 ## to InputMap and cannot be changed until their migration step lands.
 ## `dev` rows are developer keys: never shown, never saved.
+##
+## `panels` names the panels a "panel" row belongs to (step M4). Only one
+## modal panel is open at a time, so two panel rows conflict only when they
+## share a panel, or when either names none (a verb every panel hears).
+## Closing a panel is the engine's `ui_cancel` (Escape, controller B) and
+## moving in a panel's list is `ui_up/down/left/right`; neither is a row.
 
-const REVISION := 5
+const REVISION := 6
 
 const KBM := "kbm"
 const PAD := "pad"
@@ -150,13 +156,61 @@ const ACTIONS := [
 		"kbm": [], "pad": ["pad:b"]},
 	# Modal panels: activities, the notebook, the case.
 	{"id": "activity_adjust_left", "label": "Adjust left", "layer": "panel",
-		"kbm": ["key:A", "key:Left"], "pad": ["pad:dpad_left"]},
+		"kbm": ["key:A", "key:Left"], "pad": ["pad:dpad_left"], "panels": ["activity", "notebook"]},
 	{"id": "activity_adjust_right", "label": "Adjust right", "layer": "panel",
-		"kbm": ["key:D", "key:Right"], "pad": ["pad:dpad_right"]},
+		"kbm": ["key:D", "key:Right"], "pad": ["pad:dpad_right"], "panels": ["activity", "notebook"]},
 	{"id": "activity_commit", "label": "Set it", "layer": "panel",
-		"kbm": ["key:E", "key:Space"], "pad": ["pad:a"]},
+		"kbm": ["key:E", "key:Space"], "pad": ["pad:a"], "panels": ["activity", "notebook"]},
 	{"id": "case_turn", "label": "Turn the case", "layer": "panel",
-		"kbm": ["key:R"], "pad": ["pad:y"], "fixed": ["kbm"]},
+		"kbm": ["key:R", "mouse:right"], "pad": ["pad:y"], "panels": ["case"]},
+	# Panel keys named in step M4. Defaults are the keys each panel read
+	# literally before; the controller column is new.
+	{"id": "panel_confirm", "label": "Confirm", "layer": "panel",
+		"kbm": ["key:Enter", "key:Kp Enter"], "pad": ["pad:a"], "panels": ["songbook", "darts", "phone", "dialogue"]},
+	{"id": "choice_1", "label": "Answer 1", "layer": "panel",
+		"kbm": ["key:1"], "pad": [], "panels": ["dialogue", "songbook"]},
+	{"id": "choice_2", "label": "Answer 2", "layer": "panel",
+		"kbm": ["key:2"], "pad": [], "panels": ["dialogue", "songbook"]},
+	{"id": "choice_3", "label": "Answer 3", "layer": "panel",
+		"kbm": ["key:3"], "pad": [], "panels": ["dialogue", "songbook"]},
+	{"id": "choice_4", "label": "Answer 4", "layer": "panel",
+		"kbm": ["key:4"], "pad": [], "panels": ["dialogue", "songbook"]},
+	{"id": "choice_5", "label": "Answer 5", "layer": "panel",
+		"kbm": ["key:5"], "pad": [], "panels": ["dialogue", "songbook"]},
+	{"id": "choice_6", "label": "Answer 6", "layer": "panel",
+		"kbm": ["key:6"], "pad": [], "panels": ["dialogue", "songbook"]},
+	{"id": "choice_7", "label": "Answer 7", "layer": "panel",
+		"kbm": ["key:7"], "pad": [], "panels": ["dialogue", "songbook"]},
+	{"id": "choice_8", "label": "Answer 8", "layer": "panel",
+		"kbm": ["key:8"], "pad": [], "panels": ["dialogue", "songbook"]},
+	{"id": "choice_9", "label": "Answer 9", "layer": "panel",
+		"kbm": ["key:9"], "pad": [], "panels": ["dialogue", "songbook"]},
+	{"id": "choice_silence", "label": "Say nothing", "layer": "panel",
+		"kbm": ["key:0"], "pad": [], "panels": ["dialogue"]},
+	{"id": "songbook_recover", "label": "Songbook: recover old takes", "layer": "panel",
+		"kbm": ["key:R"], "pad": ["pad:y"], "panels": ["songbook"]},
+	{"id": "bookshelf_order", "label": "Bookshelf: what order is this?", "layer": "panel",
+		"kbm": ["key:Tab"], "pad": ["pad:y"], "panels": ["bookshelf"]},
+	{"id": "phone_erase", "label": "Phone: erase", "layer": "panel",
+		"kbm": ["key:Backspace"], "pad": ["pad:y"], "panels": ["phone"]},
+	# The arcade cabinet has its own controls: the player standing at it keeps
+	# Orison's walking bindings, and the cabinet does not inherit them.
+	{"id": "arcade_forward", "label": "Arcade: forward", "layer": "panel",
+		"kbm": ["key:W"], "pad": ["pad_axis:left_y-"], "panels": ["arcade"]},
+	{"id": "arcade_back", "label": "Arcade: back", "layer": "panel",
+		"kbm": ["key:S"], "pad": ["pad_axis:left_y+"], "panels": ["arcade"]},
+	{"id": "arcade_left", "label": "Arcade: left", "layer": "panel",
+		"kbm": ["key:A"], "pad": ["pad_axis:left_x-"], "panels": ["arcade"]},
+	{"id": "arcade_right", "label": "Arcade: right", "layer": "panel",
+		"kbm": ["key:D"], "pad": ["pad_axis:left_x+"], "panels": ["arcade"]},
+	{"id": "arcade_fire", "label": "Arcade: fire", "layer": "panel",
+		"kbm": ["mouse:left"], "pad": ["pad_axis:trigger_right+"], "panels": ["arcade"]},
+	{"id": "arcade_jump", "label": "Arcade: jump", "layer": "panel",
+		"kbm": ["key:Space"], "pad": ["pad:a"], "panels": ["arcade"]},
+	{"id": "arcade_run", "label": "Arcade: run", "layer": "panel",
+		"kbm": ["key:Shift"], "pad": ["pad_axis:trigger_left+"], "panels": ["arcade"]},
+	{"id": "arcade_use", "label": "Arcade: use", "layer": "panel",
+		"kbm": ["key:E"], "pad": ["pad:y"], "panels": ["arcade"]},
 	# The companion's editor owns every letter key; only leaving is an action.
 	{"id": "companion_cancel", "label": "Stop typing", "layer": "typing",
 		"kbm": [], "pad": ["pad:b"], "fixed": ["kbm"]},
@@ -179,7 +233,8 @@ const ACTIONS := [
 ## shows them but does not refuse to save over them; each closes with a
 ## migration step. Keys are sorted action pairs joined by "|" plus the binding.
 const KNOWN_DEFAULT_CONFLICTS := {
-	"case_turn|radio_toggle@key:R": "C1: the case's literal R also reaches the polled radio (closes with the radio's own interface)",
+	"case_turn|radio_toggle@key:R": "C1: the case's R also reaches the polled radio (closes with the radio's own interface)",
+	"radio_toggle|songbook_recover@key:R": "C2: the songbook's R also reaches the polled radio (closes with the radio's own interface)",
 	"grab_axis_x|plate_camera_lower@key:X": "C3: axis lock X and lowering the camera (M1)",
 	"grab_axis_y|teletype_service@key:Y": "C4: axis lock Y and the service set function (M1)",
 }
@@ -210,6 +265,31 @@ static func is_remappable(id: String, family: String) -> bool:
 
 static func defaults(id: String, family: String) -> Array:
 	return (row(id).get(family, []) as Array).duplicate()
+
+
+## The answer an event picks, 0 for choice_1 to 8 for choice_9, or -1.
+static func choice(event: InputEvent) -> int:
+	for index in 9:
+		if event.is_action_pressed(StringName("choice_%d" % (index + 1))):
+			return index
+	return -1
+
+
+## Two rows can be live at the same moment: their layers share a stack and,
+## for two panel rows, they share a panel or one names none (step M4).
+static func rows_co_live(a: Dictionary, b: Dictionary) -> bool:
+	if not layers_co_live(a.layer, b.layer):
+		return false
+	if a.layer != "panel" or b.layer != "panel":
+		return true
+	var a_panels: Array = a.get("panels", [])
+	var b_panels: Array = b.get("panels", [])
+	if a_panels.is_empty() or b_panels.is_empty():
+		return true
+	for panel: String in a_panels:
+		if panel in b_panels:
+			return true
+	return false
 
 
 static func layers_co_live(a: String, b: String) -> bool:

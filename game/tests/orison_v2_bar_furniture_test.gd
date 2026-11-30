@@ -119,7 +119,7 @@ func validate_in_world(world: OrisonV2RuntimeRoot) -> Dictionary:
 		check(not result.is_empty() and int(panel.trivia.players[0].score)==int(result.points),"retained result updates its original score owner")
 		panel._process(1.3)
 		check(panel.step==DartsPanel.Step.REVEAL and panel.trivia.everyone_thrown(),"original opponent completes and reveals the round")
-		var enter := InputEventKey.new(); enter.keycode=KEY_ENTER; enter.pressed=true
+		var enter := InputEventKey.new(); enter.keycode=KEY_ENTER; enter.physical_keycode=KEY_ENTER; enter.pressed=true
 		var round_before := panel.trivia.round_no; panel._unhandled_input(enter)
 		check(panel.trivia.round_no==round_before+1 and panel.trivia.thrown.is_empty(),"original Enter action deals the next round")
 		var escape := InputEventKey.new(); escape.keycode=KEY_ESCAPE; escape.pressed=true; panel._unhandled_input(escape)

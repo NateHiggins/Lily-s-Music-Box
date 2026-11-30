@@ -181,12 +181,12 @@ func _input(event: InputEvent) -> void:
 		_point(event.position)
 		if event.button_index == MOUSE_BUTTON_LEFT:
 			_activate_pointer()
-		elif event.button_index == MOUSE_BUTTON_RIGHT:
+		elif event.is_action_pressed("case_turn"):
 			_turn()
 	elif event.is_action_pressed("carried_case") or event.is_action_pressed("ui_cancel") \
 			or event.is_action_pressed("pause_services"):
 		close_case()
-	elif event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_R:
+	elif event.is_action_pressed("case_turn"):
 		_turn()
 	else:
 		return

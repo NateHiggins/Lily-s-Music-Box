@@ -314,6 +314,7 @@ func _run() -> void:
 			and panel._line.get_theme_font_size("font_size") >= 20)
 	var quiet_key := InputEventKey.new()
 	quiet_key.keycode = KEY_0
+	quiet_key.physical_keycode = KEY_0
 	quiet_key.pressed = true
 	panel._unhandled_input(quiet_key)
 	_check("zero closes a silent leave option even when it has no callback", not panel.attention_active())
@@ -429,6 +430,7 @@ func _check_long_replies(viewport: SubViewport, panel: CaseDialoguePanel) -> voi
 			panel.present("ADELA", str(line.line), options)
 			var shortcut := InputEventKey.new()
 			shortcut.keycode = digit
+			shortcut.physical_keycode = digit
 			shortcut.pressed = true
 			viewport.push_input(shortcut, true)
 			_check("shortcut %s preserves its authored reply at %s" % [digit, size], not chosen.is_empty()

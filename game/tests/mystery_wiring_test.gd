@@ -263,6 +263,7 @@ func _run() -> void:
 		var key := InputEventKey.new()
 		key.pressed = true
 		key.keycode = KEY_1
+		key.physical_keycode = KEY_1
 		if late:
 			RealityState.save_write_blocked = true
 		else:
