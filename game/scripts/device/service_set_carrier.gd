@@ -37,6 +37,9 @@ var _sleep_onset := 0.0
 var _service_round: Node
 var _pass_reading := false
 var _hand: RefCounted
+## The set's own wireless knobs (service_set_wireless.gd), where the
+## presentation seats them; the companion does. Null on the plain set.
+var wireless = null
 var profile_callbacks := false
 var callback_records: Array[Dictionary] = []
 var setup_records: Array[Dictionary] = []

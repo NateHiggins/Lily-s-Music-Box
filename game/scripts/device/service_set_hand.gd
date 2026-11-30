@@ -15,6 +15,10 @@ func _init(owner: ServiceSetCarrier, use_world_space := false) -> void:
 	controls={"lamp":printer.lamp_switch,"radio":printer.radio_switch,
 		"cover":printer.service_cover,"focus":printer.focus_wheel}
 	for i in printer.feed_wheels.size():controls["feed"+str(i)]=printer.feed_wheels[i]
+	# The wireless knobs (radio_player_form_20261129), where the set has them.
+	var radio: Variant=carrier.get("wireless")
+	if radio!=null:
+		for key: String in radio.knobs:controls[key]=radio.knobs[key]
 	# One private physics world, shared by hover and click. Fixed mesh stock
 	# occludes rear controls; no extra screen-space hit rectangles or scans.
 	for key: String in controls:
@@ -62,14 +66,23 @@ func descriptor(key: String) -> Dictionary:
 		var limits := carrier.reading_limits()
 		low=limits.x;high=limits.y;axis=Vector3.RIGHT
 	elif key.begins_with("feed"):low=-TAU;high=TAU;axis=Vector3.RIGHT;gesture=Vector2.UP
+	var travel:=160.
+	if key.begins_with("wireless_"):
+		var bounds: Vector2=carrier.wireless.limits(key)
+		low=bounds.x;high=bounds.y;axis=Vector3.RIGHT;gesture=Vector2.UP
+		travel=carrier.wireless.gesture_pixels(key)
 	return {"owner":carrier,"part":part,"frame":part.get_parent(),"kind":"hinge",
-		"axis":axis,"minimum":low,"maximum":high,"gesture_travel_px":160.,"gesture_screen_axis":gesture,
+		"axis":axis,"minimum":low,"maximum":high,"gesture_travel_px":travel,"gesture_screen_axis":gesture,
 		"view_camera":carrier.hand_camera(),"unobstructed_hold":true,"interaction_valid":enabled,
 		"read":read.bind(key),"write":write.bind(key),"begin":begin.bind(key),"end":end,
 		"change_origin":func()->Vector3:return carrier._player.global_position}
 
 func begin(key: String) -> bool:
 	if not enabled() or printer.hand_control!=null or not carrier.hand_begin():return false
+	if key.begins_with("wireless_"):
+		if not carrier.wireless.begin(key):carrier.hand_end();return false
+		printer.hand_control=controls[key]
+		return true
 	printer.hand_control=controls[key]
 	if printer._controls_motion:
 		printer._controls_motion.kill()
@@ -81,10 +94,12 @@ func begin(key: String) -> bool:
 	return true
 
 func end() -> void:
+	if carrier.get("wireless")!=null and carrier.wireless.held!="":carrier.wireless.end()
 	printer.hand_control=null
 	carrier.hand_end()
 
 func read(key: String) -> float:
+	if key.begins_with("wireless_"):return carrier.wireless.read(key)
 	if key in ["lamp","radio"]:return controls[key].rotation.z
 	if key=="cover":return printer.service_cover.rotation.x
 	if key=="focus":return carrier.reading_distance
@@ -92,6 +107,7 @@ func read(key: String) -> float:
 
 func write(value: float,key: String) -> void:
 	if not enabled() or printer.hand_control!=controls[key] or not is_finite(value):return
+	if key.begins_with("wireless_"):carrier.wireless.write(value,key);return
 	# Awake the lamp is always on: its knob stays where it is (lamp_switch_live).
 	if key=="lamp" and not bool(carrier._player.lamp_switch_live):return
 	if key in ["lamp","radio"]:
