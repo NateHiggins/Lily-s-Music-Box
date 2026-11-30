@@ -1,5 +1,14 @@
 # Friends-build distribution runbook — 2026-08-26
 
+Evidence class: **INERT** (runbook).
+
+> **TITLE NOTICE — 2026-11-30:** the game is **Please Stay on the Line**
+> (owner ruling 2026-10-22; `application/config/name` on main). The exported
+> file names `PleaseRemainOnTheLine.exe` / `.pck` and the user-data folder
+> `PleaseRemainOnTheLine` keep the old name on purpose: renaming the folder
+> would orphan existing saves and settings. Older notices below quote the title
+> as it was then.
+>
 > **CURRENT BUILD PATH — 2026-08-26:** run
 > `tools/export_friends_build.ps1` from a clean checkout, then
 > `tools/package_friends_build.ps1`. The exporter enters the single Godot lane
@@ -92,8 +101,8 @@ Everything below is read from tracked files and git metadata at this commit.
 | CI | **NONE.** There is no `.github/` directory at all — no workflows, no Releases automation, no issue templates. |
 | Git remote | `https://github.com/NateHiggins/Lily-s-Music-Box.git`. **The repository name does not match the game.** Whether it is private is **UNKNOWN** from tracked files. |
 | Versioning | **PRESENT.** `application/config/version="0.1.0"`; the packager copies it into `BUILD_ID.txt`. |
-| Naming | `application/config/name="Please Remain on the Line"`; the stable user directory is `PleaseRemainOnTheLine`. |
-| Signing | **NONE, deliberately.** `.gitignore:95–99` excludes `*.keystore`, `*.jks`, `key.properties` and states *"None exist in the tree today and none ever should."* That covers **Android**; **no Windows code-signing certificate exists or is referenced anywhere.** |
+| Naming | `application/config/name="Please Stay on the Line"` (was "Please Remain on the Line" until 2026-10-22); the stable user directory stays `PleaseRemainOnTheLine`. |
+| Signing | **NONE, deliberately.** `.gitignore:95–99` excludes `*.keystore`, `*.jks`, **key.properties** and states *"None exist in the tree today and none ever should."* That covers **Android**; **no Windows code-signing certificate exists or is referenced anywhere.** |
 | Crash reporting | **NONE.** No Sentry/Crashpad/Breakpad. `attention_ledger.gd` is playtest telemetry that writes nothing to disk and sends nothing. |
 | LICENSE | **ABSENT.** No `LICENSE`, no `LICENSE.md`, no `COPYING`. |
 | README | `README.md`, 131 lines — a developer readme, not a tester readme. |
@@ -114,7 +123,8 @@ exclude filter. Three consequences for this runbook:
    same zip, always. A stale `.pck` beside a fresh `.exe` is the failure mode to
    guard against.
 3. **The export name is `PleaseRemainOnTheLine.exe`**, the window title is
-   `Please Remain on the Line`, and version `0.1.0` is explicit.
+   `Please Stay on the Line` (2026-08-26: `Please Remain on the Line`), and
+   version `0.1.0` is explicit.
 
 **The engine-side exclude filter does part of §4's job**, covering `tests/*`,
 `docs/*`, source audio and source sky textures. It does **not** replace the
