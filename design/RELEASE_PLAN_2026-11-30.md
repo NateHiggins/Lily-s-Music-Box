@@ -22,7 +22,7 @@ What it gets wrong about the game:
 | Strategy says | The game | Source |
 |---|---|---|
 | A 365-day time-loop whodunnit; choices alter alibis | You have a year to solve your own murder. Eleven dated leads in a gated tree, paid trips, free reruns of a visit's hours, evidence pinned on the 4B wall, deductions by red string. The visited day stays as it was; the killer is fixed canon. | Bible RUL-016; **TEMPORAL_LOOP_TREE_2026-11-10** |
-| Vantry is vain and poetic and learns English | Vantry is literal, careful and dry ("Nobody ordered the personality"). His English grows in authored stages unlocked by words the player has witnessed. Every line is written; no language model runs in the game (RUL-015), and that is a selling point to say plainly. | Bible §II, the language stages; `companion.json` |
+| Vantry is vain and poetic and learns English | Vantry is literal, careful and dry ("Nobody ordered the personality"). His English grows in authored stages unlocked by words the player has witnessed. Every line is fixed in advance and no language model runs in the game (RUL-015). That is worth saying plainly, but not as "written by a person": much of the text was drafted with AI help and must be disclosed (**RELEASE_PROVENANCE_AUDIT_2026-11-30**). | Bible §II, the language stages; `companion.json` |
 | Vantry breaks the fourth wall | The fourth-wall addresses belong to the Tenant and the sanity system. Vantry has a few meta jokes. | `game/docs/sanity_system.md` |
 | An in-engine YouTube series already exists | It is a plan: a ten-minute pilot in four milestones, which Lily screens before anything is published. Nothing has been uploaded. | **CINEMA_DUAL_PIPELINE_PLAN_2026-11-26** |
 | Patreon and itch.io are live, with a Butler pipeline | The tiers were requested in August and never set up. No accounts, no Butler tooling, no uploads. The $25 tier's "prompt logs" perk predates RUL-015 and is dead. | **EARLY_ACCESS_GO_TO_MARKET_PROJECT** |
@@ -38,7 +38,7 @@ The hooks the page should carry instead:
 2. **The house.** The Orison is a 1929 apartment house you can handle with your hands. The Harukiya bar and its
    stage show are downstairs, and eighteen residents keep their own schedules and opinions. The look is neon noir.
 3. **Vantry.** A radio, lamp and printer who keeps you company. He speaks from authored lines and learns the
-   building's words as you hear them. Every word in the game was written by a person.
+   building's words as you hear them. Every line is fixed and hand-approved; no AI talks to you in the game.
 
 ## 2. What actually stands between the game and a public page
 
