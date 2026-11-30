@@ -15,6 +15,8 @@ extends Node
 ## collides as before. Slabs and walls always cast (they are the storey's own
 ## bounds). Anything outside the footprint (street, facade, fire escapes) keeps
 ## its shadow, because a street seen through a window is lit from outside.
+## So does anything within STAIR_REACH_M of an open stair or service core
+## (spaces without a ceiling): other storeys are seen, and lit, through them.
 ## Movers (residents, the player, lift cars, bodies) are never touched.
 ## Outside the building, or on the roof, every instance is handed back.
 ##
@@ -24,6 +26,7 @@ extends Node
 const PLANE_MARGIN_M := 0.02
 const FOOTPRINT_INSET_M := 0.4
 const TALL_M := 12.0
+const STAIR_REACH_M := 1.5
 const PER_FRAME := 6000
 const CHECK_INTERVAL_S := 0.2
 
@@ -33,6 +36,7 @@ var player: Node3D
 var levels: Array[float] = []
 var clear_height := 3.0
 var footprint := Rect2()
+var open_cores: Array[Rect2] = []
 ## Instance id -> [weakref, cached world AABB]
 var _candidates: Dictionary = {}
 ## Instance id -> [weakref, original cast_shadow]
@@ -63,6 +67,10 @@ func setup(owner_root: Node3D, owner_blockout: Node3D, owner_player: Node3D, lay
 	var bounds: Array = layout.get("dimensions", {}).get("outer_bounds", [])
 	if levels.size() < 2 or bounds.size() != 4:
 		return false
+	for space: Dictionary in layout.get("spaces", []):
+		var rect: Array = space.get("rect", [])
+		if bool(space.get("no_ceiling", false)) and rect.size() == 4:
+			open_cores.append(Rect2(Vector2(float(rect[0]), float(rect[1])), Vector2(float(rect[2]) - float(rect[0]), float(rect[3]) - float(rect[1]))).grow(STAIR_REACH_M))
 	footprint = Rect2(Vector2(float(bounds[0]), float(bounds[1])), Vector2(float(bounds[2]) - float(bounds[0]), float(bounds[3]) - float(bounds[1]))).grow(-FOOTPRINT_INSET_M)
 	get_tree().node_added.connect(_on_node_added)
 	for node: Node in root.find_children("*", "GeometryInstance3D", true, false):
@@ -100,6 +108,12 @@ func _consider(draw: GeometryInstance3D) -> void:
 	var local := blockout.to_local(box.get_center())
 	if not footprint.has_point(Vector2(local.x, local.z)):
 		return
+	var low := blockout.to_local(box.position)
+	var high := blockout.to_local(box.end)
+	var reach := Rect2(Vector2(minf(low.x, high.x), minf(low.z, high.z)), Vector2(absf(high.x - low.x), absf(high.z - low.z)))
+	for core in open_cores:
+		if core.intersects(reach, true):
+			return
 	_candidates[draw.get_instance_id()] = [weakref(draw), box]
 
 
