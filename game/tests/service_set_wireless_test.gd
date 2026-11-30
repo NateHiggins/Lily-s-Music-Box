@@ -132,6 +132,9 @@ func _run() -> void:
 		check(not player._grab.active(), "the next click releases the volume knob")
 		check(wireless.volume < before and wireless.speaker.volume_db < db_before, "turned down, the set is quieter")
 		check(is_equal_approx(volume.rotation.x, partial), "released, the volume knob stays where the hand left it")
+		await get_tree().process_frame
+		check(device_footer().contains("VOL %d" % roundi(wireless.volume * 10.0)) and roundi(wireless.volume * 10.0) < roundi(before * 10.0),
+				"the paper's footer shows the lower volume")
 		observations.append({"volume_before": before, "volume_after": wireless.volume, "db_before": db_before, "db_after": wireless.speaker.volume_db})
 
 	# --- stop: grab the play knob and turn it back ---------------------------

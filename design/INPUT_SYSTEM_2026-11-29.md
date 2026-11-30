@@ -789,7 +789,10 @@ plays. R still switches power. Work order **w34bf4c941b73**.
   - Stop takes the speaker off the air. Power off silences it. Power on with the knob at play
     rejoins the live station without a new request.
   - The paper's footer shows a WIRELESS line while the set is powered: the selector's position,
-    the record's title and PLAYING or STOPPED.
+    the record's title, PLAYING or STOPPED, and the volume from 0 to 10.
+  - The close look shows the set head on, so its side knobs are seen edge on, as thumbwheels,
+    like the focus and feed wheels beside them. Their legends face the side. The footer is where
+    each knob's turn shows. Lily's approval of the placement is filed as a ruling.
 - **Controller.** Three rows in the `inspecting` layer, live only in the close look at the set:
   - `radio_select_next` on D-pad right and `radio_select_previous` on D-pad left step the selector,
     and the knob turns with them. In that close look the D-pad no longer turns the paper's page.

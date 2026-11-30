@@ -100,15 +100,20 @@ func heard() -> bool:
 
 
 ## One line for the paper's footer while the set is powered: which record the
-## selector is on, and whether it is playing.
+## selector is on, whether it is playing, and the volume from 0 to 10. The
+## knobs sit on the set's side, seen edge on in the close look, so each one's
+## turn shows here.
 func footer_line() -> String:
 	if not powered():
 		return ""
 	var record := selected_record()
 	if record.is_empty():
 		return ""
-	return "WIRELESS %d/%d  %s  %s" % [selected + 1, records().size(),
-			record_title(record).to_upper(), "PLAYING" if playing else "STOPPED"]
+	var title := record_title(record).to_upper()
+	if title.length() > 24:
+		title = title.left(23) + "."
+	return "WIRELESS %d/%d  %s  %s  VOL %d" % [selected + 1, records().size(),
+			title, "PLAYING" if playing else "STOPPED", roundi(volume * 10.0)]
 
 
 # --- the controls -------------------------------------------------------------
