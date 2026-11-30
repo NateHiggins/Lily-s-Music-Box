@@ -74,6 +74,38 @@ func _ready() -> void:
 	_check(RealityState.data.get("upgrades", []) == ["contact_mic"],
 			"a keepsake parcel grants nothing mechanical")
 
+	# The night's epilogue posts to 4B after its finale (ending_4b_mail_20261130),
+	# in the epilogue's own words.
+	_check(MailBankProp.TEMPORAL_KEY == load("res://scripts/game/temporal_loop.gd").KEY,
+			"the bank reads the temporal loop's own ledger")
+	var anchors: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/temporal/anchors.json"))
+	var epilogues: Dictionary = anchors.arc.last_night.epilogues
+	for ending: String in ["finished", "left"]:
+		var row: Dictionary = {}
+		for item: Dictionary in bank.deliveries:
+			if str(item.id) == "epilogue_" + ending: row = item
+		_check(not row.is_empty() and str(row.title) + " " + str(row.body) == str(epilogues[ending]),
+				"the %s epilogue's mail is its printed text, word for word" % ending)
+	var taken_before: Array = RealityState.data.get("mail_taken", []).duplicate()
+	RealityState.data["temporal"] = {"arc": {"ending": "finished", "finale": "due"}}
+	_check(bank.pending().all(func(item): return not str(item.id).begins_with("epilogue_")),
+			"no epilogue in the box before the finale has played")
+	RealityState.data.temporal.arc.finale = "played"
+	var posted: Array = bank.pending().filter(func(item): return str(item.id).begins_with("epilogue_"))
+	_check(posted.size() == 1 and str(posted[0].id) == "epilogue_finished",
+			"after the finale, box 4B holds the finished night's epilogue, and only it")
+	RealityState.data.temporal.arc.ending = "left"
+	posted = bank.pending().filter(func(item): return str(item.id).begins_with("epilogue_"))
+	_check(posted.size() == 1 and str(posted[0].id) == "epilogue_left",
+			"the other ending posts its own epilogue")
+	while not bank.pending().is_empty():
+		if not bank.door_open: bank.interact(null)
+		bank._panel.choose(0)
+	_check("epilogue_left" in RealityState.data.get("mail_taken", []),
+			"the epilogue can be taken from the box like any letter")
+	RealityState.data.erase("temporal")
+	RealityState.data["mail_taken"] = taken_before
+
 	print("MAIL BANK TEST: %s" %
 			("PASS" if failures == 0 else "FAIL (%d)" % failures))
 	get_tree().quit(failures)
