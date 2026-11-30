@@ -138,6 +138,7 @@ func run() -> void:
 	await _m4_panels()
 	await _m4b_world_pad()
 	await _m5_pad_typing()
+	await _m6_words()
 	await _screen()
 	_restore()
 	_write_receipt()
@@ -1292,6 +1293,83 @@ func _m5_pad_typing() -> void:
 	await _frames(2)
 
 
+# --- M6: prompts and hints name the bound control; CONTROLS in the pause sheet --
+
+func _m6_words() -> void:
+	var c := "m6_words_and_pause_controls"
+	var defaults := {
+		"esc": InputContext.words(&"ui_cancel", "kbm"), "b": InputContext.words(&"ui_cancel", "pad"),
+		"click": InputContext.words(&"interact", "kbm"), "a": InputContext.words(&"interact", "pad"),
+		"k": InputContext.words(&"door_key", "kbm"), "dpad": InputContext.words(&"door_key", "pad"),
+	}
+	observations["m6_defaults"] = defaults
+	check(defaults == {"esc": "ESC", "b": "B", "click": "CLICK", "a": "A", "k": "K", "dpad": "D-PAD UP"},
+			"on the defaults every hint keeps the words it always printed %s" % [defaults], c)
+	check(PlayerController.format_interaction_prompt("[E] Open the door", &"keyboard") == "[CLICK]  Open the door"
+			and PlayerController.format_interaction_prompt("Open the door", &"controller") == "[A]  Open the door",
+			"the world prompt is unchanged on the defaults", c)
+	var arcade_default := ArcadePanel.arcade_hint("kbm")
+	var maintenance_default: String = load("res://scripts/ui/maintenance_activity_panel.gd").control_hint(&"keyboard")
+	check(arcade_default == "WASD move · mouse look · click fire · E interact · ESC step away"
+			and maintenance_default == "A/D, arrows or mouse to work it  ·  E/Space to commit  ·  ESC to leave",
+			"the arcade and maintenance hints are unchanged on the defaults", c)
+
+	var store := Bindings.new(_temp("m6"))
+	store.set_slot("interact", "kbm", 0, "key:Q")
+	store.set_slot("interact", "pad", 0, "pad:right_shoulder")
+	store.set_slot("activity_commit", "kbm", 0, "key:J")
+	store.set_slot("arcade_use", "kbm", 0, "key:F")
+	store.apply_to_input_map()
+	var rebound := {
+		"prompt_kbm": PlayerController.format_interaction_prompt("Open the door", &"keyboard"),
+		"prompt_pad": PlayerController.format_interaction_prompt("Open the door", &"controller"),
+		"maintenance": load("res://scripts/ui/maintenance_activity_panel.gd").control_hint(&"keyboard"),
+		"arcade": ArcadePanel.arcade_hint("kbm"),
+	}
+	observations["m6_rebound"] = rebound
+	check(rebound.prompt_kbm == "[Q]  Open the door" and rebound.prompt_pad == "[RB]  Open the door",
+			"a rebound interact names its new key and button in the world prompt", c)
+	check((rebound.maintenance as String).contains("J to commit") and (rebound.arcade as String).contains("F interact"),
+			"panel hints name a rebound key", c)
+	store.reset_all()
+	store.apply_to_input_map()
+
+	# The hint follows the device last used.
+	await _tap(_pad(JOY_BUTTON_X, true), _pad(JOY_BUTTON_X, false))
+	var on_pad := InputContext.say(&"ui_cancel")
+	var arcade_pad := ArcadePanel.arcade_hint(GameBoot.input_context.family)
+	await _tap(_key(KEY_N, true), _key(KEY_N, false))
+	var on_keys := InputContext.say(&"ui_cancel")
+	observations["m6_family"] = {"pad": on_pad, "keys": on_keys, "arcade_pad": arcade_pad}
+	check(on_pad == "B" and on_keys == "ESC" and arcade_pad.contains("RT fire") and arcade_pad.contains("B step away"),
+			"hints say B after a controller press and ESC after a key", c)
+
+	# CONTROLS in the pause sheet opens the remap screen over it.
+	RealityState.persistence_enabled = false
+	var player := PlayerController.new()
+	add_child(player)
+	player.set_physics_process(false)
+	await _frames(2)
+	var menu: Node = player.pause_services
+	menu.open()
+	await _frames(2)
+	var button: Button = menu.controls_button
+	check(is_instance_valid(button) and button.is_visible_in_tree() and button.text == "CONTROLS",
+			"the pause sheet shows a CONTROLS button", c)
+	button.grab_focus()
+	await _tap(_pad(JOY_BUTTON_A, true), _pad(JOY_BUTTON_A, false))
+	var remap_open: bool = is_instance_valid(menu.controls) and menu.controls.is_open
+	check(remap_open and menu.is_open, "controller A on CONTROLS opens the remap screen over the open sheet", c)
+	if remap_open:
+		menu.controls.close(false)
+	await _frames(2)
+	check(menu.is_open and button.has_focus(), "leaving the remap screen returns to the sheet's CONTROLS button", c)
+	menu.close(false)
+	await _frames(2)
+	player.queue_free()
+	await _frames(2)
+
+
 func _hold(seconds: float) -> void:
 	await get_tree().create_timer(seconds).timeout
 	await _frames(1)
@@ -1500,7 +1578,7 @@ func _write_receipt() -> void:
 		contracts[key]["status"] = "PASS" if int(contracts[key].failures) == 0 else "FAIL"
 	var receipt := {
 		"schema_version": 2, "evidence_kind": "runtime_contract", "selector": "v2", "production_runtime": false,
-		"scope": "Controls registry parity with GameBoot, binding strings, conflict detection, the versioned per-user remap file, apply to InputMap, reset, the controls screen driven by real key and pad events, and migration M1: real clicks, keys, wheel and right-button events through the production PlayerController and ConstrainedGrab routing, with default and remapped bindings (a cabinet leaf for interact; a stand-in free part and reading owner for axis, turn, depth and zoom), and migration M2: GameBoot registering the registry (held to the frozen pre-M2 tables), the input context's layers and press ownership with real controller A against a stand-in editor and the production pause sheet, the lamp switch by layer, and F/H behind the developer switch; the carried lamp always on awake (real L, LB, X and set_lamp_enabled(false) refused) and switchable on a dream body, and no touch lamp button; migration M3: the controller close-look cursor, trigger zoom, D-pad depth and lock cycle, LT turn, B release and B leave, through real pad events against a stand-in free part and reading owner; migration M5: the typing picker's defaults, the production mechanism's key walk over the real key plate, and real pad events through the production CompanionSession input (marking, striking, the stick, space, erase and send) against a stand-in rig carrier; migration M4b: section 5's controller defaults registered, the right stick moving the raised paper instead of the view against a stand-in carried device, RT and B on the plate camera, D-pad left opening the case except under the raised paper; migration M4: no literal key left in ten panel scripts, panel-scoped conflicts, and real key and pad events through the production handlers of the bookshelf, darts, case dialogue, carried case, songbook, arcade and phone, each with its effects stubbed (close, choose, turn, the songbook's screens, the arcade machine and PhoneOS). Does not exercise the companion's own editor, a real free stock part, the panels opened in the world, the cookbook, dead letters and point ball handlers beyond the literal scan, the title screen button, a physical controller, or human acceptance.",
+		"scope": "Controls registry parity with GameBoot, binding strings, conflict detection, the versioned per-user remap file, apply to InputMap, reset, the controls screen driven by real key and pad events, and migration M1: real clicks, keys, wheel and right-button events through the production PlayerController and ConstrainedGrab routing, with default and remapped bindings (a cabinet leaf for interact; a stand-in free part and reading owner for axis, turn, depth and zoom), and migration M2: GameBoot registering the registry (held to the frozen pre-M2 tables), the input context's layers and press ownership with real controller A against a stand-in editor and the production pause sheet, the lamp switch by layer, and F/H behind the developer switch; the carried lamp always on awake (real L, LB, X and set_lamp_enabled(false) refused) and switchable on a dream body, and no touch lamp button; migration M3: the controller close-look cursor, trigger zoom, D-pad depth and lock cycle, LT turn, B release and B leave, through real pad events against a stand-in free part and reading owner; migration M6: hint and prompt words from the live bindings (unchanged on the defaults, the new key or button after a rebind, the last device used), and the pause sheet's CONTROLS button opening the remap screen by controller A; migration M5: the typing picker's defaults, the production mechanism's key walk over the real key plate, and real pad events through the production CompanionSession input (marking, striking, the stick, space, erase and send) against a stand-in rig carrier; migration M4b: section 5's controller defaults registered, the right stick moving the raised paper instead of the view against a stand-in carried device, RT and B on the plate camera, D-pad left opening the case except under the raised paper; migration M4: no literal key left in ten panel scripts, panel-scoped conflicts, and real key and pad events through the production handlers of the bookshelf, darts, case dialogue, carried case, songbook, arcade and phone, each with its effects stubbed (close, choose, turn, the songbook's screens, the arcade machine and PhoneOS). Does not exercise the companion's own editor, a real free stock part, the panels opened in the world, the cookbook, dead letters and point ball handlers beyond the literal scan, the title screen button, a physical controller, or human acceptance.",
 		"execution": {"completed": true, "exit_code": 0 if failures.is_empty() else 1, "timed_out": false,
 			"elapsed_s": (Time.get_ticks_msec() - started) / 1000.0},
 		"source": {"test_path": "game/tests/input_bindings_test.gd",

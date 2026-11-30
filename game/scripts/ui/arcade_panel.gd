@@ -72,7 +72,7 @@ func open(player: Node, prop: Node) -> void:
 	_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_hint.add_theme_font_size_override("font_size", 13)
 	_hint.add_theme_color_override("font_color", Color(0.62, 0.64, 0.68))
-	_hint.text = "WASD move · mouse look · click fire · E interact · ESC step away"
+	_hint.text = arcade_hint(GameBoot.input_context.family if is_instance_valid(GameBoot.input_context) else "kbm")
 	column.add_child(_hint)
 
 	_was_captured = Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
@@ -134,3 +134,21 @@ func close() -> void:
 func _accent() -> Color:
 	var text := String(_prop.cabinet.get("marquee_color", ""))
 	return Color(text) if text.begins_with("#") else Color(0.91, 0.78, 0.29)
+
+
+## The cabinet's controls in the family the player is using (step M6).
+static func arcade_hint(family: String) -> String:
+	if family == "pad":
+		return "left stick move · right stick look · %s fire · %s jump · %s interact · %s step away" % [
+			InputContext.words(&"arcade_fire", "pad"), InputContext.words(&"arcade_jump", "pad"),
+			InputContext.words(&"arcade_use", "pad"), InputContext.words(&"ui_cancel", "pad")]
+	var walk := "".join(PackedStringArray([InputContext.words(&"arcade_forward", "kbm"),
+			InputContext.words(&"arcade_left", "kbm"), InputContext.words(&"arcade_back", "kbm"),
+			InputContext.words(&"arcade_right", "kbm")]))
+	var fire := InputContext.words(&"arcade_fire", "kbm")
+	return "%s move · mouse look · %s fire · %s interact · %s step away" % [
+		walk if walk.length() == 4 else "/".join(PackedStringArray([InputContext.words(&"arcade_forward", "kbm"),
+			InputContext.words(&"arcade_left", "kbm"), InputContext.words(&"arcade_back", "kbm"),
+			InputContext.words(&"arcade_right", "kbm")])),
+		"click" if fire == "LEFT CLICK" else fire, InputContext.words(&"arcade_use", "kbm"),
+		InputContext.words(&"ui_cancel", "kbm")]

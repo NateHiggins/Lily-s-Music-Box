@@ -129,16 +129,16 @@ func _refresh() -> void:
 		_line(_side, shelf.label_of(shelf.scheme).to_upper(), 15, AMBER)
 		_line(_side, shelf.note_of(shelf.scheme), 14, PAPER)
 	else:
-		_line(_side, "TAB — what order is this?", 14, DIM)
+		_line(_side, (InputContext.say(&"bookshelf_order") + " — what order is this?"), 14, DIM)
 
 	if shelf.is_tidy():
-		_status.text = ("that is how %s keeps them.   ESC to leave it"
+		_status.text = (("that is how %s keeps them.   " + InputContext.say(&"ui_cancel") + " to leave it")
 				% shelf.owner_name.split(" ")[0])
 	elif shelf.held >= 0:
-		_status.text = "click a gap to put it back   ·   ESC to leave it"
+		_status.text = ("click a gap to put it back   ·   " + InputContext.say(&"ui_cancel") + " to leave it")
 	else:
 		_status.text = ("click a spine to take it down   ·   "
-				+ "TAB to work out the order   ·   ESC to leave it")
+				+ (InputContext.say(&"bookshelf_order") + " to work out the order   ·   " + InputContext.say(&"ui_cancel") + " to leave it"))
 	_view.queue_redraw()
 
 

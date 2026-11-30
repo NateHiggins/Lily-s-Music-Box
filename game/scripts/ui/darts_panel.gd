@@ -144,7 +144,7 @@ func _refresh() -> void:
 			var want := str(trivia.card.get("a", ""))
 			var kind := str(trivia.card.get("kind", "plain"))
 			var b := trivia.bonus_for(kind)
-			_status.text = "%s.  %s%s   ·   ENTER for the next one" % [
+			_status.text = ("%s.  %s%s   ·   " + InputContext.say(&"panel_confirm") + " for the next one") % [
 					want.to_upper(), str(trivia.card.get("why", "")),
 					"   (+%d, %s)" % [b, str(trivia.kinds.get(kind, {})
 							.get("blurb", ""))] if b > 0 else ""]
