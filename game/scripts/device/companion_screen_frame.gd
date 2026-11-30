@@ -45,6 +45,14 @@ var _shoulder_sphere := SphereShape3D.new()
 var _shoulder_center := Vector3.INF
 var _shoulder_frame := -1
 var _shoulder_turn := 0.0
+## Close-wall back-off: 1.0 is his ordinary station; he pulls in at once and
+## eases back out at WALL_RECOVERY per second once the wall is gone.
+const WALL_CLEARANCE := .03
+const WALL_MIN_SCALE := .25
+const WALL_RECOVERY := 1.5
+var _wall_scale := 1.0
+var _wall_probe := SphereShape3D.new()
+var _wall_query := PhysicsShapeQueryParameters3D.new()
 
 func setup(owner_carrier: Node3D, source_camera: Camera3D) -> void:
 	carrier = owner_carrier; camera = source_camera
@@ -73,6 +81,11 @@ func setup(owner_carrier: Node3D, source_camera: Camera3D) -> void:
 	if rig.temporal_register != null:
 		stock_bounds = stock_bounds.merge(rig.temporal_register.envelope_in_rig())
 	_shoulder_sphere.radius=stock_bounds.size.length()*.5*carrier.PRESENTATION_SCALE+.01
+	_wall_probe.radius=.04
+	_wall_query.shape=_wall_probe
+	_wall_query.collision_mask=1
+	_wall_query.collide_with_areas=false
+	_wall_query.exclude=[carrier._player.get_rid()]
 	view = SubViewport.new(); view.name = "CompanionForeground"
 	view.transparent_bg = true
 	view.handle_input_locally = false
@@ -293,10 +306,20 @@ func advance(delta: float, reading: bool) -> void:
 			relative_basis=relative_basis.slerp(toward_pages,_shoulder_turn)
 			fitted=AABB(stock_bounds.position*carrier.PRESENTATION_SCALE,
 				stock_bounds.size*carrier.PRESENTATION_SCALE)
+	# Lily's ruling teletype_close_wall_lamp_20261130: he backs off a close wall
+	# so his lamp stays on the player's side. Pull the station toward the eye
+	# and scale him by the same ratio, so the framed picture is unchanged.
+	var wall_target := 1.0
+	if not _shoulder_center.is_finite() and not _world_handoff and not held \
+			and not carrier.story_pose_active() and not carrier.story_world_active():
+		wall_target = _wall_room(world_center)
+	_wall_scale = wall_target if wall_target < _wall_scale else move_toward(_wall_scale, wall_target, dt * WALL_RECOVERY)
+	var eye := camera.global_position
+	world_center = eye + (world_center - eye) * _wall_scale
 	carrier.motion.global_transform = Transform3D(camera.global_basis,
-		world_center - camera.global_basis * (relative_basis * fitted.get_center()))
+		world_center - camera.global_basis * (relative_basis * fitted.get_center() * _wall_scale))
 	if _world_handoff:carrier.rig.position=Vector3.ZERO
-	carrier.rig.basis = relative_basis.scaled(Vector3.ONE * carrier.PRESENTATION_SCALE)
+	carrier.rig.basis = relative_basis.scaled(Vector3.ONE * carrier.PRESENTATION_SCALE * _wall_scale)
 	carrier.motion.velocity = Vector3.ZERO
 	carrier.motion.screen_settled = true
 	if _world_handoff:
@@ -312,6 +335,20 @@ func advance(delta: float, reading: bool) -> void:
 	carrier.rig.propulsion = clampf(.5 + carrier._player.velocity.length() * .13 + turning.length() * .04 + _drift_velocity.length() * 14.0 + _lean_velocity.length() * .12 + _travel_speed.length() * .65, .5, 1.6)
 	# The real optical aperture follows the visible manufactured pose.
 	carrier.beam_valid = true
+
+## The fraction of his station that is clear of world geometry, measured from
+## the eye past the front of his hull; 1.0 when nothing is that close.
+func _wall_room(center: Vector3) -> float:
+	var eye := camera.global_position
+	var reach := center - eye
+	var distance := reach.length()
+	if distance < .001: return 1.0
+	var front := distance + _shoulder_sphere.radius
+	_wall_query.transform = Transform3D(Basis.IDENTITY, eye)
+	_wall_query.motion = reach / distance * front
+	var fractions := camera.get_world_3d().direct_space_state.cast_motion(_wall_query)
+	if fractions.size() != 2 or fractions[0] >= 1.0: return 1.0
+	return clampf((fractions[0] * front - WALL_CLEARANCE) / front, WALL_MIN_SCALE, 1.0)
 
 func _advance_reading_shoulder(active: bool, normal: Vector3, native_center: Vector3, delta: float) -> Vector3:
 	if not _shoulder_center.is_finite():
