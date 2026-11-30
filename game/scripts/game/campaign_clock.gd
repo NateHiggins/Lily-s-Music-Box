@@ -37,8 +37,29 @@ func validate_saved_state() -> bool:
 	return true if checked.ok else _invalid(str(checked.error))
 
 
+## Every read binds and so re-validates the saved record (about 11 microseconds); the routes, wardrobe and
+## schedule read the clock many times a frame (order w836d04dd9eb9, 2026-11-30). The verdict is a pure function
+## of the record, so the last one is kept and reused while the record is unchanged: the same hash and an equal
+## copy. A changed value or a changed number type changes the hash, and it is checked afresh.
+static var _checked_hash := 0
+static var _checked_record: Dictionary = {}
+static var _checked_verdict: Dictionary = {}
+
 ## Pure inspection of a detached candidate; no sampling, mutation or notices.
 static func validate_snapshot(saved: Variant) -> Dictionary:
+	if saved is Dictionary and not _checked_verdict.is_empty():
+		var key := (saved as Dictionary).hash()
+		if key == _checked_hash and saved == _checked_record:
+			return _checked_verdict.duplicate()
+	var verdict := _validate_snapshot(saved)
+	if saved is Dictionary:
+		_checked_hash = (saved as Dictionary).hash()
+		_checked_record = (saved as Dictionary).duplicate(true)
+		_checked_verdict = verdict.duplicate()
+	return verdict
+
+
+static func _validate_snapshot(saved: Variant) -> Dictionary:
 	if saved is not Dictionary:
 		return {"ok":false,"error":"The saved campaign clock is not a record."}
 	var value: Dictionary = saved
@@ -483,7 +504,21 @@ static func _ordinal(year: int, month: int, day: int) -> int:
 			+ _doy_of(year, month, day) - 1
 
 
+## A day's date from its ordinal, by a search over the years (about 7 microseconds); the clock asks for the same
+## day over and over, so the last few answers are kept. A pure function: callers get their own copy.
+static var _dates: Dictionary = {}
+
 static func _date_from_ordinal(ordinal: int) -> Dictionary:
+	if _dates.has(ordinal):
+		return (_dates[ordinal] as Dictionary).duplicate()
+	var date := _search_date(ordinal)
+	if _dates.size() >= 16:
+		_dates.clear()
+	_dates[ordinal] = date.duplicate()
+	return date
+
+
+static func _search_date(ordinal: int) -> Dictionary:
 	var low := 1
 	var high := 9999
 	while low < high:
