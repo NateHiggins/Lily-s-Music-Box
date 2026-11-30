@@ -142,7 +142,9 @@ func tick() -> void:
 		var state: Dictionary=radiator.get_heat_state()
 		var target := .0055*clampf(float(state.get("heat",0.0))/.1,0.0,1.0) if not chamber_exposed() else 0.0
 		_float_lift=move_toward(_float_lift,target,radiator.get_process_delta_time()*.002)
-		_float_draw().position.y=_float_lift
+		# A float at rest is not re-placed every frame (30 fps order, 2026-11-30).
+		var draw := _float_draw()
+		if draw.position.y!=_float_lift: draw.position.y=_float_lift
 	var settled := freeze or sleeping
 	if settled and not _was_sleeping: radiator.manipulation_changed.emit()
 	_was_sleeping=settled

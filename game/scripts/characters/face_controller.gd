@@ -23,6 +23,9 @@ const DATA := "res://data/characters/face_performance.json"
 const Momentum := preload("res://scripts/characters/momentum.gd")
 ## Seconds: about half a saccade's travel time.
 const EYE_SETTLE := 0.03
+## Weights closer than this to what the mesh holds are left alone; far below
+## a visible change (a hundred-thousandth of a full shape).
+const WRITE_EPSILON := 0.00001
 var _eye_velocity := Vector2.ZERO
 var bound := false
 ## Shape name to an array of [MeshInstance3D, blend shape index].
@@ -430,9 +433,16 @@ func step(delta: float) -> void:
 	for shape: String in frame:
 		var amount := float(frame[shape])
 		if targets.has(shape):
+			var wrote := false
 			for target: Array in targets[shape]:
-				(target[0] as MeshInstance3D).set_blend_shape_value(int(target[1]), amount)
-			writes_last_frame += 1
+				# A weight the mesh already holds is not sent again: each send
+				# re-uploads the instance's blend weights (30 fps order, 2026-11-30).
+				var draw := target[0] as MeshInstance3D
+				if absf(draw.get_blend_shape_value(int(target[1])) - amount) > WRITE_EPSILON:
+					draw.set_blend_shape_value(int(target[1]), amount)
+					wrote = true
+			if wrote:
+				writes_last_frame += 1
 		if amount > 0.0:
 			kept[shape] = amount
 	_values = kept
