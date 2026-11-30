@@ -140,8 +140,15 @@ func open_from_pause() -> bool:
 func _unhandled_input(event: InputEvent) -> void:
 	if opened or not event.is_action_pressed("carried_case") or not _available():
 		return
+	# D-pad left turns the raised paper's page instead (step M4b).
+	if event is InputEventJoypadButton and _paper_raised():
+		return
 	open_case()
 	get_viewport().set_input_as_handled()
+
+
+func _paper_raised() -> bool:
+	return player != null and player.reading_paper()
 
 
 func _available() -> bool:

@@ -663,3 +663,34 @@ reach them:
   - real key and pad events go through the production handlers of the bookshelf, darts, case
     dialogue, carried case, songbook, arcade and phone, with their effects stubbed. The events
     include a rebound key in three of them.
+
+## 18. Migration step M4b as built
+
+Section 5's controller additions outside the panels (registry revision 7):
+
+- **Walking.** D-pad left opens the carried case and D-pad right the record library. RT raises
+  the plate camera and takes the picture. B lowers a raised camera, so a stone cannot be kicked while
+  the camera is up (`plate_camera_lower` shadows `street_rock_kick`). The camera now listens to
+  controller events as well as keys, and stands aside in a close look or with a part held.
+- **The raised paper.**
+  - D-pad right and left turn its pages. While the paper is raised they shadow the library and
+    the case, which stand aside for a controller press. A controller page turn needs the paper
+    raised; the keyboard's `[` and `]` still turn pages with the paper down, as before.
+  - The right stick's up and down bring the paper near and far, at 0.12 m a second at full stick
+    (a wheel notch is 0.012 m). They do not tilt the view while the paper is up. Left and right
+    still turn the head.
+  - X works the service set. It shadows the dream flashlight's X, and the flashlight's switch
+    stands aside for that press.
+- **Shadows** added: `teletype_next` over `music_player`, `teletype_previous` over
+  `carried_case`, `teletype_closer` and `teletype_farther` over `look_up` and `look_down`,
+  `teletype_service` over `lamp_toggle`, `grab_axis_next` and `grab_axis_previous` over the same
+  D-pad rows, and `grab_release` over `plate_camera_lower`.
+- **Pins.** M4 changed seven panel scripts that the bass rig fixture pins
+  (`bass_current_rig_sources.json`). It merged without a re-seal. This step re-seals those seven,
+  and the two it changes itself, and nothing else.
+- **Test.** `InputBindingsTest` gains the contract `m4b_world_controller`:
+  - the defaults are registered;
+  - a production `PlayerController` with a stand-in carried device moves the paper and not the
+    view on the stick while reading, and the view again with the paper down;
+  - RT, RT and B on the plate camera, with its effects stubbed;
+  - D-pad left opening the case, standing aside under the raised paper, while Tab still opens it.

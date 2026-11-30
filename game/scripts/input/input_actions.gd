@@ -20,7 +20,7 @@ extends RefCounted
 ## Closing a panel is the engine's `ui_cancel` (Escape, controller B) and
 ## moving in a panel's list is `ui_up/down/left/right`; neither is a row.
 
-const REVISION := 6
+const REVISION := 7
 
 const KBM := "kbm"
 const PAD := "pad"
@@ -82,7 +82,7 @@ const ACTIONS := [
 	{"id": "teletype_read", "label": "Raise the paper", "layer": "world",
 		"kbm": ["key:E"], "pad": ["pad:dpad_down"]},
 	{"id": "carried_case", "label": "Carried case", "layer": "world",
-		"kbm": ["key:Tab"], "pad": []},
+		"kbm": ["key:Tab"], "pad": ["pad:dpad_left"]},
 	{"id": "inspect_care", "label": "Notebook", "layer": "world",
 		"kbm": ["key:I"], "pad": ["pad:right_stick"]},
 	{"id": "pocket_ledger", "label": "Pocket ledger", "layer": "world",
@@ -90,11 +90,12 @@ const ACTIONS := [
 	{"id": "street_rock_kick", "label": "Kick a stone", "layer": "world",
 		"kbm": ["key:G"], "pad": ["pad:b"]},
 	{"id": "music_player", "label": "Record library", "layer": "world",
-		"kbm": ["key:M"], "pad": []},
+		"kbm": ["key:M"], "pad": ["pad:dpad_right"]},
 	{"id": "plate_camera", "label": "Raise the camera / take the picture", "layer": "world",
-		"kbm": ["key:O"], "pad": []},
+		"kbm": ["key:O"], "pad": ["pad_axis:trigger_right+"]},
+	# B lowers a raised camera; a stone cannot be kicked while it is up (M4b).
 	{"id": "plate_camera_lower", "label": "Lower the camera", "layer": "world",
-		"kbm": ["key:X"], "pad": []},
+		"kbm": ["key:X"], "pad": ["pad:b"], "shadows": ["street_rock_kick"]},
 	{"id": "release_mouse", "label": "Free the pointer", "layer": "world",
 		"kbm": ["key:QuoteLeft"], "pad": []},
 	{"id": "pause_services", "label": "Pause", "layer": "world",
@@ -107,16 +108,19 @@ const ACTIONS := [
 	{"id": "radio_toggle", "label": "Carried radio", "layer": "switch",
 		"kbm": ["key:R"], "pad": ["pad:right_shoulder"]},
 	# The service set or companion teletype raised to read.
+	# Controller defaults since M4b (section 5): with the paper raised the D-pad
+	# turns its pages, the right stick's up and down bring it near and far, and
+	# X works the service set. Each shadows what the button does beneath.
 	{"id": "teletype_next", "label": "Next page", "layer": "reading",
-		"kbm": ["key:BracketRight"], "pad": []},
+		"kbm": ["key:BracketRight"], "pad": ["pad:dpad_right"], "shadows": ["music_player"]},
 	{"id": "teletype_previous", "label": "Previous page", "layer": "reading",
-		"kbm": ["key:BracketLeft"], "pad": []},
+		"kbm": ["key:BracketLeft"], "pad": ["pad:dpad_left"], "shadows": ["carried_case"]},
 	{"id": "teletype_closer", "label": "Paper closer", "layer": "reading",
-		"kbm": ["key:Equal"], "pad": []},
+		"kbm": ["key:Equal"], "pad": ["pad_axis:right_y-"], "shadows": ["look_up"]},
 	{"id": "teletype_farther", "label": "Paper farther", "layer": "reading",
-		"kbm": ["key:Minus"], "pad": []},
+		"kbm": ["key:Minus"], "pad": ["pad_axis:right_y+"], "shadows": ["look_down"]},
 	{"id": "teletype_service", "label": "Service set function", "layer": "reading",
-		"kbm": ["key:Y"], "pad": []},
+		"kbm": ["key:Y"], "pad": ["pad:x"], "shadows": ["lamp_toggle"]},
 	# A at the console starts typing; the press is the typing layer's, never
 	# also the world's (InputContext.fresh, step M2), so it shadows interact.
 	{"id": "companion_type", "label": "Type to the companion", "layer": "reading",
@@ -140,12 +144,12 @@ const ACTIONS := [
 	{"id": "grab_axis_z", "label": "Lock to the part's depth", "layer": "grabbed",
 		"kbm": ["key:Z"], "pad": []},
 	{"id": "grab_axis_next", "label": "Next lock (none, width, height, depth)", "layer": "grabbed",
-		"kbm": [], "pad": ["pad:dpad_right"]},
+		"kbm": [], "pad": ["pad:dpad_right"], "shadows": ["music_player", "teletype_next"]},
 	{"id": "grab_axis_previous", "label": "Previous lock", "layer": "grabbed",
-		"kbm": [], "pad": ["pad:dpad_left"]},
+		"kbm": [], "pad": ["pad:dpad_left"], "shadows": ["carried_case", "teletype_previous"]},
 	{"id": "grab_release", "label": "Let go of the part", "layer": "grabbed",
 		"kbm": [], "pad": ["pad:b"],
-		"shadows": ["street_rock_kick", "inspect_leave"]},
+		"shadows": ["street_rock_kick", "inspect_leave", "plate_camera_lower"]},
 	# The free-cursor close look. Named actions since M1; controller since M3.
 	# The right stick (the look actions) moves its cursor.
 	{"id": "inspect_zoom_in", "label": "Look nearer", "layer": "inspecting",

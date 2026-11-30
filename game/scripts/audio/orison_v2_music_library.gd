@@ -266,6 +266,9 @@ func _build_panel() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if not event.is_action_pressed("music_player"):
 		return
+	# D-pad right turns the raised paper's page instead (step M4b).
+	if event is InputEventJoypadButton and not opened and _paper_raised():
+		return
 	if opened:
 		close_library()
 	elif _available():
@@ -277,6 +280,11 @@ func _unhandled_input(event: InputEvent) -> void:
 
 ## The player opens it with free hands: not in a call or a conversation, not
 ## typing, not holding a part and not seated at something.
+func _paper_raised() -> bool:
+	return player != null and is_instance_valid(player) and player.has_method("reading_paper") \
+			and bool(player.call("reading_paper"))
+
+
 func _available() -> bool:
 	if player == null or not is_instance_valid(player):
 		return false

@@ -165,6 +165,14 @@ func grab_gesture_owns(event: InputEvent) -> bool:
 
 func holding_part() -> bool:
 	return _grab != null and _grab.active()
+
+## True while the carried paper is raised to read (the reading layer).
+func reading_paper() -> bool:
+	return carried_device != null and bool(carried_device.get("reading"))
+
+## Paper distance at full stick, in metres a second (step M4b). A wheel notch
+## is 0.012 m.
+const READING_STICK_RATE := 0.12
 ## Test hook: when non-zero, drives movement instead of player input.
 var autopilot := Vector3.ZERO
 var _stride_travel := 0.0
@@ -543,6 +551,14 @@ func _process(_delta: float) -> void:
 	if not call_locked and not inspecting():
 		var stick_look := Input.get_vector("look_left", "look_right",
 				"look_up", "look_down", 0.0)
+		# With the paper raised the stick's up and down bring it near and far
+		# (teletype_closer/farther, step M4b) instead of tilting the view.
+		var paper := 0.0
+		if reading_paper() and not holding_part() and carried_device.has_method("adjust_reading_distance"):
+			paper = Input.get_axis("teletype_closer", "teletype_farther")
+			if paper != 0.0:
+				carried_device.adjust_reading_distance(paper*READING_STICK_RATE*_delta)
+				stick_look.y = 0.0
 		if stick_look.length_squared() > 0.0:
 			if _grab != null and _grab.active(): _grab.move(stick_look*_delta*450.0)
 			else: apply_look_rate(stick_look, _delta)
@@ -560,7 +576,8 @@ func _process(_delta: float) -> void:
 	# These are physical switches in the hand, not modal UI. They remain usable
 	# while seated or in a protected conversation. A native text editor owns
 	# letters while typing, including the polled L/R actions.
-	if lamp_switch_live and GameBoot.input_context.pressed(&"lamp_toggle", &"switch"):
+	if lamp_switch_live and GameBoot.input_context.pressed(&"lamp_toggle", &"switch") \
+			and not (reading_paper() and Input.is_action_just_pressed(&"teletype_service")):
 		toggle_lamp()
 	if GameBoot.input_context.pressed(&"radio_toggle", &"switch") \
 			and carried_device and carried_device.has_method("toggle_radio_power"):
