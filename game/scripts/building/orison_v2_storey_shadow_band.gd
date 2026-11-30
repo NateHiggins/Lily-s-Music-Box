@@ -15,8 +15,9 @@ extends Node
 ## collides as before. Slabs and walls always cast (they are the storey's own
 ## bounds). Anything outside the footprint (street, facade, fire escapes) keeps
 ## its shadow, because a street seen through a window is lit from outside.
-## So does anything within STAIR_REACH_M of an open stair or service core
-## (spaces without a ceiling): other storeys are seen, and lit, through them.
+## Within STAIR_REACH_M of an open stair or service core (spaces without a
+## ceiling) the next storey up and down is seen, and lit, through the well, so
+## casters there keep their shadow unless they lie more than a storey beyond.
 ## Movers (residents, the player, lift cars, bodies) are never touched.
 ## Outside the building, or on the roof, every instance is handed back.
 ##
@@ -35,6 +36,7 @@ var blockout: Node3D
 var player: Node3D
 var levels: Array[float] = []
 var clear_height := 3.0
+var floor_to_floor := 3.2
 var footprint := Rect2()
 var open_cores: Array[Rect2] = []
 ## Instance id -> [weakref, cached world AABB]
@@ -64,6 +66,7 @@ func setup(owner_root: Node3D, owner_blockout: Node3D, owner_player: Node3D, lay
 		levels.append(float(level.get("y", 0.0)))
 	levels.sort()
 	clear_height = float(layout.get("dimensions", {}).get("clear_height", 3.0))
+	floor_to_floor = float(layout.get("dimensions", {}).get("floor_to_floor", 3.2))
 	var bounds: Array = layout.get("dimensions", {}).get("outer_bounds", [])
 	if levels.size() < 2 or bounds.size() != 4:
 		return false
@@ -112,10 +115,12 @@ func _consider(draw: GeometryInstance3D) -> void:
 	var low := blockout.to_local(box.position)
 	var high := blockout.to_local(box.end)
 	var reach := Rect2(Vector2(minf(low.x, high.x), minf(low.z, high.z)), Vector2(absf(high.x - low.x), absf(high.z - low.z)))
+	var near_core := false
 	for core in open_cores:
 		if core.intersects(reach, true):
-			return
-	_candidates[draw.get_instance_id()] = [weakref(draw), box]
+			near_core = true
+			break
+	_candidates[draw.get_instance_id()] = [weakref(draw), box, near_core]
 
 
 func _process(delta: float) -> void:
@@ -180,7 +185,8 @@ func _apply_one(id: int) -> void:
 		_cut.erase(id)
 		return
 	var box: AABB = row[1]
-	var outside := _band.x < _band.y and (box.position.y > _band.y or box.end.y < _band.x)
+	var reach := floor_to_floor if bool(row[2]) else 0.0
+	var outside := _band.x < _band.y and (box.position.y > _band.y + reach or box.end.y < _band.x - reach)
 	if outside:
 		if not _cut.has(id) and draw.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
 			_cut[id] = [row[0], draw.cast_shadow]
