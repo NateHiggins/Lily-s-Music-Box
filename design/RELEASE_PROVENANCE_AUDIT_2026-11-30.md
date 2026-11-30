@@ -67,7 +67,7 @@ There are no CC0 texture-library assets (no Poly Haven or ambientCG references a
 | Generator | Gemini app, the owner's personal account; Lyria model as shown by the app's UI (not recorded) |
 | Records | 3 of 40 tracks have a manifest: `art/audio/Pull_Up_A_Chair.MANIFEST.md` (title song) and `The_Clockwork_Waltz.MANIFEST.md` (2 files) |
 | Filled | Source and shipped SHA-256, source length and format, loudness, use sites (Pull Up a Chair) |
-| Missing | **37 tracks have no manifest.** In the manifests, `OWNER:` stands for model, prompt, product, SynthID statement, audition and selection. The 36 covers have no record. `music_catalog.json`'s `provenance` is in-world fiction and says so (`rights_record: null`). |
+| Missing | Now recorded per track in `art/audio/MUSIC_SOURCES.json` (section 5). Before that, **37 tracks had no manifest.** In the manifests, `OWNER:` stands for model, prompt, product, SynthID statement, audition and selection. The 36 covers have no record. `music_catalog.json`'s `provenance` is in-world fiction and says so (`rights_record: null`). |
 | Also | `assets/audio/viral_seed.ogg` (see 6.3) |
 
 ### 1.4 Generated material textures
@@ -94,7 +94,7 @@ There are no CC0 texture-library assets (no Poly Haven or ambientCG references a
 | Class | Files | Origin | Record |
 |---|---|---|---|
 | Cast bodies, clothing, hair | `characters/cast/**` | MPFB2 (CC0 core), community packs, procedural card hair (`build_card_hair.py`, reads no picture) | Pack licences not recorded |
-| Old resident shells | `characters/<resident>/*.gltf`, 58 files, 44.9 MB | **Meshy** (`resident_hero_models.json` maps them to `Meshy_AI_*_biped`) | Plan (free or paid) not recorded |
+| Old resident shells | `characters/<resident>/*.gltf`, 58 files, 44.9 MB | **Meshy** (`resident_hero_models.json` maps them to `Meshy_AI_*_biped`) | Paid plan: owned outright, no credit owed (Lily, **release_meshy_plan_20261130**) |
 | Animation libraries | `*_moves.glb`, `cast/shared/cast_moves.glb`, 18 files, 50.7 MB | Meshy rig and clips via `merge_meshy_animations.py` | As above |
 | Adela | `adela_voss/adela_voss.glb`, 16 MB | Model the owner supplied; likely Meshy (inferred) | ZIP SHA in **V2_ADELA_TEMPORARY_FOLLOW_2026-11-03** |
 | Lily, Stacy | `lily/` 233 files, 49.1 MB; `stacy/` 184 files, 43.9 MB | MPFB textures plus Blender parts | Stacy's consent is in prose only (**ORISON_STACY_BARTENDER_2026-11-04**); her likeness is public by Lily's ruling |
@@ -122,7 +122,7 @@ Every GLB's header names only the Blender exporter, so no model carries its upst
 
 ### 1.9 What the build carries for licences
 
-There is **no LICENSE for the original work**, at the root or in `game/`.
+There was **no LICENSE for the original work**, at the root or in `game/` (added since; section 6).
 
 `tools/build_third_party_notices.ps1`, called by `tools/package_friends_build.ps1`, writes `THIRD_PARTY_NOTICES.txt`
 beside the build. It covers Godot, Courier Prime and the Freesound `ATTRIBUTION.md`, and leaves out:
@@ -256,38 +256,40 @@ pass.
 >   open assets.
 > - Voices: the radio's spoken lines use voices designed with Qwen3-TTS from text descriptions. No real person's
 >   voice is cloned.
-> - Writing: the dialogue, newspapers and other in-game text were drafted with AI writing assistants and edited
->   and approved by the developer. Every line is fixed in the game files.
+> - Writing: much of the dialogue, the newspapers, the residents' opinions and the companion's lines were drafted
+>   with AI writing assistants (Anthropic's Claude, OpenAI's Codex) and then edited and approved by the developer.
+>   Every line is fixed in the game files and is the same for every player; no AI talks to you in the game.
 >
 > The building, its geometry and every system were built by the developer, with AI coding assistants used as
 > development tools.
 
-The "Writing" and last paragraphs depend on Lily's ruling in section 8. Steam does not require the development-tool
-sentence, and it can be dropped.
+The "Writing" paragraph follows Lily's ruling **release_writing_disclosure_20261130**. Steam does not require the
+development-tool sentence, and it can be dropped. Disclosures in section 4 are drafts for Lily's own submission;
+nothing is filed with any store.
 
 ### 4.2 itch.io
 
 Tag the project with the AI Disclosure ("contains generative AI": graphics, sound, text). Page line:
 
-> Made by one developer with AI help: generated textures, pictures, music and voices, and AI-drafted writing she
-> edited. Nothing is generated while you play.
+> Made by one developer with AI help: generated textures, pictures, music and voices, and writing drafted with AI
+> and edited and approved by hand. Every line is fixed; nothing is generated while you play.
 
 ### 4.3 Store copy to change
 
-The release plan's hook 3 ("Every word in the game was written by a person") should become something like:
-"Every line is fixed and hand-approved; no AI talks to you in the game." The plan's owner should make the change in
-PR 691.
+Done: the release plan's hook 3 now reads "every line is fixed and hand-approved; no AI talks to you in the game"
+(PR 691, by Lily's ruling **release_writing_disclosure_20261130**).
 
 ## 5. Owner-field gaps, by priority
 
-1. **Music.**
-   - 37 tracks and 36 covers have no record.
-   - The manifests that exist leave model, prompt and SynthID as `OWNER:` placeholders.
-   - The August audit's proposed `game/data/asset_provenance.json` would carry these.
+1. **Music.** Recorded on 2026-11-30 in `art/audio/MUSIC_SOURCES.json`: all 40 shipped tracks with shipped and
+   source SHA-256, tags, source file, date and generator, each marked in-game use only
+   (**release_music_terms_20261130**). 36 library sources were found in the canonical checkout's gitignored
+   `game/assets/audio/music/source/`; their generator is inferred from the same MP4 form as the recorded title song
+   and their 30 s length, so Lily should confirm it. Prompts are not recorded for those 36, and
+   **three_am_radiator.ogg** has no source file. The covers are recorded as the source MP4s' still frames (inferred).
 2. **Textures.** About 230 material sets have no generator or model. The renamed plates need linking back to their
    generator, by hash where possible, or by Lily's memory.
-3. **Meshy.** Which plan made the resident shells, Adela and the animation libraries. This decides between owning
-   them and crediting Meshy under CC BY 4.0.
+3. **Meshy.** Settled: made on a paid plan and owned outright (**release_meshy_plan_20261130**).
 4. **Unrecorded classes.** The TV clips (37, with audio), `found_art`, `npcs/*.png`, the arcade packages, the
    other sky plates and the title cover.
 5. **Strips.** The base model and which FLUX.2 [klein] variant (output terms allow commercial use for either).
@@ -295,19 +297,23 @@ PR 691.
 
 ## 6. What is missing for a release
 
-1. **A LICENSE for the original work.** None exists. For a commercial game the usual choice is all rights reserved
-   for code and content, with third-party parts under their own licences. Filed as a ruling.
-2. **The attribution bundle.** `THIRD_PARTY_NOTICES.txt` must add:
+1. **A LICENSE for the original work.** Added on 2026-11-30 at the repository root: all rights reserved for code and
+   content, third-party parts under their own licences (**release_original_license_20261130**). Pass it to
+   `tools/package_friends_build.ps1 -LicensePath LICENSE`; it ships as `LICENSE.txt`.
+2. **The attribution bundle.** Done on 2026-11-30: `tools/build_third_party_notices.ps1` now writes every item below,
+   reading each font family's own licence file and refusing a family without one. It was missing:
    - the 12 other font families (OFL requires the licence to travel with the fonts);
    - ESO/S. Brunier (CC BY 4.0, required);
    - NASA (requested);
    - godot-cpp and LLVM (required for the DLL);
    - MakeHuman (CC0, courtesy);
-   - Meshy, if any model came from the free plan (required);
+   - Meshy: not needed, the models are paid-plan owned;
    - the star catalogue.
-   The bundle should ship inside the build folder for every store, not only the friends' build.
-3. ****viral_seed.ogg** provenance.**
-   - `game/assets/audio/viral_seed.ogg` (652 KB) is preloaded by `virus_sound_director.gd`.
+   The bundle should ship inside the build folder for every store, not only the friends' build. The moon's 4k colour
+   map and height map are credited to NASA SVS's CGI Moon Kit, the source of the recorded 1k map; their own source
+   pages are not recorded.
+3. **The provenance of viral_seed.ogg.**
+   - **viral_seed.ogg** (`game/assets/audio/`, 652 KB) is preloaded by `virus_sound_director.gd`.
    - It was first added in `71486e148` (2026-07-30) and is built by `art/audio/build_viral_seed.py` from two
      `.mp4` sources, *Behind_The_Drywall* and *The_Adjacent_Logic*.
    - Neither source has a manifest. The format suggests Gemini output, but that is inference. It needs Lily's
@@ -315,8 +321,9 @@ PR 691.
 4. **Open voice-rights items in `TASKS.md`.**
    - L200 K-VOICE-PRODUCTION ("Lily's reference … remain open").
    - L1178–1179 TL-VOCAL: "Historical recorded reactions still need individual rights and context review."
-5. **Lyria commercial terms.** Ask Google support in writing. Until then, no standalone soundtrack sale (the
-   plan's gate 4 add-on).
+5. **Lyria commercial terms.** Lily writes to Google; a draft letter is kept outside the repo in
+   `C:/ov/reports/release_licensing_20261130/`. Until Google answers, no standalone soundtrack sale (the plan's gate 4
+   add-on).
 
 ## 7. Top three risks
 
@@ -328,9 +335,10 @@ PR 691.
    - Every record and the title song comes from a generator whose commercial terms are unverified.
    - 37 of 40 tracks have no provenance record.
    - The August audit already marked music `blocks_release`.
-   - Next to it: Meshy free-plan models would belong to Meshy and need credit.
 
-## 8. Rulings filed
+## 8. Rulings filed and answered
+
+All five were answered by Lily on 2026-11-30, each with the recommended option; Meshy: paid plan, owned.
 
 - **release_watermark_sources_20261130**: re-derive the 15 scrubbed sets (recommended), keep them disclosed, or
   replace them.
