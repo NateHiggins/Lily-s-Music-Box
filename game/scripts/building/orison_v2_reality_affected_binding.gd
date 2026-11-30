@@ -55,6 +55,8 @@ func _apply_rule(effect: Dictionary) -> void:
 
 
 func _process(delta: float) -> void:
+	if _worn.is_empty() and _settled_idle():
+		return
 	super._process(delta)
 	if _carrying and is_instance_valid(target):
 		var turned := Basis(Vector3.UP, rotation.y) * _rest.basis

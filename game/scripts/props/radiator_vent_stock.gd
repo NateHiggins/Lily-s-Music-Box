@@ -129,13 +129,16 @@ func _sync_all() -> void:
 	_syncing=true
 	var changed_grades: Array[Node3D]=[]
 	for row: Dictionary in rows.values():
+		# Write only what differs: a re-written body transform is a physics
+		# and render update every frame for a vent that has not moved.
 		if not row.slot.is_empty():
-			row.body.freeze=true
-			row.body.collision_layer=0
+			if not row.body.freeze: row.body.freeze=true
+			if row.body.collision_layer!=0: row.body.collision_layer=0
 		elif row.rack>=0:
-			row.body.freeze=true
-			row.body.collision_layer=0
-			row.body.transform=rack_pose(row.rack)
+			if not row.body.freeze: row.body.freeze=true
+			if row.body.collision_layer!=0: row.body.collision_layer=0
+			var pose: Transform3D=rack_pose(row.rack)
+			if row.body.transform!=pose: row.body.transform=pose
 	for radiator: Node3D in radiators.values():
 		sync_radiator(radiator)
 		var row := active(radiator)
