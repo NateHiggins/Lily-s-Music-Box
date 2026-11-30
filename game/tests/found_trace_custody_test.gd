@@ -160,6 +160,7 @@ func _key(code: Key) -> void:
 	for pressed: bool in [true, false]:
 		var event := InputEventKey.new()
 		event.keycode = code
+		event.physical_keycode = code
 		event.pressed = pressed
 		get_viewport().push_input(event, true)
 

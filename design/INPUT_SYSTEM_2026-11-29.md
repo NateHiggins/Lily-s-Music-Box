@@ -423,7 +423,7 @@ events through `Input.parse_input_event`, not direct calls (the interaction test
 | M1 (built, section 13) | `interact` gets `mouse:left` in `InputMap`; the four HARD left-click paths in `player_controller.gd` read the action. Wheel and right button become `grab_*` and `inspect_zoom_*`. X Y Z become `grab_axis_*`. | `player_controller.gd`, `constrained_grab.gd` |
 | M2 (built, section 14) | `InputContext` layers; panels push and pop. The three hand-written retire-press fixes (C6) go. F and H only with the developer switch. | `game_boot.gd`, the panels in 2.5, `companion_session.gd`, `pause_services.gd` |
 | M3 (built, section 16) | Controller close-look cursor and the grab additions from 7.1. | `player_controller.gd`, `constrained_grab.gd` |
-| M4 | Panel keys: Escape checks to `ui_cancel`; case turn, dialogue choices, songbook, bookshelf, darts, phone and arcade to named actions with pad defaults. | the files in 3.4 |
+| M4 (built, section 17) | Panel keys: Escape checks to `ui_cancel`; case turn, dialogue choices, songbook, bookshelf, darts, phone and arcade to named actions with pad defaults. | the files in 3.4 |
 | M5 | Teletype controller typing: the teletype's keys as a picker (ruling **input_pad_typing_20261129**). | `companion_session.gd`, `companion_mechanism.gd` |
 | M6 | Field-slip tutorials and prompt slips with controller glyphs; CONTROLS in the pause sheet. | tutorials, `pause_services.gd` |
 
@@ -607,3 +607,59 @@ The controller now does in a close look and on a held part what the mouse does (
   - LT turning without zooming;
   - B releasing the part, then B leaving the close look.
 
+## 17. Migration step M4 as built
+
+The panels' literal keys are now named actions, so a player can rebind them and a controller can
+reach them:
+
+- **Closing.** Every panel that checked Escape by key code now reads the engine's `ui_cancel`:
+  the bookshelf, cookbook, dead letters, point ball, darts, songbook, arcade and phone. GameBoot
+  already gives `ui_cancel` controller B, so B closes each of them. `ui_cancel` is not a registry
+  row, so it is not remappable. Moving in a panel's list reads `ui_up`, `ui_down`, `ui_left` and
+  `ui_right`, which carry the arrows, the D-pad and the left stick.
+- **New panel rows** (registry revision 6):
+  - `panel_confirm`: Enter and keypad Enter, controller A. Used by the songbook, darts, phone and
+    case dialogue.
+  - `choice_1` to `choice_9`: the number keys, for the case dialogue and the songbook's menus.
+  - `choice_silence`: 0, the dialogue's reply with no words.
+  - `songbook_recover`: R, controller Y.
+  - `bookshelf_order`: Tab, controller Y.
+  - `phone_erase`: Backspace, controller Y.
+  - The arcade cabinet's own `arcade_forward`, `arcade_back`, `arcade_left`, `arcade_right`
+    (W S A D and the left stick), `arcade_fire` (left click, RT), `arcade_jump` (Space, A),
+    `arcade_run` (Shift, LT) and `arcade_use` (E, Y). The cabinet keeps its own rows because the
+    player standing at it keeps Orison's walking bindings. The right stick looks, as the mouse does.
+- **The case.** `case_turn` loses `fixed`; its R and its right button are both bindings now, and
+  the controller's Y is unchanged. `fixed` is left only on the companion editor's Escape (M5).
+- **Panel-scoped conflicts.** The panel layer holds every panel, but only one is open at a time.
+  Each panel row now names its panels (`panels`), and two panel rows conflict only when they share
+  one, or when either names none. So the arcade's W is no conflict with anything, but putting answer
+  1 on A conflicts with Confirm in the dialogue. Controller X and the shoulders are kept off panel
+  rows: the switches in the hand hear them beneath every panel.
+- **Known conflict C2** (the songbook's R and the radio) is now listed beside C1. Both close with
+  the radio's own interface (ruling **radio_player_form_20261129**, filed 2026-11-29).
+- **Controller answers in the dialogue.** The pinned engine's `ui_accept` has no controller event,
+  so the dialogue presses its focused reply on `panel_confirm` from a controller. Enter still reaches
+  the focused button as `ui_accept` first, so a key press is not counted twice.
+- **Physical keys.** The registry binds physical keys, as every other row does. Six tests that built
+  key events with a logical key code alone now also set the physical one; a real keyboard sends both.
+- **Left as they are.**
+  - Pointer clicks on a panel's own surface (the newspaper, pocket paper, bookshelf, darts board,
+    dead letters, point ball) are positions, not verbs.
+  - The maintenance panel's wheel adjusts like its mouse motion.
+  - The standalone 3D phone viewer (`phone_3d_viewer.gd`) is a development scene.
+  - The phone still types any other key as its character.
+- **Not in M4.**
+  - The songbook's numbered menus have no controller default yet. A pad player can confirm, page,
+    recover and go back, but not pick a numbered line.
+  - The printed key names in panel hints ("TAB", "WASD", "ESC") belong to M6's prompts.
+  - Section 5's controller additions outside panels belong to a step of their own, M4b, after this
+    one: the carried case and record library on the D-pad, the plate camera on RT and B, and the
+    paper's page turns, distance and service function. They declare shadows between the reading,
+    grabbed and world layers that need their own test.
+- **Test.** `InputBindingsTest` gains the contract `m4_panel_keys`:
+  - a source scan finds no literal key in the ten migrated panel scripts;
+  - the registry's only fixed row is the editor's Escape;
+  - real key and pad events go through the production handlers of the bookshelf, darts, case
+    dialogue, carried case, songbook, arcade and phone, with their effects stubbed. The events
+    include a rebound key in three of them.

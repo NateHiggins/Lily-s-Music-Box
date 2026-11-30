@@ -18,6 +18,7 @@ extends CanvasLayer
 ## box from the 80s has a numeric keypad and four buttons, and the whole
 ## interface has to survive being read across a bar.
 
+const InputActions := preload("res://scripts/input/input_actions.gd")
 const OriginalCustody := preload("res://scripts/songbook/player_original_custody.gd")
 ## SongSynth renders exactly this arrangement. The catalogue filename is last_train_home.
 const SYNTH_BACKING_ID := "track_018"
@@ -854,10 +855,13 @@ func _stop_reading() -> void:
 
 # --------------------------------------------------------------- INPUT
 func _unhandled_input(event: InputEvent) -> void:
-	if not (event is InputEventKey) or not event.pressed or event.echo:
+	if not event.is_pressed() or event.is_echo():
 		return
-	var key := (event as InputEventKey).keycode
-	if key == KEY_ESCAPE:
+	# Named actions since step M4: the answers, Confirm, Recover, the ui_*
+	# arrows and ui_cancel (Escape, controller B).
+	var pick := InputActions.choice(event)
+	var confirm := event.is_action_pressed(&"panel_confirm")
+	if event.is_action_pressed(&"ui_cancel"):
 		match mode:
 			Mode.PERFORM: _stop_perform()
 			Mode.CLAP: _cancel_microphone_to_menu()
@@ -870,72 +874,72 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	match mode:
 		Mode.MENU:
-			if key == KEY_1:
+			if pick == 0:
 				cursor = 0
 				_show_edit()
-			elif key == KEY_2 and _has_any_words():
+			elif pick == 1 and _has_any_words():
 				_show_mic_consent()
-			elif key == KEY_3:
+			elif pick == 2:
 				_show_originals()
 				get_viewport().set_input_as_handled()
-			elif key == KEY_4:
+			elif pick == 3:
 				_show_old()
 		Mode.RECOVERY:
-			var pick := key - KEY_1
 			var index := _legacy_page * RECOVERY_PAGE_SIZE + pick
-			if key == KEY_LEFT or key == KEY_RIGHT:
-				_draw_recovery(_legacy_page + (1 if key == KEY_RIGHT else -1))
+			var page := int(event.is_action_pressed(&"ui_right")) - int(event.is_action_pressed(&"ui_left"))
+			if page != 0:
+				_draw_recovery(_legacy_page + page)
 				get_viewport().set_input_as_handled()
 			elif pick >= 0 and pick < RECOVERY_PAGE_SIZE and index < _legacy_ids.size():
 				_retrieve_legacy(_legacy_ids[index])
 				get_viewport().set_input_as_handled()
 		Mode.RECOVERY_SLEEVE:
-			if key == KEY_ENTER or key == KEY_KP_ENTER:
+			if confirm:
 				_retrieve_legacy(_legacy_missing_id)
 				get_viewport().set_input_as_handled()
 		Mode.ORIGINALS:
-			if key == KEY_R:
+			if event.is_action_pressed(&"songbook_recover"):
 				_open_recovery()
 				get_viewport().set_input_as_handled()
 				return
-			var pick := key - KEY_1
 			if pick >= 0 and pick < _original_rows.size():
 				_read_original(_original_rows[pick])
 				get_viewport().set_input_as_handled()
 		Mode.OLD:
-			var pick := key - KEY_1
 			if pick >= 0 and pick < _trace_rows.size():
 				_read_found(_trace_rows[pick])
 				get_viewport().set_input_as_handled()
 		Mode.EDIT:
-			if key == KEY_ENTER or key == KEY_KP_ENTER:
+			if confirm:
 				if cursor >= song.slots.size() - 1:
 					_show_menu()
 				else:
 					_move(1)
 				get_viewport().set_input_as_handled()
-			elif key == KEY_UP:
+			elif event.is_action_pressed(&"ui_up"):
 				_move(-1)
 				get_viewport().set_input_as_handled()
-			elif key == KEY_DOWN:
+			elif event.is_action_pressed(&"ui_down"):
 				_move(1)
 				get_viewport().set_input_as_handled()
 		Mode.REVIEW:
-			if key == KEY_1:
+			if pick == 0:
 				_keep()
-			elif key == KEY_2:
+			elif pick == 1:
 				_show_mic_consent()
-			elif key == KEY_3:
+			elif pick == 2:
 				_show_menu()
-			elif key == KEY_4 and (_take != null or _take_end_seconds > 0.0):
+			elif pick == 3 and (_take != null or _take_end_seconds > 0.0):
 				_read_back_take()
 		Mode.MIC_CONSENT:
-			if key == KEY_1:
+			if pick == 0:
 				_show_clap()
-			elif key == KEY_2:
+			elif pick == 1:
 				_perform_without_microphone()
 		Mode.READING:
-			_stop_reading()
+			# Any key or button press stops the reading, as before.
+			if event is InputEventKey or event is InputEventJoypadButton:
+				_stop_reading()
 
 
 func _process(delta: float) -> void:

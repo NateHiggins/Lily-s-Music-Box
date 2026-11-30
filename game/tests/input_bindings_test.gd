@@ -135,6 +135,7 @@ func run() -> void:
 	await _m2_context()
 	await _lamp_always_on()
 	await _m3_controller()
+	await _m4_panels()
 	await _screen()
 	_restore()
 	_write_receipt()
@@ -276,18 +277,31 @@ func _default_conflicts() -> void:
 	var known: Array = Actions.KNOWN_DEFAULT_CONFLICTS.keys()
 	known.sort()
 	observations["default_conflicts"] = keys
-	check(keys == known, "the defaults carry exactly the documented conflicts C1 C3 C4 (C6 is a declared shadow since M2)", c)
+	check(keys == known, "the defaults carry exactly the documented conflicts C1 C2 C3 C4 (C6 is a declared shadow since M2)", c)
 	check(store.new_conflicts().is_empty(), "no player-made conflict in the defaults", c)
 	check(store.set_slot("lamp_toggle", "kbm", 0, "key:W"), "the lamp can be put on W", c)
 	var made := store.new_conflicts()
-	check(made.size() == 1 and made[0].actions == ["lamp_toggle", "move_forward"],
-			"lamp on W conflicts with walking forward (switch is live under walking)", c)
+	var lamp_pairs: Array = []
+	for conflict: Dictionary in made:
+		lamp_pairs.append(conflict.actions)
+	lamp_pairs.sort()
+	check(lamp_pairs == [["arcade_forward", "lamp_toggle"], ["lamp_toggle", "move_forward"]],
+			"lamp on W conflicts with walking forward and the arcade's forward (the switch is live under walking and every panel)", c)
 	store.reset_action("lamp_toggle")
 	check(store.set_slot("activity_adjust_left", "kbm", 0, "key:W") and store.new_conflicts().is_empty(),
 			"a panel key on W is no conflict: panels and walking are never live together", c)
 	store.reset_all()
-	check(store.set_slot("case_turn", "kbm", 0, "key:T") == false,
-			"a panel key still read as a literal cannot be bound before its migration (M4)", c)
+	check(store.set_slot("companion_cancel", "kbm", 0, "key:T") == false,
+			"the editor's literal Escape cannot be bound before its migration (M5)", c)
+	check(store.set_slot("case_turn", "kbm", 0, "key:T"), "since M4 a panel key can be rebound", c)
+	store.reset_all()
+	check(store.set_slot("activity_commit", "kbm", 0, "key:W") and store.new_conflicts().is_empty(),
+			"two panels' keys never conflict: Set it on W meets the arcade's forward only in panels never open together (M4)", c)
+	store.reset_all()
+	check(store.set_slot("choice_1", "pad", 0, "pad:a") and store.new_conflicts().size() == 1
+			and store.new_conflicts()[0].actions == ["choice_1", "panel_confirm"],
+			"two keys of one panel do conflict: answer 1 on A meets Confirm in the dialogue (M4)", c)
+	store.reset_all()
 	check(store.set_slot("grab_depth_in", "pad", 0, "pad:right_shoulder"),
 			"since M3 the controller side of a grab gesture can be rebound", c)
 	check(store.set_slot("grab_depth_in", "kbm", 0, "key:Q"),
@@ -359,7 +373,7 @@ func _refusals() -> void:
 		"no_such_action": {"kbm": ["key:T"]},
 		"noclip": {"kbm": ["key:N"]},
 		"interact": {"pad": ["pad:b"]},
-		"case_turn": {"kbm": ["key:T"]},
+		"companion_cancel": {"kbm": ["key:T"]},
 		"crouch": {"kbm": ["key:NoSuchKey", "key:Ctrl"]},
 	}})
 	var mixed := Bindings.new(path)
@@ -786,6 +800,280 @@ func _m3_controller() -> void:
 	await _frames(2)
 
 
+# --- M4: panel keys ----------------------------------------------------------
+
+class StubBookshelf extends "res://scripts/ui/bookshelf_panel.gd":
+	var closes := 0
+	func _refresh() -> void:
+		pass
+	func close() -> void:
+		closes += 1
+
+
+class StubDarts extends "res://scripts/ui/darts_panel.gd":
+	var closes := 0
+	func _process(_delta: float) -> void:
+		pass
+	func close() -> void:
+		closes += 1
+
+
+class StubDialogue extends "res://scripts/ui/case_dialogue_panel.gd":
+	var chosen: Array[int] = []
+	var silences := 0
+	func _ready() -> void:
+		pass
+	func attention_active() -> bool:
+		return true
+	func choose(index: int) -> void:
+		chosen.append(index)
+	func choose_silence() -> void:
+		silences += 1
+
+
+class StubCase extends "res://scripts/ui/carried_case_view.gd":
+	var turns := 0
+	func _ready() -> void:
+		pass
+	func _process(_delta: float) -> void:
+		pass
+	func _turn() -> void:
+		turns += 1
+
+
+class StubSongbook extends "res://scripts/ui/songbook_panel.gd":
+	var calls: Array[String] = []
+	func _ready() -> void:
+		pass
+	func _process(_delta: float) -> void:
+		pass
+	func _show_edit() -> void:
+		calls.append("edit")
+	func _show_originals() -> void:
+		calls.append("originals")
+	func _open_recovery(_page := 0) -> void:
+		calls.append("recover")
+	func _show_menu() -> void:
+		calls.append("menu")
+	func close() -> void:
+		calls.append("close")
+
+
+class RecordingMachine extends ArcadeMachine:
+	var last_move := Vector2.ZERO
+	var last_look := Vector2.ZERO
+	var fired := false
+	var jumped := false
+	var ran := false
+	var uses := 0
+	func drive(move: Vector2, look: Vector2, fire: bool, jump: bool, sprint: bool) -> void:
+		last_move = move
+		last_look = look
+		fired = fire
+		jumped = jump
+		ran = sprint
+	func try_interact() -> void:
+		uses += 1
+	func end_play() -> void:
+		pass
+
+
+class StubArcade extends "res://scripts/ui/arcade_panel.gd":
+	var closes := 0
+	func _ready() -> void:
+		set_process(true)
+	func close() -> void:
+		closes += 1
+
+
+class RecordingPhoneOS extends PhoneOS:
+	var keys: Array[String] = []
+	func key(action: String, typed := "") -> void:
+		keys.append(action if typed.is_empty() else "type:" + typed)
+
+
+class StubPhone extends "res://scripts/phoneos/phone_device.gd":
+	func _ready() -> void:
+		pass
+	func _process(_delta: float) -> void:
+		pass
+
+
+## Files whose keys moved to named actions in M4. None may read a literal key.
+const M4_FILES := ["res://scripts/ui/carried_case_view.gd", "res://scripts/ui/case_dialogue_panel.gd",
+	"res://scripts/ui/songbook_panel.gd", "res://scripts/ui/bookshelf_panel.gd",
+	"res://scripts/ui/cookbook_panel.gd", "res://scripts/ui/dead_letters_panel.gd",
+	"res://scripts/ui/point_ball_panel.gd", "res://scripts/ui/darts_panel.gd",
+	"res://scripts/phoneos/phone_device.gd", "res://scripts/ui/arcade_panel.gd"]
+
+
+func _m4_panels() -> void:
+	var c := "m4_panel_keys"
+	var literal: Array[String] = []
+	var key_literal := RegEx.create_from_string("\\bKEY_[A-Z0-9_]+|MOUSE_BUTTON_(RIGHT|WHEEL_UP|WHEEL_DOWN|MIDDLE)|is_physical_key_pressed")
+	for path: String in M4_FILES:
+		for found: RegExMatch in key_literal.search_all(FileAccess.get_file_as_string(path)):
+			literal.append("%s %s" % [path.get_file(), found.get_string()])
+	observations["m4_literals"] = literal
+	check(literal.is_empty(), "no migrated panel reads a literal key %s" % [literal], c)
+	var fixed: Array[String] = []
+	for entry: Dictionary in Actions.ACTIONS:
+		if not (entry.get("fixed", []) as Array).is_empty():
+			fixed.append(entry.id)
+	check(fixed == ["companion_cancel"], "only the editor's Escape is still fixed (M5) %s" % [fixed], c)
+	check(_binds("panel_confirm", "pad:a") and _binds("choice_1", "key:1") and _binds("choice_silence", "key:0")
+			and _binds("case_turn", "key:R") and _binds("case_turn", "mouse:right")
+			and _binds("arcade_forward", "key:W") and _binds("arcade_fire", "mouse:left")
+			and _binds("phone_erase", "key:Backspace") and _binds("bookshelf_order", "key:Tab"),
+			"GameBoot registers the panel actions' defaults", c)
+	var store := Bindings.new(_temp("m4"))
+
+	# Bookshelf: B closes it (ui_cancel); a rebound key asks the order.
+	var shelf := StubBookshelf.new()
+	add_child(shelf)
+	await _frames(1)
+	await _tap(_pad(JOY_BUTTON_B, true), _pad(JOY_BUTTON_B, false))
+	await _tap(_key(KEY_ESCAPE, true), _key(KEY_ESCAPE, false))
+	store.set_slot("bookshelf_order", "kbm", 0, "key:G")
+	store.apply_to_input_map()
+	await _tap(_key(KEY_TAB, true), _key(KEY_TAB, false))
+	var tab_after_rebind := shelf.guessed
+	await _tap(_key(KEY_G, true), _key(KEY_G, false))
+	check(shelf.closes == 2 and not tab_after_rebind and shelf.guessed,
+			"bookshelf: controller B and Escape close it; the order key follows its binding from Tab to G", c)
+	shelf.queue_free()
+
+	# Darts: B closes.
+	var darts := StubDarts.new()
+	add_child(darts)
+	await _tap(_pad(JOY_BUTTON_B, true), _pad(JOY_BUTTON_B, false))
+	check(darts.closes == 1, "darts: controller B closes the board", c)
+	darts.queue_free()
+
+	# Case dialogue: number keys, a rebound answer, 0, and the controller's A.
+	var talk := StubDialogue.new()
+	talk._actions = [{}, {}, {}]
+	talk._silence_index = 2
+	talk._choices = VBoxContainer.new()
+	add_child(talk)
+	var reply := Button.new()
+	talk._choices.add_child(reply)
+	talk.add_child(talk._choices)
+	var pressed := [0]
+	reply.pressed.connect(func() -> void: pressed[0] += 1)
+	await _frames(1)
+	await _tap(_key(KEY_2, true), _key(KEY_2, false))
+	await _tap(_key(KEY_9, true), _key(KEY_9, false))
+	await _tap(_key(KEY_0, true), _key(KEY_0, false))
+	store.set_slot("choice_1", "kbm", 0, "key:J")
+	store.apply_to_input_map()
+	await _tap(_key(KEY_1, true), _key(KEY_1, false))
+	await _tap(_key(KEY_J, true), _key(KEY_J, false))
+	reply.grab_focus()
+	await _tap(_pad(JOY_BUTTON_A, true), _pad(JOY_BUTTON_A, false))
+	observations["m4_dialogue"] = {"chosen": talk.chosen, "silences": talk.silences, "pad_presses": pressed[0]}
+	check(talk.chosen == [1, 0] and talk.silences == 1,
+			"dialogue: 2 answers the second reply, 9 past the last does nothing, 0 says nothing, answer 1 follows its binding from 1 to J", c)
+	check(pressed[0] == 1, "dialogue: the controller's A presses the focused reply", c)
+	talk.queue_free()
+	store.reset_all()
+	store.apply_to_input_map()
+
+	# Carried case: R turns it, the right button turns it, and both follow a rebind.
+	var case_view := StubCase.new()
+	case_view.opened = true
+	case_view.settled = true
+	add_child(case_view)
+	await _frames(1)
+	await _tap(_key(KEY_R, true), _key(KEY_R, false))
+	await _tap(_pad(JOY_BUTTON_Y, true), _pad(JOY_BUTTON_Y, false))
+	store.set_slot("case_turn", "kbm", 0, "key:U")
+	store.apply_to_input_map()
+	await _tap(_key(KEY_R, true), _key(KEY_R, false))
+	await _tap(_key(KEY_U, true), _key(KEY_U, false))
+	await _tap(_mouse(MOUSE_BUTTON_RIGHT, true), _mouse(MOUSE_BUTTON_RIGHT, false))
+	check(case_view.turns == 4, "case: R, Y and the right button turn it; the turn key follows its binding from R to U (%d)" % case_view.turns, c)
+	case_view.opened = false
+	case_view.queue_free()
+	store.reset_all()
+	store.apply_to_input_map()
+
+	# Songbook: answers pick from its menu; Recover opens old takes; B goes back.
+	var book := StubSongbook.new()
+	add_child(book)
+	await _frames(1)
+	book.mode = StubSongbook.Mode.MENU
+	await _tap(_key(KEY_1, true), _key(KEY_1, false))
+	await _tap(_key(KEY_3, true), _key(KEY_3, false))
+	book.mode = StubSongbook.Mode.ORIGINALS
+	await _tap(_pad(JOY_BUTTON_Y, true), _pad(JOY_BUTTON_Y, false))
+	await _tap(_pad(JOY_BUTTON_B, true), _pad(JOY_BUTTON_B, false))
+	observations["m4_songbook"] = book.calls
+	check(book.calls == ["edit", "originals", "recover", "menu"],
+			"songbook: 1 edits, 3 opens the originals, Y recovers old takes, B goes back to the menu", c)
+	book.queue_free()
+
+	# Arcade: the cabinet's own actions, on keys and on the controller.
+	var arcade := StubArcade.new()
+	var machine := RecordingMachine.new()
+	arcade._machine = machine
+	add_child(arcade)
+	Input.parse_input_event(_key(KEY_W, true))
+	Input.parse_input_event(_key(KEY_SPACE, true))
+	await _frames(3)
+	var key_move := machine.last_move
+	var key_jump := machine.jumped
+	Input.parse_input_event(_key(KEY_W, false))
+	Input.parse_input_event(_key(KEY_SPACE, false))
+	Input.parse_input_event(_axis(JOY_AXIS_LEFT_X, 1.0))
+	Input.parse_input_event(_axis(JOY_AXIS_TRIGGER_RIGHT, 1.0))
+	Input.parse_input_event(_axis(JOY_AXIS_RIGHT_X, 1.0))
+	await _frames(3)
+	var pad_move := machine.last_move
+	var pad_fire := machine.fired
+	var pad_look := machine.last_look
+	Input.parse_input_event(_axis(JOY_AXIS_LEFT_X, 0.0))
+	Input.parse_input_event(_axis(JOY_AXIS_TRIGGER_RIGHT, 0.0))
+	Input.parse_input_event(_axis(JOY_AXIS_RIGHT_X, 0.0))
+	await _tap(_key(KEY_E, true), _key(KEY_E, false))
+	await _tap(_pad(JOY_BUTTON_Y, true), _pad(JOY_BUTTON_Y, false))
+	await _tap(_pad(JOY_BUTTON_B, true), _pad(JOY_BUTTON_B, false))
+	observations["m4_arcade"] = {"key_move": [key_move.x, key_move.y], "pad_move": [pad_move.x, pad_move.y],
+		"pad_look": [pad_look.x, pad_look.y], "uses": machine.uses, "closes": arcade.closes}
+	check(key_move.y < -0.5 and key_jump, "arcade: W drives forward and Space jumps", c)
+	check(pad_move.x > 0.5 and pad_fire and pad_look.x > 0.0,
+			"arcade: the left stick drives, RT fires and the right stick looks", c)
+	check(machine.uses == 2 and arcade.closes == 1, "arcade: E and Y use, B steps away", c)
+	arcade._machine = null
+	arcade.queue_free()
+	machine.free()
+
+	# Phone: arrows and the D-pad move, Enter and A open, Backspace and Y erase,
+	# B backs out, and any other key types its character.
+	var phone := StubPhone.new()
+	var os_record := RecordingPhoneOS.new()
+	phone.os_sim = os_record
+	add_child(phone)
+	await _frames(1)
+	await _tap(_key(KEY_LEFT, true), _key(KEY_LEFT, false))
+	await _tap(_pad(JOY_BUTTON_DPAD_DOWN, true), _pad(JOY_BUTTON_DPAD_DOWN, false))
+	await _tap(_key(KEY_ENTER, true), _key(KEY_ENTER, false))
+	await _tap(_pad(JOY_BUTTON_A, true), _pad(JOY_BUTTON_A, false))
+	await _tap(_pad(JOY_BUTTON_Y, true), _pad(JOY_BUTTON_Y, false))
+	await _tap(_pad(JOY_BUTTON_B, true), _pad(JOY_BUTTON_B, false))
+	var letter := _key(KEY_Q, true)
+	letter.unicode = "q".unicode_at(0)
+	await _tap(letter, _key(KEY_Q, false))
+	observations["m4_phone"] = os_record.keys
+	check(os_record.keys == ["left", "down", "ok", "ok", "backspace", "back", "type:q"],
+			"phone: the arrows, Confirm, Erase and ui_cancel reach PhoneOS from keys and the controller %s" % [os_record.keys], c)
+	phone.queue_free()
+
+	store.reset_all()
+	store.apply_to_input_map()
+	await _frames(2)
+
+
 func _hold(seconds: float) -> void:
 	await get_tree().create_timer(seconds).timeout
 	await _frames(1)
@@ -816,10 +1104,11 @@ func _screen() -> void:
 	check(panel.rows.size() == shown and not panel.rows.has("noclip"), "every player action has a row and no developer key does", c)
 	var click_slot: Button = panel.rows["interact"].slots["kbm"][0]
 	check(not click_slot.disabled and click_slot.text == "LEFT CLICK", "interact's click is shown and can be changed (M1)", c)
-	var fixed: Button = panel.rows["case_turn"].slots["kbm"][0]
+	var fixed: Button = panel.rows["companion_cancel"].slots["kbm"][0]
 	var grab_pad: Button = panel.rows["grab_depth_in"].slots["pad"][0]
-	check(fixed.disabled and not grab_pad.disabled and grab_pad.text == "D-PAD UP",
-			"a literal panel key stays fixed until M4; a grab gesture's controller slot is live since M3", c)
+	var case_key: Button = panel.rows["case_turn"].slots["kbm"][0]
+	check(fixed.disabled and not grab_pad.disabled and grab_pad.text == "D-PAD UP" and not case_key.disabled,
+			"the editor's literal key stays fixed until M5; grab gestures (M3) and panel keys (M4) are live", c)
 	# Keyboard: focus the lamp's first slot, accept with Enter, press T.
 	var lamp_key: Button = panel.rows["lamp_toggle"].slots["kbm"][0]
 	lamp_key.grab_focus()
@@ -990,7 +1279,7 @@ func _write_receipt() -> void:
 		contracts[key]["status"] = "PASS" if int(contracts[key].failures) == 0 else "FAIL"
 	var receipt := {
 		"schema_version": 2, "evidence_kind": "runtime_contract", "selector": "v2", "production_runtime": false,
-		"scope": "Controls registry parity with GameBoot, binding strings, conflict detection, the versioned per-user remap file, apply to InputMap, reset, the controls screen driven by real key and pad events, and migration M1: real clicks, keys, wheel and right-button events through the production PlayerController and ConstrainedGrab routing, with default and remapped bindings (a cabinet leaf for interact; a stand-in free part and reading owner for axis, turn, depth and zoom), and migration M2: GameBoot registering the registry (held to the frozen pre-M2 tables), the input context's layers and press ownership with real controller A against a stand-in editor and the production pause sheet, the lamp switch by layer, and F/H behind the developer switch; the carried lamp always on awake (real L, LB, X and set_lamp_enabled(false) refused) and switchable on a dream body, and no touch lamp button; migration M3: the controller close-look cursor, trigger zoom, D-pad depth and lock cycle, LT turn, B release and B leave, through real pad events against a stand-in free part and reading owner. Does not exercise the companion's own editor, a real free stock part, the panels' own keys, the title screen button, a physical controller, or human acceptance.",
+		"scope": "Controls registry parity with GameBoot, binding strings, conflict detection, the versioned per-user remap file, apply to InputMap, reset, the controls screen driven by real key and pad events, and migration M1: real clicks, keys, wheel and right-button events through the production PlayerController and ConstrainedGrab routing, with default and remapped bindings (a cabinet leaf for interact; a stand-in free part and reading owner for axis, turn, depth and zoom), and migration M2: GameBoot registering the registry (held to the frozen pre-M2 tables), the input context's layers and press ownership with real controller A against a stand-in editor and the production pause sheet, the lamp switch by layer, and F/H behind the developer switch; the carried lamp always on awake (real L, LB, X and set_lamp_enabled(false) refused) and switchable on a dream body, and no touch lamp button; migration M3: the controller close-look cursor, trigger zoom, D-pad depth and lock cycle, LT turn, B release and B leave, through real pad events against a stand-in free part and reading owner; migration M4: no literal key left in ten panel scripts, panel-scoped conflicts, and real key and pad events through the production handlers of the bookshelf, darts, case dialogue, carried case, songbook, arcade and phone, each with its effects stubbed (close, choose, turn, the songbook's screens, the arcade machine and PhoneOS). Does not exercise the companion's own editor, a real free stock part, the panels opened in the world, the cookbook, dead letters and point ball handlers beyond the literal scan, the title screen button, a physical controller, or human acceptance.",
 		"execution": {"completed": true, "exit_code": 0 if failures.is_empty() else 1, "timed_out": false,
 			"elapsed_s": (Time.get_ticks_msec() - started) / 1000.0},
 		"source": {"test_path": "game/tests/input_bindings_test.gd",
