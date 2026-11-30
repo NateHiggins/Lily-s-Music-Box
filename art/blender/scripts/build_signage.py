@@ -42,6 +42,8 @@ def material(key,source=None):
   specs[key]['tint']=[.30,.28,.25,1.] if key=='cast_iron' else [.55,.53,.50,1.] if key=='wood_dark' else [1.,1.,1.,1.]
   if key=='iron_neutral':specs[key].update(normal=.65,roughness=1.,metallic=.35,pigment=.85,tint=[.42,.42,.42,1.])
   if key=='paper':specs[key]['tint']=[.58,.55,.50,1.]
+  # Black urushi-style lacquer on the chochin's bentwood rims.
+  if key=='beacon_lacquer':specs[key].update(tint=[.085,.075,.07,1.],roughness=.55,normal=.05,pigment=.06)
   node.inputs['Metallic'].default_value=specs[key]['metallic']
   coord=mat.node_tree.nodes.new('ShaderNodeTexCoord');scale=mat.node_tree.nodes.new('ShaderNodeVectorMath');scale.operation='SCALE';scale.inputs['Scale'].default_value=1/spec['meters_per_tile'];mat.node_tree.links.new(coord.outputs['UV'],scale.inputs[0])
   for i,target in [(0,'Base Color'),(1,'Roughness'),(2,'Normal')]:
