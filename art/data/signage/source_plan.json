@@ -2172,7 +2172,7 @@
         }
       ],
       "script": "res://scripts/props/harukiya_signage_prop.gd",
-      "source_sha256": "4b3b2664da6f9fb76751f47e733653de55b5b33ef97209890dd3c07d22e62d93"
+      "source_sha256": "c54bada6416ce1b8cc8d99a0e5ded113d32d060a121a7370f61d1267b6e342e1"
     },
     {
       "actor": "FittedBodegaSignage",
@@ -5115,9 +5115,9 @@
       "index": 35,
       "roughness": 0.93,
       "color": [
-        0.72,
-        0.14,
-        0.08,
+        1.0,
+        1.0,
+        1.0,
         1.0
       ],
       "emission": []

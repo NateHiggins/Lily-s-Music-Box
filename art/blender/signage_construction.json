@@ -1,7 +1,7 @@
 {
   "evidence_class": "INERT",
   "classification": "ADAPTATION",
-  "asset_sha256": "76656f653b8924d8f4b4e8fbc3100232fe3cf1bb46b150eed16c8e514c7a6fed",
+  "asset_sha256": "ec339df8dd932362a64ddbe96513b202cd80e93c6e0dccb0d6c54145a61d280a",
   "closed_stocks": [
     {
       "name": "M14_000__Timber fascia board",
@@ -121,31 +121,43 @@
     },
     {
       "name": "M14_033__Braided suspension flex",
-      "volume_m3": 1.8339926012853886e-05
+      "volume_m3": 1.1016442770090256e-05
     },
     {
       "name": "M14_033__Strain relief collar",
-      "volume_m3": 2.404727658108605e-06
+      "volume_m3": 2.404728805085238e-06
     },
     {
       "name": "M14_033__Strain relief collar.001",
       "volume_m3": 2.404727658108612e-06
     },
     {
-      "name": "M14_034__Turned lantern end",
-      "volume_m3": 0.001061940238543943
+      "name": "M14_033__Suspension hook link",
+      "volume_m3": 1.1159989226790683e-06
+    },
+    {
+      "name": "M14_034__Lacquered lantern rim",
+      "volume_m3": 0.002491878003600094
+    },
+    {
+      "name": "M14_034__Bail eye",
+      "volume_m3": 6.691837516313303e-07
+    },
+    {
+      "name": "M14_034__Hanging bail ring",
+      "volume_m3": 2.9932267994336096e-06
     },
     {
       "name": "M14_034__Seated lantern socket",
-      "volume_m3": 4.272685989579416e-05
+      "volume_m3": 4.8067998541261184e-05
     },
     {
-      "name": "M14_035__Ribbed finite paper envelope",
-      "volume_m3": 0.000784890586068751
+      "name": "M14_035__Ribbed chochin paper envelope",
+      "volume_m3": 0.000813938729661324
     },
     {
-      "name": "M14_036__Turned lantern end",
-      "volume_m3": 0.001061940238543943
+      "name": "M14_036__Lacquered lantern rim",
+      "volume_m3": 0.0024918780036000928
     },
     {
       "name": "M14_037__Arrow service pan back",
@@ -1098,6 +1110,7 @@
             "size": [],
             "preserve_material": false,
             "materials": [
+              "beacon_lacquer",
               "iron_neutral",
               "porcelain"
             ]
@@ -1117,7 +1130,7 @@
             "size": [],
             "preserve_material": false,
             "materials": [
-              "iron_neutral"
+              "beacon_lacquer"
             ]
           },
           {
@@ -1360,6 +1373,21 @@
         ]
       },
       {
+        "key": "beacon_lacquer",
+        "catalog": "beacon_lacquer",
+        "tile": 0.5,
+        "normal": 0.03,
+        "roughness": 0.2,
+        "metallic": 0.0,
+        "pigment": 0.04,
+        "tint": [
+          0.085,
+          0.075,
+          0.07,
+          1.0
+        ]
+      },
+      {
         "key": "enamel",
         "catalog": "enamel",
         "tile": 1.0,
@@ -1414,9 +1442,9 @@
         "index": 35,
         "roughness": 0.93,
         "color": [
-          0.72,
-          0.14,
-          0.08,
+          1.0,
+          1.0,
+          1.0,
           1.0
         ],
         "emission": []
@@ -1459,17 +1487,17 @@
   },
   "exported_tangents": {
     "asset": "C:\\ov\\neon\\game\\assets\\props\\signage.glb",
-    "primitives": 42,
-    "triangles": 123924,
+    "primitives": 43,
+    "triangles": 132848,
     "minimum_tangent_agreement": 0.9999980433861676,
     "status": "PASS"
   },
   "source_bindings": {
-    "art/data/signage/source_plan.json": "023ba4440ebddb5e3800787406c0feb46fb747ca87486379cfff89cfcebc9d5e",
-    "art/blender/scripts/build_signage.py": "72563831318c98a8086546147b9877f79b3316be1010940ff63d743560d5245f",
-    "art/blender/scripts/signage_geometry.py": "72c932f27dec26a6be5f4328d197c1048ef3cc0cf940e62319e69757e4156b89",
+    "art/data/signage/source_plan.json": "cfeaddaa8a277d326f2a2a85afe42ea07e55229015a6465c35ce85f236bca34d",
+    "art/blender/scripts/build_signage.py": "ea6ce824e2508798763ae5cdd718df09a17e19d3355256c5b1d675fa61db4992",
+    "art/blender/scripts/signage_geometry.py": "2088f92dd64b8b551a62864834a0990659d29dee70c727211e6d81c78dbb2509",
     "art/blender/scripts/render_signage.py": "4cd3a5a780f6e1487484d98b4f11f2e7dffb74bb652215e7f3cef8b6e93ae5e3",
-    "art/blender/scripts/prepare_signage.py": "59f23474eac58e2f5e51d23e445613ff86ab241f1667b93093daf8a7bc7e5ea2",
+    "art/blender/scripts/prepare_signage.py": "69ff004f7798fded654ed18ef4a32e4769d8507eb6aeed2286518babbf2beaea",
     "game/data/runtime_material_sets.json": "38e6b2da5be233a45ed10cfcd7f66888359371196e7eaf4f9d27de989d010e44",
     "art/blender/scripts/check_exported_tangents.py": "eb95ec06c034d8110bee79e0da6735a80bd7e2e21d440f5c73b28a50762ec28a",
     "art/blender/scripts/bodega_services_geometry.py": "e235031c50855fa3ae06bdd7dc0361b7e61f4377f29c2b519412ca7bcc69180c",
@@ -1496,6 +1524,9 @@
     "game/assets/building/textures/T_ai_materials_rubber_aged_albedo.png": "73f80f33303e29a4a9e1cef183804dff7ab2c68c418e9cac1414ceacc6b785ab",
     "game/assets/building/textures/T_ai_materials_rubber_aged_rough.png": "a389bc6f9793483e60603447897cb50925dbb3e2722534a9af6bff43d0bb654c",
     "game/assets/building/textures/T_ai_materials_rubber_aged_normal.png": "1b157a499adb3dcd6ab1820639c091e0723ad3eac84493cf7814bfd0815ad55b",
+    "game/assets/building/textures/T_ai_materials_beacon_lacquer_albedo.png": "e3e7742f615f9b29363cbbfc21ac8bc551924b7890a11e8e73feaf82ef9ffc00",
+    "game/assets/building/textures/T_ai_materials_beacon_lacquer_rough.png": "50b56c701fdefbe89e2c0ae64b844317146688824bfcac0a9b4f11b5e179dfb3",
+    "game/assets/building/textures/T_ai_materials_beacon_lacquer_normal.png": "836b8091f49b56c887eb8c6b8026eeadbdda84858a0e5ddc7c353752c414798b",
     "game/assets/building/textures/T_library_appliances_aged_enamel_worn_enamel_albedo.png": "21bbb79bfb9001595f53d1870fb0649268f768a2695052ceb8b8369d4313dc95",
     "game/assets/building/textures/T_library_appliances_aged_enamel_worn_enamel_rough.png": "4d74144c6ac0907e910e33a8387a294921b4a54481a435a2b8d3db4f1d8e80c0",
     "game/assets/building/textures/T_library_appliances_aged_enamel_normal.png": "9d82da86ae49cfc79d85bf2fe0fb9de5c32011620254712e6d9846fdda6cbf98",
@@ -1505,7 +1536,7 @@
     "game/assets/building/textures/T_library_appliances_galvanized_metal_worn_metal_albedo.png": "e239eaae1e43e714c9a768c7300ef5027f0995f42c673ba2f2b3d142e82b4eaa",
     "game/assets/building/textures/T_library_appliances_galvanized_metal_worn_metal_rough.png": "9c7839b01d4836a072dc4857c0f8dc646d77c834558130e9568273646e0e99fa",
     "game/assets/building/textures/T_library_appliances_galvanized_metal_normal.png": "f354e23c04f3bb9ff4612b875ef4735f8f7b4edca266ebe795a6dc189611a788",
-    "game/scripts/props/harukiya_signage_prop.gd": "4b3b2664da6f9fb76751f47e733653de55b5b33ef97209890dd3c07d22e62d93",
+    "game/scripts/props/harukiya_signage_prop.gd": "c54bada6416ce1b8cc8d99a0e5ded113d32d060a121a7370f61d1267b6e342e1",
     "game/scripts/props/bodega_signage_prop.gd": "f92e8d84d68e1c41b54b57692d5d0f4d7ca6844c4d38f905010a41ccacf6035a",
     "game/scripts/props/neon_sign_prop.gd": "4ecb0a3c6bbb301a83050882ea1a2684f6a1f25fefa158ab9fa3157514892647"
   }
