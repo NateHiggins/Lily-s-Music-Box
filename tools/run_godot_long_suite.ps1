@@ -78,6 +78,7 @@ try {
     $started = Get-Date
     $startedUtc = $started.ToUniversalTime()
     . (Join-Path $PSScriptRoot "hidden_desktop.ps1")
+    $clipsBefore = [Orison.HiddenDesktop]::ReleasedClips
     if ($Windowed -and (Test-OrisonHiddenGodot)) {
         $process = Start-OrisonHiddenGodot -Godot $godot -Arguments $arguments -LogPath $LogPath -ErrorPath "$LogPath.stderr"
     } else {
@@ -97,6 +98,8 @@ try {
         $launchedExit = $exitCode
         $elapsed = [int]((Get-Date) - $started).TotalSeconds
         Write-Output "[LONG RUNNER] scene=$Scene exit=$exitCode elapsed_s=$elapsed ceiling_s=$TimeoutSeconds"
+    $clipsReleased = [Orison.HiddenDesktop]::ReleasedClips - $clipsBefore
+    if ($clipsReleased -gt 0) { Write-Host "[CURSOR] released $clipsReleased cursor clip(s) the hidden Godot set on the owner's screen" }
     }
 }
 catch [System.InvalidOperationException] {

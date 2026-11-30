@@ -154,6 +154,7 @@ try {
     }
     $startedUtc = (Get-Date).ToUniversalTime()
     . (Join-Path $PSScriptRoot "hidden_desktop.ps1")
+    $clipsBefore = [Orison.HiddenDesktop]::ReleasedClips
     if ($Windowed -and (Test-OrisonHiddenGodot) -and -not [string]::IsNullOrWhiteSpace($LogPath)) {
         $process = Start-OrisonHiddenGodot -Godot $start.FilePath -Arguments $start.ArgumentList -LogPath $LogPath -ErrorPath "$LogPath.stderr"
     } else {
@@ -184,6 +185,8 @@ try {
                    " No -LogPath was given, so no partial log survives."
                } else { " Partial log: $LogPath" }))
     }
+    $clipsReleased = [Orison.HiddenDesktop]::ReleasedClips - $clipsBefore
+    if ($clipsReleased -gt 0) { Write-Host "[CURSOR] released $clipsReleased cursor clip(s) the hidden Godot set on the owner's screen" }
     $exitCode = $process.ExitCode
     $launchedExit = $exitCode
     if ($null -eq $exitCode) {

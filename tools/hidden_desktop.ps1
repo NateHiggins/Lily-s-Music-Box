@@ -1,6 +1,10 @@
 # Starts a windowed Godot run on its own Windows desktop, one nobody is looking at.
-# A window there cannot move, clip or capture the owner's cursor, cannot take focus and
-# cannot cover anything, however the game sets its mouse mode. Set
+# A window there cannot move the owner's cursor (SetCursorPos needs the input desktop),
+# cannot take focus and cannot cover anything. It CAN clip her cursor: ClipCursor needs
+# only the shared window station, and Godot clips to its window whenever a test captures
+# or confines the mouse (Lily 2026-11-30: windowed tests stopped her mouse crossing the
+# screen). So while the hidden Godot runs, a watcher releases any clip that lies inside
+# that Godot's own window and leaves every other clip alone. Set
 # ORISON_VISIBLE_GODOT=1 to watch a run on the real desktop instead.
 
 if (-not ("Orison.HiddenDesktop" -as [type])) {
@@ -10,6 +14,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Text;
+using System.Threading;
 using Microsoft.Win32.SafeHandles;
 
 namespace Orison {
@@ -39,6 +44,57 @@ namespace Orison {
         [DllImport("kernel32.dll", SetLastError = true)]
         static extern bool CloseHandle(IntPtr handle);
 
+        [StructLayout(LayoutKind.Sequential)]
+        public struct RECT { public int Left, Top, Right, Bottom; }
+        delegate bool EnumWindowsProc(IntPtr hwnd, IntPtr param);
+        [DllImport("user32.dll")] static extern bool GetClipCursor(out RECT rect);
+        [DllImport("user32.dll")] static extern bool ClipCursor(IntPtr rect);
+        [DllImport("user32.dll")] static extern int GetSystemMetrics(int index);
+        [DllImport("user32.dll")] static extern bool EnumDesktopWindows(IntPtr desktop, EnumWindowsProc callback, IntPtr param);
+        [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr hwnd, out int pid);
+        [DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr hwnd, out RECT rect);
+
+        // Clips released by the watcher in this runner process, for the run receipt.
+        public static int ReleasedClips;
+
+        static bool Inside(RECT inner, RECT outer) {
+            return inner.Left >= outer.Left - 1 && inner.Top >= outer.Top - 1
+                && inner.Right <= outer.Right + 1 && inner.Bottom <= outer.Bottom + 1;
+        }
+
+        // True when the cursor clip lies inside a window the hidden Godot owns. A clip any
+        // other program set (a fullscreen game of hers, say) is never touched.
+        static bool ClippedByGodot(IntPtr desktop, int pid, RECT clip) {
+            bool ours = false;
+            EnumDesktopWindows(desktop, (hwnd, p) => {
+                int owner; GetWindowThreadProcessId(hwnd, out owner);
+                RECT window;
+                if (owner == pid && GetWindowRect(hwnd, out window) && Inside(clip, window)) { ours = true; return false; }
+                return true;
+            }, IntPtr.Zero);
+            return ours;
+        }
+
+        static void WatchCursor(IntPtr desktop, Process process) {
+            var thread = new Thread(() => {
+                int vx = GetSystemMetrics(76), vy = GetSystemMetrics(77);
+                int vr = vx + GetSystemMetrics(78), vb = vy + GetSystemMetrics(79);
+                try {
+                    while (!process.HasExited) {
+                        RECT clip;
+                        if (GetClipCursor(out clip) && (clip.Left > vx || clip.Top > vy || clip.Right < vr || clip.Bottom < vb)
+                                && ClippedByGodot(desktop, process.Id, clip)) {
+                            ClipCursor(IntPtr.Zero);
+                            Interlocked.Increment(ref ReleasedClips);
+                        }
+                        Thread.Sleep(10);
+                    }
+                } catch (InvalidOperationException) { }
+            });
+            thread.IsBackground = true;
+            thread.Start();
+        }
+
         static IntPtr Output(string path) {
             var sa = new SECURITY_ATTRIBUTES { nLength = Marshal.SizeOf(typeof(SECURITY_ATTRIBUTES)), bInheritHandle = true };
             var handle = CreateFileW(path, GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE, ref sa, CREATE_ALWAYS, 0, IntPtr.Zero);
@@ -49,7 +105,8 @@ namespace Orison {
         // The desktop handle stays open for the life of the calling runner on purpose.
         public static Process Start(string desktop, string app, string commandLine, string cwd, string stdoutPath, string stderrPath) {
             var name = desktop;
-            if (CreateDesktopW(name, IntPtr.Zero, IntPtr.Zero, 0, GENERIC_ALL, IntPtr.Zero) == IntPtr.Zero)
+            var desktopHandle = CreateDesktopW(name, IntPtr.Zero, IntPtr.Zero, 0, GENERIC_ALL, IntPtr.Zero);
+            if (desktopHandle == IntPtr.Zero)
                 throw new InvalidOperationException("CreateDesktop failed: " + Marshal.GetLastWin32Error());
             var stdout = Output(stdoutPath);
             var stderr = Output(stderrPath);
@@ -65,6 +122,7 @@ namespace Orison {
             CloseHandle(pi.hProcess);
             CloseHandle(stdout);
             CloseHandle(stderr);
+            WatchCursor(desktopHandle, process);
             return process;
         }
     }
