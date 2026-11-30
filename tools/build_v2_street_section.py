@@ -122,8 +122,7 @@ def build():
     far_curb = json.loads(json.dumps(boxes['street_curb']))
     far_curb.update(id='passage_street_curb', position_m=[0.25,-0.02,south+curb_width/2])
     street['boxes'] = [b for b in street['boxes'] if not b['id'].startswith('passage_pavement_slab') and b['id'] != 'passage_street_curb']+[far_walk,far_curb]
-    from relocate_v2_subway_pavement import open_stair
-    open_stair(street)
+    # The far walk is one slab: the V1 subway exit and its stair opening were removed (owner, 2026-11-30).
     GEOMETRY.write_text(readable(data)+'\n', encoding='utf-8')
     regions = json.loads(REGIONS.read_text())
     template = next(t for t in regions['surface_templates'] if t['id'] == 'TEMPLATE_STREET_SEGMENT_V1')

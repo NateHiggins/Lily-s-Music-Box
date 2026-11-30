@@ -57,7 +57,7 @@ ground,names=tree(ground_objects);road,_=tree([o for o in near if o.name.endswit
 curb_tree,curb_names=tree([o for o in near if o.name.endswith('__curb')])
 provider_samples=0
 for row in paving['contacts']:
-    if not str(row['owner']).startswith('passage_pavement_slab_'):continue
+    if str(row['owner'])!='passage_pavement_slab':continue
     p=row['point'];at=Vector((p[0],-p[2]-float(frame['source_threshold_z']),p[1]))
     hit,n,index,d=ground.ray_cast(at+Vector((0,0,.03)),Vector((0,0,-1)),.06)
     check(hit is not None and abs(hit.z-at.z)<.00003 and n.z>.99 and names[index]==row['owner'],'retained native pavement owns its original bearing sample',id=row['id'],point=list(at),actual_owner=names[index] if hit is not None else None)

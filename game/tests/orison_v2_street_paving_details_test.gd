@@ -5,7 +5,7 @@ class StreetWalker extends "res://tests/orison_v2_street_crossing_test.gd":
 
 func _init() -> void:
 	contract_key="street_paving_details"
-	contract_scope="Twenty installed native street detail groups, exact source records, metre UV/tangent checks, original collision owners and 224 current surface bearings; supported player-height captures; actual grab/motion/release entrance operation, player-input street crossing and return; shared-world owner retirement. No save reconstruction or drainage/weather capacity."
+	contract_scope="Seventeen installed native street detail groups, exact source records, metre UV/tangent checks, original collision owners and 224 current surface bearings; supported player-height captures; actual grab/motion/release entrance operation, player-input street crossing and return; shared-world owner retirement. No save reconstruction or drainage/weather capacity."
 
 func _retained_box(mesh: Mesh,size: Vector3) -> bool:
 	# Authored-UV conversion changes BoxMesh to ArrayMesh. Verify the actual
@@ -31,7 +31,7 @@ func validate_in_world(world: OrisonV2RuntimeRoot) -> Dictionary:
 		if path.begins_with("game/"):
 			check(FileAccess.get_file_as_string(path.replace("game/","res://")).replace("\r\n","\n").sha256_text()==fixture.source_bindings[path],"original source dependency bound: "+path)
 	var originals: Dictionary=model.get_meta("original_draws")
-	check(originals.size()==20 and model.find_children("*","CollisionObject3D",true,false).is_empty(),"twenty visual groups add no replacement physics owners")
+	check(originals.size()==17 and model.find_children("*","CollisionObject3D",true,false).is_empty(),"seventeen visual groups add no replacement physics owners")
 	var shapes := {}
 	for shape: CollisionShape3D in street.find_children("*","CollisionShape3D",true,false):
 		var identity:=str(shape.get_meta("authored_record_id",""))
@@ -66,7 +66,7 @@ func validate_in_world(world: OrisonV2RuntimeRoot) -> Dictionary:
 			var low:=1.;var high:=0.
 			for color in colors:low=minf(low,color.a);high=maxf(high,color.a)
 			check(low<.001 and high>.99 and mat.vertex_color_use_as_albedo and mat.transparency==BaseMaterial3D.TRANSPARENCY_ALPHA,"finite damp film retains soft vertex edge fade")
-	check(parts==20 and triangles==int(fixture.triangles) and alpha_parts==3,"all native stock and wet variants installed")
+	check(parts==17 and triangles==int(fixture.triangles) and alpha_parts==3,"all native stock and wet variants installed")
 	var support_samples:=0
 	await get_tree().physics_frame
 	for row: Dictionary in fixture.contacts:
