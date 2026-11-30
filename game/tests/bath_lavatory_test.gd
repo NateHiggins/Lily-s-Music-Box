@@ -1,6 +1,7 @@
 extends Node
 ## Live V2 fixture: imported pivots, actual control rays and retained water verbs.
 const Runtime := preload("res://scenes/building/orison_v2_runtime.tscn")
+const ClawfootBath := preload("res://scripts/props/clawfoot_bath_prop.gd")
 var checks := 0
 var failures: Array[String] = []
 var service_contacts: Array[Dictionary] = []
@@ -587,10 +588,19 @@ func run() -> void:
 		if tap.fixture == "shower" and tap.unit == "4B": shower = tap
 	check(shower != null, "player shower exists")
 	if shower != null:
-		check(shower.find_child("ShowerCasting", true, false) != null, "Blender shower casting installed")
+		# 4B's shower has been the native clawfoot bath since 5440f11cc: one
+		# skinned cloth that travels its rail, owned by clawfoot_curtain_motion.
+		# The stall checks (casting, enamel rim, two curtain meshes) stay for a stall;
+		# the curtain's real hand gesture is ClawfootBathHandBench's.
+		var clawfoot: bool = shower.get_script() == ClawfootBath
+		if clawfoot:
+			check(shower.model != null and shower._curtain_closed != null and shower._curtain_hand != null,
+					"native clawfoot vessel installed with its curtain owner")
+		else:
+			check(shower.find_child("ShowerCasting", true, false) != null, "Blender shower casting installed")
 		var rim := shower.find_child("ShowerCasting_enamel",true,false) as MeshInstance3D
-		check(rim != null,"imported receptor enamel available for clearance measurement")
-		if rim != null:
+		if not clawfoot: check(rim != null,"imported receptor enamel available for clearance measurement")
+		if rim != null and not clawfoot:
 			var rim_bounds := _mesh_bounds(shower,rim)
 			for curtain: Node3D in [shower._curtain_closed,shower._curtain_gathered]:
 				var lowest := INF
@@ -608,11 +618,18 @@ func run() -> void:
 		shower.set_curtain_open(false)
 		await get_tree().create_timer(.2).timeout
 		await capture("shower_drawn")
+		if clawfoot:
+			check(not shower.is_curtain_open() and is_zero_approx(shower._curtain_hand.travel),
+					"clawfoot curtain draws through its existing owner")
 		shower.set_curtain_open(true)
-		check(shower._curtain_gathered.visible and not shower._curtain_closed.visible, "Blender curtain opens through existing owner")
-		var curtain_shape := shower._curtain_area.get_node("CollisionShape3D") as CollisionShape3D
-		check(curtain_shape.position.distance_to(Vector3(.34,1.18,.23)) < .001,
-				"curtain interaction follows its gathered mesh")
+		if clawfoot:
+			check(shower.is_curtain_open() and is_equal_approx(shower._curtain_hand.travel, ClawfootBath.CurtainMotion.TRAVEL),
+					"clawfoot curtain gathers to its full rail travel through its existing owner")
+		else:
+			check(shower._curtain_gathered.visible and not shower._curtain_closed.visible, "Blender curtain opens through existing owner")
+			var curtain_shape := shower._curtain_area.get_node("CollisionShape3D") as CollisionShape3D
+			check(curtain_shape.position.distance_to(Vector3(.34,1.18,.23)) < .001,
+					"curtain interaction follows its gathered mesh")
 		await capture("shower_open")
 		var hem_light := OmniLight3D.new()
 		world.add_child(hem_light)
@@ -664,13 +681,29 @@ func run() -> void:
 		var query := PhysicsRayQueryParameters3D.create(camera.global_position,wc._lever.global_position)
 		query.exclude = [world.player.get_rid()]
 		var hit := world.get_world_3d().direct_space_state.intersect_ray(query)
-		check(hit.get("collider") == wc, "physical approach reaches toilet flush owner")
-		wc.interact(world.player)
-		wc._flush_tween.pause()
-		wc._flush_tween.custom_step(.08)
-		check(wc._refilling and absf(wc._lever.rotation.z) > .3, "Blender lever actuates production flush")
-		wc._flush_tween.play()
-		await get_tree().create_timer(2.6).timeout
+		# V2's closet keeps its hand-moved parts as their own bodies under it
+		# (0e1184f8e); from this stance the raised lid stands before the handle.
+		var reached := hit.get("collider") as Node
+		check(reached != null and (reached == wc or wc.is_ancestor_of(reached)), "physical approach reaches toilet flush owner")
+		if wc.has_method("manipulation_target"):
+			# V2's closet is worked by hand since 0e1184f8e; interact() only reports.
+			# Drive the handle through the same target the player's grab uses.
+			var handle: Dictionary = wc._target("CisternHandle")
+			check(handle.begin.call(), "cistern handle takes the hand")
+			handle.write.call(deg_to_rad(-34.0))
+			check(wc._refilling and wc._flush_stroke_completed and absf(wc._lever.rotation.z) > .3,
+					"Blender lever actuates production flush")
+			handle.end.call()
+			for wait in 24:
+				if not wc._refilling and absf(wc._lever.rotation.z) < .01: break
+				await get_tree().create_timer(.5).timeout
+		else:
+			wc.interact(world.player)
+			wc._flush_tween.pause()
+			wc._flush_tween.custom_step(.08)
+			check(wc._refilling and absf(wc._lever.rotation.z) > .3, "Blender lever actuates production flush")
+			wc._flush_tween.play()
+			await get_tree().create_timer(2.6).timeout
 		check(not wc._refilling and absf(wc._lever.rotation.z) < .01, "existing refill completes and returns handle")
 		var paper := wc.find_child("4B_toilet_roll", true, false)
 		check(paper != null, "paper holder remains attached to its toilet support")
