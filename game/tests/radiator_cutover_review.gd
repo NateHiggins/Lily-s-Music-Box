@@ -238,6 +238,18 @@ func _drag_to(player: Node3D, goal: float) -> void:
 		var before: float=grip.read.call()
 		var remaining := goal-before
 		if absf(remaining)<.000001: return
+		var dial_pixels := float(grip.get("gesture_travel_px",0.))
+		if dial_pixels>0.:
+			# A dial grip (owner ruling 2026-11-27, DialGrip) reads horizontal
+			# travel alone: its full range over gesture_travel_px, right raising.
+			# Move the actual mouse that way, in hand-sized steps.
+			var span := float(grip.maximum)-float(grip.minimum)
+			var direction: Vector2=grip.get("gesture_screen_axis",Vector2.RIGHT)
+			var dial := InputEventMouseMotion.new()
+			dial.relative=direction.normalized()*clampf(remaining*dial_pixels/span,-12.,12.)/float(grip.get("motion_scale",1.0))
+			player._unhandled_input(dial)
+			if is_equal_approx(float(grip.read.call()),before): return
+			continue
 		var frame: Node3D=grip.frame
 		var part: Node3D=grip.part
 		var local_axis: Vector3=grip.axis.call() if grip.axis is Callable else grip.axis
