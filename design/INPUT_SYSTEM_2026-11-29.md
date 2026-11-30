@@ -424,7 +424,7 @@ events through `Input.parse_input_event`, not direct calls (the interaction test
 | M2 (built, section 14) | `InputContext` layers; panels push and pop. The three hand-written retire-press fixes (C6) go. F and H only with the developer switch. | `game_boot.gd`, the panels in 2.5, `companion_session.gd`, `pause_services.gd` |
 | M3 (built, section 16) | Controller close-look cursor and the grab additions from 7.1. | `player_controller.gd`, `constrained_grab.gd` |
 | M4 (built, section 17) | Panel keys: Escape checks to `ui_cancel`; case turn, dialogue choices, songbook, bookshelf, darts, phone and arcade to named actions with pad defaults. | the files in 3.4 |
-| M5 | Teletype controller typing: the teletype's keys as a picker (ruling **input_pad_typing_20261129**). | `companion_session.gd`, `companion_mechanism.gd` |
+| M5 (built, section 19) | Teletype controller typing: the teletype's keys as a picker (ruling **input_pad_typing_20261129**). | `companion_session.gd`, `companion_mechanism.gd` |
 | M6 | Field-slip tutorials and prompt slips with controller glyphs; CONTROLS in the pause sheet. | tutorials, `pause_services.gd` |
 
 After M1 and M4 the registry's `remappable` flags flip for the migrated rows, and the menu stops
@@ -694,3 +694,36 @@ Section 5's controller additions outside the panels (registry revision 7):
     view on the stick while reading, and the view again with the paper down;
   - RT, RT and B on the plate camera, with its effects stubbed;
   - D-pad left opening the case, standing aside under the raised paper, while Tab still opens it.
+
+## 19. Migration step M5 as built
+
+A controller types on the companion teletype's own keys (ruling **input_pad_typing_20261129**,
+section 7.2), with the `LineEdit` still the text authority:
+
+- **The picker.**
+  - The D-pad or left stick moves a mark across the 43 physical keys. It moves to the nearest key in
+    that direction on the real key plate, preferring keys straight along it, and stops at the edge.
+  - The marked key's legend is lit amber.
+  - The first press marks the home key G.
+- **Striking.** A strikes the marked key: a letter types in lower case, a digit or mark as itself,
+  and the plate's SPACE, BACKSPACE and ENTER keys space, erase and send.
+  - X erases, Y spaces and RT sends.
+  - B, or the keyboard's Escape, stops typing.
+  - Each stroke goes through the same draft and key pulse as a typed key, so the rig's key
+    goes down.
+- **New rows** (typing layer, controller only; revision 8):
+  - `type_pick_left`, `type_pick_right`, `type_pick_up` and `type_pick_down`: the D-pad and the left
+    stick;
+  - `type_strike`, `type_erase`, `type_space` and `type_send`.
+
+  The keyboard types its letters directly, as before.
+- **`companion_cancel`** gains its keyboard Escape and loses `fixed`. No row is fixed now. While
+  typing, controller A no longer sends the line: it strikes, and RT sends.
+- **Pins.** `companion_mechanism.gd` and `companion_session.gd` are re-sealed in the bass rig
+  fixture.
+- **Test.** `InputBindingsTest` gains the contract `m5_pad_typing`:
+  - the production mechanism's key walk over the real key plate data (G to H, F, T and B; Q at the
+    edge; 5 down to the space bar), and the lit legend;
+  - real pad events through the production `CompanionSession` input against a stand-in rig carrier:
+    the first A marks G, then D-pad and stick moves, A strikes, Y spaces, X erases and RT sends.
+  - It does not drive the real carrier's opening keyboard; the companion benches cover that.
