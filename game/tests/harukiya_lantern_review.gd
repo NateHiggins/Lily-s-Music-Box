@@ -73,9 +73,7 @@ func _run() -> void:
 	FileAccess.open(out.path_join("lantern_review.json"), FileAccess.WRITE).store_string(JSON.stringify({"evidence_class": "INERT", "checks": checks, "failures": failures, "shots": manifest}, "\t"))
 	_finish(world)
 
-## A real standing point in front of the sign, found by dropping a ray. In
-## front of the bar it lands on the stair structure's top, about 2.6 m up;
-## from the pavement that structure hides the lantern.
+## A real pavement point in front of the sign, found by dropping a ray.
 func _station(world: OrisonV2RuntimeRoot, bar: Node3D, offset: Vector2) -> Vector3:
 	for dx in [0.0, 0.5, -0.5, 1.0, -1.0]:
 		var top := bar.to_global(Vector3(offset.x + dx, 1.5, offset.y))
