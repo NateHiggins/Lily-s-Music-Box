@@ -13,6 +13,7 @@ const SCOPE := "Scripted input through the real title, keyboard, hand and walkin
 const PHYSICS_STEPS := 8
 const SOURCES: Array[String] = [
 	"res://tests/golden/golden_common.gd", "res://tests/golden/golden_opening.gd",
+	"res://tests/golden/golden_opening_launch.gd",
 	"res://tests/golden/golden_resume.gd", "res://tests/golden/route_first_clue.gd",
 	"res://tests/golden/route_second_clue.gd", "res://tests/golden/route_lead.gd",
 	"res://tests/golden/route_stairs.gd", "res://tests/orison_v2_vertical_route_test.gd",

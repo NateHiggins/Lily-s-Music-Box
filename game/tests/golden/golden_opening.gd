@@ -2,8 +2,8 @@ extends Node
 ## Golden stage 1, after S01: the same fresh-title world carries on through the
 ## first lead (tea, pinned, dated and placed), the second clue and the first
 ## deduction, then keeps the native save for the next stage's Continue.
-## TitleContinueActualLaunchTest calls run() when TITLE_ACTUAL_AFTER_S01 names
-## this script; GoldenOpening.tscn sets that up.
+## GoldenOpening.tscn's observer (golden_opening_launch.gd) calls run() after
+## the original S01 play, before the observer closes the world.
 const Common := preload("res://tests/golden/golden_common.gd")
 const FIRST_CLUE := "res://tests/golden/route_first_clue.gd"
 const DEDUCTION := "res://tests/golden/stage_deduction.gd"
