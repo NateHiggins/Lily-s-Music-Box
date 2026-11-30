@@ -81,6 +81,8 @@ func affected_state() -> Dictionary:
 
 
 func _process(delta: float) -> void:
+	if _worn.is_empty() and _settled_idle():
+		return
 	super._process(delta)
 	if _material == null:
 		return

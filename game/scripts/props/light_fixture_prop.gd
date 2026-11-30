@@ -72,7 +72,10 @@ var range_clamp := 0.0
 var energy_scale := 1.0
 ## Visible shade luminance can differ from the light pool. Native fitted stock
 ## sets this locally; circuit, flicker and surge continue to own its envelope.
-var envelope_gain := 1.0
+var envelope_gain := 1.0:
+	set(value):
+		envelope_gain = value
+		_wake()
 ## Minimum direct contribution when outside the nearby full-light budget.
 ## Navigation fixtures receive a higher authored value from the light map.
 var standby_scale := 0.0
@@ -85,6 +88,37 @@ var _state_gain := 1.0
 
 func set_state_gain(gain: float) -> void:
 	_state_gain = clampf(gain, 0.0, 1.0)
+	_wake()
+
+
+## A dark fixture (no budget, no surge, every output settled at zero) has
+## nothing to animate, so it stops processing until something it reads
+## changes (30 fps order w836d04dd9eb9, 2026-11-30: the 233 fixtures cost
+## 0.56 ms a frame at the third-floor crossing, most of them dark on other
+## storeys). Chandeliers keep swinging when dark. Subclasses keep their own
+## _process and never sleep here.
+const _SELF_PATH := "res://scripts/props/light_fixture_prop.gd"
+const _DARK := 0.0005
+var _may_sleep := -1
+
+
+func _wake() -> void:
+	if is_inside_tree() and not is_processing():
+		set_process(true)
+
+
+func _settled_dark() -> bool:
+	if _may_sleep < 0:
+		_may_sleep = 1 if get_script() != null and get_script().resource_path == _SELF_PATH and prop_type != "chandelier" else 0
+	if _may_sleep == 0 or _target_scale > 0.0 or _surge > 0.0:
+		return false
+	if light.light_energy > _DARK or (_entry_spot != null and _entry_spot.light_energy > _DARK) 			or (bounce != null and bounce.light_energy > _DARK) 			or (_bulb_mat != null and _bulb_mat.emission_energy_multiplier > _DARK):
+		return false
+	light.light_energy = 0.0
+	if _entry_spot != null: _entry_spot.light_energy = 0.0
+	if bounce != null: bounce.light_energy = 0.0
+	if _bulb_mat != null: _bulb_mat.emission_energy_multiplier = 0.0
+	return true
 
 
 func _build_visual() -> void:
@@ -552,6 +586,8 @@ func is_locally_enabled() -> bool:
 func set_budget(scale: float, with_bounce: bool, with_shadow: bool) -> void:
 	if not powered:
 		scale = 0.0
+	if scale != _target_scale:
+		_wake()
 	_target_scale = scale
 	_bounce_on = with_bounce
 	if light:
@@ -568,6 +604,7 @@ func set_budget(scale: float, with_bounce: bool, with_shadow: bool) -> void:
 
 func set_intermittent_exterior_fault(enabled: bool) -> void:
 	_intermittent_exterior_fault = enabled
+	_wake()
 	if enabled:
 		_flicker_depth = 0.18
 		_flicker_speed = 1.0
@@ -585,11 +622,13 @@ func set_weathered_exterior(enabled: bool) -> void:
 ## carries the warmest and strongest pool in the composition.
 func set_exterior_composition_gain(gain: float) -> void:
 	_base_energy *= clampf(gain, 0.1, 2.0)
+	_wake()
 
 
 func set_entry_emphasis(gain: float) -> void:
 	_entry_emphasis = clampf(gain, 0.5, 2.5)
 	_base_energy *= _entry_emphasis
+	_wake()
 	if _entry_spot:
 		_entry_spot.spot_range = 6.6
 		_entry_spot.spot_angle = 41.0
@@ -598,6 +637,9 @@ func set_entry_emphasis(gain: float) -> void:
 
 func _process(delta: float) -> void:
 	if light == null:
+		return
+	if _settled_dark():
+		set_process(false)
 		return
 	var t := Time.get_ticks_msec() * 0.001 + _flicker_phase
 	var drift := sin(t * _flicker_speed) * _flicker_depth
@@ -653,6 +695,7 @@ func _process(delta: float) -> void:
 
 func _perform_synced_event(_index: int, accent: float, _pitch: float) -> void:
 	_surge = maxf(_surge, accent * 0.9)
+	_wake()
 
 
 ## A tube running between two points, correctly oriented.
