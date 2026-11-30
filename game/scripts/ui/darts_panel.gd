@@ -144,10 +144,11 @@ func _refresh() -> void:
 			var want := str(trivia.card.get("a", ""))
 			var kind := str(trivia.card.get("kind", "plain"))
 			var b := trivia.bonus_for(kind)
-			_status.text = ("%s.  %s%s   ·   " + InputContext.say(&"panel_confirm") + " for the next one") % [
+			var next_key := InputContext.say(&"panel_confirm")
+			_status.text = "%s.  %s%s   ·   %s for the next one" % [
 					want.to_upper(), str(trivia.card.get("why", "")),
 					"   (+%d, %s)" % [b, str(trivia.kinds.get(kind, {})
-							.get("blurb", ""))] if b > 0 else ""]
+							.get("blurb", ""))] if b > 0 else "", next_key]
 		Step.THROWN:
 			_status.text = "%s is throwing..." % _npc_name()
 		_:
