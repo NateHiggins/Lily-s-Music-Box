@@ -1788,7 +1788,11 @@ func _step_path_blocked(probe: Vector3,step_height:float=.30) -> bool:
 	_step_cap.collision_mask=collision_mask
 	var blocked:=_step_cap.test_move(global_transform*Transform3D(Basis.IDENTITY,centre),probe)
 	_step_cap.collision_mask=0
-	return blocked
+	# The sphere is the cheap answer for the common clear case only. On a
+	# cambered road beside the kerb it reports a face the standing capsule does
+	# not meet, and the lift then pops the body 300mm over open asphalt. A
+	# positive is rare, so confirm it with the capsule query it stands in for.
+	return blocked and test_move(global_transform,probe)
 
 func _try_step_up(delta: float) -> void:
 	if _profile_disable_step_up:return
