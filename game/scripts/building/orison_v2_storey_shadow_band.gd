@@ -62,8 +62,13 @@ func setup(owner_root: Node3D, owner_blockout: Node3D, owner_player: Node3D, lay
 	# The band test reads world Y directly; a tilted building would need more.
 	if blockout.global_basis.y.normalized().dot(Vector3.UP) < 0.9999:
 		return false
+	var top_level := ""
+	var top_y := -INF
 	for level: Dictionary in layout.get("levels", []):
 		levels.append(float(level.get("y", 0.0)))
+		if float(level.get("y", 0.0)) > top_y:
+			top_y = float(level.get("y", 0.0))
+			top_level = str(level.get("id", ""))
 	levels.sort()
 	clear_height = float(layout.get("dimensions", {}).get("clear_height", 3.0))
 	floor_to_floor = float(layout.get("dimensions", {}).get("floor_to_floor", 3.2))
@@ -72,8 +77,8 @@ func setup(owner_root: Node3D, owner_blockout: Node3D, owner_player: Node3D, lay
 		return false
 	for space: Dictionary in layout.get("spaces", []):
 		var rect: Array = space.get("rect", [])
-		# The roof decks have no ceiling either, and cover the whole footprint.
-		if bool(space.get("no_ceiling", false)) and rect.size() == 4 and str(space.get("level", "")) != "ROOF":
+		# The top level's decks have no ceiling either, and cover the whole footprint.
+		if bool(space.get("no_ceiling", false)) and rect.size() == 4 and str(space.get("level", "")) != top_level:
 			open_cores.append(Rect2(Vector2(float(rect[0]), float(rect[1])), Vector2(float(rect[2]) - float(rect[0]), float(rect[3]) - float(rect[1]))).grow(STAIR_REACH_M))
 	footprint = Rect2(Vector2(float(bounds[0]), float(bounds[1])), Vector2(float(bounds[2]) - float(bounds[0]), float(bounds[3]) - float(bounds[1]))).grow(-FOOTPRINT_INSET_M)
 	get_tree().node_added.connect(_on_node_added)
