@@ -98,7 +98,7 @@ const PHONE_SCALE := 1.0
 ## Gold tube for the pictures, so the rose name keeps the strongest read.
 const ICON_TINT := Color(1.0, 0.74, 0.36)
 const ICON_TUBE_R := 0.017
-const Emblem := preload("res://scripts/props/harukiya_neon_emblem.gd")
+const TubeSweep := preload("res://scripts/props/harukiya_neon_emblem.gd")
 
 ## A sign is a sign, not a streetlamp. It throws a coloured wash onto its
 ## own masonry and a little onto the pavement below, and that is all — the
@@ -249,6 +249,16 @@ func _build_blade(n: int) -> void:
 	_icon_mat.emission_enabled = true
 	_icon_mat.emission = ICON_TINT
 	_icon_mat.emission_energy_multiplier = TUBE_EMISSION
+	# Gold glass on the registered milk-glass maps, sampled on the swept
+	# tube's own metre UVs (RUL-012), so no legacy palette fallback is needed.
+	var glass := MatLib.get_mat("milk_glass")
+	_icon_mat.albedo_texture = glass.albedo_texture
+	_icon_mat.roughness_texture = glass.roughness_texture
+	_icon_mat.normal_enabled = true
+	_icon_mat.normal_texture = glass.normal_texture
+	_icon_mat.uv1_triplanar = false
+	_icon_mat.uv1_scale = Vector3.ONE / float(MatLib.SETS.milk_glass[3])
+	_icon_mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 
 	# cabinet body, and the rolled edge that closes it all the way round
 	_box(Vector3(BLADE_HALF_T * 2.0, half_y * 2.0, z1 - z0),
@@ -373,7 +383,7 @@ func _telephone_paths() -> Array:
 ## glass supports along it and an electrode boot at each end.
 func _icon_tube(holder: Node3D, path: PackedVector2Array) -> void:
 	var tube := MeshInstance3D.new()
-	tube.mesh = Emblem.tube_mesh([path], 1.0, ICON_TUBE_R, TUBE_STANDOFF)
+	tube.mesh = TubeSweep.tube_mesh([path], 1.0, ICON_TUBE_R, TUBE_STANDOFF)
 	tube.material_override = _icon_mat
 	tube.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	holder.add_child(tube)

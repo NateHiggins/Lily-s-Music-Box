@@ -104,8 +104,6 @@ const PALETTES := {
 		[Color(.52,.09,.07),"indicator_enamel"]],
 	"orison_v2_lift_mirror": [[Color(.74,.75,.72),"mirror_aged"]],
 	"neon_sign_prop": [
-		# Gold tube for the blade's moon, star and telephone (2026-11-30).
-		[Color(1.0,.74,.36),"milk_glass"],
 		[Color(.30,.31,.30),"iron_neutral"],[Color(.74,.72,.66),"porcelain_fixture"],
 		[Color(1.,.32,.44),"milk_glass"],[Color(1.,.86,.52),"milk_glass"],
 		[Color(.42,.36,.20),"brass_dull"],[Color(.14,.14,.15),"iron_blackened"],
