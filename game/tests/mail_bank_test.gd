@@ -32,8 +32,12 @@ func _ready() -> void:
 			"closed bank stays within sixteen visible meshes (%d)" %
 			int(geometry.mesh_count))
 
-	_check(bank.pending().size() == 2, "day one: two always-deliveries wait")
-	_check("2 waiting" in bank.interact_prompt(),
+	# Day one: the welcome note, the hum notice and, since 2026-11-22, the dated
+	# Plate 12 photograph (o1_plate12_print) are always-deliveries.
+	var day_one: Array = bank.pending().map(func(item): return str(item.id))
+	_check(day_one == ["welcome_note", "notice_hum", "o1_plate12_print"],
+			"day one: three always-deliveries wait %s" % [day_one])
+	_check("3 waiting" in bank.interact_prompt(),
 			"the closed door counts its mail")
 	bank.interact(null)
 	_check(bank.door_open, "interacting opens the 4B door")
@@ -42,8 +46,9 @@ func _ready() -> void:
 			"4B leaf reaches its physical open stop")
 	bank._panel.choose(0)  # take the welcome note
 	bank._panel.choose(0)  # take the hum notice, offered immediately after
-	_check(bank.pending().is_empty(), "both letters taken")
-	_check(RealityState.data.get("mail_taken", []).size() == 2,
+	bank._panel.choose(0)  # take the Plate 12 print
+	_check(bank.pending().is_empty(), "all three letters taken")
+	_check(RealityState.data.get("mail_taken", []).size() == 3,
 			"taken ids are recorded against the campaign")
 	_check(not bank.door_open, "the door closes itself after the last item")
 
@@ -74,18 +79,20 @@ func _ready() -> void:
 	_check(RealityState.data.get("upgrades", []) == ["contact_mic"],
 			"a keepsake parcel grants nothing mechanical")
 
-	# The night's epilogue posts to 4B after its finale (ending_4b_mail_20261130),
-	# in the epilogue's own words.
+	# The finished night's epilogue posts to 4B after its finale, in its own words
+	# (ending_4b_mail_20261130). The left night posts nothing: box 4B stays empty,
+	# as its epilogue says (ending_left_4b_box_20261130).
 	_check(MailBankProp.TEMPORAL_KEY == load("res://scripts/game/temporal_loop.gd").KEY,
 			"the bank reads the temporal loop's own ledger")
 	var anchors: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/temporal/anchors.json"))
 	var epilogues: Dictionary = anchors.arc.last_night.epilogues
-	for ending: String in ["finished", "left"]:
-		var row: Dictionary = {}
-		for item: Dictionary in bank.deliveries:
-			if str(item.id) == "epilogue_" + ending: row = item
-		_check(not row.is_empty() and str(row.title) + " " + str(row.body) == str(epilogues[ending]),
-				"the %s epilogue's mail is its printed text, word for word" % ending)
+	var row: Dictionary = {}
+	for item: Dictionary in bank.deliveries:
+		if str(item.id) == "epilogue_finished": row = item
+	_check(not row.is_empty() and str(row.title) + " " + str(row.body) == str(epilogues.finished),
+			"the finished epilogue's mail is its printed text, word for word")
+	_check(bank.deliveries.all(func(item): return str(item.get("when", {}).get("ending", "")) != "left"),
+			"the left night has no letter in the catalogue")
 	var taken_before: Array = RealityState.data.get("mail_taken", []).duplicate()
 	RealityState.data["temporal"] = {"arc": {"ending": "finished", "finale": "due"}}
 	_check(bank.pending().all(func(item): return not str(item.id).begins_with("epilogue_")),
@@ -96,12 +103,12 @@ func _ready() -> void:
 			"after the finale, box 4B holds the finished night's epilogue, and only it")
 	RealityState.data.temporal.arc.ending = "left"
 	posted = bank.pending().filter(func(item): return str(item.id).begins_with("epilogue_"))
-	_check(posted.size() == 1 and str(posted[0].id) == "epilogue_left",
-			"the other ending posts its own epilogue")
+	_check(posted.is_empty(), "after the left night's finale, box 4B stays empty")
+	RealityState.data.temporal.arc.ending = "finished"
 	while not bank.pending().is_empty():
 		if not bank.door_open: bank.interact(null)
 		bank._panel.choose(0)
-	_check("epilogue_left" in RealityState.data.get("mail_taken", []),
+	_check("epilogue_finished" in RealityState.data.get("mail_taken", []),
 			"the epilogue can be taken from the box like any letter")
 	RealityState.data.erase("temporal")
 	RealityState.data["mail_taken"] = taken_before
