@@ -20,7 +20,7 @@ extends RefCounted
 ## Closing a panel is the engine's `ui_cancel` (Escape, controller B) and
 ## moving in a panel's list is `ui_up/down/left/right`; neither is a row.
 
-const REVISION := 7
+const REVISION := 8
 
 const KBM := "kbm"
 const PAD := "pad"
@@ -217,7 +217,26 @@ const ACTIONS := [
 		"kbm": ["key:E"], "pad": ["pad:y"], "panels": ["arcade"]},
 	# The companion's editor owns every letter key; only leaving is an action.
 	{"id": "companion_cancel", "label": "Stop typing", "layer": "typing",
-		"kbm": [], "pad": ["pad:b"], "fixed": ["kbm"]},
+		"kbm": ["key:Escape"], "pad": ["pad:b"]},
+	# A controller types on the teletype's own keys (ruling input_pad_typing_20261129,
+	# step M5): the D-pad or left stick moves along them, A strikes the one marked,
+	# X erases, Y spaces and RT sends. The keyboard types its letters directly.
+	{"id": "type_pick_left", "label": "Typing: key to the left", "layer": "typing",
+		"kbm": [], "pad": ["pad:dpad_left", "pad_axis:left_x-"]},
+	{"id": "type_pick_right", "label": "Typing: key to the right", "layer": "typing",
+		"kbm": [], "pad": ["pad:dpad_right", "pad_axis:left_x+"]},
+	{"id": "type_pick_up", "label": "Typing: key above", "layer": "typing",
+		"kbm": [], "pad": ["pad:dpad_up", "pad_axis:left_y-"]},
+	{"id": "type_pick_down", "label": "Typing: key below", "layer": "typing",
+		"kbm": [], "pad": ["pad:dpad_down", "pad_axis:left_y+"]},
+	{"id": "type_strike", "label": "Typing: strike the marked key", "layer": "typing",
+		"kbm": [], "pad": ["pad:a"]},
+	{"id": "type_erase", "label": "Typing: erase", "layer": "typing",
+		"kbm": [], "pad": ["pad:x"]},
+	{"id": "type_space", "label": "Typing: space", "layer": "typing",
+		"kbm": [], "pad": ["pad:y"]},
+	{"id": "type_send", "label": "Typing: send", "layer": "typing",
+		"kbm": [], "pad": ["pad_axis:trigger_right+"]},
 	# Developer keys. Gated by launch mode or environment; never in the menu.
 	{"id": "debug_panel", "label": "Debug panel", "layer": "dev",
 		"kbm": ["key:F1"], "pad": [], "dev": true},

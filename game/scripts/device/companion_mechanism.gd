@@ -47,6 +47,13 @@ var _depressions: Array[float] = []
 var _key_draws: Array[GeometryInstance3D] = []
 var _key_instances: Array[int] = []
 var _key_labels: Array[Label3D] = []
+## Where each key sits on the keyboard plate (x right, y up), from the native
+## sockets; the controller's picker walks these (step M5).
+var _key_points: Array[Vector2] = []
+## The key the controller's picker has marked, or -1 (step M5).
+var picked_key := -1
+const KEY_LEGEND_COLOR := Color(.82, .77, .60)
+const PICKED_LEGEND_COLOR := Color(1.0, .55, .22)
 var _rotors: Array[Node3D] = []
 var _stays: Dictionary = {}
 var _latch_sound: AudioStreamPlayer3D
@@ -126,6 +133,7 @@ func build() -> bool:
 		template.hide()
 		var home := Transform3D(Basis.IDENTITY, keyboard.to_local(socket.global_position))
 		_key_names.append(str(record.character))
+		_key_points.append(Vector2(float(point[0]), float(point[1])))
 		_key_homes.append(home)
 		_depressions.append(0.0)
 		if str(record.template) == "CompanionKeyBlank":
@@ -148,7 +156,7 @@ func build() -> bool:
 		legend.font = TelegramStyle.BODY_FONT
 		legend.font_size = 48
 		legend.pixel_size = .0001 if legend.text.length() == 1 else .000065
-		legend.modulate = Color(.82, .77, .60)
+		legend.modulate = KEY_LEGEND_COLOR
 		legend.outline_size = 0
 		legend.shaded = true
 		legend.no_depth_test = false
@@ -322,6 +330,42 @@ func typing_ready() -> bool:
 func play_reaction(id: String) -> bool:
 	if reaction_player == null or not face_emotion.is_empty() or not device.radio_powered or device.teletype.printing or keyboard_open > .05: return false
 	return reaction_player.request(id)
+
+func key_index(key_name: String) -> int:
+	return _key_names.find(key_name)
+
+func key_name(index: int) -> String:
+	return _key_names[index] if index >= 0 and index < _key_names.size() else ""
+
+## Marks the key a controller will strike by lighting its legend (step M5).
+func set_picked_key(index: int) -> void:
+	if picked_key >= 0 and picked_key < _key_labels.size():
+		_key_labels[picked_key].modulate = KEY_LEGEND_COLOR
+	picked_key = index if index >= 0 and index < _key_labels.size() else -1
+	if picked_key >= 0:
+		_key_labels[picked_key].modulate = PICKED_LEGEND_COLOR
+
+## The nearest key from `from` in a screen direction (right, up, ...), or
+## `from` itself at the plate's edge. Keys straight along the direction win
+## over keys off to the side.
+func step_picked_key(from: int, direction: Vector2) -> int:
+	if from < 0 or from >= _key_points.size():
+		return from
+	var toward := Vector2(direction.x, -direction.y).normalized()
+	var best := from
+	var best_score := INF
+	for index in _key_points.size():
+		if index == from:
+			continue
+		var offset := _key_points[index] - _key_points[from]
+		var along := offset.dot(toward)
+		if along <= .004:
+			continue
+		var score := along + 2.0 * absf(offset.cross(toward))
+		if score < best_score:
+			best_score = score
+			best = index
+	return best
 
 func pulse_key(character: String) -> void:
 	if not typing_ready(): return

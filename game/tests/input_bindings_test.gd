@@ -137,6 +137,7 @@ func run() -> void:
 	await _m3_controller()
 	await _m4_panels()
 	await _m4b_world_pad()
+	await _m5_pad_typing()
 	await _screen()
 	_restore()
 	_write_receipt()
@@ -292,8 +293,9 @@ func _default_conflicts() -> void:
 	check(store.set_slot("activity_adjust_left", "kbm", 0, "key:W") and store.new_conflicts().is_empty(),
 			"a panel key on W is no conflict: panels and walking are never live together", c)
 	store.reset_all()
-	check(store.set_slot("companion_cancel", "kbm", 0, "key:T") == false,
-			"the editor's literal Escape cannot be bound before its migration (M5)", c)
+	check(store.set_slot("companion_cancel", "kbm", 0, "key:T"),
+			"since M5 the editor's Escape can be rebound", c)
+	store.reset_all()
 	check(store.set_slot("case_turn", "kbm", 0, "key:T"), "since M4 a panel key can be rebound", c)
 	store.reset_all()
 	check(store.set_slot("activity_commit", "kbm", 0, "key:W") and store.new_conflicts().is_empty(),
@@ -374,7 +376,7 @@ func _refusals() -> void:
 		"no_such_action": {"kbm": ["key:T"]},
 		"noclip": {"kbm": ["key:N"]},
 		"interact": {"pad": ["pad:b"]},
-		"companion_cancel": {"kbm": ["key:T"]},
+		"debug_panel": {"kbm": ["key:T"]},
 		"crouch": {"kbm": ["key:NoSuchKey", "key:Ctrl"]},
 	}})
 	var mixed := Bindings.new(path)
@@ -927,7 +929,7 @@ func _m4_panels() -> void:
 	for entry: Dictionary in Actions.ACTIONS:
 		if not (entry.get("fixed", []) as Array).is_empty():
 			fixed.append(entry.id)
-	check(fixed == ["companion_cancel"], "only the editor's Escape is still fixed (M5) %s" % [fixed], c)
+	check(fixed.is_empty(), "no row is fixed since M5 %s" % [fixed], c)
 	check(_binds("panel_confirm", "pad:a") and _binds("choice_1", "key:1") and _binds("choice_silence", "key:0")
 			and _binds("case_turn", "key:R") and _binds("case_turn", "mouse:right")
 			and _binds("arcade_forward", "key:W") and _binds("arcade_fire", "mouse:left")
@@ -1195,6 +1197,101 @@ func _m4b_world_pad() -> void:
 	await _frames(2)
 
 
+# --- M5: typing on the teletype's own keys ---------------------------------------
+
+## The production mechanism's picker, on its real key layout (from
+## data/device/service_companion_v2.json) without building the model.
+const M5_KEY_NAMES := ["Q", "W", "E", "R", "T", "Y", "U", "I", "O", "P", "A", "S", "D", "F", "G", "H", "J", "K", "L", ";", "Z", "X", "C", "V", "B", "N", "M", ",", ".", "/", "1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "SPACE", "ENTER", "BACKSPACE"]
+const M5_KEY_POINTS := [Vector2(-0.06004000276327133, -0.028999999165534973), Vector2(-0.046740004122257234, -0.028999999165534973), Vector2(-0.033440002650022504, -0.028999999165534973), Vector2(-0.020140004009008408, -0.028999999165534973), Vector2(-0.0068400025367736815, -0.028999999165534973), Vector2(0.0064599961042404175, -0.028999999165534973), Vector2(0.019759994745254517, -0.028999999165534973), Vector2(0.03305999904870987, -0.028999999165534973), Vector2(0.04635999768972397, -0.028999999165534973), Vector2(0.05965999633073807, -0.028999999165534973), Vector2(-0.06004000276327133, -0.045499999076128006), Vector2(-0.046740004122257234, -0.045499999076128006), Vector2(-0.033440002650022504, -0.045499999076128006), Vector2(-0.020140004009008408, -0.045499999076128006), Vector2(-0.0068400025367736815, -0.045499999076128006), Vector2(0.0064599961042404175, -0.045499999076128006), Vector2(0.019759994745254517, -0.045499999076128006), Vector2(0.03305999904870987, -0.045499999076128006), Vector2(0.04635999768972397, -0.045499999076128006), Vector2(0.05965999633073807, -0.045499999076128006), Vector2(-0.06004000276327133, -0.06199999898672104), Vector2(-0.046740004122257234, -0.06199999898672104), Vector2(-0.033440002650022504, -0.06199999898672104), Vector2(-0.020140004009008408, -0.06199999898672104), Vector2(-0.0068400025367736815, -0.06199999898672104), Vector2(0.0064599961042404175, -0.06199999898672104), Vector2(0.019759994745254517, -0.06199999898672104), Vector2(0.03305999904870987, -0.06199999898672104), Vector2(0.04635999768972397, -0.06199999898672104), Vector2(0.05965999633073807, -0.06199999898672104), Vector2(-0.06004000276327133, -0.07850000262260437), Vector2(-0.046740004122257234, -0.07850000262260437), Vector2(-0.033440002650022504, -0.07850000262260437), Vector2(-0.020140004009008408, -0.07850000262260437), Vector2(-0.0068400025367736815, -0.07850000262260437), Vector2(0.0064599961042404175, -0.07850000262260437), Vector2(0.019759994745254517, -0.07850000262260437), Vector2(0.03305999904870987, -0.07850000262260437), Vector2(0.04635999768972397, -0.07850000262260437), Vector2(0.05965999633073807, -0.07850000262260437), Vector2(0.0, -0.092), Vector2(0.06004, -0.092), Vector2(-0.06004, -0.092)]
+
+
+class StubTypingSession extends "res://scripts/device/companion_session.gd":
+	var sent: Array[String] = []
+	func _process(_delta: float) -> void:
+		_move_pick()
+	func submit(value: String) -> void:
+		sent.append(value)
+
+
+class StubTypingCarrier extends Node:
+	var rig: Node3D
+
+
+func _m5_pad_typing() -> void:
+	var c := "m5_pad_typing"
+	check(_binds("type_pick_left", "pad:dpad_left") and _binds("type_pick_down", "pad_axis:left_y+")
+			and _binds("type_strike", "pad:a") and _binds("type_erase", "pad:x") and _binds("type_space", "pad:y")
+			and _binds("type_send", "pad_axis:trigger_right+") and _binds("companion_cancel", "key:Escape"),
+			"GameBoot registers the typing picker's controller defaults and the editor's Escape", c)
+	var rig = load("res://scripts/device/companion_mechanism.gd").new()
+	for index in M5_KEY_NAMES.size():
+		rig._key_names.append(M5_KEY_NAMES[index])
+		rig._key_points.append(M5_KEY_POINTS[index])
+		rig._key_labels.append(Label3D.new())
+		rig._depressions.append(0.0)
+	var g: int = rig.key_index("G")
+	var walk := {
+		"right": rig.key_name(rig.step_picked_key(g, Vector2.RIGHT)),
+		"left": rig.key_name(rig.step_picked_key(g, Vector2.LEFT)),
+		"up": rig.key_name(rig.step_picked_key(g, Vector2.UP)),
+		"down": rig.key_name(rig.step_picked_key(g, Vector2.DOWN)),
+		"q_left": rig.key_name(rig.step_picked_key(rig.key_index("Q"), Vector2.LEFT)),
+		"5_down": rig.key_name(rig.step_picked_key(rig.key_index("5"), Vector2.DOWN)),
+	}
+	observations["m5_walk"] = walk
+	check(walk == {"right": "H", "left": "F", "up": "T", "down": "B", "q_left": "Q", "5_down": "SPACE"},
+			"the picker walks the real key plate: G's neighbours are H, F, T and B; Q stops at the edge; 5 drops to the space bar %s" % [walk], c)
+	rig.set_picked_key(g)
+	check(rig._key_labels[g].modulate == rig.PICKED_LEGEND_COLOR, "the marked key's legend is lit", c)
+	rig.set_picked_key(-1)
+	check(rig._key_labels[g].modulate == rig.KEY_LEGEND_COLOR, "and goes back when the mark is cleared", c)
+
+	# The session: real pad events through its _input, the LineEdit the text authority.
+	var carrier := StubTypingCarrier.new()
+	carrier.rig = rig
+	add_child(carrier)
+	var session := StubTypingSession.new()
+	session._carrier = carrier
+	session._edit = LineEdit.new()
+	add_child(session._edit)
+	add_child(session)
+	session.typing = true
+	await _frames(1)
+	# First A marks G without typing; right, A types h; down-left twice, A.
+	await _tap(_pad(JOY_BUTTON_A, true), _pad(JOY_BUTTON_A, false))
+	var marked_first: String = rig.key_name(session._pick)
+	var typed_first := session._edit.text
+	await _tap(_pad(JOY_BUTTON_DPAD_RIGHT, true), _pad(JOY_BUTTON_DPAD_RIGHT, false))
+	await _tap(_pad(JOY_BUTTON_A, true), _pad(JOY_BUTTON_A, false))
+	Input.parse_input_event(_axis(JOY_AXIS_LEFT_Y, -1.0))
+	await _frames(3)
+	Input.parse_input_event(_axis(JOY_AXIS_LEFT_Y, 0.0))
+	await _frames(2)
+	await _tap(_pad(JOY_BUTTON_A, true), _pad(JOY_BUTTON_A, false))
+	await _tap(_pad(JOY_BUTTON_Y, true), _pad(JOY_BUTTON_Y, false))
+	await _tap(_pad(JOY_BUTTON_A, true), _pad(JOY_BUTTON_A, false))
+	await _tap(_pad(JOY_BUTTON_X, true), _pad(JOY_BUTTON_X, false))
+	var before_send := session._edit.text
+	Input.parse_input_event(_axis(JOY_AXIS_TRIGGER_RIGHT, 1.0))
+	await _frames(2)
+	Input.parse_input_event(_axis(JOY_AXIS_TRIGGER_RIGHT, 0.0))
+	await _frames(2)
+	observations["m5_session"] = {"first_mark": marked_first, "typed": before_send, "draft": session.draft, "sent": session.sent}
+	check(marked_first == "G" and typed_first.is_empty(), "the first A marks the home key G and types nothing", c)
+	check(before_send == "hy " and session.draft == "hy ",
+			"D-pad right and A type h, the stick up and A type y, Y spaces, A and X type and erase (%s)" % before_send, c)
+	check(session.sent == ["hy "], "RT sends the line", c)
+	session.typing = false
+	session._mark(-1)
+	session.queue_free()
+	session._edit.queue_free()
+	carrier.queue_free()
+	for label: Label3D in rig._key_labels:
+		label.free()
+	rig.free()
+	await _frames(2)
+
+
 func _hold(seconds: float) -> void:
 	await get_tree().create_timer(seconds).timeout
 	await _frames(1)
@@ -1225,11 +1322,12 @@ func _screen() -> void:
 	check(panel.rows.size() == shown and not panel.rows.has("noclip"), "every player action has a row and no developer key does", c)
 	var click_slot: Button = panel.rows["interact"].slots["kbm"][0]
 	check(not click_slot.disabled and click_slot.text == "LEFT CLICK", "interact's click is shown and can be changed (M1)", c)
-	var fixed: Button = panel.rows["companion_cancel"].slots["kbm"][0]
+	var cancel_key: Button = panel.rows["companion_cancel"].slots["kbm"][0]
 	var grab_pad: Button = panel.rows["grab_depth_in"].slots["pad"][0]
 	var case_key: Button = panel.rows["case_turn"].slots["kbm"][0]
-	check(fixed.disabled and not grab_pad.disabled and grab_pad.text == "D-PAD UP" and not case_key.disabled,
-			"the editor's literal key stays fixed until M5; grab gestures (M3) and panel keys (M4) are live", c)
+	check(not cancel_key.disabled and cancel_key.text == "ESCAPE" and not grab_pad.disabled
+			and grab_pad.text == "D-PAD UP" and not case_key.disabled,
+			"no row is fixed since M5: the editor's Escape, grab gestures (M3) and panel keys (M4) are live", c)
 	# Keyboard: focus the lamp's first slot, accept with Enter, press T.
 	var lamp_key: Button = panel.rows["lamp_toggle"].slots["kbm"][0]
 	lamp_key.grab_focus()
@@ -1402,7 +1500,7 @@ func _write_receipt() -> void:
 		contracts[key]["status"] = "PASS" if int(contracts[key].failures) == 0 else "FAIL"
 	var receipt := {
 		"schema_version": 2, "evidence_kind": "runtime_contract", "selector": "v2", "production_runtime": false,
-		"scope": "Controls registry parity with GameBoot, binding strings, conflict detection, the versioned per-user remap file, apply to InputMap, reset, the controls screen driven by real key and pad events, and migration M1: real clicks, keys, wheel and right-button events through the production PlayerController and ConstrainedGrab routing, with default and remapped bindings (a cabinet leaf for interact; a stand-in free part and reading owner for axis, turn, depth and zoom), and migration M2: GameBoot registering the registry (held to the frozen pre-M2 tables), the input context's layers and press ownership with real controller A against a stand-in editor and the production pause sheet, the lamp switch by layer, and F/H behind the developer switch; the carried lamp always on awake (real L, LB, X and set_lamp_enabled(false) refused) and switchable on a dream body, and no touch lamp button; migration M3: the controller close-look cursor, trigger zoom, D-pad depth and lock cycle, LT turn, B release and B leave, through real pad events against a stand-in free part and reading owner; migration M4b: section 5's controller defaults registered, the right stick moving the raised paper instead of the view against a stand-in carried device, RT and B on the plate camera, D-pad left opening the case except under the raised paper; migration M4: no literal key left in ten panel scripts, panel-scoped conflicts, and real key and pad events through the production handlers of the bookshelf, darts, case dialogue, carried case, songbook, arcade and phone, each with its effects stubbed (close, choose, turn, the songbook's screens, the arcade machine and PhoneOS). Does not exercise the companion's own editor, a real free stock part, the panels opened in the world, the cookbook, dead letters and point ball handlers beyond the literal scan, the title screen button, a physical controller, or human acceptance.",
+		"scope": "Controls registry parity with GameBoot, binding strings, conflict detection, the versioned per-user remap file, apply to InputMap, reset, the controls screen driven by real key and pad events, and migration M1: real clicks, keys, wheel and right-button events through the production PlayerController and ConstrainedGrab routing, with default and remapped bindings (a cabinet leaf for interact; a stand-in free part and reading owner for axis, turn, depth and zoom), and migration M2: GameBoot registering the registry (held to the frozen pre-M2 tables), the input context's layers and press ownership with real controller A against a stand-in editor and the production pause sheet, the lamp switch by layer, and F/H behind the developer switch; the carried lamp always on awake (real L, LB, X and set_lamp_enabled(false) refused) and switchable on a dream body, and no touch lamp button; migration M3: the controller close-look cursor, trigger zoom, D-pad depth and lock cycle, LT turn, B release and B leave, through real pad events against a stand-in free part and reading owner; migration M5: the typing picker's defaults, the production mechanism's key walk over the real key plate, and real pad events through the production CompanionSession input (marking, striking, the stick, space, erase and send) against a stand-in rig carrier; migration M4b: section 5's controller defaults registered, the right stick moving the raised paper instead of the view against a stand-in carried device, RT and B on the plate camera, D-pad left opening the case except under the raised paper; migration M4: no literal key left in ten panel scripts, panel-scoped conflicts, and real key and pad events through the production handlers of the bookshelf, darts, case dialogue, carried case, songbook, arcade and phone, each with its effects stubbed (close, choose, turn, the songbook's screens, the arcade machine and PhoneOS). Does not exercise the companion's own editor, a real free stock part, the panels opened in the world, the cookbook, dead letters and point ball handlers beyond the literal scan, the title screen button, a physical controller, or human acceptance.",
 		"execution": {"completed": true, "exit_code": 0 if failures.is_empty() else 1, "timed_out": false,
 			"elapsed_s": (Time.get_ticks_msec() - started) / 1000.0},
 		"source": {"test_path": "game/tests/input_bindings_test.gd",

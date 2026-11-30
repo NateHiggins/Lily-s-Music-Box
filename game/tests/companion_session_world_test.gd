@@ -91,7 +91,7 @@ func _face_and_flight_review() -> void:
 		check(carrier.session.draft == "who are you" and player.text_input_owner == carrier.session,
 			"native key events reach the same draft owner")
 		await capture("typing.png")
-		await joy(JOY_BUTTON_A)
+		await send_pad()
 		if check(await wait_for(func(): return printer.copy_delivered() and carrier.rig.keyboard_open < .01),
 				"submitted question prints and restores the face"):
 			var ink: Label3D = printer.ink
