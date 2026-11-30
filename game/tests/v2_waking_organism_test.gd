@@ -281,8 +281,8 @@ func _ready() -> void:
 	_check(moved >= 1, "at least one cell crawls (%d of %d)" % [moved, started.size()])
 	# It travels: sent under the floor, it rises next in the next active case flat.
 	var cell: Node3D = enc.waking_cell
-	var was := enc.waking_cell_case
-	var expected := enc.next_waking_cell_case()
+	var was: String = enc.waking_cell_case
+	var expected: String = enc.next_waking_cell_case()
 	var marks: int = cell._trail_marks.size()
 	cell._arc = cell.WakingArc.SUBMERGING
 	cell._arc_out = 0.01
