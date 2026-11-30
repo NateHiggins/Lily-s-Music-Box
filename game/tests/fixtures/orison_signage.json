@@ -1,7 +1,7 @@
 {
   "evidence_class": "INERT",
   "classification": "ADAPTATION",
-  "asset_sha256": "b5fee020477820bc2e0b1339c4feb6a272531889ec75c112de0ac39379f63d41",
+  "asset_sha256": "76656f653b8924d8f4b4e8fbc3100232fe3cf1bb46b150eed16c8e514c7a6fed",
   "closed_stocks": [
     {
       "name": "M14_000__Timber fascia board",
@@ -524,64 +524,276 @@
       "volume_m3": 7.687167072010104e-05
     },
     {
-      "name": "M26_036__Sheet face",
-      "volume_m3": 0.009164410449482067
+      "name": "M26_036__Formed blade case",
+      "volume_m3": 1.0408716844109487
     },
     {
-      "name": "M26_036__Folded face seam",
-      "volume_m3": 0.0003556308666186631
+      "name": "M26_036__Enamelled blade face",
+      "volume_m3": 0.01445654419119022
     },
     {
-      "name": "M26_036__Folded face seam.001",
-      "volume_m3": 0.00035562682350863406
+      "name": "M26_036__Rolled rim",
+      "volume_m3": 0.0001711046372337573
     },
     {
-      "name": "M26_036__Sheet face.001",
-      "volume_m3": 0.00916441044948215
+      "name": "M26_036__Rolled rim.001",
+      "volume_m3": 1.983834940915021e-05
     },
     {
-      "name": "M26_036__Folded face seam.002",
-      "volume_m3": 0.0003556308666186631
+      "name": "M26_036__Rolled rim.002",
+      "volume_m3": 1.9838230377155838e-05
     },
     {
-      "name": "M26_036__Folded face seam.003",
-      "volume_m3": 0.0003556268235086306
+      "name": "M26_036__Rolled rim.003",
+      "volume_m3": 1.9838404426287295e-05
     },
     {
-      "name": "M26_036__Turned end plate",
-      "volume_m3": 0.002139955466775691
+      "name": "M26_036__Rolled rim.004",
+      "volume_m3": 1.983823037715539e-05
     },
     {
-      "name": "M26_036__Turned end plate.001",
-      "volume_m3": 0.002139955466775691
+      "name": "M26_036__Rolled rim.005",
+      "volume_m3": 0.0013254506576004911
     },
     {
-      "name": "M26_036__End return",
-      "volume_m3": 0.014615634150591028
+      "name": "M26_036__Rolled rim.006",
+      "volume_m3": 1.983823037715592e-05
     },
     {
-      "name": "M26_036__End return.001",
-      "volume_m3": 0.014615706444464138
+      "name": "M26_036__Rolled rim.007",
+      "volume_m3": 1.9838404426287648e-05
+    },
+    {
+      "name": "M26_036__Rolled rim.008",
+      "volume_m3": 1.9838230377157694e-05
+    },
+    {
+      "name": "M26_036__Rolled rim.009",
+      "volume_m3": 1.98383494091501e-05
+    },
+    {
+      "name": "M26_036__Rolled rim.010",
+      "volume_m3": 1.9838215596532782e-05
+    },
+    {
+      "name": "M26_036__Rolled rim.011",
+      "volume_m3": 1.7358509371398283e-05
+    },
+    {
+      "name": "M26_036__Rolled rim.012",
+      "volume_m3": 1.7358440494543543e-05
+    },
+    {
+      "name": "M26_036__Rolled rim.013",
+      "volume_m3": 1.7358568494185895e-05
+    },
+    {
+      "name": "M26_036__Rolled rim.014",
+      "volume_m3": 5.7034886468232556e-05
+    },
+    {
+      "name": "M26_036__Rolled rim.015",
+      "volume_m3": 1.735856849418595e-05
+    },
+    {
+      "name": "M26_036__Rolled rim.016",
+      "volume_m3": 1.7358440494542757e-05
+    },
+    {
+      "name": "M26_036__Rolled rim.017",
+      "volume_m3": 1.7358509371398148e-05
+    },
+    {
+      "name": "M26_036__Rolled rim.018",
+      "volume_m3": 5.951465417990701e-05
+    },
+    {
+      "name": "M26_036__Rolled rim.019",
+      "volume_m3": 0.001404799941243335
+    },
+    {
+      "name": "M26_036__Gilt pinstripe",
+      "volume_m3": 8.826099547663095e-06
+    },
+    {
+      "name": "M26_036__Gilt pinstripe.001",
+      "volume_m3": 8.825977318808521e-06
+    },
+    {
+      "name": "M26_036__Gilt pinstripe.002",
+      "volume_m3": 7.438639234973223e-06
+    },
+    {
+      "name": "M26_036__Gilt pinstripe.003",
+      "volume_m3": 7.438598615730607e-06
+    },
+    {
+      "name": "M26_036__Gilt pinstripe.004",
+      "volume_m3": 4.470604626425007e-05
+    },
+    {
+      "name": "M26_036__Gilt pinstripe.005",
+      "volume_m3": 4.470542711934979e-05
+    },
+    {
+      "name": "M26_036__Gilt pinstripe.006",
+      "volume_m3": 7.438639234958966e-06
+    },
+    {
+      "name": "M26_036__Gilt pinstripe.007",
+      "volume_m3": 7.438639234955442e-06
+    },
+    {
+      "name": "M26_036__Gilt pinstripe.008",
+      "volume_m3": 1.0380898607427583e-05
+    },
+    {
+      "name": "M26_036__Gilt pinstripe.009",
+      "volume_m3": 1.0380754845536275e-05
+    },
+    {
+      "name": "M26_036__Gilt pinstripe.010",
+      "volume_m3": 7.438620729334307e-06
+    },
+    {
+      "name": "M26_036__Gilt pinstripe.011",
+      "volume_m3": 7.438639234980216e-06
+    },
+    {
+      "name": "M26_036__Enamelled blade face.001",
+      "volume_m3": 0.014456544191190192
+    },
+    {
+      "name": "M26_036__Rolled rim.020",
+      "volume_m3": 0.00017110463723375523
+    },
+    {
+      "name": "M26_036__Rolled rim.021",
+      "volume_m3": 1.9838349409150263e-05
+    },
+    {
+      "name": "M26_036__Rolled rim.022",
+      "volume_m3": 1.9838230377158277e-05
+    },
+    {
+      "name": "M26_036__Rolled rim.023",
+      "volume_m3": 1.983840442628781e-05
+    },
+    {
+      "name": "M26_036__Rolled rim.024",
+      "volume_m3": 1.983823037715535e-05
+    },
+    {
+      "name": "M26_036__Rolled rim.025",
+      "volume_m3": 0.0013254506576004974
+    },
+    {
+      "name": "M26_036__Rolled rim.026",
+      "volume_m3": 1.9838230377155567e-05
+    },
+    {
+      "name": "M26_036__Rolled rim.027",
+      "volume_m3": 1.9838404426287377e-05
+    },
+    {
+      "name": "M26_036__Rolled rim.028",
+      "volume_m3": 1.983823037715703e-05
+    },
+    {
+      "name": "M26_036__Rolled rim.029",
+      "volume_m3": 1.983834940914972e-05
+    },
+    {
+      "name": "M26_036__Rolled rim.030",
+      "volume_m3": 1.9838215596532064e-05
+    },
+    {
+      "name": "M26_036__Rolled rim.031",
+      "volume_m3": 1.73585093713998e-05
+    },
+    {
+      "name": "M26_036__Rolled rim.032",
+      "volume_m3": 1.7358440494543367e-05
+    },
+    {
+      "name": "M26_036__Rolled rim.033",
+      "volume_m3": 1.7358568494184892e-05
+    },
+    {
+      "name": "M26_036__Rolled rim.034",
+      "volume_m3": 5.7034886468234304e-05
+    },
+    {
+      "name": "M26_036__Rolled rim.035",
+      "volume_m3": 1.7358568494186465e-05
+    },
+    {
+      "name": "M26_036__Rolled rim.036",
+      "volume_m3": 1.7358440494542886e-05
+    },
+    {
+      "name": "M26_036__Rolled rim.037",
+      "volume_m3": 1.7358509371397687e-05
+    },
+    {
+      "name": "M26_036__Rolled rim.038",
+      "volume_m3": 5.951465417990675e-05
+    },
+    {
+      "name": "M26_036__Rolled rim.039",
+      "volume_m3": 0.0014047999412433352
+    },
+    {
+      "name": "M26_036__Gilt pinstripe.012",
+      "volume_m3": 8.826099547662824e-06
+    },
+    {
+      "name": "M26_036__Gilt pinstripe.013",
+      "volume_m3": 8.825977318814321e-06
+    },
+    {
+      "name": "M26_036__Gilt pinstripe.014",
+      "volume_m3": 7.438639234967694e-06
+    },
+    {
+      "name": "M26_036__Gilt pinstripe.015",
+      "volume_m3": 7.438598615734402e-06
+    },
+    {
+      "name": "M26_036__Gilt pinstripe.016",
+      "volume_m3": 4.47060462642646e-05
+    },
+    {
+      "name": "M26_036__Gilt pinstripe.017",
+      "volume_m3": 4.470542711933721e-05
+    },
+    {
+      "name": "M26_036__Gilt pinstripe.018",
+      "volume_m3": 7.4386392349627606e-06
+    },
+    {
+      "name": "M26_036__Gilt pinstripe.019",
+      "volume_m3": 7.43863923495902e-06
+    },
+    {
+      "name": "M26_036__Gilt pinstripe.020",
+      "volume_m3": 1.0380898607429697e-05
+    },
+    {
+      "name": "M26_036__Gilt pinstripe.021",
+      "volume_m3": 1.0380754845541805e-05
+    },
+    {
+      "name": "M26_036__Gilt pinstripe.022",
+      "volume_m3": 7.438620729324116e-06
+    },
+    {
+      "name": "M26_036__Gilt pinstripe.023",
+      "volume_m3": 7.4386392349839025e-06
     },
     {
       "name": "M26_036__Transformer folded enclosure",
       "volume_m3": 0.009594097837918774
-    },
-    {
-      "name": "M26_037__Rolled blade end",
-      "volume_m3": 0.01629151178651981
-    },
-    {
-      "name": "M26_037__Rolled blade end.001",
-      "volume_m3": 0.016291511786519837
-    },
-    {
-      "name": "M26_037__Rolled long edge",
-      "volume_m3": 0.10379420195511896
-    },
-    {
-      "name": "M26_037__Rolled long edge.001",
-      "volume_m3": 0.1037942771220311
     },
     {
       "name": "M26_037__Cantilever arm",
@@ -1021,20 +1233,23 @@
       {
         "id": "F01_NEON_BLADE",
         "script": "res://scripts/props/neon_sign_prop.gd",
-        "source_mesh_count": 46,
+        "source_mesh_count": 58,
         "replacements": [
           {
-            "index": 36,
+            "index": 48,
             "mesh": "M26_P036",
             "source_type": "ArrayMesh",
             "size": [],
             "preserve_material": false,
             "materials": [
+              "brass",
+              "brass_dull",
+              "enamel",
               "iron_neutral"
             ]
           },
           {
-            "index": 37,
+            "index": 49,
             "mesh": "M26_P037",
             "source_type": "ArrayMesh",
             "size": [],
@@ -1046,7 +1261,7 @@
             ]
           },
           {
-            "index": 41,
+            "index": 53,
             "mesh": "M26_P041",
             "source_type": "ArrayMesh",
             "size": [],
@@ -1057,7 +1272,7 @@
             ]
           },
           {
-            "index": 42,
+            "index": 54,
             "mesh": "M26_P042",
             "source_type": "ArrayMesh",
             "size": [],
@@ -1145,6 +1360,36 @@
         ]
       },
       {
+        "key": "enamel",
+        "catalog": "enamel",
+        "tile": 1.0,
+        "normal": 0.04,
+        "roughness": 0.45,
+        "metallic": 0.0,
+        "pigment": 0.05,
+        "tint": [
+          0.055,
+          0.075,
+          0.15,
+          1.0
+        ]
+      },
+      {
+        "key": "brass_dull",
+        "catalog": "brass_dull",
+        "tile": 0.5,
+        "normal": 0.12,
+        "roughness": 0.52,
+        "metallic": 0.3,
+        "pigment": 0.1,
+        "tint": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      {
         "key": "metal",
         "catalog": "metal",
         "tile": 0.9,
@@ -1213,24 +1458,24 @@
     "owner": "Existing independent BodegaPower front lighting junction; fixed sign branch only"
   },
   "exported_tangents": {
-    "asset": "C:\\ov\\fx\\game\\assets\\props\\signage.glb",
-    "primitives": 39,
-    "triangles": 119416,
+    "asset": "C:\\ov\\neon\\game\\assets\\props\\signage.glb",
+    "primitives": 42,
+    "triangles": 123924,
     "minimum_tangent_agreement": 0.9999980433861676,
     "status": "PASS"
   },
   "source_bindings": {
-    "art/data/signage/source_plan.json": "f2ffa20d37eaf284f708a55afd6b322b03a0195aae4b0e9b01994509cf91cbb1",
-    "art/blender/scripts/build_signage.py": "eee89611d09f3b76f62e45d7b0a7b4e57d66a00976d4ac15e7111cdd3c155426",
-    "art/blender/scripts/signage_geometry.py": "d35535d5f8d36c5f87fd9907ff28fbec5acf28a1e0ffbac30d49900483e6a6dd",
+    "art/data/signage/source_plan.json": "5c44ee87570f9e3a0ac65837be93edff2fff6f788f8753c926bc3db75580d9c4",
+    "art/blender/scripts/build_signage.py": "72563831318c98a8086546147b9877f79b3316be1010940ff63d743560d5245f",
+    "art/blender/scripts/signage_geometry.py": "72c932f27dec26a6be5f4328d197c1048ef3cc0cf940e62319e69757e4156b89",
     "art/blender/scripts/render_signage.py": "4cd3a5a780f6e1487484d98b4f11f2e7dffb74bb652215e7f3cef8b6e93ae5e3",
     "art/blender/scripts/prepare_signage.py": "59f23474eac58e2f5e51d23e445613ff86ab241f1667b93093daf8a7bc7e5ea2",
-    "game/data/runtime_material_sets.json": "293623bfe2a88b418d261cf3cfe4c9dac2cd3f605f5545ec445391280f45e916",
+    "game/data/runtime_material_sets.json": "38e6b2da5be233a45ed10cfcd7f66888359371196e7eaf4f9d27de989d010e44",
     "art/blender/scripts/check_exported_tangents.py": "eb95ec06c034d8110bee79e0da6735a80bd7e2e21d440f5c73b28a50762ec28a",
     "art/blender/scripts/bodega_services_geometry.py": "e235031c50855fa3ae06bdd7dc0361b7e61f4377f29c2b519412ca7bcc69180c",
     "art/data/bodega_frontage/source_plan.json": "d55f4df463243faa2bfcfbe5162c5395ac14fbdea94a77fd46118c583e1de498",
-    "game/assets/props/bodega_frontage.glb": "a780cffaed39caf71a51e0ad2cb985256060455f6e75464d59dadc40692d140a",
-    "game/data/orison_v2/exterior/exterior_geometry.json": "1c8f8130ef670f6f3ac052a67fa740be9cb2919aabace1306424827351fcb2d0",
+    "game/assets/props/bodega_frontage.glb": "a31bbcc7ace19e322b04c6477aa9760e4c1f9bebd03bbfeabcc7943c6565285c",
+    "game/data/orison_v2/exterior/exterior_geometry.json": "68c5fcb043743eed4bfe9149483fd1ff26c97cfafa08b91d5c5cdd17b48117cc",
     "game/assets/props/signage.glb.import": "ae0978df39f8965f630226551ce8322e727c4311a2062889aa42924e3939535d",
     "art/blender/scripts/fabrication_grain.py": "6da15d1c41873a28066bec238fa320a953c4d13c13a43f940276c20ed00ee39b",
     "art/blender/scripts/fabrication_chart_batch.py": "df5858f6ac094627ed65361943cbe898d24db736b42835085089327d1d28cae4",
@@ -1251,11 +1496,17 @@
     "game/assets/building/textures/T_ai_materials_rubber_aged_albedo.png": "73f80f33303e29a4a9e1cef183804dff7ab2c68c418e9cac1414ceacc6b785ab",
     "game/assets/building/textures/T_ai_materials_rubber_aged_rough.png": "a389bc6f9793483e60603447897cb50925dbb3e2722534a9af6bff43d0bb654c",
     "game/assets/building/textures/T_ai_materials_rubber_aged_normal.png": "1b157a499adb3dcd6ab1820639c091e0723ad3eac84493cf7814bfd0815ad55b",
+    "game/assets/building/textures/T_library_appliances_aged_enamel_worn_enamel_albedo.png": "21bbb79bfb9001595f53d1870fb0649268f768a2695052ceb8b8369d4313dc95",
+    "game/assets/building/textures/T_library_appliances_aged_enamel_worn_enamel_rough.png": "4d74144c6ac0907e910e33a8387a294921b4a54481a435a2b8d3db4f1d8e80c0",
+    "game/assets/building/textures/T_library_appliances_aged_enamel_normal.png": "9d82da86ae49cfc79d85bf2fe0fb9de5c32011620254712e6d9846fdda6cbf98",
+    "game/assets/building/textures/T_ai_materials_brass_dull_albedo.png": "d60e3544057b523fd8a5edf0715b872a73686600299616dfa619fb731e213ab9",
+    "game/assets/building/textures/T_ai_materials_brass_dull_rough.png": "e17858f4ab27c65f070bd532f557f93a65b3252fb53075288204dde9a10bae29",
+    "game/assets/building/textures/T_ai_materials_brass_dull_normal.png": "d039e347d23cab7f731e11086bdfa6553a3764f14d1d9fe3fb171bb7cf575bfa",
     "game/assets/building/textures/T_library_appliances_galvanized_metal_worn_metal_albedo.png": "e239eaae1e43e714c9a768c7300ef5027f0995f42c673ba2f2b3d142e82b4eaa",
     "game/assets/building/textures/T_library_appliances_galvanized_metal_worn_metal_rough.png": "9c7839b01d4836a072dc4857c0f8dc646d77c834558130e9568273646e0e99fa",
     "game/assets/building/textures/T_library_appliances_galvanized_metal_normal.png": "f354e23c04f3bb9ff4612b875ef4735f8f7b4edca266ebe795a6dc189611a788",
     "game/scripts/props/harukiya_signage_prop.gd": "4b3b2664da6f9fb76751f47e733653de55b5b33ef97209890dd3c07d22e62d93",
     "game/scripts/props/bodega_signage_prop.gd": "f92e8d84d68e1c41b54b57692d5d0f4d7ca6844c4d38f905010a41ccacf6035a",
-    "game/scripts/props/neon_sign_prop.gd": "4e82597de3a6e069278ea00040b202bee00516f8055311b7030f745b91c91ce9"
+    "game/scripts/props/neon_sign_prop.gd": "6c273e888f8b16e504a7dd3860b31b3b491e68ef771c3d72fd08bac8032c98dc"
   }
 }

@@ -247,20 +247,23 @@
     {
       "id": "F01_NEON_BLADE",
       "script": "res://scripts/props/neon_sign_prop.gd",
-      "source_mesh_count": 46,
+      "source_mesh_count": 58,
       "replacements": [
         {
-          "index": 36,
+          "index": 48,
           "mesh": "M26_P036",
           "source_type": "ArrayMesh",
           "size": [],
           "preserve_material": false,
           "materials": [
+            "brass",
+            "brass_dull",
+            "enamel",
             "iron_neutral"
           ]
         },
         {
-          "index": 37,
+          "index": 49,
           "mesh": "M26_P037",
           "source_type": "ArrayMesh",
           "size": [],
@@ -272,7 +275,7 @@
           ]
         },
         {
-          "index": 41,
+          "index": 53,
           "mesh": "M26_P041",
           "source_type": "ArrayMesh",
           "size": [],
@@ -283,7 +286,7 @@
           ]
         },
         {
-          "index": 42,
+          "index": 54,
           "mesh": "M26_P042",
           "source_type": "ArrayMesh",
           "size": [],
@@ -362,6 +365,36 @@
       "normal": 0.12,
       "roughness": 0.82,
       "metallic": 0.0,
+      "pigment": 0.1,
+      "tint": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "key": "enamel",
+      "catalog": "enamel",
+      "tile": 1.0,
+      "normal": 0.04,
+      "roughness": 0.45,
+      "metallic": 0.0,
+      "pigment": 0.05,
+      "tint": [
+        0.055,
+        0.075,
+        0.15,
+        1.0
+      ]
+    },
+    {
+      "key": "brass_dull",
+      "catalog": "brass_dull",
+      "tile": 0.5,
+      "normal": 0.12,
+      "roughness": 0.52,
+      "metallic": 0.3,
       "pigment": 0.1,
       "tint": [
         1.0,

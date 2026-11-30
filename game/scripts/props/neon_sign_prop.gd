@@ -86,6 +86,19 @@ const GAP_DOWN := 0.85
 ## How far the tube floats off the cabinet face, on its glass supports.
 const TUBE_STANDOFF := 0.075
 const BLADE_HALF_T := 0.11  # half the blade's thickness
+## The blade's body, unchanged by the 2026-11-30 redesign: its bracket arms,
+## transformer and inspection point hang off this half height.
+const BLADE_HALF_Y := 2.8325
+## The name's band, and the crest and foot pictures above and below it.
+const BLADE_NAME_TOP := 1.90
+const BLADE_NAME_BOTTOM := -1.74
+const MOON_CENTRE_Y := 2.34
+const PHONE_CENTRE_Y := -2.29
+const PHONE_SCALE := 1.0
+## Gold tube for the pictures, so the rose name keeps the strongest read.
+const ICON_TINT := Color(1.0, 0.74, 0.36)
+const ICON_TUBE_R := 0.017
+const Emblem := preload("res://scripts/props/harukiya_neon_emblem.gd")
 
 ## A sign is a sign, not a streetlamp. It throws a coloured wash onto its
 ## own masonry and a little onto the pavement below, and that is all — the
@@ -99,6 +112,7 @@ var vertical := true
 var tint := Color(1.0, 0.30, 0.42)
 
 var _tube_mat: StandardMaterial3D
+var _icon_mat: StandardMaterial3D
 var _dead_mat: StandardMaterial3D
 var _glow: OmniLight3D
 var _letters: Array[Node3D] = []
@@ -210,17 +224,31 @@ func service_wire_card() -> Dictionary:
 ## along the street. Both faces carry the same text and both read the right
 ## way round, which falls out of the geometry: a viewer on either side has
 ## the glyph's +X running to their own right.
+##
+## Lily's redesign (2026-11-30): the blade carries two pictures in gold tube
+## around the rose name, so it reads like the bar's signs. In the crest, a
+## crescent moon with a star (an orison is a night prayer, and the moon is
+## the building's own); in the foot, a candlestick telephone drawn in one
+## line (please stay on the line; the house runs on a switchboard). The
+## name keeps the middle of the blade and stays its strongest read. The
+## blade's height, reach, bracket and transformer are where they always were.
 func _build_blade(n: int) -> void:
-	var pitch: float = (5.0 + GAP_DOWN) * CELL
-	var run: float = n * pitch
 	var z0 := 0.34                      # clear of the wall for the bracket
 	var z1 := z0 + 3.0 * CELL + 0.40    # glyph width plus border for bulbs
 	var mid_z := (z0 + z1) * 0.5
-	var half_y := run * 0.5 + 0.20
+	var half_y := BLADE_HALF_Y
+	var letter_cell := Vector2(CELL, (BLADE_NAME_TOP - BLADE_NAME_BOTTOM) / (n * (5.0 + GAP_DOWN)))
+	var pitch: float = (5.0 + GAP_DOWN) * letter_cell.y
 
 	var dark := _metal(Color(0.055, 0.055, 0.062), 0.45, 0.50)
 	var edge := _metal(Color(0.105, 0.105, 0.115), 0.60, 0.42)
 	var rust := _metal(Color(0.24, 0.115, 0.052), 0.10, 0.92)
+	_icon_mat = StandardMaterial3D.new()
+	_icon_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_icon_mat.albedo_color = ICON_TINT
+	_icon_mat.emission_enabled = true
+	_icon_mat.emission = ICON_TINT
+	_icon_mat.emission_energy_multiplier = TUBE_EMISSION
 
 	# cabinet body, and the rolled edge that closes it all the way round
 	_box(Vector3(BLADE_HALF_T * 2.0, half_y * 2.0, z1 - z0),
@@ -232,7 +260,8 @@ func _build_blade(n: int) -> void:
 		_box(Vector3(BLADE_HALF_T * 2.2, half_y * 2.0 + 0.075, 0.075),
 				Vector3(0, 0, sz), edge)
 
-	# the two lit faces
+	# the two lit faces: moon over the name over the telephone
+	var centre := (BLADE_NAME_TOP + BLADE_NAME_BOTTOM) * 0.5
 	for side in [-1.0, 1.0]:
 		var board := Node3D.new()
 		board.position = Vector3(side * BLADE_HALF_T, 0.0, mid_z)
@@ -243,28 +272,36 @@ func _build_blade(n: int) -> void:
 		board.rotation.y = PI * 0.5 * side
 		add_child(board)
 		_boards.append(board)
+		var crest := _icon_holder(board, side, Vector3(0.0, MOON_CENTRE_Y, 0.0))
+		for path: PackedVector2Array in _crest_paths():
+			_icon_tube(crest, path)
 		for i in n:
 			var holder := Node3D.new()
 			# stacked top-down, so the first letter sits highest
-			holder.position = Vector3(0.0, run * 0.5 - (i + 0.5) * pitch, 0.0)
+			holder.position = Vector3(0.0, centre + n * pitch * 0.5 - (i + 0.5) * pitch, 0.0)
 			board.add_child(holder)
 			_letter_geometry.append(holder)
 			if side < 0.0:
 				_letters.append(holder)
 			var lit: bool = i != _dead_letter
 			for stroke in GLYPHS.get(sign_text[i], []):
-				_tube(holder, stroke, lit)
+				_tube(holder, stroke, lit, letter_cell)
+		var foot := _icon_holder(board, side, Vector3(0.0, PHONE_CENTRE_Y, 0.0))
+		for path: PackedVector2Array in _telephone_paths():
+			_icon_tube(foot, path)
 
-	# incandescent border: the half of the period vocabulary that is not gas
+	# incandescent border along the name: the half of the period
+	# vocabulary that is not gas. The crest and foot are stepped, so the
+	# chaser runs only where both edges are straight.
 	_bulb_mat = StandardMaterial3D.new()
 	_bulb_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	_bulb_mat.albedo_color = Color(1.0, 0.93, 0.76)
 	_bulb_mat.emission_enabled = true
 	_bulb_mat.emission = Color(1.0, 0.88, 0.62)
 	_bulb_mat.emission_energy_multiplier = 1.15
-	var steps := int((half_y * 2.0) / 0.30)
+	var steps := int((BLADE_NAME_TOP - BLADE_NAME_BOTTOM) / 0.30)
 	for i in steps + 1:
-		var by: float = -half_y + float(i) * (half_y * 2.0 / steps)
+		var by: float = BLADE_NAME_BOTTOM + float(i) * ((BLADE_NAME_TOP - BLADE_NAME_BOTTOM) / steps)
 		for sz2 in [z0, z1]:
 			_bulb(Vector3(0.0, by, sz2), i % 9 != 4)
 
@@ -274,6 +311,105 @@ func _build_blade(n: int) -> void:
 	# per letter when the building drops a glyph, and a merged mesh has
 	# no letters left to switch.
 	merge_static(self, _boards)
+
+
+## A pictogram is switched like a letter: its own holder on each face.
+func _icon_holder(board: Node3D, side: float, at: Vector3) -> Node3D:
+	var holder := Node3D.new()
+	holder.position = at
+	board.add_child(holder)
+	_letter_geometry.append(holder)
+	if side < 0.0:
+		_letters.append(holder)
+	return holder
+
+
+## The crescent opens to the east with the star in its arms; metres in the
+## face plane, about the crest centre.
+func _crest_paths() -> Array:
+	var r := 0.27
+	var outer := PackedVector2Array()
+	for i in 29:
+		var a := deg_to_rad(lerpf(48.0, 312.0, float(i) / 28.0))
+		outer.append(Vector2(cos(a), sin(a)) * r)
+	var top := outer[0]
+	var bottom := outer[outer.size() - 1]
+	# The inner limb, a softer arc bowing back toward the outer one.
+	var inner := PackedVector2Array()
+	for i in 17:
+		var t := float(i) / 16.0
+		var control := Vector2(-0.05, 0.0)
+		inner.append(bottom.lerp(control, t).lerp(control.lerp(top, t), t))
+	var crescent := outer.duplicate()
+	crescent.append_array(inner)
+	var star := PackedVector2Array()
+	var star_at := Vector2(0.16, 0.06)
+	for i in 11:
+		var a := PI * 0.5 + TAU * float(i) / 10.0
+		star.append(star_at + Vector2(cos(a), sin(a)) * (0.085 if i % 2 == 0 else 0.036))
+	return [crescent, star]
+
+
+## A candlestick telephone in one gold line: domed foot, stem, flared
+## mouthpiece, the receiver hung on its switch hook, and the cord.
+func _telephone_paths() -> Array:
+	var paths := []
+	for points: Array in [
+		[[-0.16, -0.40], [-0.14, -0.34], [-0.06, -0.30], [0.06, -0.30], [0.14, -0.34], [0.16, -0.40], [-0.16, -0.40]],
+		[[0.0, -0.30], [0.0, 0.24]],
+		[[-0.08, 0.37], [-0.055, 0.29], [0.0, 0.24], [0.055, 0.29], [0.08, 0.37], [-0.08, 0.37]],
+		[[0.0, 0.15], [0.12, 0.15], [0.12, 0.11]],
+		[[0.12, 0.11], [0.12, -0.06], [0.075, -0.13], [0.075, -0.17], [0.165, -0.17], [0.165, -0.13], [0.12, -0.06]],
+		[[0.15, -0.38], [0.25, -0.33], [0.26, -0.25], [0.20, -0.21], [0.12, -0.17]],
+	]:
+		var path := PackedVector2Array()
+		for p: Array in points:
+			path.append(Vector2(p[0], p[1]) * PHONE_SCALE)
+		paths.append(path)
+	return paths
+
+
+## One bent gold run, standing off the face like the letters: a swept tube,
+## glass supports along it and an electrode boot at each end.
+func _icon_tube(holder: Node3D, path: PackedVector2Array) -> void:
+	var tube := MeshInstance3D.new()
+	tube.mesh = Emblem.tube_mesh([path], 1.0, ICON_TUBE_R, TUBE_STANDOFF)
+	tube.material_override = _icon_mat
+	tube.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	holder.add_child(tube)
+	var along := 0.0
+	var next_post := 0.22
+	for i in path.size() - 1:
+		along += path[i].distance_to(path[i + 1])
+		if along >= next_post:
+			_icon_post(holder, path[i + 1])
+			next_post += 0.30
+	for end_pt: Vector2 in [path[0], path[path.size() - 1]]:
+		var boot := MeshInstance3D.new()
+		var bmesh := CylinderMesh.new()
+		bmesh.top_radius = 0.017
+		bmesh.bottom_radius = 0.021
+		bmesh.height = 0.055
+		bmesh.radial_segments = 6
+		boot.mesh = bmesh
+		boot.material_override = _metal(Color(0.74, 0.72, 0.66), 0.0, 0.55)
+		boot.position = Vector3(end_pt.x, end_pt.y, TUBE_STANDOFF * 0.42)
+		boot.rotation_degrees = Vector3(90, 0, 0)
+		holder.add_child(boot)
+
+
+func _icon_post(holder: Node3D, at: Vector2) -> void:
+	var post := MeshInstance3D.new()
+	var pm := CylinderMesh.new()
+	pm.top_radius = 0.008
+	pm.bottom_radius = 0.010
+	pm.height = TUBE_STANDOFF
+	pm.radial_segments = 5
+	post.mesh = pm
+	post.material_override = _metal(Color(0.30, 0.31, 0.30), 0.2, 0.55)
+	post.position = Vector3(at.x, at.y, TUBE_STANDOFF * 0.5)
+	post.rotation_degrees = Vector3(90, 0, 0)
+	holder.add_child(post)
 
 
 ## Two arms into the brick with a diagonal strut under each, which is how a
@@ -397,11 +533,11 @@ func _build_transformer(at: Vector3, dark: StandardMaterial3D,
 
 ## One bent stroke of tube, standing off the face on its glass supports,
 ## with a porcelain electrode boot at each end.
-func _tube(holder: Node3D, s: Array, lit: bool) -> void:
-	var a := Vector3((float(s[0]) - 1.5) * CELL,
-			(float(s[1]) - 2.5) * CELL, TUBE_STANDOFF)
-	var b := Vector3((float(s[2]) - 1.5) * CELL,
-			(float(s[3]) - 2.5) * CELL, TUBE_STANDOFF)
+func _tube(holder: Node3D, s: Array, lit: bool, cell := Vector2(CELL, CELL)) -> void:
+	var a := Vector3((float(s[0]) - 1.5) * cell.x,
+			(float(s[1]) - 2.5) * cell.y, TUBE_STANDOFF)
+	var b := Vector3((float(s[2]) - 1.5) * cell.x,
+			(float(s[3]) - 2.5) * cell.y, TUBE_STANDOFF)
 	var mid := (a + b) * 0.5
 	var length := a.distance_to(b)
 	if length < 0.001:
@@ -522,6 +658,8 @@ func _process(delta: float) -> void:
 	_tube_mat.emission_energy_multiplier = lerpf(
 			_tube_mat.emission_energy_multiplier, TUBE_EMISSION * want,
 			delta * 14.0)
+	if _icon_mat:
+		_icon_mat.emission_energy_multiplier = _tube_mat.emission_energy_multiplier
 	if _bulb_mat:
 		_bulb_mat.emission_energy_multiplier = lerpf(
 				_bulb_mat.emission_energy_multiplier, 1.15 * want,
