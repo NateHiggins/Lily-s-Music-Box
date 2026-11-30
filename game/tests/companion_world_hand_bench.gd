@@ -76,6 +76,11 @@ func _run() -> void:
 		if native_rig.keyboard_open <= .01 and not carrier.device.teletype.printing: break
 		await get_tree().physics_frame
 	check(native_rig.keyboard_open <= .01 and not carrier.device.teletype.printing, "original powered printer finishes and folded tray exposes the face")
+	# The lamp starts lit now (lamp_always_on_dreams_20261129), so the dream
+	# switch first puts it out; then L is the edge that lights it, as before.
+	player.set_lamp_enabled(false)
+	for index in 3: await get_tree().physics_frame
+	check(not player.lamp_is_enabled(), "the dream switch puts the lamp out before L")
 	await _tap_switch(KEY_L)
 	# Observe the actual L edge through the original power owner.
 	for index in 120:
