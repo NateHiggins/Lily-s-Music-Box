@@ -115,7 +115,7 @@ func _refresh() -> void:
 			maxi(0, game.log_lines.size() - 3))
 	_status.text = ("   ·   ".join(PackedStringArray(tail))
 			if not tail.is_empty()
-			else "choose a landing · arrows / D-pad + accept · ESC to leave")
+			else ("choose a landing · arrows / D-pad + accept · " + InputContext.say(&"ui_cancel") + " to leave"))
 
 
 func _shaft_rect() -> Rect2:

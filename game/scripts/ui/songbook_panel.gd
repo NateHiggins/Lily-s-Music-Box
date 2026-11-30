@@ -189,7 +189,7 @@ func _show_menu() -> void:
 			written += 1
 	_line("%d of %d phrases have words in them."
 			% [written, song.slots.size()], GREEN_DIM, 14)
-	_status.text = "Press a number.   ESC to step away from the machine."
+	_status.text = ("Press a number.   " + InputContext.say(&"ui_cancel") + " to step away from the machine.")
 
 
 func _has_any_words() -> bool:
@@ -236,7 +236,7 @@ func _show_originals() -> void:
 		_line("%d    %s" % [i + 1, _edition_label(id, editions[id])], GREEN, 16)
 	if song.id == SYNTH_BACKING_ID:
 		_line("R    LOOK FOR OLDER PRIVATE RECORDINGS", GREEN_DIM, 15)
-	_status.text = "Press a number to play.   ESC for the menu."
+	_status.text = ("Press a number to play.   " + InputContext.say(&"ui_cancel") + " for the menu.")
 
 
 func _edition_label(id: String, row: Dictionary) -> String:
@@ -283,7 +283,7 @@ func _draw_recovery(page: int) -> void:
 		if not row.is_empty() and not row.has(SongbookStore.PHYSICAL_EDITION_KEY):
 			label = _edition_label(id, row)
 		_line("%d    %s" % [i - start + 1, label], GREEN, 16)
-	_status.text = "Number puts one original in the tray.   LEFT / RIGHT turns the page.   ESC returns."
+	_status.text = ("Number puts one original in the tray.   " + InputContext.say(&"ui_left") + " / " + InputContext.say(&"ui_right") + " turns the page.   " + InputContext.say(&"ui_cancel") + " returns.")
 
 
 func _same_recovery_campaign() -> bool:
@@ -310,7 +310,7 @@ func _retrieve_legacy(id: String) -> void:
 		_clear()
 		_line("THE VOCAL IS UNAVAILABLE.", AMBER, 22)
 		_line(_edition_label(id, row), GREEN_DIM, 16)
-		_status.text = "ENTER to recover the written sleeve alone.   ESC returns."
+		_status.text = (InputContext.say(&"panel_confirm") + " to recover the written sleeve alone.   " + InputContext.say(&"ui_cancel") + " returns.")
 		return
 	if not OriginalCustody.admit(row):
 		_status.text = "The tray is jammed. Try this sheet again."
@@ -356,7 +356,7 @@ func _read_original(id: String) -> void:
 		sleeve.text = "\n\n".join(phrases)
 		_body.add_child(sleeve)
 		sleeve.grab_focus()
-		_status.text = "The words are on the sleeve.   ESC to return."
+		_status.text = ("The words are on the sleeve.   " + InputContext.say(&"ui_cancel") + " to return.")
 		return
 	_play_composite(record.vocal, record.playback_ratio, _saved_end_seconds)
 	_line("THE RECONSTRUCTION.", GREEN, 22)
@@ -411,8 +411,8 @@ func _show_edit() -> void:
 	_edit.caret_column = _edit.text.length()
 	_line("", GREEN, 8)
 	_count_line(want)
-	_status.text = ("ENTER next phrase   ·   UP/DOWN move   ·   "
-			+ "ESC back to the menu")
+	_status.text = ((InputContext.say(&"panel_confirm") + " next phrase   ·   " + InputContext.say(&"ui_up") + "/" + InputContext.say(&"ui_down") + " move   ·   ")
+			+ (InputContext.say(&"ui_cancel") + " back to the menu"))
 
 
 func _count_line(want: int) -> void:
@@ -505,7 +505,7 @@ func _show_clap() -> void:
 	_line("", GREEN, 10)
 	_line("the machine needs to hear how late it is hearing you.",
 			GREEN_DIM, 15)
-	_status.text = "Listening for one clap. ESC cancels microphone setup."
+	_status.text = ("Listening for one clap. " + InputContext.say(&"ui_cancel") + " cancels microphone setup.")
 	_mic = MicRecorder.new()
 	add_child(_mic)
 	_mic.calibrated.connect(_on_calibrated.bind(_mic), CONNECT_ONE_SHOT)
@@ -563,7 +563,7 @@ func _start_perform() -> void:
 	_guide.play()
 	if _mic:
 		_mic.start_recording()
-	_status.text = "ESC stops the take."
+	_status.text = (InputContext.say(&"ui_cancel") + " stops the take.")
 
 
 ## The karaoke display. Three lines: what is being sung now, large; what
@@ -677,7 +677,7 @@ func _keep() -> void:
 	_line("", GREEN, 8)
 	_line("filed as %s." % str(rec.version_id), GREEN_DIM, 15)
 	_line("Pick up your original from the output tray.", GREEN_DIM, 15)
-	_status.text = "ESC to step away."
+	_status.text = (InputContext.say(&"ui_cancel") + " to step away.")
 	mode = Mode.MENU
 
 
@@ -694,14 +694,14 @@ func _show_old() -> void:
 	_trace_rows = TraceCustody.held_ids()
 	if _trace_rows.is_empty():
 		_line("The valise holds no traces.", GREEN_DIM, 15)
-		_status.text = "ESC to go back."
+		_status.text = (InputContext.say(&"ui_cancel") + " to go back.")
 		return
 	for i in _trace_rows.size():
 		_line("%d    %s" % [i + 1, TraceForge.label_of(_trace_rows[i])],
 				GREEN_DIM, 15)
 	_line("", GREEN, 10)
 	_line("none of these have a name on them.", GREEN_DIM, 14)
-	_status.text = "Press a number.   ESC to go back."
+	_status.text = ("Press a number.   " + InputContext.say(&"ui_cancel") + " to go back.")
 
 
 func _read_found(trace_id: String) -> void:

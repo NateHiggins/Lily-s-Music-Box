@@ -424,8 +424,8 @@ events through `Input.parse_input_event`, not direct calls (the interaction test
 | M2 (built, section 14) | `InputContext` layers; panels push and pop. The three hand-written retire-press fixes (C6) go. F and H only with the developer switch. | `game_boot.gd`, the panels in 2.5, `companion_session.gd`, `pause_services.gd` |
 | M3 (built, section 16) | Controller close-look cursor and the grab additions from 7.1. | `player_controller.gd`, `constrained_grab.gd` |
 | M4 (built, section 17) | Panel keys: Escape checks to `ui_cancel`; case turn, dialogue choices, songbook, bookshelf, darts, phone and arcade to named actions with pad defaults. | the files in 3.4 |
-| M5 | Teletype controller typing: the teletype's keys as a picker (ruling **input_pad_typing_20261129**). | `companion_session.gd`, `companion_mechanism.gd` |
-| M6 | Field-slip tutorials and prompt slips with controller glyphs; CONTROLS in the pause sheet. | tutorials, `pause_services.gd` |
+| M5 (built, section 19) | Teletype controller typing: the teletype's keys as a picker (ruling **input_pad_typing_20261129**). | `companion_session.gd`, `companion_mechanism.gd` |
+| M6 (built, section 20) | Field-slip tutorials and prompt slips with controller glyphs; CONTROLS in the pause sheet. | tutorials, `pause_services.gd` |
 
 After M1 and M4 the registry's `remappable` flags flip for the migrated rows, and the menu stops
 showing them as fixed. GameBoot's five tables become views of the registry in M2; until then a test
@@ -694,3 +694,69 @@ Section 5's controller additions outside the panels (registry revision 7):
     view on the stick while reading, and the view again with the paper down;
   - RT, RT and B on the plate camera, with its effects stubbed;
   - D-pad left opening the case, standing aside under the raised paper, while Tab still opens it.
+
+## 19. Migration step M5 as built
+
+A controller types on the companion teletype's own keys (ruling **input_pad_typing_20261129**,
+section 7.2), with the `LineEdit` still the text authority:
+
+- **The picker.**
+  - The D-pad or left stick moves a mark across the 43 physical keys. It moves to the nearest key in
+    that direction on the real key plate, preferring keys straight along it, and stops at the edge.
+  - The marked key's legend is lit amber.
+  - The first press marks the home key G.
+- **Striking.** A strikes the marked key: a letter types in lower case, a digit or mark as itself,
+  and the plate's SPACE, BACKSPACE and ENTER keys space, erase and send.
+  - X erases, Y spaces and RT sends.
+  - B, or the keyboard's Escape, stops typing.
+  - Each stroke goes through the same draft and key pulse as a typed key, so the rig's key
+    goes down.
+- **New rows** (typing layer, controller only; revision 8):
+  - `type_pick_left`, `type_pick_right`, `type_pick_up` and `type_pick_down`: the D-pad and the left
+    stick;
+  - `type_strike`, `type_erase`, `type_space` and `type_send`.
+
+  The keyboard types its letters directly, as before.
+- **`companion_cancel`** gains its keyboard Escape and loses `fixed`. No row is fixed now. While
+  typing, controller A no longer sends the line: it strikes, and RT sends.
+- **Pins.** `companion_mechanism.gd` and `companion_session.gd` are re-sealed in the bass rig
+  fixture.
+- **Test.** `InputBindingsTest` gains the contract `m5_pad_typing`:
+  - the production mechanism's key walk over the real key plate data (G to H, F, T and B; Q at the
+    edge; 5 down to the space bar), and the lit legend;
+  - real pad events through the production `CompanionSession` input against a stand-in rig carrier:
+    the first A marks G, then D-pad and stick moves, A strikes, Y spaces, X erases and RT sends.
+  - It does not drive the real carrier's opening keyboard; the companion benches cover that.
+- **Benches.** `CompanionSessionBench` and `CompanionSessionWorldTest` sent the typed line with
+  controller A; they now send with RT (`send_pad`). A still opens the keyboard from the raised paper.
+
+## 20. Migration step M6 as built
+
+- **Words from the bindings.** `InputContext.words(action, family)` gives the words a hint or
+  prompt prints for a control.
+  - While the action keeps its default binding, it prints what the game always printed: ESC,
+    CLICK, A, K, ENTER, TAB and the like.
+  - Once the player rebinds it, it prints the new key or button.
+  - `InputContext.say(action)` uses the family the player last pressed: keyboard and mouse, or
+    controller.
+  - On the defaults every printed string is unchanged, byte for byte.
+- **Where.**
+  - The world prompt's carrier: interact, and the key's `[K]` / `[D-PAD UP]`.
+  - The ESC, ENTER, TAB and arrow words in the bookshelf, darts, dead letters, point ball,
+    songbook, Otis and newspaper panels.
+  - The arcade and maintenance hints, which also gain a controller wording: the arcade's
+    "left stick move · right stick look · RT fire · A jump · Y interact · B step away".
+  - The typeset newspaper page's own "ESC closes the paper" is printed matter and is left as it is.
+- **Field-slip tutorials.** The handheld field notes (`data/field_notes.json`, Bible §VIII.5.l)
+  never explain how to operate anything; the cursor does that. They name no key, so they need no
+  controller version. Section 7.1's note about pad illustrations has nothing to change.
+- **CONTROLS in the pause sheet.** A CONTROLS button above APPLY AND RETURN opens the remap screen
+  over the paused sheet. It takes the sheet's controller-A shortcut. While the screen is open, the
+  sheet ignores Escape and B, so they reach the remap screen. Leaving it returns focus to CONTROLS.
+- **Pins.** The eight changed panel scripts are re-sealed in the bass rig fixture.
+- **Test.** `InputBindingsTest` gains the contract `m6_words_and_pause_controls`:
+  - default words, prompts and hints are unchanged;
+  - a rebound interact, Set it and arcade use print their new key and button;
+  - hints say B after a controller press and ESC after a key;
+  - controller A on the production pause sheet's CONTROLS opens the remap screen, and leaving it
+    returns to the button.

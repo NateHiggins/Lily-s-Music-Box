@@ -189,7 +189,7 @@ func exercise() -> void:
 	if not check(await wait_for(func(): return carrier.session.typing), "explicit input resumes after protected owner leaves"):
 		finish(); return
 	check(carrier.session._edit.text == "who are you", "resumed native editor retains exact draft")
-	var enter_was_down: bool = await joy(JOY_BUTTON_A, "ENTER")
+	var enter_was_down: bool = await send_pad("ENTER")
 	check(enter_was_down, "actual submission depresses native Enter key")
 	check(not player._grab.active(), "editor-owned controller submission does not grab the world target behind the console")
 	check(carrier.session.draft.is_empty() and not player.call_locked, "submission clears accepted draft and returns player input")
@@ -384,7 +384,7 @@ func _exercise_s01(loop: RefusingLoop) -> void:
 		return
 	check(carrier.session._scripted == first and carrier.session._edit.text.length() < first.length(), "S01: her hands begin typing her line, key by key")
 	var reports: int = carrier.device.printed_count
-	var early: bool = await joy(JOY_BUTTON_A, "ENTER")
+	var early: bool = await send_pad("ENTER")
 	check(early and carrier.session.typing and carrier.device.printed_count == reports and loop.arc_draft() == first,
 		"S01: an early send presses Enter but sends nothing while her line is still being typed")
 	await type_text("zq")
@@ -394,7 +394,7 @@ func _exercise_s01(loop: RefusingLoop) -> void:
 		return
 	await wait_for(func(): return carrier.rig.typing_ready(), 4.0)
 	loop.refuse_device = carrier.device
-	await joy(JOY_BUTTON_A)
+	await send_pad()
 	check(loop.refuse_device == null and not carrier.session.typing and carrier.device.printed_count == reports and loop.arc_draft() == first and not (loop.ledger().get("arc", {}) as Dictionary).has("s01"),
 		"S01: a refused print counts for nothing; her line waits to be sent again")
 	check(carrier.session.draft == own_draft, "S01: the player's own draft is untouched by her line")
@@ -407,7 +407,7 @@ func _exercise_s01(loop: RefusingLoop) -> void:
 		return
 	await wait_for(func(): return carrier.rig.typing_ready(), 4.0)
 	var save_request_before := int(RealityState.background_save_status().requested)
-	await joy(JOY_BUTTON_A)
+	await send_pad()
 	check(carrier.device.printed_count == reports + 1 and loop.arc_draft() == "Is that enough?",
 		"S01: the retry prints, and only then does she ask if it is enough")
 	check(carrier.session.draft == own_draft, "S01: the player's draft is still their own")
@@ -593,6 +593,20 @@ func touch_wire(controls: TouchControls) -> void:
 			Input.flush_buffered_events()
 			await frames(3)
 		return
+
+## While typing, a controller sends with RT (ruling input_pad_typing_20261129,
+## input step M5); A strikes the marked key instead.
+func send_pad(observe_character := "") -> bool:
+	var observed := false
+	for strength: float in [1.0, 0.0]:
+		var event := InputEventJoypadMotion.new()
+		event.axis = JOY_AXIS_TRIGGER_RIGHT; event.axis_value = strength
+		Input.parse_input_event(event)
+		Input.flush_buffered_events()
+		for tick in 3:
+			await frames(1)
+			if not observe_character.is_empty(): observed = observed or physical_key_down(observe_character)
+	return observed
 
 func joy(button: JoyButton, observe_character := "") -> bool:
 	var observed := false

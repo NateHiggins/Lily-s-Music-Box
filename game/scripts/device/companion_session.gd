@@ -165,6 +165,7 @@ func _process(delta: float) -> void:
 		if not _edit.has_focus():
 			suspend(); return
 		_type_scripted(delta)
+		_move_pick()
 		_carrier.device.teletype.show_draft(_edit.text, _edit.caret_column)
 	if not _loop_slips.is_empty() and not typing and not opening and available() 			and not _carrier.device.teletype.printing:
 		if _print({"text": _loop_slips[0]}):
@@ -229,8 +230,63 @@ func _typed(value: String) -> void:
 	# bounded conversation history for every keypress.
 
 func _editor_input(event: InputEvent) -> void:
-	if event.is_action_pressed("ui_cancel"):
+	if event.is_action_pressed("ui_cancel") or event.is_action_pressed("companion_cancel"):
 		_edit.accept_event(); close()
+
+## The controller's picker over the teletype's own keys (ruling
+## input_pad_typing_20261129, step M5). The LineEdit stays the text authority.
+const PICK_ACTIONS := {&"type_pick_left": Vector2.LEFT, &"type_pick_right": Vector2.RIGHT,
+	&"type_pick_up": Vector2.UP, &"type_pick_down": Vector2.DOWN}
+const PICK_HOME := "G"
+var _pick := -1
+
+func _pad_typing(event: InputEvent) -> bool:
+	if not (event is InputEventJoypadButton or event is InputEventJoypadMotion):
+		return false
+	for action: StringName in PICK_ACTIONS:
+		if event.is_action(action):
+			return true  # moved in _process from the action's edge, for buttons and sticks alike
+	if event.is_action_pressed(&"type_strike"):
+		if _pick < 0: _mark(_carrier.rig.key_index(PICK_HOME))
+		else: _strike(_carrier.rig.key_name(_pick))
+	elif event.is_action_pressed(&"type_erase"): _strike("BACKSPACE")
+	elif event.is_action_pressed(&"type_space"): _strike("SPACE")
+	elif event.is_action_pressed(&"type_send"): _strike("ENTER")
+	elif not (event.is_action(&"type_strike") or event.is_action(&"type_erase")
+			or event.is_action(&"type_space") or event.is_action(&"type_send")):
+		return false
+	return true
+
+func _move_pick() -> void:
+	for action: StringName in PICK_ACTIONS:
+		if Input.is_action_just_pressed(action):
+			if _pick < 0: _mark(_carrier.rig.key_index(PICK_HOME))
+			else: _mark(_carrier.rig.step_picked_key(_pick, PICK_ACTIONS[action]))
+			return
+
+func _mark(index: int) -> void:
+	_pick = index
+	if is_instance_valid(_carrier) and _carrier.get("rig") != null:
+		_carrier.rig.set_picked_key(index)
+
+## One key struck on the controller, as its physical key would type it.
+func _strike(key: String) -> void:
+	if key == "ENTER":
+		submit(_edit.text)
+		return
+	var at := _edit.caret_column
+	if key == "BACKSPACE":
+		_carrier.rig.pulse_key("BACKSPACE")
+		if at <= 0: return
+		_edit.text = _edit.text.left(at - 1) + _edit.text.substr(at)
+		_edit.caret_column = at - 1
+	else:
+		var character := " " if key == "SPACE" else key.to_lower()
+		_edit.text = _edit.text.left(at) + character + _edit.text.substr(at)
+		_edit.caret_column = at + 1
+	# Setting the text from code emits no text_changed; the draft and the
+	# rig's key pulse follow it here as they would a typed key.
+	_typed(_edit.text)
 
 func _input(event: InputEvent) -> void:
 	if not (typing or opening): return
@@ -244,8 +300,9 @@ func _input(event: InputEvent) -> void:
 	if typing and event is InputEventKey and event.pressed:
 		var code: int = event.physical_keycode if event.physical_keycode else event.keycode
 		if code == KEY_BACKSPACE: _carrier.rig.pulse_key("BACKSPACE")
-	if event is InputEventJoypadButton and event.is_action_pressed("companion_type"):
-		if typing: submit(_edit.text)
+	if typing and _pad_typing(event):
+		get_viewport().set_input_as_handled()
+	elif event is InputEventJoypadButton and event.is_action_pressed("companion_type"):
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("ui_cancel") or event.is_action_pressed("companion_cancel"):
 		close()
@@ -307,6 +364,7 @@ func close() -> void:
 	var owned_focus := _edit.has_focus()
 	typing = false; opening = false
 	_scripted = ""
+	_mark(-1)
 	_edit.release_focus()
 	_player.release_text_input(self)
 	_carrier.rig.request_keyboard(false)

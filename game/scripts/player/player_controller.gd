@@ -500,7 +500,8 @@ func _update_prompt() -> void:
 			if node.has_method("key_prompt"):
 				var key_words := str(node.call("key_prompt"))
 				if not key_words.is_empty():
-					var carrier := "[K]" if _current_prompt_family()==&"keyboard" else "[D-PAD UP]" if _current_prompt_family()==&"controller" else "[KEY]"
+					var carrier := "[%s]" % InputContext.words(&"door_key", "kbm") if _current_prompt_family()==&"keyboard" \
+							else "[%s]" % InputContext.words(&"door_key", "pad") if _current_prompt_family()==&"controller" else "[KEY]"
 					if not _prompt.text.is_empty():
 						_prompt.text += "\n"
 					_prompt.text += carrier + "  " + key_words
@@ -522,9 +523,11 @@ static func format_interaction_prompt(raw_prompt: String,
 			break
 	if action.is_empty():
 		return ""
-	var carrier := "[CLICK]"
+	# The bound control's words; "CLICK" and "A" while interact keeps its
+	# defaults (step M6).
+	var carrier := "[%s]" % InputContext.words(&"interact", "kbm")
 	if input_family == &"controller":
-		carrier = "[A]"
+		carrier = "[%s]" % InputContext.words(&"interact", "pad")
 	elif input_family == &"touch":
 		carrier = "[TAP]"
 	return "%s  %s" % [carrier, action]

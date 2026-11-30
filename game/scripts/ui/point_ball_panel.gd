@@ -107,17 +107,17 @@ func _refresh() -> void:
 	match table.phase:
 		PointBall.Phase.OVER:
 			var w: Dictionary = table.leader()
-			_status.text = "%s takes it, %d.   ESC to rack them up" % [
+			_status.text = ("%s takes it, %d.   " + InputContext.say(&"ui_cancel") + " to rack them up") % [
 					str(w["name"]), int(w["score"])]
 		PointBall.Phase.BONUS:
 			_status.text = ("BONUS BALL — sink the cue, and every cushion "
-					+ "on the way is a point.   ESC to leave it")
+					+ ("on the way is a point.   " + InputContext.say(&"ui_cancel") + " to leave it"))
 		_:
 			if bool(table.current().get("npc", false)):
 				_status.text = "%s is on." % str(table.current()["name"])
 			else:
 				_status.text = ("drag back off the cue ball to aim, "
-						+ "let go to play it   ·   ESC to leave it")
+						+ ("let go to play it   ·   " + InputContext.say(&"ui_cancel") + " to leave it"))
 
 
 func _rect() -> Rect2:
