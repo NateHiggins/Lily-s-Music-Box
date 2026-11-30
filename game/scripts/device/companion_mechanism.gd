@@ -18,6 +18,14 @@ var _stay_pin:=Vector3.ZERO
 var _stay_slot_x:=0.0
 var _stay_length:=0.0
 var feed_replacement_draws:Array[MeshInstance3D]=[]
+## The wireless knobs on the starboard face (radio_player_form_20261129):
+## wireless_select, wireless_play, wireless_volume -> their turning Node3D.
+var wireless_knobs:Dictionary={}
+## Rig metres on the starboard leather face, below the focus wheel. Each knob
+## stands off the face as the feed knobs do and turns about its own +X.
+const WIRELESS_KNOB_POINTS:={"wireless_select":Vector3(.0924,.004,.008),
+	"wireless_play":Vector3(.0924,-.024,.008),"wireless_volume":Vector3(.0924,-.052,.008)}
+const WIRELESS_LEGENDS:={"wireless_select":"RECORD","wireless_play":"PLAY","wireless_volume":"VOLUME"}
 var _automatic_key:=-1
 var _automatic_depth:=0.0
 var device: ServiceSetProp
@@ -79,6 +87,7 @@ func build() -> bool:
 	if not device.presentation_ready: return _fail("Original radio/printer presentation failed to bind")
 	model = device.teletype.model
 	if not _install_feed_knobs():return _fail("Native feed-knob replacement refused")
+	if not _install_wireless_knobs():return _fail("Wireless knobs refused")
 	# Excited phosphor marks are opaque, so put their masked glyphs into the opaque
 	# scene before the reading glass samples it. Keep ordinary depth testing.
 	for label: Label3D in [device.teletype.ink, device.teletype.heading, device.teletype.footer]:
@@ -278,6 +287,44 @@ func _install_feed_knobs() -> bool:
 	else:valid=false
 	replacement.free()
 	return valid
+
+## Three more of the native phenolic feed knobs, seated on the starboard face
+## for the set's wireless. The stock is the feed knob's own (its UVs, PBR and
+## mipmaps already accepted); only the legends are new, and they are Label3D.
+func _install_wireless_knobs() -> bool:
+	var stock:=model.find_child("FeedWheel1",true,false) as Node3D
+	if stock==null or stock.get_parent()!=model:return false
+	for key:String in WIRELESS_KNOB_POINTS:
+		var knob:=Node3D.new()
+		knob.name="Wireless"+key.trim_prefix("wireless_").capitalize()+"Knob"
+		model.add_child(knob)
+		knob.position=WIRELESS_KNOB_POINTS[key]
+		for draw:MeshInstance3D in stock.get_children():
+			var copy:=draw.duplicate() as MeshInstance3D
+			knob.add_child(copy)
+		wireless_knobs[key]=knob
+		# A brass index on the grip's rim shows where the knob is turned.
+		var index:=Label3D.new()
+		index.name="Index"
+		index.text="|"
+		index.font=TelegramStyle.BOLD_FONT;index.font_size=48;index.pixel_size=.00011
+		index.modulate=Color("d9c69b");index.outline_size=0;index.shaded=false
+		index.layers=stock.get_child(0).layers
+		index.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		index.rotation.y=PI*.5
+		index.position=Vector3(.0046,.0078,0)
+		knob.add_child(index)
+		var legend:=Label3D.new()
+		legend.name=knob.name+"Legend"
+		legend.text=WIRELESS_LEGENDS[key]
+		legend.font=TelegramStyle.BOLD_FONT;legend.font_size=48;legend.pixel_size=.00009
+		legend.modulate=Color("d9c69b");legend.outline_size=0;legend.shaded=false
+		legend.layers=stock.get_child(0).layers
+		legend.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		legend.rotation.y=PI*.5
+		legend.position=Vector3(.0868,(WIRELESS_KNOB_POINTS[key] as Vector3).y,-.0185)
+		model.add_child(legend)
+	return wireless_knobs.size()==3
 
 func hold_keyboard_closed(owner:Node) -> bool:
 	if not is_instance_valid(owner) or not owner.is_inside_tree() or (typing_arm!=null and typing_arm.active()):return false
