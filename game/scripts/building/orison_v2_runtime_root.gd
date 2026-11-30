@@ -385,7 +385,7 @@ func _ready() -> void:
 	var structural_occlusion := preload("res://scripts/building/orison_v2_structural_occlusion.gd").new()
 	structural_occlusion.name="V2StructuralOcclusion"
 	add_child(structural_occlusion)
-	structural_occlusion.setup(_blockout)
+	structural_occlusion.setup(_blockout);_mount_storey_shadow_band()
 	# The invisible director (v1r_sanity_layer_20261109). Composed last so
 	# every prop it may touch already stands.
 	var RealityDirector := preload("res://scripts/building/orison_v2_reality_director.gd")
@@ -2113,3 +2113,14 @@ func _shop_has_stock(_exterior_shop: String) -> bool:
 func _shop_line_open(shop_id: String) -> bool:
 	var clock := CampaignClock.new()
 	return clock.bind_state() and shop_catalogue.open_at(shop_id, int(clock.minute_of_day()))
+
+
+## Casters wholly above or below the player's storey stop casting shadows while
+## the player is on it (scripts/building/orison_v2_storey_shadow_band.gd).
+func _mount_storey_shadow_band() -> void:
+	var band := preload("res://scripts/building/orison_v2_storey_shadow_band.gd").new()
+	band.name="V2StoreyShadowBand"
+	add_child(band)
+	if not band.setup(self,_blockout,player,layout):
+		push_warning("V2 storey shadow band stood down: no level heights or footprint")
+		band.queue_free()
