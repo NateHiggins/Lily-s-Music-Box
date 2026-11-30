@@ -78,6 +78,64 @@ func setup(owner_colony) -> void:
 	_refresh()
 
 
+## The one waking cell travels (Lily, waking_cell_place_20261130: "It travels:
+## each time it sinks it rises next in another active case flat"). Its owner
+## calls this while it is under the floor: it takes the next colony and flat,
+## and its first rising there is at the colony's root. The trail it left keeps
+## fading where it was laid.
+signal submerged
+
+
+func rebind(owner_colony, bounds: Rect2) -> void:
+	_leave_trail()
+	colony = owner_colony
+	name = "MossColony_%s" % str(colony.source_id)
+	crawl_bounds = bounds
+	if _waking != null:
+		_waking.position = Vector3.ZERO
+	_crawl_target = Vector3.ZERO
+	_crawl_rest = 0.0
+	_crawl_effort = 0.0
+	_arc_emergences = 0
+	_refresh()
+
+
+## The marks stay on the old floor with their own copy of the trail look (its
+## clock still running, its wake frozen where the cell went down) until they
+## have faded, then go.
+var _left_trails: Array[Dictionary] = []
+
+
+func _leave_trail() -> void:
+	if _trail == null or _trail_marks.is_empty() or get_parent() == null:
+		return
+	var left := MeshInstance3D.new()
+	left.name = "WakingTrailLeft"
+	left.mesh = _trail.mesh
+	var look := _trail_material.duplicate() as ShaderMaterial
+	look.set_shader_parameter("cell_at", _waking.position if _waking != null else Vector3.ZERO)
+	left.material_override = look
+	left.cast_shadow = _trail.cast_shadow
+	left.custom_aabb = _trail.custom_aabb
+	get_parent().add_child(left)
+	left.global_transform = _trail.global_transform
+	_left_trails.append({"node": left, "material": look, "until": _clock + WAKING_TRAIL_FADE + 1.0})
+	_trail.mesh = ArrayMesh.new()
+	_trail_marks.clear()
+	_trail_dirty = false
+
+
+func _age_left_trails() -> void:
+	for i in range(_left_trails.size() - 1, -1, -1):
+		var row: Dictionary = _left_trails[i]
+		if _clock >= float(row.until) or not is_instance_valid(row.node):
+			if is_instance_valid(row.node):
+				(row.node as Node).queue_free()
+			_left_trails.remove_at(i)
+		else:
+			(row.material as ShaderMaterial).set_shader_parameter("cell_time", _clock)
+
+
 ## An ecology report reaching the colony. The old moss drew it as a pulse; the
 ## waking cell has no report pulse, so it is counted for the census only.
 func present_report(_from: Vector3, value: float) -> void:
@@ -142,6 +200,7 @@ func _waking_arc(delta: float) -> void:
 				_arc = WakingArc.SUBMERGED
 				_arc_clock = _crawl_rng.randf_range(10.0, 20.0)
 				_feel_hits.clear()
+				submerged.emit()
 	_shape_body(delta)
 
 
@@ -866,6 +925,8 @@ func _animate_waking() -> void:
 	if _trail_material != null:
 		_trail_material.set_shader_parameter("cell_at", _waking.position)
 		_mark_trail()
+	if not _left_trails.is_empty():
+		_age_left_trails()
 	var rx := 0.27
 	var rz := 0.23
 	for row: Dictionary in _organelles:

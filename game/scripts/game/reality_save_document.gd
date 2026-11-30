@@ -86,7 +86,7 @@ static func validate(candidate: Dictionary, supported_version: int) -> Dictionar
 			"maintenance_items", "open_shift_situations", "shop_buckets", "exterior_semantics",
 			"organism_incidents", "core_loop", "first_shift", "dream", "sleep_pressure", "waking_residues",
 			"night_register", "npc_observations", "porter_actor",
-			"resident_trust", "conversation_visits"]:
+			"resident_trust", "conversation_visits", "waking_cell"]:
 		if candidate.has(key) and candidate[key] is not Dictionary:
 			return _invalid_shape(key)
 	for key in ["portal_rules", "discovered_documents", "music_library", "heard_music_anecdotes",
