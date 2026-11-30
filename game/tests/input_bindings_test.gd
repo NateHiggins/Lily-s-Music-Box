@@ -136,6 +136,7 @@ func run() -> void:
 	await _lamp_always_on()
 	await _m3_controller()
 	await _m4_panels()
+	await _m4b_world_pad()
 	await _screen()
 	_restore()
 	_write_receipt()
@@ -839,6 +840,10 @@ class StubCase extends "res://scripts/ui/carried_case_view.gd":
 		pass
 	func _turn() -> void:
 		turns += 1
+	func _hide_pad_cursor() -> void:
+		pass
+	func _point(_position: Vector2) -> void:
+		pass
 
 
 class StubSongbook extends "res://scripts/ui/songbook_panel.gd":
@@ -894,6 +899,8 @@ class RecordingPhoneOS extends PhoneOS:
 
 class StubPhone extends "res://scripts/phoneos/phone_device.gd":
 	func _ready() -> void:
+		pass
+	func _draw() -> void:
 		pass
 	func _process(_delta: float) -> void:
 		pass
@@ -1074,6 +1081,120 @@ func _m4_panels() -> void:
 	await _frames(2)
 
 
+# --- M4b: the controller outside panels ----------------------------------------
+
+class StubPaper extends Node3D:
+	var reading := false
+	var beam_valid := false
+	var steps: Array[float] = []
+	func adjust_reading_distance(step: float) -> void:
+		steps.append(step)
+
+
+class StubPlateCamera extends "res://scripts/props/plate_camera.gd":
+	var calls: Array[String] = []
+	func _ready() -> void:
+		add_to_group(&"plate_camera")
+	func raise_camera() -> bool:
+		calls.append("raise")
+		raised = true
+		return true
+	func take_picture() -> int:
+		calls.append("take")
+		return 0
+	func lower_camera() -> void:
+		calls.append("lower")
+		raised = false
+
+
+class StubCaseOpen extends "res://scripts/ui/carried_case_view.gd":
+	var opens := 0
+	var paper := false
+	func _ready() -> void:
+		pass
+	func _process(_delta: float) -> void:
+		pass
+	func _available() -> bool:
+		return true
+	func _paper_raised() -> bool:
+		return paper
+	func open_case(_holder: String = PersonInventory.PLAYER) -> void:
+		opens += 1
+
+
+func _m4b_world_pad() -> void:
+	var c := "m4b_world_controller"
+	check(_binds("carried_case", "pad:dpad_left") and _binds("music_player", "pad:dpad_right")
+			and _binds("plate_camera", "pad_axis:trigger_right+") and _binds("plate_camera_lower", "pad:b")
+			and _binds("teletype_next", "pad:dpad_right") and _binds("teletype_previous", "pad:dpad_left")
+			and _binds("teletype_closer", "pad_axis:right_y-") and _binds("teletype_farther", "pad_axis:right_y+")
+			and _binds("teletype_service", "pad:x"),
+			"GameBoot registers section 5's controller defaults outside panels", c)
+
+	# The raised paper: the right stick's up and down move it, not the view.
+	RealityState.persistence_enabled = false
+	var player := PlayerController.new()
+	add_child(player)
+	player.set_physics_process(false)
+	var paper := StubPaper.new()
+	add_child(paper)
+	player.carried_device = paper
+	await _frames(2)
+	paper.reading = true
+	var pitch_before := player.camera.rotation.x
+	Input.parse_input_event(_axis(JOY_AXIS_RIGHT_Y, -1.0))
+	await _hold(0.25)
+	Input.parse_input_event(_axis(JOY_AXIS_RIGHT_Y, 0.0))
+	await _frames(2)
+	var nearer := 0.0
+	for step: float in paper.steps:
+		nearer += step
+	var reading_pitch := player.camera.rotation.x - pitch_before
+	paper.reading = false
+	paper.steps.clear()
+	pitch_before = player.camera.rotation.x
+	Input.parse_input_event(_axis(JOY_AXIS_RIGHT_Y, -1.0))
+	await _hold(0.25)
+	Input.parse_input_event(_axis(JOY_AXIS_RIGHT_Y, 0.0))
+	await _frames(2)
+	var walking_pitch := player.camera.rotation.x - pitch_before
+	observations["m4b_paper"] = {"nearer_m": nearer, "reading_pitch": reading_pitch, "walking_pitch": walking_pitch}
+	check(nearer < -0.005 and is_zero_approx(reading_pitch),
+			"with the paper raised, right stick up brings it nearer and does not tilt the view", c)
+	check(paper.steps.is_empty() and absf(walking_pitch) > 0.001,
+			"with the paper down, the same stick tilts the view again", c)
+	player.carried_device = null
+	paper.queue_free()
+	player.queue_free()
+	await _frames(2)
+
+	# The plate camera: RT raises it and takes the picture, B lowers it.
+	var plate := StubPlateCamera.new()
+	add_child(plate)
+	await _frames(1)
+	for i in 2:
+		Input.parse_input_event(_axis(JOY_AXIS_TRIGGER_RIGHT, 1.0))
+		await _frames(2)
+		Input.parse_input_event(_axis(JOY_AXIS_TRIGGER_RIGHT, 0.0))
+		await _frames(2)
+	await _tap(_pad(JOY_BUTTON_B, true), _pad(JOY_BUTTON_B, false))
+	observations["m4b_plate"] = plate.calls
+	check(plate.calls == ["raise", "take", "lower"], "plate camera: RT raises it, RT takes the picture, B lowers it %s" % [plate.calls], c)
+	plate.queue_free()
+
+	# The case: D-pad left opens it, unless the paper is raised (then it turns a page).
+	var case_view := StubCaseOpen.new()
+	add_child(case_view)
+	await _frames(1)
+	await _tap(_pad(JOY_BUTTON_DPAD_LEFT, true), _pad(JOY_BUTTON_DPAD_LEFT, false))
+	case_view.paper = true
+	await _tap(_pad(JOY_BUTTON_DPAD_LEFT, true), _pad(JOY_BUTTON_DPAD_LEFT, false))
+	await _tap(_key(KEY_TAB, true), _key(KEY_TAB, false))
+	check(case_view.opens == 2, "case: D-pad left opens it; with the paper raised D-pad left leaves it to the page and Tab still opens it (%d)" % case_view.opens, c)
+	case_view.queue_free()
+	await _frames(2)
+
+
 func _hold(seconds: float) -> void:
 	await get_tree().create_timer(seconds).timeout
 	await _frames(1)
@@ -1130,11 +1251,13 @@ func _screen() -> void:
 	check(panel.capturing(), "A on a pad slot waits for a button", c)
 	await _tap(_pad(JOY_BUTTON_DPAD_RIGHT, true), _pad(JOY_BUTTON_DPAD_RIGHT, false))
 	var note: Label = panel.rows["lamp_toggle"].note
-	# Since M3 D-pad right is also the held part's next lock, live beneath the
-	# switch layer too; the row names whichever conflict it lists first.
+	# Since M3 D-pad right is also the held part's next lock, and since M4b the
+	# record library and the paper's next page, all live beside the switch
+	# layer; the row names whichever conflict it lists first.
 	observations["lamp_dpad_right_note"] = note.text
 	check(panel.store.effective("lamp_toggle", "pad") == ["pad:dpad_right", "pad:x"]
-			and (note.text.contains("ADJUST RIGHT") or note.text.contains("NEXT LOCK")),
+			and (note.text.contains("ADJUST RIGHT") or note.text.contains("NEXT LOCK")
+				or note.text.contains("RECORD LIBRARY") or note.text.contains("NEXT PAGE")),
 			"D-pad right is taken and the row names its conflict at once", c)
 	check(not panel.save() and panel.is_open and panel.status_label.text.begins_with("NOT SAVED")
 			and not FileAccess.file_exists(path), "SAVE refuses a conflict the player made and writes nothing", c)
@@ -1279,7 +1402,7 @@ func _write_receipt() -> void:
 		contracts[key]["status"] = "PASS" if int(contracts[key].failures) == 0 else "FAIL"
 	var receipt := {
 		"schema_version": 2, "evidence_kind": "runtime_contract", "selector": "v2", "production_runtime": false,
-		"scope": "Controls registry parity with GameBoot, binding strings, conflict detection, the versioned per-user remap file, apply to InputMap, reset, the controls screen driven by real key and pad events, and migration M1: real clicks, keys, wheel and right-button events through the production PlayerController and ConstrainedGrab routing, with default and remapped bindings (a cabinet leaf for interact; a stand-in free part and reading owner for axis, turn, depth and zoom), and migration M2: GameBoot registering the registry (held to the frozen pre-M2 tables), the input context's layers and press ownership with real controller A against a stand-in editor and the production pause sheet, the lamp switch by layer, and F/H behind the developer switch; the carried lamp always on awake (real L, LB, X and set_lamp_enabled(false) refused) and switchable on a dream body, and no touch lamp button; migration M3: the controller close-look cursor, trigger zoom, D-pad depth and lock cycle, LT turn, B release and B leave, through real pad events against a stand-in free part and reading owner; migration M4: no literal key left in ten panel scripts, panel-scoped conflicts, and real key and pad events through the production handlers of the bookshelf, darts, case dialogue, carried case, songbook, arcade and phone, each with its effects stubbed (close, choose, turn, the songbook's screens, the arcade machine and PhoneOS). Does not exercise the companion's own editor, a real free stock part, the panels opened in the world, the cookbook, dead letters and point ball handlers beyond the literal scan, the title screen button, a physical controller, or human acceptance.",
+		"scope": "Controls registry parity with GameBoot, binding strings, conflict detection, the versioned per-user remap file, apply to InputMap, reset, the controls screen driven by real key and pad events, and migration M1: real clicks, keys, wheel and right-button events through the production PlayerController and ConstrainedGrab routing, with default and remapped bindings (a cabinet leaf for interact; a stand-in free part and reading owner for axis, turn, depth and zoom), and migration M2: GameBoot registering the registry (held to the frozen pre-M2 tables), the input context's layers and press ownership with real controller A against a stand-in editor and the production pause sheet, the lamp switch by layer, and F/H behind the developer switch; the carried lamp always on awake (real L, LB, X and set_lamp_enabled(false) refused) and switchable on a dream body, and no touch lamp button; migration M3: the controller close-look cursor, trigger zoom, D-pad depth and lock cycle, LT turn, B release and B leave, through real pad events against a stand-in free part and reading owner; migration M4b: section 5's controller defaults registered, the right stick moving the raised paper instead of the view against a stand-in carried device, RT and B on the plate camera, D-pad left opening the case except under the raised paper; migration M4: no literal key left in ten panel scripts, panel-scoped conflicts, and real key and pad events through the production handlers of the bookshelf, darts, case dialogue, carried case, songbook, arcade and phone, each with its effects stubbed (close, choose, turn, the songbook's screens, the arcade machine and PhoneOS). Does not exercise the companion's own editor, a real free stock part, the panels opened in the world, the cookbook, dead letters and point ball handlers beyond the literal scan, the title screen button, a physical controller, or human acceptance.",
 		"execution": {"completed": true, "exit_code": 0 if failures.is_empty() else 1, "timed_out": false,
 			"elapsed_s": (Time.get_ticks_msec() - started) / 1000.0},
 		"source": {"test_path": "game/tests/input_bindings_test.gd",
