@@ -15,13 +15,19 @@ func _run() -> void:
 	var carrier: ServiceSetCarrier=world.service_set_carrier
 	var device: ServiceSetProp=carrier.device
 	var printer=device.teletype
-	for light in carrier._pass_view.find_children("*","Light3D",true,false):
-		check(bool(light.layers & carrier._pass_cam.cull_mask),"held camera includes its illumination layers")
+	# Only the retired held overlay renders through its own pass. V2 mounts the
+	# companion world carrier (5fbca089d), which draws in the world and has none.
+	# The held 28-R carrier is the one with that pass; its offset light, reels and
+	# transmission belong to its model, not the companion's.
+	var held_carrier: bool=carrier._pass_view != null
+	if held_carrier:
+		for light in carrier._pass_view.find_children("*","Light3D",true,false):
+			check(bool(light.layers & carrier._pass_cam.cull_mask),"held camera includes its illumination layers")
 	player.set_physics_process(false)
 	player.global_position=world.adapter.root.to_global(Vector3(-8.5,3.2,0))
 	player.camera.make_current()
 	player.face_world_point(world.adapter.root.to_global(Vector3(-13.4,4.3,.75)))
-	check(carrier.beam_xform.origin.x>.08 and carrier.beam_xform.origin.y<-.06 and carrier.beam_xform.origin.length()<.30,"held light begins beside and below eye within comfortable reach")
+	if held_carrier: check(carrier.beam_xform.origin.x>.08 and carrier.beam_xform.origin.y<-.06 and carrier.beam_xform.origin.length()<.30,"held light begins beside and below eye within comfortable reach")
 	var card := {"title":"HOT WATER / FIELD REPORT","body":"The hot valve turns freely. Water warms steadily; the drain clears without backing up. Clean the strainer and oil the cabinet hinge before the next call.\n\nThe tenant mentioned a knocking pipe after midnight. Listen again when the upstairs shower stops.","condition":"PREVENTATIVE SERVICE COMPLETE"}
 	check(carrier.print_telegram_card(card),"full field report accepted")
 	await get_tree().create_timer(.5).timeout
@@ -30,8 +36,8 @@ func _run() -> void:
 	await shot("01_printing")
 	await get_tree().create_timer(9).timeout
 	check(not printer.printing and printer.ink.text==printer.pages[0],"first page remains readable")
-	check(printer.spools[0].get_child_count()>=10 and printer.spools[1].get_child_count()>=10,"visible reel hubs and rivets belong to the rotating assemblies")
-	check(printer.feed_wheels.size()==2 and absf(printer.feed_wheels[0].rotation.x)>.01,"feed thumbwheels advance with the platen")
+	if held_carrier: check(printer.spools.size()==2 and printer.spools[0].get_child_count()>=10 and printer.spools[1].get_child_count()>=10,"visible reel hubs and rivets belong to the rotating assemblies")
+	check(printer.feed_wheels.size()==2 and printer.feed_wheels[0]!=null and absf(printer.feed_wheels[0].rotation.x)>.01,"feed thumbwheels advance with the platen")
 	check(printer.pages.size()>1 and "PREVENTATIVE" in " ".join(printer.pages),"long report retained across paper pages")
 	var read_event := InputEventAction.new()
 	read_event.action="teletype_read"; read_event.pressed=true
@@ -47,7 +53,9 @@ func _run() -> void:
 	wheel.button_index=MOUSE_BUTTON_WHEEL_UP; wheel.pressed=true
 	for step in range(12): carrier._unhandled_input(wheel)
 	await get_tree().create_timer(.3).timeout
-	check(is_equal_approx(carrier.reading_distance,carrier.READING_NEAR),"wheel brings paper close with a safe near limit")
+	# Each carrier publishes its own reading range; V2's companion reads closer.
+	var limits: Vector2=carrier.reading_limits()
+	check(is_equal_approx(carrier.reading_distance,limits.x),"wheel brings paper close with a safe near limit")
 	await shot("02b_close_reading")
 	var focus_before: float=carrier.reading_distance
 	Input.mouse_mode=Input.MOUSE_MODE_VISIBLE
@@ -56,14 +64,14 @@ func _run() -> void:
 	check(is_equal_approx(carrier.reading_distance,focus_before),"released pointer owns scrolling")
 	player.set_mouse_released(false)
 	for step in range(20): carrier._unhandled_input(wheel)
-	check(is_equal_approx(carrier.reading_distance,carrier.READING_FAR),"reading distance has a far limit")
+	check(is_equal_approx(carrier.reading_distance,limits.y),"reading distance has a far limit")
 	printer.toggle_service_cover()
 	await get_tree().create_timer(.4).timeout
 	check(printer.service_open and absf(printer.service_cover.rotation.x)>1.7,"service cover opens on its physical hinge")
 	await shot("02c_service_access")
 	printer.toggle_service_cover()
 	carrier.adjust_reading_distance(-.085)
-	check(printer._gears.size()==4 and printer.focus_wheel!=null,"Blender transmission and reading wheel exported")
+	if held_carrier: check(printer._gears.size()==4 and printer.focus_wheel!=null,"Blender transmission and reading wheel exported")
 	player._prompt.text="[E] TEST VALVE"
 	carrier._process(.01)
 	check("TEST VALVE" in printer.footer.text and not player._prompt_panel.visible and player._interaction_hud.visible,"interaction words live on physical paper; only the aiming mark stays on the glass")
@@ -93,6 +101,9 @@ func _run() -> void:
 	await get_tree().physics_frame
 	await get_tree().create_timer(.3).timeout
 	var hit: Dictionary = world.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(player.flashlight.global_position,origin+facing*.4,1))
+	# Unchanged on purpose. In V2 this lamp is the companion's lens, which holds
+	# about 0.22 m ahead of the eye, inside this slab; whether its flight should
+	# give way to a close wall is ruling teletype_close_wall_lamp_20261130.
 	check(not hit.is_empty() and hit.collider==wall,"real lamp remains in front of a wall 22cm from eye")
 	await shot("04_close_wall")
 	wall.free()
@@ -114,8 +125,11 @@ func _run() -> void:
 	carrier._unhandled_input(history_key)
 	check("HOT WATER" in printer.ink.text,"held key does not skip reports")
 	device.set_radio_powered(false,false)
+	# Where a line breaks depends on the model's paper, so read the page turned to.
+	var archive_page: int=printer.page
 	printer.turn_page(1)
-	check("PREVENTATIVE" in printer.ink.text and not printer.printing,"unpowered archive pages remain readable")
+	check(printer.pages.size()>1 and printer.page==posmod(archive_page+1,printer.pages.size())
+			and printer.ink.text==printer.pages[printer.page] and not printer.printing,"unpowered archive pages remain readable")
 	check(device.printed_count==serial,"browsing does not receive or replay output")
 	carrier.reading=true
 	await get_tree().create_timer(.4).timeout
