@@ -435,12 +435,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		else: motion.release_attention()
 	elif reading and event is InputEventMouseButton and event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
 		adjust_reading_distance(-.012 if event.button_index == MOUSE_BUTTON_WHEEL_UP else .012)
-	elif reading and event.is_action_pressed("teletype_closer"): adjust_reading_distance(-.012)
-	elif reading and event.is_action_pressed("teletype_farther"): adjust_reading_distance(.012)
-	elif event.is_action_pressed("teletype_next"):
+	elif reading and event.is_action_pressed("teletype_closer") and not event is InputEventJoypadMotion: adjust_reading_distance(-.012)
+	elif reading and event.is_action_pressed("teletype_farther") and not event is InputEventJoypadMotion: adjust_reading_distance(.012)
+	elif event.is_action_pressed("teletype_next") and (reading or not event is InputEventJoypadButton):
 		if event is InputEventKey and event.shift_pressed: device.teletype.browse_report(1)
 		else: device.teletype.turn_page(1)
-	elif event.is_action_pressed("teletype_previous"):
+	elif event.is_action_pressed("teletype_previous") and (reading or not event is InputEventJoypadButton):
 		if event is InputEventKey and event.shift_pressed: device.teletype.browse_report(-1)
 		else: device.teletype.turn_page(-1)
 	else: return
