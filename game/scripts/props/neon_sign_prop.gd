@@ -334,43 +334,53 @@ func _icon_holder(board: Node3D, side: float, at: Vector3) -> Node3D:
 	return holder
 
 
-## The crescent opens to the east with the star in its arms; metres in the
-## face plane, about the crest centre.
+## A waxing crescent, fat in the middle and thin at the horns, tilted so the
+## horns lift toward the street; the star sits in its hollow. Drawn so it
+## can never be read as a letter C above the name. Metres in the face plane,
+## about the crest centre.
 func _crest_paths() -> Array:
-	var r := 0.27
-	var outer := PackedVector2Array()
-	for i in 29:
-		var a := deg_to_rad(lerpf(48.0, 312.0, float(i) / 28.0))
-		outer.append(Vector2(cos(a), sin(a)) * r)
-	var top := outer[0]
-	var bottom := outer[outer.size() - 1]
-	# The inner limb, a softer arc bowing back toward the outer one.
-	var inner := PackedVector2Array()
-	for i in 17:
-		var t := float(i) / 16.0
-		var control := Vector2(-0.05, 0.0)
-		inner.append(bottom.lerp(control, t).lerp(control.lerp(top, t), t))
-	var crescent := outer.duplicate()
-	crescent.append_array(inner)
+	var tilt := deg_to_rad(-28.0)
+	var outer_r := 0.29
+	var inner_c := Vector2(0.13, 0.0)
+	var inner_r := 0.245
+	# The horns are where the two circles cross.
+	var d := inner_c.length()
+	var along := (outer_r * outer_r - inner_r * inner_r + d * d) / (2.0 * d)
+	var h := sqrt(outer_r * outer_r - along * along)
+	var horn := atan2(h, along)
+	var crescent := PackedVector2Array()
+	for i in 33:
+		var a := lerpf(horn, TAU - horn, float(i) / 32.0)
+		crescent.append(Vector2(cos(a), sin(a)) * outer_r)
+	var back := atan2(-h, along - inner_c.x)
+	var front := atan2(h, along - inner_c.x)
+	for i in range(1, 24):
+		var a := lerpf(back + TAU, front, float(i) / 24.0)
+		crescent.append(inner_c + Vector2(cos(a), sin(a)) * inner_r)
+	crescent.append(crescent[0])
+	for i in crescent.size():
+		crescent[i] = crescent[i].rotated(tilt) + Vector2(-0.07, 0.0)
 	var star := PackedVector2Array()
-	var star_at := Vector2(0.16, 0.06)
+	var star_at := Vector2(0.10, -0.07)
 	for i in 11:
 		var a := PI * 0.5 + TAU * float(i) / 10.0
-		star.append(star_at + Vector2(cos(a), sin(a)) * (0.085 if i % 2 == 0 else 0.036))
+		star.append(star_at + Vector2(cos(a), sin(a)) * (0.07 if i % 2 == 0 else 0.03))
 	return [crescent, star]
 
 
-## A candlestick telephone in one gold line: domed foot, stem, flared
-## mouthpiece, the receiver hung on its switch hook, and the cord.
+## A candlestick telephone in one gold line: a small domed foot, the tall
+## stem, the mouthpiece tipped toward the caller, the receiver hung on its
+## switch hook, and the cord falling back to the foot.
 func _telephone_paths() -> Array:
 	var paths := []
 	for points: Array in [
-		[[-0.16, -0.40], [-0.14, -0.34], [-0.06, -0.30], [0.06, -0.30], [0.14, -0.34], [0.16, -0.40], [-0.16, -0.40]],
-		[[0.0, -0.30], [0.0, 0.24]],
-		[[-0.08, 0.37], [-0.055, 0.29], [0.0, 0.24], [0.055, 0.29], [0.08, 0.37], [-0.08, 0.37]],
-		[[0.0, 0.15], [0.12, 0.15], [0.12, 0.11]],
-		[[0.12, 0.11], [0.12, -0.06], [0.075, -0.13], [0.075, -0.17], [0.165, -0.17], [0.165, -0.13], [0.12, -0.06]],
-		[[0.15, -0.38], [0.25, -0.33], [0.26, -0.25], [0.20, -0.21], [0.12, -0.17]],
+		[[-0.11, -0.40], [-0.10, -0.35], [-0.045, -0.315], [0.045, -0.315], [0.10, -0.35], [0.11, -0.40], [-0.11, -0.40]],
+		[[0.0, -0.315], [0.0, 0.22]],
+		[[0.0, 0.22], [-0.03, 0.285]],
+		[[-0.03, 0.285], [-0.085, 0.30], [-0.115, 0.345], [-0.095, 0.39], [-0.045, 0.395], [-0.012, 0.35], [-0.03, 0.285]],
+		[[0.0, 0.15], [0.11, 0.15], [0.11, 0.21]],
+		[[0.11, 0.17], [0.11, -0.07], [0.065, -0.13], [0.065, -0.17], [0.155, -0.17], [0.155, -0.13], [0.11, -0.07]],
+		[[0.10, -0.37], [0.21, -0.33], [0.23, -0.25], [0.16, -0.19]],
 	]:
 		var path := PackedVector2Array()
 		for p: Array in points:
