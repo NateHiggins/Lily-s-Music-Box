@@ -406,6 +406,14 @@ const STANDING_CLIPS: Array[String] = ["clip_01", "clip_02", "clip_03", "clip_05
 ## A stage gesture while talking (ruling npc_face_mood_source_20261124). Only standing still in a standing idle,
 ## only a clip this body has, and the clip it was playing comes back when the gesture is done. When it declines
 ## nothing is touched: the pose that was playing keeps playing. False when nothing was played.
+## Whether this body has the gesture: Mina's one-shot roles, or a clip in the player.
+func can_emote(clip: String) -> bool:
+	if mina_animation:
+		var named := str(MinaAnimationBehavior.ROLES.get(clip.trim_prefix("mina_"), ""))
+		return not named.is_empty() and not bool(MinaAnimationBehavior.CLIPS.get(named, true))
+	return _animation_player != null and _animation_player.has_animation(clip)
+
+
 func stage_emote(clip: String) -> bool:
 	if mina_animation:
 		# Mina's own owner plays her clips. Only her one-shot roles, and only inside a conversation her owner

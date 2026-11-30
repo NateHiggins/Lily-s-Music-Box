@@ -70,7 +70,7 @@ func traits_of(resident_id: String) -> Dictionary:
 
 ## exchange: {"trust_delta": int, "inferred": bool, "evidence": bool} for the
 ## player's choice that led to this line; empty for an opening line.
-func read(resident_id: String, line: String, trust: int, exchange: Dictionary = {}) -> Dictionary:
+func read(resident_id: String, line: String, trust: int, exchange: Dictionary = {}, can_emote: Callable = Callable()) -> Dictionary:
 	if _data.is_empty():
 		return {"expression": "neutral", "intensity": 0.0, "emote": "", "score": 0.0}
 	var scores: Dictionary = {}
@@ -125,7 +125,11 @@ func read(resident_id: String, line: String, trust: int, exchange: Dictionary = 
 	var emote := ""
 	var emoting: Dictionary = _data.emote
 	if top >= float(emoting.threshold):
-		var clips: Array = (emoting.clips as Dictionary).get(best, [])
+		var clips: Array = []
+		# Only the gestures this body can do (ruling npc_face_emote_sets_20261130).
+		for clip: Variant in (emoting.clips as Dictionary).get(best, []):
+			if not can_emote.is_valid() or bool(can_emote.call(str(clip))):
+				clips.append(clip)
 		if not clips.is_empty():
 			# The same line picks the same gesture every time.
 			emote = str(clips[absi(hash(resident_id + "|" + line)) % clips.size()])

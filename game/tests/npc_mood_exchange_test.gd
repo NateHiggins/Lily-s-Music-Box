@@ -303,5 +303,14 @@ func _check_reaction(speech: Node, node_id: String, metadata: Dictionary, delta:
 	var exchange := metadata.duplicate()
 	exchange["trust_delta"] = delta
 	var expected: Dictionary = preload("res://scripts/characters/cast_resident_speech.gd").reader().read(
-			"jonah_price", str(snapshot.text), int(RealityState.resident_trust("jonah_price")), exchange)
+			"jonah_price", str(snapshot.text), int(RealityState.resident_trust("jonah_price")), exchange, Callable(speech, "can_emote"))
 	check(speech.get("last_reading") == expected, "the live walking resident reads the selected reply")
+	var bare: Dictionary = preload("res://scripts/characters/cast_resident_speech.gd").reader().read(
+			"jonah_price", str(snapshot.text), int(RealityState.resident_trust("jonah_price")), exchange, func(_clip: String) -> bool: return false)
+	check(str(bare.emote) == "" and str(expected.emote) in [""] + _clips(speech),
+			"a gesture is offered only from the clips this body has (%s)" % str(expected.emote))
+
+
+func _clips(speech: Node) -> Array:
+	var player: AnimationPlayer = speech.get_parent().get("_animation_player")
+	return Array(player.get_animation_list()) if player != null else []

@@ -164,7 +164,8 @@
 					"eyeBlinkRight",
 					0.15
 				]
-			]
+			],
+			"steady": ["eyeBlinkLeft", "eyeBlinkRight", "eyeLookDownLeft", "eyeLookDownRight"]
 		},
 		{
 			"name": "surprise",
