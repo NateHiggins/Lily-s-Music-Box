@@ -134,8 +134,10 @@ func _run() -> void:
 	_push_joy(JOY_BUTTON_A)
 	await tree.process_frame
 	await tree.process_frame
+	# The player's own capture authority: a headless DisplayServer cannot capture
+	# the mouse, so Input.mouse_mode reads VISIBLE there however play resumed.
 	_check("Controller Apply resumes and preserves the held leaf", not tree.paused
-			and not menu.is_open and player._grab.active() and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED)
+			and not menu.is_open and player._grab.active() and player.pointer_captured())
 	var persisted := ConfigFile.new()
 	_check("Apply commits through GameBoot", persisted.load(GameBoot.SETTINGS_PATH) == OK
 			and is_equal_approx(float(persisted.get_value("display", "master_volume", -1.0)), preview))
