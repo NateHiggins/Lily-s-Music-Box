@@ -18,13 +18,18 @@ var _stay_pin:=Vector3.ZERO
 var _stay_slot_x:=0.0
 var _stay_length:=0.0
 var feed_replacement_draws:Array[MeshInstance3D]=[]
-## The wireless knobs on the starboard face (radio_player_form_20261129):
-## wireless_select, wireless_play, wireless_volume -> their turning Node3D.
+## The wireless knobs on the brow (radio_player_form_20261129; placement
+## radio_knob_placement_20261130: "Move them to the front, smaller, on the
+## brow beside the date and capacitor"): wireless_select, wireless_play,
+## wireless_volume -> their turning Node3D.
 var wireless_knobs:Dictionary={}
-## Rig metres on the starboard leather face, below the focus wheel. Each knob
-## stands off the face as the feed knobs do and turns about its own +X.
-const WIRELESS_KNOB_POINTS:={"wireless_select":Vector3(.0924,.004,.008),
-	"wireless_play":Vector3(.0924,-.024,.008),"wireless_volume":Vector3(.0924,-.052,.008)}
+## Rig metres on the brow face (z .0795): RECORD at the port end beside the
+## capacitor, PLAY between the capacitor and the date, VOLUME at the starboard
+## end beside the date. Each knob is the feed knob at WIRELESS_KNOB_SCALE,
+## turned to face the reader, and turns about its own +X.
+const WIRELESS_KNOB_POINTS:={"wireless_select":Vector3(-.0795,.0985,.0815),
+	"wireless_play":Vector3(-.027,.0985,.0815),"wireless_volume":Vector3(.0805,.0985,.0815)}
+const WIRELESS_KNOB_SCALE:=.55
 const WIRELESS_LEGENDS:={"wireless_select":"RECORD","wireless_play":"PLAY","wireless_volume":"VOLUME"}
 var _automatic_key:=-1
 var _automatic_depth:=0.0
@@ -288,17 +293,25 @@ func _install_feed_knobs() -> bool:
 	replacement.free()
 	return valid
 
-## Three more of the native phenolic feed knobs, seated on the starboard face
+## Three more of the native phenolic feed knobs, smaller, seated on the brow
 ## for the set's wireless. The stock is the feed knob's own (its UVs, PBR and
 ## mipmaps already accepted); only the legends are new, and they are Label3D.
+## A mount turns the stock's +X axis to face the reader and scales it; the knob
+## inside it turns about its own +X, as the hand's hinge expects.
 func _install_wireless_knobs() -> bool:
 	var stock:=model.find_child("FeedWheel1",true,false) as Node3D
 	if stock==null or stock.get_parent()!=model:return false
 	for key:String in WIRELESS_KNOB_POINTS:
+		var point:Vector3=WIRELESS_KNOB_POINTS[key]
+		var mount:=Node3D.new()
+		mount.name="Wireless"+key.trim_prefix("wireless_").capitalize()+"Mount"
+		model.add_child(mount)
+		mount.position=point
+		mount.rotation.y=-PI*.5
+		mount.scale=Vector3.ONE*WIRELESS_KNOB_SCALE
 		var knob:=Node3D.new()
 		knob.name="Wireless"+key.trim_prefix("wireless_").capitalize()+"Knob"
-		model.add_child(knob)
-		knob.position=WIRELESS_KNOB_POINTS[key]
+		mount.add_child(knob)
 		for draw:MeshInstance3D in stock.get_children():
 			var copy:=draw.duplicate() as MeshInstance3D
 			knob.add_child(copy)
@@ -317,12 +330,11 @@ func _install_wireless_knobs() -> bool:
 		var legend:=Label3D.new()
 		legend.name=knob.name+"Legend"
 		legend.text=WIRELESS_LEGENDS[key]
-		legend.font=TelegramStyle.BOLD_FONT;legend.font_size=48;legend.pixel_size=.00009
+		legend.font=TelegramStyle.BOLD_FONT;legend.font_size=48;legend.pixel_size=.00006
 		legend.modulate=Color("d9c69b");legend.outline_size=0;legend.shaded=false
 		legend.layers=stock.get_child(0).layers
 		legend.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		legend.rotation.y=PI*.5
-		legend.position=Vector3(.0868,(WIRELESS_KNOB_POINTS[key] as Vector3).y,-.0185)
+		legend.position=Vector3(point.x,.1105,.0805)
 		model.add_child(legend)
 	return wireless_knobs.size()==3
 
