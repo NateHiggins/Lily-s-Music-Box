@@ -27,7 +27,7 @@ plan={'evidence_class':'INERT','classification':'ADAPTATION','source_census_sha2
                         'existing_front_junction':[dims['x'],dims['height'],dims['endpoints']['front'][2]],
                         'ceiling':dims['ceiling']},
       'bodega_service_port':frontage['sign_service_port'],
-      'source_finishes':[{'actor':'F01_BAR_SIGNAGE','index':35,'roughness':.93,'color':[.72,.14,.08,1.],'emission':[]},
+      'source_finishes':[{'actor':'F01_BAR_SIGNAGE','index':35,'roughness':.93,'color':[1.,1.,1.,1.],'emission':[]},
                          {'actor':'FittedBodegaSignage','index':0,'roughness':.72,'color':[.10,.22,.15,1.],'emission':[]}],
       'scope':'Existing sign spans, lettering, light/material state owners and observation bindings. Native housings only.',
       'electrical_scope':'Harukiya internal branches terminate at original fixture sockets and a rear service junction. Bodega branch connects to its existing independent lighting conduit. Orison retains the existing transformer, conduit and wall condulet route.'}

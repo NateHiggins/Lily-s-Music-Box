@@ -66,6 +66,7 @@
    "char_c",
    "char_d",
    "chochin",
+   "harukiya_chochin_painting",
    "chrome",
    "chrome_b",
    "chrome_c",
@@ -2118,6 +2119,23 @@
    "source_set": "ai_materials/chochin",
    "in_game_catalog": true,
    "texture_status": "unloaded",
+   "import_tier": "surface"
+  },
+  {
+   "id": "harukiya_chochin_painting",
+   "catalog": {
+    "base_color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "roughness": 1.0,
+    "metallic": 0.0
+   },
+   "source_set": "procedural/harukiya_chochin_painting",
+   "in_game_catalog": false,
+   "texture_status": "live",
    "import_tier": "surface"
   },
   {
