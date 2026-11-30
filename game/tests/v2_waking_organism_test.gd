@@ -297,8 +297,10 @@ func _ready() -> void:
 	_check(new_root != Vector3.INF and Vector2(cell.global_position.x, cell.global_position.z).distance_to(Vector2(new_root.x, new_root.z)) < 0.05,
 		"it is rooted in its new flat")
 	_check(cell.crawl_bounds.has_point(Vector2(cell.global_position.x, cell.global_position.z)), "it may roam its new flat")
-	_check(cell._trail_marks.is_empty() and (marks == 0 or cell._left_trails.size() >= 1),
-		"the trail it left stays to fade where it was laid (%d marks)" % marks)
+	# A fresh trail starts at the new root (its first mark, as at startup); the
+	# old one stays to fade where it was laid.
+	_check(cell._trail_marks.size() <= 1 and (marks == 0 or cell._left_trails.size() >= 1),
+		"the trail it left stays to fade where it was laid (%d marks left, %d new)" % [marks, cell._trail_marks.size()])
 	for i in 1500:
 		await get_tree().physics_frame
 		if cell._arc == cell.WakingArc.ROAMING:
