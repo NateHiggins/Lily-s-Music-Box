@@ -240875,6 +240875,40 @@
    "target_exists": true
   },
   {
+   "key": "d0d748ff617679cf",
+   "kind": "generated_name",
+   "token": "_install_wireless_knobs",
+   "file": "game/scripts/device/companion_mechanism.gd",
+   "tier": "production",
+   "subsystem": "device",
+   "symbols": [
+    "_install_wireless_knobs"
+   ],
+   "lines": [
+    307,
+    313,
+    331
+   ],
+   "count": 3,
+   "context": [
+    "\"Wireless\"+key.trim_prefix(\"wireless_\").capitalize()+\"Mount\"",
+    "\"Wireless\"+key.trim_prefix(\"wireless_\").capitalize()+\"Knob\"",
+    "knob.name+\"Legend\""
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "GENERATED_IDENTITY"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "REGENERATE_CONSUMER",
+   "confidence": "MEDIUM",
+   "rationale": "Node name is generated from layout data; consumers of the pattern regenerate with the new layout, but the TEMPLATE is a contract for any find_child/save use.",
+   "resolved_target": null,
+   "target_exists": null
+  },
+  {
    "key": "a5c834c6f6b0b626",
    "kind": "generated_name",
    "token": "build",
@@ -247447,7 +247481,7 @@
    ],
    "count": 2,
    "context": [
-    "{\"label\": \"kettle \u00b7 polished nickel\", \"properties\": {\"unit\": \"1A\"}},",
+    "{\"label\": \"kettle · polished nickel\", \"properties\": {\"unit\": \"1A\"}},",
     "if unit == \"1A\":"
    ],
    "gameplay_binding": false,
@@ -247520,7 +247554,7 @@
    ],
    "count": 2,
    "context": [
-    "{\"label\": \"kettle \u00b7 aged copper\", \"properties\": {\"unit\": \"3D\"}},",
+    "{\"label\": \"kettle · aged copper\", \"properties\": {\"unit\": \"3D\"}},",
     "_body_color = BODY_COPPER if unit in [\"3D\", \"4C\", \"6C\"] else BODY_NICKEL"
    ],
    "gameplay_binding": false,
@@ -254183,9 +254217,9 @@
    "target_exists": null
   },
   {
-   "key": "f52fa7ffc1116795",
+   "key": "6e512f9f3051d7b7",
    "kind": "asset_path",
-   "token": "res://assets/building/orison_v2/exterior/passage_gateway_subway.bin",
+   "token": "res://assets/building/orison_v2/exterior/passage_gateway_indices.bin",
    "file": "game/tests/arcade_entry_threshold_test.gd",
    "tier": "test",
    "subsystem": "tests",
@@ -291774,9 +291808,9 @@
    "target_exists": null
   },
   {
-   "key": "1de2c1dc85ce4682",
+   "key": "9d1b6f469ec2b5bf",
    "kind": "asset_path",
-   "token": "res://assets/building/orison_v2/exterior/passage_gateway_subway.bin",
+   "token": "res://assets/building/orison_v2/exterior/passage_gateway_indices.bin",
    "file": "game/tests/v2_city_elevation_bench.gd",
    "tier": "test",
    "subsystem": "tests",

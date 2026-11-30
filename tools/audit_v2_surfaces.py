@@ -10,8 +10,10 @@ TRIPLETS = [('albedo_texture','roughness_texture','normal_texture'),
             ('albedo_tex','rough_tex','normal_tex'),
             ('albedo_map','roughness_map','normal_map'),
             ('steel_albedo','steel_roughness','steel_normal')]
+# The companion's membrane wears the waking cell's skin (tardi_cell_skin_20261128):
+# the same microscopy stocks and pose data under the cell's film.
 MICROSCOPY_SHADERS = {'res://shaders/tardigrade_'+part+'.gdshader'
-                      for part in ('interior','membrane','vacuole')}
+                      for part in ('interior','membrane','vacuole','cell_skin')}
 MICROSCOPY_CHANNELS = tuple('micro_'+stock+'_'+channel
                            for stock in ('membrane','organ','mineral')
                            for channel in ('albedo','roughness','normal'))

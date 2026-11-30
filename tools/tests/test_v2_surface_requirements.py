@@ -487,6 +487,10 @@ class Requirements(unittest.TestCase):
         data['textures']['micro_mineral_normal']['mips']=True
         data['draws'][0]['owner_script']='unrelated_owner'
         self.assertIn('missing_loaded_mips:pose',evaluate(data)['findings'][0]['reasons'])
+        # Tardi's cell skin (tardi_cell_skin_20261128) keeps the same stocks and pose data.
+        data['draws'][0]['owner_script']='res://scripts/dream/critters/dream_critter_controller.gd'
+        data['materials']['material']['shader']='res://shaders/tardigrade_cell_skin.gdshader'
+        self.assertFalse(evaluate(data)['findings'])
     def test_content_sharing_never_shares_different_channels_or_pixels(self):
         spec=importlib.util.spec_from_file_location('sets',ROOT/'art/tools/generate_runtime_materials.py')
         sets=importlib.util.module_from_spec(spec);spec.loader.exec_module(sets)

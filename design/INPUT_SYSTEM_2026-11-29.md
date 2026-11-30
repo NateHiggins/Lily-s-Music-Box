@@ -768,10 +768,13 @@ that steps through the records unlocked in the record library, play/stop and vol
 holds the set up and turns the knobs in the close look; on a controller the D-pad steps and A
 plays. R still switches power. Work order **w34bf4c941b73**.
 
-- **The knobs.** Three more of the companion's own phenolic feed knobs sit in a column on the
-  starboard leather face, below the focus wheel: RECORD, PLAY and VOLUME, with Label3D legends.
-  The stock is the feed knob's (its UVs, PBR and mipmaps are already accepted), so no new surface
-  or generated texture is involved. The existing radio switch stays the power control.
+- **The knobs.** Three more of the companion's own phenolic feed knobs, at 0.55 scale (about 11 mm
+  across), sit on the brow: RECORD at the port end beside the capacitor, PLAY between the capacitor
+  and the date register, VOLUME at the starboard end beside the date. Lily placed them there
+  (**radio_knob_placement_20261130**); they first sat on the starboard side. Label3D legends sit
+  above them and a brass index turns with each. The stock is the feed knob's (its UVs, PBR and
+  mipmaps are already accepted), so no new surface or generated texture is involved. The existing
+  radio switch stays the power control.
 - **Direct manipulation (RUL-013).** The knobs join `ServiceSetHand`, so the ordinary player hand
   grabs them: the cursor marks the knob, a primary click grabs it, mouse motion turns it, the next
   click releases it.
@@ -790,9 +793,8 @@ plays. R still switches power. Work order **w34bf4c941b73**.
     rejoins the live station without a new request.
   - The paper's footer shows a WIRELESS line while the set is powered: the selector's position,
     the record's title, PLAYING or STOPPED, and the volume from 0 to 10.
-  - The close look shows the set head on, so its side knobs are seen edge on, as thumbwheels,
-    like the focus and feed wheels beside them. Their legends face the side. The footer is where
-    each knob's turn shows. Lily's approval of the placement is filed as a ruling.
+  - On the brow the knobs face the reader in the close look. They are small, so the footer also
+    shows each turn.
 - **Controller.** Three rows in the `inspecting` layer, live only in the close look at the set:
   - `radio_select_next` on D-pad right and `radio_select_previous` on D-pad left step the selector,
     and the knob turns with them. In that close look the D-pad no longer turns the paper's page.

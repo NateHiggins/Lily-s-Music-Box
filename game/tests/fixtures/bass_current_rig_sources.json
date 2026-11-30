@@ -4009,7 +4009,7 @@
     },
     "res://.godot/imported/front_pavement.glb-c60dcaa7f9f50702f046a109f28220b6.scn": {
       "kind": "raw",
-      "sha256": "dfedf7f77dceb4be18f9c49f5388c15720c7056595243098c5a028dd92e28ebc"
+      "sha256": "a4a0f4cb993db29c34a9dda65a3b050e096ba2964f6f225ec2f371e47467f36a"
     },
     "res://.godot/imported/front_restoration_details.glb-b82173d37f60be827d63bf4785defd6b.scn": {
       "kind": "raw",
@@ -4733,7 +4733,7 @@
     },
     "res://.godot/imported/passage_gateway.gltf-f8ca43c3a54bf23943f0f334c6bb144f.scn": {
       "kind": "raw",
-      "sha256": "3264fdc0c758c8e04e01d64dad69a4c99242fffae524c8961e5fa7e5c21bb492"
+      "sha256": "98b65e20f86c7f403af46ea033a55628808515dd20988a1611b0ee7d8485590d"
     },
     "res://.godot/imported/passage_shop_leaves.glb-2a71150bd043eb23fa00a26a5451d341.scn": {
       "kind": "raw",
@@ -5513,7 +5513,7 @@
     },
     "res://.godot/imported/street_paving_details.glb-ffb902106fecab00aebdda8c775aa1d5.scn": {
       "kind": "raw",
-      "sha256": "c6e8b0db2ff7d150c10605e16b425679bf835931c7cd1e2b52863a01d3b7c654"
+      "sha256": "bfe405f761ad322f18d9b0cfd210e2efa159ae7823d0db60aa7416091ecca7d8"
     },
     "res://.godot/imported/street_plan.png-7e56a6aaf7194fa2359b75fd9c18af58.astc.ctex": {
       "kind": "raw",
@@ -9485,15 +9485,15 @@
     },
     "res://assets/building/orison_v2/exterior/passage_gateway.gltf": {
       "kind": "lf",
-      "sha256": "a0e7529bc80566564f53693ca58c63bcf227c6cbef757865b82ff49f92f874f4"
+      "sha256": "9ba2f2f333261a6157b92a1d0bba94dda31aedd20e61771e45b97569f1991912"
     },
     "res://assets/building/orison_v2/exterior/passage_gateway.gltf.import": {
       "kind": "lf",
       "sha256": "bfb58c247c08ec59ec14de5d152800f5622afe959fd0515dc2f63da8f79a84b7"
     },
-    "res://assets/building/orison_v2/exterior/passage_gateway_subway.bin": {
+    "res://assets/building/orison_v2/exterior/passage_gateway_indices.bin": {
       "kind": "raw",
-      "sha256": "a6158d5440da0bc74695710e8afb911a97e4d01afef1dce8b4914103c5a6a2e0"
+      "sha256": "0d480269fc64bee5d9a7c45d6bdb82a73f46bae469e0a0062ea3fcdb38a5d6ee"
     },
     "res://assets/building/orison_v2/passage/../../floor_01_cells/passage.bin": {
       "kind": "raw",
@@ -16073,7 +16073,7 @@
     },
     "res://assets/props/front_pavement.glb": {
       "kind": "raw",
-      "sha256": "976f5493a0c135cfbfe48d5d7af52743c9b27fae947e1be5e41cdda40c89b4d1"
+      "sha256": "e831ca11121e62ae5a3833c26ac764984aea41b80993e7310b3781a58e13528c"
     },
     "res://assets/props/front_pavement.glb.import": {
       "kind": "lf",
@@ -17081,7 +17081,7 @@
     },
     "res://assets/props/street_paving_details.glb": {
       "kind": "raw",
-      "sha256": "99e4bddfb8fe67d827884f554e8f3545740b1781570a78365bceb27ea40b14fd"
+      "sha256": "6b61d441d0e7e19f726ed9545b3bf898002c2fe9d6b8e935deda3e0ed29ccacd"
     },
     "res://assets/props/street_paving_details.glb.import": {
       "kind": "lf",
@@ -17461,7 +17461,7 @@
     },
     "res://data/mail_catalog.json": {
       "kind": "lf",
-      "sha256": "9c389ddf05acfb4d4ee46887da961103e6e725f64b175bf0341a035ff63dea00"
+      "sha256": "6a7e21cff39f2684f5fac89f50655a3edc7bdece2e64127dd1a03dfe1c9f7c2a"
     },
     "res://data/material_catalog.json": {
       "kind": "lf",
@@ -17773,7 +17773,7 @@
     },
     "res://data/orison_v2/exterior/exterior_geometry.json": {
       "kind": "lf",
-      "sha256": "12f804076d06d91b59f657bc5049c44a2bf487185d60fc799ef3d9cc8c532fc9"
+      "sha256": "68c5fcb043743eed4bfe9149483fd1ff26c97cfafa08b91d5c5cdd17b48117cc"
     },
     "res://data/orison_v2/exterior/public_region_programmes.json": {
       "kind": "lf",
@@ -18289,7 +18289,7 @@
     },
     "res://data/orison_v2/street_paving_details.json": {
       "kind": "lf",
-      "sha256": "bf9dbbc9d77a46e9c8224327d05d2d6bc052d619d7a484845f47c52a2f992d11"
+      "sha256": "68ed46b4dbd890216c423a00cdf7c6250e6f36bbe63ac7abe537cb6ff5dff9e1"
     },
     "res://data/orison_v2/surface_stock.json": {
       "kind": "lf",
@@ -18377,7 +18377,7 @@
     },
     "res://data/resident_schedules.json": {
       "kind": "lf",
-      "sha256": "fe77064d068b1283803504dfe31ebb9051704621621123d8d78a4cfe2a87ad57"
+      "sha256": "863e9e9840e1c09b482af8f99e54cd20e457620c9b78814748e8a5965f43b3cf"
     },
     "res://data/runtime_material_sets.json": {
       "kind": "lf",
@@ -18385,7 +18385,7 @@
     },
     "res://data/temporal/anchors.json": {
       "kind": "lf",
-      "sha256": "6ee958372cd5a8e12039f2c8c9e0a7a8d00ee2948dd5bd28368997b549aae28e"
+      "sha256": "06459998958a47b06b0bac85b047d92a2c7496bbde52e8f44582a4929d5caca7"
     },
     "res://data/temporal/ordinary_performances.json": {
       "kind": "lf",
@@ -20169,7 +20169,7 @@
     },
     "res://scripts/device/companion_mechanism.gd": {
       "kind": "lf",
-      "sha256": "034e6d9c19aca8aac9c5f5ca0c7e00ec7b7cb7e1aa31a5e8509523a6aa398d63"
+      "sha256": "f1390714bff061c989949ad394aa1f8e8d0c989c2782d31cf636f0c09c928fc2"
     },
     "res://scripts/device/companion_memory.gd": {
       "kind": "lf",
@@ -20321,7 +20321,7 @@
     },
     "res://scripts/dream/dream_moss_colony_renderer.gd": {
       "kind": "lf",
-      "sha256": "7cacd1183ea806991876e0acc621920f9319491b520699284252b83188123873"
+      "sha256": "1e8c947dbb84e9b4a10345f05a391e8bfeb77aea96431e4dc7b88e3705050c9b"
     },
     "res://scripts/dream/dream_organelle_lifecycle.gd": {
       "kind": "lf",
@@ -20553,7 +20553,7 @@
     },
     "res://scripts/game/reality_save_document.gd": {
       "kind": "lf",
-      "sha256": "869f8ceb40a850d72979d7c223f954e6ed5b1ff08348992da2d70afc63e27082"
+      "sha256": "9f1072e5878ef99d0040dee72fd3f88aa7ea4cea4ffae8dcf75a37fb52352af5"
     },
     "res://scripts/game/reality_save_queue.gd": {
       "kind": "lf",
@@ -20581,7 +20581,7 @@
     },
     "res://scripts/game/temporal_loop.gd": {
       "kind": "lf",
-      "sha256": "1e30b31e342b93d93d5ff837cf3c94cf8c2eae3b681c8673ff0d0d5bc7a3ce18"
+      "sha256": "1bb63712982b8d4dd7ddebe9531bcb7fa5777a48c704f2ea1fe11380bca8120d"
     },
     "res://scripts/game/v2_maintenance_shop_service.gd": {
       "kind": "lf",
@@ -20601,7 +20601,7 @@
     },
     "res://scripts/generated/v2_bodega_fittings.gd": {
       "kind": "lf",
-      "sha256": "5d6e114af5b77979e45cf985f2a3b6bc6a70a25a083f673c2e249d239aad097a"
+      "sha256": "0cb2d0139e7d40c9f7d319f4125a68e10fba230618e63f8e6e7947d639ce0ef0"
     },
     "res://scripts/generated/v2_exterior_masonry.gd": {
       "kind": "lf",
@@ -20961,7 +20961,7 @@
     },
     "res://scripts/props/mail_bank_prop.gd": {
       "kind": "lf",
-      "sha256": "352e345a5b5cda516233ecd3404188312efbe0fc2c79cfec4fb3a4cc20965b30"
+      "sha256": "015b05e45b454b33036953f7c550e248c435598b1c92a2a2675b53f9149ffef8"
     },
     "res://scripts/props/mail_box_zone.gd": {
       "kind": "lf",
@@ -21241,7 +21241,7 @@
     },
     "res://scripts/reality/apartment_encroachment.gd": {
       "kind": "lf",
-      "sha256": "2ba366cc6ebd75af78f32e3669c24b27812ca9cdcf79cf45cd871a6ef9275c95"
+      "sha256": "a325d151e53e997322322e014d55639845b0de0317d40b1ae95b1c48c86adc23"
     },
     "res://scripts/reality/corruption_lineage_registry.gd": {
       "kind": "lf",

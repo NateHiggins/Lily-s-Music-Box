@@ -101,8 +101,7 @@ func heard() -> bool:
 
 ## One line for the paper's footer while the set is powered: which record the
 ## selector is on, whether it is playing, and the volume from 0 to 10. The
-## knobs sit on the set's side, seen edge on in the close look, so each one's
-## turn shows here.
+## knobs on the brow are small, so each one's turn also shows here.
 func footer_line() -> String:
 	if not powered():
 		return ""

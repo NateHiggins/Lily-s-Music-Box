@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "source_geometry_sha256": "12f804076d06d91b59f657bc5049c44a2bf487185d60fc799ef3d9cc8c532fc9",
+  "source_geometry_sha256": "68c5fcb043743eed4bfe9149483fd1ff26c97cfafa08b91d5c5cdd17b48117cc",
   "finishes": {
     "joint": {
       "catalog_key": "concrete",
@@ -105,19 +105,7 @@
       "kind": "coping"
     },
     {
-      "id": "passage_pavement_slab_west",
-      "kind": "panel"
-    },
-    {
-      "id": "passage_pavement_slab_east",
-      "kind": "panel"
-    },
-    {
-      "id": "passage_pavement_slab_street",
-      "kind": "panel"
-    },
-    {
-      "id": "passage_pavement_slab_arcade",
+      "id": "passage_pavement_slab",
       "kind": "panel"
     },
     {

@@ -1247,12 +1247,17 @@ class LiveRepoSmokeTests(unittest.TestCase):
         self.assertEqual(audit.runtime_receipt_errors(receipt, REPO_ROOT), [])
 
     def test_played_cohorts_do_not_leak_into_capture_only_history(self):
-        # Renewed played proof must advance today's rooms without changing
-        # the historical capture-only controls or granting runtime acceptance.
+        # These rooms' played proof lapsed when their cohort suites were
+        # retired (tests_never_run_20261109). Lily accepted PROGRAMMED
+        # (spatial_proof_after_retirement_20261130); the ledger says why, and
+        # history still never leaks a played proof.
         for unit in ("3A", "3B", "4A", "5A", "5B", "5C", "6A", "6B", "6C"):
             rid = "unit." + unit
             self.assertEqual(req(self.payload, rid)["status"], "PROGRAMMED", rid)
-            self.assertEqual(req(self.current_payload, rid)["status"], "SPATIALLY_PROVEN", rid)
+            current = req(self.current_payload, rid)
+            self.assertEqual(current["status"], "PROGRAMMED", rid)
+            self.assertEqual(current["required_proof"], "SPATIALLY_PROVEN", rid)
+            self.assertIn("spatial_proof_after_retirement_20261130", current["notes"], rid)
 
     M08D_TEN = {
         "ritual.F01_WATCHMAN_DETECTOR", "ritual.F01_NIGHT_REGISTER",

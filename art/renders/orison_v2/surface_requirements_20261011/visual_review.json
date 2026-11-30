@@ -2,127 +2,127 @@
   "evidence_class": "Technical rendered surface review",
   "status": "PASS",
   "reviewer": "Claude",
-  "reviewed_at_utc": "2026-11-28T04:51:50Z",
+  "reviewed_at_utc": "2026-11-30T10:15:39Z",
   "human_played": false,
   "artistically_accepted": false,
   "native_pixel_optical_acceptance": false,
-  "surface_inputs_sha256": "e750dbd63e15d53e43b0b0fc17ff31b53be075504f0637da7eb45151ca7769eb",
-  "review_scope": "Claude viewed all 23 candidate frames beside main d331f5a92 packet frames (review_01..04.jpg). Technical surface review only: no play, no artistic acceptance. The companion's new form and carried distance follow the owner's two rulings and await her own look in play.",
+  "surface_inputs_sha256": "4b495016fec622cd8cf2d852603cc07d81afa461c424ac537aeaa3bae93d5885",
+  "review_scope": "Claude viewed all 23 candidate frames beside the previous packet's frames (contact sheets in C:/ov/logs/gates/sheet_0..5.jpg). Technical surface review only: no play, no artistic acceptance.",
   "images": [
     {
       "file": "F02_A_MAIN.png",
-      "sha256": "5d8eccf2ba33d62505706a32fdad6314a1c2eb3e3b58481e63c67e29133f8b32",
-      "observation": "The carried companion is in frame and is the intended change: no keyboard tray, date and capacitor in the new header, upright and carried closer by the owner's ruling, so his starboard edge meets the frame edge. Room surfaces match main; no missing, black, stretched or unmipped surface seen (mean pixel delta 8.6911)."
+      "sha256": "2a6afe3bca341ac711171d164e6261db4f90a4e565a7df94a2358461c61b349e",
+      "observation": "Matches the previous packet's frame apart from lighting and wall-grime changes already merged to main (softer lamp pools, lighter grime decals). No missing, black, stretched or unmipped surface seen (mean pixel delta 10.5790)."
     },
     {
       "file": "F03_B_BATH_reflection_repair.png",
-      "sha256": "f8255f6025006fd2d6ff0221e5fb33c1c6adf21495bec1c73cf0d63c4545f717",
-      "observation": "The carried companion is in frame and is the intended change: no keyboard tray, date and capacitor in the new header, upright and carried closer by the owner's ruling, so his starboard edge meets the frame edge. Room surfaces match main; no missing, black, stretched or unmipped surface seen (mean pixel delta 10.3706)."
+      "sha256": "67735982c0eb2635ba74d1ea09c07a869480ce654ca962d690ca7b20e17b46ad",
+      "observation": "Matches the previous packet's frame apart from lighting and wall-grime changes already merged to main (softer lamp pools, lighter grime decals). No missing, black, stretched or unmipped surface seen (mean pixel delta 9.9910)."
     },
     {
       "file": "F03_B_MAIN.png",
-      "sha256": "26b176cea59da7288a4190a6e32c9ca43ab1d61e6697b9783f3dd1c02048d50e",
-      "observation": "The carried companion is in frame and is the intended change: no keyboard tray, date and capacitor in the new header, upright and carried closer by the owner's ruling, so his starboard edge meets the frame edge. Room surfaces match main; no missing, black, stretched or unmipped surface seen (mean pixel delta 10.3136)."
+      "sha256": "938d07986f3efd496820d2261d52524f723ba8ad3b5fe4e2ee16ca16a1ed00d7",
+      "observation": "Matches the previous packet's frame apart from lighting and wall-grime changes already merged to main (softer lamp pools, lighter grime decals). No missing, black, stretched or unmipped surface seen (mean pixel delta 8.8930)."
     },
     {
       "file": "F04_C_MAIN.png",
-      "sha256": "3467341453ccd3bc400f1ddb6671b011f3e70603619731cb2c9b6776ff8696f5",
-      "observation": "The carried companion is in frame and is the intended change: no keyboard tray, date and capacitor in the new header, upright and carried closer by the owner's ruling, so his starboard edge meets the frame edge. Room surfaces match main; no missing, black, stretched or unmipped surface seen (mean pixel delta 7.6582)."
+      "sha256": "be24a93707014ff4401025144ff46bf4df25b2daa14ac6f5df2a52d7fcebdefb",
+      "observation": "Matches the previous packet's frame apart from lighting and wall-grime changes already merged to main (softer lamp pools, lighter grime decals). No missing, black, stretched or unmipped surface seen (mean pixel delta 7.5290)."
     },
     {
       "file": "F06_B_KITCHEN_reflection_repair.png",
-      "sha256": "49a7dd085917d493b9ee02945a4ec5da43853789d6224a99bd6f0b3f9bce6e49",
-      "observation": "The carried companion is in frame and is the intended change: no keyboard tray, date and capacitor in the new header, upright and carried closer by the owner's ruling, so his starboard edge meets the frame edge. Room surfaces match main; no missing, black, stretched or unmipped surface seen (mean pixel delta 7.9045)."
+      "sha256": "4787c79bb906a7c4171fb9a0f0f324acd1d660e15ef9ee54eca5657cc69ee13d",
+      "observation": "Wall grime blotches around the lamp pool are lighter than in the previous packet and the lamp pool is softer, changes already on main; cabinet, sink and floor surfaces are intact (mean pixel delta 14.6840)."
     },
     {
       "file": "boiler.png",
-      "sha256": "93adebf3104c7ed802839e24c54ed5fdea95c3fda7f7f14696fcbb8963f93a30",
-      "observation": "Same framing, materials and UVs as main within run-to-run light variation (mean pixel delta 0.7994); no missing, black, stretched or unmipped surface seen."
+      "sha256": "30d0b0ecd6142d804dfc4959b304c6820b5b2adbeec14bb96cfcb56b517b4ea4",
+      "observation": "Matches the previous packet's frame apart from lighting and wall-grime changes already merged to main (softer lamp pools, lighter grime decals). No missing, black, stretched or unmipped surface seen (mean pixel delta 9.3080)."
     },
     {
       "file": "bookcase.png",
-      "sha256": "c192f5dce071f480356cc12528a5a295a059990c6ee0996fd45822b029d6127f",
-      "observation": "Same framing, materials and UVs as main within run-to-run light variation (mean pixel delta 3.6585); no missing, black, stretched or unmipped surface seen."
+      "sha256": "020697b321975df783ca07c908c779a41ad2e03a4aca828d18c7a3409379ef3a",
+      "observation": "Matches the previous packet's frame apart from lighting and wall-grime changes already merged to main (softer lamp pools, lighter grime decals). No missing, black, stretched or unmipped surface seen (mean pixel delta 10.7250)."
     },
     {
       "file": "closet_vent_bypass_services.png",
-      "sha256": "b84d24659dfeeadc1b2a2641a6c6f2389805389bcfc08bd7cf20c90f01a346ec",
-      "observation": "Same framing, materials and UVs as main within run-to-run light variation (mean pixel delta 3.1661); no missing, black, stretched or unmipped surface seen."
+      "sha256": "603b12af24740aedd077a58592d4f4b4b71be602600a0ec09ef60b63d50a1345",
+      "observation": "Matches the previous packet's frame apart from lighting and wall-grime changes already merged to main (softer lamp pools, lighter grime decals). No missing, black, stretched or unmipped surface seen (mean pixel delta 7.1630)."
     },
     {
       "file": "dumbwaiter.png",
-      "sha256": "d2ade88c07aa1e2259330ecbe56e9fa1764b043827b5c95fa7c080a95dd8073f",
-      "observation": "Same framing, materials and UVs as main within run-to-run light variation (mean pixel delta 0.5637); no missing, black, stretched or unmipped surface seen."
+      "sha256": "330a37b284ea9b27165dd03a116da944602ba1660ab579579120344e9a96e452",
+      "observation": "Matches the previous packet's frame apart from lighting and wall-grime changes already merged to main (softer lamp pools, lighter grime decals). No missing, black, stretched or unmipped surface seen (mean pixel delta 7.7640)."
     },
     {
       "file": "fuse_panel.png",
-      "sha256": "8e6e58bad55e30c424a004504151d5edeb9969910c224c891eb06e75d4917ad1",
-      "observation": "Same framing, materials and UVs as main within run-to-run light variation (mean pixel delta 3.2132); no missing, black, stretched or unmipped surface seen."
+      "sha256": "95d69f2fec17df1f0a80c717b65e4124e09d670a5c5a6689e723b966ea5d1bfd",
+      "observation": "Matches the previous packet's frame apart from lighting and wall-grime changes already merged to main (softer lamp pools, lighter grime decals). No missing, black, stretched or unmipped surface seen (mean pixel delta 8.8750)."
     },
     {
       "file": "harukiya_judge.png",
-      "sha256": "a6676f6fa26cd281c13ac5ec57ed984f197607a9bea6d6028fa849e04d75340f",
-      "observation": "Same framing, materials and UVs as main within run-to-run light variation (mean pixel delta 0.1753); no missing, black, stretched or unmipped surface seen."
+      "sha256": "406294b20a1ca60b3a973438334fc795e45e9f6f8780aa3ff7cef74d4e76c682",
+      "observation": "Matches the previous packet's frame apart from lighting and wall-grime changes already merged to main (softer lamp pools, lighter grime decals). No missing, black, stretched or unmipped surface seen (mean pixel delta 5.0850)."
     },
     {
       "file": "harukiya_lafitte_detail.png",
-      "sha256": "8d039ec9c2b8e85d41a1feed095a3b706c74a04c1b54b9e86b9be4b830b36e51",
-      "observation": "Same framing, materials and UVs as main within run-to-run light variation (mean pixel delta 0.0577); no missing, black, stretched or unmipped surface seen."
+      "sha256": "9ee2b2226076e22f939fe054b41828d4b0116585cd36c44a7cc8ab705c4f92c5",
+      "observation": "Matches the previous packet's frame apart from lighting and wall-grime changes already merged to main (softer lamp pools, lighter grime decals). No missing, black, stretched or unmipped surface seen (mean pixel delta 4.9350)."
     },
     {
       "file": "harukiya_lafitte_standing.png",
-      "sha256": "5ad1bc82c8687d44b356fd30dacbed4c394c314618f1d43a3d289f8232d25186",
-      "observation": "Same framing, materials and UVs as main within run-to-run light variation (mean pixel delta 0.1463); no missing, black, stretched or unmipped surface seen."
+      "sha256": "53f1d7233ed28f5f08834457a9fb7c6799858a7681adb7859ddb7347ae3d1ba9",
+      "observation": "Matches the previous packet's frame apart from lighting and wall-grime changes already merged to main (softer lamp pools, lighter grime decals). No missing, black, stretched or unmipped surface seen (mean pixel delta 4.9210)."
     },
     {
       "file": "mail_bank.png",
-      "sha256": "2ef6f6272d34e75aee18bdc128f4be2f05aa8f24d249f61ee4ed46459f3362a1",
-      "observation": "Same boxes, wainscot and bench as main; this run is lit darker. No missing, stretched or unmipped surface seen (mean pixel delta 6.4474)."
+      "sha256": "4597d74fa225e8c6ee5abbf9c1da570dfa07efe67830cc5cd399946e1720f83b",
+      "observation": "Matches the previous packet's frame apart from lighting and wall-grime changes already merged to main (softer lamp pools, lighter grime decals). No missing, black, stretched or unmipped surface seen (mean pixel delta 5.5440)."
     },
     {
       "file": "radiator.png",
-      "sha256": "ae787883aa2e5907b4cdd08bc58ef0727f43df6f630c22f014a33ee72d1fcbea",
-      "observation": "Same framing, materials and UVs as main within run-to-run light variation (mean pixel delta 5.0307); no missing, black, stretched or unmipped surface seen."
+      "sha256": "4ce01e239499302bf8a84c036710843008594d912be2da8011660183fd252355",
+      "observation": "Matches the previous packet's frame apart from lighting and wall-grime changes already merged to main (softer lamp pools, lighter grime decals). No missing, black, stretched or unmipped surface seen (mean pixel delta 9.6230)."
     },
     {
       "file": "roof_drive_uv.png",
-      "sha256": "f5532267fc40fa2dd716b9720eb51a5aea1b7caa3e592e75994fac17b8cb098d",
-      "observation": "Same framing, materials and UVs as main within run-to-run light variation (mean pixel delta 1.1094); no missing, black, stretched or unmipped surface seen."
+      "sha256": "c4976916e7e1baed1ebfc6df198413068505625b18edbfc5097a281a893260ab",
+      "observation": "Matches the previous packet's frame apart from lighting and wall-grime changes already merged to main (softer lamp pools, lighter grime decals). No missing, black, stretched or unmipped surface seen (mean pixel delta 10.5200)."
     },
     {
       "file": "roof_tank_uv.png",
-      "sha256": "66a0ef69b79d26c52e238df8320b11daa38f38846bd1e9b349f9b8ba007c33d4",
-      "observation": "Same framing, materials and UVs as main within run-to-run light variation (mean pixel delta 0.4466); no missing, black, stretched or unmipped surface seen."
+      "sha256": "45e6a09d08f7fe1aaea71225ea874d99984f9bc00ab82ea5636beb53a7c10e19",
+      "observation": "Matches the previous packet's frame apart from lighting and wall-grime changes already merged to main (softer lamp pools, lighter grime decals). No missing, black, stretched or unmipped surface seen (mean pixel delta 7.8650)."
     },
     {
       "file": "signal_terminal.png",
-      "sha256": "686320e80ded09513b41ea9ece67230d930f5ce9c505c2a066e1ee9e7768fe93",
-      "observation": "Same framing, materials and UVs as main within run-to-run light variation (mean pixel delta 3.2079); no missing, black, stretched or unmipped surface seen."
+      "sha256": "600083591ee37b9268ff6f9c64d1a70e2eb778c52c0dd9f9b88cce3d75bc3004",
+      "observation": "Matches the previous packet's frame apart from lighting and wall-grime changes already merged to main (softer lamp pools, lighter grime decals). No missing, black, stretched or unmipped surface seen (mean pixel delta 10.1820)."
     },
     {
       "file": "staff_closet_deep_services.png",
-      "sha256": "cbc8a8edd9e9b6fb0977219bb6d47388691a0f38ff764e1009995a97442d7bde",
-      "observation": "Same framing, materials and UVs as main within run-to-run light variation (mean pixel delta 2.8496); no missing, black, stretched or unmipped surface seen."
+      "sha256": "38bea6a50b1674f92b04f429bbeed22ad098ffefc2e830ef09d2918f548c3636",
+      "observation": "Matches the previous packet's frame apart from lighting and wall-grime changes already merged to main (softer lamp pools, lighter grime decals). No missing, black, stretched or unmipped surface seen (mean pixel delta 5.9380)."
     },
     {
       "file": "tentacle_flowing_residue.png",
-      "sha256": "5c2f90b67b926e578be550a92540f73dcc8ee80c050e4c08463b395699b87c88",
-      "observation": "The carried companion is in frame and is the intended change: no keyboard tray, date and capacitor in the new header, upright and carried closer by the owner's ruling, so his starboard edge meets the frame edge. Room surfaces match main; no missing, black, stretched or unmipped surface seen (mean pixel delta 9.3122)."
+      "sha256": "0715f166a50f598c5d7dd9ad443fe7042743c8ccea4096a1493265850de17b99",
+      "observation": "The flowing residue still shows its oil-film dispersion on the floor; lamp pool softer than before. Radiator, chair and companion surfaces intact (mean pixel delta 13.0420)."
     },
     {
       "file": "tentacle_installed_surfaces.png",
-      "sha256": "b635007013021d43e9c30033ede9e52d10a035888a1fa565b48621de19087d53",
-      "observation": "The carried companion is in frame and is the intended change: no keyboard tray, date and capacitor in the new header, upright and carried closer by the owner's ruling, so his starboard edge meets the frame edge. Room surfaces match main; no missing, black, stretched or unmipped surface seen (mean pixel delta 9.3427)."
+      "sha256": "7c6c65431383e3221c6a98e8ba78d3f9c4c173a22dbaa1b83397405ab530e561",
+      "observation": "Matches the previous packet's frame apart from lighting and wall-grime changes already merged to main (softer lamp pools, lighter grime decals). No missing, black, stretched or unmipped surface seen (mean pixel delta 10.5510)."
     },
     {
       "file": "toaster_crumbs.png",
-      "sha256": "23ef7653bb8efadc950ea351f230fb11721beec281b986e2742714ce37b04824",
-      "observation": "Toaster and tins read brown here and bright steel in main's frame; the two swapped the other way in the previous run of this branch, the run-to-run difference recorded in the PR 567 toaster comparison. Geometry, crumbs, counter and UVs match; no missing, stretched or unmipped surface seen (mean pixel delta 7.4131)."
+      "sha256": "f4aa1eca99da5b56fd6f25ff97e4613296724c0464fc0368fe475c22be0ed0bb",
+      "observation": "The toaster and canisters now read as bright plated metal, a change already on main; kettle, laminate counter and table surfaces are textured and mipmapped. No missing, black or stretched surface (mean pixel delta 12.0040)."
     },
     {
       "file": "watch_station.png",
-      "sha256": "3bf95f254a065b35fc8a89280657cf16d39ae89810a03365c2a4fd02fbf8de70",
-      "observation": "Station body, dial and key match main; the wall is lit and blotched here and evenly dark in main's frame (the reverse of the previous run), a lighting-state difference and not a surface defect (mean pixel delta 7.7385)."
+      "sha256": "6b59dea786a7c2edcb55e94e7631f7dfdf75b975bb4dec252eb67fa7a001fab0",
+      "observation": "Matches the previous packet's frame apart from lighting and wall-grime changes already merged to main (softer lamp pools, lighter grime decals). No missing, black, stretched or unmipped surface seen (mean pixel delta 10.3880)."
     }
   ]
 }

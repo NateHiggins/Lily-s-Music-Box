@@ -501,7 +501,7 @@ func _check_gateway_footway() -> void:
 
 func _footway_input_hashes() -> Dictionary:
 	var bindings: Dictionary={}
-	for path: String in ["res://tests/v2_city_elevation_bench.gd","res://tests/v2_city_transport_route.gd","res://scripts/player/player_controller.gd","res://project.godot","res://data/orison_v2/exterior/exterior_geometry.json","res://scripts/building/orison_v2_exterior_cell.gd","res://scripts/building/orison_v2_exterior_spatial_resolver.gd","res://scripts/building/orison_v2_public_region_programmes.gd","res://data/orison_v2/exterior/regions.json","res://data/orison_v2/exterior/public_region_programmes.json","res://data/orison_v2/exterior/street_frame.json","res://assets/building/orison_v2/exterior/passage_gateway.gltf","res://assets/building/orison_v2/exterior/passage_gateway_subway.bin","res://assets/building/floor_01_cells/site_street_common.bin",GameBoot.get_script().resource_path]:
+	for path: String in ["res://tests/v2_city_elevation_bench.gd","res://tests/v2_city_transport_route.gd","res://scripts/player/player_controller.gd","res://project.godot","res://data/orison_v2/exterior/exterior_geometry.json","res://scripts/building/orison_v2_exterior_cell.gd","res://scripts/building/orison_v2_exterior_spatial_resolver.gd","res://scripts/building/orison_v2_public_region_programmes.gd","res://data/orison_v2/exterior/regions.json","res://data/orison_v2/exterior/public_region_programmes.json","res://data/orison_v2/exterior/street_frame.json","res://assets/building/orison_v2/exterior/passage_gateway.gltf","res://assets/building/orison_v2/exterior/passage_gateway_indices.bin","res://assets/building/floor_01_cells/site_street_common.bin",GameBoot.get_script().resource_path]:
 		bindings[path]=_profile_sha(path)
 	return bindings
 

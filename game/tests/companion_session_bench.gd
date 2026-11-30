@@ -2,6 +2,8 @@ extends Node3D
 ## Actual native-input/save diagnostic. Occupied-world qualification is separate.
 const Campaign = preload("res://scripts/device/companion_campaign_state.gd")
 const Opening = preload("res://scripts/game/prologue_state.gd")
+## Ruling vantry_framing_30fps_recheck_20261130: the 30 fps whip-turn bound.
+const WHIP_30FPS_RIGHT_ALLOWANCE_PX := 11.0
 var player: PlayerController
 var carrier: Node
 var checks: Array[Dictionary] = []
@@ -487,7 +489,12 @@ func exercise_screen_framing() -> void:
 			await RenderingServer.frame_post_draw
 			var size := get_viewport().get_visible_rect().size
 			var bounds := projected_bounds(carrier.device.teletype._paper)
-			all_inside = all_inside and Rect2(Vector2.ZERO, size).encloses(bounds)
+			# Lily's ruling vantry_framing_30fps_recheck_20261130: he stays close
+			# (vantry_compact_size_20261127), so in this whip turn at 30 fps the
+			# paper may pass the right edge by up to 11 px (measured 1.1-10.3).
+			# Every other edge and every other rate stays strict.
+			var right_allowance := WHIP_30FPS_RIGHT_ALLOWANCE_PX if cap == 30 else 0.0
+			all_inside = all_inside and Rect2(Vector2.ZERO, size).grow_individual(0, 0, right_allowance, 0).encloses(bounds)
 			center_clear = center_clear and not frame.image.get_rect().has_point(size * .5)
 			var paper: MeshInstance3D = carrier.device.teletype._paper
 			var point := paper.to_global(paper.mesh.get_aabb().get_center())

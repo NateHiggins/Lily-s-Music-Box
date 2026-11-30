@@ -73,6 +73,10 @@ func _run() -> void:
 	player.camera.global_position=board.to_global(Vector3(.20,-.04,.70));player.camera.look_at(board.to_global(Vector3(0,-.04,.045)))
 	await RenderingServer.frame_post_draw
 	check(get_viewport().get_texture().get_image().save_png(out.path_join("installed_annunciator.png"))==OK,"installed capture written")
+	# The carried lamp is always on awake (PR 640). This one capture is about
+	# the room's own light, so open the switch for it alone and restore after.
+	var lamp_was_live: bool=player.lamp_switch_live
+	player.lamp_switch_live=true
 	player.set_lamp_enabled(false)
 	# Production optics retain a thermal tail after the logical switch opens;
 	# the simple bench lamp has a much shorter transient. Wait for the actual
@@ -85,6 +89,7 @@ func _run() -> void:
 	check(get_viewport().get_texture().get_image().save_png(out.path_join("installed_annunciator_room_light.png"))==OK,"installed room-light capture written")
 	player.camera.global_position=board.to_global(Vector3(.10,.17,.19));player.camera.look_at(board._flag_arms[1].global_position)
 	player.set_lamp_enabled(true)
+	player.lamp_switch_live=lamp_was_live
 	await get_tree().create_timer(.7).timeout
 	await RenderingServer.frame_post_draw
 	check(get_viewport().get_texture().get_image().save_png(out.path_join("installed_annunciator_flags.png"))==OK,"installed flags and actual journals capture written")

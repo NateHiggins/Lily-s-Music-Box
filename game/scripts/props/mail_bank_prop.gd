@@ -39,6 +39,8 @@ const UNITS := CARD_ORDER
 const DOOR_W := 0.31
 const DOOR_H := 0.14
 const PLAYER_UNIT := "4B"
+## The temporal loop's ledger in RealityState (TemporalLoop.KEY).
+const TEMPORAL_KEY := "temporal" # held equal to TemporalLoop.KEY by MailBankTest
 const ARRAY_BASE := 0.92
 ## No resident profile means no tenant card. These are literal dark gaps in
 ## the elevation rather than six invented households: two empty first-floor
@@ -490,6 +492,13 @@ func _due(when: Dictionary) -> bool:
 		return not now.is_empty() and "%04d-%02d-%02d" % [int(now.year), int(now.month), int(now.day)] >= str(when.from_date)
 	if when.has("order"):
 		return MailOrders.arrived(str(when.order), int(when.get("days", 0)))
+	# The night's epilogue, posted to 4B once the finale of that ending has
+	# played (ending_4b_mail_20261130). The loop's ledger owns the ending.
+	if when.has("ending"):
+		var loop: Variant = RealityState.data.get(TEMPORAL_KEY)
+		var arc: Variant = loop.get("arc") if loop is Dictionary else null
+		return arc is Dictionary and str(arc.get("ending", "")) == str(when.ending) \
+				and str(arc.get("finale", "")) == "played"
 	if int(when.get("min_conversations", 0)) > conversations_total():
 		return false
 	# A part delivery waits until the named part has been taken from stock.

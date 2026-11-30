@@ -906,12 +906,16 @@ func _ready() -> void:
 	check(str(slips.back()).contains("BOX 4B IS EMPTY"), "after the finale, the empty box")
 	_check_last_night_custody()
 	loop.here = ""
-	# The Tenant's received copies: presence, not the calendar, delivers them.
+	# The Tenant's received copies (copies_by_deduction_20261130): M1 on first
+	# entering 4B; M2 to M5 after the first to fourth deduction filed.
 	var phase_before: String = str(RealityState.data.prologue.phase)
 	RealityState.data.prologue.phase = "prologue_complete"
+	var drawn_before: Array = (loop.ledger().deductions as Array).duplicate()
+	var drawn_ids: Array = loop.table.deductions.keys()
+	check(drawn_ids.size() >= 4, "the case has at least four deductions to carry M2 to M5")
 	(loop.ledger().arc as Dictionary).erase("copies")
+	loop.ledger().deductions = drawn_ids.slice(0, 4)
 	loop.here = "lobby"
-	check(clock.rebase_calendar(CampaignClock.calendar_minute_of(1929, 11, 2, 600.0)), "resume a late campaign without copies")
 	var late_at := slips.size()
 	loop._attend_copies()
 	check(slips.size() == late_at and not (loop.ledger().arc as Dictionary).has("copies"),
@@ -922,14 +926,15 @@ func _ready() -> void:
 	for line: String in slips.slice(late_at):
 		numbers.append(int(line.trim_prefix("|RECEIVED COPY ").get_slice(".", 0)))
 	check(numbers == [1, 2, 3, 4, 5] and loop.ledger().arc.copies == numbers,
-			"4B receives the full late sequence in order, exactly once")
+			"with four deductions filed, 4B receives the full sequence in order, exactly once")
 	loop.ledger().arc.copies = JSON.parse_string(JSON.stringify(numbers))
 	loop._attend_copies()
 	check(slips.size() == late_at + 5, "loaded numeric serials do not publish a second sequence")
 	slips.resize(late_at)
 	(loop.ledger().arc as Dictionary).erase("copies")
+	loop.ledger().deductions = []
 	loop.here = "lobby"
-	check(clock.rebase_calendar(CampaignClock.calendar_minute_of(1929, 7, 19, 720.0)), "midday on 19 July")
+	check(clock.rebase_calendar(CampaignClock.calendar_minute_of(1929, 11, 2, 600.0)), "a late date with no deduction filed")
 	var copies_at := slips.size()
 	loop._attend_copies()
 	check(slips.size() == copies_at, "M1 waits for her first moments in 4B")
@@ -937,19 +942,25 @@ func _ready() -> void:
 	loop._attend_copies()
 	check(slips.size() == copies_at + 1 and slips.back() == "|RECEIVED COPY 1. CONVEYANCE ACCEPTED. SPAN: UNTIL RELEASED.",
 			"in 4B, M1 prints with the Tenant's own count first")
-	check(clock.rebase_calendar(CampaignClock.calendar_minute_of(1929, 7, 19, 20.0 * 60.0 + 59.0)), "before the missing hours")
 	loop._attend_copies()
-	check(slips.size() == copies_at + 1, "M2 stays pending before 03:02")
-	check(clock.rebase_calendar(CampaignClock.calendar_minute_of(1929, 7, 20, 3.0 * 60.0 + 2.0)), "3:02 on 20 July")
+	check(slips.size() == copies_at + 1, "the date alone prints nothing more: M2 waits for a deduction")
+	loop.here = "lobby"
+	loop.ledger().deductions = [drawn_ids[2]]
 	loop._attend_copies()
 	check(slips.size() == copies_at + 2 and slips.back() == "|RECEIVED COPY 2. 21:01 TO 03:02 NOT HEARD HERE EITHER.",
-			"M2 at 3:02, never before")
-	check(clock.rebase_calendar(CampaignClock.calendar_minute_of(1929, 11, 2, 600.0)), "2 November")
+			"the first deduction filed, whichever it is, prints M2 wherever she is")
+	loop._attend_copies()
+	check(slips.size() == copies_at + 2, "M3 waits for a second deduction")
+	loop.ledger().deductions = [drawn_ids[2], drawn_ids[0], drawn_ids[3]]
+	loop._attend_copies()
+	check(slips.size() == copies_at + 4 and str(slips[copies_at + 2]).begins_with("|RECEIVED COPY 3. INSTRUMENT AT THE ARCADE WINDOW")
+			and str(slips.back()).begins_with("|RECEIVED COPY 4."), "the second and third deductions print M3 and M4, in order, each once")
+	loop.ledger().deductions = [drawn_ids[2], drawn_ids[0], drawn_ids[3], drawn_ids[1]]
 	loop._attend_copies()
 	loop._attend_copies()
-	check(slips.size() == copies_at + 5 and str(slips[copies_at + 2]).begins_with("|RECEIVED COPY 3. INSTRUMENT AT THE ARCADE WINDOW")
-			and str(slips[copies_at + 3]).begins_with("|RECEIVED COPY 4.") and str(slips.back()).begins_with("|RECEIVED COPY 5."),
-			"first present on 2 November, M3 to M5 print in order, each once")
+	check(slips.size() == copies_at + 5 and str(slips.back()).begins_with("|RECEIVED COPY 5."),
+			"the fourth deduction prints M5, once")
+	loop.ledger().deductions = drawn_before
 	RealityState.data.prologue.phase = phase_before
 	loop.here = ""
 	(loop.ledger().arc as Dictionary).erase("released")

@@ -238,6 +238,15 @@
    "when": {
     "always": true
    }
+ },
+ {
+  "id": "epilogue_finished",
+  "kind": "letter",
+  "title": "10 NOVEMBER, 7.30 A.M.",
+  "body": "BOX 4B HOLDS A WELCOME NOTE FOR THE NIGHT-MAINTENANCE TENANT. ACROSS THE STREET SOMEONE CHANGES THE ARCADE CARD, IN CAPITALS NOW ENTIRELY HIS OWN. NADIA, OPENING THE SHOP: GOOD MORNING.",
+  "when": {
+   "ending": "finished"
+  }
  }
- ]
+]
 }

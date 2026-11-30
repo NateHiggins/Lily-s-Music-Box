@@ -1318,9 +1318,10 @@ func _process(delta: float) -> void:
 	_set_pace()
 
 
-## The Tenant's received copies, M1 to M5 (treatment section 8). Delivery
-## follows presence, not the calendar: a copy prints the first time the player
-## is present on or after its moment, never earlier, and never before S01. Its
+## The Tenant's received copies, M1 to M5 (treatment section 8). M1 prints
+## the first time the player is in 4B; M2 to M5 print after the first, second,
+## third and fourth deduction filed, whichever they are (copies_by_deduction_20261130).
+## Never before S01, and in order: a pending copy holds the ones after it. Its
 ## own count is the first words of the body; the paper keeps its serial.
 func _attend_copies() -> void:
 	if (not _receive_slip.is_valid() or table.get("arc") is not Dictionary or table.arc.get("copies") is not Array
@@ -1340,6 +1341,8 @@ func _attend_copies() -> void:
 			continue
 		# The earliest pending copy holds its place when the player returns late.
 		if copy.has("place") and here != str(copy.place):
+			break
+		if copy.has("after_deductions") and (book.deductions as Array).size() < int(copy.after_deductions):
 			break
 		if copy.has("date"):
 			var parts := str(copy.date).split("-")
