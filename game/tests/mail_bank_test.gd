@@ -32,8 +32,12 @@ func _ready() -> void:
 			"closed bank stays within sixteen visible meshes (%d)" %
 			int(geometry.mesh_count))
 
-	_check(bank.pending().size() == 2, "day one: two always-deliveries wait")
-	_check("2 waiting" in bank.interact_prompt(),
+	# Day one: the welcome note, the hum notice and, since 2026-11-22, the dated
+	# Plate 12 photograph (o1_plate12_print) are always-deliveries.
+	var day_one: Array = bank.pending().map(func(item): return str(item.id))
+	_check(day_one == ["welcome_note", "notice_hum", "o1_plate12_print"],
+			"day one: three always-deliveries wait %s" % [day_one])
+	_check("3 waiting" in bank.interact_prompt(),
 			"the closed door counts its mail")
 	bank.interact(null)
 	_check(bank.door_open, "interacting opens the 4B door")
@@ -42,8 +46,9 @@ func _ready() -> void:
 			"4B leaf reaches its physical open stop")
 	bank._panel.choose(0)  # take the welcome note
 	bank._panel.choose(0)  # take the hum notice, offered immediately after
-	_check(bank.pending().is_empty(), "both letters taken")
-	_check(RealityState.data.get("mail_taken", []).size() == 2,
+	bank._panel.choose(0)  # take the Plate 12 print
+	_check(bank.pending().is_empty(), "all three letters taken")
+	_check(RealityState.data.get("mail_taken", []).size() == 3,
 			"taken ids are recorded against the campaign")
 	_check(not bank.door_open, "the door closes itself after the last item")
 
