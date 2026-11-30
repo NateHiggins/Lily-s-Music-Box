@@ -36,10 +36,16 @@ const GAIT_PILOT := ["malcolm_reed",
 		"lena_ortiz", "juno_kells", "rhea_sato", "cal_dwyer", "jonah_price", "transient_guests",
 		"cam_ortiz", "iris_bell", "mae_kessler", "nadia_quell", "omar_bell", "sacha_reed"]
 var walk_gait: ClipGait
-## The male cast base's long shin: its shared walk may slow further on stairs (ClipGait.STAIR_MIN_SCALE). A route
+## The male cast base's long shin (measured and held by NpcPilotGenericGaitTest; no longer a stair rate). A route
 ## slope this steep or steeper is a stair; the house's run 0.16 m in 0.285 m.
 const LONG_SHIN := 0.40
 const STAIR_SLOPE := 0.3
+## Short stair steps (Lily's ruling npc_stair_step_length_20261130, replacing npc_male_stair_slide_20261125's slower
+## stair walk): on a stair every measured walk is pulled in to about one tread by its walking feet, and plays
+## quicker by the same share so the planted foot keeps up. The house's tread is 0.285 m.
+const STAIR_TREAD := 0.285
+## For the before-and-after comparison only: false keeps the clip's own step on a stair.
+var short_stair_steps := true
 var long_legged := false
 var _route_slope := 0.0
 ## Walking foot placement (Lily's ruling npc_generic_stairs_20261124): feet land on the tread under them. The two
@@ -356,8 +362,20 @@ func _match_ground() -> void:
 		return
 	if str(_animation_player.current_animation) != preferred_walk:
 		return
-	var lowest := ClipGait.STAIR_MIN_SCALE if long_legged and absf(_route_slope) >= STAIR_SLOPE else ClipGait.MIN_SCALE
-	_animation_player.speed_scale = walk_gait.scale_for(_animation_player.current_animation_position, _ground_speed, lowest)
+	var share := 1.0
+	if walking_feet != null:
+		var on_stair := short_stair_steps and absf(_route_slope) >= STAIR_SLOPE
+		walking_feet.stride = stair_stride() if on_stair else 1.0
+		# The share the feet show now (it eases in and out at a stair's ends): a shorter step needs a quicker walk.
+		share = maxf(float(walking_feet.stride_shown), 0.2)
+	_animation_player.speed_scale = walk_gait.scale_for(_animation_player.current_animation_position, _ground_speed / share)
+
+
+## The share of the walk's own step that is one tread: half its measured cycle is one step.
+func stair_stride() -> float:
+	if walk_gait == null or walk_gait.cycle_metres <= 0.0:
+		return 1.0
+	return clampf(STAIR_TREAD / (walk_gait.cycle_metres * 0.5), 0.2, 1.0)
 
 
 ## The rest length of the left shin. Measured 2026-11-25 on all seventeen generic bodies: the male base 0.405-0.486 m

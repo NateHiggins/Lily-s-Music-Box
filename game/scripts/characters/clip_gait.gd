@@ -20,10 +20,6 @@ const SMOOTH_SECONDS := 0.18
 ## set by Mina's stair clips, generated slow: at 3x the climb is about 1.8 steps a second, a person's cadence.
 const MIN_SCALE := 0.5
 const MAX_SCALE := 3.0
-## On stairs the long-legged (male base) shared walk may slow to a third, so its planted foot keeps up with the
-## stair pace (Lily's ruling npc_male_stair_slide_20261125). Its steps read slower and heavier there; level walking
-## keeps MIN_SCALE.
-const STAIR_MIN_SCALE := 1.0 / 3.0
 
 static var _cache := {}
 
