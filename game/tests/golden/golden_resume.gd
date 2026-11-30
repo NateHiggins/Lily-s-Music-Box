@@ -60,6 +60,40 @@ func _until(condition: Callable, seconds: float) -> bool:
 	return bool(condition.call())
 
 
+## The story rulings of 2026-11-30, checked where each stage ends.
+func _story_checks(world: Node) -> void:
+	var loop: Node = world.temporal_loop
+	# copies_by_deduction_20261130: M1 on first entering 4B, M2-M5 after the 1st-4th deduction filed.
+	var want := mini(5, 1 + (loop.ledger().deductions as Array).size())
+	var printed := func() -> Array:
+		var seen: Array = []
+		for number: Variant in loop.ledger().arc.get("copies", []):
+			if float(number) <= 5.0:
+				seen.append(int(number))
+		seen.sort()
+		return seen
+	var expected: Array = range(1, want + 1)
+	_check(await _until(func() -> bool: return printed.call() == expected, 8.0),
+			"received copies M1-M%d have printed for %d deductions (%s)" % [want, (loop.ledger().deductions as Array).size(), str(printed.call())])
+	# ending_4b_mail_20261130: after the finale, box 4B holds the played ending's epilogue.
+	if label in ["golden_finished", "golden_left"]:
+		var bank: Node = null
+		for node: Node in world.find_children("*", "", true, false):
+			if node is MailBankProp:
+				bank = node
+		var ids: Array = []
+		if bank != null:
+			for item: Dictionary in bank.pending():
+				ids.append(str(item.id))
+		if label == "golden_finished":
+			_check("epilogue_finished" in ids and not "epilogue_left" in ids,
+					"box 4B holds the finished epilogue as a letter after the finale (%s)" % str(ids))
+		else:
+			# ending_left_4b_box_20261130: the left ending posts nothing.
+			_check(bank != null and not ids.any(func(id: String) -> bool: return id.begins_with("epilogue_")),
+					"box 4B holds no epilogue letter after the left ending (%s)" % str(ids))
+
+
 func _run() -> void:
 	label = OS.get_environment("GOLDEN_STAGE")
 	folder = OS.get_environment("SHOT_DIR")
@@ -121,6 +155,8 @@ func _run() -> void:
 				failures.append(lead)
 				break
 			prior_sha = record.output_sha256
+	if world != null and failures.is_empty():
+		await _story_checks(world)
 	var output_sha := Common.keep_save(folder, label + "_save.json") if failures.is_empty() else ""
 	var choice_sha := FileAccess.get_sha256(folder.path_join("choice_checkpoint.json")) \
 			if FileAccess.file_exists(folder.path_join("choice_checkpoint.json")) else ""

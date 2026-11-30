@@ -42,14 +42,22 @@ func _command(text: String) -> bool:
 	var carrier: Node = world.service_set_carrier
 	var session: Node = carrier.session
 	var paper: Node = carrier.device.teletype
-	if not _tea_check("radio and paper available before " + text, await _until(
-			func(): return session.available() and paper.copy_delivered() and session._loop_slips.is_empty())):
-		return false
-	if not carrier.reading:
-		await _key(KEY_E)
-	await _key(KEY_ENTER)
-	if not _tea_check("live keyboard opens for " + text, await _until(
-			func(): return session.typing and carrier.rig.typing_ready())):
+	var opened := false
+	for attempt: int in 2:
+		if not _tea_check("radio and paper available before " + text, await _until(
+				func(): return session.available() and paper.copy_delivered() and session._loop_slips.is_empty())):
+			return false
+		if not carrier.reading:
+			await _key(KEY_E)
+		await _key(KEY_ENTER)
+		opened = await _until(func(): return session.typing and carrier.rig.typing_ready())
+		if opened:
+			break
+		# A received copy can come due on the loop's one-second poll and take the paper
+		# between the look and the key; a person waits for it and presses again.
+		print("COMMAND RETRY ", text, " slips=", session._loop_slips.size(), " delivered=", paper.copy_delivered(), " reading=", carrier.reading)
+		await _clear_reading()
+	if not _tea_check("live keyboard opens for " + text, opened):
 		return false
 	await _key(KEY_A, 0, true)
 	for glyph: String in text:

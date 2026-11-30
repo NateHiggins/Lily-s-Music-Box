@@ -18,8 +18,13 @@ func walk_last_night() -> void:
 	var ended := func() -> bool: return loop.ending() == "left" and _count_prints(night.epilogues.left) == 1 \
 			and paper.copy_delivered() and carrier.session._loop_slips.is_empty()
 	if not _tea_check("leaving the keyboard untouched prints the left ending at closure",
-			clock.advance_to(clock.elapsed_minutes() + (1439.01 - clock.minute_of_day())) and await _until(ended, 100)):
+			clock.advance_to(clock.elapsed_minutes() + (1439.01 - clock.minute_of_day())) and await _until(ended, 420)):
+		print("LEFT CLOSURE ending=", loop.ending(), " finale=", loop.ledger().arc.get("finale", ""), " left_prints=", _count_prints(night.epilogues.left),
+				" delivered=", paper.copy_delivered(), " slips=", carrier.session._loop_slips.size(), " minute=", clock.minute_of_day())
 		return
+	# The neon finale (PR 628) plays first in either ending; the epilogue prints after it.
+	_tea_check("the finale played its show before the left epilogue", world.finale != null and not world.finale.playing()
+			and str(loop.ledger().arc.get("finale", "")) == "played")
 	if not _tea_check("the closing run sends no completion card or finished epilogue",
 			_count_prints(night.card) == 0 and _count_prints(night.epilogues.finished) == 0):
 		return
