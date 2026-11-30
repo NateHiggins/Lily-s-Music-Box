@@ -19,11 +19,15 @@ func _route() -> void:
 	add_child(view)
 	RenderingServer.viewport_set_measure_render_time(view.get_viewport_rid(),true)
 	var eye:=Camera3D.new();view.add_child(eye);eye.make_current()
+	# The camera stands where the eye is: never render the avatar from inside its
+	# head, nor the separately composited device (layer 2) or hose arm.
+	eye.cull_mask=0xFFFFF&~(1<<1)&~preload("res://scripts/player/first_person_hose_arm.gd").LAYER
+	if world.player_avatar!=null:world.player_avatar.visible=false
 	# [name, eye (blockout local), look-at (blockout local)]
 	var stations: Array=[
 		["third_floor_crossing",Vector3(8.85,8.02,-2.65),Vector3(12.0,8.02,-2.65)],
-		["f03_stair_down",Vector3(3.0,8.02,-3.1),Vector3(1.4,4.6,-3.1)],
-		["f03_stair_up",Vector3(3.0,8.02,-3.4),Vector3(1.4,11.6,-3.1)],
+		["f03_stair_down",Vector3(4.5,8.02,0.0),Vector3(1.4,5.0,-3.1)],
+		["f03_stair_up",Vector3(4.5,8.02,0.0),Vector3(1.4,11.5,-3.1)],
 		["f03_flat_3b",Vector3(13.5,8.02,-2.5),Vector3(15.0,7.4,-5.0)],
 		["f03_gallery_window",Vector3(0.0,8.02,-10.0),Vector3(0.0,6.0,-16.0)],
 		["f05_flat_5a",Vector3(-12.0,14.42,0.0),Vector3(-14.0,13.8,2.0)],
@@ -58,6 +62,7 @@ func _route() -> void:
 			int(row.reference.shadow_calls),int(row.candidate.shadow_calls),row.reference.cpu_ms,row.candidate.cpu_ms,row.reference.gpu_ms,row.candidate.gpu_ms])
 		records.append(row)
 	band.set_enabled(true)
+	if world.player_avatar!=null:world.player_avatar.visible=true
 	world.process_mode=Node.PROCESS_MODE_INHERIT
 	view.free()
 	FileAccess.open(directory.path_join("shadow_band.json"),FileAccess.WRITE).store_string(JSON.stringify({"evidence_class":"INERT","candidates":band.candidate_count(),"stations":records},"\t"))
