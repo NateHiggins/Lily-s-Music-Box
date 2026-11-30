@@ -2,6 +2,9 @@ extends Node
 ## Live V2 fixture: imported pivots, actual control rays and retained water verbs.
 const Runtime := preload("res://scenes/building/orison_v2_runtime.tscn")
 const ClawfootBath := preload("res://scripts/props/clawfoot_bath_prop.gd")
+## Half an adult's seated hip and elbow breadth from the toilet centreline, with
+## margin: what a fixture beside the seat must clear (ruling 2026-11-30).
+const SEATED_HALF_WIDTH := .30
 var checks := 0
 var failures: Array[String] = []
 var service_contacts: Array[Dictionary] = []
@@ -673,8 +676,17 @@ func run() -> void:
 				var origin := wc.to_global(Vector3(0,height,-.13))
 				var clearance := PhysicsRayQueryParameters3D.create(origin,origin+wc.global_basis.x*side*.64,1)
 				clearance.exclude = [wc.get_rid(),world.player.get_rid()]
-				check(world.get_world_3d().direct_space_state.intersect_ray(clearance).is_empty(),
-					"4B toilet has 64 cm centerline side clearance at height %s, side %s" % [height,side])
+				var beside: Dictionary = world.get_world_3d().direct_space_state.intersect_ray(clearance)
+				var by_bath: bool = not beside.is_empty() and shower != null \
+						and (beside.collider == shower or shower.is_ancestor_of(beside.collider as Node))
+				if by_bath:
+					# Lily's ruling bath_4b_wc_side_clearance_20261130: the tight 1920s
+					# layout stands. Beside the bath only the seated body must clear it.
+					check(origin.distance_to(beside.position) >= SEATED_HALF_WIDTH,
+						"4B bath clears the seated body beside the toilet at height %s, side %s" % [height,side])
+				else:
+					check(beside.is_empty(),
+						"4B toilet has 64 cm centerline side clearance at height %s, side %s" % [height,side])
 		camera.look_at(wc.to_global(Vector3(0,.47,0)))
 		camera.make_current()
 		await capture("toilet_approach")
