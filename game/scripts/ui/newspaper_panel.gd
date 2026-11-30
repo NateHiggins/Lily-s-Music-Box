@@ -279,7 +279,7 @@ func _show_back(typesetter: NewspaperTypesetter, meta: Dictionary, back: Diction
 	if not back.is_empty():
 		_rule(1)
 		_label(str(back.get("foot", "")), 14, INK_SOFT, _italic)
-	_label("ESC closes the paper", 12, INK_SOFT, _italic, HORIZONTAL_ALIGNMENT_RIGHT)
+	_label((InputContext.say(&"ui_cancel") + " closes the paper"), 12, INK_SOFT, _italic, HORIZONTAL_ALIGNMENT_RIGHT)
 
 
 func _brown_paper() -> StyleBoxFlat:

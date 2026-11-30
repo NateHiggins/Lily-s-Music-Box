@@ -210,9 +210,18 @@ func _current_input_family() -> StringName:
 
 
 static func control_hint(input_family: StringName) -> String:
-	if input_family == &"controller":
-		return "D-pad left/right to work it  ·  A to commit  ·  B to leave"
-	return "A/D, arrows or mouse to work it  ·  E/Space to commit  ·  ESC to leave"
+	var family := "pad" if input_family == &"controller" else "kbm"
+	var left := InputContext.words(&"activity_adjust_left", family)
+	var right := InputContext.words(&"activity_adjust_right", family)
+	var commit := InputContext.words(&"activity_commit", family)
+	# The familiar words while the three keep their defaults (step M6).
+	if InputContext.is_default(&"activity_adjust_left", family) and InputContext.is_default(&"activity_adjust_right", family) \
+			and InputContext.is_default(&"activity_commit", family):
+		if family == "pad":
+			return "D-pad left/right to work it  ·  A to commit  ·  B to leave"
+		return "A/D, arrows or mouse to work it  ·  E/Space to commit  ·  ESC to leave"
+	return "%s/%s to work it  ·  %s to commit  ·  %s to leave" % [left, right, commit,
+			InputContext.words(&"ui_cancel", family)]
 
 
 func _refresh_track() -> void:

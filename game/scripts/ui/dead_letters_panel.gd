@@ -100,7 +100,7 @@ func _refresh() -> void:
 					% [str(m["to"]), str(m["went_to"]),
 					str(m["belonged"])], 14, RUST)
 		_status.text = ("nothing here is undone; a letter in the wrong "
-				+ "box is just somewhere else now.   ESC to leave it")
+				+ ("box is just somewhere else now.   " + InputContext.say(&"ui_cancel") + " to leave it"))
 	else:
 		var L := game.current()
 		_head(_envelope, "IN YOUR HAND", 14, DIM)
@@ -112,7 +112,7 @@ func _refresh() -> void:
 		for i in range(2, face.size()):
 			_line(_envelope, "· " + str(face[i]), 16, PAPER)
 		_status.text = ("click a box to file it, or the drawer if it "
-				+ "has nowhere to go   ·   ESC to leave the tray")
+				+ ("has nowhere to go   ·   " + InputContext.say(&"ui_cancel") + " to leave the tray"))
 
 	_head(_side, "TRAY", 14, DIM)
 	_line(_side, "%d of %d" % [mini(game.at + 1, game.tray.size()),

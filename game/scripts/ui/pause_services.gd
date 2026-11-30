@@ -27,6 +27,8 @@ var controller_look_sensitivity: HSlider
 var controller_look_deadzone: HSlider
 var controller_look_curve: HSlider
 var controller_invert_y: CheckBox
+var controls_button: Button
+var controls: CanvasLayer
 var apply_button: Button
 var _case_button: Button
 var _case_view: CanvasLayer
@@ -135,8 +137,22 @@ func _release_pause() -> void:
 	get_tree().paused = false
 
 
+## Opens the remap screen over the sheet; BACK or SAVE returns here.
+func open_controls() -> void:
+	if not is_instance_valid(controls):
+		controls = preload("res://scripts/ui/controls_remap_panel.gd").new()
+		controls.name = "ControlsRemapLayer"
+		add_child(controls)
+		controls.connect(&"closed", func(_saved: bool): controls_button.grab_focus())
+	controls.call(&"open")
+
+
+func _controls_open() -> bool:
+	return is_instance_valid(controls) and bool(controls.get("is_open"))
+
+
 func _unhandled_input(event: InputEvent) -> void:
-	if is_open and not _case_active and (event.is_action_pressed("ui_cancel")
+	if is_open and not _case_active and not _controls_open() and (event.is_action_pressed("ui_cancel")
 			or event.is_action_pressed("pause_services")):
 		close(false)
 		get_viewport().set_input_as_handled()
@@ -273,6 +289,12 @@ func _build() -> void:
 	_case_button.hide()
 	_case_button.pressed.connect(_open_case)
 	actions.add_child(_case_button)
+	# The controls screen, as on the title's services sheet (step M6).
+	controls_button = Button.new()
+	controls_button.name = "Controls"
+	controls_button.text = "CONTROLS"
+	controls_button.pressed.connect(open_controls)
+	actions.add_child(controls_button)
 	apply_button = Button.new()
 	apply_button.name = "ApplyAndReturn"
 	apply_button.text = "APPLY AND RETURN TO THE NIGHT"
@@ -292,7 +314,7 @@ func _build() -> void:
 	var controller_confirm := Shortcut.new()
 	controller_confirm.events = confirm_events
 	for button: BaseButton in [cel_shading, comic_world, captions, onset_warning, reduce_roll, reduce_flashing,
-			controller_invert_y, _case_button, apply_button, resume]:
+			controller_invert_y, _case_button, controls_button, apply_button, resume]:
 		button.shortcut = controller_confirm
 		button.shortcut_context = button
 		button.shortcut_in_tooltip = false

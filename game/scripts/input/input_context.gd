@@ -36,6 +36,78 @@ var _holders := {}
 var _top_at_input := WORLD
 
 
+## The device family the player last used: "kbm" or "pad" (step M6). Hints
+## and prompts name that family's binding.
+var family := "kbm"
+
+const Bindings := preload("res://scripts/input/input_bindings.gd")
+const Actions := preload("res://scripts/input/input_actions.gd")
+## The words each hint has always printed while its action keeps its default
+## binding. A rebound action prints its new binding's words instead (step M6).
+## Engine ui_* actions are not remappable and always print these.
+const DEFAULT_WORDS := {
+	&"ui_cancel": {"kbm": "ESC", "pad": "B"},
+	&"ui_left": {"kbm": "LEFT", "pad": "D-PAD LEFT"},
+	&"ui_right": {"kbm": "RIGHT", "pad": "D-PAD RIGHT"},
+	&"ui_up": {"kbm": "UP", "pad": "D-PAD UP"},
+	&"ui_down": {"kbm": "DOWN", "pad": "D-PAD DOWN"},
+	&"interact": {"kbm": "CLICK", "pad": "A"},
+	&"door_key": {"kbm": "K", "pad": "D-PAD UP"},
+	&"panel_confirm": {"kbm": "ENTER", "pad": "A"},
+	&"bookshelf_order": {"kbm": "TAB", "pad": "Y"},
+}
+
+
+## What a hint calls the action's control in one family: its familiar words
+## while the binding is the default, otherwise the bound key's own words.
+static func words(action: StringName, in_family: String) -> String:
+	var fallback: String = (DEFAULT_WORDS.get(action, {}) as Dictionary).get(in_family, "")
+	if Actions.row(String(action)).is_empty() or not InputMap.has_action(action):
+		return fallback
+	var bound: Array[String] = []
+	for event: InputEvent in InputMap.action_get_events(action):
+		var copy := event.duplicate() as InputEvent
+		if "pressed" in copy:
+			copy.set("pressed", true)
+		var binding := Bindings.event_to_binding(copy)
+		if Bindings.family_of(binding) == in_family:
+			bound.append(binding)
+	if bound.is_empty():
+		return fallback
+	if not fallback.is_empty() and bound == Actions.defaults(String(action), in_family):
+		return fallback
+	return Bindings.words(bound[0])
+
+
+## True while the action's bindings in that family are its registry defaults.
+static func is_default(action: StringName, in_family: String) -> bool:
+	if not InputMap.has_action(action):
+		return true
+	var bound: Array[String] = []
+	for event: InputEvent in InputMap.action_get_events(action):
+		var copy := event.duplicate() as InputEvent
+		if "pressed" in copy:
+			copy.set("pressed", true)
+		var binding := Bindings.event_to_binding(copy)
+		if Bindings.family_of(binding) == in_family:
+			bound.append(binding)
+	return bound == Actions.defaults(String(action), in_family)
+
+
+## The same, in the family the player is using now.
+static func say(action: StringName) -> String:
+	var context: Node = GameBoot.input_context
+	return words(action, context.family if is_instance_valid(context) else "kbm")
+
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventJoypadButton and event.pressed \
+			or event is InputEventJoypadMotion and absf(event.axis_value) >= 0.5:
+		family = "pad"
+	elif event is InputEventKey and event.pressed or event is InputEventMouseButton and event.pressed:
+		family = "kbm"
+
+
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	process_priority = 1 << 20
