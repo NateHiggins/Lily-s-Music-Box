@@ -30,6 +30,7 @@ func setup(root: Node) -> void:
 
 func _ready() -> void:
 	layer = 40
+	add_to_group(&"plate_camera")
 	for action: String in KEYS:
 		if not InputMap.has_action(action):
 			InputMap.add_action(action)
@@ -90,8 +91,14 @@ func _typing() -> bool:
 	return player != null and is_instance_valid(player.text_input_owner)
 
 
-func _unhandled_key_input(event: InputEvent) -> void:
+## Keys and, since step M4b, the controller (RT raises and takes, B lowers).
+func _unhandled_input(event: InputEvent) -> void:
 	if _busy or _typing() or get_tree().paused:
+		return
+	if not (event is InputEventKey or event is InputEventJoypadButton or event is InputEventJoypadMotion):
+		return
+	var player := _player()
+	if player != null and (player.inspecting() or player.holding_part()):
 		return
 	if event.is_action_pressed(RAISE) and not event.is_echo():
 		get_viewport().set_input_as_handled()

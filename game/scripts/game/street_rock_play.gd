@@ -151,13 +151,19 @@ func _kick(stone: Stone) -> void:
 		_score("Ground Kick", 20, true)
 
 
+## B lowers a raised plate camera, so it kicks no stone then (step M4b).
+func _camera_raised() -> bool:
+	var camera := get_tree().get_first_node_in_group(&"plate_camera")
+	return camera != null and bool(camera.get("raised"))
+
+
 func _can_play() -> bool:
 	return is_instance_valid(_player) and is_instance_valid(_player.camera) \
 		and _player.camera.is_current() and not _player.call_locked \
 		and not _player.mouse_released and not _player.protected_input_active() \
 		and not _player.noclip and not is_instance_valid(_player.seated_on) \
 		and not _player.inspecting() and not is_instance_valid(_player.text_input_owner) \
-		and not _player.holding_part() \
+		and not _player.holding_part() and not _camera_raised() \
 		and (_player.touch_input or _player.pointer_captured())
 
 
