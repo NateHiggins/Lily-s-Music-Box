@@ -98,9 +98,11 @@ try {
         $launchedExit = $exitCode
         $elapsed = [int]((Get-Date) - $started).TotalSeconds
         Write-Output "[LONG RUNNER] scene=$Scene exit=$exitCode elapsed_s=$elapsed ceiling_s=$TimeoutSeconds"
+    }
+    # After a normal exit or a timeout kill alike: a killed Godot never lets go of its clip.
+    [Orison.HiddenDesktop]::Settle()
     $clipsReleased = [Orison.HiddenDesktop]::ReleasedClips - $clipsBefore
     if ($clipsReleased -gt 0) { Write-Host "[CURSOR] released $clipsReleased cursor clip(s) the hidden Godot set on the owner's screen" }
-    }
 }
 catch [System.InvalidOperationException] {
     Write-Error $_.Exception.Message -ErrorAction Continue

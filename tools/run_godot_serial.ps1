@@ -168,6 +168,8 @@ try {
 
     if (-not $process.WaitForExit($TimeoutSeconds * 1000)) {
         Stop-Process -Id $process.Id -Force -ErrorAction SilentlyContinue
+        # A killed Godot never lets go of its cursor clip.
+        if ("Orison.HiddenDesktop" -as [type]) { [Orison.HiddenDesktop]::Settle() }
         $timedOut = $true
         $sceneLabel = if ([string]::IsNullOrWhiteSpace($Scene)) {
             "the project's main scene"
@@ -185,6 +187,7 @@ try {
                    " No -LogPath was given, so no partial log survives."
                } else { " Partial log: $LogPath" }))
     }
+    [Orison.HiddenDesktop]::Settle()
     $clipsReleased = [Orison.HiddenDesktop]::ReleasedClips - $clipsBefore
     if ($clipsReleased -gt 0) { Write-Host "[CURSOR] released $clipsReleased cursor clip(s) the hidden Godot set on the owner's screen" }
     $exitCode = $process.ExitCode

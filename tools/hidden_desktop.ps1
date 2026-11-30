@@ -65,34 +65,61 @@ namespace Orison {
         // runs use that desktop, and the console wrapper's real Godot is a child process
         // with its own pid, so the desktop, not the pid, says whose window it is. A clip
         // any other program set (a fullscreen game of hers, say) is never touched.
+        // Every window rectangle seen on the hidden desktop during this runner's life. A
+        // clip outlives the Godot that set it, so the rectangles are kept for Settle().
+        static readonly System.Collections.Generic.List<RECT> Seen = new System.Collections.Generic.List<RECT>();
+
         static bool ClippedByGodot(IntPtr desktop, RECT clip) {
             bool ours = false;
             EnumDesktopWindows(desktop, (hwnd, p) => {
                 RECT window;
-                if (GetWindowRect(hwnd, out window) && window.Right > window.Left && Inside(clip, window)) { ours = true; return false; }
+                if (GetWindowRect(hwnd, out window) && window.Right > window.Left) {
+                    lock (Seen) { if (!Seen.Contains(window)) Seen.Add(window); }
+                    if (Inside(clip, window)) ours = true;
+                }
                 return true;
             }, IntPtr.Zero);
-            return ours;
+            return ours || Remembered(clip);
+        }
+
+        static bool Remembered(RECT clip) {
+            lock (Seen) { foreach (var window in Seen) if (Inside(clip, window)) return true; }
+            return false;
+        }
+
+        static bool Clipped(out RECT clip) {
+            int vx = GetSystemMetrics(76), vy = GetSystemMetrics(77);
+            int vr = vx + GetSystemMetrics(78), vb = vy + GetSystemMetrics(79);
+            return GetClipCursor(out clip) && (clip.Left > vx || clip.Top > vy || clip.Right < vr || clip.Bottom < vb);
+        }
+
+        static void Release() {
+            ClipCursor(IntPtr.Zero);
+            Interlocked.Increment(ref ReleasedClips);
         }
 
         static void WatchCursor(IntPtr desktop, Process process) {
             var thread = new Thread(() => {
-                int vx = GetSystemMetrics(76), vy = GetSystemMetrics(77);
-                int vr = vx + GetSystemMetrics(78), vb = vy + GetSystemMetrics(79);
                 try {
                     while (!process.HasExited) {
                         RECT clip;
-                        if (GetClipCursor(out clip) && (clip.Left > vx || clip.Top > vy || clip.Right < vr || clip.Bottom < vb)
-                                && ClippedByGodot(desktop, clip)) {
-                            ClipCursor(IntPtr.Zero);
-                            Interlocked.Increment(ref ReleasedClips);
-                        }
+                        if (Clipped(out clip) && ClippedByGodot(desktop, clip)) Release();
                         Thread.Sleep(10);
                     }
                 } catch (InvalidOperationException) { }
             });
             thread.IsBackground = true;
             thread.Start();
+        }
+
+        // Called by the runner once Godot has exited: a Godot that quits while it holds the
+        // mouse leaves its clip on her screen, with no window left to match it against.
+        public static void Settle() {
+            for (int i = 0; i < 20; i++) {
+                RECT clip;
+                if (Clipped(out clip) && Remembered(clip)) Release();
+                Thread.Sleep(10);
+            }
         }
 
         static IntPtr Output(string path) {
