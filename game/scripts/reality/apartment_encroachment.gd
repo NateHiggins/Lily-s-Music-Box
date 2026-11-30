@@ -138,6 +138,17 @@ var field_source: Dictionary = {}
 var ecology_source: Dictionary = {}
 var _cilia_sample_clock: Dictionary = {}
 var moss_presentations: Dictionary = {}
+## THE ONE WAKING CELL (Lily, waking_cell_place_20261130: "It travels: each
+## time it sinks it rises next in another active case flat"). Every case keeps
+## its colony; one drawn cell presents whichever case flat it is in, and only
+## that colony maps to it in moss_presentations. A case flat is active while
+## its colony is not cleared. The next flat is the next active case in CASES
+## order; the current one is saved in RealityState.data.waking_cell.case.
+const WAKING_CELL_SAVE := "waking_cell"
+var waking_cell: Node3D = null
+var waking_cell_case := ""
+var waking_cell_travels := 0
+var _cell_colonies: Dictionary = {}
 ## DREAM-VOXEL-V1: one default-off presentation adapter for the active Orison
 ## world. It owns the shared field/texture/L1C presentation, never ecology.
 var voxel_light_presenter: DreamVoxelLightPresenter = null
@@ -400,16 +411,8 @@ func build(layout: Dictionary, floor_nodes: Dictionary, witnesses: Node = null) 
 				var colony_id := int(ecology_source[case_id])
 				var colony = ecology.register_moss_colony(colony_id,
 						case_id.hash(), field.sources[source_index].position)
-				var renderer = DreamMossRendererScript.new()
-				# The waking cell leaves the residue on its trail and where it touches.
-				renderer.residue = residue
-				if units.has(case_id):
-					# The drawn cell may roam its own flat and no farther.
-					var flat: Vector4 = units[case_id].rect
-					renderer.crawl_bounds = Rect2(flat.x, flat.y, flat.z - flat.x, flat.w - flat.y)
-				add_child(renderer)
-				renderer.setup(colony)
-				moss_presentations[colony_id] = renderer
+				_cell_colonies[case_id] = colony
+		_mount_waking_cell()
 		# §13 — the player changing the world is what the ecology notices.
 		# The director connects itself once the player exists; doing it here
 		# ran before the player was built and quietly connected nothing.
@@ -597,6 +600,80 @@ func service_response_census() -> Dictionary:
 		"reply_packets": service_reply_packets,
 		"seen": _service_seen.keys(),
 	}
+
+
+func _mount_waking_cell() -> void:
+	var order := waking_cell_order()
+	if order.is_empty():
+		return
+	var saved := ""
+	if RealityState.data.get(WAKING_CELL_SAVE) is Dictionary:
+		saved = str((RealityState.data[WAKING_CELL_SAVE] as Dictionary).get("case", ""))
+	var start := saved if saved in order and _cell_case_active(saved) else ""
+	if start.is_empty():
+		for case_id: String in order:
+			if _cell_case_active(case_id):
+				start = case_id
+				break
+	if start.is_empty():
+		start = order[0]
+	_place_waking_cell(start)
+
+
+## Case ids with a colony, in CASES order: the order the cell travels in.
+func waking_cell_order() -> Array[String]:
+	var order: Array[String] = []
+	for case_id: String in CASES:
+		if _cell_colonies.has(case_id):
+			order.append(case_id)
+	return order
+
+
+func _cell_case_active(case_id: String) -> bool:
+	var colony = _cell_colonies.get(case_id)
+	return colony != null and colony.phase != colony.Phase.CLEARED
+
+
+## The next active case flat after the current one, or the current one when
+## no other is active.
+func next_waking_cell_case() -> String:
+	var order := waking_cell_order()
+	var at := order.find(waking_cell_case)
+	for step in range(1, order.size() + 1):
+		var case_id: String = order[(at + step) % order.size()]
+		if case_id != waking_cell_case and _cell_case_active(case_id):
+			return case_id
+	return waking_cell_case
+
+
+func _place_waking_cell(case_id: String) -> void:
+	var colony = _cell_colonies[case_id]
+	var bounds := Rect2()
+	if units.has(case_id):
+		# The drawn cell may roam the flat it is in and no farther.
+		var flat: Vector4 = units[case_id].rect
+		bounds = Rect2(flat.x, flat.y, flat.z - flat.x, flat.w - flat.y)
+	if waking_cell == null:
+		waking_cell = DreamMossRendererScript.new()
+		# The waking cell leaves the residue on its trail and where it touches.
+		waking_cell.residue = residue
+		waking_cell.crawl_bounds = bounds
+		add_child(waking_cell)
+		waking_cell.setup(colony)
+		waking_cell.submerged.connect(_on_waking_cell_submerged)
+	else:
+		waking_cell.rebind(colony, bounds)
+	moss_presentations.clear()
+	moss_presentations[int(colony.source_id)] = waking_cell
+	waking_cell_case = case_id
+	RealityState.data[WAKING_CELL_SAVE] = {"case": case_id}
+
+
+func _on_waking_cell_submerged() -> void:
+	var next := next_waking_cell_case()
+	if next != waking_cell_case:
+		_place_waking_cell(next)
+		waking_cell_travels += 1
 
 
 ## Re-read every case's state and push intensities. Cheap; called on commit.

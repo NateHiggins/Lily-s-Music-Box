@@ -151,7 +151,15 @@ func _ready() -> void:
 	for child in enc.get_children():
 		if child.get_script() != null and str(child.get_script().resource_path).ends_with("dream_moss_colony_renderer.gd"):
 			mosses.append(child)
-	_check(mosses.size() == enc.units.size(), "every organism case has a moss colony (%d)" % mosses.size())
+	# One cell in the world (Lily, waking_cell_place_20261130), every case
+	# keeping its colony; the cell is in an active case flat and that place is saved.
+	_check(mosses.size() == 1 and enc.waking_cell == mosses[0], "one waking cell in the world (%d)" % mosses.size())
+	_check(enc._cell_colonies.size() == enc.units.size(), "every organism case keeps its colony (%d)" % enc._cell_colonies.size())
+	_check(enc.units.has(enc.waking_cell_case) and enc._cell_case_active(enc.waking_cell_case),
+		"the cell is in an active case flat (%s)" % enc.waking_cell_case)
+	_check(RealityState.data.get("waking_cell", {}) is Dictionary and str((RealityState.data.get("waking_cell", {}) as Dictionary).get("case", "")) == enc.waking_cell_case,
+		"where the cell is is saved")
+	_check(enc.moss_presentations.size() == 1 and enc.moss_presentations.values()[0] == enc.waking_cell, "only the cell's colony is presented")
 	for case_id: String in enc.units:
 		_check(enc.source_points.has(case_id), "%s is rooted on open floor" % case_id)
 	for moss: Node3D in mosses:
@@ -268,9 +276,35 @@ func _ready() -> void:
 			"%s's field emanates from its cell" % case_id)
 		_check(absf(source.y - float(enc.units[case_id].floor_y)) < 0.5, "%s's field source stays at its floor" % case_id)
 		following += 1
-	_check(following == enc.field_source.size(), "every field has its cell (%d of %d)" % [following, enc.field_source.size()])
+	_check(following == 1, "the field of the flat the cell is in follows it (%d)" % following)
 	print("[V2 WAKING ORGANISM] %d of %d cells crawled in thirteen seconds" % [moved, started.size()])
 	_check(moved >= 1, "at least one cell crawls (%d of %d)" % [moved, started.size()])
+	# It travels: sent under the floor, it rises next in the next active case flat.
+	var cell: Node3D = enc.waking_cell
+	var was := enc.waking_cell_case
+	var expected := enc.next_waking_cell_case()
+	var marks: int = cell._trail_marks.size()
+	cell._arc = cell.WakingArc.SUBMERGING
+	cell._arc_out = 0.01
+	for i in 10:
+		await get_tree().physics_frame
+	_check(enc.waking_cell_case == expected and (expected != was or enc.waking_cell_order().size() < 2),
+		"after sinking the cell travels to the next active case flat (%s -> %s, expected %s)" % [was, enc.waking_cell_case, expected])
+	_check(str((RealityState.data.get("waking_cell", {}) as Dictionary).get("case", "")) == expected, "the new place is saved")
+	_check(enc.find_children("*", "", false, false).filter(func(n): return n.get_script() != null and str(n.get_script().resource_path).ends_with("dream_moss_colony_renderer.gd")).size() == 1,
+		"still one waking cell after travelling")
+	var new_root: Vector3 = enc.source_points.get(expected, Vector3.INF)
+	_check(new_root != Vector3.INF and Vector2(cell.global_position.x, cell.global_position.z).distance_to(Vector2(new_root.x, new_root.z)) < 0.05,
+		"it is rooted in its new flat")
+	_check(cell.crawl_bounds.has_point(Vector2(cell.global_position.x, cell.global_position.z)), "it may roam its new flat")
+	_check(cell._trail_marks.is_empty() and (marks == 0 or cell._left_trails.size() >= 1),
+		"the trail it left stays to fade where it was laid (%d marks)" % marks)
+	for i in 1500:
+		await get_tree().physics_frame
+		if cell._arc == cell.WakingArc.ROAMING:
+			break
+	_check(cell._arc == cell.WakingArc.ROAMING and cell._waking.visible, "it rises again in the new flat")
+	print("[V2 WAKING ORGANISM] cell travelled %s -> %s" % [was, enc.waking_cell_case])
 	print("[V2 WAKING ORGANISM] startup_ms %.0f" % world.startup_ms)
 	var last := 0.0
 	for row: Dictionary in world.startup_milestones:
