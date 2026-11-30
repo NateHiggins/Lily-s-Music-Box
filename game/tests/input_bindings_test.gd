@@ -139,6 +139,7 @@ func run() -> void:
 	await _m4b_world_pad()
 	await _m5_pad_typing()
 	await _m6_words()
+	_wireless_rows()
 	await _screen()
 	_restore()
 	_write_receipt()
@@ -1295,6 +1296,28 @@ func _m5_pad_typing() -> void:
 
 # --- M6: prompts and hints name the bound control; CONTROLS in the pause sheet --
 
+## The service set's wireless (radio_player_form_20261129): its controller
+## rows live in the close look, R keeps power, and a held part's D-pad shadows
+## the selector. ServiceSetWirelessTest works the knobs and buttons for real.
+func _wireless_rows() -> void:
+	var c := "wireless_rows"
+	var rows := {}
+	for entry: Dictionary in Actions.ACTIONS:
+		rows[str(entry.id)] = entry
+	var expected := {"radio_select_next": "pad:dpad_right", "radio_select_previous": "pad:dpad_left", "radio_play": "pad:a"}
+	for id: String in expected:
+		var row: Dictionary = rows.get(id, {})
+		check(str(row.get("layer", "")) == "inspecting" and row.get("pad", []) == [expected[id]] and row.get("kbm", ["x"]).is_empty(),
+			"%s is the close look's, on %s, with the mouse turning the knob itself" % [id, expected[id]], c)
+		check(_binds(id, expected[id]), "GameBoot registers %s on %s" % [id, expected[id]], c)
+	check("radio_select_next" in rows.grab_axis_next.get("shadows", []) and "radio_select_previous" in rows.grab_axis_previous.get("shadows", []),
+		"a held part's D-pad lock cycle shadows the selector beneath it", c)
+	check(rows.radio_toggle.kbm == ["key:R"] and rows.radio_toggle.layer == "switch", "R still switches the set's power", c)
+	check(Actions.REVISION == 9, "the registry revision moves to 9 with the wireless rows", c)
+	check(InputContext.words(&"radio_select_next", "pad") == "D-PAD RIGHT" and InputContext.words(&"radio_play", "pad") == "A",
+		"the controls screen names the wireless buttons", c)
+
+
 func _m6_words() -> void:
 	var c := "m6_words_and_pause_controls"
 	var defaults := {
@@ -1578,7 +1601,7 @@ func _write_receipt() -> void:
 		contracts[key]["status"] = "PASS" if int(contracts[key].failures) == 0 else "FAIL"
 	var receipt := {
 		"schema_version": 2, "evidence_kind": "runtime_contract", "selector": "v2", "production_runtime": false,
-		"scope": "Controls registry parity with GameBoot, binding strings, conflict detection, the versioned per-user remap file, apply to InputMap, reset, the controls screen driven by real key and pad events, and migration M1: real clicks, keys, wheel and right-button events through the production PlayerController and ConstrainedGrab routing, with default and remapped bindings (a cabinet leaf for interact; a stand-in free part and reading owner for axis, turn, depth and zoom), and migration M2: GameBoot registering the registry (held to the frozen pre-M2 tables), the input context's layers and press ownership with real controller A against a stand-in editor and the production pause sheet, the lamp switch by layer, and F/H behind the developer switch; the carried lamp always on awake (real L, LB, X and set_lamp_enabled(false) refused) and switchable on a dream body, and no touch lamp button; migration M3: the controller close-look cursor, trigger zoom, D-pad depth and lock cycle, LT turn, B release and B leave, through real pad events against a stand-in free part and reading owner; migration M6: hint and prompt words from the live bindings (unchanged on the defaults, the new key or button after a rebind, the last device used), and the pause sheet's CONTROLS button opening the remap screen by controller A; migration M5: the typing picker's defaults, the production mechanism's key walk over the real key plate, and real pad events through the production CompanionSession input (marking, striking, the stick, space, erase and send) against a stand-in rig carrier; migration M4b: section 5's controller defaults registered, the right stick moving the raised paper instead of the view against a stand-in carried device, RT and B on the plate camera, D-pad left opening the case except under the raised paper; migration M4: no literal key left in ten panel scripts, panel-scoped conflicts, and real key and pad events through the production handlers of the bookshelf, darts, case dialogue, carried case, songbook, arcade and phone, each with its effects stubbed (close, choose, turn, the songbook's screens, the arcade machine and PhoneOS). Does not exercise the companion's own editor, a real free stock part, the panels opened in the world, the cookbook, dead letters and point ball handlers beyond the literal scan, the title screen button, a physical controller, or human acceptance.",
+		"scope": "Controls registry parity with GameBoot, binding strings, conflict detection, the versioned per-user remap file, apply to InputMap, reset, the controls screen driven by real key and pad events, and migration M1: real clicks, keys, wheel and right-button events through the production PlayerController and ConstrainedGrab routing, with default and remapped bindings (a cabinet leaf for interact; a stand-in free part and reading owner for axis, turn, depth and zoom), and migration M2: GameBoot registering the registry (held to the frozen pre-M2 tables), the input context's layers and press ownership with real controller A against a stand-in editor and the production pause sheet, the lamp switch by layer, and F/H behind the developer switch; the carried lamp always on awake (real L, LB, X and set_lamp_enabled(false) refused) and switchable on a dream body, and no touch lamp button; migration M3: the controller close-look cursor, trigger zoom, D-pad depth and lock cycle, LT turn, B release and B leave, through real pad events against a stand-in free part and reading owner; migration M6: hint and prompt words from the live bindings (unchanged on the defaults, the new key or button after a rebind, the last device used), and the pause sheet's CONTROLS button opening the remap screen by controller A; migration M5: the typing picker's defaults, the production mechanism's key walk over the real key plate, and real pad events through the production CompanionSession input (marking, striking, the stick, space, erase and send) against a stand-in rig carrier; migration M4b: section 5's controller defaults registered, the right stick moving the raised paper instead of the view against a stand-in carried device, RT and B on the plate camera, D-pad left opening the case except under the raised paper; the service set's wireless rows (radio_player_form_20261129: close-look D-pad and A, R power kept, shadowed under a held part); migration M4: no literal key left in ten panel scripts, panel-scoped conflicts, and real key and pad events through the production handlers of the bookshelf, darts, case dialogue, carried case, songbook, arcade and phone, each with its effects stubbed (close, choose, turn, the songbook's screens, the arcade machine and PhoneOS). Does not exercise the companion's own editor, a real free stock part, the panels opened in the world, the cookbook, dead letters and point ball handlers beyond the literal scan, the title screen button, a physical controller, or human acceptance.",
 		"execution": {"completed": true, "exit_code": 0 if failures.is_empty() else 1, "timed_out": false,
 			"elapsed_s": (Time.get_ticks_msec() - started) / 1000.0},
 		"source": {"test_path": "game/tests/input_bindings_test.gd",

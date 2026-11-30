@@ -208,6 +208,10 @@ func setup(player: PlayerController, camera: Camera3D, work_orders: WorkOrders) 
 	device.bind_work_orders(work_orders)
 	# Render layer2 is composited for the player and retained for mirrors.
 	# The original inspection lamp remains the sole gameplay beam owner.
+	wireless = preload("res://scripts/device/service_set_wireless.gd").new()
+	wireless.name = "ServiceSetWireless"
+	add_child(wireless)
+	wireless.setup(self, device, rig.wireless_knobs, rig)
 	var hand_started := Time.get_ticks_usec()
 	_hand = preload("res://scripts/device/service_set_hand.gd").new(self, true)
 	for area: Area3D in find_children("*", "Area3D", true, false):
@@ -397,7 +401,10 @@ func _advance_presentation(_delta: float) -> void:
 		if reading: motion.recall()
 		else: motion.release_attention()
 	motion.reading_distance = reading_distance
-	device.teletype.set_action_hint(_player._prompt.text)
+	var hint: String = _player._prompt.text
+	var station: String = wireless.footer_line() if wireless != null else ""
+	if not station.is_empty(): hint = station if hint.is_empty() else hint + "\n" + station
+	device.teletype.set_action_hint(hint)
 	device.teletype.set_controls(device.radio_powered, device.lamp_enabled, device.order_open or device.incoming_call)
 	# During a protected call/inspection of another owner, retire the keyboard
 	# and take an unobtrusive observing pose. Never acquire somebody else's focus.
@@ -422,6 +429,19 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not world_ready or event.is_echo() or _player.call_locked or _player.mouse_released or get_tree().paused: return
 	if not _player.camera.is_current(): return
 	if not _player.pointer_captured() and not _player.inspecting() and not _player.touch_input: return
+	# In the close look at this set a controller works its wireless: the D-pad
+	# steps the selector, and A plays or stops when the cursor rests on no part
+	# (on a part, A grabs it). radio_player_form_20261129.
+	if wireless != null and _player.inspecting() and _player.inspect_owner == self and not _player.holding_part():
+		var step := 1 if event.is_action_pressed("radio_select_next") else -1 if event.is_action_pressed("radio_select_previous") else 0
+		if step != 0:
+			wireless.step_selector(step)
+			get_viewport().set_input_as_handled()
+			return
+		if event.is_action_pressed("radio_play") and find_manipulation_target().is_empty():
+			wireless.toggle_play()
+			get_viewport().set_input_as_handled()
+			return
 	if reading and not _player.inspecting() and event.is_action_pressed("companion_type"):
 		if session.begin(): get_viewport().set_input_as_handled()
 		return

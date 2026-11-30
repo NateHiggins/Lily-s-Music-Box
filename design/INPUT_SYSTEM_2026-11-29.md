@@ -760,3 +760,58 @@ section 7.2), with the `LineEdit` still the text authority:
   - hints say B after a controller press and ESC after a key;
   - controller A on the production pause sheet's CONTROLS opens the remap screen, and leaving it
     returns to the button.
+
+## 21. The service set's wireless as built
+
+Lily ruled (**radio_player_form_20261129**) for knobs on the service set itself: power, a selector
+that steps through the records unlocked in the record library, play/stop and volume. The player
+holds the set up and turns the knobs in the close look; on a controller the D-pad steps and A
+plays. R still switches power. Work order **w34bf4c941b73**.
+
+- **The knobs.** Three more of the companion's own phenolic feed knobs sit in a column on the
+  starboard leather face, below the focus wheel: RECORD, PLAY and VOLUME, with Label3D legends.
+  The stock is the feed knob's (its UVs, PBR and mipmaps are already accepted), so no new surface
+  or generated texture is involved. The existing radio switch stays the power control.
+- **Direct manipulation (RUL-013).** The knobs join `ServiceSetHand`, so the ordinary player hand
+  grabs them: the cursor marks the knob, a primary click grabs it, mouse motion turns it, the next
+  click releases it.
+  - The selector has one detent per record, twelve to a turn, and stops at the first and last
+    record. Released, it settles into the nearest detent.
+  - The play knob has two stops: turned past halfway it plays, turned back it stops.
+  - The volume knob turns through three quarters of a turn and stays where it is released.
+- **What plays.** `service_set_wireless.gd` owns the knobs' state and the set's speaker. It is a
+  preload, not a new global class.
+  - Playing asks the record library for the selected record, exactly as the library's list does.
+    The house broadcast (`OrisonV2Broadcast`) stays the one station: every switched-on set,
+    including this one, plays the requested record from its first bar.
+  - The set's speaker joins the station on the Broadcast bus. It counts as a listener, so
+    residents talk about their favourite when the player plays it.
+  - Stop takes the speaker off the air. Power off silences it. Power on with the knob at play
+    rejoins the live station without a new request.
+  - The paper's footer shows a WIRELESS line while the set is powered: the selector's position,
+    the record's title, PLAYING or STOPPED, and the volume from 0 to 10.
+  - The close look shows the set head on, so its side knobs are seen edge on, as thumbwheels,
+    like the focus and feed wheels beside them. Their legends face the side. The footer is where
+    each knob's turn shows. Lily's approval of the placement is filed as a ruling.
+- **Controller.** Three rows in the `inspecting` layer, live only in the close look at the set:
+  - `radio_select_next` on D-pad right and `radio_select_previous` on D-pad left step the selector,
+    and the knob turns with them. In that close look the D-pad no longer turns the paper's page.
+  - `radio_play` on A plays or stops when the cursor rests on no part. On a part, A grabs it as
+    before, and B lets go.
+  - A held part's D-pad lock cycle (`grab_axis_next` and `grab_axis_previous`) shadows the
+    selector beneath it.
+  - The rows have no keyboard default, because the mouse turns the knobs. The controls screen
+    lists them under LOOKING CLOSELY, and they can be bound like any row. Registry revision 9.
+- **R and the conflicts.** `radio_toggle` stays on R and RB in the `switch` layer by the ruling.
+  C1 and C2 therefore remain. They were expected to close when the radio's keys moved into an
+  interface of their own, but power stayed on R. Closing them now needs the switch to yield to an
+  open panel that uses R. That is a separate change.
+- **Test.** `ServiceSetWirelessTest` is a windowed run on a detached input viewport with the
+  production companion carrier, hand, player, record library and broadcast.
+  - Real clicks grab each knob, real mouse motion turns it, and the next click releases it: the
+    selector through its detents to its last record and back, play to its stop, volume down.
+  - Real pad D-pad, A and B events, and the real R key.
+  - It writes `service_set_wireless_runtime_contract.json` (schema 2, runtime_contract).
+  - Audio is checked as the speaker's stream and broadcast state, not heard.
+- `InputBindingsTest` gains the contract `wireless_rows`: the rows, GameBoot registering them, the
+  shadows, R kept and the revision.
