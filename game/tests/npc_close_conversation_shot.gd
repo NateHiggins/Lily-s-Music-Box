@@ -91,6 +91,11 @@ func run() -> void:
 			if labels.is_empty() or not panel.attention_active():
 				break
 			panel.choose(0)
+			# A node with no replies offers only "...", which ends the tree. The panel then closes; filming on would
+			# record the closed panel under the last node's name, as if the line had shown twice.
+			await get_tree().process_frame
+			if not panel.attention_active():
+				break
 		panel.close()
 		conversations.conversation_ended.emit(resident_id)
 		actor.queue_free()
