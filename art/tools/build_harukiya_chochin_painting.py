@@ -55,6 +55,10 @@ PALETTE = (
 FADE = 100  # minimum half-overlap; the fit usually gives more
 # Mirrors the envelope in signage_geometry.py.
 HALF, RADIUS, NECK = .305, .19, .090
+RIBS = 30
+# How much light a hoop blocks, and its soft width in panel rows (~3 mm cane).
+RIB_SHADOW = .55
+RIB_WIDTH_PX = 2.6
 
 
 def meridian_m() -> float:
@@ -118,11 +122,34 @@ def compose(front: Image.Image, back: Image.Image) -> tuple[Image.Image, dict]:
     focus_x = int(round(FRONT_FOCUS * wide)) + (cx - wide // 2)
     panel = np.roll(panel, cx - focus_x, axis=1)
     panel = grade(panel)
+    panel = rib_shadows(panel)
     image = Image.fromarray(np.clip(panel + .5, 0, 255).astype(np.uint8), "RGB")
     return image, {"circumference_m": circumference, "meridian_m": meridian,
                    "equator_squash": squash, "picture_px": [wide, tall],
                    "overlap_px": int(wide - WIDTH // 2), "street_roll_px": int(cx - focus_x),
                    "palette": [[k, list(c)] for k, c in PALETTE]}
+
+
+def rib_shadows(panel: np.ndarray) -> np.ndarray:
+    """Darken the panel where each bamboo hoop crosses it.
+
+    The hoops sit behind the paper at the envelope's rib heights
+    (signage_geometry.py, LANTERN_RIBS); in daylight they show faintly and
+    against the lamp inside they block the light, so the lit lantern reads
+    in horizontal bands. The two end hoops are under the rims.
+    """
+    def base(y):
+        t = min(1., abs(y) / HALF)
+        return NECK + (RADIUS - NECK) * (1 - t ** 3) ** (1 / 3)
+    ys = np.linspace(HALF, -HALF, 4001)
+    arcs = np.concatenate([[0.0], np.cumsum(np.hypot(np.diff(ys), np.diff([base(y) for y in ys])))])
+    rows = np.arange(HEIGHT, dtype=np.float32)
+    shade = np.ones(HEIGHT, np.float32)
+    for k in range(1, RIBS):
+        y = -HALF + k * 2 * HALF / RIBS
+        row = np.interp(-y, -ys, arcs) / arcs[-1] * HEIGHT
+        shade *= 1.0 - RIB_SHADOW * np.exp(-((rows - row) / RIB_WIDTH_PX) ** 2)
+    return panel * shade[:, None, None]
 
 
 def grade(panel: np.ndarray) -> np.ndarray:

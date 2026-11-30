@@ -60,12 +60,13 @@ def lantern_profile():
   y0=-LANTERN_HALF+k*pitch
   rows.extend(y0+d for d in (0,.0011,.0024,pitch*.5,pitch-.0024,pitch-.0011))
  rows.append(LANTERN_HALF)
- profile=[]
- for y in rows:
-  f=((y+LANTERN_HALF)/pitch)%1.;d=min(f,1-f)*pitch
-  ridge=.0022*math.exp(-(d/.0013)**2);sag=.0009*math.sin(math.pi*f)**2
-  profile.append((y,lantern_base(y)+ridge-sag))
- return profile
+ return [(y,lantern_radius(y)) for y in rows]
+
+def lantern_radius(y):
+ # The paper's outer radius: the barrel, raised over each hoop and sagging between.
+ pitch=2*LANTERN_HALF/LANTERN_RIBS
+ f=((y+LANTERN_HALF)/pitch)%1.;d=min(f,1-f)*pitch
+ return lantern_base(y)+.0038*math.exp(-(d/.0016)**2)-.0024*math.sin(math.pi*f)**2
 
 def profiled_lantern(key):
  profile=lantern_profile()
@@ -106,7 +107,7 @@ def lantern_painting_uv(obj):
   us=[u for u,_,_ in raw]
   if max(us)-min(us)>.5:us=[u+1 if u<.5 else u for u in us]
   for li,u,(_,y,rho) in zip(loops,us,raw):
-   inner=rho<lantern_base(y)-LANTERN_PAPER*.5-.0008
+   inner=rho<lantern_radius(y)-LANTERN_PAPER*.5
    v=1-from_top(y)/total
    # Seen from inside the panel is mirrored; this keeps the inner shell's
    # chart orientation consistent with its inward normal.
@@ -155,17 +156,17 @@ for actor in plan['actors']:
     tube('Lantern arm union',.019,.012,.030,(0,0,0),'iron_neutral','y')
    elif index==33:
     # The flex ends in a collar and an S-link hooked through the lantern's bail.
-    cable('Braided suspension flex',[(0,-.045,0),(.003,.02,0),(0,.09,0)],.006,'rubber_aged')
-    for y in [-.045,.08]:tube('Strain relief collar',.010,.006,.012,(0,y,0),'iron_neutral','y')
-    ring('Suspension hook link',.0095,.0025,(0,-.060,0),'iron_neutral','yz')
+    cable('Braided suspension flex',[(0,-.018,0),(.003,.035,0),(0,.09,0)],.006,'rubber_aged')
+    for y in [-.018,.08]:tube('Strain relief collar',.010,.006,.012,(0,y,0),'iron_neutral','y')
+    ring('Suspension hook link',.0095,.0025,(0,-.033,0),'iron_neutral','yz')
    elif index in [34,36]:
-    # Lacquered bentwood rim: a band seated on the paper neck, a rolled lip
-    # and a dished cap. The bottom rim is the same turning, inverted.
-    rim=[(-.0255,.0975),(-.0247,.1013),(-.0225,.1025),(.0055,.1025),(.0075,.1048),(.0110,.1048),(.0128,.1010),(.0140,.0920),(.0160,.0760),(.0180,.0600)]
+    # Lacquered bentwood rim, 7 cm tall (Lily, 2026-11-30: frame the lantern
+    # clearly): a band seated on the paper neck, a rolled lip and a dished cap. The bottom rim is the same turning, inverted.
+    rim=[(-.0255,.0985),(-.0247,.1050),(-.0225,.1080),(.0300,.1080),(.0320,.1105),(.0365,.1105),(.0385,.1060),(.0400,.0960),(.0425,.0780),(.0450,.0620)]
     profile_y('Lacquered lantern rim',rim if index==34 else [(-y,r) for y,r in reversed(rim)],'beacon_lacquer',64)
     if index==34:
-     rod('Bail eye',.006,.006,(0,.020,0),'iron_neutral','y')
-     ring('Hanging bail ring',.013,.0035,(0,.0345,0),'iron_neutral','xy')
+     rod('Bail eye',.006,.006,(0,.047,0),'iron_neutral','y')
+     ring('Hanging bail ring',.013,.0035,(0,.0615,0),'iron_neutral','xy')
      # The lamp socket hangs inside the paper from the rim's underside.
      tube('Seated lantern socket',.021,.010,.045,(0,-.048,0),'porcelain','y')
    elif index==35:
