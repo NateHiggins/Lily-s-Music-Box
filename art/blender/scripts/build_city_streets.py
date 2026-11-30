@@ -41,7 +41,7 @@ for row in provider_template['boxes']:
     rect=[x-w*.5,-z-l*.5,x+w*.5,-z+l*.5]
     retained.append(rect)
     providers.append(dict(id=row['id'],source_record=row,city_source_footprint=rect))
-assert len(providers)==5 and {r['id'] for r in providers}=={'pavement_slab','passage_pavement_slab_west','passage_pavement_slab_east','passage_pavement_slab_street','passage_pavement_slab_arcade'}
+assert len(providers)==2 and {r['id'] for r in providers}=={'pavement_slab','passage_pavement_slab'}
 for a,b in [transport['plaza']['y_ends_m'],transport['plaza']['south_y_ends_m']]:retained.append([transport['plaza']['x_ends_m'][0],a,transport['plaza']['x_ends_m'][1],b])
 layout=read('game/data/orison_v2_blockout.json');door=next(r for r in layout['doors'] if r['id']=='F01_DOOR_06')
 building_z=door['center'][1]+frame['source_threshold_z']

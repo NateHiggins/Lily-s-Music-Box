@@ -715,7 +715,7 @@
         0.0,
         -16
       ],
-      "quads": 15
+      "quads": 9
     },
     {
       "id": "Pavement_P1_N4",
@@ -727,7 +727,7 @@
         0.0,
         -12.35
       ],
-      "quads": 75
+      "quads": 45
     },
     {
       "id": "Pavement_P2_N5",
@@ -739,7 +739,7 @@
         0.0,
         -16
       ],
-      "quads": 27
+      "quads": 21
     },
     {
       "id": "Pavement_P2_N4",
@@ -751,7 +751,7 @@
         0.0,
         -12.35
       ],
-      "quads": 137
+      "quads": 107
     },
     {
       "id": "Pavement_P3_N5",
@@ -862,17 +862,17 @@
       "quads": 10
     }
   ],
-  "volume_m3": 27.5837696313187,
+  "volume_m3": 27.583769631318702,
   "closed_source_non_manifold_edges": 0,
   "zero_area_edge_contacts_split": 4,
   "vertex_fans_split": 8,
-  "asset_sha256": "976f5493a0c135cfbfe48d5d7af52743c9b27fae947e1be5e41cdda40c89b4d1",
+  "asset_sha256": "e831ca11121e62ae5a3833c26ac764984aea41b80993e7310b3781a58e13528c",
   "source_native_sha256": "31442f43dde0d95e72b94f86353221d19d40855f4f6dc88c270797f21397160b",
   "note": "Current public-slab ownership construction. Existing rooms, shop and shed floors, curb and exterior masonry retain their own volumes. Public top datum stays zero. Drainage grade and finished joints remain open.",
   "schema": "orison.v2.front-pavement-construction.v1",
   "source_bindings": {
     "game/data/orison_v2_blockout.json": "f7d557faa3b44b4e82972673d766491c45f63d73a96c414643a716505e585aa1",
-    "game/data/orison_v2/exterior/exterior_geometry.json": "12f804076d06d91b59f657bc5049c44a2bf487185d60fc799ef3d9cc8c532fc9",
+    "game/data/orison_v2/exterior/exterior_geometry.json": "68c5fcb043743eed4bfe9149483fd1ff26c97cfafa08b91d5c5cdd17b48117cc",
     "game/data/orison_v2/exterior/regions.json": "40d7f4809b55dee3af9768d13f92a1e65265c09a630f44f80c8a22f0554b3c35",
     "game/data/orison_v2/exterior/construction_shed.json": "c2b5428d39021826a1f56622727bd81723c13d920817f20c8eb2471db26a05a1",
     "game/data/orison_v2/world_connection.json": "60200e89511d8e3725726b9039a5046ccabb46cb2e227625ed591b9d79dd9a0e",

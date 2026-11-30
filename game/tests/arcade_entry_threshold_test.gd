@@ -19,7 +19,7 @@ func _inputs() -> Dictionary:
 		"res://tests/orison_v2_roof_bulkhead_caps_test.gd"]:
 		result[path] = FileAccess.get_file_as_string(path).replace("\r\n", "\n").sha256_text()
 	for path: String in [Entry.ASSET, "res://assets/props/arcade_plaza_shells.glb",
-		"res://assets/building/orison_v2/exterior/passage_gateway_subway.bin", "res://assets/building/floor_01_cells/site_street_common.bin"]:
+		"res://assets/building/orison_v2/exterior/passage_gateway_indices.bin", "res://assets/building/floor_01_cells/site_street_common.bin"]:
 		result[path] = FileAccess.get_sha256(path)
 		if FileAccess.file_exists(path+".import"):
 			result[path+".import"] = FileAccess.get_file_as_string(path+".import").replace("\r\n","\n").sha256_text()
