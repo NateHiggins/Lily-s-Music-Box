@@ -44,7 +44,7 @@ PROVIDERS = {
     'game/scripts/game/resident_errands.gd': 'c06d32cab10c208a297f102c984fa7fb10236572b6e3589d27cdd38919b97c26',
     'game/scripts/game/parcel_errands.gd': 'fa41fe4a2fb270db882454c167c9e7b758f073a0f590c52894a3b73bf957b356',
     'game/scripts/game/kitchen_larder.gd': 'acb3db1b323c86e48352f6aa91749c9da6e1ad3ed1383b0ba7118c13054ecc89',
-    'game/scripts/audio/orison_v2_music_library.gd': '1cc9808cc5e611f04136b520d3b4a8bad817e1bcb57f222c4006de9c7049b66d',
+    'game/scripts/audio/orison_v2_music_library.gd': 'ebddfe294c6ef3ff9d530f2e085f9115f8c1a08237e289fdfed946d296d102ad',
     'game/scripts/game/service_round_director.gd': 'cc5fa8a86903f683f6323054592ff67aac2214e9ceae462384b6dee06c9e2ff3',
     'game/scripts/game/resident_gifts.gd': '35c95adb75a584c4d8655d6e44b8b80898994bb138959cdd880bdf81ff866698',
     'game/scripts/game/shop_catalogue.gd': 'f9416c1e3121f1fd17b16bde4f1fae8da46c788c36b8ad2060c3f17f1312aed6',
