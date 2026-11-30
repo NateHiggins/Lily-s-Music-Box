@@ -22,7 +22,74 @@
       1224,
       1028
     ],
-    "overlap_px": 200
+    "overlap_px": 200,
+    "street_roll_px": -269,
+    "palette": [
+      [
+        0.0,
+        [
+          28,
+          8,
+          6
+        ]
+      ],
+      [
+        0.22,
+        [
+          60,
+          14,
+          9
+        ]
+      ],
+      [
+        0.4,
+        [
+          118,
+          24,
+          14
+        ]
+      ],
+      [
+        0.55,
+        [
+          192,
+          50,
+          22
+        ]
+      ],
+      [
+        0.66,
+        [
+          232,
+          92,
+          34
+        ]
+      ],
+      [
+        0.78,
+        [
+          240,
+          140,
+          58
+        ]
+      ],
+      [
+        0.88,
+        [
+          246,
+          196,
+          120
+        ]
+      ],
+      [
+        1.0,
+        [
+          250,
+          232,
+          196
+        ]
+      ]
+    ]
   },
   "maps": {
     "albedo": "albedo.png"
@@ -49,6 +116,6 @@
   "reference_policy": "Lily's inspiration picture informed form and mood only. No reference image was baked, projected, traced or stored.",
   "lettering": "none; no letters, numbers, seals or logos (RUL-008)",
   "map_sha256": {
-    "albedo": "89a04daa5718d5bdff74a3646720bac2fa37d7cdf5b3c4226d795558e271c77b"
+    "albedo": "7d8ebe57b81e1c27c00ed9addc14ffa4da70bd02ab74b5d51b4a555153bc774b"
   }
 }

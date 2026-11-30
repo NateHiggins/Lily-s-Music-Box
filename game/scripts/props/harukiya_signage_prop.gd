@@ -31,10 +31,10 @@ const LAMP_WARM := Color(1.0, 0.78, 0.52)
 const LANTERN_PAINTING := "res://assets/building/textures/T_ai_materials_harukiya_chochin_painting_albedo.png"
 const LANTERN_ROUGHNESS := 0.93
 ## Light from the lamp inside, passed through the paper and its pigment.
-const LANTERN_BACKLIGHT := Color(0.34, 0.31, 0.28)
+const LANTERN_BACKLIGHT := Color(2.2, 2.02, 1.87)
 ## A faint warmth of the lit paper itself, under the transmitted light.
 const LANTERN_EMISSION := Color(1.0, 0.45, 0.18)
-const LANTERN_GLOW := 0.12
+const LANTERN_GLOW := 0.08
 
 ## Stroke tables per kanji, unit square, y up: [x0, y0, x1, y1].
 const KANJI := {

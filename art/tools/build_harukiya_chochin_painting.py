@@ -35,6 +35,23 @@ KEY = "harukiya_chochin_painting"
 SOURCE_SET = ROOT / "art/textures/procedural" / KEY
 RUNTIME = ROOT / "game/assets/building/textures" / f"T_ai_materials_{KEY}_albedo.png"
 WIDTH, HEIGHT = 2048, 1024
+# Fraction of the front draft's width where the woman stands; she faces the street.
+FRONT_FOCUS = .72
+# Her body's vertical centre in the draft, and how much deeper she is painted.
+FIGURE_Y = .71
+FIGURE_DEPTH = .42
+# Value -> pigment, after Lily's inspiration: saturated orange-red paper,
+# the scene in darker reds, browns and ochre, a pale sun and cream clouds.
+PALETTE = (
+    (0.00, (28, 8, 6)),
+    (0.22, (60, 14, 9)),
+    (0.40, (118, 24, 14)),
+    (0.55, (192, 50, 22)),
+    (0.66, (232, 92, 34)),
+    (0.78, (240, 140, 58)),
+    (0.88, (246, 196, 120)),
+    (1.00, (250, 232, 196)),
+)
 FADE = 100  # minimum half-overlap; the fit usually gives more
 # Mirrors the envelope in signage_geometry.py.
 HALF, RADIUS, NECK = .305, .19, .090
@@ -69,6 +86,12 @@ def compose(front: Image.Image, back: Image.Image) -> tuple[Image.Image, dict]:
         return np.asarray(img, dtype=np.float32)[top:top + HEIGHT]
 
     f, b = fit(front), fit(back)
+    # Deepen the woman a step against her ground so the figure still reads
+    # from the pavement: a soft ellipse over her body only.
+    yy, xx = np.mgrid[0:HEIGHT, 0:wide].astype(np.float32)
+    ex, ey, rx, ry = FRONT_FOCUS * wide, FIGURE_Y * HEIGHT, .085 * wide, .27 * HEIGHT
+    inside = np.clip(1.0 - (((xx - ex) / rx) ** 2 + ((yy - ey) / ry) ** 2), 0.0, 1.0) ** .5
+    f = f * (1.0 - FIGURE_DEPTH * inside)[..., None]
     overlap = (wide - WIDTH // 2) // 2 * 2
     cx = WIDTH // 2
     x = np.arange(WIDTH)
@@ -91,10 +114,32 @@ def compose(front: Image.Image, back: Image.Image) -> tuple[Image.Image, dict]:
         fc = f[:, fx[i]] if front_in[i] else 0
         bc = b[:, bx[i]] if back_in[i] else 0
         panel[:, i] = fc * weight[i] + bc * (1 - weight[i])
+    # Turn the seamless wrap so the woman, not Fuji, faces the street.
+    focus_x = int(round(FRONT_FOCUS * wide)) + (cx - wide // 2)
+    panel = np.roll(panel, cx - focus_x, axis=1)
+    panel = grade(panel)
     image = Image.fromarray(np.clip(panel + .5, 0, 255).astype(np.uint8), "RGB")
     return image, {"circumference_m": circumference, "meridian_m": meridian,
                    "equator_squash": squash, "picture_px": [wide, tall],
-                   "overlap_px": int(wide - WIDTH // 2)}
+                   "overlap_px": int(wide - WIDTH // 2), "street_roll_px": int(cx - focus_x),
+                   "palette": [[k, list(c)] for k, c in PALETTE]}
+
+
+def grade(panel: np.ndarray) -> np.ndarray:
+    """Map the drafts' blues and greys onto lantern pigments by value.
+
+    Dark ink becomes deep brown, middle values the reds and the vermilion
+    paper, light values ochre and orange, the brightest (snow, sun, clouds)
+    cream. Hue is discarded on purpose so the drafts' indigo reads as the
+    warm red-brown family of a painted chochin.
+    """
+    value = (panel @ np.array([.2126, .7152, .0722], np.float32)) / 255.0
+    keys = np.array([k for k, _ in PALETTE], np.float32)
+    colours = np.array([c for _, c in PALETTE], np.float32)
+    out = np.empty_like(panel)
+    for channel in range(3):
+        out[..., channel] = np.interp(value, keys, colours[:, channel])
+    return out
 
 
 def main() -> None:
