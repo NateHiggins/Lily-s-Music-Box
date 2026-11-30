@@ -411,7 +411,8 @@ func can_emote(clip: String) -> bool:
 	if mina_animation:
 		var named := str(MinaAnimationBehavior.ROLES.get(clip.trim_prefix("mina_"), ""))
 		return not named.is_empty() and not bool(MinaAnimationBehavior.CLIPS.get(named, true))
-	return _animation_player != null and _animation_player.has_animation(clip)
+	# Mina's roles are hers, even where a shared library carries them (ruling npc_face_emote_sets_20261130).
+	return not clip.begins_with("mina_") and _animation_player != null and _animation_player.has_animation(clip)
 
 
 func stage_emote(clip: String) -> bool:
