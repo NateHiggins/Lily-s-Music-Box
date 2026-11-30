@@ -478,7 +478,29 @@ func _process(delta: float) -> void:
 			_tick.pitch_scale = 0.96 + rng.randf_range(-0.025, 0.025)
 			_tick.play()
 	if not _possessed:
-		_show_live_time()
+		_off_view_wait -= delta
+		if _off_view_wait <= 0.0 or _in_main_view():
+			_off_view_wait = OFF_VIEW_INTERVAL
+			_show_live_time()
+
+
+## Hands out of the main camera's view (a mirror may still see them) move at
+## OFF_VIEW_INTERVAL instead of every frame; in view, every frame as before
+## (30 fps order w836d04dd9eb9, 2026-11-30: 18 clocks, 0.43 ms a frame).
+const OFF_VIEW_INTERVAL := 0.25
+const VIEW_MARGIN_M := 0.6
+var _off_view_wait := 0.0
+
+
+func _in_main_view() -> bool:
+	var camera := get_viewport().get_camera_3d()
+	if camera == null:
+		return true
+	var at := global_position
+	for plane: Plane in camera.get_frustum():
+		if plane.distance_to(at) > VIEW_MARGIN_M:
+			return false
+	return true
 
 
 ## An honest clock, until the building takes it.

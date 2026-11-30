@@ -122,7 +122,9 @@ func _update_kitchen_plug(delta: float) -> void:
 	_plug_progress = minf(1.0,_plug_progress+delta*4.0)
 	# Lift clear of the ferrule before sliding aside. These are presentation
 	# values only; the inherited stopper flag remains the water authority.
-	_kitchen_plug.position = _plug_start.lerp(target,_plug_progress) + Vector3.UP*.04*sin(PI*_plug_progress)
+	var pose := _plug_start.lerp(target,_plug_progress) + Vector3.UP*.04*sin(PI*_plug_progress)
+	# A seated plug is not re-placed every frame (30 fps order, 2026-11-30).
+	if _kitchen_plug.position != pose: _kitchen_plug.position = pose
 
 func install_kitchen_stand() -> void:
 	# The original 3B pilot has no passive sink stand record. Give its retained

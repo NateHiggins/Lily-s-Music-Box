@@ -196,8 +196,32 @@ func _apply_rule(effect: Dictionary) -> void:
 		_echo_root.visible = "duplicate" in _verbs and _intensity > 0.05
 
 
+## A dormant prop (no intensity, home pose, finish back to its base) has
+## nothing to animate. After SETTLE_FRAMES of that it skips its frame work
+## until its rule or pose changes (30 fps order w836d04dd9eb9, 2026-11-30).
+const SETTLE_FRAMES := 90
+var _settled_frames := 0
+var _settled_frame := -1
+var _settled_result := false
+
+
+func _settled_idle() -> bool:
+	var frame := Engine.get_process_frames()
+	if frame == _settled_frame:
+		return _settled_result
+	_settled_frame = frame
+	if _material == null or _intensity > 0.0 or position != _home or rotation.y != 0.0 			or scale != Vector3.ONE or _material.albedo_color != _base_color 			or _material.emission_energy_multiplier != 0.0:
+		_settled_frames = 0
+	else:
+		_settled_frames += 1
+	_settled_result = _settled_frames > SETTLE_FRAMES
+	return _settled_result
+
+
 func _process(delta: float) -> void:
 	if _material == null:
+		return
+	if _settled_idle():
 		return
 	var time := Time.get_ticks_msec() / 1000.0 + _phase
 	_material.emission_energy_multiplier = lerpf(
@@ -246,6 +270,12 @@ func _process(delta: float) -> void:
 		position = position.lerp(_home, minf(1.0, delta * 6.0))
 		rotation.y = lerp_angle(rotation.y, 0.0, minf(1.0, delta * 6.0))
 		scale = scale.lerp(Vector3.ONE, minf(1.0, delta * 6.0))
+		# Land exactly, so a dormant prop can be recognised as settled.
+		if position.distance_squared_to(_home) < 1e-12: position = _home
+		if absf(rotation.y) < 1e-6: rotation.y = 0.0
+		if scale.distance_squared_to(Vector3.ONE) < 1e-12: scale = Vector3.ONE
+		if _material.albedo_color.is_equal_approx(_base_color): _material.albedo_color = _base_color
+		if _material.emission_energy_multiplier < 1e-4: _material.emission_energy_multiplier = 0.0
 
 
 ## The board the game tells you to go and read, so it had better look
