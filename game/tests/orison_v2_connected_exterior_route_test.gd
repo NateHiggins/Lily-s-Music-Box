@@ -35,7 +35,9 @@ func _route() -> void:
 		if not await _walk_world(record.placement.position): return
 	var door := exterior.interaction_leaf("SHOP_BODEGA_STOREFRONT_LEAF")
 	if not _require(door != null and not door.open, "shop starts with a real closed leaf"): return
-	if not await _use(door, door.to_global(Vector3(door.width * 0.5, 1.15, 0)), "door"): return
+	# The storefront is a pair since fcaafd654: the two leaves meet with a 20mm
+	# clearance at width/2, so take hold of the left leaf beside its pull.
+	if not await _use(door, door.to_global(Vector3(door.lock_x(), 1.15, 0)), "door"): return
 	await get_tree().create_timer(0.6).timeout
 	if not _require(door.open, "real storefront opens through input"): return
 	if not await _walk_world(outbound.nodes[4].placement.position): return
@@ -48,8 +50,26 @@ func _route() -> void:
 			"existing maintenance job awaits its authored part"): return
 	var items_before := var_to_bytes(RealityState.data.maintenance_items)
 	var job_before: Dictionary = orders.job_state(job).duplicate(true)
+	# V2 retired the counter-wide click volume (87f135b30): the service keeps the
+	# counter's identity, and the shop's sale terminal on that top takes the hand.
 	var counter := exterior.service_counter("SHOP_BODEGA")
-	if not await _use(counter, counter.global_position + Vector3.UP * 0.12, "counter"): return
+	if not _require(counter != null and counter.collision_layer == 0,
+			"bodega counter keeps its service identity without a counter-wide click volume"): return
+	var sale_point := world.shop_counters.get("bodega") as Node3D
+	if not _require(sale_point != null and sale_point.get("terminal") != null,
+			"bodega sale terminal stands on the counter the service owns"): return
+	var housing := (sale_point.get("terminal") as Node3D).get_node("TerminalHousing") as Node3D
+	player.camera.look_at(housing.global_position)
+	await get_tree().physics_frame
+	var reach := PhysicsRayQueryParameters3D.create(player.camera.global_position,
+			player.camera.global_position - player.camera.global_basis.z * 2.1)
+	reach.collide_with_areas = true
+	reach.exclude = [player.get_rid()]
+	if not _require(world.get_world_3d().direct_space_state.intersect_ray(reach).get("collider") == housing,
+			"actual player ray reaches the bodega sale terminal from the service stance"): return
+	await _capture_interaction("counter")
+	if not _require(not (sale_point.get("item_ids") as Array).has("carbon_transmitter_capsule"),
+			"bodega terminal does not list the hardware shop's part"): return
 	if not _require(items_before == var_to_bytes(RealityState.data.maintenance_items)
 			and orders.job_state(job) == job_before and world.shop_service.pending_item("SHOP_BODEGA").is_empty(),
 			"bodega cannot supply the hardware shop's part or mutate shared inventory"): return
