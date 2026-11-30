@@ -4,7 +4,7 @@
 # only the shared window station, and Godot clips to its window whenever a test captures
 # or confines the mouse (Lily 2026-11-30: windowed tests stopped her mouse crossing the
 # screen). So while the hidden Godot runs, a watcher releases any clip that lies inside
-# that Godot's own window and leaves every other clip alone. Set
+# a window on the hidden desktop and leaves every other clip alone. Set
 # ORISON_VISIBLE_GODOT=1 to watch a run on the real desktop instead.
 
 if (-not ("Orison.HiddenDesktop" -as [type])) {
@@ -51,7 +51,6 @@ namespace Orison {
         [DllImport("user32.dll")] static extern bool ClipCursor(IntPtr rect);
         [DllImport("user32.dll")] static extern int GetSystemMetrics(int index);
         [DllImport("user32.dll")] static extern bool EnumDesktopWindows(IntPtr desktop, EnumWindowsProc callback, IntPtr param);
-        [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr hwnd, out int pid);
         [DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr hwnd, out RECT rect);
 
         // Clips released by the watcher in this runner process, for the run receipt.
@@ -62,14 +61,15 @@ namespace Orison {
                 && inner.Right <= outer.Right + 1 && inner.Bottom <= outer.Bottom + 1;
         }
 
-        // True when the cursor clip lies inside a window the hidden Godot owns. A clip any
-        // other program set (a fullscreen game of hers, say) is never touched.
-        static bool ClippedByGodot(IntPtr desktop, int pid, RECT clip) {
+        // True when the cursor clip lies inside a window on the hidden desktop. Only these
+        // runs use that desktop, and the console wrapper's real Godot is a child process
+        // with its own pid, so the desktop, not the pid, says whose window it is. A clip
+        // any other program set (a fullscreen game of hers, say) is never touched.
+        static bool ClippedByGodot(IntPtr desktop, RECT clip) {
             bool ours = false;
             EnumDesktopWindows(desktop, (hwnd, p) => {
-                int owner; GetWindowThreadProcessId(hwnd, out owner);
                 RECT window;
-                if (owner == pid && GetWindowRect(hwnd, out window) && Inside(clip, window)) { ours = true; return false; }
+                if (GetWindowRect(hwnd, out window) && window.Right > window.Left && Inside(clip, window)) { ours = true; return false; }
                 return true;
             }, IntPtr.Zero);
             return ours;
@@ -83,7 +83,7 @@ namespace Orison {
                     while (!process.HasExited) {
                         RECT clip;
                         if (GetClipCursor(out clip) && (clip.Left > vx || clip.Top > vy || clip.Right < vr || clip.Bottom < vb)
-                                && ClippedByGodot(desktop, process.Id, clip)) {
+                                && ClippedByGodot(desktop, clip)) {
                             ClipCursor(IntPtr.Zero);
                             Interlocked.Increment(ref ReleasedClips);
                         }
