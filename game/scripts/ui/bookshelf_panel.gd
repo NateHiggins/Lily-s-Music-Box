@@ -223,13 +223,12 @@ func _on_input(event: InputEvent) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not (event is InputEventKey) or not event.pressed or event.echo:
+	if not event.is_pressed() or event.is_echo():
 		return
-	var k := (event as InputEventKey).keycode
-	if k == KEY_ESCAPE:
+	if event.is_action_pressed(&"ui_cancel"):
 		close()
 		get_viewport().set_input_as_handled()
-	elif k == KEY_TAB:
+	elif event.is_action_pressed(&"bookshelf_order"):
 		guessed = true
 		_refresh()
 		get_viewport().set_input_as_handled()

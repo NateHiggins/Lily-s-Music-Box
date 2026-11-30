@@ -14,6 +14,8 @@ extends CanvasLayer
 ## never moved anything inside one.
 
 const _LOOK_SENSITIVITY := 1.0
+## Right-stick look at full tilt, in mouse pixels per second (step M4).
+const _STICK_LOOK_PIXELS := 900.0
 
 var _player: Node
 var _prop: Node
@@ -88,34 +90,30 @@ func _input(event: InputEvent) -> void:
 		_look += (event as InputEventMouseMotion).relative
 		get_viewport().set_input_as_handled()
 		return
-	if event is InputEventKey and event.is_pressed() and not event.is_echo():
-		var key := (event as InputEventKey).keycode
-		if key == KEY_ESCAPE:
-			close()
-			get_viewport().set_input_as_handled()
-			return
-		if key == KEY_E:
-			_machine.try_interact()
-			get_viewport().set_input_as_handled()
-			return
+	if event.is_action_pressed(&"ui_cancel"):
+		close()
+		get_viewport().set_input_as_handled()
+		return
+	if event.is_action_pressed(&"arcade_use"):
+		_machine.try_interact()
+		get_viewport().set_input_as_handled()
+		return
 
 
 func _process(_delta: float) -> void:
 	if _machine == null:
 		return
-	# Read the keys here rather than through actions: Orison's own movement
-	# bindings belong to the player standing in the arcade, and a cabinet should
-	# not inherit them.
-	var move := Vector2(
-		float(Input.is_physical_key_pressed(KEY_D)) - float(Input.is_physical_key_pressed(KEY_A)),
-		float(Input.is_physical_key_pressed(KEY_S)) - float(Input.is_physical_key_pressed(KEY_W))
-	)
+	# The cabinet's own actions (step M4): Orison's walking bindings belong to
+	# the player standing in the arcade, and a cabinet does not inherit them.
+	var move := Input.get_vector(&"arcade_left", &"arcade_right", &"arcade_forward", &"arcade_back")
+	# The right stick looks as the mouse does, at a mouse-like pixel rate.
+	var stick := Input.get_vector(&"look_left", &"look_right", &"look_up", &"look_down", 0.18)
 	_machine.drive(
 		move,
-		_look * _LOOK_SENSITIVITY,
-		Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT),
-		Input.is_physical_key_pressed(KEY_SPACE),
-		Input.is_physical_key_pressed(KEY_SHIFT)
+		(_look + stick * _STICK_LOOK_PIXELS * _delta) * _LOOK_SENSITIVITY,
+		Input.is_action_pressed(&"arcade_fire"),
+		Input.is_action_pressed(&"arcade_jump"),
+		Input.is_action_pressed(&"arcade_run")
 	)
 	_look = Vector2.ZERO
 

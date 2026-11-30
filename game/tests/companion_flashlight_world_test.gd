@@ -50,6 +50,9 @@ func _run() -> void:
 		await get_tree().process_frame
 	if not _require(not world.startup_failed, "production V2 starts with the native autonomous companion"): return
 	player = world.player; carrier = world.service_set_carrier
+	# This diagnostic works the lamp switch, which awake has no off; it takes the
+	# switch as the dream body does (lamp_always_on_dreams_20261129).
+	player.lamp_switch_live = true
 	check(bool(carrier.get("world_ready")), "production root binds candidate carrier")
 	check(world.campaign_clock.configure_date(1928, 11, 10, 1200), "diagnostic clock fixed to authored November10 1928 at20:00")
 	player.camera.make_current()

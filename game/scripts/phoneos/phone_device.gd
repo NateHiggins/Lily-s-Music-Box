@@ -160,21 +160,17 @@ func _draw_keyboard(x: int, y: int, w: int) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not (event is InputEventKey and event.pressed):
+	if not event.is_pressed():
 		return
-	var k := event as InputEventKey
-	match k.keycode:
-		KEY_LEFT: os_sim.key("left")
-		KEY_RIGHT: os_sim.key("right")
-		KEY_UP: os_sim.key("up")
-		KEY_DOWN: os_sim.key("down")
-		KEY_ENTER, KEY_KP_ENTER: os_sim.key("ok")
-		KEY_ESCAPE, KEY_BACKSPACE:
-			if k.keycode == KEY_BACKSPACE:
-				os_sim.key("backspace")
-			else:
-				os_sim.key("back")
-		_:
-			var ch := char(k.unicode)
-			if ch.strip_edges() != "" or ch == " ":
-				os_sim.key("type", ch)
+	# Named actions since step M4 (the ui_* arrows, Confirm, Erase and
+	# ui_cancel); a key that is none of them is typed as its character.
+	for pair: Array in [[&"ui_left", "left"], [&"ui_right", "right"], [&"ui_up", "up"],
+			[&"ui_down", "down"], [&"panel_confirm", "ok"], [&"phone_erase", "backspace"],
+			[&"ui_cancel", "back"]]:
+		if event.is_action_pressed(pair[0], true):
+			os_sim.key(pair[1])
+			return
+	if event is InputEventKey:
+		var ch := char((event as InputEventKey).unicode)
+		if ch.strip_edges() != "" or ch == " ":
+			os_sim.key("type", ch)

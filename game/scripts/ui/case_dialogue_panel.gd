@@ -30,6 +30,7 @@ signal node_shown(node_id: String)
 signal tree_ended
 signal tree_replaced(previous: Dictionary)
 
+const InputActions := preload("res://scripts/input/input_actions.gd")
 const SERIF: Font = preload("res://assets/fonts/eb_garamond/EBGaramond[wght].ttf")
 const SERIF_ITALIC: Font = preload("res://assets/fonts/eb_garamond/EBGaramond-Italic[wght].ttf")
 
@@ -390,19 +391,26 @@ func close() -> void:
 		Input.mouse_mode = _previous_mouse
 
 
-## Number keys answer; the reply with no words answers to 0.
+## The answer actions (number keys by default) answer; the reply with no
+## words answers to choice_silence (0). A controller moves the focus with the
+## D-pad and answers with Confirm (A): the pinned engine's ui_accept has no
+## pad event, so the focused reply is pressed here (step M4). Enter on the
+## keyboard still reaches the focused button as ui_accept before this.
 func _unhandled_input(event: InputEvent) -> void:
-	if not attention_active() or not event is InputEventKey:
+	if not attention_active() or not event.is_pressed() or event.is_echo():
 		return
-	var key := event as InputEventKey
-	if not key.pressed or key.echo:
+	if event is InputEventJoypadButton and event.is_action_pressed(&"panel_confirm"):
+		var focused := get_viewport().gui_get_focus_owner() as BaseButton
+		if focused != null and _choices.is_ancestor_of(focused) and not focused.disabled:
+			get_viewport().set_input_as_handled()
+			focused.pressed.emit()
 		return
-	if key.keycode >= KEY_1 and key.keycode <= KEY_9:
-		var index := int(key.keycode - KEY_1)
+	var index := InputActions.choice(event)
+	if index >= 0:
 		if index < _actions.size():
 			get_viewport().set_input_as_handled()
 			choose(index)
-	elif key.keycode == KEY_0 and _silence_index >= 0:
+	elif event.is_action_pressed(&"choice_silence") and _silence_index >= 0:
 		get_viewport().set_input_as_handled()
 		choose_silence()
 

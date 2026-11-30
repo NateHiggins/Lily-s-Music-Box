@@ -105,15 +105,15 @@ func _layout() -> void:
 	# the modal toggles stacked above them.
 	# Only RUN latches. It is the one HELD action — the player polls
 	# is_action_pressed for it — and pinning a thumb down to jog is
-	# miserable. Crouch and the carried lamp are toggles the player flips on
-	# the press edge, so a plain tap does exactly what tapping the key
-	# does; latching those would take two taps to mean one.
+	# miserable. Crouch and the radio are toggles the player flips on the
+	# press edge, so a plain tap does exactly what tapping the key does;
+	# latching those would take two taps to mean one. The carried lamp has no
+	# button: awake it is always on (lamp_always_on_dreams_20261129).
 	_buttons = [
 		_button("E", "interact", Vector2(right, bottom), false),
 		_button("JUMP", "jump", Vector2(right - gap, bottom), false),
 		_button("RUN", "run", Vector2(right, bottom - gap), true),
 		_button("CROUCH", "crouch", Vector2(right - gap, bottom - gap), false),
-		_button("LAMP", "lamp_toggle", Vector2(right, bottom - gap * 2.0), false),
 		_button("RADIO", "radio_toggle", Vector2(right - gap, bottom - gap * 2.0), false),
 		_button("KEY", "door_key", Vector2(right - gap * 2.0, bottom - gap * 2.0), false),
 	]

@@ -39,7 +39,7 @@ func find_target() -> Dictionary:
 	if not enabled():return {}
 	if world_space: return _find_world_target()
 	var rect:=carrier._device_rect.get_global_rect()
-	var pixel:=carrier.get_viewport().get_mouse_position()
+	var pixel:=carrier._player.close_look_cursor()
 	if not rect.has_point(pixel):return {}
 	var local: Vector2=(pixel-rect.position)/rect.size*Vector2(carrier._pass_view.size)
 	var camera:=carrier._pass_cam
@@ -92,6 +92,8 @@ func read(key: String) -> float:
 
 func write(value: float,key: String) -> void:
 	if not enabled() or printer.hand_control!=controls[key] or not is_finite(value):return
+	# Awake the lamp is always on: its knob stays where it is (lamp_switch_live).
+	if key=="lamp" and not bool(carrier._player.lamp_switch_live):return
 	if key in ["lamp","radio"]:
 		controls[key].rotation.z=value
 		if key=="lamp":
@@ -123,7 +125,7 @@ func _find_world_target() -> Dictionary:
 	# Only the explicit inspection provider uses this query. Ordinary hover
 	# and click already share ConstrainedGrab's single authoritative world ray.
 	var camera := carrier.hand_camera()
-	var cursor := carrier.get_viewport().get_mouse_position()
+	var cursor := carrier._player.close_look_cursor()
 	var origin := camera.project_ray_origin(cursor)
 	var query := PhysicsRayQueryParameters3D.create(origin, origin + camera.project_ray_normal(cursor) * 2.1)
 	query.collide_with_areas = true

@@ -353,11 +353,11 @@ func _unhandled_input(event: InputEvent) -> void:
 			adjust_reading_distance(-.012 if event.button_index==MOUSE_BUTTON_WHEEL_UP else .012)
 			get_viewport().set_input_as_handled()
 			return
-	if reading and event.is_action_pressed("teletype_closer"):
+	if reading and event.is_action_pressed("teletype_closer") and not event is InputEventJoypadMotion:
 		adjust_reading_distance(-.012)
 		get_viewport().set_input_as_handled()
 		return
-	if reading and event.is_action_pressed("teletype_farther"):
+	if reading and event.is_action_pressed("teletype_farther") and not event is InputEventJoypadMotion:
 		adjust_reading_distance(.012)
 		get_viewport().set_input_as_handled()
 		return
@@ -365,15 +365,16 @@ func _unhandled_input(event: InputEvent) -> void:
 		device.teletype.toggle_service_cover()
 		get_viewport().set_input_as_handled()
 		return
-	if event.is_action_pressed("teletype_read"):
+	# A held part's depth gesture shares D-pad down (step M3); it owns the press.
+	if event.is_action_pressed("teletype_read") and not _player.grab_gesture_owns(event):
 		if _player.inspecting() and _player.inspect_owner==self:_player.end_inspection()
 		reading=not reading
 		get_viewport().set_input_as_handled()
-	elif event.is_action_pressed("teletype_next"):
+	elif event.is_action_pressed("teletype_next") and (reading or not event is InputEventJoypadButton):
 		if event is InputEventKey and event.shift_pressed: device.teletype.browse_report(1)
 		else: device.teletype.turn_page(1)
 		get_viewport().set_input_as_handled()
-	elif event.is_action_pressed("teletype_previous"):
+	elif event.is_action_pressed("teletype_previous") and (reading or not event is InputEventJoypadButton):
 		if event is InputEventKey and event.shift_pressed: device.teletype.browse_report(-1)
 		else: device.teletype.turn_page(-1)
 		get_viewport().set_input_as_handled()

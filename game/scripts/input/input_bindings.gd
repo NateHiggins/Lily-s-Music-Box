@@ -320,7 +320,7 @@ func conflicts() -> Array[Dictionary]:
 			for j in range(i + 1, rows.size()):
 				var a: Dictionary = rows[i]
 				var b: Dictionary = rows[j]
-				if a.id == b.id or not Actions.layers_co_live(a.layer, b.layer):
+				if a.id == b.id or not Actions.rows_co_live(a, b):
 					continue
 				if b.id in a.get("shadows", []) or a.id in b.get("shadows", []):
 					continue

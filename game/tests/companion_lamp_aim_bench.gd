@@ -20,6 +20,9 @@ func _run() -> void:
 	RealityState.reset_campaign_for_tests()
 	player = PlayerController.new()
 	add_child(player)
+	# This diagnostic works the lamp switch, which awake has no off; it takes the
+	# switch as the dream body does (lamp_always_on_dreams_20261129).
+	player.lamp_switch_live = true
 	player.set_physics_process(false)
 	player.camera.make_current()
 	carrier = preload("res://scripts/device/companion_world_carrier.gd").new()

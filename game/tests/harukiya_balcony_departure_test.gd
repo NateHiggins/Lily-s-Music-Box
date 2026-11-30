@@ -33,6 +33,10 @@ var trace: Array[Dictionary] = []
 var details: Dictionary = {}
 var inputs: Dictionary = {}
 var last: Dictionary = {}
+## Physics time each resident has held still since its last step. A resident on another storey
+## out of the camera's sight steps every Route.OFF_FLOOR_STEP_TICKS ticks with those ticks' time
+## (ruling resident_offfloor_step_20261128), so its step is judged against the time it covers.
+var held: Dictionary = {}
 var admissions := {"balcony_stair": [], "entry_descent": []}
 var active_before: Dictionary = {}
 var queues_before: Dictionary = {}
@@ -224,7 +228,10 @@ func _physics_process(delta: float) -> void:
 		var route: Node3D = routes[identity]
 		var at: Vector3 = route.actor.global_position
 		var transition := str(route._bar_route._transition)
-		var motion := Attendance.motion_witness(world.get_world_3d().direct_space_state, last[identity].at, at, delta,
+		var moved: bool = at != last[identity].at
+		var span := minf(float(held.get(identity, 0.0)) + delta, delta * Route.OFF_FLOOR_STEP_TICKS)
+		held[identity] = 0.0 if moved else span
+		var motion := Attendance.motion_witness(world.get_world_3d().direct_space_state, last[identity].at, at, span if moved else delta,
 			not transition.is_empty() or not str(last[identity].transition).is_empty())
 		if not motion.clear: _check(false, "ordinary continuous supported motion " + identity)
 		if _phase(route).is_empty() and transition.is_empty():

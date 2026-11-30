@@ -1142,6 +1142,7 @@ func _ordinary_exchanges() -> void:
 			check(panel.offered_labels().find(aside.label) == 1, str(item.id) + " offers the optional aside on key 2")
 			var ask := InputEventKey.new()
 			ask.keycode = KEY_2
+			ask.physical_keycode = KEY_2
 			ask.pressed = true
 			panel._unhandled_input(ask)
 			for turn: Dictionary in aside.lines:
@@ -1161,6 +1162,7 @@ func _ordinary_exchanges() -> void:
 			if question == 1:
 				var ask := InputEventKey.new()
 				ask.keycode = KEY_2
+				ask.physical_keycode = KEY_2
 				ask.pressed = true
 				panel._unhandled_input(ask)
 				check(panel._line.text == "Cup here. Leave your finger where that sentence goes." and conversations._active_resident == "noel_price",
@@ -1192,6 +1194,7 @@ func _ordinary_exchanges() -> void:
 	var before_silence: Dictionary = RealityState.data.duplicate(true)
 	var quiet_key := InputEventKey.new()
 	quiet_key.keycode = KEY_0
+	quiet_key.physical_keycode = KEY_0
 	quiet_key.pressed = true
 	panel._unhandled_input(quiet_key)
 	check(not panel.attention_active() and not conversations.performance_active() and RealityState.data == before_silence,

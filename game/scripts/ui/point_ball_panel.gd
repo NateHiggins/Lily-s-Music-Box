@@ -201,10 +201,11 @@ func _process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventKey and event.pressed and not event.echo:
-		if (event as InputEventKey).keycode == KEY_ESCAPE:
-			close()
-			get_viewport().set_input_as_handled()
+	if event.is_action_pressed(&"ui_cancel"):
+		close()
+		get_viewport().set_input_as_handled()
+		return
+	if event is InputEventKey:
 		return
 	if table.moving or table.phase == PointBall.Phase.OVER:
 		return
