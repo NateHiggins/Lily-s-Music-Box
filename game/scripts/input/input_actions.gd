@@ -20,7 +20,7 @@ extends RefCounted
 ## Closing a panel is the engine's `ui_cancel` (Escape, controller B) and
 ## moving in a panel's list is `ui_up/down/left/right`; neither is a row.
 
-const REVISION := 8
+const REVISION := 9
 
 const KBM := "kbm"
 const PAD := "pad"
@@ -144,9 +144,9 @@ const ACTIONS := [
 	{"id": "grab_axis_z", "label": "Lock to the part's depth", "layer": "grabbed",
 		"kbm": ["key:Z"], "pad": []},
 	{"id": "grab_axis_next", "label": "Next lock (none, width, height, depth)", "layer": "grabbed",
-		"kbm": [], "pad": ["pad:dpad_right"], "shadows": ["music_player", "teletype_next"]},
+		"kbm": [], "pad": ["pad:dpad_right"], "shadows": ["music_player", "teletype_next", "radio_select_next"]},
 	{"id": "grab_axis_previous", "label": "Previous lock", "layer": "grabbed",
-		"kbm": [], "pad": ["pad:dpad_left"], "shadows": ["carried_case", "teletype_previous"]},
+		"kbm": [], "pad": ["pad:dpad_left"], "shadows": ["carried_case", "teletype_previous", "radio_select_previous"]},
 	{"id": "grab_release", "label": "Let go of the part", "layer": "grabbed",
 		"kbm": [], "pad": ["pad:b"],
 		"shadows": ["street_rock_kick", "inspect_leave", "plate_camera_lower"]},
@@ -158,6 +158,15 @@ const ACTIONS := [
 		"kbm": ["mouse:wheel_down"], "pad": ["pad_axis:trigger_left+"]},
 	{"id": "inspect_leave", "label": "Stop looking closely", "layer": "inspecting",
 		"kbm": [], "pad": ["pad:b"]},
+	# The service set's wireless in its close look (radio_player_form_20261129).
+	# The mouse turns its knobs by hand; a controller's D-pad steps the record
+	# selector and A plays or stops when the cursor rests on no part.
+	{"id": "radio_select_next", "label": "Wireless: next record", "layer": "inspecting",
+		"kbm": [], "pad": ["pad:dpad_right"]},
+	{"id": "radio_select_previous", "label": "Wireless: previous record", "layer": "inspecting",
+		"kbm": [], "pad": ["pad:dpad_left"]},
+	{"id": "radio_play", "label": "Wireless: play or stop", "layer": "inspecting",
+		"kbm": [], "pad": ["pad:a"]},
 	# Modal panels: activities, the notebook, the case.
 	{"id": "activity_adjust_left", "label": "Adjust left", "layer": "panel",
 		"kbm": ["key:A", "key:Left"], "pad": ["pad:dpad_left"], "panels": ["activity", "notebook"]},

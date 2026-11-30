@@ -80,8 +80,13 @@ func set_motion(on: bool, slope := 0.0, metres_per_second := 1.05) -> void:
 		# feet would slide the whole time. Settle straight into the idle instead.
 		_one_shot = ""
 		_resume()
+	elif changed and on:
+		# Lily 2026-11-30 (ruling mina_walk_start_crouch_20261130): no start clip; its crouch and thrown arms read as
+		# a stumble. She goes straight into her walk and the route's stride momentum eases her off from rest.
+		_one_shot = ""
+		_resume()
 	elif changed:
-		_once("mina_walk_start" if on else "mina_walk_stop")
+		_once("mina_walk_stop")
 	elif _one_shot.is_empty():
 		_resume()
 
