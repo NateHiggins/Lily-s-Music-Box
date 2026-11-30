@@ -276,6 +276,13 @@ RESIDENTIAL_FLOORS = ["F02", "F03", "F04", "F05", "F06"]
 # Sealed units per production story facts (window_glow.gd SEALED_UNITS and
 # the absence of apartment_life_profiles entries).
 SEALED_UNITS = {"2D", "3C", "5D", "6D"}
+# Rooms whose played spatial proof lapsed when their cohort suites were
+# retired (tests_never_run_20261109). Lily accepted them as PROGRAMMED
+# (spatial_proof_after_retirement_20261130); the requirement is unchanged.
+LAPSED_PLAYED_PROOF_UNITS = {"3A", "3B", "4A", "5A", "5B", "5C", "6A", "6B", "6C"}
+LAPSED_PLAYED_PROOF_NOTE = ("Played spatial proof lapsed: its cohort suites were "
+                            "retired (tests_never_run_20261109) and the owner "
+                            "accepted PROGRAMMED (spatial_proof_after_retirement_20261130).")
 
 # Unit functional minimums (program: apartment program table).  Each
 # function is satisfied by a v2 space whose OWN purpose/class matches the
@@ -1734,7 +1741,11 @@ class Ledger:
                       f"v2:{len(spaces)} spaces (weakest {worst}, "
                       f"best {best})"],
                      heuristic=heuristic,
-                     cutover_blocking=unit in CUTOVER_UNITS)
+                     cutover_blocking=unit in CUTOVER_UNITS,
+                     notes=(LAPSED_PLAYED_PROOF_NOTE
+                            if unit in LAPSED_PLAYED_PROOF_UNITS
+                            and RANK[worst] < RANK["SPATIALLY_PROVEN"]
+                            else ""))
             if sealed:
                 continue
             # Function minimums, matched on purpose/class only.
