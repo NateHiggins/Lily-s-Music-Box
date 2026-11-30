@@ -69,7 +69,8 @@ func setup(owner_root: Node3D, owner_blockout: Node3D, owner_player: Node3D, lay
 		return false
 	for space: Dictionary in layout.get("spaces", []):
 		var rect: Array = space.get("rect", [])
-		if bool(space.get("no_ceiling", false)) and rect.size() == 4:
+		# The roof decks have no ceiling either, and cover the whole footprint.
+		if bool(space.get("no_ceiling", false)) and rect.size() == 4 and str(space.get("level", "")) != "ROOF":
 			open_cores.append(Rect2(Vector2(float(rect[0]), float(rect[1])), Vector2(float(rect[2]) - float(rect[0]), float(rect[3]) - float(rect[1]))).grow(STAIR_REACH_M))
 	footprint = Rect2(Vector2(float(bounds[0]), float(bounds[1])), Vector2(float(bounds[2]) - float(bounds[0]), float(bounds[3]) - float(bounds[1]))).grow(-FOOTPRINT_INSET_M)
 	get_tree().node_added.connect(_on_node_added)
