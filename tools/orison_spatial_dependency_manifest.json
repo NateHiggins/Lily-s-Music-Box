@@ -240875,6 +240875,40 @@
    "target_exists": true
   },
   {
+   "key": "d0d748ff617679cf",
+   "kind": "generated_name",
+   "token": "_install_wireless_knobs",
+   "file": "game/scripts/device/companion_mechanism.gd",
+   "tier": "production",
+   "subsystem": "device",
+   "symbols": [
+    "_install_wireless_knobs"
+   ],
+   "lines": [
+    307,
+    313,
+    331
+   ],
+   "count": 3,
+   "context": [
+    "\"Wireless\"+key.trim_prefix(\"wireless_\").capitalize()+\"Mount\"",
+    "\"Wireless\"+key.trim_prefix(\"wireless_\").capitalize()+\"Knob\"",
+    "knob.name+\"Legend\""
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "GENERATED_IDENTITY"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "REGENERATE_CONSUMER",
+   "confidence": "MEDIUM",
+   "rationale": "Node name is generated from layout data; consumers of the pattern regenerate with the new layout, but the TEMPLATE is a contract for any find_child/save use.",
+   "resolved_target": null,
+   "target_exists": null
+  },
+  {
    "key": "a5c834c6f6b0b626",
    "kind": "generated_name",
    "token": "build",

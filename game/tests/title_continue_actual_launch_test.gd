@@ -460,6 +460,16 @@ class LaunchObserver extends Node:
 		if not nook_export.is_empty():
 			if not _write_nook_contract(checks, nook_executed, failures):
 				failures += 1
+		# The golden playthrough's first stage carries on in this same world after S01.
+		var after_s01 := OS.get_environment("TITLE_ACTUAL_AFTER_S01")
+		if not after_s01.is_empty():
+			if s01_source.is_empty() or failures != 0:
+				failures += 1
+			else:
+				var after: Node = (load(after_s01) as Script).new()
+				add_child(after)
+				if not bool(await after.call("run", world, s01_source)):
+					failures += 1
 		shell.queue_free()
 		await get_tree().process_frame
 		await get_tree().physics_frame
