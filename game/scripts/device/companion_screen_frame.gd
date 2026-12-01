@@ -33,6 +33,13 @@ var _lean_velocity := Vector3.ZERO
 var _drift := Vector2.ZERO
 var _drift_velocity := Vector2.ZERO
 var _flight_clock := 0.0
+## Settled at rest: the wander, drift and lean are held exactly, so the carried
+## set and its lamp do not move while the player stands still (Lily,
+## carried_lamp_idle_20261130). A moving lamp costs a shadow re-render a frame.
+var at_rest := false
+const REST_SPEED := .05
+const REST_TURN := .02
+const REST_SETTLED := .0001
 var _visit_sample_left := 0.0
 var _visit_motion := 1.0
 var _travel_error := Vector3.ZERO
@@ -182,7 +189,13 @@ func advance(delta: float, reading: bool) -> void:
 	var intensity: float = carrier.motion.motion_intensity
 	if bool(GameBoot.settings.get("reduce_camera_roll", false)): intensity *= .15
 	var held: bool = carrier.motion.stationary_for_hand or (carrier.session != null and (carrier.session.typing or carrier.session.opening))
-	_flight_clock += dt
+	# The player is still: no walking and no look. The machine finishes the
+	# station it was easing to and then holds it, instead of hunting a new one.
+	var still: bool = delta > 0.0 and carrier._player.velocity.length() < REST_SPEED \
+		and (_last_basis.inverse() * camera.global_basis).get_rotation_quaternion().get_angle() < REST_TURN * delta
+	if not still:
+		_flight_clock += dt
+		if delta > 0.0: at_rest = false
 	_visit_sample_left -= dt
 	if _visit_sample_left <= 0.0 and carrier.session != null:
 		_visit_sample_left = .5
@@ -246,6 +259,13 @@ func advance(delta: float, reading: bool) -> void:
 	if held:
 		_drift = Vector2.ZERO; _drift_velocity = Vector2.ZERO
 		_lean = Vector3.ZERO; _lean_velocity = Vector3.ZERO
+	if still and (_drift - target_drift).length() < REST_SETTLED and _drift_velocity.length() < REST_SETTLED \
+			and (_lean - desired).length() < REST_SETTLED and _lean_velocity.length() < REST_SETTLED:
+		# Within a tenth of a millimetre of the station: hold it exactly. The
+		# springs would otherwise approach it forever, a hair a frame.
+		_drift = target_drift; _drift_velocity = Vector2.ZERO
+		_lean = desired; _lean_velocity = Vector3.ZERO
+		at_rest = true
 	var slope := half_height / camera.near
 	var toward_reader := Vector3(-(center.x * 2.0 - 1.0) * slope * aspect,
 		-(1.0 - center.y * 2.0) * slope, 1.0)
