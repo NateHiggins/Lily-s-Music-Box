@@ -66,6 +66,9 @@ var settings := {
 	# hold-to-run and the uninverted mouse stay the defaults.
 	"mouse_invert_y": false,
 	"run_toggle": false,
+	# Accessibility (Lily, access_call_timer_20261201): a call's reply window
+	# never runs out; saying nothing stays an answer, as an explicit reply.
+	"stop_call_timer": false,
 	# Privacy: network weather is a separate, explicit opt-in. When it is off,
 	# no request is made. Local weather additionally sends player-authored city
 	# or postal text to Open-Meteo; no IP geolocation or device sensor is used.

@@ -68,6 +68,9 @@ var _isolate_btn: Button
 var _capture_btn: Button
 var _route_btn: Button
 var _respond_box: HBoxContainer
+## With STOP THE CALL TIMER (Lily, access_call_timer_20261201) the window never
+## runs out, so saying nothing becomes this explicit reply: still an answer.
+var _say_nothing: Button
 var _prompt_label: Label
 var _silence_label: Label
 var _field_banner: Label
@@ -175,6 +178,10 @@ func _ready() -> void:
 	set_process(true)
 
 
+static func call_timer_stopped() -> bool:
+	return bool(GameBoot.settings.get("stop_call_timer", false))
+
+
 func _btn(parent: Node, text: String, fn: Callable, disabled := true) -> Button:
 	var b := Button.new()
 	b.text = text
@@ -261,6 +268,9 @@ func _load_case() -> void:
 	for r in _case.responses:
 		var id: String = r.id
 		_btn(_respond_box, r.label, func(): press_respond(id), false)
+	_say_nothing = _btn(_respond_box, "SAY NOTHING", func(): press_respond(str(_case.timeout)), false)
+	_say_nothing.name = "SayNothing"
+	_say_nothing.visible = false
 	_respond_box.add_child(_silence_label)
 	_respond_box.visible = false
 	_hint.text = ""
@@ -495,6 +505,10 @@ func _open_response(hint: String) -> void:
 	# door closing in your face.
 	_silence_left = float(_case.get("window", SILENCE_WINDOW)) \
 			* (fast_factor * 1.5 if fast else 1.0)
+	if call_timer_stopped():
+		_silence_left = -1.0
+	if is_instance_valid(_say_nothing):
+		_say_nothing.visible = call_timer_stopped()
 	_open_field()
 	print("[CALL] response window open")
 
