@@ -48,7 +48,7 @@ func _build_visual() -> void:
 	for side: String in ["left","right"]: _make_end(side)
 	_arrange(sorter.order)
 	_decorate()
-	_tap=make_emitter("tick",-26.)
+	_tap=make_emitter("book_tap",-26.)
 	set_process(false)
 
 func _build_primary_interaction() -> void: pass
