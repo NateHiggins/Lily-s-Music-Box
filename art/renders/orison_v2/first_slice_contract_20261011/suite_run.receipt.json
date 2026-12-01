@@ -2,10 +2,10 @@
  "evidence_kind": "suite_run",
  "execution": {
   "completed": true,
-  "elapsed_s": 475.84,
+  "elapsed_s": 487.42,
   "exit_code": 0,
-  "finished_utc": "2026-12-01T09:34:35Z",
-  "started_utc": "2026-12-01T09:26:39Z",
+  "finished_utc": "2026-12-01T08:48:26Z",
+  "started_utc": "2026-12-01T08:40:18Z",
   "timed_out": false
  },
  "log": {
@@ -58,17 +58,17 @@
   "script_error_lines": [],
   "stale_cache_lines": [],
   "stale_cache_suspect": false,
-  "stderr": "C:/ov/logs/rederive/phone/m5/first_slice.log.stderr",
-  "stderr_sha256": "72553e982272c6663229420cb594e43b2a147c51243b84fb1fa1f5382ff0e49d",
-  "stdout": "C:/ov/logs/rederive/phone/m5/first_slice.log",
-  "stdout_sha256": "390a20f2224b3d4959b94c58c7dd2e66a7f646e8d01057c987f3bd624a4a09b4"
+  "stderr": "C:/ov/logs/rederive/m4/first_slice.log.stderr",
+  "stderr_sha256": "d22a44ede6770a4d6f9d27d67b3c37779ad27bb0757d6a074ab2945a09d1947d",
+  "stdout": "C:/ov/logs/rederive/m4/first_slice.log",
+  "stdout_sha256": "953ee86764f776757dbae6214a990a1ba889f99eda5e739fb523a3a3232aca34"
  },
  "note": "Wrapper receipt: proves the process ran and how it ended. It is not a runtime_contract and grants no ledger proof by itself; a contract-writing test may copy `execution` and `source` verbatim.",
  "runner": "long",
  "scene": "res://tests/orison_v2_first_slice_contract_test.tscn",
  "schema": "orison.run-receipt.v1",
  "schema_version": 1,
- "shot_dir": "C:/ov/logs/rederive/phone/m5/first_slice",
+ "shot_dir": "C:/ov/logs/rederive/m4/first_slice",
  "source": {
   "dirty_paths": 2629,
   "dirty_sample": [
@@ -93,9 +93,9 @@
    " M game/assets/audio/companion/speech/i.ogg.import",
    " M game/assets/audio/companion/speech/introduce.ogg.import"
   ],
-  "repository_head": "d21e3f007db42994359297135170785c8a293bec",
-  "repository_tree": "42bb43159e8dede575fc8ee340cfb2d3c2313a9b",
-  "runtime_inputs_sha256": "aa2e814fde50f31086f59cbb034f75e536e2a57ddd7e26c3a2448e7b47ea8caf",
+  "repository_head": "86e67b9272a16472893025d120d67b95803aec58",
+  "repository_tree": "88d237f13c824a151e7b4c3dd5f50dd3132066cf",
+  "runtime_inputs_sha256": "750c5c8701ab88610946ab7aa071bb9fbdaaa818f9969620cea8d8531ea698d8",
   "test_path": null,
   "test_sha256": null
  },
