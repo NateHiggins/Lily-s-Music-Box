@@ -1,0 +1,251 @@
+{
+ "schema": "orison.phone-plate-rederive.v1",
+ "date": "2026-12-01",
+ "why": "The handset plates were generator photographs, some cropped to lose the generator's visible mark (design/RELEASE_PROVENANCE_AUDIT_2026-11-30.md section 3; ruling release_watermark_sources_20261130: re-derive). Every plate phone_3d.gd loads is now either drawn by art/tools/build_phone_procedural_plates.py or generated locally with SDXL; four plates no code loaded were retired.",
+ "retired_unreferenced": [
+  "amiga_label",
+  "amiga_vents",
+  "phone_keycap",
+  "phone_softtouch"
+ ],
+ "procedural": {
+  "lcd_matrix": {
+   "file": "game/assets/ui/phone/lcd_matrix.png",
+   "sha256": "278bb9097ac46754168b89c32fb0540520130abffa447d1689cc48d8c8708a55",
+   "tool": "art/tools/build_phone_procedural_plates.py",
+   "function": "lcd_matrix"
+  },
+  "amiga_stripe": {
+   "file": "game/assets/ui/phone/amiga_stripe.png",
+   "sha256": "76a0e62c91e30c58504b19f59bf096625efbf2f69ba1df75e842281e1d867849",
+   "tool": "art/tools/build_phone_procedural_plates.py",
+   "function": "amiga_stripe"
+  },
+  "amiga_keycaps": {
+   "file": "game/assets/ui/phone/amiga_keycaps.png",
+   "sha256": "9eee5125fcc83d6df0271ed3ebfc4afb7f5ee698e168f251ef6b559304c41be9",
+   "tool": "art/tools/build_phone_procedural_plates.py",
+   "function": "amiga_keycaps"
+  },
+  "copper_coil": {
+   "file": "game/assets/ui/phone/copper_coil.png",
+   "sha256": "5dd99c8a25f7bf6aac7cf3addca122d56a2e4fd23bae7c04cea3099276b70faf",
+   "tool": "art/tools/build_phone_procedural_plates.py",
+   "function": "copper_coil"
+  },
+  "kapton_tape": {
+   "file": "game/assets/ui/phone/kapton_tape.png",
+   "sha256": "8faf47d98e222cd64a659669c59c2c3f23057d5c7ab0a88cec378b67122e705c",
+   "tool": "art/tools/build_phone_procedural_plates.py",
+   "function": "kapton_tape"
+  },
+  "breadboard": {
+   "file": "game/assets/ui/phone/breadboard.png",
+   "sha256": "cbef3cd147cc55effc345b12b5f3b0c860c4256a6fd541f9ee95da87e32221d7",
+   "tool": "art/tools/build_phone_procedural_plates.py",
+   "function": "breadboard"
+  },
+  "stripboard": {
+   "file": "game/assets/ui/phone/stripboard.png",
+   "sha256": "f15a56c740f90e5125078d02cedb3fb9f336e4213e904a5ae7db0b9443c22e0f",
+   "tool": "art/tools/build_phone_procedural_plates.py",
+   "function": "stripboard"
+  },
+  "screen_grime": {
+   "file": "game/assets/ui/phone/screen_grime.png",
+   "sha256": "89d915e30101597b728ec6d173115aeb477e3f9397ac603383644fcd92e1a0a4",
+   "tool": "art/tools/build_phone_procedural_plates.py",
+   "function": "screen_grime"
+  },
+  "screen_scratches": {
+   "file": "game/assets/ui/phone/screen_scratches.png",
+   "sha256": "bdb33161a0886feaca2afcafd61aa78e95002a3bd946461f791b1c4a089bee5d",
+   "tool": "art/tools/build_phone_procedural_plates.py",
+   "function": "screen_scratches"
+  },
+  "screen_protector": {
+   "file": "game/assets/ui/phone/screen_protector.png",
+   "sha256": "b5e8eca26677eeb0725b77d4e332096df99a6e9e7f07ef8b1b6cab1f3727c897",
+   "tool": "art/tools/build_phone_procedural_plates.py",
+   "function": "screen_protector"
+  }
+ },
+ "sdxl": {
+  "amiga_case": {
+   "file": "game/assets/ui/phone/amiga_case.png",
+   "sha256": "36867e101c7304a20497ced87a7c5d5299c6cf3621f018fe9345274ca053536f",
+   "generator": "SDXL base 1.0, local (art/tools/imagegen.py)",
+   "prompt": "flatbed scanner scan, flat even lighting, close crop filling the whole frame, sharp macro detail, warm beige 1980s computer case plastic, fine injection-moulded pebble grain, faint uneven yellowing in soft patches, fine scuffs and dust in the grain",
+   "negative": "text, letters, words, numbers, watermark, logo, signature, label text, frame, border, vignette, perspective, horizon, people, hands, shadows, glare, blurry, cartoon, illustration, painting, 3d render",
+   "seed": 0,
+   "steps": 35,
+   "rotated_degrees": 0,
+   "resized_to": [
+    1024,
+    1024
+   ],
+   "mean_rgb_matched_to_previous": [
+    199.0,
+    181.2,
+    145.4
+   ],
+   "contrast_scaled_by": 0.304,
+   "note": "contrast and mean matched to the previous plate so phone_3d tints and roughness still hold",
+   "blurred_gaussian_px": 1.5
+  },
+  "amiga_case_grey": {
+   "file": "game/assets/ui/phone/amiga_case_grey.png",
+   "sha256": "cc3c03fb3486ba3b523c64dc625491caf96a88fa922a90ef6ff7234915a28d51",
+   "generator": "SDXL base 1.0, local (art/tools/imagegen.py)",
+   "prompt": "flatbed scanner scan, flat even lighting, close crop filling the whole frame, sharp macro detail, warm mid grey 1980s computer plastic with a little brown in it, fine pebble grain, soft polished sheen in broad worn areas, a few fine scratches",
+   "negative": "text, letters, words, numbers, watermark, logo, signature, label text, frame, border, vignette, perspective, horizon, people, hands, shadows, glare, blurry, cartoon, illustration, painting, 3d render",
+   "seed": 1,
+   "steps": 35,
+   "rotated_degrees": 0,
+   "resized_to": [
+    1024,
+    1024
+   ],
+   "mean_rgb_matched_to_previous": [
+    143.1,
+    134.3,
+    122.5
+   ],
+   "contrast_scaled_by": 0.321,
+   "note": "contrast and mean matched to the previous plate so phone_3d tints and roughness still hold",
+   "blurred_gaussian_px": 1.5
+  },
+  "ferrite_rod": {
+   "file": "game/assets/ui/phone/ferrite_rod.png",
+   "sha256": "8e91af2dda9a46efeba28b8a5f94a21d5962bb56a1d19e52d1b32cb89f84d82c",
+   "generator": "SDXL base 1.0, local (art/tools/imagegen.py)",
+   "prompt": "flatbed scanner scan, flat even lighting, close crop filling the whole frame, sharp macro detail, dark grey ferrite ceramic surface, fine sintered speckled grain, matte charcoal",
+   "negative": "text, letters, words, numbers, watermark, logo, signature, label text, frame, border, vignette, perspective, horizon, people, hands, shadows, glare, blurry, cartoon, illustration, painting, 3d render",
+   "seed": 2,
+   "steps": 35,
+   "rotated_degrees": 0,
+   "resized_to": [
+    1024,
+    1024
+   ],
+   "mean_rgb_matched_to_previous": [
+    53.5,
+    54.6,
+    56.3
+   ],
+   "contrast_scaled_by": 1.614,
+   "note": "contrast and mean matched to the previous plate so phone_3d tints and roughness still hold"
+  },
+  "hot_glue": {
+   "file": "game/assets/ui/phone/hot_glue.png",
+   "sha256": "ffa6116c1c0635b57fe69e56fbf17af78bee1a5016c44c5ac7d59909618b79b5",
+   "generator": "SDXL base 1.0, local (art/tools/imagegen.py)",
+   "prompt": "flatbed scanner scan, flat even lighting, close crop filling the whole frame, sharp macro detail, blobs and drips of clear hot glue, translucent milky white with bubbles, covering the whole frame",
+   "negative": "text, letters, words, numbers, watermark, logo, signature, label text, frame, border, vignette, perspective, horizon, people, hands, shadows, glare, blurry, cartoon, illustration, painting, 3d render",
+   "seed": 3,
+   "steps": 35,
+   "rotated_degrees": 0,
+   "resized_to": [
+    1024,
+    1024
+   ],
+   "mean_rgb_matched_to_previous": [
+    204.2,
+    194.2,
+    177.1
+   ],
+   "contrast_scaled_by": 0.455,
+   "note": "contrast and mean matched to the previous plate so phone_3d tints and roughness still hold"
+  },
+  "ribbon_cable": {
+   "file": "game/assets/ui/phone/ribbon_cable.png",
+   "sha256": "0d6102f5331f7a92003e21846769f69433270d635f294707a4f5e2bfbdaf6699",
+   "generator": "SDXL base 1.0, local (art/tools/imagegen.py)",
+   "prompt": "flatbed scanner scan, flat even lighting, close crop filling the whole frame, sharp macro detail, rainbow ribbon cable, many thin parallel coloured insulated wires running vertically, red orange yellow green blue violet grey white black",
+   "negative": "text, letters, words, numbers, watermark, logo, signature, label text, frame, border, vignette, perspective, horizon, people, hands, shadows, glare, blurry, cartoon, illustration, painting, 3d render",
+   "seed": 1,
+   "steps": 35,
+   "rotated_degrees": 0,
+   "resized_to": [
+    1024,
+    1024
+   ],
+   "mean_rgb_matched_to_previous": [
+    123.6,
+    90.2,
+    72.9
+   ],
+   "contrast_scaled_by": 1.172,
+   "note": "contrast and mean matched to the previous plate so phone_3d tints and roughness still hold"
+  },
+  "solder_tinned": {
+   "file": "game/assets/ui/phone/solder_tinned.png",
+   "sha256": "a55fcf5962a3ff49a1c6c43169d488fb542817875a83beb7f4e4ca224350086a",
+   "generator": "SDXL base 1.0, local (art/tools/imagegen.py)",
+   "prompt": "flatbed scanner scan, flat even lighting, close crop filling the whole frame, sharp macro detail, many shiny tinned solder blobs and drops on dull galvanised steel, silver beads, slight flux stains",
+   "negative": "text, letters, words, numbers, watermark, logo, signature, label text, frame, border, vignette, perspective, horizon, people, hands, shadows, glare, blurry, cartoon, illustration, painting, 3d render",
+   "seed": 3,
+   "steps": 35,
+   "rotated_degrees": 0,
+   "resized_to": [
+    1024,
+    1024
+   ],
+   "mean_rgb_matched_to_previous": [
+    133.8,
+    132.0,
+    123.2
+   ],
+   "contrast_scaled_by": 0.832,
+   "note": "contrast and mean matched to the previous plate so phone_3d tints and roughness still hold"
+  },
+  "phone_chrome_band": {
+   "file": "game/assets/ui/phone/phone_chrome_band.png",
+   "sha256": "5c61b41c0f9bdd130ca399f107466682321d82daa2b1dfacd47a49606bd0dd2b",
+   "generator": "SDXL base 1.0, local (art/tools/imagegen.py)",
+   "prompt": "flatbed scanner scan, flat even lighting, close crop filling the whole frame, sharp macro detail, brushed stainless steel, fine parallel horizontal brush lines, dulled and slightly clouded, fine cross scratches",
+   "negative": "text, letters, words, numbers, watermark, logo, signature, label text, frame, border, vignette, perspective, horizon, people, hands, shadows, glare, blurry, cartoon, illustration, painting, 3d render",
+   "seed": 2,
+   "steps": 35,
+   "rotated_degrees": 90,
+   "resized_to": [
+    1254,
+    1254
+   ],
+   "mean_rgb_matched_to_previous": [
+    130.5,
+    128.3,
+    127.5
+   ],
+   "contrast_scaled_by": 0.987,
+   "note": "contrast and mean matched to the previous plate so phone_3d tints and roughness still hold"
+  },
+  "phone_bezel": {
+   "file": "game/assets/ui/phone/phone_bezel.png",
+   "sha256": "7e04f5c4f417b80a4e70f9ed104963c53e369db94de86ba52890282331f52840",
+   "generator": "SDXL base 1.0, local (art/tools/imagegen.py)",
+   "prompt": "flatbed scanner scan, flat even lighting, close crop filling the whole frame, sharp macro detail, near-black dark anodised aluminium, fine satin grain, slight warm cast, hairline scuffs",
+   "negative": "text, letters, words, numbers, watermark, logo, signature, label text, frame, border, vignette, perspective, horizon, people, hands, shadows, glare, blurry, cartoon, illustration, painting, 3d render",
+   "seed": 1,
+   "steps": 35,
+   "rotated_degrees": 0,
+   "resized_to": [
+    1254,
+    1254
+   ],
+   "mean_rgb_matched_to_previous": [
+    44.9,
+    43.5,
+    43.1
+   ],
+   "contrast_scaled_by": 0.34,
+   "note": "contrast and mean matched to the previous plate so phone_3d tints and roughness still hold"
+  }
+ },
+ "review": {
+  "test": "res://tests/PhoneHandsetReview.tscn",
+  "before_receipt": "cap_before/review.log.receipt.json",
+  "after_receipt": "cap_after3/review.log.receipt.json",
+  "note": "eight views each, appearance only"
+ }
+}
