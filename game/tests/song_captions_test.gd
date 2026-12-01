@@ -92,7 +92,7 @@ func _ready() -> void:
 	radio.stream = load("res://assets/audio/music/title/pull_up_a_chair.ogg")
 	radio.max_distance = 1.6
 	add_child(radio)
-	radio.global_position = Vector3(0.0, 0.0, -1.0)
+	radio.global_position = Vector3.FORWARD
 	radio.set_meta("broadcast_on", true)
 	radio.set_meta("broadcast_record", "pull_up_a_chair")
 	OrisonV2Broadcast._on_air.append(weakref(radio))
@@ -107,7 +107,7 @@ func _ready() -> void:
 		for i in 6:
 			await get_tree().process_frame
 		heard = _rows(game_layer).any(func(t: String) -> bool: return t.contains("and when it's a blue moon"))
-		radio.global_position = Vector3(0.0, 0.0, -5.0)
+		radio.global_position = Vector3.FORWARD * 5.0
 		radio.play(165.0)
 		for i in 6:
 			await get_tree().process_frame
