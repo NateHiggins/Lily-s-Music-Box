@@ -1,7 +1,7 @@
 {
   "evidence_class": "INERT",
   "classification": "ADAPTATION",
-  "source_census_sha256": "878e19d934cd250b7b25f0475e4c9664570b6b90eb2b71ef2ffa4532c9edb393",
+  "source_census_sha256": "08f64ab5f2c359df613ee89eb47020297997d17c5339fc19cd6eb9b35c5fcfa2",
   "actors": [
     {
       "actor": "F01_BAR_SIGNAGE",
@@ -2555,8 +2555,8 @@
               "class": "StandardMaterial3D",
               "color": [
                 1.0,
-                0.319999992847443,
-                0.439999997615814,
+                0.740000009536743,
+                0.360000014305115,
                 1.0
               ],
               "metallic": 0.0,
@@ -2564,11 +2564,11 @@
               "roughness": 1.0
             }
           ],
-          "name": "@MeshInstance3D@21768",
-          "path": "@Node3D@21448/@Node3D@21449/@MeshInstance3D@21768",
+          "name": "@MeshInstance3D@379",
+          "path": "@Node3D@11/@Node3D@12/@MeshInstance3D@379",
           "position": [
-            -0.110000133514404,
-            2.19374990463257,
+            -0.109999999403954,
+            2.33999991416931,
             0.764999985694885
           ],
           "type": "ArrayMesh",
@@ -2608,11 +2608,11 @@
               "roughness": 0.550000011920929
             }
           ],
-          "name": "@MeshInstance3D@21769",
-          "path": "@Node3D@21448/@Node3D@21449/@MeshInstance3D@21769",
+          "name": "@MeshInstance3D@380",
+          "path": "@Node3D@11/@Node3D@12/@MeshInstance3D@380",
           "position": [
-            -0.110000133514404,
-            2.19374990463257,
+            -0.109999999403954,
+            2.33999991416931,
             0.764999985694885
           ],
           "type": "ArrayMesh",
@@ -2652,11 +2652,11 @@
               "roughness": 0.550000011920929
             }
           ],
-          "name": "@MeshInstance3D@21770",
-          "path": "@Node3D@21448/@Node3D@21449/@MeshInstance3D@21770",
+          "name": "@MeshInstance3D@381",
+          "path": "@Node3D@11/@Node3D@12/@MeshInstance3D@381",
           "position": [
-            -0.110000133514404,
-            2.19374990463257,
+            -0.109999999403954,
+            2.33999991416931,
             0.764999985694885
           ],
           "type": "ArrayMesh",
@@ -2696,11 +2696,11 @@
               "roughness": 1.0
             }
           ],
-          "name": "@MeshInstance3D@21771",
-          "path": "@Node3D@21448/@Node3D@21466/@MeshInstance3D@21771",
+          "name": "@MeshInstance3D@382",
+          "path": "@Node3D@11/@Node3D@26/@MeshInstance3D@382",
           "position": [
-            -0.110000133514404,
-            1.31624984741211,
+            -0.109999999403954,
+            1.59666657447815,
             0.764999985694885
           ],
           "type": "ArrayMesh",
@@ -2740,11 +2740,11 @@
               "roughness": 0.550000011920929
             }
           ],
-          "name": "@MeshInstance3D@21772",
-          "path": "@Node3D@21448/@Node3D@21466/@MeshInstance3D@21772",
+          "name": "@MeshInstance3D@383",
+          "path": "@Node3D@11/@Node3D@26/@MeshInstance3D@383",
           "position": [
-            -0.110000133514404,
-            1.31624984741211,
+            -0.109999999403954,
+            1.59666657447815,
             0.764999985694885
           ],
           "type": "ArrayMesh",
@@ -2784,11 +2784,11 @@
               "roughness": 0.550000011920929
             }
           ],
-          "name": "@MeshInstance3D@21773",
-          "path": "@Node3D@21448/@Node3D@21466/@MeshInstance3D@21773",
+          "name": "@MeshInstance3D@384",
+          "path": "@Node3D@11/@Node3D@26/@MeshInstance3D@384",
           "position": [
-            -0.110000133514404,
-            1.31624984741211,
+            -0.109999999403954,
+            1.59666657447815,
             0.764999985694885
           ],
           "type": "ArrayMesh",
@@ -2828,11 +2828,11 @@
               "roughness": 1.0
             }
           ],
-          "name": "@MeshInstance3D@21774",
-          "path": "@Node3D@21448/@Node3D@21487/@MeshInstance3D@21774",
+          "name": "@MeshInstance3D@385",
+          "path": "@Node3D@11/@Node3D@43/@MeshInstance3D@385",
           "position": [
-            -0.110000133514404,
-            0.43874979019165,
+            -0.109999999403954,
+            0.989999949932098,
             0.764999985694885
           ],
           "type": "ArrayMesh",
@@ -2872,11 +2872,11 @@
               "roughness": 0.550000011920929
             }
           ],
-          "name": "@MeshInstance3D@21775",
-          "path": "@Node3D@21448/@Node3D@21487/@MeshInstance3D@21775",
+          "name": "@MeshInstance3D@386",
+          "path": "@Node3D@11/@Node3D@43/@MeshInstance3D@386",
           "position": [
-            -0.110000133514404,
-            0.43874979019165,
+            -0.109999999403954,
+            0.989999949932098,
             0.764999985694885
           ],
           "type": "ArrayMesh",
@@ -2916,11 +2916,11 @@
               "roughness": 0.550000011920929
             }
           ],
-          "name": "@MeshInstance3D@21776",
-          "path": "@Node3D@21448/@Node3D@21487/@MeshInstance3D@21776",
+          "name": "@MeshInstance3D@387",
+          "path": "@Node3D@11/@Node3D@43/@MeshInstance3D@387",
           "position": [
-            -0.110000133514404,
-            0.43874979019165,
+            -0.109999999403954,
+            0.989999949932098,
             0.764999985694885
           ],
           "type": "ArrayMesh",
@@ -2960,11 +2960,11 @@
               "roughness": 1.0
             }
           ],
-          "name": "@MeshInstance3D@21777",
-          "path": "@Node3D@21448/@Node3D@21500/@MeshInstance3D@21777",
+          "name": "@MeshInstance3D@388",
+          "path": "@Node3D@11/@Node3D@63/@MeshInstance3D@388",
           "position": [
-            -0.110000133514404,
-            -0.43874979019165,
+            -0.109999999403954,
+            0.383333325386047,
             0.764999985694885
           ],
           "type": "ArrayMesh",
@@ -3004,11 +3004,11 @@
               "roughness": 0.550000011920929
             }
           ],
-          "name": "@MeshInstance3D@21778",
-          "path": "@Node3D@21448/@Node3D@21500/@MeshInstance3D@21778",
+          "name": "@MeshInstance3D@389",
+          "path": "@Node3D@11/@Node3D@63/@MeshInstance3D@389",
           "position": [
-            -0.110000133514404,
-            -0.43874979019165,
+            -0.109999999403954,
+            0.383333325386047,
             0.764999985694885
           ],
           "type": "ArrayMesh",
@@ -3048,11 +3048,11 @@
               "roughness": 0.550000011920929
             }
           ],
-          "name": "@MeshInstance3D@21779",
-          "path": "@Node3D@21448/@Node3D@21500/@MeshInstance3D@21779",
+          "name": "@MeshInstance3D@390",
+          "path": "@Node3D@11/@Node3D@63/@MeshInstance3D@390",
           "position": [
-            -0.110000133514404,
-            -0.43874979019165,
+            -0.109999999403954,
+            0.383333325386047,
             0.764999985694885
           ],
           "type": "ArrayMesh",
@@ -3092,11 +3092,11 @@
               "roughness": 1.0
             }
           ],
-          "name": "@MeshInstance3D@21780",
-          "path": "@Node3D@21448/@Node3D@21521/@MeshInstance3D@21780",
+          "name": "@MeshInstance3D@391",
+          "path": "@Node3D@11/@Node3D@76/@MeshInstance3D@391",
           "position": [
-            -0.110000133514404,
-            -1.31624984741211,
+            -0.109999999403954,
+            -0.223333328962326,
             0.764999985694885
           ],
           "type": "ArrayMesh",
@@ -3136,11 +3136,11 @@
               "roughness": 0.550000011920929
             }
           ],
-          "name": "@MeshInstance3D@21781",
-          "path": "@Node3D@21448/@Node3D@21521/@MeshInstance3D@21781",
+          "name": "@MeshInstance3D@392",
+          "path": "@Node3D@11/@Node3D@76/@MeshInstance3D@392",
           "position": [
-            -0.110000133514404,
-            -1.31624984741211,
+            -0.109999999403954,
+            -0.223333328962326,
             0.764999985694885
           ],
           "type": "ArrayMesh",
@@ -3180,11 +3180,11 @@
               "roughness": 0.550000011920929
             }
           ],
-          "name": "@MeshInstance3D@21782",
-          "path": "@Node3D@21448/@Node3D@21521/@MeshInstance3D@21782",
+          "name": "@MeshInstance3D@393",
+          "path": "@Node3D@11/@Node3D@76/@MeshInstance3D@393",
           "position": [
-            -0.110000133514404,
-            -1.31624984741211,
+            -0.109999999403954,
+            -0.223333328962326,
             0.764999985694885
           ],
           "type": "ArrayMesh",
@@ -3224,11 +3224,11 @@
               "roughness": 1.0
             }
           ],
-          "name": "@MeshInstance3D@21783",
-          "path": "@Node3D@21448/@Node3D@21538/@MeshInstance3D@21783",
+          "name": "@MeshInstance3D@394",
+          "path": "@Node3D@11/@Node3D@95/@MeshInstance3D@394",
           "position": [
-            -0.110000133514404,
-            -2.19374990463257,
+            -0.109999999403954,
+            -0.829999983310699,
             0.764999985694885
           ],
           "type": "ArrayMesh",
@@ -3268,11 +3268,11 @@
               "roughness": 0.550000011920929
             }
           ],
-          "name": "@MeshInstance3D@21784",
-          "path": "@Node3D@21448/@Node3D@21538/@MeshInstance3D@21784",
+          "name": "@MeshInstance3D@395",
+          "path": "@Node3D@11/@Node3D@95/@MeshInstance3D@395",
           "position": [
-            -0.110000133514404,
-            -2.19374990463257,
+            -0.109999999403954,
+            -0.829999983310699,
             0.764999985694885
           ],
           "type": "ArrayMesh",
@@ -3312,11 +3312,11 @@
               "roughness": 0.550000011920929
             }
           ],
-          "name": "@MeshInstance3D@21785",
-          "path": "@Node3D@21448/@Node3D@21538/@MeshInstance3D@21785",
+          "name": "@MeshInstance3D@396",
+          "path": "@Node3D@11/@Node3D@95/@MeshInstance3D@396",
           "position": [
-            -0.110000133514404,
-            -2.19374990463257,
+            -0.109999999403954,
+            -0.829999983310699,
             0.764999985694885
           ],
           "type": "ArrayMesh",
@@ -3327,7 +3327,7 @@
             [
               -4.37113882867379e-08,
               0.0,
-              -1.0
+              1.0
             ],
             [
               0.0,
@@ -3335,7 +3335,7 @@
               0.0
             ],
             [
-              1.0,
+              -1.0,
               0.0,
               -4.37113882867379e-08
             ]
@@ -3356,11 +3356,11 @@
               "roughness": 1.0
             }
           ],
-          "name": "@MeshInstance3D@21786",
-          "path": "@Node3D@21551/@Node3D@21552/@MeshInstance3D@21786",
+          "name": "@MeshInstance3D@397",
+          "path": "@Node3D@11/@Node3D@112/@MeshInstance3D@397",
           "position": [
-            0.110000133514404,
-            2.19374990463257,
+            -0.109999999403954,
+            -1.43666660785675,
             0.764999985694885
           ],
           "type": "ArrayMesh",
@@ -3371,7 +3371,7 @@
             [
               -4.37113882867379e-08,
               0.0,
-              -1.0
+              1.0
             ],
             [
               0.0,
@@ -3379,7 +3379,7 @@
               0.0
             ],
             [
-              1.0,
+              -1.0,
               0.0,
               -4.37113882867379e-08
             ]
@@ -3400,11 +3400,11 @@
               "roughness": 0.550000011920929
             }
           ],
-          "name": "@MeshInstance3D@21787",
-          "path": "@Node3D@21551/@Node3D@21552/@MeshInstance3D@21787",
+          "name": "@MeshInstance3D@398",
+          "path": "@Node3D@11/@Node3D@112/@MeshInstance3D@398",
           "position": [
-            0.110000133514404,
-            2.19374990463257,
+            -0.109999999403954,
+            -1.43666660785675,
             0.764999985694885
           ],
           "type": "ArrayMesh",
@@ -3415,7 +3415,7 @@
             [
               -4.37113882867379e-08,
               0.0,
-              -1.0
+              1.0
             ],
             [
               0.0,
@@ -3423,7 +3423,7 @@
               0.0
             ],
             [
-              1.0,
+              -1.0,
               0.0,
               -4.37113882867379e-08
             ]
@@ -3444,11 +3444,11 @@
               "roughness": 0.550000011920929
             }
           ],
-          "name": "@MeshInstance3D@21788",
-          "path": "@Node3D@21551/@Node3D@21552/@MeshInstance3D@21788",
+          "name": "@MeshInstance3D@399",
+          "path": "@Node3D@11/@Node3D@112/@MeshInstance3D@399",
           "position": [
-            0.110000133514404,
-            2.19374990463257,
+            -0.109999999403954,
+            -1.43666660785675,
             0.764999985694885
           ],
           "type": "ArrayMesh",
@@ -3459,7 +3459,7 @@
             [
               -4.37113882867379e-08,
               0.0,
-              -1.0
+              1.0
             ],
             [
               0.0,
@@ -3467,7 +3467,7 @@
               0.0
             ],
             [
-              1.0,
+              -1.0,
               0.0,
               -4.37113882867379e-08
             ]
@@ -3479,8 +3479,8 @@
               "class": "StandardMaterial3D",
               "color": [
                 1.0,
-                0.319999992847443,
-                0.439999997615814,
+                0.740000009536743,
+                0.360000014305115,
                 1.0
               ],
               "metallic": 0.0,
@@ -3488,11 +3488,11 @@
               "roughness": 1.0
             }
           ],
-          "name": "@MeshInstance3D@21789",
-          "path": "@Node3D@21551/@Node3D@21569/@MeshInstance3D@21789",
+          "name": "@MeshInstance3D@400",
+          "path": "@Node3D@11/@Node3D@125/@MeshInstance3D@400",
           "position": [
-            0.110000133514404,
-            1.31624984741211,
+            -0.109999999403954,
+            -2.28999996185303,
             0.764999985694885
           ],
           "type": "ArrayMesh",
@@ -3503,7 +3503,7 @@
             [
               -4.37113882867379e-08,
               0.0,
-              -1.0
+              1.0
             ],
             [
               0.0,
@@ -3511,7 +3511,7 @@
               0.0
             ],
             [
-              1.0,
+              -1.0,
               0.0,
               -4.37113882867379e-08
             ]
@@ -3532,11 +3532,11 @@
               "roughness": 0.550000011920929
             }
           ],
-          "name": "@MeshInstance3D@21790",
-          "path": "@Node3D@21551/@Node3D@21569/@MeshInstance3D@21790",
+          "name": "@MeshInstance3D@401",
+          "path": "@Node3D@11/@Node3D@125/@MeshInstance3D@401",
           "position": [
-            0.110000133514404,
-            1.31624984741211,
+            -0.109999999403954,
+            -2.28999996185303,
             0.764999985694885
           ],
           "type": "ArrayMesh",
@@ -3547,7 +3547,7 @@
             [
               -4.37113882867379e-08,
               0.0,
-              -1.0
+              1.0
             ],
             [
               0.0,
@@ -3555,7 +3555,7 @@
               0.0
             ],
             [
-              1.0,
+              -1.0,
               0.0,
               -4.37113882867379e-08
             ]
@@ -3576,11 +3576,11 @@
               "roughness": 0.550000011920929
             }
           ],
-          "name": "@MeshInstance3D@21791",
-          "path": "@Node3D@21551/@Node3D@21569/@MeshInstance3D@21791",
+          "name": "@MeshInstance3D@402",
+          "path": "@Node3D@11/@Node3D@125/@MeshInstance3D@402",
           "position": [
-            0.110000133514404,
-            1.31624984741211,
+            -0.109999999403954,
+            -2.28999996185303,
             0.764999985694885
           ],
           "type": "ArrayMesh",
@@ -3611,8 +3611,8 @@
               "class": "StandardMaterial3D",
               "color": [
                 1.0,
-                0.319999992847443,
-                0.439999997615814,
+                0.740000009536743,
+                0.360000014305115,
                 1.0
               ],
               "metallic": 0.0,
@@ -3620,11 +3620,11 @@
               "roughness": 1.0
             }
           ],
-          "name": "@MeshInstance3D@21792",
-          "path": "@Node3D@21551/@Node3D@21590/@MeshInstance3D@21792",
+          "name": "@MeshInstance3D@403",
+          "path": "@Node3D@150/@Node3D@151/@MeshInstance3D@403",
           "position": [
-            0.110000133514404,
-            0.43874979019165,
+            0.109999999403954,
+            2.33999991416931,
             0.764999985694885
           ],
           "type": "ArrayMesh",
@@ -3664,11 +3664,11 @@
               "roughness": 0.550000011920929
             }
           ],
-          "name": "@MeshInstance3D@21793",
-          "path": "@Node3D@21551/@Node3D@21590/@MeshInstance3D@21793",
+          "name": "@MeshInstance3D@404",
+          "path": "@Node3D@150/@Node3D@151/@MeshInstance3D@404",
           "position": [
-            0.110000133514404,
-            0.43874979019165,
+            0.109999999403954,
+            2.33999991416931,
             0.764999985694885
           ],
           "type": "ArrayMesh",
@@ -3708,11 +3708,11 @@
               "roughness": 0.550000011920929
             }
           ],
-          "name": "@MeshInstance3D@21794",
-          "path": "@Node3D@21551/@Node3D@21590/@MeshInstance3D@21794",
+          "name": "@MeshInstance3D@405",
+          "path": "@Node3D@150/@Node3D@151/@MeshInstance3D@405",
           "position": [
-            0.110000133514404,
-            0.43874979019165,
+            0.109999999403954,
+            2.33999991416931,
             0.764999985694885
           ],
           "type": "ArrayMesh",
@@ -3752,11 +3752,11 @@
               "roughness": 1.0
             }
           ],
-          "name": "@MeshInstance3D@21795",
-          "path": "@Node3D@21551/@Node3D@21603/@MeshInstance3D@21795",
+          "name": "@MeshInstance3D@406",
+          "path": "@Node3D@150/@Node3D@165/@MeshInstance3D@406",
           "position": [
-            0.110000133514404,
-            -0.43874979019165,
+            0.109999999403954,
+            1.59666657447815,
             0.764999985694885
           ],
           "type": "ArrayMesh",
@@ -3796,11 +3796,11 @@
               "roughness": 0.550000011920929
             }
           ],
-          "name": "@MeshInstance3D@21796",
-          "path": "@Node3D@21551/@Node3D@21603/@MeshInstance3D@21796",
+          "name": "@MeshInstance3D@407",
+          "path": "@Node3D@150/@Node3D@165/@MeshInstance3D@407",
           "position": [
-            0.110000133514404,
-            -0.43874979019165,
+            0.109999999403954,
+            1.59666657447815,
             0.764999985694885
           ],
           "type": "ArrayMesh",
@@ -3840,11 +3840,11 @@
               "roughness": 0.550000011920929
             }
           ],
-          "name": "@MeshInstance3D@21797",
-          "path": "@Node3D@21551/@Node3D@21603/@MeshInstance3D@21797",
+          "name": "@MeshInstance3D@408",
+          "path": "@Node3D@150/@Node3D@165/@MeshInstance3D@408",
           "position": [
-            0.110000133514404,
-            -0.43874979019165,
+            0.109999999403954,
+            1.59666657447815,
             0.764999985694885
           ],
           "type": "ArrayMesh",
@@ -3884,11 +3884,11 @@
               "roughness": 1.0
             }
           ],
-          "name": "@MeshInstance3D@21798",
-          "path": "@Node3D@21551/@Node3D@21624/@MeshInstance3D@21798",
+          "name": "@MeshInstance3D@409",
+          "path": "@Node3D@150/@Node3D@182/@MeshInstance3D@409",
           "position": [
-            0.110000133514404,
-            -1.31624984741211,
+            0.109999999403954,
+            0.989999949932098,
             0.764999985694885
           ],
           "type": "ArrayMesh",
@@ -3928,11 +3928,11 @@
               "roughness": 0.550000011920929
             }
           ],
-          "name": "@MeshInstance3D@21799",
-          "path": "@Node3D@21551/@Node3D@21624/@MeshInstance3D@21799",
+          "name": "@MeshInstance3D@410",
+          "path": "@Node3D@150/@Node3D@182/@MeshInstance3D@410",
           "position": [
-            0.110000133514404,
-            -1.31624984741211,
+            0.109999999403954,
+            0.989999949932098,
             0.764999985694885
           ],
           "type": "ArrayMesh",
@@ -3972,11 +3972,11 @@
               "roughness": 0.550000011920929
             }
           ],
-          "name": "@MeshInstance3D@21800",
-          "path": "@Node3D@21551/@Node3D@21624/@MeshInstance3D@21800",
+          "name": "@MeshInstance3D@411",
+          "path": "@Node3D@150/@Node3D@182/@MeshInstance3D@411",
           "position": [
-            0.110000133514404,
-            -1.31624984741211,
+            0.109999999403954,
+            0.989999949932098,
             0.764999985694885
           ],
           "type": "ArrayMesh",
@@ -4016,11 +4016,11 @@
               "roughness": 1.0
             }
           ],
-          "name": "@MeshInstance3D@21801",
-          "path": "@Node3D@21551/@Node3D@21641/@MeshInstance3D@21801",
+          "name": "@MeshInstance3D@412",
+          "path": "@Node3D@150/@Node3D@202/@MeshInstance3D@412",
           "position": [
-            0.110000133514404,
-            -2.19374990463257,
+            0.109999999403954,
+            0.383333325386047,
             0.764999985694885
           ],
           "type": "ArrayMesh",
@@ -4060,11 +4060,11 @@
               "roughness": 0.550000011920929
             }
           ],
-          "name": "@MeshInstance3D@21802",
-          "path": "@Node3D@21551/@Node3D@21641/@MeshInstance3D@21802",
+          "name": "@MeshInstance3D@413",
+          "path": "@Node3D@150/@Node3D@202/@MeshInstance3D@413",
           "position": [
-            0.110000133514404,
-            -2.19374990463257,
+            0.109999999403954,
+            0.383333325386047,
             0.764999985694885
           ],
           "type": "ArrayMesh",
@@ -4104,11 +4104,539 @@
               "roughness": 0.550000011920929
             }
           ],
-          "name": "@MeshInstance3D@21803",
-          "path": "@Node3D@21551/@Node3D@21641/@MeshInstance3D@21803",
+          "name": "@MeshInstance3D@414",
+          "path": "@Node3D@150/@Node3D@202/@MeshInstance3D@414",
           "position": [
-            0.110000133514404,
-            -2.19374990463257,
+            0.109999999403954,
+            0.383333325386047,
+            0.764999985694885
+          ],
+          "type": "ArrayMesh",
+          "visible": true
+        },
+        {
+          "basis": [
+            [
+              -4.37113882867379e-08,
+              0.0,
+              -1.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              1.0,
+              0.0,
+              -4.37113882867379e-08
+            ]
+          ],
+          "index": 36,
+          "materials": [
+            {
+              "albedo": "",
+              "class": "StandardMaterial3D",
+              "color": [
+                1.0,
+                0.319999992847443,
+                0.439999997615814,
+                1.0
+              ],
+              "metallic": 0.0,
+              "name": "",
+              "roughness": 1.0
+            }
+          ],
+          "name": "@MeshInstance3D@415",
+          "path": "@Node3D@150/@Node3D@215/@MeshInstance3D@415",
+          "position": [
+            0.109999999403954,
+            -0.223333328962326,
+            0.764999985694885
+          ],
+          "type": "ArrayMesh",
+          "visible": true
+        },
+        {
+          "basis": [
+            [
+              -4.37113882867379e-08,
+              0.0,
+              -1.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              1.0,
+              0.0,
+              -4.37113882867379e-08
+            ]
+          ],
+          "index": 37,
+          "materials": [
+            {
+              "albedo": "",
+              "class": "StandardMaterial3D",
+              "color": [
+                0.300000011920929,
+                0.310000002384186,
+                0.300000011920929,
+                1.0
+              ],
+              "metallic": 0.200000002980232,
+              "name": "",
+              "roughness": 0.550000011920929
+            }
+          ],
+          "name": "@MeshInstance3D@416",
+          "path": "@Node3D@150/@Node3D@215/@MeshInstance3D@416",
+          "position": [
+            0.109999999403954,
+            -0.223333328962326,
+            0.764999985694885
+          ],
+          "type": "ArrayMesh",
+          "visible": true
+        },
+        {
+          "basis": [
+            [
+              -4.37113882867379e-08,
+              0.0,
+              -1.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              1.0,
+              0.0,
+              -4.37113882867379e-08
+            ]
+          ],
+          "index": 38,
+          "materials": [
+            {
+              "albedo": "",
+              "class": "StandardMaterial3D",
+              "color": [
+                0.740000009536743,
+                0.720000028610229,
+                0.660000026226044,
+                1.0
+              ],
+              "metallic": 0.0,
+              "name": "",
+              "roughness": 0.550000011920929
+            }
+          ],
+          "name": "@MeshInstance3D@417",
+          "path": "@Node3D@150/@Node3D@215/@MeshInstance3D@417",
+          "position": [
+            0.109999999403954,
+            -0.223333328962326,
+            0.764999985694885
+          ],
+          "type": "ArrayMesh",
+          "visible": true
+        },
+        {
+          "basis": [
+            [
+              -4.37113882867379e-08,
+              0.0,
+              -1.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              1.0,
+              0.0,
+              -4.37113882867379e-08
+            ]
+          ],
+          "index": 39,
+          "materials": [
+            {
+              "albedo": "",
+              "class": "StandardMaterial3D",
+              "color": [
+                1.0,
+                0.319999992847443,
+                0.439999997615814,
+                1.0
+              ],
+              "metallic": 0.0,
+              "name": "",
+              "roughness": 1.0
+            }
+          ],
+          "name": "@MeshInstance3D@418",
+          "path": "@Node3D@150/@Node3D@234/@MeshInstance3D@418",
+          "position": [
+            0.109999999403954,
+            -0.829999983310699,
+            0.764999985694885
+          ],
+          "type": "ArrayMesh",
+          "visible": true
+        },
+        {
+          "basis": [
+            [
+              -4.37113882867379e-08,
+              0.0,
+              -1.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              1.0,
+              0.0,
+              -4.37113882867379e-08
+            ]
+          ],
+          "index": 40,
+          "materials": [
+            {
+              "albedo": "",
+              "class": "StandardMaterial3D",
+              "color": [
+                0.300000011920929,
+                0.310000002384186,
+                0.300000011920929,
+                1.0
+              ],
+              "metallic": 0.200000002980232,
+              "name": "",
+              "roughness": 0.550000011920929
+            }
+          ],
+          "name": "@MeshInstance3D@419",
+          "path": "@Node3D@150/@Node3D@234/@MeshInstance3D@419",
+          "position": [
+            0.109999999403954,
+            -0.829999983310699,
+            0.764999985694885
+          ],
+          "type": "ArrayMesh",
+          "visible": true
+        },
+        {
+          "basis": [
+            [
+              -4.37113882867379e-08,
+              0.0,
+              -1.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              1.0,
+              0.0,
+              -4.37113882867379e-08
+            ]
+          ],
+          "index": 41,
+          "materials": [
+            {
+              "albedo": "",
+              "class": "StandardMaterial3D",
+              "color": [
+                0.740000009536743,
+                0.720000028610229,
+                0.660000026226044,
+                1.0
+              ],
+              "metallic": 0.0,
+              "name": "",
+              "roughness": 0.550000011920929
+            }
+          ],
+          "name": "@MeshInstance3D@420",
+          "path": "@Node3D@150/@Node3D@234/@MeshInstance3D@420",
+          "position": [
+            0.109999999403954,
+            -0.829999983310699,
+            0.764999985694885
+          ],
+          "type": "ArrayMesh",
+          "visible": true
+        },
+        {
+          "basis": [
+            [
+              -4.37113882867379e-08,
+              0.0,
+              -1.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              1.0,
+              0.0,
+              -4.37113882867379e-08
+            ]
+          ],
+          "index": 42,
+          "materials": [
+            {
+              "albedo": "",
+              "class": "StandardMaterial3D",
+              "color": [
+                1.0,
+                0.319999992847443,
+                0.439999997615814,
+                1.0
+              ],
+              "metallic": 0.0,
+              "name": "",
+              "roughness": 1.0
+            }
+          ],
+          "name": "@MeshInstance3D@421",
+          "path": "@Node3D@150/@Node3D@251/@MeshInstance3D@421",
+          "position": [
+            0.109999999403954,
+            -1.43666660785675,
+            0.764999985694885
+          ],
+          "type": "ArrayMesh",
+          "visible": true
+        },
+        {
+          "basis": [
+            [
+              -4.37113882867379e-08,
+              0.0,
+              -1.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              1.0,
+              0.0,
+              -4.37113882867379e-08
+            ]
+          ],
+          "index": 43,
+          "materials": [
+            {
+              "albedo": "",
+              "class": "StandardMaterial3D",
+              "color": [
+                0.300000011920929,
+                0.310000002384186,
+                0.300000011920929,
+                1.0
+              ],
+              "metallic": 0.200000002980232,
+              "name": "",
+              "roughness": 0.550000011920929
+            }
+          ],
+          "name": "@MeshInstance3D@422",
+          "path": "@Node3D@150/@Node3D@251/@MeshInstance3D@422",
+          "position": [
+            0.109999999403954,
+            -1.43666660785675,
+            0.764999985694885
+          ],
+          "type": "ArrayMesh",
+          "visible": true
+        },
+        {
+          "basis": [
+            [
+              -4.37113882867379e-08,
+              0.0,
+              -1.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              1.0,
+              0.0,
+              -4.37113882867379e-08
+            ]
+          ],
+          "index": 44,
+          "materials": [
+            {
+              "albedo": "",
+              "class": "StandardMaterial3D",
+              "color": [
+                0.740000009536743,
+                0.720000028610229,
+                0.660000026226044,
+                1.0
+              ],
+              "metallic": 0.0,
+              "name": "",
+              "roughness": 0.550000011920929
+            }
+          ],
+          "name": "@MeshInstance3D@423",
+          "path": "@Node3D@150/@Node3D@251/@MeshInstance3D@423",
+          "position": [
+            0.109999999403954,
+            -1.43666660785675,
+            0.764999985694885
+          ],
+          "type": "ArrayMesh",
+          "visible": true
+        },
+        {
+          "basis": [
+            [
+              -4.37113882867379e-08,
+              0.0,
+              -1.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              1.0,
+              0.0,
+              -4.37113882867379e-08
+            ]
+          ],
+          "index": 45,
+          "materials": [
+            {
+              "albedo": "",
+              "class": "StandardMaterial3D",
+              "color": [
+                1.0,
+                0.740000009536743,
+                0.360000014305115,
+                1.0
+              ],
+              "metallic": 0.0,
+              "name": "",
+              "roughness": 1.0
+            }
+          ],
+          "name": "@MeshInstance3D@424",
+          "path": "@Node3D@150/@Node3D@264/@MeshInstance3D@424",
+          "position": [
+            0.109999999403954,
+            -2.28999996185303,
+            0.764999985694885
+          ],
+          "type": "ArrayMesh",
+          "visible": true
+        },
+        {
+          "basis": [
+            [
+              -4.37113882867379e-08,
+              0.0,
+              -1.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              1.0,
+              0.0,
+              -4.37113882867379e-08
+            ]
+          ],
+          "index": 46,
+          "materials": [
+            {
+              "albedo": "",
+              "class": "StandardMaterial3D",
+              "color": [
+                0.300000011920929,
+                0.310000002384186,
+                0.300000011920929,
+                1.0
+              ],
+              "metallic": 0.200000002980232,
+              "name": "",
+              "roughness": 0.550000011920929
+            }
+          ],
+          "name": "@MeshInstance3D@425",
+          "path": "@Node3D@150/@Node3D@264/@MeshInstance3D@425",
+          "position": [
+            0.109999999403954,
+            -2.28999996185303,
+            0.764999985694885
+          ],
+          "type": "ArrayMesh",
+          "visible": true
+        },
+        {
+          "basis": [
+            [
+              -4.37113882867379e-08,
+              0.0,
+              -1.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              1.0,
+              0.0,
+              -4.37113882867379e-08
+            ]
+          ],
+          "index": 47,
+          "materials": [
+            {
+              "albedo": "",
+              "class": "StandardMaterial3D",
+              "color": [
+                0.740000009536743,
+                0.720000028610229,
+                0.660000026226044,
+                1.0
+              ],
+              "metallic": 0.0,
+              "name": "",
+              "roughness": 0.550000011920929
+            }
+          ],
+          "name": "@MeshInstance3D@426",
+          "path": "@Node3D@150/@Node3D@264/@MeshInstance3D@426",
+          "position": [
+            0.109999999403954,
+            -2.28999996185303,
             0.764999985694885
           ],
           "type": "ArrayMesh",
@@ -4132,7 +4660,7 @@
               1.0
             ]
           ],
-          "index": 36,
+          "index": 48,
           "materials": [
             {
               "albedo": "",
@@ -4148,8 +4676,8 @@
               "roughness": 0.5
             }
           ],
-          "name": "@MeshInstance3D@21758",
-          "path": "@MeshInstance3D@21758",
+          "name": "@MeshInstance3D@369",
+          "path": "@MeshInstance3D@369",
           "position": [
             0.0,
             0.0,
@@ -4176,7 +4704,7 @@
               1.0
             ]
           ],
-          "index": 37,
+          "index": 49,
           "materials": [
             {
               "albedo": "",
@@ -4192,8 +4720,8 @@
               "roughness": 0.419999986886978
             }
           ],
-          "name": "@MeshInstance3D@21759",
-          "path": "@MeshInstance3D@21759",
+          "name": "@MeshInstance3D@370",
+          "path": "@MeshInstance3D@370",
           "position": [
             0.0,
             0.0,
@@ -4220,7 +4748,7 @@
               1.0
             ]
           ],
-          "index": 38,
+          "index": 50,
           "materials": [
             {
               "albedo": "",
@@ -4236,8 +4764,8 @@
               "roughness": 0.5
             }
           ],
-          "name": "@MeshInstance3D@21760",
-          "path": "@MeshInstance3D@21760",
+          "name": "@MeshInstance3D@371",
+          "path": "@MeshInstance3D@371",
           "position": [
             0.0,
             0.0,
@@ -4264,7 +4792,7 @@
               1.0
             ]
           ],
-          "index": 39,
+          "index": 51,
           "materials": [
             {
               "albedo": "",
@@ -4280,8 +4808,8 @@
               "roughness": 1.0
             }
           ],
-          "name": "@MeshInstance3D@21761",
-          "path": "@MeshInstance3D@21761",
+          "name": "@MeshInstance3D@372",
+          "path": "@MeshInstance3D@372",
           "position": [
             0.0,
             0.0,
@@ -4308,7 +4836,7 @@
               1.0
             ]
           ],
-          "index": 40,
+          "index": 52,
           "materials": [
             {
               "albedo": "",
@@ -4324,8 +4852,8 @@
               "roughness": 0.5
             }
           ],
-          "name": "@MeshInstance3D@21762",
-          "path": "@MeshInstance3D@21762",
+          "name": "@MeshInstance3D@373",
+          "path": "@MeshInstance3D@373",
           "position": [
             0.0,
             0.0,
@@ -4352,7 +4880,7 @@
               1.0
             ]
           ],
-          "index": 41,
+          "index": 53,
           "materials": [
             {
               "albedo": "",
@@ -4368,8 +4896,8 @@
               "roughness": 0.419999986886978
             }
           ],
-          "name": "@MeshInstance3D@21763",
-          "path": "@MeshInstance3D@21763",
+          "name": "@MeshInstance3D@374",
+          "path": "@MeshInstance3D@374",
           "position": [
             0.0,
             0.0,
@@ -4396,7 +4924,7 @@
               1.0
             ]
           ],
-          "index": 42,
+          "index": 54,
           "materials": [
             {
               "albedo": "",
@@ -4412,8 +4940,8 @@
               "roughness": 0.920000016689301
             }
           ],
-          "name": "@MeshInstance3D@21764",
-          "path": "@MeshInstance3D@21764",
+          "name": "@MeshInstance3D@375",
+          "path": "@MeshInstance3D@375",
           "position": [
             0.0,
             0.0,
@@ -4440,7 +4968,7 @@
               1.0
             ]
           ],
-          "index": 43,
+          "index": 55,
           "materials": [
             {
               "albedo": "",
@@ -4456,8 +4984,8 @@
               "roughness": 0.439999997615814
             }
           ],
-          "name": "@MeshInstance3D@21765",
-          "path": "@MeshInstance3D@21765",
+          "name": "@MeshInstance3D@376",
+          "path": "@MeshInstance3D@376",
           "position": [
             0.0,
             0.0,
@@ -4484,7 +5012,7 @@
               1.0
             ]
           ],
-          "index": 44,
+          "index": 56,
           "materials": [
             {
               "albedo": "",
@@ -4500,8 +5028,8 @@
               "roughness": 0.439999997615814
             }
           ],
-          "name": "@MeshInstance3D@21766",
-          "path": "@MeshInstance3D@21766",
+          "name": "@MeshInstance3D@377",
+          "path": "@MeshInstance3D@377",
           "position": [
             0.0,
             0.0,
@@ -4528,7 +5056,7 @@
               1.0
             ]
           ],
-          "index": 45,
+          "index": 57,
           "materials": [
             {
               "albedo": "",
@@ -4544,8 +5072,8 @@
               "roughness": 0.5
             }
           ],
-          "name": "@MeshInstance3D@21767",
-          "path": "@MeshInstance3D@21767",
+          "name": "@MeshInstance3D@378",
+          "path": "@MeshInstance3D@378",
           "position": [
             0.0,
             0.0,
@@ -4556,7 +5084,7 @@
         }
       ],
       "script": "res://scripts/props/neon_sign_prop.gd",
-      "source_sha256": "4e82597de3a6e069278ea00040b202bee00516f8055311b7030f745b91c91ce9"
+      "source_sha256": "56e144cbe2e97577f8e2ea9897d6434c1bc10f1155e6519d55d971fadfc75266"
     }
   ],
   "bodega_service": {
