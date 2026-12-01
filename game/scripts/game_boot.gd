@@ -11,8 +11,12 @@ const InputActions := preload("res://scripts/input/input_actions.gd")
 const InputBindings := preload("res://scripts/input/input_bindings.gd")
 
 ## The engine's own menu actions are not registry rows. Controller B backs out
-## of menus as Escape does.
+## of menus as Escape does, and A confirms the focused control as Enter does
+## (accessibility audit gap G2): without it a pad cannot press a title-screen
+## button or skip a prologue scene. A focused Button takes ui_accept in its
+## own gui input, so the world's interact (also A) never sees that press.
 const ENGINE_UI_EXTRAS := {
+	"ui_accept": ["pad:a"],
 	"ui_cancel": ["pad:b"],
 }
 
@@ -57,6 +61,11 @@ var settings := {
 	"controller_look_curve": 1.65,
 	"reduce_camera_roll": false,
 	"reduce_flashing": false,
+	# Accessibility: inverts the mouse's vertical look (the controller has
+	# controller_invert_y), and makes run a tap-to-latch toggle. Both off:
+	# hold-to-run and the uninverted mouse stay the defaults.
+	"mouse_invert_y": false,
+	"run_toggle": false,
 	# Privacy: network weather is a separate, explicit opt-in. When it is off,
 	# no request is made. Local weather additionally sends player-authored city
 	# or postal text to Open-Meteo; no IP geolocation or device sensor is used.
@@ -66,6 +75,9 @@ var settings := {
 	# Accessibility: later case profiles may allow a sudden sleep attack, but
 	# this forces the same legible gradual warning Mina teaches first.
 	"always_warn_before_sleep": false,
+	# Accessibility (access_dream_assist_20261201): one switch for a slower Tenant, a longer floor grace and
+	# earlier hazard tells in dreams. Off leaves every dream exactly as authored. See scripts/dream/dream_assist.gd.
+	"dream_assist": false,
 	# Accessibility: writes each hazard tell on screen as its cue and one of
 	# eight sectors relative to the player's facing. Never a distance or a
 	# room name -- a caption player must get what the ear gets and no more,

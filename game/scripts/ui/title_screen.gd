@@ -70,6 +70,7 @@ var _launch_music_position := 0.0
 var _quality: OptionButton
 var _fullscreen: CheckBox
 var _always_warn: CheckBox
+var _dream_assist: CheckBox
 var _sound_captions: CheckBox
 var _live_local_weather: CheckBox
 var _weather_network_enabled: CheckBox
@@ -85,6 +86,11 @@ var _controller_look_sensitivity: HSlider
 var _controller_look_deadzone: HSlider
 var _controller_look_curve: HSlider
 var _controller_invert_y: CheckBox
+var _reduce_flashing: CheckBox
+var _reduce_roll: CheckBox
+var _run_toggle: CheckBox
+var _look_sensitivity: HSlider
+var _mouse_invert_y: CheckBox
 var _controls_button: Button
 var _controls: CanvasLayer
 var _record_label: Label
@@ -98,6 +104,8 @@ var _elapsed := 0.0
 var _contact_left := 0.0
 var _next_contact := 9.0
 var _current_track := TRACK_CHAIR
+## Lyric captions for the opening record, when the player has captions on.
+var _song_captions := SongCaptions.new("pull_up_a_chair")
 var _leaving := false
 
 
@@ -328,11 +336,34 @@ func _build_settings() -> void:
 	_always_warn.text = AccessibilityCopyText.SLEEP_WARNING_LABEL
 	_always_warn.tooltip_text = AccessibilityCopyText.SLEEP_WARNING_HELP
 	box.add_child(_always_warn)
+	_dream_assist = CheckBox.new()
+	_dream_assist.name = "DreamAssist"
+	_dream_assist.text = AccessibilityCopyText.DREAM_ASSIST_LABEL
+	_dream_assist.tooltip_text = AccessibilityCopyText.DREAM_ASSIST_HELP
+	box.add_child(_dream_assist)
 	_sound_captions = CheckBox.new()
 	_sound_captions.name = "GameplaySoundCaptions"
 	_sound_captions.text = AccessibilityCopyText.SOUND_CAPTIONS_LABEL
 	_sound_captions.tooltip_text = AccessibilityCopyText.SOUND_CAPTIONS_HELP
 	box.add_child(_sound_captions)
+	# Comfort settings live here too (accessibility audit gap G1), so a player
+	# can set them before the prologue's first flash or roll. Same keys, same
+	# copy and the same GameBoot authority as the pause sheet.
+	_reduce_flashing = CheckBox.new()
+	_reduce_flashing.name = "ReduceFlashing"
+	_reduce_flashing.text = AccessibilityCopyText.REDUCE_FLASHING_LABEL
+	_reduce_flashing.tooltip_text = AccessibilityCopyText.REDUCE_FLASHING_HELP
+	box.add_child(_reduce_flashing)
+	_reduce_roll = CheckBox.new()
+	_reduce_roll.name = "ReduceCameraRoll"
+	_reduce_roll.text = AccessibilityCopyText.REDUCE_ROLL_LABEL
+	_reduce_roll.tooltip_text = AccessibilityCopyText.REDUCE_ROLL_HELP
+	box.add_child(_reduce_roll)
+	_run_toggle = CheckBox.new()
+	_run_toggle.name = "RunToggle"
+	_run_toggle.text = AccessibilityCopyText.RUN_TOGGLE_LABEL
+	_run_toggle.tooltip_text = AccessibilityCopyText.RUN_TOGGLE_HELP
+	box.add_child(_run_toggle)
 	_weather_network_enabled = CheckBox.new()
 	_weather_network_enabled.name = "WeatherNetworkEnabled"
 	_weather_network_enabled.text = "FETCH LIVE WEATHER FROM OPEN-METEO"
@@ -373,6 +404,18 @@ func _build_settings() -> void:
 	_world_volume = _add_volume_control(mix, "WORLD / WEATHER", "world_volume")
 	_music_volume = _add_volume_control(mix, "MUSIC", "music_volume")
 	_ui_volume = _add_volume_control(mix, "INTERFACE", "ui_volume")
+	box.add_child(_label("MOUSE LOOK", 12, Color(0.61, 0.60, 0.55)))
+	var mouse_grid := GridContainer.new()
+	mouse_grid.columns = 2
+	mouse_grid.add_theme_constant_override("h_separation", 18)
+	mouse_grid.add_theme_constant_override("v_separation", 6)
+	box.add_child(mouse_grid)
+	_look_sensitivity = _add_controller_slider(mouse_grid,
+			"SENSITIVITY", "look_sensitivity", 0.25, 2.0, 0.05)
+	_mouse_invert_y = CheckBox.new()
+	_mouse_invert_y.name = "MouseInvertY"
+	_mouse_invert_y.text = "INVERT Y"
+	mouse_grid.add_child(_mouse_invert_y)
 	box.add_child(_label("CONTROLLER LOOK", 12, Color(0.61, 0.60, 0.55)))
 	var controller_grid := GridContainer.new()
 	controller_grid.columns = 2
@@ -419,6 +462,7 @@ func _reset_settings_controls() -> void:
 	_cel_shading.set_pressed_no_signal(bool(values.cel_shading))
 	_fullscreen.set_pressed_no_signal(bool(values.fullscreen))
 	_always_warn.set_pressed_no_signal(bool(values.always_warn_before_sleep))
+	_dream_assist.set_pressed_no_signal(bool(values.get("dream_assist", false)))
 	_sound_captions.set_pressed_no_signal(bool(values.gameplay_sound_captions)
 			or bool(values.dream_directional_captions))
 	_weather_network_enabled.set_pressed_no_signal(bool(values.weather_network_enabled))
@@ -428,6 +472,11 @@ func _reset_settings_controls() -> void:
 	_weather_location.editable = _weather_network_enabled.button_pressed \
 			and _live_local_weather.button_pressed
 	_controller_invert_y.set_pressed_no_signal(bool(values.controller_invert_y))
+	_reduce_flashing.set_pressed_no_signal(bool(values.reduce_flashing))
+	_reduce_roll.set_pressed_no_signal(bool(values.reduce_camera_roll))
+	_run_toggle.set_pressed_no_signal(bool(values.run_toggle))
+	_mouse_invert_y.set_pressed_no_signal(bool(values.mouse_invert_y))
+	_look_sensitivity.set_value_no_signal(float(values.look_sensitivity))
 	_volume.set_value_no_signal(float(values.master_volume))
 	_gameplay_volume.set_value_no_signal(float(values.gameplay_volume))
 	_voice_volume.set_value_no_signal(float(values.voice_volume))
@@ -827,6 +876,7 @@ func _save_settings() -> void:
 	GameBoot.settings.cel_shading = _cel_shading.button_pressed
 	GameBoot.settings.fullscreen = _fullscreen.button_pressed
 	GameBoot.settings.always_warn_before_sleep = _always_warn.button_pressed
+	GameBoot.settings.dream_assist = _dream_assist.button_pressed
 	GameBoot.settings.gameplay_sound_captions = _sound_captions.button_pressed
 	GameBoot.settings.dream_directional_captions = _sound_captions.button_pressed
 	GameBoot.settings.weather_network_enabled = \
@@ -845,6 +895,11 @@ func _save_settings() -> void:
 	GameBoot.settings.controller_look_deadzone = _controller_look_deadzone.value
 	GameBoot.settings.controller_look_curve = _controller_look_curve.value
 	GameBoot.settings.controller_invert_y = _controller_invert_y.button_pressed
+	GameBoot.settings.reduce_flashing = _reduce_flashing.button_pressed
+	GameBoot.settings.reduce_camera_roll = _reduce_roll.button_pressed
+	GameBoot.settings.run_toggle = _run_toggle.button_pressed
+	GameBoot.settings.mouse_invert_y = _mouse_invert_y.button_pressed
+	GameBoot.settings.look_sensitivity = _look_sensitivity.value
 	GameBoot.save_settings()
 	_close_settings()
 
@@ -875,6 +930,7 @@ func _process(delta: float) -> void:
 	var player := _players[_current_track]
 	var duration := _tracks[_current_track].get_length()
 	var position := player.get_playback_position() if player.playing else 0.0
+	_song_captions.update(position, _current_track == TRACK_CHAIR and player.playing)
 	_record_progress.value = 100.0 * clampf(position / maxf(duration, 0.001), 0.0, 1.0)
 	_record_time.text = "%s / %s" % [_format_time(position), _format_time(duration)]
 

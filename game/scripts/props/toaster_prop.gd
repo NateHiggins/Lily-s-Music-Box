@@ -71,7 +71,7 @@ func _build_visual() -> void:
 
 	_hum = make_emitter("hum_loop", -60.0, true)
 	_click = make_emitter("tick", -10.0)
-	_pop = make_emitter("pop", -8.0)
+	_pop = make_emitter("toaster_pop", -8.0)
 	var area := Area3D.new()
 	area.name = "Interaction"
 	var shape := CollisionShape3D.new()

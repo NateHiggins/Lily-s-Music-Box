@@ -24,6 +24,8 @@ var mechanical_shock := 0.0
 var thermal_inertia := 0.0
 var contact_event_remaining_s := 0.0
 var contact_event_depth := 0.0
+## The contact event's full length, for the single slow dip REDUCE FLASHING draws.
+var contact_event_total_s := 0.0
 var limited_intensity := 0.0
 var intensity_rate := 0.0
 
@@ -101,6 +103,7 @@ func _update_contact_event(dt: float) -> void:
 	var trigger := 1.15 + 2.6 * _unit_noise(seed + event_index * 7919)
 	if local >= trigger and local < trigger + dt * 1.5:
 		contact_event_remaining_s = 0.18 + 0.34 * _unit_noise(seed ^ event_index * 3571)
+		contact_event_total_s = contact_event_remaining_s
 		contact_event_depth = 0.16 + 0.34 * _unit_noise(seed + event_index * 104729)
 
 
@@ -108,6 +111,10 @@ func _contact_envelope() -> float:
 	if contact_event_remaining_s <= 0.0:
 		return 0.0
 	# Chatter has three bounded lobes; thermal inertia prevents a strobe.
+	# Under REDUCE FLASHING the contact sags once, slowly, instead.
+	if bool(GameBoot.settings.get("reduce_flashing", false)):
+		var through := 1.0 - contact_event_remaining_s / maxf(contact_event_total_s, 0.001)
+		return 0.55 * sin(clampf(through, 0.0, 1.0) * PI)
 	var phase := simulation_time_s * 9.0
 	return clampf(0.55 + 0.25 * sin(phase * TAU)
 			+ 0.20 * sin(phase * 1.7 * TAU + 0.8), 0.0, 1.0)
