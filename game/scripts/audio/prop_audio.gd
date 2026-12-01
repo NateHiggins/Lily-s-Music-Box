@@ -99,6 +99,29 @@ const RECORDED := {
 		"res://assets/audio/freesound/processed/cellular/cellular_relay_hiss.ogg",
 	"cellular_vesicle":
 		"res://assets/audio/freesound/processed/cellular/cellular_vesicle_release.ogg",
+	# Object sounds that replaced shared placeholder keys, cut from CC0
+	# recordings by art/tools/build_object_audio.py (ruling
+	# audio_reuse_ceilings_20261201).
+	"clock_tick":
+		"res://assets/audio/freesound/processed/objects/clock_tick.ogg",
+	"book_tap":
+		"res://assets/audio/freesound/processed/objects/book_tap.ogg",
+	"paper_rustle":
+		"res://assets/audio/freesound/processed/objects/paper_rustle.ogg",
+	"switch_click":
+		"res://assets/audio/freesound/processed/objects/switch_click.ogg",
+	"radiator_knock":
+		"res://assets/audio/freesound/processed/objects/radiator_knock.ogg",
+	"key_clink":
+		"res://assets/audio/freesound/processed/objects/key_clink.ogg",
+	"toaster_pop":
+		"res://assets/audio/freesound/processed/objects/toaster_pop.ogg",
+	"latch_click":
+		"res://assets/audio/freesound/processed/objects/latch_click.ogg",
+	"fridge_hum_loop":
+		"res://assets/audio/freesound/processed/objects/fridge_hum_loop.ogg",
+	"glass_slide":
+		"res://assets/audio/freesound/processed/objects/glass_slide.ogg",
 	# Street warnings, cut from CC0 recordings by art/tools/build_street_warning_audio.py.
 	"klaxon":
 		"res://assets/audio/freesound/processed/traffic/klaxon.wav",

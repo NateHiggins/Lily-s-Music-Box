@@ -238,7 +238,7 @@ func _build_visual() -> void:
 	_update_balance()
 	_apply_visual_state()
 
-	_knock = make_emitter("knock", -12.0)
+	_knock = make_emitter("radiator_knock", -12.0)
 	_tick = make_emitter("tick", -23.0)
 	_whistle = make_emitter("radiator_whistle", -29.0)
 
@@ -286,7 +286,7 @@ func _build_native_visual() -> void:
 	native_pitch_wedges.configure(self)
 	_update_balance()
 	_apply_visual_state()
-	_knock = make_emitter("knock",-12.0)
+	_knock = make_emitter("radiator_knock",-12.0)
 	_tick = make_emitter("tick",-23.0)
 	_whistle = make_emitter("radiator_whistle",-29.0)
 

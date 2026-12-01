@@ -393,7 +393,7 @@ func _build_visual() -> void:
 	make_cyl(0.017, 0.017, 0.010, Vector3(0.0, 0.314, PUNCH_REST_Z + 0.026),
 			Color(0.52, 0.40, 0.18), 0.36, 0.70).rotation.x = PI * 0.5
 
-	_beat = make_emitter("tick", BEAT_DB)
+	_beat = make_emitter("clock_tick", BEAT_DB)
 	_beat.unit_size = BEAT_UNIT_SIZE
 	_beat_left = BEAT_SECONDS
 	_build_detector_reach()
