@@ -37,7 +37,7 @@ func _build_visual() -> void:
 	for record: Dictionary in decoration_records:
 		var p: Array=record.position
 		_mount_decoration(str(record.id),str(record.style),Vector3(p[0],p[1],p[2]),float(record.yaw))
-	_tap=make_emitter("tick",-26.)
+	_tap=make_emitter("book_tap",-26.)
 	add_to_group("v2_library_collections")
 
 func _arrange(_order: Array) -> void:

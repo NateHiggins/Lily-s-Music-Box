@@ -288,7 +288,7 @@ func _build_visual() -> void:
 
 	_slide = make_emitter("thud", -14.0)     # the piece landing in the box
 	_knock = make_emitter("knock", -14.0)    # the refusal, and mail on glass
-	_draw = make_emitter("creak", -16.0)     # the glass in its grooves
+	_draw = make_emitter("glass_slide", -16.0)     # the glass in its grooves
 	_snap = make_emitter("pop", -15.0)       # the span letting go
 	_build_chute_reach()
 	_refresh_mechanism()

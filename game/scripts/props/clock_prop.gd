@@ -84,7 +84,7 @@ func _build_visual() -> void:
 	merge_static(fixed)
 	if _pendulum:
 		merge_static(_pendulum)
-	_tick = make_emitter("tick", -29.0 if clock_variant == "vantry_master" else -26.0)
+	_tick = make_emitter("clock_tick", -29.0 if clock_variant == "vantry_master" else -26.0)
 	_tick.max_distance = 8.0
 	_service_touch = make_emitter("tick", -18.0)
 	_service_touch.max_distance = 3.4

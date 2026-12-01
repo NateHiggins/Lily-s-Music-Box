@@ -120,7 +120,7 @@ func _build_visual() -> void:
 	_reach("arm", _forearm, Vector3(ARM_FORE * 0.5, float(stock.data.door_check.forearm_drop), 0.0),
 			Vector3(ARM_FORE - 0.04, 0.05, 0.05))
 	_knock = make_emitter("knock", -15.0)
-	_click = make_emitter("pop", -20.0)
+	_click = make_emitter("latch_click", -20.0)
 	arm_seat = 1.0 if arm_shipped else 0.0
 	hold_throw = 1.0 if leaf_held else 0.0
 	_notch = int(round(port_turns * PORT_STEPS))

@@ -86,7 +86,7 @@ func _build_visual() -> void:
 	add_child(_books_at)
 	rebuild_books()
 	merge_static(_fixed)
-	_tap = make_emitter("tick", -20.0)
+	_tap = make_emitter("book_tap", -20.0)
 	if warehouse_open:
 		_door_open = 1.0
 		_door_target = 1.0
