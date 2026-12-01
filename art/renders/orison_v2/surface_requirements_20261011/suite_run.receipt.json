@@ -2,10 +2,10 @@
  "evidence_kind": "suite_run",
  "execution": {
   "completed": true,
-  "elapsed_s": 205.76,
+  "elapsed_s": 407.53,
   "exit_code": 0,
-  "finished_utc": "2026-11-30T22:41:22Z",
-  "started_utc": "2026-11-30T22:37:56Z",
+  "finished_utc": "2026-12-01T04:03:56Z",
+  "started_utc": "2026-12-01T03:57:08Z",
   "timed_out": false
  },
  "log": {
@@ -19,19 +19,19 @@
   "script_error_lines": [],
   "stale_cache_lines": [],
   "stale_cache_suspect": false,
-  "stderr": "C:/ov/logs/renew1130/surface.log.stderr",
+  "stderr": "C:/ov/logs/rederive/after2/surface.log.stderr",
   "stderr_sha256": "d22a44ede6770a4d6f9d27d67b3c37779ad27bb0757d6a074ab2945a09d1947d",
-  "stdout": "C:/ov/logs/renew1130/surface.log",
-  "stdout_sha256": "1f33e0512228a3f4e6875f4e0b28dae7753e83d91f15e5adb0f8eeb940176b0c"
+  "stdout": "C:/ov/logs/rederive/after2/surface.log",
+  "stdout_sha256": "e9986f7bc594aa3fae45cf573199cac9e49dbe6a10a596b062f1f87e714af11b"
  },
  "note": "Wrapper receipt: proves the process ran and how it ended. It is not a runtime_contract and grants no ledger proof by itself; a contract-writing test may copy `execution` and `source` verbatim.",
  "runner": "long",
  "scene": "res://tests/OrisonV2SurfaceInventory.tscn",
  "schema": "orison.run-receipt.v1",
  "schema_version": 1,
- "shot_dir": "C:/ov/logs/renew1130/surface",
+ "shot_dir": "C:/ov/logs/rederive/after2/surface",
  "source": {
-  "dirty_paths": 2632,
+  "dirty_paths": 2633,
   "dirty_sample": [
    "M game/assets/audio/companion/acknowledgement.wav.import",
    " M game/assets/audio/companion/concern.wav.import",
@@ -54,9 +54,9 @@
    " M game/assets/audio/companion/speech/i.ogg.import",
    " M game/assets/audio/companion/speech/introduce.ogg.import"
   ],
-  "repository_head": "66ee4fdafd9f6b9cb83090aefaa868bcc7c60afb",
-  "repository_tree": "14d5de03d3fa3771c9b5dd7781519b542b9a09ca",
-  "runtime_inputs_sha256": "0e0f4654a7879e7e2e67d213c29f28cf61e4f2a5b0a40efd8a47312cc56937a1",
+  "repository_head": "c94c5feea50e9b6833f09a4b2aba753e25553440",
+  "repository_tree": "dd0e9d118413600b81cdefa8a89b026626596780",
+  "runtime_inputs_sha256": "7325ac5a1aa3b8a3e52051f89fec8378af01aa6dd28ccaf7e619cc846c651b6a",
   "test_path": "game/tests/orison_v2_surface_inventory.gd",
   "test_sha256": "e51792cedae90d27741af7af8bd1daa9fdedd14ce0b0bbafc2508bd5fa027b79"
  },
