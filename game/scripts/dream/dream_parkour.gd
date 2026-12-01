@@ -24,6 +24,7 @@ extends Node3D
 
 const FURNITURE := "res://data/orison_v2/domestic_furniture.json"
 const GRACE_S := 0.5
+const DreamAssist := preload("res://scripts/dream/dream_assist.gd")
 const SILL_H := 0.07
 ## Landing points are checked this far in from a landing rect's edge.
 const LANDING_INSET_M := 0.04
@@ -239,7 +240,18 @@ static func steam_amount(t: float, rhythm: Vector2) -> float:
 	var live_from := rhythm.x - rhythm.y
 	if phase >= live_from:
 		return 1.0
-	return clampf((phase - (live_from - BEAT_TELL_S)) / BEAT_TELL_S, 0.0, 1.0) * 0.45
+	var tell := tell_s()
+	return clampf((phase - (live_from - tell)) / tell, 0.0, 1.0) * 0.45
+
+
+## The steam's lead before a live window: BEAT_TELL_S, longer under DREAM ASSIST.
+static func tell_s() -> float:
+	return BEAT_TELL_S * DreamAssist.tell_lead()
+
+
+## How long the floor may be stood on before it wakes the body: GRACE_S, longer under DREAM ASSIST.
+static func grace_s() -> float:
+	return GRACE_S * DreamAssist.floor_grace()
 
 
 func _steam(base: Vector3, radius: float) -> MeshInstance3D:
@@ -324,13 +336,14 @@ func tick(player: CharacterBody3D, delta: float) -> bool:
 				on_floor = true
 				break
 	lava_s = lava_s + delta if on_floor else 0.0
-	var amount := clampf(lava_s / GRACE_S, 0.0, 1.0)
+	var grace := grace_s()
+	var amount := clampf(lava_s / grace, 0.0, 1.0)
 	_pale.color.a = amount * 0.45
 	_bloom.visible = amount > 0.0
 	if _bloom.visible:
 		_bloom.global_position = Vector3(player.global_position.x, 0.012, player.global_position.z)
 		(_bloom.material_override as ShaderMaterial).set_shader_parameter("amount", amount)
-	if lava_s >= GRACE_S:
+	if lava_s >= grace:
 		woken = true
 		return true
 	return false

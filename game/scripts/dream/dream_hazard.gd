@@ -19,6 +19,7 @@ extends RefCounted
 ## Returned by evaluate() when nothing happens. An outcome string means
 ## the run ends and must be one of DreamDirector.OUTCOMES.
 const NONE := ""
+const DreamAssist := preload("res://scripts/dream/dream_assist.gd")
 const Lifecycle := preload("res://scripts/dream/dream_organelle_lifecycle.gd")
 
 var id := ""
@@ -96,8 +97,9 @@ func configure(record: Dictionary, tuning: Dictionary) -> void:
 	# same field, so geometry and behaviour can never disagree about which
 	# hazards are holes.
 	falls_through = kind == "positional"
-	tell_radius = float(record.get("tell_radius_m", 4.60))
-	minimum_warning_s = float(record.get("minimum_warning_s", 0.50))
+	# DREAM ASSIST scales the live hazard only; the record (and every room built from it) is left as authored.
+	tell_radius = float(record.get("tell_radius_m", 4.60)) * DreamAssist.tell_reach()
+	minimum_warning_s = float(record.get("minimum_warning_s", 0.50)) * DreamAssist.tell_lead()
 	outcome = str(tuning.get("outcome", ""))
 	caption = str(tuning.get("caption", ""))
 	condition = str(tuning.get("condition", ""))

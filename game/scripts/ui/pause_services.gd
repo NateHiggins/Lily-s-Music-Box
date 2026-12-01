@@ -22,6 +22,7 @@ var reduce_roll: CheckBox
 var reduce_flashing: CheckBox
 var mouse_invert_y: CheckBox
 var run_toggle: CheckBox
+var dream_assist: CheckBox
 var cel_shading: CheckBox
 var comic_world: CheckBox
 var look_sensitivity: HSlider
@@ -234,6 +235,11 @@ func _build() -> void:
 	onset_warning.text = AccessibilityCopyText.SLEEP_WARNING_LABEL
 	onset_warning.tooltip_text = AccessibilityCopyText.SLEEP_WARNING_HELP
 	box.add_child(onset_warning)
+	dream_assist = CheckBox.new()
+	dream_assist.name = "DreamAssist"
+	dream_assist.text = AccessibilityCopyText.DREAM_ASSIST_LABEL
+	dream_assist.tooltip_text = AccessibilityCopyText.DREAM_ASSIST_HELP
+	box.add_child(dream_assist)
 	reduce_roll = CheckBox.new()
 	reduce_roll.name = "ReduceCameraRoll"
 	reduce_roll.text = AccessibilityCopyText.REDUCE_ROLL_LABEL
@@ -351,6 +357,7 @@ func _load_controls() -> void:
 	comic_world.set_pressed_no_signal(str(GameBoot.settings.get("world_look", "comic")) == "comic")
 	onset_warning.button_pressed = bool(GameBoot.settings.get(
 			"always_warn_before_sleep", false))
+	dream_assist.button_pressed = bool(GameBoot.settings.get("dream_assist", false))
 	reduce_roll.button_pressed = bool(GameBoot.settings.get(
 			"reduce_camera_roll", false))
 	reduce_flashing.button_pressed = bool(GameBoot.settings.get(
@@ -387,6 +394,7 @@ func _store_controls() -> void:
 	GameBoot.settings.world_look = "comic" if comic_world.button_pressed else "cel"
 	GameBoot.settings.dream_directional_captions = captions.button_pressed
 	GameBoot.settings.always_warn_before_sleep = onset_warning.button_pressed
+	GameBoot.settings.dream_assist = dream_assist.button_pressed
 	GameBoot.settings.reduce_camera_roll = reduce_roll.button_pressed
 	GameBoot.settings.reduce_flashing = reduce_flashing.button_pressed
 	GameBoot.settings.look_sensitivity = look_sensitivity.value
