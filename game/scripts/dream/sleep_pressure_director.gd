@@ -13,6 +13,9 @@ signal sleep_entry_requested(case_id: String, form: String)
 
 const PROFILE_PATH := "res://data/dream_profiles.json"
 const FORMS: Array[String] = ["gradual", "sudden"]
+## The gradual onset's length where a sudden-only profile names none: the
+## 2.6 s warning Mina's first dream teaches (dream_profiles.json).
+const GRADUAL_FALLBACK_SECONDS := 2.6
 const SAVE_STEP_SECONDS := 0.5
 
 var dream_director: DreamDirector
@@ -113,7 +116,9 @@ func choose_onset_form(allowed: Array, seed_hex: String,
 	if valid.is_empty():
 		return ""
 	if always_warn:
-		return "gradual" if "gradual" in valid else ""
+		# Lily (access_dream_warning_20261201): a profile that allows only the
+		# sudden onset still begins gradually for a player who asked to be warned.
+		return "gradual"
 	if valid.size() == 1:
 		return valid[0]
 	var selector := 0
@@ -221,7 +226,8 @@ func _arm(profile_id: String) -> bool:
 			bool(GameBoot.settings.get("always_warn_before_sleep", false)))
 	if form.is_empty():
 		return false
-	_duration_s = float(onset.get("%s_seconds" % form, 0.0))
+	_duration_s = float(onset.get("%s_seconds" % form,
+			GRADUAL_FALLBACK_SECONDS if form == "gradual" else 0.0))
 	if _duration_s <= 0.0:
 		return false
 	RealityState.data.sleep_pressure = {

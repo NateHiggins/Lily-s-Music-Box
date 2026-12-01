@@ -685,6 +685,17 @@ func _start_normal_function() -> void:
 ## emission keeps the dead glass reading as glass, and the omni glow goes
 ## out entirely — a shop sign at 4 a.m., not a hole in the facade.
 var _lit := true
+## REDUCE FLASHING (Lily, access_flicker_beats_20261201): instead of a letter
+## cutting out, the whole tube sags once and recovers over QUIET_DIP_SECONDS.
+const QUIET_DIP_SECONDS := 1.2
+var _quiet_dip_from := -1.0
+
+
+## The sag's gain at `elapsed` seconds into it: 1 at both ends, 0.35 at the
+## bottom, smooth throughout.
+static func quiet_dip(elapsed: float) -> float:
+	var through := clampf(elapsed / QUIET_DIP_SECONDS, 0.0, 1.0)
+	return 1.0 - 0.65 * sin(through * PI)
 
 
 func set_lit(on: bool) -> void:
@@ -698,6 +709,10 @@ func _perform_synced_event(_index: int, accent: float, _pitch: float) -> void:
 	# that merely dims.
 	if Conductor.infection > 0.55 and _letters.size() > 0 \
 			and rng.randf() < Conductor.infection * 0.5:
+		if bool(GameBoot.settings.get("reduce_flashing", false)):
+			if _quiet_dip_from < 0.0:
+				_quiet_dip_from = Time.get_ticks_msec() / 1000.0
+			return
 		_dropped = rng.randi_range(0, _letters.size() - 1)
 		_drop_until = Time.get_ticks_msec() / 1000.0 \
 				+ rng.randf_range(0.06, 0.34)
@@ -710,6 +725,10 @@ func _process(delta: float) -> void:
 	# a slow mains hum under everything, so the tube is never quite steady
 	var idle := 1.0 + sin(now * 7.3) * 0.03
 	var want := idle * (1.0 + _surge * 1.4) if _lit else 0.02
+	if _quiet_dip_from >= 0.0:
+		want *= quiet_dip(now - _quiet_dip_from)
+		if now - _quiet_dip_from >= QUIET_DIP_SECONDS:
+			_quiet_dip_from = -1.0
 	_tube_mat.emission_energy_multiplier = lerpf(
 			_tube_mat.emission_energy_multiplier, TUBE_EMISSION * want,
 			delta * 14.0)

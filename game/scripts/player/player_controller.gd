@@ -287,6 +287,12 @@ var _stagger_roll := 0.0
 ## the full step on that same tick.
 const IDLE_REVALIDATE_TICKS := 6
 var _idle_ticks := 0
+## Run as a toggle (settings.run_toggle, an accessibility option; hold stays
+## the default): a tap latches running, and it lets go once the player has
+## stood still for RUN_LATCH_RELEASE seconds or taps again.
+const RUN_LATCH_RELEASE := 0.35
+var _run_latched := false
+var _run_still := 0.0
 var _idle_last_frame := -2
 var _idle_settled_position := Vector3.INF
 var _idle_support_static := false
@@ -602,6 +608,8 @@ func _process(_delta: float) -> void:
 			_clear_stagger()
 	if Input.is_action_just_pressed("crouch") and not inspecting() and not is_instance_valid(seated_on):
 		_set_crouched(not crouched)
+	if Input.is_action_just_pressed("run") and run_toggle_enabled():
+		_run_latched = not _run_latched
 	# Resolve after controller look, interaction and eye-height changes so the
 	# drawn target describes the camera and hand actually rendered this frame.
 	_update_prompt()
@@ -878,6 +886,10 @@ func apply_look(rel: Vector2) -> void:
 		return
 	var sensitivity := clampf(float(GameBoot.settings.get(
 			"look_sensitivity", 1.0)), 0.25, 2.0)
+	# Accessibility: invert the vertical look (settings.mouse_invert_y). The
+	# controller has its own switch; held-part motion is never inverted.
+	if bool(GameBoot.settings.get("mouse_invert_y", false)):
+		rel.y = -rel.y
 	# Rebuild from yaw rather than repeatedly multiplying the float basis.
 	# Long mouse turns must not gradually shrink the physical capsule frame.
 	rotation.y -= rel.x * MOUSE_SENS * sensitivity
@@ -887,6 +899,31 @@ func apply_look(rel: Vector2) -> void:
 	if carried_device and carried_device.has_method("apply_look"):
 		carried_device.apply_look(rel)
 	camera.rotation.x = clampf(camera.rotation.x, -1.45, 1.45)
+
+
+func run_toggle_enabled() -> bool:
+	return bool(GameBoot.settings.get("run_toggle", false))
+
+
+## Whether this tick moves at RUN: the held action by default, the latch
+## when the player has chosen run as a toggle.
+func running_wanted() -> bool:
+	if run_toggle_enabled():
+		return _run_latched
+	return Input.is_action_pressed("run")
+
+
+func _update_run_latch(wish: Vector3, delta: float) -> void:
+	if not run_toggle_enabled():
+		_run_latched = false
+		_run_still = 0.0
+		return
+	if Vector2(wish.x, wish.z).length_squared() > 0.0001:
+		_run_still = 0.0
+		return
+	_run_still += delta
+	if _run_still >= RUN_LATCH_RELEASE:
+		_run_latched = false
 
 
 ## A held stick is a rate, never a mouse delta. Its radial dead zone and curve
@@ -1434,6 +1471,7 @@ func _physics_process(delta: float) -> void:
 		var input := Input.get_vector("move_left", "move_right",
 				"move_forward", "move_back")
 		wish = (transform.basis * Vector3(input.x, 0, input.y))
+	_update_run_latch(wish, delta)
 	if noclip:
 		_door_passage.reset()
 		_clear_stagger()
@@ -1474,7 +1512,7 @@ func _physics_process(delta: float) -> void:
 		_publish_foot_contacts()
 		return
 	var speed := CROUCH_SPEED if crouched \
-			else (RUN if Input.is_action_pressed("run") else WALK)
+			else (RUN if running_wanted() else WALK)
 	var input_gain := 1.0 - stagger_weight * STAGGER_INPUT_DAMP
 	if gravity_direction.dot(Vector3.DOWN) > 0.98 and stagger_weight == 0.0 \
 			and not (_grab != null and _grab.active() and not _grab.holding_pickup()):

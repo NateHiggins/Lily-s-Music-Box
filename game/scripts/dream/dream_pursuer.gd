@@ -18,6 +18,7 @@ extends CharacterBody3D
 
 signal captured
 
+const DreamAssist := preload("res://scripts/dream/dream_assist.gd")
 const BODY_RADIUS := 0.28
 const BODY_HEIGHT := 1.70
 const RAY_HEIGHT := 1.05
@@ -263,8 +264,7 @@ func advance_fixed(delta: float) -> void:
 	# the Tenant knows where the player is, which is what the hearing pings and
 	# last_known_position are for, but knowing must not also mean moving
 	# faster: that was the second half of light causing capture.
-	var speed := _lit_speed_mps if clear_light else _dark_speed_mps
-	_advance_along_route(speed * delta)
+	_advance_along_route(step_speed(clear_light) * delta)
 	if _flat(position).distance_to(target) <= _capture_radius_m and _within_reach():
 		is_captured = true
 		capture_time_s = elapsed_s
@@ -320,6 +320,10 @@ func reset_run(at: Vector3) -> void:
 		_last_target_position = last_known_position
 		_target_was_moving = false
 
+
+## The speed it moves at this step: lit or dark, slowed by DREAM ASSIST when that is on.
+func step_speed(clear_light: bool) -> float:
+	return (_lit_speed_mps if clear_light else _dark_speed_mps) * DreamAssist.pursuer_speed()
 
 func run_parameters() -> Dictionary:
 	return {

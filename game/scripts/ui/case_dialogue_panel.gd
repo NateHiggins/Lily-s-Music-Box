@@ -393,13 +393,14 @@ func close() -> void:
 
 ## The answer actions (number keys by default) answer; the reply with no
 ## words answers to choice_silence (0). A controller moves the focus with the
-## D-pad and answers with Confirm (A): the pinned engine's ui_accept has no
-## pad event, so the focused reply is pressed here (step M4). Enter on the
-## keyboard still reaches the focused button as ui_accept before this.
+## D-pad and answers with Confirm. A reaches the focused reply as ui_accept,
+## which GameBoot gives a pad event, as Enter does on the keyboard; a Confirm
+## the player has rebound to another pad button is pressed here (step M4).
 func _unhandled_input(event: InputEvent) -> void:
 	if not attention_active() or not event.is_pressed() or event.is_echo():
 		return
-	if event is InputEventJoypadButton and event.is_action_pressed(&"panel_confirm"):
+	if event is InputEventJoypadButton and event.is_action_pressed(&"panel_confirm") \
+			and not event.is_action_pressed(&"ui_accept"):
 		var focused := get_viewport().gui_get_focus_owner() as BaseButton
 		if focused != null and _choices.is_ancestor_of(focused) and not focused.disabled:
 			get_viewport().set_input_as_handled()
