@@ -26,6 +26,7 @@ extends Node3D
 const MODEL := preload("res://assets/characters/player_hose_arm/hose_arm.glb")
 const CEL := preload("res://shaders/hose_arm_cel.gdshader")
 const OUTLINE := preload("res://shaders/hose_arm_outline.gdshader")
+const CelStyle := preload("res://scripts/visuals/cel_style_presentation.gd")
 ## Own render layer (14 in the editor): the first-person camera draws it, and mirrors
 ## leave it out. Bits 15-20 are taken: 16 avatar, 17 and 19 the lamp's depth-isolated
 ## lights and exclusions, 18 lamp receivers, 20 mirrors. A first-person draw on a
@@ -122,7 +123,9 @@ func bind(owner_player: Node) -> bool:
 		_rest[bone] = skeleton.get_bone_global_rest(bone)
 	_rest_length = (_rest[_hand] as Transform3D).origin.distance_to((_rest[_arm_bones[0]] as Transform3D).origin)
 	for draw: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
-		draw.layers = LAYER
+		# The comic look keeps the arm as drawn, solid black ink, instead of toning
+		# it into the paper (ruling comic_look_kit_fixes_20261201).
+		draw.layers = LAYER | CelStyle.NATIVE_LAYER
 		draw.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		for surface in draw.mesh.get_surface_count():
 			var source := draw.mesh.surface_get_material(surface)
