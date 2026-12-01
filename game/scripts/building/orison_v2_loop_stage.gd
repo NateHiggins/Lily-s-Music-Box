@@ -42,6 +42,8 @@ const AREA_CENTRE := Vector2(1.32, -0.84)
 const AREA_SIZE := Vector2(0.9, 0.36)
 const AREA_SPOTS := [Vector2(-0.18, -0.02), Vector2(0.16, 0.08), Vector2(0.28, -0.1), Vector2(-0.3, 0.12), Vector2(0.02, -0.14)]
 const STRING_RED := Color(0.6, 0.04, 0.05)
+## The share of their red the overhead strands give off in the comic look.
+const STRAND_GLOW := 0.6
 const STRING_WIDTH := 0.005
 const SURVEY_RAYS := 700
 const MAX_STRANDS := 70
@@ -141,6 +143,9 @@ var string_from := ""
 var string_nodes: Dictionary = {}
 var loose_end: Node3D
 var _string_finish: StandardMaterial3D
+var _strand_finish: StandardMaterial3D
+## Whether the overhead strands carry their comic-look glow (null until first set).
+var _strand_lit: Variant = null
 var _tints: Dictionary = {}
 ## Place code to the pin on the building map.
 var cell_pins: Dictionary = {}
@@ -1601,7 +1606,28 @@ func _strand(from: Vector3, to: Vector3) -> Node3D:
 	# black. It is kept as rendered there: the evidence string stays red (ruling
 	# comic_look_kit_fixes_20261201).
 	CelStyle.preserve(strip)
+	if _strand_finish == null:
+		_strand_finish = _string_finish.duplicate() as StandardMaterial3D
+		_strand_lit = null
+	for draw: MeshInstance3D in strip.get_children():
+		draw.material_override = _strand_finish
+	_light_strands()
 	return strip
+
+
+## Seen from below against the ceiling the strands fall in their own shade, and on
+## manila the dark red read as ink. In the comic look they carry a little of their
+## red as their own light; every other look keeps the string as it was.
+func _light_strands() -> void:
+	if _strand_finish == null:
+		return
+	var comic: bool = GameBoot.world_look() == "comic"
+	if _strand_lit is bool and _strand_lit == comic:
+		return
+	_strand_lit = comic
+	_strand_finish.emission_enabled = comic
+	_strand_finish.emission = STRING_RED
+	_strand_finish.emission_energy_multiplier = STRAND_GLOW
 
 
 func _physics_process(_delta: float) -> void:
@@ -1614,6 +1640,7 @@ func _process(delta: float) -> void:
 	if _poll < 0.25 or loop == null:
 		return
 	_poll = 0.0
+	_light_strands()
 	# A conversation that ended without saying so must not hold the clock for good.
 	if _talk_held:
 		var talk: Variant = world.get("conversations")

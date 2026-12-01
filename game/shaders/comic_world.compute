@@ -75,10 +75,10 @@ bool native_surface(vec2 uv) {
 // A kept subject standing clear in front of this pixel (an evidence strand
 // under the ceiling, the toon arm) is not a reason to ink here: without this
 // the lines on either side of a thin strand swallowed it. Lettering lies on its
-// surface, far inside the margin, so its ink is unchanged.
+// surface, inside the 0.2% margin at reading distance, so its ink is unchanged.
 bool native_in_front(ivec2 o, ivec2 size, float z0) {
 	vec2 uv = (vec2(clamp(o, ivec2(0), size - 1)) + 0.5) / vec2(size);
-	return native_surface(uv) && view_z(o, size) < z0 * 0.99;
+	return native_surface(uv) && view_z(o, size) < z0 * 0.998;
 }
 
 float neighbour_luma(ivec2 o, ivec2 size, float z0, float own) {
@@ -149,8 +149,12 @@ void main() {
 	float dot_mask = 1.0 - smoothstep(radius - 0.06, radius + 0.06, length(cell));
 	toned = mix(toned, p.ink.rgb, dot_mask * 0.8);
 
-	// Ink lines: depth and crease breaks against eight neighbours.
+	// Ink lines: depth and crease breaks against eight neighbours. Beside a kept
+	// subject standing clear in front, this pixel's crease normal would be built
+	// from the subject's depth, so creases are not read there.
 	vec3 n0 = crease_normal(pixel, size);
+	bool beside_kept = native_in_front(pixel + ivec2(1, 0), size, z0) || native_in_front(pixel - ivec2(1, 0), size, z0)
+		|| native_in_front(pixel + ivec2(0, 1), size, z0) || native_in_front(pixel - ivec2(0, 1), size, z0);
 	int r = max(1, int(round(p.line.y * scale)));
 	float edge = 0.0;
 	ivec2 offsets[8] = ivec2[](ivec2(r, 0), ivec2(-r, 0), ivec2(0, r), ivec2(0, -r),
@@ -162,6 +166,7 @@ void main() {
 		// Only the nearer side of a depth break draws, so a line is one weight.
 		float jump = (z - z0) / max(z0, 0.05);
 		edge = max(edge, smoothstep(p.line.z, p.line.z * 2.0, jump));
+		if (beside_kept) continue;
 		float bend = 1.0 - dot(n0, crease_normal(o, size));
 		edge = max(edge, smoothstep(p.line.w, p.line.w * 1.6, bend) * step(abs(z - z0) / max(z0, 0.05), p.line.z * 4.0));
 	}
