@@ -20,39 +20,34 @@ In code the prologue is `prologue_director.gd` over `prologue_state.gd`, 19 phas
 until the prologue phase reads **prologue_complete** (`temporal_loop.gd` 1328, 1830), and
 `first_shift_director.gd` hands over at the same phase (runtime root `_on_prologue_phase_changed`).
 
-## 2. The demo's end, as the code stands
+## 2. The demo's end, as ruled
 
-**prologue_complete** is the natural and only clean cut: it is where the Bible ends the opening, it is a saved
-phase, and every later system already waits on it. A demo build therefore needs one gate at that phase and nothing
-inside the prologue changed.
+Lily ruled on 2026-11-30 (**demo_end_point_20261130**, **demo_end_card_20261130**, **demo_after_end_20261130**):
+the demo runs past **prologue_complete** through S01 and the first lead's slip, and ends at the first fare. The end
+card says the title and "End of the prologue" and nothing else until a store page exists. After the card the title
+offers a fresh BEGIN THE NIGHT, and CONTINUE never resumes past the end. Her end point is the one that needs the
+year's opening accepted for players first (section 5).
 
-What has to be closed or hidden after it, if the demo stops there:
+Built (this branch), all behind the export feature **demo**, so the full build takes none of these paths:
 
-| Surface | Today, after **prologue_complete** | Demo need |
+| Surface | Full build | Demo build |
 |---|---|---|
-| The year (S01, leads, key book, fares, evidence wall) | opens | closed |
-| CONTINUE on the title | resumes a post-prologue save into the year | must not resume past the end |
-| Building, Harukiya, city, shops | the whole V2 world stays live | closed with the year (the prologue itself only needs 4B and its views) |
-| Developer tools (F6/F7 notes, F8 inspection, overlays) | off unless the launcher sets `ORISON_DEV_NOTES` or `ORISON_DEVELOPER_OVERLAYS` | nothing; already off in a release export |
-| Network weather, microphone | opt-in, off by default | nothing |
+| S01 and the first lead's slip | as today | as today |
+| The first JUMP (the first fare) | travels to the lead | refused before any money, calendar or player time moves; the save is marked ended; the end card shows |
+| End card | none | `demo_end_card.gd`: the title and "End of the prologue", held 8 s (a click or key after 2 s returns sooner), then the title |
+| Title after the end | CONTINUE | BEGIN THE NIGHT only; it starts a new campaign and keeps the ended save as the usual archive |
+| CONTINUE of an ended save | n/a | refused by `RealityState.can_continue()` and by `GameBoot.begin_game` |
+| Developer tools, network weather, microphone | off unless the launcher or player turns them on | the same |
 
-Mechanism (proposal, not built): a second export preset, **Windows Demo**, with `custom_features="demo"`. At
-**prologue_complete**, when `OS.has_feature("demo")`, the prologue director hands to a demo end card instead of the
-year, and the title offers BEGIN THE NIGHT again rather than CONTINUE. No prologue content, dialogue or pacing
-changes; the full build is untouched. The world still loads whole, because the prologue runs inside the live V2
-building, so the demo's size and load time are the full game's (section 4).
+The export preset **Windows Demo** (`custom_features="demo"`, output `build/windows_demo`) is the only thing that
+turns it on; `tools/export_friends_build.ps1 -Preset "Windows Demo"` exports it. The world still loads whole,
+because the prologue runs inside the live V2 building, so the demo's size and load time are the full game's
+(section 4). `game/tests/DemoEndTest.tscn` proves the three rulings against the real loop, clock, economy, save,
+card and title.
 
-## 3. Decisions for Lily (filed as rulings)
+## 3. Rulings
 
-1. **Where the demo ends.** (a) At **prologue_complete**: the title and the stinger play, then a short end card and
-   back to the title (recommended: it is the Bible's own end of the opening and needs no new content beyond the
-   card). (b) After S01 and the first lead's slip, ending at the first fare, which shows the game's real loop but
-   needs the year's gating and the leads accepted for players first. (c) No end: the full build, as the teaser.
-2. **The end card's words.** Authored text, hers to approve (RUL-015: no generated text in the game). Recommended:
-   a plain card with the title and "End of the prologue", no store call to action until a page exists.
-3. **What the end card leads to.** Back to the title with a fresh BEGIN (recommended), or quit to the desktop.
-
-Nothing in section 2's mechanism is built until these are answered; each changes what the player meets.
+Answered as above. Nothing else in the demo's scope is open.
 
 ## 4. Measurements on a release export
 
@@ -62,8 +57,9 @@ to the title, title to control, and frame time at the prologue's stations, again
 
 ## 5. Known gaps before a public demo
 
-- The prologue is not yet accepted for players (direction proposal, phase table).
+- The prologue, S01 and the first lead are not yet accepted for players (direction proposal, phase table); her
+  end point needs them accepted first.
 - The provenance audit and AI disclosure (release plan session A) must land before any public page.
-- No licence for the original work exists; the packager requires an owner-supplied `LICENSE.txt`.
+- `LICENSE` landed on main with PR 693 after the measured commit; the local package in section 4 uses it.
 - The exported file names and the user-data folder keep the earlier name `PleaseRemainOnTheLine`, on purpose, so
   saves survive. The window title already reads Please Stay on the Line.
