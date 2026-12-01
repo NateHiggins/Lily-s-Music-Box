@@ -1,0 +1,65 @@
+{
+ "schema": "orison.loading-slip.v1",
+ "lines": [
+  {
+   "after": "start",
+   "text": "pacing out the halls"
+  },
+  {
+   "after": "layout_wayfinding_acoustics_ready",
+   "text": "hanging the doors"
+  },
+  {
+   "after": "domestic_doors_bathroom_and_fittings_ready",
+   "text": "sweeping the front steps"
+  },
+  {
+   "after": "exterior_begin",
+   "text": "unlocking the arcade and the bar"
+  },
+  {
+   "after": "street_arcade_bar_and_receiving_ready",
+   "text": "lighting the street"
+  },
+  {
+   "after": "exterior_complete",
+   "text": "winding the service set"
+  },
+  {
+   "after": "companion_setup_ready",
+   "text": "setting out the flats"
+  },
+  {
+   "after": "household_props_radios_and_bookshelves_ready",
+   "text": "checking the fuses and the hoses"
+  },
+  {
+   "after": "service_instruments_ready",
+   "text": "letting the tenants in"
+  },
+  {
+   "after": "resident_routes_and_shop_simulation_ready",
+   "text": "posting the house rules"
+  },
+  {
+   "after": "all_authorities_ready",
+   "text": "starting the lift"
+  },
+  {
+   "after": "lift_ventilation_drainage_and_fixed_lighting_ready",
+   "text": "polishing the brass"
+  },
+  {
+   "after": "owner_finishes_embedded_stock_and_uv_policy_ready",
+   "text": "listening to the pipes"
+  },
+  {
+   "after": "waking_organism_ready",
+   "text": "warming the boiler"
+  },
+  {
+   "after": "startup_complete",
+   "text": "drawing the curtains"
+  }
+ ]
+}
