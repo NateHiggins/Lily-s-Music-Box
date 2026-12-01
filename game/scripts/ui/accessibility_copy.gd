@@ -9,3 +9,6 @@ const SOUND_CAPTIONS_HELP := \
 const SLEEP_WARNING_LABEL := "ALWAYS USE GRADUAL SLEEP WARNING"
 const SLEEP_WARNING_HELP := \
 		"Shows the gradual warning before every sleep onset."
+const DREAM_ASSIST_LABEL := "DREAM ASSIST"
+const DREAM_ASSIST_HELP := \
+		"In dreams: the pursuer is slower, the floor gives you longer, and hazards warn you sooner."
