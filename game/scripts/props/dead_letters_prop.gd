@@ -30,7 +30,7 @@ func _build_visual() -> void:
 				Vector3(-0.004 * i, 0.020 + i * 0.014, 0.004 * i),
 				papers[i])
 		e.rotation.y = deg_to_rad(-4.0 + i * 3.5)
-	_rustle = make_emitter("tick", -18.0)
+	_rustle = make_emitter("paper_rustle", -18.0)
 
 
 func interact_prompt() -> String:

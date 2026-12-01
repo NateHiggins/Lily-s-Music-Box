@@ -76,7 +76,7 @@ func _build_visual() -> void:
 	_build_face()
 	_build_hands()
 	_build_collision()
-	_tick = make_emitter("tick", -31.0)
+	_tick = make_emitter("clock_tick", -31.0)
 	_tick.max_distance = 5.5
 	_inspect_tap = make_emitter("tick", -20.0)
 	_inspect_tap.max_distance = 3.2
