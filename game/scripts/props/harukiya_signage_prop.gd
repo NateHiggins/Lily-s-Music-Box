@@ -8,7 +8,7 @@ extends FunctionalProp
 ##     painted strokes (the canonical Akira sign is the kanji), romaji
 ##     subline for the trade; lit from OUTSIDE by two gooseneck
 ##     incandescent trough lights, the pre-neon shopfront convention
-##   - a red CHOCHIN paper lantern on a bracket arm — the izakaya's own
+##   - a painted CHOCHIN paper lantern on a bracket arm — the izakaya's own
 ##     "we are open" signal (the lantern is lit when the bar is, and
 ##     taken in when it closes for the day), red against the teal
 ##     stairwell per Otomo's own staircase composition
@@ -28,6 +28,13 @@ const TIMBER := Color(0.15, 0.115, 0.085)
 const PAINT := Color(0.85, 0.82, 0.72)
 const CREAM := Color(0.88, 0.84, 0.72)
 const LAMP_WARM := Color(1.0, 0.78, 0.52)
+const LANTERN_PAINTING := "res://assets/building/textures/T_ai_materials_harukiya_chochin_painting_albedo.png"
+const LANTERN_ROUGHNESS := 0.93
+## Light from the lamp inside, passed through the paper and its pigment.
+const LANTERN_BACKLIGHT := Color(1.9, 1.75, 1.62)
+## A faint warmth of the lit paper itself, under the transmitted light.
+const LANTERN_EMISSION := Color(1.0, 0.45, 0.18)
+const LANTERN_GLOW := 0.08
 
 ## Stroke tables per kanji, unit square, y up: [x0, y0, x1, y1].
 const KANJI := {
@@ -126,10 +133,7 @@ func _build_visual() -> void:
 	cap.height = 0.60
 	lantern.mesh = cap
 	lantern.position = Vector3(0, -0.53, 0)
-	_lantern_mat = _pmat(Color(0.72, 0.14, 0.08), 0.85)
-	_lantern_mat.emission_enabled = true
-	_lantern_mat.emission = Color(1.0, 0.30, 0.10)
-	_lantern_mat.emission_energy_multiplier = 1.7
+	_lantern_mat = _chochin_material()
 	lantern.material_override = _lantern_mat
 	_lantern_pivot.add_child(lantern)
 	make_cyl(0.09, 0.09, 0.05, Vector3(0, -0.86, 0),
@@ -173,6 +177,31 @@ func _build_visual() -> void:
 	add_child(bar_label)
 	_inspection_tap = make_emitter("creak", -23.0)
 	_inspection_tap.pitch_scale = 1.18
+
+
+## Washi over bamboo hoops with a painted scene (Lily's redesign, 2026-11-30).
+## The paper keeps its metric paper charts on UV1. The painting is a pigment
+## layer on the native envelope's second UV, one wrap around the lantern. At
+## night the lamp inside shines through the paper (backlight), so the ink and
+## the ribs stay darker than the paper they sit on.
+func _chochin_material() -> StandardMaterial3D:
+	var paper := MatLib.get_mat("paper").duplicate() as StandardMaterial3D
+	paper.resource_name = "M_harukiya_chochin"
+	paper.uv1_triplanar = false
+	paper.uv1_scale = Vector3.ONE / float(MatLib.SETS.paper[3])
+	paper.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	paper.albedo_color = Color.WHITE
+	paper.roughness = LANTERN_ROUGHNESS
+	paper.detail_enabled = true
+	paper.detail_albedo = load(LANTERN_PAINTING)
+	paper.detail_uv_layer = BaseMaterial3D.DETAIL_UV_2
+	paper.detail_blend_mode = BaseMaterial3D.BLEND_MODE_MIX
+	paper.backlight_enabled = true
+	paper.backlight = LANTERN_BACKLIGHT
+	paper.emission_enabled = true
+	paper.emission = LANTERN_EMISSION
+	paper.emission_energy_multiplier = LANTERN_GLOW
+	return paper
 
 
 ## The low arrow is the hand-height service/read point for the complete
@@ -240,7 +269,7 @@ func set_bar_state(bar_state: int) -> void:
 	_bar_state = clampi(bar_state, 0, 2)
 	var open := bar_state == 0
 	_lantern_pivot.visible = bar_state != 2
-	_lantern_mat.emission_energy_multiplier = 1.7 if open else 0.0
+	_lantern_mat.emission_energy_multiplier = LANTERN_GLOW if open else 0.0
 	_lantern_light.visible = open
 	for spot in _spots:
 		spot.visible = open

@@ -41,7 +41,7 @@ func validate_in_world(world: OrisonV2RuntimeRoot) -> Dictionary:
 	var lantern_material := bar._lantern_mat
 	for state in [0,1,2]:
 		bar.set_bar_state(state)
-		check(bar._lantern_mat==lantern_material and is_equal_approx(lantern_material.emission_energy_multiplier,1.7 if state==0 else 0.),"original lantern material responds to bar hours")
+		check(bar._lantern_mat==lantern_material and is_equal_approx(lantern_material.emission_energy_multiplier,HarukiyaSignageProp.LANTERN_GLOW if state==0 else 0.),"original lantern material responds to bar hours")
 		check(bar._lantern_pivot.visible==(state!=2),"closed bar takes in the entire native lantern")
 		check(bar._spots.all(func(n):return n.visible==(state==0)),"original board lamps follow original hours")
 		check(bar.service_wire_card()==bar.interact(world.player),"original frontage observation remains authoritative")

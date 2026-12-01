@@ -43,6 +43,7 @@ var _last_gaze := Vector2.ZERO
 var _lean: Dictionary = {}
 var _expression := "neutral"
 var _intensity := 0.0
+var _steady_by_expression: Dictionary = {}
 var _breath_by_expression := {}
 var _shown: Dictionary = {}
 var _values: Dictionary = {}
@@ -72,6 +73,11 @@ func bind(model: Node, seed_text: String) -> bool:
 	# The file keeps rows; the controller works from tables.
 	for row: Dictionary in document.expressions:
 		_breath_by_expression[str(row.name)] = float(row.get("breath_arousal", 0.0))
+		# Shapes a row holds at its written strength however large the performance (ruling npc_face_sadness_lids_20261130).
+		var steady: Dictionary = {}
+		for shape: Variant in row.get("steady", []):
+			steady[str(shape)] = true
+		_steady_by_expression[str(row.name)] = steady
 	_data["expressions"] = _table(document.get("expressions", []), "name")
 	_data["mouth_shapes"] = _table(document.get("mouth_shapes", []), "letter")
 	_random.seed = hash(seed_text)
@@ -308,13 +314,15 @@ func step(delta: float) -> void:
 
 	# 1. Expression, eased so a feeling arrives and leaves.
 	var wanted: Dictionary = (_data.expressions as Dictionary).get(_expression, {})
+	var steady: Dictionary = _steady_by_expression.get(_expression, {})
 	var names: Dictionary = {}
 	for shape: String in wanted:
 		names[shape] = true
 	for shape: String in _shown:
 		names[shape] = true
 	for shape: String in names:
-		var goal := float(wanted.get(shape, 0.0)) * _intensity * float(_lean.get(shape, 1.0))
+		var scale := minf(_intensity, 1.0) if steady.has(shape) else _intensity
+		var goal := float(wanted.get(shape, 0.0)) * scale * float(_lean.get(shape, 1.0))
 		var now := _toward(float(_shown.get(shape, 0.0)), goal, delta, 0.32)
 		if now < 0.002 and goal <= 0.0:
 			_shown.erase(shape)
