@@ -306,25 +306,7 @@ func _button(parent: Control, copy: String, callback: Callable) -> Button:
 	button.add_theme_color_override("font_color", INK)
 	button.add_theme_color_override("font_hover_color", Color(0.95, 0.78, 0.43))
 	button.pressed.connect(callback)
-	# The pinned engine has no pad default for ui_accept. As in the pause
-	# sheet, the controller's interact button presses the focused control only.
-	button.shortcut = _pad_confirm()
-	button.shortcut_context = button
-	button.shortcut_in_tooltip = false
+	# The controller's A presses the focused button through ui_accept, which
+	# GameBoot gives a pad event; a shortcut on top would press it twice.
 	parent.add_child(button)
 	return button
-
-
-var _confirm: Shortcut
-
-
-func _pad_confirm() -> Shortcut:
-	if _confirm == null:
-		_confirm = Shortcut.new()
-		var events: Array[InputEvent] = []
-		if InputMap.has_action(&"interact"):
-			for event in InputMap.action_get_events(&"interact"):
-				if event is InputEventJoypadButton:
-					events.append(event)
-		_confirm.events = events
-	return _confirm

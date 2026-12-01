@@ -602,6 +602,22 @@ func set_budget(scale: float, with_bounce: bool, with_shadow: bool) -> void:
 		bounce.visible = with_bounce and scale > 0.001
 
 
+## A failed photocell or ballast over its 19 s cycle: mostly dead, then an
+## ugly sputter followed by a brief period of normal sodium light. Under REDUCE
+## FLASHING (`quiet`) the sputter is one slow swell up from dark.
+static func exterior_fault_value(cycle: float, quiet: bool) -> float:
+	var fault_value := 0.0
+	if cycle > 12.8 and cycle < 14.4:
+		var contact := sin(cycle * 47.0) * sin(cycle * 19.0)
+		var chatter := 1.0 if contact >= 0.30 else 0.0
+		fault_value = chatter * 0.72
+		if quiet:
+			fault_value = 0.72 * sin((cycle - 12.8) / 1.6 * PI * 0.5)
+	elif cycle >= 14.4 and cycle < 17.8:
+		fault_value = 0.94 + sin(cycle * 8.0) * 0.035
+	return fault_value
+
+
 func set_intermittent_exterior_fault(enabled: bool) -> void:
 	_intermittent_exterior_fault = enabled
 	_wake()
@@ -659,15 +675,8 @@ func _process(delta: float) -> void:
 	if _intermittent_exterior_fault:
 		# A failed photocell/ballast: mostly dead, then an ugly sputter
 		# followed by a brief period of normal sodium light.
-		var cycle := fmod(t + _flicker_phase, 19.0)
-		var fault_value := 0.0
-		if cycle > 12.8 and cycle < 14.4:
-			var contact := sin(cycle * 47.0) * sin(cycle * 19.0)
-			var chatter := 1.0 if contact >= 0.30 else 0.0
-			fault_value = chatter * 0.72
-		elif cycle >= 14.4 and cycle < 17.8:
-			fault_value = 0.94 + sin(cycle * 8.0) * 0.035
-		_flicker_value = fault_value
+		_flicker_value = exterior_fault_value(fmod(t + _flicker_phase, 19.0),
+				bool(GameBoot.settings.get("reduce_flashing", false)))
 	var want := _base_energy * _target_scale * (1.0 + _surge) \
 			* _flicker_value * _state_gain
 	light.light_energy = lerpf(light.light_energy, want, delta * 6.0)

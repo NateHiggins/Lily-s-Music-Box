@@ -20,6 +20,8 @@ var captions: CheckBox
 var onset_warning: CheckBox
 var reduce_roll: CheckBox
 var reduce_flashing: CheckBox
+var mouse_invert_y: CheckBox
+var run_toggle: CheckBox
 var cel_shading: CheckBox
 var comic_world: CheckBox
 var look_sensitivity: HSlider
@@ -234,16 +236,19 @@ func _build() -> void:
 	box.add_child(onset_warning)
 	reduce_roll = CheckBox.new()
 	reduce_roll.name = "ReduceCameraRoll"
-	reduce_roll.text = "REDUCE CAMERA ROLL"
-	reduce_roll.tooltip_text = \
-			"Keeps traffic impacts and altered gravity physical without rolling the view."
+	reduce_roll.text = AccessibilityCopyText.REDUCE_ROLL_LABEL
+	reduce_roll.tooltip_text = AccessibilityCopyText.REDUCE_ROLL_HELP
 	box.add_child(reduce_roll)
 	reduce_flashing = CheckBox.new()
 	reduce_flashing.name = "ReduceFlashing"
-	reduce_flashing.text = "SUPPRESS LIGHTNING FLASHES"
-	reduce_flashing.tooltip_text = \
-			"Weather remains truthful, but lightning no longer flashes the sky or street."
+	reduce_flashing.text = AccessibilityCopyText.REDUCE_FLASHING_LABEL
+	reduce_flashing.tooltip_text = AccessibilityCopyText.REDUCE_FLASHING_HELP
 	box.add_child(reduce_flashing)
+	run_toggle = CheckBox.new()
+	run_toggle.name = "RunToggle"
+	run_toggle.text = AccessibilityCopyText.RUN_TOGGLE_LABEL
+	run_toggle.tooltip_text = AccessibilityCopyText.RUN_TOGGLE_HELP
+	box.add_child(run_toggle)
 	box.add_child(_label("LOOK SENSITIVITY", 11, Color("9c998e")))
 	look_sensitivity = HSlider.new()
 	look_sensitivity.name = "LookSensitivity"
@@ -251,6 +256,10 @@ func _build() -> void:
 	look_sensitivity.max_value = 2.0
 	look_sensitivity.step = 0.05
 	box.add_child(look_sensitivity)
+	mouse_invert_y = CheckBox.new()
+	mouse_invert_y.name = "MouseInvertY"
+	mouse_invert_y.text = AccessibilityCopyText.MOUSE_INVERT_LABEL
+	box.add_child(mouse_invert_y)
 	box.add_child(_label("CONTROLLER LOOK SENSITIVITY", 11, Color("9c998e")))
 	controller_look_sensitivity = HSlider.new()
 	controller_look_sensitivity.name = "ControllerLookSensitivity"
@@ -305,19 +314,9 @@ func _build() -> void:
 	resume.text = "RETURN WITHOUT SAVING"
 	resume.pressed.connect(func(): close(false))
 	actions.add_child(resume)
-	# The pinned engine has no pad default for ui_accept. Scope confirmation
-	# to the focused pause control without changing the world's action map.
-	var confirm_events: Array[InputEvent] = []
-	for event in InputMap.action_get_events(&"interact"):
-		if event is InputEventJoypadButton:
-			confirm_events.append(event)
-	var controller_confirm := Shortcut.new()
-	controller_confirm.events = confirm_events
-	for button: BaseButton in [cel_shading, comic_world, captions, onset_warning, reduce_roll, reduce_flashing,
-			controller_invert_y, _case_button, controls_button, apply_button, resume]:
-		button.shortcut = controller_confirm
-		button.shortcut_context = button
-		button.shortcut_in_tooltip = false
+	# The controller's A confirms the focused control through ui_accept, which
+	# GameBoot gives a pad event (ENGINE_UI_EXTRAS). A per-button shortcut on
+	# top of it would press every focused control twice.
 	if GameBoot.launch_mode != GameBoot.LaunchMode.DEBUG:
 		_connect_focus_cycle(box, resume)
 
@@ -357,6 +356,8 @@ func _load_controls() -> void:
 	reduce_flashing.button_pressed = bool(GameBoot.settings.get(
 			"reduce_flashing", false))
 	look_sensitivity.value = float(GameBoot.settings.get("look_sensitivity", 1.0))
+	mouse_invert_y.button_pressed = bool(GameBoot.settings.get("mouse_invert_y", false))
+	run_toggle.button_pressed = bool(GameBoot.settings.get("run_toggle", false))
 	controller_look_sensitivity.value = float(GameBoot.settings.get(
 			"controller_look_sensitivity", 1.0))
 	controller_invert_y.button_pressed = bool(GameBoot.settings.get(
@@ -389,6 +390,8 @@ func _store_controls() -> void:
 	GameBoot.settings.reduce_camera_roll = reduce_roll.button_pressed
 	GameBoot.settings.reduce_flashing = reduce_flashing.button_pressed
 	GameBoot.settings.look_sensitivity = look_sensitivity.value
+	GameBoot.settings.mouse_invert_y = mouse_invert_y.button_pressed
+	GameBoot.settings.run_toggle = run_toggle.button_pressed
 	GameBoot.settings.controller_look_sensitivity = \
 			controller_look_sensitivity.value
 	GameBoot.settings.controller_invert_y = controller_invert_y.button_pressed

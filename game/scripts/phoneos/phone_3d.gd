@@ -721,6 +721,7 @@ render_mode unshaded, cull_back, depth_draw_opaque;
 uniform sampler2D screen_tex : filter_nearest;
 uniform float warm = 1.0;      // 0 at power-on, 1 once the panel is up
 uniform float glitch = 0.0;    // 0..1, punched by the OS on transitions
+uniform float quiet = 0.0;     // 1 under REDUCE FLASHING: no fast tear or flicker
 uniform float t = 0.0;
 
 void fragment() {
@@ -734,7 +735,8 @@ void fragment() {
 	// Horizontal tear. A band of the screen slips sideways for a few
 	// frames when the OS punches `glitch`.
 	float band = step(0.5, fract(uv.y * 9.0 + t * 3.0));
-	uv.x += band * glitch * 0.035 * sin(t * 60.0);
+	// Under REDUCE FLASHING the slip is one slow lean instead of a judder.
+	uv.x += band * glitch * 0.035 * mix(sin(t * 60.0), sin(t * 2.0), quiet);
 
 	if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) {
 		ALBEDO = vec3(0.0);
@@ -771,7 +773,7 @@ void fragment() {
 
 		// Vignette, mains flicker, and the power-on ramp.
 		col *= 1.0 - length(c) * 0.55;
-		col *= 0.97 + 0.03 * sin(t * 47.0);
+		col *= 0.97 + 0.03 * mix(sin(t * 47.0), 1.0, quiet);
 		col *= warm;
 
 		ALBEDO = col;
@@ -807,6 +809,8 @@ func _process(delta: float) -> void:
 		screen_material.set_shader_parameter("t", _t)
 		screen_material.set_shader_parameter("warm", _warm)
 		screen_material.set_shader_parameter("glitch", _glitch)
+		screen_material.set_shader_parameter("quiet",
+				1.0 if bool(GameBoot.settings.get("reduce_flashing", false)) else 0.0)
 	var in_cam: bool = os_sim.screen == PhoneOS.Screen.APP 			and os_sim.app_id == "cam" and not os_sim.gallery_open
 	cam.set_active(in_cam)
 	if in_cam:

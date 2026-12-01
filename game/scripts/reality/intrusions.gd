@@ -320,9 +320,16 @@ func _light_flicker(pattern: String) -> bool:
 		var tween: Tween = fixture.create_tween()
 		match pattern:
 			"stutter":
-				for i in 5:
-					tween.tween_property(source, "light_energy", 0.02, 0.04)
-					tween.tween_property(source, "light_energy", base, 0.09)
+				if bool(GameBoot.settings.get("reduce_flashing", false)):
+					# REDUCE FLASHING (Lily, access_flicker_beats_20261201): the
+					# stutter is one slow dip toward dark and back, as the
+					# prologue's veils fade instead of flashing.
+					tween.tween_property(source, "light_energy", base * 0.08, 0.6)
+					tween.tween_property(source, "light_energy", base, 0.8)
+				else:
+					for i in 5:
+						tween.tween_property(source, "light_energy", 0.02, 0.04)
+						tween.tween_property(source, "light_energy", base, 0.09)
 			"beat":
 				# Juno's: the room flickers ON the motif, in time, like a
 				# room that has been sampled.

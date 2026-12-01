@@ -317,14 +317,24 @@ func _process(delta: float) -> void:
 	# supply pressure and a faint quick waver, a few percent either way.
 	var t := Time.get_ticks_msec() * 0.001
 	var phase := float(get_instance_id() % 97) * 0.13
-	var breath := 0.03 * sin(t * 0.9 + phase) + 0.015 * sin(t * 6.7 + phase * 1.7)
-	if mantle_state != "intact":
-		# A naked flame licks and gutters: hard, quick and uneven.
-		breath = 0.2 * sin(t * 9.3 + phase) + 0.12 * sin(t * 23.1 + phase * 2.3) + 0.08 * sin(t * 41.0)
+	var breath := flame_breath(t, phase, mantle_state != "intact",
+			bool(GameBoot.settings.get("reduce_flashing", false)))
 	if _flare > 0.0:
 		_flare = maxf(_flare - delta / FLARE_SECONDS, 0.0)
 		_apply()
 	light.light_energy = _base_energy * brightness() * (1.0 + breath)
+
+
+## The light's waver around its level. A naked flame licks and gutters: hard,
+## quick and uneven. Under REDUCE FLASHING (`quiet`) the guttering becomes one
+## slow sag and recovery; the intact mantle's breathing is already slow.
+static func flame_breath(t: float, phase: float, naked: bool, quiet: bool) -> float:
+	var breath := 0.03 * sin(t * 0.9 + phase) + 0.015 * sin(t * 6.7 + phase * 1.7)
+	if naked:
+		breath = 0.2 * sin(t * 9.3 + phase) + 0.12 * sin(t * 23.1 + phase * 2.3) + 0.08 * sin(t * 41.0)
+		if quiet:
+			breath = 0.2 * sin(t * 0.8 + phase)
+	return breath
 
 
 func _apply() -> void:
