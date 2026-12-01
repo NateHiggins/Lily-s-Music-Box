@@ -239,6 +239,24 @@ ordinary.
 Recommendation: option 1, done before gate 2, with the precrop table and the phone plates checked in the same
 pass.
 
+### 3.5 Resolution (2026-11-30)
+
+Lily ruled **release_watermark_sources_20261130**: re-derive. Done on branch
+**claude/rederive-scrubbed-materials-20261130** (order **wc60b82370a4c**):
+- The 15 source plates were regenerated on the local SDXL generator (`art/tools/imagegen.py`), which stamps no
+  mark. Each plate was colour-matched to the source it replaces, re-ingested and restaged, and every pin was
+  rebound. The record of model, prompt, seed and colour match per source is
+  `art/textures/ai_sources/REDERIVE_20261130.json`.
+- The shipped **bakelite** key never descended from a scrubbed plate: it maps to the procedural set built by
+  `build_bakelite.py`. Only **bakelite_b** did, and it is re-derived. So the shipped count is 14 sets plus
+  bakelite_b.
+- The four precrop entries that existed only to cut the mark off these plates are removed. The remaining precrop
+  entries apply to sources that no longer ship.
+- The 22 phone plates in `game/assets/ui/phone` are all Gemini images cropped at 82 % to lose the sparkle, so
+  the ruling covers them too. They are re-derived in a separate pull request: 20 on the local generator, and
+  `lcd_matrix` and `amiga_stripe` drawn procedurally.
+- The other scrubbed sources stay in `art/textures/ai_sources` as history. Nothing in the game reads them.
+
 ## 4. Draft disclosures
 
 ### 4.1 Steam: AI-generated content disclosure (pre-generated)

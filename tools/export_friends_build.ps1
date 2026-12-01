@@ -124,13 +124,32 @@ $runs = @(
         runner = "long"
         timeout = $ExportTimeoutSeconds
         log = $log
+        # The shader baker needs a rendering device; a headless export skips it.
+        windowed = $true
         extra_args = @("--export-release", $Preset, $relativeExe)
         environment = @{ ORISON_ARCADE_BAKE_DIR = $bakeDir; APPDATA = $buildProfile }
     }
 )
 ConvertTo-Json -InputObject $runs -Depth 6 | Set-Content -LiteralPath $batchFile -Encoding utf8
-& $lane batch -BatchFile $batchFile -WaitMinutes $WaitMinutes
-$engineExit = $LASTEXITCODE
+# A windowed editor re-saves project.godot on every export (dropping its
+# comments and any setting equal to its default), which would change a
+# hash-bound arcade bake input mid-export. Its refused save is expected.
+# Hold it read-only for the run and prove it unchanged afterwards.
+$projectFile = Get-Item -LiteralPath (Join-Path $project "project.godot")
+$projectHash = (Get-FileHash -Algorithm SHA256 -LiteralPath $projectFile.FullName).Hash
+$projectFile.IsReadOnly = $true
+try {
+    & $lane batch -BatchFile $batchFile -WaitMinutes $WaitMinutes
+    $engineExit = $LASTEXITCODE
+} finally {
+    $projectFile.IsReadOnly = $false
+    # The refused save logs "Safe save failed" and leaves project.godot<pid>.tmp.
+    Get-ChildItem -LiteralPath $project -Filter "project.godot*.tmp" -File |
+        Remove-Item -Force
+}
+if ((Get-FileHash -Algorithm SHA256 -LiteralPath $projectFile.FullName).Hash -ne $projectHash) {
+    throw "The export changed game/project.godot; restore it and export again."
+}
 $filtered = @()
 if (Test-Path -LiteralPath $log) {
     $filtered += Get-Content -LiteralPath $log |

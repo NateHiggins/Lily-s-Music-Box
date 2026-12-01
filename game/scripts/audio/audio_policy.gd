@@ -60,6 +60,11 @@ var _listener: Node3D
 var _caption_layer: CanvasLayer
 
 
+## The caption layer the game speaks through (cues and sung lyrics).
+func caption_layer() -> CanvasLayer:
+	return _caption_layer
+
+
 func _ready() -> void:
 	name = "AudioPolicy"
 	if not setup():
@@ -69,6 +74,9 @@ func _ready() -> void:
 	_caption_layer.name = "AudioCaptionLayer"
 	add_child(_caption_layer)
 	_caption_layer.call("listen_to", self)
+	var radio_lyrics := preload("res://scripts/audio/radio_song_captions.gd").new()
+	radio_lyrics.name = "RadioSongCaptions"
+	add_child(radio_lyrics)
 	# Nothing in the game uses audio reverb areas, so no 3D voice looks for one.
 	get_tree().node_added.connect(_no_reverb_area_query)
 

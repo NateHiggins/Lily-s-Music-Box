@@ -1,0 +1,224 @@
+{
+ "schema_version": 1,
+ "song": "pull_up_a_chair",
+ "stream": "res://assets/audio/music/title/pull_up_a_chair.ogg",
+ "lyrics_source": "art/audio/Pull_Up_A_Chair.lyrics.txt (supplied by Lily from her original prompt, 2026-12-01)",
+ "timing_source": "game/data/orison_v2/harukiya_show_score.json voices.adela_voss mouth rows: phrases at gaps of 0.8 s, lines at breaths of 0.3 s; built by tools/build_song_captions.py",
+ "duration": 182.13733333333334,
+ "cues": [
+  {
+   "phrase": 1,
+   "fit": "line",
+   "start": 18.525,
+   "sung_end": 21.605,
+   "text": [
+    "They say a thing that rarely shows"
+   ],
+   "end": 22.205
+  },
+  {
+   "phrase": 2,
+   "fit": "line",
+   "start": 22.656,
+   "sung_end": 26.23,
+   "text": [
+    "comes round when nobody's about."
+   ],
+   "end": 26.83
+  },
+  {
+   "phrase": 3,
+   "fit": "line",
+   "start": 27.525,
+   "sung_end": 30.94,
+   "text": [
+    "Well, I've been watching, heaven knows,"
+   ],
+   "end": 31.54
+  },
+  {
+   "phrase": 3,
+   "fit": "line",
+   "start": 31.545,
+   "sung_end": 35.65,
+   "text": [
+    "and here is what I found out:"
+   ],
+   "end": 36.25
+  },
+  {
+   "phrase": 4,
+   "fit": "phrase block",
+   "breaths": 3,
+   "start": 36.8,
+   "sung_end": 56.82,
+   "text": [
+    "Once in a blue moon",
+    "the pianist finds the proper key;",
+    "once in a blue moon",
+    "the fellow at the bar buys one for me."
+   ],
+   "end": 57.42
+  },
+  {
+   "phrase": 5,
+   "fit": "line",
+   "start": 58.24,
+   "sung_end": 67.02,
+   "text": [
+    "Once in a blue moon"
+   ],
+   "end": 67.62
+  },
+  {
+   "phrase": 5,
+   "fit": "line",
+   "start": 67.76,
+   "sung_end": 71.88,
+   "text": [
+    "the rent is paid, the lamp burns right;"
+   ],
+   "end": 72.475
+  },
+  {
+   "phrase": 5,
+   "fit": "line",
+   "start": 72.475,
+   "sung_end": 74.58,
+   "text": [
+    "once in a blue moon"
+   ],
+   "end": 74.917
+  },
+  {
+   "phrase": 5,
+   "fit": "line",
+   "start": 74.917,
+   "sung_end": 78.55,
+   "text": [
+    "it's Saturday, and you're here tonight."
+   ],
+   "end": 79.15
+  },
+  {
+   "phrase": 6,
+   "fit": "line",
+   "start": 80.483,
+   "sung_end": 86.54,
+   "text": [
+    "Nobody plans it, nobody can,"
+   ],
+   "end": 86.96
+  },
+  {
+   "phrase": 6,
+   "fit": "line",
+   "start": 86.96,
+   "sung_end": 89.85,
+   "text": [
+    "it isn't written down;"
+   ],
+   "end": 90.29
+  },
+  {
+   "phrase": 6,
+   "fit": "line",
+   "start": 90.29,
+   "sung_end": 93.9,
+   "text": [
+    "it comes the way the trolley comes,"
+   ],
+   "end": 94.5
+  },
+  {
+   "phrase": 6,
+   "fit": "line",
+   "start": 94.592,
+   "sung_end": 101.04,
+   "text": [
+    "the long way round through town."
+   ],
+   "end": 101.64
+  },
+  {
+   "phrase": 7,
+   "fit": "line",
+   "start": 101.84,
+   "sung_end": 106.63,
+   "text": [
+    "Once in a blue moon"
+   ],
+   "end": 107.23
+  },
+  {
+   "phrase": 8,
+   "fit": "line",
+   "start": 107.944,
+   "sung_end": 111.67,
+   "text": [
+    "you look across and someone's there;"
+   ],
+   "end": 112.27
+  },
+  {
+   "phrase": 9,
+   "fit": "line",
+   "start": 113.468,
+   "sung_end": 116.2,
+   "text": [
+    "and when it's a blue moon,"
+   ],
+   "end": 116.55
+  },
+  {
+   "phrase": 9,
+   "fit": "line",
+   "start": 116.55,
+   "sung_end": 121.45,
+   "text": [
+    "pull up a chair."
+   ],
+   "end": 122.05
+  },
+  {
+   "phrase": 10,
+   "fit": "line",
+   "start": 150.4,
+   "sung_end": 153.27,
+   "text": [
+    "Once in a blue moon"
+   ],
+   "end": 153.87
+  },
+  {
+   "phrase": 11,
+   "fit": "line",
+   "start": 154.177,
+   "sung_end": 158.44,
+   "text": [
+    "you look across and someone's there;"
+   ],
+   "end": 159.04
+  },
+  {
+   "phrase": 12,
+   "fit": "line",
+   "start": 160.584,
+   "sung_end": 164.06,
+   "text": [
+    "and when it's a blue moon,"
+   ],
+   "end": 164.66
+  },
+  {
+   "phrase": 13,
+   "fit": "line",
+   "start": 164.867,
+   "sung_end": 170.63,
+   "text": [
+    "pull up a chair."
+   ],
+   "end": 171.23
+  }
+ ]
+}

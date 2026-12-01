@@ -172,7 +172,7 @@ func _build_visual() -> void:
 	_click = make_emitter("tick", -19.0)
 	_creak = make_emitter("creak", -30.0)
 	if monitor_top:
-		_hum = make_emitter("hum_loop", -24.0, true)
+		_hum = make_emitter("fridge_hum_loop", -24.0, true)
 		_running = true
 	else:
 		_drip = make_emitter("water_droplets", -33.0)

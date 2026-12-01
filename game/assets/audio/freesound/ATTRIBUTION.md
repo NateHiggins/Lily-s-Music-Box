@@ -46,6 +46,41 @@ license is incompatible with a potentially commercial release.
 The street traffic cuts in `processed/traffic/` are made by
 `art/tools/build_street_warning_audio.py`.
 
+- `104370__rutgermuller__metal-radiator-tapped.mp3` — “Metal Radiator
+  Tapped.aif” by RutgerMuller, https://freesound.org/s/104370/ — CC0 1.0. HQ
+  preview; object sound `radiator_knock`.
+- `125297__alienistcog__hospital-door-latch.mp3` — “hospital-door-latch.aif”
+  by alienistcog, https://freesound.org/s/125297/ — CC0 1.0. HQ preview;
+  object sound `latch_click`.
+- `164557__deleted_user_2104797__toaster-pop-1.mp3` — “Toaster pop 1.wav”
+  by a deleted Freesound user (2104797), https://freesound.org/s/164557/ —
+  CC0 1.0. HQ preview; object sound `toaster_pop`.
+- `181774__keweldog__rustling-paper.mp3` — “rustling paper.wav” by keweldog,
+  https://freesound.org/s/181774/ — CC0 1.0. HQ preview; object sound
+  `paper_rustle`.
+- `353797__ironlink15__humming-sound-effect-from-fridge.mp3` — “Humming sound
+  effect | from fridge” by Ironlink15, https://freesound.org/s/353797/ —
+  CC0 1.0. HQ preview; object sound `fridge_hum_loop`.
+- `395125__jsbarrett__desk-lamp-switch.mp3` — “Desk lamp switch” by
+  jsbarrett, https://freesound.org/s/395125/ — CC0 1.0. HQ preview; object
+  sound `switch_click`.
+- `443957__anational__keys-ring-catch.mp3` — “keys-ring-catch.wav” by
+  anational, https://freesound.org/s/443957/ — CC0 1.0. HQ preview; object
+  sound `key_clink`.
+- `630007__trexlasso__sliding-on-glass.mp3` — “SLIDING ON GLASS.wav” by
+  trexlasso, https://freesound.org/s/630007/ — CC0 1.0. HQ preview; object
+  sound `glass_slide`.
+- `648959__ienba__heavy-book.mp3` — “Heavy Book” by IENBA,
+  https://freesound.org/s/648959/ — CC0 1.0. HQ preview; object sound
+  `book_tap`.
+- `657255__tom_kaszuba__old-clock-pendulum.mp3` — “Old Clock Pendulum” by
+  Tom_Kaszuba, https://freesound.org/s/657255/ — CC0 1.0. HQ preview; object
+  sound `clock_tick`.
+
+The object cuts in `processed/objects/` are made by
+`art/tools/build_object_audio.py`. Each is loudness-matched to the
+placeholder key it replaced, so the volume each prop already sets is kept.
+
 ## Creative Commons Attribution 4.0
 
 - `167464__ultradust__quiet-city-ambiance-2.wav` — “Quiet City Ambiance 2”
