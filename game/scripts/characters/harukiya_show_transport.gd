@@ -14,6 +14,8 @@ var _frame := 0
 var _fps := 0
 var _latency := 0.0
 var _seconds := 0.0
+## Lyric captions for the song, heard within the stage speaker's reach (the show and the finale alike).
+var _captions := SongCaptions.new("pull_up_a_chair")
 
 
 func _ready() -> void:
@@ -62,6 +64,7 @@ func stop() -> void:
 	_running = false
 	set_process(false)
 	_player.stop()
+	_captions.update(0.0, false)
 	ended.emit()
 
 
@@ -84,3 +87,9 @@ func _process(_delta: float) -> void:
 		_seconds = Timing.audible_seconds(_seconds, _player.get_playback_position(),
 				AudioServer.get_time_since_last_mix(), _latency, score.duration)
 		played_at.emit(_seconds)
+		_captions.update(_seconds, _heard())
+
+
+func _heard() -> bool:
+	var camera := get_viewport().get_camera_3d() if get_viewport() != null else null
+	return camera != null and camera.global_position.distance_to(_player.global_position) <= _player.max_distance
