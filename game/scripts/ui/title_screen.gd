@@ -651,6 +651,14 @@ func _add_button(parent: Control, copy: String, callback: Callable,
 
 
 func _refresh_save_actions() -> void:
+	if RealityState.demo_ended():
+		# After the demo's end only a fresh night is offered (demo_after_end_20261130).
+		_primary_button.visible = true
+		_primary_button.text = "BEGIN THE NIGHT"
+		_new_campaign_button.visible = false
+		_first_menu_button = _primary_button
+		_save_notice.hide()
+		return
 	var status := RealityState.load_status()
 	var resumable := RealityState.can_continue()
 	var missing := str(status.get("status", "protected")) == "missing" \
@@ -685,6 +693,10 @@ func _exit_tree() -> void:
 
 func _primary_game() -> void:
 	if _leaving or _replacement_layer.visible:
+		return
+	if RealityState.demo_ended():
+		# A fresh night; the ended save is kept as the usual archive.
+		_leave(func(): return GameBoot.begin_game(GameBoot.LaunchMode.CINEMATIC, true, true))
 		return
 	if RealityState.can_continue():
 		_leave(func(): return GameBoot.begin_game(GameBoot.LaunchMode.CINEMATIC, false))

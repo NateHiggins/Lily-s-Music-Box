@@ -115,14 +115,14 @@ func start(owner:Node,cover_scene:PackedScene) -> bool:
 	_light.global_position=_bed.to_global(Vector3(.9,2.0,.1));_light.look_at(center)
 	start_costs.camera_and_light_ms=(Time.get_ticks_usec()-mark)/1000.0;mark=Time.get_ticks_usec()
 	_storm=AudioStreamPlayer.new();_storm.stream=preload("res://assets/audio/freesound/processed/beds/ambient_roof_storm_city.ogg")
-	_storm.volume_db=-28;add_child(_storm);_storm.play()
+	_storm.bus="Weather";_storm.volume_db=-28;add_child(_storm);_storm.play()
 	_thunder=AudioStreamPlayer.new();_thunder.stream=preload("res://scripts/building/deterministic_lightning_manager.gd")._thunder(19281110)
-	_thunder.volume_db=-21;add_child(_thunder)
+	_thunder.bus="Weather";_thunder.volume_db=-21;add_child(_thunder)
 	_breath=AudioStreamPlayer3D.new();_breath.stream=preload("res://assets/audio/freesound/processed/mechanical/distant_breath.ogg")
-	_breath.volume_db=-35;_breath.max_distance=4;add_child(_breath);_breath.global_position=center
+	_breath.bus="World";_breath.volume_db=-35;_breath.max_distance=4;add_child(_breath);_breath.global_position=center
 	_breath.play()
 	_rustle=AudioStreamPlayer3D.new();_rustle.stream=preload("res://scripts/game/prologue_tardi_stinger.gd")._rustle()
-	_rustle.volume_db=-26;_rustle.max_distance=4;add_child(_rustle);_rustle.global_position=center
+	_rustle.bus="World";_rustle.volume_db=-26;_rustle.max_distance=4;add_child(_rustle);_rustle.global_position=center
 	start_costs.audio_ms=(Time.get_ticks_usec()-mark)/1000.0;mark=Time.get_ticks_usec()
 	active=true;_awake=owner.state.phase=="awakening"
 	# A restored awakening resumes sitting up, after the skyline.

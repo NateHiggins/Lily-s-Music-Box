@@ -40,6 +40,7 @@ func _measure(station: Dictionary) -> Dictionary:
 		var expected := mask if label == "separate_light_bits" else 0
 		binding.set("depth_exclusion_mask", expected)
 		var before_passes: int = effect.get("passes")
+		var before_drawn: int = depth.get("drawn")
 		var sample := await _sample()
 		sample.arm = label
 		sample.excluded = int(depth.get("excluded_light_layers"))
@@ -47,7 +48,10 @@ func _measure(station: Dictionary) -> Dictionary:
 		sample.depth_passes = int(effect.get("passes")) - before_passes
 		if label == "stock":
 			stock_cull_mask = camera.cull_mask
-		if viewport.render_target_update_mode != SubViewport.UPDATE_ALWAYS or sample.excluded != expected \
+		# The view is drawn on demand (carried_lamp_idle_20261130): only on frames
+		# whose field takes a fresh injection, every second one while the lamp moves.
+		if int(depth.get("drawn")) <= before_drawn or viewport.render_target_update_mode == SubViewport.UPDATE_ALWAYS \
+				or sample.excluded != expected \
 				or camera.cull_mask != (stock_cull_mask & ~expected) or sample.depth_passes < 5:
 			failures.append("Live depth or the installed camera mask did not hold through %s" % label)
 		if player.global_position.distance_to(placed.position) > 0.05 or absf(angle_difference(player.rotation.y, YAW)) > 0.002:

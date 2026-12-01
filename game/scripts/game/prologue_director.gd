@@ -744,6 +744,7 @@ func _tap_mirror(offset:=0.0,age:=-1.0) -> void:
 		_knock=AudioStreamPlayer3D.new();_knock.name="InsideMirrorTap"
 		_knock.stream=preload("res://assets/audio/freesound/processed/mechanical/pipe_knock.ogg")
 		_knock.volume_db=-25;_knock.max_distance=6;_knock.unit_size=.5;add_child(_knock)
+		_knock.bus="World"
 	_knock.global_position=mirror.mirror_center()-mirror.mirror_normal()*.03
 	_knock.play()
 

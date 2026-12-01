@@ -1,15 +1,22 @@
 extends "res://tests/carried_case_route_test.gd"
 ## Lily's strips on the Harukiya's bar in the production V2 root with real input:
 ## a click grabs the top strip, mouse motion draws it toward the customer, and drawn
-## far enough it is bought for a penny into the comics pocket. Before a strip's day
-## the pile has none; while the bar is shut, or the cash is short, nothing changes;
+## far enough it is bought for a penny into the comics pocket. Before the first strip's
+## day the pile has none; while the bar is shut, or the cash is short, nothing changes;
 ## a strip is sold once; and a kept strip is re-read from the case as a picture.
 
 const Stack := preload("res://scripts/props/harukiya_strip_stack.gd")
-const BEFORE := [1929, 11, 5]
+const BEFORE := [1928, 11, 9]
 const DAY := [1929, 11, 7]
 const EIGHT_PM := 1200
 const THREE_PM := 900
+
+## How many of Lily's strips are dated on or before `date`, read from the strip data
+## itself: the pile grows by one strip a day, so the count is never written down here.
+func _dated_through(date: String) -> int:
+	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/lily_strips.json"))
+	var rows: Array = data if data is Array else (data as Dictionary).get("strips", [])
+	return rows.filter(func(row): return row is Dictionary and str(row.get("date", "9999")) <= date).size()
 
 func _init() -> void:
 	route_label = "HARUKIYA STRIP ROUTE"
@@ -62,11 +69,15 @@ func _route() -> void:
 	await get_tree().create_timer(1.2).timeout
 	_require(stack.on_pile().is_empty() and not stack.top.visible, "no strip is on the pile before its day")
 
-	# The day comes: both strips are on the pile, newest on top. The bar is shut at three.
+	# The day comes: every strip dated up to it is on the pile, newest on top. The bar is
+	# shut at three.
+	var dated := _dated_through("1929-11-07")
 	await _at_date(DAY, THREE_PM)
 	await get_tree().create_timer(1.2).timeout
-	_require(stack.on_pile().size() == 2 and str(stack.on_pile()[0].id) == "strip_1929_11_07",
-			"on its day the pile holds both strips, the newest on top: %s" % str(stack.on_pile()))
+	var pile: Array = stack.on_pile()
+	_require(dated >= 2 and pile.size() == dated and str(pile[0].id) == "strip_1929_11_07"
+			and str(pile[1].id) == "strip_1929_11_06",
+			"on its day the pile holds the %d strips dated so far, the newest on top: %s" % [dated, str(pile.map(func(paper): return paper.id))])
 	var cash := _cash()
 	await _draw(stack)
 	_require(PaperPocket.book().strips.is_empty() and _cash() == cash, "while the bar is shut nothing is sold")
@@ -79,7 +90,7 @@ func _route() -> void:
 	_require(PaperPocket.has_strip("strip_1929_11_07") and _cash() == cash - 1,
 			"the drawn strip is in the case and a penny is taken: %d -> %d" % [cash, _cash()])
 	_require(not player._grab.active(), "the strip goes into the case: the hand has let go")
-	_require(stack.on_pile().size() == 1, "one strip is left on the pile")
+	_require(stack.on_pile().size() == dated - 1, "one strip fewer is left on the pile")
 
 	# Short of a penny: refused, and nothing moves.
 	world.get_node("CaretakerEconomy").book().cash = 0
@@ -90,7 +101,10 @@ func _route() -> void:
 	await _draw(stack)
 	_require(PaperPocket.has_strip("strip_1929_11_06") and _cash() == cash - 1, "with cash again the second strip sells")
 	await get_tree().create_timer(1.2).timeout
-	_require(stack.on_pile().is_empty() and not stack.top.visible, "a strip is sold once: the pile is empty")
+	var left: Array = stack.on_pile().map(func(paper): return str(paper.id))
+	_require(left.size() == dated - 2 and not "strip_1929_11_07" in left and not "strip_1929_11_06" in left
+			and stack.top.visible == (dated > 2),
+			"a strip is sold once: the two sold strips are off the pile: %s" % str(left))
 
 	# Re-read from the case: the newest strip first, held up as a picture.
 	var catalog := get_tree().get_first_node_in_group("newspaper_catalog") as NewspaperCatalog

@@ -539,6 +539,7 @@ func _sound(key: String, volume: float) -> AudioStreamPlayer3D:
 	player.stream = PropAudio.get_stream(key)
 	player.volume_db = volume
 	player.max_distance = 3.0
+	player.bus = "Machinery"
 	add_child(player)
 	return player
 

@@ -312,10 +312,19 @@ func _check_film_gaze(face: Node, model: Node3D) -> void:
 	_check(bounded, "eighty successive eye marks respect yaw, pitch and fixation duration")
 	face.look(Vector2(-30, 0))
 	_run(face, 0.25)
-	var before: Vector2 = face._eye
+	# Since momentum (f2a93ba6a) a saccade gathers speed from rest, never
+	# passes the bounded ocular speed, and brakes onto its mark without overshoot.
 	face.look(Vector2(30, 0))
-	face.step(1.0 / 240.0)
-	_check(is_equal_approx(before.distance_to(face._eye), rad_to_deg(12.0) / 240.0), "a large eye shift advances at the bounded ocular speed")
+	var moves: Array[float] = []
+	for index in 60:
+		var was: float = face._eye.x
+		face.step(1.0 / 240.0)
+		moves.append(face._eye.x - was)
+	var fastest: float = moves.max()
+	var bounded_speed := fastest <= rad_to_deg(12.0) / 240.0 + 0.0001
+	var gathers := moves[0] > 0.0 and moves[0] < fastest * 0.5
+	var one_way := moves.all(func(move: float) -> bool: return move >= -0.0001)
+	_check(gathers and bounded_speed and one_way and absf(face._eye.x - 30.0) <= 3.5, "a large eye shift gathers speed, stays within the bounded ocular speed and settles on its mark")
 	face.look(Vector2.ZERO)
 	face.glance_down_left()
 	_run(face, 0.45)
