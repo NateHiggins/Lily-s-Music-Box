@@ -22,3 +22,6 @@ const RUN_TOGGLE_HELP := \
 const DREAM_ASSIST_LABEL := "DREAM ASSIST"
 const DREAM_ASSIST_HELP := \
 		"In dreams: the pursuer is slower, the floor gives you longer, and hazards warn you sooner."
+const CALL_TIMER_LABEL := "STOP THE CALL TIMER"
+const CALL_TIMER_HELP := \
+		"A call waits for your answer. Saying nothing stays an answer: choose SAY NOTHING."

@@ -89,6 +89,7 @@ var _controller_invert_y: CheckBox
 var _reduce_flashing: CheckBox
 var _reduce_roll: CheckBox
 var _run_toggle: CheckBox
+var _call_timer: CheckBox
 var _look_sensitivity: HSlider
 var _mouse_invert_y: CheckBox
 var _controls_button: Button
@@ -364,6 +365,11 @@ func _build_settings() -> void:
 	_run_toggle.text = AccessibilityCopyText.RUN_TOGGLE_LABEL
 	_run_toggle.tooltip_text = AccessibilityCopyText.RUN_TOGGLE_HELP
 	box.add_child(_run_toggle)
+	_call_timer = CheckBox.new()
+	_call_timer.name = "StopCallTimer"
+	_call_timer.text = AccessibilityCopyText.CALL_TIMER_LABEL
+	_call_timer.tooltip_text = AccessibilityCopyText.CALL_TIMER_HELP
+	box.add_child(_call_timer)
 	_weather_network_enabled = CheckBox.new()
 	_weather_network_enabled.name = "WeatherNetworkEnabled"
 	_weather_network_enabled.text = "FETCH LIVE WEATHER FROM OPEN-METEO"
@@ -475,6 +481,7 @@ func _reset_settings_controls() -> void:
 	_reduce_flashing.set_pressed_no_signal(bool(values.reduce_flashing))
 	_reduce_roll.set_pressed_no_signal(bool(values.reduce_camera_roll))
 	_run_toggle.set_pressed_no_signal(bool(values.run_toggle))
+	_call_timer.set_pressed_no_signal(bool(values.stop_call_timer))
 	_mouse_invert_y.set_pressed_no_signal(bool(values.mouse_invert_y))
 	_look_sensitivity.set_value_no_signal(float(values.look_sensitivity))
 	_volume.set_value_no_signal(float(values.master_volume))
@@ -898,6 +905,7 @@ func _save_settings() -> void:
 	GameBoot.settings.reduce_flashing = _reduce_flashing.button_pressed
 	GameBoot.settings.reduce_camera_roll = _reduce_roll.button_pressed
 	GameBoot.settings.run_toggle = _run_toggle.button_pressed
+	GameBoot.settings.stop_call_timer = _call_timer.button_pressed
 	GameBoot.settings.mouse_invert_y = _mouse_invert_y.button_pressed
 	GameBoot.settings.look_sensitivity = _look_sensitivity.value
 	GameBoot.save_settings()

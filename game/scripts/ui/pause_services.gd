@@ -22,6 +22,7 @@ var reduce_roll: CheckBox
 var reduce_flashing: CheckBox
 var mouse_invert_y: CheckBox
 var run_toggle: CheckBox
+var call_timer: CheckBox
 var dream_assist: CheckBox
 var cel_shading: CheckBox
 var comic_world: CheckBox
@@ -255,6 +256,11 @@ func _build() -> void:
 	run_toggle.text = AccessibilityCopyText.RUN_TOGGLE_LABEL
 	run_toggle.tooltip_text = AccessibilityCopyText.RUN_TOGGLE_HELP
 	box.add_child(run_toggle)
+	call_timer = CheckBox.new()
+	call_timer.name = "StopCallTimer"
+	call_timer.text = AccessibilityCopyText.CALL_TIMER_LABEL
+	call_timer.tooltip_text = AccessibilityCopyText.CALL_TIMER_HELP
+	box.add_child(call_timer)
 	box.add_child(_label("LOOK SENSITIVITY", 11, Color("9c998e")))
 	look_sensitivity = HSlider.new()
 	look_sensitivity.name = "LookSensitivity"
@@ -365,6 +371,7 @@ func _load_controls() -> void:
 	look_sensitivity.value = float(GameBoot.settings.get("look_sensitivity", 1.0))
 	mouse_invert_y.button_pressed = bool(GameBoot.settings.get("mouse_invert_y", false))
 	run_toggle.button_pressed = bool(GameBoot.settings.get("run_toggle", false))
+	call_timer.button_pressed = bool(GameBoot.settings.get("stop_call_timer", false))
 	controller_look_sensitivity.value = float(GameBoot.settings.get(
 			"controller_look_sensitivity", 1.0))
 	controller_invert_y.button_pressed = bool(GameBoot.settings.get(
@@ -400,6 +407,7 @@ func _store_controls() -> void:
 	GameBoot.settings.look_sensitivity = look_sensitivity.value
 	GameBoot.settings.mouse_invert_y = mouse_invert_y.button_pressed
 	GameBoot.settings.run_toggle = run_toggle.button_pressed
+	GameBoot.settings.stop_call_timer = call_timer.button_pressed
 	GameBoot.settings.controller_look_sensitivity = \
 			controller_look_sensitivity.value
 	GameBoot.settings.controller_invert_y = controller_invert_y.button_pressed
