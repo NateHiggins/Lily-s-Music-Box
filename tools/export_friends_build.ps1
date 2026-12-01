@@ -131,8 +131,9 @@ $runs = @(
     }
 )
 ConvertTo-Json -InputObject $runs -Depth 6 | Set-Content -LiteralPath $batchFile -Encoding utf8
-# A windowed editor re-saves project.godot (dropping comments and default
-# values), which would change a hash-bound arcade bake input mid-export.
+# A windowed editor re-saves project.godot on every export (dropping its
+# comments and any setting equal to its default), which would change a
+# hash-bound arcade bake input mid-export. Its refused save is expected.
 # Hold it read-only for the run and prove it unchanged afterwards.
 $projectFile = Get-Item -LiteralPath (Join-Path $project "project.godot")
 $projectHash = (Get-FileHash -Algorithm SHA256 -LiteralPath $projectFile.FullName).Hash
@@ -142,6 +143,9 @@ try {
     $engineExit = $LASTEXITCODE
 } finally {
     $projectFile.IsReadOnly = $false
+    # The refused save logs "Safe save failed" and leaves project.godot<pid>.tmp.
+    Get-ChildItem -LiteralPath $project -Filter "project.godot*.tmp" -File |
+        Remove-Item -Force
 }
 if ((Get-FileHash -Algorithm SHA256 -LiteralPath $projectFile.FullName).Hash -ne $projectHash) {
     throw "The export changed game/project.godot; restore it and export again."
