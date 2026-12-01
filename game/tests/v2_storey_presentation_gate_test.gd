@@ -4,7 +4,7 @@ extends Node
 ## "F03 walking margin", 2026-12-01; scripts/building/
 ## orison_v2_storey_presentation_gate.gd). The player stands in the lobby,
 ## goes up to the third-floor crossing for three seconds, and comes back.
-const Runtime := preload("res://scenes/building/orison_v2_runtime.tscn")
+const Selector := preload("res://scripts/building/building_root_selector.gd")
 const LOBBY := Vector3(1.925, 0.02, -3.5)
 const F03 := Vector3(8.85, 6.42, -2.65)
 const AWAY_S := 3.0
@@ -51,7 +51,7 @@ func run() -> void:
 	CampaignClock.new().configure_date(1928, 11, 10, 20 * 60)
 	CampaignTime.set_frozen_for_tests(true)
 	GameBoot.settings.weather_network_enabled = false
-	world = Runtime.instantiate()
+	world = (load(Selector.scene_path()) as PackedScene).instantiate()
 	add_child(world)
 	while world.startup_ms <= 0.0 and not world.startup_failed:
 		await get_tree().process_frame
