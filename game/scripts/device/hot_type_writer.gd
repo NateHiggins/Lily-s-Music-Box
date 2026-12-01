@@ -42,7 +42,8 @@ func bind_model(model: Node3D) -> bool:
 	_face.set_shader_parameter("steel_normal",steel.normal_texture)
 	_face.set_shader_parameter("metres_per_tile",1.0/steel.uv1_scale.x)
 	decal.set_surface_override_material(0,_face)
-	_sound=AudioStreamPlayer.new();add_child(_sound);_sound.bus="UI"
+	_sound=AudioStreamPlayer.new();add_child(_sound)
+	_sound.bus="UI"
 	_sound.stream=PropAudio.get_stream("cellular_relay");_sound.volume_db=-34.;_sound.pitch_scale=1.8
 	# Companion type exposes phosphorescent stock; no thermal plume is created.
 	if not phosphor_stock: _build_legacy_smoke()

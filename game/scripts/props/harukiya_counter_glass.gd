@@ -53,6 +53,7 @@ func configure(runtime: Node3D, region: Node3D, talk: ResidentConversations) -> 
 	_clink = AudioStreamPlayer3D.new()
 	_clink.stream = PropAudio.get_stream("tick")
 	_clink.unit_size = 2.0
+	_clink.bus = "Interaction"
 	add_child(_clink)
 	var layer := CanvasLayer.new()
 	layer.layer = 59

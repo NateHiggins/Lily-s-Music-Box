@@ -90,6 +90,7 @@ func configure(runtime: Node3D, region: Node3D, shop_sales: ShopSales, shared_no
 	_rustle = AudioStreamPlayer3D.new()
 	_rustle.stream = PropAudio.get_stream("tick")
 	_rustle.unit_size = 2.0
+	_rustle.bus = "Interaction"
 	add_child(_rustle)
 	_refresh(true)
 	preload("res://scripts/props/manipulation_area.gd").install(top, _grip)

@@ -51,6 +51,7 @@ func setup(owner: Node, set_device: Node, parts: Dictionary, speaker_parent: Nod
 	_click.stream = PropAudio.get_stream("tick")
 	_click.volume_db = -30.0
 	_click.unit_size = .6
+	_click.bus = "Interaction"
 	speaker_parent.add_child(_click)
 	if device != null and device.has_signal("power_changed"):
 		device.power_changed.connect(_on_power_changed)
