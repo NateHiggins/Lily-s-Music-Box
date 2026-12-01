@@ -61,6 +61,7 @@ const WINDOWS_FROM := 0.70
 const WINDOW_COLUMNS := 3
 const WINDOW_ROWS := 4
 const WindowTreatment := preload("res://scripts/building/orison_v2_window_treatment.gd")
+const MultiMeshPoses := preload("res://scripts/rendering/multimesh_poses.gd")
 const CLIP_COLUMNS := 6
 const MESSAGE_EVERY := 6
 ## The two papers' names as they head each front, and the faces they are set in.
@@ -917,15 +918,8 @@ func _sync_ice_card() -> void:
 		if node.get_script() != WindowTreatment or world.unit_at_world((node as Node3D).global_position) != unit:
 			continue
 		var dressing := node as Node3D
-		var box := AABB()
-		var first := true
-		for draw: Node in dressing.find_children("*", "VisualInstance3D", true, false):
-			var part: AABB = (dressing.global_transform.affine_inverse() * (draw as VisualInstance3D).global_transform) * (draw as VisualInstance3D).get_aabb()
-			if part.size.length() < 0.01:
-				continue
-			box = part if first else box.merge(part)
-			first = false
-		if first:
+		var box := _dressing_box(dressing)
+		if box.size.length() < 0.01:
 			continue
 		var thin := box.size.min_axis_index()
 		var out := Vector3.ZERO
@@ -961,6 +955,30 @@ func _sync_ice_card() -> void:
 		return
 
 
+## A window dressing's drawn extent in its own space, size zero when nothing draws. Its batches are measured from
+## their poses as MultiMeshPoses keeps them: the headless renderer holds no instance data, so get_aabb() there is
+## empty and no window would be found; under a real renderer the two agree.
+func _dressing_box(dressing: Node3D) -> AABB:
+	var box := AABB()
+	var first := true
+	var inverse := dressing.global_transform.affine_inverse()
+	for draw: Node in dressing.find_children("*", "VisualInstance3D", true, false):
+		var visual := draw as VisualInstance3D
+		var local: AABB = visual.get_aabb()
+		var batch := visual as MultiMeshInstance3D
+		if batch != null and batch.multimesh != null and batch.multimesh.mesh != null and batch.multimesh.instance_count > 0:
+			var shape: AABB = batch.multimesh.mesh.get_aabb()
+			for index in batch.multimesh.instance_count:
+				var posed: AABB = MultiMeshPoses.pose(batch.multimesh, index) * shape
+				local = posed if index == 0 else local.merge(posed)
+		var part: AABB = (inverse * visual.global_transform) * local
+		if part.size.length() < 0.01:
+			continue
+		box = part if first else box.merge(part)
+		first = false
+	return AABB() if first else box
+
+
 func _sync_occasion() -> void:
 	var unit := "4B"
 	if loop.in_visit():
@@ -979,15 +997,8 @@ func _sync_occasion() -> void:
 		if node.get_script() != WindowTreatment or world.unit_at_world((node as Node3D).global_position) != unit:
 			continue
 		var dressing := node as Node3D
-		var box := AABB()
-		var first := true
-		for draw: Node in dressing.find_children("*", "VisualInstance3D", true, false):
-			var part: AABB = (dressing.global_transform.affine_inverse() * (draw as VisualInstance3D).global_transform) * (draw as VisualInstance3D).get_aabb()
-			if part.size.length() < 0.01:
-				continue
-			box = part if first else box.merge(part)
-			first = false
-		if first:
+		var box := _dressing_box(dressing)
+		if box.size.length() < 0.01:
 			continue
 		var thin := box.size.min_axis_index()
 		var out := Vector3.ZERO
@@ -1554,15 +1565,8 @@ func _find_windows() -> void:
 		var dressing := node as Node3D
 		if world.unit_at_world(dressing.global_position) != "4B":
 			continue
-		var box := AABB()
-		var first := true
-		for draw: Node in dressing.find_children("*", "VisualInstance3D", true, false):
-			var part: AABB = (dressing.global_transform.affine_inverse() * (draw as VisualInstance3D).global_transform) * (draw as VisualInstance3D).get_aabb()
-			if part.size.length() < 0.01:
-				continue
-			box = part if first else box.merge(part)
-			first = false
-		if first:
+		var box := _dressing_box(dressing)
+		if box.size.length() < 0.01:
 			continue
 		var thin := box.size.min_axis_index()
 		var wide := 0 if thin != 0 else 2

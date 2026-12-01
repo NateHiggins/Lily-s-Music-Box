@@ -5,6 +5,29 @@ extends Node
 ## carried home and pinned to the case wall in 4B. With SHOT_DIR set and a
 ## window, it also takes review captures (not runtime proof).
 const State := preload("res://scripts/game/prologue_state.gd")
+## Ends the run with a failure before the runner's 1500 s ceiling, should a wait never return.
+const DEADLINE_SECONDS := 1380.0
+
+
+## A script error in this test aborts its coroutine and nothing would ever quit; the logger notes it, and
+## _process ends the run on the main thread. Engine errors elsewhere in the world are left to the checks.
+class ScriptErrorWatch extends Logger:
+	var errors: Array[String] = []
+	var guard := Mutex.new()
+
+	func _log_error(_function: String, file: String, line: int, code: String, rationale: String,
+			_editor_notify: bool, error_type: int, _script_backtraces: Array[ScriptBacktrace]) -> void:
+		if error_type != Logger.ERROR_TYPE_SCRIPT or not file.ends_with("v2_loop_stage_test.gd"):
+			return
+		guard.lock()
+		errors.append("%s:%d %s %s" % [file, line, code, rationale])
+		guard.unlock()
+
+	func first() -> String:
+		guard.lock()
+		var found := "" if errors.is_empty() else errors[0]
+		guard.unlock()
+		return found
 
 var _fails := 0
 var _checks := 0
@@ -14,6 +37,10 @@ var stage: Node3D
 var _feet := Vector3.ZERO
 var _look := Vector3.ZERO
 var _pinned := false
+var _watch := ScriptErrorWatch.new()
+var _began := 0
+var _ending := false
+var _finished := false
 
 
 func _check(ok: bool, label: String) -> void:
@@ -38,6 +65,14 @@ func _frames(count: int) -> void:
 
 
 func _process(_delta: float) -> void:
+	if not _ending:
+		var error := _watch.first()
+		var late := (Time.get_ticks_msec() - _began) / 1000.0 > DEADLINE_SECONDS
+		if not error.is_empty() or late:
+			_ending = true
+			_check(false, "the test runs to its end (%s)" % (error if not error.is_empty() else "past %d s" % int(DEADLINE_SECONDS)))
+			_finish()
+			return
 	if not _pinned or world == null or not is_instance_valid(world.player):
 		return
 	world.player.global_position = _feet
@@ -73,6 +108,8 @@ func _snap(label: String) -> void:
 
 func _ready() -> void:
 	process_priority = 1000
+	_began = Time.get_ticks_msec()
+	OS.add_logger(_watch)
 	RealityState.persistence_enabled = false
 	RealityState.reset_campaign_for_tests()
 	world = (load("res://scenes/building/orison_v2_runtime.tscn") as PackedScene).instantiate()
@@ -106,7 +143,12 @@ func _ready() -> void:
 			_check(grip.grip().is_empty(), "%s: %s is ordinary furniture outside its lead" % [anchor_id, str(step.object)])
 			_check(not grip.part.find_children("*", "MeshInstance3D", true, false).is_empty() or grip.part is MeshInstance3D,
 					"%s: %s has something to take hold of" % [anchor_id, str(step.object)])
-		_check(stage.cards.has(str(anchor.clue.id)) and not (stage.cards[str(anchor.clue.id)] as Node3D).visible,
+		# A witnessed lead (the Owen window, the July roof) carries no evidence piece, only what is heard.
+		var clue: Dictionary = loop.clue_of(anchor_id)
+		if clue.is_empty():
+			_check(anchor.has("witness") and (anchor.steps as Array).is_empty(), "%s: a witnessed lead, with nothing to lift" % anchor_id)
+			continue
+		_check(stage.cards.has(str(clue.id)) and not (stage.cards[str(clue.id)] as Node3D).visible,
 				"%s: its evidence is staged and out of sight" % anchor_id)
 	_check(objects == 30 and stage.grips.size() == 29, "thirty lifts across the eleven leads, on twenty-nine objects (%d, %d)" % [objects, stage.grips.size()])
 	_check(stage.wall != null and world.unit_at_world(stage.wall.global_position) == "4B", "the case wall is in 4B")
@@ -377,7 +419,10 @@ func _ready() -> void:
 	if not OS.get_environment("SHOT_DIR").is_empty() and DisplayServer.get_name() != "headless":
 		var slot := 3
 		for anchor_id: String in loop.table.anchors:
-			var item_id := str(loop.table.anchors[anchor_id].clue.id)
+			var clue: Dictionary = loop.clue_of(anchor_id)
+			if clue.is_empty():
+				continue
+			var item_id := str(clue.id)
 			if not loop.holds(item_id):
 				loop.ledger().items[item_id] = {"pinned": true, "anchor": anchor_id, "run": 1, "slot": slot, "dated": true, "placed": true}
 				slot += 1
@@ -504,6 +549,11 @@ func _ready() -> void:
 
 
 func _finish() -> void:
+	if _finished:
+		return
+	_finished = true
+	_ending = true
+	OS.remove_logger(_watch)
 	print("[V2 LOOP STAGE] RESULT: %s (%d checks, %d failures)" % ["PASS" if _fails == 0 else "FAIL", _checks, _fails])
 	await get_tree().process_frame
 	if world != null:
