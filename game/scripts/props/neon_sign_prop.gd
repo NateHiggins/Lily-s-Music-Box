@@ -93,11 +93,22 @@ const BLADE_HALF_Y := 2.8325
 const BLADE_NAME_TOP := 1.90
 const BLADE_NAME_BOTTOM := -1.74
 const MOON_CENTRE_Y := 2.34
-const PHONE_CENTRE_Y := -2.29
+const PHONE_CENTRE_Y := -2.27
 const PHONE_SCALE := 1.0
 ## Gold tube for the pictures, so the rose name keeps the strongest read.
 const ICON_TINT := Color(1.0, 0.74, 0.36)
 const ICON_TUBE_R := 0.017
+## A thinner gold tube that edges the stepped case, as period blades edged
+## theirs, so the deco silhouette reads at night. Its (z, y) outline is the
+## Blender case's (art/blender/scripts/signage_geometry.py, blade_outline),
+## inset onto the face.
+const EDGE_TUBE_R := 0.012
+const EDGE_INSET := 0.045
+const BLADE_OUTLINE := [
+	[0.34, -2.8325], [1.03, -2.8325], [1.03, -2.7525], [1.11, -2.7525], [1.11, -2.6725], [1.19, -2.6725],
+	[1.19, 2.6725], [1.11, 2.6725], [1.11, 2.7525], [1.03, 2.7525], [1.03, 2.8325],
+	[0.95, 2.8325], [0.95, 2.9025], [0.88, 2.9025], [0.88, 2.9725], [0.65, 2.9725], [0.65, 2.9025], [0.58, 2.9025], [0.58, 2.8325], [0.34, 2.8325],
+]
 const TubeSweep := preload("res://scripts/props/harukiya_neon_emblem.gd")
 
 ## A sign is a sign, not a streetlamp. It throws a coloured wash onto its
@@ -285,6 +296,8 @@ func _build_blade(n: int) -> void:
 		var crest := _icon_holder(board, side, Vector3(0.0, MOON_CENTRE_Y, 0.0))
 		for path: PackedVector2Array in _crest_paths():
 			_icon_tube(crest, path)
+		# The edge tube rides in the crest holder: one gold draw per face.
+		_icon_tube(crest, _edge_path(side, mid_z), EDGE_TUBE_R)
 		for i in n:
 			var holder := Node3D.new()
 			# stacked top-down, so the first letter sits highest
@@ -368,19 +381,20 @@ func _crest_paths() -> Array:
 	return [crescent, star]
 
 
-## A candlestick telephone in one gold line: a small domed foot, the tall
-## stem, the mouthpiece tipped toward the caller, the receiver hung on its
-## switch hook, and the cord falling back to the foot.
+## A candlestick telephone, the classic silhouette in gold line, filling the
+## foot panel: a round flared base, a tall thin stem, the horn mouthpiece
+## tipped forward, the earpiece receiver hanging from its hook on the stem,
+## and the cord in one loose loop down to the base.
 func _telephone_paths() -> Array:
 	var paths := []
 	for points: Array in [
-		[[-0.11, -0.40], [-0.10, -0.35], [-0.045, -0.315], [0.045, -0.315], [0.10, -0.35], [0.11, -0.40], [-0.11, -0.40]],
-		[[0.0, -0.315], [0.0, 0.22]],
-		[[0.0, 0.22], [-0.03, 0.285]],
-		[[-0.03, 0.285], [-0.085, 0.30], [-0.115, 0.345], [-0.095, 0.39], [-0.045, 0.395], [-0.012, 0.35], [-0.03, 0.285]],
-		[[0.0, 0.15], [0.11, 0.15], [0.11, 0.21]],
-		[[0.11, 0.17], [0.11, -0.07], [0.065, -0.13], [0.065, -0.17], [0.155, -0.17], [0.155, -0.13], [0.11, -0.07]],
-		[[0.10, -0.37], [0.21, -0.33], [0.23, -0.25], [0.16, -0.19]],
+		[[-0.25, -0.41], [-0.235, -0.355], [-0.18, -0.31], [-0.10, -0.285], [0.0, -0.285], [0.08, -0.31], [0.135, -0.355], [0.15, -0.41], [-0.25, -0.41]],
+		[[-0.05, -0.285], [-0.05, 0.23]],
+		[[-0.05, 0.245], [-0.16, 0.325], [-0.195, 0.355], [-0.23, 0.345], [-0.245, 0.30], [-0.225, 0.26], [-0.19, 0.255], [-0.05, 0.215]],
+		[[-0.05, 0.14], [0.07, 0.14], [0.07, 0.20]],
+		[[0.09, 0.19], [0.09, -0.04]],
+		[[0.09, -0.04], [0.05, -0.08], [0.035, -0.14], [0.145, -0.14], [0.13, -0.08], [0.09, -0.04]],
+		[[0.09, -0.14], [0.17, -0.19], [0.25, -0.17], [0.29, -0.24], [0.24, -0.31], [0.14, -0.34]],
 	]:
 		var path := PackedVector2Array()
 		for p: Array in points:
@@ -389,11 +403,32 @@ func _telephone_paths() -> Array:
 	return paths
 
 
+## The case outline inset onto one face, in the crest holder's frame. Every
+## corner of the stepped outline is square, so each vertex moves along the
+## sum of its two edges' inward normals.
+func _edge_path(side: float, mid_z: float) -> PackedVector2Array:
+	var pts: Array[Vector2] = []
+	for p: Array in BLADE_OUTLINE: pts.append(Vector2(p[0], p[1]))
+	var area := 0.0
+	for i in pts.size(): area += pts[i].cross(pts[(i + 1) % pts.size()])
+	var turn := 1.0 if area > 0.0 else -1.0
+	var path := PackedVector2Array()
+	for i in pts.size():
+		var d1 := (pts[i] - pts[i - 1]).normalized()
+		var d2 := (pts[(i + 1) % pts.size()] - pts[i]).normalized()
+		var n1 := Vector2(-d1.y, d1.x) * turn
+		var n2 := Vector2(-d2.y, d2.x) * turn
+		var at := pts[i] + (n1 + n2) * EDGE_INSET
+		path.append(Vector2(-side * (at.x - mid_z), at.y - MOON_CENTRE_Y))
+	path.append(path[0])
+	return path
+
+
 ## One bent gold run, standing off the face like the letters: a swept tube,
 ## glass supports along it and an electrode boot at each end.
-func _icon_tube(holder: Node3D, path: PackedVector2Array) -> void:
+func _icon_tube(holder: Node3D, path: PackedVector2Array, radius := ICON_TUBE_R) -> void:
 	var tube := MeshInstance3D.new()
-	tube.mesh = TubeSweep.tube_mesh([path], 1.0, ICON_TUBE_R, TUBE_STANDOFF)
+	tube.mesh = TubeSweep.tube_mesh([path], 1.0, radius, TUBE_STANDOFF)
 	tube.material_override = _icon_mat
 	tube.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	holder.add_child(tube)
