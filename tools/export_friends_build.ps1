@@ -124,6 +124,8 @@ $runs = @(
         runner = "long"
         timeout = $ExportTimeoutSeconds
         log = $log
+        # The shader baker needs a rendering device; a headless export skips it.
+        windowed = $true
         extra_args = @("--export-release", $Preset, $relativeExe)
         environment = @{ ORISON_ARCADE_BAKE_DIR = $bakeDir; APPDATA = $buildProfile }
     }
