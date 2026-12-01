@@ -1,0 +1,121 @@
+{
+  "material": "harukiya_chochin_painting",
+  "status": "OWNER_REVIEW_PENDING",
+  "layer": "detail_pigment",
+  "sampled_on": "UV2 (TEXCOORD_1) of M14_P035 in game/assets/props/signage.glb",
+  "substrate": "paper (registered runtime key; supplies roughness and normal on metric UV1)",
+  "generator": "art/tools/build_harukiya_chochin_painting.py",
+  "panel_px": [
+    2048,
+    1024
+  ],
+  "panel_m": [
+    1.1938,
+    0.7105
+  ],
+  "meters_per_tile": 1.1938,
+  "geometry": {
+    "circumference_m": 1.1938052083641213,
+    "meridian_m": 0.7105069501506418,
+    "equator_squash": 0.8401080440599564,
+    "picture_px": [
+      1224,
+      1028
+    ],
+    "overlap_px": 200,
+    "street_roll_px": -269,
+    "palette": [
+      [
+        0.0,
+        [
+          28,
+          8,
+          6
+        ]
+      ],
+      [
+        0.22,
+        [
+          60,
+          14,
+          9
+        ]
+      ],
+      [
+        0.4,
+        [
+          118,
+          24,
+          14
+        ]
+      ],
+      [
+        0.55,
+        [
+          192,
+          50,
+          22
+        ]
+      ],
+      [
+        0.66,
+        [
+          232,
+          92,
+          34
+        ]
+      ],
+      [
+        0.78,
+        [
+          240,
+          140,
+          58
+        ]
+      ],
+      [
+        0.88,
+        [
+          246,
+          196,
+          120
+        ]
+      ],
+      [
+        1.0,
+        [
+          250,
+          232,
+          196
+        ]
+      ]
+    ]
+  },
+  "maps": {
+    "albedo": "albedo.png"
+  },
+  "drafts": {
+    "front": {
+      "file": "front_v1_s3.png",
+      "sha256": "6568b553338e2339a02fc14ec142b8a5bfb3e864c85271f70840b0726cac3384",
+      "seed": 3,
+      "model": "stabilityai/stable-diffusion-xl-base-1.0",
+      "prompt": "traditional Japanese ukiyo-e woodblock print painted on warm orange washi paper, snow-capped Mount Fuji on the left, a large pale cream sun disc above it, a young woman in a patterned indigo and red kimono holding a closed paper parasol standing on the right, a gnarled pine branch reaching in from the top, stylised curling clouds in bands across the bottom, flat colour areas, bold black ink outlines, vermilion orange background, cream and indigo accents, flat frontal composition",
+      "negative": "text, letters, words, numbers, kanji, calligraphy, signature, seal, stamp, red square seal, cartouche, watermark, logo, frame, border, photograph, photo, 3d render, lantern, perspective, vignette, blurry, deformed hands, extra fingers, extra limbs"
+    },
+    "back": {
+      "file": "back_v1_s1.png",
+      "sha256": "b784b4024b6d8e0b9195665c8b2b299b7c4ded1ef72dc7917b0f0945fe39f576",
+      "seed": 1,
+      "model": "stabilityai/stable-diffusion-xl-base-1.0",
+      "prompt": "traditional Japanese ukiyo-e woodblock print painted on warm orange washi paper, a gnarled pine branch with dark needle clusters reaching across the top, stylised curling clouds in cream bands, a pale cream crescent moon, two flying cranes, distant low hills along the bottom, flat colour areas, bold black ink outlines, vermilion orange background, cream and indigo accents, flat frontal composition, no figures",
+      "negative": "text, letters, words, numbers, kanji, calligraphy, signature, seal, stamp, red square seal, cartouche, watermark, logo, frame, border, photograph, photo, 3d render, lantern, perspective, vignette, blurry, people, person, woman"
+    }
+  },
+  "draft_tool": "art/tools/imagegen.py (local SDXL base 1.0)",
+  "reference_policy": "Lily's inspiration picture informed form and mood only. No reference image was baked, projected, traced or stored.",
+  "lettering": "none; no letters, numbers, seals or logos (RUL-008)",
+  "map_sha256": {
+    "albedo": "10384b88d9a2ff3bd9a5fac0d3b21e0f2179ef3eb26183fa83342051937dcc9d"
+  }
+}

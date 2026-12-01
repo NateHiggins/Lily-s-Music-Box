@@ -9,6 +9,13 @@ const Presentation := preload("res://scripts/characters/orison_v2_resident_prese
 const RISE := 0.16
 const TREAD := 0.285
 const RISERS := 10
+## Short stair steps: how much shorter the step and the trailing reach must be than the clip's own on the same
+## stair, and how much more the planted heel may slide.
+const SHORTER := 0.08
+const UNDER := 0.05
+const SLIDE := 0.05
+## The planted foot on a stair, at most this fast across the tread (m/s): the stillest heel or toe each frame.
+const CONTACT_SLIP := 0.03
 const STAIR_X := 3.0
 
 var checks: Array = []
@@ -93,12 +100,27 @@ func _intruder_tread_support(actor: Node3D) -> Dictionary:
 ## Walks `actor` from `from_x` for `seconds` along +x at `pace`, height on the ramp line, and returns the median and
 ## 90th percentile of how far the deepest heel or toe joint sits below the floor under it, and the largest offset
 ## the stage asked for.
-func _walk(actor: Node3D, from_x: float, seconds: float, pace: float, slope: float) -> Dictionary:
+## A negative pace walks back down. Also returned (ruling npc_stair_step_length_20261130): the step, as the heels'
+## spread along the walk; how far the trailing heel is behind the hips; the planted heel's slide; the knee's bend.
+func _walk(actor: Node3D, from_x: float, seconds: float, pace: float, slope: float, from_cycle_start := false) -> Dictionary:
 	var skeleton: Skeleton3D = actor.cast_body.skeleton
 	var joints: Array[int] = [skeleton.find_bone("LeftToeBase"), skeleton.find_bone("RightToeBase"),
 			skeleton.find_bone("LeftFoot"), skeleton.find_bone("RightFoot")]
+	var hips_bone := skeleton.find_bone("Hips")
+	var spreads: Array[float] = []
+	var trails: Array[float] = []
+	var slides: Array[float] = []
+	var contacts: Array[float] = []
+	var last_placed: Array[Vector3] = []
+	var knees: Array[float] = []
+	var pulled := 0.0
+	var last_heels: Array[Vector3] = []
 	actor.global_position = Vector3(from_x, 0, 0)
-	actor.global_rotation.y = PI * 0.5
+	actor.global_rotation.y = PI * 0.5 * signf(pace)
+	# Two walks compared frame by frame start at the same point of the clip's cycle, so a single-frame peak is a
+	# difference in the floor, not in where the stride happened to be.
+	if from_cycle_start and actor._animation_player != null and actor._animation_player.is_playing():
+		actor._animation_player.seek(0.0, true)
 	var x := from_x
 	var t := 0.0
 	var sinks: Array[float] = []
@@ -113,7 +135,7 @@ func _walk(actor: Node3D, from_x: float, seconds: float, pace: float, slope: flo
 		t += delta
 		x += pace * delta
 		actor.global_position = Vector3(x, clampf((x - STAIR_X) / TREAD * RISE, 0.0, RISERS * RISE) if slope != 0.0 else 0.0, 0)
-		actor.set_route_motion(true, slope, pace)
+		actor.set_route_motion(true, slope * signf(pace), absf(pace))
 		if t < 0.6:
 			continue
 		var world := skeleton.global_transform
@@ -128,11 +150,36 @@ func _walk(actor: Node3D, from_x: float, seconds: float, pace: float, slope: flo
 			deepest = maxf(deepest, (_floor_at(p.x) if slope != 0.0 else 0.0) - p.y)
 		sinks.append(deepest)
 		hovers.append(-deepest)
+		if placed.size() == 4 and (slope == 0.0 or (x > STAIR_X + 0.6 and x < STAIR_X + RISERS * TREAD - 0.6)):
+			var hips_x := (world * skeleton.get_bone_global_pose(hips_bone).origin).x
+			spreads.append(absf(placed[2].x - placed[3].x))
+			trails.append(maxf((hips_x - placed[2].x) * signf(pace), (hips_x - placed[3].x) * signf(pace)))
+			var low := 2 if placed[2].y < placed[3].y else 3
+			if last_heels.size() == 4 and delta > 0.0:
+				slides.append(absf(placed[low].x - last_heels[low].x) / delta)
+			last_heels = placed.duplicate()
+			# Contact slip, as the film measures it: the stillest of the four heel and toe points is on the floor.
+			if last_placed.size() == 4 and delta > 0.0:
+				var still := INF
+				for k in 4:
+					var v := (placed[k] - last_placed[k]) / delta
+					still = minf(still, Vector2(v.x, v.z).length())
+				contacts.append(still)
+			last_placed = placed.duplicate()
+			if actor.walking_feet != null and pipeline_on(actor):
+				knees.append(rad_to_deg(maxf(float(actor.walking_feet.last_knee_bend[0]), float(actor.walking_feet.last_knee_bend[1]))))
+				pulled = maxf(pulled, maxf(float(actor.walking_feet.last_pull[0]), float(actor.walking_feet.last_pull[1])))
 		if actor.walking_feet != null:
 			asked = maxf(asked, absf(float(actor.walking_feet.last_offsets[0])))
 	sinks.sort()
 	hovers.sort()
-	return {"hover_p90": snappedf(hovers[hovers.size() * 9 / 10], .001), "hover_max": snappedf(hovers[hovers.size() - 1], .001),"sink_median": snappedf(sinks[sinks.size() / 2], .001), "sink_p90": snappedf(sinks[sinks.size() * 9 / 10], .001),
+	for list: Array[float] in [spreads, trails, slides, knees, contacts]:
+		list.sort()
+	var p90 := func(list: Array[float]) -> float: return snappedf(list[list.size() * 9 / 10], .001) if not list.is_empty() else 0.0
+	var p50 := func(list: Array[float]) -> float: return snappedf(list[list.size() / 2], .001) if not list.is_empty() else 0.0
+	return {"spread_p90": p90.call(spreads), "trail_p90": p90.call(trails), "slide_median": p50.call(slides), "contact_slip_median": p50.call(contacts),
+			"knee_p90": snappedf(p90.call(knees), .1), "pulled_max": snappedf(pulled, .001), "speed_scale": snappedf(actor._animation_player.speed_scale, .01),
+			"hover_p90": snappedf(hovers[hovers.size() * 9 / 10], .001), "hover_max": snappedf(hovers[hovers.size() - 1], .001),"sink_median": snappedf(sinks[sinks.size() / 2], .001), "sink_p90": snappedf(sinks[sinks.size() * 9 / 10], .001),
 			"largest_offset": snappedf(asked, .001), "frames": sinks.size()}
 
 
@@ -179,11 +226,50 @@ func run() -> void:
 		check(float(level.largest_offset) < 0.01, "%s on the level: the clip is left alone (largest offset %.3f m)" % [id, float(level.largest_offset)])
 		var on: Dictionary = await _walk(actor, STAIR_X + 0.2, 3.5, 0.55, RISE / TREAD)
 		check(float(on.largest_offset) > 0.05, "%s on the stair: the tread under a foot is found (largest offset %.3f m)" % [id, float(on.largest_offset)])
+		# Short stair steps (Lily's ruling npc_stair_step_length_20261130): up and down, each step about one tread and the
+		# back leg under the body; the walk plays quicker so the planted foot keeps its tread. The clip's own step on
+		# the same stair is the comparison. Mina climbs in her own stair clips and keeps them.
+		var top := STAIR_X + RISERS * TREAD - 0.2
+		var down: Dictionary = await _walk(actor, top, 3.5, -0.55, RISE / TREAD)
+		if actor.walk_gait != null:
+			actor.short_stair_steps = false
+			var long_up: Dictionary = await _walk(actor, STAIR_X + 0.2, 3.5, 0.55, RISE / TREAD)
+			var long_down: Dictionary = await _walk(actor, top, 3.5, -0.55, RISE / TREAD)
+			actor.short_stair_steps = true
+			# The same short steps with the planted foot left to slide with the clip, for the hold's comparison.
+			actor.walking_feet.lock_planted = false
+			var loose_up: Dictionary = await _walk(actor, STAIR_X + 0.2, 3.5, 0.55, RISE / TREAD)
+			var loose_down: Dictionary = await _walk(actor, top, 3.5, -0.55, RISE / TREAD)
+			actor.walking_feet.lock_planted = true
+			details[id + "_steps"] = {"stride": snappedf(actor.stair_stride(), .001), "up": on, "down": down, "long_up": long_up, "long_down": long_down,
+					"loose_up": loose_up, "loose_down": loose_down}
+			print("  STEPS ", id, " ", JSON.stringify(details[id + "_steps"]))
+			check(float(level.pulled_max) < 0.001, "%s on the level keeps the clip's own step (pulled %.3f m)" % [id, float(level.pulled_max)])
+			check(float(on.spread_p90) < float(long_up.spread_p90) - SHORTER and float(down.spread_p90) < float(long_down.spread_p90) - SHORTER,
+					"%s takes short steps on the stair (heel spread p90 up %.2f m vs %.2f m, down %.2f m vs %.2f m)" %
+					[id, float(on.spread_p90), float(long_up.spread_p90), float(down.spread_p90), float(long_down.spread_p90)])
+			check(float(down.trail_p90) < float(long_down.trail_p90) - UNDER and float(on.trail_p90) < float(long_up.trail_p90) - UNDER,
+					"%s's back leg stays under them (trailing heel p90 down %.2f m vs %.2f m, up %.2f m vs %.2f m)" %
+					[id, float(down.trail_p90), float(long_down.trail_p90), float(on.trail_p90), float(long_up.trail_p90)])
+			check(float(on.slide_median) <= float(long_up.slide_median) + SLIDE and float(down.slide_median) <= float(long_down.slide_median) + SLIDE,
+					"%s's planted heel keeps its tread at the quicker walk (slide median up %.3f vs %.3f, down %.3f vs %.3f m/s)" %
+					[id, float(on.slide_median), float(long_up.slide_median), float(down.slide_median), float(long_down.slide_median)])
+			check(float(on.contact_slip_median) <= CONTACT_SLIP and float(down.contact_slip_median) <= CONTACT_SLIP,
+					"%s's planted foot holds its tread (contact slip median up %.3f, down %.3f m/s; loose %.3f, %.3f)" %
+					[id, float(on.contact_slip_median), float(down.contact_slip_median), float(loose_up.contact_slip_median), float(loose_down.contact_slip_median)])
+			check(float(down.spread_p90) < float(long_down.spread_p90) - SHORTER and absf(float(down.spread_p90) - float(loose_down.spread_p90)) < 0.05,
+					"%s's hold keeps the ruled step length (spread p90 down %.2f m held, %.2f m loose)" % [id, float(down.spread_p90), float(loose_down.spread_p90)])
+		else:
+			details[id + "_steps"] = {"up": on, "down": down}
+		check(float(down.sink_p90) < 0.03, "%s's feet stand on the treads going down (sink p90 %.3f m)" % [id, float(down.sink_p90)])
 		check(int(pipeline.refused_writes) == 0 and actor.walking_feet.get_index() == pipeline.get_index() + 1,
 				"%s: the stage runs straight after the pose pipeline, which refuses no write (%d refused)" % [id, int(pipeline.refused_writes)])
 		# Bodies that are not the floor, on the stair in the feet's path: a player-sized body standing on a tread, and
 		# a loose crate resting on one. The feet must still follow the treads, as in the clear climb.
 		var clear_support := _intruder_tread_support(actor)
+		# The clear climb to compare with is walked straight before the crowd is placed, from the same history, so the
+		# only difference between the two is the bodies on the treads.
+		var clear: Dictionary = await _walk(actor, STAIR_X + 0.2, 3.5, 0.55, RISE / TREAD, true)
 		var intruders := _intruders()
 		for _frame in 2:
 			await get_tree().physics_frame
@@ -191,14 +277,14 @@ func run() -> void:
 		details[id + "_support"] = {"clear": clear_support, "crowded": crowded_support}
 		check(clear_support.mismatches.is_empty() and crowded_support.mismatches.is_empty(),
 				"%s: fixed samples read the tread under both clear and crowded columns" % id)
-		var crowded: Dictionary = await _walk(actor, STAIR_X + 0.2, 3.5, 0.55, RISE / TREAD)
+		var crowded: Dictionary = await _walk(actor, STAIR_X + 0.2, 3.5, 0.55, RISE / TREAD, true)
 		for body: Node in intruders:
 			body.queue_free()
 		await get_tree().physics_frame
 		details[id + "_crowded"] = crowded
-		check(float(crowded.hover_p90) < float(on.hover_p90) + 0.02 and float(crowded.hover_max) < float(on.hover_max) + 0.03,
+		check(float(crowded.hover_p90) < float(clear.hover_p90) + 0.02 and float(crowded.hover_max) < float(clear.hover_max) + 0.03,
 				"%s's feet follow the treads past a player body and a loose crate (hover p90 %.3f m vs %.3f m, peak %.3f m vs %.3f m)" %
-				[id, float(crowded.hover_p90), float(on.hover_p90), float(crowded.hover_max), float(on.hover_max)])
+				[id, float(crowded.hover_p90), float(clear.hover_p90), float(crowded.hover_max), float(clear.hover_max)])
 		# The same climb without the stage, for the comparison.
 		actor.walking_feet.active = false
 		var off: Dictionary = await _walk(actor, STAIR_X + 0.2, 3.5, 0.55, RISE / TREAD)

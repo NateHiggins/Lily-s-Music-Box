@@ -32,6 +32,17 @@ const FLOOR_NORMAL_Y := 0.45
 const PASS_THROUGH := 3
 ## How fast one foot's correction follows the floor under it.
 const FOOT_SECONDS := 0.06
+## On a stair each step is pulled in to about one tread (Lily's ruling npc_stair_step_length_20261130): every
+## foot's distance ahead of or behind the hips is scaled by `stride`, so the back leg stays under the body and the
+## leading foot lands on the next tread. The actor sets `stride` and plays its walk quicker to match; 1 is the
+## clip's own step.
+## On a stair the foot bearing weight keeps the spot it landed on until it lifts: the shortened step leaves the
+## clip's stance a little faster or slower than the ground, and the hold takes up the difference. It is never
+## more than this far from where the step put the foot, and lets go over LOCK_RELEASE_SECONDS once the foot swings.
+const LOCK_REACH := 0.12
+const LOCK_RELEASE_SECONDS := 0.08
+## A root that moves further than this in one frame was placed, not walked: the holds are forgotten.
+const LOCK_JUMP := 0.3
 
 var actor: Node3D
 var legs: Array[Dictionary] = []
@@ -39,6 +50,11 @@ var pelvis := -1
 ## True while the route walks the body; the stage's weight eases toward it. (`active`, the engine's own switch,
 ## turns the whole modifier off.)
 var walking := false
+## The step length the actor asks for, as a share of the clip's own; and the share shown, eased toward it.
+var stride := 1.0
+var stride_shown := 1.0
+## Whether a planted foot holds its spot on a stair (the film and the feet test switch it off to compare).
+var lock_planted := true
 var weight := 0.0
 var _hip := 0.0
 ## Each foot's correction, eased: a swinging foot that passes over a nosing rises onto the next tread over a few
@@ -48,6 +64,17 @@ var _feet := [0.0, 0.0]
 var last_offsets := [0.0, 0.0]
 var last_reach_error := [0.0, 0.0]
 var last_hip := 0.0
+## Per side, how far the stage pulled the foot toward the hips (m), and the knee's bend (radians), last frame.
+var last_pull := [0.0, 0.0]
+var last_knee_bend := [0.0, 0.0]
+## Per side, how far the hold kept the planted foot from where the step put it (m), last frame.
+var last_lock := [0.0, 0.0]
+## Per side, where the planted foot landed (world; INF while it swings) and the hold now applied.
+var _anchor: Array[Vector3] = [Vector3.INF, Vector3.INF]
+var _lock: Array[Vector3] = [Vector3.ZERO, Vector3.ZERO]
+var _last_root := Vector3.INF
+## Per side, a hold that let go this stance (past its reach, or past the leg's): it stays let go until the foot swings.
+var _released: Array[bool] = [false, false]
 var rays := 0
 ## The stage's own cost: frames it worked (walking, weight above zero) and the microseconds they took.
 var worked_frames := 0
@@ -159,9 +186,14 @@ func apply(skeleton: Skeleton3D, write: Callable, delta: float) -> void:
 	_sewing_carry_weight=move_toward(_sewing_carry_weight,0.0,delta/EASE_SECONDS)
 	var ease := 1.0 - exp(-delta * 3.0 / EASE_SECONDS)
 	weight = lerpf(weight, 1.0 if walking else 0.0, ease)
+	stride_shown = lerpf(stride_shown, clampf(stride, 0.2, 1.0) if walking else 1.0, ease)
 	if (weight < 0.001 and carry < 0.001) or actor == null or not is_instance_valid(actor) or not actor.is_inside_tree():
 		_hip = 0.0
 		_feet = [0.0, 0.0]
+		stride_shown = 1.0
+		_last_root = Vector3.INF
+		_anchor = [Vector3.INF, Vector3.INF]
+		_lock = [Vector3.ZERO, Vector3.ZERO]
 		last_feet_world.clear()
 		return
 	var world := skeleton.get_world_3d()
@@ -176,9 +208,57 @@ func apply(skeleton: Skeleton3D, write: Callable, delta: float) -> void:
 	for leg: Dictionary in legs:
 		clip_toes.append(world_from_skeleton * skeleton.get_bone_global_pose(leg.bones[3]).origin)
 	var ahead := actor.global_basis.z.normalized()
+	# 0. On a stair, the shorter step: each foot moved toward the hips along the walk, heel and toe together.
+	var level_ahead := Vector3(ahead.x, 0.0, ahead.z).normalized()
+	# Centred on the body's root, which the route moves evenly; the clip's pelvis sways fore and aft over it.
+	var hips_world := actor.global_position
+	var pulls: Array[Vector3] = [Vector3.ZERO, Vector3.ZERO]
+	if stride_shown < 0.999:
+		for side: int in legs.size():
+			var clip_ankle := world_from_skeleton * skeleton.get_bone_global_pose(legs[side].bones[2]).origin
+			pulls[side] = -level_ahead * (clip_ankle - hips_world).dot(level_ahead) * (1.0 - stride_shown) * weight
+			clip_toes[side] += pulls[side]
+	last_pull = [pulls[0].length(), pulls[1].length()]
+	# 0b. On a stair the foot bearing weight holds where it landed, heel and toe together; the swinging foot (its
+	# toe higher in the clip than the other's) lets go. Faded in with the shorter step, so the level walk is the clip.
+	var hold := clampf((1.0 - stride_shown) * 10.0, 0.0, 1.0) * weight if lock_planted else 0.0
+	if _last_root.is_finite() and _last_root.distance_to(hips_world) > LOCK_JUMP:
+		_anchor = [Vector3.INF, Vector3.INF]
+		_lock = [Vector3.ZERO, Vector3.ZERO]
+		_released = [false, false]
+	_last_root = hips_world
+	for side: int in legs.size():
+		if hold <= 0.0:
+			_anchor[side] = Vector3.INF
+			_lock[side] = Vector3.ZERO
+			continue
+		var stepped := world_from_skeleton * skeleton.get_bone_global_pose(legs[side].bones[2]).origin + pulls[side]
+		var release := 1.0 - exp(-delta * 3.0 / LOCK_RELEASE_SECONDS)
+		if clip_toes[side].y <= clip_toes[1 - side].y + SWING_LIFT and _released[side]:
+			_anchor[side] = Vector3.INF
+			_lock[side] = _lock[side].lerp(Vector3.ZERO, release)
+		elif clip_toes[side].y <= clip_toes[1 - side].y + SWING_LIFT:
+			if not _anchor[side].is_finite():
+				_anchor[side] = stepped + _lock[side]
+			var held := _anchor[side] - stepped
+			held.y = 0.0
+			if held.length() > LOCK_REACH:
+				# Further than the hold reaches: it lets go, and the foot eases back to where the step puts it.
+				_anchor[side] = Vector3.INF
+				_released[side] = true
+				_lock[side] = held.limit_length(LOCK_REACH).lerp(Vector3.ZERO, release)
+			else:
+				_lock[side] = held
+		else:
+			_anchor[side] = Vector3.INF
+			_released[side] = false
+			_lock[side] = _lock[side].lerp(Vector3.ZERO, release)
+		pulls[side] += _lock[side] * hold
+		clip_toes[side] += _lock[side] * hold
+	last_lock = [_lock[0].length() * hold, _lock[1].length() * hold]
 	for side: int in legs.size():
 		var ids: Array = legs[side].bones
-		var ankle := world_from_skeleton * skeleton.get_bone_global_pose(ids[2]).origin
+		var ankle := world_from_skeleton * skeleton.get_bone_global_pose(ids[2]).origin + pulls[side]
 		var toe := clip_toes[side]
 		# Heel and ball: the higher floor under either is the one the foot stands on.
 		var floors: Array[float] = [_floor_under(world, ankle, floor_y), _floor_under(world, toe, floor_y)]
@@ -206,7 +286,7 @@ func apply(skeleton: Skeleton3D, write: Callable, delta: float) -> void:
 		var ids: Array = legs[side].bones
 		var clip_foot := skeleton.get_bone_global_pose(ids[2])
 		# The pelvis write already carried this ankle up by the hip's share; add only the rest of its own.
-		var target := clip_foot.origin + skeleton_from_world.basis * (Vector3.UP * (offsets[side] - _hip) * weight)
+		var target := clip_foot.origin + skeleton_from_world.basis * (Vector3.UP * (offsets[side] - _hip) * weight + pulls[side])
 		if carry>0.0:target+=skeleton_from_world.basis*(_sewing_carry[side]*carry)
 		var thigh := skeleton.get_bone_global_pose(ids[0])
 		var knee := skeleton.get_bone_global_pose(ids[1]).origin
@@ -215,6 +295,10 @@ func apply(skeleton: Skeleton3D, write: Callable, delta: float) -> void:
 		var lower := knee.distance_to(clip_foot.origin)
 		var reach := target - hip_at
 		var distance := clampf(reach.length(), absf(upper - lower) + 0.001, upper + lower - 0.001)
+		# A held foot the leg cannot reach would lift off its tread: the hold lets go for the rest of this stance.
+		if _anchor[side].is_finite() and reach.length() > upper + lower - 0.005:
+			_anchor[side] = Vector3.INF
+			_released[side] = true
 		var along := reach.normalized()
 		# The bend direction is the clip's own: the knee's offset from the hip-to-ankle line.
 		var clip_line := (clip_foot.origin - hip_at).normalized()
@@ -225,6 +309,7 @@ func apply(skeleton: Skeleton3D, write: Callable, delta: float) -> void:
 		var cos_hip := clampf((upper * upper + distance * distance - lower * lower) / (2.0 * upper * distance), -1.0, 1.0)
 		var new_knee := hip_at + along * upper * cos_hip + bend * upper * sqrt(1.0 - cos_hip * cos_hip)
 		var new_ankle := hip_at + along * distance
+		last_knee_bend[side] = (new_knee - hip_at).angle_to(new_ankle - new_knee)
 		if not write.call(ids[0], Transform3D(Basis(Quaternion((knee - hip_at).normalized(), (new_knee - hip_at).normalized())) * thigh.basis, hip_at), "contact"):
 			continue
 		var shin := skeleton.get_bone_global_pose(ids[1])
