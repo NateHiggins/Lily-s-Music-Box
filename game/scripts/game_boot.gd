@@ -66,6 +66,9 @@ var settings := {
 	# Accessibility: later case profiles may allow a sudden sleep attack, but
 	# this forces the same legible gradual warning Mina teaches first.
 	"always_warn_before_sleep": false,
+	# Accessibility (access_dream_assist_20261201): one switch for a slower Tenant, a longer floor grace and
+	# earlier hazard tells in dreams. Off leaves every dream exactly as authored. See scripts/dream/dream_assist.gd.
+	"dream_assist": false,
 	# Accessibility: writes each hazard tell on screen as its cue and one of
 	# eight sectors relative to the player's facing. Never a distance or a
 	# room name -- a caption player must get what the ear gets and no more,
