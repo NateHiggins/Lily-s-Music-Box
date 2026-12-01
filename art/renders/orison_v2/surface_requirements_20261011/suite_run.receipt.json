@@ -2,10 +2,10 @@
  "evidence_kind": "suite_run",
  "execution": {
   "completed": true,
-  "elapsed_s": 205.98,
+  "elapsed_s": 223.78,
   "exit_code": 0,
-  "finished_utc": "2026-12-01T08:51:52Z",
-  "started_utc": "2026-12-01T08:48:26Z",
+  "finished_utc": "2026-12-01T11:04:12Z",
+  "started_utc": "2026-12-01T11:00:28Z",
   "timed_out": false
  },
  "log": {
@@ -19,17 +19,17 @@
   "script_error_lines": [],
   "stale_cache_lines": [],
   "stale_cache_suspect": false,
-  "stderr": "C:/ov/logs/rederive/m4/surface.log.stderr",
+  "stderr": "C:/ov/logs/rederive/phone/m8/surface.log.stderr",
   "stderr_sha256": "d22a44ede6770a4d6f9d27d67b3c37779ad27bb0757d6a074ab2945a09d1947d",
-  "stdout": "C:/ov/logs/rederive/m4/surface.log",
-  "stdout_sha256": "a8552676497f36e45075391aa3a64ec8f3cdb4bea4dfb7c104a52fd71380c467"
+  "stdout": "C:/ov/logs/rederive/phone/m8/surface.log",
+  "stdout_sha256": "94f60982f19bec7cb5bb3beff7ce0967755bc0e3c1989a49805d0f2766b047df"
  },
  "note": "Wrapper receipt: proves the process ran and how it ended. It is not a runtime_contract and grants no ledger proof by itself; a contract-writing test may copy `execution` and `source` verbatim.",
  "runner": "long",
  "scene": "res://tests/OrisonV2SurfaceInventory.tscn",
  "schema": "orison.run-receipt.v1",
  "schema_version": 1,
- "shot_dir": "C:/ov/logs/rederive/m4/surface",
+ "shot_dir": "C:/ov/logs/rederive/phone/m8/surface",
  "source": {
   "dirty_paths": 2629,
   "dirty_sample": [
@@ -54,8 +54,8 @@
    " M game/assets/audio/companion/speech/i.ogg.import",
    " M game/assets/audio/companion/speech/introduce.ogg.import"
   ],
-  "repository_head": "86e67b9272a16472893025d120d67b95803aec58",
-  "repository_tree": "88d237f13c824a151e7b4c3dd5f50dd3132066cf",
+  "repository_head": "f4086b06182673d8d9bff507430189dbad494f6b",
+  "repository_tree": "05b0deb7a00f30aa6668075058dea3a4ffe78e43",
   "runtime_inputs_sha256": "750c5c8701ab88610946ab7aa071bb9fbdaaa818f9969620cea8d8531ea698d8",
   "test_path": "game/tests/orison_v2_surface_inventory.gd",
   "test_sha256": "e51792cedae90d27741af7af8bd1daa9fdedd14ce0b0bbafc2508bd5fa027b79"
