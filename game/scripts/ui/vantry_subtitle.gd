@@ -1,0 +1,89 @@
+class_name VantrySubtitle
+extends CanvasLayer
+## Vantry's spoken words as subtitles, always on (Lily, ruling
+## access_vantry_subtitles_20261201). Drawn as resident lines are drawn: the
+## speaker in CaseDialoguePanel's italic speaker face, the words in its line
+## face, size and ink. The text is the authored caption of the cue he speaks,
+## so what he says and when he says it do not change; only that it is shown.
+
+const DialoguePanel := preload("res://scripts/ui/case_dialogue_panel.gd")
+const SPEAKER_NAME := "Vantry"
+## Reading time: a floor for one word, then the residents' pace.
+const MIN_SECONDS := 1.6
+const CHARACTERS_PER_SECOND := 14.0
+
+var _speaker: Label
+var _line: Label
+var _left := 0.0
+
+
+func _init() -> void:
+	layer = 58
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	add_to_group("vantry_subtitle")
+	var column := VBoxContainer.new()
+	column.name = "VantrySubtitleColumn"
+	column.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	column.offset_left = 160.0
+	column.offset_right = -160.0
+	column.offset_top = -150.0
+	column.offset_bottom = -64.0
+	column.alignment = BoxContainer.ALIGNMENT_END
+	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(column)
+	_speaker = Label.new()
+	_speaker.name = "Speaker"
+	_speaker.text = SPEAKER_NAME
+	_speaker.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_speaker.add_theme_font_override("font", DialoguePanel.SERIF_ITALIC)
+	_speaker.add_theme_font_size_override("font_size", DialoguePanel.SPEAKER_SIZE)
+	_speaker.add_theme_color_override("font_color", DialoguePanel.SPEAKER)
+	_speaker.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))
+	_speaker.add_theme_constant_override("outline_size", 5)
+	_speaker.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	column.add_child(_speaker)
+	_line = Label.new()
+	_line.name = "Line"
+	_line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_line.add_theme_font_override("font", DialoguePanel.SERIF)
+	_line.add_theme_font_size_override("font_size", DialoguePanel.LINE_SIZE)
+	_line.add_theme_color_override("font_color", DialoguePanel.INK)
+	_line.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.55))
+	_line.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))
+	_line.add_theme_constant_override("outline_size", 5)
+	_line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	column.add_child(_line)
+	visible = false
+
+
+## The words of a cue's authored caption, without its "Vantry: " source tag,
+## or "" for a cue that is not his speech.
+static func words_for_caption(caption: String) -> String:
+	var tag := SPEAKER_NAME + ": "
+	return caption.substr(tag.length()).strip_edges() if caption.begins_with(tag) else ""
+
+
+func show_words(words: String) -> void:
+	if words.is_empty():
+		return
+	_line.text = words
+	_left = maxf(MIN_SECONDS, words.length() / CHARACTERS_PER_SECOND + 1.0)
+	visible = true
+
+
+func shown_text() -> String:
+	return _line.text if visible else ""
+
+
+func clear() -> void:
+	_left = 0.0
+	visible = false
+
+
+func _process(delta: float) -> void:
+	if not visible:
+		return
+	_left -= delta
+	if _left <= 0.0:
+		visible = false

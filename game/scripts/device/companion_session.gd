@@ -60,6 +60,8 @@ var _scripted_seconds := 0.0
 ## it carries it across Continue.
 var _loop_slips: Array[String] = []
 const OUTBOX_LIMIT := 8
+## His spoken words, shown as residents' lines are (access_vantry_subtitles_20261201).
+var subtitle: VantrySubtitle
 
 func setup(carrier: Node, player: PlayerController) -> void:
 	_carrier = carrier; _player = player
@@ -69,6 +71,9 @@ func setup(carrier: Node, player: PlayerController) -> void:
 	if previous != null and previous != self: previous.retire()
 	add_to_group(OWNER_GROUP)
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	subtitle = VantrySubtitle.new()
+	subtitle.name = "VantrySubtitle"
+	add_child(subtitle)
 	_edit = LineEdit.new()
 	_edit.name = "CompanionCorrespondence"
 	_edit.max_length = 512
@@ -538,7 +543,14 @@ func _say(line: String, echo := false) -> void:
 	if echo and line == "listen" and lexicon.heard.get(line) == "cd_open":
 		cue = &"companion_echo_cal_listen"
 	_speaking = AudioPolicy.present_3d(cue, _carrier.motion.global_position, 1.0, _english_source)
-	if _speaking: _voice_gap = 45.0
+	if _speaking:
+		_voice_gap = 45.0
+		show_spoken(cue)
+
+## The subtitle for a cue he has just spoken: its authored caption's words.
+func show_spoken(cue: StringName) -> void:
+	if is_instance_valid(subtitle):
+		subtitle.show_words(VantrySubtitle.words_for_caption(str(AudioPolicy.cue(cue).get("caption", ""))))
 
 func _stop_english() -> void:
 	if _speaking: AudioPolicy.release_source(_english_source)
