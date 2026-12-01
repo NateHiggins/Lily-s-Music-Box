@@ -56,7 +56,7 @@ func _build_visual() -> void:
 	carriage = stock.part_node("sorting_desk", "Carriage")
 	add_child(carriage)
 	_carriage_rest = carriage.position
-	_rustle = make_emitter("tick", -18.0)
+	_rustle = make_emitter("paper_rustle", -18.0)
 	if not game.load_deck():
 		push_error("dead letters desk: no deck")
 		return

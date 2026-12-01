@@ -52,7 +52,7 @@ func _build_visual() -> void:
 	# V1's own four voices and its service point.
 	_slide = make_emitter("thud", -14.0)
 	_knock = make_emitter("knock", -14.0)
-	_draw = make_emitter("creak", -16.0)
+	_draw = make_emitter("glass_slide", -16.0)
 	_snap = make_emitter("pop", -15.0)
 	_build_chute_reach()
 	_refresh_mechanism()

@@ -111,7 +111,7 @@ func _build_visual() -> void:
 	merge_static(_switch_key)
 	merge_static(self, [_switch_key])
 	_install_light(seed)
-	_switch_click = make_emitter("tick", -20.0)
+	_switch_click = make_emitter("switch_click", -20.0)
 	add_to_group("floor_lights")
 
 

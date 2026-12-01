@@ -642,7 +642,7 @@ func _build_visual() -> void:
 	_build_hold()
 	_build_reaches()
 	_knock = make_emitter("knock", -15.0)
-	_click = make_emitter("pop", -20.0)
+	_click = make_emitter("latch_click", -20.0)
 	_refresh_closer()
 
 

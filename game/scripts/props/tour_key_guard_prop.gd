@@ -242,7 +242,7 @@ func _build_visual() -> void:
 	_print("CheckNumber", str(CHECK_NUMBER), Vector3(0.0, 0.0, 0.004),
 			0.0175, Color(0.18, 0.14, 0.07), _check)
 
-	_clink = make_emitter("knock", -17.0)
+	_clink = make_emitter("key_clink", -17.0)
 	_knock = make_emitter("knock", -13.0)
 	_build_reach()
 	_refresh_guard()
