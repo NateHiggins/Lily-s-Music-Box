@@ -364429,7 +364429,7 @@
 			"path": "StreetAndBodega/ExteriorInstances/STREET_ORISON_01/PeriodTraffic/Traffic_aa_stake",
 			"retired_surface": "",
 			"surface_role": "physical",
-			"visible": false
+			"visible": true
 		},
 		{
 			"geometry_transparency": 0.0,
@@ -364452,7 +364452,7 @@
 			"path": "StreetAndBodega/ExteriorInstances/STREET_ORISON_01/PeriodTraffic/Traffic_mack_ac",
 			"retired_surface": "",
 			"surface_role": "physical",
-			"visible": true
+			"visible": false
 		},
 		{
 			"geometry_transparency": 0.0,
@@ -364634,7 +364634,7 @@
 			"path": "StreetAndBodega/ExteriorInstances/STREET_ORISON_01/PeriodTraffic/Traffic_sound_wagon",
 			"retired_surface": "",
 			"surface_role": "physical",
-			"visible": false
+			"visible": true
 		},
 		{
 			"geometry_transparency": 0.0,
@@ -364714,7 +364714,7 @@
 			"path": "StreetAndBodega/ExteriorInstances/STREET_ORISON_01/PeriodTraffic/Traffic_tram_car",
 			"retired_surface": "",
 			"surface_role": "physical",
-			"visible": false
+			"visible": true
 		},
 		{
 			"geometry_transparency": 0.0,
@@ -364797,7 +364797,7 @@
 			"path": "StreetAndBodega/ExteriorInstances/STREET_ORISON_01/PeriodTraffic/Traffic_wheel_solid",
 			"retired_surface": "",
 			"surface_role": "physical",
-			"visible": true
+			"visible": false
 		},
 		{
 			"geometry_transparency": 0.0,
@@ -364828,7 +364828,7 @@
 			"path": "StreetAndBodega/ExteriorInstances/STREET_ORISON_01/PeriodTraffic/Traffic_tram_wheel",
 			"retired_surface": "",
 			"surface_role": "physical",
-			"visible": false
+			"visible": true
 		},
 		{
 			"geometry_transparency": 0.0,
@@ -367090,7 +367090,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223368547042721787"
+				"-9223368547009167750"
 			],
 			"mesh": "-9223368553837494659",
 			"owner": "VantryArcade",
@@ -367146,7 +367146,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223368546807840759"
+				"-9223368546774286327"
 			],
 			"mesh": "-9223368553636168055",
 			"owner": "VantryArcade",
@@ -367160,7 +367160,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223368546522628086"
+				"-9223368546489073654"
 			],
 			"mesh": "-9223368553585836404",
 			"owner": "VantryArcade",
@@ -367174,7 +367174,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223368546455519220"
+				"-9223368546421964788"
 			],
 			"mesh": "-9223368553535504753",
 			"owner": "VantryArcade",
@@ -367188,7 +367188,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223368547093053434"
+				"-9223368547076276217"
 			],
 			"mesh": "-9223368553485173102",
 			"owner": "VantryArcade",
@@ -367202,7 +367202,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223368525869874437"
+				"-9223368525869874500"
 			],
 			"mesh": "-9223368525584661885",
 			"owner": "VantryArcade",
@@ -367216,7 +367216,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223368525869874437"
+				"-9223368525869874500"
 			],
 			"mesh": "-9223368525551108187",
 			"owner": "VantryArcade",
@@ -367230,7 +367230,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223368525869874437"
+				"-9223368525869874500"
 			],
 			"mesh": "-9223368525517552744",
 			"owner": "VantryArcade",
@@ -367244,7 +367244,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223368525869874437"
+				"-9223368525869874500"
 			],
 			"mesh": "-9223368525483998310",
 			"owner": "VantryArcade",
@@ -367258,7 +367258,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223368525869874437"
+				"-9223368525869874500"
 			],
 			"mesh": "-9223368525450443876",
 			"owner": "VantryArcade",
@@ -367302,7 +367302,7 @@
 			"materials": [
 				"-9223368517246384926"
 			],
-			"mesh": "-9223368518806666081",
+			"mesh": "-9223368518806666086",
 			"owner": "VantryArcade",
 			"owner_script": "res://scripts/building/orison_v2_passage_region.gd",
 			"path": "VantryArcade/ResidentGeometry/passage/ArcadePublicClock/ArcadeClock/F01_retail_arcade_clock_clock_fixed__milk_glass",
@@ -367314,9 +367314,9 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223368518689225564"
+				"-9223368518722779996"
 			],
-			"mesh": "-9223368518655671130",
+			"mesh": "-9223368518672448345",
 			"owner": "VantryArcade",
 			"owner_script": "res://scripts/building/orison_v2_passage_region.gd",
 			"path": "VantryArcade/ResidentGeometry/passage/ArcadePublicClock/ArcadeClock/F01_retail_arcade_clock_clock_fixed__radiator_service_brass",
@@ -367328,9 +367328,9 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223368518689225564"
+				"-9223368518722779996"
 			],
-			"mesh": "-9223368518420790100",
+			"mesh": "-9223368518454344535",
 			"owner": "VantryArcade",
 			"owner_script": "res://scripts/building/orison_v2_passage_region.gd",
 			"path": "VantryArcade/ResidentGeometry/passage/ArcadePublicClock/ArcadeClock/F01_retail_arcade_clock_clock_fixed__radiator_service_brass_turned_rims",
@@ -367342,9 +367342,9 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223368518303349600"
+				"-9223368518336904015"
 			],
-			"mesh": "-9223368518269795149",
+			"mesh": "-9223368518269795162",
 			"owner": "VantryArcade",
 			"owner_script": "res://scripts/building/orison_v2_passage_region.gd",
 			"path": "VantryArcade/ResidentGeometry/passage/ArcadePublicClock/ArcadeClock/F01_retail_arcade_clock_clock_fixed__washer_enamel",
@@ -367358,7 +367358,7 @@
 			"materials": [
 				"-9223368519125433194"
 			],
-			"mesh": "-9223368518135577415",
+			"mesh": "-9223368518169131847",
 			"owner": "VantryArcade",
 			"owner_script": "res://scripts/building/orison_v2_passage_region.gd",
 			"path": "VantryArcade/ResidentGeometry/passage/ArcadePublicClock/ArcadeClock/F01_retail_arcade_clock_east_hour_hand",
@@ -367372,7 +367372,7 @@
 			"materials": [
 				"-9223368519125433194"
 			],
-			"mesh": "-9223368518034914113",
+			"mesh": "-9223368518068468545",
 			"owner": "VantryArcade",
 			"owner_script": "res://scripts/building/orison_v2_passage_region.gd",
 			"path": "VantryArcade/ResidentGeometry/passage/ArcadePublicClock/ArcadeClock/F01_retail_arcade_clock_east_minute_hand",
@@ -367468,7 +367468,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223368515920984904"
+				"-9223368515920984896"
 			],
 			"mesh": "-9223368515669326568",
 			"owner": "VantryArcade",
@@ -367496,7 +367496,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223368513538620382"
+				"-9223368513505065950"
 			],
 			"mesh": "-9223368514746579869",
 			"owner": "VantryArcade",
@@ -367510,7 +367510,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223368513538620382"
+				"-9223368513505065950"
 			],
 			"mesh": "-9223368514713025439",
 			"owner": "VantryArcade",
@@ -367524,7 +367524,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223368513538620382"
+				"-9223368513505065950"
 			],
 			"mesh": "-9223368514679471009",
 			"owner": "VantryArcade",
@@ -367538,7 +367538,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223368513538620382"
+				"-9223368513505065950"
 			],
 			"mesh": "-9223368514645916579",
 			"owner": "VantryArcade",
@@ -367552,7 +367552,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223368513538620382"
+				"-9223368513505065950"
 			],
 			"mesh": "-9223368514612362183",
 			"owner": "VantryArcade",
@@ -367566,7 +367566,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223368513538620382"
+				"-9223368513505065950"
 			],
 			"mesh": "-9223368514578807718",
 			"owner": "VantryArcade",
@@ -367580,7 +367580,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223368513538620382"
+				"-9223368513505065950"
 			],
 			"mesh": "-9223368514545253288",
 			"owner": "VantryArcade",
@@ -367594,7 +367594,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223368513538620382"
+				"-9223368513505065950"
 			],
 			"mesh": "-9223368514511698858",
 			"owner": "VantryArcade",
@@ -367608,7 +367608,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223368513471511517"
+				"-9223368513437957085"
 			],
 			"mesh": "-9223368514461367212",
 			"owner": "VantryArcade",
@@ -367622,7 +367622,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223368513471511517"
+				"-9223368513437957085"
 			],
 			"mesh": "-9223368514427812859",
 			"owner": "VantryArcade",
@@ -367636,7 +367636,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223368513471511517"
+				"-9223368513437957085"
 			],
 			"mesh": "-9223368514394258351",
 			"owner": "VantryArcade",
@@ -367650,7 +367650,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223368513471511517"
+				"-9223368513437957085"
 			],
 			"mesh": "-9223368514360703983",
 			"owner": "VantryArcade",
@@ -367664,7 +367664,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223368513471511517"
+				"-9223368513437957085"
 			],
 			"mesh": "-9223368514327149490",
 			"owner": "VantryArcade",
@@ -367678,7 +367678,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223368513471511517"
+				"-9223368513437957085"
 			],
 			"mesh": "-9223368514293595060",
 			"owner": "VantryArcade",
@@ -367692,7 +367692,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223368513471511517"
+				"-9223368513437957085"
 			],
 			"mesh": "-9223368514260040630",
 			"owner": "VantryArcade",
@@ -367706,7 +367706,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223368513471511517"
+				"-9223368513437957085"
 			],
 			"mesh": "-9223368514226486200",
 			"owner": "VantryArcade",
@@ -367720,7 +367720,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223368545868316761"
+				"-9223368545868316653"
 			],
 			"mesh": "-9223368553434841451",
 			"owner": "VantryArcade",
@@ -367748,7 +367748,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223368546908504056"
+				"-9223368546874949721"
 			],
 			"mesh": "-9223368553334178149",
 			"owner": "VantryArcade",
@@ -367762,7 +367762,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223368546841395189"
+				"-9223368546807840757"
 			],
 			"mesh": "-9223368553283846498",
 			"owner": "VantryArcade",
@@ -367804,7 +367804,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223368546455519220"
+				"-9223368546421964788"
 			],
 			"mesh": "-9223368553183183196",
 			"owner": "VantryArcade",
@@ -367818,7 +367818,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223368546975612921"
+				"-9223368546942058488"
 			],
 			"mesh": "-9223368553132851545",
 			"owner": "VantryArcade",
@@ -367944,9 +367944,9 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223368530601049363"
+				"-9223368530601049419"
 			],
-			"mesh": "-9223368534912794093",
+			"mesh": "-9223368534979902957",
 			"owner": "VantryArcade",
 			"owner_script": "res://scripts/building/orison_v2_passage_region.gd",
 			"path": "VantryArcade/ResidentGeometry/shop_funeral_parlour/ArcadeStorefront_shop_funeral_parlour_awning_vinyl",
@@ -367958,9 +367958,9 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223368530768821527"
+				"-9223368530768821523"
 			],
-			"mesh": "-9223368534862462442",
+			"mesh": "-9223368534929571306",
 			"owner": "VantryArcade",
 			"owner_script": "res://scripts/building/orison_v2_passage_region.gd",
 			"path": "VantryArcade/ResidentGeometry/shop_funeral_parlour/ArcadeStorefront_shop_funeral_parlour_brass_bright",
@@ -367972,9 +367972,9 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223368531221806360"
+				"-9223368531255360792"
 			],
-			"mesh": "-9223368534812130791",
+			"mesh": "-9223368534879239655",
 			"owner": "VantryArcade",
 			"owner_script": "res://scripts/building/orison_v2_passage_region.gd",
 			"path": "VantryArcade/ResidentGeometry/shop_funeral_parlour/ArcadeStorefront_shop_funeral_parlour_limestone",
@@ -367988,7 +367988,7 @@
 			"materials": [
 				"-9223368530533940500"
 			],
-			"mesh": "-9223368534761799140",
+			"mesh": "-9223368534828908004",
 			"owner": "VantryArcade",
 			"owner_script": "res://scripts/building/orison_v2_passage_region.gd",
 			"path": "VantryArcade/ResidentGeometry/shop_funeral_parlour/ArcadeStorefront_shop_funeral_parlour_metal",
@@ -368002,7 +368002,7 @@
 			"materials": [
 				"-9223368530835930393"
 			],
-			"mesh": "-9223368534711467489",
+			"mesh": "-9223368534778576353",
 			"owner": "VantryArcade",
 			"owner_script": "res://scripts/building/orison_v2_passage_region.gd",
 			"path": "VantryArcade/ResidentGeometry/shop_funeral_parlour/ArcadeStorefront_shop_funeral_parlour_soot",
@@ -368044,7 +368044,7 @@
 			"materials": [
 				"-9223368486661519828"
 			],
-			"mesh": "-9223368506626406965",
+			"mesh": "-9223368506626406967",
 			"owner": "VantryArcade",
 			"owner_script": "res://scripts/building/orison_v2_passage_region.gd",
 			"path": "VantryArcade/ResidentGeometry/shop_funeral_parlour/shop_funeral_parlour/ShopSeating/F01_retail_seating_storm_shop_funeral_parlour_chair0_0__wood_dark",
@@ -368058,7 +368058,7 @@
 			"materials": [
 				"-9223368486661519828"
 			],
-			"mesh": "-9223368506525743663",
+			"mesh": "-9223368506525743665",
 			"owner": "VantryArcade",
 			"owner_script": "res://scripts/building/orison_v2_passage_region.gd",
 			"path": "VantryArcade/ResidentGeometry/shop_funeral_parlour/shop_funeral_parlour/ShopSeating/F01_retail_seating_storm_shop_funeral_parlour_chair0_1__wood_dark",
@@ -368072,7 +368072,7 @@
 			"materials": [
 				"-9223368486661519828"
 			],
-			"mesh": "-9223368506425080361",
+			"mesh": "-9223368506425080363",
 			"owner": "VantryArcade",
 			"owner_script": "res://scripts/building/orison_v2_passage_region.gd",
 			"path": "VantryArcade/ResidentGeometry/shop_funeral_parlour/shop_funeral_parlour/ShopSeating/F01_retail_seating_storm_shop_funeral_parlour_chair0_2__wood_dark",
@@ -368086,7 +368086,7 @@
 			"materials": [
 				"-9223368486661519828"
 			],
-			"mesh": "-9223368506324417059",
+			"mesh": "-9223368506324417061",
 			"owner": "VantryArcade",
 			"owner_script": "res://scripts/building/orison_v2_passage_region.gd",
 			"path": "VantryArcade/ResidentGeometry/shop_funeral_parlour/shop_funeral_parlour/ShopSeating/F01_retail_seating_storm_shop_funeral_parlour_chair0_3__wood_dark",
@@ -368100,7 +368100,7 @@
 			"materials": [
 				"-9223368486661519828"
 			],
-			"mesh": "-9223368506223753757",
+			"mesh": "-9223368506223753759",
 			"owner": "VantryArcade",
 			"owner_script": "res://scripts/building/orison_v2_passage_region.gd",
 			"path": "VantryArcade/ResidentGeometry/shop_funeral_parlour/shop_funeral_parlour/ShopSeating/F01_retail_seating_storm_shop_funeral_parlour_chair1_0__wood_dark",
@@ -368114,7 +368114,7 @@
 			"materials": [
 				"-9223368486661519828"
 			],
-			"mesh": "-9223368506123090841",
+			"mesh": "-9223368506123090457",
 			"owner": "VantryArcade",
 			"owner_script": "res://scripts/building/orison_v2_passage_region.gd",
 			"path": "VantryArcade/ResidentGeometry/shop_funeral_parlour/shop_funeral_parlour/ShopSeating/F01_retail_seating_storm_shop_funeral_parlour_chair1_1__wood_dark",
@@ -368324,7 +368324,7 @@
 			"materials": [
 				"-9223368485923322094"
 			],
-			"mesh": "-9223368495905765918",
+			"mesh": "-9223368495905765920",
 			"owner": "VantryArcade",
 			"owner_script": "res://scripts/building/orison_v2_passage_region.gd",
 			"path": "VantryArcade/ResidentGeometry/shop_funeral_parlour/shop_funeral_parlour/FuneralFittings/F01_retail_funeral_storm_shop_funeral_parlour_lectern__register_ink",
@@ -368408,7 +368408,7 @@
 			"materials": [
 				"-9223368485789104364"
 			],
-			"mesh": "-9223368494798469686",
+			"mesh": "-9223368494798469688",
 			"owner": "VantryArcade",
 			"owner_script": "res://scripts/building/orison_v2_passage_region.gd",
 			"path": "VantryArcade/ResidentGeometry/shop_funeral_parlour/shop_funeral_parlour/FuneralDrapes/F01_retail_funeral_drapes_storm_shop_funeral_parlour_drape6__curtain_cloth",
@@ -368672,7 +368672,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223368511391136655"
+				"-9223368511357582223"
 			],
 			"mesh": "-9223368487181613511",
 			"owner": "VantryArcade",
@@ -368700,7 +368700,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223368511592463620"
+				"-9223368511558909189"
 			],
 			"mesh": "-9223368486946732411",
 			"owner": "VantryArcade",
@@ -368714,7 +368714,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223368511592463620"
+				"-9223368511558909189"
 			],
 			"mesh": "-9223368486829291897",
 			"owner": "VantryArcade",
@@ -368728,7 +368728,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223368545868316761"
+				"-9223368545868316653"
 			],
 			"mesh": "-9223368550700155080",
 			"owner": "VantryArcade",
@@ -368756,7 +368756,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223368546908504056"
+				"-9223368546874949721"
 			],
 			"mesh": "-9223368550633046212",
 			"owner": "VantryArcade",
@@ -368770,7 +368770,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223368546841395189"
+				"-9223368546807840757"
 			],
 			"mesh": "-9223368550599491778",
 			"owner": "VantryArcade",
@@ -368812,7 +368812,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223368546455519220"
+				"-9223368546421964788"
 			],
 			"mesh": "-9223368550498828476",
 			"owner": "VantryArcade",
@@ -368826,7 +368826,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223368546975612921"
+				"-9223368546942058488"
 			],
 			"mesh": "-9223368550465274042",
 			"owner": "VantryArcade",
@@ -368952,9 +368952,9 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223368530768821527"
+				"-9223368530768821523"
 			],
-			"mesh": "-9223368533151186308",
+			"mesh": "-9223368533218295172",
 			"owner": "VantryArcade",
 			"owner_script": "res://scripts/building/orison_v2_passage_region.gd",
 			"path": "VantryArcade/ResidentGeometry/shop_shoe_rebuilding/ArcadeStorefront_shop_shoe_rebuilding_brass_bright",
@@ -368968,7 +368968,7 @@
 			"materials": [
 				"-9223368530399722770"
 			],
-			"mesh": "-9223368533117631874",
+			"mesh": "-9223368533184740738",
 			"owner": "VantryArcade",
 			"owner_script": "res://scripts/building/orison_v2_passage_region.gd",
 			"path": "VantryArcade/ResidentGeometry/shop_shoe_rebuilding/ArcadeStorefront_shop_shoe_rebuilding_lacquer_red",
@@ -368982,7 +368982,7 @@
 			"materials": [
 				"-9223368530533940500"
 			],
-			"mesh": "-9223368533084077440",
+			"mesh": "-9223368533151186304",
 			"owner": "VantryArcade",
 			"owner_script": "res://scripts/building/orison_v2_passage_region.gd",
 			"path": "VantryArcade/ResidentGeometry/shop_shoe_rebuilding/ArcadeStorefront_shop_shoe_rebuilding_metal",
@@ -368996,7 +368996,7 @@
 			"materials": [
 				"-9223368530466831637"
 			],
-			"mesh": "-9223368533050523006",
+			"mesh": "-9223368533117631870",
 			"owner": "VantryArcade",
 			"owner_script": "res://scripts/building/orison_v2_passage_region.gd",
 			"path": "VantryArcade/ResidentGeometry/shop_shoe_rebuilding/ArcadeStorefront_shop_shoe_rebuilding_wood_dark",
@@ -369806,7 +369806,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223368545868316761"
+				"-9223368545868316653"
 			],
 			"mesh": "-9223368552864416073",
 			"owner": "VantryArcade",
@@ -369820,7 +369820,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223368546908504056"
+				"-9223368546874949721"
 			],
 			"mesh": "-9223368552830861639",
 			"owner": "VantryArcade",
@@ -369834,7 +369834,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223368546841395189"
+				"-9223368546807840757"
 			],
 			"mesh": "-9223368552797307205",
 			"owner": "VantryArcade",
@@ -369876,7 +369876,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223368546455519220"
+				"-9223368546421964788"
 			],
 			"mesh": "-9223368552696643903",
 			"owner": "VantryArcade",
@@ -369890,7 +369890,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223368546975612921"
+				"-9223368546942058488"
 			],
 			"mesh": "-9223368552663089469",
 			"owner": "VantryArcade",
@@ -370016,9 +370016,9 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223368529963515152"
+				"-9223368529997069584"
 			],
-			"mesh": "-9223368534493363668",
+			"mesh": "-9223368534560472532",
 			"owner": "VantryArcade",
 			"owner_script": "res://scripts/building/orison_v2_passage_region.gd",
 			"path": "VantryArcade/ResidentGeometry/shop_keys_cut/ArcadeStorefront_shop_keys_cut_brass",
@@ -370030,9 +370030,9 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223368530768821527"
+				"-9223368530768821523"
 			],
-			"mesh": "-9223368534459809234",
+			"mesh": "-9223368534526918098",
 			"owner": "VantryArcade",
 			"owner_script": "res://scripts/building/orison_v2_passage_region.gd",
 			"path": "VantryArcade/ResidentGeometry/shop_keys_cut/ArcadeStorefront_shop_keys_cut_brass_bright",
@@ -370044,9 +370044,9 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223368530164841745"
+				"-9223368530231950609"
 			],
-			"mesh": "-9223368534409477583",
+			"mesh": "-9223368534476586447",
 			"owner": "VantryArcade",
 			"owner_script": "res://scripts/building/orison_v2_passage_region.gd",
 			"path": "VantryArcade/ResidentGeometry/shop_keys_cut/ArcadeStorefront_shop_keys_cut_common_brick",
@@ -370060,7 +370060,7 @@
 			"materials": [
 				"-9223368530533940500"
 			],
-			"mesh": "-9223368534375923149",
+			"mesh": "-9223368534443032013",
 			"owner": "VantryArcade",
 			"owner_script": "res://scripts/building/orison_v2_passage_region.gd",
 			"path": "VantryArcade/ResidentGeometry/shop_keys_cut/ArcadeStorefront_shop_keys_cut_metal",
@@ -370716,7 +370716,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223368545868316761"
+				"-9223368545868316653"
 			],
 			"mesh": "-9223368552059109657",
 			"owner": "VantryArcade",
@@ -370730,7 +370730,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223368546908504056"
+				"-9223368546874949721"
 			],
 			"mesh": "-9223368552025555223",
 			"owner": "VantryArcade",
@@ -370744,7 +370744,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223368546841395189"
+				"-9223368546807840757"
 			],
 			"mesh": "-9223368551992000789",
 			"owner": "VantryArcade",
@@ -370800,7 +370800,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223368546455519220"
+				"-9223368546421964788"
 			],
 			"mesh": "-9223368551841005836",
 			"owner": "VantryArcade",
@@ -370814,7 +370814,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223368546975612921"
+				"-9223368546942058488"
 			],
 			"mesh": "-9223368551807451402",
 			"owner": "VantryArcade",
@@ -370940,9 +370940,9 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223368530768821527"
+				"-9223368530768821523"
 			],
-			"mesh": "-9223368533939715507",
+			"mesh": "-9223368534006824371",
 			"owner": "VantryArcade",
 			"owner_script": "res://scripts/building/orison_v2_passage_region.gd",
 			"path": "VantryArcade/ResidentGeometry/shop_news_cigars/ArcadeStorefront_shop_news_cigars_brass_bright",
@@ -370956,7 +370956,7 @@
 			"materials": [
 				"-9223368530533940500"
 			],
-			"mesh": "-9223368533906161073",
+			"mesh": "-9223368533973269937",
 			"owner": "VantryArcade",
 			"owner_script": "res://scripts/building/orison_v2_passage_region.gd",
 			"path": "VantryArcade/ResidentGeometry/shop_news_cigars/ArcadeStorefront_shop_news_cigars_metal",
@@ -370968,9 +370968,9 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223368529795743218"
+				"-9223368529795742990"
 			],
-			"mesh": "-9223368533855829422",
+			"mesh": "-9223368533922938286",
 			"owner": "VantryArcade",
 			"owner_script": "res://scripts/building/orison_v2_passage_region.gd",
 			"path": "VantryArcade/ResidentGeometry/shop_news_cigars/ArcadeStorefront_shop_news_cigars_safety_orange",
@@ -370984,7 +370984,7 @@
 			"materials": [
 				"-9223368530466831637"
 			],
-			"mesh": "-9223368533822274988",
+			"mesh": "-9223368533889383852",
 			"owner": "VantryArcade",
 			"owner_script": "res://scripts/building/orison_v2_passage_region.gd",
 			"path": "VantryArcade/ResidentGeometry/shop_news_cigars/ArcadeStorefront_shop_news_cigars_wood_dark",
@@ -371668,7 +371668,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223368545868316761"
+				"-9223368545868316653"
 			],
 			"mesh": "-9223368551237026024",
 			"owner": "VantryArcade",
@@ -371682,7 +371682,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223368546908504056"
+				"-9223368546874949721"
 			],
 			"mesh": "-9223368551203471590",
 			"owner": "VantryArcade",
@@ -371696,7 +371696,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223368546841395189"
+				"-9223368546807840757"
 			],
 			"mesh": "-9223368551169917156",
 			"owner": "VantryArcade",
@@ -371752,7 +371752,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223368546455519220"
+				"-9223368546421964788"
 			],
 			"mesh": "-9223368551035699420",
 			"owner": "VantryArcade",
@@ -371766,7 +371766,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223368546975612921"
+				"-9223368546942058488"
 			],
 			"mesh": "-9223368551002144986",
 			"owner": "VantryArcade",
@@ -371892,9 +371892,9 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223368530601049363"
+				"-9223368530601049419"
 			],
-			"mesh": "-9223368533520285082",
+			"mesh": "-9223368533587393946",
 			"owner": "VantryArcade",
 			"owner_script": "res://scripts/building/orison_v2_passage_region.gd",
 			"path": "VantryArcade/ResidentGeometry/shop_photo_supplies/ArcadeStorefront_shop_photo_supplies_awning_vinyl",
@@ -371906,9 +371906,9 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223368530768821527"
+				"-9223368530768821523"
 			],
-			"mesh": "-9223368533486730648",
+			"mesh": "-9223368533553839512",
 			"owner": "VantryArcade",
 			"owner_script": "res://scripts/building/orison_v2_passage_region.gd",
 			"path": "VantryArcade/ResidentGeometry/shop_photo_supplies/ArcadeStorefront_shop_photo_supplies_brass_bright",
@@ -371920,9 +371920,9 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223368529544084749"
+				"-9223368529560861965"
 			],
-			"mesh": "-9223368533436398997",
+			"mesh": "-9223368533503507861",
 			"owner": "VantryArcade",
 			"owner_script": "res://scripts/building/orison_v2_passage_region.gd",
 			"path": "VantryArcade/ResidentGeometry/shop_photo_supplies/ArcadeStorefront_shop_photo_supplies_felt_violet",
@@ -371936,7 +371936,7 @@
 			"materials": [
 				"-9223368530533940500"
 			],
-			"mesh": "-9223368533402844563",
+			"mesh": "-9223368533469953427",
 			"owner": "VantryArcade",
 			"owner_script": "res://scripts/building/orison_v2_passage_region.gd",
 			"path": "VantryArcade/ResidentGeometry/shop_photo_supplies/ArcadeStorefront_shop_photo_supplies_metal",
@@ -371950,7 +371950,7 @@
 			"materials": [
 				"-9223368529728634127"
 			],
-			"mesh": "-9223368533369290129",
+			"mesh": "-9223368533436398993",
 			"owner": "VantryArcade",
 			"owner_script": "res://scripts/building/orison_v2_passage_region.gd",
 			"path": "VantryArcade/ResidentGeometry/shop_photo_supplies/ArcadeStorefront_shop_photo_supplies_plaster_stained",
@@ -371992,7 +371992,7 @@
 			"materials": [
 				"-9223368158734047622"
 			],
-			"mesh": "-9223368185409829590",
+			"mesh": "-9223368185409829598",
 			"owner": "VantryArcade",
 			"owner_script": "res://scripts/building/orison_v2_passage_region.gd",
 			"path": "VantryArcade/ResidentGeometry/shop_photo_supplies/shop_photo_supplies/PhotoCameras/F01_retail_photo_cameras_storm_shop_photo_supplies_camera_body0__bakelite_black",
@@ -373656,7 +373656,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223368545868316761"
+				"-9223368545868316653"
 			],
 			"mesh": "-9223368551773896968",
 			"owner": "VantryArcade",
@@ -373670,7 +373670,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223368546908504056"
+				"-9223368546874949721"
 			],
 			"mesh": "-9223368551740342534",
 			"owner": "VantryArcade",
@@ -373684,7 +373684,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223368546841395189"
+				"-9223368546807840757"
 			],
 			"mesh": "-9223368551706788100",
 			"owner": "VantryArcade",
@@ -373726,7 +373726,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223368546455519220"
+				"-9223368546421964788"
 			],
 			"mesh": "-9223368551606124798",
 			"owner": "VantryArcade",
@@ -373754,7 +373754,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223368546975612921"
+				"-9223368546942058488"
 			],
 			"mesh": "-9223368551539015930",
 			"owner": "VantryArcade",
@@ -373880,9 +373880,9 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223368530601049363"
+				"-9223368530601049419"
 			],
-			"mesh": "-9223368533788720554",
+			"mesh": "-9223368533855829418",
 			"owner": "VantryArcade",
 			"owner_script": "res://scripts/building/orison_v2_passage_region.gd",
 			"path": "VantryArcade/ResidentGeometry/shop_otis_son/ArcadeStorefront_shop_otis_son_awning_vinyl",
@@ -373894,9 +373894,9 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223368529460198668"
+				"-9223368529493753100"
 			],
-			"mesh": "-9223368533755166120",
+			"mesh": "-9223368533822274984",
 			"owner": "VantryArcade",
 			"owner_script": "res://scripts/building/orison_v2_passage_region.gd",
 			"path": "VantryArcade/ResidentGeometry/shop_otis_son/ArcadeStorefront_shop_otis_son_book_teal",
@@ -373908,9 +373908,9 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223368530768821527"
+				"-9223368530768821523"
 			],
-			"mesh": "-9223368533721611686",
+			"mesh": "-9223368533788720550",
 			"owner": "VantryArcade",
 			"owner_script": "res://scripts/building/orison_v2_passage_region.gd",
 			"path": "VantryArcade/ResidentGeometry/shop_otis_son/ArcadeStorefront_shop_otis_son_brass_bright",
@@ -373922,9 +373922,9 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223368531221806360"
+				"-9223368531255360792"
 			],
-			"mesh": "-9223368533688057252",
+			"mesh": "-9223368533755166116",
 			"owner": "VantryArcade",
 			"owner_script": "res://scripts/building/orison_v2_passage_region.gd",
 			"path": "VantryArcade/ResidentGeometry/shop_otis_son/ArcadeStorefront_shop_otis_son_limestone",
@@ -373938,7 +373938,7 @@
 			"materials": [
 				"-9223368530533940500"
 			],
-			"mesh": "-9223368533654502818",
+			"mesh": "-9223368533721611682",
 			"owner": "VantryArcade",
 			"owner_script": "res://scripts/building/orison_v2_passage_region.gd",
 			"path": "VantryArcade/ResidentGeometry/shop_otis_son/ArcadeStorefront_shop_otis_son_metal",
@@ -378472,7 +378472,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223368545868316761"
+				"-9223368545868316653"
 			],
 			"mesh": "-9223368550968590552",
 			"owner": "VantryArcade",
@@ -378486,7 +378486,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223368546908504056"
+				"-9223368546874949721"
 			],
 			"mesh": "-9223368550935036118",
 			"owner": "VantryArcade",
@@ -378500,7 +378500,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223368546841395189"
+				"-9223368546807840757"
 			],
 			"mesh": "-9223368550901481684",
 			"owner": "VantryArcade",
@@ -378556,7 +378556,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223368546455519220"
+				"-9223368546421964788"
 			],
 			"mesh": "-9223368550767263948",
 			"owner": "VantryArcade",
@@ -378570,7 +378570,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223368546975612921"
+				"-9223368546942058488"
 			],
 			"mesh": "-9223368550733709514",
 			"owner": "VantryArcade",
@@ -378696,9 +378696,9 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223368530601049363"
+				"-9223368530601049419"
 			],
-			"mesh": "-9223368533335735695",
+			"mesh": "-9223368533402844559",
 			"owner": "VantryArcade",
 			"owner_script": "res://scripts/building/orison_v2_passage_region.gd",
 			"path": "VantryArcade/ResidentGeometry/shop_radio_service/ArcadeStorefront_shop_radio_service_awning_vinyl",
@@ -378710,9 +378710,9 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223368530768821527"
+				"-9223368530768821523"
 			],
-			"mesh": "-9223368533302181261",
+			"mesh": "-9223368533369290125",
 			"owner": "VantryArcade",
 			"owner_script": "res://scripts/building/orison_v2_passage_region.gd",
 			"path": "VantryArcade/ResidentGeometry/shop_radio_service/ArcadeStorefront_shop_radio_service_brass_bright",
@@ -378726,7 +378726,7 @@
 			"materials": [
 				"-9223368530533940500"
 			],
-			"mesh": "-9223368533268626827",
+			"mesh": "-9223368533335735691",
 			"owner": "VantryArcade",
 			"owner_script": "res://scripts/building/orison_v2_passage_region.gd",
 			"path": "VantryArcade/ResidentGeometry/shop_radio_service/ArcadeStorefront_shop_radio_service_metal",
@@ -378738,9 +378738,9 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223368529258872074"
+				"-9223368529325980939"
 			],
-			"mesh": "-9223368533218295176",
+			"mesh": "-9223368533285404040",
 			"owner": "VantryArcade",
 			"owner_script": "res://scripts/building/orison_v2_passage_region.gd",
 			"path": "VantryArcade/ResidentGeometry/shop_radio_service/ArcadeStorefront_shop_radio_service_stairwell_teal",
@@ -378754,7 +378754,7 @@
 			"materials": [
 				"-9223368530466831637"
 			],
-			"mesh": "-9223368533184740742",
+			"mesh": "-9223368533251849606",
 			"owner": "VantryArcade",
 			"owner_script": "res://scripts/building/orison_v2_passage_region.gd",
 			"path": "VantryArcade/ResidentGeometry/shop_radio_service/ArcadeStorefront_shop_radio_service_wood_dark",
@@ -380026,7 +380026,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223368545868316761"
+				"-9223368545868316653"
 			],
 			"mesh": "-9223368551505461496",
 			"owner": "VantryArcade",
@@ -380054,7 +380054,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223368546908504056"
+				"-9223368546874949721"
 			],
 			"mesh": "-9223368551438352628",
 			"owner": "VantryArcade",
@@ -380068,7 +380068,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223368546841395189"
+				"-9223368546807840757"
 			],
 			"mesh": "-9223368551404798194",
 			"owner": "VantryArcade",
@@ -380110,7 +380110,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223368546455519220"
+				"-9223368546421964788"
 			],
 			"mesh": "-9223368551304134892",
 			"owner": "VantryArcade",
@@ -380124,7 +380124,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223368546975612921"
+				"-9223368546942058488"
 			],
 			"mesh": "-9223368551270580458",
 			"owner": "VantryArcade",
@@ -380250,9 +380250,9 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223368530768821527"
+				"-9223368530768821523"
 			],
-			"mesh": "-9223368533620948384",
+			"mesh": "-9223368533688057248",
 			"owner": "VantryArcade",
 			"owner_script": "res://scripts/building/orison_v2_passage_region.gd",
 			"path": "VantryArcade/ResidentGeometry/shop_pawnbroker/ArcadeStorefront_shop_pawnbroker_brass_bright",
@@ -380264,9 +380264,9 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223368530164841745"
+				"-9223368530231950609"
 			],
-			"mesh": "-9223368533587393950",
+			"mesh": "-9223368533654502814",
 			"owner": "VantryArcade",
 			"owner_script": "res://scripts/building/orison_v2_passage_region.gd",
 			"path": "VantryArcade/ResidentGeometry/shop_pawnbroker/ArcadeStorefront_shop_pawnbroker_common_brick",
@@ -380280,7 +380280,7 @@
 			"materials": [
 				"-9223368530533940500"
 			],
-			"mesh": "-9223368533553839516",
+			"mesh": "-9223368533620948380",
 			"owner": "VantryArcade",
 			"owner_script": "res://scripts/building/orison_v2_passage_region.gd",
 			"path": "VantryArcade/ResidentGeometry/shop_pawnbroker/ArcadeStorefront_shop_pawnbroker_metal",
@@ -382112,7 +382112,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223368545868316761"
+				"-9223368545868316653"
 			],
 			"mesh": "-9223368552344322346",
 			"owner": "VantryArcade",
@@ -382126,7 +382126,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223368546908504056"
+				"-9223368546874949721"
 			],
 			"mesh": "-9223368552310767912",
 			"owner": "VantryArcade",
@@ -382140,7 +382140,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223368546841395189"
+				"-9223368546807840757"
 			],
 			"mesh": "-9223368552277213478",
 			"owner": "VantryArcade",
@@ -382154,7 +382154,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223368544677134729"
+				"-9223368544677134331"
 			],
 			"mesh": "-9223368552226881827",
 			"owner": "VantryArcade",
@@ -382196,7 +382196,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223368546455519220"
+				"-9223368546421964788"
 			],
 			"mesh": "-9223368552126218525",
 			"owner": "VantryArcade",
@@ -382210,7 +382210,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223368546975612921"
+				"-9223368546942058488"
 			],
 			"mesh": "-9223368552092664091",
 			"owner": "VantryArcade",
@@ -382336,9 +382336,9 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223368530601049363"
+				"-9223368530601049419"
 			],
-			"mesh": "-9223368534141042111",
+			"mesh": "-9223368534208150975",
 			"owner": "VantryArcade",
 			"owner_script": "res://scripts/building/orison_v2_passage_region.gd",
 			"path": "VantryArcade/ResidentGeometry/shop_model_laundry/ArcadeStorefront_shop_model_laundry_awning_vinyl",
@@ -382350,9 +382350,9 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223368529460198668"
+				"-9223368529493753100"
 			],
-			"mesh": "-9223368534090710460",
+			"mesh": "-9223368534157819324",
 			"owner": "VantryArcade",
 			"owner_script": "res://scripts/building/orison_v2_passage_region.gd",
 			"path": "VantryArcade/ResidentGeometry/shop_model_laundry/ArcadeStorefront_shop_model_laundry_book_teal",
@@ -382364,9 +382364,9 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223368530768821527"
+				"-9223368530768821523"
 			],
-			"mesh": "-9223368534057156026",
+			"mesh": "-9223368534124264890",
 			"owner": "VantryArcade",
 			"owner_script": "res://scripts/building/orison_v2_passage_region.gd",
 			"path": "VantryArcade/ResidentGeometry/shop_model_laundry/ArcadeStorefront_shop_model_laundry_brass_bright",
@@ -382380,7 +382380,7 @@
 			"materials": [
 				"-9223368530533940500"
 			],
-			"mesh": "-9223368534023601592",
+			"mesh": "-9223368534090710456",
 			"owner": "VantryArcade",
 			"owner_script": "res://scripts/building/orison_v2_passage_region.gd",
 			"path": "VantryArcade/ResidentGeometry/shop_model_laundry/ArcadeStorefront_shop_model_laundry_metal",
@@ -382394,7 +382394,7 @@
 			"materials": [
 				"-9223368529728634127"
 			],
-			"mesh": "-9223368533973269941",
+			"mesh": "-9223368534040378805",
 			"owner": "VantryArcade",
 			"owner_script": "res://scripts/building/orison_v2_passage_region.gd",
 			"path": "VantryArcade/ResidentGeometry/shop_model_laundry/ArcadeStorefront_shop_model_laundry_plaster_stained",
@@ -384450,7 +384450,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223368545868316761"
+				"-9223368545868316653"
 			],
 			"mesh": "-9223368553099297111",
 			"owner": "VantryArcade",
@@ -384464,7 +384464,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223368546908504056"
+				"-9223368546874949721"
 			],
 			"mesh": "-9223368553065742677",
 			"owner": "VantryArcade",
@@ -384478,7 +384478,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223368546841395189"
+				"-9223368546807840757"
 			],
 			"mesh": "-9223368553032188243",
 			"owner": "VantryArcade",
@@ -384520,7 +384520,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223368546455519220"
+				"-9223368546421964788"
 			],
 			"mesh": "-9223368552931524941",
 			"owner": "VantryArcade",
@@ -384534,7 +384534,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223368546975612921"
+				"-9223368546942058488"
 			],
 			"mesh": "-9223368552897970507",
 			"owner": "VantryArcade",
@@ -384660,9 +384660,9 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223368530768821527"
+				"-9223368530768821523"
 			],
-			"mesh": "-9223368534677913055",
+			"mesh": "-9223368534745021919",
 			"owner": "VantryArcade",
 			"owner_script": "res://scripts/building/orison_v2_passage_region.gd",
 			"path": "VantryArcade/ResidentGeometry/shop_hardware_paint/ArcadeStorefront_shop_hardware_paint_brass_bright",
@@ -384674,9 +384674,9 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223368529191763214"
+				"-9223368529258872074"
 			],
-			"mesh": "-9223368534627581404",
+			"mesh": "-9223368534694690268",
 			"owner": "VantryArcade",
 			"owner_script": "res://scripts/building/orison_v2_passage_region.gd",
 			"path": "VantryArcade/ResidentGeometry/shop_hardware_paint/ArcadeStorefront_shop_hardware_paint_fabric_green",
@@ -384690,7 +384690,7 @@
 			"materials": [
 				"-9223368530533940500"
 			],
-			"mesh": "-9223368534594026970",
+			"mesh": "-9223368534661135834",
 			"owner": "VantryArcade",
 			"owner_script": "res://scripts/building/orison_v2_passage_region.gd",
 			"path": "VantryArcade/ResidentGeometry/shop_hardware_paint/ArcadeStorefront_shop_hardware_paint_metal",
@@ -384704,7 +384704,7 @@
 			"materials": [
 				"-9223368530466831637"
 			],
-			"mesh": "-9223368534543695319",
+			"mesh": "-9223368534610804183",
 			"owner": "VantryArcade",
 			"owner_script": "res://scripts/building/orison_v2_passage_region.gd",
 			"path": "VantryArcade/ResidentGeometry/shop_hardware_paint/ArcadeStorefront_shop_hardware_paint_wood_dark",
@@ -387614,7 +387614,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223368545868316761"
+				"-9223368545868316653"
 			],
 			"mesh": "-9223368552629535035",
 			"owner": "VantryArcade",
@@ -387628,7 +387628,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223368546908504056"
+				"-9223368546874949721"
 			],
 			"mesh": "-9223368552595980601",
 			"owner": "VantryArcade",
@@ -387642,7 +387642,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223368546841395189"
+				"-9223368546807840757"
 			],
 			"mesh": "-9223368552562426167",
 			"owner": "VantryArcade",
@@ -387684,7 +387684,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223368546455519220"
+				"-9223368546421964788"
 			],
 			"mesh": "-9223368552461762865",
 			"owner": "VantryArcade",
@@ -387712,7 +387712,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223368546975612921"
+				"-9223368546942058488"
 			],
 			"mesh": "-9223368552377876780",
 			"owner": "VantryArcade",
@@ -387838,9 +387838,9 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223368530601049363"
+				"-9223368530601049419"
 			],
-			"mesh": "-9223368534342368715",
+			"mesh": "-9223368534409477579",
 			"owner": "VantryArcade",
 			"owner_script": "res://scripts/building/orison_v2_passage_region.gd",
 			"path": "VantryArcade/ResidentGeometry/shop_luncheonette/ArcadeStorefront_shop_luncheonette_awning_vinyl",
@@ -387852,9 +387852,9 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223368530768821527"
+				"-9223368530768821523"
 			],
-			"mesh": "-9223368534308814281",
+			"mesh": "-9223368534375923145",
 			"owner": "VantryArcade",
 			"owner_script": "res://scripts/building/orison_v2_passage_region.gd",
 			"path": "VantryArcade/ResidentGeometry/shop_luncheonette/ArcadeStorefront_shop_luncheonette_brass_bright",
@@ -387866,9 +387866,9 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223368529124654399"
+				"-9223368529191763209"
 			],
-			"mesh": "-9223368534258482630",
+			"mesh": "-9223368534325591494",
 			"owner": "VantryArcade",
 			"owner_script": "res://scripts/building/orison_v2_passage_region.gd",
 			"path": "VantryArcade/ResidentGeometry/shop_luncheonette/ArcadeStorefront_shop_luncheonette_chrome",
@@ -387882,7 +387882,7 @@
 			"materials": [
 				"-9223368530399722770"
 			],
-			"mesh": "-9223368534208150979",
+			"mesh": "-9223368534275259843",
 			"owner": "VantryArcade",
 			"owner_script": "res://scripts/building/orison_v2_passage_region.gd",
 			"path": "VantryArcade/ResidentGeometry/shop_luncheonette/ArcadeStorefront_shop_luncheonette_lacquer_red",
@@ -387896,7 +387896,7 @@
 			"materials": [
 				"-9223368530533940500"
 			],
-			"mesh": "-9223368534174596545",
+			"mesh": "-9223368534241705409",
 			"owner": "VantryArcade",
 			"owner_script": "res://scripts/building/orison_v2_passage_region.gd",
 			"path": "VantryArcade/ResidentGeometry/shop_luncheonette/ArcadeStorefront_shop_luncheonette_metal",
@@ -464060,9 +464060,9 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223365059445311427"
+				"-9223365059428534211"
 			],
-			"mesh": "-9223365059428533268",
+			"mesh": "-9223365059411756052",
 			"owner": "MinaRoutine/NPC_mina_vale/CastBody",
 			"owner_script": "res://scripts/characters/cast_model_presentation.gd",
 			"path": "MinaRoutine/NPC_mina_vale/CastBody/mina_vale/Human_rig/Skeleton3D/b_top_Outfit",
@@ -464074,9 +464074,9 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223365057667058432"
+				"-9223365057650281216"
 			],
-			"mesh": "-9223365057650281217",
+			"mesh": "-9223365057633504001",
 			"owner": "MinaRoutine/NPC_mina_vale/CastBody",
 			"owner_script": "res://scripts/characters/cast_model_presentation.gd",
 			"path": "MinaRoutine/NPC_mina_vale/CastBody/mina_vale/Human_rig/Skeleton3D/b_over_Jacket",
@@ -464088,9 +464088,9 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223365057616594899"
+				"-9223365057599817683"
 			],
-			"mesh": "-9223365057599817414",
+			"mesh": "-9223365057583040198",
 			"owner": "MinaRoutine/NPC_mina_vale/CastBody",
 			"owner_script": "res://scripts/characters/cast_model_presentation.gd",
 			"path": "MinaRoutine/NPC_mina_vale/CastBody/mina_vale/Human_rig/Skeleton3D/b_over_Trim_Buttons_0",
@@ -464102,9 +464102,9 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223365057583043408"
+				"-9223365057566266192"
 			],
-			"mesh": "-9223365057566266191",
+			"mesh": "-9223365057549488975",
 			"owner": "MinaRoutine/NPC_mina_vale/CastBody",
 			"owner_script": "res://scripts/characters/cast_model_presentation.gd",
 			"path": "MinaRoutine/NPC_mina_vale/CastBody/mina_vale/Human_rig/Skeleton3D/b_over_Trim_Pockets_1",
@@ -464116,9 +464116,9 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223365057549484889"
+				"-9223365057532707673"
 			],
-			"mesh": "-9223365057532708818",
+			"mesh": "-9223365057515931602",
 			"owner": "MinaRoutine/NPC_mina_vale/CastBody",
 			"owner_script": "res://scripts/characters/cast_model_presentation.gd",
 			"path": "MinaRoutine/NPC_mina_vale/CastBody/mina_vale/Human_rig/Skeleton3D/b_over_Trim_Revers_2",
@@ -464130,9 +464130,9 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223365058874885400"
+				"-9223365058858108184"
 			],
-			"mesh": "-9223365058858108186",
+			"mesh": "-9223365058841330970",
 			"owner": "MinaRoutine/NPC_mina_vale/CastBody",
 			"owner_script": "res://scripts/characters/cast_model_presentation.gd",
 			"path": "MinaRoutine/NPC_mina_vale/CastBody/mina_vale/Human_rig/Skeleton3D/b_feet_Shoes_001",
@@ -464144,10 +464144,10 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223365056341525522",
-				"-9223365056324749002"
+				"-9223365056324748306",
+				"-9223365056307971786"
 			],
-			"mesh": "-9223365056307972056",
+			"mesh": "-9223365056291194840",
 			"owner": "MinaRoutine/NPC_mina_vale/CastBody",
 			"owner_script": "res://scripts/characters/cast_model_presentation.gd",
 			"path": "MinaRoutine/NPC_mina_vale/CastBody/mina_vale/Human_rig/Skeleton3D/b_head_Hat",
@@ -464397,9 +464397,9 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223365046040322956"
+				"-9223365046073877391"
 			],
-			"mesh": "-9223365046023570185",
+			"mesh": "-9223365046057124606",
 			"owner": "LenaOrtizRoutine/NPC_lena_ortiz/CastBody",
 			"owner_script": "res://scripts/characters/cast_model_presentation.gd",
 			"path": "LenaOrtizRoutine/NPC_lena_ortiz/CastBody/lena_ortiz/Human_rig/Skeleton3D/b_bottom_Skirt_001",
@@ -464411,9 +464411,9 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223365046711410812"
+				"-9223365046744990289"
 			],
-			"mesh": "-9223365046694658784",
+			"mesh": "-9223365046728188028",
 			"owner": "LenaOrtizRoutine/NPC_lena_ortiz/CastBody",
 			"owner_script": "res://scripts/characters/cast_model_presentation.gd",
 			"path": "LenaOrtizRoutine/NPC_lena_ortiz/CastBody/lena_ortiz/Human_rig/Skeleton3D/b_top_Blouse",
@@ -464425,9 +464425,9 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223365046661104255"
+				"-9223365046694658684"
 			],
-			"mesh": "-9223365046644301184",
+			"mesh": "-9223365046677881471",
 			"owner": "LenaOrtizRoutine/NPC_lena_ortiz/CastBody",
 			"owner_script": "res://scripts/characters/cast_model_presentation.gd",
 			"path": "LenaOrtizRoutine/NPC_lena_ortiz/CastBody/lena_ortiz/Human_rig/Skeleton3D/b_top_Collar",
@@ -464439,9 +464439,9 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223365046627549817"
+				"-9223365046661078400"
 			],
-			"mesh": "-9223365046610746759",
+			"mesh": "-9223365046644327033",
 			"owner": "LenaOrtizRoutine/NPC_lena_ortiz/CastBody",
 			"owner_script": "res://scripts/characters/cast_model_presentation.gd",
 			"path": "LenaOrtizRoutine/NPC_lena_ortiz/CastBody/lena_ortiz/Human_rig/Skeleton3D/b_top_Decals_b_top",
@@ -464453,9 +464453,9 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223365045469921932"
+				"-9223365045503450491"
 			],
-			"mesh": "-9223365045453118677",
+			"mesh": "-9223365045486673104",
 			"owner": "LenaOrtizRoutine/NPC_lena_ortiz/CastBody",
 			"owner_script": "res://scripts/characters/cast_model_presentation.gd",
 			"path": "LenaOrtizRoutine/NPC_lena_ortiz/CastBody/lena_ortiz/Human_rig/Skeleton3D/b_over_Shawl",
@@ -464467,10 +464467,10 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223365044849165342",
-				"-9223365044832361290"
+				"-9223365044882719637",
+				"-9223365044865942425"
 			],
-			"mesh": "-9223365044815584075",
+			"mesh": "-9223365044849165346",
 			"owner": "LenaOrtizRoutine/NPC_lena_ortiz/CastBody",
 			"owner_script": "res://scripts/characters/cast_model_presentation.gd",
 			"path": "LenaOrtizRoutine/NPC_lena_ortiz/CastBody/lena_ortiz/Human_rig/Skeleton3D/c_head_Hat_001",
@@ -465378,9 +465378,9 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223365042416443302"
+				"-9223365042449997731"
 			],
-			"mesh": "-9223365042399662853",
+			"mesh": "-9223365042433220518",
 			"owner": "JunoKellsRoutine/NPC_juno_kells/CastBody",
 			"owner_script": "res://scripts/characters/cast_model_presentation.gd",
 			"path": "JunoKellsRoutine/NPC_juno_kells/CastBody/juno_kells/Human_rig/Skeleton3D/a_bottom_Belt",
@@ -465392,9 +465392,9 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223365042366104888"
+				"-9223365042399666080"
 			],
-			"mesh": "-9223365042349334452",
+			"mesh": "-9223365042382885637",
 			"owner": "JunoKellsRoutine/NPC_juno_kells/CastBody",
 			"owner_script": "res://scripts/characters/cast_model_presentation.gd",
 			"path": "JunoKellsRoutine/NPC_juno_kells/CastBody/juno_kells/Human_rig/Skeleton3D/a_bottom_Trousers",
@@ -465406,9 +465406,9 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223365043322412793"
+				"-9223365043355967216"
 			],
-			"mesh": "-9223365043305635572",
+			"mesh": "-9223365043339190003",
 			"owner": "JunoKellsRoutine/NPC_juno_kells/CastBody",
 			"owner_script": "res://scripts/characters/cast_model_presentation.gd",
 			"path": "JunoKellsRoutine/NPC_juno_kells/CastBody/juno_kells/Human_rig/Skeleton3D/a_top_Decals_a_top",
@@ -465420,9 +465420,9 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223365043272077824"
+				"-9223365043305635577"
 			],
-			"mesh": "-9223365043255300607",
+			"mesh": "-9223365043288858365",
 			"owner": "JunoKellsRoutine/NPC_juno_kells/CastBody",
 			"owner_script": "res://scripts/characters/cast_model_presentation.gd",
 			"path": "JunoKellsRoutine/NPC_juno_kells/CastBody/juno_kells/Human_rig/Skeleton3D/a_top_Jumper",
@@ -465434,9 +465434,9 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223365043238523539"
+				"-9223365043272081148"
 			],
-			"mesh": "-9223365043221746362",
+			"mesh": "-9223365043255300608",
 			"owner": "JunoKellsRoutine/NPC_juno_kells/CastBody",
 			"owner_script": "res://scripts/characters/cast_model_presentation.gd",
 			"path": "JunoKellsRoutine/NPC_juno_kells/CastBody/juno_kells/Human_rig/Skeleton3D/a_top_Trim_Buttons_0",
@@ -465448,9 +465448,9 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223365041795686129"
+				"-9223365041829233819"
 			],
-			"mesh": "-9223365041778909097",
+			"mesh": "-9223365041812463531",
 			"owner": "JunoKellsRoutine/NPC_juno_kells/CastBody",
 			"owner_script": "res://scripts/characters/cast_model_presentation.gd",
 			"path": "JunoKellsRoutine/NPC_juno_kells/CastBody/juno_kells/Human_rig/Skeleton3D/a_feet_Shoes",
@@ -465686,9 +465686,9 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223365055150343467"
+				"-9223365055133566251"
 			],
-			"mesh": "-9223365055133566953",
+			"mesh": "-9223365055116789737",
 			"owner": "NadiaQuellRoutine/NPC_nadia_quell/CastBody",
 			"owner_script": "res://scripts/characters/cast_model_presentation.gd",
 			"path": "NadiaQuellRoutine/NPC_nadia_quell/CastBody/nadia_quell/Human_rig/Skeleton3D/b_top_Suit",
@@ -465700,9 +465700,9 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223365054579918548"
+				"-9223365054563141332"
 			],
-			"mesh": "-9223365054563144041",
+			"mesh": "-9223365054546366825",
 			"owner": "NadiaQuellRoutine/NPC_nadia_quell/CastBody",
 			"owner_script": "res://scripts/characters/cast_model_presentation.gd",
 			"path": "NadiaQuellRoutine/NPC_nadia_quell/CastBody/nadia_quell/Human_rig/Skeleton3D/b_feet_Shoes_001",
@@ -465714,10 +465714,10 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223365053959161842",
-				"-9223365053942384630"
+				"-9223365053942384626",
+				"-9223365053925607414"
 			],
-			"mesh": "-9223365053925606246",
+			"mesh": "-9223365053908829030",
 			"owner": "NadiaQuellRoutine/NPC_nadia_quell/CastBody",
 			"owner_script": "res://scripts/characters/cast_model_presentation.gd",
 			"path": "NadiaQuellRoutine/NPC_nadia_quell/CastBody/nadia_quell/Human_rig/Skeleton3D/b_head_Hat",
@@ -466009,9 +466009,9 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223365040638058996"
+				"-9223365040671613422"
 			],
-			"mesh": "-9223365040621281803",
+			"mesh": "-9223365040654836212",
 			"owner": "CalDwyerRoutine/NPC_cal_dwyer/CastBody",
 			"owner_script": "res://scripts/characters/cast_model_presentation.gd",
 			"path": "CalDwyerRoutine/NPC_cal_dwyer/CastBody/cal_dwyer/Human_rig/Skeleton3D/a_feet_Shoes",
@@ -466597,9 +466597,9 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223365052398883624"
+				"-9223365052382106408"
 			],
-			"mesh": "-9223365052382102695",
+			"mesh": "-9223365052365325479",
 			"owner": "IrisBellRoutine/NPC_iris_bell/CastBody",
 			"owner_script": "res://scripts/characters/cast_model_presentation.gd",
 			"path": "IrisBellRoutine/NPC_iris_bell/CastBody/iris_bell/Human_rig/Skeleton3D/b_over_Cardigan",
@@ -466611,9 +466611,9 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223365052969450449"
+				"-9223365052952673233"
 			],
-			"mesh": "-9223365052952528897",
+			"mesh": "-9223365052935751681",
 			"owner": "IrisBellRoutine/NPC_iris_bell/CastBody",
 			"owner_script": "res://scripts/characters/cast_model_presentation.gd",
 			"path": "IrisBellRoutine/NPC_iris_bell/CastBody/iris_bell/Human_rig/Skeleton3D/b_feet_Shoes_001",
@@ -466625,10 +466625,10 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223365051593574404",
-				"-9223365051576946408"
+				"-9223365051576797188",
+				"-9223365051560169192"
 			],
-			"mesh": "-9223365051560169194",
+			"mesh": "-9223365051543391978",
 			"owner": "IrisBellRoutine/NPC_iris_bell/CastBody",
 			"owner_script": "res://scripts/characters/cast_model_presentation.gd",
 			"path": "IrisBellRoutine/NPC_iris_bell/CastBody/iris_bell/Human_rig/Skeleton3D/c_head_Hat_001",
@@ -466864,9 +466864,9 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223365050536608799"
+				"-9223365050519831585"
 			],
-			"mesh": "-9223365050519832265",
+			"mesh": "-9223365050503054625",
 			"owner": "JonahPriceRoutine/NPC_jonah_price/CastBody",
 			"owner_script": "res://scripts/characters/cast_model_presentation.gd",
 			"path": "JonahPriceRoutine/NPC_jonah_price/CastBody/jonah_price/Human_rig/Skeleton3D/b_top_Suit",
@@ -466878,9 +466878,9 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223365050150732635"
+				"-9223365050133956569"
 			],
-			"mesh": "-9223365050133956569",
+			"mesh": "-9223365050117178404",
 			"owner": "JonahPriceRoutine/NPC_jonah_price/CastBody",
 			"owner_script": "res://scripts/characters/cast_model_presentation.gd",
 			"path": "JonahPriceRoutine/NPC_jonah_price/CastBody/jonah_price/Human_rig/Skeleton3D/b_feet_Shoes_001",
@@ -466892,10 +466892,10 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223365049345426473",
-				"-9223365049328650207"
+				"-9223365049328649935",
+				"-9223365049311872993"
 			],
-			"mesh": "-9223365049311872993",
+			"mesh": "-9223365049295095079",
 			"owner": "JonahPriceRoutine/NPC_jonah_price/CastBody",
 			"owner_script": "res://scripts/characters/cast_model_presentation.gd",
 			"path": "JonahPriceRoutine/NPC_jonah_price/CastBody/jonah_price/Human_rig/Skeleton3D/c_head_Hat",
@@ -468797,9 +468797,9 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223365039547539969"
+				"-9223365039581094393"
 			],
-			"mesh": "-9223365039530762758",
+			"mesh": "-9223365039564317185",
 			"owner": "RheaSatoRoutine/NPC_rhea_sato/CastBody",
 			"owner_script": "res://scripts/characters/cast_model_presentation.gd",
 			"path": "RheaSatoRoutine/NPC_rhea_sato/CastBody/rhea_sato/Human_rig/Skeleton3D/b_top_Outfit",
@@ -468811,9 +468811,9 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223365038691897784"
+				"-9223365038725448741"
 			],
-			"mesh": "-9223365038675117760",
+			"mesh": "-9223365038708675182",
 			"owner": "RheaSatoRoutine/NPC_rhea_sato/CastBody",
 			"owner_script": "res://scripts/characters/cast_model_presentation.gd",
 			"path": "RheaSatoRoutine/NPC_rhea_sato/CastBody/rhea_sato/Human_rig/Skeleton3D/b_over_Decals_b_over",
@@ -468825,9 +468825,9 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223365038641571329"
+				"-9223365038675117077"
 			],
-			"mesh": "-9223365038624794111",
+			"mesh": "-9223365038658340544",
 			"owner": "RheaSatoRoutine/NPC_rhea_sato/CastBody",
 			"owner_script": "res://scripts/characters/cast_model_presentation.gd",
 			"path": "RheaSatoRoutine/NPC_rhea_sato/CastBody/rhea_sato/Human_rig/Skeleton3D/b_over_Jacket",
@@ -468839,9 +468839,9 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223365038608016894"
+				"-9223365038641566136"
 			],
-			"mesh": "-9223365038591239684",
+			"mesh": "-9223365038624794113",
 			"owner": "RheaSatoRoutine/NPC_rhea_sato/CastBody",
 			"owner_script": "res://scripts/characters/cast_model_presentation.gd",
 			"path": "RheaSatoRoutine/NPC_rhea_sato/CastBody/rhea_sato/Human_rig/Skeleton3D/b_over_Trim_Buttons_1",
@@ -468853,9 +468853,9 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223365038574462464"
+				"-9223365038608016895"
 			],
-			"mesh": "-9223365038557685245",
+			"mesh": "-9223365038591239678",
 			"owner": "RheaSatoRoutine/NPC_rhea_sato/CastBody",
 			"owner_script": "res://scripts/characters/cast_model_presentation.gd",
 			"path": "RheaSatoRoutine/NPC_rhea_sato/CastBody/rhea_sato/Human_rig/Skeleton3D/b_over_Trim_Revers_2",
@@ -468867,10 +468867,10 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223365037735593111",
-				"-9223365037718824457"
+				"-9223365037769148359",
+				"-9223365037752370327"
 			],
-			"mesh": "-9223365037702047240",
+			"mesh": "-9223365037735593662",
 			"owner": "RheaSatoRoutine/NPC_rhea_sato/CastBody",
 			"owner_script": "res://scripts/characters/cast_model_presentation.gd",
 			"path": "RheaSatoRoutine/NPC_rhea_sato/CastBody/rhea_sato/Human_rig/Skeleton3D/c_head_Hat",
@@ -469106,9 +469106,9 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223365035655218893"
+				"-9223365035688775898"
 			],
-			"mesh": "-9223365035638440797",
+			"mesh": "-9223365035671998681",
 			"owner": "TransientGuestsRoutine/NPC_the_guests/CastBody",
 			"owner_script": "res://scripts/characters/cast_model_presentation.gd",
 			"path": "TransientGuestsRoutine/NPC_the_guests/CastBody/transient_guests_a/Human_rig/Skeleton3D/a_bottom_Trousers",
@@ -469120,9 +469120,9 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223365035604887501"
+				"-9223365035638441254"
 			],
-			"mesh": "-9223365035588109142",
+			"mesh": "-9223365035621663581",
 			"owner": "TransientGuestsRoutine/NPC_the_guests/CastBody",
 			"owner_script": "res://scripts/characters/cast_model_presentation.gd",
 			"path": "TransientGuestsRoutine/NPC_the_guests/CastBody/transient_guests_a/Human_rig/Skeleton3D/a_bottom_TurnUps",
@@ -469134,9 +469134,9 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223365036477301821"
+				"-9223365036510856505"
 			],
-			"mesh": "-9223365036460525555",
+			"mesh": "-9223365036494079037",
 			"owner": "TransientGuestsRoutine/NPC_the_guests/CastBody",
 			"owner_script": "res://scripts/characters/cast_model_presentation.gd",
 			"path": "TransientGuestsRoutine/NPC_the_guests/CastBody/transient_guests_a/Human_rig/Skeleton3D/a_top_Jumper",
@@ -469148,9 +469148,9 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223365036426970843"
+				"-9223365036460527906"
 			],
-			"mesh": "-9223365036410196221",
+			"mesh": "-9223365036443748339",
 			"owner": "TransientGuestsRoutine/NPC_the_guests/CastBody",
 			"owner_script": "res://scripts/characters/cast_model_presentation.gd",
 			"path": "TransientGuestsRoutine/NPC_the_guests/CastBody/transient_guests_a/Human_rig/Skeleton3D/a_top_Trim_Buttons_0",
@@ -469162,9 +469162,9 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223365034413705192"
+				"-9223365034447258785"
 			],
-			"mesh": "-9223365034396927980",
+			"mesh": "-9223365034430482410",
 			"owner": "TransientGuestsRoutine/NPC_the_guests/CastBody",
 			"owner_script": "res://scripts/characters/cast_model_presentation.gd",
 			"path": "TransientGuestsRoutine/NPC_the_guests/CastBody/transient_guests_a/Human_rig/Skeleton3D/a_over_Trim_Buttons_1",
@@ -469176,9 +469176,9 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223365034363372387"
+				"-9223365034396927980"
 			],
-			"mesh": "-9223365034346595630",
+			"mesh": "-9223365034380150485",
 			"owner": "TransientGuestsRoutine/NPC_the_guests/CastBody",
 			"owner_script": "res://scripts/characters/cast_model_presentation.gd",
 			"path": "TransientGuestsRoutine/NPC_the_guests/CastBody/transient_guests_a/Human_rig/Skeleton3D/a_over_Waistcoat",
@@ -469190,9 +469190,9 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223365035034461228"
+				"-9223365035068015450"
 			],
-			"mesh": "-9223365035017683808",
+			"mesh": "-9223365035051239397",
 			"owner": "TransientGuestsRoutine/NPC_the_guests/CastBody",
 			"owner_script": "res://scripts/characters/cast_model_presentation.gd",
 			"path": "TransientGuestsRoutine/NPC_the_guests/CastBody/transient_guests_a/Human_rig/Skeleton3D/a_feet_Shoes",
@@ -471302,7 +471302,7 @@
 		},
 		{
 			"geometry_transparency": 0.0,
-			"instances": 8,
+			"instances": 11,
 			"materials": [
 				"-9223366318843808704"
 			],
@@ -471316,7 +471316,7 @@
 		},
 		{
 			"geometry_transparency": 0.0,
-			"instances": 8,
+			"instances": 11,
 			"materials": [
 				"-9223366318827031487"
 			],
@@ -471330,7 +471330,7 @@
 		},
 		{
 			"geometry_transparency": 0.0,
-			"instances": 8,
+			"instances": 11,
 			"materials": [
 				"-9223366318810254270"
 			],
@@ -473418,7 +473418,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364986162437322"
+				"-9223364986464386832"
 			],
 			"mesh": "-9223366667524700505",
 			"owner": "@Node3D@42301",
@@ -473432,7 +473432,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364986095288066"
+				"-9223364986397277974"
 			],
 			"mesh": "-9223366667474368861",
 			"owner": "@Node3D@42301",
@@ -473446,7 +473446,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364986028221331"
+				"-9223364986330169108"
 			],
 			"mesh": "-9223366667440814432",
 			"owner": "@Node3D@42301",
@@ -473460,7 +473460,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364986028221331"
+				"-9223364986330169108"
 			],
 			"mesh": "-9223366667407260003",
 			"owner": "@Node3D@42301",
@@ -473474,7 +473474,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364986028221331"
+				"-9223364986330169108"
 			],
 			"mesh": "-9223366667373705574",
 			"owner": "@Node3D@42301",
@@ -473488,7 +473488,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364986028221331"
+				"-9223364986330169108"
 			],
 			"mesh": "-9223366667340151145",
 			"owner": "@Node3D@42301",
@@ -473502,7 +473502,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364986028221331"
+				"-9223364986330169108"
 			],
 			"mesh": "-9223366667306596716",
 			"owner": "@Node3D@42301",
@@ -473516,7 +473516,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364986028221331"
+				"-9223364986330169108"
 			],
 			"mesh": "-9223366667273042287",
 			"owner": "@Node3D@42301",
@@ -473530,7 +473530,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364986028221331"
+				"-9223364986330169108"
 			],
 			"mesh": "-9223366667239487858",
 			"owner": "@Node3D@42301",
@@ -473544,7 +473544,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364984786665319"
+				"-9223364985088655216"
 			],
 			"mesh": "-9223366672222320808",
 			"owner": "@Node3D@42301",
@@ -473558,7 +473558,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364984719556446"
+				"-9223364985021546351"
 			],
 			"mesh": "-9223366672188766379",
 			"owner": "@Node3D@42301",
@@ -473572,7 +473572,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364984652447585"
+				"-9223364984954437492"
 			],
 			"mesh": "-9223366671735781587",
 			"owner": "@Node3D@42301",
@@ -473586,7 +473586,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364984652447585"
+				"-9223364984954437492"
 			],
 			"mesh": "-9223366671702227158",
 			"owner": "@Node3D@42301",
@@ -473600,7 +473600,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364984719556446"
+				"-9223364985021546351"
 			],
 			"mesh": "-9223366671668672729",
 			"owner": "@Node3D@42301",
@@ -473614,7 +473614,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364984786665319"
+				"-9223364985088655216"
 			],
 			"mesh": "-9223366671635118300",
 			"owner": "@Node3D@42301",
@@ -473628,7 +473628,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364984585338720"
+				"-9223364984887328627"
 			],
 			"mesh": "-9223366671584786657",
 			"owner": "@Node3D@42301",
@@ -473642,7 +473642,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364984518229881"
+				"-9223364984820219776"
 			],
 			"mesh": "-9223366671551232227",
 			"owner": "@Node3D@42301",
@@ -473656,7 +473656,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364984451121016"
+				"-9223364984753110911"
 			],
 			"mesh": "-9223366671500900583",
 			"owner": "@Node3D@42301",
@@ -473670,7 +473670,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364984451121016"
+				"-9223364984753110911"
 			],
 			"mesh": "-9223366671467346154",
 			"owner": "@Node3D@42301",
@@ -473684,7 +473684,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364984719556446"
+				"-9223364985021546351"
 			],
 			"mesh": "-9223366671433791725",
 			"owner": "@Node3D@42301",
@@ -473698,7 +473698,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364984786665319"
+				"-9223364985088655216"
 			],
 			"mesh": "-9223366671400237296",
 			"owner": "@Node3D@42301",
@@ -473712,7 +473712,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364984384012155"
+				"-9223364984686002050"
 			],
 			"mesh": "-9223366671366682867",
 			"owner": "@Node3D@42301",
@@ -473726,7 +473726,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364984384012155"
+				"-9223364984686002050"
 			],
 			"mesh": "-9223366671333128438",
 			"owner": "@Node3D@42301",
@@ -473740,7 +473740,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364984316903290"
+				"-9223364984618893185"
 			],
 			"mesh": "-9223366671282796795",
 			"owner": "@Node3D@42301",
@@ -473754,7 +473754,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364984249794431"
+				"-9223364984551784324"
 			],
 			"mesh": "-9223366671249242366",
 			"owner": "@Node3D@42301",
@@ -473768,7 +473768,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364984249794431"
+				"-9223364984551784324"
 			],
 			"mesh": "-9223366671215687937",
 			"owner": "@Node3D@42301",
@@ -473782,7 +473782,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364984719556446"
+				"-9223364985021546351"
 			],
 			"mesh": "-9223366671182133508",
 			"owner": "@Node3D@42301",
@@ -473796,7 +473796,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364982672777510"
+				"-9223364982974759991"
 			],
 			"mesh": "-9223366672222320808",
 			"owner": "@Node3D@42301",
@@ -473810,7 +473810,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364982605661490"
+				"-9223364982907652080"
 			],
 			"mesh": "-9223366672188766379",
 			"owner": "@Node3D@42301",
@@ -473824,7 +473824,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364982538560188"
+				"-9223364982840542262"
 			],
 			"mesh": "-9223366672037771448",
 			"owner": "@Node3D@42301",
@@ -473838,7 +473838,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364982538560188"
+				"-9223364982840542262"
 			],
 			"mesh": "-9223366672004217019",
 			"owner": "@Node3D@42301",
@@ -473852,7 +473852,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364982538560188"
+				"-9223364982840542262"
 			],
 			"mesh": "-9223366671970662590",
 			"owner": "@Node3D@42301",
@@ -473866,7 +473866,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364982538560188"
+				"-9223364982840542262"
 			],
 			"mesh": "-9223366671937108161",
 			"owner": "@Node3D@42301",
@@ -473880,7 +473880,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364982538560188"
+				"-9223364982840542262"
 			],
 			"mesh": "-9223366671903553732",
 			"owner": "@Node3D@42301",
@@ -473894,7 +473894,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364982538560188"
+				"-9223364982840542262"
 			],
 			"mesh": "-9223366671869999303",
 			"owner": "@Node3D@42301",
@@ -473908,7 +473908,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364982538560188"
+				"-9223364982840542262"
 			],
 			"mesh": "-9223366671836444874",
 			"owner": "@Node3D@42301",
@@ -473922,7 +473922,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364982538560188"
+				"-9223364982840542262"
 			],
 			"mesh": "-9223366671802890445",
 			"owner": "@Node3D@42301",
@@ -473936,7 +473936,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364982538560188"
+				"-9223364982840542262"
 			],
 			"mesh": "-9223366671769336016",
 			"owner": "@Node3D@42301",
@@ -473950,7 +473950,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364982605661490"
+				"-9223364982907652080"
 			],
 			"mesh": "-9223366671668672729",
 			"owner": "@Node3D@42301",
@@ -473964,7 +473964,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364982672777510"
+				"-9223364982974759991"
 			],
 			"mesh": "-9223366671635118300",
 			"owner": "@Node3D@42301",
@@ -473978,7 +473978,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364982471443511"
+				"-9223364982773433188"
 			],
 			"mesh": "-9223366671584786657",
 			"owner": "@Node3D@42301",
@@ -473992,7 +473992,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364982404335604"
+				"-9223364982706324784"
 			],
 			"mesh": "-9223366671551232227",
 			"owner": "@Node3D@42301",
@@ -474006,7 +474006,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364982337226032"
+				"-9223364982639216622"
 			],
 			"mesh": "-9223366671500900583",
 			"owner": "@Node3D@42301",
@@ -474020,7 +474020,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364982337226032"
+				"-9223364982639216622"
 			],
 			"mesh": "-9223366671467346154",
 			"owner": "@Node3D@42301",
@@ -474034,7 +474034,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364982605661490"
+				"-9223364982907652080"
 			],
 			"mesh": "-9223366671433791725",
 			"owner": "@Node3D@42301",
@@ -474048,7 +474048,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364982672777510"
+				"-9223364982974759991"
 			],
 			"mesh": "-9223366671400237296",
 			"owner": "@Node3D@42301",
@@ -474062,7 +474062,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364982270116921"
+				"-9223364982572106804"
 			],
 			"mesh": "-9223366671366682867",
 			"owner": "@Node3D@42301",
@@ -474076,7 +474076,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364982270116921"
+				"-9223364982572106804"
 			],
 			"mesh": "-9223366671333128438",
 			"owner": "@Node3D@42301",
@@ -474090,7 +474090,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364982203009006"
+				"-9223364982504998887"
 			],
 			"mesh": "-9223366671282796795",
 			"owner": "@Node3D@42301",
@@ -474104,7 +474104,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364982135898980"
+				"-9223364982437921790"
 			],
 			"mesh": "-9223366671249242366",
 			"owner": "@Node3D@42301",
@@ -474118,7 +474118,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364982135898980"
+				"-9223364982437921790"
 			],
 			"mesh": "-9223366671215687937",
 			"owner": "@Node3D@42301",
@@ -474132,7 +474132,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364982605661490"
+				"-9223364982907652080"
 			],
 			"mesh": "-9223366671182133508",
 			"owner": "@Node3D@42301",
@@ -474146,7 +474146,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364980525433486"
+				"-9223364980827423148"
 			],
 			"mesh": "-9223366672222320808",
 			"owner": "@Node3D@42301",
@@ -474160,7 +474160,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364980458324621"
+				"-9223364980760314283"
 			],
 			"mesh": "-9223366672188766379",
 			"owner": "@Node3D@42301",
@@ -474174,7 +474174,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364980391216459"
+				"-9223364980693205513"
 			],
 			"mesh": "-9223366672155211950",
 			"owner": "@Node3D@42301",
@@ -474188,7 +474188,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364980391216459"
+				"-9223364980693205513"
 			],
 			"mesh": "-9223366672121657521",
 			"owner": "@Node3D@42301",
@@ -474202,7 +474202,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364980391216459"
+				"-9223364980693205513"
 			],
 			"mesh": "-9223366672088103092",
 			"owner": "@Node3D@42301",
@@ -474216,7 +474216,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364980458324621"
+				"-9223364980760314283"
 			],
 			"mesh": "-9223366671668672729",
 			"owner": "@Node3D@42301",
@@ -474230,7 +474230,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364980525433486"
+				"-9223364980827423148"
 			],
 			"mesh": "-9223366671635118300",
 			"owner": "@Node3D@42301",
@@ -474244,7 +474244,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364980324107594"
+				"-9223364980626096648"
 			],
 			"mesh": "-9223366671584786657",
 			"owner": "@Node3D@42301",
@@ -474258,7 +474258,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364980256998906"
+				"-9223364980558987918"
 			],
 			"mesh": "-9223366671551232227",
 			"owner": "@Node3D@42301",
@@ -474272,7 +474272,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364980189890041"
+				"-9223364980491879053"
 			],
 			"mesh": "-9223366671500900583",
 			"owner": "@Node3D@42301",
@@ -474286,7 +474286,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364980189890041"
+				"-9223364980491879053"
 			],
 			"mesh": "-9223366671467346154",
 			"owner": "@Node3D@42301",
@@ -474300,7 +474300,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364980458324621"
+				"-9223364980760314283"
 			],
 			"mesh": "-9223366671433791725",
 			"owner": "@Node3D@42301",
@@ -474314,7 +474314,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364980525433486"
+				"-9223364980827423148"
 			],
 			"mesh": "-9223366671400237296",
 			"owner": "@Node3D@42301",
@@ -474328,7 +474328,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364980122781274"
+				"-9223364980424770891"
 			],
 			"mesh": "-9223366671366682867",
 			"owner": "@Node3D@42301",
@@ -474342,7 +474342,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364980122781274"
+				"-9223364980424770891"
 			],
 			"mesh": "-9223366671333128438",
 			"owner": "@Node3D@42301",
@@ -474356,7 +474356,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364980055672409"
+				"-9223364980357662026"
 			],
 			"mesh": "-9223366671282796795",
 			"owner": "@Node3D@42301",
@@ -474370,7 +474370,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364979988566645"
+				"-9223364980290553338"
 			],
 			"mesh": "-9223366671249242366",
 			"owner": "@Node3D@42301",
@@ -474384,7 +474384,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364979988566645"
+				"-9223364980290553338"
 			],
 			"mesh": "-9223366671215687937",
 			"owner": "@Node3D@42301",
@@ -474398,7 +474398,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364980458324621"
+				"-9223364980760314283"
 			],
 			"mesh": "-9223366671182133508",
 			"owner": "@Node3D@42301",
@@ -474412,7 +474412,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364978612716126"
+				"-9223364978914706014"
 			],
 			"mesh": "-9223366672222320808",
 			"owner": "@Node3D@42301",
@@ -474426,7 +474426,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364978545607237"
+				"-9223364978847597125"
 			],
 			"mesh": "-9223366672188766379",
 			"owner": "@Node3D@42301",
@@ -474440,7 +474440,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364978478498873"
+				"-9223364978780488761"
 			],
 			"mesh": "-9223366671735781587",
 			"owner": "@Node3D@42301",
@@ -474454,7 +474454,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364978478498873"
+				"-9223364978780488761"
 			],
 			"mesh": "-9223366671702227158",
 			"owner": "@Node3D@42301",
@@ -474468,7 +474468,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364978545607237"
+				"-9223364978847597125"
 			],
 			"mesh": "-9223366671668672729",
 			"owner": "@Node3D@42301",
@@ -474482,7 +474482,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364978612716126"
+				"-9223364978914706014"
 			],
 			"mesh": "-9223366671635118300",
 			"owner": "@Node3D@42301",
@@ -474496,7 +474496,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364978411389524"
+				"-9223364978713379412"
 			],
 			"mesh": "-9223366671584786657",
 			"owner": "@Node3D@42301",
@@ -474510,7 +474510,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364978344280764"
+				"-9223364978646270652"
 			],
 			"mesh": "-9223366671551232227",
 			"owner": "@Node3D@42301",
@@ -474524,7 +474524,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364978277172207"
+				"-9223364978579162095"
 			],
 			"mesh": "-9223366671500900583",
 			"owner": "@Node3D@42301",
@@ -474538,7 +474538,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364978277172207"
+				"-9223364978579162095"
 			],
 			"mesh": "-9223366671467346154",
 			"owner": "@Node3D@42301",
@@ -474552,7 +474552,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364978545607237"
+				"-9223364978847597125"
 			],
 			"mesh": "-9223366671433791725",
 			"owner": "@Node3D@42301",
@@ -474566,7 +474566,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364978612716126"
+				"-9223364978914706014"
 			],
 			"mesh": "-9223366671400237296",
 			"owner": "@Node3D@42301",
@@ -474580,7 +474580,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364978210063032"
+				"-9223364978512052920"
 			],
 			"mesh": "-9223366671366682867",
 			"owner": "@Node3D@42301",
@@ -474594,7 +474594,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364978210063032"
+				"-9223364978512052920"
 			],
 			"mesh": "-9223366671333128438",
 			"owner": "@Node3D@42301",
@@ -474608,7 +474608,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364978142954072"
+				"-9223364978444943960"
 			],
 			"mesh": "-9223366671282796795",
 			"owner": "@Node3D@42301",
@@ -474622,7 +474622,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364978075818653"
+				"-9223364978377935999"
 			],
 			"mesh": "-9223366671249242366",
 			"owner": "@Node3D@42301",
@@ -474636,7 +474636,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364978075818653"
+				"-9223364978377935999"
 			],
 			"mesh": "-9223366671215687937",
 			"owner": "@Node3D@42301",
@@ -474650,7 +474650,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364978545607237"
+				"-9223364978847597125"
 			],
 			"mesh": "-9223366671182133508",
 			"owner": "@Node3D@42301",
@@ -474664,7 +474664,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364976498761645"
+				"-9223364976800751571"
 			],
 			"mesh": "-9223366672222320808",
 			"owner": "@Node3D@42301",
@@ -474678,7 +474678,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364976431652607"
+				"-9223364976733642675"
 			],
 			"mesh": "-9223366672188766379",
 			"owner": "@Node3D@42301",
@@ -474692,7 +474692,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364976364543726"
+				"-9223364976666533805"
 			],
 			"mesh": "-9223366672037771448",
 			"owner": "@Node3D@42301",
@@ -474706,7 +474706,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364976364543726"
+				"-9223364976666533805"
 			],
 			"mesh": "-9223366672004217019",
 			"owner": "@Node3D@42301",
@@ -474720,7 +474720,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364976364543726"
+				"-9223364976666533805"
 			],
 			"mesh": "-9223366671970662590",
 			"owner": "@Node3D@42301",
@@ -474734,7 +474734,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364976364543726"
+				"-9223364976666533805"
 			],
 			"mesh": "-9223366671937108161",
 			"owner": "@Node3D@42301",
@@ -474748,7 +474748,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364976364543726"
+				"-9223364976666533805"
 			],
 			"mesh": "-9223366671903553732",
 			"owner": "@Node3D@42301",
@@ -474762,7 +474762,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364976364543726"
+				"-9223364976666533805"
 			],
 			"mesh": "-9223366671869999303",
 			"owner": "@Node3D@42301",
@@ -474776,7 +474776,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364976364543726"
+				"-9223364976666533805"
 			],
 			"mesh": "-9223366671836444874",
 			"owner": "@Node3D@42301",
@@ -474790,7 +474790,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364976364543726"
+				"-9223364976666533805"
 			],
 			"mesh": "-9223366671802890445",
 			"owner": "@Node3D@42301",
@@ -474804,7 +474804,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364976364543726"
+				"-9223364976666533805"
 			],
 			"mesh": "-9223366671769336016",
 			"owner": "@Node3D@42301",
@@ -474818,7 +474818,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364976431652607"
+				"-9223364976733642675"
 			],
 			"mesh": "-9223366671668672729",
 			"owner": "@Node3D@42301",
@@ -474832,7 +474832,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364976498761645"
+				"-9223364976800751571"
 			],
 			"mesh": "-9223366671635118300",
 			"owner": "@Node3D@42301",
@@ -474846,7 +474846,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364976297434860"
+				"-9223364976599424949"
 			],
 			"mesh": "-9223366671584786657",
 			"owner": "@Node3D@42301",
@@ -474860,7 +474860,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364976230319260"
+				"-9223364976532312762"
 			],
 			"mesh": "-9223366671551232227",
 			"owner": "@Node3D@42301",
@@ -474874,7 +474874,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364976163210530"
+				"-9223364976465203897"
 			],
 			"mesh": "-9223366671500900583",
 			"owner": "@Node3D@42301",
@@ -474888,7 +474888,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364976163210530"
+				"-9223364976465203897"
 			],
 			"mesh": "-9223366671467346154",
 			"owner": "@Node3D@42301",
@@ -474902,7 +474902,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364976431652607"
+				"-9223364976733642675"
 			],
 			"mesh": "-9223366671433791725",
 			"owner": "@Node3D@42301",
@@ -474916,7 +474916,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364976498761645"
+				"-9223364976800751571"
 			],
 			"mesh": "-9223366671400237296",
 			"owner": "@Node3D@42301",
@@ -474930,7 +474930,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364976096102095"
+				"-9223364976398098345"
 			],
 			"mesh": "-9223366671366682867",
 			"owner": "@Node3D@42301",
@@ -474944,7 +474944,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364976096102095"
+				"-9223364976398098345"
 			],
 			"mesh": "-9223366671333128438",
 			"owner": "@Node3D@42301",
@@ -474958,7 +474958,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364976029025650"
+				"-9223364976330989292"
 			],
 			"mesh": "-9223366671282796795",
 			"owner": "@Node3D@42301",
@@ -474972,7 +474972,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364975961891697"
+				"-9223364976263873371"
 			],
 			"mesh": "-9223366671249242366",
 			"owner": "@Node3D@42301",
@@ -474986,7 +474986,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364975961891697"
+				"-9223364976263873371"
 			],
 			"mesh": "-9223366671215687937",
 			"owner": "@Node3D@42301",
@@ -475000,7 +475000,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364976431652607"
+				"-9223364976733642675"
 			],
 			"mesh": "-9223366671182133508",
 			"owner": "@Node3D@42301",
@@ -475014,7 +475014,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364974351276872"
+				"-9223364974653293491"
 			],
 			"mesh": "-9223366672222320808",
 			"owner": "@Node3D@42301",
@@ -475028,7 +475028,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364974284168007"
+				"-9223364974586184763"
 			],
 			"mesh": "-9223366672188766379",
 			"owner": "@Node3D@42301",
@@ -475042,7 +475042,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364974217059133"
+				"-9223364974519049417"
 			],
 			"mesh": "-9223366672155211950",
 			"owner": "@Node3D@42301",
@@ -475056,7 +475056,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364974217059133"
+				"-9223364974519049417"
 			],
 			"mesh": "-9223366672121657521",
 			"owner": "@Node3D@42301",
@@ -475070,7 +475070,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364974217059133"
+				"-9223364974519049417"
 			],
 			"mesh": "-9223366672088103092",
 			"owner": "@Node3D@42301",
@@ -475084,7 +475084,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364974284168007"
+				"-9223364974586184763"
 			],
 			"mesh": "-9223366671668672729",
 			"owner": "@Node3D@42301",
@@ -475098,7 +475098,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364974351276872"
+				"-9223364974653293491"
 			],
 			"mesh": "-9223366671635118300",
 			"owner": "@Node3D@42301",
@@ -475112,7 +475112,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364974149977089"
+				"-9223364974451940552"
 			],
 			"mesh": "-9223366671584786657",
 			"owner": "@Node3D@42301",
@@ -475126,7 +475126,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364974082841408"
+				"-9223364974384858011"
 			],
 			"mesh": "-9223366671551232227",
 			"owner": "@Node3D@42301",
@@ -475140,7 +475140,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364974015732542"
+				"-9223364974317722829"
 			],
 			"mesh": "-9223366671500900583",
 			"owner": "@Node3D@42301",
@@ -475154,7 +475154,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364974015732542"
+				"-9223364974317722829"
 			],
 			"mesh": "-9223366671467346154",
 			"owner": "@Node3D@42301",
@@ -475168,7 +475168,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364974284168007"
+				"-9223364974586184763"
 			],
 			"mesh": "-9223366671433791725",
 			"owner": "@Node3D@42301",
@@ -475182,7 +475182,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364974351276872"
+				"-9223364974653293491"
 			],
 			"mesh": "-9223366671400237296",
 			"owner": "@Node3D@42301",
@@ -475196,7 +475196,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364973948623682"
+				"-9223364974250614150"
 			],
 			"mesh": "-9223366671366682867",
 			"owner": "@Node3D@42301",
@@ -475210,7 +475210,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364973948623682"
+				"-9223364974250614150"
 			],
 			"mesh": "-9223366671333128438",
 			"owner": "@Node3D@42301",
@@ -475224,7 +475224,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364973881514815"
+				"-9223364974183504710"
 			],
 			"mesh": "-9223366671282796795",
 			"owner": "@Node3D@42301",
@@ -475238,7 +475238,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364973814432813"
+				"-9223364974116395848"
 			],
 			"mesh": "-9223366671249242366",
 			"owner": "@Node3D@42301",
@@ -475252,7 +475252,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364973814432813"
+				"-9223364974116395848"
 			],
 			"mesh": "-9223366671215687937",
 			"owner": "@Node3D@42301",
@@ -475266,7 +475266,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364974284168007"
+				"-9223364974586184763"
 			],
 			"mesh": "-9223366671182133508",
 			"owner": "@Node3D@42301",
@@ -475280,7 +475280,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364972438702375"
+				"-9223364972740692251"
 			],
 			"mesh": "-9223366672222320808",
 			"owner": "@Node3D@42301",
@@ -475294,7 +475294,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364972371593510"
+				"-9223364972673583386"
 			],
 			"mesh": "-9223366672188766379",
 			"owner": "@Node3D@42301",
@@ -475308,7 +475308,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364972304484499"
+				"-9223364972606474526"
 			],
 			"mesh": "-9223366671735781587",
 			"owner": "@Node3D@42301",
@@ -475322,7 +475322,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364972304484499"
+				"-9223364972606474526"
 			],
 			"mesh": "-9223366671702227158",
 			"owner": "@Node3D@42301",
@@ -475336,7 +475336,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364972371593510"
+				"-9223364972673583386"
 			],
 			"mesh": "-9223366671668672729",
 			"owner": "@Node3D@42301",
@@ -475350,7 +475350,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364972438702375"
+				"-9223364972740692251"
 			],
 			"mesh": "-9223366671635118300",
 			"owner": "@Node3D@42301",
@@ -475364,7 +475364,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364972237375634"
+				"-9223364972539365661"
 			],
 			"mesh": "-9223366671584786657",
 			"owner": "@Node3D@42301",
@@ -475378,7 +475378,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364972170266773"
+				"-9223364972472256801"
 			],
 			"mesh": "-9223366671551232227",
 			"owner": "@Node3D@42301",
@@ -475392,7 +475392,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364972103157908"
+				"-9223364972405147936"
 			],
 			"mesh": "-9223366671500900583",
 			"owner": "@Node3D@42301",
@@ -475406,7 +475406,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364972103157908"
+				"-9223364972405147936"
 			],
 			"mesh": "-9223366671467346154",
 			"owner": "@Node3D@42301",
@@ -475420,7 +475420,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364972371593510"
+				"-9223364972673583386"
 			],
 			"mesh": "-9223366671433791725",
 			"owner": "@Node3D@42301",
@@ -475434,7 +475434,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364972438702375"
+				"-9223364972740692251"
 			],
 			"mesh": "-9223366671400237296",
 			"owner": "@Node3D@42301",
@@ -475448,7 +475448,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364972036049047"
+				"-9223364972338039076"
 			],
 			"mesh": "-9223366671366682867",
 			"owner": "@Node3D@42301",
@@ -475462,7 +475462,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364972036049047"
+				"-9223364972338039076"
 			],
 			"mesh": "-9223366671333128438",
 			"owner": "@Node3D@42301",
@@ -475476,7 +475476,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364971968940182"
+				"-9223364972270930211"
 			],
 			"mesh": "-9223366671282796795",
 			"owner": "@Node3D@42301",
@@ -475490,7 +475490,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364971901831321"
+				"-9223364972203821351"
 			],
 			"mesh": "-9223366671249242366",
 			"owner": "@Node3D@42301",
@@ -475504,7 +475504,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364971901831321"
+				"-9223364972203821351"
 			],
 			"mesh": "-9223366671215687937",
 			"owner": "@Node3D@42301",
@@ -475518,7 +475518,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364972371593510"
+				"-9223364972673583386"
 			],
 			"mesh": "-9223366671182133508",
 			"owner": "@Node3D@42301",
@@ -475532,7 +475532,7 @@
 			"geometry_transparency": 0.0,
 			"instances": 1,
 			"materials": [
-				"-9223364960241633250"
+				"-9223364960526853374"
 			],
 			"mesh": "-9223366666652285319",
 			"owner": "@Node3D@42301",
@@ -475546,9 +475546,9 @@
 			"geometry_transparency": 0.0,
 			"instances": 24,
 			"materials": [
-				"-9223364960057083608"
+				"-9223364960342302644"
 			],
-			"mesh": "-9223364960073860259",
+			"mesh": "-9223364960359080636",
 			"owner": "@Node3D@42301",
 			"owner_script": "res://scripts/dream/entity/maintenance_tentacle_gang.gd",
 			"path": "@Node3D@42301/FiniteSeamDroplets",
@@ -475559,7 +475559,7 @@
 	],
 	"evidence_class": "INERT",
 	"materials": {
-		"-9223364960057083608": {
+		"-9223364960342302644": {
 			"maps": {},
 			"mesh_uv_selector": false,
 			"mip_filters": {},
@@ -475569,7 +475569,7 @@
 			"source": "",
 			"type": "ShaderMaterial"
 		},
-		"-9223364960241633250": {
+		"-9223364960526853374": {
 			"maps": {
 				"albedo_map": "res://assets/dream/tentacle_gang/residue_albedo.png",
 				"normal_map": "res://assets/dream/tentacle_gang/residue_normal.png",
@@ -475587,7 +475587,7 @@
 			"source": "",
 			"type": "ShaderMaterial"
 		},
-		"-9223364971901831321": {
+		"-9223364972203821351": {
 			"maps": {
 				"albedo_map": "res://assets/dream/tentacle_gang/membrane_albedo.png",
 				"normal_map": "res://assets/dream/tentacle_gang/membrane_normal.png",
@@ -475605,7 +475605,7 @@
 			"source": "",
 			"type": "ShaderMaterial"
 		},
-		"-9223364971968940182": {
+		"-9223364972270930211": {
 			"maps": {
 				"albedo_map": "res://assets/dream/tentacle_gang/tissue_albedo.png",
 				"normal_map": "res://assets/dream/tentacle_gang/tissue_normal.png",
@@ -475623,7 +475623,7 @@
 			"source": "",
 			"type": "ShaderMaterial"
 		},
-		"-9223364972036049047": {
+		"-9223364972338039076": {
 			"maps": {
 				"albedo_map": "res://assets/dream/tentacle_gang/eye_albedo.png",
 				"normal_map": "res://assets/dream/tentacle_gang/eye_normal.png",
@@ -475641,7 +475641,7 @@
 			"source": "",
 			"type": "ShaderMaterial"
 		},
-		"-9223364972103157908": {
+		"-9223364972405147936": {
 			"maps": {
 				"albedo_map": "res://assets/dream/tentacle_gang/membrane_albedo.png",
 				"normal_map": "res://assets/dream/tentacle_gang/membrane_normal.png",
@@ -475661,7 +475661,7 @@
 			"source": "",
 			"type": "ShaderMaterial"
 		},
-		"-9223364972170266773": {
+		"-9223364972472256801": {
 			"maps": {
 				"albedo_map": "res://assets/dream/tentacle_gang/tissue_albedo.png",
 				"normal_map": "res://assets/dream/tentacle_gang/tissue_normal.png",
@@ -475679,7 +475679,7 @@
 			"source": "",
 			"type": "ShaderMaterial"
 		},
-		"-9223364972237375634": {
+		"-9223364972539365661": {
 			"maps": {
 				"albedo_map": "res://assets/dream/tentacle_gang/tissue_albedo.png",
 				"normal_map": "res://assets/dream/tentacle_gang/tissue_normal.png",
@@ -475697,7 +475697,7 @@
 			"source": "",
 			"type": "ShaderMaterial"
 		},
-		"-9223364972304484499": {
+		"-9223364972606474526": {
 			"maps": {
 				"albedo_map": "res://assets/dream/tentacle_gang/tissue_albedo.png",
 				"normal_map": "res://assets/dream/tentacle_gang/tissue_normal.png",
@@ -475715,7 +475715,7 @@
 			"source": "",
 			"type": "ShaderMaterial"
 		},
-		"-9223364972371593510": {
+		"-9223364972673583386": {
 			"maps": {
 				"albedo_map": "res://assets/dream/tentacle_gang/tissue_albedo.png",
 				"normal_map": "res://assets/dream/tentacle_gang/tissue_normal.png",
@@ -475733,7 +475733,7 @@
 			"source": "",
 			"type": "ShaderMaterial"
 		},
-		"-9223364972438702375": {
+		"-9223364972740692251": {
 			"maps": {
 				"albedo_map": "res://assets/dream/tentacle_gang/tissue_albedo.png",
 				"normal_map": "res://assets/dream/tentacle_gang/tissue_normal.png",
@@ -475751,7 +475751,7 @@
 			"source": "",
 			"type": "ShaderMaterial"
 		},
-		"-9223364973814432813": {
+		"-9223364974116395848": {
 			"maps": {
 				"albedo_map": "res://assets/dream/tentacle_gang/membrane_albedo.png",
 				"normal_map": "res://assets/dream/tentacle_gang/membrane_normal.png",
@@ -475769,7 +475769,7 @@
 			"source": "",
 			"type": "ShaderMaterial"
 		},
-		"-9223364973881514815": {
+		"-9223364974183504710": {
 			"maps": {
 				"albedo_map": "res://assets/dream/tentacle_gang/tissue_albedo.png",
 				"normal_map": "res://assets/dream/tentacle_gang/tissue_normal.png",
@@ -475787,7 +475787,7 @@
 			"source": "",
 			"type": "ShaderMaterial"
 		},
-		"-9223364973948623682": {
+		"-9223364974250614150": {
 			"maps": {
 				"albedo_map": "res://assets/dream/tentacle_gang/eye_albedo.png",
 				"normal_map": "res://assets/dream/tentacle_gang/eye_normal.png",
@@ -475805,7 +475805,7 @@
 			"source": "",
 			"type": "ShaderMaterial"
 		},
-		"-9223364974015732542": {
+		"-9223364974317722829": {
 			"maps": {
 				"albedo_map": "res://assets/dream/tentacle_gang/membrane_albedo.png",
 				"normal_map": "res://assets/dream/tentacle_gang/membrane_normal.png",
@@ -475825,7 +475825,7 @@
 			"source": "",
 			"type": "ShaderMaterial"
 		},
-		"-9223364974082841408": {
+		"-9223364974384858011": {
 			"maps": {
 				"albedo_map": "res://assets/dream/tentacle_gang/tissue_albedo.png",
 				"normal_map": "res://assets/dream/tentacle_gang/tissue_normal.png",
@@ -475843,7 +475843,7 @@
 			"source": "",
 			"type": "ShaderMaterial"
 		},
-		"-9223364974149977089": {
+		"-9223364974451940552": {
 			"maps": {
 				"albedo_map": "res://assets/dream/tentacle_gang/tissue_albedo.png",
 				"normal_map": "res://assets/dream/tentacle_gang/tissue_normal.png",
@@ -475861,7 +475861,7 @@
 			"source": "",
 			"type": "ShaderMaterial"
 		},
-		"-9223364974217059133": {
+		"-9223364974519049417": {
 			"maps": {
 				"albedo_map": "res://assets/dream/tentacle_gang/tissue_albedo.png",
 				"normal_map": "res://assets/dream/tentacle_gang/tissue_normal.png",
@@ -475879,7 +475879,7 @@
 			"source": "",
 			"type": "ShaderMaterial"
 		},
-		"-9223364974284168007": {
+		"-9223364974586184763": {
 			"maps": {
 				"albedo_map": "res://assets/dream/tentacle_gang/tissue_albedo.png",
 				"normal_map": "res://assets/dream/tentacle_gang/tissue_normal.png",
@@ -475897,7 +475897,7 @@
 			"source": "",
 			"type": "ShaderMaterial"
 		},
-		"-9223364974351276872": {
+		"-9223364974653293491": {
 			"maps": {
 				"albedo_map": "res://assets/dream/tentacle_gang/tissue_albedo.png",
 				"normal_map": "res://assets/dream/tentacle_gang/tissue_normal.png",
@@ -475915,7 +475915,7 @@
 			"source": "",
 			"type": "ShaderMaterial"
 		},
-		"-9223364975961891697": {
+		"-9223364976263873371": {
 			"maps": {
 				"albedo_map": "res://assets/dream/tentacle_gang/membrane_albedo.png",
 				"normal_map": "res://assets/dream/tentacle_gang/membrane_normal.png",
@@ -475933,7 +475933,7 @@
 			"source": "",
 			"type": "ShaderMaterial"
 		},
-		"-9223364976029025650": {
+		"-9223364976330989292": {
 			"maps": {
 				"albedo_map": "res://assets/dream/tentacle_gang/tissue_albedo.png",
 				"normal_map": "res://assets/dream/tentacle_gang/tissue_normal.png",
@@ -475951,7 +475951,7 @@
 			"source": "",
 			"type": "ShaderMaterial"
 		},
-		"-9223364976096102095": {
+		"-9223364976398098345": {
 			"maps": {
 				"albedo_map": "res://assets/dream/tentacle_gang/eye_albedo.png",
 				"normal_map": "res://assets/dream/tentacle_gang/eye_normal.png",
@@ -475969,7 +475969,7 @@
 			"source": "",
 			"type": "ShaderMaterial"
 		},
-		"-9223364976163210530": {
+		"-9223364976465203897": {
 			"maps": {
 				"albedo_map": "res://assets/dream/tentacle_gang/membrane_albedo.png",
 				"normal_map": "res://assets/dream/tentacle_gang/membrane_normal.png",
@@ -475989,7 +475989,7 @@
 			"source": "",
 			"type": "ShaderMaterial"
 		},
-		"-9223364976230319260": {
+		"-9223364976532312762": {
 			"maps": {
 				"albedo_map": "res://assets/dream/tentacle_gang/tissue_albedo.png",
 				"normal_map": "res://assets/dream/tentacle_gang/tissue_normal.png",
@@ -476007,7 +476007,7 @@
 			"source": "",
 			"type": "ShaderMaterial"
 		},
-		"-9223364976297434860": {
+		"-9223364976599424949": {
 			"maps": {
 				"albedo_map": "res://assets/dream/tentacle_gang/tissue_albedo.png",
 				"normal_map": "res://assets/dream/tentacle_gang/tissue_normal.png",
@@ -476025,7 +476025,7 @@
 			"source": "",
 			"type": "ShaderMaterial"
 		},
-		"-9223364976364543726": {
+		"-9223364976666533805": {
 			"maps": {
 				"albedo_map": "res://assets/dream/tentacle_gang/tissue_albedo.png",
 				"normal_map": "res://assets/dream/tentacle_gang/tissue_normal.png",
@@ -476043,7 +476043,7 @@
 			"source": "",
 			"type": "ShaderMaterial"
 		},
-		"-9223364976431652607": {
+		"-9223364976733642675": {
 			"maps": {
 				"albedo_map": "res://assets/dream/tentacle_gang/tissue_albedo.png",
 				"normal_map": "res://assets/dream/tentacle_gang/tissue_normal.png",
@@ -476061,7 +476061,7 @@
 			"source": "",
 			"type": "ShaderMaterial"
 		},
-		"-9223364976498761645": {
+		"-9223364976800751571": {
 			"maps": {
 				"albedo_map": "res://assets/dream/tentacle_gang/tissue_albedo.png",
 				"normal_map": "res://assets/dream/tentacle_gang/tissue_normal.png",
@@ -476079,7 +476079,7 @@
 			"source": "",
 			"type": "ShaderMaterial"
 		},
-		"-9223364978075818653": {
+		"-9223364978377935999": {
 			"maps": {
 				"albedo_map": "res://assets/dream/tentacle_gang/membrane_albedo.png",
 				"normal_map": "res://assets/dream/tentacle_gang/membrane_normal.png",
@@ -476097,7 +476097,7 @@
 			"source": "",
 			"type": "ShaderMaterial"
 		},
-		"-9223364978142954072": {
+		"-9223364978444943960": {
 			"maps": {
 				"albedo_map": "res://assets/dream/tentacle_gang/tissue_albedo.png",
 				"normal_map": "res://assets/dream/tentacle_gang/tissue_normal.png",
@@ -476115,7 +476115,7 @@
 			"source": "",
 			"type": "ShaderMaterial"
 		},
-		"-9223364978210063032": {
+		"-9223364978512052920": {
 			"maps": {
 				"albedo_map": "res://assets/dream/tentacle_gang/eye_albedo.png",
 				"normal_map": "res://assets/dream/tentacle_gang/eye_normal.png",
@@ -476133,7 +476133,7 @@
 			"source": "",
 			"type": "ShaderMaterial"
 		},
-		"-9223364978277172207": {
+		"-9223364978579162095": {
 			"maps": {
 				"albedo_map": "res://assets/dream/tentacle_gang/membrane_albedo.png",
 				"normal_map": "res://assets/dream/tentacle_gang/membrane_normal.png",
@@ -476153,7 +476153,7 @@
 			"source": "",
 			"type": "ShaderMaterial"
 		},
-		"-9223364978344280764": {
+		"-9223364978646270652": {
 			"maps": {
 				"albedo_map": "res://assets/dream/tentacle_gang/tissue_albedo.png",
 				"normal_map": "res://assets/dream/tentacle_gang/tissue_normal.png",
@@ -476171,7 +476171,7 @@
 			"source": "",
 			"type": "ShaderMaterial"
 		},
-		"-9223364978411389524": {
+		"-9223364978713379412": {
 			"maps": {
 				"albedo_map": "res://assets/dream/tentacle_gang/tissue_albedo.png",
 				"normal_map": "res://assets/dream/tentacle_gang/tissue_normal.png",
@@ -476189,7 +476189,7 @@
 			"source": "",
 			"type": "ShaderMaterial"
 		},
-		"-9223364978478498873": {
+		"-9223364978780488761": {
 			"maps": {
 				"albedo_map": "res://assets/dream/tentacle_gang/tissue_albedo.png",
 				"normal_map": "res://assets/dream/tentacle_gang/tissue_normal.png",
@@ -476207,7 +476207,7 @@
 			"source": "",
 			"type": "ShaderMaterial"
 		},
-		"-9223364978545607237": {
+		"-9223364978847597125": {
 			"maps": {
 				"albedo_map": "res://assets/dream/tentacle_gang/tissue_albedo.png",
 				"normal_map": "res://assets/dream/tentacle_gang/tissue_normal.png",
@@ -476225,7 +476225,7 @@
 			"source": "",
 			"type": "ShaderMaterial"
 		},
-		"-9223364978612716126": {
+		"-9223364978914706014": {
 			"maps": {
 				"albedo_map": "res://assets/dream/tentacle_gang/tissue_albedo.png",
 				"normal_map": "res://assets/dream/tentacle_gang/tissue_normal.png",
@@ -476243,7 +476243,7 @@
 			"source": "",
 			"type": "ShaderMaterial"
 		},
-		"-9223364979988566645": {
+		"-9223364980290553338": {
 			"maps": {
 				"albedo_map": "res://assets/dream/tentacle_gang/membrane_albedo.png",
 				"normal_map": "res://assets/dream/tentacle_gang/membrane_normal.png",
@@ -476261,7 +476261,7 @@
 			"source": "",
 			"type": "ShaderMaterial"
 		},
-		"-9223364980055672409": {
+		"-9223364980357662026": {
 			"maps": {
 				"albedo_map": "res://assets/dream/tentacle_gang/tissue_albedo.png",
 				"normal_map": "res://assets/dream/tentacle_gang/tissue_normal.png",
@@ -476279,7 +476279,7 @@
 			"source": "",
 			"type": "ShaderMaterial"
 		},
-		"-9223364980122781274": {
+		"-9223364980424770891": {
 			"maps": {
 				"albedo_map": "res://assets/dream/tentacle_gang/eye_albedo.png",
 				"normal_map": "res://assets/dream/tentacle_gang/eye_normal.png",
@@ -476297,7 +476297,7 @@
 			"source": "",
 			"type": "ShaderMaterial"
 		},
-		"-9223364980189890041": {
+		"-9223364980491879053": {
 			"maps": {
 				"albedo_map": "res://assets/dream/tentacle_gang/membrane_albedo.png",
 				"normal_map": "res://assets/dream/tentacle_gang/membrane_normal.png",
@@ -476317,7 +476317,7 @@
 			"source": "",
 			"type": "ShaderMaterial"
 		},
-		"-9223364980256998906": {
+		"-9223364980558987918": {
 			"maps": {
 				"albedo_map": "res://assets/dream/tentacle_gang/tissue_albedo.png",
 				"normal_map": "res://assets/dream/tentacle_gang/tissue_normal.png",
@@ -476335,7 +476335,7 @@
 			"source": "",
 			"type": "ShaderMaterial"
 		},
-		"-9223364980324107594": {
+		"-9223364980626096648": {
 			"maps": {
 				"albedo_map": "res://assets/dream/tentacle_gang/tissue_albedo.png",
 				"normal_map": "res://assets/dream/tentacle_gang/tissue_normal.png",
@@ -476353,7 +476353,7 @@
 			"source": "",
 			"type": "ShaderMaterial"
 		},
-		"-9223364980391216459": {
+		"-9223364980693205513": {
 			"maps": {
 				"albedo_map": "res://assets/dream/tentacle_gang/tissue_albedo.png",
 				"normal_map": "res://assets/dream/tentacle_gang/tissue_normal.png",
@@ -476371,7 +476371,7 @@
 			"source": "",
 			"type": "ShaderMaterial"
 		},
-		"-9223364980458324621": {
+		"-9223364980760314283": {
 			"maps": {
 				"albedo_map": "res://assets/dream/tentacle_gang/tissue_albedo.png",
 				"normal_map": "res://assets/dream/tentacle_gang/tissue_normal.png",
@@ -476389,7 +476389,7 @@
 			"source": "",
 			"type": "ShaderMaterial"
 		},
-		"-9223364980525433486": {
+		"-9223364980827423148": {
 			"maps": {
 				"albedo_map": "res://assets/dream/tentacle_gang/tissue_albedo.png",
 				"normal_map": "res://assets/dream/tentacle_gang/tissue_normal.png",
@@ -476407,7 +476407,7 @@
 			"source": "",
 			"type": "ShaderMaterial"
 		},
-		"-9223364982135898980": {
+		"-9223364982437921790": {
 			"maps": {
 				"albedo_map": "res://assets/dream/tentacle_gang/membrane_albedo.png",
 				"normal_map": "res://assets/dream/tentacle_gang/membrane_normal.png",
@@ -476425,7 +476425,7 @@
 			"source": "",
 			"type": "ShaderMaterial"
 		},
-		"-9223364982203009006": {
+		"-9223364982504998887": {
 			"maps": {
 				"albedo_map": "res://assets/dream/tentacle_gang/tissue_albedo.png",
 				"normal_map": "res://assets/dream/tentacle_gang/tissue_normal.png",
@@ -476443,7 +476443,7 @@
 			"source": "",
 			"type": "ShaderMaterial"
 		},
-		"-9223364982270116921": {
+		"-9223364982572106804": {
 			"maps": {
 				"albedo_map": "res://assets/dream/tentacle_gang/eye_albedo.png",
 				"normal_map": "res://assets/dream/tentacle_gang/eye_normal.png",
@@ -476461,7 +476461,7 @@
 			"source": "",
 			"type": "ShaderMaterial"
 		},
-		"-9223364982337226032": {
+		"-9223364982639216622": {
 			"maps": {
 				"albedo_map": "res://assets/dream/tentacle_gang/membrane_albedo.png",
 				"normal_map": "res://assets/dream/tentacle_gang/membrane_normal.png",
@@ -476481,7 +476481,7 @@
 			"source": "",
 			"type": "ShaderMaterial"
 		},
-		"-9223364982404335604": {
+		"-9223364982706324784": {
 			"maps": {
 				"albedo_map": "res://assets/dream/tentacle_gang/tissue_albedo.png",
 				"normal_map": "res://assets/dream/tentacle_gang/tissue_normal.png",
@@ -476499,7 +476499,7 @@
 			"source": "",
 			"type": "ShaderMaterial"
 		},
-		"-9223364982471443511": {
+		"-9223364982773433188": {
 			"maps": {
 				"albedo_map": "res://assets/dream/tentacle_gang/tissue_albedo.png",
 				"normal_map": "res://assets/dream/tentacle_gang/tissue_normal.png",
@@ -476517,7 +476517,7 @@
 			"source": "",
 			"type": "ShaderMaterial"
 		},
-		"-9223364982538560188": {
+		"-9223364982840542262": {
 			"maps": {
 				"albedo_map": "res://assets/dream/tentacle_gang/tissue_albedo.png",
 				"normal_map": "res://assets/dream/tentacle_gang/tissue_normal.png",
@@ -476535,7 +476535,7 @@
 			"source": "",
 			"type": "ShaderMaterial"
 		},
-		"-9223364982605661490": {
+		"-9223364982907652080": {
 			"maps": {
 				"albedo_map": "res://assets/dream/tentacle_gang/tissue_albedo.png",
 				"normal_map": "res://assets/dream/tentacle_gang/tissue_normal.png",
@@ -476553,7 +476553,7 @@
 			"source": "",
 			"type": "ShaderMaterial"
 		},
-		"-9223364982672777510": {
+		"-9223364982974759991": {
 			"maps": {
 				"albedo_map": "res://assets/dream/tentacle_gang/tissue_albedo.png",
 				"normal_map": "res://assets/dream/tentacle_gang/tissue_normal.png",
@@ -476571,7 +476571,7 @@
 			"source": "",
 			"type": "ShaderMaterial"
 		},
-		"-9223364984249794431": {
+		"-9223364984551784324": {
 			"maps": {
 				"albedo_map": "res://assets/dream/tentacle_gang/membrane_albedo.png",
 				"normal_map": "res://assets/dream/tentacle_gang/membrane_normal.png",
@@ -476589,7 +476589,7 @@
 			"source": "",
 			"type": "ShaderMaterial"
 		},
-		"-9223364984316903290": {
+		"-9223364984618893185": {
 			"maps": {
 				"albedo_map": "res://assets/dream/tentacle_gang/tissue_albedo.png",
 				"normal_map": "res://assets/dream/tentacle_gang/tissue_normal.png",
@@ -476607,7 +476607,7 @@
 			"source": "",
 			"type": "ShaderMaterial"
 		},
-		"-9223364984384012155": {
+		"-9223364984686002050": {
 			"maps": {
 				"albedo_map": "res://assets/dream/tentacle_gang/eye_albedo.png",
 				"normal_map": "res://assets/dream/tentacle_gang/eye_normal.png",
@@ -476625,7 +476625,7 @@
 			"source": "",
 			"type": "ShaderMaterial"
 		},
-		"-9223364984451121016": {
+		"-9223364984753110911": {
 			"maps": {
 				"albedo_map": "res://assets/dream/tentacle_gang/membrane_albedo.png",
 				"normal_map": "res://assets/dream/tentacle_gang/membrane_normal.png",
@@ -476645,7 +476645,7 @@
 			"source": "",
 			"type": "ShaderMaterial"
 		},
-		"-9223364984518229881": {
+		"-9223364984820219776": {
 			"maps": {
 				"albedo_map": "res://assets/dream/tentacle_gang/tissue_albedo.png",
 				"normal_map": "res://assets/dream/tentacle_gang/tissue_normal.png",
@@ -476663,7 +476663,7 @@
 			"source": "",
 			"type": "ShaderMaterial"
 		},
-		"-9223364984585338720": {
+		"-9223364984887328627": {
 			"maps": {
 				"albedo_map": "res://assets/dream/tentacle_gang/tissue_albedo.png",
 				"normal_map": "res://assets/dream/tentacle_gang/tissue_normal.png",
@@ -476681,7 +476681,7 @@
 			"source": "",
 			"type": "ShaderMaterial"
 		},
-		"-9223364984652447585": {
+		"-9223364984954437492": {
 			"maps": {
 				"albedo_map": "res://assets/dream/tentacle_gang/tissue_albedo.png",
 				"normal_map": "res://assets/dream/tentacle_gang/tissue_normal.png",
@@ -476699,7 +476699,7 @@
 			"source": "",
 			"type": "ShaderMaterial"
 		},
-		"-9223364984719556446": {
+		"-9223364985021546351": {
 			"maps": {
 				"albedo_map": "res://assets/dream/tentacle_gang/tissue_albedo.png",
 				"normal_map": "res://assets/dream/tentacle_gang/tissue_normal.png",
@@ -476717,7 +476717,7 @@
 			"source": "",
 			"type": "ShaderMaterial"
 		},
-		"-9223364984786665319": {
+		"-9223364985088655216": {
 			"maps": {
 				"albedo_map": "res://assets/dream/tentacle_gang/tissue_albedo.png",
 				"normal_map": "res://assets/dream/tentacle_gang/tissue_normal.png",
@@ -476735,7 +476735,7 @@
 			"source": "",
 			"type": "ShaderMaterial"
 		},
-		"-9223364986028221331": {
+		"-9223364986330169108": {
 			"maps": {
 				"albedo_map": "res://assets/dream/tentacle_gang/tissue_albedo.png",
 				"normal_map": "res://assets/dream/tentacle_gang/tissue_normal.png",
@@ -476753,7 +476753,7 @@
 			"source": "",
 			"type": "ShaderMaterial"
 		},
-		"-9223364986095288066": {
+		"-9223364986397277974": {
 			"maps": {
 				"albedo_map": "res://assets/dream/tentacle_gang/tissue_albedo.png",
 				"normal_map": "res://assets/dream/tentacle_gang/tissue_normal.png",
@@ -476771,7 +476771,7 @@
 			"source": "",
 			"type": "ShaderMaterial"
 		},
-		"-9223364986162437322": {
+		"-9223364986464386832": {
 			"maps": {
 				"albedo_map": "res://assets/dream/tentacle_gang/membrane_albedo.png",
 				"normal_map": "res://assets/dream/tentacle_gang/membrane_normal.png",
@@ -476791,7 +476791,7 @@
 			"source": "",
 			"type": "ShaderMaterial"
 		},
-		"-9223365034363372387": {
+		"-9223365034396927980": {
 			"additive": false,
 			"billboard": false,
 			"color": [
@@ -476819,7 +476819,7 @@
 			"type": "StandardMaterial3D",
 			"unshaded": false
 		},
-		"-9223365034413705192": {
+		"-9223365034447258785": {
 			"additive": false,
 			"billboard": false,
 			"color": [
@@ -476847,7 +476847,7 @@
 			"type": "StandardMaterial3D",
 			"unshaded": false
 		},
-		"-9223365035034461228": {
+		"-9223365035068015450": {
 			"additive": false,
 			"billboard": false,
 			"color": [
@@ -476875,7 +476875,7 @@
 			"type": "StandardMaterial3D",
 			"unshaded": false
 		},
-		"-9223365035604887501": {
+		"-9223365035638441254": {
 			"additive": false,
 			"billboard": false,
 			"color": [
@@ -476903,7 +476903,7 @@
 			"type": "StandardMaterial3D",
 			"unshaded": false
 		},
-		"-9223365035655218893": {
+		"-9223365035688775898": {
 			"additive": false,
 			"billboard": false,
 			"color": [
@@ -476931,7 +476931,7 @@
 			"type": "StandardMaterial3D",
 			"unshaded": false
 		},
-		"-9223365036426970843": {
+		"-9223365036460527906": {
 			"additive": false,
 			"billboard": false,
 			"color": [
@@ -476959,7 +476959,7 @@
 			"type": "StandardMaterial3D",
 			"unshaded": false
 		},
-		"-9223365036477301821": {
+		"-9223365036510856505": {
 			"additive": false,
 			"billboard": false,
 			"color": [
@@ -476987,7 +476987,7 @@
 			"type": "StandardMaterial3D",
 			"unshaded": false
 		},
-		"-9223365037718824457": {
+		"-9223365037752370327": {
 			"additive": false,
 			"billboard": false,
 			"color": [
@@ -477015,7 +477015,7 @@
 			"type": "StandardMaterial3D",
 			"unshaded": false
 		},
-		"-9223365037735593111": {
+		"-9223365037769148359": {
 			"additive": false,
 			"billboard": false,
 			"color": [
@@ -477043,7 +477043,7 @@
 			"type": "StandardMaterial3D",
 			"unshaded": false
 		},
-		"-9223365038574462464": {
+		"-9223365038608016895": {
 			"additive": false,
 			"billboard": false,
 			"color": [
@@ -477071,7 +477071,7 @@
 			"type": "StandardMaterial3D",
 			"unshaded": false
 		},
-		"-9223365038608016894": {
+		"-9223365038641566136": {
 			"additive": false,
 			"billboard": false,
 			"color": [
@@ -477099,7 +477099,7 @@
 			"type": "StandardMaterial3D",
 			"unshaded": false
 		},
-		"-9223365038641571329": {
+		"-9223365038675117077": {
 			"additive": false,
 			"billboard": false,
 			"color": [
@@ -477127,7 +477127,7 @@
 			"type": "StandardMaterial3D",
 			"unshaded": false
 		},
-		"-9223365038691897784": {
+		"-9223365038725448741": {
 			"additive": false,
 			"billboard": false,
 			"color": [
@@ -477155,7 +477155,7 @@
 			"type": "StandardMaterial3D",
 			"unshaded": false
 		},
-		"-9223365039547539969": {
+		"-9223365039581094393": {
 			"additive": false,
 			"billboard": false,
 			"color": [
@@ -477183,7 +477183,7 @@
 			"type": "StandardMaterial3D",
 			"unshaded": false
 		},
-		"-9223365040638058996": {
+		"-9223365040671613422": {
 			"additive": false,
 			"billboard": false,
 			"color": [
@@ -477211,7 +477211,7 @@
 			"type": "StandardMaterial3D",
 			"unshaded": false
 		},
-		"-9223365041795686129": {
+		"-9223365041829233819": {
 			"additive": false,
 			"billboard": false,
 			"color": [
@@ -477239,7 +477239,7 @@
 			"type": "StandardMaterial3D",
 			"unshaded": false
 		},
-		"-9223365042366104888": {
+		"-9223365042399666080": {
 			"additive": false,
 			"billboard": false,
 			"color": [
@@ -477267,7 +477267,7 @@
 			"type": "StandardMaterial3D",
 			"unshaded": false
 		},
-		"-9223365042416443302": {
+		"-9223365042449997731": {
 			"additive": false,
 			"billboard": false,
 			"color": [
@@ -477295,7 +477295,7 @@
 			"type": "StandardMaterial3D",
 			"unshaded": false
 		},
-		"-9223365043238523539": {
+		"-9223365043272081148": {
 			"additive": false,
 			"billboard": false,
 			"color": [
@@ -477323,7 +477323,7 @@
 			"type": "StandardMaterial3D",
 			"unshaded": false
 		},
-		"-9223365043272077824": {
+		"-9223365043305635577": {
 			"additive": false,
 			"billboard": false,
 			"color": [
@@ -477351,7 +477351,7 @@
 			"type": "StandardMaterial3D",
 			"unshaded": false
 		},
-		"-9223365043322412793": {
+		"-9223365043355967216": {
 			"additive": false,
 			"billboard": false,
 			"color": [
@@ -477379,7 +477379,7 @@
 			"type": "StandardMaterial3D",
 			"unshaded": false
 		},
-		"-9223365044832361290": {
+		"-9223365044865942425": {
 			"additive": false,
 			"billboard": false,
 			"color": [
@@ -477407,7 +477407,7 @@
 			"type": "StandardMaterial3D",
 			"unshaded": false
 		},
-		"-9223365044849165342": {
+		"-9223365044882719637": {
 			"additive": false,
 			"billboard": false,
 			"color": [
@@ -477435,7 +477435,7 @@
 			"type": "StandardMaterial3D",
 			"unshaded": false
 		},
-		"-9223365045469921932": {
+		"-9223365045503450491": {
 			"additive": false,
 			"billboard": false,
 			"color": [
@@ -477463,7 +477463,7 @@
 			"type": "StandardMaterial3D",
 			"unshaded": false
 		},
-		"-9223365046040322956": {
+		"-9223365046073877391": {
 			"additive": false,
 			"billboard": false,
 			"color": [
@@ -477491,7 +477491,7 @@
 			"type": "StandardMaterial3D",
 			"unshaded": false
 		},
-		"-9223365046627549817": {
+		"-9223365046661078400": {
 			"additive": false,
 			"billboard": false,
 			"color": [
@@ -477519,7 +477519,7 @@
 			"type": "StandardMaterial3D",
 			"unshaded": false
 		},
-		"-9223365046661104255": {
+		"-9223365046694658684": {
 			"additive": false,
 			"billboard": false,
 			"color": [
@@ -477547,7 +477547,7 @@
 			"type": "StandardMaterial3D",
 			"unshaded": false
 		},
-		"-9223365046711410812": {
+		"-9223365046744990289": {
 			"additive": false,
 			"billboard": false,
 			"color": [
@@ -477575,7 +477575,7 @@
 			"type": "StandardMaterial3D",
 			"unshaded": false
 		},
-		"-9223365049328650207": {
+		"-9223365049311872993": {
 			"additive": false,
 			"billboard": false,
 			"color": [
@@ -477603,7 +477603,7 @@
 			"type": "StandardMaterial3D",
 			"unshaded": false
 		},
-		"-9223365049345426473": {
+		"-9223365049328649935": {
 			"additive": false,
 			"billboard": false,
 			"color": [
@@ -477631,7 +477631,7 @@
 			"type": "StandardMaterial3D",
 			"unshaded": false
 		},
-		"-9223365050150732635": {
+		"-9223365050133956569": {
 			"additive": false,
 			"billboard": false,
 			"color": [
@@ -477659,7 +477659,7 @@
 			"type": "StandardMaterial3D",
 			"unshaded": false
 		},
-		"-9223365050536608799": {
+		"-9223365050519831585": {
 			"additive": false,
 			"billboard": false,
 			"color": [
@@ -477687,7 +477687,7 @@
 			"type": "StandardMaterial3D",
 			"unshaded": false
 		},
-		"-9223365051576946408": {
+		"-9223365051560169192": {
 			"additive": false,
 			"billboard": false,
 			"color": [
@@ -477715,7 +477715,7 @@
 			"type": "StandardMaterial3D",
 			"unshaded": false
 		},
-		"-9223365051593574404": {
+		"-9223365051576797188": {
 			"additive": false,
 			"billboard": false,
 			"color": [
@@ -477743,7 +477743,7 @@
 			"type": "StandardMaterial3D",
 			"unshaded": false
 		},
-		"-9223365052398883624": {
+		"-9223365052382106408": {
 			"additive": false,
 			"billboard": false,
 			"color": [
@@ -477771,7 +477771,7 @@
 			"type": "StandardMaterial3D",
 			"unshaded": false
 		},
-		"-9223365052969450449": {
+		"-9223365052952673233": {
 			"additive": false,
 			"billboard": false,
 			"color": [
@@ -477799,7 +477799,7 @@
 			"type": "StandardMaterial3D",
 			"unshaded": false
 		},
-		"-9223365053942384630": {
+		"-9223365053925607414": {
 			"additive": false,
 			"billboard": false,
 			"color": [
@@ -477827,7 +477827,7 @@
 			"type": "StandardMaterial3D",
 			"unshaded": false
 		},
-		"-9223365053959161842": {
+		"-9223365053942384626": {
 			"additive": false,
 			"billboard": false,
 			"color": [
@@ -477855,7 +477855,7 @@
 			"type": "StandardMaterial3D",
 			"unshaded": false
 		},
-		"-9223365054579918548": {
+		"-9223365054563141332": {
 			"additive": false,
 			"billboard": false,
 			"color": [
@@ -477883,7 +477883,7 @@
 			"type": "StandardMaterial3D",
 			"unshaded": false
 		},
-		"-9223365055150343467": {
+		"-9223365055133566251": {
 			"additive": false,
 			"billboard": false,
 			"color": [
@@ -477911,7 +477911,7 @@
 			"type": "StandardMaterial3D",
 			"unshaded": false
 		},
-		"-9223365056324749002": {
+		"-9223365056307971786": {
 			"additive": false,
 			"billboard": false,
 			"color": [
@@ -477939,7 +477939,7 @@
 			"type": "StandardMaterial3D",
 			"unshaded": false
 		},
-		"-9223365056341525522": {
+		"-9223365056324748306": {
 			"additive": false,
 			"billboard": false,
 			"color": [
@@ -477967,7 +477967,7 @@
 			"type": "StandardMaterial3D",
 			"unshaded": false
 		},
-		"-9223365057549484889": {
+		"-9223365057532707673": {
 			"additive": false,
 			"billboard": false,
 			"color": [
@@ -477995,7 +477995,7 @@
 			"type": "StandardMaterial3D",
 			"unshaded": false
 		},
-		"-9223365057583043408": {
+		"-9223365057566266192": {
 			"additive": false,
 			"billboard": false,
 			"color": [
@@ -478023,7 +478023,7 @@
 			"type": "StandardMaterial3D",
 			"unshaded": false
 		},
-		"-9223365057616594899": {
+		"-9223365057599817683": {
 			"additive": false,
 			"billboard": false,
 			"color": [
@@ -478051,7 +478051,7 @@
 			"type": "StandardMaterial3D",
 			"unshaded": false
 		},
-		"-9223365057667058432": {
+		"-9223365057650281216": {
 			"additive": false,
 			"billboard": false,
 			"color": [
@@ -478079,7 +478079,7 @@
 			"type": "StandardMaterial3D",
 			"unshaded": false
 		},
-		"-9223365058874885400": {
+		"-9223365058858108184": {
 			"additive": false,
 			"billboard": false,
 			"color": [
@@ -478107,7 +478107,7 @@
 			"type": "StandardMaterial3D",
 			"unshaded": false
 		},
-		"-9223365059445311427": {
+		"-9223365059428534211": {
 			"additive": false,
 			"billboard": false,
 			"color": [
@@ -626831,7 +626831,7 @@
 			"type": "StandardMaterial3D",
 			"unshaded": false
 		},
-		"-9223368511391136655": {
+		"-9223368511357582223": {
 			"additive": false,
 			"billboard": false,
 			"color": [
@@ -626859,7 +626859,7 @@
 			"type": "StandardMaterial3D",
 			"unshaded": false
 		},
-		"-9223368511592463620": {
+		"-9223368511558909189": {
 			"additive": false,
 			"billboard": false,
 			"color": [
@@ -626887,7 +626887,7 @@
 			"type": "StandardMaterial3D",
 			"unshaded": false
 		},
-		"-9223368513471511517": {
+		"-9223368513437957085": {
 			"has_normal_tex": true,
 			"has_rough_tex": true,
 			"maps": {
@@ -626919,7 +626919,7 @@
 			"type": "ShaderMaterial",
 			"uv_mode": 0
 		},
-		"-9223368513538620382": {
+		"-9223368513505065950": {
 			"has_normal_tex": true,
 			"has_rough_tex": true,
 			"maps": {
@@ -626951,7 +626951,7 @@
 			"type": "ShaderMaterial",
 			"uv_mode": 0
 		},
-		"-9223368515920984904": {
+		"-9223368515920984896": {
 			"has_normal_tex": true,
 			"has_rough_tex": true,
 			"maps": {
@@ -627033,7 +627033,7 @@
 			"source": "",
 			"type": "ShaderMaterial"
 		},
-		"-9223368518303349600": {
+		"-9223368518336904015": {
 			"additive": false,
 			"billboard": false,
 			"color": [
@@ -627060,7 +627060,7 @@
 			"type": "StandardMaterial3D",
 			"unshaded": false
 		},
-		"-9223368518689225564": {
+		"-9223368518722779996": {
 			"additive": false,
 			"billboard": false,
 			"color": [
@@ -627146,7 +627146,7 @@
 			"type": "ShaderMaterial",
 			"uv_mode": 0
 		},
-		"-9223368525869874437": {
+		"-9223368525869874500": {
 			"has_normal_tex": true,
 			"has_rough_tex": true,
 			"maps": {
@@ -627178,7 +627178,7 @@
 			"type": "ShaderMaterial",
 			"uv_mode": 0
 		},
-		"-9223368529124654399": {
+		"-9223368529191763209": {
 			"has_normal_tex": true,
 			"has_rough_tex": true,
 			"maps": {
@@ -627210,7 +627210,7 @@
 			"type": "ShaderMaterial",
 			"uv_mode": 0
 		},
-		"-9223368529191763214": {
+		"-9223368529258872074": {
 			"has_normal_tex": true,
 			"has_rough_tex": true,
 			"maps": {
@@ -627242,7 +627242,7 @@
 			"type": "ShaderMaterial",
 			"uv_mode": 0
 		},
-		"-9223368529258872074": {
+		"-9223368529325980939": {
 			"has_normal_tex": true,
 			"has_rough_tex": true,
 			"maps": {
@@ -627274,7 +627274,7 @@
 			"type": "ShaderMaterial",
 			"uv_mode": 0
 		},
-		"-9223368529460198668": {
+		"-9223368529493753100": {
 			"has_normal_tex": true,
 			"has_rough_tex": true,
 			"maps": {
@@ -627306,7 +627306,7 @@
 			"type": "ShaderMaterial",
 			"uv_mode": 0
 		},
-		"-9223368529544084749": {
+		"-9223368529560861965": {
 			"has_normal_tex": true,
 			"has_rough_tex": true,
 			"maps": {
@@ -627370,7 +627370,7 @@
 			"type": "ShaderMaterial",
 			"uv_mode": 0
 		},
-		"-9223368529795743218": {
+		"-9223368529795742990": {
 			"has_normal_tex": true,
 			"has_rough_tex": true,
 			"maps": {
@@ -627402,7 +627402,7 @@
 			"type": "ShaderMaterial",
 			"uv_mode": 0
 		},
-		"-9223368529963515152": {
+		"-9223368529997069584": {
 			"has_normal_tex": true,
 			"has_rough_tex": true,
 			"maps": {
@@ -627434,7 +627434,7 @@
 			"type": "ShaderMaterial",
 			"uv_mode": 0
 		},
-		"-9223368530164841745": {
+		"-9223368530231950609": {
 			"has_normal_tex": true,
 			"has_rough_tex": true,
 			"maps": {
@@ -627562,7 +627562,7 @@
 			"type": "ShaderMaterial",
 			"uv_mode": 0
 		},
-		"-9223368530601049363": {
+		"-9223368530601049419": {
 			"has_normal_tex": true,
 			"has_rough_tex": true,
 			"maps": {
@@ -627594,7 +627594,7 @@
 			"type": "ShaderMaterial",
 			"uv_mode": 0
 		},
-		"-9223368530768821527": {
+		"-9223368530768821523": {
 			"has_normal_tex": true,
 			"has_rough_tex": true,
 			"maps": {
@@ -627658,7 +627658,7 @@
 			"type": "ShaderMaterial",
 			"uv_mode": 0
 		},
-		"-9223368531221806360": {
+		"-9223368531255360792": {
 			"has_normal_tex": true,
 			"has_rough_tex": true,
 			"maps": {
@@ -627724,7 +627724,7 @@
 			"type": "ShaderMaterial",
 			"uv_mode": 0
 		},
-		"-9223368544677134729": {
+		"-9223368544677134331": {
 			"has_normal_tex": true,
 			"has_rough_tex": true,
 			"maps": {
@@ -627822,7 +627822,7 @@
 			"type": "ShaderMaterial",
 			"uv_mode": 0
 		},
-		"-9223368545868316761": {
+		"-9223368545868316653": {
 			"has_normal_tex": true,
 			"has_rough_tex": true,
 			"maps": {
@@ -627937,7 +627937,7 @@
 			"type": "ShaderMaterial",
 			"uv_mode": 0
 		},
-		"-9223368546455519220": {
+		"-9223368546421964788": {
 			"has_normal_tex": true,
 			"has_rough_tex": true,
 			"maps": {
@@ -627970,7 +627970,7 @@
 			"type": "ShaderMaterial",
 			"uv_mode": 0
 		},
-		"-9223368546522628086": {
+		"-9223368546489073654": {
 			"has_normal_tex": true,
 			"has_rough_tex": true,
 			"maps": {
@@ -628002,7 +628002,7 @@
 			"type": "ShaderMaterial",
 			"uv_mode": 0
 		},
-		"-9223368546807840759": {
+		"-9223368546774286327": {
 			"has_normal_tex": true,
 			"has_rough_tex": true,
 			"maps": {
@@ -628035,7 +628035,7 @@
 			"type": "ShaderMaterial",
 			"uv_mode": 0
 		},
-		"-9223368546841395189": {
+		"-9223368546807840757": {
 			"maps": {
 				"normal_tex": "res://assets/building/textures/T_glass_normal.png",
 				"rough_tex": "res://assets/building/textures/T_glass_rough.png"
@@ -628053,7 +628053,7 @@
 			"source": "",
 			"type": "ShaderMaterial"
 		},
-		"-9223368546908504056": {
+		"-9223368546874949721": {
 			"has_normal_tex": true,
 			"has_rough_tex": true,
 			"maps": {
@@ -628085,7 +628085,7 @@
 			"type": "ShaderMaterial",
 			"uv_mode": 0
 		},
-		"-9223368546975612921": {
+		"-9223368546942058488": {
 			"has_normal_tex": true,
 			"has_rough_tex": true,
 			"maps": {
@@ -628117,7 +628117,7 @@
 			"type": "ShaderMaterial",
 			"uv_mode": 0
 		},
-		"-9223368547042721787": {
+		"-9223368547009167750": {
 			"has_normal_tex": true,
 			"has_rough_tex": true,
 			"maps": {
@@ -628149,7 +628149,7 @@
 			"type": "ShaderMaterial",
 			"uv_mode": 0
 		},
-		"-9223368547093053434": {
+		"-9223368547076276217": {
 			"has_normal_tex": true,
 			"has_rough_tex": true,
 			"maps": {
@@ -686163,7 +686163,7 @@
 		}
 	},
 	"meshes": {
-		"-9223364960073860259": {
+		"-9223364960359080636": {
 			"source": "",
 			"surfaces": [
 				{
@@ -686176,7 +686176,7 @@
 			],
 			"type": "QuadMesh"
 		},
-		"-9223365034346595630": {
+		"-9223365034380150485": {
 			"source": "res://assets/characters/cast/transient_guests_a/transient_guests_a__a_over.gltf::ArrayMesh_1omeq",
 			"surfaces": [
 				{
@@ -686189,7 +686189,7 @@
 			],
 			"type": "ArrayMesh"
 		},
-		"-9223365034396927980": {
+		"-9223365034430482410": {
 			"source": "res://assets/characters/cast/transient_guests_a/transient_guests_a__a_over.gltf::ArrayMesh_rvbya",
 			"surfaces": [
 				{
@@ -686202,7 +686202,7 @@
 			],
 			"type": "ArrayMesh"
 		},
-		"-9223365035017683808": {
+		"-9223365035051239397": {
 			"source": "res://assets/characters/cast/transient_guests_a/transient_guests_a__a_feet.gltf::ArrayMesh_4e0gx",
 			"surfaces": [
 				{
@@ -686215,7 +686215,7 @@
 			],
 			"type": "ArrayMesh"
 		},
-		"-9223365035588109142": {
+		"-9223365035621663581": {
 			"source": "res://assets/characters/cast/transient_guests_a/transient_guests_a__a_bottom.gltf::ArrayMesh_3ec4p",
 			"surfaces": [
 				{
@@ -686228,7 +686228,7 @@
 			],
 			"type": "ArrayMesh"
 		},
-		"-9223365035638440797": {
+		"-9223365035671998681": {
 			"source": "res://assets/characters/cast/transient_guests_a/transient_guests_a__a_bottom.gltf::ArrayMesh_sohxw",
 			"surfaces": [
 				{
@@ -686241,7 +686241,7 @@
 			],
 			"type": "ArrayMesh"
 		},
-		"-9223365036410196221": {
+		"-9223365036443748339": {
 			"source": "res://assets/characters/cast/transient_guests_a/transient_guests_a__a_top.gltf::ArrayMesh_owh3q",
 			"surfaces": [
 				{
@@ -686254,7 +686254,7 @@
 			],
 			"type": "ArrayMesh"
 		},
-		"-9223365036460525555": {
+		"-9223365036494079037": {
 			"source": "res://assets/characters/cast/transient_guests_a/transient_guests_a__a_top.gltf::ArrayMesh_xp7kp",
 			"surfaces": [
 				{
@@ -686267,7 +686267,7 @@
 			],
 			"type": "ArrayMesh"
 		},
-		"-9223365037702047240": {
+		"-9223365037735593662": {
 			"source": "res://assets/characters/cast/rhea_sato/rhea_sato__c_head.gltf::ArrayMesh_52oq7",
 			"surfaces": [
 				{
@@ -686287,7 +686287,7 @@
 			],
 			"type": "ArrayMesh"
 		},
-		"-9223365038557685245": {
+		"-9223365038591239678": {
 			"source": "res://assets/characters/cast/rhea_sato/rhea_sato__b_over.gltf::ArrayMesh_1637v",
 			"surfaces": [
 				{
@@ -686300,7 +686300,7 @@
 			],
 			"type": "ArrayMesh"
 		},
-		"-9223365038591239684": {
+		"-9223365038624794113": {
 			"source": "res://assets/characters/cast/rhea_sato/rhea_sato__b_over.gltf::ArrayMesh_usoo7",
 			"surfaces": [
 				{
@@ -686313,7 +686313,7 @@
 			],
 			"type": "ArrayMesh"
 		},
-		"-9223365038624794111": {
+		"-9223365038658340544": {
 			"source": "res://assets/characters/cast/rhea_sato/rhea_sato__b_over.gltf::ArrayMesh_30g3f",
 			"surfaces": [
 				{
@@ -686326,7 +686326,7 @@
 			],
 			"type": "ArrayMesh"
 		},
-		"-9223365038675117760": {
+		"-9223365038708675182": {
 			"source": "res://assets/characters/cast/rhea_sato/rhea_sato__b_over.gltf::ArrayMesh_7l02l",
 			"surfaces": [
 				{
@@ -686339,7 +686339,7 @@
 			],
 			"type": "ArrayMesh"
 		},
-		"-9223365039530762758": {
+		"-9223365039564317185": {
 			"source": "res://assets/characters/cast/rhea_sato/rhea_sato__b_top.gltf::ArrayMesh_ogljh",
 			"surfaces": [
 				{
@@ -686352,7 +686352,7 @@
 			],
 			"type": "ArrayMesh"
 		},
-		"-9223365040621281803": {
+		"-9223365040654836212": {
 			"source": "res://assets/characters/cast/cal_dwyer/cal_dwyer__a_feet.gltf::ArrayMesh_88hxx",
 			"surfaces": [
 				{
@@ -686365,7 +686365,7 @@
 			],
 			"type": "ArrayMesh"
 		},
-		"-9223365041778909097": {
+		"-9223365041812463531": {
 			"source": "res://assets/characters/cast/juno_kells/juno_kells__a_feet.gltf::ArrayMesh_rr1op",
 			"surfaces": [
 				{
@@ -686378,7 +686378,7 @@
 			],
 			"type": "ArrayMesh"
 		},
-		"-9223365042349334452": {
+		"-9223365042382885637": {
 			"source": "res://assets/characters/cast/juno_kells/juno_kells__a_bottom.gltf::ArrayMesh_b3i3k",
 			"surfaces": [
 				{
@@ -686391,7 +686391,7 @@
 			],
 			"type": "ArrayMesh"
 		},
-		"-9223365042399662853": {
+		"-9223365042433220518": {
 			"source": "res://assets/characters/cast/juno_kells/juno_kells__a_bottom.gltf::ArrayMesh_5j603",
 			"surfaces": [
 				{
@@ -686404,7 +686404,7 @@
 			],
 			"type": "ArrayMesh"
 		},
-		"-9223365043221746362": {
+		"-9223365043255300608": {
 			"source": "res://assets/characters/cast/juno_kells/juno_kells__a_top.gltf::ArrayMesh_ufly5",
 			"surfaces": [
 				{
@@ -686417,7 +686417,7 @@
 			],
 			"type": "ArrayMesh"
 		},
-		"-9223365043255300607": {
+		"-9223365043288858365": {
 			"source": "res://assets/characters/cast/juno_kells/juno_kells__a_top.gltf::ArrayMesh_y32xj",
 			"surfaces": [
 				{
@@ -686430,7 +686430,7 @@
 			],
 			"type": "ArrayMesh"
 		},
-		"-9223365043305635572": {
+		"-9223365043339190003": {
 			"source": "res://assets/characters/cast/juno_kells/juno_kells__a_top.gltf::ArrayMesh_1srdg",
 			"surfaces": [
 				{
@@ -686443,7 +686443,7 @@
 			],
 			"type": "ArrayMesh"
 		},
-		"-9223365044815584075": {
+		"-9223365044849165346": {
 			"source": "res://assets/characters/cast/lena_ortiz/lena_ortiz__c_head.gltf::ArrayMesh_tsivk",
 			"surfaces": [
 				{
@@ -686463,7 +686463,7 @@
 			],
 			"type": "ArrayMesh"
 		},
-		"-9223365045453118677": {
+		"-9223365045486673104": {
 			"source": "res://assets/characters/cast/lena_ortiz/lena_ortiz__b_over.gltf::ArrayMesh_x425f",
 			"surfaces": [
 				{
@@ -686476,7 +686476,7 @@
 			],
 			"type": "ArrayMesh"
 		},
-		"-9223365046023570185": {
+		"-9223365046057124606": {
 			"source": "res://assets/characters/cast/lena_ortiz/lena_ortiz__b_bottom.gltf::ArrayMesh_l4oab",
 			"surfaces": [
 				{
@@ -686489,7 +686489,7 @@
 			],
 			"type": "ArrayMesh"
 		},
-		"-9223365046610746759": {
+		"-9223365046644327033": {
 			"source": "res://assets/characters/cast/lena_ortiz/lena_ortiz__b_top.gltf::ArrayMesh_ajrbm",
 			"surfaces": [
 				{
@@ -686502,7 +686502,7 @@
 			],
 			"type": "ArrayMesh"
 		},
-		"-9223365046644301184": {
+		"-9223365046677881471": {
 			"source": "res://assets/characters/cast/lena_ortiz/lena_ortiz__b_top.gltf::ArrayMesh_10od6",
 			"surfaces": [
 				{
@@ -686515,7 +686515,7 @@
 			],
 			"type": "ArrayMesh"
 		},
-		"-9223365046694658784": {
+		"-9223365046728188028": {
 			"source": "res://assets/characters/cast/lena_ortiz/lena_ortiz__b_top.gltf::ArrayMesh_j8p02",
 			"surfaces": [
 				{
@@ -686528,7 +686528,7 @@
 			],
 			"type": "ArrayMesh"
 		},
-		"-9223365049311872993": {
+		"-9223365049295095079": {
 			"source": "res://assets/characters/cast/jonah_price/jonah_price__c_head.gltf::ArrayMesh_q4qlf",
 			"surfaces": [
 				{
@@ -686548,7 +686548,7 @@
 			],
 			"type": "ArrayMesh"
 		},
-		"-9223365050133956569": {
+		"-9223365050117178404": {
 			"source": "res://assets/characters/cast/jonah_price/jonah_price__b_feet.gltf::ArrayMesh_t0lqx",
 			"surfaces": [
 				{
@@ -686561,7 +686561,7 @@
 			],
 			"type": "ArrayMesh"
 		},
-		"-9223365050519832265": {
+		"-9223365050503054625": {
 			"source": "res://assets/characters/cast/jonah_price/jonah_price__b_top.gltf::ArrayMesh_r4t5l",
 			"surfaces": [
 				{
@@ -686574,7 +686574,7 @@
 			],
 			"type": "ArrayMesh"
 		},
-		"-9223365051560169194": {
+		"-9223365051543391978": {
 			"source": "res://assets/characters/cast/iris_bell/iris_bell__c_head.gltf::ArrayMesh_5tql7",
 			"surfaces": [
 				{
@@ -686594,7 +686594,7 @@
 			],
 			"type": "ArrayMesh"
 		},
-		"-9223365052382102695": {
+		"-9223365052365325479": {
 			"source": "res://assets/characters/cast/iris_bell/iris_bell__b_over.gltf::ArrayMesh_3hbmh",
 			"surfaces": [
 				{
@@ -686607,7 +686607,7 @@
 			],
 			"type": "ArrayMesh"
 		},
-		"-9223365052952528897": {
+		"-9223365052935751681": {
 			"source": "res://assets/characters/cast/iris_bell/iris_bell__b_feet.gltf::ArrayMesh_1y5r8",
 			"surfaces": [
 				{
@@ -686620,7 +686620,7 @@
 			],
 			"type": "ArrayMesh"
 		},
-		"-9223365053925606246": {
+		"-9223365053908829030": {
 			"source": "res://assets/characters/cast/nadia_quell/nadia_quell__b_head.gltf::ArrayMesh_vnwn4",
 			"surfaces": [
 				{
@@ -686640,7 +686640,7 @@
 			],
 			"type": "ArrayMesh"
 		},
-		"-9223365054563144041": {
+		"-9223365054546366825": {
 			"source": "res://assets/characters/cast/nadia_quell/nadia_quell__b_feet.gltf::ArrayMesh_cgpth",
 			"surfaces": [
 				{
@@ -686653,7 +686653,7 @@
 			],
 			"type": "ArrayMesh"
 		},
-		"-9223365055133566953": {
+		"-9223365055116789737": {
 			"source": "res://assets/characters/cast/nadia_quell/nadia_quell__b_top.gltf::ArrayMesh_q7w2r",
 			"surfaces": [
 				{
@@ -686666,7 +686666,7 @@
 			],
 			"type": "ArrayMesh"
 		},
-		"-9223365056307972056": {
+		"-9223365056291194840": {
 			"source": "res://assets/characters/cast/mina_vale/mina_vale__b_head.gltf::ArrayMesh_o1nfo",
 			"surfaces": [
 				{
@@ -686686,7 +686686,7 @@
 			],
 			"type": "ArrayMesh"
 		},
-		"-9223365057532708818": {
+		"-9223365057515931602": {
 			"source": "res://assets/characters/cast/mina_vale/mina_vale__b_over.gltf::ArrayMesh_x3jmp",
 			"surfaces": [
 				{
@@ -686699,7 +686699,7 @@
 			],
 			"type": "ArrayMesh"
 		},
-		"-9223365057566266191": {
+		"-9223365057549488975": {
 			"source": "res://assets/characters/cast/mina_vale/mina_vale__b_over.gltf::ArrayMesh_s1184",
 			"surfaces": [
 				{
@@ -686712,7 +686712,7 @@
 			],
 			"type": "ArrayMesh"
 		},
-		"-9223365057599817414": {
+		"-9223365057583040198": {
 			"source": "res://assets/characters/cast/mina_vale/mina_vale__b_over.gltf::ArrayMesh_warql",
 			"surfaces": [
 				{
@@ -686725,7 +686725,7 @@
 			],
 			"type": "ArrayMesh"
 		},
-		"-9223365057650281217": {
+		"-9223365057633504001": {
 			"source": "res://assets/characters/cast/mina_vale/mina_vale__b_over.gltf::ArrayMesh_nuegf",
 			"surfaces": [
 				{
@@ -686738,7 +686738,7 @@
 			],
 			"type": "ArrayMesh"
 		},
-		"-9223365058858108186": {
+		"-9223365058841330970": {
 			"source": "res://assets/characters/cast/mina_vale/mina_vale__b_feet.gltf::ArrayMesh_tyqo1",
 			"surfaces": [
 				{
@@ -686751,7 +686751,7 @@
 			],
 			"type": "ArrayMesh"
 		},
-		"-9223365059428533268": {
+		"-9223365059411756052": {
 			"source": "res://assets/characters/cast/mina_vale/mina_vale__b_top.gltf::ArrayMesh_3xcgt",
 			"surfaces": [
 				{
@@ -774206,7 +774206,7 @@
 			],
 			"type": "ArrayMesh"
 		},
-		"-9223368185409829590": {
+		"-9223368185409829598": {
 			"source": "",
 			"surfaces": [
 				{
@@ -786816,7 +786816,7 @@
 			],
 			"type": "ArrayMesh"
 		},
-		"-9223368494798469686": {
+		"-9223368494798469688": {
 			"source": "",
 			"surfaces": [
 				{
@@ -786868,7 +786868,7 @@
 			],
 			"type": "ArrayMesh"
 		},
-		"-9223368495905765918": {
+		"-9223368495905765920": {
 			"source": "",
 			"surfaces": [
 				{
@@ -787115,7 +787115,7 @@
 			],
 			"type": "ArrayMesh"
 		},
-		"-9223368506123090841": {
+		"-9223368506123090457": {
 			"source": "",
 			"surfaces": [
 				{
@@ -787128,7 +787128,7 @@
 			],
 			"type": "ArrayMesh"
 		},
-		"-9223368506223753757": {
+		"-9223368506223753759": {
 			"source": "",
 			"surfaces": [
 				{
@@ -787141,7 +787141,7 @@
 			],
 			"type": "ArrayMesh"
 		},
-		"-9223368506324417059": {
+		"-9223368506324417061": {
 			"source": "",
 			"surfaces": [
 				{
@@ -787154,7 +787154,7 @@
 			],
 			"type": "ArrayMesh"
 		},
-		"-9223368506425080361": {
+		"-9223368506425080363": {
 			"source": "",
 			"surfaces": [
 				{
@@ -787167,7 +787167,7 @@
 			],
 			"type": "ArrayMesh"
 		},
-		"-9223368506525743663": {
+		"-9223368506525743665": {
 			"source": "",
 			"surfaces": [
 				{
@@ -787180,7 +787180,7 @@
 			],
 			"type": "ArrayMesh"
 		},
-		"-9223368506626406965": {
+		"-9223368506626406967": {
 			"source": "",
 			"surfaces": [
 				{
@@ -787531,7 +787531,7 @@
 			],
 			"type": "ArrayMesh"
 		},
-		"-9223368518034914113": {
+		"-9223368518068468545": {
 			"source": "",
 			"surfaces": [
 				{
@@ -787544,7 +787544,7 @@
 			],
 			"type": "ArrayMesh"
 		},
-		"-9223368518135577415": {
+		"-9223368518169131847": {
 			"source": "",
 			"surfaces": [
 				{
@@ -787557,7 +787557,7 @@
 			],
 			"type": "ArrayMesh"
 		},
-		"-9223368518269795149": {
+		"-9223368518269795162": {
 			"source": "",
 			"surfaces": [
 				{
@@ -787570,7 +787570,7 @@
 			],
 			"type": "ArrayMesh"
 		},
-		"-9223368518420790100": {
+		"-9223368518454344535": {
 			"source": "",
 			"surfaces": [
 				{
@@ -787583,7 +787583,7 @@
 			],
 			"type": "ArrayMesh"
 		},
-		"-9223368518655671130": {
+		"-9223368518672448345": {
 			"source": "",
 			"surfaces": [
 				{
@@ -787596,7 +787596,7 @@
 			],
 			"type": "ArrayMesh"
 		},
-		"-9223368518806666081": {
+		"-9223368518806666086": {
 			"source": "",
 			"surfaces": [
 				{
@@ -787700,7 +787700,7 @@
 			],
 			"type": "ArrayMesh"
 		},
-		"-9223368533050523006": {
+		"-9223368533117631870": {
 			"source": "res://assets/props/arcade_storefront_identity.glb::ArrayMesh_cdap1",
 			"surfaces": [
 				{
@@ -787713,7 +787713,7 @@
 			],
 			"type": "ArrayMesh"
 		},
-		"-9223368533084077440": {
+		"-9223368533151186304": {
 			"source": "res://assets/props/arcade_storefront_identity.glb::ArrayMesh_dm6qk",
 			"surfaces": [
 				{
@@ -787726,7 +787726,7 @@
 			],
 			"type": "ArrayMesh"
 		},
-		"-9223368533117631874": {
+		"-9223368533184740738": {
 			"source": "res://assets/props/arcade_storefront_identity.glb::ArrayMesh_j7lk3",
 			"surfaces": [
 				{
@@ -787739,7 +787739,7 @@
 			],
 			"type": "ArrayMesh"
 		},
-		"-9223368533151186308": {
+		"-9223368533218295172": {
 			"source": "res://assets/props/arcade_storefront_identity.glb::ArrayMesh_cq501",
 			"surfaces": [
 				{
@@ -787752,7 +787752,7 @@
 			],
 			"type": "ArrayMesh"
 		},
-		"-9223368533184740742": {
+		"-9223368533251849606": {
 			"source": "res://assets/props/arcade_storefront_identity.glb::ArrayMesh_am5dq",
 			"surfaces": [
 				{
@@ -787765,7 +787765,7 @@
 			],
 			"type": "ArrayMesh"
 		},
-		"-9223368533218295176": {
+		"-9223368533285404040": {
 			"source": "res://assets/props/arcade_storefront_identity.glb::ArrayMesh_qun1f",
 			"surfaces": [
 				{
@@ -787778,7 +787778,7 @@
 			],
 			"type": "ArrayMesh"
 		},
-		"-9223368533268626827": {
+		"-9223368533335735691": {
 			"source": "res://assets/props/arcade_storefront_identity.glb::ArrayMesh_nakfk",
 			"surfaces": [
 				{
@@ -787791,7 +787791,7 @@
 			],
 			"type": "ArrayMesh"
 		},
-		"-9223368533302181261": {
+		"-9223368533369290125": {
 			"source": "res://assets/props/arcade_storefront_identity.glb::ArrayMesh_kgyxn",
 			"surfaces": [
 				{
@@ -787804,7 +787804,7 @@
 			],
 			"type": "ArrayMesh"
 		},
-		"-9223368533335735695": {
+		"-9223368533402844559": {
 			"source": "res://assets/props/arcade_storefront_identity.glb::ArrayMesh_32d0w",
 			"surfaces": [
 				{
@@ -787817,7 +787817,7 @@
 			],
 			"type": "ArrayMesh"
 		},
-		"-9223368533369290129": {
+		"-9223368533436398993": {
 			"source": "res://assets/props/arcade_storefront_identity.glb::ArrayMesh_pywfi",
 			"surfaces": [
 				{
@@ -787830,7 +787830,7 @@
 			],
 			"type": "ArrayMesh"
 		},
-		"-9223368533402844563": {
+		"-9223368533469953427": {
 			"source": "res://assets/props/arcade_storefront_identity.glb::ArrayMesh_jyu6b",
 			"surfaces": [
 				{
@@ -787843,7 +787843,7 @@
 			],
 			"type": "ArrayMesh"
 		},
-		"-9223368533436398997": {
+		"-9223368533503507861": {
 			"source": "res://assets/props/arcade_storefront_identity.glb::ArrayMesh_4ggnq",
 			"surfaces": [
 				{
@@ -787856,7 +787856,7 @@
 			],
 			"type": "ArrayMesh"
 		},
-		"-9223368533486730648": {
+		"-9223368533553839512": {
 			"source": "res://assets/props/arcade_storefront_identity.glb::ArrayMesh_b7eqp",
 			"surfaces": [
 				{
@@ -787869,7 +787869,7 @@
 			],
 			"type": "ArrayMesh"
 		},
-		"-9223368533520285082": {
+		"-9223368533587393946": {
 			"source": "res://assets/props/arcade_storefront_identity.glb::ArrayMesh_oa0e0",
 			"surfaces": [
 				{
@@ -787882,7 +787882,7 @@
 			],
 			"type": "ArrayMesh"
 		},
-		"-9223368533553839516": {
+		"-9223368533620948380": {
 			"source": "res://assets/props/arcade_storefront_identity.glb::ArrayMesh_03mfl",
 			"surfaces": [
 				{
@@ -787895,7 +787895,7 @@
 			],
 			"type": "ArrayMesh"
 		},
-		"-9223368533587393950": {
+		"-9223368533654502814": {
 			"source": "res://assets/props/arcade_storefront_identity.glb::ArrayMesh_ge56i",
 			"surfaces": [
 				{
@@ -787908,7 +787908,7 @@
 			],
 			"type": "ArrayMesh"
 		},
-		"-9223368533620948384": {
+		"-9223368533688057248": {
 			"source": "res://assets/props/arcade_storefront_identity.glb::ArrayMesh_ksf70",
 			"surfaces": [
 				{
@@ -787921,7 +787921,7 @@
 			],
 			"type": "ArrayMesh"
 		},
-		"-9223368533654502818": {
+		"-9223368533721611682": {
 			"source": "res://assets/props/arcade_storefront_identity.glb::ArrayMesh_vea2h",
 			"surfaces": [
 				{
@@ -787934,7 +787934,7 @@
 			],
 			"type": "ArrayMesh"
 		},
-		"-9223368533688057252": {
+		"-9223368533755166116": {
 			"source": "res://assets/props/arcade_storefront_identity.glb::ArrayMesh_auboe",
 			"surfaces": [
 				{
@@ -787947,7 +787947,7 @@
 			],
 			"type": "ArrayMesh"
 		},
-		"-9223368533721611686": {
+		"-9223368533788720550": {
 			"source": "res://assets/props/arcade_storefront_identity.glb::ArrayMesh_8pliq",
 			"surfaces": [
 				{
@@ -787960,7 +787960,7 @@
 			],
 			"type": "ArrayMesh"
 		},
-		"-9223368533755166120": {
+		"-9223368533822274984": {
 			"source": "res://assets/props/arcade_storefront_identity.glb::ArrayMesh_ufsnw",
 			"surfaces": [
 				{
@@ -787973,7 +787973,7 @@
 			],
 			"type": "ArrayMesh"
 		},
-		"-9223368533788720554": {
+		"-9223368533855829418": {
 			"source": "res://assets/props/arcade_storefront_identity.glb::ArrayMesh_7l2xy",
 			"surfaces": [
 				{
@@ -787986,7 +787986,7 @@
 			],
 			"type": "ArrayMesh"
 		},
-		"-9223368533822274988": {
+		"-9223368533889383852": {
 			"source": "res://assets/props/arcade_storefront_identity.glb::ArrayMesh_wk1su",
 			"surfaces": [
 				{
@@ -787999,7 +787999,7 @@
 			],
 			"type": "ArrayMesh"
 		},
-		"-9223368533855829422": {
+		"-9223368533922938286": {
 			"source": "res://assets/props/arcade_storefront_identity.glb::ArrayMesh_0vuce",
 			"surfaces": [
 				{
@@ -788012,7 +788012,7 @@
 			],
 			"type": "ArrayMesh"
 		},
-		"-9223368533906161073": {
+		"-9223368533973269937": {
 			"source": "res://assets/props/arcade_storefront_identity.glb::ArrayMesh_w5nb2",
 			"surfaces": [
 				{
@@ -788025,7 +788025,7 @@
 			],
 			"type": "ArrayMesh"
 		},
-		"-9223368533939715507": {
+		"-9223368534006824371": {
 			"source": "res://assets/props/arcade_storefront_identity.glb::ArrayMesh_4kote",
 			"surfaces": [
 				{
@@ -788038,7 +788038,7 @@
 			],
 			"type": "ArrayMesh"
 		},
-		"-9223368533973269941": {
+		"-9223368534040378805": {
 			"source": "res://assets/props/arcade_storefront_identity.glb::ArrayMesh_2qqs3",
 			"surfaces": [
 				{
@@ -788051,7 +788051,7 @@
 			],
 			"type": "ArrayMesh"
 		},
-		"-9223368534023601592": {
+		"-9223368534090710456": {
 			"source": "res://assets/props/arcade_storefront_identity.glb::ArrayMesh_psnxl",
 			"surfaces": [
 				{
@@ -788064,7 +788064,7 @@
 			],
 			"type": "ArrayMesh"
 		},
-		"-9223368534057156026": {
+		"-9223368534124264890": {
 			"source": "res://assets/props/arcade_storefront_identity.glb::ArrayMesh_31dss",
 			"surfaces": [
 				{
@@ -788077,7 +788077,7 @@
 			],
 			"type": "ArrayMesh"
 		},
-		"-9223368534090710460": {
+		"-9223368534157819324": {
 			"source": "res://assets/props/arcade_storefront_identity.glb::ArrayMesh_yojm3",
 			"surfaces": [
 				{
@@ -788090,7 +788090,7 @@
 			],
 			"type": "ArrayMesh"
 		},
-		"-9223368534141042111": {
+		"-9223368534208150975": {
 			"source": "res://assets/props/arcade_storefront_identity.glb::ArrayMesh_ae6lp",
 			"surfaces": [
 				{
@@ -788103,7 +788103,7 @@
 			],
 			"type": "ArrayMesh"
 		},
-		"-9223368534174596545": {
+		"-9223368534241705409": {
 			"source": "res://assets/props/arcade_storefront_identity.glb::ArrayMesh_i6sfy",
 			"surfaces": [
 				{
@@ -788116,7 +788116,7 @@
 			],
 			"type": "ArrayMesh"
 		},
-		"-9223368534208150979": {
+		"-9223368534275259843": {
 			"source": "res://assets/props/arcade_storefront_identity.glb::ArrayMesh_3rgvo",
 			"surfaces": [
 				{
@@ -788129,7 +788129,7 @@
 			],
 			"type": "ArrayMesh"
 		},
-		"-9223368534258482630": {
+		"-9223368534325591494": {
 			"source": "res://assets/props/arcade_storefront_identity.glb::ArrayMesh_1ycuk",
 			"surfaces": [
 				{
@@ -788142,7 +788142,7 @@
 			],
 			"type": "ArrayMesh"
 		},
-		"-9223368534308814281": {
+		"-9223368534375923145": {
 			"source": "res://assets/props/arcade_storefront_identity.glb::ArrayMesh_2sbbv",
 			"surfaces": [
 				{
@@ -788155,7 +788155,7 @@
 			],
 			"type": "ArrayMesh"
 		},
-		"-9223368534342368715": {
+		"-9223368534409477579": {
 			"source": "res://assets/props/arcade_storefront_identity.glb::ArrayMesh_owcot",
 			"surfaces": [
 				{
@@ -788168,7 +788168,7 @@
 			],
 			"type": "ArrayMesh"
 		},
-		"-9223368534375923149": {
+		"-9223368534443032013": {
 			"source": "res://assets/props/arcade_storefront_identity.glb::ArrayMesh_mvy3q",
 			"surfaces": [
 				{
@@ -788181,7 +788181,7 @@
 			],
 			"type": "ArrayMesh"
 		},
-		"-9223368534409477583": {
+		"-9223368534476586447": {
 			"source": "res://assets/props/arcade_storefront_identity.glb::ArrayMesh_pcvab",
 			"surfaces": [
 				{
@@ -788194,7 +788194,7 @@
 			],
 			"type": "ArrayMesh"
 		},
-		"-9223368534459809234": {
+		"-9223368534526918098": {
 			"source": "res://assets/props/arcade_storefront_identity.glb::ArrayMesh_c7bn5",
 			"surfaces": [
 				{
@@ -788207,7 +788207,7 @@
 			],
 			"type": "ArrayMesh"
 		},
-		"-9223368534493363668": {
+		"-9223368534560472532": {
 			"source": "res://assets/props/arcade_storefront_identity.glb::ArrayMesh_7yiqh",
 			"surfaces": [
 				{
@@ -788220,7 +788220,7 @@
 			],
 			"type": "ArrayMesh"
 		},
-		"-9223368534543695319": {
+		"-9223368534610804183": {
 			"source": "res://assets/props/arcade_storefront_identity.glb::ArrayMesh_ai55u",
 			"surfaces": [
 				{
@@ -788233,7 +788233,7 @@
 			],
 			"type": "ArrayMesh"
 		},
-		"-9223368534594026970": {
+		"-9223368534661135834": {
 			"source": "res://assets/props/arcade_storefront_identity.glb::ArrayMesh_h5re6",
 			"surfaces": [
 				{
@@ -788246,7 +788246,7 @@
 			],
 			"type": "ArrayMesh"
 		},
-		"-9223368534627581404": {
+		"-9223368534694690268": {
 			"source": "res://assets/props/arcade_storefront_identity.glb::ArrayMesh_b3n75",
 			"surfaces": [
 				{
@@ -788259,7 +788259,7 @@
 			],
 			"type": "ArrayMesh"
 		},
-		"-9223368534677913055": {
+		"-9223368534745021919": {
 			"source": "res://assets/props/arcade_storefront_identity.glb::ArrayMesh_h0dy8",
 			"surfaces": [
 				{
@@ -788272,7 +788272,7 @@
 			],
 			"type": "ArrayMesh"
 		},
-		"-9223368534711467489": {
+		"-9223368534778576353": {
 			"source": "res://assets/props/arcade_storefront_identity.glb::ArrayMesh_fut51",
 			"surfaces": [
 				{
@@ -788285,7 +788285,7 @@
 			],
 			"type": "ArrayMesh"
 		},
-		"-9223368534761799140": {
+		"-9223368534828908004": {
 			"source": "res://assets/props/arcade_storefront_identity.glb::ArrayMesh_sfyaw",
 			"surfaces": [
 				{
@@ -788298,7 +788298,7 @@
 			],
 			"type": "ArrayMesh"
 		},
-		"-9223368534812130791": {
+		"-9223368534879239655": {
 			"source": "res://assets/props/arcade_storefront_identity.glb::ArrayMesh_rbpgp",
 			"surfaces": [
 				{
@@ -788311,7 +788311,7 @@
 			],
 			"type": "ArrayMesh"
 		},
-		"-9223368534862462442": {
+		"-9223368534929571306": {
 			"source": "res://assets/props/arcade_storefront_identity.glb::ArrayMesh_urj3v",
 			"surfaces": [
 				{
@@ -788324,7 +788324,7 @@
 			],
 			"type": "ArrayMesh"
 		},
-		"-9223368534912794093": {
+		"-9223368534979902957": {
 			"source": "res://assets/props/arcade_storefront_identity.glb::ArrayMesh_ds8yd",
 			"surfaces": [
 				{
