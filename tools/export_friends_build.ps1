@@ -1,6 +1,10 @@
 [CmdletBinding()]
 param(
     [string]$OutputDir = "",
+    # "Windows Demo" carries the "demo" feature: the prologue demo that ends at
+    # the first fare (design/DEMO_BUILD_SCOPE_2026-11-30.md).
+    [ValidateSet("Windows", "Windows Demo")]
+    [string]$Preset = "Windows",
     [ValidateRange(0, 720)]
     [double]$WaitMinutes = 30,
     [ValidateRange(1, 1500)]
@@ -52,7 +56,7 @@ function Assert-GeneratedUidSeal {
     }
 }
 if ([string]::IsNullOrWhiteSpace($OutputDir)) {
-    $OutputDir = Join-Path $repoRoot "build\windows"
+    $OutputDir = Join-Path $repoRoot $(if ($Preset -eq "Windows Demo") { "build\windows_demo" } else { "build\windows" })
 }
 $OutputDir = [IO.Path]::GetFullPath($OutputDir)
 $allowedRoot = [IO.Path]::GetFullPath((Join-Path $repoRoot "build"))
@@ -120,7 +124,7 @@ $runs = @(
         runner = "long"
         timeout = $ExportTimeoutSeconds
         log = $log
-        extra_args = @("--export-release", "Windows", $relativeExe)
+        extra_args = @("--export-release", $Preset, $relativeExe)
         environment = @{ ORISON_ARCADE_BAKE_DIR = $bakeDir; APPDATA = $buildProfile }
     }
 )
@@ -162,7 +166,7 @@ foreach ($required in @($exe, $pck)) {
 $manifest = [ordered]@{
     schema_version = 1
     commit = $commit
-    preset = "Windows"
+    preset = $Preset
     exported_utc = [DateTime]::UtcNow.ToString("o")
     exe_sha256 = (Get-FileHash -Algorithm SHA256 -LiteralPath $exe).Hash.ToLowerInvariant()
     pck_sha256 = (Get-FileHash -Algorithm SHA256 -LiteralPath $pck).Hash.ToLowerInvariant()

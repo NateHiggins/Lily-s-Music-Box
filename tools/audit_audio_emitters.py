@@ -25,6 +25,7 @@ REQUIRED_CUE_FIELDS = {
     "max_distance", "cooldown", "max_instances", "caption", "graph_transmitted",
 }
 PURPOSE_BUSES = {
+    "dialogue": {"Dialogue"},
     "hazard": {"Hazard"},
     "interaction": {"Interaction"},
     "navigation": {"Navigation"},

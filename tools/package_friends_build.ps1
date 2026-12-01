@@ -7,7 +7,10 @@ param(
     [string]$OutputDir = "",
     [string]$ReadmePath = "",
     [Parameter(Mandatory = $true)]
-    [string]$LicensePath
+    [string]$LicensePath,
+    # Must match the preset the export was made with (export_friends_build.ps1).
+    [ValidateSet("Windows", "Windows Demo")]
+    [string]$Preset = "Windows"
 )
 
 $ErrorActionPreference = "Stop"
@@ -25,7 +28,7 @@ foreach ($audit in @(
 }
 
 if ([string]::IsNullOrWhiteSpace($SourceDir)) {
-    $SourceDir = Join-Path $repoRoot "build\windows"
+    $SourceDir = Join-Path $repoRoot $(if ($Preset -eq "Windows Demo") { "build\windows_demo" } else { "build\windows" })
 }
 if ([string]::IsNullOrWhiteSpace($OutputDir)) {
     $OutputDir = Join-Path $repoRoot "build\packages"
@@ -52,8 +55,8 @@ if ($LASTEXITCODE -ne 0 -or $commit -notmatch '^[0-9a-f]{40}$') {
 }
 $manifest = Get-Content -LiteralPath $exportManifest -Raw -ErrorAction Stop |
     ConvertFrom-Json
-if ($manifest.commit -ne $commit -or $manifest.preset -ne "Windows") {
-    throw "Export manifest does not match HEAD and the Windows preset. Export again from a clean checkout."
+if ($manifest.commit -ne $commit -or $manifest.preset -ne $Preset) {
+    throw "Export manifest does not match HEAD and the $Preset preset. Export again from a clean checkout."
 }
 $sourceExeHash = (Get-FileHash -Algorithm SHA256 -LiteralPath $exe).Hash.ToLowerInvariant()
 $sourcePckHash = (Get-FileHash -Algorithm SHA256 -LiteralPath $pck).Hash.ToLowerInvariant()
@@ -68,7 +71,7 @@ if (-not $versionMatch.Success) {
 }
 $version = $versionMatch.Groups[1].Value
 $number = $BuildNumber.ToString('000')
-$artifact = "PleaseRemainOnTheLine_friends-${number}_win64_${shortSha}"
+$artifact = "PleaseRemainOnTheLine_$(if ($Preset -eq "Windows Demo") { "demo" } else { "friends" })-${number}_win64_${shortSha}"
 
 New-Item -ItemType Directory -Force -Path $OutputDir | Out-Null
 $output = (Resolve-Path -LiteralPath $OutputDir).Path
@@ -113,7 +116,7 @@ $identity = @(
     "version    $version"
     "commit     $commit"
     "built      $built"
-    "preset     Windows"
+    "preset     $Preset"
     "engine     Godot 4.7.1"
     "exe_sha256 $exeHash"
     "pck_sha256 $pckHash"

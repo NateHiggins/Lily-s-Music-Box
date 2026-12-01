@@ -38,6 +38,10 @@ signal changed
 signal slip(title: String, body: String)
 ## The room's steps were put back: a rerun, an order fault, or leaving.
 signal stage_reset
+## The prologue demo reached its end, the first fare (demo_build.gd).
+signal demo_ended
+
+const DemoBuild := preload("res://scripts/game/demo_build.gd")
 
 const KEY := "temporal"
 const DATA_PATH := "res://data/temporal/anchors.json"
@@ -1053,6 +1057,14 @@ func jump(anchor_id: String) -> Dictionary:
 	if not chosen.ok:
 		return chosen
 	var book := ledger()
+	if DemoBuild.active():
+		# The demo ends at the first fare (Lily, demo_end_point_20261130):
+		# nothing is paid and the calendar does not move; the save is marked.
+		book.state = "CHOOSE_NEXT_ACTION"
+		DemoBuild.mark_ended(RealityState.data, anchor_id)
+		RealityState.commit()
+		demo_ended.emit()
+		return {"ok": false, "code": "demo_end"}
 	var record := _record(anchor_id)
 	var fare := int(chosen.fare)
 	if fare > int(book.bank_cents):
@@ -1937,6 +1949,7 @@ func command(raw: String) -> Dictionary:
 			match str(went.code):
 				"fare": return {"intent": "temporal", "text": "FARE %s. BANKED %s. EARN, DEPOSIT, OR WAIT FOR THE ALLOWANCE." % [Economy.money(int(went.fare)), Economy.money(int(went.bank))]}
 				"away": return {"intent": "temporal", "text": "HOME FIRST."}
+				"demo_end": return {"intent": "temporal", "text": ""}
 			return {"intent": "temporal", "text": "NO LINE TO THAT HOUR."}
 		"again":
 			var again := reset_loop()

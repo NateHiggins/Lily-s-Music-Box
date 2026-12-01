@@ -833,8 +833,10 @@ func _review_refit(carrier: Node) -> void:
 	var records: Array[Dictionary]=[]
 	var min_up := 1.0
 	var valid := true
-	var drift_min := Vector2(INF,INF)
-	var drift_max := Vector2(-INF,-INF)
+	# At rest the carried set holds still (Lily, carried_lamp_idle_20261130); it
+	# answers the player's turns with a bounded lean instead of a pinned pose.
+	var lean_min := Vector3(INF,INF,INF)
+	var lean_max := Vector3(-INF,-INF,-INF)
 	for cap in [30,60,144]:
 		Engine.max_fps=cap
 		var walls: Array[float]=[]
@@ -850,15 +852,17 @@ func _review_refit(carrier: Node) -> void:
 			valid=valid and carrier.motion.global_transform.is_finite() and carrier.rig.global_transform.is_finite()
 			var up: Vector3=carrier.rig.global_basis.y.normalized()
 			min_up=minf(min_up,up.dot(player.camera.global_basis.y.normalized()))
-			var drift: Vector2=carrier.screen_frame._drift
-			drift_min=drift_min.min(drift);drift_max=drift_max.max(drift)
+			var lean: Vector3=carrier.screen_frame._lean
+			lean_min=lean_min.min(lean);lean_max=lean_max.max(lean)
 			var rect: Rect2=carrier.screen_frame.safe_rect
 			valid=valid and rect.position.x>=2.0/3.0 and rect.end.x<=1.0
 		walls.sort()
 		records.append({"cap":cap,"wall_ms_p50":walls[50],"wall_ms_p95":walls[95],"wall_ms_p99":walls[99],"wall_ms_max":walls[-1]})
 	Engine.max_fps=old_cap
 	_require(valid and min_up>.95,"phone refit remains finite, upright and in the contextual right third at 30/60/144 caps")
-	_require((drift_max-drift_min).length()>.005,"accompanying bot follows a visible bounded flight path instead of a pinned pose")
+	_require((lean_max-lean_min).length()>.005,"accompanying bot answers the player's turns with a visible bounded lean instead of a pinned pose")
+	await get_tree().create_timer(4.0).timeout
+	_require(bool(carrier.screen_frame.at_rest),"with the player still, the accompanying bot settles and holds its station")
 	_require(carrier.rig.global_basis.get_scale().distance_to(Vector3.ONE*.42)<.0001,"single manufactured assembly retains uniform phone-sized scale")
 	player.face_world_point(director._bath_anchor.origin)
 	await get_tree().create_timer(.8).timeout
@@ -872,7 +876,7 @@ func _review_refit(carrier: Node) -> void:
 	await _shot("bathroom_phone_reading.png")
 	var out := FileAccess.open(OS.get_environment("SHOT_DIR").path_join("phone_flight.json"),FileAccess.WRITE)
 	if _require(out!=null,"flight diagnostic output writable"):
-		out.store_string(JSON.stringify({"evidence_class":"INERT","scope":"Occupied 4B capped-rate station-keeping and camera-turn diagnostic; no matched performance gain or artistic acceptance.","records":records,"minimum_upright_dot":min_up,"drift_span":str(drift_max-drift_min)},"\t"))
+		out.store_string(JSON.stringify({"evidence_class":"INERT","scope":"Occupied 4B capped-rate station-keeping and camera-turn diagnostic; no matched performance gain or artistic acceptance.","records":records,"minimum_upright_dot":min_up,"lean_span":str(lean_max-lean_min)},"\t"))
 
 ## Lily 2026-11-28: the skyline at Adela's death, the flash to sitting up, the
 ## typed wake line with its echoes, and the 4B door held through the opening.

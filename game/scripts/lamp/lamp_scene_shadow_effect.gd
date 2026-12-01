@@ -12,6 +12,9 @@ var last_upload := -1
 var code := ""
 var sets := {}
 var params := PackedByteArray()
+## The depth the view last drew, reused on a frame the view is not drawn.
+var _depth := RID()
+var reapplied := 0
 func _init() -> void:
 	effect_callback_type = EFFECT_CALLBACK_TYPE_POST_OPAQUE
 	access_resolved_depth = true
@@ -43,9 +46,25 @@ func _render_callback(_type: int, data: RenderData) -> void:
 	if buffers == null: return
 	last_upload = field.uploads
 	var depth := buffers.get_depth_layer(0)
+	_depth = depth
 	_inject(field,depth)
 	if field.near_cascade != null: _inject(field.near_cascade,depth)
 	passes += 1
+## Main thread: a drawn depth exists to reuse.
+func has_depth() -> bool:
+	return _depth.is_valid() and failed.is_empty() and not disposed
+## Render thread, queued after the field's injection on a frame the view is not
+## drawn: shadow the fresh injection with the previous frame's depth.
+func reapply() -> void:
+	if disposed or field_ref == null or rd == null or not _depth.is_valid(): return
+	var field: RefCounted = field_ref.get_ref()
+	if field == null or not field.ready or field._disposed or not field.enabled: return
+	if last_upload == field.uploads: return
+	if not rd.texture_is_valid(_depth): return
+	last_upload = field.uploads
+	_inject(field,_depth)
+	if field.near_cascade != null: _inject(field.near_cascade,_depth)
+	reapplied += 1
 func _inject(field: RefCounted, depth: RID) -> void:
 	if not field.ready or field._disposed: return
 	var id := field.get_instance_id()
@@ -82,6 +101,7 @@ func dispose() -> void:
 	RenderingServer.call_on_render_thread(_dispose_rd)
 func _dispose_rd() -> void:
 	sets.clear()
+	_depth = RID()
 	if rd != null:
 		for rid in [pipeline,shader,sampler]:
 			if rid.is_valid(): rd.free_rid(rid)

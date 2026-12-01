@@ -8,6 +8,8 @@ static func validate(candidate: Dictionary, supported_version: int) -> Dictionar
 		return {"ok": false, "code": "save_invalid_read_only", "detail": "Invalid save version."}
 	if float(version) > supported_version:
 		return {"ok": false, "code": "future_save_read_only", "version": int(version)}
+	if candidate.has("demo") and not preload("res://scripts/game/demo_build.gd").valid(candidate.demo):
+		return _invalid_shape("demo")
 	if candidate.has("lamp_optics") and not preload("res://scripts/lamp/lamp_optical_snapshot.gd").valid(candidate.lamp_optics):
 		return _invalid_shape("lamp_optics")
 	if candidate.has("companion") and not preload("res://scripts/device/companion_campaign_state.gd").valid(candidate.companion):

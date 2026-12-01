@@ -4,6 +4,7 @@ Version {{VERSION}} · commit {{SHORT_SHA}} · not for redistribution
 INSTALL
 Unzip the whole folder. Keep PleaseRemainOnTheLine.exe and
 PleaseRemainOnTheLine.pck beside one another. Run the EXE from that folder.
+(The files keep the game's earlier working name on purpose.)
 
 WINDOWS WARNING
 This private test build is not code-signed. Windows SmartScreen may warn because
@@ -11,27 +12,41 @@ the file has no established reputation. Continue only because you trust the
 person who gave you this exact build. The accompanying .sha256 file lets you
 verify that your ZIP is byte-for-byte the issued artifact.
 
+WHAT THIS BUILD IS
+Queens, 1928. You wake in flat 4B of the Orison, an apartment house above the
+Harukiya bar, on 10 November 1928. The opening teaches the flat with your own
+hands, introduces Vantry, the radio, lamp and printer who keeps you company,
+and ends at the title. What follows is a year to solve your own murder.
+This is an unfinished build: expect rough edges, missing polish and long loads.
+
 INPUT
-Keyboard/mouse and controller routes are implemented. Controller-only completion
-of the entire first route is still awaiting human verification; please report
-the exact controller model and the last action that worked if you get stuck.
-Escape/Menu opens Building Services. B cancels. Controller look sensitivity,
-invert-Y, dead zone and response curve are available there and on the title.
+Keyboard/mouse and controller are supported. The cursor shows when something
+can be handled: click to grab it, move the mouse to work it within its range,
+and click again to let go. Escape (Menu on a controller) opens Building
+Services, which holds controls, sensitivity, invert-Y, dead zone and the
+other settings; they are also on the title screen. Please report the exact
+controller model and the last action that worked if you get stuck.
 
 CONTENT NOTE — READ BEFORE PLAY
-This build depicts excessive daytime sleepiness, gradual involuntary sleep
-onset, sleep/wake hallucination, darkness, pursuit, and distorted familiar
-spaces. The diagnosis is not named by in-game text; project materials identify
-the depiction as narcolepsy. The current first route contains gradual onset
-only. Sudden-onset profiles are not enabled and have not received playable
-human review.
+The story concerns the player character's own murder. The build contains death,
+dark and distorted versions of familiar rooms, dream sequences, being pursued,
+a sleep-disorder depiction and a 1928-29 setting, including Prohibition-era
+drinking at the bar. Where sleep takes the player, it comes as
+gradual involuntary sleep onset; the diagnosis is not named in the game, and project materials
+identify the depiction as narcolepsy. Sudden-onset profiles are not enabled
+and have not received playable human review.
+
+YOUR COMPUTER'S DATE
+The opening reads your computer's local date and time once, to choose where in
+the game's year you arrive. It is used only inside the game and is not sent
+anywhere.
 
 MICROPHONE — READ BEFORE PLAY
-The optional Songbook recording activity can open your microphone and save a
-vocal recording locally. Nothing in production uploads that recording. Before
-the first mic check, the Songbook explains this and offers NOT THIS TIME; that
-choice performs the song without opening or recording the microphone. Windows
-may not provide a separate per-app permission prompt for this desktop build.
+The optional Songbook at the bar can open your microphone and save a vocal
+recording locally. Nothing uploads that recording. Before the first mic check,
+the Songbook explains this and offers NOT THIS TIME; that choice performs the
+song without opening or recording the microphone. Windows may not provide a
+separate per-app permission prompt for this desktop build.
 
 WEATHER AND NETWORK
 Network weather is off by default, so weather makes no internet request and the
@@ -50,7 +65,7 @@ instructions before deleting anything you want to keep.
 
 REPORT A PROBLEM
 Include friends build {{BUILD_NUMBER}}, version {{VERSION}}, commit
-{{SHORT_SHA}}, operating system, CPU/GPU/RAM, input device, the route boundary,
-what you expected, what happened, and whether it repeats. Do not attach a log,
-recording or screenshot containing personal information without reviewing it
-and explicitly consenting to share it.
+{{SHORT_SHA}}, operating system, CPU/GPU/RAM, input device, where you were in
+the game, what you expected, what happened, and whether it repeats. Do not
+attach a log, recording or screenshot containing personal information without
+reviewing it and explicitly consenting to share it.

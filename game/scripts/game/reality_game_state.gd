@@ -9,6 +9,7 @@ signal waking_residue_applied(residue_id: String, facts: Dictionary)
 signal player_notice_changed(notice: Dictionary)
 
 const SAVE_STORAGE = preload("res://scripts/game/reality_save_storage.gd")
+const DEMO_BUILD := preload("res://scripts/game/demo_build.gd")
 const SAVE_VERSION := 4
 const SAVE_PATH := "user://reality_maintenance_save.json"
 const PURCHASED_GASKET_ITEM := "fire_hose_spare_gasket"
@@ -468,7 +469,15 @@ func load_game() -> void:
 
 
 func can_continue() -> bool:
+	# The prologue demo never resumes past its end (Lily, demo_after_end_20261130).
+	if DEMO_BUILD.active() and DEMO_BUILD.ended(data):
+		return false
 	return not save_write_blocked and _load_result.status in ["loaded", "recovered"]
+
+
+## The demo's end has been reached in this campaign (a demo export only).
+func demo_ended() -> bool:
+	return DEMO_BUILD.active() and DEMO_BUILD.ended(data)
 
 
 func load_status() -> Dictionary:

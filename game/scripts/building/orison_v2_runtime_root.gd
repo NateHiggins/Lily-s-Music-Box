@@ -1087,6 +1087,7 @@ func _compose_authorities() -> void:
 		push_error("ORISON V2 RUNTIME: temporal loop refused its anchors")
 		return
 	service_set_carrier.session.bind_temporal_loop(temporal_loop)
+	temporal_loop.demo_ended.connect(_show_demo_end)
 	if core_loop != null:
 		temporal_loop.bind_release_dreams(Callable(core_loop, "request_release_dream"))
 	loop_performances = preload("res://scripts/characters/loop_performances.gd").new()
@@ -2124,3 +2125,13 @@ func _mount_storey_shadow_band() -> void:
 	if not band.setup(self,_blockout,player,layout):
 		push_warning("V2 storey shadow band stood down: no level heights or footprint")
 		band.queue_free()
+
+
+## The prologue demo ended at the first fare: the save is already marked; settle
+## it, hold the world and show the end card, which returns to the title.
+func _show_demo_end() -> void:
+	if get_tree().root.get_node_or_null("DemoEndCard") != null:
+		return
+	RealityState.flush_background_saves()
+	get_tree().paused = true
+	get_tree().root.add_child(preload("res://scripts/ui/demo_end_card.gd").new())
