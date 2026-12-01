@@ -425,6 +425,25 @@ func _m1_handlers() -> void:
 	var leaf := door._body.to_global(Vector3(door.width * .5, door.height * .5, 0))
 	player.camera.look_at(leaf)
 	await _frames(1)
+	# A world click reaches interact only once the pointer is captured; a click on
+	# a free pointer captures it first (PlayerController._unhandled_input). A
+	# headless run always reads as captured, so these grabs used to pass there
+	# and fail in a window. Hold the contract in both: in a window, show that the
+	# first click only captures, then grab with the pointer captured. The pointer
+	# stays captured for the world checks that follow, as a played session would.
+	if DisplayServer.get_name() != "headless":
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		await _frames(1)
+		await _tap(_mouse(MOUSE_BUTTON_LEFT, true), _mouse(MOUSE_BUTTON_LEFT, false))
+		await _frames(2)
+		observations["free_pointer_click"] = {"captured": player.pointer_captured(), "grabbed": player._grab.active()}
+		check(not player._grab.active(), "a click on a free pointer grabs nothing", c)
+		if not player.pointer_captured():
+			# A window without focus may refuse the capture; the click still
+			# asked for it. Hold the pointer captured for the grabs that follow.
+			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+			await _frames(2)
+	check(player.pointer_captured(), "the pointer is captured before the world click", c)
 	# One real click: the event path acquires, the polled path must not also
 	# fire and release in the same press.
 	await _tap(_mouse(MOUSE_BUTTON_LEFT, true), _mouse(MOUSE_BUTTON_LEFT, false))
