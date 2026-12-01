@@ -247465,6 +247465,34 @@
    "target_exists": null
   },
   {
+   "key": "9d9ff905ca42cdf1",
+   "kind": "asset_path",
+   "token": "res://assets/building/textures/T_ai_materials_harukiya_chochin_painting_albedo.png",
+   "file": "game/scripts/props/harukiya_signage_prop.gd",
+   "tier": "production",
+   "subsystem": "props",
+   "symbols": [
+    "<module>"
+   ],
+   "lines": [
+    31
+   ],
+   "count": 1,
+   "context": [],
+   "gameplay_binding": false,
+   "authority": [
+    "RUNTIME_LOOKUP"
+   ],
+   "spatial": [
+    "ASSET_PATH"
+   ],
+   "disposition": "PRESERVE_OR_ALIAS",
+   "confidence": "MEDIUM",
+   "rationale": "Building asset path; the rebuild will re-bake these files or remap the reference.",
+   "resolved_target": null,
+   "target_exists": null
+  },
+  {
    "key": "b20f390b4e52cd7d",
    "kind": "unit_reference",
    "token": "1A",
