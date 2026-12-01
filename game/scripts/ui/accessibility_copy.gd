@@ -9,6 +9,16 @@ const SOUND_CAPTIONS_HELP := \
 const SLEEP_WARNING_LABEL := "ALWAYS USE GRADUAL SLEEP WARNING"
 const SLEEP_WARNING_HELP := \
 		"Shows the gradual warning before every sleep onset."
+const REDUCE_FLASHING_LABEL := "REDUCE FLASHING"
+const REDUCE_FLASHING_HELP := \
+		"Lightning no longer flashes the sky or street, and flickering lamps, fittings and screens dim slowly instead. Weather stays truthful."
+const REDUCE_ROLL_LABEL := "REDUCE CAMERA ROLL"
+const REDUCE_ROLL_HELP := \
+		"Keeps traffic impacts and altered gravity physical without rolling the view."
+const MOUSE_INVERT_LABEL := "INVERT MOUSE LOOK Y"
+const RUN_TOGGLE_LABEL := "TAP TO RUN (TOGGLE)"
+const RUN_TOGGLE_HELP := \
+		"One press starts running and another stops it; standing still also stops it. Off, hold to run."
 const DREAM_ASSIST_LABEL := "DREAM ASSIST"
 const DREAM_ASSIST_HELP := \
 		"In dreams: the pursuer is slower, the floor gives you longer, and hazards warn you sooner."

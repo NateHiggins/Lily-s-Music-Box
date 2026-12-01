@@ -113,8 +113,11 @@ func _process(delta: float) -> void:
 	var name_out := _lit and Conductor.infection > 0.55 and fmod(now * 1.7, 5.0) < Conductor.infection * 0.4
 	for material: StandardMaterial3D in _emblem_mats:
 		material.emission_energy_multiplier = lerpf(material.emission_energy_multiplier, ENERGY * want, delta * 14.0)
+	# REDUCE FLASHING (Lily, access_flicker_beats_20261201): the name's
+	# dropout eases out and back as a slow dip instead of cutting.
+	var name_rate := 2.0 if bool(GameBoot.settings.get("reduce_flashing", false)) else 14.0
 	_letter_mat.emission_energy_multiplier = lerpf(_letter_mat.emission_energy_multiplier,
-			0.02 if name_out else ENERGY * want, delta * 14.0)
+			0.02 if name_out else ENERGY * want, delta * name_rate)
 	Emblem.chase(_rays, now, _lit, ENERGY * idle * (1.0 + _surge))
 	if _glow:
 		_glow.light_energy = lerpf(_glow.light_energy, GLOW_ENERGY * want, delta * 14.0)
