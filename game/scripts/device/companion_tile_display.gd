@@ -51,6 +51,7 @@ func build(model: Node3D) -> bool:
 	_click.stream = PropAudio.get_stream("tick")
 	_click.volume_db = -37.0
 	_click.max_distance = 2.0
+	_click.bus = "State"
 	add_child(_click)
 	set_process(false)
 	return true
