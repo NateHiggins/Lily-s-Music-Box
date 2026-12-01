@@ -469,11 +469,28 @@ func _ready() -> void:
 func _record_startup_milestone(stage: String) -> void:
 	if _startup_started_usec<=0:return # Isolated helpers have no startup origin.
 	startup_milestones.append({"stage":stage,"wall_ms_since_start":(Time.get_ticks_usec()-_startup_started_usec)/1000.,"physics_frame":Engine.get_physics_frames(),"process_frame":Engine.get_process_frames()})
-	var printed := _loading_slip_reached(stage)
-	var only := OS.get_environment("ORISON_LOADING_DRAW_ONLY")
-	if not only.is_empty(): printed = stage == only
-	if startup_ms <= 0.0:
-		_present_loading(printed)
+	if startup_ms > 0.0:
+		# Ordinary frames run again: the slip's closing line shows with the veil.
+		_loading_slip_reached(stage)
+		return
+	if not _loading_draws:
+		_present_loading(false)
+		return
+	_present_loading(_loading_slip_reached(stage))
+	if stage == _loading_draw_last():
+		_loading_draws = false
+
+
+## The last startup stage after which a draw is still safe (bisected 2026-12-01):
+## a draw after lift/ventilation/drainage/lighting logged 2 engine errors
+## ("uniform_set is null"), after owner finishes 30, after the reality director 36.
+## Past this stage the build only keeps the window answering and the slip waits;
+## the later stages' lines join as those stages are made safe.
+const LOADING_DRAW_LAST := "all_authorities_ready"
+var _loading_draws := true
+func _loading_draw_last() -> String:
+	var forced := OS.get_environment("ORISON_LOADING_DRAW_LAST")
+	return forced if not forced.is_empty() else LOADING_DRAW_LAST
 
 
 ## The loading veil's field slip types the line for the stage now beginning
@@ -503,26 +520,12 @@ func _present_loading(draw_veil := false) -> void:
 
 func _draw_veil_only() -> void:
 	var viewport := get_viewport()
-	var mode := OS.get_environment("ORISON_LOADING_DRAW_BISECT")
 	var held: Array = []
-	if mode != "no_hold":
-		for node: Node in get_tree().root.find_children("*", "SubViewport", true, false):
-			var view := node as SubViewport
-			held.append([view, view.render_target_update_mode])
-			view.render_target_update_mode = SubViewport.UPDATE_DISABLED
-	var hidden: Array = []
-	if mode == "hide_layers":
-		var shell := get_tree().get_first_node_in_group("campaign_shell") as CampaignShell
-		var slip: Node = shell.opening_slip(self) if shell != null else null
-		var veil: Node = slip.get_parent() if slip != null else null
-		for node: Node in get_tree().root.find_children("*", "CanvasLayer", true, false):
-			var layer := node as CanvasLayer
-			if layer != veil and layer.visible:
-				layer.visible = false
-				hidden.append(layer)
+	for node: Node in get_tree().root.find_children("*", "SubViewport", true, false):
+		var view := node as SubViewport
+		held.append([view, view.render_target_update_mode])
+		view.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	RenderingServer.force_draw(true)
-	for layer: CanvasLayer in hidden:
-		if is_instance_valid(layer): layer.visible = true
 	for pair: Array in held:
 		if is_instance_valid(pair[0]):
 			(pair[0] as SubViewport).render_target_update_mode = pair[1]
