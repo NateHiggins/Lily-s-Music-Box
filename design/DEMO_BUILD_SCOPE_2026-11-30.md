@@ -51,15 +51,37 @@ Answered as above. Nothing else in the demo's scope is open.
 
 ## 4. Measurements on a release export
 
-Section 5 of the PR report records the measured export of origin/main **66ee4fdaf**: artifact sizes, cold startup
-to the title, title to control, and frame time at the prologue's stations, against the plan's gate-1 targets of
-30 s startup and 33.3 ms frames.
+The patched release template, warmed checkout and `tools/export_friends_build.ps1` at origin/main **66ee4fdaf**
+(EXPORT PASS; the gate code above changes no load or frame path). Exported files: `PleaseRemainOnTheLine.exe`
+74.0 MB, `PleaseRemainOnTheLine.pck` 3,925.8 MB. Measured on the exported EXE and PCK from an empty project folder
+with an isolated user folder, 2560x1440 borderless, vsync off, RTX 4080, on the hidden desktop. The script drives
+the real title's BEGIN THE NIGHT and waits for the launch test's bedroom-control condition; frames are 60 warm +
+150 sampled at the prologue's bed and bath anchors, four headings each. Cold is a fresh user folder (no shader
+cache); warm reuses the cold run's shader cache with its save set aside.
+
+| Measure | Target | Cold shader cache | Warm shader cache |
+|---|---|---|---|
+| Process start to the title drawn | 30 s | 3.0 s | 2.8 s |
+| BEGIN THE NIGHT to the world ready | | 174.9 s | 109.3 s |
+| BEGIN THE NIGHT to bedroom control | | 203.2 s | 134.4 s |
+| Bed anchor, median / p95 frame (worst heading) | 33.3 ms | 14.0 / 16.5 ms | 14.9 / 17.4 ms |
+| Bath anchor, median / p95 frame (worst heading) | 33.3 ms | 15.8 / 18.9 ms | 16.2 / 18.5 ms |
+| Errors logged | 0 | 0 | 0 |
+
+Startup to the title and the prologue's frames meet the targets. The load from BEGIN THE NIGHT to control does not:
+about 66 s of it is first-launch shader compilation and about 109 s is world composition that a warm cache does not
+remove. It is the demo's largest gap and is ordered separately ("Demo load time").
+
+Packaging was not completed: `tools/package_friends_build.ps1` refuses at its audio-emitter audit
+(`audit_audio_emitters.py --check`: 44, the same on current main), so no ZIP size is recorded.
 
 ## 5. Known gaps before a public demo
 
 - The prologue, S01 and the first lead are not yet accepted for players (direction proposal, phase table); her
   end point needs them accepted first.
 - The provenance audit and AI disclosure (release plan session A) must land before any public page.
-- `LICENSE` landed on main with PR 693 after the measured commit; the local package in section 4 uses it.
+- `LICENSE` landed on main with PR 693 after the measured commit; packaging would use it.
+- The packager's audio-emitter audit fails on main (44), so no friends or demo ZIP can be made until it is cleared.
+- BEGIN THE NIGHT to control takes 134-203 s (section 4).
 - The exported file names and the user-data folder keep the earlier name `PleaseRemainOnTheLine`, on purpose, so
   saves survive. The window title already reads Please Stay on the Line.
