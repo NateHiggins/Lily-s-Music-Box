@@ -243,7 +243,11 @@ func run() -> void:
 		if mina.walking_feet != null:
 			mina.walking_feet.queue_free()
 			mina.walking_feet = null
+	# PLANTED_LOCK=0 keeps the shorter stair step and lets the planted foot slide with the clip, for comparison.
+	if OS.get_environment("PLANTED_LOCK") == "0" and mina.walking_feet != null:
+		mina.walking_feet.lock_planted = false
 	report["walking_feet"] = mina.walking_feet != null
+	report["planted_lock"] = mina.walking_feet != null and bool(mina.walking_feet.lock_planted)
 	report["resident"] = resident
 	report["walk_gait"] = mina.walk_gait != null
 	if mina.cast_body == null or (resident == "mina_vale" and mina.mina_animation == null):
