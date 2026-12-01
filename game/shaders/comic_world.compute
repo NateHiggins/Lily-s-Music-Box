@@ -71,6 +71,20 @@ bool native_surface(vec2 uv) {
 	float foreground = texture(scene_depth, uv).r;
 	return surface > 0.000001 && surface >= foreground * 0.998;
 }
+
+// A kept subject standing clear in front of this pixel (an evidence strand
+// under the ceiling, the toon arm) is not a reason to ink here: without this
+// the lines on either side of a thin strand swallowed it. Lettering lies on its
+// surface, far inside the margin, so its ink is unchanged.
+bool native_in_front(ivec2 o, ivec2 size, float z0) {
+	vec2 uv = (vec2(clamp(o, ivec2(0), size - 1)) + 0.5) / vec2(size);
+	return native_surface(uv) && view_z(o, size) < z0 * 0.99;
+}
+
+float neighbour_luma(ivec2 o, ivec2 size, float z0, float own) {
+	ivec2 c = clamp(o, ivec2(0), size - 1);
+	return native_in_front(c, size, z0) ? own : luma(to_display(texelFetch(source_color, c, 0).rgb));
+}
 #endif
 
 void main() {
@@ -105,10 +119,11 @@ void main() {
 	// Detail carried through the flat tones: the pixel against its neighbours
 	// two pixels out, so grain, print and small lettering on a texture stay.
 	int reach = max(1, int(round(2.0 * scale)));
-	float around = 0.25 * (luma(to_display(texelFetch(source_color, clamp(pixel + ivec2(reach, 0), ivec2(0), size - 1), 0).rgb))
-		+ luma(to_display(texelFetch(source_color, clamp(pixel - ivec2(reach, 0), ivec2(0), size - 1), 0).rgb))
-		+ luma(to_display(texelFetch(source_color, clamp(pixel + ivec2(0, reach), ivec2(0), size - 1), 0).rgb))
-		+ luma(to_display(texelFetch(source_color, clamp(pixel - ivec2(0, reach), ivec2(0), size - 1), 0).rgb)));
+	float z0 = view_z(pixel, size);
+	float around = 0.25 * (neighbour_luma(pixel + ivec2(reach, 0), size, z0, lum)
+		+ neighbour_luma(pixel - ivec2(reach, 0), size, z0, lum)
+		+ neighbour_luma(pixel + ivec2(0, reach), size, z0, lum)
+		+ neighbour_luma(pixel - ivec2(0, reach), size, z0, lum));
 	float detail = lum - around;
 
 	// Five flat tones. The darkest is a dim wash, never solid ink, so a room
@@ -135,7 +150,6 @@ void main() {
 	toned = mix(toned, p.ink.rgb, dot_mask * 0.8);
 
 	// Ink lines: depth and crease breaks against eight neighbours.
-	float z0 = view_z(pixel, size);
 	vec3 n0 = crease_normal(pixel, size);
 	int r = max(1, int(round(p.line.y * scale)));
 	float edge = 0.0;
@@ -143,6 +157,7 @@ void main() {
 		ivec2(r, r), ivec2(-r, -r), ivec2(r, -r), ivec2(-r, r));
 	for (int i = 0; i < 8; i++) {
 		ivec2 o = pixel + offsets[i];
+		if (native_in_front(o, size, z0)) continue;
 		float z = view_z(o, size);
 		// Only the nearer side of a depth break draws, so a line is one weight.
 		float jump = (z - z0) / max(z0, 0.05);

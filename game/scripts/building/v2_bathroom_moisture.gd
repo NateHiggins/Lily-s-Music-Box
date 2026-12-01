@@ -4,6 +4,11 @@ const FILM := preload("res://shaders/v2_glass_film.gdshader")
 const STEAM := preload("res://shaders/v2_bath_steam.gdshader")
 const MIST := preload("res://shaders/v2_shower_mist.gdshader")
 const PERIOD := 0.1
+const PLAIN_STEAM := Color(0.86,0.88,0.87)
+const PLAIN_GLOW := 0.15
+const PLAIN_PUFF := Color(0.90,0.91,0.90)
+const COMIC_STEAM := Color(0.52,0.54,0.54)
+const COMIC_PUFF := Color(0.60,0.62,0.62)
 ## Fog density at a saturated room, and how fast a hot shower wets or dries it.
 const STEAM_GAIN := 0.7
 const WETTING_RATE := 0.05
@@ -29,6 +34,8 @@ var _mist_process: ParticleProcessMaterial
 var _steam_mesh: QuadMesh
 var _steam_process: ParticleProcessMaterial
 var _clock := 0.0
+## Whether the steam is dressed for the comic look (null until first seen).
+var _comic_dressed: Variant = null
 var _pressure := 1.0
 
 func configure(world: Node3D) -> bool:
@@ -85,7 +92,7 @@ func configure(world: Node3D) -> bool:
 	# curl and thin as they climb. The fog volume carries the room; these
 	# carry the eye from the water to the ceiling.
 	var steam_material:=ShaderMaterial.new();steam_material.shader=MIST
-	steam_material.set_shader_parameter("tint",Color(0.90,0.91,0.90));steam_material.set_shader_parameter("strength",0.17)
+	steam_material.set_shader_parameter("tint",PLAIN_PUFF);steam_material.set_shader_parameter("strength",0.17)
 	_steam_mesh=QuadMesh.new();_steam_mesh.size=Vector2.ONE;_steam_mesh.material=steam_material
 	_steam_process=ParticleProcessMaterial.new();_steam_process.direction=Vector3.UP
 	_steam_process.spread=24.0;_steam_process.gravity=Vector3.UP*0.10
@@ -338,6 +345,7 @@ func _process(delta: float) -> void:
 			_sources[index].spray.visible=false;_retiring.erase(index)
 	_clock+=step
 	_shake_pressure()
+	_dress_for_look()
 	for state: Dictionary in _rooms.values():state.target=0.0;state["warmest"]=0.0
 	for source: Dictionary in _sources:
 		var flow: Dictionary=source.tap.get_flow_state()
@@ -391,6 +399,21 @@ func _process(delta: float) -> void:
 		if surface.mirror and float(pane.get_meta("v2_condensation",-1.0))!=float(surface.inside):pane.set_meta("v2_condensation",float(surface.inside))
 		var wanted: Material=film if pane.global_position.distance_squared_to(eye)<144.0 else null
 		if pane.material_overlay!=wanted:pane.material_overlay=wanted
+
+## Ink on manila lifts pale steam into the paper's top tone, where it washes the
+## room out and is never seen as steam. In the comic look the steam is greyer and
+## carries no glow of its own, so it reads as a cloud between the lines (ruling
+## comic_look_kit_fixes_20261201). Every other look keeps the original steam.
+func _dress_for_look() -> void:
+	var comic: bool=GameBoot.world_look()=="comic"
+	if _comic_dressed is bool and _comic_dressed==comic:return
+	_comic_dressed=comic
+	for state: Dictionary in _rooms.values():
+		if not state.has("material"):continue
+		state.material.set_shader_parameter("albedo",COMIC_STEAM if comic else PLAIN_STEAM)
+		state.material.set_shader_parameter("glow",0.0 if comic else PLAIN_GLOW)
+	if _steam_mesh!=null:
+		(_steam_mesh.material as ShaderMaterial).set_shader_parameter("tint",COMIC_PUFF if comic else PLAIN_PUFF)
 
 func shutdown() -> void:
 	if _stopped:return

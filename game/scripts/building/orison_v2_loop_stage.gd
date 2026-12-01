@@ -11,6 +11,7 @@ extends Node3D
 const Grip := preload("res://scripts/props/loop_shift_grip.gd")
 const PaperFeedback := preload("res://scripts/building/case_wall_paper_feedback.gd")
 const Evidence := preload("res://scripts/building/orison_v2_evidence_stock.gd")
+const CelStyle := preload("res://scripts/visuals/cel_style_presentation.gd")
 const FONT := preload("res://assets/fonts/courier_prime/CourierPrime-Regular.ttf")
 ## Adela's own hand (Lily's choice, 2026-11-11): Cedarville Cursive, written
 ## thick, as with a marking crayon, so it reads from across the room.
@@ -1596,6 +1597,10 @@ func _strand(from: Vector3, to: Vector3) -> Node3D:
 	var side := along.cross(Vector3.UP)
 	side = Vector3.RIGHT if side.length() < 0.001 else side.normalized()
 	_place(strip, _sized(Basis(along.normalized(), side, along.normalized().cross(side)), maxf(along.length(), 0.01), STRING_WIDTH), (from + to) * 0.5)
+	# Overhead the strand is thinner than an ink line, so the comic look inked it
+	# black. It is kept as rendered there: the evidence string stays red (ruling
+	# comic_look_kit_fixes_20261201).
+	CelStyle.preserve(strip)
 	return strip
 
 

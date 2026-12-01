@@ -11,6 +11,8 @@ uniform float floor_y=0.0;
 uniform float ceiling_y=2.7;
 // Steam is pale even in a dim room; scattered lamp light alone left it unseen.
 uniform float glow=0.15;
+// The comic look sets it greyer, so steam reads against ink on manila.
+uniform vec3 albedo=vec3(0.86,0.88,0.87);
 void fog() {
 	vec3 p=WORLD_POSITION;
 	float h=clamp((p.y-floor_y)/max(0.1,ceiling_y-floor_y),0.0,1.0);
@@ -29,6 +31,6 @@ void fog() {
 	float width=0.20+0.62*h;
 	float plume=source_heat*exp(-away*away/(width*width))*smoothstep(0.08,0.30,h)*(0.45+fine);
 	DENSITY=(density_gain*(bank*(0.30+billow*1.1)+haze)+plume*0.55)*clamp(-SDF*3.0,0.0,1.0);
-	ALBEDO=vec3(0.86,0.88,0.87);
+	ALBEDO=albedo;
 	EMISSION=ALBEDO*glow;
 }
