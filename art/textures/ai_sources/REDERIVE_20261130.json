@@ -1,0 +1,309 @@
+{
+ "schema": "orison.material-source-rederive.v1",
+ "date": "2026-11-30",
+ "order": "wc60b82370a4c",
+ "ruling": "release_watermark_sources_20261130: re-derive",
+ "generator": {
+  "tool": "art/tools/imagegen.py",
+  "model": "stabilityai/stable-diffusion-xl-base-1.0",
+  "where": "local RTX 4080, nothing sent off the machine",
+  "visible_mark": "none"
+ },
+ "method": [
+  "four seeds per set at 1024x1024, 35 steps; awning, brass and tin ceiling took a second round of six",
+  "every candidate viewed; one picked per set",
+  "LANCZOS to 2048, then each channel scaled so the plate's mean matches the replaced source's mean (after its old precrop), keeping each finish's shipped colour",
+  "timber turned a quarter so its grain runs U, as audit_fabrication_grain.py records",
+  "ingest_material_sources.py --slot per set; shipped maps restaged in each file's existing size and mode"
+ ],
+ "not_replaced": {
+  "bakelite (shipped key)": "maps to procedural/bakelite (build_bakelite.py); never carried a scrubbed source. The ai_materials/bakelite plate is replaced because bakelite_b derives from it."
+ },
+ "sources": {
+  "asphalt_street": {
+   "file": "art/textures/ai_sources/asphalt_street.png",
+   "sha256": "3baa0eda36cdb59b59b30665af479d510ad17fe5a5e294703c3ef923b0a77ba7",
+   "prompt": "aged city asphalt street surface, grey-black aggregate with small pale stones, fine alligator cracking evenly spread, no paint lines, no potholes, flat evenly lit top-down photograph, seamless tileable texture swatch, filling the whole frame, sharp detail, homogeneous composition",
+   "negative": "text, letters, words, numbers, watermark, logo, signature, label, frame, border, vignette, perspective, horizon, objects, people, hands, shadows, blurry, cartoon, illustration, painting, 3d render",
+   "seed": 0,
+   "steps": 35,
+   "rotated_quarter_turn": false,
+   "mean_rgb_target": [
+    0.4082,
+    0.3944,
+    0.3815
+   ],
+   "mean_rgb_plate": [
+    0.3588,
+    0.3502,
+    0.3382
+   ]
+  },
+  "awning_vinyl_yellow": {
+   "file": "art/textures/ai_sources/awning_vinyl_yellow.png",
+   "sha256": "a14d5eeb8e71878a4383e3df5a383eca36125e390a43a8603258ef85ed72f418",
+   "prompt": "bright saturated cadmium yellow PVC coated vinyl awning fabric, glossy plastic surface, faint vertical grime streaks, one horizontal heat-welded seam, flat evenly lit top-down photograph, seamless tileable texture swatch, filling the whole frame, sharp detail, homogeneous composition",
+   "negative": "text, letters, words, numbers, watermark, logo, signature, label, frame, border, vignette, perspective, horizon, objects, people, hands, shadows, blurry, cartoon, illustration, painting, 3d render, green, olive, ribbed, corduroy, stripes",
+   "seed": 2,
+   "steps": 35,
+   "rotated_quarter_turn": false,
+   "mean_rgb_target": [
+    0.8619,
+    0.7487,
+    0.1012
+   ],
+   "mean_rgb_plate": [
+    0.8982,
+    0.616,
+    0.0955
+   ]
+  },
+  "bakelite": {
+   "file": "art/textures/ai_sources/bakelite.png",
+   "sha256": "9cadf04d4dcfe0c751af87acc9401ec2fa8784e17ad159d885f6107fb5c12146",
+   "prompt": "polished dark brown bakelite phenolic resin surface, deep chocolate brown with swirled burl-like marbling, subtle gloss, fine hairline scratches, flat evenly lit top-down photograph, seamless tileable texture swatch, filling the whole frame, sharp detail, homogeneous composition",
+   "negative": "text, letters, words, numbers, watermark, logo, signature, label, frame, border, vignette, perspective, horizon, objects, people, hands, shadows, blurry, cartoon, illustration, painting, 3d render",
+   "seed": 2,
+   "steps": 35,
+   "rotated_quarter_turn": false,
+   "mean_rgb_target": [
+    0.2149,
+    0.1315,
+    0.0949
+   ],
+   "mean_rgb_plate": [
+    0.2812,
+    0.1634,
+    0.1172
+   ]
+  },
+  "brass_aged": {
+   "file": "art/textures/ai_sources/brass_aged.png",
+   "sha256": "372690bbd6f28bc775692c2b4401a9b4010227659f27f07511df9c212ff1eebd",
+   "prompt": "old polished brass plate, warm golden yellow metal, brown tarnish clouds, fine scratches and wipe marks, metallic sheen, flat evenly lit top-down photograph, seamless tileable texture swatch, filling the whole frame, sharp detail, homogeneous composition",
+   "negative": "text, letters, words, numbers, watermark, logo, signature, label, frame, border, vignette, perspective, horizon, objects, people, hands, shadows, blurry, cartoon, illustration, painting, 3d render, green, verdigris, teal, patina crust, rust",
+   "seed": 1,
+   "steps": 35,
+   "rotated_quarter_turn": false,
+   "mean_rgb_target": [
+    0.4444,
+    0.3412,
+    0.2106
+   ],
+   "mean_rgb_plate": [
+    0.6893,
+    0.4664,
+    0.1721
+   ]
+  },
+  "common_brick_interior": {
+   "file": "art/textures/ai_sources/common_brick_interior.png",
+   "sha256": "a94d23a0ccacfc88ad9166bc6f1a059eb0e67356315946d24552a91a651f881c",
+   "prompt": "aged interior common brick wall, 1920s tenement cellar, soft orange-brown bricks in running bond, wide irregular lime mortar joints, whitewash residue on some courses, flat evenly lit top-down photograph, seamless tileable texture swatch, filling the whole frame, sharp detail, homogeneous composition",
+   "negative": "text, letters, words, numbers, watermark, logo, signature, label, frame, border, vignette, perspective, horizon, objects, people, hands, shadows, blurry, cartoon, illustration, painting, 3d render",
+   "seed": 1,
+   "steps": 35,
+   "rotated_quarter_turn": false,
+   "mean_rgb_target": [
+    0.6547,
+    0.5183,
+    0.4113
+   ],
+   "mean_rgb_plate": [
+    0.5628,
+    0.4132,
+    0.3245
+   ]
+  },
+  "face_brick_street": {
+   "file": "art/textures/ai_sources/face_brick_street.png",
+   "sha256": "fd1838b14b1dcfb342271225dc76525cfc405870b5e3764ded6b3fa7f5dfa58d",
+   "prompt": "weathered dark iron-spot face brick facade, prewar New York apartment building, deep red-brown and purple-brown bricks in running bond, thin pale mortar joints, light soot, flat evenly lit top-down photograph, seamless tileable texture swatch, filling the whole frame, sharp detail, homogeneous composition",
+   "negative": "text, letters, words, numbers, watermark, logo, signature, label, frame, border, vignette, perspective, horizon, objects, people, hands, shadows, blurry, cartoon, illustration, painting, 3d render",
+   "seed": 2,
+   "steps": 35,
+   "rotated_quarter_turn": false,
+   "mean_rgb_target": [
+    0.3174,
+    0.2264,
+    0.2017
+   ],
+   "mean_rgb_plate": [
+    0.3614,
+    0.272,
+    0.2638
+   ]
+  },
+  "floor_oak_worn": {
+   "file": "art/textures/ai_sources/floor_oak_worn.png",
+   "sha256": "5f2b2d32208bd2204b2627aaab91e1c688b732535327f3681c567ac65d256d50",
+   "prompt": "old oak strip flooring seen from above, narrow parallel tongue-and-groove strips running vertically, warm amber to chestnut shellac tone, staggered end joints, dark dirt in the gaps, flat evenly lit top-down photograph, seamless tileable texture swatch, filling the whole frame, sharp detail, homogeneous composition",
+   "negative": "text, letters, words, numbers, watermark, logo, signature, label, frame, border, vignette, perspective, horizon, objects, people, hands, shadows, blurry, cartoon, illustration, painting, 3d render",
+   "seed": 0,
+   "steps": 35,
+   "rotated_quarter_turn": false,
+   "mean_rgb_target": [
+    0.6518,
+    0.3745,
+    0.1485
+   ],
+   "mean_rgb_plate": [
+    0.4179,
+    0.2482,
+    0.1383
+   ]
+  },
+  "linen_aged": {
+   "file": "art/textures/ai_sources/linen_aged.png",
+   "sha256": "e20ee64efa83af08225633a6f0786fd25c288e708d2851d90236a0e7d26e8573",
+   "prompt": "aged household linen fabric, plain weave natural flax, pale cream yellowed tone with soft fold-line bands, gently pressed flat, flat evenly lit top-down photograph, seamless tileable texture swatch, filling the whole frame, sharp detail, homogeneous composition",
+   "negative": "text, letters, words, numbers, watermark, logo, signature, label, frame, border, vignette, perspective, horizon, objects, people, hands, shadows, blurry, cartoon, illustration, painting, 3d render",
+   "seed": 2,
+   "steps": 35,
+   "rotated_quarter_turn": false,
+   "mean_rgb_target": [
+    0.9382,
+    0.8806,
+    0.7351
+   ],
+   "mean_rgb_plate": [
+    0.7576,
+    0.7128,
+    0.6009
+   ]
+  },
+  "plywood_sheet": {
+   "file": "art/textures/ai_sources/plywood_sheet.png",
+   "sha256": "6cdb07790bdbb7bf688321f910a167d5f2da91c07d1a00091116f70eb3e22592",
+   "prompt": "plain birch plywood sheet surface, pale cream wood with soft straight grain and small oval knot patches, smooth sanded face, flat evenly lit top-down photograph, seamless tileable texture swatch, filling the whole frame, sharp detail, homogeneous composition",
+   "negative": "text, letters, words, numbers, watermark, logo, signature, label, frame, border, vignette, perspective, horizon, objects, people, hands, shadows, blurry, cartoon, illustration, painting, 3d render",
+   "seed": 3,
+   "steps": 35,
+   "rotated_quarter_turn": false,
+   "mean_rgb_target": [
+    0.828,
+    0.694,
+    0.5446
+   ],
+   "mean_rgb_plate": [
+    0.8304,
+    0.7465,
+    0.643
+   ]
+  },
+  "red_steel_shelving": {
+   "file": "art/textures/ai_sources/red_steel_shelving.png",
+   "sha256": "4372890c1eea06c4272a98695721994bd5f598758cfd1345c0ee3d61d37b7ce1",
+   "prompt": "glossy red enamel painted sheet steel shelving surface, bright signal red paint, light scuffs and a few small chips, flat evenly lit top-down photograph, seamless tileable texture swatch, filling the whole frame, sharp detail, homogeneous composition",
+   "negative": "text, letters, words, numbers, watermark, logo, signature, label, frame, border, vignette, perspective, horizon, objects, people, hands, shadows, blurry, cartoon, illustration, painting, 3d render",
+   "seed": 2,
+   "steps": 35,
+   "rotated_quarter_turn": false,
+   "mean_rgb_target": [
+    0.8964,
+    0.0987,
+    0.0823
+   ],
+   "mean_rgb_plate": [
+    0.6684,
+    0.0511,
+    0.1134
+   ]
+  },
+  "soil_potting": {
+   "file": "art/textures/ai_sources/soil_potting.png",
+   "sha256": "75b3b7b2057e4972ad67aa12d6b74a848d7a15f0270835440b34be35680d62af",
+   "prompt": "dark moist potting soil surface seen from above, fine crumbly black-brown earth with tiny pale perlite grains and small wood fibres, flat evenly lit top-down photograph, seamless tileable texture swatch, filling the whole frame, sharp detail, homogeneous composition",
+   "negative": "text, letters, words, numbers, watermark, logo, signature, label, frame, border, vignette, perspective, horizon, objects, people, hands, shadows, blurry, cartoon, illustration, painting, 3d render",
+   "seed": 0,
+   "steps": 35,
+   "rotated_quarter_turn": false,
+   "mean_rgb_target": [
+    0.185,
+    0.1529,
+    0.137
+   ],
+   "mean_rgb_plate": [
+    0.1963,
+    0.1417,
+    0.1145
+   ]
+  },
+  "timber_joist": {
+   "file": "art/textures/ai_sources/timber_joist.png",
+   "sha256": "461621195c5be5ed85a816ec7592c0101d422694c4710341a732d84e720bc21a",
+   "prompt": "rough-sawn old-growth structural timber surface, dense straight grain running horizontally, faint circular saw marks, age-darkened amber-brown, a few small nail holes, flat evenly lit top-down photograph, seamless tileable texture swatch, filling the whole frame, sharp detail, homogeneous composition",
+   "negative": "text, letters, words, numbers, watermark, logo, signature, label, frame, border, vignette, perspective, horizon, objects, people, hands, shadows, blurry, cartoon, illustration, painting, 3d render",
+   "seed": 0,
+   "steps": 35,
+   "rotated_quarter_turn": true,
+   "mean_rgb_target": [
+    0.5254,
+    0.383,
+    0.2514
+   ],
+   "mean_rgb_plate": [
+    0.4435,
+    0.2811,
+    0.1725
+   ]
+  },
+  "tin_ceiling": {
+   "file": "art/textures/ai_sources/tin_ceiling.png",
+   "sha256": "248a453dc5c0de1403a3476d63182811de0a703ef466510bbd197a76daad599d",
+   "prompt": "pressed tin ceiling painted cream white, exactly four by four large square embossed panels, each panel a raised floral rosette with a beaded border, grid aligned to the image edges, flat evenly lit top-down photograph, seamless tileable texture swatch, filling the whole frame, sharp detail, homogeneous composition",
+   "negative": "text, letters, words, numbers, watermark, logo, signature, label, frame, border, vignette, perspective, horizon, objects, people, hands, shadows, blurry, cartoon, illustration, painting, 3d render, faces, portraits, coins, small tiles, dark metal, gold",
+   "seed": 0,
+   "steps": 35,
+   "rotated_quarter_turn": false,
+   "mean_rgb_target": [
+    0.8272,
+    0.762,
+    0.6574
+   ],
+   "mean_rgb_plate": [
+    0.708,
+    0.6993,
+    0.6796
+   ]
+  },
+  "upholstery_cool": {
+   "file": "art/textures/ai_sources/upholstery_cool.png",
+   "sha256": "47450e98a285bbf91962290b391dbae3e6ce427bbe54d59511084b215072a7f3",
+   "prompt": "worn teal blue denim-like cotton upholstery fabric, fine woven texture, soft faded patches, slight pilling, flat evenly lit top-down photograph, seamless tileable texture swatch, filling the whole frame, sharp detail, homogeneous composition",
+   "negative": "text, letters, words, numbers, watermark, logo, signature, label, frame, border, vignette, perspective, horizon, objects, people, hands, shadows, blurry, cartoon, illustration, painting, 3d render",
+   "seed": 0,
+   "steps": 35,
+   "rotated_quarter_turn": false,
+   "mean_rgb_target": [
+    0.2556,
+    0.3591,
+    0.4036
+   ],
+   "mean_rgb_plate": [
+    0.2666,
+    0.3972,
+    0.4232
+   ]
+  },
+  "upholstery_rust": {
+   "file": "art/textures/ai_sources/upholstery_rust.png",
+   "sha256": "740df024fb3836eff7b22a1bd5e372f1fd9b30e3fe9aa62e101b965b10d34d24",
+   "prompt": "aged rust-orange mohair upholstery fabric, dense short pile with crushed variation, soft sun-faded gradients, flat evenly lit top-down photograph, seamless tileable texture swatch, filling the whole frame, sharp detail, homogeneous composition",
+   "negative": "text, letters, words, numbers, watermark, logo, signature, label, frame, border, vignette, perspective, horizon, objects, people, hands, shadows, blurry, cartoon, illustration, painting, 3d render",
+   "seed": 0,
+   "steps": 35,
+   "rotated_quarter_turn": false,
+   "mean_rgb_target": [
+    0.6132,
+    0.2871,
+    0.1472
+   ],
+   "mean_rgb_plate": [
+    0.5817,
+    0.2349,
+    0.0916
+   ]
+  }
+ }
+}

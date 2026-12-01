@@ -234,16 +234,17 @@ COMPOSITION = {"stair_treads", "art_canvas_sheet",
 # Cropping it off before anything else is the only safe order.
 # Keyed by FILE stem, not slot: one slot's candidates come from
 # different generators, and only some carry the sparkle.
+# 2026-11-30 (order wc60b82370a4c): upholstery_cool, red_steel_shelving,
+# awning_vinyl_yellow and linen_aged were re-derived on the local SDXL
+# generator, which stamps nothing, so their crops are gone with the mark.
 PRECROP = {
     "chrome_brushed": 0.82,
-    "upholstery_cool": 0.82,
     "leaf_surface_v2": 0.82,
     "charred_surface_v2": 0.82,
     # The retail/bar batch (2026-08-07). Every winner in it came from
     # Gemini and every one carries the sparkle at ~86%; the _alt
     # candidates are ChatGPT's and do not, which is exactly why this
     # table is keyed by file stem.
-    "red_steel_shelving": 0.82,
     "red_steel_shelving_v3": 0.82,
     "quarry_tile_red": 0.82,
     "felt_violet": 0.82,
@@ -253,10 +254,8 @@ PRECROP = {
     "bar_wall_green": 0.82,
     "lacquer_red_trim": 0.82,
     "couch_vinyl_oxblood": 0.82,
-    "awning_vinyl_yellow": 0.82,
     "sign_board_painted": 0.82,
     "chochin_paper": 0.82,
-    "linen_aged": 0.82,
 }
 
 # hue-rotated companions: source slot -> [(extra key, hue degrees)]
