@@ -36,7 +36,7 @@
 	"evidence_kind": "runtime_contract",
 	"execution": {
 		"completed": true,
-		"elapsed_s": 184.172,
+		"elapsed_s": 214.622,
 		"exit_code": 0,
 		"timed_out": false
 	},
@@ -518,7 +518,7 @@
 			"scope": "Unchanged mechanical/fitting programmes are not re-executed in physical-only mode. No interaction acceptance follows from its surface contract."
 		}
 	},
-	"inventory_sha256": "5b6cf5d8025dc9c528d1f2bce85182ad84296ca747302c1f4d7085af7de0bcb0",
+	"inventory_sha256": "473e2de2c1401b7501dc9511ff68153b30d9ace6c16d367eeec84ca0a6a3a6c8",
 	"lamp_context_review": {
 		"executed": false,
 		"scope": "Fixed-camera daytime composed optics only; no continuous access,night atmosphere or interaction acceptance."
@@ -529,7 +529,7 @@
 	"scope": "all loaded V2 physical surface UV/PBR/mip/filter checks; representative renders; no gameplay completion claim",
 	"selector": "v2",
 	"source": {
-		"repository_head": "843ed3d1b05bbc17ece3be5d0a459d4f3a156834",
+		"repository_head": "355751f430b696533bd382c3e34797ad3d367ef7",
 		"runtime_inputs_sha256": "7432012b86b8ae629720317d24c6ae20a2030552a4e3e853fa5ecdfc606ad4dd",
 		"test_path": "game/tests/orison_v2_surface_inventory.gd",
 		"test_sha256": "e51792cedae90d27741af7af8bd1daa9fdedd14ce0b0bbafc2508bd5fa027b79"
