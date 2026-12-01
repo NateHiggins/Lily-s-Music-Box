@@ -1,7 +1,9 @@
 class_name AudioCaptionLayer
 extends CanvasLayer
 ## Accessibility parity for the bounded semantic cue catalog. Raw ambience,
-## music and dialogue are not pretended to be captioned by this layer.
+## music and dialogue are not pretended to be captioned by this layer. Sung
+## records with lyrics on record speak through it from SongCaptions, each line
+## held for its own cue (access_song_captions_20261201).
 
 const SETTING_KEY := "gameplay_sound_captions"
 const HOLD_S := 2.6
@@ -49,13 +51,14 @@ func _on_cue(_cue_id: StringName, record: Dictionary) -> void:
 	speak("%s%s" % [words, " — " + sector if not sector.is_empty() else ""])
 
 
-func speak(text: String) -> void:
+func speak(text: String, hold := HOLD_S) -> void:
 	# A repeating physical source sustains one fact. Reset its hold instead of
 	# printing the same clock beat or machinery state into every available row.
 	for row in _live:
 		var existing: Label = row.label
 		if is_instance_valid(existing) and existing.text == text:
 			row.age = 0.0
+			row.hold = maxf(float(row.get("hold", HOLD_S)), hold)
 			existing.modulate.a = 1.0
 			return
 	var label := Label.new()
@@ -66,7 +69,7 @@ func speak(text: String) -> void:
 	label.add_theme_constant_override("outline_size", 6)
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_rows.add_child(label)
-	_live.append({"label":label, "age":0.0})
+	_live.append({"label":label, "age":0.0, "hold":hold})
 	while _live.size() > MAX_LINES:
 		_retire(_live.pop_front().label)
 
@@ -78,11 +81,12 @@ func _process(delta: float) -> void:
 		if not is_instance_valid(label):
 			continue
 		row.age = float(row.age) + delta
-		if float(row.age) >= HOLD_S + FADE_S:
+		var hold := float(row.get("hold", HOLD_S))
+		if float(row.age) >= hold + FADE_S:
 			_retire(label)
 			continue
-		if float(row.age) > HOLD_S:
-			label.modulate.a = 1.0 - (float(row.age) - HOLD_S) / FADE_S
+		if float(row.age) > hold:
+			label.modulate.a = 1.0 - (float(row.age) - hold) / FADE_S
 		keep.append(row)
 	_live = keep
 
