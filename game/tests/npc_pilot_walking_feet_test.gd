@@ -102,7 +102,7 @@ func _intruder_tread_support(actor: Node3D) -> Dictionary:
 ## the stage asked for.
 ## A negative pace walks back down. Also returned (ruling npc_stair_step_length_20261130): the step, as the heels'
 ## spread along the walk; how far the trailing heel is behind the hips; the planted heel's slide; the knee's bend.
-func _walk(actor: Node3D, from_x: float, seconds: float, pace: float, slope: float) -> Dictionary:
+func _walk(actor: Node3D, from_x: float, seconds: float, pace: float, slope: float, from_cycle_start := false) -> Dictionary:
 	var skeleton: Skeleton3D = actor.cast_body.skeleton
 	var joints: Array[int] = [skeleton.find_bone("LeftToeBase"), skeleton.find_bone("RightToeBase"),
 			skeleton.find_bone("LeftFoot"), skeleton.find_bone("RightFoot")]
@@ -117,6 +117,10 @@ func _walk(actor: Node3D, from_x: float, seconds: float, pace: float, slope: flo
 	var last_heels: Array[Vector3] = []
 	actor.global_position = Vector3(from_x, 0, 0)
 	actor.global_rotation.y = PI * 0.5 * signf(pace)
+	# Two walks compared frame by frame start at the same point of the clip's cycle, so a single-frame peak is a
+	# difference in the floor, not in where the stride happened to be.
+	if from_cycle_start and actor._animation_player != null and actor._animation_player.is_playing():
+		actor._animation_player.seek(0.0, true)
 	var x := from_x
 	var t := 0.0
 	var sinks: Array[float] = []
@@ -265,7 +269,7 @@ func run() -> void:
 		var clear_support := _intruder_tread_support(actor)
 		# The clear climb to compare with is walked straight before the crowd is placed, from the same history, so the
 		# only difference between the two is the bodies on the treads.
-		var clear: Dictionary = await _walk(actor, STAIR_X + 0.2, 3.5, 0.55, RISE / TREAD)
+		var clear: Dictionary = await _walk(actor, STAIR_X + 0.2, 3.5, 0.55, RISE / TREAD, true)
 		var intruders := _intruders()
 		for _frame in 2:
 			await get_tree().physics_frame
@@ -273,7 +277,7 @@ func run() -> void:
 		details[id + "_support"] = {"clear": clear_support, "crowded": crowded_support}
 		check(clear_support.mismatches.is_empty() and crowded_support.mismatches.is_empty(),
 				"%s: fixed samples read the tread under both clear and crowded columns" % id)
-		var crowded: Dictionary = await _walk(actor, STAIR_X + 0.2, 3.5, 0.55, RISE / TREAD)
+		var crowded: Dictionary = await _walk(actor, STAIR_X + 0.2, 3.5, 0.55, RISE / TREAD, true)
 		for body: Node in intruders:
 			body.queue_free()
 		await get_tree().physics_frame
