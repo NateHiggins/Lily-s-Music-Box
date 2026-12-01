@@ -151,6 +151,10 @@ func _refresh_performer() -> void:
 		_speaker=""
 
 
+func _performer_held() -> bool:
+	var actor: Variant = performers.get("adela_voss")
+	return actor != null and is_instance_valid(actor) and bool(actor.get("storey_held"))
+
 func stage_busy() -> bool:
 	return is_instance_valid(stage_show) and stage_show.busy()
 
@@ -212,7 +216,10 @@ func _ground_rest_shoes(actor: CastModel, floor_y: float=NAN) -> void:
 func _process(delta: float) -> void:
 	# The existing whereabouts owner handles civil death and earned visits.
 	# Check each frame so a clock boundary cannot leave an operable ghost.
-	_refresh_performer()
+	# While her body is held off the player's storey nobody can reach her, and
+	# refresh_presence() below still checks four times a second.
+	if not _performer_held():
+		_refresh_performer()
 	_accum += delta
 	if _accum >= .25:
 		_accum = 0.0
