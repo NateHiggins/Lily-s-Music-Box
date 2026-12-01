@@ -3,6 +3,7 @@ extends RefCounted
 enum Motif { ADHESION, CILIA, FLUID, CREAK, MINERAL, CHAMBER, SUCTION, EXHALE }
 static func emit_at(parent: Node3D, point: Vector3, kind: int, seed_id: int) -> AudioStreamPlayer3D:
 	var source := AudioStreamPlayer3D.new()
+	source.bus = "World"
 	var stream := AudioStreamWAV.new()
 	stream.format = AudioStreamWAV.FORMAT_16_BITS
 	stream.mix_rate = 22050

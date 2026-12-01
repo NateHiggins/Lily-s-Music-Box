@@ -110,8 +110,10 @@ func start(owner_scope:Node,completion:Callable) -> bool:
 	start_costs.audio_scan_ms=(Time.get_ticks_usec()-mark)/1000.0;mark=Time.get_ticks_usec()
 	storm=AudioStreamPlayer.new();storm.name="HistoricalStormRoomTone"
 	storm.process_mode=Node.PROCESS_MODE_PAUSABLE
+	storm.bus="RoomTone"
 	storm.stream=load(STORM);storm.volume_db=-25;add_child(storm);storm.play()
 	shuffle=AudioStreamPlayer3D.new();shuffle.process_mode=Node.PROCESS_MODE_PAUSABLE;shuffle.stream=_rustle();shuffle.volume_db=-21;shuffle.max_distance=5;add_child(shuffle)
+	shuffle.bus="World"
 	start_costs.audio_setup_ms=(Time.get_ticks_usec()-mark)/1000.0;mark=Time.get_ticks_usec()
 	title=Label.new();title.text="PLEASE STAY ON THE LINE"
 	title.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;title.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
