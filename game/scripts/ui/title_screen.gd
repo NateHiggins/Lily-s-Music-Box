@@ -104,6 +104,8 @@ var _elapsed := 0.0
 var _contact_left := 0.0
 var _next_contact := 9.0
 var _current_track := TRACK_CHAIR
+## Lyric captions for the opening record, when the player has captions on.
+var _song_captions := SongCaptions.new("pull_up_a_chair")
 var _leaving := false
 
 
@@ -928,6 +930,7 @@ func _process(delta: float) -> void:
 	var player := _players[_current_track]
 	var duration := _tracks[_current_track].get_length()
 	var position := player.get_playback_position() if player.playing else 0.0
+	_song_captions.update(position, _current_track == TRACK_CHAIR and player.playing)
 	_record_progress.value = 100.0 * clampf(position / maxf(duration, 0.001), 0.0, 1.0)
 	_record_time.text = "%s / %s" % [_format_time(position), _format_time(duration)]
 
