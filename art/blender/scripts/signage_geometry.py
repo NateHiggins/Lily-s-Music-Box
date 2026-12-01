@@ -113,22 +113,54 @@ def lantern_painting_uv(obj):
    # chart orientation consistent with its inward normal.
    layer.data[li].uv=(1-u,.5+(v-.5)*.996) if inner else (u,v)
 
+# The Orison blade as a 1929 deco case (Lily's redesign, 2026-11-30): a
+# formed sheet-metal case with a stepped crown and stepped outer corners,
+# enamelled midnight faces, gilt pinstripe panels for the crest, the name
+# and the foot, and rolled brass rims that follow the outline. The wall
+# edge, the 5.665 m body, the 0.85 m reach and every bracket stay put.
+BLADE_H=2.8325;BLADE_LO=.34;BLADE_HI=1.19;BLADE_T=.11
+
+def blade_outline():
+ H=BLADE_H;lo=BLADE_LO;hi=BLADE_HI
+ return [(lo,-H),(hi-.16,-H),(hi-.16,-H+.08),(hi-.08,-H+.08),(hi-.08,-H+.16),(hi,-H+.16),
+         (hi,H-.16),(hi-.08,H-.16),(hi-.08,H-.08),(hi-.16,H-.08),(hi-.16,H),
+         (.95,H),(.95,H+.07),(.88,H+.07),(.88,H+.14),(.65,H+.14),(.65,H+.07),(.58,H+.07),(.58,H),(lo,H)]
+
+def prism(name,outline,x0,x1,key):
+ # A closed slab whose side profile is the (z,y) outline, between x0 and x1.
+ n=len(outline);verts=[(x,y,z) for x in (x0,x1) for z,y in outline]
+ faces=[tuple(reversed(range(n))),tuple(range(n,2*n))]+[(i,(i+1)%n,n+(i+1)%n,n+i) for i in range(n)]
+ return solid(name,verts,faces,key)
+
+def pinstripe(name,z0,z1,y0,y1,x,key,w=.008):
+ for z in (z0,z1):box(name,(.0015,y1-y0+w,w),(x,(y0+y1)*.5,z),key,.0002)
+ for y in (y0,y1):box(name,(.0015,w,z1-z0-w),(x,y,(z0+z1)*.5),key,.0002)
+
 def folded_blade():
- # Matches the original 0.22 m thickness, 5.665 m height and 0.85 m reach.
- h=5.665;mid=.765;lo=.34;hi=1.19
+ outline=blade_outline()
+ prism('Formed blade case',outline,-BLADE_T+.002,BLADE_T-.002,'iron_neutral')
  for side in [-1,1]:
-  box('Sheet face',(.002,h-.035,.814),(side*.109,0,mid),'iron_neutral')
-  for z in [lo+.012,hi-.012]:box('Folded face seam',(.016,h-.04,.004),(side*.100,0,z),'iron_neutral')
- for y in [-h/2+.006,h/2-.006]:box('Turned end plate',(.216,.012,.826),(0,y,mid),'iron_neutral')
- for z in [lo+.006,hi-.006]:box('End return',(.216,h-.024,.012),(0,0,z),'iron_neutral')
- box('Transformer folded enclosure',(.16,.20,.30),(0,-h/2-.30,.58),'iron_neutral',.003)
+  x0,x1=(BLADE_T-.002,BLADE_T+.001) if side>0 else (-BLADE_T-.001,-BLADE_T+.002)
+  prism('Enamelled blade face',outline,x0,x1,'enamel')
+  for (z0,y0),(z1,y1) in zip(outline,outline[1:]+outline[:1]):
+   link('Rolled rim',(side*(BLADE_T+.002),y0,z0),(side*(BLADE_T+.002),y1,z1),.009,'brass_dull')
+  x=side*(BLADE_T+.0018)
+  # Gilt panels: the crest, the name and the foot.
+  pinstripe('Gilt pinstripe',.45,1.08,1.97,2.70,x,'brass')
+  pinstripe('Gilt pinstripe',.45,1.08,-1.80,1.93,x,'brass')
+  pinstripe('Gilt pinstripe',.45,1.08,-2.70,-1.84,x,'brass')
+ box('Transformer folded enclosure',(.16,.20,.30),(0,-BLADE_H-.30,.58),'iron_neutral',.003)
 
 for actor in plan['actors']:
  aid=actor['id'];replacements=[]
  chosen={'M14':[0,24,25,26,28,29,30,32,33,34,35,36,37],
          'M17':[0,1,2,3,4], 'M26':[36,37,41,42]}[aid]
+ # The Orison blade's hardware partitions follow its tube holders. The 2026-11
+ # redesign added a crest and a foot picture on each face (12 more holder
+ # draws), so its hardware indices are the original ones shifted by that.
+ shift=len(actor['meshes'])-46 if aid=='M26' else 0
  for part in actor['meshes']:
-  index=part['index']
+  index=part['index']-shift
   if index not in chosen:continue
   current=f'{aid}_{index:03d}';start=len(pieces);key=current+'_source';static=True
   appearance=dict(part['materials'][0])
@@ -201,9 +233,7 @@ for actor in plan['actors']:
    half=2.8325;z0=.34
    if index==36:folded_blade()
    elif index==37:
-    for sy in [-1,1]:
-     box('Rolled blade end',(.242,.075,.90),(0,sy*half,.765),'iron_neutral',.006)
-    for z in [.34,1.19]:box('Rolled long edge',(.242,5.74,.075),(0,0,z),'iron_neutral',.008)
+    # The rolled edges now follow the deco outline as brass rims (index 36).
     for sy in [-1,1]:
      y=sy*(half-.35)
      box('Cantilever arm',(.060,.090,.42),(0,y,.17),'iron_neutral')
@@ -233,7 +263,7 @@ for actor in plan['actors']:
       solid('Tapered anchor rain trace',[(x-.006,y-.10,.036),(x+.006,y-.10,.036),(x+.001,y-.145,.036),(x-.001,y-.145,.036),(x-.006,y-.10,.0364),(x+.006,y-.10,.0364),(x+.001,y-.145,.0364),(x-.001,y-.145,.0364)],[(0,3,2,1),(4,5,6,7),(0,1,5,4),(1,2,6,5),(2,3,7,6),(3,0,4,7)],key)
   name=f'{aid}_P{index:03d}';obj,used=mesh_partition(name,pieces[start:])
   if aid=='M14' and index==35:lantern_painting_uv(obj)
-  replacements.append({'index':index,'mesh':name,'source_type':part['type'],'size':part.get('size',[]),'preserve_material':not static,'materials':used if static else []})
+  replacements.append({'index':part['index'],'mesh':name,'source_type':part['type'],'size':part.get('size',[]),'preserve_material':not static,'materials':used if static else []})
   display=obj.copy();display.name=name+'_review';review.objects.link(display);display.matrix_world=pose_of(part);display['actor']=aid;display.hide_render=not part['visible']
  current=aid+'_attachments';start=len(pieces)
  if aid=='M14':
