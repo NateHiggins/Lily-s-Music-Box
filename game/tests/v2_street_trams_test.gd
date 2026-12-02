@@ -33,6 +33,23 @@ func _nearest(points: Array, at: Vector3) -> float:
 	return best
 
 
+## Independently sample the loaded strips at the bottom of each displayed wheel.
+func _loaded_crown(faces: PackedVector3Array, x: float, z: float) -> float:
+	var result := -INF
+	for i in range(0, faces.size(), 3):
+		var a := faces[i]
+		var u := faces[i + 1] - a
+		var v := faces[i + 2] - a
+		var det := u.x * v.z - u.z * v.x
+		if absf(det) < 0.0000001:
+			continue
+		var b := ((x - a.x) * v.z - (z - a.z) * v.x) / det
+		var c := (u.x * (z - a.z) - u.z * (x - a.x)) / det
+		if minf(b, c) >= -0.00001 and b + c <= 1.00001:
+			result = maxf(result, a.y + b * u.y + c * v.y)
+	return result
+
+
 func _run() -> void:
 	var person := Node3D.new()
 	add_child(person)
@@ -90,6 +107,60 @@ func _run() -> void:
 		check(eastward == (track == 1), "track %d runs %s" % [track, "east" if track == 1 else "west"])
 		check(absf(absf(first.x) - absf(float(junctions.west_x if track == 1 else junctions.east_x))) < 3.0,
 				"track %d comes in at the %s junction" % [track, "west" if track == 1 else "east"])
+
+	# Measure the loaded rail edges, including both graded cross-street turns.
+	# Centre-only XZ distance cannot detect buried railheads or flat normals.
+	var rails: MeshInstance3D = line.get_node("TramRails") as MeshInstance3D
+	var rail_arrays: Array = rails.mesh.surface_get_arrays(0)
+	var rail_vertices: PackedVector3Array = rail_arrays[Mesh.ARRAY_VERTEX]
+	var rail_normals: PackedVector3Array = rail_arrays[Mesh.ARRAY_NORMAL]
+	var rail_uvs: PackedVector2Array = rail_arrays[Mesh.ARRAY_TEX_UV]
+	var worst_height: float = 0.0
+	var worst_normal: float = 0.0
+	var worst_uv: float = 0.0
+	for i: int in range(0,rail_vertices.size(),3):
+		var center: Vector3=(rail_vertices[i]+rail_vertices[i+1]+rail_vertices[i+2])/3.0
+		var road: float=traffic.road_height(center.x,center.z)
+		worst_height=maxf(worst_height,absf(center.y-road-float(line.data.line.rail_top_above_road_m)))
+		var up: Vector3=traffic.road_up(center.x,center.z)
+		for k: int in 3:
+			worst_normal=maxf(worst_normal,rail_normals[i+k].distance_to(up))
+			var j: int=(k+1)%3
+			worst_uv=maxf(worst_uv,absf(rail_uvs[i+k].distance_to(rail_uvs[i+j])-rail_vertices[i+k].distance_to(rail_vertices[i+j])))
+	check(rail_vertices.size()>0 and rail_vertices.size()%3==0 and worst_height<0.00005,
+			"each rail triangle stays on its certified bearing (worst %.6f m)"%worst_height)
+	check(worst_normal<0.00005,"rail shading normals follow each bearing facet")
+	check(worst_uv<0.0002,"split rail triangles retain metricUVs")
+	_bearing_controls()
+
+	# The front truck is already on a different bearing when the body straddles a
+	# join. On an entry curve the car's tangent would also put the trucks off-track.
+	traffic.tracing = true
+	var crown_faces := rails.mesh.get_faces()
+	for west: bool in [false, true]:
+		var witness := traffic.rail_journey(line.kind_index, west)
+		witness.travel = 0.0
+		for phase: String in ["street", "enter"]:
+			witness.phase = phase
+			witness.p = -20.3 * float(witness.dir)
+			witness.run = 0.0
+			witness.arc = PI / 4.0
+			var pose := traffic._world_pose(witness)
+			traffic.trace.clear()
+			var counts := {}
+			for stock in traffic._batches:
+				counts[stock] = 0
+			traffic._write_vehicle(kind, witness, counts, 0.0, pose[0], pose[1], pose[2])
+			var transforms: Array = traffic.trace.tram_wheel
+			var largest := 0.0
+			for i in counts.tram_wheel:
+				var xf: Transform3D = transforms[i]
+				var tread := xf * Vector3(0, -0.5, 0)
+				largest = maxf(largest, absf(tread.y - _loaded_crown(crown_faces, tread.x, tread.z)))
+			check(counts.tram_wheel == 8 and largest <= 0.003,
+					"all eight wheels meet loaded crowns, %s westbound=%s; error %.6f m" % [phase, west, largest])
+
+	traffic.tracing = false
 
 	# A car follows its rails the whole way, round both corners, and leaves.
 	for track in 2:
@@ -192,3 +263,30 @@ func _run() -> void:
 
 	print("STREET TRAMS: %s; %d checks; %d failures" % ["PASS" if failures == 0 else "FAIL", checks, failures])
 	get_tree().quit(0 if failures == 0 else 1)
+
+
+func _bearing_controls() -> void:
+	var provider := preload("res://scripts/building/orison_v2_street_bearing.gd").new()
+	# Two separated native rectangles; never bridge the real uncovered gap.
+	for x: float in [0.0,2.0]:
+		provider.add_triangle([Vector3(x,.08,0),Vector3(x+1,.08,0),Vector3(x+1,.08,1)])
+		provider.add_triangle([Vector3(x,.08,0),Vector3(x+1,.08,1),Vector3(x,.08,1)])
+	provider._coalesce(); provider._index()
+	check(provider.patches.size()==2,"coplanar triangles coalesce without filling a real gap")
+	check(absf(provider.height(Vector2(.5,.5),0.0)-.08)<.000001,"certified covered road receives actual80mm bearing")
+	check(provider.height(Vector2(1.5,.5),0.0)==0.0 and provider.height(Vector2(.5,1.5),0.0)==0.0,"uncovered2D gaps andside streets retain nominal bearing")
+	var nominal := func(_point: Vector2) -> float: return 0.0
+	var pieces: Array[Dictionary]=provider.partition(PackedVector2Array([Vector2(-.5,.25),Vector2(.5,.25),Vector2(.5,.75),Vector2(-.5,.75)]),nominal,[])
+	var total: float=0.0
+	var lifted: float=0.0
+	for piece: Dictionary in pieces:
+		var area: float=absf(provider.area(piece.poly))
+		total+=area
+		if int(piece.patch)>=0: lifted+=area
+	check(absf(total-.5)<.000001 and absf(lifted-.25)<.000001,"boundary-crossing strip splits exactly without ramp or gap")
+	provider.clear()
+	provider.add_triangle([Vector3(0,-.02,0),Vector3(1,-.02,0),Vector3(0,-.02,1)])
+	provider._index()
+	check(provider.height(Vector2(.2,.2),0.0)==0.0,"lowered native grade automatically ceases lifting after rebind")
+	provider.clear()
+	check(provider.patches.is_empty() and provider.buckets.is_empty() and provider.provenance.is_empty(),"bearing cache has mounted-world lifetime and no stale owner refs")

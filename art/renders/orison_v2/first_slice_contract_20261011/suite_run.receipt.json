@@ -2,10 +2,10 @@
  "evidence_kind": "suite_run",
  "execution": {
   "completed": true,
-  "elapsed_s": 592.73,
+  "elapsed_s": 580.08,
   "exit_code": 0,
-  "finished_utc": "2026-12-02T17:00:53Z",
-  "started_utc": "2026-12-02T16:51:00Z",
+  "finished_utc": "2026-12-02T17:29:18Z",
+  "started_utc": "2026-12-02T17:19:38Z",
   "timed_out": false
  },
  "log": {
@@ -18,7 +18,7 @@
    "PASS  service walking (5.9, 3.2, -3.15) actual=(5.825576, 3.200221, -3.147751)",
    "PASS  service walking (8.55, 3.2, -3.25) actual=(8.479313, 3.200221, -3.229134)",
    "PASS  service route has an actual door: F02_B_ENTRY_DOOR",
-   "PASS  service walking (10.95, 3.2, -3.25) actual=(10.87723, 3.200319, -3.249682)",
+   "PASS  service walking (10.95, 3.2, -3.25) actual=(10.87722, 3.200319, -3.249682)",
    "PASS  service walking (10.95, 3.2, -2.5) actual=(10.94355, 3.200319, -2.574536)",
    "PASS  service walking (12.5, 3.2, -2.5) actual=(12.42802, 3.200319, -2.503013)",
    "PASS  service walking (13.6, 3.2, -2.8) actual=(13.52967, 3.200319, -2.781638)",
@@ -58,23 +58,23 @@
   "script_error_lines": [],
   "stale_cache_lines": [],
   "stale_cache_suspect": false,
-  "stderr": "D:/ov_reports/ordinary_branch_intake_20261202/renewal_main243e7238/first_slice.log.stderr",
+  "stderr": "D:/ov_reports/streets_20261202/integration_qualification/slice.log.stderr",
   "stderr_sha256": "6aa6446dfc95685c1ca51010565005111f0b5ab8b0e3bf418c86c467235b3750",
-  "stdout": "D:/ov_reports/ordinary_branch_intake_20261202/renewal_main243e7238/first_slice.log",
-  "stdout_sha256": "837f9b7034aa6a0d4b7a622fc0fda81439e3cad10980c4ff307cc831310ed0ca"
+  "stdout": "D:/ov_reports/streets_20261202/integration_qualification/slice.log",
+  "stdout_sha256": "69a43f5b9a3e96e9ec894e1e001959bd984d5db8ffe9a578b9de9db9c73ac15a"
  },
  "note": "Wrapper receipt: proves the process ran and how it ended. It is not a runtime_contract and grants no ledger proof by itself; a contract-writing test may copy `execution` and `source` verbatim.",
  "runner": "long",
  "scene": "res://tests/orison_v2_first_slice_contract_test.tscn",
  "schema": "orison.run-receipt.v1",
  "schema_version": 1,
- "shot_dir": "D:\\ov_reports\\ordinary_branch_intake_20261202\\renewal_main243e7238\\first_slice",
+ "shot_dir": "D:\\ov_reports\\streets_20261202\\integration_qualification\\slice",
  "source": {
   "dirty_paths": 0,
   "dirty_sample": [],
-  "repository_head": "bfa3278cc86e5cdaf63e725bc6401fd4eee1a9b3",
-  "repository_tree": "26ba1b8d1ec114eb4949439df1ad19b3bd087ebc",
-  "runtime_inputs_sha256": "8c4ae9a04ffd3c5382e39e37af247d917408636e2e823a3256430f2bc995ed05",
+  "repository_head": "431c9574e0faeec24f81835b5f07aefd7e5a0d83",
+  "repository_tree": "26b1d13e65aa3cf36618d97f18c225e6b2109618",
+  "runtime_inputs_sha256": "50bab8e937a1dbbdee754cf6ec29f36bc1cb0f0375e408ae645e64580b737b5d",
   "test_path": null,
   "test_sha256": null
  },

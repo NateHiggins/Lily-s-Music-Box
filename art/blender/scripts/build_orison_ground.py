@@ -76,6 +76,34 @@ for filename in ['fabrication_native_batch.py','fabrication_chart_batch.py','fab
 street_paths=[root/p for p in ['art/data/city_streets/source_plan.json','art/blender/scripts/city_street_geometry.py','game/data/orison_v2/exterior/street_frame.json','game/data/orison_v2_blockout.json']]
 street_specs=street_cut_footprints(*[json.loads(p.read_text(encoding='utf-8')) for p in [street_paths[0],street_paths[2],street_paths[3]]])
 street_prisms=soil_cut_prisms(street_specs)
+
+# The retained central street slab is a separate owner from the district road
+# cutters. Reserve its real solid and remove overburden only above its footprint.
+street_geometry_path = root/'game/data/orison_v2/exterior/exterior_geometry.json'
+street_regions_path = root/'game/data/orison_v2/exterior/regions.json'
+for path in (street_geometry_path, street_regions_path):
+    plan['bindings'][path.relative_to(root).as_posix()] = hashlib.sha256(path.read_bytes().replace(b'\r\n', b'\n')).hexdigest()
+instance, = [item for item in json.loads(street_regions_path.read_bytes())['instances'] if item['id'] == 'STREET_ORISON_01']
+assert instance['root_frame_identity'] == 'ORISON_FRONT_DOOR_THRESHOLD'
+assert instance['offset_uvn_m'] == [0., 0., 0.] and instance['local_yaw_degrees'] == 0.
+template, = [item for item in json.loads(street_geometry_path.read_bytes())['templates'] if item['id'] == instance['template_id']]
+slab, = [item for item in template['boxes'] if item['id'] == 'street_lane']
+assert slab['collision'] and slab['visible'] and slab['yaw_degrees'] == 0.
+door, = [item for item in json.loads(street_paths[3].read_bytes())['doors'] if item['id'] == 'F01_DOOR_06']
+assert door['yaw'] == 0.
+x, y, z = slab['position_m']
+w, h, length = slab['size_m']
+assert min(w, h, length) > 0.
+cx, cz = door['center'][0] - x, door['center'][1] - z
+L, B, R, T = cx-w/2, cz-length/2, cx+w/2, cz+length/2
+deck = y+h/2
+plan['retained_solids'].append({'owner': 'STREET_ORISON_01/street_lane', 'kind': 'actual_axis_aligned_box',
+                                'bounds': [L, y-h/2, B, R, deck, T]})
+if deck < plan['asphalt_y'][1]:
+    plan['occupation_reservations'].append({'owner': 'STREET_ORISON_01/street_lane/air',
+                                            'kind': 'occupied_road_clearance',
+                                            'bounds': [L, deck, B, R, plan['asphalt_y'][1], T]})
+
 for path in street_paths:plan['bindings'][path.relative_to(root).as_posix()]=hashlib.sha256(path.read_bytes().replace(b'\r\n',b'\n')).hexdigest()
 for relative, expected in plan['bindings'].items():
     path = root / relative
