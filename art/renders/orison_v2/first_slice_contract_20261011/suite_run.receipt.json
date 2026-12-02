@@ -2,10 +2,10 @@
  "evidence_kind": "suite_run",
  "execution": {
   "completed": true,
-  "elapsed_s": 542.17,
+  "elapsed_s": 538.08,
   "exit_code": 0,
-  "finished_utc": "2026-12-02T15:30:18Z",
-  "started_utc": "2026-12-02T15:21:16Z",
+  "finished_utc": "2026-12-02T16:41:55Z",
+  "started_utc": "2026-12-02T16:32:56Z",
   "timed_out": false
  },
  "log": {
@@ -58,23 +58,23 @@
   "script_error_lines": [],
   "stale_cache_lines": [],
   "stale_cache_suspect": false,
-  "stderr": "D:/ov_reports/drain_order_time_20261202/combined04/slice.log.stderr",
+  "stderr": "D:/ov_reports/vantry_particle_stack_20261202/renewal04/slice.log.stderr",
   "stderr_sha256": "6aa6446dfc95685c1ca51010565005111f0b5ab8b0e3bf418c86c467235b3750",
-  "stdout": "D:/ov_reports/drain_order_time_20261202/combined04/slice.log",
-  "stdout_sha256": "bfc22dc35c3de34ea4be5ede5212d4c3b76044d339027ac8812e6f082152ca81"
+  "stdout": "D:/ov_reports/vantry_particle_stack_20261202/renewal04/slice.log",
+  "stdout_sha256": "5072368f3297ab53a833c0531381bfbe4ab44342a103ff3287be39bedaab7884"
  },
  "note": "Wrapper receipt: proves the process ran and how it ended. It is not a runtime_contract and grants no ledger proof by itself; a contract-writing test may copy `execution` and `source` verbatim.",
  "runner": "long",
  "scene": "res://tests/orison_v2_first_slice_contract_test.tscn",
  "schema": "orison.run-receipt.v1",
  "schema_version": 1,
- "shot_dir": "D:/ov_reports/drain_order_time_20261202/combined04/slice",
+ "shot_dir": "D:\\ov_reports\\vantry_particle_stack_20261202\\renewal04\\slice",
  "source": {
   "dirty_paths": 0,
   "dirty_sample": [],
-  "repository_head": "fe8af4a502db7662aaccd14d43ef1514fab7533f",
-  "repository_tree": "f307f1faf3e2f20bbd1a98570007b213d887a651",
-  "runtime_inputs_sha256": "3e9508408a8940bc449c2ac9772101bbf6d241fe98ca9cf984b55ff752b64905",
+  "repository_head": "6862dd948b994fff4341c2765286390f46988659",
+  "repository_tree": "3eaea5352e59b4f3805b9f958b405a2e92cb4e8c",
+  "runtime_inputs_sha256": "29d3dba4e8440f74c28346e84b4f9a680bf3c2870c473c2af3d3209198f80594",
   "test_path": null,
   "test_sha256": null
  },
