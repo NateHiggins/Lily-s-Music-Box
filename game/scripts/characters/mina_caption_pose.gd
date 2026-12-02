@@ -1,4 +1,4 @@
-extends RefCounted
+extends SkeletonModifier3D
 ## The caption chair's base pose. The route owns the seat and the root.
 var seat := Vector3.ZERO
 var paper := Vector3.ZERO
@@ -7,6 +7,11 @@ var amount := 0.0
 var working := 0.0
 var trace := 0.0
 var results: Dictionary = {}
+
+func _process_modification() -> void:
+	var body := get_skeleton()
+	if body != null:
+		apply_base(body)
 
 func apply_base(body: Skeleton3D) -> void:
 	if amount <= 0.0:

@@ -71,8 +71,6 @@ var work_hands: RefCounted
 var sewing_seat: RefCounted
 ## Explicit Teresa S04 kneel lease; null for ordinary motion.
 var yard_kneel: RefCounted
-## Mina's supported desk pose, set and released by her own route.
-var caption_seat: RefCounted
 
 
 ## Fit the pipeline to a skeleton. False when no rig profile fits it.
@@ -148,7 +146,6 @@ func step(delta: float) -> void:
 	writers.clear()
 	if sewing_seat!=null:sewing_seat.apply_base(body,delta)
 	if yard_kneel!=null:yard_kneel.apply_base(body,delta)
-	if caption_seat != null: caption_seat.apply_base(body)
 	_clock += delta
 	_breath_extra_time += delta * clampf(breath_arousal, 0.0, 1.0) * 0.40
 	_posture(body)

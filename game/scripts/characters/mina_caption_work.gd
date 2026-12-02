@@ -12,7 +12,7 @@ var chair: Node3D
 var paper: Node3D
 var paper_binding: Node3D
 var seats: Node3D
-var pose: RefCounted
+var pose: CaptionPose
 var phase := ""
 var _approach := Vector3.ZERO
 var _chair_transform := Transform3D.IDENTITY
@@ -125,7 +125,7 @@ func tick(delta: float) -> bool:
 func _begin() -> void:
 	var body: AnimatedResident = route.actor
 	if not _motion_clear(body.global_position, chair.global_position) or body.attention == null \
-			or body.attention.ensemble_target != null or body.attention.pipeline.caption_seat != null \
+			or body.attention.ensemble_target != null \
 			or not seats.reserve(CHAIR, route.resident, body):
 		_retry = 2.0
 		return
@@ -138,7 +138,11 @@ func _begin() -> void:
 	pose.seat = chair.to_global(Vector3(0, 0.468, 0))
 	pose.paper = paper.global_position
 	pose.forward = (pose.paper - pose.seat).slide(Vector3.UP).normalized()
-	body.attention.pipeline.caption_seat = pose
+	var pipeline: SkeletonModifier3D = body.attention.pipeline
+	var skeleton: Skeleton3D = body.cast_body.skeleton
+	var index := pipeline.get_index()
+	skeleton.add_child(pose)
+	skeleton.move_child(pose, index)
 	phase = "turning"
 
 func _motion_clear(from: Vector3, to: Vector3) -> bool:
@@ -172,10 +176,11 @@ func close(allow_interaction := true) -> void:
 		body.face_interacting_player = _old_face_turn
 		if allow_interaction:
 			body.global_rotation.y = _stand_yaw
-		if is_instance_valid(body.attention) and body.attention.pipeline.caption_seat == pose:
-			body.attention.pipeline.caption_seat = null
 		if is_instance_valid(seats):
 			seats.release(CHAIR, route.resident, body)
+	if is_instance_valid(pose):
+		pose.active = false
+		pose.queue_free()
 	phase = ""
 	pose = null
 	_interaction = null
