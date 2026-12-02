@@ -57,6 +57,7 @@ var _margin_encounter: Dictionary = {}
 var _margin_offer := ""
 var _margin_reverse := ""
 var _margin_turned := false
+var _margin_until := 0.0
 var _talk_phase := ""
 var _baseline_body_id := 0
 var _guest_waits: Dictionary = {}
@@ -669,6 +670,11 @@ func _begin_margin(sequence: Array) -> void:
 	var reader := peter.actor as AnimatedResident
 	if writer == null or reader == null or writer.cast_body == null or reader.cast_body == null:
 		return
+	var writer_block: Dictionary = world.resident_whereabouts("evelyn_marsh")
+	var reader_block: Dictionary = world.resident_whereabouts("peter_wren")
+	var end := minf(float(writer_block.get("end_min", 0)), float(reader_block.get("end_min", 0)))
+	if end <= conversations.minute_now():
+		return
 	var scene := MarginStationery.new()
 	scene.name = "MailMarginScene"
 	add_child(scene)
@@ -677,6 +683,7 @@ func _begin_margin(sequence: Array) -> void:
 		return
 	_margin = scene
 	_margin_encounter = _talk_encounter
+	_margin_until = end
 	_margin_turned = false
 	for index in sequence.size():
 		match sequence[index].get("beat", ""):
@@ -693,6 +700,7 @@ func _clear_margin() -> void:
 	_margin_encounter = {}
 	_margin_offer = ""
 	_margin_reverse = ""
+	_margin_until = 0.0
 
 
 func _process(delta: float) -> void:
@@ -717,7 +725,7 @@ func _process(delta: float) -> void:
 			_price_coffee.advance(delta, _talk_phase == "ordinary:OY07" \
 					and conversations.dialogue.current_node_id == _price_coffee_cue)
 	if is_instance_valid(_margin):
-		if not _margin.owns_hands():
+		if not _margin.owns_hands() or conversations.minute_now() >= _margin_until:
 			_clear_margin()
 		else:
 			var node := conversations.dialogue.current_node_id if _talk_phase == "ordinary:OY01" else ""
