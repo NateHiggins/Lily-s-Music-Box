@@ -57,7 +57,7 @@ func wants_desk() -> bool:
 		return false
 	if chair is RigidBody3D and not (chair as RigidBody3D).sleeping and not (chair as RigidBody3D).freeze:
 		return false
-	var rest := world.adapter.root.to_global(Vector3(-13.7, 3.2, 7.50))
+	var rest: Vector3 = world.adapter.root.to_global(Vector3(-13.7, 3.2, 7.50))
 	var sheet := chair.to_local(paper.global_position)
 	return chair.global_position.distance_to(rest) < 0.05 and chair.global_basis.y.normalized().dot(Vector3.UP) > 0.995 \
 		and is_equal_approx(chair.global_basis.determinant(), 1.0) \
@@ -83,7 +83,7 @@ func tick(delta: float) -> bool:
 	if route._sample <= 0.0:
 		route._sample = 0.5
 		route._select_destination()
-	var wanted := _interaction == null and not route._talking() and wants_desk() \
+	var wanted: bool = _interaction == null and not route._talking() and wants_desk() \
 		and chair.global_transform.is_equal_approx(_chair_transform)
 	if not wanted and phase != "rising":
 		phase = "rising"
