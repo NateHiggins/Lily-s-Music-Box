@@ -11,6 +11,12 @@ const Economy := preload("res://scripts/game/caretaker_economy.gd")
 const ErrorCapture := preload("res://tests/guide_bell_error_capture.gd")
 
 # Exercise the installed interaction methods without loading another cast mesh.
+class RecordingPerformances extends "res://scripts/characters/loop_performances.gd":
+	var stance_requests: Array[String] = []
+	func _open_standing_reply(resident: String) -> void:
+		stance_requests.append(resident)
+		super(resident)
+
 class BodyTarget extends AnimatedResident:
 	func _ready() -> void:
 		set_process(false)
@@ -220,7 +226,7 @@ func _run() -> void:
 		route.actor.add_child(attention)
 		route.arrive("unit:main")
 		world.resident_routes[resident] = route
-	performance = Performances.new()
+	performance = RecordingPerformances.new()
 	world.add_child(performance)
 	world.performer = performance
 	check(performance.setup(world, loop, conversations), "all authored profiles and phases validate")
@@ -1100,7 +1106,18 @@ func _ordinary_exchanges() -> void:
 		check(performance.ordinary.eligible(item, ""), str(item.id) + " both real endpoints admit the encounter")
 		var before: Dictionary = RealityState.data.duplicate(true)
 		var first := str(item.actors[0])
+		if item.id == "OY04":
+			performance.stance_requests.clear()
+			check(performance.try_conversation("cal_dwyer", player), "approaching Cal opens the listening exchange")
+			check(conversations._active_resident == "juno_kells" and performance.stance_requests == ["juno_kells"],
+					"Juno opens her stance on her first line when the caller addressed Cal")
+			conversations.cancel_performance()
+			_ordinary_clock()
+			_arrange_encounter(item)
+		performance.stance_requests.clear()
 		check(performance.try_conversation(first, player), str(item.id) + " starts through resident interaction")
+		if item.id == "OY04":
+			check(performance.stance_requests.is_empty(), "addressing Juno leaves her original interaction turn in charge")
 		ordinary_encounters += 1
 		for i in item.lines.size():
 			var line: Dictionary = item.lines[i]
