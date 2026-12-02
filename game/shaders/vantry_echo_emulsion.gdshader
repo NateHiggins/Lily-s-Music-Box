@@ -87,12 +87,6 @@ void fragment() {
 	vec2 interior = smoothstep(margin, margin + vec2(0.009), edge);
 	float gate = interior.x * interior.y;
 	vec2 sensor_uv = clamp((UV - margin) / (1.0 - 2.0 * margin), vec2(0.0), vec2(1.0));
-	vec2 panel_uv = sensor_uv;
-	if (mode == 1) {
-		// Fit the full beam image above the graph. Leave its aiming point
-		// on the visible reticle by mapping each half independently.
-		sensor_uv.y = panel_uv.y < 0.5 ? panel_uv.y : min(1.0, 0.5 + (panel_uv.y - 0.5) / 0.39);
-	}
 	vec4 echo = texture(echo_map, sensor_uv);
 	float t = quiet ? 0.0 : TIME;
 	float tick = t * 13.0;
@@ -110,7 +104,7 @@ void fragment() {
 	float signal = 0.0;
 	if (mode == 0) {
 		// Alpha shows only the strength of the first reflection.
-		signal = 0.39 * sqrt(echo.r) + noise_gain * (tracks * (0.07 + 0.31 * echo.r) + grain * 0.042);
+		signal = 0.19 * pow(echo.r, 1.15) + noise_gain * (tracks * (0.06 + 0.24 * echo.r) + grain * 0.042);
 	} else {
 		vec2 flow = sensor_uv * vec2(0.59, 0.67);
 		flow.x += 0.032 * sin(flow.y * 10.0 + echo.b * 4.0) + 0.04 * echo.b;
@@ -127,7 +121,7 @@ void fragment() {
 			float front_band = floor(front_range);
 			float contour = max(step(0.5, abs(floor(right.b * 5.0) - front_band)) * step(0.07, right.r),
 				step(0.5, abs(floor(below.b * 5.0) - front_band)) * step(0.07, below.r));
-			float front = sqrt(echo.r) * (mix(0.21, 0.065, echo.b) + 0.20 * contour);
+			float front = sqrt(echo.r) * (mix(0.155, 0.048, echo.b) + 0.18 * contour);
 			// Read depth from the nearest actual beam, rather than warping
 			// the hatch phase across interpolated depths at a silhouette.
 			ivec2 cell = clamp(ivec2(sensor_uv * vec2(grid)), ivec2(0), grid - ivec2(1));
@@ -148,13 +142,14 @@ void fragment() {
 			float rear = rear_presence * (0.070 + 0.28 * hatch + 0.44 * max(rear_edge, rear_contour));
 			signal = front + rear + noise_gain * (0.045 * tracks + 0.07 * beta + 0.10 * underprint + grain * 0.018);
 			vec4 aim = texelFetch(echo_map, grid / 2, 0);
-			float cut_line = 1.0 - smoothstep(0.002, 0.005, abs(panel_uv.y - 0.5));
+			float sampled_row = (float(grid.y / 2) + 0.5) / float(grid.y);
+			float cut_line = 1.0 - smoothstep(0.002, 0.005, abs(sensor_uv.y - sampled_row));
 			signal += 0.085 * cut_line;
 			// Match the same horizontal columns in the image above. Never
 			// interpolate between occupied and empty beams to invent a trace.
 			vec4 section_beam = texelFetch(echo_map, ivec2(cell.x, grid.y / 2), 0);
-			signal = mix(signal, beta_section(panel_uv, section_beam), smoothstep(0.696, 0.702, panel_uv.y));
-			signal = mix(signal, beta_range_scale(panel_uv, aim), smoothstep(0.856, 0.872, panel_uv.x));
+			signal = mix(signal, beta_section(sensor_uv, section_beam), smoothstep(0.696, 0.702, sensor_uv.y));
+			signal = mix(signal, beta_range_scale(sensor_uv, aim), smoothstep(0.856, 0.872, sensor_uv.x));
 		} else {
 			float age = fract(t * 0.55 - sensor_uv.y);
 			float trace = exp(-age * 95.0);
