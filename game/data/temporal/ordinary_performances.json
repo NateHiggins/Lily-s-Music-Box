@@ -43,7 +43,10 @@
       "lines": [
         {"speaker": "lena_ortiz", "text": "Hold still. It's temporary."},
         {"speaker": "omar_bell", "text": "How temporary?", "listener_mark": "RightHand"},
-        {"speaker": "lena_ortiz", "text": "Till it earns one of those tags."},
+        {"speaker": "lena_ortiz", "text": "Till it earns one of those tags.",
+          "aside": {"label": "Can I help?", "lines": [
+            {"speaker": "lena_ortiz", "text": "He has it."}
+          ]}},
         {"speaker": "omar_bell", "text": "Mine usually outlive the tags."}
       ]
     },

@@ -11,6 +11,12 @@ const Economy := preload("res://scripts/game/caretaker_economy.gd")
 const ErrorCapture := preload("res://tests/guide_bell_error_capture.gd")
 
 # Exercise the installed interaction methods without loading another cast mesh.
+class RecordingPerformances extends "res://scripts/characters/loop_performances.gd":
+	var stance_requests: Array[String] = []
+	func _open_standing_reply(resident: String) -> void:
+		stance_requests.append(resident)
+		super(resident)
+
 class BodyTarget extends AnimatedResident:
 	func _ready() -> void:
 		set_process(false)
@@ -220,7 +226,7 @@ func _run() -> void:
 		route.actor.add_child(attention)
 		route.arrive("unit:main")
 		world.resident_routes[resident] = route
-	performance = Performances.new()
+	performance = RecordingPerformances.new()
 	world.add_child(performance)
 	world.performer = performance
 	check(performance.setup(world, loop, conversations), "all authored profiles and phases validate")
@@ -1100,7 +1106,20 @@ func _ordinary_exchanges() -> void:
 		check(performance.ordinary.eligible(item, ""), str(item.id) + " both real endpoints admit the encounter")
 		var before: Dictionary = RealityState.data.duplicate(true)
 		var first := str(item.actors[0])
+		if item.id == "OY04":
+			performance.stance_requests.clear()
+			check(performance.try_conversation("cal_dwyer", player), "approaching Cal opens the listening exchange")
+			check(conversations._active_resident == "juno_kells" and performance.stance_requests == ["juno_kells"],
+					"Juno opens her stance on her first line when the caller addressed Cal")
+			conversations.cancel_performance()
+			check(RealityState.data == before, "addressing Cal leaves campaign state intact")
+			_ordinary_clock()
+			_arrange_encounter(item)
+			before = RealityState.data.duplicate(true)
+		performance.stance_requests.clear()
 		check(performance.try_conversation(first, player), str(item.id) + " starts through resident interaction")
+		if item.id == "OY04":
+			check(performance.stance_requests.is_empty(), "addressing Juno leaves her original interaction turn in charge")
 		ordinary_encounters += 1
 		for i in item.lines.size():
 			var line: Dictionary = item.lines[i]
@@ -1130,6 +1149,25 @@ func _ordinary_exchanges() -> void:
 			check(world.resident_routes[identity].actor.get_node("Attention").ensemble_target == null, str(item.id) + " ending releases listener attention")
 		check(RealityState.data == before, str(item.id) + " dialogue has no gameplay/save consequences")
 		check(performance.ordinary.for_resident(first, "", performance._heard).is_empty(), str(item.id) + " cannot repeat in the same day")
+		if item.id == "OY03":
+			check(item.lines.size() == 4 and item.lines[3].text == "Mine usually outlive the tags.",
+					"laundry listening preserves Omar's original closing turn")
+			check(item.lines[2].aside.label == "Can I help?" and item.get("_sequence", []).size() == 5
+					and item._sequence[4].speaker == "lena_ortiz" and item._sequence[4].text == "He has it.",
+					"laundry help appends Lena's authored answer without shifting original recording nodes")
+			_ordinary_clock()
+			_arrange_encounter(item)
+			var before_leave: Dictionary = RealityState.data.duplicate(true)
+			check(performance.try_conversation(first, player), "laundry opens for help-offer departure")
+			panel.choose(0)
+			panel.choose(0)
+			check(panel.offered_labels().find("Can I help?") == 1, "laundry help remains optional beside Listen")
+			panel.choose(panel.offered_labels().find("I'll let you get on."))
+			check(not panel.attention_active() and not conversations.performance_active()
+					and RealityState.data == before_leave, "leaving the laundry offer grants nothing and releases speech")
+			for identity: String in item.actors:
+				check(world.resident_routes[identity].actor.get_node("Attention").ensemble_target == null,
+						"leaving laundry help releases " + identity + " listening")
 		for i in item.lines.size():
 			if not item.lines[i].has("aside"):
 				continue

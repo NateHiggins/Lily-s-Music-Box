@@ -460,8 +460,12 @@ func _update_prompt() -> void:
 		if call_locked or mouse_released or (not inspecting() and not touch_input and not pointer_captured()): feedback.state="hidden"
 		# The mark sits on the held part, and the arrow it draws is the hand's own projection.
 		var guide: Dictionary=feedback.get("guide",{}) if feedback.state!="hidden" else {}
-		var mark: Vector2=close_look_cursor() if inspecting() else get_viewport().get_visible_rect().size*.5
-		if _grab.active() and not inspecting() and guide.get("archetype","")!="take" and guide.has("anchor") and get_viewport().get_visible_rect().grow(-48.).has_point(guide.anchor): mark=guide.anchor
+		var view_rect := get_viewport().get_visible_rect()
+		var mark: Vector2 = close_look_cursor() if inspecting() else view_rect.size * .5
+		if _grab.active() and not inspecting() and guide.get("archetype", "") != "take" and guide.has("anchor"):
+			var safe_area := view_rect.grow(-48.0)
+			if safe_area.has_area() and safe_area.has_point(guide.anchor):
+				mark = guide.anchor
 		_target_dot.present(feedback.state,feedback.inspectable,mark,feedback.get("transform_axis",-1),feedback.get("transform_rotating",false),guide)
 		_part_outline.present(guide.get("part"),guide.get("tint",Color(0,0,0,0)))
 		if _grab.active() or available or aimed.get("blocked",false): return
