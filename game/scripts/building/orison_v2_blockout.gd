@@ -270,7 +270,7 @@ func _validate_single_owner_openings() -> void:
 	var contracts := {}
 	for space: Dictionary in layout.get("spaces", []):
 		spaces[str(space.get("id", ""))] = space
-	for opening: Dictionary in layout.get("openings", []):
+	for opening: Dictionary in layout.get("doors", []) + layout.get("openings", []):
 		if not opening.has("shared_wall_owner"):
 			continue
 		var ident := str(opening.get("id", "?"))
@@ -350,7 +350,7 @@ func _validate_single_owner_partition_apertures(contracts: Dictionary,
 		if boundary.is_empty():
 			continue
 		for door: Dictionary in layout.get("doors", []):
-			if _record_cuts_contract_partition(door, endpoint_ids, boundary):
+			if not door.has("shared_wall_owner") and _record_cuts_contract_partition(door, endpoint_ids, boundary):
 				failures.append("%s conflicts with %s single-owner partition" % [
 						str(door.get("id", "?")), str(contract.ident)])
 		for opening: Dictionary in layout.get("openings", []):
@@ -607,32 +607,25 @@ func _wall_with_openings(parent: Node3D, space_id: String, label: String,
 		axis: String, fixed: float, start: float, finish: float, y: float,
 		height: float, thickness: float, cls: String) -> void:
 	var openings: Array[Dictionary] = []
-	for door: Dictionary in layout.doors:
-		if not space_id in door.connects:
-			continue
-		var on_wall := (is_equal_approx(float(door.center[1]), fixed) if axis == "x"
-				else is_equal_approx(float(door.center[0]), fixed))
-		if on_wall:
-			openings.append({"center": float(door.center[0] if axis == "x" else door.center[1]),
-					"width": float(door.width), "height": float(door.height), "sill": 0.0})
 	var omitted_shared_walls := {}
-	for opening: Dictionary in layout.get("openings", []):
-		if not space_id in opening.connects or str(opening.axis) != axis:
-			continue
-		if opening.has("shared_wall_owner") \
-				and str(opening.shared_wall_owner) != space_id:
-			var omission := _shared_wall_omission(opening, space_id, axis, fixed)
-			if not omission.is_empty():
-				var omission_key := "%s:%.4f:%.4f" % [axis,
-						float(omission.center), float(omission.width)]
-				if not omitted_shared_walls.has(omission_key):
-					openings.append(omission)
-					omitted_shared_walls[omission_key] = true
-			continue
-		var fixed_value := float(opening.center[1] if axis == "x" else opening.center[0])
-		if is_equal_approx(fixed_value, fixed):
-			openings.append({"center": float(opening.center[0] if axis == "x" else opening.center[1]),
-					"width": float(opening.width), "height": float(opening.height), "sill": float(opening.get("sill", 0.0))})
+	# Both a door and an unframed opening can designate which adjoining room
+	# builds the partition. The other room retains its non-overlapping ends.
+	for records: Array in [layout.doors, layout.get("openings", [])]:
+		for opening: Dictionary in records:
+			if not space_id in opening.connects or (opening.has("axis") and str(opening.axis) != axis):
+				continue
+			if opening.has("shared_wall_owner") and str(opening.shared_wall_owner) != space_id:
+				var omission := _shared_wall_omission(opening, space_id, axis, fixed)
+				if not omission.is_empty():
+					var omission_key := "%s:%.4f:%.4f" % [axis, float(omission.center), float(omission.width)]
+					if not omitted_shared_walls.has(omission_key):
+						openings.append(omission)
+						omitted_shared_walls[omission_key] = true
+				continue
+			var fixed_value := float(opening.center[1] if axis == "x" else opening.center[0])
+			if is_equal_approx(fixed_value, fixed):
+				openings.append({"center": float(opening.center[0] if axis == "x" else opening.center[1]),
+						"width": float(opening.width), "height": float(opening.height), "sill": float(opening.get("sill", 0.0))})
 	for window: Dictionary in layout.get("windows", []):
 		if str(window.space) != space_id or str(window.axis) != axis:
 			continue

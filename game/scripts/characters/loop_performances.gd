@@ -447,6 +447,11 @@ func _begin_line(resident: String, line: Dictionary, player: Node) -> bool:
 	_talk_encounter = line.get("encounter", {})
 	_heard[_talk_phase] = true # Presentation only; never a knowledge/visit grant.
 	_update_listener()
+	# The opening signal ran synchronously, before the accepted cast was bound.
+	# Only the clicked body already has a turn toward the player.
+	var opening_speaker := conversations._active_resident
+	if opening_speaker != resident and _talk_encounter.get("open_stance", false) and is_instance_valid(_listener_attention):
+		_open_standing_reply(opening_speaker)
 	return true
 
 
@@ -463,7 +468,7 @@ func _open_standing_reply(resident: String) -> void:
 	var body := world.resident_routes[resident].actor as AnimatedResident
 	var caller := world.get("player") as Node3D
 	var partner := _listener_attention.get_parent() as Node3D
-	if body == null or caller == null or partner == null or not body.is_visible_in_tree():
+	if body == null or not body.face_interacting_player or caller == null or partner == null or not body.is_visible_in_tree():
 		return
 	var toward_caller := caller.global_position - body.global_position
 	var toward_partner := partner.global_position - body.global_position
