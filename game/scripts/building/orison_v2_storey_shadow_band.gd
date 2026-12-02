@@ -246,3 +246,40 @@ func cut_count() -> int:
 
 func candidate_count() -> int:
 	return _candidates.size()
+
+
+## Whether a box inside the building's footprint lies wholly beyond the
+## player's present band: above its ceiling or below its floor, by a further
+## storey where it comes within STAIR_REACH_M of an open stair or core, the
+## same rule the shadow cut uses. False with no band (the player outside the
+## building or on the roof) and for anything outside the footprint, which can
+## be seen through a window. For owners holding work nobody on the player's
+## storey can see (orison_v2_storey_presentation_gate.gd).
+func excludes(box: AABB) -> bool:
+	if not (_band.x < _band.y) or not is_instance_valid(blockout):
+		return false
+	var low := blockout.to_local(box.position)
+	var high := blockout.to_local(box.end)
+	var reach_rect := Rect2(Vector2(minf(low.x, high.x), minf(low.z, high.z)), Vector2(absf(high.x - low.x), absf(high.z - low.z)))
+	var centre := reach_rect.get_center()
+	if not footprint.has_point(centre):
+		return false
+	var reach := 0.0
+	for core in open_cores:
+		if core.intersects(reach_rect, true):
+			reach = floor_to_floor
+			break
+	return box.position.y > _band.y + reach or box.end.y < _band.x - reach
+
+
+## Whether the player stands on a storey of the building (the band is set).
+func on_storey() -> bool:
+	return _band.x < _band.y
+
+
+## Whether a box's centre lies inside the building's footprint.
+func in_footprint(box: AABB) -> bool:
+	if not is_instance_valid(blockout):
+		return false
+	var local := blockout.to_local(box.get_center())
+	return footprint.has_point(Vector2(local.x, local.z))

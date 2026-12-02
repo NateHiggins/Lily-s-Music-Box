@@ -47,6 +47,13 @@ var _clip_player: AnimationPlayer
 ## (art/tools/build_seated_drape.py). While the wearer sits it is shown in place of the standing skirt.
 var _drapes: Dictionary = {}
 var _draped := false
+## Held off-storey (scripts/building/orison_v2_storey_presentation_gate.gd): while
+## the body lies wholly beyond the player's storey its face, attention, skirt
+## and hair stop and its pose is not written. The pose clock keeps running and
+## the face takes the held time in one step on release, so nothing restarts.
+## A speaking or conversing body is never held, and a new line releases it.
+var storey_held := false
+var _held_face_time := 0.0
 const DRAPE_ON := 0.7
 const DRAPE_OFF := 0.4
 
@@ -90,6 +97,7 @@ func _ready() -> void:
 	visible = false
 	process_priority = -100
 	set_process(false)
+	add_to_group(&"cast_presentation")
 	if not _configured or not errors.is_empty() or person_id.is_empty():
 		_fail("missing valid pre-tree configuration")
 		return
@@ -453,12 +461,40 @@ func set_active(enabled: bool) -> void:
 	if _clip_player != null and is_instance_valid(_clip_player):
 		_clip_player.active = enabled
 	set_process(enabled)
+	if enabled and storey_held:
+		_apply_storey_hold()
+	elif not enabled:
+		_held_face_time = 0.0
+
+
+func set_storey_held(held: bool) -> void:
+	if held and (face == null or attention == null or face.is_speaking() or attention.conversing):
+		held = false
+	if held == storey_held:
+		return
+	storey_held = held
+	if ready_ok and _active:
+		_apply_storey_hold()
+
+
+func _apply_storey_hold() -> void:
+	var run := not storey_held
+	if run and _held_face_time > 0.0:
+		face.step(_held_face_time)
+	_held_face_time = 0.0
+	face.set_process(run)
+	attention.set_process(run)
+	_skirt.active = run
+	hair.set_presentation_active(run)
 
 
 func _process(delta: float) -> void:
 	if not ready_ok or not _active:
 		return
 	_clock += delta
+	if storey_held:
+		_held_face_time += delta
+		return
 	# Exact imported signature: (skeleton, name, mirror, time, life).
 	# life=0 prevents a second breathing/sway owner beneath PosePipeline.
 	if not clip_driven:
@@ -512,11 +548,13 @@ func _look_with_eyes() -> void:
 
 
 func speak_cues(cues: Array) -> void:
+	set_storey_held(false)
 	if ready_ok and _active:
 		face.speak(cues)
 
 
 func speak_untimed(seconds: float) -> void:
+	set_storey_held(false)
 	if ready_ok and _active:
 		face.speak_untimed(seconds)
 
