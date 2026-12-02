@@ -166,6 +166,7 @@ static func _clean_out(world: Node3D, switch: Node3D) -> Node3D:
 	prop.global_transform = Transform3D(Basis(Vector3.UP, PI), switch.global_position + Vector3(-0.3, -0.8, 0.0))
 	prop.reach = 0.09
 	prop.from_date = "1929-08-07"
+	prop.from_minute = 9 * 60 + 10 # The morning work order (drain / after_0910).
 	prop.flag = "m_glove_scrap"
 	prop.goods = {"id": "glove_scrap", "name": "Glove scrap, wet", "form": "card"}
 	prop.note = {"title": "YARD DRAIN, CLEAN-OUT", "body": "TRAP CLEARED. SCRAP OF WHITE KID, A PEARL BUTTON ON A SHANK. WET. KEPT. LOOK ON THE ASH CAN.",
