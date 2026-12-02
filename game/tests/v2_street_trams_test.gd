@@ -135,6 +135,7 @@ func _run() -> void:
 
 	# The front truck is already on a different bearing when the body straddles a
 	# join. On an entry curve the car's tangent would also put the trucks off-track.
+	traffic.tracing = true
 	var crown_faces := rails.mesh.get_faces()
 	for west: bool in [false, true]:
 		var witness := traffic.rail_journey(line.kind_index, west)
@@ -145,16 +146,19 @@ func _run() -> void:
 			witness.run = 0.0
 			witness.arc = PI / 4.0
 			var pose := traffic._world_pose(witness)
+			traffic.trace.clear()
 			var counts := {"tram_car": 0, "tram_wheel": 0}
 			traffic._write_vehicle(kind, witness, counts, 0.0, pose[0], pose[1], pose[2])
-			var batch: MultiMesh = traffic._batches["tram_wheel"].multimesh
+			var transforms: Array = traffic.trace.tram_wheel
 			var largest := 0.0
 			for i in counts.tram_wheel:
-				var xf := batch.get_instance_transform(i)
+				var xf: Transform3D = transforms[i]
 				var tread := xf * Vector3(0, -0.5, 0)
 				largest = maxf(largest, absf(tread.y - _loaded_crown(crown_faces, tread.x, tread.z)))
 			check(counts.tram_wheel == 8 and largest <= 0.003,
 					"all eight wheels meet loaded crowns, %s westbound=%s; error %.6f m" % [phase, west, largest])
+
+	traffic.tracing = false
 
 	# A car follows its rails the whole way, round both corners, and leaves.
 	for track in 2:
