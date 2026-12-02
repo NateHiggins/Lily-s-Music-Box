@@ -221,6 +221,8 @@ RUNTIME_CREATED_IDS = {
     "F04_B_DOOR_ANOMALY",
     # Registered live by OrisonV2RuntimeRoot on the house telephone line.
     "F02_A_TELEPHONE",
+    # Passive stock registered by the 4C landing shelf mount.
+    "F04_PRICE_LANDING_SHELF",
 }
 
 AUTHORITY_CLASSES = {

@@ -14,12 +14,42 @@
   "socket": 222,
   "vent": 23,
   "bookshelf": 8,
-  "runtime_created": 27,
+  "runtime_created": 28,
   "vantry": 119,
   "stairs": 1,
   "physical_stock": 6
  },
  "records": [
+  {
+   "key": "8cd37022c32d334e",
+   "kind": "runtime_id",
+   "token": "F04_PRICE_LANDING_SHELF",
+   "file": "game/scripts/building/orison_v2_price_landing_shelf.gd",
+   "tier": "production",
+   "subsystem": "building",
+   "symbols": [
+    "<module>"
+   ],
+   "lines": [
+    3
+   ],
+   "count": 1,
+   "context": [
+    "const ID := \"F04_PRICE_LANDING_SHELF\""
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "GENERATED_IDENTITY"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "MUST_PRESERVE_ID",
+   "confidence": "HIGH",
+   "rationale": "Stable identifier created at runtime by production code (station/register/service anchor); not in the layout JSON but a contract for props, saves and tests.",
+   "resolved_target": "runtime_created",
+   "target_exists": true
+  },
   {
    "key": "ab764810067ecd1c",
    "kind": "id_reference",

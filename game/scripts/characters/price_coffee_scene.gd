@@ -3,7 +3,7 @@ extends Node3D
 const Grip := preload("res://scripts/characters/price_prop_grip.gd")
 const PAPER := "res://assets/props/price_folded_draft.glb"
 const MUG := "6B_k_kmug__porcelain"
-const LANDING := Vector3(-.066, 0, -.012)
+const LANDING := Vector3(-.096, 0, -.037)
 const PLACE_SECONDS := .82
 const RELEASE_SECONDS := .28
 
@@ -157,10 +157,12 @@ func advance(delta: float, cue: bool) -> void:
 	if _placing:
 		_elapsed += delta
 		var progress := clampf(_elapsed / PLACE_SECONDS, 0.0, 1.0)
+		var previous_pose := _guest_cup.global_transform
 		_guest_cup.global_transform = _from.interpolate_with(landing, smoothstep(0.0, 1.0, progress))
-		_guest_cup.global_position += Vector3.UP * sin(progress * PI) * .043
-		if progress >= 1.0:
-			# Release only after a real bearing surface and a reachable final pose.
+		_guest_cup.global_position += Vector3.UP * sin(progress * PI) * .066
+		if progress >= 1.0 and previous_pose.origin.distance_squared_to(landing.origin) < .00000025:
+			# Give the existing post-gaze writer a frame at the bearing plane
+			# before deciding whether the fitted fingers can release.
 			supported = _landing_clear() and _guest_grip.arms[0].reachable
 			_withdrawing = not supported
 			_from = _guest_cup.global_transform
