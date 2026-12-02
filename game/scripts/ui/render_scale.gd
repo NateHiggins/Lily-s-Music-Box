@@ -11,11 +11,9 @@ extends RefCounted
 static func of(viewport: Viewport) -> float:
 	if viewport == null:
 		return 1.0
-	var logical := viewport.get_visible_rect().size
-	var texture := viewport.get_texture()
-	if texture == null or logical.y <= 0.0:
-		return 1.0
-	return maxf(0.01, float(texture.get_height()) / logical.y)
+	# The canvas-to-window transform: the stretch's own scale (1.0 for a
+	# SubViewport or with no stretch).
+	return maxf(0.01, absf(viewport.get_final_transform().get_scale().y))
 
 
 ## `size` in logical pixels, as whole rendered pixels (never below 2x2).
