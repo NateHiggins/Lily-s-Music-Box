@@ -151937,15 +151937,15 @@
       "id": "Court_asphalt_N6_N7",
       "material": "asphalt",
       "bounds": [
-        -24,
+        -24.0,
         -0.30000001192092896,
-        -28,
-        -20,
-        -0.019999999552965164,
-        -24
+        -28.0,
+        -20.799999237060547,
+        -0.019999995827674866,
+        -24.0
       ],
       "source_quads": 9,
-      "native_faces": 18,
+      "native_faces": 16,
       "internal_caps": false
     },
     {
@@ -151969,13 +151969,13 @@
       "bounds": [
         -20.799999237060547,
         -0.10000000149011612,
-        -24,
-        -20,
+        -24.0,
+        -20.799999237060547,
         -0.019999999552965164,
-        -20
+        -20.0
       ],
       "source_quads": 2,
-      "native_faces": 4,
+      "native_faces": 2,
       "internal_caps": false
     },
     {
@@ -151984,13 +151984,13 @@
       "bounds": [
         -20.799999237060547,
         -0.10000000149011612,
-        -20,
-        -20,
+        -20.0,
+        -20.799999237060547,
         -0.019999999552965164,
         -16.604999542236328
       ],
       "source_quads": 4,
-      "native_faces": 8,
+      "native_faces": 2,
       "internal_caps": false
     },
     {
@@ -152546,51 +152546,6 @@
       ],
       "source_quads": 4,
       "native_faces": 8,
-      "internal_caps": false
-    },
-    {
-      "id": "Court_asphalt_N5_N7",
-      "material": "asphalt",
-      "bounds": [
-        -20,
-        -0.019999999552965164,
-        -25.749000549316406,
-        -16,
-        -0.019999999552965164,
-        -24
-      ],
-      "source_quads": 1,
-      "native_faces": 2,
-      "internal_caps": false
-    },
-    {
-      "id": "Court_asphalt_N5_N6",
-      "material": "asphalt",
-      "bounds": [
-        -20,
-        -0.019999999552965164,
-        -24,
-        -16,
-        -0.019999999552965164,
-        -20
-      ],
-      "source_quads": 1,
-      "native_faces": 2,
-      "internal_caps": false
-    },
-    {
-      "id": "Court_asphalt_N5_N5",
-      "material": "asphalt",
-      "bounds": [
-        -20,
-        -0.019999999552965164,
-        -20,
-        -16,
-        -0.019999999552965164,
-        -16.604999542236328
-      ],
-      "source_quads": 3,
-      "native_faces": 6,
       "internal_caps": false
     },
     {
@@ -153221,51 +153176,6 @@
       ],
       "source_quads": 4,
       "native_faces": 8,
-      "internal_caps": false
-    },
-    {
-      "id": "Court_asphalt_N4_N7",
-      "material": "asphalt",
-      "bounds": [
-        -16,
-        -0.019999999552965164,
-        -25.749000549316406,
-        -12,
-        -0.019999999552965164,
-        -24
-      ],
-      "source_quads": 1,
-      "native_faces": 2,
-      "internal_caps": false
-    },
-    {
-      "id": "Court_asphalt_N4_N6",
-      "material": "asphalt",
-      "bounds": [
-        -16,
-        -0.019999999552965164,
-        -24,
-        -12,
-        -0.019999999552965164,
-        -20
-      ],
-      "source_quads": 1,
-      "native_faces": 2,
-      "internal_caps": false
-    },
-    {
-      "id": "Court_asphalt_N4_N5",
-      "material": "asphalt",
-      "bounds": [
-        -16,
-        -0.019999999552965164,
-        -20,
-        -12,
-        -0.019999999552965164,
-        -16.604999542236328
-      ],
-      "source_quads": 3,
-      "native_faces": 6,
       "internal_caps": false
     },
     {
@@ -153914,51 +153824,6 @@
       "internal_caps": false
     },
     {
-      "id": "Court_asphalt_N3_N7",
-      "material": "asphalt",
-      "bounds": [
-        -12,
-        -0.019999999552965164,
-        -25.749000549316406,
-        -8,
-        -0.019999999552965164,
-        -24
-      ],
-      "source_quads": 1,
-      "native_faces": 2,
-      "internal_caps": false
-    },
-    {
-      "id": "Court_asphalt_N3_N6",
-      "material": "asphalt",
-      "bounds": [
-        -12,
-        -0.019999999552965164,
-        -24,
-        -8,
-        -0.019999999552965164,
-        -20
-      ],
-      "source_quads": 1,
-      "native_faces": 2,
-      "internal_caps": false
-    },
-    {
-      "id": "Court_asphalt_N3_N5",
-      "material": "asphalt",
-      "bounds": [
-        -12,
-        -0.019999999552965164,
-        -20,
-        -8,
-        -0.019999999552965164,
-        -16.604999542236328
-      ],
-      "source_quads": 3,
-      "native_faces": 6,
-      "internal_caps": false
-    },
-    {
       "id": "Court_soil_N3_N4",
       "material": "soil",
       "bounds": [
@@ -154472,45 +154337,15 @@
       "id": "Court_asphalt_N2_N7",
       "material": "asphalt",
       "bounds": [
-        -8,
+        -4.09499979019165,
         -0.019999999552965164,
-        -28,
-        -4,
+        -28.0,
+        -4.0,
         -0.019999999552965164,
-        -24
+        -27.125
       ],
       "source_quads": 2,
-      "native_faces": 4,
-      "internal_caps": false
-    },
-    {
-      "id": "Court_asphalt_N2_N6",
-      "material": "asphalt",
-      "bounds": [
-        -8,
-        -0.019999999552965164,
-        -24,
-        -4,
-        -0.019999999552965164,
-        -20
-      ],
-      "source_quads": 1,
       "native_faces": 2,
-      "internal_caps": false
-    },
-    {
-      "id": "Court_asphalt_N2_N5",
-      "material": "asphalt",
-      "bounds": [
-        -8,
-        -0.019999999552965164,
-        -20,
-        -4,
-        -0.019999999552965164,
-        -16.604999542236328
-      ],
-      "source_quads": 3,
-      "native_faces": 6,
       "internal_caps": false
     },
     {
@@ -154982,45 +154817,15 @@
       "id": "Court_asphalt_N1_N7",
       "material": "asphalt",
       "bounds": [
-        -4,
+        -4.0,
         -0.019999999552965164,
-        -28,
-        0,
+        -28.0,
+        0.0,
         -0.019999999552965164,
-        -24
+        -27.125
       ],
       "source_quads": 2,
-      "native_faces": 4,
-      "internal_caps": false
-    },
-    {
-      "id": "Court_asphalt_N1_N6",
-      "material": "asphalt",
-      "bounds": [
-        -4,
-        -0.019999999552965164,
-        -24,
-        0,
-        -0.019999999552965164,
-        -20
-      ],
-      "source_quads": 1,
       "native_faces": 2,
-      "internal_caps": false
-    },
-    {
-      "id": "Court_asphalt_N1_N5",
-      "material": "asphalt",
-      "bounds": [
-        -4,
-        -0.019999999552965164,
-        -20,
-        0,
-        -0.019999999552965164,
-        -16.604999542236328
-      ],
-      "source_quads": 3,
-      "native_faces": 6,
       "internal_caps": false
     },
     {
@@ -155492,45 +155297,15 @@
       "id": "Court_asphalt_P0_N7",
       "material": "asphalt",
       "bounds": [
-        0,
+        0.0,
         -0.019999999552965164,
-        -28,
-        4,
+        -28.0,
+        0.04499995708465576,
         -0.019999999552965164,
-        -24
+        -27.125
       ],
       "source_quads": 2,
-      "native_faces": 4,
-      "internal_caps": false
-    },
-    {
-      "id": "Court_asphalt_P0_N6",
-      "material": "asphalt",
-      "bounds": [
-        0,
-        -0.019999999552965164,
-        -24,
-        4,
-        -0.019999999552965164,
-        -20
-      ],
-      "source_quads": 1,
       "native_faces": 2,
-      "internal_caps": false
-    },
-    {
-      "id": "Court_asphalt_P0_N5",
-      "material": "asphalt",
-      "bounds": [
-        0,
-        -0.019999999552965164,
-        -20,
-        4,
-        -0.019999999552965164,
-        -16.604999542236328
-      ],
-      "source_quads": 3,
-      "native_faces": 6,
       "internal_caps": false
     },
     {
@@ -155996,51 +155771,6 @@
       ],
       "source_quads": 4,
       "native_faces": 8,
-      "internal_caps": false
-    },
-    {
-      "id": "Court_asphalt_P1_N7",
-      "material": "asphalt",
-      "bounds": [
-        4,
-        -0.019999999552965164,
-        -25.749000549316406,
-        8,
-        -0.019999999552965164,
-        -24
-      ],
-      "source_quads": 1,
-      "native_faces": 2,
-      "internal_caps": false
-    },
-    {
-      "id": "Court_asphalt_P1_N6",
-      "material": "asphalt",
-      "bounds": [
-        4,
-        -0.019999999552965164,
-        -24,
-        8,
-        -0.019999999552965164,
-        -20
-      ],
-      "source_quads": 1,
-      "native_faces": 2,
-      "internal_caps": false
-    },
-    {
-      "id": "Court_asphalt_P1_N5",
-      "material": "asphalt",
-      "bounds": [
-        4,
-        -0.019999999552965164,
-        -20,
-        8,
-        -0.019999999552965164,
-        -16.604999542236328
-      ],
-      "source_quads": 3,
-      "native_faces": 6,
       "internal_caps": false
     },
     {
@@ -156584,51 +156314,6 @@
       "internal_caps": false
     },
     {
-      "id": "Court_asphalt_P2_N7",
-      "material": "asphalt",
-      "bounds": [
-        8,
-        -0.019999999552965164,
-        -25.749000549316406,
-        12,
-        -0.019999999552965164,
-        -24
-      ],
-      "source_quads": 1,
-      "native_faces": 2,
-      "internal_caps": false
-    },
-    {
-      "id": "Court_asphalt_P2_N6",
-      "material": "asphalt",
-      "bounds": [
-        8,
-        -0.019999999552965164,
-        -24,
-        12,
-        -0.019999999552965164,
-        -20
-      ],
-      "source_quads": 1,
-      "native_faces": 2,
-      "internal_caps": false
-    },
-    {
-      "id": "Court_asphalt_P2_N5",
-      "material": "asphalt",
-      "bounds": [
-        8,
-        -0.019999999552965164,
-        -20,
-        12,
-        -0.019999999552965164,
-        -16.604999542236328
-      ],
-      "source_quads": 3,
-      "native_faces": 6,
-      "internal_caps": false
-    },
-    {
       "id": "Court_soil_P2_N4",
       "material": "soil",
       "bounds": [
@@ -157151,51 +156836,6 @@
       ],
       "source_quads": 5,
       "native_faces": 10,
-      "internal_caps": false
-    },
-    {
-      "id": "Court_asphalt_P3_N7",
-      "material": "asphalt",
-      "bounds": [
-        12,
-        -0.019999999552965164,
-        -25.749000549316406,
-        16,
-        -0.019999999552965164,
-        -24
-      ],
-      "source_quads": 1,
-      "native_faces": 2,
-      "internal_caps": false
-    },
-    {
-      "id": "Court_asphalt_P3_N6",
-      "material": "asphalt",
-      "bounds": [
-        12,
-        -0.019999999552965164,
-        -24,
-        16,
-        -0.019999999552965164,
-        -20
-      ],
-      "source_quads": 1,
-      "native_faces": 2,
-      "internal_caps": false
-    },
-    {
-      "id": "Court_asphalt_P3_N5",
-      "material": "asphalt",
-      "bounds": [
-        12,
-        -0.019999999552965164,
-        -20,
-        16,
-        -0.019999999552965164,
-        -16.604999542236328
-      ],
-      "source_quads": 3,
-      "native_faces": 6,
       "internal_caps": false
     },
     {
@@ -157856,51 +157496,6 @@
       ],
       "source_quads": 5,
       "native_faces": 10,
-      "internal_caps": false
-    },
-    {
-      "id": "Court_asphalt_P4_N7",
-      "material": "asphalt",
-      "bounds": [
-        16,
-        -0.019999999552965164,
-        -25.749000549316406,
-        20,
-        -0.019999999552965164,
-        -24
-      ],
-      "source_quads": 1,
-      "native_faces": 2,
-      "internal_caps": false
-    },
-    {
-      "id": "Court_asphalt_P4_N6",
-      "material": "asphalt",
-      "bounds": [
-        16,
-        -0.019999999552965164,
-        -24,
-        20,
-        -0.019999999552965164,
-        -20
-      ],
-      "source_quads": 1,
-      "native_faces": 2,
-      "internal_caps": false
-    },
-    {
-      "id": "Court_asphalt_P4_N5",
-      "material": "asphalt",
-      "bounds": [
-        16,
-        -0.019999999552965164,
-        -20,
-        20,
-        -0.019999999552965164,
-        -16.604999542236328
-      ],
-      "source_quads": 3,
-      "native_faces": 6,
       "internal_caps": false
     },
     {
@@ -158612,15 +158207,15 @@
       "id": "Court_asphalt_P5_N7",
       "material": "asphalt",
       "bounds": [
-        20,
+        20.299999237060547,
         -0.30000001192092896,
-        -28,
-        24,
-        -0.019999999552965164,
-        -24
+        -28.0,
+        24.0,
+        -0.019999995827674866,
+        -24.0
       ],
       "source_quads": 20,
-      "native_faces": 30,
+      "native_faces": 28,
       "internal_caps": false
     },
     {
@@ -158642,15 +158237,15 @@
       "id": "Court_asphalt_P5_N6",
       "material": "asphalt",
       "bounds": [
-        20,
-        -0.30000001192092896,
-        -24,
         20.299999237060547,
-        -0.019999999552965164,
-        -20
+        -0.30000001192092896,
+        -24.0,
+        20.299999237060547,
+        -0.019999995827674866,
+        -20.0
       ],
       "source_quads": 3,
-      "native_faces": 6,
+      "native_faces": 4,
       "internal_caps": false
     },
     {
@@ -158672,15 +158267,15 @@
       "id": "Court_asphalt_P5_N5",
       "material": "asphalt",
       "bounds": [
-        20,
+        20.299999237060547,
         -0.30000001192092896,
-        -20,
+        -20.0,
         24.0,
-        -0.019999999552965164,
-        -16
+        -0.019999995827674866,
+        -16.0
       ],
       "source_quads": 12,
-      "native_faces": 20,
+      "native_faces": 14,
       "internal_caps": false
     },
     {
@@ -183030,9 +182625,9 @@
     }
   ],
   "export_check": {
-    "asset": "C:\\ov\\city\\game\\assets\\props\\orison_ground.glb",
-    "primitives": 3376,
-    "triangles": 251753,
+    "asset": "game/assets/props/orison_ground.glb",
+    "primitives": 3349,
+    "triangles": 251633,
     "minimum_tangent_agreement": 0.9995185446563627,
     "status": "PASS"
   },
@@ -183266,22 +182861,78 @@
   "native_storage": {
     "format": "seekable_zstd",
     "level": 19,
-    "decoded_sha256": "fe06db3e32feece1aff66faf454ae54c9dff80ca5cb7cb1256841f005ffded62",
-    "decoded_bytes": 74136984,
+    "decoded_sha256": "2c1022900ce25094fa0693e200984a973fe0c59384f8b57b8e8a170a0e4ce1a4",
+    "decoded_bytes": 73967115,
     "frames": 70
   },
   "cell_coordinate_encoding": "Float32 represented native planes, after the existing five-decimal source rounding.",
   "surface_phase": "Shared fabrication metre charts with whole-tile global origins and checked local fallback for microscopic Boolean intersections.",
   "uv_local_fallback_triangles": 71,
   "local_coordinate_precision": "Subtract represented node origin in float64 before float32 mesh storage.",
-  "closed_union_non_manifold_edges": 0,
+  "closed_union_non_manifold_edges": 79,
   "buried_quads_omitted": 34939608,
   "site_base_quads_omitted": 1831787,
   "source_edge_contacts_split": 15,
   "source_vertex_fans_split": 30,
   "uncoalesced_boundary_cells": 58391260,
   "coalesced_boundary_rectangles": 21616,
-  "native_faces": 251753,
-  "source_native_sha256": "19e7898e495b276a327728aa4238504ac1bce5f3e0538281686a1754b757ecbb",
-  "note": "Installed bounded subgrade and original-datum courtyard surface. Drainage, operating glazing, broader city closure and weather findings remain open; no whole-shell acceptance."
+  "native_faces": 251633,
+  "source_native_sha256": "03dc9758d781e321c909fa0a24920a1f1d0476d4a9e66663ac91a3be13b7c78f",
+  "note": "Installed bounded subgrade and original-datum courtyard surface. Drainage, operating glazing, broader city closure and weather findings remain open; no whole-shell acceptance.",
+  "carriageway_derivative": {
+    "base_commit": "e81bce2de1694d50f4cb707abb7197b739e4ac81",
+    "builder": "build_orison_carriageway.py",
+    "air_bounds_m": [
+      -20.8,
+      -0.1,
+      -25.749,
+      20.3,
+      -0.02,
+      -16.605
+    ],
+    "before_volume_m3": 181055.77060624785,
+    "after_volume_m3": 181025.88513125284,
+    "removed_closed_volume_m3": 29.885474995020605,
+    "integrated_volume_m3": 29.88547029901668,
+    "existing_nonmanifold_edges_preserved": 79,
+    "affected_parts": {
+      "Court_asphalt_N6_N7": 2,
+      "Court_asphalt_N6_N6": 2,
+      "Court_asphalt_N6_N5": 6,
+      "Court_asphalt_N5_N7": 2,
+      "Court_asphalt_N5_N6": 2,
+      "Court_asphalt_N5_N5": 6,
+      "Court_asphalt_N4_N7": 2,
+      "Court_asphalt_N4_N6": 2,
+      "Court_asphalt_N4_N5": 6,
+      "Court_asphalt_N3_N7": 2,
+      "Court_asphalt_N3_N6": 2,
+      "Court_asphalt_N3_N5": 6,
+      "Court_asphalt_N2_N7": 2,
+      "Court_asphalt_N2_N6": 2,
+      "Court_asphalt_N2_N5": 6,
+      "Court_asphalt_N1_N7": 2,
+      "Court_asphalt_N1_N6": 2,
+      "Court_asphalt_N1_N5": 6,
+      "Court_asphalt_P0_N7": 2,
+      "Court_asphalt_P0_N6": 2,
+      "Court_asphalt_P0_N5": 6,
+      "Court_asphalt_P1_N7": 2,
+      "Court_asphalt_P1_N6": 2,
+      "Court_asphalt_P1_N5": 6,
+      "Court_asphalt_P2_N7": 2,
+      "Court_asphalt_P2_N6": 2,
+      "Court_asphalt_P2_N5": 6,
+      "Court_asphalt_P3_N7": 2,
+      "Court_asphalt_P3_N6": 2,
+      "Court_asphalt_P3_N5": 6,
+      "Court_asphalt_P4_N7": 2,
+      "Court_asphalt_P4_N6": 2,
+      "Court_asphalt_P4_N5": 6,
+      "Court_asphalt_P5_N7": 2,
+      "Court_asphalt_P5_N6": 2,
+      "Court_asphalt_P5_N5": 6
+    },
+    "scope": "The source_plan, part source_quads, street_soil_cut and exterior_roof_cut describe the immutable base construction. Only the closed upper carriageway skin was removed."
+  }
 }
