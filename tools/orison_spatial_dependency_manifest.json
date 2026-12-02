@@ -21,6 +21,36 @@
  },
  "records": [
   {
+   "key": "ab764810067ecd1c",
+   "kind": "id_reference",
+   "token": "6B_k_kmug",
+   "file": "game/scripts/characters/loop_performances.gd",
+   "tier": "production",
+   "subsystem": "characters",
+   "symbols": [
+    "_begin_price_coffee"
+   ],
+   "lines": [
+    633
+   ],
+   "count": 1,
+   "context": [
+    "world.adapter.resolve(PriceShelf.ID) as StaticBody3D, world.adapter.resolve(\"6B_k_kmug\") as Node3D):"
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "RUNTIME_LOOKUP"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "PRESERVE_OR_ALIAS",
+   "confidence": "MEDIUM",
+   "rationale": "Production code looks up a layout id at runtime.",
+   "resolved_target": "F06/furniture",
+   "target_exists": true
+  },
+  {
    "key": "be1d65cc2618bec1",
    "kind": "floor_reference",
    "token": "B1",

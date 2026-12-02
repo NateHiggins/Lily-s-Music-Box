@@ -17,7 +17,7 @@ func add_arm(body: Skeleton3D, side: String, paper: bool) -> bool:
 	var rest := body.get_bone_global_rest(wrist)
 	var forward := (body.get_bone_global_rest(middle).origin - rest.origin).normalized()
 	var across := (body.get_bone_global_rest(index).origin - body.get_bone_global_rest(pinky).origin).slide(forward).normalized()
-	var palm := -forward.cross(across)
+	var palm := forward.cross(across)
 	var grip := rest.origin.lerp(body.get_bone_global_rest(middle).origin, .73) + palm * .012
 	var digits: Array[PackedInt32Array] = []
 	for finger: String in FINGERS:

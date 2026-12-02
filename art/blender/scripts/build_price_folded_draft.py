@@ -13,8 +13,8 @@ from build_price_landing_shelf import ExportUVHandedness, ROOT, make_mesh, stock
 def build(path):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     make_mesh("FoldedDraft", [
-        stock((0, 0, 0), (.146, .0011, .100), .00025),
-        stock((.002, .0014, .001), (.142, .0013, .097), .00028, (0, 1, .014)),
+        stock((0, 0, 0), (.146, .100, .0011), .00025),
+        stock((.002, .0014, .001), (.142, .097, .0013), .00028, (0, 1, .014)),
     ], (.66, .58, .41, 1))
     io_scene_gltf2.glTF2ExportUserExtension = ExportUVHandedness
     bpy.ops.export_scene.gltf(filepath=str(path), export_format="GLB",

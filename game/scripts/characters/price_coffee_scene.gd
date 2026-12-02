@@ -143,8 +143,9 @@ func advance(delta: float, cue: bool) -> void:
 	var forward := _jonah.global_basis.z.slide(Vector3.UP).normalized()
 	var across := Vector3.UP.cross(forward)
 	var point := Vector3(shoulder.x, _jonah.global_position.y + 1.14, shoulder.z) + forward * .25
-	_draft.global_transform = Transform3D(Basis(across, Vector3.UP, forward), point + forward * .035)
-	_aim(_guest_grip.arms[1], point, forward, across)
+	var paper_basis := Basis(across, Vector3.UP, forward) * Basis(Vector3.RIGHT, deg_to_rad(16.0))
+	_draft.global_transform = Transform3D(paper_basis, point + paper_basis.z * .039)
+	_aim(_guest_grip.arms[1], point, paper_basis.z, across)
 
 	var held := _held_cup(_jonah)
 	var landing := _cup_pose(_shelf.to_global(LANDING), _cast_point(_jonah, "RightArm"))
