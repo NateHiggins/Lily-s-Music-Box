@@ -6,6 +6,7 @@ const Momentum := preload("res://scripts/characters/momentum.gd")
 const SOURCE := "res://data/temporal/performances.json"
 const Encounters := preload("res://scripts/characters/loop_encounters.gd")
 const MarginStationery := preload("res://scripts/characters/mail_margin_scene.gd")
+const CourierPause := preload("res://scripts/characters/courier_pause_scene.gd")
 const PriceCoffee := preload("res://scripts/characters/price_coffee_scene.gd")
 const PriceShelf := preload("res://scripts/building/orison_v2_price_landing_shelf.gd")
 const VISIT_PAIRS := {"tea": ["mae_kessler", "nadia_quell"], "box": ["mae_kessler", "nadia_quell"],
@@ -58,6 +59,8 @@ var _margin_offer := ""
 var _margin_reverse := ""
 var _margin_turned := false
 var _margin_until := 0.0
+var _courier_pause: CourierPause
+var _courier_cues: Dictionary = {}
 var _talk_phase := ""
 var _baseline_body_id := 0
 var _guest_waits: Dictionary = {}
@@ -337,6 +340,7 @@ func _sync_visit() -> void:
 	_talk_encounter = {}
 	_clear_price_coffee()
 	_clear_margin()
+	_clear_courier_pause()
 	_release_listener()
 	if conversations != null:
 		conversations.cancel_for_transition()
@@ -463,6 +467,8 @@ func _begin_line(resident: String, line: Dictionary, player: Node) -> bool:
 		_begin_price_coffee(line.sequence)
 	elif _talk_phase == "ordinary:OY01":
 		_begin_margin(line.sequence)
+	elif _talk_phase == "ordinary:OY02":
+		_begin_courier_pause(line.sequence)
 	_update_listener()
 	# The opening signal ran synchronously, before the accepted cast was bound.
 	# Only the clicked body already has a turn toward the player.
@@ -590,6 +596,11 @@ func _update_listener() -> void:
 		var node := conversations.dialogue.current_node_id
 		if node == _margin_offer or node == _margin_reverse:
 			_listener_point = _margin.focus_point(node == _margin_offer)
+	if _talk_phase == "ordinary:OY02" and is_instance_valid(_courier_pause):
+		var cue: String = _courier_cues.get(conversations.dialogue.current_node_id, "")
+		var focus: Variant = _courier_pause.focus_point(cue)
+		if focus is Vector3:
+			_listener_point = focus
 	owner.ensemble_target = _listener_point
 
 
@@ -703,6 +714,36 @@ func _clear_margin() -> void:
 	_margin_until = 0.0
 
 
+func _begin_courier_pause(sequence: Array) -> void:
+	var cam: Node = world.resident_routes.get("cam_ortiz")
+	var teresa: Node = world.resident_routes.get("teresa_vale")
+	if is_instance_valid(_courier_pause) or not is_instance_valid(cam) or not is_instance_valid(teresa):
+		return
+	var source := world.adapter.resolve("1D_flask") as Node3D
+	if not is_instance_valid(source):
+		return
+	var flask := source.find_child("1D_flask__nickel_plated", true, false) as MeshInstance3D
+	var scene := CourierPause.new()
+	scene.name = "CourierPauseScene"
+	add_child(scene)
+	if not scene.bind(cam.actor, teresa.actor, flask):
+		scene.queue_free()
+		return
+	_courier_pause = scene
+	for index in sequence.size():
+		if sequence[index].has("beat"):
+			_courier_cues[ResidentConversations.performance_node_id(index)] = sequence[index].beat
+	scene.advance(0.0, "")
+
+
+func _clear_courier_pause() -> void:
+	if is_instance_valid(_courier_pause):
+		remove_child(_courier_pause)
+		_courier_pause.queue_free()
+	_courier_pause = null
+	_courier_cues.clear()
+
+
 func _process(delta: float) -> void:
 	if data.is_empty() or not is_instance_valid(world) or not is_instance_valid(loop):
 		return
@@ -731,6 +772,11 @@ func _process(delta: float) -> void:
 			var node := conversations.dialogue.current_node_id if _talk_phase == "ordinary:OY01" else ""
 			_margin_turned = _margin_turned or node == _margin_reverse
 			_margin.advance(delta, node == _margin_offer, _margin_turned)
+	if is_instance_valid(_courier_pause):
+		if _talk_phase != "ordinary:OY02" or not conversations.performance_active() or not _courier_pause.owns_hands():
+			_clear_courier_pause()
+		else:
+			_courier_pause.advance(delta, _courier_cues.get(conversations.dialogue.current_node_id, ""))
 	_poll += delta
 	if _poll < 0.25:
 		return
