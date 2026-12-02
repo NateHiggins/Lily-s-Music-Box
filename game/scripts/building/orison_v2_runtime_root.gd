@@ -463,6 +463,7 @@ func _ready() -> void:
 	if not await caption_preparation.finish_room_captions():
 		push_warning("Optional room caption preparation skipped; retryable on next world")
 	startup_ms = float(Time.get_ticks_usec() - started) / 1000.0
+	_release_pipeline_kick()
 	_record_startup_milestone("startup_complete")
 	print("[ORISON V2 RUNTIME] ready startup_ms=%.3f" % startup_ms)
 
@@ -523,8 +524,10 @@ func _draw_veil_only() -> void:
 	var held: Array = []
 	for node: Node in get_tree().root.find_children("*", "SubViewport", true, false):
 		var view := node as SubViewport
+		if view == _pipeline_kick: continue
 		held.append([view, view.render_target_update_mode])
 		view.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	_kick_pipelines()
 	RenderingServer.force_draw(true)
 	for pair: Array in held:
 		if is_instance_valid(pair[0]):
@@ -533,6 +536,39 @@ func _draw_veil_only() -> void:
 	if not capture.is_empty():
 		# Diagnostic only: the veil as the player sees it at this boundary.
 		viewport.get_texture().get_image().save_png(capture.path_join("loading_%02d.png" % loading_presented_usec.size()))
+
+## Pipelines for new surfaces are only requested inside a 3D render, and the
+## first 3D render after the build used to request all of them at once: on a
+## cold driver that first draw waited ~65 s for them (2026-12-02 census: ~1,100
+## surface pipelines). With each veil draw, a tiny view of the same world that
+## sees nothing renders once: it requests the pipelines for everything built
+## so far, so they compile in the background while the build goes on.
+var _pipeline_kick: SubViewport
+var pipeline_kicks := 0
+func _kick_pipelines() -> void:
+	if OS.get_environment("ORISON_PIPELINE_KICK") == "0":
+		return
+	if not is_instance_valid(_pipeline_kick):
+		_pipeline_kick = SubViewport.new()
+		_pipeline_kick.name = "PipelineKick"
+		_pipeline_kick.size = Vector2i(4, 4)
+		_pipeline_kick.world_3d = get_world_3d()
+		_pipeline_kick.positional_shadow_atlas_size = get_viewport().positional_shadow_atlas_size
+		_pipeline_kick.msaa_3d = get_viewport().msaa_3d
+		_pipeline_kick.render_target_update_mode = SubViewport.UPDATE_DISABLED
+		var eye := Camera3D.new()
+		eye.cull_mask = 0
+		_pipeline_kick.add_child(eye)
+		add_child(_pipeline_kick)
+		eye.make_current()
+	_pipeline_kick.render_target_update_mode = SubViewport.UPDATE_ONCE
+	pipeline_kicks += 1
+
+
+func _release_pipeline_kick() -> void:
+	if is_instance_valid(_pipeline_kick):
+		_pipeline_kick.queue_free()
+	_pipeline_kick = null
 
 ## Called by the existing onboarding owner. Returning true reserves startup
 ## even while composition/input is busy; never fall back to the old curb spawn.
