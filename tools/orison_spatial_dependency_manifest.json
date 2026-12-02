@@ -301088,6 +301088,62 @@
    "rationale": "Test names a layout id; regenerate or update the fixture when the id moves.",
    "resolved_target": "unit",
    "target_exists": true
+  },
+  {
+   "key": "2a7944c9c6ac0e33",
+   "kind": "id_reference",
+   "token": "F01_SERVICE_CORE",
+   "file": "game/scripts/building/orison_v2_blockout.gd",
+   "tier": "production",
+   "subsystem": "building",
+   "symbols": [
+    "_far_face_skin"
+   ],
+   "lines": [
+    884
+   ],
+   "count": 1,
+   "context": [
+    "elif owner.id == \"F01_SERVICE_CORE\" and space.id == \"F01_SERVICE_HALL\":"
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "RUNTIME_LOOKUP"
+   ],
+   "spatial": [],
+   "disposition": "PRESERVE_OR_ALIAS",
+   "confidence": "MEDIUM",
+   "rationale": "Production code looks up a layout id at runtime.",
+   "resolved_target": "v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "a5a0f9b079d72400",
+   "kind": "id_reference",
+   "token": "F01_SERVICE_HALL",
+   "file": "game/scripts/building/orison_v2_blockout.gd",
+   "tier": "production",
+   "subsystem": "building",
+   "symbols": [
+    "_far_face_skin"
+   ],
+   "lines": [
+    884
+   ],
+   "count": 1,
+   "context": [
+    "elif owner.id == \"F01_SERVICE_CORE\" and space.id == \"F01_SERVICE_HALL\":"
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "RUNTIME_LOOKUP"
+   ],
+   "spatial": [],
+   "disposition": "PRESERVE_OR_ALIAS",
+   "confidence": "MEDIUM",
+   "rationale": "Production code looks up a layout id at runtime.",
+   "resolved_target": "v2_blockout",
+   "target_exists": true
   }
  ]
 }
