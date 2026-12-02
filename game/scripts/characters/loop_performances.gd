@@ -5,6 +5,7 @@ extends Node
 const Momentum := preload("res://scripts/characters/momentum.gd")
 const SOURCE := "res://data/temporal/performances.json"
 const Encounters := preload("res://scripts/characters/loop_encounters.gd")
+const MarginStationery := preload("res://scripts/characters/mail_margin_scene.gd")
 const PriceCoffee := preload("res://scripts/characters/price_coffee_scene.gd")
 const PriceShelf := preload("res://scripts/building/orison_v2_price_landing_shelf.gd")
 const VISIT_PAIRS := {"tea": ["mae_kessler", "nadia_quell"], "box": ["mae_kessler", "nadia_quell"],
@@ -51,6 +52,11 @@ var _poll := 0.0
 var _price_guest_received := false
 var _price_coffee: PriceCoffee
 var _price_coffee_cue := ""
+var _margin: MarginStationery
+var _margin_encounter: Dictionary = {}
+var _margin_offer := ""
+var _margin_reverse := ""
+var _margin_turned := false
 var _talk_phase := ""
 var _baseline_body_id := 0
 var _guest_waits: Dictionary = {}
@@ -329,6 +335,7 @@ func _sync_visit() -> void:
 	_talk_phase = ""
 	_talk_encounter = {}
 	_clear_price_coffee()
+	_clear_margin()
 	_release_listener()
 	if conversations != null:
 		conversations.cancel_for_transition()
@@ -453,6 +460,8 @@ func _begin_line(resident: String, line: Dictionary, player: Node) -> bool:
 	_heard[_talk_phase] = true # Presentation only; never a knowledge/visit grant.
 	if _talk_phase == "ordinary:OY07":
 		_begin_price_coffee(line.sequence)
+	elif _talk_phase == "ordinary:OY01":
+		_begin_margin(line.sequence)
 	_update_listener()
 	# The opening signal ran synchronously, before the accepted cast was bound.
 	# Only the clicked body already has a turn toward the player.
@@ -576,6 +585,10 @@ func _update_listener() -> void:
 				var bone := rig.find_bone(marks[conversations.dialogue.current_node_id])
 				if bone >= 0:
 					_listener_point = rig.to_global(rig.get_bone_global_pose(bone).origin)
+	if _talk_phase == "ordinary:OY01" and is_instance_valid(_margin):
+		var node := conversations.dialogue.current_node_id
+		if node == _margin_offer or node == _margin_reverse:
+			_listener_point = _margin.focus_point(node == _margin_offer)
 	owner.ensemble_target = _listener_point
 
 
@@ -646,6 +659,42 @@ func _clear_price_coffee() -> void:
 	_price_coffee_cue = ""
 
 
+func _begin_margin(sequence: Array) -> void:
+	var evelyn: Node = world.resident_routes.get("evelyn_marsh")
+	var peter: Node = world.resident_routes.get("peter_wren")
+	if is_instance_valid(_margin) or evelyn == null or peter == null \
+			or evelyn.destination != "mail_bank" or peter.destination != "mail_bank":
+		return
+	var writer := evelyn.actor as AnimatedResident
+	var reader := peter.actor as AnimatedResident
+	if writer == null or reader == null or writer.cast_body == null or reader.cast_body == null:
+		return
+	var scene := MarginStationery.new()
+	scene.name = "MailMarginScene"
+	add_child(scene)
+	if not scene.bind(writer, reader, world.adapter.resolve("5A_fold_rule") as Node3D):
+		scene.queue_free()
+		return
+	_margin = scene
+	_margin_encounter = _talk_encounter
+	_margin_turned = false
+	for index in sequence.size():
+		match sequence[index].get("beat", ""):
+			"offer_rule": _margin_offer = ResidentConversations.performance_node_id(index)
+			"turn_sheet": _margin_reverse = ResidentConversations.performance_node_id(index)
+	scene.advance(0.0, false, false)
+
+
+func _clear_margin() -> void:
+	if is_instance_valid(_margin):
+		remove_child(_margin)
+		_margin.queue_free()
+	_margin = null
+	_margin_encounter = {}
+	_margin_offer = ""
+	_margin_reverse = ""
+
+
 func _process(delta: float) -> void:
 	if data.is_empty() or not is_instance_valid(world) or not is_instance_valid(loop):
 		return
@@ -667,6 +716,13 @@ func _process(delta: float) -> void:
 		else:
 			_price_coffee.advance(delta, _talk_phase == "ordinary:OY07" \
 					and conversations.dialogue.current_node_id == _price_coffee_cue)
+	if is_instance_valid(_margin):
+		if not _margin.owns_hands():
+			_clear_margin()
+		else:
+			var node := conversations.dialogue.current_node_id if _talk_phase == "ordinary:OY01" else ""
+			_margin_turned = _margin_turned or node == _margin_reverse
+			_margin.advance(delta, node == _margin_offer, _margin_turned)
 	_poll += delta
 	if _poll < 0.25:
 		return
@@ -674,6 +730,8 @@ func _process(delta: float) -> void:
 	_poll = 0.0
 	_sync_visit()
 	_receive_price_guest()
+	if is_instance_valid(_margin) and not ordinary.eligible(_margin_encounter, str(loop.visit_anchor()) if loop.in_visit() else ""):
+		_clear_margin()
 	# Route motors stop during conversation. A player taking time to read must
 	# not consume the host's opportunity to clear the approach. Process time also
 	# naturally stops with the scene tree, unlike a wall-clock deadline.
