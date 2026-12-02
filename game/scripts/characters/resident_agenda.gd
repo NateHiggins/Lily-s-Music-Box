@@ -101,7 +101,10 @@ func homes() -> Dictionary:
 ## Keep a resident's choices to places their body can reach (Mina's route
 ## graph). The timetable block is always allowed.
 func restrict(slug: String, places: Array) -> void:
+	if _allowed.get(slug) == places:
+		return
 	_allowed[slug] = places.duplicate()
+	_cache_key = ""
 
 
 ## Where the resident is and why, at a campaign minute. The live state answers
@@ -431,6 +434,18 @@ func _decision(slug: String, state: Dictionary) -> Dictionary:
 	if pick.is_empty():
 		return {}
 	var block: Dictionary = pick.block
+	# The world can ask for an agenda before all resident graphs attach.
+	# A motive cached during composition may now name an unreachable place.
+	# Project the resident's existing timetable until the next live scoring
+	# step. A query must not replay a meal, errand or other household effect.
+	if pick.source != "timetable" and not _place_open(slug, pick):
+		var fallback := block.duplicate(true)
+		fallback.source = "timetable"
+		fallback.why = str(block.get("detail", "keeps to the timetable"))
+		fallback.motive = str(pick.motive)
+		fallback.timetable_place = str(block.get("place", "unit"))
+		fallback.deviation = false
+		return fallback
 	var out := {"place": pick.place, "activity": pick.activity, "source": pick.source,
 			"why": pick.why, "motive": pick.motive, "start_min": int(state.get("since", 0)),
 			"end_min": int(block.get("end_min", 1440)) if str(pick.source) == "timetable" else int(state.until),

@@ -74,6 +74,7 @@ func _run() -> void:
 	print("  full-day plan: %.1f ms per resident-day" % per_day)
 	_coverage(plans)
 	_hard_blocks(); _envelope_day(); _washer_repair(); _mail_appointment(); _price_coffees()
+	_late_route_restriction()
 	_weather(plans)
 	_story()
 	_player()
@@ -82,6 +83,35 @@ func _run() -> void:
 	var kitchen := _kitchens()
 	if OS.get_environment("AGENDA_REPORT") != "":
 		_report(plans, OS.get_environment("AGENDA_REPORT"), kitchen)
+
+
+func _late_route_restriction() -> void:
+	var trial := ResidentAgenda.new()
+	if not trial.setup(schedule):
+		_check("route restriction fixture loads", false)
+		trial.free()
+		return
+	const PETER := "peter_wren"
+	const MONDAY := 161 # June 10, 1929
+	trial.advance("mon", MONDAY, false, 1074)
+	var block := schedule.resolve(PETER, "mon", 1074, MONDAY, false)
+	# The installed 17:54 reconstruction cached this need while the graph
+	# was still attaching. Peter's actual route has no luncheonette stop.
+	var live: Dictionary = trial._live[PETER]
+	var choice: Dictionary = live.choice.duplicate()
+	choice.merge({"source":"need", "place":"luncheonette", "activity":"eating",
+		"why":"a plate and company at the luncheonette", "motive":"food", "block":block}, true)
+	live.choice = choice
+	_check("unrestricted initial query keeps the cached shop choice",
+		trial.decide(PETER, "mon", 1074, MONDAY, false).place == "luncheonette")
+	var before := RealityState.data.duplicate(true)
+	trial.restrict(PETER, ["unit", "mail_bank", "out"])
+	var supported := trial.decide(PETER, "mon", 1074, MONDAY, false)
+	_check("late route registration immediately projects the real mail timetable",
+		supported.place == "mail_bank" and supported.source == "timetable")
+	_check("projecting the route does not rewrite agenda history or household custody",
+		live.choice.place == "luncheonette" and RealityState.data == before)
+	trial.free()
 
 
 ## Saturday work already carries Omar to these machines; the return visit
