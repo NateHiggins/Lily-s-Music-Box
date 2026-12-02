@@ -42,6 +42,26 @@ float forked_wakes(vec2 uv, float tick) {
 	return (1.0 - smoothstep(0.015, 0.075, fork)) * (1.0-smoothstep(0.18, 0.45, abs(p.y))) * smoothstep(0.4,0.9,seed);
 }
 
+float range_tick(float row, float range) {
+	return 1.0 - smoothstep(0.009, 0.016, abs(row - range));
+}
+
+float beta_range_scale(vec2 uv, vec4 aim) {
+	float row = (uv.y - 0.17) / 0.68;
+	if (row < 0.0 || row > 1.0 || uv.x < 0.86) {
+		return 0.0;
+	}
+	float column = abs(uv.x - 0.93);
+	float spine = 1.0 - smoothstep(0.003, 0.008, column);
+	float graduations = (1.0 - smoothstep(0.06, 0.12, abs(fract(row * 5.0 + 0.5) - 0.5))) *
+		(1.0 - smoothstep(0.016, 0.022, column));
+	float first = range_tick(row, aim.b) * step(0.025, aim.r) *
+		step(uv.x, 0.93) * (1.0 - smoothstep(0.045, 0.052, column));
+	float second = range_tick(row, min(1.0, aim.b + aim.a)) * step(0.025, aim.g) *
+		step(0.93, uv.x) * (1.0 - smoothstep(0.045, 0.052, column));
+	return 0.06 * spine + 0.11 * graduations + 0.49 * first + 0.60 * second;
+}
+
 void fragment() {
 	vec3 stock = texture(impression, UV).rgb;
 	vec2 margin = mode == 2 ? vec2(2.0 / 44.0, 2.0 / 28.0) : vec2(0.0625);
@@ -75,26 +95,30 @@ void fragment() {
 		float delayed = forked_wakes(flow + vec2(0.008, 0.016 + echo.a * 0.075), floor(t * 0.75));
 		float underprint = delayed * sqrt(echo.g);
 		if (mode == 1) {
-			// The sensor encodes five metres in [0,1]. Keep first-surface
-			// brightness tied to range and mark each crossed metre.
-			vec2 sample_step = 1.0 / vec2(textureSize(echo_map, 0));
+			ivec2 grid = textureSize(echo_map, 0);
+			vec2 sample_step = 1.0 / vec2(grid);
 			vec4 right = texture(echo_map, sensor_uv + vec2(sample_step.x, 0.0));
 			vec4 below = texture(echo_map, sensor_uv + vec2(0.0, sample_step.y));
 			float front_range = echo.b * 5.0;
 			float front_band = floor(front_range);
 			float contour = max(step(0.5, abs(floor(right.b * 5.0) - front_band)) * step(0.07, right.r),
 				step(0.5, abs(floor(below.b * 5.0) - front_band)) * step(0.07, below.r));
-			float front = sqrt(echo.r) * (mix(0.48, 0.16, echo.b) + 0.14 * contour);
-			// A measured echo behind the first surface gets a separate
-			// stippled field. Its spacing expresses how far behind it is.
-			float rear_range = clamp(echo.b + echo.a, 0.0, 1.0);
-			float rear_presence = smoothstep(0.025, 0.12, echo.g);
-			float period = mix(20.0, 7.0, echo.a);
-			float stripe = abs(fract((sensor_uv.x + 0.72 * sensor_uv.y) * period) - 0.5);
-			float hatch = 1.0 - smoothstep(0.10, 0.22, stripe);
-			float rear_edge = smoothstep(0.035, 0.16, max(abs(echo.g - right.g), abs(echo.g - below.g)));
-			float rear = rear_presence * mix(0.52, 0.31, rear_range) * (0.14 + 0.76 * hatch + 0.45 * rear_edge);
-			signal = front + rear + noise_gain * (0.06 * tracks + 0.09 * beta + 0.14 * underprint + grain * 0.022);
+			float front = sqrt(echo.r) * (mix(0.21, 0.065, echo.b) + 0.20 * contour);
+			// Read depth from the nearest actual beam, rather than warping
+			// the hatch phase across interpolated depths at a silhouette.
+			ivec2 cell = clamp(ivec2(sensor_uv * vec2(grid)), ivec2(0), grid - ivec2(1));
+			vec4 measured = texelFetch(echo_map, cell, 0);
+			float rear_presence = smoothstep(0.025, 0.11, echo.g) * step(0.025, measured.g);
+			float gap = smoothstep(0.10, 0.55, measured.a);
+			float slash = abs(fract((sensor_uv.x + 0.70 * sensor_uv.y) * 15.0) - 0.5);
+			float dash = abs(fract((sensor_uv.x - sensor_uv.y) * 13.0) - 0.5);
+			float hatch = (1.0 - smoothstep(0.08, 0.17, slash)) *
+				(1.0 - smoothstep(mix(0.42, 0.14, gap), mix(0.50, 0.23, gap), dash));
+			float rear_edge = smoothstep(0.035, 0.18, max(echo.g - right.g, echo.g - below.g));
+			float rear = rear_presence * (0.13 + 0.33 * hatch + 0.40 * rear_edge);
+			signal = front + rear + noise_gain * (0.045 * tracks + 0.07 * beta + 0.10 * underprint + grain * 0.018);
+			vec4 aim = texelFetch(echo_map, grid / 2, 0);
+			signal = mix(signal, beta_range_scale(sensor_uv, aim), smoothstep(0.856, 0.872, sensor_uv.x));
 		} else {
 			float age = fract(t * 0.55 - sensor_uv.y);
 			float trace = exp(-age * 95.0);

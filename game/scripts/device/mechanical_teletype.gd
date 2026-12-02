@@ -270,7 +270,7 @@ func show_density_plate(impression: Texture2D, mode: int, depth: float, returns:
 
 func set_density_caption(mode: int, depth: float) -> void:
 	_density_caption.text = ["I  ALPHA", "II  ALPHA + BETA", "III  A/B/G  %.2f m" % depth][mode]
-	_density_caption.modulate = Color("ded9ce") if mode == 2 else Color("302b25")
+	_density_caption.modulate = Color("a9dfb9")
 
 func hide_density_plate() -> void:
 	if _density_film == null or not _density_film.visible: return
