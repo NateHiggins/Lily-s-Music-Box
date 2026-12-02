@@ -297,7 +297,7 @@ func _process(_delta: float) -> void:
 		_make_mask(view)
 	if _mask.render_target_update_mode != SubViewport.UPDATE_ALWAYS:
 		_mask.render_target_update_mode = SubViewport.UPDATE_ALWAYS
-	var size := Vector2i(view.get_visible_rect().size)
+	var size := RenderScale.pixels(view, view.get_visible_rect().size)
 	if size.x > 0 and size.y > 0 and size != _mask.size:
 		_mask.size = size
 	# The framed companion is composited separately above the world. Only
