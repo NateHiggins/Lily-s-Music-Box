@@ -206,6 +206,15 @@ func _ready() -> void:
 	var started := Time.get_ticks_usec()
 	_startup_started_usec=started
 	startup_milestones.clear()
+	# The veil hides the world while it is built. Hold 3D off for the whole build,
+	# switched once here, before anything has rendered, and once back before the
+	# first real draw: toggling it frees the 3D buffers, so it must not happen
+	# between draws that cache uniform sets on them.
+	_loading_3d_held = DisplayServer.get_name() != "headless" and not get_viewport().disable_3d
+	if _loading_3d_held:
+		get_viewport().disable_3d = true
+	_loading_slip_reached("start")
+	_present_loading(true)
 	preload("res://scripts/building/v2_entry_render_preparation.gd").prepare_room_reflections()
 	var caption_preparation := preload("res://scripts/building/v2_entry_render_preparation.gd").new()
 	caption_preparation.stage_room_captions(self)
@@ -448,6 +457,9 @@ func _ready() -> void:
 	# The dream reaching into the case flats (v1r_waking_organism_20261109).
 	apartment_encroachment = preload("res://scripts/building/orison_v2_waking_organism.gd").mount(self, _blockout, layout, player)
 	_record_startup_milestone("waking_organism_ready")
+	if _loading_3d_held:
+		get_viewport().disable_3d = false
+		_loading_3d_held = false
 	if not await caption_preparation.finish_room_captions():
 		push_warning("Optional room caption preparation skipped; retryable on next world")
 	startup_ms = float(Time.get_ticks_usec() - started) / 1000.0
@@ -457,6 +469,70 @@ func _ready() -> void:
 func _record_startup_milestone(stage: String) -> void:
 	if _startup_started_usec<=0:return # Isolated helpers have no startup origin.
 	startup_milestones.append({"stage":stage,"wall_ms_since_start":(Time.get_ticks_usec()-_startup_started_usec)/1000.,"physics_frame":Engine.get_physics_frames(),"process_frame":Engine.get_process_frames()})
+	if startup_ms > 0.0:
+		# Ordinary frames run again: the slip's closing line shows with the veil.
+		_loading_slip_reached(stage)
+		return
+	if not _loading_draws:
+		_present_loading(false)
+		return
+	_present_loading(_loading_slip_reached(stage))
+	if stage == _loading_draw_last():
+		_loading_draws = false
+
+
+## The last startup stage after which a draw is still safe (bisected 2026-12-01):
+## a draw after lift/ventilation/drainage/lighting logged 2 engine errors
+## ("uniform_set is null"), after owner finishes 30, after the reality director 36.
+## Past this stage the build only keeps the window answering and the slip waits;
+## the later stages' lines join as those stages are made safe.
+const LOADING_DRAW_LAST := "all_authorities_ready"
+var _loading_draws := true
+func _loading_draw_last() -> String:
+	var forced := OS.get_environment("ORISON_LOADING_DRAW_LAST")
+	return forced if not forced.is_empty() else LOADING_DRAW_LAST
+
+
+## The loading veil's field slip types the line for the stage now beginning
+## (Lily, demo_loading_state_20261201 and loading_slip_lines_20261201).
+func _loading_slip_reached(stage: String) -> bool:
+	var shell := get_tree().get_first_node_in_group("campaign_shell") as CampaignShell
+	var slip: Node = shell.opening_slip(self) if shell != null else null
+	return slip != null and bool(slip.call("reached", stage))
+
+## Composition runs inside one engine frame. Between its stages, keep the window
+## answering: pump the OS messages, so Windows does not mark it "Not Responding".
+## This is not a game frame: no process or physics tick runs, so nothing acts on
+## a half-built world. When the slip has a new line, draw the veil once more,
+## with 3D held off for the build and every offscreen view held, so no
+## half-built world view renders (drawing them caught compute effects unset).
+## Engine ticks (usec) of each answer, for the longest unanswered stretch.
+var loading_presented_usec: PackedInt64Array = PackedInt64Array()
+var _loading_3d_held := false
+func _present_loading(draw_veil := false) -> void:
+	if DisplayServer.get_name() == "headless" or not is_inside_tree():
+		return
+	DisplayServer.process_events()
+	if draw_veil:
+		_draw_veil_only()
+	loading_presented_usec.append(Time.get_ticks_usec())
+
+
+func _draw_veil_only() -> void:
+	var viewport := get_viewport()
+	var held: Array = []
+	for node: Node in get_tree().root.find_children("*", "SubViewport", true, false):
+		var view := node as SubViewport
+		held.append([view, view.render_target_update_mode])
+		view.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	RenderingServer.force_draw(true)
+	for pair: Array in held:
+		if is_instance_valid(pair[0]):
+			(pair[0] as SubViewport).render_target_update_mode = pair[1]
+	var capture := OS.get_environment("ORISON_LOADING_CAPTURE_DIR")
+	if not capture.is_empty():
+		# Diagnostic only: the veil as the player sees it at this boundary.
+		viewport.get_texture().get_image().save_png(capture.path_join("loading_%02d.png" % loading_presented_usec.size()))
 
 ## Called by the existing onboarding owner. Returning true reserves startup
 ## even while composition/input is busy; never fall back to the old curb spawn.
@@ -475,6 +551,9 @@ func request_prologue_entry() -> bool:
 
 func _try_prologue_entry() -> void:
 	if startup_failed:
+		if _loading_3d_held:
+			get_viewport().disable_3d = false
+			_loading_3d_held = false
 		_opening_retry.stop()
 		var failed_shell := get_tree().get_first_node_in_group("campaign_shell") as CampaignShell
 		if failed_shell != null:failed_shell.release_opening_veil(self)
@@ -1948,6 +2027,10 @@ func shutdown_for_tests() -> void:
 	if acoustic_topology!=null: acoustic_topology.release()
 
 func _exit_tree() -> void:
+	# A build that stopped part-way never reached the first draw: give 3D back.
+	if _loading_3d_held:
+		get_viewport().disable_3d = false
+		_loading_3d_held = false
 	if is_instance_valid(prologue_director):prologue_director.shutdown()
 	if is_instance_valid(bathroom_moisture):bathroom_moisture.shutdown()
 	if public_landings!=null:public_landings.teardown();public_landings=null

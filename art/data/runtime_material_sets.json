@@ -98,6 +98,20 @@
       "roughness_multiplier": 1.0,
       "visual_lock": false
     },
+    "awning_canvas_stripe": {
+      "alpha": false,
+      "canonical_meters_per_tile": 0.6,
+      "catalog_mapping": "ai_materials/awning_canvas_stripe",
+      "files": [
+        "T_ai_materials_awning_canvas_stripe_albedo.png",
+        "T_library_furniture_linen_rough.png",
+        "T_library_furniture_linen_normal.png"
+      ],
+      "metallic": 0.0,
+      "meters_per_tile": 0.6,
+      "roughness_multiplier": 1.0,
+      "visual_lock": false
+    },
     "bakelite": {
       "alpha": false,
       "canonical_meters_per_tile": 0.04,

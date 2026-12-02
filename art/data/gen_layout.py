@@ -10814,6 +10814,9 @@ MATERIAL_CATALOG = {
     # lived-in furnishing palette
     "wood_dark": {"base_color": [0.28, 0.20, 0.14, 1.0], "roughness": 0.50},
     "linen": {"base_color": [0.86, 0.85, 0.81, 1.0], "roughness": 0.85},
+    # The arcade awnings' striped canvas: the linen weave with the storefront
+    # orange baked into alternate bands (art/tools/build_awning_canvas_stripe.py).
+    "awning_canvas_stripe": {"base_color": [1.0, 1.0, 1.0, 1.0], "roughness": 0.85},
     # Rubberized cotton duck on the 1928 shower curtains. It shares the
     # approved linen weave source, but is staged as a distinct finish because
     # its waxed face is darker, less absorbent and visibly less matte.
