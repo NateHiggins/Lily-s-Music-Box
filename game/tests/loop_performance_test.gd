@@ -1149,6 +1149,25 @@ func _ordinary_exchanges() -> void:
 			check(world.resident_routes[identity].actor.get_node("Attention").ensemble_target == null, str(item.id) + " ending releases listener attention")
 		check(RealityState.data == before, str(item.id) + " dialogue has no gameplay/save consequences")
 		check(performance.ordinary.for_resident(first, "", performance._heard).is_empty(), str(item.id) + " cannot repeat in the same day")
+		if item.id == "OY03":
+			check(item.lines.size() == 4 and item.lines[3].text == "Mine usually outlive the tags.",
+					"laundry listening preserves Omar's original closing turn")
+			check(item.lines[2].aside.label == "Can I help?" and item.get("_sequence", []).size() == 5
+					and item._sequence[4].speaker == "lena_ortiz" and item._sequence[4].text == "He has it.",
+					"laundry help appends Lena's authored answer without shifting original recording nodes")
+			_ordinary_clock()
+			_arrange_encounter(item)
+			var before_leave: Dictionary = RealityState.data.duplicate(true)
+			check(performance.try_conversation(first, player), "laundry opens for help-offer departure")
+			panel.choose(0)
+			panel.choose(0)
+			check(panel.offered_labels().find("Can I help?") == 1, "laundry help remains optional beside Listen")
+			panel.choose(panel.offered_labels().find("I'll let you get on."))
+			check(not panel.attention_active() and not conversations.performance_active()
+					and RealityState.data == before_leave, "leaving the laundry offer grants nothing and releases speech")
+			for identity: String in item.actors:
+				check(world.resident_routes[identity].actor.get_node("Attention").ensemble_target == null,
+						"leaving laundry help releases " + identity + " listening")
 		for i in item.lines.size():
 			if not item.lines[i].has("aside"):
 				continue
