@@ -1,3 +1,9 @@
+## December 2 ordinary mail-bank exchange
+
+[PR #742](https://github.com/NateHiggins/Lily-s-Music-Box/pull/742) stages Evelyn's correction slip and Peter's folding rule. The [installed replay](D:/ov_reports/ordinary_branch_intake_20261202/oy01/arrival_clear_player03/runtime_contract.json) passed 20 checks. From the 17:54 Monday scenario Evelyn walked 42.96 m to the mail bank after the player moved clear of the front leaf, and Peter stayed at his distinct mail mark. The replay then staged the player near the bank and used a normal click, checked hand contact and prop movement, then exercised Leave and expiry. The original failed click and blocked-leaf trace remain in the case.
+
+The authored loop suite passed 1,170 checks, the surface inventory passed 824 with 23 views reviewed, and the service and save route passed 369 checks and 176 waypoints. Human play and artistic approval remain open. Peter's rule has low contrast against his jacket in the captured player view. [Integration evidence](D:/ov_reports/ordinary_branch_intake_20261202/oy01/integration).
+
 ## November 26 private recorded editions
 
 A private KEEP leaves a single paper in the tray beside the Harukiya recorder. The player can lift it into the valise, select it into her glove, play the carried edition from the recorder’s shelf, and return the sheet to the tray. The four historical originals use their own reader. This closes the G3 physical-object task. [Historical originals](https://github.com/NateHiggins/Lily-s-Music-Box/pull/587) · [Player-recorded editions](https://github.com/NateHiggins/Lily-s-Music-Box/pull/588).

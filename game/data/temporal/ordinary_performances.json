@@ -10,8 +10,8 @@
       "places": ["lobby", "mail_bank"],
       "lines": [
         {"speaker": "evelyn_marsh", "text": "I'm correcting a spelling. You needn't survey the property."},
-        {"speaker": "peter_wren", "text": "If it crosses that margin, where do I file the excess?"},
-        {"speaker": "evelyn_marsh", "text": "On the back."},
+        {"beat": "offer_rule", "speaker": "peter_wren", "text": "If it crosses that margin, where do I file the excess?"},
+        {"beat": "turn_sheet", "speaker": "evelyn_marsh", "text": "On the back."},
         {"speaker": "peter_wren", "text": "Then I'll need the back of it too.", "choice": "Is it finished?"},
         {"speaker": "evelyn_marsh", "text": "The word is."}
       ]
