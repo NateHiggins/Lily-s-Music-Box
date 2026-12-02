@@ -147,7 +147,9 @@ func _run() -> void:
 			witness.arc = PI / 4.0
 			var pose := traffic._world_pose(witness)
 			traffic.trace.clear()
-			var counts := {"tram_car": 0, "tram_wheel": 0}
+			var counts := {}
+			for stock in traffic._batches:
+				counts[stock] = 0
 			traffic._write_vehicle(kind, witness, counts, 0.0, pose[0], pose[1], pose[2])
 			var transforms: Array = traffic.trace.tram_wheel
 			var largest := 0.0
