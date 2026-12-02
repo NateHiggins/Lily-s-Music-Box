@@ -1,13 +1,19 @@
 extends RefCounted
-## Fixed corridor furniture. The adapter owns its installed body and lifetime.
+## Fixed corridor stock, parented to the measured blockout frame.
 const ID := "F04_PRICE_LANDING_SHELF"
 const STOCK := preload("res://assets/props/price_landing_shelf.glb")
 const FINISHES := {"ShelfOak": "oak_work_surface", "ShelfIron": "iron_blackened"}
+# Top datum on the corridor side of the 4C wall, separate from the acoustic graph.
+const TOP := Vector3(0.30, 10.64, 3.675)
 
 
-static func mount(adapter: Variant) -> bool:
+static func mount(root: Node3D) -> bool:
+	if root.get_node_or_null(ID) != null:
+		return false
 	var stock := STOCK.instantiate() as Node3D
 	var body := StaticBody3D.new()
+	body.name = ID
+	body.position = TOP
 	body.add_child(stock)
 	var seen := {}
 	for node: Node in stock.find_children("*", "MeshInstance3D", true, false):
@@ -31,7 +37,8 @@ static func mount(adapter: Variant) -> bool:
 		collision.shape = shape
 		collision.transform = stock.transform * draw.transform
 		body.add_child(collision)
-	if seen.size() != FINISHES.size() or not adapter.mount_consumer(ID, body):
+	if seen.size() != FINISHES.size():
 		body.free()
 		return false
+	root.add_child(body)
 	return true

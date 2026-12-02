@@ -301325,34 +301325,6 @@
    "rationale": "Production Godot-space coordinate with gameplay context; candidate named anchor.",
    "resolved_target": null,
    "target_exists": null
-  },
-  {
-   "key": "6010e72d62b33be3",
-   "kind": "id_reference",
-   "token": "F04_PRICE_LANDING_SHELF",
-   "file": "game/scripts/building/orison_v2_price_landing_shelf.gd",
-   "tier": "production",
-   "subsystem": "building",
-   "symbols": [
-    "<module>"
-   ],
-   "lines": [
-    3
-   ],
-   "count": 1,
-   "context": [
-    "const ID := \"F04_PRICE_LANDING_SHELF\""
-   ],
-   "gameplay_binding": false,
-   "authority": [
-    "RUNTIME_LOOKUP"
-   ],
-   "spatial": [],
-   "disposition": "PRESERVE_OR_ALIAS",
-   "confidence": "MEDIUM",
-   "rationale": "Production code looks up a layout id at runtime.",
-   "resolved_target": "v2_blockout",
-   "target_exists": true
   }
  ]
 }
