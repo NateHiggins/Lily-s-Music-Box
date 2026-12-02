@@ -337,7 +337,8 @@
    "tentacle_gang_eye",
    "guide_bell_membrane",
    "guide_bell_tissue",
-   "tentacle_gang_residue"
+   "tentacle_gang_residue",
+   "awning_canvas_stripe"
   ],
   "about": "Key order of catalog_mapping.json, kept only so the generated file stays byte-identical while fixtures pin it. Removed at the renewal pass."
  },
@@ -1075,6 +1076,22 @@
    "source_set": "ai_materials/linen",
    "in_game_catalog": true,
    "texture_status": "v1_only",
+   "import_tier": "surface"
+  },
+  {
+   "id": "awning_canvas_stripe",
+   "catalog": {
+    "base_color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "roughness": 0.85
+   },
+   "source_set": "ai_materials/awning_canvas_stripe",
+   "in_game_catalog": false,
+   "texture_status": "live",
    "import_tier": "surface"
   },
   {
