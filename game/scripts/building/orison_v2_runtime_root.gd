@@ -469,7 +469,8 @@ func _ready() -> void:
 
 func _record_startup_milestone(stage: String) -> void:
 	if _startup_started_usec<=0:return # Isolated helpers have no startup origin.
-	startup_milestones.append({"stage":stage,"wall_ms_since_start":(Time.get_ticks_usec()-_startup_started_usec)/1000.,"physics_frame":Engine.get_physics_frames(),"process_frame":Engine.get_process_frames()})
+	startup_milestones.append({"stage":stage,"wall_ms_since_start":(Time.get_ticks_usec()-_startup_started_usec)/1000.,"physics_frame":Engine.get_physics_frames(),"process_frame":Engine.get_process_frames(),
+		"pipelines_surface":Performance.get_monitor(Performance.PIPELINE_COMPILATIONS_SURFACE),"pipelines_draw":Performance.get_monitor(Performance.PIPELINE_COMPILATIONS_DRAW)})
 	if startup_ms > 0.0:
 		# Ordinary frames run again: the slip's closing line shows with the veil.
 		_loading_slip_reached(stage)
