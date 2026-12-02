@@ -25,6 +25,9 @@ func _check(ok: bool, label: String) -> void:
 	if not ok: failed += 1
 
 func _run() -> void:
+	_check(PhotoSales.valid({"waiting": false}), "legacy photo bench defaults to no fittings")
+	for invalid: Variant in [-1, 4, 1.5, true, "2"]:
+		_check(not PhotoSales.valid({"waiting": false, "density_tier": invalid}), "reject invalid fitting tier " + str(invalid))
 	add_child(world)
 	world.add_child(camera)
 	var first := _slab("glass_clear", 1.0, 0.04)
@@ -36,6 +39,7 @@ func _run() -> void:
 	var space := world.get_world_3d().direct_space_state
 	var echo := sensor.sample_pixel(space, camera, exclude, 9, 5)
 	_check(echo.size() == 2 and echo[0].kind == "glass" and echo[1].kind == "masonry" and absf(float(echo[1].depth)-1.91)<0.015, "real back surface through glass")
+	_check(sensor.sample_pixel(space, camera, exclude, 9, 5, Vector2i(20,12), false).size() == 1, "vapor fitting shows only the front surface")
 	var unobstructed: Array[RID] = [first.get_rid()]
 	var direct := sensor.sample_pixel(space, camera, unobstructed, 9, 5)
 	_check(direct.size()==1 and echo.size()==2 and float(echo[1].strength)<float(direct[0].strength), "attenuation")

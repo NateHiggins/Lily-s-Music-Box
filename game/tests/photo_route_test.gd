@@ -74,6 +74,29 @@ func _route() -> void:
 	_require(PersonInventory.goods_count(PersonInventory.PLAYER, "own_print") == 1, "the counter prints your plate")
 	_require(PersonInventory.goods_count(PersonInventory.PLAYER, "single_dry_plate") == 0, "and it took the plate")
 
+	# Purchased instruments travel with Vantry. The wallet and fittings restore together.
+	var kits := PhotoSales.DENSITY_KITS
+	var funds := int(economy.book().cash)
+	await _buy(counter, hand, kits[2])
+	_require(counter.flag.text == "FIT PRIOR KIT" and int(economy.book().cash) == funds, "cannot skip fittings")
+	for index in kits.size():
+		await _buy(counter, hand, kits[index])
+		funds -= [75, 150, 300][index]
+		_require(PhotoSales.density_tier() == index + 1 and int(economy.book().cash) == funds, "fitting settles once")
+		await _buy(counter, hand, kits[index])
+		_require(counter.flag.text == "ALREADY OWNED" and int(economy.book().cash) == funds, "refit cannot charge twice")
+	var previous_path := RealityState.save_path
+	var previous_persistence := RealityState.persistence_enabled
+	RealityState.save_path = "user://tests/photo_fittings_%d.json" % OS.get_process_id()
+	RealityState.persistence_enabled = true
+	_require(RealityState.save_game(), "write shop fittings to isolated disk save")
+	PhotoSales.book().erase("density_tier")
+	economy.book().cash = 0
+	RealityState.load_game()
+	_require(PhotoSales.density_tier() == 3 and int(economy.book().cash) == funds, "Continue restores fitted section and exact wallet")
+	RealityState.save_path = previous_path
+	RealityState.persistence_enabled = previous_persistence
+
 	# The tray, too early.
 	_seed_darkroom()
 	await _buy(counter, hand, "darkroom_hour")

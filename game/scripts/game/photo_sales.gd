@@ -6,6 +6,13 @@ extends ShopSales
 ## stop with the photographer. Technique never touches the case: this is only your own pictures.
 
 const KEY := "photo_bench"
+const DENSITY_KITS := ["vantry_cloud_plate", "vantry_coincidence_chamber", "vantry_section_tomograph"]
+
+## Installed in Vantry, so the valise is never a second owner of the kit.
+static func density_tier() -> int:
+	var state: Dictionary = RealityState.data.get(KEY, {})
+	return int(state.get("density_tier", 0))
+
 const DEATH := "1929-07-19"
 const PLATE := "single_dry_plate"
 const PAPER := "printing_paper_sheet"
@@ -25,6 +32,9 @@ static func book() -> Dictionary:
 
 static func valid(value: Variant) -> bool:
 	if value is not Dictionary or value.get("waiting") is not bool:
+		return false
+	var tier: Variant = value.get("density_tier", 0)
+	if typeof(tier) not in [TYPE_INT, TYPE_FLOAT] or tier != int(tier) or int(tier) < 0 or int(tier) > DENSITY_KITS.size():
 		return false
 	for field: String in ["exposed", "prints"]:
 		if value.has(field) and value.get(field) is not Array:
@@ -127,6 +137,7 @@ func _today() -> String:
 
 func listing() -> Array[String]:
 	var out := super()
+	for kit: String in DENSITY_KITS: out.append(kit)
 	out.append(PRINTED)
 	out.append(HOUR)
 	if _today() <= DEATH:
@@ -140,6 +151,12 @@ func _has(item: String) -> bool:
 
 func transaction_status(item_id: String) -> String:
 	var record := catalogue.item(shop_id, item_id)
+	if item_id in DENSITY_KITS:
+		var tier := DENSITY_KITS.find(item_id) + 1
+		if record.is_empty(): return "invalid_quote"
+		if tier <= density_tier(): return "already_owned"
+		if tier != density_tier() + 1: return "needs_prior_kit"
+		return clearing.settlement_status(shop_id, int(record.cents))
 	if item_id == PRINTED or item_id == HOUR or item_id == SITTING:
 		if item_id == SITTING and _today() > DEATH:
 			return "invalid_quote"
@@ -157,6 +174,11 @@ func transaction_status(item_id: String) -> String:
 
 
 func _deliver(record: Dictionary) -> bool:
+	if str(record.id) in DENSITY_KITS:
+		var tier := DENSITY_KITS.find(str(record.id)) + 1
+		if tier != density_tier() + 1: return false
+		book()["density_tier"] = tier
+		return true
 	match str(record.id):
 		PRINTED:
 			var hand := "Miss Voss's" if _today() <= DEATH else "Miss Quell's"

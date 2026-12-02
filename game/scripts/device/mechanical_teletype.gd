@@ -23,6 +23,7 @@ var reports: Array[Dictionary]=[]
 var report_index := -1
 var pages: Array[String]=[]
 var page := 0
+var _density_caption: Label3D
 var _density_film: MeshInstance3D
 var _density_size: Vector2
 var _density_center: Vector3
@@ -236,7 +237,7 @@ func _night_stock(source: StandardMaterial3D) -> ShaderMaterial:
 
 ## The plate sits on the fixed copy-window datum. The paper feed can keep
 ## its place underneath. Face tiles and the date register have independent owners.
-func show_density_plate(impression: Texture2D) -> void:
+func show_density_plate(impression: Texture2D, mode: int, depth: float) -> void:
 	if _density_film == null:
 		_density_film = MeshInstance3D.new()
 		_density_film.name = "EchoPhotographicPlate"
@@ -246,21 +247,34 @@ func show_density_plate(impression: Texture2D) -> void:
 		_density_film.position = _density_center
 		_density_film.layers = render_layers
 		_density_film.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		var emulsion := StandardMaterial3D.new()
-		emulsion.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		emulsion.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR
-		emulsion.albedo_texture = impression
+		var emulsion := ShaderMaterial.new()
+		emulsion.shader = preload("res://shaders/vantry_echo_emulsion.gdshader")
+		emulsion.set_shader_parameter("impression", impression)
 		_density_film.material_override = emulsion
 		add_child(_density_film)
-	_density_copy_visibility.clear()
-	for label: Label3D in [heading, ink, footer]:
-		_density_copy_visibility.append(label.visible)
-		label.hide()
+		_density_caption = _label(_density_center + Vector3(0, _density_size.y*0.43, 0.0003), 0.000095)
+		_density_film.hide()
+	set_density_caption(mode, depth)
+	var film := _density_film.material_override as ShaderMaterial
+	film.set_shader_parameter("quiet", bool(GameBoot.settings.get("reduce_flashing", false)))
+	film.set_shader_parameter("mode", mode)
+	film.set_shader_parameter("impression", impression)
+	if not _density_film.visible:
+		_density_copy_visibility.clear()
+		for label: Label3D in [heading, ink, footer]:
+			_density_copy_visibility.append(label.visible)
+			label.hide()
+	_density_caption.show()
 	_density_film.show()
+
+func set_density_caption(mode: int, depth: float) -> void:
+	_density_caption.text = ["I   VAPOR", "II   COINCIDENCE", "III   SECTION  %.2f m" % depth][mode]
+	_density_caption.modulate = Color("ded9ce") if mode == 2 else Color("302b25")
 
 func hide_density_plate() -> void:
 	if _density_film == null or not _density_film.visible: return
 	_density_film.hide()
+	_density_caption.hide()
 	var labels: Array[Label3D] = [heading, ink, footer]
 	for index in labels.size(): labels[index].visible = _density_copy_visibility[index]
 

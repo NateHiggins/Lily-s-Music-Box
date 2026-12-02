@@ -8,14 +8,14 @@ const THIN_M := 0.24
 const RETURN := {"metal": 1.0, "masonry": 0.83, "plaster": 0.55, "wood": 0.56, "glass": 0.36, "unknown": 0.43}
 const THROUGH := {"glass": 0.66, "wood": 0.44, "plaster": 0.39}
 
-func sample_pixel(space: PhysicsDirectSpaceState3D, camera: Camera3D, exclude: Array[RID], x: int, y: int) -> Array[Dictionary]:
+func sample_pixel(space: PhysicsDirectSpaceState3D, camera: Camera3D, exclude: Array[RID], x: int, y: int, grid := Vector2i(20,12), transmit := true) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
-	if space == null or not is_instance_valid(camera) or x < 0 or x >= 20 or y < 0 or y >= 12:
+	if space == null or not is_instance_valid(camera) or x < 0 or x >= grid.x or y < 0 or y >= grid.y:
 		return result
 	var eye := camera.get_camera_transform().orthonormalized()
 	var forward := -eye.basis.z
-	var side := ((float(x)+0.5)/20.0*2.0-1.0)*tan(deg_to_rad(HALF_FAN_DEG))
-	var rise := (1.0-(float(y)+0.5)/12.0*2.0)*tan(deg_to_rad(15.0))
+	var side := ((float(x)+0.5)/float(grid.x)*2.0-1.0)*tan(deg_to_rad(HALF_FAN_DEG))
+	var rise := (1.0-(float(y)+0.5)/float(grid.y)*2.0)*tan(deg_to_rad(15.0))
 	var ray := (forward + eye.basis.x*side + eye.basis.y*rise).normalized()
 	var end := eye.origin + RANGE_M * ray
 	var query := PhysicsRayQueryParameters3D.create(eye.origin, end, 0xffffffff, exclude)
@@ -25,7 +25,7 @@ func sample_pixel(space: PhysicsDirectSpaceState3D, camera: Camera3D, exclude: A
 	if kind.is_empty(): return result
 	var point: Vector3 = hit.position
 	result.append(_echo(kind, point, eye.origin, forward, 1.0))
-	if not THROUGH.has(kind): return result
+	if not transmit or not THROUGH.has(kind): return result
 	var body := hit.collider as StaticBody3D
 	var owner_id := body.shape_find_owner(int(hit.shape))
 	var shape_owner := body.shape_owner_get_owner(owner_id) as CollisionShape3D
