@@ -1149,6 +1149,15 @@ func _ordinary_exchanges() -> void:
 			check(world.resident_routes[identity].actor.get_node("Attention").ensemble_target == null, str(item.id) + " ending releases listener attention")
 		check(RealityState.data == before, str(item.id) + " dialogue has no gameplay/save consequences")
 		check(performance.ordinary.for_resident(first, "", performance._heard).is_empty(), str(item.id) + " cannot repeat in the same day")
+		if item.id == "OY10":
+			check(item.lines[1].text == "Very well. I wasn't going to price it.",
+					"listening preserves Mae's existing closing line")
+			check(item.lines[0].aside.label == "I can keep it on." and item._sequence.size() == 3
+					and item._sequence[2].speaker == "mae_kessler"
+					and item._sequence[2].text == "Then the clear space may remain clear.",
+					"declining the coat offer appends Mae's authored reply without moving its existing node")
+			check(not performance.ordinary.eligible(item, "tea") and not performance.ordinary.eligible(item, "box"),
+					"ordinary coat offer stays out of Mae's two historical encounters")
 		if item.id == "OY03":
 			check(item.lines.size() == 4 and item.lines[3].text == "Mine usually outlive the tags.",
 					"laundry listening preserves Omar's original closing turn")
