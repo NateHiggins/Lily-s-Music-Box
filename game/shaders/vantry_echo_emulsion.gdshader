@@ -62,6 +62,24 @@ float beta_range_scale(vec2 uv, vec4 aim) {
 	return 0.06 * spine + 0.11 * graduations + 0.49 * first + 0.60 * second;
 }
 
+// A horizontal cut through the aim line. The vertical axis is range, shared
+// with the side scale: near at the top, far at the bottom. Empty beams leave
+// the graph empty, including beneath a front surface that stops the signal.
+float beta_section(vec2 uv, vec4 beam) {
+	float range = (uv.y - 0.715) / 0.27;
+	float front = step(0.025, beam.r);
+	float rear = front * step(0.025, beam.g);
+	float rear_range = min(1.0, beam.b + beam.a);
+	float grid = range_tick(range, floor(range * 5.0 + 0.5) / 5.0);
+	float front_trace = front * (1.0 - smoothstep(0.018, 0.045, abs(range - beam.b)));
+	float rear_trace = rear * (1.0 - smoothstep(0.023, 0.062, abs(range - rear_range)));
+	float dash = smoothstep(0.18, 0.30, fract(uv.x * 29.0));
+	float separation = rear * step(beam.b, range) * step(range, rear_range);
+	float divider = 1.0 - smoothstep(0.004, 0.010, abs(uv.y - 0.702));
+	return 0.020 + 0.028 * grid + 0.074 * divider + 0.045 * separation +
+		0.46 * front_trace + (0.16 + 0.46 * dash) * rear_trace;
+}
+
 void fragment() {
 	vec3 stock = texture(impression, UV).rgb;
 	vec2 margin = mode == 2 ? vec2(2.0 / 44.0, 2.0 / 28.0) : vec2(0.0625);
@@ -86,7 +104,7 @@ void fragment() {
 	float signal = 0.0;
 	if (mode == 0) {
 		// Alpha shows only the strength of the first reflection.
-		signal = 0.39 * sqrt(echo.r) + noise_gain * (tracks * (0.07 + 0.31 * echo.r) + grain * 0.042);
+		signal = 0.19 * pow(echo.r, 1.15) + noise_gain * (tracks * (0.06 + 0.24 * echo.r) + grain * 0.042);
 	} else {
 		vec2 flow = sensor_uv * vec2(0.59, 0.67);
 		flow.x += 0.032 * sin(flow.y * 10.0 + echo.b * 4.0) + 0.04 * echo.b;
@@ -103,7 +121,7 @@ void fragment() {
 			float front_band = floor(front_range);
 			float contour = max(step(0.5, abs(floor(right.b * 5.0) - front_band)) * step(0.07, right.r),
 				step(0.5, abs(floor(below.b * 5.0) - front_band)) * step(0.07, below.r));
-			float front = sqrt(echo.r) * (mix(0.21, 0.065, echo.b) + 0.20 * contour);
+			float front = sqrt(echo.r) * (mix(0.155, 0.048, echo.b) + 0.18 * contour);
 			// Read depth from the nearest actual beam, rather than warping
 			// the hatch phase across interpolated depths at a silhouette.
 			ivec2 cell = clamp(ivec2(sensor_uv * vec2(grid)), ivec2(0), grid - ivec2(1));
@@ -115,9 +133,22 @@ void fragment() {
 			float hatch = (1.0 - smoothstep(0.08, 0.17, slash)) *
 				(1.0 - smoothstep(mix(0.42, 0.14, gap), mix(0.50, 0.23, gap), dash));
 			float rear_edge = smoothstep(0.035, 0.18, max(echo.g - right.g, echo.g - below.g));
-			float rear = rear_presence * (0.13 + 0.33 * hatch + 0.40 * rear_edge);
+			float rear_band = floor(min(1.0, measured.b + measured.a) * 5.0);
+			ivec2 next_cell = min(cell + ivec2(1, 0), grid - ivec2(1));
+			vec4 next_beam = texelFetch(echo_map, next_cell, 0);
+			float next_band = floor(min(1.0, next_beam.b + next_beam.a) * 5.0);
+			float rear_contour = step(0.025, next_beam.g) * step(0.5, abs(rear_band - next_band)) *
+				smoothstep(0.55, 1.0, fract(sensor_uv.x * float(grid.x)));
+			float rear = rear_presence * (0.070 + 0.28 * hatch + 0.44 * max(rear_edge, rear_contour));
 			signal = front + rear + noise_gain * (0.045 * tracks + 0.07 * beta + 0.10 * underprint + grain * 0.018);
 			vec4 aim = texelFetch(echo_map, grid / 2, 0);
+			float sampled_row = (float(grid.y / 2) + 0.5) / float(grid.y);
+			float cut_line = 1.0 - smoothstep(0.002, 0.005, abs(sensor_uv.y - sampled_row));
+			signal += 0.085 * cut_line;
+			// Match the same horizontal columns in the image above. Never
+			// interpolate between occupied and empty beams to invent a trace.
+			vec4 section_beam = texelFetch(echo_map, ivec2(cell.x, grid.y / 2), 0);
+			signal = mix(signal, beta_section(sensor_uv, section_beam), smoothstep(0.696, 0.702, sensor_uv.y));
 			signal = mix(signal, beta_range_scale(sensor_uv, aim), smoothstep(0.856, 0.872, sensor_uv.x));
 		} else {
 			float age = fract(t * 0.55 - sensor_uv.y);
@@ -131,8 +162,8 @@ void fragment() {
 			signal = gamma + beam + 0.10 * tracks * echo.r + 0.13 * beta + 0.29 * underprint + grain * 0.018;
 		}
 	}
-	vec3 black_glass = vec3(0.006, 0.013, 0.009);
-	vec3 phosphor = vec3(0.74, 0.96, 0.81);
+	vec3 black_glass = vec3(0.0025, 0.008, 0.004);
+	vec3 phosphor = vec3(0.60, 0.96, 0.72);
 	float border = 0.022 * smoothstep(0.012, 0.038, min(edge.x, edge.y));
 	ALBEDO = clamp(black_glass + phosphor * mix(border, max(0.0, signal), gate), vec3(0.0), vec3(1.0));
 }
