@@ -2,21 +2,21 @@ extends RefCounted
 ## A single horizontal beam. Depth is camera-forward metres; strength is a
 ## stylized echo, not a physical bulk-density or structural-safety estimate.
 const RANGE_M := 5.0
-const COLUMN_COUNT := 15
 const HALF_FAN_DEG := 24.0
 const EXIT_PAD_M := 0.002
 const THIN_M := 0.24
 const RETURN := {"metal": 1.0, "masonry": 0.83, "plaster": 0.55, "wood": 0.56, "glass": 0.36, "unknown": 0.43}
 const THROUGH := {"glass": 0.66, "wood": 0.44, "plaster": 0.39}
 
-func sample(space: PhysicsDirectSpaceState3D, camera: Camera3D, exclude: Array[RID], column: int) -> Array[Dictionary]:
+func sample_pixel(space: PhysicsDirectSpaceState3D, camera: Camera3D, exclude: Array[RID], x: int, y: int) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
-	if space == null or not is_instance_valid(camera) or column < 0 or column >= COLUMN_COUNT:
+	if space == null or not is_instance_valid(camera) or x < 0 or x >= 20 or y < 0 or y >= 12:
 		return result
 	var eye := camera.get_camera_transform().orthonormalized()
 	var forward := -eye.basis.z
-	var angle := deg_to_rad(lerpf(-HALF_FAN_DEG, HALF_FAN_DEG, float(column) / (COLUMN_COUNT - 1)))
-	var ray := (forward * cos(angle) + eye.basis.x * sin(angle)).normalized()
+	var side := ((float(x)+0.5)/20.0*2.0-1.0)*tan(deg_to_rad(HALF_FAN_DEG))
+	var rise := (1.0-(float(y)+0.5)/12.0*2.0)*tan(deg_to_rad(15.0))
+	var ray := (forward + eye.basis.x*side + eye.basis.y*rise).normalized()
 	var end := eye.origin + RANGE_M * ray
 	var query := PhysicsRayQueryParameters3D.create(eye.origin, end, 0xffffffff, exclude)
 	query.hit_from_inside = true

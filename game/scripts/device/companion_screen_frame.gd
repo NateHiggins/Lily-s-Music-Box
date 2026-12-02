@@ -63,9 +63,12 @@ var _wall_scale := 1.0
 var _wall_probe := SphereShape3D.new()
 var _wall_query := PhysicsShapeQueryParameters3D.new()
 
+func focus_density_plate(film: MeshInstance3D) -> void:
+	var to_rig: Transform3D = carrier.rig.global_transform.affine_inverse() * film.global_transform
+	density_bounds = (to_rig * film.get_aabb()).grow(0.02)
+
 func setup(owner_carrier: Node3D, source_camera: Camera3D) -> void:
 	carrier = owner_carrier; camera = source_camera
-	density_bounds = carrier.rig.display.viewfinder_bounds(carrier.rig)
 	_main_mask = camera.cull_mask
 	camera.cull_mask &= ~DEVICE_MASK
 	_last_basis = camera.global_basis

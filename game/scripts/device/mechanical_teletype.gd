@@ -23,6 +23,10 @@ var reports: Array[Dictionary]=[]
 var report_index := -1
 var pages: Array[String]=[]
 var page := 0
+var _density_film: MeshInstance3D
+var _density_size: Vector2
+var _density_center: Vector3
+var _density_copy_visibility: Array[bool] = []
 var ink: Label3D
 var heading: Label3D
 var footer: Label3D
@@ -158,6 +162,8 @@ func _ready() -> void:
 		if spool!=null:spools.append(spool)
 	_carriage_home=carriage.position; _hammer_home=hammer.position
 	var center:=Vector3(paper["center"][0],paper["center"][1],paper["center"][2])
+	_density_size = Vector2(float(paper.width), float(paper.height)) * 0.90
+	_density_center = center + Vector3(0.0, 0.0, 0.0008)
 	var top: float=center.y+float(paper["height"])*.5
 	var bottom: float=center.y-float(paper["height"])*.5
 	heading=_label(Vector3(center.x,top-.008,center.z+.0003),.00012)
@@ -227,6 +233,36 @@ func _night_stock(source: StandardMaterial3D) -> ShaderMaterial:
 	stock.set_shader_parameter("stock_color",PHOSPHOR_STOCK_COLOR)
 	stock.set_shader_parameter("grain_strength",.7)
 	return stock
+
+## The plate sits on the fixed copy-window datum. The paper feed can keep
+## its place underneath. Face tiles and the date register have independent owners.
+func show_density_plate(impression: Texture2D) -> void:
+	if _density_film == null:
+		_density_film = MeshInstance3D.new()
+		_density_film.name = "EchoPhotographicPlate"
+		var quad := QuadMesh.new()
+		quad.size = _density_size
+		_density_film.mesh = quad
+		_density_film.position = _density_center
+		_density_film.layers = render_layers
+		_density_film.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var emulsion := StandardMaterial3D.new()
+		emulsion.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		emulsion.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR
+		emulsion.albedo_texture = impression
+		_density_film.material_override = emulsion
+		add_child(_density_film)
+	_density_copy_visibility.clear()
+	for label: Label3D in [heading, ink, footer]:
+		_density_copy_visibility.append(label.visible)
+		label.hide()
+	_density_film.show()
+
+func hide_density_plate() -> void:
+	if _density_film == null or not _density_film.visible: return
+	_density_film.hide()
+	var labels: Array[Label3D] = [heading, ink, footer]
+	for index in labels.size(): labels[index].visible = _density_copy_visibility[index]
 
 func _label(at: Vector3, pixel: float) -> Label3D:
 	var label := Label3D.new()

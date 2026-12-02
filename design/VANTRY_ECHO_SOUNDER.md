@@ -1,15 +1,9 @@
-# Vantry's echo sounder
+# Vantry’s photographic echo plate
 
 Evidence class: **INERT**
 
-Raise or lower the sounder with **U** or the controller Share button. The action is remappable under “Vantry: raise / lower echo sounder”. Aim the instrument at a partition and hold still for one sweep. The left side of his face samples to your left. Depth increases down the face. The edge ticks mark near, middle and far range. A double tile indicates a strong reflection. The bottom ticks show where he has listened, even when nothing came back.
+Press **U** or the controller Share button to raise the instrument. Aim it at a doorway, wall or fitting and hold still as the picture develops in the upper typing window. Left and right, above and below correspond to the direction you are looking. Dense nearby structure casts a dark shadow on pale stock. Softer or more distant echoes leave a lighter impression. Vantry can still blink and react below the plate.
 
-A maintenance example is a pane in front of a brick backing. The pane gives a close, faint echo. The backing can return a second echo farther down the same column. A steel plate produces a hard front return and masks the backing. An empty column cannot certify that the space is clear.
+The 48° by 30° field reaches five metres. Each exposure samples 20 × 12 directions. A ray can return a second, attenuated impression behind one measured pane or thin layer of glass, timber or plaster. The oblique path through that layer must be at most 24 cm. Metal, ambiguous shapes and unclassified material end transmission. An empty or pale area cannot establish that a space is safe or unoccupied. The instrument uses scene collisions and authored material tags. People, hidden knowledge, inventory and work-order identities are outside its sensing model.
 
-## Sampling and limits
-
-The fan spans 48 degrees and reaches five metres. Fifteen columns sweep in roughly three quarters of a second at the target update rate. Each column uses one ray and up to two additional queries for a possible transmission. Only a single thin, recognized box of glass, wood or plaster can transmit. A crossing thicker than 24 cm, a grazing hit, overlap, an opaque surface or ambiguous geometry ends the trace. Echo strength encodes an authored material response attenuated by distance and transmission. It does not measure real material density.
-
-Turning or moving far enough clears stale echoes. Opening a conversation, inspecting something, raising the paper or losing radio power yields the display. The sounder uses ordinary structural collisions. It never reads clues, jobs, inventory, resident identity or future loop state.
-
-There is no full-scene second render or volume scan. The instrument reuses the physical 32 × 12 flip tiles and the existing foreground camera. Sampling runs only during physics ticks, at most 20 columns and 60 queries per second, without catch-up after a stall. Lowering the sounder disables its physics callback and releases the face.
+Six directions update at most eight times a second. A complete exposure takes about five seconds. The worst case is 18 bounded physics queries per batch and 144 per second. A turn or step that changes the sightline substantially clears the previous exposure. Lowering the instrument stops sampling and returns the typing window to its previous page. The physical plate uses a cached texture and the existing companion render pass.

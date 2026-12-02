@@ -34,31 +34,41 @@ func _run() -> void:
 	var sensor := Sounder.new()
 	var exclude: Array[RID] = []
 	var space := world.get_world_3d().direct_space_state
-	var echo := sensor.sample(space, camera, exclude, 7)
+	var echo := sensor.sample_pixel(space, camera, exclude, 9, 5)
 	_check(echo.size() == 2 and echo[0].kind == "glass" and echo[1].kind == "masonry" and absf(float(echo[1].depth)-1.91)<0.015, "real back surface through glass")
 	var unobstructed: Array[RID] = [first.get_rid()]
-	var direct := sensor.sample(space, camera, unobstructed, 7)
+	var direct := sensor.sample_pixel(space, camera, unobstructed, 9, 5)
 	_check(direct.size()==1 and echo.size()==2 and float(echo[1].strength)<float(direct[0].strength), "attenuation")
 	var owner := first.get_child(0) as CollisionShape3D
 	owner.set_meta("material_key","oak")
-	_check(sensor.sample(space,camera,exclude,7).size()==2,"timber transmits")
+	_check(sensor.sample_pixel(space,camera,exclude,9,5).size()==2,"timber transmits")
 	owner.set_meta("material_key","steel")
-	_check(sensor.sample(space,camera,exclude,7).size()==1,"steel blocks return")
+	_check(sensor.sample_pixel(space,camera,exclude,9,5).size()==1,"steel blocks return")
 	owner.set_meta("material_key","unknown")
-	_check(sensor.sample(space,camera,exclude,7).size()==1,"unknown blocks return")
+	_check(sensor.sample_pixel(space,camera,exclude,9,5).size()==1,"unknown blocks return")
 	owner.set_meta("material_key","glass")
 	var overlap := _slab("iron",1.013,.012)
 	await get_tree().physics_frame
 	await get_tree().physics_frame
-	_check(sensor.sample(space,camera,exclude,7).size()==1,"embedded steel vetoes transmission")
+	_check(sensor.sample_pixel(space,camera,exclude,9,5).size()==1,"embedded steel vetoes transmission")
 	overlap.free()
 	back.add_to_group("animated_residents")
 	await get_tree().physics_frame
 	await get_tree().physics_frame
-	_check(sensor.sample(space,camera,exclude,7).size()==1,"character excluded")
-	var display := preload("res://scripts/device/companion_density_display.gd").new()
-	_check(display.set_column(7, echo) and display.get_pixels().count(1) > 0, "measured layers reach physical face buffer")
-	display.clear_sweep()
-	_check(display.get_pixels().count(1) == 0, "retarget clears both echoes")
+	_check(sensor.sample_pixel(space,camera,exclude,9,5).size()==1,"character excluded")
+	var plate := preload("res://scripts/device/companion_density_plate.gd").new()
+	plate.clear()
+	plate.publish()
+	var blank: Image = plate.image.duplicate()
+	for y in 12:
+		for x in 10: plate.set_sample(x, y, echo)
+	plate.publish()
+	var exposed: Image = plate.image
+	var left := Vector2i(exposed.get_width()/4, exposed.get_height()/2)
+	var right := Vector2i(3*exposed.get_width()/4, exposed.get_height()/2)
+	_check(exposed.get_pixelv(left).get_luminance() < exposed.get_pixelv(right).get_luminance(), "measured structure darkens only the exposed side")
+	plate.clear()
+	plate.publish()
+	_check(plate.image.get_data() == blank.get_data(), "fresh exposure clears old structure")
 	print("VANTRY ECHO SOUNDER: ", "PASS" if failed == 0 else "FAIL")
 	get_tree().quit(1 if failed else 0)

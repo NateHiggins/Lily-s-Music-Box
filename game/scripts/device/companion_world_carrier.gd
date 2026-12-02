@@ -8,10 +8,8 @@ var motion: Motion
 var rig: Mechanism
 var density_active := false
 var _density_sounder := preload("res://scripts/device/companion_density_sounder.gd").new()
-var _density_readout := preload("res://scripts/device/companion_density_display.gd").new()
-var _density_legend: Label3D
-var _density_copy_visibility: Array[bool] = []
-var _density_column := 0
+var _density_plate: RefCounted
+var _density_index := 0
 var _density_elapsed := 0.0
 var _density_anchor := Transform3D.IDENTITY
 var world_ready := false
@@ -264,31 +262,15 @@ func toggle_density() -> bool:
 		return true
 	if not _density_available(): return false
 	density_active = true
-	rig.density_display_owned = true
-	rig.reaction_player.cancel(false)
-	# Overlay the scale on the existing copy window. The printer retains its page,
-	# text and feed position even if a new message arrives during the sweep.
-	var printer := device.teletype
-	if _density_legend == null:
-		_density_legend = printer.ink.duplicate() as Label3D
-		_density_legend.name = "EchoScale"
-		printer.ink.get_parent().add_child(_density_legend)
-		_density_legend.text = "ECHO SOUNDER / 5 m\nNEAR AT TOP\nWIDE ECHO = STRONG\nHOLD AIM TO SWEEP"
-	_density_legend.position = printer.ink.position
-	# The platen can finish a job below the bezel. Anchor the scale to the
-	# fixed heading instead of letting the lower rows ride with the paper feed.
-	_density_legend.position.y = printer.heading.position.y - 0.018
-	_density_legend.vertical_alignment = VERTICAL_ALIGNMENT_TOP
-	_density_copy_visibility.clear()
-	for label: Label3D in [printer.heading, printer.ink, printer.footer]:
-		_density_copy_visibility.append(label.visible)
-		label.hide()
-	_density_legend.show()
+	if _density_plate == null:
+		_density_plate = preload("res://scripts/device/companion_density_plate.gd").new()
+	_density_plate.clear()
+	_density_plate.publish()
+	device.teletype.show_density_plate(_density_plate.texture)
+	screen_frame.focus_density_plate(device.teletype._density_film)
 	rig.request_keyboard(false)
-	_density_readout.clear_sweep()
-	rig.display.set_pixels(_density_readout.get_pixels())
-	_density_column = 0
-	_density_elapsed = 0.05
+	_density_index = 0
+	_density_elapsed = 0.125
 	_density_anchor = _player.camera.global_transform
 	set_physics_process(true)
 	return true
@@ -297,13 +279,8 @@ func _lower_density() -> void:
 	if not density_active: return
 	density_active = false
 	set_physics_process(false)
-	rig.density_display_owned = false
-	_density_legend.hide()
-	var printer := device.teletype
-	var labels: Array[Label3D] = [printer.heading, printer.ink, printer.footer]
-	for i in labels.size(): labels[i].visible = _density_copy_visibility[i]
-	_density_readout.clear_sweep()
-	rig.display.set_expression(rig.face_emotion if not rig.face_emotion.is_empty() else "content")
+	device.teletype.hide_density_plate()
+
 
 func _physics_process(delta: float) -> void:
 	if not density_active: return
@@ -311,20 +288,26 @@ func _physics_process(delta: float) -> void:
 		_lower_density()
 		return
 	_density_elapsed += delta
-	if _density_elapsed < 0.05: return
-	# One column per tick, even after a stall. Never replay a backlog of queries.
+	if _density_elapsed < 0.125: return
+	# One six-ray exposure per tick; missed batches are never accumulated.
 	_density_elapsed = 0.0
 	var camera: Camera3D = _player.camera
 	var pose := camera.global_transform
 	if pose.origin.distance_squared_to(_density_anchor.origin) > 0.0625 or pose.basis.z.dot(_density_anchor.basis.z) < 0.985:
-		_density_readout.clear_sweep()
-		_density_column = 0
+		_density_plate.clear()
+		_density_index = 0
 		_density_anchor = pose
 	var ignored: Array[RID] = [_player.get_rid()]
-	var returns := _density_sounder.sample(camera.get_world_3d().direct_space_state, camera, ignored, _density_column)
-	_density_readout.set_column(_density_column, returns)
-	rig.display.set_pixels(_density_readout.get_pixels())
-	_density_column = (_density_column + 1) % 15
+	var space := camera.get_world_3d().direct_space_state
+	for beam in 6:
+		# Mutually prime stride spreads early measurements across the exposure.
+		var cell := (_density_index * 67) % 240
+		var x := cell % 20
+		var y := floori(float(cell) / 20.0)
+		_density_plate.set_sample(x, y, _density_sounder.sample_pixel(space, camera, ignored, x, y))
+		_density_index = (_density_index + 1) % 240
+	_density_plate.publish()
+
 
 func reading_limits() -> Vector2:
 	return Vector2(.18, .32)

@@ -56,13 +56,6 @@ func build(model: Node3D) -> bool:
 	set_process(false)
 	return true
 
-## Include the brass bezel around the physical square array when framing it.
-func viewfinder_bounds(rig: Node3D) -> AABB:
-	var pose := rig.global_transform.affine_inverse() * global_transform
-	var bounds := AABB(pose * _homes[0], Vector3.ZERO)
-	for point: Vector3 in _homes: bounds = bounds.expand(pose * point)
-	return bounds.grow(0.012)
-
 func _batch(source: MeshInstance3D) -> MultiMeshInstance3D:
 	var draw := MultiMeshInstance3D.new()
 	draw.multimesh = MultiMesh.new()
