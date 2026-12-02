@@ -196,7 +196,7 @@ func _volume_drop() -> float:
 	bar.value = 100.0
 	bar.show_percentage = false
 	panel.add_child(bar)
-	var tween := create_tween()
+	var tween := panel.create_tween()
 	tween.tween_property(bar, "value", 0.0, 2.1).set_delay(0.5)
 	return 3.4
 
@@ -216,7 +216,7 @@ func _save_corrupt() -> float:
 	bar.size = Vector2(510, 16)
 	bar.show_percentage = false
 	panel.add_child(bar)
-	var tween := create_tween()
+	var tween := panel.create_tween()
 	tween.tween_property(bar, "value", 100.0, 2.4)
 	tween.tween_callback(func():
 		if is_instance_valid(title):
@@ -262,7 +262,7 @@ func _unfinished() -> float:
 			"and then he put the letter down and never did finish",
 			Vector2(20, 30), 15, Color(0.9, 0.88, 0.82))
 	var full: String = text.text
-	var tween := create_tween()
+	var tween := panel.create_tween()
 	for i in range(full.length() - 1, 8, -3):
 		tween.tween_callback(func():
 			if is_instance_valid(text):
@@ -276,7 +276,7 @@ func _unravel() -> float:
 	var panel := _panel(Vector2(420, 90), Vector2(0.5, 0.7))
 	var line := _line(panel, "████████████████████████████",
 			Vector2(20, 30), 16, Color(0.55, 0.16, 0.12))
-	var tween := create_tween()
+	var tween := panel.create_tween()
 	tween.tween_callback(func():
 		if is_instance_valid(line):
 			line.text = "███████  ████   ██     █").set_delay(1.1)
@@ -295,7 +295,7 @@ func _photo_behind() -> float:
 	flash.color = Color(1, 1, 1, 0.85)
 	flash.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.add_child(flash)
-	create_tween().tween_property(flash, "color",
+	flash.create_tween().tween_property(flash, "color",
 			Color(1, 1, 1, 0.0), 0.45)
 	var panel := _panel(Vector2(260, 176), Vector2(0.86, 0.78))
 	var shot := ColorRect.new()
