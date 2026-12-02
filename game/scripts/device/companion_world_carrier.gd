@@ -12,6 +12,8 @@ var _density_plate: RefCounted
 var density_mode := 0
 var _density_section: RefCounted
 var _density_depth := 2.5
+var _density_returns: Image
+var _density_return_texture: ImageTexture
 var _density_index := 0
 var _density_elapsed := 0.0
 var _density_anchor := Transform3D.IDENTITY
@@ -284,7 +286,15 @@ func _begin_density_exposure() -> void:
 		_density_plate.clear()
 	var medium := _density_section if density_mode == 2 else _density_plate
 	medium.publish()
-	printer.show_density_plate(medium.texture, density_mode, _density_depth)
+	var grid := Vector2i(40, 24) if density_mode == 2 else Vector2i(20, 12)
+	if _density_returns == null or _density_returns.get_size() != grid:
+		_density_returns = Image.create(grid.x, grid.y, false, Image.FORMAT_RGBA8)
+		_density_returns.fill(Color(0, 0, 0, 0))
+		_density_return_texture = ImageTexture.create_from_image(_density_returns)
+	else:
+		_density_returns.fill(Color(0, 0, 0, 0))
+		_density_return_texture.update(_density_returns)
+	printer.show_density_plate(medium.texture, density_mode, _density_depth, _density_return_texture)
 	screen_frame.focus_density_plate(printer._density_film)
 	_density_index = 0
 	_density_elapsed = 0.125
@@ -314,10 +324,11 @@ func _physics_process(delta: float) -> void:
 	_density_elapsed = 0.0
 	var camera: Camera3D = _player.camera
 	var medium := _density_section if density_mode == 2 else _density_plate
-	var grid := Vector2i(40,24) if density_mode == 2 else Vector2i(20,12)
+	var grid := _density_returns.get_size()
 	var pose := camera.global_transform
 	if pose.origin.distance_squared_to(_density_anchor.origin) > 0.0625 or pose.basis.z.dot(_density_anchor.basis.z) < 0.985:
 		medium.clear()
+		_density_returns.fill(Color(0, 0, 0, 0))
 		_density_index = 0
 		_density_anchor = pose
 	var ignored: Array[RID] = [_player.get_rid()]
@@ -327,9 +338,19 @@ func _physics_process(delta: float) -> void:
 		var cell := (_density_index * 67) % (grid.x * grid.y)
 		var x := cell % grid.x
 		var y := floori(float(cell) / grid.x)
-		medium.set_sample(x, y, _density_sounder.sample_pixel(space, camera, ignored, x, y, grid, density_mode > 0))
+		var echoes := _density_sounder.sample_pixel(space, camera, ignored, x, y, grid, density_mode > 0)
+		medium.set_sample(x, y, echoes)
+		var channels := Color(0, 0, 0, 0)
+		if not echoes.is_empty():
+			channels.r = echoes[0].strength
+			channels.b = float(echoes[0].depth) / _density_sounder.RANGE_M
+		if echoes.size() > 1:
+			channels.g = echoes[1].strength
+			channels.a = float(echoes[1].depth - echoes[0].depth) / _density_sounder.RANGE_M
+		_density_returns.set_pixel(x, y, channels)
 		_density_index = (_density_index + 1) % (grid.x * grid.y)
 	medium.publish()
+	_density_return_texture.update(_density_returns)
 
 
 func reading_limits() -> Vector2:

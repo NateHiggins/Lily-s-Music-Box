@@ -237,7 +237,7 @@ func _night_stock(source: StandardMaterial3D) -> ShaderMaterial:
 
 ## The plate sits on the fixed copy-window datum. The paper feed can keep
 ## its place underneath. Face tiles and the date register have independent owners.
-func show_density_plate(impression: Texture2D, mode: int, depth: float) -> void:
+func show_density_plate(impression: Texture2D, mode: int, depth: float, returns: Texture2D) -> void:
 	if _density_film == null:
 		_density_film = MeshInstance3D.new()
 		_density_film.name = "EchoPhotographicPlate"
@@ -258,6 +258,7 @@ func show_density_plate(impression: Texture2D, mode: int, depth: float) -> void:
 	var film := _density_film.material_override as ShaderMaterial
 	film.set_shader_parameter("quiet", bool(GameBoot.settings.get("reduce_flashing", false)))
 	film.set_shader_parameter("mode", mode)
+	film.set_shader_parameter("echo_map", returns)
 	film.set_shader_parameter("impression", impression)
 	if not _density_film.visible:
 		_density_copy_visibility.clear()
@@ -268,7 +269,7 @@ func show_density_plate(impression: Texture2D, mode: int, depth: float) -> void:
 	_density_film.show()
 
 func set_density_caption(mode: int, depth: float) -> void:
-	_density_caption.text = ["I   VAPOR", "II   COINCIDENCE", "III   SECTION  %.2f m" % depth][mode]
+	_density_caption.text = ["I  ALPHA", "II  ALPHA + BETA", "III  A/B/G  %.2f m" % depth][mode]
 	_density_caption.modulate = Color("ded9ce") if mode == 2 else Color("302b25")
 
 func hide_density_plate() -> void:
