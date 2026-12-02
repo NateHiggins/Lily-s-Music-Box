@@ -59,6 +59,8 @@ func _ready() -> void:
 		shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		_opening_veil.add_child(shade)
+		# The field slip types one line per stage of the world's build.
+		_opening_veil.add_child(preload("res://scripts/ui/loading_slip.gd").new())
 		add_child(_opening_veil)
 	_restore_world()
 
@@ -77,6 +79,16 @@ func uses_prologue_entry() -> bool:
 func owns_opening_veil(owner_world: Node) -> bool:
 	return owner_world == active_world and is_instance_valid(_opening_veil) \
 			and not _opening_veil.is_queued_for_deletion()
+
+
+## The veil's field slip, while the veil is up for this world; else null. The
+## world asks while it is still being built, before it becomes active_world.
+func opening_slip(owner_world: Node) -> Node:
+	if not is_instance_valid(_opening_veil) or _opening_veil.is_queued_for_deletion():
+		return null
+	if owner_world != active_world and not (is_instance_valid(world_slot) and owner_world.get_parent() == world_slot):
+		return null
+	return _opening_veil.get_node_or_null("LoadingSlip")
 
 
 func release_opening_veil(owner_world: Node) -> void:

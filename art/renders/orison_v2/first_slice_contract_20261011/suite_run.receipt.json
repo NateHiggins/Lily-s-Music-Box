@@ -2,10 +2,10 @@
  "evidence_kind": "suite_run",
  "execution": {
   "completed": true,
-  "elapsed_s": 462.04,
+  "elapsed_s": 485.24,
   "exit_code": 0,
-  "finished_utc": "2026-12-01T23:50:56Z",
-  "started_utc": "2026-12-01T23:43:14Z",
+  "finished_utc": "2026-12-02T02:12:42Z",
+  "started_utc": "2026-12-02T02:04:37Z",
   "timed_out": false
  },
  "log": {
@@ -16,7 +16,7 @@
    "PASS  service walking (3.65, 3.2, -2.9) actual=(3.668132, 3.200221, -2.828641)",
    "PASS  service walking (3.65, 3.2, -3.15) actual=(3.652772, 3.200221, -3.077201)",
    "PASS  service walking (5.9, 3.2, -3.15) actual=(5.825576, 3.200221, -3.147751)",
-   "PASS  service walking (8.55, 3.2, -3.25) actual=(8.479312, 3.200221, -3.229135)",
+   "PASS  service walking (8.55, 3.2, -3.25) actual=(8.479313, 3.200221, -3.229134)",
    "PASS  service route has an actual door: F02_B_ENTRY_DOOR",
    "PASS  service walking (10.95, 3.2, -3.25) actual=(10.87723, 3.200319, -3.249682)",
    "PASS  service walking (10.95, 3.2, -2.5) actual=(10.94355, 3.200319, -2.574536)",
@@ -58,17 +58,17 @@
   "script_error_lines": [],
   "stale_cache_lines": [],
   "stale_cache_suspect": false,
-  "stderr": "C:/ov/reports/f03walk_20261201/fs3/first_slice.log.stderr",
-  "stderr_sha256": "ff07b53f0d93b6215c4c023a815414cc7514e1d89284b6c31fe630f65f0368f5",
-  "stdout": "C:/ov/reports/f03walk_20261201/fs3/first_slice.log",
-  "stdout_sha256": "5f34fbd78d4338fd9599ef7ea4677133215f2bfe4fb3dd5a515443965fdc7253"
+  "stderr": "C:/ov/reports/renew723/first_slice.log.stderr",
+  "stderr_sha256": "ffd782e26c0ea82ef9321bb44a2430e45b29a4fe9bce742b426e6ac369a44ab5",
+  "stdout": "C:/ov/reports/renew723/first_slice.log",
+  "stdout_sha256": "db1127f67fdb113d732947fdc258bf4b194f26d9f314b9aa2c9b969bc8e2c497"
  },
  "note": "Wrapper receipt: proves the process ran and how it ended. It is not a runtime_contract and grants no ledger proof by itself; a contract-writing test may copy `execution` and `source` verbatim.",
  "runner": "long",
  "scene": "res://tests/orison_v2_first_slice_contract_test.tscn",
  "schema": "orison.run-receipt.v1",
  "schema_version": 1,
- "shot_dir": "C:/ov/reports/f03walk_20261201/fs3/first_slice",
+ "shot_dir": "C:/ov/reports/renew723/first_slice",
  "source": {
   "dirty_paths": 2649,
   "dirty_sample": [
@@ -93,9 +93,9 @@
    " M game/assets/audio/companion/speech/i.ogg.import",
    " M game/assets/audio/companion/speech/introduce.ogg.import"
   ],
-  "repository_head": "565332f96d3694c205d52bdbfaa6b6e0107bd982",
-  "repository_tree": "1afdcc314ac965e1cf5b25efce63017381f473e6",
-  "runtime_inputs_sha256": "21ab4fdfe4e70b5710fb2a17b9c45cbc9a8a40d086829265a42ab2e7a092cc8e",
+  "repository_head": "772fc94f935e773b4e58fc596900c052b6333292",
+  "repository_tree": "d8346d3d865fd95ad530b7dbe6364faa2537b0d9",
+  "runtime_inputs_sha256": "df2e52844203727aa3c6a18b478e65ba22c10b9fb5eac46300a6b4288103cdb4",
   "test_path": null,
   "test_sha256": null
  },
