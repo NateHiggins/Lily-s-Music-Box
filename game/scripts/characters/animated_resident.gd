@@ -23,6 +23,7 @@ var preferred_walk := ""
 var face_interacting_player := false
 ## Some authored encounters admit only the topic installed with this body.
 var installed_topic := ""
+var before_interact := Callable()
 var topic_is_present: Callable
 ## Stationary scenes can keep the fitted stand pose instead of a walking-rig idle.
 var use_cast_stand_pose := false
@@ -528,6 +529,8 @@ func _installed_topic_present() -> bool:
 
 func interact(_player: Node) -> void:
 	if not installed_topic.is_empty() and not _installed_topic_present():
+		return
+	if before_interact.is_valid() and before_interact.call(_player):
 		return
 	if face_interacting_player and _player is Node3D:
 		var toward: Vector3 = _player.global_position - global_position
