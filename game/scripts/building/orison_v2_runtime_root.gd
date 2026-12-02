@@ -2208,6 +2208,13 @@ func _mount_storey_shadow_band() -> void:
 	if not band.setup(self,_blockout,player,layout):
 		push_warning("V2 storey shadow band stood down: no level heights or footprint")
 		band.queue_free()
+		return
+	# Cast bodies wholly off the player's storey hold their presentation
+	# (scripts/building/orison_v2_storey_presentation_gate.gd).
+	var gate := preload("res://scripts/building/orison_v2_storey_presentation_gate.gd").new()
+	gate.name="V2StoreyPresentationGate"
+	add_child(gate)
+	gate.setup(band)
 
 
 ## The prologue demo ended at the first fare: the save is already marked; settle

@@ -2,10 +2,10 @@
  "evidence_kind": "suite_run",
  "execution": {
   "completed": true,
-  "elapsed_s": 515.47,
+  "elapsed_s": 462.04,
   "exit_code": 0,
-  "finished_utc": "2026-12-01T20:02:37Z",
-  "started_utc": "2026-12-01T19:54:01Z",
+  "finished_utc": "2026-12-01T23:50:56Z",
+  "started_utc": "2026-12-01T23:43:14Z",
   "timed_out": false
  },
  "log": {
@@ -21,7 +21,7 @@
    "PASS  service walking (10.95, 3.2, -3.25) actual=(10.87723, 3.200319, -3.249682)",
    "PASS  service walking (10.95, 3.2, -2.5) actual=(10.94355, 3.200319, -2.574536)",
    "PASS  service walking (12.5, 3.2, -2.5) actual=(12.42802, 3.200319, -2.503013)",
-   "PASS  service walking (13.6, 3.2, -2.8) actual=(13.52967, 3.200319, -2.781638)",
+   "PASS  service walking (13.6, 3.2, -2.8) actual=(13.53025, 3.200319, -2.781789)",
    "PASS  standing reticle selects the vent with the actual spare in the valise",
    "PASS  Tab opens the production valise",
    "PASS  case release engages the replacement thread without sealing it",
@@ -32,7 +32,7 @@
    "PASS  partial one-pipe supply cannot prove repair",
    "PASS  physical one-pipe supply travel to 1.0",
    "PASS  sustained real steam completes original physical repair",
-   "PASS  service walking (13.6, 3.2, -1.8) actual=(13.59475, 3.200319, -1.873243)",
+   "PASS  service walking (13.6, 3.2, -1.8) actual=(13.59516, 3.200319, -1.873442)",
    "PASS  resident return closes authored round after actual repair",
    "PASS  physical production trace preserves complete ordered round",
    "PASS  serialized issue timestamp retains sub-nanominute precision",
@@ -58,19 +58,19 @@
   "script_error_lines": [],
   "stale_cache_lines": [],
   "stale_cache_suspect": false,
-  "stderr": "C:/ov/logs/a11y/pr2e/first_slice.log.stderr",
-  "stderr_sha256": "72553e982272c6663229420cb594e43b2a147c51243b84fb1fa1f5382ff0e49d",
-  "stdout": "C:/ov/logs/a11y/pr2e/first_slice.log",
-  "stdout_sha256": "3c0658f8d3476fe0dc311e11ed702d54cfe7e0887b14b210e5a8915e82a48d9e"
+  "stderr": "C:/ov/reports/f03walk_20261201/fs3/first_slice.log.stderr",
+  "stderr_sha256": "ff07b53f0d93b6215c4c023a815414cc7514e1d89284b6c31fe630f65f0368f5",
+  "stdout": "C:/ov/reports/f03walk_20261201/fs3/first_slice.log",
+  "stdout_sha256": "5f34fbd78d4338fd9599ef7ea4677133215f2bfe4fb3dd5a515443965fdc7253"
  },
  "note": "Wrapper receipt: proves the process ran and how it ended. It is not a runtime_contract and grants no ledger proof by itself; a contract-writing test may copy `execution` and `source` verbatim.",
  "runner": "long",
  "scene": "res://tests/orison_v2_first_slice_contract_test.tscn",
  "schema": "orison.run-receipt.v1",
  "schema_version": 1,
- "shot_dir": "C:/ov/logs/a11y/pr2e/first_slice",
+ "shot_dir": "C:/ov/reports/f03walk_20261201/fs3/first_slice",
  "source": {
-  "dirty_paths": 2648,
+  "dirty_paths": 2649,
   "dirty_sample": [
    "M game/assets/audio/companion/acknowledgement.wav.import",
    " M game/assets/audio/companion/concern.wav.import",
@@ -93,9 +93,9 @@
    " M game/assets/audio/companion/speech/i.ogg.import",
    " M game/assets/audio/companion/speech/introduce.ogg.import"
   ],
-  "repository_head": "05095ffb6f6112b53f1c424104bba2d1b36fcd84",
-  "repository_tree": "e6cc8a1ab6755cc97ca3e3a249da9284515fde0c",
-  "runtime_inputs_sha256": "36e06d51a663a13de6edf57ccfd5bbe839c90e64710b80a601a6bd99890de3a3",
+  "repository_head": "565332f96d3694c205d52bdbfaa6b6e0107bd982",
+  "repository_tree": "1afdcc314ac965e1cf5b25efce63017381f473e6",
+  "runtime_inputs_sha256": "21ab4fdfe4e70b5710fb2a17b9c45cbc9a8a40d086829265a42ab2e7a092cc8e",
   "test_path": null,
   "test_sha256": null
  },
