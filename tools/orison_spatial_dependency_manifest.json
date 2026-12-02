@@ -218694,6 +218694,126 @@
    "target_exists": null
   },
   {
+   "key": "d4561fc4c610d84b",
+   "kind": "floor_reference",
+   "token": "F01",
+   "file": "game/scripts/building/orison_v2_bar_entry.gd",
+   "tier": "production",
+   "subsystem": "building",
+   "symbols": [
+    "_prepare_descent_soffit"
+   ],
+   "lines": [
+    85
+   ],
+   "count": 1,
+   "context": [
+    "if floor.id == \"F01\":"
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "RUNTIME_LOOKUP"
+   ],
+   "spatial": [
+    "FLOOR_MEMBERSHIP"
+   ],
+   "disposition": "PRESERVE_OR_ALIAS",
+   "confidence": "MEDIUM",
+   "rationale": "Production code looks up a layout id at runtime.",
+   "resolved_target": "floor+v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "3d7c0a81c64da577",
+   "kind": "id_reference",
+   "token": "retail_bar_lintel",
+   "file": "game/scripts/building/orison_v2_bar_entry.gd",
+   "tier": "production",
+   "subsystem": "building",
+   "symbols": [
+    "_prepare_descent_soffit"
+   ],
+   "lines": [
+    87
+   ],
+   "count": 1,
+   "context": [
+    "if stock.id == \"retail_bar_lintel\":"
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "RUNTIME_LOOKUP"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "PRESERVE_OR_ALIAS",
+   "confidence": "MEDIUM",
+   "rationale": "Production code looks up a layout id at runtime.",
+   "resolved_target": "F01/furniture",
+   "target_exists": true
+  },
+  {
+   "key": "c9bc821ecc592167",
+   "kind": "node_path",
+   "token": "F01_OWN_SHOP_BAR_retail_bar_common_brick",
+   "file": "game/scripts/building/orison_v2_bar_entry.gd",
+   "tier": "production",
+   "subsystem": "building",
+   "symbols": [
+    "_prepare_descent_soffit"
+   ],
+   "lines": [
+    91
+   ],
+   "count": 1,
+   "context": [
+    "var draw := cell.get_node_or_null(\"F01_OWN_SHOP_BAR_retail_bar_common_brick\") as MeshInstance3D"
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "SCENE_NODE_PATH"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "PRESERVE_OR_ALIAS",
+   "confidence": "MEDIUM",
+   "rationale": "Node-path lookup embeds spatial identity.",
+   "resolved_target": null,
+   "target_exists": null
+  },
+  {
+   "key": "b854ca7e644a66fc",
+   "kind": "node_path",
+   "token": "F01_OWN_SHOP_BAR_retail_bar_common_brick-col",
+   "file": "game/scripts/building/orison_v2_bar_entry.gd",
+   "tier": "production",
+   "subsystem": "building",
+   "symbols": [
+    "_prepare_descent_soffit"
+   ],
+   "lines": [
+    93
+   ],
+   "count": 1,
+   "context": [
+    "draw = cell.get_node_or_null(\"F01_OWN_SHOP_BAR_retail_bar_common_brick-col\") as MeshInstance3D"
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "SCENE_NODE_PATH"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "PRESERVE_OR_ALIAS",
+   "confidence": "MEDIUM",
+   "rationale": "Node-path lookup embeds spatial identity.",
+   "resolved_target": null,
+   "target_exists": null
+  },
+  {
    "key": "11037f768a519255",
    "kind": "generated_name",
    "token": "_build_body",

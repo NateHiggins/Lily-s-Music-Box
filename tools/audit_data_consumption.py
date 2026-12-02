@@ -816,12 +816,12 @@ def inherited_parameter_reads(root: Path, texts):
 ENTRY_RECORD_CONTRACT = (
     ("game/scripts/building/harukiya_entry_retirement.gd", "apply",
      "\tif FileAccess.get_file_as_string(CELL)",
-     "f7de39c4c4c7b3309fe92fe9f9cc4ff4ae75cf7f8f461539dbc2ab5c94a13b51"),
+     "126f6615083b0383fee08fdfd9cfccb4508647dab04c78aa21c313b574209d96"),
     ("game/scripts/building/orison_v2_bar_region.gd", "_ready",
      "\tadd_child(geometry)",
      "38923c298f01e5592082480cee25b61d5124d2dad10dfc5638e9ed4432a8a02c"),
     ("game/scripts/building/orison_v2_bar_entry.gd", "mount_cell", None,
-     "cee850f6eb70bb8750610459e03d68607eb07582a51eff11d745667507797808"),
+     "1db08a550a9c32a1a72fef0df890a1de2d826ae6bf76773a25c4f0d046cd6b54"),
     ("game/scripts/building/harukiya_entry_retirement.gd", "_fail", None,
      "6270851d4b0c56f76b0ba2e344bde84d7b110546473518d924609c9a7265254d"),
 )
