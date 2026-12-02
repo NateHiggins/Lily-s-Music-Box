@@ -106,6 +106,7 @@ const SETS := {
 	'plywood': ["T_ai_materials_plywood_albedo.png", "T_ai_materials_plywood_rough.png", "T_ai_materials_plywood_normal.png", 1.2, 0],
 	'fabric_warm': ["T_library_furniture_upholstery_rust_albedo.png", "T_library_furniture_upholstery_rust_rough.png", "T_library_furniture_upholstery_rust_normal.png", 0.7, 0], # visual lock
 	'linen': ["T_library_furniture_linen_albedo.png", "T_library_furniture_linen_rough.png", "T_library_furniture_linen_normal.png", 0.6, 0], # visual lock
+	'awning_canvas_stripe': ["T_ai_materials_awning_canvas_stripe_albedo.png", "T_library_furniture_linen_rough.png", "T_library_furniture_linen_normal.png", 0.6, 0],
 	'shower_duck': ["T_library_furniture_linen_albedo.png", "T_library_furniture_linen_rough.png", "T_library_furniture_linen_normal.png", 0.65, 0, 0.62],
 	'paper': ["T_library_furniture_aged_paper_albedo.png", "T_library_furniture_aged_paper_rough.png", "T_library_furniture_aged_paper_normal.png", 0.5, 0], # visual lock
 	'trim': ["T_library_architectural_painted_trim_albedo.png", "T_library_architectural_painted_trim_rough.png", "T_library_architectural_painted_trim_normal.png", 1.2, 0], # visual lock
