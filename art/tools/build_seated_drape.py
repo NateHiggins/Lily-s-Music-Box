@@ -242,13 +242,15 @@ def main():
                     blend += new_weights[k, slot] * pose[joint_names[new_joints[k, slot]]]
             inverse = np.linalg.inv(blend)
             bound[k] = (inverse @ np.append(posed[k], 1.0))[:3]
-            # The cloth's own frame turned with the path (down toward forward is a turn about x), then unposed.
-            frame = inverse[:3, :3] @ rot_x(-turned[k])
-            n = frame @ normal[k]
-            t = frame @ tangent[k, :3]
+            # Unpose the cloth frame after following the path. A weighted
+            # skin matrix need not be a rigid rotation: the tangent uses the
+            # inverse position map and the normal uses its inverse transpose.
+            drape_turn = rot_x(-turned[k])
+            n = blend[:3, :3].T @ drape_turn @ normal[k]
+            t = inverse[:3, :3] @ drape_turn @ tangent[k, :3]
             bound_normal[k] = n / max(np.linalg.norm(n), 1e-9)
             bound_tangent[k, :3] = t / max(np.linalg.norm(t), 1e-9)
-            bound_tangent[k, 3] = tangent[k, 3]
+            bound_tangent[k, 3] = tangent[k, 3] * np.sign(np.linalg.det(inverse[:3, :3]))
         primitive = {"attributes": {
             "POSITION": add(bound.astype(np.float32), 5126, "VEC3", 34962),
             "NORMAL": add(bound_normal.astype(np.float32), 5126, "VEC3", 34962),
