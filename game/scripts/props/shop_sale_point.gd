@@ -11,7 +11,7 @@ const Library := preload("res://scripts/props/fire_maintenance_stock_library.gd"
 const Manipulation := preload("res://scripts/props/manipulation_area.gd")
 const FONT := preload("res://assets/fonts/courier_prime/CourierPrime-Regular.ttf")
 const FLAGS := {"paid": "SETTLED", "no_carrier": "NO CARRIER", "insufficient_funds": "NO CREDIT",
-	"already_owned": "ALREADY OWNED",
+	"already_owned": "ALREADY OWNED", "needs_prior_kit": "FIT PRIOR KIT",
 	"out_of_stock": "NONE LEFT", "case_full": "CASE FULL", "no_coupon": "NO COUPON", "no_plate": "BRING A PLATE", "no_paper": "PAPER AND CHEMICALS", "tray_busy": "TRAY IN USE", "already_posted": "ALREADY POSTED", "save_unavailable": "RECORD FAULT",
 	"terminal_unavailable": "LINE CLOSED"}
 const SELECTOR_TRAVEL := 0.10
@@ -214,8 +214,11 @@ func _on_sale(accepted: bool) -> void:
 	flag.text = FLAGS.get(terminal.last_status, "REFUSED")
 	var player := get_tree().get_first_node_in_group("player_controller") as PlayerController
 	if player != null:
+		var body := "%s / %d CENTS" % [str(_quoted.display_name).to_upper(), int(_quoted.price_cents)]
+		if accepted and selected_item() in PhotoSales.DENSITY_KITS:
+			body += "\n" + str(_quoted.get("note", ""))
 		player.present_service_note(terminal, {"title": "QUEENS MUTUAL / SETTLEMENT",
-			"body": "%s / %d CENTS" % [str(_quoted.display_name).to_upper(), int(_quoted.price_cents)],
+			"body": body,
 			"condition": flag.text, "stamp": "COUNTER COPY"})
 	if accepted:
 		sold.emit(selected_item())
