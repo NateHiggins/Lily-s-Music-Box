@@ -22,6 +22,9 @@ var kind_index := -1
 ## Per track (0 westbound, 1 eastbound): street-frame points along the car's path, and the yaw at each.
 var paths: Array = [[], []]
 var yaws: Array = [[], []]
+# Distance along each journey in travel order, in the same metres as each axle offset.
+var stations: Array[PackedFloat64Array] = [PackedFloat64Array(), PackedFloat64Array()]
+var lateral_axes: Array[PackedVector3Array] = [PackedVector3Array(), PackedVector3Array()]
 var arc_count := 0
 var built := false
 var _due: Array[float] = [0.0, 0.0]
@@ -160,6 +163,8 @@ func _sample_track(track: int) -> void:
 		var x := float(pose[0])
 		points.append(Vector3(x, traffic.road_height(x,float(pose[1])), float(pose[1])))
 		headings.append(float(pose[2]))
+		stations[track].append(_station(v))
+		lateral_axes[track].append(traffic.road_basis(x, float(pose[1]), float(pose[2])).z)
 	# In from the cross street, round the corner, along the avenue to the stop line, round, and away.
 	var run := reach
 	while run > 0.0:
@@ -197,6 +202,41 @@ func _sample_track(track: int) -> void:
 	yaws[track] = headings
 
 
+static func _station(car: Dictionary) -> float:
+	match str(car.phase):
+		"enter":
+			return float(car.pe) - float(car.radius) * (PI * 0.5 - float(car.arc)) - float(car.run)
+		"exit":
+			return float(car.ps) + float(car.radius) * float(car.arc) + float(car.run)
+	return float(car.p)
+
+
+## Both ends of one rigid axle ride the same strips used by _lay_rails. A long
+## car spans several bearing facets at the western join, and its trucks turn
+## before the body reaches a corner. No physics query or wheel-height smoothing.
+func axle_frame(car: Dictionary, offset: float) -> Transform3D:
+	var track := 0 if bool(car.lane_west) else 1
+	var knots := stations[track]
+	var at := _station(car) + offset
+	var i := clampi(knots.bsearch(at) - 1, 0, knots.size() - 2)
+	var t := (at - knots[i]) / (knots[i + 1] - knots[i])
+	# Extrapolate the end tangent when the end axle passes the last wire support.
+	var a: Vector3 = paths[track][i]
+	var b: Vector3 = paths[track][i + 1]
+	var centre := a.lerp(b, t)
+	var across := lateral_axes[track][i].lerp(lateral_axes[track][i + 1], t)
+	var half_gauge := 0.5 * float(data.line.gauge_m)
+	var left := centre - across * half_gauge
+	var right := centre + across * half_gauge
+	var lift := float(data.line.rail_top_above_road_m)
+	left.y = traffic.road_height(left.x, left.z) + lift
+	right.y = traffic.road_height(right.x, right.z) + lift
+	var axis := (right - left).normalized()
+	var yaw := lerp_angle(float(yaws[track][i]), float(yaws[track][i + 1]), t)
+	var forward := traffic.road_basis(centre.x, centre.z, yaw).x.slide(axis).normalized()
+	return Transform3D(Basis(forward, axis.cross(forward), axis), (left + right) * 0.5)
+
+
 static func _left(yaw: float) -> Vector3:
 	# A pose's yaw turns street +x; its left is the travel direction turned a quarter toward -z.
 	var forward := Basis(Vector3.UP, yaw).x
@@ -219,13 +259,13 @@ func _lay_rails() -> void:
 			for i in points.size() - 1:
 				var a: Vector3 = points[i]
 				var b: Vector3 = points[i + 1]
-				var yaw_a: float = float(yaws[track][i])
-				var yaw_b: float = float(yaws[track][i + 1])
+				var left_a := -lateral_axes[track][i]
+				var left_b := -lateral_axes[track][i + 1]
 				var inner: float = side * half_gauge - head
 				var outer: float = side * half_gauge + head
-				var corners: Array[Vector3] = [_rail_vertex(a, yaw_a, inner, lift),
-						_rail_vertex(b, yaw_b, inner, lift), _rail_vertex(b, yaw_b, outer, lift),
-						_rail_vertex(a, yaw_a, outer, lift)]
+				var corners: Array[Vector3] = [_rail_vertex(a, left_a, inner, lift),
+						_rail_vertex(b, left_b, inner, lift), _rail_vertex(b, left_b, outer, lift),
+						_rail_vertex(a, left_a, outer, lift)]
 				# Inner and outer rails have different arc lengths on a bend.
 				var length: float = ((corners[0] + corners[3]) * 0.5).distance_to((corners[1] + corners[2]) * 0.5)
 				var poly: PackedVector2Array=PackedVector2Array()
@@ -242,10 +282,9 @@ func _lay_rails() -> void:
 	add_child(rails)
 
 
-func _rail_vertex(center: Vector3, yaw: float, lateral_m: float, lift: float) -> Vector3:
+func _rail_vertex(center: Vector3, left: Vector3, lateral_m: float, lift: float) -> Vector3:
 	# Match the vehicle's graded frame, then bed EACH edge onto the road at
 	# its own x. Reusing the centre height buries/floats rails on cross streets.
-	var left: Vector3 = -traffic.road_basis(center.x,center.z,yaw).z
 	var point: Vector3 = center + left * lateral_m
 	point.y = traffic.road_height(point.x,point.z) + lift
 	return point

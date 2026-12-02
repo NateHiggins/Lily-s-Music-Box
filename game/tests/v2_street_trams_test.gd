@@ -33,6 +33,23 @@ func _nearest(points: Array, at: Vector3) -> float:
 	return best
 
 
+## Independently sample the loaded strips at the bottom of each displayed wheel.
+func _loaded_crown(faces: PackedVector3Array, x: float, z: float) -> float:
+	var result := -INF
+	for i in range(0, faces.size(), 3):
+		var a := faces[i]
+		var u := faces[i + 1] - a
+		var v := faces[i + 2] - a
+		var det := u.x * v.z - u.z * v.x
+		if absf(det) < 0.0000001:
+			continue
+		var b := ((x - a.x) * v.z - (z - a.z) * v.x) / det
+		var c := (u.x * (z - a.z) - u.z * (x - a.x)) / det
+		if minf(b, c) >= -0.00001 and b + c <= 1.00001:
+			result = maxf(result, a.y + b * u.y + c * v.y)
+	return result
+
+
 func _run() -> void:
 	var person := Node3D.new()
 	add_child(person)
@@ -115,6 +132,29 @@ func _run() -> void:
 	check(worst_normal<0.00005,"rail shading normals follow each bearing facet")
 	check(worst_uv<0.0002,"split rail triangles retain metricUVs")
 	_bearing_controls()
+
+	# The front truck is already on a different bearing when the body straddles a
+	# join. On an entry curve the car's tangent would also put the trucks off-track.
+	var crown_faces := rails.mesh.get_faces()
+	for west: bool in [false, true]:
+		var witness := traffic.rail_journey(line.kind_index, west)
+		witness.travel = 0.0
+		for phase: String in ["street", "enter"]:
+			witness.phase = phase
+			witness.p = -20.3 * float(witness.dir)
+			witness.run = 0.0
+			witness.arc = PI / 4.0
+			var pose := traffic._world_pose(witness)
+			var counts := {"tram_car": 0, "tram_wheel": 0}
+			traffic._write_vehicle(kind, witness, counts, 0.0, pose[0], pose[1], pose[2])
+			var batch: MultiMesh = traffic._batches["tram_wheel"].multimesh
+			var largest := 0.0
+			for i in counts.tram_wheel:
+				var xf := batch.get_instance_transform(i)
+				var tread := xf * Vector3(0, -0.5, 0)
+				largest = maxf(largest, absf(tread.y - _loaded_crown(crown_faces, tread.x, tread.z)))
+			check(counts.tram_wheel == 8 and largest <= 0.003,
+					"all eight wheels meet loaded crowns, %s westbound=%s; error %.6f m" % [phase, west, largest])
 
 	# A car follows its rails the whole way, round both corners, and leaves.
 	for track in 2:

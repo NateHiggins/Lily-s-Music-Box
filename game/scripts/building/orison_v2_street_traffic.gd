@@ -1162,6 +1162,9 @@ func _write_vehicle(kind: Dictionary, v: Dictionary, counts: Dictionary, road_y:
 	# Wheels roll by the distance covered (never slide) and the front axle steers; rail trucks do not.
 	_wheelbase(kind)
 	var steer := 0.0 if rail else float(v.get("steer", 0.0))
+	var last_axle := INF
+	var axle := frame
+	var line := self.rail as OrisonV2StreetTrams if rail else null
 	for wheel: Dictionary in kind.wheels:
 		var radius := float(wheel.radius)
 		var s := radius / 0.5
@@ -1169,7 +1172,13 @@ func _write_vehicle(kind: Dictionary, v: Dictionary, counts: Dictionary, road_y:
 		var basis := Basis(Vector3.BACK, -travel / radius).scaled(Vector3(s, s, s * float(wheel.width)))
 		if steer != 0.0 and float(at[0]) > float(kind._front_axle):
 			basis = Basis(Vector3.UP, steer) * basis
-		_put(str(wheel.stock), counts, frame * Transform3D(basis, Vector3(at[0], at[1], at[2])), Color.WHITE)
+		var local := Vector3(at[0], at[1], at[2])
+		if line != null and line.stations[0].size() >= 2:
+			if local.x != last_axle:
+				last_axle = local.x
+				axle = line.axle_frame(v, last_axle)
+			local.x = 0.0
+		_put(str(wheel.stock), counts, axle * Transform3D(basis, local), Color.WHITE)
 	var horse: Variant = kind.get("horse")
 	if horse is Dictionary:
 		# Walk into trot: the stride lengthens and the swing grows across the band, the phase carried through.
