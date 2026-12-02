@@ -772,6 +772,10 @@ func _compose_authorities() -> void:
 		startup_failed = true
 		push_error("ORISON V2 RUNTIME: furniture refused: %s" % [furniture.errors])
 		return
+	if not preload("res://scripts/building/orison_v2_price_landing_shelf.gd").mount(adapter.root):
+		startup_failed = true
+		push_error("ORISON V2 RUNTIME: 4C landing shelf mounting refused")
+		return
 	if not preload("res://scripts/building/orison_v2_upper_front_commons.gd").mount(adapter.root, layout):
 		startup_failed = true
 		push_error("ORISON V2 RUNTIME: upper front commons stock refused")

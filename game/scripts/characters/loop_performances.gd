@@ -5,6 +5,8 @@ extends Node
 const Momentum := preload("res://scripts/characters/momentum.gd")
 const SOURCE := "res://data/temporal/performances.json"
 const Encounters := preload("res://scripts/characters/loop_encounters.gd")
+const PriceCoffee := preload("res://scripts/characters/price_coffee_scene.gd")
+const PriceShelf := preload("res://scripts/building/orison_v2_price_landing_shelf.gd")
 const VISIT_PAIRS := {"tea": ["mae_kessler", "nadia_quell"], "box": ["mae_kessler", "nadia_quell"],
 		"drama": ["cal_dwyer", "juno_kells"]}
 # Machine-local floor mark, measured against the actual table/neighbor stock.
@@ -47,6 +49,8 @@ var _presenting: Dictionary = {}
 var _gaze: Dictionary = {}
 var _poll := 0.0
 var _price_guest_received := false
+var _price_coffee: PriceCoffee
+var _price_coffee_cue := ""
 var _talk_phase := ""
 var _baseline_body_id := 0
 var _guest_waits: Dictionary = {}
@@ -324,6 +328,7 @@ func _sync_visit() -> void:
 	_guest_waits.clear()
 	_talk_phase = ""
 	_talk_encounter = {}
+	_clear_price_coffee()
 	_release_listener()
 	if conversations != null:
 		conversations.cancel_for_transition()
@@ -446,6 +451,8 @@ func _begin_line(resident: String, line: Dictionary, player: Node) -> bool:
 			_baseline_body_id = route.actor.get_instance_id()
 	_talk_encounter = line.get("encounter", {})
 	_heard[_talk_phase] = true # Presentation only; never a knowledge/visit grant.
+	if _talk_phase == "ordinary:OY07":
+		_begin_price_coffee(line.sequence)
 	_update_listener()
 	# The opening signal ran synchronously, before the accepted cast was bound.
 	# Only the clicked body already has a turn toward the player.
@@ -595,6 +602,50 @@ func _receive_price_guest() -> void:
 			return
 
 
+func _price_marks_ready() -> bool:
+	if not _price_guest_received or str(loop.visit_anchor()) == "notebook":
+		return false
+	for resident: String in ["noel_price", "jonah_price"]:
+		var place := "unit:doorway" if resident == "noel_price" else "visit:4C_doorway"
+		if not _arrived(resident) or world.resident_routes[resident].destination != place \
+				or world.resident_whereabouts(resident).get("place") != place:
+			return false
+		var case_id := RealityCases.case_for_resident(resident)
+		if not case_id.is_empty() and str(RealityState.case_state(case_id).get("stage", "unseen")) in ["active", "reopened"]:
+			return false
+	return true
+
+
+func _begin_price_coffee(sequence: Array) -> void:
+	if is_instance_valid(_price_coffee) or not _price_marks_ready():
+		return
+	var cue := ""
+	for index in sequence.size():
+		if sequence[index].get("beat") == "clear_corner":
+			cue = ResidentConversations.performance_node_id(index)
+			break
+	if cue.is_empty():
+		return
+	var scene := PriceCoffee.new()
+	scene.name = "PriceCoffeeScene"
+	add_child(scene)
+	if not scene.bind(world.resident_routes["noel_price"].actor, world.resident_routes["jonah_price"].actor,
+			world.adapter.resolve(PriceShelf.ID) as StaticBody3D, world.adapter.resolve("6B_k_kmug") as Node3D):
+		scene.queue_free()
+		return
+	_price_coffee = scene
+	_price_coffee_cue = cue
+	scene.advance(0.0, false)
+
+
+func _clear_price_coffee() -> void:
+	if is_instance_valid(_price_coffee):
+		remove_child(_price_coffee)
+		_price_coffee.queue_free()
+	_price_coffee = null
+	_price_coffee_cue = ""
+
+
 func _process(delta: float) -> void:
 	if data.is_empty() or not is_instance_valid(world) or not is_instance_valid(loop):
 		return
@@ -610,6 +661,12 @@ func _process(delta: float) -> void:
 				# owner. Read the same audible position without advancing its clock.
 				audible = _standing_voice._last_clock
 			_advance_standing_turn(delta, audible)
+	if is_instance_valid(_price_coffee):
+		if not _price_coffee.owns_hands() or not _price_marks_ready():
+			_clear_price_coffee()
+		else:
+			_price_coffee.advance(delta, _talk_phase == "ordinary:OY07" \
+					and conversations.dialogue.current_node_id == _price_coffee_cue)
 	_poll += delta
 	if _poll < 0.25:
 		return
