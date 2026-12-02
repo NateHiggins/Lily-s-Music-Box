@@ -867,7 +867,8 @@ func _far_face_skin(parent: Node3D, node_name: String, axis: String, fixed: floa
 	# Dossier slice 44: a dry owner's wall can face several rooms (a stair core's
 	# wall runs past a vestibule, a bath and a kitchen). Tile every bath span on
 	# it, not only the first neighbour found.
-	var wet_spans: Array = []
+	var facing_spans: Array[Vector2] = []
+	var finish_ceiling := INF
 	for space: Dictionary in layout.spaces:
 		if str(space.level) != str(owner.level) or str(space.id) == str(owner.id): continue
 		var q: Array = space.rect
@@ -878,13 +879,20 @@ func _far_face_skin(parent: Node3D, node_name: String, axis: String, fixed: floa
 		if hi <= start + .05 or lo >= finish - .05: continue
 		var found := str(space.get("class", "private"))
 		if neighbour.is_empty(): neighbour = found
-		if found == "wet": wet_spans.append(Vector2(maxf(lo, start), minf(hi, finish)))
+		if found == "wet":
+			facing_spans.append(Vector2(maxf(lo, start), minf(hi, finish)))
+		elif owner.id == "F01_SERVICE_CORE" and space.id == "F01_SERVICE_HALL":
+			# The core owns this partition. The corridor still has its own
+			# concrete finish below its ceiling and only along its return.
+			facing_spans.append(Vector2(maxf(lo, start), minf(hi, finish)))
+			neighbour = found
+			finish_ceiling = float(level_y[owner.level]) + float(layout.dimensions.clear_height)
 	if neighbour.is_empty(): return
 	if cls == "wet":
 		if neighbour == cls: return
 	else:
-		if wet_spans.is_empty(): return
-		neighbour = "wet"
+		if facing_spans.is_empty(): return
+		if is_inf(finish_ceiling): neighbour = "wet"
 	var thickness: float = size.z if axis == "x" else size.x
 	var shift: float = outward * (thickness * .5 + .002)
 	var skin_at := at + (Vector3(0, 0, shift) if axis == "x" else Vector3(shift, 0, 0))
@@ -895,9 +903,12 @@ func _far_face_skin(parent: Node3D, node_name: String, axis: String, fixed: floa
 	var appended := 0
 	for source_piece: AABB in pieces:
 		# A dry owner's wall may run past the bath: tile only each bath's own span.
-		var spans: Array = wet_spans if cls != "wet" else [Vector2(-INF, INF)]
+		var spans: Array = facing_spans if cls != "wet" else [Vector2(-INF, INF)]
 		for span: Vector2 in spans:
 			var piece := source_piece
+			if is_finite(finish_ceiling):
+				piece.size.y = minf(piece.end.y, finish_ceiling) - piece.position.y
+				if piece.size.y <= .001: continue
 			if cls != "wet":
 				var p0: float = piece.position.x if axis == "x" else piece.position.z
 				var p1: float = piece.end.x if axis == "x" else piece.end.z
@@ -913,7 +924,12 @@ func _far_face_skin(parent: Node3D, node_name: String, axis: String, fixed: floa
 			var local := piece.get_center() - at
 			if axis == "x": local.z = 0.0
 			else: local.x = 0.0
-			surface.append_from(box, 0, Transform3D(Basis.IDENTITY, local))
+			var skin_mesh: Mesh = box
+			if is_finite(finish_ceiling):
+				# The rear face would coincide with the structural core face.
+				var outward_normal := Vector3.BACK if axis == "x" else Vector3.RIGHT
+				skin_mesh = _filter_box_faces(box, -outward_normal * outward, false)
+			surface.append_from(skin_mesh, 0, Transform3D(Basis.IDENTITY, local))
 			appended += 1
 	if appended == 0:
 		skin.free()
@@ -1387,13 +1403,16 @@ func _box(parent: Node, node_name: String, at: Vector3, size: Vector3,
 ## Keep BoxMesh UVs, normals and tangents; change only face ownership. Physics
 ## remains the original full BoxShape3D. Review-only blockouts retain their boxes.
 func _slab_faces(box: BoxMesh, floor_surface: bool) -> ArrayMesh:
+	return _filter_box_faces(box, Vector3.DOWN, not floor_surface)
+
+func _filter_box_faces(box: BoxMesh, face_normal: Vector3, keep_matching: bool) -> ArrayMesh:
 	var arrays := box.surface_get_arrays(0)
 	var normals: PackedVector3Array=arrays[Mesh.ARRAY_NORMAL]
 	var original: PackedInt32Array=arrays[Mesh.ARRAY_INDEX]
 	var indices := PackedInt32Array()
 	for start in range(0,original.size(),3):
-		var underside := normals[original[start]].y < -.9
-		if underside==floor_surface: continue
+		var matches_face := normals[original[start]].dot(face_normal) > .9
+		if matches_face != keep_matching: continue
 		for offset in range(3): indices.append(original[start+offset])
 	arrays[Mesh.ARRAY_INDEX]=indices
 	var result := ArrayMesh.new()
