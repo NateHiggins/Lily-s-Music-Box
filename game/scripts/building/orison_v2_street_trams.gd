@@ -219,13 +219,16 @@ func _lay_rails() -> void:
 			for i in points.size() - 1:
 				var a: Vector3 = points[i]
 				var b: Vector3 = points[i + 1]
-				var la := _left(float(yaws[track][i])) * side * half_gauge
-				var lb := _left(float(yaws[track][i + 1])) * side * half_gauge
-				var wa := _left(float(yaws[track][i])) * head
-				var wb := _left(float(yaws[track][i + 1])) * head
-				var length := a.distance_to(b)
-				var top := Vector3.UP * lift
-				_quad(tool, a + la - wa + top, b + lb - wb + top, b + lb + wb + top, a + la + wa + top,
+				var yaw_a: float = float(yaws[track][i])
+				var yaw_b: float = float(yaws[track][i + 1])
+				var inner: float = side * half_gauge - head
+				var outer: float = side * half_gauge + head
+				var corners: Array[Vector3] = [_rail_vertex(a, yaw_a, inner, lift),
+						_rail_vertex(b, yaw_b, inner, lift), _rail_vertex(b, yaw_b, outer, lift),
+						_rail_vertex(a, yaw_a, outer, lift)]
+				# Inner and outer rails have different arc lengths on a bend.
+				var length: float = ((corners[0] + corners[3]) * 0.5).distance_to((corners[1] + corners[2]) * 0.5)
+				_quad(tool, corners[0], corners[1], corners[2], corners[3],
 						Vector2(along, 0.0), Vector2(along + length, float(line.rail_head_m)))
 				along += length
 	tool.generate_tangents()
@@ -237,12 +240,21 @@ func _lay_rails() -> void:
 	add_child(rails)
 
 
+func _rail_vertex(center: Vector3, yaw: float, lateral_m: float, lift: float) -> Vector3:
+	# Match the vehicle's graded frame, then bed EACH edge onto the road at
+	# its own x. Reusing the centre height buries/floats rails on cross streets.
+	var left: Vector3 = -StreetSurface.road_basis(center.x, yaw).z
+	var point: Vector3 = center + left * lateral_m
+	point.y = float(traffic.data.site.road_y) + StreetSurface.surface_height(point.x) + lift
+	return point
+
+
 static func _quad(tool: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3, uv0: Vector2, uv1: Vector2) -> void:
-	# a-b runs along; d-a across. A flat strip facing up; drawn two-sided, so the winding never hides it.
+	# a-b runs along; d-a across. Grade-aware normals preserve the mapped steel finish.
 	var uvs := [Vector2(uv0.x, uv0.y), Vector2(uv1.x, uv0.y), Vector2(uv1.x, uv1.y), Vector2(uv0.x, uv1.y)]
 	var corners := [a, b, c, d]
 	for index: int in [0, 2, 1, 0, 3, 2]:
-		tool.set_normal(Vector3.UP)
+		tool.set_normal(StreetSurface.road_basis((corners[index] as Vector3).x, 0.0).y)
 		tool.set_uv(uvs[index])
 		tool.add_vertex(corners[index])
 

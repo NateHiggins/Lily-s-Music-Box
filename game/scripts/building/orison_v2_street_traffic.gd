@@ -110,12 +110,56 @@ static func mount(world: Node) -> OrisonV2StreetTraffic:
 		traffic.free()
 		return null
 	street.add_child(traffic)
+	if not traffic.startup_failed:
+		traffic._lay_road_paint()
 	if trams != null and not traffic.startup_failed:
 		street.add_child(trams)
 	# What the lamps of all of them do to the road after dusk.
 	if not traffic.startup_failed:
 		street.add_child(preload("res://scripts/building/orison_v2_street_vehicle_lights.gd").attach(traffic, world.player))
 	return traffic if not traffic.startup_failed else null
+
+
+
+## Two approach bars mark the actual vehicle stops. Broken cream paint leaves the
+## iron proud of the surface and the junctions clear for turning streetcars.
+func _lay_road_paint() -> void:
+	var site: Dictionary = data.site
+	var junction: Dictionary = data.junctions
+	var inset := _cross_half() + float(junction.stop_gap_m)
+	var west := float(junction.west_x) + inset
+	var east := float(junction.east_x) - inset
+	var centre := float(junction.center_z)
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	_paint_strip(tool, west - 0.09, west + 0.09, float(site.carriageway_z[0]) + 0.22, centre - 0.22)
+	_paint_strip(tool, east - 0.09, east + 0.09, centre + 0.22, float(site.carriageway_z[1]) - 0.22)
+	var x := west + 1.0
+	while x < east - 1.0:
+		_paint_strip(tool, x, minf(x + 2.4, east - 1.0), centre - 0.055, centre + 0.055)
+		x += 4.8
+	tool.generate_tangents()
+	var paint := MatLib.get_mat("limewash_plaster").duplicate() as StandardMaterial3D
+	paint.albedo_color = Color(0.80, 0.77, 0.66)
+	paint.uv1_triplanar = false
+	paint.normal_scale = 0.12
+	paint.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	var marks := MeshInstance3D.new()
+	marks.name = "AvenueRoadPaint"
+	marks.mesh = tool.commit()
+	marks.material_override = SurfacePass.weather_surface(paint, {})
+	marks.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(marks)
+
+
+func _paint_strip(tool: SurfaceTool, x0: float, x1: float, z0: float, z1: float) -> void:
+	var corners := [Vector2(x0, z0), Vector2(x1, z0), Vector2(x1, z1), Vector2(x0, z1)]
+	for index: int in [0, 1, 2, 0, 2, 3]:
+		var p: Vector2 = corners[index]
+		var y := float(data.site.road_y) + StreetSurface.surface_height(p.x) + 0.002
+		tool.set_normal(StreetSurface.road_basis(p.x, 0.0).y)
+		tool.set_uv(p)
+		tool.add_vertex(Vector3(p.x, y, p.y))
 
 
 static func load_table(path := DATA) -> Dictionary:

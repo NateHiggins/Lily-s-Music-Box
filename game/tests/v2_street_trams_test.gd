@@ -91,6 +91,32 @@ func _run() -> void:
 		check(absf(absf(first.x) - absf(float(junctions.west_x if track == 1 else junctions.east_x))) < 3.0,
 				"track %d comes in at the %s junction" % [track, "west" if track == 1 else "east"])
 
+	# Measure the loaded rail edges, including both graded cross-street turns.
+	# Centre-only XZ distance cannot detect buried railheads or flat normals.
+	var rails: MeshInstance3D = line.get_node("TramRails") as MeshInstance3D
+	var rail_arrays: Array = rails.mesh.surface_get_arrays(0)
+	var rail_vertices: PackedVector3Array = rail_arrays[Mesh.ARRAY_VERTEX]
+	var rail_normals: PackedVector3Array = rail_arrays[Mesh.ARRAY_NORMAL]
+	var rail_uvs: PackedVector2Array = rail_arrays[Mesh.ARRAY_TEX_UV]
+	var worst_height: float = 0.0
+	var worst_normal: float = 0.0
+	var worst_uv: float = 0.0
+	for i: int in rail_vertices.size():
+		var point: Vector3 = rail_vertices[i]
+		var road: float = float(traffic.data.site.road_y) + OrisonV2StreetTrams.StreetSurface.surface_height(point.x)
+		worst_height = maxf(worst_height, absf(point.y - road - float(line.data.line.rail_top_above_road_m)))
+		var up: Vector3 = OrisonV2StreetTrams.StreetSurface.road_basis(point.x, 0.0).y
+		worst_normal = maxf(worst_normal, rail_normals[i].distance_to(up))
+	for i: int in range(0, rail_vertices.size(), 6):
+		# _quad emits [a,c,b,a,d,c]; compare each rail's own centreline metres.
+		var from: Vector3 = (rail_vertices[i] + rail_vertices[i + 4]) * 0.5
+		var to: Vector3 = (rail_vertices[i + 2] + rail_vertices[i + 1]) * 0.5
+		worst_uv = maxf(worst_uv, absf(rail_uvs[i + 2].x - rail_uvs[i].x - from.distance_to(to)))
+	check(rail_vertices.size() > 0 and rail_vertices.size() % 6 == 0 and worst_height < 0.00005,
+			"every loaded rail edge is bedded at the authored lift on its own grade (worst %.6f m)" % worst_height)
+	check(worst_normal < 0.00005, "rail shading normals follow the actual road grade")
+	check(worst_uv < 0.0002, "each curved rail's longitudinal UVs follow its own physical length")
+
 	# A car follows its rails the whole way, round both corners, and leaves.
 	for track in 2:
 		traffic._live.clear()

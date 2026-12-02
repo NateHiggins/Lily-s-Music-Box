@@ -7,7 +7,7 @@ const CELL := "res://assets/building/floor_01_cells/shop_bar.gltf"
 const META := "harukiya_entry_retirement"
 const Legacy := preload("res://scripts/building/harukiya_destination_retirement.gd")
 
-static func apply(cell: Node3D, layout: Dictionary) -> Dictionary:
+static func apply(cell: Node3D, layout: Dictionary, reserved_draw: MeshInstance3D = null) -> Dictionary:
 	if not is_instance_valid(cell) or cell.has_meta(META): return _fail("missing cell or entry already retired")
 	var decoded: Variant = JSON.parse_string(FileAccess.get_file_as_string(DATA))
 	var spec: Variant = JSON.parse_string(FileAccess.get_file_as_string(ENTRY_DATA))
@@ -69,6 +69,8 @@ static func apply(cell: Node3D, layout: Dictionary) -> Dictionary:
 		var owner := cell.get_node_or_null(identity) as Node3D
 		if owner == null or owner.get_parent() != cell or owner.transform != originals[identity].transform:
 			return _fail("source owner or local frame changed: " + identity)
+		if reserved_draw != null and owner == reserved_draw:
+			return _fail("retirement overlaps prepared soffit: " + identity)
 		var matcher := Legacy.Matcher.new(record)
 		if not matcher.valid: return _fail("invalid source triangle record")
 		matcher.tolerance = float(originals[identity].tolerance)
