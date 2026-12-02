@@ -301264,6 +301264,67 @@
    "rationale": "Production code looks up a layout id at runtime.",
    "resolved_target": "v2_blockout",
    "target_exists": true
+  },
+  {
+   "key": "b0b6b35b87d601db",
+   "kind": "id_reference",
+   "token": "2A_desk_dkch",
+   "file": "game/scripts/characters/mina_caption_work.gd",
+   "tier": "production",
+   "subsystem": "characters",
+   "symbols": [
+    "<module>"
+   ],
+   "lines": [
+    6
+   ],
+   "count": 1,
+   "context": [
+    "const CHAIR := \"2A_desk_dkch\""
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "RUNTIME_LOOKUP"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "PRESERVE_OR_ALIAS",
+   "confidence": "MEDIUM",
+   "rationale": "Production code looks up a layout id at runtime.",
+   "resolved_target": "F02/furniture+v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "7a182d8a199789b1",
+   "kind": "vector3_coordinate",
+   "token": "wants_desk",
+   "file": "game/scripts/characters/mina_caption_work.gd",
+   "tier": "production",
+   "subsystem": "characters",
+   "symbols": [
+    "wants_desk"
+   ],
+   "lines": [
+    82
+   ],
+   "count": 1,
+   "context": [
+    "and sheet.distance_to(Vector3(0.05, 0.735, -0.75)) < 0.065 \\"
+   ],
+   "gameplay_binding": true,
+   "authority": [
+    "RUNTIME_LOOKUP"
+   ],
+   "spatial": [
+    "DISTANCE_THRESHOLD",
+    "RAW_GODOT_COORDINATE"
+   ],
+   "disposition": "REPLACE_WITH_NAMED_ANCHOR",
+   "confidence": "MEDIUM",
+   "rationale": "Production Godot-space coordinate with gameplay context; candidate named anchor.",
+   "resolved_target": null,
+   "target_exists": null
   }
  ]
 }
