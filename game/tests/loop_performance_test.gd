@@ -1112,8 +1112,10 @@ func _ordinary_exchanges() -> void:
 			check(conversations._active_resident == "juno_kells" and performance.stance_requests == ["juno_kells"],
 					"Juno opens her stance on her first line when the caller addressed Cal")
 			conversations.cancel_performance()
+			check(RealityState.data == before, "addressing Cal leaves campaign state intact")
 			_ordinary_clock()
 			_arrange_encounter(item)
+			before = RealityState.data.duplicate(true)
 		performance.stance_requests.clear()
 		check(performance.try_conversation(first, player), str(item.id) + " starts through resident interaction")
 		if item.id == "OY04":
