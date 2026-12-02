@@ -262025,6 +262025,34 @@
    "target_exists": true
   },
   {
+   "key": "79b2fc63cf446315",
+   "kind": "id_reference",
+   "token": "F04_B_BEDSIDE_RETURN",
+   "file": "game/tests/manual_save_act_test.gd",
+   "tier": "test",
+   "subsystem": "tests",
+   "symbols": [
+    "run"
+   ],
+   "lines": [
+    152
+   ],
+   "count": 1,
+   "context": [
+    "await _aim(key.global_position, \"F04_B_BEDSIDE_RETURN\")"
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "TEST_CONTRACT"
+   ],
+   "spatial": [],
+   "disposition": "UPDATE_TEST_FIXTURE",
+   "confidence": "MEDIUM",
+   "rationale": "Test names a layout id; regenerate or update the fixture when the id moves.",
+   "resolved_target": "v2_blockout",
+   "target_exists": true
+  },
+  {
    "key": "5bd2b227fe2d6ef7",
    "kind": "id_reference",
    "token": "F04_B_MONITOR_STANCE",
