@@ -6,6 +6,12 @@ const Mechanism := preload("res://scripts/device/companion_mechanism.gd")
 const PRESENTATION_SCALE := 0.42 # Native closed envelope becomes 83 Ã— 153 mm.
 var motion: Motion
 var rig: Mechanism
+var density_active := false
+var _density_sounder := preload("res://scripts/device/companion_density_sounder.gd").new()
+var _density_readout := preload("res://scripts/device/companion_density_display.gd").new()
+var _density_column := 0
+var _density_elapsed := 0.0
+var _density_anchor := Transform3D.IDENTITY
 var world_ready := false
 var failure := ""
 var _inspection_hold := false
@@ -168,6 +174,7 @@ func _refresh_optical_output() -> void:
 		_player.lamp_presentation.apply_output()
 
 func setup(player: PlayerController, camera: Camera3D, work_orders: WorkOrders) -> void:
+	set_physics_process(false)
 	_player = player
 	player.get_parent().add_child(self)
 	reading_distance = .22
@@ -241,6 +248,59 @@ func setup(player: PlayerController, camera: Camera3D, work_orders: WorkOrders) 
 	witness.setup(session, player, player.get_parent())
 	beam_valid = true # Publish the native aperture before the first player update.
 	set_process(true)
+
+
+## The echo sounder is an instrument mode, transient even across a Continue.
+func _density_available() -> bool:
+	return world_ready and is_instance_valid(session) and session.available() and not session.typing and not session.opening \
+		and not reading and not story_world_active() and not story_pose_active() and not _story_reflection \
+		and not device.teletype.printing and not _player.holding_part()
+
+func toggle_density() -> bool:
+	if density_active:
+		_lower_density()
+		return true
+	if not _density_available(): return false
+	density_active = true
+	rig.density_display_owned = true
+	rig.reaction_player.cancel(false)
+	rig.request_keyboard(false)
+	_density_readout.clear_sweep()
+	rig.display.set_pixels(_density_readout.get_pixels())
+	_density_column = 0
+	_density_elapsed = 0.05
+	_density_anchor = _player.camera.global_transform
+	set_physics_process(true)
+	return true
+
+func _lower_density() -> void:
+	if not density_active: return
+	density_active = false
+	set_physics_process(false)
+	rig.density_display_owned = false
+	_density_readout.clear_sweep()
+	rig.display.set_expression(rig.face_emotion if not rig.face_emotion.is_empty() else "content")
+
+func _physics_process(delta: float) -> void:
+	if not density_active: return
+	if not _density_available():
+		_lower_density()
+		return
+	_density_elapsed += delta
+	if _density_elapsed < 0.05: return
+	# One column per tick, even after a stall. Never replay a backlog of queries.
+	_density_elapsed = 0.0
+	var camera: Camera3D = _player.camera
+	var pose := camera.global_transform
+	if pose.origin.distance_squared_to(_density_anchor.origin) > 0.0625 or pose.basis.z.dot(_density_anchor.basis.z) < 0.985:
+		_density_readout.clear_sweep()
+		_density_column = 0
+		_density_anchor = pose
+	var ignored: Array[RID] = [_player.get_rid()]
+	var returns := _density_sounder.sample(camera.get_world_3d().direct_space_state, camera, ignored, _density_column)
+	_density_readout.set_column(_density_column, returns)
+	rig.display.set_pixels(_density_readout.get_pixels())
+	_density_column = (_density_column + 1) % 15
 
 func reading_limits() -> Vector2:
 	return Vector2(.18, .32)
@@ -384,6 +444,7 @@ func _advance_presentation(_delta: float) -> void:
 		_story_pose_owner_id=0;story_attitude=Vector3.ZERO;story_nudge=Vector2.ZERO;story_depth_scale=1.0
 		rig.face_emotion="";rig.display.set_expression("content")
 	device.teletype.set_reading_illumination(reading and device.radio_powered and not is_capture_hidden())
+	if density_active and not _density_available(): _lower_density()
 	if is_story_absent():
 		rig.request_keyboard(false)
 		return # No fabricated observations or autonomous replies before arrival.
@@ -415,6 +476,9 @@ func _advance_presentation(_delta: float) -> void:
 	elif _player.protected_input_active() or (is_instance_valid(_player.text_input_owner) and _player.text_input_owner!=rig.typing_arm) or device.incoming_call or session._foreign_editor_active() or (_player.inspecting() and _player.inspect_owner != self):
 		rig.request_keyboard(false)
 		motion.request_behavior(&"observe")
+	elif density_active:
+		rig.request_keyboard(false)
+		motion.request_behavior(&"present")
 	elif reading:
 		motion.request_behavior(&"type" if arm_busy() else &"present")
 		if not arm_busy(): rig.request_keyboard(false)
@@ -429,6 +493,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not world_ready or event.is_echo() or _player.call_locked or _player.mouse_released or get_tree().paused: return
 	if not _player.camera.is_current(): return
 	if not _player.pointer_captured() and not _player.inspecting() and not _player.touch_input: return
+	if event.is_action_pressed("vantry_density") and toggle_density():
+		get_viewport().set_input_as_handled()
+		return
 	# In the close look at this set a controller works its wireless: the D-pad
 	# steps the selector, and A plays or stops when the cursor rests on no part
 	# (on a part, A grabs it). radio_player_form_20261129.

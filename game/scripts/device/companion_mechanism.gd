@@ -76,6 +76,7 @@ var _last_latched := true
 var _rotor_angle := 0.0
 var _display_clock := 0.0
 var face_emotion:="" # Transient presentation, set only by the carrier's input owner.
+var density_display_owned := false
 var reaction_player: Node
 var _reaction_clock := 0.0
 var profile_callbacks := false
@@ -387,7 +388,7 @@ func typing_ready() -> bool:
 	return keyboard_requested and keyboard_open >= .999 and failures.is_empty()
 
 func play_reaction(id: String) -> bool:
-	if reaction_player == null or not face_emotion.is_empty() or not device.radio_powered or device.teletype.printing or keyboard_open > .05: return false
+	if density_display_owned or reaction_player == null or not face_emotion.is_empty() or not device.radio_powered or device.teletype.printing or keyboard_open > .05: return false
 	return reaction_player.request(id)
 
 func key_index(key_name: String) -> int:

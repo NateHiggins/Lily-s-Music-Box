@@ -16,6 +16,8 @@ var safe_rect := Rect2()
 var reading_bounds := AABB()
 var composite_enabled := true
 var present_reading := false
+var density_blend := 0.0
+var density_bounds := AABB()
 var _world_handoff:=false
 var _handoff_from:=Transform3D.IDENTITY
 var _handoff_age:=0.0
@@ -63,6 +65,7 @@ var _wall_query := PhysicsShapeQueryParameters3D.new()
 
 func setup(owner_carrier: Node3D, source_camera: Camera3D) -> void:
 	carrier = owner_carrier; camera = source_camera
+	density_bounds = carrier.rig.display.viewfinder_bounds(carrier.rig)
 	_main_mask = camera.cull_mask
 	camera.cull_mask &= ~DEVICE_MASK
 	_last_basis = camera.global_basis
@@ -166,6 +169,9 @@ func advance(delta: float, reading: bool) -> void:
 	# Reserve the centre/reticle and leftward view even while reading. The
 	# transition never sweeps the bot across that protected view corridor.
 	safe_rect = Rect2(Vector2(.67, .03), Vector2(.32, .94)) if reading else Rect2(Vector2(.70, .12), Vector2(.29, .83))
+	# Slide the existing optical pass into eyeline without resizing its render target every frame.
+	density_blend = move_toward(density_blend, 1.0 if carrier.density_active else 0.0, 3.0 * delta)
+	safe_rect.position = safe_rect.position.lerp(Vector2(0.5, 0.5) - safe_rect.size * 0.5, smoothstep(0.0, 1.0, density_blend))
 	var pixels := Rect2(safe_rect.position * size, safe_rect.size * size)
 	image.position = pixels.position; image.size = pixels.size
 	var wanted_size := Vector2i(pixels.size.round()).max(Vector2i(2, 2))
@@ -277,6 +283,8 @@ func advance(delta: float, reading: bool) -> void:
 	var source := reading_bounds if reading and _has_reading_bounds else stock_bounds
 	if reading and carrier.rig.temporal_register != null and carrier.rig.temporal_register.opening > 0:
 		source = source.merge(carrier.rig.temporal_register.envelope_in_rig())
+	if density_blend > 0.0:
+		source = AABB(source.position.lerp(density_bounds.position, density_blend), source.size.lerp(density_bounds.size, density_blend))
 	var fitted := AABB(source.position * carrier.PRESENTATION_SCALE, source.size * carrier.PRESENTATION_SCALE)
 	var rotated := AABB(relative_basis * fitted.get_endpoint(0), Vector3.ZERO)
 	for corner in range(1, 8): rotated = rotated.expand(relative_basis * fitted.get_endpoint(corner))
@@ -289,8 +297,8 @@ func advance(delta: float, reading: bool) -> void:
 	if reading: depth *= clampf(carrier.reading_distance / .22, .82, 1.45)
 	depth *= carrier.story_depth_scale
 	if travel:
-		depth *= TRAVEL_DEPTH * (1. + _travel_error.z)
-		center += Vector2(_travel_error.x, _travel_error.y)
+		depth *= lerpf(TRAVEL_DEPTH * (1. + _travel_error.z), 1.0, density_blend)
+		center += Vector2(_travel_error.x, _travel_error.y) * (1.0 - density_blend)
 	center += _drift
 	center += carrier.story_nudge * intensity
 	var origin := Vector3((center.x * 2.0 - 1.0) * depth * slope * aspect,

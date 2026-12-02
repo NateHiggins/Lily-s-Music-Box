@@ -79,6 +79,8 @@ const ACTIONS := [
 		"kbm": ["mouse:left"], "pad": ["pad:a"]},
 	{"id": "door_key", "label": "Use a key", "layer": "world",
 		"kbm": ["key:K"], "pad": ["pad:dpad_up"]},
+	{"id": "vantry_density", "label": "Vantry: raise / lower echo sounder", "layer": "world",
+		"kbm": ["key:U"], "pad": ["pad:misc1"]},
 	{"id": "teletype_read", "label": "Raise the paper", "layer": "world",
 		"kbm": ["key:E"], "pad": ["pad:dpad_down"]},
 	{"id": "carried_case", "label": "Carried case", "layer": "world",
