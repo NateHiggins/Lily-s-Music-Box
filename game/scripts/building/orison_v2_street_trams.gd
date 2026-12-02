@@ -158,7 +158,7 @@ func _sample_track(track: int) -> void:
 	var take := func() -> void:
 		var pose := traffic._world_pose(v)
 		var x := float(pose[0])
-		points.append(Vector3(x, float(traffic.data.site.road_y) + StreetSurface.surface_height(x), float(pose[1])))
+		points.append(Vector3(x, traffic.road_height(x,float(pose[1])), float(pose[1])))
 		headings.append(float(pose[2]))
 	# In from the cross street, round the corner, along the avenue to the stop line, round, and away.
 	var run := reach
@@ -228,8 +228,10 @@ func _lay_rails() -> void:
 						_rail_vertex(a, yaw_a, outer, lift)]
 				# Inner and outer rails have different arc lengths on a bend.
 				var length: float = ((corners[0] + corners[3]) * 0.5).distance_to((corners[1] + corners[2]) * 0.5)
-				_quad(tool, corners[0], corners[1], corners[2], corners[3],
-						Vector2(along, 0.0), Vector2(along + length, float(line.rail_head_m)))
+				var poly: PackedVector2Array=PackedVector2Array()
+				for point: Vector3 in corners: poly.append(Vector2(point.x,point.z))
+				traffic.write_road_surface(tool,poly,lift,Vector2(corners[0].x,corners[0].z),
+						Vector2(b.x-a.x,b.z-a.z).normalized(),along)
 				along += length
 	tool.generate_tangents()
 	var rails := MeshInstance3D.new()
@@ -243,20 +245,10 @@ func _lay_rails() -> void:
 func _rail_vertex(center: Vector3, yaw: float, lateral_m: float, lift: float) -> Vector3:
 	# Match the vehicle's graded frame, then bed EACH edge onto the road at
 	# its own x. Reusing the centre height buries/floats rails on cross streets.
-	var left: Vector3 = -StreetSurface.road_basis(center.x, yaw).z
+	var left: Vector3 = -traffic.road_basis(center.x,center.z,yaw).z
 	var point: Vector3 = center + left * lateral_m
-	point.y = float(traffic.data.site.road_y) + StreetSurface.surface_height(point.x) + lift
+	point.y = traffic.road_height(point.x,point.z) + lift
 	return point
-
-
-static func _quad(tool: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3, uv0: Vector2, uv1: Vector2) -> void:
-	# a-b runs along; d-a across. Grade-aware normals preserve the mapped steel finish.
-	var uvs := [Vector2(uv0.x, uv0.y), Vector2(uv1.x, uv0.y), Vector2(uv1.x, uv1.y), Vector2(uv0.x, uv1.y)]
-	var corners := [a, b, c, d]
-	for index: int in [0, 2, 1, 0, 3, 2]:
-		tool.set_normal(StreetSurface.road_basis((corners[index] as Vector3).x, 0.0).y)
-		tool.set_uv(uvs[index])
-		tool.add_vertex(corners[index])
 
 
 ## A thin round wire through points, as a mapped tube (metres along, metres around).
@@ -522,8 +514,7 @@ func flash(v: Dictionary) -> bool:
 	var arcs: Dictionary = data.arcs
 	var pose := traffic._world_pose(v)
 	var x := float(pose[0])
-	var frame := Transform3D(StreetSurface.road_basis(x, float(pose[2])),
-			Vector3(x, float(traffic.data.site.road_y) + StreetSurface.surface_height(x), float(pose[1])))
+	var frame := traffic.road_frame(x,float(pose[1]),float(pose[2]))
 	var tip: Array = data.line.pole_tip
 	var at := frame * Vector3(float(tip[0]), float(tip[1]), float(tip[2]))
 	var seconds: Array = arcs.seconds

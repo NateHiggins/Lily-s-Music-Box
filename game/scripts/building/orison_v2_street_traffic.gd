@@ -25,13 +25,15 @@ extends Node3D
 ## away, horses carry their gait phase from walk into trot, and every vehicle is
 ## drawn whole wherever it is. Signwriting is Label3D on its vehicle (RUL-008).
 ##
-## THE CROSSING STAYS A TEXTURE (design/ORISON_STREET_BRIEF.md §2): no death,
+## THE CROSSING STAYS A TEXTURE (design/ORISON_STREET_BRIEF.md Â§2): no death,
 ## no UI, cross anywhere. A driver who sees a person in the road brakes; one
 ## who sees them late brakes hard and sounds a warning. Nothing drives through
 ## a person. Only stepping into the side of a moving vehicle earns the shove.
 
 const DATA := "res://data/orison_v2/exterior/street_traffic.json"
 const StreetSurface := preload("res://scripts/building/orison_v2_city_streets.gd")
+const Bearing := preload("res://scripts/building/orison_v2_street_bearing.gd")
+var bearing := Bearing.new()
 const SCHEMA := "orison.v2.street-traffic.v1"
 ## Walk sequence: left hind, left fore, right hind, right fore, in the table's
 ## leg order (fore left, fore right, hind left, hind right).
@@ -109,6 +111,7 @@ static func mount(world: Node) -> OrisonV2StreetTraffic:
 	if street == null:
 		traffic.free()
 		return null
+	traffic._bind_bearing(world, street)
 	street.add_child(traffic)
 	if not traffic.startup_failed:
 		traffic._lay_road_paint()
@@ -153,13 +156,71 @@ func _lay_road_paint() -> void:
 
 
 func _paint_strip(tool: SurfaceTool, x0: float, x1: float, z0: float, z1: float) -> void:
-	var corners := [Vector2(x0, z0), Vector2(x1, z0), Vector2(x1, z1), Vector2(x0, z1)]
-	for index: int in [0, 1, 2, 0, 2, 3]:
-		var p: Vector2 = corners[index]
-		var y := float(data.site.road_y) + StreetSurface.surface_height(p.x) + 0.002
-		tool.set_normal(StreetSurface.road_basis(p.x, 0.0).y)
-		tool.set_uv(p)
-		tool.add_vertex(Vector3(p.x, y, p.y))
+	write_road_surface(tool,PackedVector2Array([Vector2(x0,z0),Vector2(x1,z0),Vector2(x1,z1),Vector2(x0,z1)]),0.002)
+
+
+func _bind_bearing(world: Node, street: Node3D) -> void:
+	var block: Node=world.get("_blockout")
+	var ground: Node3D=block.get_node_or_null("Ground") as Node3D if is_instance_valid(block) else null
+	var j: Dictionary=data.junctions
+	var west: float=float(j.west_x)
+	var east: float=float(j.east_x)
+	var corridors: Array[Rect2]=[Rect2(Vector2(west-18.0,3.0),Vector2(east-west+36.0,14.0)),
+			Rect2(Vector2(west-9.0,3.0),Vector2(18.0,90.0)),Rect2(Vector2(east-9.0,3.0),Vector2(18.0,90.0))]
+	bearing.bind(ground,street,corridors)
+
+
+func road_height(x: float, z: float) -> float:
+	return bearing.height(Vector2(x,z),float(data.site.road_y)+StreetSurface.surface_height(x))
+
+
+func road_up(x: float, z: float) -> Vector3:
+	return bearing.up(Vector2(x,z),float(data.site.road_y)+StreetSurface.surface_height(x),StreetSurface.road_basis(x,0.0).y)
+
+
+func road_basis(x: float, z: float, yaw: float) -> Basis:
+	var up: Vector3=road_up(x,z)
+	var forward: Vector3=Basis(Vector3.UP,yaw).x
+	forward.y=-(up.x*forward.x+up.z*forward.z)/up.y
+	forward=forward.normalized()
+	return Basis(forward,up,forward.cross(up).normalized())
+
+
+func road_frame(x: float, z: float, yaw: float) -> Transform3D:
+	return Transform3D(road_basis(x,z,yaw),Vector3(x,road_height(x,z),z))
+
+
+func _nominal(point: Vector2) -> float:
+	return float(data.site.road_y)+StreetSurface.surface_height(point.x)
+
+
+func _patch_height(point: Vector2, patch: int) -> float:
+	return Bearing.plane_height(bearing.patches[patch].plane,point) if patch>=0 else _nominal(point)
+
+
+func write_road_surface(tool: SurfaceTool, polygon: PackedVector2Array, lift: float,
+		origin: Vector2=Vector2.ZERO, direction: Vector2=Vector2.RIGHT, along: float=0.0) -> void:
+	# Split before emitting: a strip must not interpolate through a different
+	# retained surface or invent a ramp across a real eight-centimetre step.
+	StreetSurface.surface_height(0.0) # Populate the existing lazy profile.
+	for piece: Dictionary in bearing.partition(polygon,_nominal,StreetSurface._grade_profile):
+		var poly: PackedVector2Array=piece.poly
+		if Bearing.area(poly)<0.0: poly.reverse()
+		var center: Vector2=Vector2.ZERO
+		for point: Vector2 in poly: center+=point
+		center/=float(poly.size())
+		var normal: Vector3=road_up(center.x,center.y)
+		var u: Vector3=Vector3(direction.x,0.0,direction.y)
+		u.y=-(normal.x*u.x+normal.z*u.z)/normal.y
+		u=u.normalized()
+		var v: Vector3=u.cross(normal).normalized()
+		var anchor: Vector3=Vector3(origin.x,_patch_height(origin,int(piece.patch))+lift,origin.y)
+		for i: int in range(1,poly.size()-1):
+			for index: int in [0,i,i+1]:
+				var xy: Vector2=poly[index]
+				var point: Vector3=Vector3(xy.x,_patch_height(xy,int(piece.patch))+lift,xy.y)
+				var delta: Vector3=point-anchor
+				tool.set_normal(normal); tool.set_uv(Vector2(along+delta.dot(u),delta.dot(v))); tool.add_vertex(point)
 
 
 static func load_table(path := DATA) -> Dictionary:
@@ -429,8 +490,7 @@ func _park(parked: Dictionary) -> void:
 	shape.shape = box
 	body.add_child(shape)
 	var middle := (float(extent[0]) + float(extent[1])) * 0.5
-	body.transform = Transform3D(StreetSurface.road_basis(float(record.px), yaw),
-			Vector3(record.px, float(data.site.road_y) + StreetSurface.surface_height(float(record.px)), record.pz)) \
+	body.transform = road_frame(float(record.px),float(record.pz),yaw) \
 			* Transform3D(Basis.IDENTITY, Vector3(middle, CONTACT_HEIGHT * 0.5, 0))
 	add_child(body)
 
@@ -1090,7 +1150,7 @@ func _put(stock: String, counts: Dictionary, transform_: Transform3D, colour: Co
 ## Draws one vehicle and returns its body's transform (pitched, for whatever rides on the body).
 func _write_vehicle(kind: Dictionary, v: Dictionary, counts: Dictionary, road_y: float,
 		x: float, z: float, yaw: float) -> Transform3D:
-	var frame := Transform3D(StreetSurface.road_basis(x, yaw), Vector3(x, road_y + StreetSurface.surface_height(x), z))
+	var frame := road_frame(x,z,yaw)
 	var travel := float(v.travel)
 	var speed := float(v.get("speed", 0.0))
 	var rail := bool(kind.get("rail", false))
@@ -1143,7 +1203,7 @@ func _shares_road_level(here: Vector3) -> bool:
 	# A person on the station above the road is neither a road obstruction nor
 	# a side contact. Keep the existing proxy height and player-radius margin;
 	# follow the authored street grade rather than a global flat Y threshold.
-	var road_y := float(data.site.road_y) + StreetSurface.surface_height(here.x)
+	var road_y := road_height(here.x,here.z)
 	return here.y >= road_y - PLAYER_RADIUS and here.y <= road_y + CONTACT_HEIGHT
 
 
@@ -1200,7 +1260,7 @@ func _voice_nearest() -> void:
 		elif not voice.playing:
 			voice.play()
 		var pose := _world_pose(v)
-		voice.position = Vector3(float(pose[0]), 1.0 + StreetSurface.surface_height(float(pose[0])), float(pose[1]))
+		voice.position = Vector3(float(pose[0]), road_height(float(pose[0]),float(pose[1])) + 1.0 - float(data.site.road_y), float(pose[1]))
 		var heavy := 0.72 if str(kind.voice) == "heavy" else 1.0
 		voice.pitch_scale = clampf(float(v.speed) / 5.5, 0.5, 1.4) * heavy
 		voice.volume_db = -13.0 if float(v.speed) > 0.3 else -24.0

@@ -101,21 +101,20 @@ func _run() -> void:
 	var worst_height: float = 0.0
 	var worst_normal: float = 0.0
 	var worst_uv: float = 0.0
-	for i: int in rail_vertices.size():
-		var point: Vector3 = rail_vertices[i]
-		var road: float = float(traffic.data.site.road_y) + OrisonV2StreetTrams.StreetSurface.surface_height(point.x)
-		worst_height = maxf(worst_height, absf(point.y - road - float(line.data.line.rail_top_above_road_m)))
-		var up: Vector3 = OrisonV2StreetTrams.StreetSurface.road_basis(point.x, 0.0).y
-		worst_normal = maxf(worst_normal, rail_normals[i].distance_to(up))
-	for i: int in range(0, rail_vertices.size(), 6):
-		# _quad emits [a,c,b,a,d,c]; compare each rail's own centreline metres.
-		var from: Vector3 = (rail_vertices[i] + rail_vertices[i + 4]) * 0.5
-		var to: Vector3 = (rail_vertices[i + 2] + rail_vertices[i + 1]) * 0.5
-		worst_uv = maxf(worst_uv, absf(rail_uvs[i + 2].x - rail_uvs[i].x - from.distance_to(to)))
-	check(rail_vertices.size() > 0 and rail_vertices.size() % 6 == 0 and worst_height < 0.00005,
-			"every loaded rail edge is bedded at the authored lift on its own grade (worst %.6f m)" % worst_height)
-	check(worst_normal < 0.00005, "rail shading normals follow the actual road grade")
-	check(worst_uv < 0.0002, "each curved rail's longitudinal UVs follow its own physical length")
+	for i: int in range(0,rail_vertices.size(),3):
+		var center: Vector3=(rail_vertices[i]+rail_vertices[i+1]+rail_vertices[i+2])/3.0
+		var road: float=traffic.road_height(center.x,center.z)
+		worst_height=maxf(worst_height,absf(center.y-road-float(line.data.line.rail_top_above_road_m)))
+		var up: Vector3=traffic.road_up(center.x,center.z)
+		for k: int in 3:
+			worst_normal=maxf(worst_normal,rail_normals[i+k].distance_to(up))
+			var j: int=(k+1)%3
+			worst_uv=maxf(worst_uv,absf(rail_uvs[i+k].distance_to(rail_uvs[i+j])-rail_vertices[i+k].distance_to(rail_vertices[i+j])))
+	check(rail_vertices.size()>0 and rail_vertices.size()%3==0 and worst_height<0.00005,
+			"each rail triangle stays on its certified bearing (worst %.6f m)"%worst_height)
+	check(worst_normal<0.00005,"rail shading normals follow each bearing facet")
+	check(worst_uv<0.0002,"split rail triangles retain metricUVs")
+	_bearing_controls()
 
 	# A car follows its rails the whole way, round both corners, and leaves.
 	for track in 2:
@@ -218,3 +217,30 @@ func _run() -> void:
 
 	print("STREET TRAMS: %s; %d checks; %d failures" % ["PASS" if failures == 0 else "FAIL", checks, failures])
 	get_tree().quit(0 if failures == 0 else 1)
+
+
+func _bearing_controls() -> void:
+	var provider := preload("res://scripts/building/orison_v2_street_bearing.gd").new()
+	# Two separated native rectangles; never bridge the real uncovered gap.
+	for x: float in [0.0,2.0]:
+		provider.add_triangle([Vector3(x,.08,0),Vector3(x+1,.08,0),Vector3(x+1,.08,1)])
+		provider.add_triangle([Vector3(x,.08,0),Vector3(x+1,.08,1),Vector3(x,.08,1)])
+	provider._coalesce(); provider._index()
+	check(provider.patches.size()==2,"coplanar triangles coalesce without filling a real gap")
+	check(absf(provider.height(Vector2(.5,.5),0.0)-.08)<.000001,"certified covered road receives actual80mm bearing")
+	check(provider.height(Vector2(1.5,.5),0.0)==0.0 and provider.height(Vector2(.5,1.5),0.0)==0.0,"uncovered2D gaps andside streets retain nominal bearing")
+	var nominal := func(_point: Vector2) -> float: return 0.0
+	var pieces: Array[Dictionary]=provider.partition(PackedVector2Array([Vector2(-.5,.25),Vector2(.5,.25),Vector2(.5,.75),Vector2(-.5,.75)]),nominal,[])
+	var total: float=0.0
+	var lifted: float=0.0
+	for piece: Dictionary in pieces:
+		var area: float=absf(provider.area(piece.poly))
+		total+=area
+		if int(piece.patch)>=0: lifted+=area
+	check(absf(total-.5)<.000001 and absf(lifted-.25)<.000001,"boundary-crossing strip splits exactly without ramp or gap")
+	provider.clear()
+	provider.add_triangle([Vector3(0,-.02,0),Vector3(1,-.02,0),Vector3(0,-.02,1)])
+	provider._index()
+	check(provider.height(Vector2(.2,.2),0.0)==0.0,"lowered native grade automatically ceases lifting after rebind")
+	provider.clear()
+	check(provider.patches.is_empty() and provider.buckets.is_empty() and provider.provenance.is_empty(),"bearing cache has mounted-world lifetime and no stale owner refs")
