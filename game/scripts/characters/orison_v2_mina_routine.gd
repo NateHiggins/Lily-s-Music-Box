@@ -39,5 +39,5 @@ func _physics_process(delta: float) -> void:
 
 func _exit_tree() -> void:
 	if caption_work != null:
-		caption_work.close(false)
+		caption_work.detach()
 	super._exit_tree()

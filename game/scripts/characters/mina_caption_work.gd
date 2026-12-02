@@ -6,6 +6,8 @@ const Motion := preload("res://scripts/characters/momentum.gd")
 const CHAIR := "2A_desk_dkch"
 const PAPER := "mina_caption_cards"
 const TRANSFER_SECONDS := 1.25
+const STREET_CUES := [&"traffic.klaxon", &"traffic.bulb_horn", &"traffic.foot_gong", &"traffic.brake_shriek"]
+const LISTEN_PAUSE := 0.85
 
 var route: Node3D
 var chair: Node3D
@@ -16,17 +18,33 @@ var pose: CaptionPose
 var phase := ""
 var _approach := Vector3.ZERO
 var _chair_transform := Transform3D.IDENTITY
-var _stand_yaw := 0.0
 var _old_face_turn := false
 var _time := 0.0
 var _retry := 0.0
 var _interaction: WeakRef
 var _torso := CapsuleShape3D.new()
+var _listen_left := 0.0
+var _gaze: Variant = null
 
 func configure(owner: Node3D) -> void:
 	route = owner
 	_torso.radius = 0.21
 	_torso.height = 0.76
+	AudioPolicy.cue_presented.connect(_hear_street)
+
+func detach() -> void:
+	close(false)
+	if AudioPolicy.cue_presented.is_connected(_hear_street):
+		AudioPolicy.cue_presented.disconnect(_hear_street)
+
+func _hear_street(cue: StringName, item: Dictionary) -> void:
+	if phase != "seated" or pose.working < 0.9 or _listen_left > 0.0 or cue not in STREET_CUES:
+		return
+	var position: Variant = item.get("at")
+	if position is not Vector3 or position.y > _chair_transform.origin.y - 1.2 \
+			or position.distance_squared_to(_chair_transform.origin) > 576.0:
+		return
+	_listen_left = LISTEN_PAUSE
 
 func _refresh_fixtures() -> bool:
 	var world: Node3D = route.world
@@ -95,14 +113,21 @@ func tick(delta: float) -> bool:
 			phase = "sitting"
 		return true
 	if phase == "seated":
-		_time += delta
 		pose.working = move_toward(pose.working, 1.0, delta * 3.0)
+		if _listen_left > 0.0:
+			_listen_left = maxf(0.0, _listen_left - delta)
+			var progress := smoothstep(0.0, LISTEN_PAUSE, LISTEN_PAUSE - _listen_left)
+			var line_end := pose.paper + pose.forward.cross(Vector3.UP) * lerpf(-0.045, 0.045, lerpf(pose.trace, 1.0, progress))
+			_set_gaze(line_end)
+			return true
+		_set_gaze(pose.paper)
+		_time += delta
 		var pass_time := fposmod(_time, 5.2)
 		pose.trace = smoothstep(0.0, 3.8, pass_time) * (1.0 - smoothstep(4.35, 5.2, pass_time))
 		return true
 	if phase == "rising":
 		pose.working = move_toward(pose.working, 0.0, delta * 5.0)
-		_clear_gaze()
+		_set_gaze(null)
 		if pose.working > 0.0:
 			return true
 	var amount := move_toward(pose.amount, 0.0 if phase == "rising" else 1.0, delta / TRANSFER_SECONDS)
@@ -119,7 +144,8 @@ func tick(delta: float) -> bool:
 	if phase == "sitting" and amount >= 1.0:
 		phase = "seated"
 		_time = 0.0
-		body.attention.ensemble_target = pose.paper
+		_listen_left = 0.0
+		_set_gaze(pose.paper)
 	return true
 
 func _begin() -> void:
@@ -131,7 +157,6 @@ func _begin() -> void:
 		return
 	_chair_transform = chair.global_transform
 	_approach = body.global_position
-	_stand_yaw = body.global_rotation.y
 	_old_face_turn = body.face_interacting_player
 	body.face_interacting_player = false
 	pose = CaptionPose.new()
@@ -161,10 +186,11 @@ func _motion_clear(from: Vector3, to: Vector3) -> bool:
 	query.motion = Vector3.ZERO
 	return space.intersect_shape(query, 1).is_empty()
 
-func _clear_gaze() -> void:
+func _set_gaze(point: Variant) -> void:
 	var body: AnimatedResident = route.actor
-	if is_instance_valid(body.attention) and body.attention.ensemble_target == pose.paper:
-		body.attention.ensemble_target = null
+	if is_instance_valid(body.attention) and body.attention.ensemble_target == _gaze:
+		body.attention.ensemble_target = point
+		_gaze = point
 
 func close(allow_interaction := true) -> void:
 	if phase.is_empty():
@@ -172,10 +198,8 @@ func close(allow_interaction := true) -> void:
 	var body: AnimatedResident = route.actor
 	var caller := _interaction.get_ref() as Node3D if _interaction != null else null
 	if is_instance_valid(body):
-		_clear_gaze()
+		_set_gaze(null)
 		body.face_interacting_player = _old_face_turn
-		if allow_interaction:
-			body.global_rotation.y = _stand_yaw
 		if is_instance_valid(seats):
 			seats.release(CHAIR, route.resident, body)
 	if is_instance_valid(pose):
@@ -183,6 +207,7 @@ func close(allow_interaction := true) -> void:
 		pose.queue_free()
 	phase = ""
 	pose = null
+	_gaze = null
 	_interaction = null
 	_retry = 4.0
 	if allow_interaction and is_instance_valid(caller) and is_instance_valid(body) \
