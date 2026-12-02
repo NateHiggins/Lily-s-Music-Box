@@ -1,10 +1,7 @@
 extends Node
-## The residents' agenda, headless: every resident has a lived day in every
-## season; hard blocks always hold; bad weather keeps the frail indoors; a
-## resolved story beat retires the compulsion and brings the change; trusted
-## residents come to find the player and wary ones keep away; friends visit
-## and the people who avoid each other do. With AGENDA_REPORT set, the four
-## sample days are written out as timetables.
+## Headless schedule queries across four sample days. Covers hard timetable
+## blocks, weather, story state, trust, company, and late route restrictions.
+## With AGENDA_REPORT set, the sample days are written out as timetables.
 
 const SCENARIOS := [
 	{"name": "Winter Tuesday, sleet", "day": "tue", "doy": 15,
