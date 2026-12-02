@@ -6,6 +6,10 @@ const MUG := "6B_k_kmug__porcelain"
 const LANDING := Vector3(-.096, 0, -.037)
 const PLACE_SECONDS := .82
 const RELEASE_SECONDS := .28
+# Handle-local target for the opposed thumb and index/middle fingers, fitted
+# against the imported cast skin and the existing porcelain handle.
+const CUP_GRIP := Vector3(.103, .053, .016)
+const CUP_GRIP_YAW := deg_to_rad(35.0)
 
 var _shelf: StaticBody3D
 var _shelf_pose: Transform3D
@@ -116,7 +120,8 @@ func _aim(arm: Dictionary, point: Vector3, forward: Vector3, across: Vector3) ->
 
 
 func _aim_cup(arm: Dictionary, cup: Node3D) -> void:
-	_aim(arm, cup.to_global(Vector3(.061, .053, 0)), -cup.global_basis.x, Vector3.UP)
+	var forward := (-cup.global_basis.x).rotated(Vector3.UP, CUP_GRIP_YAW)
+	_aim(arm, cup.to_global(CUP_GRIP), forward, Vector3.UP)
 
 
 func _landing_clear() -> bool:

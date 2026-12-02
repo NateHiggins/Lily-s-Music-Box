@@ -2,6 +2,9 @@ extends RefCounted
 ## One pose-pipeline contact writer for the ordinary Price brothers scene.
 
 const FINGERS := ["Thumb", "Index", "Middle", "Ring", "Pinky"]
+const CUP_FLEX := Vector3(96, 46, 23)
+const CUP_THUMB_FLEX := Vector3(35, 40, 25)
+const CUP_THUMB_OPPOSITION := Vector2(-20, -40)
 var arms: Array[Dictionary] = []
 
 
@@ -83,22 +86,29 @@ func _pose_arm(body: Skeleton3D, write: Callable, arm: Dictionary) -> void:
 		return
 	arm.reachable = true
 	arm.tracking_m = body.to_global(wrist.origin).distance_to(body.to_global(goal))
-	_curl_fingers(body, write, arm, -grip.basis.x.normalized())
+	_curl_fingers(body, write, arm, grip.basis.orthonormalized())
 
 
-func _curl_fingers(body: Skeleton3D, write: Callable, arm: Dictionary, bend: Vector3) -> void:
+func _curl_fingers(body: Skeleton3D, write: Callable, arm: Dictionary, frame: Basis) -> void:
 	var amount: float = arm.weight * arm.curl
 	for finger in FINGERS.size():
-		var degrees := Vector3(38, 47, 22)
+		var thumb := finger == 0
+		var degrees := CUP_THUMB_FLEX if thumb else CUP_FLEX
 		if arm.paper:
 			degrees = Vector3(20, 23, 11)
-		if finger == 0:
-			degrees *= .40
+			if thumb:
+				degrees *= .40
 		var chain: PackedInt32Array = arm.digits[finger]
 		for joint in chain.size():
 			var bone := chain[joint]
 			var parent := body.get_bone_global_pose(body.get_bone_parent(bone))
 			var pose := parent * body.get_bone_rest(bone)
-			pose.basis = Basis(bend, deg_to_rad(degrees[joint]) * amount) * pose.basis
+			# Oppose the thumb around the handle independently of the four
+			# fingers. Both adjustments relax as the cup comes to bear.
+			if thumb and joint == 0 and not arm.paper:
+				var swing := Basis(frame.z, deg_to_rad(CUP_THUMB_OPPOSITION.x) * amount)
+				var yaw := Basis(frame.y, deg_to_rad(CUP_THUMB_OPPOSITION.y) * amount)
+				pose.basis = swing * yaw * pose.basis
+			pose.basis = Basis(-frame.x, deg_to_rad(degrees[joint]) * amount) * pose.basis
 			var blended := body.get_bone_global_pose(bone).interpolate_with(pose, arm.weight)
 			write.call(bone, blended, "contact")
