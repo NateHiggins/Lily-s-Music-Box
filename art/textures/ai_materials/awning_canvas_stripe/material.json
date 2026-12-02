@@ -1,0 +1,11 @@
+{
+  "material": "awning_canvas_stripe",
+  "source": "game/assets/building/textures/T_library_furniture_linen_albedo.png",
+  "generator": "art/tools/build_awning_canvas_stripe.py",
+  "meters_per_tile": 0.6,
+  "maps": {
+    "albedo": "albedo.png",
+    "roughness": "roughness.png",
+    "normal": "normal.png"
+  }
+}
