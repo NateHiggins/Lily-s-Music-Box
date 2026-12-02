@@ -117,7 +117,10 @@
       "excluded_anchors": ["tea", "box"],
       "places": ["unit", "unit:main", "unit:front_room"],
       "lines": [
-        {"speaker": "mae_kessler", "text": "The clear space is for your coat.", "choice": "I can keep it on."},
+        {"speaker": "mae_kessler", "text": "The clear space is for your coat.",
+          "aside": {"label": "I can keep it on.", "lines": [
+            {"speaker": "mae_kessler", "text": "Then the clear space may remain clear."}
+          ]}},
         {"speaker": "mae_kessler", "text": "Very well. I wasn't going to price it."}
       ]
     }
