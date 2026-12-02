@@ -62,6 +62,24 @@ float beta_range_scale(vec2 uv, vec4 aim) {
 	return 0.06 * spine + 0.11 * graduations + 0.49 * first + 0.60 * second;
 }
 
+// A horizontal cut through the aim line. The vertical axis is range, shared
+// with the side scale: near at the top, far at the bottom. Empty beams leave
+// the graph empty, including beneath a front surface that stops the signal.
+float beta_section(vec2 uv, vec4 beam) {
+	float range = (uv.y - 0.715) / 0.27;
+	float front = step(0.025, beam.r);
+	float rear = front * step(0.025, beam.g);
+	float rear_range = min(1.0, beam.b + beam.a);
+	float grid = range_tick(range, floor(range * 5.0 + 0.5) / 5.0);
+	float front_trace = front * (1.0 - smoothstep(0.018, 0.045, abs(range - beam.b)));
+	float rear_trace = rear * (1.0 - smoothstep(0.023, 0.062, abs(range - rear_range)));
+	float dash = smoothstep(0.18, 0.30, fract(uv.x * 29.0));
+	float separation = rear * step(beam.b, range) * step(range, rear_range);
+	float divider = 1.0 - smoothstep(0.004, 0.010, abs(uv.y - 0.702));
+	return 0.020 + 0.028 * grid + 0.074 * divider + 0.045 * separation +
+		0.46 * front_trace + (0.16 + 0.46 * dash) * rear_trace;
+}
+
 void fragment() {
 	vec3 stock = texture(impression, UV).rgb;
 	vec2 margin = mode == 2 ? vec2(2.0 / 44.0, 2.0 / 28.0) : vec2(0.0625);
@@ -69,6 +87,12 @@ void fragment() {
 	vec2 interior = smoothstep(margin, margin + vec2(0.009), edge);
 	float gate = interior.x * interior.y;
 	vec2 sensor_uv = clamp((UV - margin) / (1.0 - 2.0 * margin), vec2(0.0), vec2(1.0));
+	vec2 panel_uv = sensor_uv;
+	if (mode == 1) {
+		// Fit the full beam image above the graph. Leave its aiming point
+		// on the visible reticle by mapping each half independently.
+		sensor_uv.y = panel_uv.y < 0.5 ? panel_uv.y : min(1.0, 0.5 + (panel_uv.y - 0.5) / 0.39);
+	}
 	vec4 echo = texture(echo_map, sensor_uv);
 	float t = quiet ? 0.0 : TIME;
 	float tick = t * 13.0;
@@ -115,10 +139,22 @@ void fragment() {
 			float hatch = (1.0 - smoothstep(0.08, 0.17, slash)) *
 				(1.0 - smoothstep(mix(0.42, 0.14, gap), mix(0.50, 0.23, gap), dash));
 			float rear_edge = smoothstep(0.035, 0.18, max(echo.g - right.g, echo.g - below.g));
-			float rear = rear_presence * (0.13 + 0.33 * hatch + 0.40 * rear_edge);
+			float rear_band = floor(min(1.0, measured.b + measured.a) * 5.0);
+			ivec2 next_cell = min(cell + ivec2(1, 0), grid - ivec2(1));
+			vec4 next_beam = texelFetch(echo_map, next_cell, 0);
+			float next_band = floor(min(1.0, next_beam.b + next_beam.a) * 5.0);
+			float rear_contour = step(0.025, next_beam.g) * step(0.5, abs(rear_band - next_band)) *
+				smoothstep(0.55, 1.0, fract(sensor_uv.x * float(grid.x)));
+			float rear = rear_presence * (0.070 + 0.28 * hatch + 0.44 * max(rear_edge, rear_contour));
 			signal = front + rear + noise_gain * (0.045 * tracks + 0.07 * beta + 0.10 * underprint + grain * 0.018);
 			vec4 aim = texelFetch(echo_map, grid / 2, 0);
-			signal = mix(signal, beta_range_scale(sensor_uv, aim), smoothstep(0.856, 0.872, sensor_uv.x));
+			float cut_line = 1.0 - smoothstep(0.002, 0.005, abs(panel_uv.y - 0.5));
+			signal += 0.085 * cut_line;
+			// Match the same horizontal columns in the image above. Never
+			// interpolate between occupied and empty beams to invent a trace.
+			vec4 section_beam = texelFetch(echo_map, ivec2(cell.x, grid.y / 2), 0);
+			signal = mix(signal, beta_section(panel_uv, section_beam), smoothstep(0.696, 0.702, panel_uv.y));
+			signal = mix(signal, beta_range_scale(panel_uv, aim), smoothstep(0.856, 0.872, panel_uv.x));
 		} else {
 			float age = fract(t * 0.55 - sensor_uv.y);
 			float trace = exp(-age * 95.0);
@@ -131,8 +167,8 @@ void fragment() {
 			signal = gamma + beam + 0.10 * tracks * echo.r + 0.13 * beta + 0.29 * underprint + grain * 0.018;
 		}
 	}
-	vec3 black_glass = vec3(0.006, 0.013, 0.009);
-	vec3 phosphor = vec3(0.74, 0.96, 0.81);
+	vec3 black_glass = vec3(0.0025, 0.008, 0.004);
+	vec3 phosphor = vec3(0.60, 0.96, 0.72);
 	float border = 0.022 * smoothstep(0.012, 0.038, min(edge.x, edge.y));
 	ALBEDO = clamp(black_glass + phosphor * mix(border, max(0.0, signal), gate), vec3(0.0), vec3(1.0));
 }
