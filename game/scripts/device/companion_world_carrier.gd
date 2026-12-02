@@ -9,6 +9,8 @@ var rig: Mechanism
 var density_active := false
 var _density_sounder := preload("res://scripts/device/companion_density_sounder.gd").new()
 var _density_readout := preload("res://scripts/device/companion_density_display.gd").new()
+var _density_legend: Label3D
+var _density_copy_visibility: Array[bool] = []
 var _density_column := 0
 var _density_elapsed := 0.0
 var _density_anchor := Transform3D.IDENTITY
@@ -264,6 +266,20 @@ func toggle_density() -> bool:
 	density_active = true
 	rig.density_display_owned = true
 	rig.reaction_player.cancel(false)
+	# Overlay the scale on the existing copy window. The printer retains its page,
+	# text and feed position even if a new message arrives during the sweep.
+	var printer := device.teletype
+	if _density_legend == null:
+		_density_legend = printer.ink.duplicate() as Label3D
+		_density_legend.name = "EchoScale"
+		printer.ink.get_parent().add_child(_density_legend)
+		_density_legend.text = "ECHO SOUNDER / 5 m\nNEAR AT TOP\nWIDE ECHO = STRONG\nHOLD AIM TO SWEEP"
+	_density_legend.position = printer.ink.position
+	_density_copy_visibility.clear()
+	for label: Label3D in [printer.heading, printer.ink, printer.footer]:
+		_density_copy_visibility.append(label.visible)
+		label.hide()
+	_density_legend.show()
 	rig.request_keyboard(false)
 	_density_readout.clear_sweep()
 	rig.display.set_pixels(_density_readout.get_pixels())
@@ -278,6 +294,10 @@ func _lower_density() -> void:
 	density_active = false
 	set_physics_process(false)
 	rig.density_display_owned = false
+	_density_legend.hide()
+	var printer := device.teletype
+	var labels: Array[Label3D] = [printer.heading, printer.ink, printer.footer]
+	for i in labels.size(): labels[i].visible = _density_copy_visibility[i]
 	_density_readout.clear_sweep()
 	rig.display.set_expression(rig.face_emotion if not rig.face_emotion.is_empty() else "content")
 

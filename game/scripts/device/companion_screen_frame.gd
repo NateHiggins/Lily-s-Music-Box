@@ -293,7 +293,7 @@ func advance(delta: float, reading: bool) -> void:
 	var extents := rotated.size * (1.04 if reading else 1.15)
 	var depth := maxf(extents.y / (2.0 * slope * safe_rect.size.y),
 		extents.x / (2.0 * slope * aspect * safe_rect.size.x)) + extents.z * .5
-	depth = maxf(depth, .18)
+	depth = maxf(depth, lerpf(.18, maxf(.072, camera.near * 1.4), density_blend))
 	if reading: depth *= clampf(carrier.reading_distance / .22, .82, 1.45)
 	depth *= carrier.story_depth_scale
 	if travel:
