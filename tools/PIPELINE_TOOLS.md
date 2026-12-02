@@ -464,6 +464,16 @@ A publication failure alone does not justify another Godot run. Reuse the
 completed capture while its bound rendering inputs remain unchanged. This tool
 does not author, promote or repin runtime evidence.
 
+**Evidence runs start from an empty user folder.** When
+**tools/run_godot_long_suite.ps1** runs **OrisonV2SurfaceInventory.tscn** or
+**orison_v2_first_slice_contract_test.tscn**, it points APPDATA,
+XDG_DATA_HOME and XDG_CONFIG_HOME at a fresh temporary folder, pins
+ORISON_WORLD_LOOK=stock, prints an **[EVIDENCE]** line and removes the folder
+afterwards. On 2026-12-01 the shared %APPDATA%\PleaseRemainOnTheLine turned a
+surface frame's toaster nickel, and an empty folder without the pin draws the
+soft cel look, because cel_shading defaults to on. The empty folder adds about
+40 s of shader compilation to a run.
+
 ## Physical service input binding
 
 **python tools/v2_physical_inputs.py [--json]** records authored mesh triangle
