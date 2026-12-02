@@ -275,6 +275,10 @@ func toggle_density() -> bool:
 		printer.ink.get_parent().add_child(_density_legend)
 		_density_legend.text = "ECHO SOUNDER / 5 m\nNEAR AT TOP\nWIDE ECHO = STRONG\nHOLD AIM TO SWEEP"
 	_density_legend.position = printer.ink.position
+	# The platen can finish a job below the bezel. Anchor the scale to the
+	# fixed heading instead of letting the lower rows ride with the paper feed.
+	_density_legend.position.y = printer.heading.position.y - 0.018
+	_density_legend.vertical_alignment = VERTICAL_ALIGNMENT_TOP
 	_density_copy_visibility.clear()
 	for label: Label3D in [printer.heading, printer.ink, printer.footer]:
 		_density_copy_visibility.append(label.visible)

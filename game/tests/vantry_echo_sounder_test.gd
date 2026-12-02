@@ -1,0 +1,64 @@
+extends Node
+## Nearby physics and readout contract for Vantry's five-metre echo sounder.
+const Sounder := preload("res://scripts/device/companion_density_sounder.gd")
+var world := Node3D.new()
+var camera := Camera3D.new()
+var failed := 0
+
+func _ready() -> void:
+	call_deferred("_run")
+
+func _slab(key: String, distance: float, thickness: float) -> StaticBody3D:
+	var body := StaticBody3D.new()
+	var holder := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(1, 1, thickness)
+	holder.shape = box
+	holder.set_meta("material_key", key)
+	body.add_child(holder)
+	world.add_child(body)
+	body.position.z = -distance
+	return body
+
+func _check(ok: bool, label: String) -> void:
+	print(label, ": ", ok)
+	if not ok: failed += 1
+
+func _run() -> void:
+	add_child(world)
+	world.add_child(camera)
+	var first := _slab("glass_clear", 1.0, 0.04)
+	var back := _slab("concrete", 2.0, 0.18)
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	var sensor := Sounder.new()
+	var exclude: Array[RID] = []
+	var space := world.get_world_3d().direct_space_state
+	var echo := sensor.sample(space, camera, exclude, 7)
+	_check(echo.size() == 2 and echo[0].kind == "glass" and echo[1].kind == "masonry" and absf(float(echo[1].depth)-1.91)<0.015, "real back surface through glass")
+	var unobstructed: Array[RID] = [first.get_rid()]
+	var direct := sensor.sample(space, camera, unobstructed, 7)
+	_check(direct.size()==1 and echo.size()==2 and float(echo[1].strength)<float(direct[0].strength), "attenuation")
+	var owner := first.get_child(0) as CollisionShape3D
+	owner.set_meta("material_key","oak")
+	_check(sensor.sample(space,camera,exclude,7).size()==2,"timber transmits")
+	owner.set_meta("material_key","steel")
+	_check(sensor.sample(space,camera,exclude,7).size()==1,"steel blocks return")
+	owner.set_meta("material_key","unknown")
+	_check(sensor.sample(space,camera,exclude,7).size()==1,"unknown blocks return")
+	owner.set_meta("material_key","glass")
+	var overlap := _slab("iron",1.013,.012)
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	_check(sensor.sample(space,camera,exclude,7).size()==1,"embedded steel vetoes transmission")
+	overlap.free()
+	back.add_to_group("animated_residents")
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	_check(sensor.sample(space,camera,exclude,7).size()==1,"character excluded")
+	var display := preload("res://scripts/device/companion_density_display.gd").new()
+	_check(display.set_column(7, echo) and display.get_pixels().count(1) > 0, "measured layers reach physical face buffer")
+	display.clear_sweep()
+	_check(display.get_pixels().count(1) == 0, "retarget clears both echoes")
+	print("VANTRY ECHO SOUNDER: ", "PASS" if failed == 0 else "FAIL")
+	get_tree().quit(1 if failed else 0)
