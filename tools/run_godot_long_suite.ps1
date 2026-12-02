@@ -44,6 +44,17 @@ else {
                                             $TimedOut, $StartedUtc, $Windowed, $ShotDir) }
 }
 $previousShotDir = $env:SHOT_DIR
+# Evidence runs start from nobody's user folder. The surface packet and the
+# first slice once rendered whatever the last person to run the game had left
+# in %APPDATA%\PleaseRemainOnTheLine (a toaster flipped to nickel, 2026-12-01),
+# and an empty folder alone is not enough: without a saved settings file the
+# soft cel look is the default, so the look is pinned to stock as well.
+$evidenceScenes = @(
+    "res://tests/orison_v2_first_slice_contract_test.tscn",
+    "res://tests/OrisonV2SurfaceInventory.tscn"
+)
+$evidenceUser = $null
+$evidenceSaved = @{}
 $mutex = [System.Threading.Mutex]::new($false, "Global\OrisonGodotSingleInstance")
 $owns = $false
 $exitCode = 1
@@ -75,6 +86,21 @@ try {
     $arguments += $ExtraArgs
     if (-not [string]::IsNullOrWhiteSpace($Scene)) { $arguments += $Scene }
     if (-not [string]::IsNullOrWhiteSpace($ShotDir)) { $env:SHOT_DIR = $ShotDir }
+    if ($evidenceScenes -contains $Scene) {
+        $evidenceUser = Join-Path ([System.IO.Path]::GetTempPath()) ("orison_evidence_user_" + [guid]::NewGuid().ToString("N"))
+        New-Item -ItemType Directory -Force -Path $evidenceUser | Out-Null
+        foreach ($name in @("APPDATA", "XDG_DATA_HOME", "XDG_CONFIG_HOME", "ORISON_WORLD_LOOK")) {
+            $evidenceSaved[$name] = [Environment]::GetEnvironmentVariable($name)
+        }
+        if ($evidenceSaved["ORISON_WORLD_LOOK"] -and $evidenceSaved["ORISON_WORLD_LOOK"] -ne "stock") {
+            Write-Warning "evidence scene ${Scene}: ORISON_WORLD_LOOK=$($evidenceSaved["ORISON_WORLD_LOOK"]) replaced by stock"
+        }
+        $env:APPDATA = $evidenceUser
+        $env:XDG_DATA_HOME = $evidenceUser
+        $env:XDG_CONFIG_HOME = $evidenceUser
+        $env:ORISON_WORLD_LOOK = "stock"
+        Write-Output "[EVIDENCE] $Scene runs from an empty user folder ($evidenceUser) in the stock look"
+    }
     $started = Get-Date
     $startedUtc = $started.ToUniversalTime()
     . (Join-Path $PSScriptRoot "hidden_desktop.ps1")
@@ -110,6 +136,12 @@ catch [System.InvalidOperationException] {
 }
 finally {
     $env:SHOT_DIR = $previousShotDir
+    foreach ($name in $evidenceSaved.Keys) {
+        [Environment]::SetEnvironmentVariable($name, $evidenceSaved[$name])
+    }
+    if ($evidenceUser -and (Test-Path -LiteralPath $evidenceUser)) {
+        Remove-Item -LiteralPath $evidenceUser -Recurse -Force -ErrorAction SilentlyContinue
+    }
     if ($process -and $startedUtc) {
         Write-OrisonRunReceipt -LogPath $LogPath -Scene $Scene -Runner "long" `
             -ProjectPath $ProjectPath -ExitCode $launchedExit -TimedOut $timedOut `
