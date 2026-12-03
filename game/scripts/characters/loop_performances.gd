@@ -7,6 +7,7 @@ const SOURCE := "res://data/temporal/performances.json"
 const Encounters := preload("res://scripts/characters/loop_encounters.gd")
 const MarginStationery := preload("res://scripts/characters/mail_margin_scene.gd")
 const CourierPause := preload("res://scripts/characters/courier_pause_scene.gd")
+const StudioCall := preload("res://scripts/characters/iris_studio_call.gd")
 const PriceCoffee := preload("res://scripts/characters/price_coffee_scene.gd")
 const PriceShelf := preload("res://scripts/building/orison_v2_price_landing_shelf.gd")
 const VISIT_PAIRS := {"tea": ["mae_kessler", "nadia_quell"], "box": ["mae_kessler", "nadia_quell"],
@@ -61,6 +62,7 @@ var _margin_turned := false
 var _margin_until := 0.0
 var _courier_pause: CourierPause
 var _courier_cues: Dictionary = {}
+var _studio_call: StudioCall
 var _talk_phase := ""
 var _baseline_body_id := 0
 var _guest_waits: Dictionary = {}
@@ -134,6 +136,10 @@ func setup(runtime: Node3D, temporal: Node, talk: ResidentConversations) -> bool
 	_extend_visit("nadia_quell", "mae_kessler", "visit:6C", "tea_guest")
 	_extend_visit("juno_kells", "cal_dwyer", "visit:5B", "alcove")
 	_extend_visit("juno_kells", "cal_dwyer", "visit:5B:listening", "listening_guest")
+	if world.has_method("unit_at_world") and world.get("campaign_clock") != null:
+		var call := StudioCall.new()
+		if call.setup(world):
+			_studio_call = call
 	add_to_group("loop_performances")
 	loop.changed.connect(_sync_visit)
 	if conversations != null:
@@ -241,6 +247,10 @@ func phase_at(anchor: String, resident: String, minute: float) -> Dictionary:
 
 ## Empty means inherit the current agenda, including sleep and hard work blocks.
 func whereabouts(resident: String) -> Dictionary:
+	if _studio_call != null and not loop.in_visit() and resident in [StudioCall.HOST, StudioCall.GUEST]:
+		var block := _studio_call.whereabouts(resident)
+		if not block.is_empty():
+			return block
 	var phase := phase_for(resident)
 	if phase.is_empty() or str(phase.place).is_empty():
 		return {}
@@ -784,6 +794,8 @@ func _process(delta: float) -> void:
 	_poll = 0.0
 	_sync_visit()
 	_receive_price_guest()
+	if _studio_call != null:
+		_studio_call.tick(loop.in_visit(), _arrived)
 	if is_instance_valid(_margin) and not ordinary.eligible(_margin_encounter, str(loop.visit_anchor()) if loop.in_visit() else ""):
 		_clear_margin()
 	# Route motors stop during conversation. A player taking time to read must

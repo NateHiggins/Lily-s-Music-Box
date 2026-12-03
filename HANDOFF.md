@@ -1,3 +1,9 @@
+## December 2 Iris and Rhea’s studio visit
+
+The studio-visit branch implements Iris’s Saturday reception at 5C. The installed route passed 21 checks. Rhea waited outside, walked straight to the door after Iris received her, and reached the studio without a key. Iris used her own key to let Rhea out after a restored lock. A separate visit starting with the door locked was refused. [Route evidence](D:/ov_reports/ordinary_branch_intake_20261202/oy06/hosted_route06/survey.json).
+
+The actors still need the authored exchange and its performance. The station camera sees both, but they face away and Rhea’s sleeve reads purple under the current light. Keep the original clothing and scene authority while testing the gesture and lighting. Candidate qualification, human play and artistic approval remain open.
+
 ## December 2 ordinary corridor exchange
 
 [PR #743](https://github.com/NateHiggins/Lily-s-Music-Box/pull/743) stages Cam's satchel and sore shoulder and Teresa's flask on the existing Monday appointment. The [installed replay](D:/ov_reports/ordinary_branch_intake_20261202/oy02/installed04/survey.json) passed 40 checks from the scheduled marks, including a native click, the five authored turns, Leave, and released hand ownership. It preserved the case, inventory, knowledge and visit state. The first stipend still arrived independently. The original framing and grip failures remain archived.

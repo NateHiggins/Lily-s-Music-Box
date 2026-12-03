@@ -21,6 +21,69 @@
  },
  "records": [
   {
+   "key": "63ce726f5179ef40",
+   "kind": "unit_reference",
+   "token": "5C",
+   "file": "game/scripts/characters/iris_studio_call.gd",
+   "tier": "production",
+   "subsystem": "characters",
+   "symbols": [
+    "setup",
+    "_guest_inside"
+   ],
+   "lines": [
+    50,
+    104
+   ],
+   "count": 2,
+   "context": [
+    "if is_instance_valid(leaf) and leaf.unit == \"5C\" and leaf.door_kind == \"apartment_entry\":",
+    "if _world.unit_at_world(feet) == \"5C\":"
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "RUNTIME_LOOKUP"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "PRESERVE_OR_ALIAS",
+   "confidence": "MEDIUM",
+   "rationale": "Production code looks up a layout id at runtime.",
+   "resolved_target": "unit",
+   "target_exists": true
+  },
+  {
+   "key": "b9a4d8ec5eb27fd2",
+   "kind": "vector3_coordinate",
+   "token": "_install_route",
+   "file": "game/scripts/characters/iris_studio_call.gd",
+   "tier": "production",
+   "subsystem": "characters",
+   "symbols": [
+    "_install_route"
+   ],
+   "lines": [
+    71
+   ],
+   "count": 1,
+   "context": [
+    "var wait: int = _guest._point(\"iris_call:wait\", frame.to_global(Vector3(-1.75, 12.8, 2.58)))"
+   ],
+   "gameplay_binding": true,
+   "authority": [
+    "RUNTIME_LOOKUP"
+   ],
+   "spatial": [
+    "RAW_GODOT_COORDINATE"
+   ],
+   "disposition": "REPLACE_WITH_NAMED_ANCHOR",
+   "confidence": "MEDIUM",
+   "rationale": "Production Godot-space coordinate with gameplay context; candidate named anchor.",
+   "resolved_target": null,
+   "target_exists": null
+  },
+  {
    "key": "a2785dc3a30ca574",
    "kind": "node_path",
    "token": "1D_flask__nickel_plated",
