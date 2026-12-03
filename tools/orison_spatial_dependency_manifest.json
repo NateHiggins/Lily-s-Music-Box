@@ -21,6 +21,37 @@
  },
  "records": [
   {
+   "key": "684c55534e01d11d",
+   "kind": "vector3_coordinate",
+   "token": "_add_fixture_route",
+   "file": "game/tests/loop_performance_test.gd",
+   "tier": "test",
+   "subsystem": "tests",
+   "symbols": [
+    "_add_fixture_route"
+   ],
+   "lines": [
+    262
+   ],
+   "count": 1,
+   "context": [
+    "route.graph.add_point(4, route.graph.get_point_position(0) + Vector3(1, 0, 1))"
+   ],
+   "gameplay_binding": true,
+   "authority": [
+    "TEST_CONTRACT"
+   ],
+   "spatial": [
+    "CAMERA_STATION",
+    "RAW_GODOT_COORDINATE"
+   ],
+   "disposition": "UPDATE_TEST_FIXTURE",
+   "confidence": "MEDIUM",
+   "rationale": "Test/capture Godot-space coordinate.",
+   "resolved_target": null,
+   "target_exists": null
+  },
+  {
    "key": "70dd4298521dfc16",
    "kind": "id_reference",
    "token": "F05_C_STUDIO_LT_FLUSH_DOME",
