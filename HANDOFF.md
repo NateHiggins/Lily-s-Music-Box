@@ -1,3 +1,9 @@
+## December 3 Saturday radio exchange
+
+PR #754 stages Cal's Saturday reach beside the 5B radio. Juno catches him, he withdraws, and a spatial creak from the actual chair changes the listener's focus. The installed route passed 19 checks through a primary click, the optional reply and Leave. It preserved the radio's power and knob pose, case, knowledge, trust, visits, inventory and temporal state. Cal appears in the player frame. His reaching hand is foreshortened from the tested angle.
+
+The schedule suite passed, the authored loop suite passed 1,217 checks, the first slice passed 369 checks with 176 waypoints, and 824 surface checks passed with 23 paired views reviewed. Human play and artistic review remain open. [Installed route](D:/ov_reports/ordinary_branch_intake_20261202/oy04_contact/installed02) · [Qualification](D:/ov_reports/ordinary_branch_intake_20261202/oy04_contact/qualification03).
+
 ## December 2 Mae’s ordinary appraisal
 
 PR #745 stages Mae’s ordinary coat exchange in the existing 6C dining chair. She stacks two brown gloves as she makes room. The view follows Mae while dialogue owns input. The listening and refusal routes exercised the original replies, Leave and chair release through the installed resident and conversation owners. The listening test also verified that a competing chair claim leaves the dialogue available, and that Leave during the lift lets Mae finish setting the glove down. Neither branch grants a case fact or moves the white case gloves.
