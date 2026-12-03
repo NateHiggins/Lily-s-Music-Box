@@ -143,7 +143,10 @@ func mount(root: Node3D) -> bool:
 		var toward: Vector3 = _directions[id]
 		var outward := Vector3.UP.cross(toward) * signf(actor.to_local(shoulder).x)
 		var first := actor.global_position + outward * .29 + toward * .28
-		var last := first + toward * .20 + outward * .045
+		# The second planted performer has a shorter installed arm. Give
+		# that case a shorter set-down path, especially near floor contact.
+		var shift := .13 if id == PARTNER else .20
+		var last := first + toward * shift + outward * (.02 if id == PARTNER else .045)
 		var bag := Node3D.new()
 		add_child(bag)
 		if not stock.mount_variant_visuals_on(bag, CASE_VARIANT): return false
