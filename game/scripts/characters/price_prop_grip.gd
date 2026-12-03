@@ -1,6 +1,8 @@
 extends RefCounted
 ## One pose-pipeline contact writer for the ordinary Price brothers scene.
 
+const FingerPose := preload("res://scripts/characters/cast_finger_pose.gd")
+
 const FINGERS := ["Thumb", "Index", "Middle", "Ring", "Pinky"]
 const CUP_FLEX := Vector3(96, 46, 23)
 const CUP_THUMB_FLEX := Vector3(35, 40, 25)
@@ -8,7 +10,7 @@ const CUP_THUMB_OPPOSITION := Vector2(-20, -40)
 var arms: Array[Dictionary] = []
 
 
-func add_arm(body: Skeleton3D, side: String, paper: bool) -> bool:
+func add_arm(body: Skeleton3D, side: String, paper: bool, local_hinges := false) -> bool:
 	var shoulder := body.find_bone(side + "Arm")
 	var elbow := body.find_bone(side + "ForeArm")
 	var wrist := body.find_bone(side + "Hand")
@@ -31,9 +33,14 @@ func add_arm(body: Skeleton3D, side: String, paper: bool) -> bool:
 				return false
 			chain.append(bone)
 		digits.append(chain)
+	var finger_pose: RefCounted
+	if local_hinges:
+		finger_pose = FingerPose.new()
+		if not finger_pose.bind(body, side):
+			return false
 	arms.append({"shoulder": shoulder, "elbow": elbow, "wrist": wrist,
 		"frame": Basis(across, forward.cross(across), forward).inverse() * rest.basis,
-		"grip": rest.affine_inverse() * grip, "digits": digits, "paper": paper,
+		"grip": rest.affine_inverse() * grip, "digits": digits, "paper": paper, "finger_pose": finger_pose,
 		"target": Transform3D.IDENTITY, "weight": 1.0, "curl": 1.0, "reachable": false})
 	return true
 
@@ -93,6 +100,15 @@ func _pose_arm(body: Skeleton3D, write: Callable, arm: Dictionary) -> void:
 
 func _curl_fingers(body: Skeleton3D, write: Callable, arm: Dictionary, frame: Basis) -> void:
 	var amount: float = arm.weight * arm.curl
+	if arm.finger_pose != null:
+		var flex := Vector3(20, 23, 11) if arm.paper else Vector3(62, 65, 23)
+		var thumb := Vector3(10, 13, 10) if arm.paper else Vector3(34, 36, 25)
+		var wrist := body.get_bone_global_pose(arm.wrist)
+		var poses: Dictionary = arm.finger_pose.solve(wrist, frame.y, amount, flex, thumb)
+		for bone: int in poses:
+			var current := body.get_bone_global_pose(bone)
+			write.call(bone, current.interpolate_with(poses[bone], arm.weight), "contact")
+		return
 	for finger in FINGERS.size():
 		var thumb := finger == 0
 		var degrees := CUP_THUMB_FLEX if thumb else CUP_FLEX

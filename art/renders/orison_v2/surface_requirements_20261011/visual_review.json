@@ -2,126 +2,126 @@
   "evidence_class": "Technical rendered surface review",
   "status": "PASS",
   "reviewer": "Codex",
-  "reviewed_at_utc": "2026-12-03T10:58:29.088267+00:00",
+  "reviewed_at_utc": "2026-12-03T11:22:00.731438+00:00",
   "human_played": false,
   "artistically_accepted": false,
   "native_pixel_optical_acceptance": false,
-  "surface_inputs_sha256": "47d750342952806bc0901c7b2ca9e2a9811b2f9decdd5ed13d1fd54a059b7441",
-  "review_scope": "Reviewed 23 hidden Vulkan pairs against pinned main for placement, readable detail, occlusion and lighting. Technical evidence only.",
+  "surface_inputs_sha256": "7f4ae032a36acef1f395f0505aa8026d9da8f99e8e13d7b2f8742fbf2da01e67",
+  "review_scope": "Technical review of all 23 authored proof views against pinned main. Compared placement, readable surface detail and occlusion under current in-game lighting. Human play and artistic acceptance remain open.",
   "images": [
     {
       "file": "F02_A_MAIN.png",
-      "sha256": "b7ae6371dac138155dcd786d2c2c99541620a7b60a739b36b98a68cade8495f1",
-      "observation": "Geometry and central table hold; slight differences in the light pool and wall shadow."
+      "sha256": "5379094149390d811d1699979e3627626251309f1d41f247d1b902e741593f3f",
+      "observation": "Table and plate stay aligned. The candidate's centre lamp pool and the left wall are a little dimmer."
     },
     {
       "file": "F03_B_BATH_reflection_repair.png",
-      "sha256": "ee5bfb40ceb9c026afbb88f2f9e4f6c8649062dcd720b01d82c165c0d1d5b88b",
+      "sha256": "494ca08514a4f41be7db76e0f2b738409899bfb08302567748b75d1e6b04c06c",
       "observation": "Tile courses, shower curtain and light edge stay readable."
     },
     {
       "file": "F03_B_MAIN.png",
-      "sha256": "1f2d44172705037c679024fb2da0113e167b1e4ae8cbf37263a11c0038dbbb21",
-      "observation": "Window trim, radiator, table and resident scale hold; companion expression changes."
+      "sha256": "22c3afead2bed4425fbc6100a761c7f1f7907656135217021fa52e61d84b6018",
+      "observation": "Resident, table, radiator and window fitted detail remain. Vantry's expression changes."
     },
     {
       "file": "F04_C_MAIN.png",
-      "sha256": "45534e769cf7fe2934f7bd79864aae7e6633d4320eceda1736e8bbba4a284b5d",
+      "sha256": "7dfccb6b70c5cd263b2cdba17493751cb3afa10b0747ceef2c7724b627a1b658",
       "observation": "Chair spacing, window and floorboards align."
     },
     {
       "file": "F06_B_KITCHEN_reflection_repair.png",
-      "sha256": "e1eee367b1ef6b0d057bdec46dca6246394e70c20487bd039afc287f3da1f799",
+      "sha256": "539fab67e5a9f4776154945d6336c57f18591c0924f7d2e3f8b336959965b0e4",
       "observation": "Wall finish and sink edge hold; soft highlight differences."
     },
     {
       "file": "boiler.png",
-      "sha256": "64629a06cd3c18ea53f770cc4fc5defe32d63bc7e737ab38b6f0785605d825e4",
-      "observation": "Boiler gauges, front doors and body stay legible. Cap picks up more light."
+      "sha256": "2172684d3a9683fcc4a706d92d6087d1b6d1292ca583d7c6ac090e3ddcaee847",
+      "observation": "Gauges and stock retain legible edges. Highlights move on the cylindrical shell."
     },
     {
       "file": "bookcase.png",
-      "sha256": "8aca4e65219708320fccd0288de4001c5a08fd43dc6fb0cdc84d29c80eab9725",
+      "sha256": "c63013d228ee995951d4acccd282480a7e8bb8c09236356d8ad0677f42697177",
       "observation": "Shelf, chair and open door retain position and contrast."
     },
     {
       "file": "closet_vent_bypass_services.png",
-      "sha256": "915f1fa77d9e59cae85200fc625e19ec21e3065c29694b93c894acaef853d2c5",
+      "sha256": "00cd5ff92d12f44ab0008faeb088b1d09642f9a7ff4eea41312c10d9b7e71c93",
       "observation": "Grout scale and duct edge align across views."
     },
     {
       "file": "dumbwaiter.png",
-      "sha256": "d4da50839e2efd8b546f8af817034afb36e8296d93933c1b16265809e86409d1",
+      "sha256": "73273c8f707a73918e7cef28b833d5ea35eefa96409cc9b95fc26dd76aafaf2d",
       "observation": "Brick still partly hides the fitting. Visible cable and wood hold."
     },
     {
       "file": "fuse_panel.png",
-      "sha256": "f5f20f83cb71939aeb4b13c5d81aed521e649ab76cdf25f793dd85d5fe12227c",
+      "sha256": "c5304628b59e4c434f3fcd64210528317b968194e3e73d2656cb1dbafb10f988",
       "observation": "Open leaf, wiring and contact rows remain legible."
     },
     {
       "file": "harukiya_judge.png",
-      "sha256": "37e0705d5d687ba0ce59ff33f326b4270b880fc00a78bca9bd39d02eb5a3a963",
+      "sha256": "5e6db18a4f844c0519502524665bd9f8e22123e0058a72d4365be0cb03616dab",
       "observation": "Same rail, upholstery and floor; existing dark low angle."
     },
     {
       "file": "harukiya_lafitte_detail.png",
-      "sha256": "f0508bc8e296e84aeba60ef82999cf4ba88cf82129d2b0a3af2ec1e7631cbb18",
+      "sha256": "d1f27df6bc67e3ad1526219170e3c6f1ded3ca86407cdd65beec6602c1eebbae",
       "observation": "Bottles, ledge and portrait retain the same placement and crop."
     },
     {
       "file": "harukiya_lafitte_standing.png",
-      "sha256": "82fc7d0ee44dd125967536055346abe77d88b0bbc4826a4761e564bce556c02e",
-      "observation": "Low beams and wall fittings align; slight spill change at the right."
+      "sha256": "7cb3dc2b0da1ac0236b599ec226823ae8a49a6b6ab0b525aa8be80fd0a7435fb",
+      "observation": "Beam, hanging fixtures and frames stay in place. Existing low end of the lighting holds."
     },
     {
       "file": "mail_bank.png",
-      "sha256": "85df2557b3b0072ff9b503ea4ba7c6e1b0d93d089a7f20b07af34c2b7023df49",
-      "observation": "Same boxes and labels. Candidate spill brings up a few highlights."
+      "sha256": "ddc5d853ef9ded5466d640427fb636888f0f6b7ea8318e9e863d8ffa698dd2c1",
+      "observation": "Boxes, labels and ledge have comparable dark contrast. No new occlusion."
     },
     {
       "file": "radiator.png",
-      "sha256": "7f116b2b6a13b41b5ac9d48bd47ac930bbddc8cb40eda656b954b2b66d657af1",
-      "observation": "Valve silhouette, window frame and table dressing intact."
+      "sha256": "39c5028d546c4d572d9da80966829277de44a79e9df86f2d86784ec35cedb086",
+      "observation": "Radiator fittings and window sill remain readable within a slightly shifted lamp pool."
     },
     {
       "file": "roof_drive_uv.png",
-      "sha256": "a0b4788a38b342ef60016b8a265f471ffb297b3d0cb4752e75f22c570a13364f",
+      "sha256": "05d6512cab09821205755a8fd2a6d850b4c7e914ef4940b855b550f461c588a1",
       "observation": "Rail silhouette and stairs stay aligned; tile edges remain legible."
     },
     {
       "file": "roof_tank_uv.png",
-      "sha256": "4e34377249a8b690b87a27e1c44297b0a2eac7638edd6a58dc480977cd555097",
+      "sha256": "1251bde92906c42f13ddbda42e4bf23eb78ba5f3a4aaaec55d851160823e9cdb",
       "observation": "Tank grain, struts and rear city massing hold; moving sky differs slightly."
     },
     {
       "file": "signal_terminal.png",
-      "sha256": "5826d165b456729764f5020be90dd4d9478fdd61c40e6ad18a2ac388afdd23c8",
+      "sha256": "fb1f8f95a766a0dd4116210a55d4489cfaa457653ad8ea3c6cb4a22cde40c759",
       "observation": "Instrument lights, cards and frame match; rear wall spill has a small variation."
     },
     {
       "file": "staff_closet_deep_services.png",
-      "sha256": "9fc216649107ba867a30753b1daa78441ddcd26a0cddcd15ec90b9441ab1f755",
+      "sha256": "b4160d72799f94b2e847132fa0622678c7500ded48c65e7c6a4f5fc697fd6387",
       "observation": "Tiles, shaft edge and side fitting are intact."
     },
     {
       "file": "tentacle_flowing_residue.png",
-      "sha256": "cc58cc858d64d7e85187e4aa1bb8c692abcca54ee966f752a415047568f5efc8",
-      "observation": "Residue boundary and slab hold; moving highlight and companion face vary."
+      "sha256": "b34c9a408145547bde19d6b00413b004c5cf9c43dd447ce58270ac79c930c07a",
+      "observation": "Residue boundary remains visible with a changed highlight as it animates."
     },
     {
       "file": "tentacle_installed_surfaces.png",
-      "sha256": "95c1974b0908d04de97cc09befe04421bc09754121a3412df32d632a50c31cb9",
+      "sha256": "2d6c5c40853988ce55e567149eaf85c5118854153d9cc5f0d21d49349c6feee1",
       "observation": "Tentacle placement and ground contact align within changing light."
     },
     {
       "file": "toaster_crumbs.png",
-      "sha256": "387607e3e683e39849feafbb1262962ce7f775bbae416ed8d81dc5ef587aa5a5",
+      "sha256": "d5f872ebcd9292f9e178e2e38ec5a502dac6b35621da79728822b715ecc88e0c",
       "observation": "Brown toaster, pot and sieve intact with the existing dark details."
     },
     {
       "file": "watch_station.png",
-      "sha256": "f35999aac262ddd5578b1eafcf68ff1f23edb35ed18893667bce6a37ee7bbb3a",
+      "sha256": "7ac8ab15456783b147de300dba0a674cb23a34f9357c3a392f3aa284fea6b265",
       "observation": "Face label and bell hold; dark light pool in both."
     }
   ]
