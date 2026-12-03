@@ -21,6 +21,8 @@ var conversing := false
 var staged_target: Variant = null
 ## An authored cue (e.g. a band member across the room). Conversation has priority.
 var ensemble_target: Variant = null
+var _scene_look_owner: WeakRef
+var _scene_look_point := Vector3.ZERO
 var _caller: Node3D
 var _resident_id := ""
 var _random := RandomNumberGenerator.new()
@@ -101,6 +103,20 @@ func _target() -> Variant:
 	return camera.global_position if camera != null else null
 
 
+## A short authored eye cue can lead even during a spoken line. Releasing it
+## gives the normal caller/listener controller its original aim again.
+func set_scene_look(owner: Node, point: Vector3) -> void:
+	if _scene_look_owner != null and is_instance_valid(_scene_look_owner.get_ref()) and _scene_look_owner.get_ref() != owner:
+		return
+	_scene_look_owner = weakref(owner)
+	_scene_look_point = point
+
+
+func clear_scene_look(owner: Node) -> void:
+	if _scene_look_owner != null and _scene_look_owner.get_ref() == owner:
+		_scene_look_owner = null
+
+
 func _process(delta: float) -> void:
 	if pipeline == null or not is_instance_valid(pipeline):
 		return
@@ -108,6 +124,9 @@ func _process(delta: float) -> void:
 	var actor := get_parent() as Node3D
 	if actor == null or not actor.is_visible_in_tree():
 		pipeline.rest()
+		return
+	if _scene_look_owner != null and is_instance_valid(_scene_look_owner.get_ref()):
+		pipeline.attend(_scene_look_point)
 		return
 	if not conversing and ensemble_target is Vector3:
 		pipeline.attend(ensemble_target)

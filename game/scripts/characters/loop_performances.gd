@@ -6,6 +6,7 @@ const Momentum := preload("res://scripts/characters/momentum.gd")
 const SOURCE := "res://data/temporal/performances.json"
 const Encounters := preload("res://scripts/characters/loop_encounters.gd")
 const MarginStationery := preload("res://scripts/characters/mail_margin_scene.gd")
+const RadioListening := preload("res://scripts/characters/radio_listening_scene.gd")
 const CourierPause := preload("res://scripts/characters/courier_pause_scene.gd")
 const StudioCall := preload("res://scripts/characters/iris_studio_call.gd")
 const StudioActing := preload("res://scripts/characters/iris_studio_acting.gd")
@@ -62,6 +63,8 @@ var _margin_offer := ""
 var _margin_reverse := ""
 var _margin_turned := false
 var _margin_until := 0.0
+var _radio_listening: RadioListening
+var _radio_listening_cues: Dictionary = {}
 var _courier_pause: CourierPause
 var _checkout: Node3D
 var checkout_refusal := ""
@@ -509,6 +512,8 @@ func _begin_line(resident: String, line: Dictionary, player: Node, rehearsal: No
 		_begin_margin(line.sequence)
 	elif _talk_phase == "ordinary:OY02":
 		_begin_courier_pause(line.sequence)
+	elif _talk_phase == "ordinary:OY04":
+		_begin_radio_listening(lines)
 	elif _talk_phase == "ordinary:OY10":
 		var route: Node = world.resident_routes.get(resident)
 		if is_instance_valid(route) and route.has_method("begin_appraisal"):
@@ -587,6 +592,7 @@ func _on_speaker_ended(_resident: String) -> void:
 	_release_listener()
 	if not conversations.performance_active():
 		_clear_checkout()
+		_clear_radio_listening()
 		if _talk_phase == StudioActing.PHASE and _studio_acting != null:
 			_studio_acting.release()
 		_talk_phase = ""
@@ -805,6 +811,39 @@ func _clear_courier_pause() -> void:
 	_courier_pause = null
 	_courier_cues.clear()
 
+
+func _begin_radio_listening(sequence: Array) -> void:
+	var cal: Node = world.resident_routes.get("cal_dwyer")
+	var juno: Node = world.resident_routes.get("juno_kells")
+	if not is_instance_valid(cal) or not is_instance_valid(juno) \
+			or not cal.actor is AnimatedResident or not juno.actor is AnimatedResident \
+			or not is_instance_valid(world.get("adapter")):
+		return
+	var radio := world.adapter.resolve("5B_story_radio") as Node3D
+	var chair := world.adapter.resolve("5B_radio_chair") as Node3D
+	if radio == null or chair == null:
+		return
+	var scene := RadioListening.new()
+	scene.name = "RadioListeningScene"
+	add_child(scene)
+	var knob := radio.get_node_or_null("PowerTuningKnob") as Node3D
+	if not scene.bind(cal.actor, juno.actor, knob, chair, get_node_or_null("/root/AudioPolicy")):
+		scene.queue_free()
+		return
+	_radio_listening = scene
+	for index in sequence.size():
+		if sequence[index].has("beat"):
+			_radio_listening_cues[ResidentConversations.performance_node_id(index)] = sequence[index].beat
+
+
+func _clear_radio_listening() -> void:
+	if is_instance_valid(_radio_listening):
+		remove_child(_radio_listening)
+		_radio_listening.queue_free()
+	_radio_listening = null
+	_radio_listening_cues.clear()
+
+
 func _clear_checkout() -> void:
 	if is_instance_valid(_checkout):
 		remove_child(_checkout)
@@ -869,6 +908,11 @@ func _process(delta: float) -> void:
 			_clear_courier_pause()
 		else:
 			_courier_pause.advance(delta, _courier_cues.get(conversations.dialogue.current_node_id, ""))
+	if is_instance_valid(_radio_listening):
+		if _talk_phase != "ordinary:OY04" or not conversations.performance_active() or not _radio_listening.owns_hand():
+			_clear_radio_listening()
+		else:
+			_radio_listening.advance(delta, _radio_listening_cues.get(conversations.dialogue.current_node_id, ""))
 	_poll += delta
 	if _poll < 0.25:
 		return

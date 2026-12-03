@@ -58,11 +58,11 @@
       "excluded_anchors": ["drama"],
       "places": ["visit:5B:listening", "unit", "unit:main", "unit:workshop", "unit:radio_listening"],
       "lines": [
-        {"speaker": "juno_kells", "text": "Don't turn it up."},
-        {"speaker": "cal_dwyer", "text": "I haven't."},
-        {"speaker": "juno_kells", "text": "You were reaching."},
-        {"speaker": "cal_dwyer", "text": "I was considering."},
-        {"speaker": "juno_kells", "text": "There."},
+        {"speaker": "juno_kells", "text": "Don't turn it up.", "beat": "begin_reach"},
+        {"speaker": "cal_dwyer", "text": "I haven't.", "beat": "begin_reach"},
+        {"speaker": "juno_kells", "text": "You were reaching.", "beat": "caught_reaching"},
+        {"speaker": "cal_dwyer", "text": "I was considering.", "beat": "hold_reach"},
+        {"speaker": "juno_kells", "text": "There.", "beat": "hear_chair"},
         {"speaker": "cal_dwyer", "text": "That was the chair.",
           "aside": {"label": "Then we'll all keep still.", "lines": [
             {"speaker": "juno_kells", "text": "Yes. Him first."},
