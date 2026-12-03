@@ -65,6 +65,7 @@ var frames := 0
 var cost_usec := 0
 ## Empty for standing/walking actors. The seating owner installs and clears it.
 var seated_feet: RefCounted
+var bar_seat_blend: RefCounted
 ## Optional stationary task owner. Null outside its explicit work lease.
 var work_hands: RefCounted
 ## Explicit Lena seating lease; null for every other actor and ordinary gait.
@@ -144,6 +145,7 @@ func step(delta: float) -> void:
 	if body == null or profile == null:
 		return
 	writers.clear()
+	if bar_seat_blend != null: bar_seat_blend.apply_base(body, delta)
 	if sewing_seat!=null:sewing_seat.apply_base(body,delta)
 	if yard_kneel!=null:yard_kneel.apply_base(body,delta)
 	_clock += delta
