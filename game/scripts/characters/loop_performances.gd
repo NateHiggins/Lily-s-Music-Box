@@ -970,11 +970,29 @@ func _clear_laundry_acting() -> void:
 		_laundry_acting = null
 
 
+func _face_plate_desk(delta: float) -> void:
+	if loop.visit_anchor() != "plate" or loop.here != "6A" or not _arrived("sacha_reed"):
+		return
+	if conversations != null and conversations._active_resident == "sacha_reed":
+		return
+	var route: Node = world.resident_routes["sacha_reed"]
+	if route.destination != PLATE_STUDY_PLACE:
+		return
+	var desk := world.adapter.resolve("6A_deskwall") as Node3D
+	if not is_instance_valid(desk):
+		return
+	var body := route.actor as Node3D
+	var toward := (desk.global_position - body.global_position).slide(Vector3.UP)
+	if toward.length_squared() > .0001:
+		Momentum.turn_body(body, atan2(toward.x, toward.z), delta, .26, deg_to_rad(115.0))
+
+
 func _process(delta: float) -> void:
 	if data.is_empty() or not is_instance_valid(world) or not is_instance_valid(loop):
 		return
 	_tick_checkout(delta)
 	_tick_laundry_acting(delta)
+	_face_plate_desk(delta)
 	if appraisal_active() and conversations.owns_dialogue_input(world.player):
 		var route: Node = world.resident_routes.get("mae_kessler")
 		if is_instance_valid(route) and route.has_method("frame_appraisal"):
