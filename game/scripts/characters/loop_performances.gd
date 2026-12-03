@@ -1081,7 +1081,7 @@ func _process(delta: float) -> void:
 	var focuses := {}
 	var sewing_surfaces := {}
 	var bench_slide := _visible_bench_slide()
-	var plate_loupe := _active_plate_loupe()
+	var plate_loupe := _plate_inspection_mark()
 	for resident: String in world.resident_routes:
 		var route: Node = world.resident_routes[resident]
 		var actor: Node = route.actor
@@ -1182,15 +1182,16 @@ func authored_study_focus(resident: String, attention: Node) -> String:
 	var focus: String = held.get("focus", "")
 	if focus == BENCH_REVEAL_FOCUS and is_instance_valid(_visible_bench_slide()):
 		return focus
-	if focus == PLATE_INSPECTION_FOCUS and is_instance_valid(_active_plate_loupe()):
+	if focus == PLATE_INSPECTION_FOCUS and is_instance_valid(_plate_inspection_mark()):
 		return focus
 	return ""
 
 
-func _active_plate_loupe() -> Node3D:
-	# The strict visit step owns completed lift. Keep Sacha's acknowledgement
-	# with the actual glass in reach of the player, through the next step.
-	if loop == null or loop.visit_anchor() != "plate" or loop.steps_done() != 6:
+func _plate_inspection_mark() -> Node3D:
+	# The accepted lift hides the loupe when the hand sets it aside.
+	# Sacha can still inspect the cleared spot until the drying-rack step.
+	if loop == null or loop.visit_anchor() != "plate" \
+			or loop.current_step().get("id") != "lift_6a_plant_print":
 		return null
 	var stage: Node = world.get("loop_stage")
 	var player: Node3D = world.get("player")
@@ -1201,7 +1202,7 @@ func _active_plate_loupe() -> Node3D:
 		return null
 	var grip: Node = grips.get("6A_loupe")
 	var loupe := grip.get("part") as Node3D if is_instance_valid(grip) else null
-	if not is_instance_valid(loupe) or not loupe.is_visible_in_tree():
+	if not is_instance_valid(loupe):
 		return null
 	return loupe if player.global_position.distance_to(loupe.global_position) <= 2.4 else null
 
@@ -1226,7 +1227,7 @@ func _focus_point(focus: String) -> Vector3:
 		var slide := _visible_bench_slide()
 		return slide.global_position if is_instance_valid(slide) else Vector3.INF
 	if focus == PLATE_INSPECTION_FOCUS:
-		var loupe := _active_plate_loupe()
+		var loupe := _plate_inspection_mark()
 		return loupe.global_position if is_instance_valid(loupe) else Vector3.INF
 	if focus == "historical:adela_head":
 		var tableau := get_tree().get_first_node_in_group("adela_discovery_tableau") if is_inside_tree() else null
