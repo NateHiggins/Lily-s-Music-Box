@@ -22,6 +22,7 @@ const SEWING_FEET := Vector3(.50, 0, -.52)
 const SEWING_REACH_M := .08
 const BENCH_REVEAL_FOCUS := "historical:bench_slide"
 const PLATE_INSPECTION_FOCUS := "historical:plate_loupe"
+const PLATE_STUDY_PLACE := "unit:plate_study"
 
 static func sewing_position_ready(body: Node3D, machine: Node3D, require_facing := true) -> bool:
 	if not is_instance_valid(body) or not is_instance_valid(machine) or not machine.is_visible_in_tree(): return false
@@ -266,7 +267,7 @@ func phase_at(anchor: String, resident: String, minute: float) -> Dictionary:
 func plate_study_start() -> float:
 	var start := 0.0
 	for phase: Dictionary in data.anchors.get("plate", {}).get("actors", {}).get("sacha_reed", []):
-		if phase.place == "unit:study" and phase.activity == "work":
+		if phase.place == PLATE_STUDY_PLACE and phase.activity == "work":
 			return start
 		start = float(phase.until)
 	return -1.0
@@ -1091,7 +1092,7 @@ func _process(delta: float) -> void:
 				and actor.global_position.distance_to(bench_slide.global_position) < 3.2):
 			focuses[resident] = BENCH_REVEAL_FOCUS
 		if resident == "sacha_reed" and is_instance_valid(plate_loupe) and activity == "work" \
-				and route.destination == "unit:study" and phase.get("place", "") == route.destination \
+				and route.destination == PLATE_STUDY_PLACE and phase.get("place", "") == route.destination \
 				and actor.global_position.distance_to(plate_loupe.global_position) < 3.2:
 			focuses[resident] = PLATE_INSPECTION_FOCUS
 		# One authored standing handwork beat, not a global replacement of
