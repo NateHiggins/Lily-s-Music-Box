@@ -321,11 +321,21 @@ func sleep_entry_body_is_stable() -> bool:
 			and _stagger_left <= 0.0 and global_position.is_finite()
 
 
-## Presentation only. The controller forwards onset pressure to the modeled
-## service set; it does not decide whether or when sleep begins.
-func set_sleep_onset_progress(value: float) -> void:
+## Reads the existing warning. The sleep director owns entry and its warning form.
+func set_sleep_onset_progress(value: float, form: String = "") -> void:
+	var progress := clampf(value, 0.0, 1.0)
 	if carried_device and carried_device.has_method("set_sleep_onset_progress"):
-		carried_device.set_sleep_onset_progress(clampf(value, 0.0, 1.0))
+		carried_device.set_sleep_onset_progress(progress)
+	var arm := camera.get_node_or_null("FirstPersonHoseArm") if is_instance_valid(camera) else null
+	if arm != null:
+		arm.set_sleep_steadying(progress if form == "gradual" else 0.0)
+
+
+func can_show_sleep_steadying() -> bool:
+	var scanning := is_instance_valid(carried_device) and carried_device.has_method("toggle_density") \
+			and bool(carried_device.get("density_active"))
+	return camera.is_current() and not (call_locked or mouse_released or inspecting()
+			or reading_paper() or is_instance_valid(seated_interaction) or scanning)
 
 
 func _ready() -> void:
