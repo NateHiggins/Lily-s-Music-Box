@@ -1,3 +1,9 @@
+## December 2 Mae’s ordinary appraisal
+
+PR #745 stages Mae’s ordinary coat exchange in the existing 6C dining chair. She stacks two brown gloves as she makes room. The view follows Mae while dialogue owns input. The listening and refusal routes exercised the original replies, Leave and chair release through the installed resident and conversation owners. The listening test also verified that a competing chair claim leaves the dialogue available, and that Leave during the lift lets Mae finish setting the glove down. Neither branch grants a case fact or moves the white case gloves.
+
+The first-slice service and save route passed 369 checks and 176 walking waypoints. The physical surface audit passed 824 checks with 23 main/candidate views reviewed. Human play and artistic approval remain open. The radio still competes with the small glove in the player view. [Installed listening and qualification](D:/ov_reports/ordinary_branch_intake_20261202/oy10/appraisal_qualification01) · [Installed refusal](D:/ov_reports/ordinary_branch_intake_20261202/oy10/appraisal_installed04).
+
 ## December 2 Iris and Rhea’s studio visit
 
 The studio-visit branch implements Iris’s Saturday reception at 5C. The installed route passed 21 checks. Rhea waited outside, walked straight to the door after Iris received her, and reached the studio without a key. Iris used her own key to let Rhea out after a restored lock. A separate visit starting with the door locked was refused. [Route evidence](D:/ov_reports/ordinary_branch_intake_20261202/oy06/hosted_route06/survey.json).
