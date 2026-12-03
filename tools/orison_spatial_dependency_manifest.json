@@ -21,6 +21,64 @@
  },
  "records": [
   {
+   "key": "3aee5cbf7b08b2ff",
+   "kind": "id_reference",
+   "token": "5B_radio_chair",
+   "file": "game/scripts/characters/loop_performances.gd",
+   "tier": "production",
+   "subsystem": "characters",
+   "symbols": [
+    "_begin_radio_listening"
+   ],
+   "lines": [
+    827
+   ],
+   "count": 1,
+   "context": [
+    "var chair := world.adapter.resolve(\"5B_radio_chair\") as Node3D"
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "RUNTIME_LOOKUP"
+   ],
+   "spatial": [],
+   "disposition": "PRESERVE_OR_ALIAS",
+   "confidence": "MEDIUM",
+   "rationale": "Production code looks up a layout id at runtime.",
+   "resolved_target": "v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "c36f0d566642cd05",
+   "kind": "id_reference",
+   "token": "5B_story_radio",
+   "file": "game/scripts/characters/loop_performances.gd",
+   "tier": "production",
+   "subsystem": "characters",
+   "symbols": [
+    "_begin_radio_listening"
+   ],
+   "lines": [
+    826
+   ],
+   "count": 1,
+   "context": [
+    "var radio := world.adapter.resolve(\"5B_story_radio\") as Node3D"
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "RUNTIME_LOOKUP"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "PRESERVE_OR_ALIAS",
+   "confidence": "MEDIUM",
+   "rationale": "Production code looks up a layout id at runtime.",
+   "resolved_target": "F05/furniture+v2_blockout",
+   "target_exists": true
+  },
+  {
    "key": "b00b596fe63c9192",
    "kind": "id_reference",
    "token": "6C_din_dc1",

@@ -246,7 +246,7 @@ func _run() -> void:
 	RealityState.persistence_enabled = old_persistence
 	check(logger.errors.is_empty(), "no engine script errors")
 	check(phase_count >= 47 and anchor_count == 13, "complete phase coverage includes the two dated witnesses")
-	check(ordinary_encounters == 8 and ordinary_lines == 38, "all eight ordinary exchanges and thirty-eight lines executed")
+	check(ordinary_encounters == 8 and ordinary_lines == 38, "all eight synthetic-route ordinary exchanges and thirty-eight lines executed")
 	_write_contract(logger.errors)
 	OS.remove_logger(logger)
 	print("[LOOP PERFORMANCE] RESULT: %s (%d checks, %d failures)" % ["PASS" if failures.is_empty() else "FAIL", checks.size(), failures.size()])
@@ -1077,7 +1077,7 @@ func _baseline_departure() -> void:
 	conversations.cancel_performance()
 
 
-func _ordinary_clock(minute := 600) -> void:
+func _ordinary_clock(minute := 600.0) -> void:
 	if loop.in_visit(): check(bool(loop.go_home().ok), "ordinary fixture returns home")
 	ordinary_day += 1
 	check(clock.rebase_calendar(CampaignClock.calendar_minute_of(1929, 5, 5, float(minute)) + ordinary_day * 1440.0), "ordinary fixture changes authoritative civil day")
@@ -1103,8 +1103,12 @@ func _move_endpoint(route: Route, offset: Vector3) -> void:
 
 func _ordinary_exchanges() -> void:
 	conversations.conversation_started.connect(func(identity: String, _entry: String): speaker_events.append(identity))
-	check(performance.ordinary.errors.is_empty() and performance.ordinary.encounters.size() == 8, "ordinary encounter reader admits the eight authored exchanges")
+	check(performance.ordinary.errors.is_empty() and performance.ordinary.encounters.size() == 9, "ordinary encounter reader admits the nine authored exchanges")
 	for item: Dictionary in performance.ordinary.encounters:
+		# The installed checkout needs two routed guests and the real counter.
+		# This synthetic route fixture has neither. The native OY08 check covers it.
+		if item.id == "OY08":
+			continue
 		_ordinary_clock()
 		_arrange_encounter(item)
 		check(performance.ordinary.eligible(item, ""), str(item.id) + " both real endpoints admit the encounter")
@@ -1314,8 +1318,12 @@ func _ordinary_exchanges() -> void:
 	capsule.free()
 	await get_tree().physics_frame
 	check(performance.ordinary.eligible(pair, ""), "removing the real blocker restores eligibility")
+	# Exercise the authored clock window with synthetic endpoints. The
+	# installed OY08 checkout owns the physical counter-readiness predicate.
+	_add_fixture_route("transient_guests")
 	for item: Dictionary in performance.ordinary.encounters:
-		_ordinary_clock()
+		var hours: Array = item.get("hours", [])
+		_ordinary_clock(float(hours[0]) if not hours.is_empty() else 600.0)
 		_arrange_encounter(item)
 		check(performance.ordinary.eligible(item, ""), str(item.id) + " eligibility positive control before time exclusions")
 		for excluded: String in item.excluded_anchors:
@@ -1331,6 +1339,9 @@ func _ordinary_exchanges() -> void:
 			check(performance.ordinary.eligible(item, ""), str(item.id) + " admits opening minute")
 			_ordinary_clock(int(item.hours[1]))
 			check(not performance.ordinary.eligible(item, ""), str(item.id) + " closes at exclusive end minute")
+	var guest: Node = world.resident_routes["transient_guests"]
+	world.resident_routes.erase("transient_guests")
+	guest.free()
 	world.forced_blocks.clear()
 
 func _write_contract(engine_errors: Array[String]) -> void:
