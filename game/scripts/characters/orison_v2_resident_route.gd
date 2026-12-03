@@ -891,6 +891,12 @@ func _exit_tree() -> void:
 
 ## Optional route-specific courtesy, evaluated at every actual motor step.
 func _route_step_allowed(_next: Vector3) -> bool:
+	# Keep a single-file entrance approach on departure. The first guest
+	# operates the fitted leaf under the normal house-key and sweep checks.
+	if is_instance_valid(_checkout_lead) and destination == "out" and _checkout_lead.destination == "out" \
+			and not path.is_empty() and current_id == identities.lobby and path[0] == identities.vestibule_out \
+			and _checkout_lead.current_id != identities.street:
+		return false
 	var peer := checkout_partner if is_instance_valid(checkout_partner) else _checkout_lead
 	if not is_instance_valid(peer) or destination != "lobby" or peer.destination != "lobby" \
 			or path.is_empty() or peer.path.is_empty():
