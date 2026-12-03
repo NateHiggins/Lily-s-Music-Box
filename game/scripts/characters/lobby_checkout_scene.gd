@@ -143,7 +143,7 @@ func mount(root: Node3D) -> bool:
 		var toward: Vector3 = _directions[id]
 		var outward := Vector3.UP.cross(toward) * signf(actor.to_local(shoulder).x)
 		var first := actor.global_position + outward * .29 + toward * .28
-		var last := first + toward * .23 + outward * .06
+		var last := first + toward * .20 + outward * .045
 		var bag := Node3D.new()
 		add_child(bag)
 		if not stock.mount_variant_visuals_on(bag, CASE_VARIANT): return false
@@ -214,8 +214,12 @@ func _lift(id: String) -> bool:
 	var grip: RefCounted = _grips[id]
 	var row: Dictionary = _cases[id]
 	var arm: Dictionary = grip.arms[0]
-	var slide := smoothstep(.72, 1.45, _clock)
-	var lift := .27 * minf(smoothstep(.57, .95, _clock), 1. - smoothstep(1.48, 1.85, _clock))
+	if _clock >= .52 and arm.reachable and arm.get("tracking_m", INF) <= .012:
+		row["grasped"] = true
+	var grounded: bool = not row.get("grasped", false)
+	var phase := minf(_clock, .55) if grounded else _clock
+	var slide := smoothstep(.72, 1.45, phase)
+	var lift := .27 * minf(smoothstep(.57, .95, phase), 1. - smoothstep(1.48, 1.85, phase))
 	var at: Vector3 = row.first.lerp(row.last, slide)
 	if not _case_clear(at, row.basis, lift):
 		refusal = "luggage lost its clear support"
@@ -226,8 +230,8 @@ func _lift(id: String) -> bool:
 	arm.curl = smoothstep(.32, .52, _clock)
 	var crouch := minf(smoothstep(0., .5, _clock), 1. - smoothstep(1.85, LIFT_SECONDS, _clock))
 	grip.bend = deg_to_rad(62.) * crouch - lift * .85
-	grip.hip_drop = .28 * crouch - lift * .5
-	if _clock >= .66 and _clock <= 1.82 and not arm.reachable:
+	grip.hip_drop = .34 * crouch - lift * .42
+	if (_clock >= .73 and grounded) or (not grounded and _clock >= .68 and _clock <= 1.82 and not arm.reachable):
 		refusal = "%s handle outside installed arm reach: %s" % [id, grip.reach_sample]
 		return false
 	if _clock >= LIFT_SECONDS:
