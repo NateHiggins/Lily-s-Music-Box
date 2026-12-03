@@ -236,7 +236,7 @@ func _pose_limb(limb: Dictionary, anchor: Transform3D, bounce: float, stride: fl
 		var drift := 0.02 * sin(TAU * clock * 0.31 + flip) * (1.0 - walk)
 		tip = root + (rest_tip - (limb.root as Vector3)) + Vector3(0.0, -BOB * bounce * 0.5 * (1.0 - walk), drift) + move_dir * swing
 		if limb.side == "Right":
-			tip += Vector3(0.01, 0.23, 0.16) * steadying
+			tip += Vector3(0.09, 0.35, 0.16) * steadying
 	else:
 		# Reach runs as cos(phase): the foot lifts while it swings forward (cos rising)
 		# and is planted while it travels back under her.
