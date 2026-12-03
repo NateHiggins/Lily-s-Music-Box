@@ -5,6 +5,10 @@ const Grip := preload("res://scripts/characters/price_prop_grip.gd")
 const DOME := "F05_C_STUDIO_LT_FLUSH_DOME"
 const ENCOUNTER := "OY06"
 const PHASE := "ordinary:" + ENCOUNTER
+const CUFF_LIFT_SECONDS := .50
+const CUFF_RELEASE_SECONDS := .44
+const CUFF_LIFT_M := .09
+const CUFF_ROLL := .21
 
 var _call: Call
 var _lamp: Node
@@ -59,6 +63,12 @@ func advance(delta: float, node: String) -> void:
 	var rig: Skeleton3D = _guest.cast_body.skeleton
 	if not is_instance_valid(rig):
 		return
+	# Rhea listens through Iris's first two lines, then presents the sleeve
+	# on "Which part?" Keep it visible for Iris's answer.
+	var showing := node == ResidentConversations.performance_node_id(2) \
+			or node == ResidentConversations.performance_node_id(3)
+	if _hand == null and not showing:
+		return
 	if _hand == null and pipeline.work_hands == null:
 		var hand := Grip.new()
 		if not hand.add_arm(rig, "Right", false):
@@ -66,16 +76,22 @@ func advance(delta: float, node: String) -> void:
 		_hand = hand
 		pipeline.work_hands = hand
 	if _hand == null or pipeline.work_hands != _hand:
+		release()
 		return
-	var easing := node != ResidentConversations.performance_node_id(4)
-	_raise = move_toward(_raise, 1.0 if easing else 0.0, delta / .66)
+	var seconds := CUFF_LIFT_SECONDS if showing else CUFF_RELEASE_SECONDS
+	_raise = move_toward(_raise, 1.0 if showing else 0.0, delta / seconds)
+	if not showing and _raise <= 0.0:
+		release()
+		return
 	var arm: Dictionary = _hand.arms[0]
 	var share := smoothstep(0.0, 1.0, _raise)
 	var forward := _guest.global_basis.z.slide(Vector3.UP).normalized()
 	var outside := forward.cross(Vector3.UP)
 	var shoulder := rig.to_global(rig.get_bone_global_pose(int(arm.shoulder)).origin)
 	var palm := Basis(Vector3.UP.cross(forward), Vector3.UP, forward) * Basis(Vector3.RIGHT, -.40)
-	arm.target = Transform3D(palm, shoulder + outside * .12 + forward * .29 + Vector3.DOWN * .24)
+	palm = palm * Basis(Vector3.FORWARD, CUFF_ROLL * share)
+	var wrist := shoulder + outside * .12 + forward * .29 + Vector3.DOWN * (.24 - CUFF_LIFT_M * share)
+	arm.target = Transform3D(palm, wrist)
 	arm.weight = share
 	arm.curl = .12
 
