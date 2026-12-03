@@ -31,9 +31,23 @@ func _ready() -> void:
 	fails += _radio_appointment(director)
 	fails += _guest_hours(director)
 	fails += _guest_agenda_boundary(director)
+	fails += _guest_night_cast()
 	print("[SCHED] RESULT: %s (%d failures)"
 			% ["PASS" if fails == 0 else "FAIL", fails])
 	get_tree().quit(fails)
+
+
+func _guest_night_cast() -> int:
+	var evening := CampaignClock.calendar_minute_of(1929, 6, 7, 1275.0)
+	var first := CastBodies.night_guest_presenter("guest_a", evening)
+	var after_midnight := CastBodies.night_guest_presenter("guest_a", evening + 170.0)
+	var morning_partner := CastBodies.night_guest_presenter("guest_b", evening + 345.0)
+	var next_evening := CastBodies.night_guest_presenter("guest_a", evening + 1440.0)
+	if first.is_empty() or first != after_midnight or morning_partner == first \
+			or morning_partner != next_evening or CastBodies.night_guest_presenter("", evening) != "":
+		print("[SCHED] FAIL: nightly presenters must alternate across evenings, not at midnight")
+		return 1
+	return 0
 
 
 func _guest_hours(director: ScheduleDirector) -> int:
