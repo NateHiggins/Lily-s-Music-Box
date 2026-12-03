@@ -209,6 +209,12 @@ func setup_checkout_partner(root: Node3D, lead: Node3D) -> bool:
 	actor.owns_resident_interaction = false
 	add_child(actor)
 	if actor.cast_body == null: return false
+	var speech := preload("res://scripts/characters/cast_resident_speech.gd").new()
+	speech.name = "CheckoutSpeech"
+	speech.body = actor.cast_body
+	speech.resident_id = resident
+	speech.presenter_id = CHECKOUT_PARTNER_ID
+	actor.add_child(speech)
 	actor.global_position = graph.get_point_position(current_id)
 	if _leaves_unseen():
 		_set_outside(true)

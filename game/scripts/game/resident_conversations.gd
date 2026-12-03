@@ -397,6 +397,11 @@ func start_performance_sequence(resident_id: String, lines: Array, player: Node,
 		choices.append({"label": "I'll let you get on."})
 		nodes[key] = {"line": str(row.text), "actor": actor, "silence_goto": "",
 				"speaker": str(trees[actor].get("meta", {}).get("speaker_default", actor)), "choices": choices}
+		if actor == "transient_guests" and CastBodies.GUEST_VOICE_PRESENTER.has(row.get("voice_profile")):
+			var presenter: String = CastBodies.GUEST_VOICE_PRESENTER[row.voice_profile]
+			nodes[key]["presenter"] = presenter
+			nodes[key]["speaker"] = "Guest B" if presenter == "transient_guests_b" else "Guest A"
+			cast[presenter] = true
 	var tree := {"meta": {}, "nodes": nodes}
 	_active_resident = str(lines[0].speaker)
 	_performance_active = true

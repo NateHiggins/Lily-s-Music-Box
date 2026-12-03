@@ -138,6 +138,22 @@
           ]}},
         {"speaker": "mae_kessler", "text": "Very well. I wasn't going to price it."}
       ]
+    },
+    {
+      "id": "OY08",
+      "actors": ["transient_guests", "nadia_quell"],
+      "topic": "Hear them out.",
+      "places": ["lobby"],
+      "hours": [510, 570],
+      "excluded_anchors": [],
+      "lines": [
+        {"speaker": "transient_guests", "voice_profile": "transient_guest_a", "text": "We're just waiting here."},
+        {"speaker": "nadia_quell", "text": "There."},
+        {"speaker": "transient_guests", "voice_profile": "transient_guest_b", "text": "Is there better?"},
+        {"speaker": "nadia_quell", "text": "There isn't the door."},
+        {"speaker": "transient_guests", "voice_profile": "transient_guest_a", "text": "We were just going."},
+        {"speaker": "nadia_quell", "text": "There's room."}
+      ]
     }
   ]
 }

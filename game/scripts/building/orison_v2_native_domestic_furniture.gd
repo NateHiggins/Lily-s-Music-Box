@@ -10,7 +10,7 @@ func prepare() -> bool:
 	var tables: Variant = JSON.parse_string(FileAccess.get_file_as_string(TABLES_PATH))
 	return _prepare_family(seats) and _prepare_family(tables)
 
-func _prepare_family(data: Variant) -> bool:
+func _prepare_family(data: Variant, visual_only := false) -> bool:
 	if data is not Dictionary or data.get("schema_version") != 1 or data.get("floor_y") != 0 or data.get("tint_space") != "linear" \
 			or data.get("assemblies") is not Array or data.get("instances") is not Array: return false
 	var glass: ShaderMaterial
@@ -52,7 +52,7 @@ func _prepare_family(data: Variant) -> bool:
 			material.uv1_scale = Vector3.ONE / float(part.tile)
 			mesh.surface_set_material(0,material)
 			parts.append({"name":str(part.name),"key":str(part.key),"mesh":mesh,
-				"pose":draw.transform,"shape":mesh.create_trimesh_shape(),
+				"pose":draw.transform,"shape":null if visual_only else mesh.create_trimesh_shape(),
 				"override":glass if str(part.key) == "glassish" else null})
 		_variants[variant] = parts
 	model.free()

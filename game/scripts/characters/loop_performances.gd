@@ -11,6 +11,7 @@ const StudioCall := preload("res://scripts/characters/iris_studio_call.gd")
 const StudioActing := preload("res://scripts/characters/iris_studio_acting.gd")
 const PriceCoffee := preload("res://scripts/characters/price_coffee_scene.gd")
 const PriceShelf := preload("res://scripts/building/orison_v2_price_landing_shelf.gd")
+const Checkout := preload("res://scripts/characters/lobby_checkout_scene.gd")
 const VISIT_PAIRS := {"tea": ["mae_kessler", "nadia_quell"], "box": ["mae_kessler", "nadia_quell"],
 		"drama": ["cal_dwyer", "juno_kells"]}
 # Machine-local floor mark, measured against the actual table/neighbor stock.
@@ -62,6 +63,8 @@ var _margin_reverse := ""
 var _margin_turned := false
 var _margin_until := 0.0
 var _courier_pause: CourierPause
+var _checkout: Node3D
+var checkout_refusal := ""
 var _courier_cues: Dictionary = {}
 var _studio_call: StudioCall
 var _studio_acting: StudioActing
@@ -145,6 +148,7 @@ func setup(runtime: Node3D, temporal: Node, talk: ResidentConversations) -> bool
 		_studio_acting = StudioActing.new()
 		_studio_acting.setup(world, _studio_call)
 		ordinary.readiness[StudioActing.ENCOUNTER] = _studio_acting.can_start.bind(_arrived)
+		ordinary.readiness[Checkout.ENCOUNTER] = func(): return not Checkout.ready_routes(world).is_empty()
 	add_to_group("loop_performances")
 	loop.changed.connect(_sync_visit)
 	if conversations != null:
@@ -356,6 +360,7 @@ func _sync_visit() -> void:
 	_clear_price_coffee()
 	_clear_margin()
 	_clear_courier_pause()
+	_clear_checkout()
 	if _studio_acting != null:
 		_studio_acting.release()
 	_release_listener()
@@ -471,8 +476,24 @@ func _begin_line(resident: String, line: Dictionary, player: Node, rehearsal: No
 	if line.is_empty() or conversations == null:
 		return false
 	var lines: Array = line.get("sequence", [{"speaker": resident, "text": str(line.get("line", ""))}])
-	var accepted: bool = conversations.start_performance_sequence(resident, lines, player, [], rehearsal)
+	var witnesses: Array = []
+	var checkout: bool = line.phase_id == "ordinary:OY08"
+	if checkout:
+		checkout_refusal = ""
+		_checkout = Checkout.new()
+		add_child(_checkout)
+		if not _checkout.mount(world):
+			checkout_refusal = _checkout.refusal
+			_clear_checkout()
+			return false
+		lines = lines.duplicate(true)
+		lines[1]["continue_when"] = _checkout.point_done
+		lines[2]["continue_when"] = _checkout.first_done
+		lines[3]["continue_when"] = _checkout.second_done
+		witnesses.append(Checkout.PARTNER)
+	var accepted: bool = conversations.start_performance_sequence(resident, lines, player, witnesses, rehearsal)
 	if not accepted:
+		if checkout: _clear_checkout()
 		return false
 	_talk_phase = str(line.phase_id)
 	_baseline_body_id = 0
@@ -565,6 +586,7 @@ func _advance_standing_turn(delta: float, audible: float) -> void:
 func _on_speaker_ended(_resident: String) -> void:
 	_release_listener()
 	if not conversations.performance_active():
+		_clear_checkout()
 		if _talk_phase == StudioActing.PHASE and _studio_acting != null:
 			_studio_acting.release()
 		_talk_phase = ""
@@ -594,6 +616,9 @@ func _update_listener() -> void:
 	if not _talk_encounter.is_empty():
 		if not ordinary.eligible(_talk_encounter, str(loop.visit_anchor()) if loop.in_visit() else ""):
 			conversations.cancel_performance()
+			return
+		if _talk_phase == "ordinary:OY08":
+			_release_listener()
 			return
 	elif not _talk_phase.begins_with("baseline:"):
 		pair = VISIT_PAIRS.get(str(loop.visit_anchor()), [])
@@ -780,10 +805,31 @@ func _clear_courier_pause() -> void:
 	_courier_pause = null
 	_courier_cues.clear()
 
+func _clear_checkout() -> void:
+	if is_instance_valid(_checkout):
+		remove_child(_checkout)
+		_checkout.queue_free()
+	_checkout = null
+
+func _tick_checkout(delta: float) -> void:
+	if not is_instance_valid(_checkout): return
+	if _talk_phase != "ordinary:OY08" or not conversations.performance_active():
+		_clear_checkout()
+		return
+	var panel := conversations.dialogue
+	var node_id: String = panel.current_node_id
+	var node: Dictionary = panel._tree.nodes.get(node_id, {})
+	var line := int(node_id.trim_prefix("loop_business_")) if node_id.begins_with("loop_business_") else 0
+	var speaker := str(node.get("presenter", node.get("actor", "")))
+	if not _checkout.advance(delta, line, speaker):
+		checkout_refusal = _checkout.refusal
+		conversations.cancel_performance()
+
 
 func _process(delta: float) -> void:
 	if data.is_empty() or not is_instance_valid(world) or not is_instance_valid(loop):
 		return
+	_tick_checkout(delta)
 	if appraisal_active() and conversations.owns_dialogue_input(world.player):
 		var route: Node = world.resident_routes.get("mae_kessler")
 		if is_instance_valid(route) and route.has_method("frame_appraisal"):
