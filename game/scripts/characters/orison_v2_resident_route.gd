@@ -891,6 +891,22 @@ func _exit_tree() -> void:
 
 ## Optional route-specific courtesy, evaluated at every actual motor step.
 func _route_step_allowed(_next: Vector3) -> bool:
+	var peer := checkout_partner if is_instance_valid(checkout_partner) else _checkout_lead
+	if not is_instance_valid(peer) or destination != "lobby" or peer.destination != "lobby" \
+			or path.is_empty() or peer.path.is_empty():
+		return true
+	# The crossing overshoots the core turn by 25 cm. Hold the follower at
+	# the hall-side vertex until the other guest is walking down the core.
+	# Ordinary peer courtesy still handles all other traffic and directions.
+	var hall := int(identities.f04_landing_hall_opening_a)
+	var crossing := int(identities.f04_landing_hall_opening_b)
+	var turn := int(identities.f04_core_lane)
+	if current_id == hall and path[0] == crossing:
+		if peer.current_id == crossing and peer.path[0] == turn:
+			return false
+		if peer.current_id == hall and peer.path[0] == crossing:
+			var doorway := graph.get_point_position(crossing)
+			return actor.global_position.distance_squared_to(doorway) <= peer.actor.global_position.distance_squared_to(doorway)
 	return true
 
 ## Called only after route/admission/door owners authorize an ordinary step.
@@ -917,9 +933,6 @@ func _characters_clear(next: Vector3) -> bool:
 				# The locked caller/listeners cannot step aside; keep their space.
 				clear = false
 			elif _bar_route != null and _bar_route.blocks_capacity_courtesy(peer):
-				clear = false
-			elif (is_instance_valid(checkout_partner) and peer == checkout_partner.actor) \
-					or (is_instance_valid(_checkout_lead) and peer == _checkout_lead.actor):
 				clear = false
 			elif not squeeze.permits(actor, peer): clear = false
 	return clear
