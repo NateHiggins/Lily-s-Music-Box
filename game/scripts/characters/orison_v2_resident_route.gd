@@ -212,10 +212,29 @@ func setup_checkout_partner(root: Node3D, lead: Node3D) -> bool:
 	actor.global_position = graph.get_point_position(current_id)
 	if _leaves_unseen():
 		_set_outside(true)
-	elif not _initial_peer_clear(actor.global_position):
-		return false
+	elif not _checkout_start_clear(actor.global_position):
+		# A body or moving furniture may occupy a reconstructed mark. Wait
+		# outside and approach under the ordinary route rules, with no snap.
+		current_id = int(identities.checkout_partner_exit)
+		_checkout_prepared = false
+		actor.global_position = graph.get_point_position(current_id)
+		_set_outside(true)
 	lead.checkout_partner = self
 	return true
+
+func _checkout_start_clear(at: Vector3) -> bool:
+	if not _initial_peer_clear(at): return false
+	var space := get_world_3d().direct_space_state
+	var floor_hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(
+			at + Vector3.UP * .34, at - Vector3.UP * .25, 1, [world.player.get_rid()]))
+	if floor_hit.is_empty() or floor_hit.normal.y < .8 or absf(floor_hit.position.y - at.y) > .05:
+		return false
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.shape = _capsule
+	query.collision_mask = 1
+	query.exclude = [world.player.get_rid()]
+	query.transform.origin = at + Vector3.UP * (.25 + _capsule.height * .5)
+	return space.intersect_shape(query, 1).is_empty()
 
 func _checkout_on(day: Dictionary) -> bool:
 	if not day.get("valid", false) or day.get("day") != "sat": return false
