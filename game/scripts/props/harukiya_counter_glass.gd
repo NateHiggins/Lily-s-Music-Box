@@ -126,7 +126,11 @@ func _arrive() -> void:
 			player.cancel_manipulation()
 		_held = false
 		return
-	notice.text = "Stacy's with the band. She'll be back." if on_stage else NOBODY
+	show_notice("Stacy's with the band. She'll be back." if on_stage else NOBODY)
+
+
+func show_notice(line: String) -> void:
+	notice.text = line
 	_notice_left = NOTICE_SECONDS
 
 

@@ -386,7 +386,10 @@ func start_performance_sequence(resident_id: String, lines: Array, player: Node,
 		var key := performance_node_id(i)
 		var choices: Array = []
 		if i + 1 < lines.size() and not row.get("_end", false):
-			choices.append({"label": str(row.get("choice", "Listen.")), "goto": performance_node_id(i + 1)})
+			var next := {"label": str(row.get("choice", "Listen.")), "goto": performance_node_id(i + 1)}
+			if row.has("continue_when"):
+				next["continue_when"] = row.continue_when
+			choices.append(next)
 		if row.has("_interjection"):
 			choices.append(row._interjection.duplicate())
 		if i == 0 and is_instance_valid(rehearsal) and rehearsal.can_offer(player):
@@ -407,7 +410,9 @@ func start_performance_sequence(resident_id: String, lines: Array, player: Node,
 		"available": func(choice: Dictionary):
 			return not choice.get("harukiya_break", false) or (is_instance_valid(rehearsal) and rehearsal.can_offer(player)),
 		"transaction_for": func(choice: Dictionary) -> Callable:
-			return rehearsal.request.bind(player) if choice.get("harukiya_break", false) else Callable(),
+			if choice.get("harukiya_break", false):
+				return rehearsal.request.bind(player)
+			return choice.get("continue_when", Callable()),
 	})
 	conversation_started.emit(_active_resident, "loop_business")
 	return true
