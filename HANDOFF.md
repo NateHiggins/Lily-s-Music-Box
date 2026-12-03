@@ -6683,3 +6683,18 @@ mid-lift interruption. The voice takes remain a pilot. Lily's play and
 artistic reviews remain separate.
 
 [Installed evidence](D:/ov_reports/ordinary_branch_intake_20261202/guest_role_followthrough_20261203/READINESS.md)
+
+
+### Mailbox voice and player choice
+
+Current main **147f6ed09** passed 77 installed checks through the real Friday
+mail route and immediate player interaction. All five private pilot takes
+drove the correct visible speaker, including Peter's rule offer and Evelyn's
+sheet turn. The player's authored question reached Evelyn's last line.
+Leaving restored controls and allowed the deferred lobby reflection to settle.
+The largest corrected audio-to-mouth offset was 84.6 ms against 120 ms.
+
+[Installed receipt and capture](D:/ov_reports/ordinary_branch_intake_20261202/oy01/voice_current03/evidence/runtime_contract.json).
+The original stall and both earlier fixture failures are preserved. Pilot
+interruption and reload, publication, human listening and artistic approval
+remain open.
