@@ -669,6 +669,10 @@ func _update_listener() -> void:
 		var focus: Variant = _courier_pause.focus_point(cue)
 		if focus is Vector3:
 			_listener_point = focus
+	if _talk_phase == "ordinary:OY04" and is_instance_valid(_radio_listening):
+		var focus: Variant = _radio_listening.focus_point()
+		if focus is Vector3:
+			_listener_point = focus
 	owner.ensemble_target = _listener_point
 
 
@@ -827,7 +831,7 @@ func _begin_radio_listening(sequence: Array) -> void:
 	scene.name = "RadioListeningScene"
 	add_child(scene)
 	var knob := radio.get_node_or_null("PowerTuningKnob") as Node3D
-	if not scene.bind(cal.actor, juno.actor, knob, chair, get_node_or_null("/root/AudioPolicy")):
+	if not scene.bind(cal.actor, knob, chair, get_node_or_null("/root/AudioPolicy")):
 		scene.queue_free()
 		return
 	_radio_listening = scene

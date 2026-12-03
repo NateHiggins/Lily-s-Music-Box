@@ -21,278 +21,6 @@
  },
  "records": [
   {
-   "key": "b00b596fe63c9192",
-   "kind": "id_reference",
-   "token": "6C_din_dc1",
-   "file": "game/scripts/characters/mae_appraisal.gd",
-   "tier": "production",
-   "subsystem": "characters",
-   "symbols": [
-    "<module>"
-   ],
-   "lines": [
-    4
-   ],
-   "count": 1,
-   "context": [
-    "const CHAIR := \"6C_din_dc1\""
-   ],
-   "gameplay_binding": false,
-   "authority": [
-    "RUNTIME_LOOKUP"
-   ],
-   "spatial": [
-    "SEMANTIC_ANCHOR"
-   ],
-   "disposition": "PRESERVE_OR_ALIAS",
-   "confidence": "MEDIUM",
-   "rationale": "Production code looks up a layout id at runtime.",
-   "resolved_target": "F06/furniture+v2_blockout",
-   "target_exists": true
-  },
-  {
-   "key": "f63e82e0e8bef110",
-   "kind": "id_reference",
-   "token": "6C_din_t",
-   "file": "game/scripts/characters/mae_appraisal.gd",
-   "tier": "production",
-   "subsystem": "characters",
-   "symbols": [
-    "<module>"
-   ],
-   "lines": [
-    5
-   ],
-   "count": 1,
-   "context": [
-    "const TABLE := \"6C_din_t\""
-   ],
-   "gameplay_binding": false,
-   "authority": [
-    "RUNTIME_LOOKUP"
-   ],
-   "spatial": [
-    "SEMANTIC_ANCHOR"
-   ],
-   "disposition": "PRESERVE_OR_ALIAS",
-   "confidence": "MEDIUM",
-   "rationale": "Production code looks up a layout id at runtime.",
-   "resolved_target": "F06/furniture+v2_blockout",
-   "target_exists": true
-  },
-  {
-   "key": "684c55534e01d11d",
-   "kind": "vector3_coordinate",
-   "token": "_add_fixture_route",
-   "file": "game/tests/loop_performance_test.gd",
-   "tier": "test",
-   "subsystem": "tests",
-   "symbols": [
-    "_add_fixture_route"
-   ],
-   "lines": [
-    262
-   ],
-   "count": 1,
-   "context": [
-    "route.graph.add_point(4, route.graph.get_point_position(0) + Vector3(1, 0, 1))"
-   ],
-   "gameplay_binding": true,
-   "authority": [
-    "TEST_CONTRACT"
-   ],
-   "spatial": [
-    "CAMERA_STATION",
-    "RAW_GODOT_COORDINATE"
-   ],
-   "disposition": "UPDATE_TEST_FIXTURE",
-   "confidence": "MEDIUM",
-   "rationale": "Test/capture Godot-space coordinate.",
-   "resolved_target": null,
-   "target_exists": null
-  },
-  {
-   "key": "70dd4298521dfc16",
-   "kind": "id_reference",
-   "token": "F05_C_STUDIO_LT_FLUSH_DOME",
-   "file": "game/scripts/characters/iris_studio_acting.gd",
-   "tier": "production",
-   "subsystem": "characters",
-   "symbols": [
-    "<module>"
-   ],
-   "lines": [
-    5
-   ],
-   "count": 1,
-   "context": [
-    "const DOME := \"F05_C_STUDIO_LT_FLUSH_DOME\""
-   ],
-   "gameplay_binding": false,
-   "authority": [
-    "RUNTIME_LOOKUP"
-   ],
-   "spatial": [],
-   "disposition": "PRESERVE_OR_ALIAS",
-   "confidence": "MEDIUM",
-   "rationale": "Production code looks up a layout id at runtime.",
-   "resolved_target": "v2_blockout",
-   "target_exists": true
-  },
-  {
-   "key": "63ce726f5179ef40",
-   "kind": "unit_reference",
-   "token": "5C",
-   "file": "game/scripts/characters/iris_studio_call.gd",
-   "tier": "production",
-   "subsystem": "characters",
-   "symbols": [
-    "setup",
-    "_guest_inside"
-   ],
-   "lines": [
-    50,
-    104
-   ],
-   "count": 2,
-   "context": [
-    "if is_instance_valid(leaf) and leaf.unit == \"5C\" and leaf.door_kind == \"apartment_entry\":",
-    "if _world.unit_at_world(feet) == \"5C\":"
-   ],
-   "gameplay_binding": false,
-   "authority": [
-    "RUNTIME_LOOKUP"
-   ],
-   "spatial": [
-    "SEMANTIC_ANCHOR"
-   ],
-   "disposition": "PRESERVE_OR_ALIAS",
-   "confidence": "MEDIUM",
-   "rationale": "Production code looks up a layout id at runtime.",
-   "resolved_target": "unit",
-   "target_exists": true
-  },
-  {
-   "key": "b9a4d8ec5eb27fd2",
-   "kind": "vector3_coordinate",
-   "token": "_install_route",
-   "file": "game/scripts/characters/iris_studio_call.gd",
-   "tier": "production",
-   "subsystem": "characters",
-   "symbols": [
-    "_install_route"
-   ],
-   "lines": [
-    71
-   ],
-   "count": 1,
-   "context": [
-    "var wait: int = _guest._point(\"iris_call:wait\", frame.to_global(Vector3(-1.75, 12.8, 2.58)))"
-   ],
-   "gameplay_binding": true,
-   "authority": [
-    "RUNTIME_LOOKUP"
-   ],
-   "spatial": [
-    "RAW_GODOT_COORDINATE"
-   ],
-   "disposition": "REPLACE_WITH_NAMED_ANCHOR",
-   "confidence": "MEDIUM",
-   "rationale": "Production Godot-space coordinate with gameplay context; candidate named anchor.",
-   "resolved_target": null,
-   "target_exists": null
-  },
-  {
-   "key": "a2785dc3a30ca574",
-   "kind": "node_path",
-   "token": "1D_flask__nickel_plated",
-   "file": "game/scripts/characters/loop_performances.gd",
-   "tier": "production",
-   "subsystem": "characters",
-   "symbols": [
-    "_begin_courier_pause"
-   ],
-   "lines": [
-    725
-   ],
-   "count": 1,
-   "context": [
-    "var flask := source.find_child(\"1D_flask__nickel_plated\", true, false) as MeshInstance3D"
-   ],
-   "gameplay_binding": false,
-   "authority": [
-    "SCENE_NODE_PATH"
-   ],
-   "spatial": [
-    "SEMANTIC_ANCHOR"
-   ],
-   "disposition": "PRESERVE_OR_ALIAS",
-   "confidence": "MEDIUM",
-   "rationale": "Node-path lookup embeds spatial identity.",
-   "resolved_target": "surface_stock:1D_flask",
-   "target_exists": true
-  },
-  {
-   "key": "8cd37022c32d334e",
-   "kind": "runtime_id",
-   "token": "F04_PRICE_LANDING_SHELF",
-   "file": "game/scripts/building/orison_v2_price_landing_shelf.gd",
-   "tier": "production",
-   "subsystem": "building",
-   "symbols": [
-    "<module>"
-   ],
-   "lines": [
-    3
-   ],
-   "count": 1,
-   "context": [
-    "const ID := \"F04_PRICE_LANDING_SHELF\""
-   ],
-   "gameplay_binding": false,
-   "authority": [
-    "GENERATED_IDENTITY"
-   ],
-   "spatial": [
-    "SEMANTIC_ANCHOR"
-   ],
-   "disposition": "MUST_PRESERVE_ID",
-   "confidence": "HIGH",
-   "rationale": "Stable identifier created at runtime by production code (station/register/service anchor); not in the layout JSON but a contract for props, saves and tests.",
-   "resolved_target": "runtime_created",
-   "target_exists": true
-  },
-  {
-   "key": "ab764810067ecd1c",
-   "kind": "id_reference",
-   "token": "6B_k_kmug",
-   "file": "game/scripts/characters/loop_performances.gd",
-   "tier": "production",
-   "subsystem": "characters",
-   "symbols": [
-    "_begin_price_coffee"
-   ],
-   "lines": [
-    633
-   ],
-   "count": 1,
-   "context": [
-    "world.adapter.resolve(PriceShelf.ID) as StaticBody3D, world.adapter.resolve(\"6B_k_kmug\") as Node3D):"
-   ],
-   "gameplay_binding": false,
-   "authority": [
-    "RUNTIME_LOOKUP"
-   ],
-   "spatial": [
-    "SEMANTIC_ANCHOR"
-   ],
-   "disposition": "PRESERVE_OR_ALIAS",
-   "confidence": "MEDIUM",
-   "rationale": "Production code looks up a layout id at runtime.",
-   "resolved_target": "F06/furniture",
-   "target_exists": true
-  },
-  {
    "key": "be1d65cc2618bec1",
    "kind": "floor_reference",
    "token": "B1",
@@ -218936,36 +218664,6 @@
    "target_exists": null
   },
   {
-   "key": "d62fa7269c98beed",
-   "kind": "generated_name",
-   "token": "prepare_model",
-   "file": "game/scripts/building/orison_v2_bar_entry.gd",
-   "tier": "production",
-   "subsystem": "building",
-   "symbols": [
-    "prepare_model"
-   ],
-   "lines": [
-    58
-   ],
-   "count": 1,
-   "context": [
-    "\"F01_retail_bar_entry_\" + identity + surface_class"
-   ],
-   "gameplay_binding": false,
-   "authority": [
-    "GENERATED_IDENTITY"
-   ],
-   "spatial": [
-    "SEMANTIC_ANCHOR"
-   ],
-   "disposition": "REGENERATE_CONSUMER",
-   "confidence": "MEDIUM",
-   "rationale": "Node name is generated from layout data; consumers of the pattern regenerate with the new layout, but the TEMPLATE is a contract for any find_child/save use.",
-   "resolved_target": null,
-   "target_exists": null
-  },
-  {
    "key": "d4561fc4c610d84b",
    "kind": "floor_reference",
    "token": "F01",
@@ -218994,6 +218692,36 @@
    "rationale": "Production code looks up a layout id at runtime.",
    "resolved_target": "floor+v2_blockout",
    "target_exists": true
+  },
+  {
+   "key": "d62fa7269c98beed",
+   "kind": "generated_name",
+   "token": "prepare_model",
+   "file": "game/scripts/building/orison_v2_bar_entry.gd",
+   "tier": "production",
+   "subsystem": "building",
+   "symbols": [
+    "prepare_model"
+   ],
+   "lines": [
+    58
+   ],
+   "count": 1,
+   "context": [
+    "\"F01_retail_bar_entry_\" + identity + surface_class"
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "GENERATED_IDENTITY"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "REGENERATE_CONSUMER",
+   "confidence": "MEDIUM",
+   "rationale": "Node name is generated from layout data; consumers of the pattern regenerate with the new layout, but the TEMPLATE is a contract for any find_child/save use.",
+   "resolved_target": null,
+   "target_exists": null
   },
   {
    "key": "3d7c0a81c64da577",
@@ -221211,6 +220939,62 @@
    "confidence": "MEDIUM",
    "rationale": "Production code looks up a layout id at runtime.",
    "resolved_target": "F01/marker+v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "2a7944c9c6ac0e33",
+   "kind": "id_reference",
+   "token": "F01_SERVICE_CORE",
+   "file": "game/scripts/building/orison_v2_blockout.gd",
+   "tier": "production",
+   "subsystem": "building",
+   "symbols": [
+    "_far_face_skin"
+   ],
+   "lines": [
+    884
+   ],
+   "count": 1,
+   "context": [
+    "elif owner.id == \"F01_SERVICE_CORE\" and space.id == \"F01_SERVICE_HALL\":"
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "RUNTIME_LOOKUP"
+   ],
+   "spatial": [],
+   "disposition": "PRESERVE_OR_ALIAS",
+   "confidence": "MEDIUM",
+   "rationale": "Production code looks up a layout id at runtime.",
+   "resolved_target": "v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "a5a0f9b079d72400",
+   "kind": "id_reference",
+   "token": "F01_SERVICE_HALL",
+   "file": "game/scripts/building/orison_v2_blockout.gd",
+   "tier": "production",
+   "subsystem": "building",
+   "symbols": [
+    "_far_face_skin"
+   ],
+   "lines": [
+    884
+   ],
+   "count": 1,
+   "context": [
+    "elif owner.id == \"F01_SERVICE_CORE\" and space.id == \"F01_SERVICE_HALL\":"
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "RUNTIME_LOOKUP"
+   ],
+   "spatial": [],
+   "disposition": "PRESERVE_OR_ALIAS",
+   "confidence": "MEDIUM",
+   "rationale": "Production code looks up a layout id at runtime.",
+   "resolved_target": "v2_blockout",
    "target_exists": true
   },
   {
@@ -230477,6 +230261,36 @@
    "rationale": "Building asset path; the rebuild will re-bake these files or remap the reference.",
    "resolved_target": null,
    "target_exists": null
+  },
+  {
+   "key": "8cd37022c32d334e",
+   "kind": "runtime_id",
+   "token": "F04_PRICE_LANDING_SHELF",
+   "file": "game/scripts/building/orison_v2_price_landing_shelf.gd",
+   "tier": "production",
+   "subsystem": "building",
+   "symbols": [
+    "<module>"
+   ],
+   "lines": [
+    3
+   ],
+   "count": 1,
+   "context": [
+    "const ID := \"F04_PRICE_LANDING_SHELF\""
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "GENERATED_IDENTITY"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "MUST_PRESERVE_ID",
+   "confidence": "HIGH",
+   "rationale": "Stable identifier created at runtime by production code (station/register/service anchor); not in the layout JSON but a contract for props, saves and tests.",
+   "resolved_target": "runtime_created",
+   "target_exists": true
   },
   {
    "key": "98fa05223d7d1dfb",
@@ -240003,6 +239817,97 @@
    "target_exists": null
   },
   {
+   "key": "70dd4298521dfc16",
+   "kind": "id_reference",
+   "token": "F05_C_STUDIO_LT_FLUSH_DOME",
+   "file": "game/scripts/characters/iris_studio_acting.gd",
+   "tier": "production",
+   "subsystem": "characters",
+   "symbols": [
+    "<module>"
+   ],
+   "lines": [
+    5
+   ],
+   "count": 1,
+   "context": [
+    "const DOME := \"F05_C_STUDIO_LT_FLUSH_DOME\""
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "RUNTIME_LOOKUP"
+   ],
+   "spatial": [],
+   "disposition": "PRESERVE_OR_ALIAS",
+   "confidence": "MEDIUM",
+   "rationale": "Production code looks up a layout id at runtime.",
+   "resolved_target": "v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "63ce726f5179ef40",
+   "kind": "unit_reference",
+   "token": "5C",
+   "file": "game/scripts/characters/iris_studio_call.gd",
+   "tier": "production",
+   "subsystem": "characters",
+   "symbols": [
+    "setup",
+    "_guest_inside"
+   ],
+   "lines": [
+    50,
+    104
+   ],
+   "count": 2,
+   "context": [
+    "if is_instance_valid(leaf) and leaf.unit == \"5C\" and leaf.door_kind == \"apartment_entry\":",
+    "if _world.unit_at_world(feet) == \"5C\":"
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "RUNTIME_LOOKUP"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "PRESERVE_OR_ALIAS",
+   "confidence": "MEDIUM",
+   "rationale": "Production code looks up a layout id at runtime.",
+   "resolved_target": "unit",
+   "target_exists": true
+  },
+  {
+   "key": "b9a4d8ec5eb27fd2",
+   "kind": "vector3_coordinate",
+   "token": "_install_route",
+   "file": "game/scripts/characters/iris_studio_call.gd",
+   "tier": "production",
+   "subsystem": "characters",
+   "symbols": [
+    "_install_route"
+   ],
+   "lines": [
+    71
+   ],
+   "count": 1,
+   "context": [
+    "var wait: int = _guest._point(\"iris_call:wait\", frame.to_global(Vector3(-1.75, 12.8, 2.58)))"
+   ],
+   "gameplay_binding": true,
+   "authority": [
+    "RUNTIME_LOOKUP"
+   ],
+   "spatial": [
+    "RAW_GODOT_COORDINATE"
+   ],
+   "disposition": "REPLACE_WITH_NAMED_ANCHOR",
+   "confidence": "MEDIUM",
+   "rationale": "Production Godot-space coordinate with gameplay context; candidate named anchor.",
+   "resolved_target": null,
+   "target_exists": null
+  },
+  {
    "key": "a586bda5d454deb3",
    "kind": "id_reference",
    "token": "2B_sewing_machine",
@@ -240038,6 +239943,245 @@
    "rationale": "Production code looks up a layout id at runtime.",
    "resolved_target": "v2_blockout",
    "target_exists": true
+  },
+  {
+   "key": "3aee5cbf7b08b2ff",
+   "kind": "id_reference",
+   "token": "5B_radio_chair",
+   "file": "game/scripts/characters/loop_performances.gd",
+   "tier": "production",
+   "subsystem": "characters",
+   "symbols": [
+    "_begin_radio_listening"
+   ],
+   "lines": [
+    827
+   ],
+   "count": 1,
+   "context": [
+    "var chair := world.adapter.resolve(\"5B_radio_chair\") as Node3D"
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "RUNTIME_LOOKUP"
+   ],
+   "spatial": [],
+   "disposition": "PRESERVE_OR_ALIAS",
+   "confidence": "MEDIUM",
+   "rationale": "Production code looks up a layout id at runtime.",
+   "resolved_target": "v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "c36f0d566642cd05",
+   "kind": "id_reference",
+   "token": "5B_story_radio",
+   "file": "game/scripts/characters/loop_performances.gd",
+   "tier": "production",
+   "subsystem": "characters",
+   "symbols": [
+    "_begin_radio_listening"
+   ],
+   "lines": [
+    826
+   ],
+   "count": 1,
+   "context": [
+    "var radio := world.adapter.resolve(\"5B_story_radio\") as Node3D"
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "RUNTIME_LOOKUP"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "PRESERVE_OR_ALIAS",
+   "confidence": "MEDIUM",
+   "rationale": "Production code looks up a layout id at runtime.",
+   "resolved_target": "F05/furniture+v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "ab764810067ecd1c",
+   "kind": "id_reference",
+   "token": "6B_k_kmug",
+   "file": "game/scripts/characters/loop_performances.gd",
+   "tier": "production",
+   "subsystem": "characters",
+   "symbols": [
+    "_begin_price_coffee"
+   ],
+   "lines": [
+    633
+   ],
+   "count": 1,
+   "context": [
+    "world.adapter.resolve(PriceShelf.ID) as StaticBody3D, world.adapter.resolve(\"6B_k_kmug\") as Node3D):"
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "RUNTIME_LOOKUP"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "PRESERVE_OR_ALIAS",
+   "confidence": "MEDIUM",
+   "rationale": "Production code looks up a layout id at runtime.",
+   "resolved_target": "F06/furniture",
+   "target_exists": true
+  },
+  {
+   "key": "a2785dc3a30ca574",
+   "kind": "node_path",
+   "token": "1D_flask__nickel_plated",
+   "file": "game/scripts/characters/loop_performances.gd",
+   "tier": "production",
+   "subsystem": "characters",
+   "symbols": [
+    "_begin_courier_pause"
+   ],
+   "lines": [
+    725
+   ],
+   "count": 1,
+   "context": [
+    "var flask := source.find_child(\"1D_flask__nickel_plated\", true, false) as MeshInstance3D"
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "SCENE_NODE_PATH"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "PRESERVE_OR_ALIAS",
+   "confidence": "MEDIUM",
+   "rationale": "Node-path lookup embeds spatial identity.",
+   "resolved_target": "surface_stock:1D_flask",
+   "target_exists": true
+  },
+  {
+   "key": "b00b596fe63c9192",
+   "kind": "id_reference",
+   "token": "6C_din_dc1",
+   "file": "game/scripts/characters/mae_appraisal.gd",
+   "tier": "production",
+   "subsystem": "characters",
+   "symbols": [
+    "<module>"
+   ],
+   "lines": [
+    4
+   ],
+   "count": 1,
+   "context": [
+    "const CHAIR := \"6C_din_dc1\""
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "RUNTIME_LOOKUP"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "PRESERVE_OR_ALIAS",
+   "confidence": "MEDIUM",
+   "rationale": "Production code looks up a layout id at runtime.",
+   "resolved_target": "F06/furniture+v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "f63e82e0e8bef110",
+   "kind": "id_reference",
+   "token": "6C_din_t",
+   "file": "game/scripts/characters/mae_appraisal.gd",
+   "tier": "production",
+   "subsystem": "characters",
+   "symbols": [
+    "<module>"
+   ],
+   "lines": [
+    5
+   ],
+   "count": 1,
+   "context": [
+    "const TABLE := \"6C_din_t\""
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "RUNTIME_LOOKUP"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "PRESERVE_OR_ALIAS",
+   "confidence": "MEDIUM",
+   "rationale": "Production code looks up a layout id at runtime.",
+   "resolved_target": "F06/furniture+v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "b0b6b35b87d601db",
+   "kind": "id_reference",
+   "token": "2A_desk_dkch",
+   "file": "game/scripts/characters/mina_caption_work.gd",
+   "tier": "production",
+   "subsystem": "characters",
+   "symbols": [
+    "<module>"
+   ],
+   "lines": [
+    6
+   ],
+   "count": 1,
+   "context": [
+    "const CHAIR := \"2A_desk_dkch\""
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "RUNTIME_LOOKUP"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "PRESERVE_OR_ALIAS",
+   "confidence": "MEDIUM",
+   "rationale": "Production code looks up a layout id at runtime.",
+   "resolved_target": "F02/furniture+v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "7a182d8a199789b1",
+   "kind": "vector3_coordinate",
+   "token": "wants_desk",
+   "file": "game/scripts/characters/mina_caption_work.gd",
+   "tier": "production",
+   "subsystem": "characters",
+   "symbols": [
+    "wants_desk"
+   ],
+   "lines": [
+    82
+   ],
+   "count": 1,
+   "context": [
+    "and sheet.distance_to(Vector3(0.05, 0.735, -0.75)) < 0.065 \\"
+   ],
+   "gameplay_binding": true,
+   "authority": [
+    "RUNTIME_LOOKUP"
+   ],
+   "spatial": [
+    "DISTANCE_THRESHOLD",
+    "RAW_GODOT_COORDINATE"
+   ],
+   "disposition": "REPLACE_WITH_NAMED_ANCHOR",
+   "confidence": "MEDIUM",
+   "rationale": "Production Godot-space coordinate with gameplay context; candidate named anchor.",
+   "resolved_target": null,
+   "target_exists": null
   },
   {
    "key": "12b429916d9f8cb5",
@@ -247991,7 +248135,7 @@
    ],
    "count": 2,
    "context": [
-    "{\"label\": \"kettle Â· polished nickel\", \"properties\": {\"unit\": \"1A\"}},",
+    "{\"label\": \"kettle · polished nickel\", \"properties\": {\"unit\": \"1A\"}},",
     "if unit == \"1A\":"
    ],
    "gameplay_binding": false,
@@ -248064,7 +248208,7 @@
    ],
    "count": 2,
    "context": [
-    "{\"label\": \"kettle Â· aged copper\", \"properties\": {\"unit\": \"3D\"}},",
+    "{\"label\": \"kettle · aged copper\", \"properties\": {\"unit\": \"3D\"}},",
     "_body_color = BODY_COPPER if unit in [\"3D\", \"4C\", \"6C\"] else BODY_NICKEL"
    ],
    "gameplay_binding": false,
@@ -261915,6 +262059,37 @@
    "rationale": "Test names a layout id; regenerate or update the fixture when the id moves.",
    "resolved_target": "unit",
    "target_exists": true
+  },
+  {
+   "key": "684c55534e01d11d",
+   "kind": "vector3_coordinate",
+   "token": "_add_fixture_route",
+   "file": "game/tests/loop_performance_test.gd",
+   "tier": "test",
+   "subsystem": "tests",
+   "symbols": [
+    "_add_fixture_route"
+   ],
+   "lines": [
+    262
+   ],
+   "count": 1,
+   "context": [
+    "route.graph.add_point(4, route.graph.get_point_position(0) + Vector3(1, 0, 1))"
+   ],
+   "gameplay_binding": true,
+   "authority": [
+    "TEST_CONTRACT"
+   ],
+   "spatial": [
+    "CAMERA_STATION",
+    "RAW_GODOT_COORDINATE"
+   ],
+   "disposition": "UPDATE_TEST_FIXTURE",
+   "confidence": "MEDIUM",
+   "rationale": "Test/capture Godot-space coordinate.",
+   "resolved_target": null,
+   "target_exists": null
   },
   {
    "key": "8f94bf26efd77863",
@@ -301480,123 +301655,6 @@
    "rationale": "Test names a layout id; regenerate or update the fixture when the id moves.",
    "resolved_target": "unit",
    "target_exists": true
-  },
-  {
-   "key": "2a7944c9c6ac0e33",
-   "kind": "id_reference",
-   "token": "F01_SERVICE_CORE",
-   "file": "game/scripts/building/orison_v2_blockout.gd",
-   "tier": "production",
-   "subsystem": "building",
-   "symbols": [
-    "_far_face_skin"
-   ],
-   "lines": [
-    884
-   ],
-   "count": 1,
-   "context": [
-    "elif owner.id == \"F01_SERVICE_CORE\" and space.id == \"F01_SERVICE_HALL\":"
-   ],
-   "gameplay_binding": false,
-   "authority": [
-    "RUNTIME_LOOKUP"
-   ],
-   "spatial": [],
-   "disposition": "PRESERVE_OR_ALIAS",
-   "confidence": "MEDIUM",
-   "rationale": "Production code looks up a layout id at runtime.",
-   "resolved_target": "v2_blockout",
-   "target_exists": true
-  },
-  {
-   "key": "a5a0f9b079d72400",
-   "kind": "id_reference",
-   "token": "F01_SERVICE_HALL",
-   "file": "game/scripts/building/orison_v2_blockout.gd",
-   "tier": "production",
-   "subsystem": "building",
-   "symbols": [
-    "_far_face_skin"
-   ],
-   "lines": [
-    884
-   ],
-   "count": 1,
-   "context": [
-    "elif owner.id == \"F01_SERVICE_CORE\" and space.id == \"F01_SERVICE_HALL\":"
-   ],
-   "gameplay_binding": false,
-   "authority": [
-    "RUNTIME_LOOKUP"
-   ],
-   "spatial": [],
-   "disposition": "PRESERVE_OR_ALIAS",
-   "confidence": "MEDIUM",
-   "rationale": "Production code looks up a layout id at runtime.",
-   "resolved_target": "v2_blockout",
-   "target_exists": true
-  },
-  {
-   "key": "b0b6b35b87d601db",
-   "kind": "id_reference",
-   "token": "2A_desk_dkch",
-   "file": "game/scripts/characters/mina_caption_work.gd",
-   "tier": "production",
-   "subsystem": "characters",
-   "symbols": [
-    "<module>"
-   ],
-   "lines": [
-    6
-   ],
-   "count": 1,
-   "context": [
-    "const CHAIR := \"2A_desk_dkch\""
-   ],
-   "gameplay_binding": false,
-   "authority": [
-    "RUNTIME_LOOKUP"
-   ],
-   "spatial": [
-    "SEMANTIC_ANCHOR"
-   ],
-   "disposition": "PRESERVE_OR_ALIAS",
-   "confidence": "MEDIUM",
-   "rationale": "Production code looks up a layout id at runtime.",
-   "resolved_target": "F02/furniture+v2_blockout",
-   "target_exists": true
-  },
-  {
-   "key": "7a182d8a199789b1",
-   "kind": "vector3_coordinate",
-   "token": "wants_desk",
-   "file": "game/scripts/characters/mina_caption_work.gd",
-   "tier": "production",
-   "subsystem": "characters",
-   "symbols": [
-    "wants_desk"
-   ],
-   "lines": [
-    82
-   ],
-   "count": 1,
-   "context": [
-    "and sheet.distance_to(Vector3(0.05, 0.735, -0.75)) < 0.065 \\"
-   ],
-   "gameplay_binding": true,
-   "authority": [
-    "RUNTIME_LOOKUP"
-   ],
-   "spatial": [
-    "DISTANCE_THRESHOLD",
-    "RAW_GODOT_COORDINATE"
-   ],
-   "disposition": "REPLACE_WITH_NAMED_ANCHOR",
-   "confidence": "MEDIUM",
-   "rationale": "Production Godot-space coordinate with gameplay context; candidate named anchor.",
-   "resolved_target": null,
-   "target_exists": null
   }
  ]
 }
