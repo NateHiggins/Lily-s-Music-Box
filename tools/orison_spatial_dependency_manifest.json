@@ -21,6 +21,34 @@
  },
  "records": [
   {
+   "key": "35781442d3745584",
+   "kind": "id_reference",
+   "token": "ROOF_DECK_WEST",
+   "file": "game/scripts/characters/loop_performances.gd",
+   "tier": "production",
+   "subsystem": "characters",
+   "symbols": [
+    "_roof_leaf_focus"
+   ],
+   "lines": [
+    697
+   ],
+   "count": 1,
+   "context": [
+    "var deck := world.adapter.resolve(\"ROOF_DECK_WEST\") as Node3D"
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "RUNTIME_LOOKUP"
+   ],
+   "spatial": [],
+   "disposition": "PRESERVE_OR_ALIAS",
+   "confidence": "MEDIUM",
+   "rationale": "Production code looks up a layout id at runtime.",
+   "resolved_target": "v2_blockout",
+   "target_exists": true
+  },
+  {
    "key": "3aee5cbf7b08b2ff",
    "kind": "id_reference",
    "token": "5B_radio_chair",
