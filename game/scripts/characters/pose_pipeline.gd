@@ -146,6 +146,8 @@ func step(delta: float) -> void:
 	writers.clear()
 	if sewing_seat!=null:sewing_seat.apply_base(body,delta)
 	if yard_kneel!=null:yard_kneel.apply_base(body,delta)
+	if work_hands != null and work_hands.has_method("apply_stance"):
+		work_hands.apply_stance(body, _write)
 	_clock += delta
 	_breath_extra_time += delta * clampf(breath_arousal, 0.0, 1.0) * 0.40
 	_posture(body)

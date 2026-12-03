@@ -89,7 +89,11 @@ func finish() -> void:
 ## Inventory thumbnails reuse native surfaces only, with no collision or simulated body.
 func mount_visuals_on(parent: Node3D, identity: String) -> bool:
 	if not _instances.has(identity):return false
-	for part: Dictionary in _variants[_instances[identity]]:
+	return mount_variant_visuals_on(parent, _instances[identity])
+
+func mount_variant_visuals_on(parent: Node3D, variant: String) -> bool:
+	if not _variants.has(variant): return false
+	for part: Dictionary in _variants[variant]:
 		var draw:=MeshInstance3D.new()
 		draw.name=part.name
 		draw.mesh=part.mesh

@@ -8,11 +8,57 @@ const NADIA := "nadia_quell"
 const ENCOUNTER := "OY08"
 const HANDLE_HEIGHT := .453
 const LIFT_SECONDS := 2.05
-const STOCK_IDS: Array[String] = ["B1_bay_1A_case", "B1_bay_3D_case"]
+const CASE_VARIANT := "DomesticObject29"
 
 class LuggageGrip extends "res://scripts/characters/price_prop_grip.gd":
 	var bend := 0.
+	var hip_drop := 0.
 	var reach_sample := {}
+	var pelvis := -1
+	var legs: Array[Array] = []
+
+	func bind_stance(body: Skeleton3D) -> bool:
+		pelvis = body.find_bone("Hips")
+		if pelvis < 0: return false
+		for side: String in ["Left", "Right"]:
+			var leg := [body.find_bone(side + "UpLeg"), body.find_bone(side + "Leg"), body.find_bone(side + "Foot")]
+			if leg.has(-1) or body.get_bone_parent(leg[1]) != leg[0] or body.get_bone_parent(leg[2]) != leg[1]: return false
+			legs.append(leg)
+		return true
+
+	func apply_stance(body: Skeleton3D, write: Callable) -> void:
+		if hip_drop <= .001: return
+		var feet: Array[Transform3D] = []
+		for leg in legs:
+			feet.append(body.get_bone_global_pose(leg[2]))
+		var hips := body.get_bone_global_pose(pelvis)
+		var forward := (body.to_local(arms[0].target.origin) - hips.origin).slide(Vector3.UP).normalized()
+		hips.origin += Vector3.DOWN * hip_drop - forward * hip_drop * .24
+		if not write.call(pelvis, hips, "checkout_stance"): return
+		for i: int in legs.size():
+			_plant(body, write, legs[i], feet[i], forward)
+
+	func _plant(body: Skeleton3D, write: Callable, leg: Array, foot: Transform3D, forward: Vector3) -> void:
+		var thigh := body.get_bone_global_pose(leg[0])
+		var shin := body.get_bone_global_pose(leg[1])
+		var ankle := body.get_bone_global_pose(leg[2]).origin
+		var upper := thigh.origin.distance_to(shin.origin)
+		var lower := shin.origin.distance_to(ankle)
+		var reach := foot.origin - thigh.origin
+		var distance := reach.length()
+		if distance > upper + lower - .001 or distance < absf(upper - lower) + .001: return
+		var along := reach / distance
+		var pole := forward.slide(along).normalized()
+		if pole.is_zero_approx(): return
+		var hip_projection := (upper * upper + distance * distance - lower * lower) / (2. * distance)
+		var knee := thigh.origin + along * hip_projection + pole * sqrt(maxf(0., upper * upper - hip_projection * hip_projection))
+		var turn := Quaternion((shin.origin - thigh.origin).normalized(), (knee - thigh.origin).normalized())
+		if not write.call(leg[0], Transform3D(Basis(turn) * thigh.basis, thigh.origin), "checkout_stance"): return
+		shin = body.get_bone_global_pose(leg[1])
+		ankle = body.get_bone_global_pose(leg[2]).origin
+		turn = Quaternion((ankle - shin.origin).normalized(), (foot.origin - shin.origin).normalized())
+		if write.call(leg[1], Transform3D(Basis(turn) * shin.basis, shin.origin), "checkout_stance"):
+			write.call(leg[2], foot, "checkout_stance")
 
 	func posture_turn(body: Skeleton3D) -> Quaternion:
 		var hips := body.find_bone("Hips")
@@ -77,6 +123,7 @@ func mount(root: Node3D) -> bool:
 			return false
 		var grip: RefCounted = CONTACT.new() if id == NADIA else LuggageGrip.new()
 		if not grip.add_arm(actor.cast_body.skeleton, "Right", id == NADIA): return false
+		if id != NADIA and not grip.bind_stance(actor.cast_body.skeleton): return false
 		grip.arms[0].weight = 0.
 		_grips[id] = grip
 		_actors[id] = actor
@@ -84,9 +131,8 @@ func mount(root: Node3D) -> bool:
 		var toward: Vector3 = routes[GUEST if id == NADIA else NADIA].actor.global_position - actor.global_position
 		_directions[id] = toward.slide(Vector3.UP).normalized()
 	var stock := STOCK.new()
-	if not stock.prepare_visuals(STOCK_IDS): return false
-	for index: int in STOCK_IDS.size():
-		var id := GUEST if index == 0 else PARTNER
+	if not stock.prepare_visual_variants([CASE_VARIANT]): return false
+	for id: String in [GUEST, PARTNER]:
 		var actor: AnimatedResident = _actors[id]
 		var shoulder := _right_shoulder(actor)
 		var toward: Vector3 = _directions[id]
@@ -95,7 +141,7 @@ func mount(root: Node3D) -> bool:
 		var last := first + toward * .23 + outward * .06
 		var bag := Node3D.new()
 		add_child(bag)
-		if not stock.mount_visuals_on(bag, STOCK_IDS[index]): return false
+		if not stock.mount_variant_visuals_on(bag, CASE_VARIANT): return false
 		var basis := Basis(Vector3.UP, atan2(toward.x, toward.z))
 		bag.global_transform = Transform3D(basis, first)
 		if not _case_clear(bag.global_position, basis) or not _case_clear(last, basis):
@@ -111,14 +157,14 @@ func _right_shoulder(actor: AnimatedResident) -> Vector3:
 	var body: Skeleton3D = actor.cast_body.skeleton
 	return body.to_global(body.get_bone_global_pose(body.find_bone("RightArm")).origin)
 
-func _case_clear(at: Vector3, basis: Basis) -> bool:
+func _case_clear(at: Vector3, basis: Basis, lift := 0.) -> bool:
 	var space := get_world_3d().direct_space_state
 	var floor_hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(at + Vector3.UP * .18, at - Vector3.UP * .12, 1))
 	if floor_hit.is_empty() or floor_hit.normal.y < .9 or absf(floor_hit.position.y - at.y) > .027: return false
 	var query := PhysicsShapeQueryParameters3D.new()
 	query.shape = _bag_box
 	query.collision_mask = 1
-	query.transform = Transform3D(basis, at + Vector3.UP * .23)
+	query.transform = Transform3D(basis, at + Vector3.UP * (.23 + lift))
 	return space.intersect_shape(query, 1).is_empty()
 
 func point_done() -> bool: return _pointed
@@ -161,14 +207,16 @@ func _lift(id: String) -> bool:
 	var slide := smoothstep(.72, 1.45, _clock)
 	var lift := .27 * minf(smoothstep(.57, .95, _clock), 1. - smoothstep(1.48, 1.85, _clock))
 	var at: Vector3 = row.first.lerp(row.last, slide)
-	if not _case_clear(at, row.basis):
+	if not _case_clear(at, row.basis, lift):
 		refusal = "luggage lost its clear support"
 		return false
 	row.bag.global_position = at + Vector3.UP * lift
 	arm.target = Transform3D(row.basis, row.bag.global_position + Vector3.UP * HANDLE_HEIGHT)
 	arm.weight = minf(smoothstep(.10, .52, _clock), 1. - smoothstep(1.86, LIFT_SECONDS, _clock))
 	arm.curl = smoothstep(.32, .52, _clock)
-	grip.bend = deg_to_rad(76.) * minf(smoothstep(0., .5, _clock), 1. - smoothstep(1.85, LIFT_SECONDS, _clock)) - lift * .9
+	var crouch := minf(smoothstep(0., .5, _clock), 1. - smoothstep(1.85, LIFT_SECONDS, _clock))
+	grip.bend = deg_to_rad(62.) * crouch - lift * .85
+	grip.hip_drop = .28 * crouch - lift * .5
 	if _clock >= .66 and _clock <= 1.82 and not arm.reachable:
 		refusal = "%s handle outside installed arm reach: %s" % [id, grip.reach_sample]
 		return false
@@ -176,6 +224,7 @@ func _lift(id: String) -> bool:
 		_finished[id] = true
 		arm.weight = 0.
 		grip.bend = 0.
+		grip.hip_drop = 0.
 	return true
 
 func _focus(speaker: String) -> void:
