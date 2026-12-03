@@ -1320,8 +1320,6 @@ func _ordinary_exchanges() -> void:
 	check(performance.ordinary.eligible(pair, ""), "removing the real blocker restores eligibility")
 	# Exercise the authored clock window with synthetic endpoints. The
 	# installed OY08 checkout owns the physical counter-readiness predicate.
-	var readiness: Callable = performance.ordinary.readiness["OY08"]
-	performance.ordinary.readiness.erase("OY08")
 	_add_fixture_route("transient_guests")
 	for item: Dictionary in performance.ordinary.encounters:
 		var hours: Array = item.get("hours", [])
@@ -1341,7 +1339,6 @@ func _ordinary_exchanges() -> void:
 			check(performance.ordinary.eligible(item, ""), str(item.id) + " admits opening minute")
 			_ordinary_clock(int(item.hours[1]))
 			check(not performance.ordinary.eligible(item, ""), str(item.id) + " closes at exclusive end minute")
-	performance.ordinary.readiness["OY08"] = readiness
 	var guest: Node = world.resident_routes["transient_guests"]
 	world.resident_routes.erase("transient_guests")
 	guest.free()
