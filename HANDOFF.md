@@ -6657,3 +6657,14 @@ The exact-minute query inherits appointment avoidance and place eligibility.
 [Focused evidence](D:/ov_reports/ordinary_branch_intake_20261202/guest_role_followthrough_20261203/corridor03/).
 Body rotation and the physical 03:00 bodega arrival remain open. Lily's
 play and artistic review remain separate.
+
+### Expired bodega approach
+
+PR #749 returns expired upstream visits along their existing approach edge
+when a physically blocked leaf prevents the next crossing. The native motor
+still owns the movement, and the queue place releases at the prior vertex.
+The fitted-leaf control records the original door revision. The original
+clock-driven failure and its repaired replay are preserved. Counter arrival
+at 03:00 and alternating physical guest assignments are still open.
+
+[Clock replay and focused proof](D:/ov_reports/ordinary_branch_intake_20261202/guest_role_followthrough_20261203/READINESS.md)

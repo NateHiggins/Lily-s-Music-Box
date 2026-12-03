@@ -19,6 +19,9 @@ class RouteStub extends Node3D:
 	var path := PackedInt64Array()
 	var blocked_reason := ""
 	var destination := "unit"
+	var blocked_crossing := false
+	func release_blocked_crossing_for_retreat() -> bool:
+		return blocked_crossing
 class EligibilityGate extends Guide:
 	var declared_blocking_peer: Node3D
 	func _people_path_clear(_names: Array) -> bool:
@@ -79,7 +82,7 @@ func _approach_detour() -> void:
 	var route:=RouteStub.new(); add_child(route); route.actor=_body()
 	for pair: Array in [[0,Vector3.ZERO],[1,Vector3(1,0,0)],[2,Vector3(1,0,1)],[3,Vector3(2,0,0)],[4,Vector3(3,0,0)],[9,Vector3(9,0,0)]]: route.graph.add_point(pair[0],pair[1])
 	for edge: Array in [[0,1],[1,3],[3,4],[1,2],[2,3],[2,0]]: route.graph.connect_points(edge[0],edge[1])
-	var guide:=Guide.new(); guide.route=route; guide._nodes={Guide.ALIGN:3,Guide.OFA:4,Guide.PUBLIC_STREET:0,Guide.PUBLIC_TURN:1}; guide._leg=PackedInt64Array([0,1,3,4]); guide._leg_kind="approach"
+	var guide:=Guide.new(); guide.route=route; guide._nodes={Guide.ALIGN:3,Guide.OFA:4,Guide.PUBLIC_STREET:0,Guide.PUBLIC_PAVEMENT:0,Guide.PUBLIC_TURN:1}; guide._leg=PackedInt64Array([0,1,3,4]); guide._leg_kind="approach"
 	route.current_id=2; route.actor.global_position=route.graph.get_point_position(2).lerp(route.graph.get_point_position(3),.5); route.path=PackedInt64Array([3])
 	var before:=route.actor.global_position
 	_check(guide._install_tail() and route.path==PackedInt64Array([3]) and route.actor.global_position==before,"mid-edge detour preserves exact committed next vertex without relocation")
@@ -114,6 +117,14 @@ func _queued_turn_retarget() -> void:
 	route.current_id=1; entrant.global_position=Vector3(1,0,0)
 	_check(guide.guide_path() and not guide.manages_path() and route.path.is_empty() and owner.debug_snapshot().service.queue.is_empty(),"reached public turn cancels queued request without needless shop round trip")
 	_check(owner.has_service("serving",serving),"upstream cancellation preserves another actual service owner")
+	guide._holding=str(owner.request_service("entrant",entrant).name)
+	route.current_id=0; entrant.global_position=Vector3(.5,0,0)
+	route.path=PackedInt64Array([1,3,4]); route.blocked_crossing=true
+	guide._leg_kind="approach"; guide._leg=PackedInt64Array([0,1,3,4])
+	_check(guide.guide_path() and guide.manages_path() and route.path==PackedInt64Array([0]), "closed crossing sends an expired approach back along its current edge")
+	_check(owner.request_service("entrant",entrant)!=null and owner.has_service("serving",serving), "retreat preserves real service and carries the upstream claim to the prior vertex")
+	entrant.global_position=Vector3.ZERO; route.path.clear()
+	_check(guide.guide_path() and not guide.manages_path() and owner.debug_snapshot().service.queue.is_empty(), "reaching the prior vertex releases only the expired request")
 	# Explicit safe retirement before the existing outside handoff; no hiding seam.
 	guide._holding=str(owner.request_service("entrant",entrant).name); route.current_id=0; entrant.global_position=Vector3.ZERO
 	guide._leg_kind="approach"; guide._leg=PackedInt64Array([0,1,3,4]); route.path=PackedInt64Array([1,3,4])

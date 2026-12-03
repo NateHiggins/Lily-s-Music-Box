@@ -2,127 +2,127 @@
   "evidence_class": "Technical rendered surface review",
   "status": "PASS",
   "reviewer": "Codex",
-  "reviewed_at_utc": "2026-12-03T06:52:31Z",
+  "reviewed_at_utc": "2026-12-03T07:48:49Z",
   "human_played": false,
   "artistically_accepted": false,
   "native_pixel_optical_acceptance": false,
-  "surface_inputs_sha256": "82d9b6953deb763607c17b136f8f5c9c9e44a3faaea5ace39953298b80a1ab50",
-  "review_scope": "Technical comparison of every published physical fixture against main 2cfec51f9. All twenty-three views inspected. The kitchen haze, the moving door angles, and lamp state vary between captures. Furniture, fitted surfaces and material coverage match the inspected scope.",
+  "surface_inputs_sha256": "4840e6080ef3dabdfe658651919ccb091b918490f68c553e2380c49aa1bc65a9",
+  "review_scope": "All 23 rendered physical fixtures compared against main dfe562be0. Materials, mounted shapes and openings remain present. The largest differences are light or shadow in the cabinet inserts and kitchen counter. F06 haze and the fuse leaf position are similar on this pair. This review covers physical rendering.",
   "images": [
     {
       "file": "F02_A_MAIN.png",
-      "sha256": "42dce39507739329bf987a4aeedd7f4e481bd07b3ccac766514d0f11d183af34",
+      "sha256": "0286be64d96255df0136028817b9c3eb56f87a899026cbc729aabcb4e1db40aa",
       "observation": "Main room joinery, boards, central furniture and prism surface retain coverage."
     },
     {
       "file": "F03_B_BATH_reflection_repair.png",
-      "sha256": "756d982940d6909b3e1dfd28d23958213496dc84e06e159d9ed0d5155507ab32",
+      "sha256": "d089d0fcab3dce5a3058c95b22cef2c9116601903fd905a5ccbac45972ad9811",
       "observation": "The light crosses the same tile and grout. The curtain edge and tub read clearly."
     },
     {
       "file": "F03_B_MAIN.png",
-      "sha256": "6669e52c03e491e8b308bd013beab4bb84c88c168ead3ac2cb29d9a2984d60a3",
-      "observation": "The floorboards, radiator, blinds and chair retain coverage. The resident and Vantry are still present."
+      "sha256": "503cab40ecb0a612cfbc3d89a43b409ae992b50e90029c16cd108f797894c230",
+      "observation": "Mina and the foreground companion appear at the same station. Floor, chair, blinds and radiator continue to read."
     },
     {
       "file": "F04_C_MAIN.png",
-      "sha256": "bf52535fbe8b8f13f443029b275ff450a8c98a19015b3c7c03f14b2644e4ce80",
+      "sha256": "2ecda427a24110936a457d272f486a17443e8d1e027501e934a3264ae7ece53a",
       "observation": "Shelf, wood floor, wall and window trim match. Companion expression timing varies."
     },
     {
       "file": "F06_B_KITCHEN_reflection_repair.png",
-      "sha256": "786819c9a344a849832c293a9a8c646e494f553d4bc5212e557ab3d65b0cf534",
-      "observation": "The candidate catches more visible wall haze. Light still reveals the cabinetry, sink, counter and junction."
+      "sha256": "f9b9eca7ced8d60485aba3e4bad762650717de22e6ae7c2dbe6387551adc121d",
+      "observation": "Both captures show the wall haze around the same light, with cabinet, sink and counter all reading."
     },
     {
       "file": "boiler.png",
-      "sha256": "1d60207ca21bb86c21026b4d934ea5ff0bc0069cc16aa765ce14a70795349b7c",
+      "sha256": "19e991599583958f63b7f45505021318e9520792c6de2d04b6168beb041fbdff",
       "observation": "Boiler paint, bulk fittings, pipe collars and floor contact read under the same lighting."
     },
     {
       "file": "bookcase.png",
-      "sha256": "377a2d2366ef4835841a278867fe668b0277f8b13c13b816f4e5c4378130975c",
+      "sha256": "0fb7fee351f7f5c910f40346daddd2bfe611b3dad243b1a308e944c02518b5e9",
       "observation": "Shelf books, chair back and doorway stay legible. The upper highlights are stable."
     },
     {
       "file": "closet_vent_bypass_services.png",
-      "sha256": "4783c98f74e9eeb36f54c68f72629c2602818f6cc71ee9959cfc1190fd9949dd",
-      "observation": "The light falls on the same fitted tiles and the vertical vent strip behind the toilet."
+      "sha256": "7c00c97c34fc69732e91949cbef25dc363eb60cf41b70f6fc00d5aadebbbad2f",
+      "observation": "The candidate is brighter in the lower section. The fitted tile lengths, seams, dark vent strip and toilet setting match."
     },
     {
       "file": "dumbwaiter.png",
-      "sha256": "a2cf4d203f374fc289e294f2d15b3114bf680d9e3cdf434c05782bfd506577c0",
+      "sha256": "0f25172f3fe02ada36900589f3ec6049427540510964ec646252468b8fbb65ae",
       "observation": "Doors, frame and recessed mechanism retain their separate wooden and metallic finishes."
     },
     {
       "file": "fuse_panel.png",
-      "sha256": "b04a95935dad9515bed691b6547e6188ee33aa97a90d4a617f65c2174c107435",
-      "observation": "The leaf is angled differently. Panel contact points, cover and fittings are visible in both samples."
+      "sha256": "ad3b2fc5abe03520cbd7ddcdec34adfac501c6eef9a7d6e1a0e7bdd7d1bd87d5",
+      "observation": "Both leaves are open at the same apparent angle, with terminals, copper and panel visible."
     },
     {
       "file": "harukiya_judge.png",
-      "sha256": "4c87b9ffd12a92f3e2baf9735c06cd7f7ebed0840c59164c49301147b79214c6",
+      "sha256": "0164ce4a98f4b250e3d43d82a6d7d2cff034b98152f6a23667a26c675e2a4382",
       "observation": "Rails, tiles, chain and the dark recess retain their silhouettes and coverage."
     },
     {
       "file": "harukiya_lafitte_detail.png",
-      "sha256": "c43c1251c5c486bb493a5885c84076f1c70b5d96a0f06848e993e6572572e784",
+      "sha256": "8a5f82278af79a17f6fef486941e57fdb7507713f599563e096d001793919863",
       "observation": "The shelf objects, portrait and board retain their materials in the dark crop."
     },
     {
       "file": "harukiya_lafitte_standing.png",
-      "sha256": "5810f050f0839f7b55754b22f76e440ae86e3df16840032172c7590f725ede47",
+      "sha256": "c6da7f0ae5b85109109b0507ebcf5dfdff5db27cfe6c086550d279968430551d",
       "observation": "The low ceiling, fasteners, beams and framed photos read at the same detail."
     },
     {
       "file": "mail_bank.png",
-      "sha256": "8277fb2663e7c6e33731620a06203ab34c6acdfac776cac7ad8dee510dd989f0",
+      "sha256": "a6b73b1a441665fa07364474fd808234931e2f4cbce46d205830056ae238f716",
       "observation": "Door labels, brown frames and adjacent panel remain legible at lobby exposure."
     },
     {
       "file": "radiator.png",
-      "sha256": "9e59b8842976541f882e1e9140a1c789f091ed9e262c5e4e23ca653809d12677",
+      "sha256": "902a69254d544b67ccc2f5e122b844b43bb015d68dd7b1d712ee240c39b16659",
       "observation": "Column profiles, steam fittings, fabric and blind slats stay distinct."
     },
     {
       "file": "roof_drive_uv.png",
-      "sha256": "3605f7e9c18eb0d6b91e77711c3b88e335a42a8b559fc71e21c32c4a4994f40a",
+      "sha256": "377d8e5540b22cf673e61a0b10c2b2fcf67a9ef7033647f8385c03c9c23aed2f",
       "observation": "Railing rods, wood wall panels, roof door, floor and newel maintain their original geometry and visible coverage."
     },
     {
       "file": "roof_tank_uv.png",
-      "sha256": "dd87782723ad8f1a6b64415b5a2c6e5961677ad4c55551cc8eee08447e298541",
+      "sha256": "d344fce6e8846eb180c9709618ad705d2365f7f1605e471d98cc3dfeb4534c94",
       "observation": "The stave bands, metal frame, roof and distant buildings are visible. Sky pattern shifts slightly."
     },
     {
       "file": "signal_terminal.png",
-      "sha256": "02fa566e29e527c24cd63df833319d948e426a52acb24ea86b3c39b183c56010",
+      "sha256": "feeb0725683772d8c9d85f327a351fdfc2cf9a6c6f8c265e6097a073e6b002e4",
       "observation": "Terminal glow, bench and board remain visible. The angled lower wall shadow differs."
     },
     {
       "file": "staff_closet_deep_services.png",
-      "sha256": "44ab4179cafb1c672627b440e568440110d03f4d413928aebd560c4d90131bae",
-      "observation": "Closet tile, grout, door trim and the toilet retain the same visible surfaces."
+      "sha256": "276140577b82b008c33256021cb86560326aced830f68c0b47fecc300f9272bf",
+      "observation": "Brighter candidate exposure reveals the same tile, grout and toilet, with the same narrow trim gap."
     },
     {
       "file": "tentacle_flowing_residue.png",
-      "sha256": "54a540edfb4f44c06089588f4db8be410a165cc92b2b602e7fb212820f78df4a",
+      "sha256": "7cd9739c44efe15810abc87d26ede1cbc854090270ba9ed513f1d6c0d8407d75",
       "observation": "The mapped floor and radiator retain coverage under the active refractive residue."
     },
     {
       "file": "tentacle_installed_surfaces.png",
-      "sha256": "a6a336ea4a4b8a863aea397d5f5e8728c6e3b42863fe0d538e6d805fbc957c96",
-      "observation": "The creature, matched source radiator and foreground cabinet remain distinct."
+      "sha256": "68daf21e66c517f385147d76ac325b47a5e4249754a048af67bf1a1244b9ae6d",
+      "observation": "The tentacle phase bends differently, with the radiator, floorboards and cabinet edges preserved."
     },
     {
       "file": "toaster_crumbs.png",
-      "sha256": "0795109e9d8162c2fcf41491f4d13733e99215ece3c022fbdbe63147aed9eff7",
-      "observation": "Crumbs, kettle, oven openings and hardwood counter keep their original finish."
+      "sha256": "485df52dcf177e4568fdbbad91688b2bd49b1089d2d66d409ab07ff14ecd9206",
+      "observation": "The candidate has a darker patch beside the toaster. Bread crumbs, kettle, oven and the fitted counter are still visible."
     },
     {
       "file": "watch_station.png",
-      "sha256": "f624884bb41555e1d76301878020b5a927545322d727be3963563061b320c003",
-      "observation": "The right sample has an illuminated left edge and a lit station slot. The same wall, slot and trim are visible."
+      "sha256": "baab36ca2f722f058797de5e46239a5b7396e6cf16951e3dc83255d96a0f0268",
+      "observation": "Both samples preserve the lamp and lit slot. Small changes in the top highlight leave the casing and wall visible."
     }
   ]
 }
