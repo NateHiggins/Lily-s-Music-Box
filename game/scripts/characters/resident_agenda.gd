@@ -114,17 +114,39 @@ func decide(slug: String, day: String, minute: float, doy: int, first_sat: bool,
 		return director.resolve(slug, day, minute, doy, first_sat, date) if director else {}
 	var m := int(minute)
 	if day == live_day and doy == live_doy and _live.has(slug) and m >= live_minute - step and m <= live_minute + step:
-		return _decision(slug, _live[slug])
+		return _decision_at(slug, _live[slug], day, m, doy, first_sat, date)
 	var today := director.day_info()
 	if str(today.get("day", "")) == day and int(today.get("doy", -1)) == doy \
 			and absf(ScheduleDirector.minute_now() - minute) <= float(step):
 		advance(day, doy, first_sat, m)
-		return _decision(slug, _live[slug])
+		return _decision_at(slug, _live[slug], day, m, doy, first_sat, date)
 	var key := "%s|%d|%s|%d" % [day, doy, first_sat, m - m % step]
 	if key != _cache_key:
 		_cache = _simulate(day, doy, first_sat, maxi(0, m - RECONSTRUCT_MINUTES), m, false)
 		_cache_key = key
-	return _decision(slug, _cache[slug])
+	return _decision_at(slug, _cache[slug], day, m, doy, first_sat, date)
+
+
+func _decision_at(slug: String, state: Dictionary, day: String, minute: int,
+		doy: int, first_sat: bool, date: Dictionary) -> Dictionary:
+	# The 4D roles include an authored entrance between agenda steps. Present
+	# it at the civil minute without stepping needs or household transactions.
+	if slug == "transient_guests" and minute % step != 0:
+		var block := director.resolve(slug, day, float(minute), doy, first_sat, date)
+		if _is_guest_role_appointment(block) and int(block.start_min) > minute - minute % step:
+			var pick := _timetable_candidate(block)
+			var player := str(_player_place.call()) if _player_place.is_valid() else ""
+			var trust := int(_trust.call(slug)) if _trust.is_valid() else 0
+			var wary := player != "" and trust <= int(motives.player.avoid_trust)
+			if _appointment_allowed(slug, pick, wary, player):
+				pick.block = block
+				pick.motive = _motive(slug, state, pick, _weather(doy))
+				return _decision(slug, {"choice": pick, "since": int(block.start_min)})
+	return _decision(slug, state)
+
+
+static func _is_guest_role_appointment(block: Dictionary) -> bool:
+	return block.has("role") and ScheduleDirector.has_appointment(block)
 
 
 ## The whole day as lived: [{start, end, place, activity, source, why}, ...].
@@ -239,22 +261,14 @@ func _choose(slug: String, state: Dictionary, block: Dictionary, minute: int,
 	var traits: Dictionary = spec.traits
 	var arc := _arc(slug)
 	var candidates: Array[Dictionary] = []
-	var duty := str(block.get("activity", "rest"))
-	candidates.append({"key": "timetable|%s|%s" % [block.get("place", "unit"), duty],
-			"place": str(block.get("place", "unit")), "activity": duty, "source": "timetable",
-			"why": str(block.get("detail", "keeps to the timetable")), "minutes": step,
-			"needs": {}, "hard": duty in motives.hard_activities})
+	var appointed := _timetable_candidate(block)
+	candidates.append(appointed)
 	var trust := int(_trust.call(slug)) if _trust.is_valid() else 0
 	var wary := player != "" and trust <= int(motives.player.avoid_trust)
-	if ScheduleDirector.has_appointment(block):
-		var appointed := candidates[0]
-		# A voluntary visit still goes through motive scoring when the resident
-		# would have to share the room with a player they distrust.
-		var avoids_meeting := wary and not bool(appointed.hard) and _same_place(slug, appointed, player)
-		if not avoids_meeting and _place_open(slug, appointed):
-			appointed.block = block
-			appointed.motive = _motive(slug, state, appointed, weather)
-			return appointed
+	if ScheduleDirector.has_appointment(block) and _appointment_allowed(slug, appointed, wary, player):
+		appointed.block = block
+		appointed.motive = _motive(slug, state, appointed, weather)
+		return appointed
 	for option: Dictionary in motives.options:
 		candidates.append(_candidate(option, "need", "need|" + str(option.id)))
 	if arc < 2:
@@ -313,6 +327,21 @@ func _choose(slug: String, state: Dictionary, block: Dictionary, minute: int,
 	best.block = block
 	best.motive = _motive(slug, state, best, weather)
 	return best
+
+
+func _timetable_candidate(block: Dictionary) -> Dictionary:
+	var place := str(block.get("place", "unit"))
+	var duty := str(block.get("activity", "rest"))
+	return {"key": "timetable|%s|%s" % [place, duty],
+			"place": place, "activity": duty, "source": "timetable",
+			"why": str(block.get("detail", "keeps to the timetable")), "minutes": step,
+			"needs": {}, "hard": duty in motives.hard_activities}
+
+
+func _appointment_allowed(slug: String, candidate: Dictionary, wary: bool, player: String) -> bool:
+	# A voluntary appointment can yield to avoidance of an untrusted player.
+	var avoids_meeting := wary and not bool(candidate.hard) and _same_place(slug, candidate, player)
+	return not avoids_meeting and _place_open(slug, candidate)
 
 
 func _candidate(option: Dictionary, source: String, key: String, place := "", activity := "") -> Dictionary:
@@ -446,8 +475,11 @@ func _decision(slug: String, state: Dictionary) -> Dictionary:
 		fallback.timetable_place = str(block.get("place", "unit"))
 		fallback.deviation = false
 		return fallback
+	var start := int(state.get("since", 0))
+	if str(pick.source) == "timetable" and _is_guest_role_appointment(block):
+		start = int(block.start_min)
 	var out := {"place": pick.place, "activity": pick.activity, "source": pick.source,
-			"why": pick.why, "motive": pick.motive, "start_min": int(state.get("since", 0)),
+			"why": pick.why, "motive": pick.motive, "start_min": start,
 			"end_min": int(block.get("end_min", 1440)) if str(pick.source) == "timetable" else int(state.until),
 			"timetable_place": str(block.get("place", "unit")), "deviation": str(pick.source) != "timetable"}
 	if str(pick.source) == "timetable":
