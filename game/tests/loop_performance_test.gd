@@ -1077,7 +1077,7 @@ func _baseline_departure() -> void:
 	conversations.cancel_performance()
 
 
-func _ordinary_clock(minute := 600) -> void:
+func _ordinary_clock(minute := 600.0) -> void:
 	if loop.in_visit(): check(bool(loop.go_home().ok), "ordinary fixture returns home")
 	ordinary_day += 1
 	check(clock.rebase_calendar(CampaignClock.calendar_minute_of(1929, 5, 5, float(minute)) + ordinary_day * 1440.0), "ordinary fixture changes authoritative civil day")
@@ -1318,8 +1318,14 @@ func _ordinary_exchanges() -> void:
 	capsule.free()
 	await get_tree().physics_frame
 	check(performance.ordinary.eligible(pair, ""), "removing the real blocker restores eligibility")
+	# Exercise the authored clock window with synthetic endpoints. The
+	# installed OY08 checkout owns the physical counter-readiness predicate.
+	var readiness: Callable = performance.ordinary.readiness["OY08"]
+	performance.ordinary.readiness.erase("OY08")
+	_add_fixture_route("transient_guests")
 	for item: Dictionary in performance.ordinary.encounters:
-		_ordinary_clock()
+		var hours: Array = item.get("hours", [])
+		_ordinary_clock(float(hours[0]) if not hours.is_empty() else 600.0)
 		_arrange_encounter(item)
 		check(performance.ordinary.eligible(item, ""), str(item.id) + " eligibility positive control before time exclusions")
 		for excluded: String in item.excluded_anchors:
@@ -1335,6 +1341,10 @@ func _ordinary_exchanges() -> void:
 			check(performance.ordinary.eligible(item, ""), str(item.id) + " admits opening minute")
 			_ordinary_clock(int(item.hours[1]))
 			check(not performance.ordinary.eligible(item, ""), str(item.id) + " closes at exclusive end minute")
+	performance.ordinary.readiness["OY08"] = readiness
+	var guest: Node = world.resident_routes["transient_guests"]
+	world.resident_routes.erase("transient_guests")
+	guest.free()
 	world.forced_blocks.clear()
 
 func _write_contract(engine_errors: Array[String]) -> void:
