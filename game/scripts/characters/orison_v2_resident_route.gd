@@ -65,6 +65,10 @@ var _stride := 0.0
 var _stride_velocity := 0.0
 var _bar_route
 var _bodega_route
+var checkout_partner: Node3D
+var _checkout_lead: Node3D
+var _checkout_prepared := false
+const CHECKOUT_PARTNER_ID := "transient_guests_b"
 
 static func valid_route_header(source: Variant, expected: String) -> bool:
 	if source is not Dictionary:
@@ -178,6 +182,59 @@ func setup(root: Node3D) -> bool:
 	if not _bar_route.bind_actor(): return false
 	if _leaves_unseen(): _set_outside(true)
 	return actor._model != null
+
+## A second body for the authored joint Saturday checkout. It uses the same
+## graph and household key permission, with its own occupancy and motion.
+## Only the lead is installed in the resident registry and publishes interaction.
+func setup_checkout_partner(root: Node3D, lead: Node3D) -> bool:
+	world = root
+	resident = lead.resident
+	_checkout_lead = lead
+	graph = lead.graph
+	identities = lead.identities
+	places = {"unit": "checkout_partner_home", "lobby": "checkout_partner_stance", "out": "checkout_partner_exit"}
+	_doors.assign(lead._doors)
+	if not identities.has(places.unit) or not identities.has(places.lobby) or not identities.has(places.out):
+		return false
+	_capsule.radius = .28
+	_capsule.height = 1.40
+	# On Continue within the checkout, the exact side positions reconstruct.
+	_checkout_prepared = _checkout_on(world.campaign_clock.day_info())
+	_select_destination()
+	if desired_id < 0: return false
+	current_id = desired_id
+	actor = preload("res://scripts/characters/orison_v2_resident_presentation.gd").new()
+	actor.setup("Guest B", CHECKOUT_PARTNER_ID, lead.actor.unit, CastBodies.cast_model(CHECKOUT_PARTNER_ID))
+	actor.externally_driven = true
+	actor.owns_resident_interaction = false
+	add_child(actor)
+	if actor.cast_body == null: return false
+	actor.global_position = graph.get_point_position(current_id)
+	if _leaves_unseen():
+		_set_outside(true)
+	elif not _initial_peer_clear(actor.global_position):
+		return false
+	lead.checkout_partner = self
+	return true
+
+func _checkout_on(day: Dictionary) -> bool:
+	if not day.get("valid", false) or day.get("day") != "sat": return false
+	var block: Dictionary = world.resident_whereabouts(resident)
+	return block.get("place") == "lobby" and block.get("activity") == "ritual" \
+			and block.get("start_min") == 510 and block.get("end_min") == 570
+
+func _select_checkout_destination(day: Dictionary) -> void:
+	var minute: float = world.campaign_clock.minute_of_day()
+	var preparation: bool = day.get("day") == "sat" and minute >= 480 and minute < 510
+	var joint := _checkout_on(day)
+	if not preparation and not joint:
+		_checkout_prepared = false
+	elif current_id == identities.checkout_partner_home or (current_id < 0 and preparation):
+		_checkout_prepared = true
+	destination = "lobby" if joint and _checkout_prepared else "unit" if preparation or joint else "out"
+	activity = "ritual" if destination == "lobby" else "rest"
+	desired_id = int(identities[_node_for(destination)])
+	route_speed = .98
 
 ## Nadia works at her window from the public arcade aisle. Reuse the
 ## street and throat programme so her body actually walks to the display.
@@ -300,6 +357,9 @@ func _point(identity: String, point: Vector3) -> int:
 func _select_destination() -> void:
 	var info: Dictionary = world.campaign_clock.day_info()
 	if not info.get("valid",false): return
+	if _checkout_lead != null:
+		_select_checkout_destination(info)
+		return
 	if force_destination != "":
 		destination = force_destination
 		bodega_shelf_stop = false
@@ -661,7 +721,8 @@ func _route_doors_ready(step: float) -> bool:
 		var passage: Dictionary = _door_passages[door]
 		# A crossed door is released, not acquired again from the far side.
 		if door.to_local(actor.global_position).z * float(passage.side) < -.3: continue
-		var key_holder := actor.resident_id if not actor.resident_id.is_empty() else "__unidentified_npc__"
+		var key_holder := resident if _checkout_lead != null else actor.resident_id
+		if key_holder.is_empty(): key_holder = "__unidentified_npc__"
 		if door.passage_allowed(key_holder):
 			door.hold_passage(actor)
 		else:
@@ -759,8 +820,11 @@ func _set_outside(value: bool) -> void:
 	_outside_look_age = INF
 	_outside_seen = false
 	actor.visible = not value
-	var interaction: Area3D = actor.get_node("Interaction")
-	interaction.collision_layer = 0 if value else 1
+	var interaction := actor.get_node_or_null("Interaction") as Area3D
+	if interaction != null:
+		interaction.collision_layer = 0 if value else 1
+	elif actor.cast_body != null:
+		actor.cast_body.set_active(not value)
 
 ## Places as the wardrobe rules know them: the flat is home, the bar the bar, the building's halls the lobby,
 ## the roof the roof, and anywhere off the block the street (outdoors).
@@ -834,6 +898,9 @@ func _characters_clear(next: Vector3) -> bool:
 				# The locked caller/listeners cannot step aside; keep their space.
 				clear = false
 			elif _bar_route != null and _bar_route.blocks_capacity_courtesy(peer):
+				clear = false
+			elif (is_instance_valid(checkout_partner) and peer == checkout_partner.actor) \
+					or (is_instance_valid(_checkout_lead) and peer == _checkout_lead.actor):
 				clear = false
 			elif not squeeze.permits(actor, peer): clear = false
 	return clear
