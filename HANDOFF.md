@@ -6646,3 +6646,14 @@ qualification and Lily's play and artistic review are separate.
 
 [Installed replay](D:/ov_reports/ordinary_branch_intake_20261202/oy08/exchange07/exchange.json)
 [Voiced audition](D:/ov_reports/ordinary_branch_intake_20261202/oy08/checkout_takes01/checkout_audition.wav)
+
+### Transient guests' corridor hour
+
+PR #748 restores the authored roles to the household timetable and lets the
+21:15 appointment reach the route during the first partial agenda step. The
+Vulkan replay walks 4D to the corridor and back with the real entry door.
+The exact-minute query inherits appointment avoidance and place eligibility.
+
+[Focused evidence](D:/ov_reports/ordinary_branch_intake_20261202/guest_role_followthrough_20261203/corridor03/).
+Body rotation and the physical 03:00 bodega arrival remain open. Lily's
+play and artistic review remain separate.
