@@ -1,3 +1,13 @@
+## December 2 Iris and Rhea’s studio visit
+
+The studio-visit branch implements Iris’s Saturday reception at 5C. The installed route passed 21 checks. Rhea waited outside, walked straight to the door after Iris received her, and reached the studio without a key. Iris used her own key to let Rhea out after a restored lock. A separate visit starting with the door locked was refused. [Route evidence](D:/ov_reports/ordinary_branch_intake_20261202/oy06/hosted_route06/survey.json).
+
+The authored exchange plays all five lines through a normal click, with Listen, Leave and Say nothing available. The pair turns to face each other, Rhea raises her hand and Iris looks at her wrist. The installed test passed 50 checks using the private voice pilot, and the scripted loop suite passed 1,209 checks. [Installed evidence](D:/ov_reports/ordinary_branch_intake_20261202/oy06/acting04/survey.json) · [Voice audition](D:/ov_reports/ordinary_branch_intake_20261202/oy06/voice01/studio_voice_audition.wav).
+
+The live dome gates the offer and the wardrobe chooses Rhea’s clothes as usual. Iris’s glance is steep and the sleeve still reads deep violet in the player view, including a private cooler-light trial. The five takes remain in private review. Release voice, full candidate qualification, human play and artistic approval remain open.
+
+The release-default first-slice run passed 369 checks and 176 walking waypoints, including disk reconstruction. The physical surface run passed 824 checks, with all 23 views compared to the pinned main. [Qualification evidence](D:/ov_reports/ordinary_branch_intake_20261202/oy06/integration).
+
 ## December 2 ordinary corridor exchange
 
 [PR #743](https://github.com/NateHiggins/Lily-s-Music-Box/pull/743) stages Cam's satchel and sore shoulder and Teresa's flask on the existing Monday appointment. The [installed replay](D:/ov_reports/ordinary_branch_intake_20261202/oy02/installed04/survey.json) passed 40 checks from the scheduled marks, including a native click, the five authored turns, Leave, and released hand ownership. It preserved the case, inventory, knowledge and visit state. The first stipend still arrived independently. The original framing and grip failures remain archived.

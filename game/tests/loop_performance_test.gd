@@ -202,30 +202,7 @@ func _run() -> void:
 	var source: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(Performances.SOURCE))
 	for resident: String in source.profiles:
 		if resident in ["stacy", "rhea_sato", "transient_guests"]: continue
-		var route := Route.new()
-		world.add_child(route)
-		for i in 4: route.graph.add_point(i, Vector3(world.resident_routes.size() * 5.0, 0, i * 0.6))
-		if resident == "lena_ortiz":
-			route.identities["sewing"] = 4
-			route.places["unit:sewing"] = "sewing"
-			route.graph.add_point(4, route.graph.get_point_position(0) + Vector3(1, 0, 1))
-		route.actor = Actor.new()
-		route.add_child(route.actor)
-		if resident == "omar_bell":
-			var model := CuffModel.new()
-			route.actor.cast_body = model
-			route.actor.add_child(model)
-			model.add_child(model.skeleton)
-			model.skeleton.add_bone("RightHand")
-			model.skeleton.set_bone_pose_position(0, Vector3(.32, 1.04, .21))
-		var attention := Attention.new()
-		attention.name = "Attention"
-		attention._resident_id = resident
-		attention.pipeline = TestPose.new()
-		route.actor.add_child(attention.pipeline)
-		route.actor.add_child(attention)
-		route.arrive("unit:main")
-		world.resident_routes[resident] = route
+		_add_fixture_route(resident)
 	performance = RecordingPerformances.new()
 	world.add_child(performance)
 	world.performer = performance
@@ -250,6 +227,7 @@ func _run() -> void:
 		_strict_fault()
 		_baseline_activity_contexts()
 		_baseline_departure()
+		_add_fixture_route("rhea_sato")
 		await _ordinary_exchanges()
 	if loop.in_visit(): loop.go_home()
 	world.free()
@@ -268,11 +246,37 @@ func _run() -> void:
 	RealityState.persistence_enabled = old_persistence
 	check(logger.errors.is_empty(), "no engine script errors")
 	check(phase_count >= 47 and anchor_count == 13, "complete phase coverage includes the two dated witnesses")
-	check(ordinary_encounters == 7 and ordinary_lines == 33, "all seven ordinary exchanges and thirty-three lines executed")
+	check(ordinary_encounters == 8 and ordinary_lines == 38, "all eight ordinary exchanges and thirty-eight lines executed")
 	_write_contract(logger.errors)
 	OS.remove_logger(logger)
 	print("[LOOP PERFORMANCE] RESULT: %s (%d checks, %d failures)" % ["PASS" if failures.is_empty() else "FAIL", checks.size(), failures.size()])
 	get_tree().quit(0 if failures.is_empty() else 1)
+
+func _add_fixture_route(resident: String) -> void:
+	var route := Route.new()
+	world.add_child(route)
+	for i in 4: route.graph.add_point(i, Vector3(world.resident_routes.size() * 5.0, 0, i * 0.6))
+	if resident == "lena_ortiz":
+		route.identities["sewing"] = 4
+		route.places["unit:sewing"] = "sewing"
+		route.graph.add_point(4, route.graph.get_point_position(0) + Vector3(1, 0, 1))
+	route.actor = Actor.new()
+	route.add_child(route.actor)
+	if resident in ["omar_bell", "rhea_sato"]:
+		var model := CuffModel.new()
+		route.actor.cast_body = model
+		route.actor.add_child(model)
+		model.add_child(model.skeleton)
+		model.skeleton.add_bone("RightHand")
+		model.skeleton.set_bone_pose_position(0, Vector3(.32, 1.04, .21))
+	var attention := Attention.new()
+	attention.name = "Attention"
+	attention._resident_id = resident
+	attention.pipeline = TestPose.new()
+	route.actor.add_child(attention.pipeline)
+	route.actor.add_child(attention)
+	route.arrive("unit:main")
+	world.resident_routes[resident] = route
 
 func _tick() -> void:
 	performance._process(0.3)
@@ -1087,7 +1091,7 @@ func _arrange_encounter(item: Dictionary) -> void:
 		(value as Route).outside = true
 	for i in item.actors.size():
 		var route: Route = world.resident_routes[str(item.actors[i])]
-		var place := str(item.places[0])
+		var place := str(item.places[i] if item.id == "OY06" else item.places[0])
 		world.forced_blocks[str(item.actors[i])] = {"place": place, "activity": "rest"}
 		route.places[place] = "main"
 		route.graph.set_point_position(0, Vector3(1000, 0, i * 1.1))
@@ -1099,7 +1103,7 @@ func _move_endpoint(route: Route, offset: Vector3) -> void:
 
 func _ordinary_exchanges() -> void:
 	conversations.conversation_started.connect(func(identity: String, _entry: String): speaker_events.append(identity))
-	check(performance.ordinary.errors.is_empty() and performance.ordinary.encounters.size() == 7, "ordinary encounter reader admits the seven authored exchanges")
+	check(performance.ordinary.errors.is_empty() and performance.ordinary.encounters.size() == 8, "ordinary encounter reader admits the eight authored exchanges")
 	for item: Dictionary in performance.ordinary.encounters:
 		_ordinary_clock()
 		_arrange_encounter(item)
@@ -1132,9 +1136,10 @@ func _ordinary_exchanges() -> void:
 					attention._process(0.1)
 					var speaker: Attention = world.resident_routes[line.speaker].actor.get_node("Attention")
 					var target: Vector3 = speaker.pipeline.eye_world()
-					if item.id == "OY03" and line.text == "How temporary?":
-						var rig: Skeleton3D = world.resident_routes.omar_bell.actor.cast_body.skeleton
-						target = rig.to_global(rig.get_bone_global_pose(0).origin)
+					if line.has("listener_mark"):
+						var rig: Skeleton3D = world.resident_routes[line.speaker].actor.cast_body.skeleton
+						var mark := rig.find_bone(str(line.listener_mark))
+						target = rig.to_global(rig.get_bone_global_pose(mark).origin)
 					check(attention.pipeline.aim == target, "%s line%d directs the listener to the speaker's acting mark" % [item.id, i])
 			check(panel.attention_active() and panel._line.text == str(line.text), "%s line%d retains exact authored text" % [item.id, i])
 			check(conversations._active_resident == str(line.speaker) and not speaker_events.is_empty() \
