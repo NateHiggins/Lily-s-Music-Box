@@ -259,7 +259,7 @@ func knock(unit: String, player: Node = null) -> Dictionary:
 ## Begin a resident's conversation at the entry they have earned. False when
 ## the resident has no authored tree here (Mina, and anyone unauthored), in
 ## which case an enabled case still receives the ordinary interaction.
-func start(resident_id: String, place_context: String = "") -> bool:
+func start(resident_id: String, place_context: String = "", rehearsal: Node3D = null) -> bool:
 	if dialogue == null or dialogue.attention_active():
 		return false
 	if not trees.has(resident_id):
@@ -271,8 +271,8 @@ func start(resident_id: String, place_context: String = "") -> bool:
 	# A door/counter has already admitted this interaction. Residents without
 	# a walking-body target can use the same bounded, consequence-free entry.
 	var performance := get_tree().get_first_node_in_group("loop_performances") if is_inside_tree() else null
-	if performance != null and performance.try_entry(resident_id,
-			get_tree().get_first_node_in_group("player_controller")):
+	var player := get_tree().get_first_node_in_group("player_controller") as Node3D if is_inside_tree() else null
+	if performance != null and performance.try_entry(resident_id, player, rehearsal):
 		return true
 	var source: Dictionary = trees[resident_id]
 	if not place_context.is_empty():
@@ -286,6 +286,12 @@ func start(resident_id: String, place_context: String = "") -> bool:
 	if node_id == "" or not tree.get("nodes", {}).has(node_id):
 		errors.append("%s: entry '%s' names no node" % [resident_id, entry_id])
 		return false
+	if is_instance_valid(rehearsal) and is_instance_valid(player) and rehearsal.can_offer(player):
+		tree = tree.duplicate(true)
+		var entry: Dictionary = tree.nodes[node_id]
+		var choices: Array = entry.get("choices", [])
+		choices.append(_rehearsal_choice())
+		entry["choices"] = choices
 	_active_resident = resident_id
 	_active_tree = tree
 	RealityState.record_conversation_visit(resident_id)
@@ -296,11 +302,19 @@ func start(resident_id: String, place_context: String = "") -> bool:
 			func(flag: String, trust: int): _record(resident_id, flag, trust),
 			Callable(),
 			{"framing_resident": resident_id,
-			 "available": func(choice: Dictionary): return _available(resident_id, choice),
-			 "transaction_for": _reply_transaction.bind(resident_id),
+			 "available": func(choice: Dictionary):
+				return (is_instance_valid(rehearsal) and rehearsal.can_offer(player)) \
+					if choice.get("harukiya_break", false) else _available(resident_id, choice),
+			 "transaction_for": func(choice: Dictionary) -> Callable:
+				return rehearsal.request.bind(player) if choice.get("harukiya_break", false) \
+					else _reply_transaction(choice, resident_id),
 			 "on_node_flag": func(flag: String): _record(resident_id, flag, 0)})
 	conversation_started.emit(resident_id, entry_id)
 	return true
+
+
+static func _rehearsal_choice() -> Dictionary:
+	return {"label":"Mind if I stay a minute?", "harukiya_break":true}
 
 
 ## A physically admitted target may select its authored social entry table.
@@ -353,13 +367,16 @@ static func performance_node_id(index: int) -> String:
 
 ## A player can hear the exchange through or interject to reach an authored answer.
 ## They carry text/speakers only: no flags, trust, actions or invented props.
-func start_performance_sequence(resident_id: String, lines: Array, player: Node) -> bool:
+func start_performance_sequence(resident_id: String, lines: Array, player: Node, witnesses: Array = [],
+		rehearsal: Node3D = null) -> bool:
 	if dialogue == null or dialogue.attention_active() or _active_resident != "" \
 			or not trees.has(resident_id) or lines.is_empty() or player == null:
 		return false
 	var nodes := {}
 	var cast := {}
 	cast[resident_id] = true
+	for witness: String in witnesses:
+		cast[witness] = true
 	for i in lines.size():
 		var row: Variant = lines[i]
 		if row is not Dictionary or not trees.has(str(row.get("speaker", ""))) or str(row.get("text", "")).is_empty():
@@ -372,6 +389,8 @@ func start_performance_sequence(resident_id: String, lines: Array, player: Node)
 			choices.append({"label": str(row.get("choice", "Listen.")), "goto": performance_node_id(i + 1)})
 		if row.has("_interjection"):
 			choices.append(row._interjection.duplicate())
+		if i == 0 and is_instance_valid(rehearsal) and rehearsal.can_offer(player):
+			choices.append(_rehearsal_choice())
 		choices.append({"label": "I'll let you get on."})
 		nodes[key] = {"line": str(row.text), "actor": actor, "silence_goto": "",
 				"speaker": str(trees[actor].get("meta", {}).get("speaker_default", actor)), "choices": choices}
@@ -383,7 +402,13 @@ func start_performance_sequence(resident_id: String, lines: Array, player: Node)
 	_active_tree = tree
 	if not dialogue.node_shown.is_connected(_performance_node_shown):
 		dialogue.node_shown.connect(_performance_node_shown)
-	dialogue.run_tree(tree, "loop_business", Callable(), Callable(), {"framing_cast": cast})
+	dialogue.run_tree(tree, "loop_business", Callable(), Callable(), {
+		"framing_cast": cast,
+		"available": func(choice: Dictionary):
+			return not choice.get("harukiya_break", false) or (is_instance_valid(rehearsal) and rehearsal.can_offer(player)),
+		"transaction_for": func(choice: Dictionary) -> Callable:
+			return rehearsal.request.bind(player) if choice.get("harukiya_break", false) else Callable(),
+	})
 	conversation_started.emit(_active_resident, "loop_business")
 	return true
 

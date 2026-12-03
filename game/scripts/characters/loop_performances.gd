@@ -452,14 +452,14 @@ func conversation_prompt(resident: String) -> String:
 	return str(_line_with_history(resident, history).get("topic", ""))
 
 
-func try_entry(resident: String, player: Node) -> bool:
+func try_entry(resident: String, player: Node, rehearsal: Node3D = null) -> bool:
 	_sync_visit()
 	if world.resident_routes.has(resident):
 		return false
 	# Rhea/guests retain existing door entry, Stacy her staff/counter entry.
 	# Use a dedicated bounded line, never copy it into a tree that can outlive
 	# the visit. This does not create routes or historical bodies.
-	return _begin_line(resident, _line_for(resident, true), player)
+	return _begin_line(resident, _line_for(resident, true), player, rehearsal)
 
 
 func try_conversation(resident: String, player: Node) -> bool:
@@ -467,11 +467,11 @@ func try_conversation(resident: String, player: Node) -> bool:
 	return _begin_line(resident, _line_for(resident), player)
 
 
-func _begin_line(resident: String, line: Dictionary, player: Node) -> bool:
+func _begin_line(resident: String, line: Dictionary, player: Node, rehearsal: Node3D = null) -> bool:
 	if line.is_empty() or conversations == null:
 		return false
-	var accepted: bool = conversations.start_performance_sequence(resident, line.sequence, player) \
-			if line.has("sequence") else conversations.start_performance(resident, str(line.line), player)
+	var lines: Array = line.get("sequence", [{"speaker": resident, "text": str(line.get("line", ""))}])
+	var accepted: bool = conversations.start_performance_sequence(resident, lines, player, [], rehearsal)
 	if not accepted:
 		return false
 	_talk_phase = str(line.phase_id)

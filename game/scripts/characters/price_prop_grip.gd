@@ -57,7 +57,9 @@ func _pose_arm(body: Skeleton3D, write: Callable, arm: Dictionary) -> void:
 	var wrist := body.get_bone_global_pose(arm.wrist)
 	var weight: float = arm.weight
 	var wanted_basis: Basis = grip.basis.orthonormalized() * arm.frame
-	var wrist_basis := wrist.basis.slerp(wanted_basis, weight)
+	# Bone composition can leave a small amount of scale in the wrist basis.
+	# Interpolate rotations before handing the pose to the skeleton.
+	var wrist_basis := wrist.basis.orthonormalized().slerp(wanted_basis.orthonormalized(), weight)
 	var goal := wrist.origin.lerp(grip.origin - wanted_basis * arm.grip, weight)
 	var upper := shoulder.origin.distance_to(elbow.origin)
 	var lower := elbow.origin.distance_to(wrist.origin)

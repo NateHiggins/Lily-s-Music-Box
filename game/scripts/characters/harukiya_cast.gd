@@ -6,6 +6,7 @@ const StaffBody := preload("res://scripts/characters/harukiya_staff_body.gd")
 const PerformerBody := preload("res://scripts/characters/harukiya_performer_body.gd")
 const Rules := preload("res://scripts/characters/wardrobe_rules.gd")
 const Show := preload("res://scripts/characters/harukiya_show.gd")
+const Rehearsal := preload("res://scripts/characters/harukiya_rehearsal.gd")
 const PARTS: Array[String] = ["work_top", "work_bottom", "work_feet"]
 var world: Node3D
 var counter: Node3D
@@ -26,6 +27,7 @@ var _rules := Rules.new()
 var _dressed_for := ""
 var _retired := false
 var stage_show: Node3D
+var rehearsal: Node3D
 
 func configure(runtime: Node3D, region: Node3D, glass: Node3D, talk: ResidentConversations) -> bool:
 	if is_inside_tree() or runtime == null or region == null or glass == null or talk == null:
@@ -93,6 +95,9 @@ func _ready() -> void:
 		stage_show = Show.new()
 		stage_show.cast_owner = self
 		add_child(stage_show)
+		rehearsal = Rehearsal.new()
+		rehearsal.cast_owner = self
+		add_child(rehearsal)
 
 func _setup_performer() -> bool:
 	# Isolated legacy counter fixtures need no invented attendance service.
@@ -106,7 +111,7 @@ func _setup_performer() -> bool:
 	actor.set_active(false)
 	actor.name="Harukiya_adela_voss"
 	actor.presence_query=Callable(self,"_adela_is_here")
-	actor.interaction_query=func() -> bool: return not stage_busy()
+	actor.interaction_query=func() -> bool: return not stage_busy() and (rehearsal == null or not rehearsal.busy())
 	actor.conversation_owner=conversations
 	actor.configure("adela_voss","res://assets/characters/cast/adela_voss/adela_voss.gltf",
 		["p_top","p_feet","p_head"],"weight_on_one_leg")
@@ -311,6 +316,8 @@ func _on_node_shown(_node: String) -> void:
 func shutdown() -> void:
 	_stop_line()
 	_retired=true
+	if is_instance_valid(rehearsal):
+		rehearsal.shutdown()
 	if is_instance_valid(stage_show):
 		stage_show.shutdown()
 	set_process(false)
