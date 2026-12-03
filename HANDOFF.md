@@ -6668,3 +6668,18 @@ clock-driven failure and its repaired replay are preserved. Counter arrival
 at 03:00 and alternating physical guest assignments are still open.
 
 [Clock replay and focused proof](D:/ov_reports/ordinary_branch_intake_20261202/guest_role_followthrough_20261203/READINESS.md)
+
+### Nightly transient guests
+
+PR #750 assigns the authored corridor and bodega roles to opposite physical
+guests across each civil night. The same assignment persists across midnight
+and real Title Continue. The second guest owns a distinct queue claim while
+the original household retains the schedule, purchases, keys and case.
+
+Hidden Vulkan proves both corridor presences, the partner's complete bodega
+round trip and the fresh Continue body. Saturday's original checkout passes
+all six voiced pilot turns with active-case refusal, normal release and
+mid-lift interruption. The voice takes remain a pilot. Lily's play and
+artistic reviews remain separate.
+
+[Installed evidence](D:/ov_reports/ordinary_branch_intake_20261202/guest_role_followthrough_20261203/READINESS.md)
