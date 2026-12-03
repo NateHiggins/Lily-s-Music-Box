@@ -177,6 +177,7 @@ func _ready() -> void:
 	_check(Face.load_cues("res://data/voice/no_such_line.json").is_empty(), "a line with no timing file has no cues")
 
 	_check_audio_clock(face, model, cues)
+	_check_brief_closure(face, model)
 	print("NPC FACE: eyes")
 	face.look(Vector2(18, 0))
 	_run(face, 0.4)
@@ -280,6 +281,37 @@ func _check_audio_clock(face: Node, model: Node3D, cues: Array) -> void:
 	face.seek_speech(0.1)
 	_run(face, 0.5)
 	_check(not face.is_speaking(), "replacement untimed speech retains its own duration")
+
+
+func _check_brief_closure(face: Node, model: Node3D) -> void:
+	face.express("amusement")
+	_run(face, 1.0)
+	var smile := _shape(model, "mouthSmileLeft")
+	face.speak([
+		{"start": 0.0, "end": 0.115, "value": "D"},
+		{"start": 0.115, "end": 0.151, "value": "A"},
+		{"start": 0.151, "end": 0.31, "value": "E"},
+		{"start": 0.31, "end": 0.62, "value": "X"},
+	])
+	face.seek_speech(0.095)
+	_run(face, 0.2)
+	_check(_shape(model, "viseme_aa") > 0.5, "the mouth opens before a brief consonant")
+	face.seek_speech(0.133)
+	face.step(1.0 / 24.0)
+	_check(_shape(model, "viseme_PP") > 0.95 and _shape(model, "viseme_aa") < 0.03,
+		"a recorded 36 ms consonant closes over the preceding vowel")
+	_check(_shape(model, "mouthSmileLeft") < 0.03 and _shape(model, "cheekSquintLeft") > 0.05,
+		"lip closure quiets the smile while retaining cheek expression")
+	face.seek_speech(0.21)
+	face.step(1.0 / 24.0)
+	_check(_shape(model, "viseme_PP") < 0.03 and _shape(model, "viseme_O") > 0.5,
+		"the following vowel releases the closure")
+	face.stop_speaking()
+	_run(face, 0.25)
+	_check(_shape(model, "viseme_O") < 0.03 and _shape(model, "mouthSmileLeft") > 0.8 * smile,
+		"interruption releases the recording and restores the smile")
+	face.express("neutral")
+	_run(face, 1.0)
 
 
 func _check_film_gaze(face: Node, model: Node3D) -> void:
