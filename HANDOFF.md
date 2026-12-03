@@ -6618,3 +6618,15 @@ No staffaccessor/groupactivation yet; publicRVO/contact and olddoorcheck stillpe
 Compile is not runtime legacy/clearance proof. Coherent integration and meaningful
 reader/lifecycle/native tests required before merge. Private profileproducer/data
 work in staff_occupancy_profile_01; exact shared API base/radius/height.
+
+### OY11 Harukiya rehearsal
+
+PR #746 uses the real Tuesday schedules, Stacy’s counter option and the existing
+dialogue panel. The player can step aside when the counter aisle is occupied.
+Stacy sets down the saucer on the first line. Lily pulls the chair on “Sit down,”
+then Adela takes the seat before her reply. The hidden Vulkan run verified the
+complete exchange and leaving during the chair pull. Actor homes, presentation
+ownership and player controls were restored on both paths. The rehearsal uses
+no durable dialogue grants. Lily’s grip and the performance remain open to
+artistic review.
+[Installed receipt](D:/ov_reports/ordinary_branch_intake_20261202/oy11/counter_pointer03/rehearsal.json)
