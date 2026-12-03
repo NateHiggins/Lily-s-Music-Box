@@ -14,6 +14,7 @@ const CounterContact := preload("res://scripts/characters/harukiya_counter_conta
 var _bar_seat_blend: RefCounted
 var _bar_seat_entering := false
 var _bar_counter_contact: CounterContact
+var _bar_counter_previous_face := false
 var _sewing_seat_blend: RefCounted
 var _sewing_seat_feet: RefCounted
 var _sewing_seat_contact: RefCounted
@@ -452,6 +453,10 @@ func bind_bar_counter_contact(marker: Marker3D) -> void:
 	if contact.bind(resident_id, marker, cast_body, cast_body.skeleton):
 		_bar_counter_contact = contact
 		attention.pipeline.seated_feet = contact
+		# Keep the pelvis over the stool and the shoes on the rail during talk.
+		# The existing attention pipeline still turns the eyes, head and chest.
+		_bar_counter_previous_face = face_interacting_player
+		face_interacting_player = false
 
 
 func clear_bar_counter_contact() -> void:
@@ -460,6 +465,9 @@ func clear_bar_counter_contact() -> void:
 	if (is_instance_valid(attention) and attention.pipeline != null
 			and attention.pipeline.seated_feet == _bar_counter_contact):
 		attention.pipeline.seated_feet = null
+	if not face_interacting_player:
+		face_interacting_player = _bar_counter_previous_face
+	_bar_counter_previous_face = false
 	_bar_counter_contact.release()
 	_bar_counter_contact = null
 
