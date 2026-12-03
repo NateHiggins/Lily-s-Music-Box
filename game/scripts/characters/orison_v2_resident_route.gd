@@ -65,6 +65,10 @@ var _stride := 0.0
 var _stride_velocity := 0.0
 var _bar_route
 var _bodega_route
+var checkout_partner: Node3D
+var _checkout_lead: Node3D
+var _checkout_prepared := false
+const CHECKOUT_PARTNER_ID := "transient_guests_b"
 
 static func valid_route_header(source: Variant, expected: String) -> bool:
 	if source is not Dictionary:
@@ -178,6 +182,111 @@ func setup(root: Node3D) -> bool:
 	if not _bar_route.bind_actor(): return false
 	if _leaves_unseen(): _set_outside(true)
 	return actor._model != null
+
+## A second body for the authored joint Saturday checkout. It uses the same
+## graph and household key permission, with its own occupancy and motion.
+## Only the lead is installed in the resident registry and publishes interaction.
+func setup_checkout_partner(root: Node3D, lead: Node3D) -> bool:
+	world = root
+	resident = lead.resident
+	_checkout_lead = lead
+	graph = lead.graph
+	identities = lead.identities
+	places = {"unit": "checkout_partner_home", "lobby": "checkout_partner_stance", "out": "checkout_partner_exit"}
+	for place in ["corridor", "bodega", "unit:bathroom"]:
+		if lead.places.has(place): places[place] = lead.places[place]
+	_doors.assign(lead._doors)
+	if not identities.has(places.unit) or not identities.has(places.lobby) or not identities.has(places.out):
+		return false
+	_capsule.radius = .28
+	_capsule.height = 1.40
+	_bodega_route = preload("res://scripts/characters/orison_v2_bodega_route.gd").new()
+	if not _bodega_route.attach(self, CHECKOUT_PARTNER_ID): return false
+	# On Continue within the checkout, the exact side positions reconstruct.
+	_checkout_prepared = _checkout_on(world.campaign_clock.day_info())
+	_select_destination()
+	if desired_id < 0: return false
+	current_id = desired_id
+	actor = preload("res://scripts/characters/orison_v2_resident_presentation.gd").new()
+	actor.setup("Guest B", CHECKOUT_PARTNER_ID, lead.actor.unit, CastBodies.cast_model(CHECKOUT_PARTNER_ID))
+	actor.externally_driven = true
+	actor.owns_resident_interaction = false
+	add_child(actor)
+	if actor.cast_body == null: return false
+	var speech := preload("res://scripts/characters/cast_resident_speech.gd").new()
+	speech.name = "CheckoutSpeech"
+	speech.body = actor.cast_body
+	speech.resident_id = resident
+	speech.presenter_id = CHECKOUT_PARTNER_ID
+	actor.add_child(speech)
+	actor.global_position = graph.get_point_position(current_id)
+	if not _bodega_route.bind_actor(): return false
+	var initial: Dictionary = _bodega_route.initial_placement()
+	if bool(initial.get("handled", false)):
+		if not bool(initial.get("ok", false)): return false
+		current_id = int(initial.point_id)
+		actor.global_position = initial.feet
+		if not _bodega_route.initial_arrived(): return false
+	elif _leaves_unseen():
+		_set_outside(true)
+	elif not _checkout_start_clear(actor.global_position):
+		# A body or moving furniture may occupy a reconstructed mark. Wait
+		# outside and approach under the ordinary route rules, with no snap.
+		current_id = int(identities.checkout_partner_exit)
+		_checkout_prepared = false
+		actor.global_position = graph.get_point_position(current_id)
+		_set_outside(true)
+	lead.checkout_partner = self
+	return true
+
+func _checkout_start_clear(at: Vector3) -> bool:
+	if not _initial_peer_clear(at): return false
+	var space := get_world_3d().direct_space_state
+	var floor_hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(
+			at + Vector3.UP * .34, at - Vector3.UP * .25, 1, [world.player.get_rid()]))
+	if floor_hit.is_empty() or floor_hit.normal.y < .8 or absf(floor_hit.position.y - at.y) > .05:
+		return false
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.shape = _capsule
+	query.collision_mask = 1
+	query.exclude = [world.player.get_rid()]
+	query.transform.origin = at + Vector3.UP * (.25 + _capsule.height * .5)
+	return space.intersect_shape(query, 1).is_empty()
+
+func _checkout_on(day: Dictionary) -> bool:
+	if not day.get("valid", false) or day.get("day") != "sat": return false
+	var block: Dictionary = world.resident_whereabouts(resident)
+	return block.get("place") == "lobby" and block.get("activity") == "ritual" \
+			and block.get("start_min") == 510 and block.get("end_min") == 570
+
+func _select_checkout_destination(day: Dictionary) -> void:
+	var minute: float = world.campaign_clock.minute_of_day()
+	var preparation: bool = day.get("day") == "sat" and minute >= 480 and minute < 510
+	var joint := _checkout_on(day)
+	if not preparation and not joint:
+		_checkout_prepared = false
+	elif current_id == identities.checkout_partner_home or (current_id < 0 and preparation):
+		_checkout_prepared = true
+	if not preparation and not joint:
+		var block: Dictionary = world.resident_whereabouts(resident)
+		if _night_guest_presenter(block) == CHECKOUT_PARTNER_ID:
+			_select_timetable_destination(block)
+			return
+	# The off-duty body has time to walk home before either night appointment.
+	var at_home := preparation or joint or minute >= 1200.0 or minute < 360.0
+	destination = "lobby" if joint and _checkout_prepared else "unit" if at_home else "out"
+	activity = "ritual" if destination == "lobby" else "rest"
+	desired_id = int(identities[_node_for(destination)])
+	route_speed = .98
+
+
+func _night_guest_presenter(block: Dictionary) -> String:
+	if resident != "transient_guests" or not block.has("role"):
+		return ""
+	var case_id := RealityCases.case_for_resident(resident)
+	if not case_id.is_empty() and RealityState.case_state(case_id).get("stage") in ["active", "reopened"]:
+		return ""
+	return CastBodies.night_guest_presenter(str(block.role), world.campaign_clock.calendar_minutes())
 
 ## Nadia works at her window from the public arcade aisle. Reuse the
 ## street and throat programme so her body actually walks to the display.
@@ -300,6 +409,9 @@ func _point(identity: String, point: Vector3) -> int:
 func _select_destination() -> void:
 	var info: Dictionary = world.campaign_clock.day_info()
 	if not info.get("valid",false): return
+	if _checkout_lead != null:
+		_select_checkout_destination(info)
+		return
 	if force_destination != "":
 		destination = force_destination
 		bodega_shelf_stop = false
@@ -310,6 +422,12 @@ func _select_destination() -> void:
 	if block.is_empty():
 		block = world.resident_presence.resolve(resident,str(info.day),
 				world.campaign_clock.minute_of_day(),int(info.doy),bool(info.first_sat))
+	if _night_guest_presenter(block) == CHECKOUT_PARTNER_ID:
+		block = {"place": "unit", "activity": "rest"}
+	_select_timetable_destination(block)
+
+
+func _select_timetable_destination(block: Dictionary) -> void:
 	destination = str(block.get("place","unit"))
 	activity = str(block.get("activity",""))
 	var itinerary: Variant = block.get("route", [])
@@ -661,7 +779,8 @@ func _route_doors_ready(step: float) -> bool:
 		var passage: Dictionary = _door_passages[door]
 		# A crossed door is released, not acquired again from the far side.
 		if door.to_local(actor.global_position).z * float(passage.side) < -.3: continue
-		var key_holder := actor.resident_id if not actor.resident_id.is_empty() else "__unidentified_npc__"
+		var key_holder := resident if _checkout_lead != null else actor.resident_id
+		if key_holder.is_empty(): key_holder = "__unidentified_npc__"
 		if door.passage_allowed(key_holder):
 			door.hold_passage(actor)
 		else:
@@ -744,6 +863,26 @@ func _face_door(door: DoorProp) -> void:
 func _door_motion_clear(door: DoorProp, opening: bool) -> bool:
 	return door.motion_clear(opening)
 
+
+## A cancelled approach can back along its current edge when a closed leaf
+## blocks the far endpoint and the last vertex is still on this side.
+func release_blocked_crossing_for_retreat() -> bool:
+	if path.is_empty(): return false
+	var previous := graph.get_point_position(current_id)
+	var next := graph.get_point_position(path[0])
+	for key in _door_passages.keys():
+		if not is_instance_valid(key): continue
+		var door := key as DoorProp
+		if door.is_ready_for_passage() or not _route_crosses_door(door): continue
+		var at := door.to_local(actor.global_position).z
+		var back := door.to_local(previous).z
+		var ahead := door.to_local(next).z
+		if at * back <= 0.0 or at * ahead >= 0.0 or absf(back) <= absf(at): continue
+		door.release_passage(actor)
+		_door_passages.erase(door)
+		return true
+	return false
+
 func _blocked(delta: float) -> void:
 	blocked_seconds += delta
 	actor._set_walking(false)
@@ -759,8 +898,11 @@ func _set_outside(value: bool) -> void:
 	_outside_look_age = INF
 	_outside_seen = false
 	actor.visible = not value
-	var interaction: Area3D = actor.get_node("Interaction")
-	interaction.collision_layer = 0 if value else 1
+	var interaction := actor.get_node_or_null("Interaction") as Area3D
+	if interaction != null:
+		interaction.collision_layer = 0 if value else 1
+	elif actor.cast_body != null:
+		actor.cast_body.set_active(not value)
 
 ## Places as the wardrobe rules know them: the flat is home, the bar the bar, the building's halls the lobby,
 ## the roof the roof, and anywhere off the block the street (outdoors).
@@ -808,6 +950,28 @@ func _exit_tree() -> void:
 
 ## Optional route-specific courtesy, evaluated at every actual motor step.
 func _route_step_allowed(_next: Vector3) -> bool:
+	# Keep a single-file entrance approach on departure. The first guest
+	# operates the fitted leaf under the normal house-key and sweep checks.
+	if is_instance_valid(_checkout_lead) and destination == "out" and _checkout_lead.destination == "out" \
+			and not path.is_empty() and current_id == identities.lobby and path[0] == identities.vestibule_out \
+			and _checkout_lead.current_id != identities.street:
+		return false
+	var peer := checkout_partner if is_instance_valid(checkout_partner) else _checkout_lead
+	if not is_instance_valid(peer) or destination != "lobby" or peer.destination != "lobby" \
+			or path.is_empty() or peer.path.is_empty():
+		return true
+	# The crossing overshoots the core turn by 25 cm. Hold the follower at
+	# the hall-side vertex until the other guest is walking down the core.
+	# Ordinary peer courtesy still handles all other traffic and directions.
+	var hall := int(identities.f04_landing_hall_opening_a)
+	var crossing := int(identities.f04_landing_hall_opening_b)
+	var turn := int(identities.f04_core_lane)
+	if current_id == hall and path[0] == crossing:
+		if peer.current_id == crossing and peer.path[0] == turn:
+			return false
+		if peer.current_id == hall and peer.path[0] == crossing:
+			var doorway := graph.get_point_position(crossing)
+			return actor.global_position.distance_squared_to(doorway) <= peer.actor.global_position.distance_squared_to(doorway)
 	return true
 
 ## Called only after route/admission/door owners authorize an ordinary step.

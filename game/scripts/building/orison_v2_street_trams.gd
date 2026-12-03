@@ -22,6 +22,9 @@ var kind_index := -1
 ## Per track (0 westbound, 1 eastbound): street-frame points along the car's path, and the yaw at each.
 var paths: Array = [[], []]
 var yaws: Array = [[], []]
+# Distance along each journey in travel order, in the same metres as each axle offset.
+var stations: Array[PackedFloat64Array] = [PackedFloat64Array(), PackedFloat64Array()]
+var lateral_axes: Array[PackedVector3Array] = [PackedVector3Array(), PackedVector3Array()]
 var arc_count := 0
 var built := false
 var _due: Array[float] = [0.0, 0.0]
@@ -158,8 +161,10 @@ func _sample_track(track: int) -> void:
 	var take := func() -> void:
 		var pose := traffic._world_pose(v)
 		var x := float(pose[0])
-		points.append(Vector3(x, float(traffic.data.site.road_y) + StreetSurface.surface_height(x), float(pose[1])))
+		points.append(Vector3(x, traffic.road_height(x,float(pose[1])), float(pose[1])))
 		headings.append(float(pose[2]))
+		stations[track].append(_station(v))
+		lateral_axes[track].append(traffic.road_basis(x, float(pose[1]), float(pose[2])).z)
 	# In from the cross street, round the corner, along the avenue to the stop line, round, and away.
 	var run := reach
 	while run > 0.0:
@@ -197,6 +202,41 @@ func _sample_track(track: int) -> void:
 	yaws[track] = headings
 
 
+static func _station(car: Dictionary) -> float:
+	match str(car.phase):
+		"enter":
+			return float(car.pe) - float(car.radius) * (PI * 0.5 - float(car.arc)) - float(car.run)
+		"exit":
+			return float(car.ps) + float(car.radius) * float(car.arc) + float(car.run)
+	return float(car.p)
+
+
+## Both ends of one rigid axle ride the same strips used by _lay_rails. A long
+## car spans several bearing facets at the western join, and its trucks turn
+## before the body reaches a corner. No physics query or wheel-height smoothing.
+func axle_frame(car: Dictionary, offset: float) -> Transform3D:
+	var track := 0 if bool(car.lane_west) else 1
+	var knots := stations[track]
+	var at := _station(car) + offset
+	var i := clampi(knots.bsearch(at) - 1, 0, knots.size() - 2)
+	var t := (at - knots[i]) / (knots[i + 1] - knots[i])
+	# Extrapolate the end tangent when the end axle passes the last wire support.
+	var a: Vector3 = paths[track][i]
+	var b: Vector3 = paths[track][i + 1]
+	var centre := a.lerp(b, t)
+	var across := lateral_axes[track][i].lerp(lateral_axes[track][i + 1], t)
+	var half_gauge := 0.5 * float(data.line.gauge_m)
+	var left := centre - across * half_gauge
+	var right := centre + across * half_gauge
+	var lift := float(data.line.rail_top_above_road_m)
+	left.y = traffic.road_height(left.x, left.z) + lift
+	right.y = traffic.road_height(right.x, right.z) + lift
+	var axis := (right - left).normalized()
+	var yaw := lerp_angle(float(yaws[track][i]), float(yaws[track][i + 1]), t)
+	var forward := traffic.road_basis(centre.x, centre.z, yaw).x.slide(axis).normalized()
+	return Transform3D(Basis(forward, axis.cross(forward), axis), (left + right) * 0.5)
+
+
 static func _left(yaw: float) -> Vector3:
 	# A pose's yaw turns street +x; its left is the travel direction turned a quarter toward -z.
 	var forward := Basis(Vector3.UP, yaw).x
@@ -219,14 +259,19 @@ func _lay_rails() -> void:
 			for i in points.size() - 1:
 				var a: Vector3 = points[i]
 				var b: Vector3 = points[i + 1]
-				var la := _left(float(yaws[track][i])) * side * half_gauge
-				var lb := _left(float(yaws[track][i + 1])) * side * half_gauge
-				var wa := _left(float(yaws[track][i])) * head
-				var wb := _left(float(yaws[track][i + 1])) * head
-				var length := a.distance_to(b)
-				var top := Vector3.UP * lift
-				_quad(tool, a + la - wa + top, b + lb - wb + top, b + lb + wb + top, a + la + wa + top,
-						Vector2(along, 0.0), Vector2(along + length, float(line.rail_head_m)))
+				var left_a := -lateral_axes[track][i]
+				var left_b := -lateral_axes[track][i + 1]
+				var inner: float = side * half_gauge - head
+				var outer: float = side * half_gauge + head
+				var corners: Array[Vector3] = [_rail_vertex(a, left_a, inner, lift),
+						_rail_vertex(b, left_b, inner, lift), _rail_vertex(b, left_b, outer, lift),
+						_rail_vertex(a, left_a, outer, lift)]
+				# Inner and outer rails have different arc lengths on a bend.
+				var length: float = ((corners[0] + corners[3]) * 0.5).distance_to((corners[1] + corners[2]) * 0.5)
+				var poly: PackedVector2Array=PackedVector2Array()
+				for point: Vector3 in corners: poly.append(Vector2(point.x,point.z))
+				traffic.write_road_surface(tool,poly,lift,Vector2(corners[0].x,corners[0].z),
+						Vector2(b.x-a.x,b.z-a.z).normalized(),along)
 				along += length
 	tool.generate_tangents()
 	var rails := MeshInstance3D.new()
@@ -237,14 +282,12 @@ func _lay_rails() -> void:
 	add_child(rails)
 
 
-static func _quad(tool: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3, uv0: Vector2, uv1: Vector2) -> void:
-	# a-b runs along; d-a across. A flat strip facing up; drawn two-sided, so the winding never hides it.
-	var uvs := [Vector2(uv0.x, uv0.y), Vector2(uv1.x, uv0.y), Vector2(uv1.x, uv1.y), Vector2(uv0.x, uv1.y)]
-	var corners := [a, b, c, d]
-	for index: int in [0, 2, 1, 0, 3, 2]:
-		tool.set_normal(Vector3.UP)
-		tool.set_uv(uvs[index])
-		tool.add_vertex(corners[index])
+func _rail_vertex(center: Vector3, left: Vector3, lateral_m: float, lift: float) -> Vector3:
+	# Match the vehicle's graded frame, then bed EACH edge onto the road at
+	# its own x. Reusing the centre height buries/floats rails on cross streets.
+	var point: Vector3 = center + left * lateral_m
+	point.y = traffic.road_height(point.x,point.z) + lift
+	return point
 
 
 ## A thin round wire through points, as a mapped tube (metres along, metres around).
@@ -510,8 +553,7 @@ func flash(v: Dictionary) -> bool:
 	var arcs: Dictionary = data.arcs
 	var pose := traffic._world_pose(v)
 	var x := float(pose[0])
-	var frame := Transform3D(StreetSurface.road_basis(x, float(pose[2])),
-			Vector3(x, float(traffic.data.site.road_y) + StreetSurface.surface_height(x), float(pose[1])))
+	var frame := traffic.road_frame(x,float(pose[1]),float(pose[2]))
 	var tip: Array = data.line.pole_tip
 	var at := frame * Vector3(float(tip[0]), float(tip[1]), float(tip[2]))
 	var seconds: Array = arcs.seconds

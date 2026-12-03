@@ -18,7 +18,7 @@ var drawn := 0
 var reused := 0
 var _seen_updates := -1
 var _drew_last_frame := false
-const HOSE_ARM_LAYER: int = preload("res://scripts/player/first_person_hose_arm.gd").LAYER
+const HOSE_ARM_LAYERS: int = preload("res://scripts/player/first_person_hose_arm.gd").DRAW_LAYERS
 func setup(owner_field: RefCounted, owner_lamp: SpotLight3D, use_scene_occlusion := false, depth_light_exclusions := 0) -> void:
 	field = owner_field
 	lamp = owner_lamp
@@ -85,7 +85,7 @@ func _aim() -> void:
 	# even though the player/world camera deliberately cannot see that layer.
 	# The first-person hose arm is drawn for the eye only; its depth is squeezed
 	# to the near plane, so in this view it would black out the whole field.
-	camera.cull_mask = lamp.shadow_caster_mask & ~excluded_light_layers & ~((1 << 14) | (1 << 1) | HOSE_ARM_LAYER)
+	camera.cull_mask = lamp.shadow_caster_mask & ~excluded_light_layers & ~((1 << 14) | (1 << 1) | HOSE_ARM_LAYERS)
 func _exit_tree() -> void:
 	if effect != null: effect.dispose()
 	field = null

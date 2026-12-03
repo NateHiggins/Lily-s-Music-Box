@@ -19,6 +19,35 @@ func _ready() -> void:
 	add_child(shape)
 
 
+## The hand's ray meets this reservation before anything standing on the desk
+## inside it (the manual-save dater, 2026-12-01). An operable part there stays
+## reachable: the same ray, taken on past this area, decides. With nothing
+## operable behind it, the zone answers as it always has (no hand target).
+func manipulation_target(hit: Dictionary) -> Dictionary:
+	var camera := get_viewport().get_camera_3d()
+	if camera == null or not hit.has("position") or not is_inside_tree():
+		return {"legacy": true}
+	var origin := camera.global_position
+	var to_hit: Vector3 = hit.position - origin
+	if to_hit.length() < 0.001:
+		return {"legacy": true}
+	var exclude: Array[RID] = [get_rid()]
+	var player := get_tree().get_first_node_in_group("player_controller") as CollisionObject3D
+	if player != null:
+		exclude.append(player.get_rid())
+	var query := PhysicsRayQueryParameters3D.create(origin, origin + to_hit.normalized() * 2.1)
+	query.collide_with_areas = true
+	query.exclude = exclude
+	var behind := get_world_3d().direct_space_state.intersect_ray(query)
+	var node: Node = behind.get("collider")
+	while node != null:
+		if node != self and node.has_method("manipulation_target"):
+			var result: Dictionary = node.call("manipulation_target", behind)
+			return result if not result.is_empty() and not result.get("legacy", false) else {"legacy": true}
+		node = node.get_parent()
+	return {"legacy": true}
+
+
 func interact_prompt() -> String:
 	if seated_player:
 		return "[E]  Stand up from the support desk"

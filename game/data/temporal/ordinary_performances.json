@@ -10,8 +10,8 @@
       "places": ["lobby", "mail_bank"],
       "lines": [
         {"speaker": "evelyn_marsh", "text": "I'm correcting a spelling. You needn't survey the property."},
-        {"speaker": "peter_wren", "text": "If it crosses that margin, where do I file the excess?"},
-        {"speaker": "evelyn_marsh", "text": "On the back."},
+        {"beat": "offer_rule", "speaker": "peter_wren", "text": "If it crosses that margin, where do I file the excess?"},
+        {"beat": "turn_sheet", "speaker": "evelyn_marsh", "text": "On the back."},
         {"speaker": "peter_wren", "text": "Then I'll need the back of it too.", "choice": "Is it finished?"},
         {"speaker": "evelyn_marsh", "text": "The word is."}
       ]
@@ -26,10 +26,10 @@
       "places": ["corridor_pause"],
       "lines": [
         {"speaker": "teresa_vale", "text": "Other shoulder."},
-        {"speaker": "cam_ortiz", "text": "The left one's just come off its shift."},
-        {"speaker": "teresa_vale", "text": "How about you give both a minute?"},
+        {"beat": "unload_shoulder", "speaker": "cam_ortiz", "text": "The left one's just come off its shift."},
+        {"beat": "rest_shoulder", "speaker": "teresa_vale", "text": "How about you give both a minute?"},
         {"speaker": "cam_ortiz", "text": "When do you come off duty?"},
-        {"speaker": "teresa_vale", "text": "You first."}
+        {"beat": "check_flask", "speaker": "teresa_vale", "text": "You first."}
       ]
     },
     {
@@ -43,7 +43,10 @@
       "lines": [
         {"speaker": "lena_ortiz", "text": "Hold still. It's temporary."},
         {"speaker": "omar_bell", "text": "How temporary?", "listener_mark": "RightHand"},
-        {"speaker": "lena_ortiz", "text": "Till it earns one of those tags."},
+        {"speaker": "lena_ortiz", "text": "Till it earns one of those tags.",
+          "aside": {"label": "Can I help?", "lines": [
+            {"speaker": "lena_ortiz", "text": "He has it."}
+          ]}},
         {"speaker": "omar_bell", "text": "Mine usually outlive the tags."}
       ]
     },
@@ -55,11 +58,11 @@
       "excluded_anchors": ["drama"],
       "places": ["visit:5B:listening", "unit", "unit:main", "unit:workshop", "unit:radio_listening"],
       "lines": [
-        {"speaker": "juno_kells", "text": "Don't turn it up."},
-        {"speaker": "cal_dwyer", "text": "I haven't."},
-        {"speaker": "juno_kells", "text": "You were reaching."},
-        {"speaker": "cal_dwyer", "text": "I was considering."},
-        {"speaker": "juno_kells", "text": "There."},
+        {"speaker": "juno_kells", "text": "Don't turn it up.", "beat": "begin_reach"},
+        {"speaker": "cal_dwyer", "text": "I haven't.", "beat": "continue_reach"},
+        {"speaker": "juno_kells", "text": "You were reaching.", "beat": "caught_reaching"},
+        {"speaker": "cal_dwyer", "text": "I was considering.", "beat": "hold_reach"},
+        {"speaker": "juno_kells", "text": "There.", "beat": "hear_chair"},
         {"speaker": "cal_dwyer", "text": "That was the chair.",
           "aside": {"label": "Then we'll all keep still.", "lines": [
             {"speaker": "juno_kells", "text": "Yes. Him first."},
@@ -93,6 +96,21 @@
       ]
     },
     {
+      "id": "OY06",
+      "open_stance": true,
+      "actors": ["iris_bell", "rhea_sato"],
+      "topic": "A place to stand.",
+      "excluded_anchors": [],
+      "places": ["unit:studio", "visit:5C:studio_call"],
+      "lines": [
+        {"speaker": "iris_bell", "text": "Stay there a moment."},
+        {"speaker": "iris_bell", "text": "You don't have to do that."},
+        {"speaker": "rhea_sato", "text": "Which part?", "listener_mark": "RightHand"},
+        {"speaker": "iris_bell", "text": "I was looking at the blue on your sleeve."},
+        {"speaker": "rhea_sato", "text": "It has had no training."}
+      ]
+    },
+    {
       "id": "OY07",
       "actors": ["noel_price", "jonah_price"],
       "topic": "A clear corner.",
@@ -114,8 +132,27 @@
       "excluded_anchors": ["tea", "box"],
       "places": ["unit", "unit:main", "unit:front_room"],
       "lines": [
-        {"speaker": "mae_kessler", "text": "The clear space is for your coat.", "choice": "I can keep it on."},
+        {"speaker": "mae_kessler", "text": "The clear space is for your coat.",
+          "aside": {"label": "I can keep it on.", "lines": [
+            {"speaker": "mae_kessler", "text": "Then the clear space may remain clear."}
+          ]}},
         {"speaker": "mae_kessler", "text": "Very well. I wasn't going to price it."}
+      ]
+    },
+    {
+      "id": "OY08",
+      "actors": ["transient_guests", "nadia_quell"],
+      "topic": "Hear them out.",
+      "places": ["lobby"],
+      "hours": [510, 570],
+      "excluded_anchors": [],
+      "lines": [
+        {"speaker": "transient_guests", "voice_profile": "transient_guest_a", "text": "We're just waiting here."},
+        {"speaker": "nadia_quell", "text": "There."},
+        {"speaker": "transient_guests", "voice_profile": "transient_guest_b", "text": "Is there better?"},
+        {"speaker": "nadia_quell", "text": "There isn't the door."},
+        {"speaker": "transient_guests", "voice_profile": "transient_guest_a", "text": "We were just going."},
+        {"speaker": "nadia_quell", "text": "There's room."}
       ]
     }
   ]

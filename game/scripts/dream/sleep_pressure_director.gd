@@ -333,6 +333,9 @@ func _set_blocked(reason: String) -> void:
 		return
 	_blocked_reason = reason
 	if not reason.is_empty():
+		# A stopped warning can keep its saved pressure without holding the glove out.
+		if is_instance_valid(player) and player.has_method("set_sleep_onset_progress"):
+			player.call("set_sleep_onset_progress", pressure())
 		onset_blocked.emit(reason)
 
 
@@ -392,7 +395,7 @@ func _set_presentation(value: float, form: String) -> void:
 		_low_pass.cutoff_hz = lerpf(20500.0, 3600.0, amount)
 	if player != null and is_instance_valid(player) \
 			and player.has_method("set_sleep_onset_progress"):
-		player.call("set_sleep_onset_progress", amount)
+		player.call("set_sleep_onset_progress", amount, form)
 	if _hum:
 		if amount > 0.0 and form == "gradual":
 			_hum_raised = true

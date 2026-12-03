@@ -2496,7 +2496,7 @@
       }
     }
   },
-  "retained_ground_sha256": "19e7898e495b276a327728aa4238504ac1bce5f3e0538281686a1754b757ecbb",
+  "retained_ground_sha256": "03dc9758d781e321c909fa0a24920a1f1d0476d4a9e66663ac91a3be13b7c78f",
   "asset_sha256": "da04f7f7a8d16d38f3a87d950a00ddd968c64c8a92509d136c66a659530f6ae6",
   "street_soil_cuts": [
     {
@@ -2563,8 +2563,8 @@
   "local_chart_fallbacks": 1,
   "source_bindings": {
     "art/data/city_ground_apron/source_plan.json": "b721df66256789692900a6d1605a8c9b0615d6e8f53d94ff750135a73bf9bdab",
-    "game/assets/props/orison_ground.glb": "19e7898e495b276a327728aa4238504ac1bce5f3e0538281686a1754b757ecbb",
-    "art/blender/orison_ground_construction.json": "fda60b55b4de2f6b772eb76b1020ab2c4eef00ada0838e97b39aef58903df8ba",
+    "game/assets/props/orison_ground.glb": "03dc9758d781e321c909fa0a24920a1f1d0476d4a9e66663ac91a3be13b7c78f",
+    "art/blender/orison_ground_construction.json": "2055d9c52f175ed219d919ec3ba91a98ab7363f9d247a8e3c2b4dce960b1d499",
     "game/data/orison_v2/ground_finish.json": "30e05ddcac2abb08ed0148b6e0db9f9eaa676d22fa34fce302d55254bfef8db9",
     "game/data/runtime_material_sets.json": "37faebc085f2de20c8856bbffc463e3ef5b014e7894fb5f12d4f03748c0e0e22",
     "art/blender/scripts/build_city_ground_apron.py": "a5f4ca27554f115eb98a181128334a0e45ce3f108d183a43df56348eaad364eb",
@@ -2581,7 +2581,7 @@
     "art/data/city_streets/source_plan.json": "5f5a6836d9012ed27f97b339aec3c4ab7a36e77a728c5e4526bd95e015821f50",
     "art/blender/scripts/city_street_geometry.py": "1f0d8515ae622a60f8c52503603c6fb439778ac19c7facc36c1bda6dd55abc5c",
     "game/data/orison_v2/exterior/street_frame.json": "8e1a4bfd28e3542f2f5d64025a9ec512a778b0ef1a89ec0cc88b14e773adda42",
-    "game/data/orison_v2_blockout.json": "f7d557faa3b44b4e82972673d766491c45f63d73a96c414643a716505e585aa1",
+    "game/data/orison_v2_blockout.json": "1dcb6d71d30efacdd1107c9febbea608cdf967ab5d5ba596f5599d24f825fa71",
     "game/assets/building/textures/T_ai_materials_asphalt_albedo.png": "d32305e1d6b2bb58c8153a866208ffe201d88ef50602af7529f20ab91ef639eb",
     "game/assets/building/textures/T_ai_materials_asphalt_rough.png": "3624c4dd99e6888b60c5104a009b8312ad2e3af48b672a9dd0a19d053d3bad0e",
     "game/assets/building/textures/T_ai_materials_asphalt_normal.png": "dc364709424678cb211e02f5b902144c5e5d0a2bb9a9e479beb0d5a7fcd8b02a",

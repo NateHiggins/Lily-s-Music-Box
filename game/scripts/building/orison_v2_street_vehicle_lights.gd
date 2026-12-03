@@ -112,7 +112,6 @@ func refresh() -> void:
 	var glows := 0
 	if lit > 0.01:
 		var eye := to_local(player.global_position) if is_instance_valid(player) and player.is_inside_tree() else Vector3.ZERO
-		var road_y := float(traffic.data.site.road_y)
 		var near: Array = []
 		for v: Dictionary in traffic._live:
 			var pose := traffic._world_pose(v)
@@ -128,8 +127,7 @@ func refresh() -> void:
 			var level := lit * clampf((REACH_M - distance) / FADE_M, 0.0, 1.0)
 			var kind: Dictionary = traffic._kinds[int(entry[1])]
 			var x := float(entry[2])
-			var frame := Transform3D(StreetSurface.road_basis(x, float(entry[4])),
-					Vector3(x, road_y + StreetSurface.surface_height(x), float(entry[3])))
+			var frame := traffic.road_frame(x,float(entry[3]),float(entry[4]))
 			var extent: Array = kind.extent
 			var own := character(int(entry[5]))
 			var horse: Variant = kind.get("horse")

@@ -13,6 +13,7 @@ static var _reader: RefCounted
 
 var body: Node
 var resident_id := ""
+var presenter_id := ""
 var _conversations: Object
 var _speaker_label := ""
 var _talking := false
@@ -47,7 +48,7 @@ func _on_started(id: String, _entry: String) -> void:
 		return
 	_talking = true
 	_trust_seen = _trust()
-	if is_instance_valid(body):
+	if is_instance_valid(body) and presenter_id.is_empty():
 		body.express("interest", 0.5)
 	_on_node_shown("")
 
@@ -72,6 +73,15 @@ func _on_node_shown(_node: String) -> void:
 		body.stop_speaking()
 		return
 	var words := str(line.get("text", "")).strip_edges()
+	var node: Dictionary = dialogue._tree.get("nodes", {}).get(dialogue.current_node_id, {})
+	var presenter := str(node.get("presenter", ""))
+	if not presenter.is_empty() or not presenter_id.is_empty():
+		var physical_id := resident_id if presenter_id.is_empty() else presenter_id
+		if presenter == physical_id and not words.is_empty():
+			body.speak_untimed(clampf(float(words.length()) / 18.0, 1.0, 12.0))
+		else:
+			body.stop_speaking()
+		return
 	var voice := str(line.get("speaker", "")).strip_edges().to_upper()
 	if words.replace(".", "").strip_edges().is_empty() or _speaker_label.is_empty() or not voice.begins_with(_speaker_label):
 		body.stop_speaking()

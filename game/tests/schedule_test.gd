@@ -29,9 +29,72 @@ func _ready() -> void:
 	fails += _flavour_days(director)
 	fails += _adela_lives_until(director)
 	fails += _radio_appointment(director)
+	fails += _guest_hours(director)
+	fails += _guest_agenda_boundary(director)
+	fails += _guest_night_cast()
 	print("[SCHED] RESULT: %s (%d failures)"
 			% ["PASS" if fails == 0 else "FAIL", fails])
 	get_tree().quit(fails)
+
+
+func _guest_night_cast() -> int:
+	var evening := CampaignClock.calendar_minute_of(1929, 6, 7, 1275.0)
+	var first := CastBodies.night_guest_presenter("guest_a", evening)
+	var after_midnight := CastBodies.night_guest_presenter("guest_a", evening + 170.0)
+	var morning_partner := CastBodies.night_guest_presenter("guest_b", evening + 345.0)
+	var next_evening := CastBodies.night_guest_presenter("guest_a", evening + 1440.0)
+	if first.is_empty() or first != after_midnight or morning_partner == first \
+			or morning_partner != next_evening or CastBodies.night_guest_presenter("", evening) != "":
+		print("[SCHED] FAIL: nightly presenters must alternate across evenings, not at midnight")
+		return 1
+	return 0
+
+
+func _guest_hours(director: ScheduleDirector) -> int:
+	var fails := 0
+	for sample: Array in [
+		["fri", 158, 179, "unit", "guest_b", false],
+		["fri", 158, 180, "bodega", "guest_b", false],
+		["fri", 158, 1274, "unit", "", false],
+		["fri", 158, 1275, "corridor", "guest_a", true],
+		["fri", 158, 1379, "corridor", "guest_a", true],
+		["fri", 158, 1380, "unit", "guest_a", false],
+		["sat", 159, 510, "lobby", "", false],
+		["sat", 159, 1320, "harukiya_bar", "", false],
+	]:
+		var block := director.resolve("transient_guests", sample[0], sample[2], sample[1], false)
+		if block.get("place") != sample[3] or block.get("role", "") != sample[4] \
+				or ScheduleDirector.has_appointment(block) != sample[5]:
+			print("[SCHED] FAIL: transient household window ", sample, " resolved ", block)
+			fails += 1
+	return fails
+
+
+func _guest_agenda_boundary(director: ScheduleDirector) -> int:
+	var agenda := ResidentAgenda.new()
+	add_child(agenda)
+	var player := {"place": ""}
+	if not agenda.setup(director, Callable(), func() -> String: return player.place,
+			Callable(), func(_slug: String) -> int: return -1):
+		print("[SCHED] FAIL: unable to start the corridor appointment agenda")
+		return 1
+	var slug := "transient_guests"
+	agenda.advance("fri", 158, false, 1274)
+	var before := agenda.decide(slug, "fri", 1274, 158, false)
+	var start := agenda.decide(slug, "fri", 1275, 158, false)
+	player.place = "corridor:F04"
+	var wary := agenda.decide(slug, "fri", 1275, 158, false)
+	player.place = ""
+	var before_again := agenda.decide(slug, "fri", 1274, 158, false)
+	agenda.advance("fri", 158, false, 1280)
+	var next_step := agenda.decide(slug, "fri", 1280, 158, false)
+	if before.get("place") != "unit" or start.get("place") != "corridor" \
+			or start.get("start_min") != 1275 or next_step.get("start_min") != 1275 \
+			or next_step.get("place") != "corridor" \
+			or wary.get("place") != "unit" or before_again != before:
+		print("[SCHED] FAIL: corridor appointment timing, continuity, avoidance or query custody")
+		return 1
+	return 0
 
 
 ## The 4 Nov 2026 flavour special days (design/ORISON_MYSTERY_CONTINUITY_PASS_2026-11-04.md).

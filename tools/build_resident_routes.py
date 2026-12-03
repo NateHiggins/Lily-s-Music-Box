@@ -92,9 +92,25 @@ def _price_doorway(route, host):
     for name, x, y, z in reversed(chain):
         guest.append([name if name == "f04_stair_clear" else "price_4c_" + name, x, y, z])
     # Keep the observer outside, away from the through lane and the inward leaf.
-    guest.append(["price_4c_visitor", -0.64, chain[0][2], 2.55])
+    height = chain[0][2]
+    guest.extend([
+        ["price_4c_visitor", -0.64, height, 2.55],
+        ["price_coffee_guest_approach", -0.03, height, 2.55],
+        ["price_coffee_guest", -0.03, height, 3.25],
+    ])
     route["paths"].append(guest)
     route["places"]["visit:4C_doorway"] = guest[-1][0]
+
+
+def _price_host_landing(door_out):
+    """Keep Noel's approach outside the door sweep after his own crossing."""
+    height = door_out[2]
+    return [
+        door_out,
+        ["price_coffee_door_clear", door_out[1], height, 2.38],
+        ["price_coffee_host_approach", 0.76, height, 2.38],
+        ["price_coffee_host", 0.76, height, 2.82],
+    ]
 
 
 def _shared(mina):
@@ -236,7 +252,9 @@ def _route(resident, unit, layout, levels, spaces, links, shared_paths, shared_p
     places.update({"corridor": "entry_out", "lobby": "lobby", "mail_bank": "mail", "laundry": "laundry",
                    "bodega": "bodega", "out": "street"})
     if resident == "noel_price":
-        places["unit:doorway"] = "vestibule"
+        landing = _price_host_landing(door_out)
+        paths.append(landing)
+        places["unit:doorway"] = landing[-1][0]
     away = "stair_bottom" if level == "F01" else ("stair_top" if level == "F02" else "%s_stair_top" % level.lower())
     return {"schema_version": 1, "resident": resident, "name": NAMES.get(resident, resident.replace("_", " ").title()),
             "unit": unit, "frame": "orison_v2_blockout", "doors": sorted(set(doors)), "away": away,

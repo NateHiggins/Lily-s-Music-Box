@@ -1,6 +1,19 @@
 {
   "schema_version": 1,
   "cues": {
+    "story.listening_chair": {
+      "stream_key": "creak",
+      "purpose": "interaction",
+      "bus": "Interaction",
+      "priority": 46,
+      "volume_db": -18.0,
+      "unit_size": 1.3,
+      "max_distance": 6.0,
+      "cooldown": 0.6,
+      "max_instances": 1,
+      "caption": "wooden chair creaks",
+      "graph_transmitted": false
+    },
     "nav.vantry_fault": {
       "stream_key": "vantry_chirp",
       "purpose": "navigation",

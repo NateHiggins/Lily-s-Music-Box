@@ -16,6 +16,7 @@ extends Node
 const NATIVE_LAYER := 1 << 25
 const DEVICE_NATIVE_LAYER := 1 << 26
 const DEVICE_WORLD_LAYER := 1 << 1
+const HoseArm := preload("res://scripts/player/first_person_hose_arm.gd")
 const COMPUTE := "res://shaders/cel_style.compute"
 const COMIC_COMPUTE := "res://shaders/comic_world.compute"
 const LOOKS := ["stock", "cel", "comic", "neon"]
@@ -303,6 +304,8 @@ func _process(_delta: float) -> void:
 	# The framed companion is composited separately above the world. Only
 	# include the native rig in this depth pass when this camera can see it.
 	var visible_layers := NATIVE_LAYER | (DEVICE_NATIVE_LAYER if camera.cull_mask & DEVICE_WORLD_LAYER else 0)
+	if camera.cull_mask & HoseArm.LAYER and camera.has_node("FirstPersonHoseArm"):
+		visible_layers |= HoseArm.INK_LAYER
 	if _mask_camera.cull_mask != visible_layers:
 		_mask_camera.cull_mask = visible_layers
 	if _mask_camera.keep_aspect != camera.keep_aspect:

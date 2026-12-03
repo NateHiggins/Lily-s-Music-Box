@@ -16,6 +16,13 @@ func bind(node: Node3D, is_fixed: bool) -> void:
 	position = node.position
 
 
+## A presentation reader may use the resting object's location without
+## taking custody of its transform or exposing the resident's copy.
+func is_at_rest_for_presentation(node: Node3D) -> bool:
+	return target == node and is_instance_valid(target) and not _carrying \
+		and _settled_idle() and target.transform.is_equal_approx(_rest)
+
+
 func _build_visual() -> void:
 	if target == null:
 		push_error("V2 case prop binding has no object: " + prop_id)
