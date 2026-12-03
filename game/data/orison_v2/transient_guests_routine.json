@@ -457,6 +457,20 @@
     ],
     [
       [
+        "lobby",
+        0,
+        0,
+        -8.5
+      ],
+      [
+        "checkout_stance",
+        -1.6,
+        0,
+        -8.4
+      ]
+    ],
+    [
+      [
         "stair_bottom",
         1.925,
         0,
@@ -536,7 +550,7 @@
     "unit:bedroom": "bed",
     "unit:bathroom": "bath",
     "corridor": "entry_out",
-    "lobby": "lobby",
+    "lobby": "checkout_stance",
     "mail_bank": "mail",
     "laundry": "laundry",
     "bodega": "bodega",
