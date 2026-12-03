@@ -158,6 +158,7 @@ func setup(runtime: Node3D, temporal: Node, talk: ResidentConversations) -> bool
 		ordinary.readiness[StudioActing.ENCOUNTER] = _studio_acting.can_start.bind(_arrived)
 		ordinary.readiness[Checkout.ENCOUNTER] = func(): return not Checkout.ready_routes(world).is_empty()
 	add_to_group("loop_performances")
+	loop.bind_study_shift_start(plate_study_start)
 	loop.changed.connect(_sync_visit)
 	if conversations != null:
 		conversations.conversation_started.connect(_on_speaker_started)
@@ -260,6 +261,15 @@ func phase_at(anchor: String, resident: String, minute: float) -> Dictionary:
 	phase["phase_id"] = "%s:%s:%d" % [anchor, resident, i]
 	phase["start"] = ends[i - 1] if i > 0 else 0.0
 	return phase
+
+
+func plate_study_start() -> float:
+	var start := 0.0
+	for phase: Dictionary in data.anchors.get("plate", {}).get("actors", {}).get("sacha_reed", []):
+		if phase.place == "unit:study" and phase.activity == "work":
+			return start
+		start = float(phase.until)
+	return -1.0
 
 
 ## Empty means inherit the current agenda, including sleep and hard work blocks.
