@@ -39,6 +39,9 @@ func setup(runtime: Node3D, talk: ResidentConversations, arrival: Callable) -> b
 					or line.get("text") is not String or str(line.text).is_empty() \
 					or (line.has("choice") and (line.choice is not String or str(line.choice).is_empty())):
 				errors.append("invalid line: " + str(item.id))
+			elif line.has("voice_profile") and (item.id != "OY08" or line.speaker != "transient_guests" \
+					or not CastBodies.GUEST_VOICE_PRESENTER.has(line.voice_profile)):
+				errors.append("invalid guest voice: " + str(item.id))
 			elif line.has("listener_mark"):
 				var mark: Variant = line.get("listener_mark")
 				if mark not in ["LeftHand", "RightHand"]:

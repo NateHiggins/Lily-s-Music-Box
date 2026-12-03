@@ -1104,6 +1104,14 @@ func _compose_authorities() -> void:
 		else:
 			push_warning("ORISON V2 RUNTIME: %s's route refused; simulated only" % resident)
 			route.queue_free()
+	var checkout_lead: Node3D = resident_routes.get("transient_guests")
+	if is_instance_valid(checkout_lead):
+		var checkout_partner := ResidentRoute.new()
+		checkout_partner.name = "CheckoutPartner"
+		add_child(checkout_partner)
+		if not checkout_partner.setup_checkout_partner(self, checkout_lead):
+			push_warning("ORISON V2 RUNTIME: checkout partner route refused")
+			checkout_partner.queue_free()
 	if not preload("res://scripts/building/orison_v2_case_one_placement.gd").new().mount_captions(adapter,mina_routine.actor):
 		startup_failed = true
 		push_error("ORISON V2 RUNTIME: case caption subjects missing")

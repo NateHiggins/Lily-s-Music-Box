@@ -6630,3 +6630,19 @@ ownership and player controls were restored on both paths. The rehearsal uses
 no durable dialogue grants. Lily’s grip and the performance remain open to
 artistic review.
 [Installed receipt](D:/ov_reports/ordinary_branch_intake_20261202/oy11/counter_pointer03/rehearsal.json)
+
+### OY08 lobby checkout
+
+PR #747 uses Saturday's existing attendance and separate guest bodies under one
+household. Both can leave through the fitted entrance. An optional encounter
+uses the six authored turns, distinct speaking faces, Nadia's point and two
+luggage moves. The native replay checks the player click, the cue gates, case
+priority and releases after both completion and interruption. The composed
+first-slice and rendered surface packets cover the shipped input scope.
+
+The approved voice references supplied six aligned pilot takes. These takes
+remain outside the release manifest pending individual review. Technical
+qualification and Lily's play and artistic review are separate.
+
+[Installed replay](D:/ov_reports/ordinary_branch_intake_20261202/oy08/exchange07/exchange.json)
+[Voiced audition](D:/ov_reports/ordinary_branch_intake_20261202/oy08/checkout_takes01/checkout_audition.wav)

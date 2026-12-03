@@ -31,6 +31,10 @@ static func old_model(id: String) -> String:
 ## The rebuilt person a resident wears. The transient guests are one resident on the route but two people in
 ## the cast (_a and _b); the resident wears the first, as the old single body did.
 const CAST_PERSON := {"transient_guests": "transient_guests_a"}
+const GUEST_VOICE_PRESENTER := {
+	"transient_guest_a": "transient_guests",
+	"transient_guest_b": "transient_guests_b",
+}
 
 
 static func cast_person(id: String) -> String:

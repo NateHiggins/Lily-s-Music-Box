@@ -18,6 +18,8 @@ var _pace_turn_velocity := 0.0
 ## ResidentRoutines owns building navigation once the actor is registered.
 ## The local Mina-era pacing behavior remains available for isolated tests.
 var externally_driven := false
+## An additional presentation of a household can walk without publishing a second interaction.
+var owns_resident_interaction := true
 var preferred_idle := ""
 var preferred_walk := ""
 var face_interacting_player := false
@@ -35,7 +37,7 @@ const Momentum := preload("res://scripts/characters/momentum.gd")
 const GAIT_PILOT := ["malcolm_reed",
 		"evelyn_marsh", "teresa_vale", "peter_wren", "noel_price",
 		"lena_ortiz", "juno_kells", "rhea_sato", "cal_dwyer", "jonah_price", "transient_guests",
-		"cam_ortiz", "iris_bell", "mae_kessler", "nadia_quell", "omar_bell", "sacha_reed"]
+		"cam_ortiz", "iris_bell", "mae_kessler", "nadia_quell", "omar_bell", "sacha_reed", "transient_guests_b"]
 var walk_gait: ClipGait
 ## The male cast base's long shin (measured and held by NpcPilotGenericGaitTest; no longer a stair rate). A route
 ## slope this steep or steeper is a stair; the house's run 0.16 m in 0.285 m.
@@ -56,7 +58,7 @@ var _route_slope := 0.0
 const FEET_PILOT := ["mina_vale", "malcolm_reed",
 		"evelyn_marsh", "teresa_vale", "peter_wren", "noel_price",
 		"lena_ortiz", "juno_kells", "rhea_sato", "cal_dwyer", "jonah_price", "transient_guests",
-		"cam_ortiz", "iris_bell", "mae_kessler", "nadia_quell", "omar_bell", "sacha_reed"]
+		"cam_ortiz", "iris_bell", "mae_kessler", "nadia_quell", "omar_bell", "sacha_reed", "transient_guests_b"]
 const WalkingFeet := preload("res://scripts/characters/walking_feet.gd")
 var walking_feet: Node
 var _ground_speed := 0.0
@@ -79,12 +81,15 @@ func setup(character_name: String, character_id: String,
 
 func _ready() -> void:
 	name = "NPC_" + display_name.to_snake_case()
-	add_to_group("resident_placeholders")
-	add_to_group("animated_residents")
+	if owns_resident_interaction:
+		add_to_group("resident_placeholders")
+		add_to_group("animated_residents")
 	_home = position
 	# A resident on the cast list wears the rebuilt body (CastBodies). If it is refused, the old body stands in
 	# its place: a refusal is logged, never an empty place.
 	if CastBodies.is_cast_path(model_path) and not _build_cast_body():
+		if not owns_resident_interaction:
+			return
 		push_warning("Resident %s: rebuilt body refused, old body used" % resident_id)
 		model_path = CastBodies.old_model(resident_id)
 	if cast_body == null:
@@ -123,9 +128,12 @@ func _ready() -> void:
 	# The rebuilt body brings its own attention owner; a second one would fight it.
 	if cast_body == null:
 		attention = preload("res://scripts/characters/resident_attention.gd").install(self, _model, resident_id)
-	_build_interaction()
-	_build_nameplate()
-	RealityCases.case_changed.connect(_on_case_changed)
+	if owns_resident_interaction:
+		_build_interaction()
+		_build_nameplate()
+		RealityCases.case_changed.connect(_on_case_changed)
+	else:
+		add_to_group("animated_residents")
 	_play_named("idle")
 	_refresh_nameplate()
 
@@ -156,11 +164,12 @@ func _build_cast_body() -> bool:
 	_model = body.model
 	_animation_player = player
 	attention = body.attention
-	var speech: Node = preload("res://scripts/characters/cast_resident_speech.gd").new()
-	speech.name = "CastSpeech"
-	speech.body = body
-	speech.resident_id = resident_id
-	add_child(speech)
+	if owns_resident_interaction:
+		var speech: Node = preload("res://scripts/characters/cast_resident_speech.gd").new()
+		speech.name = "CastSpeech"
+		speech.body = body
+		speech.resident_id = resident_id
+		add_child(speech)
 	return true
 
 
