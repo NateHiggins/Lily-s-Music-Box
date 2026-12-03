@@ -13,6 +13,7 @@ const StudioActing := preload("res://scripts/characters/iris_studio_acting.gd")
 const PriceCoffee := preload("res://scripts/characters/price_coffee_scene.gd")
 const PriceShelf := preload("res://scripts/building/orison_v2_price_landing_shelf.gd")
 const Checkout := preload("res://scripts/characters/lobby_checkout_scene.gd")
+const LaundryActing := preload("res://scripts/characters/laundry_cuff_acting.gd")
 const VISIT_PAIRS := {"tea": ["mae_kessler", "nadia_quell"], "box": ["mae_kessler", "nadia_quell"],
 		"drama": ["cal_dwyer", "juno_kells"]}
 # Machine-local floor mark, measured against the actual table/neighbor stock.
@@ -72,6 +73,7 @@ var checkout_refusal := ""
 var _courier_cues: Dictionary = {}
 var _studio_call: StudioCall
 var _studio_acting: StudioActing
+var _laundry_acting: LaundryActing
 var _talk_phase := ""
 var _baseline_body_id := 0
 var _guest_waits: Dictionary = {}
@@ -365,6 +367,7 @@ func _sync_visit() -> void:
 	_clear_margin()
 	_clear_courier_pause()
 	_clear_checkout()
+	_clear_laundry_acting()
 	if _studio_acting != null:
 		_studio_acting.release()
 	_release_listener()
@@ -513,6 +516,8 @@ func _begin_line(resident: String, line: Dictionary, player: Node, rehearsal: No
 		_begin_margin(line.sequence)
 	elif _talk_phase == "ordinary:OY02":
 		_begin_courier_pause(line.sequence)
+	elif _talk_phase == LaundryActing.PHASE:
+		_begin_laundry_acting()
 	elif _talk_phase == "ordinary:OY04":
 		_begin_radio_listening(lines)
 	elif _talk_phase == "ordinary:OY10":
@@ -594,6 +599,7 @@ func _on_speaker_ended(_resident: String) -> void:
 	if not conversations.performance_active():
 		_clear_checkout()
 		_clear_radio_listening()
+		_clear_laundry_acting()
 		if _talk_phase == StudioActing.PHASE and _studio_acting != null:
 			_studio_acting.release()
 		_talk_phase = ""
@@ -680,6 +686,11 @@ func _update_listener() -> void:
 		var leaf := _roof_leaf_focus(conversations.dialogue.current_node_id, owner)
 		if leaf.is_finite():
 			_listener_point = leaf
+			_authored_listener_focus = true
+	if _talk_phase == LaundryActing.PHASE and is_instance_valid(_laundry_acting):
+		var wrist := _laundry_acting.focus_point(conversations.dialogue.current_node_id)
+		if wrist.is_finite():
+			_listener_point = wrist
 			_authored_listener_focus = true
 	owner.ensemble_target = _listener_point
 
@@ -901,10 +912,56 @@ func _tick_checkout(delta: float) -> void:
 		conversations.cancel_performance()
 
 
+func _laundry_body(identity: String) -> AnimatedResident:
+	var route: Node = world.resident_routes.get(identity)
+	if not is_instance_valid(route) or route.get("destination") != "laundry" or not _arrived(identity):
+		return null
+	return route.actor as AnimatedResident
+
+
+func _begin_laundry_acting() -> void:
+	var omar := _laundry_body(LaundryActing.OMAR)
+	if omar == null or _laundry_body(LaundryActing.LENA) == null:
+		return
+	var cue := LaundryActing.new()
+	if cue.bind(omar):
+		_laundry_acting = cue
+
+
+func _tick_laundry_acting(delta: float) -> void:
+	if _laundry_acting == null:
+		return
+	if _talk_phase != LaundryActing.PHASE or not conversations.performance_active() \
+			or not _laundry_acting.owns_hand():
+		_clear_laundry_acting()
+		return
+	var lena := _laundry_body(LaundryActing.LENA)
+	if lena == null or _laundry_body(LaundryActing.OMAR) == null:
+		_clear_laundry_acting()
+		return
+	var node := conversations.dialogue.current_node_id
+	_laundry_acting.advance(delta, node, lena.global_position)
+	# The ordinary listener owns the lease. Refresh its wrist target between
+	# the existing eligibility polls so it follows the solved pose.
+	var wrist := _laundry_acting.focus_point(node)
+	if wrist.is_finite() and is_instance_valid(_listener_attention) \
+			and _listener_attention.ensemble_target == _listener_point:
+		_listener_point = wrist
+		_listener_attention.ensemble_target = wrist
+		_authored_listener_focus = true
+
+
+func _clear_laundry_acting() -> void:
+	if _laundry_acting != null:
+		_laundry_acting.release()
+		_laundry_acting = null
+
+
 func _process(delta: float) -> void:
 	if data.is_empty() or not is_instance_valid(world) or not is_instance_valid(loop):
 		return
 	_tick_checkout(delta)
+	_tick_laundry_acting(delta)
 	if appraisal_active() and conversations.owns_dialogue_input(world.player):
 		var route: Node = world.resident_routes.get("mae_kessler")
 		if is_instance_valid(route) and route.has_method("frame_appraisal"):
@@ -1112,6 +1169,7 @@ func _clear_activities() -> void:
 
 
 func _exit_tree() -> void:
+	_clear_laundry_acting()
 	_release_listener()
 	_clear_activities()
 	if _studio_acting != null:
