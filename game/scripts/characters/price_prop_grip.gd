@@ -7,6 +7,7 @@ const FINGERS := ["Thumb", "Index", "Middle", "Ring", "Pinky"]
 const CUP_FLEX := Vector3(96, 46, 23)
 const CUP_THUMB_FLEX := Vector3(35, 40, 25)
 const CUP_THUMB_OPPOSITION := Vector2(-20, -40)
+const CUP_MIDDLE_SPLAY := deg_to_rad(12.0)
 var arms: Array[Dictionary] = []
 
 
@@ -128,5 +129,8 @@ func _curl_fingers(body: Skeleton3D, write: Callable, arm: Dictionary, frame: Ba
 				var yaw := Basis(frame.y, deg_to_rad(CUP_THUMB_OPPOSITION.y) * amount)
 				pose.basis = swing * yaw * pose.basis
 			pose.basis = Basis(-frame.x, deg_to_rad(degrees[joint]) * amount) * pose.basis
+			# Clear the ceramic at the middle knuckle while keeping the handle pinch.
+			if finger == 2 and joint == 0 and not arm.paper:
+				pose.basis = Basis(frame.y, CUP_MIDDLE_SPLAY * amount) * pose.basis
 			var blended := body.get_bone_global_pose(bone).interpolate_with(pose, arm.weight)
 			write.call(bone, blended, "contact")
