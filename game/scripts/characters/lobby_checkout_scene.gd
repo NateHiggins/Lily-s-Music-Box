@@ -12,11 +12,25 @@ const STOCK_IDS: Array[String] = ["B1_bay_1A_case", "B1_bay_3D_case"]
 
 class LuggageGrip extends "res://scripts/characters/price_prop_grip.gd":
 	var bend := 0.
+	var reach_sample := {}
 
 	func posture_turn(body: Skeleton3D) -> Quaternion:
 		var hips := body.find_bone("Hips")
 		var direction := (body.to_local(arms[0].target.origin) - body.get_bone_global_pose(hips).origin).slide(Vector3.UP).normalized()
 		return Quaternion(Vector3.UP.cross(direction).normalized(), bend) if not direction.is_zero_approx() else Quaternion.IDENTITY
+
+	func apply(body: Skeleton3D, write: Callable) -> void:
+		super.apply(body, write)
+		var arm: Dictionary = arms[0]
+		if arm.weight <= 0.: return
+		var shoulder := body.get_bone_global_pose(arm.shoulder).origin
+		var elbow := body.get_bone_global_pose(arm.elbow).origin
+		var wrist := body.get_bone_global_pose(arm.wrist)
+		var target: Transform3D = body.global_transform.affine_inverse() * arm.target
+		var wrist_goal: Vector3 = target.origin - target.basis.orthonormalized() * arm.frame * arm.grip
+		reach_sample = {"needed_m": shoulder.distance_to(wrist_goal),
+			"available_m": shoulder.distance_to(elbow) + elbow.distance_to(wrist.origin),
+			"error_m": wrist.origin.distance_to(wrist_goal)}
 
 var world: Node3D
 var routes: Dictionary = {}
@@ -75,10 +89,10 @@ func mount(root: Node3D) -> bool:
 		var id := GUEST if index == 0 else PARTNER
 		var actor: AnimatedResident = _actors[id]
 		var shoulder := _right_shoulder(actor)
-		var outward := (shoulder - actor.global_position).slide(Vector3.UP).normalized()
 		var toward: Vector3 = _directions[id]
-		var first := actor.global_position + outward * .38 + toward * .12
-		var last := first + toward * .30
+		var outward := Vector3.UP.cross(toward) * signf(actor.to_local(shoulder).x)
+		var first := actor.global_position + outward * .29 + toward * .28
+		var last := first + toward * .23 + outward * .06
 		var bag := Node3D.new()
 		add_child(bag)
 		if not stock.mount_visuals_on(bag, STOCK_IDS[index]): return false
@@ -154,9 +168,9 @@ func _lift(id: String) -> bool:
 	arm.target = Transform3D(row.basis, row.bag.global_position + Vector3.UP * HANDLE_HEIGHT)
 	arm.weight = minf(smoothstep(.10, .52, _clock), 1. - smoothstep(1.86, LIFT_SECONDS, _clock))
 	arm.curl = smoothstep(.32, .52, _clock)
-	grip.bend = deg_to_rad(57.) * minf(smoothstep(0., .5, _clock), 1. - smoothstep(1.85, LIFT_SECONDS, _clock)) - lift * 2.0
+	grip.bend = deg_to_rad(76.) * minf(smoothstep(0., .5, _clock), 1. - smoothstep(1.85, LIFT_SECONDS, _clock)) - lift * .9
 	if _clock >= .66 and _clock <= 1.82 and not arm.reachable:
-		refusal = "luggage handle outside installed arm reach"
+		refusal = "%s handle outside installed arm reach: %s" % [id, grip.reach_sample]
 		return false
 	if _clock >= LIFT_SECONDS:
 		_finished[id] = true
