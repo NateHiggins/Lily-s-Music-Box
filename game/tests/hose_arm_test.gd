@@ -16,9 +16,14 @@ func _route() -> void:
 	if not _require(arm != null and arm.skeleton != null, "the first-person hose arm is mounted on the player camera"):
 		return
 	var draws := arm.find_children("*", "MeshInstance3D", true, false)
-	_require(draws.size() >= 3 and draws.all(func(d): return d.layers == Arm.LAYER and d.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF),
-			"the arm draws on its own layer and casts no shadow")
+	_require(draws.size() >= 3 and draws.all(func(d): return d.layers == Arm.DRAW_LAYERS and d.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF),
+			"the arm uses only its own drawing and ink layers and casts no shadow")
 	_require(player.camera.cull_mask & Arm.LAYER != 0, "the first-person camera draws the arm layer")
+	if DisplayServer.get_name() != "headless" and GameBoot.world_look() in ["cel", "comic"]:
+		var mask := player.find_child("CelNativeDepth", true, false) as SubViewport
+		var mask_camera := mask.get_camera_3d() if mask != null else null
+		_require(mask_camera != null and (mask_camera.cull_mask & Arm.DRAW_LAYERS) == Arm.INK_LAYER,
+				"the native-depth camera sees only the glove ink tag from the arm")
 	var mirrors := world.find_children("*", "Node", true, false).filter(func(n): return n.get_script() == preload("res://scripts/building/planar_mirror_renderer.gd"))
 	var mirror_cameras := 0
 	var mirror_ok := true
@@ -27,13 +32,13 @@ func _route() -> void:
 		var camera: Camera3D = mirror.get("_camera")
 		if camera != null:
 			mirror_cameras += 1
-			mirror_ok = mirror_ok and camera.cull_mask & Arm.LAYER == 0
+			mirror_ok = mirror_ok and camera.cull_mask & Arm.DRAW_LAYERS == 0
 			# Ordinary lights sit on the depth-light bit while the lamp isolates depth;
 			# a mirror must still draw them whenever the eye does.
 			lights_kept = lights_kept and camera.cull_mask & Receivers.DEPTH_LIGHT_LAYER == player.camera.cull_mask & Receivers.DEPTH_LIGHT_LAYER
 	_require(mirror_cameras > 0 and mirror_ok, "no mirror camera draws the arm (%d of %d mirrors have cameras)" % [mirror_cameras, mirrors.size()])
 	_require(player.camera.cull_mask & Receivers.DEPTH_LIGHT_LAYER != 0 and lights_kept, "mirrors keep the ordinary depth-light bit the eye draws")
-	_require(Arm.LAYER & (Receivers.DEPTH_CAMERA_EXCLUSIONS | Receivers.LAYER) == 0, "the arm layer is none of the lamp's reserved layers")
+	_require(Arm.DRAW_LAYERS & (Receivers.DEPTH_CAMERA_EXCLUSIONS | Receivers.LAYER) == 0, "the arm layer is none of the lamp's reserved layers")
 	_require(_arm_keeps_depth_isolation(arm, "mounted"), "with the arm mounted, nothing of the arm disturbs the lamp's depth isolation")
 	_require(not arm.visible, "at rest the arm is out of view")
 	_hand = Hands.new()
@@ -66,7 +71,7 @@ func _route() -> void:
 			"the glove socket rides the Hand bone at the wrist, on the arm's layer (%.4f m)" % wrist_gap)
 	_require(_arm_keeps_depth_isolation(arm, "drawn"), "with the arm drawn, nothing of the arm disturbs the lamp's depth isolation")
 	var depth_view: Camera3D = world.get_node("LampAtmosphere").get("scene_shadow").get("camera")
-	_require(arm.visible and depth_view != null and depth_view.cull_mask & Arm.LAYER == 0,
+	_require(arm.visible and depth_view != null and depth_view.cull_mask & Arm.DRAW_LAYERS == 0,
 			"with the glove visible, the lamp's depth camera does not draw the arm (mask %d)" % (depth_view.cull_mask if depth_view != null else -1))
 	await _capture_interaction("hose_arm_holding")
 	# Move the picker while holding: the glove follows it.

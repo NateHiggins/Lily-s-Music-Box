@@ -26,12 +26,15 @@ extends Node3D
 const MODEL := preload("res://assets/characters/player_hose_arm/hose_arm.glb")
 const CEL := preload("res://shaders/hose_arm_cel.gdshader")
 const OUTLINE := preload("res://shaders/hose_arm_outline.gdshader")
-const CelStyle := preload("res://scripts/visuals/cel_style_presentation.gd")
 ## Own render layer (14 in the editor): the first-person camera draws it, and mirrors
 ## leave it out. Bits 15-20 are taken: 16 avatar, 17 and 19 the lamp's depth-isolated
 ## lights and exclusions, 18 lamp receivers, 20 mirrors. A first-person draw on a
 ## lamp exclusion bit would turn off the lamp's depth isolation.
 const LAYER := 1 << 13
+## Only the eye's native-depth pass uses this tag. Shared native subjects can
+## remain visible to optical cameras without admitting first-person geometry.
+const INK_LAYER := 1 << 27
+const DRAW_LAYERS := LAYER | INK_LAYER
 const ARM_BONES := 24
 const FINGERS := ["Index", "Middle", "Ring"]
 ## Camera-local shoulder, below and left of the frame; the set is held at the right.
@@ -125,7 +128,7 @@ func bind(owner_player: Node) -> bool:
 	for draw: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
 		# The comic look keeps the arm as drawn, solid black ink, instead of toning
 		# it into the paper (ruling comic_look_kit_fixes_20261201).
-		draw.layers = LAYER | CelStyle.NATIVE_LAYER
+		draw.layers = DRAW_LAYERS
 		draw.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		for surface in draw.mesh.get_surface_count():
 			var source := draw.mesh.surface_get_material(surface)
