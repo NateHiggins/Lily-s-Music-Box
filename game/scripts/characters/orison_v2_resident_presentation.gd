@@ -10,8 +10,11 @@ const SewingHands := preload("res://scripts/characters/sewing_hand_contact.gd")
 var _sewing_hands: RefCounted
 const SewingSeatPose := preload("res://scripts/characters/sewing_seat_pose.gd")
 const SewingSeatFeet := preload("res://scripts/characters/sewing_seat_feet.gd")
+const CounterContact := preload("res://scripts/characters/harukiya_counter_contact.gd")
 var _bar_seat_blend: RefCounted
 var _bar_seat_entering := false
+var _bar_counter_contact: CounterContact
+var _bar_counter_previous_face := false
 var _sewing_seat_blend: RefCounted
 var _sewing_seat_feet: RefCounted
 var _sewing_seat_contact: RefCounted
@@ -367,6 +370,10 @@ func _loop_seated() -> bool:
 
 func _process(delta: float) -> void:
 	super._process(delta)
+	if _bar_counter_contact != null and (not _bar_counter_contact.valid_for(cast_body)
+			or not is_instance_valid(attention) or attention.pipeline == null
+			or attention.pipeline.seated_feet != _bar_counter_contact):
+		clear_bar_counter_contact()
 	if _yard_kneel!=null:
 		if not _yard_kneel.source_valid() or _yard_kneel.released():_clear_yard_kneel()
 		elif _walking:_yard_kneel.wanted=false # Caller must gate the motor until rise completes.
@@ -377,6 +384,8 @@ func _process(delta: float) -> void:
 func _set_walking(on: bool) -> void:
 	if on and _bar_seat_blend != null:
 		finish_bar_seat_blend(false)
+	if on and _bar_counter_contact != null:
+		clear_bar_counter_contact()
 	if on and _sewing_seat_blend!=null:clear_sewing_seat_pose()
 	if on and not _loop_activity.is_empty(): clear_loop_activity()
 	super._set_walking(on)
@@ -433,9 +442,39 @@ func bar_seat_blend_amount() -> float:
 func set_bar_seat_blend_amount(amount: float) -> void:
 	if _bar_seat_blend != null:
 		_bar_seat_blend.amount = amount
+	if _bar_counter_contact != null:
+		_bar_counter_contact.set_amount(amount)
+
+
+func bind_bar_counter_contact(marker: Marker3D) -> void:
+	if _bar_seat_blend == null or not _bar_seat_entering or attention.pipeline.seated_feet != null:
+		return
+	var contact := CounterContact.new()
+	if contact.bind(resident_id, marker, cast_body, cast_body.skeleton):
+		_bar_counter_contact = contact
+		attention.pipeline.seated_feet = contact
+		# Keep the pelvis over the stool and the shoes on the rail during talk.
+		# The existing attention pipeline still turns the eyes, head and chest.
+		_bar_counter_previous_face = face_interacting_player
+		face_interacting_player = false
+
+
+func clear_bar_counter_contact() -> void:
+	if _bar_counter_contact == null:
+		return
+	if (is_instance_valid(attention) and attention.pipeline != null
+			and attention.pipeline.seated_feet == _bar_counter_contact):
+		attention.pipeline.seated_feet = null
+	if not face_interacting_player:
+		face_interacting_player = _bar_counter_previous_face
+	_bar_counter_previous_face = false
+	_bar_counter_contact.release()
+	_bar_counter_contact = null
 
 
 func finish_bar_seat_blend(seated: bool) -> void:
+	if not seated:
+		clear_bar_counter_contact()
 	if _bar_seat_blend == null:
 		return
 	if seated and _bar_seat_entering and _animation_player != null:

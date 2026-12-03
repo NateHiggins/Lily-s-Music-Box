@@ -180,7 +180,10 @@ func update_place(delta: float) -> bool:
 	var marker: Marker3D = _place.marker
 	var seat_point := marker.global_position - Vector3.UP * PROVISIONAL_SEATED_SUPPORT
 	var needs_travel: bool = route.actor.global_position.distance_squared_to(seat_point) > .000004
-	if (needs_travel and _begin_transition_pose(true)) or bool(route.actor.play_seated()):
+	var blended := needs_travel and _begin_transition_pose(true)
+	if blended and route.actor.has_method("bind_bar_counter_contact"):
+		route.actor.bind_bar_counter_contact(marker)
+	if blended or bool(route.actor.play_seated()):
 		route.actor.set_meta("bar_seated_support_qualification", {
 			"status": "UNVERIFIED", "seat": str(_place.seat_id),
 			"model": route.actor.model_path, "support_offset_m": PROVISIONAL_SEATED_SUPPORT,
@@ -436,4 +439,7 @@ func _begin_transition_pose(entering: bool) -> bool:
 func _finish_transition_pose(seated: bool) -> void:
 	if is_instance_valid(_transition_pose_actor):
 		_transition_pose_actor.finish_bar_seat_blend(seated)
+	elif not seated and is_instance_valid(route) and is_instance_valid(route.actor) \
+			and route.actor.has_method("clear_bar_counter_contact"):
+		route.actor.clear_bar_counter_contact()
 	_transition_pose_actor = null
