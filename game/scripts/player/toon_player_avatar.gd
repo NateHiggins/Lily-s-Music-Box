@@ -186,8 +186,14 @@ func _pose() -> void:
 	# The face marker rides the head, so reviews can read where the face points.
 	skeleton.set_bone_global_pose(_head_front, head_pose * (_rest[_head] as Transform3D).affine_inverse() * (_rest[_head_front] as Transform3D))
 	var anchors := {_hips: hips_pose * (_rest[_hips] as Transform3D).affine_inverse(), _chest: chest_pose * (_rest[_chest] as Transform3D).affine_inverse()}
+	# The reflected glove follows the existing first-person draw once.
+	var steadying := 0.0
+	if reflected and is_instance_valid(holder.camera):
+		var glove := holder.camera.get_node_or_null("FirstPersonHoseArm")
+		if glove != null:
+			steadying = glove.visible_steadying_weight()
 	for limb: Dictionary in _limbs:
-		_pose_limb(limb, anchors[limb.anchor], bounce, stride)
+		_pose_limb(limb, anchors[limb.anchor], bounce, stride, steadying)
 
 
 ## A rest transform moved by an offset, turned about its own origin, and scaled.
@@ -214,7 +220,7 @@ func _head_pose(offset: Vector3, bounce: float, stride: float) -> Transform3D:
 	return Transform3D(turn * rest.basis, origin)
 
 
-func _pose_limb(limb: Dictionary, anchor: Transform3D, bounce: float, stride: float) -> void:
+func _pose_limb(limb: Dictionary, anchor: Transform3D, bounce: float, stride: float, steadying: float) -> void:
 	var flip: float = limb.flip
 	var root: Vector3 = anchor * (limb.root as Vector3)
 	var rest_tip: Vector3 = limb.tip
@@ -229,6 +235,8 @@ func _pose_limb(limb: Dictionary, anchor: Transform3D, bounce: float, stride: fl
 		var swing := -cos(phase) * ARM_SWING * walk
 		var drift := 0.02 * sin(TAU * clock * 0.31 + flip) * (1.0 - walk)
 		tip = root + (rest_tip - (limb.root as Vector3)) + Vector3(0.0, -BOB * bounce * 0.5 * (1.0 - walk), drift) + move_dir * swing
+		if limb.side == "Right":
+			tip += Vector3(0.09, 0.35, 0.16) * steadying
 	else:
 		# Reach runs as cos(phase): the foot lifts while it swings forward (cos rising)
 		# and is planted while it travels back under her.

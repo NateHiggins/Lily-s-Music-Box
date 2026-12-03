@@ -182,6 +182,11 @@ func set_sleep_steadying(progress: float) -> void:
 	_sleep_progress = progress
 
 
+## The same rendered beat is read by the active mirror avatar.
+func visible_steadying_weight() -> float:
+	return reach if _steadying and visible else 0.0
+
+
 ## Flat paper white for the glove, flat ink for the hose and stitches; all inked round.
 func _finish(key: String) -> ShaderMaterial:
 	var outline := ShaderMaterial.new()
