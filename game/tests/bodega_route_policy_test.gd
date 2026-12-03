@@ -19,6 +19,9 @@ class RouteStub extends Node3D:
 	var path := PackedInt64Array()
 	var blocked_reason := ""
 	var destination := "unit"
+	var blocked_crossing := false
+	func release_blocked_crossing_for_retreat() -> bool:
+		return blocked_crossing
 class EligibilityGate extends Guide:
 	var declared_blocking_peer: Node3D
 	func _people_path_clear(_names: Array) -> bool:
@@ -114,6 +117,14 @@ func _queued_turn_retarget() -> void:
 	route.current_id=1; entrant.global_position=Vector3(1,0,0)
 	_check(guide.guide_path() and not guide.manages_path() and route.path.is_empty() and owner.debug_snapshot().service.queue.is_empty(),"reached public turn cancels queued request without needless shop round trip")
 	_check(owner.has_service("serving",serving),"upstream cancellation preserves another actual service owner")
+	guide._holding=str(owner.request_service("entrant",entrant).name)
+	route.current_id=0; entrant.global_position=Vector3(.5,0,0)
+	route.path=PackedInt64Array([1,3,4]); route.blocked_crossing=true
+	guide._leg_kind="approach"; guide._leg=PackedInt64Array([0,1,3,4])
+	_check(guide.guide_path() and guide.manages_path() and route.path==PackedInt64Array([0]), "closed crossing sends an expired approach back along its current edge")
+	_check(owner.request_service("entrant",entrant)!=null and owner.has_service("serving",serving), "retreat preserves real service and carries the upstream claim to the prior vertex")
+	entrant.global_position=Vector3.ZERO; route.path.clear()
+	_check(guide.guide_path() and not guide.manages_path() and owner.debug_snapshot().service.queue.is_empty(), "reaching the prior vertex releases only the expired request")
 	# Explicit safe retirement before the existing outside handoff; no hiding seam.
 	guide._holding=str(owner.request_service("entrant",entrant).name); route.current_id=0; entrant.global_position=Vector3.ZERO
 	guide._leg_kind="approach"; guide._leg=PackedInt64Array([0,1,3,4]); route.path=PackedInt64Array([1,3,4])

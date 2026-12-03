@@ -133,11 +133,22 @@ func guide_path() -> bool:
 	var wants: bool = route.destination == "bodega" and not _cancelled
 	_managed = wants or _station == SHELF or not _holding.is_empty() or not _leg.is_empty() or owner.has_active_service_or_transit(str(route.resident), route.actor)
 	if not _managed: return not _cancelled
+	if _leg_kind == "approach_retreat":
+		if not _vertex(): return true
+		_cancel_upstream_approach()
+		_managed = wants
+		if not wants: return not _cancelled
 	if not _leg.is_empty():
 		# Retargets finish a committed local leg; global approach may cancel at a vertex.
-		if not wants and _leg_kind == "approach" and _vertex() and (not _nodes.values().has(int(route.current_id)) or int(route.current_id) in [int(_nodes[PUBLIC_STREET]),int(_nodes[PUBLIC_PAVEMENT]),int(_nodes[PUBLIC_TURN])]):
-			owner.call("release_service",str(route.resident),route.actor,false); _holding=""; _leg.clear(); route.path.clear()
-			_managed=false; return not _cancelled
+		if not wants and _leg_kind == "approach" and _upstream_vertex():
+			if _vertex():
+				_cancel_upstream_approach()
+				_managed=false; return not _cancelled
+			if route.release_blocked_crossing_for_retreat():
+				_leg_kind = "approach_retreat"
+				route.path = PackedInt64Array([route.current_id])
+				route.planned_id = route.desired_id
+				return true
 		if int(route.current_id) == int(_leg[-1]) and route.path.is_empty() and _vertex():
 			if not _finish_leg(): return false
 		else: return _install_tail()
@@ -171,6 +182,19 @@ func guide_path() -> bool:
 	var approach := _public_approach(int(route.current_id))
 	if approach.is_empty(): return _fault("no ordinary upstream approach")
 	return _start_ids(approach,"approach")
+
+
+func _upstream_vertex() -> bool:
+	var current := int(route.current_id)
+	return not _nodes.values().has(current) or current in [_nodes.get(PUBLIC_STREET), _nodes.get(PUBLIC_PAVEMENT), _nodes.get(PUBLIC_TURN)]
+
+
+func _cancel_upstream_approach() -> void:
+	owner.release_service(str(route.resident), route.actor, false)
+	_holding = ""
+	_leg.clear()
+	_leg_kind = ""
+	route.path.clear()
 
 ## Cam's dawn delivery (cam_restock_run_20261124): a work block at the bodega.
 ## No one else works there; the semantic place stays the route owner's.

@@ -830,6 +830,26 @@ func _face_door(door: DoorProp) -> void:
 func _door_motion_clear(door: DoorProp, opening: bool) -> bool:
 	return door.motion_clear(opening)
 
+
+## A cancelled approach can back along its current edge when a closed leaf
+## blocks the far endpoint and the last vertex is still on this side.
+func release_blocked_crossing_for_retreat() -> bool:
+	if path.is_empty(): return false
+	var previous := graph.get_point_position(current_id)
+	var next := graph.get_point_position(path[0])
+	for key in _door_passages.keys():
+		if not is_instance_valid(key): continue
+		var door := key as DoorProp
+		if door.is_ready_for_passage(): continue
+		var at := door.to_local(actor.global_position).z
+		var back := door.to_local(previous).z
+		var ahead := door.to_local(next).z
+		if at * back <= 0.0 or at * ahead >= 0.0 or absf(back) <= absf(at): continue
+		door.release_passage(actor)
+		_door_passages.erase(door)
+		return true
+	return false
+
 func _blocked(delta: float) -> void:
 	blocked_seconds += delta
 	actor._set_walking(false)
