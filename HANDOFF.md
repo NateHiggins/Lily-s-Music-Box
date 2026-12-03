@@ -6695,6 +6695,10 @@ Leaving restored controls and allowed the deferred lobby reflection to settle.
 The largest corrected audio-to-mouth offset was 84.6 ms against 120 ms.
 
 [Installed receipt and capture](D:/ov_reports/ordinary_branch_intake_20261202/oy01/voice_current03/evidence/runtime_contract.json).
-The original stall and both earlier fixture failures are preserved. Pilot
-interruption and reload, publication, human listening and artistic approval
-remain open.
+An installed Leave during Evelyn's line clears audio and input. The follow-up
+passed 34 checks through a physical Day Book save and 20 through byte-identical
+fresh Title Continue. The same clock and stamp return at the 4B bedside.
+There is no old conversation, prop hand lease or voice. A new click at the
+mailbox starts the scene afresh. [Save and Continue evidence](D:/ov_reports/ordinary_branch_intake_20261202/oy01/VOICE_CURRENT.md).
+The original stall and early fixture failures are preserved. Wider pilot
+coverage, publication, human listening and artistic approval remain open.
