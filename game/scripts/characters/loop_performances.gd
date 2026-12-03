@@ -673,7 +673,28 @@ func _update_listener() -> void:
 		var focus: Variant = _radio_listening.focus_point()
 		if focus is Vector3:
 			_listener_point = focus
+	if _talk_phase == "ordinary:OY05":
+		_listener_point = _roof_leaf_focus(conversations.dialogue.current_node_id, owner, _listener_point)
 	owner.ensemble_target = _listener_point
+
+
+## Malcolm first redirects Sacha from the light to the plant. Her optional
+## question recalls the same physical subject. Other turns keep partner focus.
+func _roof_leaf_focus(node_id: String, attention: Node, partner: Vector3) -> Vector3:
+	if node_id not in [ResidentConversations.performance_node_id(2), ResidentConversations.performance_node_id(5)]:
+		return partner
+	var deck := world.adapter.resolve("ROOF_DECK_WEST") as Node3D
+	if not is_instance_valid(deck):
+		return partner
+	var bed := deck.get_node_or_null("CommunalHerbBed") as Node3D
+	if not is_instance_valid(bed):
+		return partner
+	var leaves := bed.find_child("RoofGarden_Leaves", true, false) as MeshInstance3D
+	if not is_instance_valid(leaves) or not leaves.is_visible_in_tree():
+		return partner
+	var leaf := leaves.to_global(leaves.get_aabb().get_center())
+	var listener := attention.get_parent() as Node3D
+	return leaf if is_instance_valid(listener) and leaf.distance_to(listener.global_position) <= 3.2 else partner
 
 
 ## On Sunday the host opens his own door when both brothers reach their marks.
