@@ -18,7 +18,7 @@ const LINES := [
 	{"speaker":ADELA, "text":"Promising."},
 ]
 const SEAT_SECONDS := 1.55
-const ADELA_WAIT := Vector3(-.75, -2.8, -33.455)
+const ADELA_WAIT := Vector3(-.98, -2.8, -33.85)
 const ROOM_WAIT_SECONDS := 9.
 
 enum Phase { IDLE, REQUESTED, WALK, SAUCER, PULL, SIT, TALK, RISE, OUT, RESET_CHAIR, WAIT, WAIT_FOR_ROOM }
