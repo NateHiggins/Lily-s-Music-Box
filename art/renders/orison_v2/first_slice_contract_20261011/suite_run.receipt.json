@@ -2,10 +2,10 @@
  "evidence_kind": "suite_run",
  "execution": {
   "completed": true,
-  "elapsed_s": 540.85,
+  "elapsed_s": 517.96,
   "exit_code": 0,
-  "finished_utc": "2026-12-03T19:56:04Z",
-  "started_utc": "2026-12-03T19:47:03Z",
+  "finished_utc": "2026-12-03T20:44:55Z",
+  "started_utc": "2026-12-03T20:36:17Z",
   "timed_out": false
  },
  "log": {
@@ -58,23 +58,23 @@
   "script_error_lines": [],
   "stale_cache_lines": [],
   "stale_cache_suspect": false,
-  "stderr": "D:/ov_reports/cast_deformation_20261203/harukiya_counter_qualification02/slice.log.stderr",
+  "stderr": "D:/ov_reports/cast_deformation_20261203/oy03_laundry_qualification01/slice.log.stderr",
   "stderr_sha256": "d57aa40f774d845b8b4dfcaf0a2eb76eac4f2ab03abdf618d28f1d5f89ae941c",
-  "stdout": "D:/ov_reports/cast_deformation_20261203/harukiya_counter_qualification02/slice.log",
-  "stdout_sha256": "303b6a7488e8b324d9c81c06af0b3f7f841353c5fc2e8ccdc473571a26df7a3a"
+  "stdout": "D:/ov_reports/cast_deformation_20261203/oy03_laundry_qualification01/slice.log",
+  "stdout_sha256": "35312f1a2f6053a1a2544c69f7319ce7eb11e0b7d31ee1a3a40ed562ccbea287"
  },
  "note": "Wrapper receipt: proves the process ran and how it ended. It is not a runtime_contract and grants no ledger proof by itself; a contract-writing test may copy `execution` and `source` verbatim.",
  "runner": "long",
  "scene": "res://tests/orison_v2_first_slice_contract_test.tscn",
  "schema": "orison.run-receipt.v1",
  "schema_version": 1,
- "shot_dir": "D:/ov_reports/cast_deformation_20261203/harukiya_counter_qualification02/slice",
+ "shot_dir": "D:/ov_reports/cast_deformation_20261203/oy03_laundry_qualification01/slice",
  "source": {
   "dirty_paths": 0,
   "dirty_sample": [],
-  "repository_head": "26bef26eb12884106e0148b4607d6b80286416ab",
-  "repository_tree": "8fb0596ae969cdb46cbd953b168ae7414755c363",
-  "runtime_inputs_sha256": "fafe5acbae91d24bee8124a279b093d4f541d5a8a23c50d03edd198a7a51f157",
+  "repository_head": "6ec6fd247958529a2eac88daebb4315eea3f773d",
+  "repository_tree": "6f214b4837961b7d8308800696de84aecef26117",
+  "runtime_inputs_sha256": "e476ce4991293aeb613a7595b73a49ffbc263a50486bab13953c7cc50ffc3cae",
   "test_path": null,
   "test_sha256": null
  },
