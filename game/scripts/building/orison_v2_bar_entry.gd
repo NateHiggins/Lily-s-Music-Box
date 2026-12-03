@@ -66,12 +66,63 @@ static func mount_cell(cell: Node3D, layout: Dictionary) -> bool:
 	var model := prepare_model(read_spec())
 	if model == null: return false
 	# Prepare the replacement first; a failed retirement publishes nothing.
-	var audit := Retirement.apply(cell, layout)
+	var soffit := _prepare_descent_soffit(cell, layout)
+	if soffit.is_empty(): model.free(); return false
+	var draw: MeshInstance3D = soffit.owner
+	var audit := Retirement.apply(cell, layout, draw)
 	if audit.is_empty(): model.free(); return false
+	draw.mesh = soffit.mesh
 	model.name = ROOT_NAME
 	model.set_meta("retirement_audit", audit)
 	cell.add_child(model)
 	return true
+
+## Refinish only the exposed underside of the retained brick lintel. Keep its
+## returns, street elevation, original packed vertex channels and collider.
+static func _prepare_descent_soffit(cell: Node3D, layout: Dictionary) -> Dictionary:
+	var row: Dictionary = {}
+	for floor: Dictionary in layout.floors:
+		if floor.id == "F01":
+			for stock: Dictionary in floor.furniture:
+				if stock.id == "retail_bar_lintel":
+					row = stock
+					break
+	if row.is_empty() or row.mat != "common_brick": return {}
+	var draw := cell.get_node_or_null("F01_OWN_SHOP_BAR_retail_bar_common_brick") as MeshInstance3D
+	if draw == null:
+		draw = cell.get_node_or_null("F01_OWN_SHOP_BAR_retail_bar_common_brick-col") as MeshInstance3D
+	if draw == null or draw.mesh == null or not draw.transform.is_equal_approx(Transform3D.IDENTITY):
+		return {}
+	if draw.material_override != null or draw.mesh.get_surface_count() != 1: return {}
+	var rect: Array = row.rect
+	var y := float(row.z0)
+	var a := Vector3(rect[0], y, -float(rect[1]))
+	var b := Vector3(rect[0], y, -float(rect[3]))
+	var c := Vector3(rect[2], y, -float(rect[3]))
+	var d := Vector3(rect[2], y, -float(rect[1]))
+	var record := {"count": 2, "triangles": [
+		[[a.x,y,a.z],[b.x,y,b.z],[c.x,y,c.z]],
+		[[a.x,y,a.z],[c.x,y,c.z],[d.x,y,d.z]]]}
+	var matcher := Retirement.Legacy.Matcher.new(record)
+	matcher.set_tolerance(draw.mesh.get_faces())
+	var retained := Retirement.Legacy._without_faces(draw, matcher)
+	if retained == null or not matcher.complete(): return {}
+	var material := MatLib.get_mat("concrete").duplicate() as StandardMaterial3D
+	material.resource_name = "M_concrete_descent_soffit"
+	material.uv1_triplanar = false
+	material.albedo_color = Color(0.80, 0.84, 0.82)
+	material.roughness = 0.78
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	surface.set_material(material)
+	# Godot uses clockwise front faces. The mapped normal points down the stair.
+	for point: Vector3 in [a, c, b, a, d, c]:
+		surface.set_normal(Vector3.DOWN)
+		surface.set_uv(Vector2(point.x - a.x, point.z - b.z))
+		surface.add_vertex(point)
+	surface.generate_tangents()
+	if surface.commit(retained) == null or retained.get_surface_count() != 2: return {}
+	return {"owner": draw, "mesh": retained}
 
 static func calibrate(cell: Node3D) -> void:
 	var model := cell.get_node_or_null(ROOT_NAME)

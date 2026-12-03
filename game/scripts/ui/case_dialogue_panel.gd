@@ -459,7 +459,7 @@ func _show_node(node_id: String, exchange: Dictionary = {}, reply_guard := Calla
 	var speaker := str(node.get("speaker", default_speaker))
 	_line_exchange = exchange
 	_present_line(speaker, str(node.line), _node_options(node, reply_guard), str(node.get("delivery", "spoken")))
-	var actor := str(node.get("actor", ""))
+	var actor := str(node.get("presenter", node.get("actor", "")))
 	# Ordinary, fallback and case trees have one known caller. A different
 	# caption or anonymous voice never borrows that person's face.
 	if not node.has("actor") and not speaker.is_empty() and speaker == default_speaker:

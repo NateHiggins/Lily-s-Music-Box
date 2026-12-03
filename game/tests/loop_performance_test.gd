@@ -11,6 +11,12 @@ const Economy := preload("res://scripts/game/caretaker_economy.gd")
 const ErrorCapture := preload("res://tests/guide_bell_error_capture.gd")
 
 # Exercise the installed interaction methods without loading another cast mesh.
+class RecordingPerformances extends "res://scripts/characters/loop_performances.gd":
+	var stance_requests: Array[String] = []
+	func _open_standing_reply(resident: String) -> void:
+		stance_requests.append(resident)
+		super(resident)
+
 class BodyTarget extends AnimatedResident:
 	func _ready() -> void:
 		set_process(false)
@@ -196,31 +202,8 @@ func _run() -> void:
 	var source: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(Performances.SOURCE))
 	for resident: String in source.profiles:
 		if resident in ["stacy", "rhea_sato", "transient_guests"]: continue
-		var route := Route.new()
-		world.add_child(route)
-		for i in 4: route.graph.add_point(i, Vector3(world.resident_routes.size() * 5.0, 0, i * 0.6))
-		if resident == "lena_ortiz":
-			route.identities["sewing"] = 4
-			route.places["unit:sewing"] = "sewing"
-			route.graph.add_point(4, route.graph.get_point_position(0) + Vector3(1, 0, 1))
-		route.actor = Actor.new()
-		route.add_child(route.actor)
-		if resident == "omar_bell":
-			var model := CuffModel.new()
-			route.actor.cast_body = model
-			route.actor.add_child(model)
-			model.add_child(model.skeleton)
-			model.skeleton.add_bone("RightHand")
-			model.skeleton.set_bone_pose_position(0, Vector3(.32, 1.04, .21))
-		var attention := Attention.new()
-		attention.name = "Attention"
-		attention._resident_id = resident
-		attention.pipeline = TestPose.new()
-		route.actor.add_child(attention.pipeline)
-		route.actor.add_child(attention)
-		route.arrive("unit:main")
-		world.resident_routes[resident] = route
-	performance = Performances.new()
+		_add_fixture_route(resident)
+	performance = RecordingPerformances.new()
 	world.add_child(performance)
 	world.performer = performance
 	check(performance.setup(world, loop, conversations), "all authored profiles and phases validate")
@@ -244,6 +227,7 @@ func _run() -> void:
 		_strict_fault()
 		_baseline_activity_contexts()
 		_baseline_departure()
+		_add_fixture_route("rhea_sato")
 		await _ordinary_exchanges()
 	if loop.in_visit(): loop.go_home()
 	world.free()
@@ -262,11 +246,37 @@ func _run() -> void:
 	RealityState.persistence_enabled = old_persistence
 	check(logger.errors.is_empty(), "no engine script errors")
 	check(phase_count >= 47 and anchor_count == 13, "complete phase coverage includes the two dated witnesses")
-	check(ordinary_encounters == 7 and ordinary_lines == 33, "all seven ordinary exchanges and thirty-three lines executed")
+	check(ordinary_encounters == 8 and ordinary_lines == 38, "all eight synthetic-route ordinary exchanges and thirty-eight lines executed")
 	_write_contract(logger.errors)
 	OS.remove_logger(logger)
 	print("[LOOP PERFORMANCE] RESULT: %s (%d checks, %d failures)" % ["PASS" if failures.is_empty() else "FAIL", checks.size(), failures.size()])
 	get_tree().quit(0 if failures.is_empty() else 1)
+
+func _add_fixture_route(resident: String) -> void:
+	var route := Route.new()
+	world.add_child(route)
+	for i in 4: route.graph.add_point(i, Vector3(world.resident_routes.size() * 5.0, 0, i * 0.6))
+	if resident == "lena_ortiz":
+		route.identities["sewing"] = 4
+		route.places["unit:sewing"] = "sewing"
+		route.graph.add_point(4, route.graph.get_point_position(0) + Vector3(1, 0, 1))
+	route.actor = Actor.new()
+	route.add_child(route.actor)
+	if resident in ["omar_bell", "rhea_sato"]:
+		var model := CuffModel.new()
+		route.actor.cast_body = model
+		route.actor.add_child(model)
+		model.add_child(model.skeleton)
+		model.skeleton.add_bone("RightHand")
+		model.skeleton.set_bone_pose_position(0, Vector3(.32, 1.04, .21))
+	var attention := Attention.new()
+	attention.name = "Attention"
+	attention._resident_id = resident
+	attention.pipeline = TestPose.new()
+	route.actor.add_child(attention.pipeline)
+	route.actor.add_child(attention)
+	route.arrive("unit:main")
+	world.resident_routes[resident] = route
 
 func _tick() -> void:
 	performance._process(0.3)
@@ -1067,7 +1077,7 @@ func _baseline_departure() -> void:
 	conversations.cancel_performance()
 
 
-func _ordinary_clock(minute := 600) -> void:
+func _ordinary_clock(minute := 600.0) -> void:
 	if loop.in_visit(): check(bool(loop.go_home().ok), "ordinary fixture returns home")
 	ordinary_day += 1
 	check(clock.rebase_calendar(CampaignClock.calendar_minute_of(1929, 5, 5, float(minute)) + ordinary_day * 1440.0), "ordinary fixture changes authoritative civil day")
@@ -1081,7 +1091,7 @@ func _arrange_encounter(item: Dictionary) -> void:
 		(value as Route).outside = true
 	for i in item.actors.size():
 		var route: Route = world.resident_routes[str(item.actors[i])]
-		var place := str(item.places[0])
+		var place := str(item.places[i] if item.id == "OY06" else item.places[0])
 		world.forced_blocks[str(item.actors[i])] = {"place": place, "activity": "rest"}
 		route.places[place] = "main"
 		route.graph.set_point_position(0, Vector3(1000, 0, i * 1.1))
@@ -1093,14 +1103,31 @@ func _move_endpoint(route: Route, offset: Vector3) -> void:
 
 func _ordinary_exchanges() -> void:
 	conversations.conversation_started.connect(func(identity: String, _entry: String): speaker_events.append(identity))
-	check(performance.ordinary.errors.is_empty() and performance.ordinary.encounters.size() == 7, "ordinary encounter reader admits the seven authored exchanges")
+	check(performance.ordinary.errors.is_empty() and performance.ordinary.encounters.size() == 9, "ordinary encounter reader admits the nine authored exchanges")
 	for item: Dictionary in performance.ordinary.encounters:
+		# The installed checkout needs two routed guests and the real counter.
+		# This synthetic route fixture has neither. The native OY08 check covers it.
+		if item.id == "OY08":
+			continue
 		_ordinary_clock()
 		_arrange_encounter(item)
 		check(performance.ordinary.eligible(item, ""), str(item.id) + " both real endpoints admit the encounter")
 		var before: Dictionary = RealityState.data.duplicate(true)
 		var first := str(item.actors[0])
+		if item.id == "OY04":
+			performance.stance_requests.clear()
+			check(performance.try_conversation("cal_dwyer", player), "approaching Cal opens the listening exchange")
+			check(conversations._active_resident == "juno_kells" and performance.stance_requests == ["juno_kells"],
+					"Juno opens her stance on her first line when the caller addressed Cal")
+			conversations.cancel_performance()
+			check(RealityState.data == before, "addressing Cal leaves campaign state intact")
+			_ordinary_clock()
+			_arrange_encounter(item)
+			before = RealityState.data.duplicate(true)
+		performance.stance_requests.clear()
 		check(performance.try_conversation(first, player), str(item.id) + " starts through resident interaction")
+		if item.id == "OY04":
+			check(performance.stance_requests.is_empty(), "addressing Juno leaves her original interaction turn in charge")
 		ordinary_encounters += 1
 		for i in item.lines.size():
 			var line: Dictionary = item.lines[i]
@@ -1113,9 +1140,10 @@ func _ordinary_exchanges() -> void:
 					attention._process(0.1)
 					var speaker: Attention = world.resident_routes[line.speaker].actor.get_node("Attention")
 					var target: Vector3 = speaker.pipeline.eye_world()
-					if item.id == "OY03" and line.text == "How temporary?":
-						var rig: Skeleton3D = world.resident_routes.omar_bell.actor.cast_body.skeleton
-						target = rig.to_global(rig.get_bone_global_pose(0).origin)
+					if line.has("listener_mark"):
+						var rig: Skeleton3D = world.resident_routes[line.speaker].actor.cast_body.skeleton
+						var mark := rig.find_bone(str(line.listener_mark))
+						target = rig.to_global(rig.get_bone_global_pose(mark).origin)
 					check(attention.pipeline.aim == target, "%s line%d directs the listener to the speaker's acting mark" % [item.id, i])
 			check(panel.attention_active() and panel._line.text == str(line.text), "%s line%d retains exact authored text" % [item.id, i])
 			check(conversations._active_resident == str(line.speaker) and not speaker_events.is_empty() \
@@ -1130,6 +1158,34 @@ func _ordinary_exchanges() -> void:
 			check(world.resident_routes[identity].actor.get_node("Attention").ensemble_target == null, str(item.id) + " ending releases listener attention")
 		check(RealityState.data == before, str(item.id) + " dialogue has no gameplay/save consequences")
 		check(performance.ordinary.for_resident(first, "", performance._heard).is_empty(), str(item.id) + " cannot repeat in the same day")
+		if item.id == "OY10":
+			check(item.lines[1].text == "Very well. I wasn't going to price it.",
+					"listening preserves Mae's existing closing line")
+			check(item.lines[0].aside.label == "I can keep it on." and item._sequence.size() == 3
+					and item._sequence[2].speaker == "mae_kessler"
+					and item._sequence[2].text == "Then the clear space may remain clear.",
+					"declining the coat offer appends Mae's authored reply without moving its existing node")
+			check(not performance.ordinary.eligible(item, "tea") and not performance.ordinary.eligible(item, "box"),
+					"ordinary coat offer stays out of Mae's two historical encounters")
+		if item.id == "OY03":
+			check(item.lines.size() == 4 and item.lines[3].text == "Mine usually outlive the tags.",
+					"laundry listening preserves Omar's original closing turn")
+			check(item.lines[2].aside.label == "Can I help?" and item.get("_sequence", []).size() == 5
+					and item._sequence[4].speaker == "lena_ortiz" and item._sequence[4].text == "He has it.",
+					"laundry help appends Lena's authored answer without shifting original recording nodes")
+			_ordinary_clock()
+			_arrange_encounter(item)
+			var before_leave: Dictionary = RealityState.data.duplicate(true)
+			check(performance.try_conversation(first, player), "laundry opens for help-offer departure")
+			panel.choose(0)
+			panel.choose(0)
+			check(panel.offered_labels().find("Can I help?") == 1, "laundry help remains optional beside Listen")
+			panel.choose(panel.offered_labels().find("I'll let you get on."))
+			check(not panel.attention_active() and not conversations.performance_active()
+					and RealityState.data == before_leave, "leaving the laundry offer grants nothing and releases speech")
+			for identity: String in item.actors:
+				check(world.resident_routes[identity].actor.get_node("Attention").ensemble_target == null,
+						"leaving laundry help releases " + identity + " listening")
 		for i in item.lines.size():
 			if not item.lines[i].has("aside"):
 				continue
@@ -1262,8 +1318,12 @@ func _ordinary_exchanges() -> void:
 	capsule.free()
 	await get_tree().physics_frame
 	check(performance.ordinary.eligible(pair, ""), "removing the real blocker restores eligibility")
+	# Exercise the authored clock window with synthetic endpoints. The
+	# installed OY08 checkout owns the physical counter-readiness predicate.
+	_add_fixture_route("transient_guests")
 	for item: Dictionary in performance.ordinary.encounters:
-		_ordinary_clock()
+		var hours: Array = item.get("hours", [])
+		_ordinary_clock(float(hours[0]) if not hours.is_empty() else 600.0)
 		_arrange_encounter(item)
 		check(performance.ordinary.eligible(item, ""), str(item.id) + " eligibility positive control before time exclusions")
 		for excluded: String in item.excluded_anchors:
@@ -1279,6 +1339,9 @@ func _ordinary_exchanges() -> void:
 			check(performance.ordinary.eligible(item, ""), str(item.id) + " admits opening minute")
 			_ordinary_clock(int(item.hours[1]))
 			check(not performance.ordinary.eligible(item, ""), str(item.id) + " closes at exclusive end minute")
+	var guest: Node = world.resident_routes["transient_guests"]
+	world.resident_routes.erase("transient_guests")
+	guest.free()
 	world.forced_blocks.clear()
 
 func _write_contract(engine_errors: Array[String]) -> void:

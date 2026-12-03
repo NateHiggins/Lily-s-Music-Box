@@ -35,6 +35,12 @@
         -5.1
       ],
       [
+        "checkout_partner_home",
+        -10.836,
+        9.6,
+        -5.372
+      ],
+      [
         "main",
         -11.925,
         9.6,
@@ -457,6 +463,48 @@
     ],
     [
       [
+        "lobby",
+        0,
+        0,
+        -8.5
+      ],
+      [
+        "checkout_stance",
+        -1.6,
+        0,
+        -8.4
+      ]
+    ],
+    [
+      [
+        "lobby",
+        0,
+        0,
+        -8.5
+      ],
+      [
+        "checkout_partner_stance",
+        -1.2,
+        0,
+        -7
+      ]
+    ],
+    [
+      [
+        "street",
+        0,
+        0,
+        -12.2
+      ],
+      [
+        "checkout_partner_exit",
+        0,
+        0,
+        -13.15
+      ]
+    ],
+    [
+      [
         "stair_bottom",
         1.925,
         0,
@@ -536,7 +584,7 @@
     "unit:bedroom": "bed",
     "unit:bathroom": "bath",
     "corridor": "entry_out",
-    "lobby": "lobby",
+    "lobby": "checkout_stance",
     "mail_bank": "mail",
     "laundry": "laundry",
     "bodega": "bodega",

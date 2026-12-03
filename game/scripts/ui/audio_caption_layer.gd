@@ -12,6 +12,7 @@ const MAX_LINES := 3
 
 var enabled := false
 var _rows: VBoxContainer
+var _margin: MarginContainer
 var _live: Array[Dictionary] = []
 
 
@@ -19,6 +20,7 @@ func _ready() -> void:
 	layer = 59
 	refresh_setting()
 	var margin := MarginContainer.new()
+	_margin = margin
 	margin.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
 	margin.offset_top = -190.0
 	margin.offset_bottom = -54.0
@@ -30,6 +32,20 @@ func _ready() -> void:
 	_rows.alignment = BoxContainer.ALIGNMENT_END
 	_rows.add_theme_constant_override("separation", 6)
 	margin.add_child(_rows)
+
+
+## The top edge, in viewport pixels, of the band the caption rows occupy: the
+## topmost row still showing, or the stack's bottom edge when none is. Text that
+## shares the bottom of the screen (Vantry's subtitle) sits above this.
+func occupied_top() -> float:
+	var top := INF
+	for row in _live:
+		var label: Label = row.label
+		if is_instance_valid(label) and label.visible and label.modulate.a > 0.01:
+			top = minf(top, label.get_global_rect().position.y)
+	if top == INF and _margin != null:
+		top = _margin.get_global_rect().end.y
+	return top
 
 
 func refresh_setting() -> void:

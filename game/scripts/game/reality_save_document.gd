@@ -53,6 +53,8 @@ static func validate(candidate: Dictionary, supported_version: int) -> Dictionar
 		return _invalid_shape("otis_fountain")
 	if candidate.has("field_slips") and not _valid_field_slips(candidate.field_slips):
 		return _invalid_shape("field_slips")
+	if candidate.has("manual_save") and not preload("res://scripts/props/manual_save_prop.gd").valid(candidate.manual_save):
+		return _invalid_shape("manual_save")
 	if candidate.has("luncheonette_served") and not preload("res://scripts/props/luncheonette_counter.gd").valid(candidate.luncheonette_served):
 		return _invalid_shape("luncheonette_served")
 	if candidate.has("mail_orders") and not preload("res://scripts/game/mail_orders.gd").valid(candidate.mail_orders):

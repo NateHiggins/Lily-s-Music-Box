@@ -12,6 +12,13 @@ const SPEAKER_NAME := "Vantry"
 const MIN_SECONDS := 1.6
 const CHARACTERS_PER_SECOND := 14.0
 
+## The caption stack it sits above; by default the game's (AudioPolicy).
+var caption_layer: Node = null
+## Clearance above the caption rows, in pixels.
+const ABOVE_CAPTIONS := 8.0
+const STRIP_HEIGHT := 86.0
+const BOTTOM := -64.0
+var _column: VBoxContainer
 var _speaker: Label
 var _line: Label
 var _left := 0.0
@@ -31,6 +38,7 @@ func _init() -> void:
 	column.alignment = BoxContainer.ALIGNMENT_END
 	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(column)
+	_column = column
 	_speaker = Label.new()
 	_speaker.name = "Speaker"
 	_speaker.text = SPEAKER_NAME
@@ -70,6 +78,7 @@ func show_words(words: String) -> void:
 	_line.text = words
 	_left = maxf(MIN_SECONDS, words.length() / CHARACTERS_PER_SECOND + 1.0)
 	visible = true
+	_stack_above_captions()
 
 
 func shown_text() -> String:
@@ -87,3 +96,23 @@ func _process(delta: float) -> void:
 	_left -= delta
 	if _left <= 0.0:
 		visible = false
+		return
+	_stack_above_captions()
+
+
+## Sound captions and sung lines share the bottom of the screen. Rise above
+## whatever rows they are showing so the three never overprint; with none
+## showing, keep the usual place.
+func _stack_above_captions() -> void:
+	var captions := caption_layer
+	if captions == null or not is_instance_valid(captions):
+		var policy := get_node_or_null("/root/AudioPolicy")
+		captions = policy.call("caption_layer") if policy != null and policy.has_method("caption_layer") else null
+	var height := get_viewport().get_visible_rect().size.y
+	var bottom := BOTTOM
+	if captions != null and is_instance_valid(captions) and captions.has_method("occupied_top"):
+		var top := float(captions.call("occupied_top"))
+		if top < INF:
+			bottom = minf(BOTTOM, top - ABOVE_CAPTIONS - height)
+	_column.offset_bottom = bottom
+	_column.offset_top = bottom - STRIP_HEIGHT

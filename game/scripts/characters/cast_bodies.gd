@@ -31,6 +31,19 @@ static func old_model(id: String) -> String:
 ## The rebuilt person a resident wears. The transient guests are one resident on the route but two people in
 ## the cast (_a and _b); the resident wears the first, as the old single body did.
 const CAST_PERSON := {"transient_guests": "transient_guests_a"}
+const GUEST_VOICE_PRESENTER := {
+	"transient_guest_a": "transient_guests",
+	"transient_guest_b": "transient_guests_b",
+}
+
+
+## The 21:15 and 03:00 appearances belong to one night, including after Continue.
+static func night_guest_presenter(role: String, civil_minute: float) -> String:
+	if role not in ["guest_a", "guest_b"] or not is_finite(civil_minute):
+		return ""
+	var night := floori((civil_minute - 720.0) / 1440.0)
+	var second_body := (posmod(night, 2) == 1) != (role == "guest_b")
+	return "transient_guests_b" if second_body else "transient_guests"
 
 
 static func cast_person(id: String) -> String:

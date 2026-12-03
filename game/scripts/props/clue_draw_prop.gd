@@ -10,6 +10,7 @@ var part: Node3D
 var axis := Vector3.BACK
 var reach := 0.1
 var from_date := ""
+var from_minute := 0
 var flag := ""
 var note: Dictionary = {}
 var goods: Dictionary = {}
@@ -36,7 +37,10 @@ func due() -> bool:
 	if not _clock.bind_state():
 		return false
 	var local := _clock.local_datetime()
-	return not local.is_empty() and "%04d-%02d-%02d" % [int(local.year), int(local.month), int(local.day)] >= from_date
+	if local.is_empty():
+		return false
+	var today := "%04d-%02d-%02d" % [int(local.year), int(local.month), int(local.day)]
+	return today > from_date or (today == from_date and _clock.minute_of_day() >= from_minute)
 
 
 func grip() -> Dictionary:

@@ -4,6 +4,7 @@ extends "res://scripts/characters/orison_v2_resident_route.gd"
 ## work in the parent; never move around a person by cutting a new corner.
 
 var _sewing_seat: RefCounted
+var _appraisal: RefCounted
 var _yard_kneeling := false
 
 var _bar_identities: Dictionary[int, String] = {}
@@ -39,8 +40,30 @@ func _route_step_allowed(next: Vector3) -> bool:
 
 
 func _physics_process(delta: float) -> void:
+	if _appraisal != null:
+		if is_instance_valid(world) and is_instance_valid(world.loop_performances):
+			var performances: Node = world.loop_performances
+			var active: bool = performances.appraisal_active()
+			if _appraisal.tick(delta, active, active and performances.appraisal_cue()): return
+		else:
+			_appraisal.close()
+		_appraisal = null
 	if _sewing_seat != null and _sewing_seat.active() and _sewing_seat.tick(delta): return
 	super._physics_process(delta)
+
+
+func begin_appraisal() -> void:
+	if _appraisal != null: return
+	var appraisal := preload("res://scripts/characters/mae_appraisal.gd").new()
+	if appraisal.begin(self): _appraisal = appraisal
+
+
+func appraisal_admitted() -> bool:
+	return _appraisal != null and _appraisal.destination == destination
+
+
+func frame_appraisal(player: PlayerController, delta: float) -> void:
+	if _appraisal != null: _appraisal.frame_player(player,delta)
 
 
 func sewing_seat_active() -> bool:
@@ -52,6 +75,7 @@ func sewing_seat_arrived() -> bool:
 
 
 func _exit_tree() -> void:
+	if _appraisal != null: _appraisal.close()
 	if _yard_kneeling and is_instance_valid(actor): actor.call("request_yard_kneel", false)
 	if _sewing_seat != null: _sewing_seat.close()
 	super._exit_tree()

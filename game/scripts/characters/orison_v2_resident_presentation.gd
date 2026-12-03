@@ -10,6 +10,11 @@ const SewingHands := preload("res://scripts/characters/sewing_hand_contact.gd")
 var _sewing_hands: RefCounted
 const SewingSeatPose := preload("res://scripts/characters/sewing_seat_pose.gd")
 const SewingSeatFeet := preload("res://scripts/characters/sewing_seat_feet.gd")
+const CounterContact := preload("res://scripts/characters/harukiya_counter_contact.gd")
+var _bar_seat_blend: RefCounted
+var _bar_seat_entering := false
+var _bar_counter_contact: CounterContact
+var _bar_counter_previous_face := false
 var _sewing_seat_blend: RefCounted
 var _sewing_seat_feet: RefCounted
 var _sewing_seat_contact: RefCounted
@@ -291,6 +296,8 @@ func set_loop_activity(activity: String, sewing: bool = false, work_surface: Nod
 	var handwork := sewing and resident_id == "lena_ortiz" and activity == "work"
 	if handwork:
 		clip = "clip_07" # Counter-height handwork, NOT her shoulder-height busy/reach role.
+	elif activity == "bench_reveal" and resident_id == "omar_bell":
+		clip = "clip_01" # His hand settles at his hip while he studies the slide.
 	elif activity in ["rest", "idle", "resting"]:
 		# Some personal idles are working clips. Do not borrow those as a
 		# performed chore when no corresponding contact has been authored.
@@ -358,11 +365,17 @@ func _loop_talking() -> bool:
 	return player != null and player.call_locked and not ResidentConversations.permits_background_work(self, player)
 
 func _loop_seated() -> bool:
+	if _bar_seat_blend != null and _bar_seat_entering:
+		return true
 	var clip := str(_animation_player.current_animation) if _animation_player != null else ""
 	return clip == "clip_06" or clip.ends_with("/clip_06")
 
 func _process(delta: float) -> void:
 	super._process(delta)
+	if _bar_counter_contact != null and (not _bar_counter_contact.valid_for(cast_body)
+			or not is_instance_valid(attention) or attention.pipeline == null
+			or attention.pipeline.seated_feet != _bar_counter_contact):
+		clear_bar_counter_contact()
 	if _yard_kneel!=null:
 		if not _yard_kneel.source_valid() or _yard_kneel.released():_clear_yard_kneel()
 		elif _walking:_yard_kneel.wanted=false # Caller must gate the motor until rise completes.
@@ -371,6 +384,10 @@ func _process(delta: float) -> void:
 		clear_loop_activity()
 
 func _set_walking(on: bool) -> void:
+	if on and _bar_seat_blend != null:
+		finish_bar_seat_blend(false)
+	if on and _bar_counter_contact != null:
+		clear_bar_counter_contact()
 	if on and _sewing_seat_blend!=null:clear_sewing_seat_pose()
 	if on and not _loop_activity.is_empty(): clear_loop_activity()
 	super._set_walking(on)
@@ -383,7 +400,94 @@ func play_case_role(fragment: String) -> bool:
 
 ## A stage gesture never takes a seated body or a clip a loop activity has borrowed.
 func _emote_allowed() -> bool:
-	return _yard_kneel==null and super._emote_allowed() and _loop_activity.is_empty() and not _loop_seated() and _sewing_seat_blend==null
+	return _bar_seat_blend == null and _yard_kneel==null and super._emote_allowed() and _loop_activity.is_empty() and not _loop_seated() and _sewing_seat_blend==null
+
+## The physical seat route supplies admitted progress. The animation layer
+## samples the ordinary seated loop at one phase until its owner reaches the seat.
+func begin_bar_seat_blend(entering: bool) -> bool:
+	if (cast_body == null or attention == null or attention.pipeline == null
+			or _yard_kneel != null or _sewing_seat_blend != null or mina_animation != null
+			or _animation_player == null or _walking):
+		return false
+	var base_pose: RefCounted = attention.pipeline.sewing_seat
+	if base_pose != null and base_pose != _bar_seat_blend:
+		return false
+	if _bar_seat_blend == null:
+		if not _local_loop("clip_06") or (not entering and not _loop_seated()):
+			return false
+		var clip := _animation_player.get_animation("clip_06")
+		var blend := SewingSeatPose.new()
+		if not blend.bind(cast_body.skeleton, clip, _bar_seat_blend_allowed):
+			return false
+		blend.hold_phase = true
+		blend.amount = 0.0 if entering else 1.0
+		blend.clock = _animation_player.current_animation_position
+		if entering:
+			blend.clock = clip.length * float(resident_id.hash() & 65535) / 65536.0
+		clear_loop_activity()
+		_bar_seat_blend = blend
+		attention.pipeline.sewing_seat = blend
+	_bar_seat_entering = entering
+	if not entering:
+		_play_named("idle")
+	return true
+
+
+func _bar_seat_blend_allowed() -> bool:
+	return _bar_seat_blend != null and not _walking and _sewing_seat_blend == null and _yard_kneel == null
+
+
+func bar_seat_blend_amount() -> float:
+	return _bar_seat_blend.amount if _bar_seat_blend != null else 0.0
+
+
+func set_bar_seat_blend_amount(amount: float) -> void:
+	if _bar_seat_blend != null:
+		_bar_seat_blend.amount = amount
+	if _bar_counter_contact != null:
+		_bar_counter_contact.set_amount(amount)
+
+
+func bind_bar_counter_contact(marker: Marker3D) -> void:
+	if _bar_seat_blend == null or not _bar_seat_entering or attention.pipeline.seated_feet != null:
+		return
+	var contact := CounterContact.new()
+	if contact.bind(resident_id, marker, cast_body, cast_body.skeleton):
+		_bar_counter_contact = contact
+		attention.pipeline.seated_feet = contact
+		# Keep the pelvis over the stool and the shoes on the rail during talk.
+		# The existing attention pipeline still turns the eyes, head and chest.
+		_bar_counter_previous_face = face_interacting_player
+		face_interacting_player = false
+
+
+func clear_bar_counter_contact() -> void:
+	if _bar_counter_contact == null:
+		return
+	if (is_instance_valid(attention) and attention.pipeline != null
+			and attention.pipeline.seated_feet == _bar_counter_contact):
+		attention.pipeline.seated_feet = null
+	if not face_interacting_player:
+		face_interacting_player = _bar_counter_previous_face
+	_bar_counter_previous_face = false
+	_bar_counter_contact.release()
+	_bar_counter_contact = null
+
+
+func finish_bar_seat_blend(seated: bool) -> void:
+	if not seated:
+		clear_bar_counter_contact()
+	if _bar_seat_blend == null:
+		return
+	if seated and _bar_seat_entering and _animation_player != null:
+		_animation_player.play("clip_06", 0.0)
+		_animation_player.seek(_bar_seat_blend.clock, true)
+	if (is_instance_valid(attention) and attention.pipeline != null
+			and attention.pipeline.sewing_seat == _bar_seat_blend):
+		attention.pipeline.sewing_seat = null
+	_bar_seat_blend = null
+	_bar_seat_entering = false
+
 
 func play_seated() -> bool:
 	if _yard_kneel!=null:return false
