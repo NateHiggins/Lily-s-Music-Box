@@ -1,3 +1,9 @@
+## December 2 ordinary corridor exchange
+
+[PR #743](https://github.com/NateHiggins/Lily-s-Music-Box/pull/743) stages Cam's satchel and sore shoulder and Teresa's flask on the existing Monday appointment. The [installed replay](D:/ov_reports/ordinary_branch_intake_20261202/oy02/installed04/survey.json) passed 40 checks from the scheduled marks, including a native click, the five authored turns, Leave, and released hand ownership. It preserved the case, inventory, knowledge and visit state. The first stipend still arrived independently. The original framing and grip failures remain archived.
+
+The loop suite passed 1,170 checks, the physical surfaces passed 824 with 23 technical comparisons, and the first slice passed 369 checks and 176 waypoints. [Player-view review](D:/ov_reports/ordinary_branch_intake_20261202/oy02/installed04/review.jpg). Cam's bag reaches the subtitle margin in the opening shot. Human play and artistic approval remain open.
+
 ## December 2 ordinary mail-bank exchange
 
 [PR #742](https://github.com/NateHiggins/Lily-s-Music-Box/pull/742) stages Evelyn's correction slip and Peter's folding rule. The [installed replay](D:/ov_reports/ordinary_branch_intake_20261202/oy01/arrival_clear_player03/runtime_contract.json) passed 20 checks. From the 17:54 Monday scenario Evelyn walked 42.96 m to the mail bank after the player moved clear of the front leaf, and Peter stayed at his distinct mail mark. The replay then staged the player near the bank and used a normal click, checked hand contact and prop movement, then exercised Leave and expiry. The original failed click and blocked-leaf trace remain in the case.
