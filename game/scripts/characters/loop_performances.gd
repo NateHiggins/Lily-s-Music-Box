@@ -8,6 +8,7 @@ const Encounters := preload("res://scripts/characters/loop_encounters.gd")
 const MarginStationery := preload("res://scripts/characters/mail_margin_scene.gd")
 const CourierPause := preload("res://scripts/characters/courier_pause_scene.gd")
 const StudioCall := preload("res://scripts/characters/iris_studio_call.gd")
+const StudioActing := preload("res://scripts/characters/iris_studio_acting.gd")
 const PriceCoffee := preload("res://scripts/characters/price_coffee_scene.gd")
 const PriceShelf := preload("res://scripts/building/orison_v2_price_landing_shelf.gd")
 const VISIT_PAIRS := {"tea": ["mae_kessler", "nadia_quell"], "box": ["mae_kessler", "nadia_quell"],
@@ -63,6 +64,7 @@ var _margin_until := 0.0
 var _courier_pause: CourierPause
 var _courier_cues: Dictionary = {}
 var _studio_call: StudioCall
+var _studio_acting: StudioActing
 var _talk_phase := ""
 var _baseline_body_id := 0
 var _guest_waits: Dictionary = {}
@@ -140,6 +142,9 @@ func setup(runtime: Node3D, temporal: Node, talk: ResidentConversations) -> bool
 		var call := StudioCall.new()
 		if call.setup(world):
 			_studio_call = call
+		_studio_acting = StudioActing.new()
+		_studio_acting.setup(world, _studio_call)
+		ordinary.readiness[StudioActing.ENCOUNTER] = _studio_acting.can_start.bind(_arrived)
 	add_to_group("loop_performances")
 	loop.changed.connect(_sync_visit)
 	if conversations != null:
@@ -351,6 +356,8 @@ func _sync_visit() -> void:
 	_clear_price_coffee()
 	_clear_margin()
 	_clear_courier_pause()
+	if _studio_acting != null:
+		_studio_acting.release()
 	_release_listener()
 	if conversations != null:
 		conversations.cancel_for_transition()
@@ -540,6 +547,8 @@ func _advance_standing_turn(delta: float, audible: float) -> void:
 func _on_speaker_ended(_resident: String) -> void:
 	_release_listener()
 	if not conversations.performance_active():
+		if _talk_phase == StudioActing.PHASE and _studio_acting != null:
+			_studio_acting.release()
 		_talk_phase = ""
 		_talk_encounter = {}
 
@@ -757,6 +766,11 @@ func _clear_courier_pause() -> void:
 func _process(delta: float) -> void:
 	if data.is_empty() or not is_instance_valid(world) or not is_instance_valid(loop):
 		return
+	if _studio_acting != null:
+		if _talk_phase == StudioActing.PHASE and conversations.performance_active():
+			_studio_acting.advance(delta, conversations.dialogue.current_node_id)
+		elif not conversations.dialogue.attention_active():
+			_studio_acting.face_partner(delta, _arrived)
 	if is_instance_valid(_standing_speaker):
 		if conversations._active_resident != _standing_speaker.resident_id or not conversations.owns_dialogue_input(world.get("player") as PlayerController):
 			_standing_speaker = null
@@ -952,5 +966,7 @@ func _clear_activities() -> void:
 func _exit_tree() -> void:
 	_release_listener()
 	_clear_activities()
+	if _studio_acting != null:
+		_studio_acting.release()
 	if is_instance_valid(conversations):
 		conversations.cancel_performance()

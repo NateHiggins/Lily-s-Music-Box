@@ -2,7 +2,9 @@
 
 The studio-visit branch implements Iris’s Saturday reception at 5C. The installed route passed 21 checks. Rhea waited outside, walked straight to the door after Iris received her, and reached the studio without a key. Iris used her own key to let Rhea out after a restored lock. A separate visit starting with the door locked was refused. [Route evidence](D:/ov_reports/ordinary_branch_intake_20261202/oy06/hosted_route06/survey.json).
 
-The actors still need the authored exchange and its performance. The station camera sees both, but they face away and Rhea’s sleeve reads purple under the current light. Keep the original clothing and scene authority while testing the gesture and lighting. Candidate qualification, human play and artistic approval remain open.
+The authored exchange plays all five lines through a normal click, with Listen, Leave and Say nothing available. The pair turns to face each other, Rhea raises her hand and Iris looks at her wrist. The installed test passed 50 checks using the private voice pilot, and the scripted loop suite passed 1,209 checks. [Installed evidence](D:/ov_reports/ordinary_branch_intake_20261202/oy06/acting04/survey.json) · [Voice audition](D:/ov_reports/ordinary_branch_intake_20261202/oy06/voice01/studio_voice_audition.wav).
+
+The live dome gates the offer and the wardrobe chooses Rhea’s clothes as usual. Iris’s glance is steep and the sleeve still reads deep violet in the player view, including a private cooler-light trial. The five takes remain in private review. Release voice, full candidate qualification, human play and artistic approval remain open.
 
 ## December 2 ordinary corridor exchange
 

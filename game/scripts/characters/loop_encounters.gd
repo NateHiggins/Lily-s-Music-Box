@@ -7,6 +7,7 @@ var conversations: ResidentConversations
 var arrived: Callable
 var encounters: Array = []
 var errors: Array[String] = []
+var readiness: Dictionary[String, Callable] = {}
 
 func setup(runtime: Node3D, talk: ResidentConversations, arrival: Callable) -> bool:
 	world = runtime; conversations = talk; arrived = arrival
@@ -114,6 +115,9 @@ func _compile_asides(item: Dictionary) -> bool:
 
 func eligible(item: Dictionary, anchor: String) -> bool:
 	if anchor in item.excluded_anchors:
+		return false
+	var condition: Callable = readiness.get(str(item.get("id", "")), Callable())
+	if condition.is_valid() and not condition.call():
 		return false
 	var day := conversations.today()
 	if day in item.get("exclude_dates", []):

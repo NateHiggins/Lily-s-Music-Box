@@ -96,6 +96,21 @@
       ]
     },
     {
+      "id": "OY06",
+      "open_stance": true,
+      "actors": ["iris_bell", "rhea_sato"],
+      "topic": "A place to stand.",
+      "excluded_anchors": [],
+      "places": ["unit:studio", "visit:5C:studio_call"],
+      "lines": [
+        {"speaker": "iris_bell", "text": "Stay there a moment."},
+        {"speaker": "iris_bell", "text": "You don't have to do that."},
+        {"speaker": "rhea_sato", "text": "Which part?", "listener_mark": "RightHand"},
+        {"speaker": "iris_bell", "text": "I was looking at the blue on your sleeve."},
+        {"speaker": "rhea_sato", "text": "It has had no training."}
+      ]
+    },
+    {
       "id": "OY07",
       "actors": ["noel_price", "jonah_price"],
       "topic": "A clear corner.",

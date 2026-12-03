@@ -21,6 +21,34 @@
  },
  "records": [
   {
+   "key": "70dd4298521dfc16",
+   "kind": "id_reference",
+   "token": "F05_C_STUDIO_LT_FLUSH_DOME",
+   "file": "game/scripts/characters/iris_studio_acting.gd",
+   "tier": "production",
+   "subsystem": "characters",
+   "symbols": [
+    "<module>"
+   ],
+   "lines": [
+    5
+   ],
+   "count": 1,
+   "context": [
+    "const DOME := \"F05_C_STUDIO_LT_FLUSH_DOME\""
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "RUNTIME_LOOKUP"
+   ],
+   "spatial": [],
+   "disposition": "PRESERVE_OR_ALIAS",
+   "confidence": "MEDIUM",
+   "rationale": "Production code looks up a layout id at runtime.",
+   "resolved_target": "v2_blockout",
+   "target_exists": true
+  },
+  {
    "key": "63ce726f5179ef40",
    "kind": "unit_reference",
    "token": "5C",
