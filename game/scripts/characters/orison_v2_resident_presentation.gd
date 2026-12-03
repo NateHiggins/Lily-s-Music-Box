@@ -296,6 +296,8 @@ func set_loop_activity(activity: String, sewing: bool = false, work_surface: Nod
 	var handwork := sewing and resident_id == "lena_ortiz" and activity == "work"
 	if handwork:
 		clip = "clip_07" # Counter-height handwork, NOT her shoulder-height busy/reach role.
+	elif activity == "bench_reveal" and resident_id == "omar_bell":
+		clip = "clip_01" # His hand settles at his hip while he studies the slide.
 	elif activity in ["rest", "idle", "resting"]:
 		# Some personal idles are working clips. Do not borrow those as a
 		# performed chore when no corresponding contact has been authored.

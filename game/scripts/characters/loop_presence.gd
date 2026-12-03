@@ -125,9 +125,14 @@ func _drive(resident: String, actor: Node3D, role: String, partner: String, rout
 		row.mode = mode
 		row.until = 0.0
 	# A specific story mark outranks the listener's ordinary glance habits.
-	if mode == "listen" and performances.has_authored_listener_focus(attention):
-		pipeline.attend(attention.ensemble_target)
-		_move(row, mode, pipeline)
+	var authored_reply: bool = mode == "listen" and performances.has_authored_listener_focus(attention)
+	var bench_reveal: bool = role == "activity" and performances.has_authored_bench_focus(attention)
+	if authored_reply or bench_reveal:
+		pipeline.attend(attention.ensemble_target if authored_reply else focus)
+		if bench_reveal:
+			_still(row)
+		else:
+			_move(row, mode, pipeline)
 		_face(row, actor, mode, "focus")
 		return
 	var eye: Vector3 = pipeline.eye_world() if int(pipeline.frames) > 0 else actor.global_position + Vector3.UP * 1.5
