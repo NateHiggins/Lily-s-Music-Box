@@ -27,7 +27,7 @@ func bind(cal: AnimatedResident, knob: Node3D,
 	var pipeline: Node = cal.attention.pipeline
 	var body: Skeleton3D = cal.cast_body.skeleton
 	if not is_instance_valid(pipeline) or pipeline.work_hands != null \
-			or not is_instance_valid(body) or not _hand.add_arm(body, "Right", true):
+			or not is_instance_valid(body) or not _hand.add_arm(body, "Right", true, true):
 		return false
 	_pipeline = pipeline
 	_body = body
