@@ -2,10 +2,10 @@
  "evidence_kind": "suite_run",
  "execution": {
   "completed": true,
-  "elapsed_s": 536.77,
+  "elapsed_s": 543.74,
   "exit_code": 0,
-  "finished_utc": "2026-12-03T13:51:54Z",
-  "started_utc": "2026-12-03T13:42:57Z",
+  "finished_utc": "2026-12-03T14:23:14Z",
+  "started_utc": "2026-12-03T14:14:10Z",
   "timed_out": false
  },
  "log": {
@@ -58,23 +58,23 @@
   "script_error_lines": [],
   "stale_cache_lines": [],
   "stale_cache_suspect": false,
-  "stderr": "D:/ov_reports/cast_deformation_20261203/player_hose_camera_qualification01/slice.log.stderr",
-  "stderr_sha256": "9ab9e4615dcde86cacf0641b8019218fe385df868c5100dc4e4efc0afa70d49e",
-  "stdout": "D:/ov_reports/cast_deformation_20261203/player_hose_camera_qualification01/slice.log",
-  "stdout_sha256": "ff5415de1bb1fa846471c426e0426127e55784b8e84c5d1420f46661c3a28054"
+  "stderr": "D:/ov_reports/cast_deformation_20261203/player_onset_qualification01/slice.log.stderr",
+  "stderr_sha256": "6aa6446dfc95685c1ca51010565005111f0b5ab8b0e3bf418c86c467235b3750",
+  "stdout": "D:/ov_reports/cast_deformation_20261203/player_onset_qualification01/slice.log",
+  "stdout_sha256": "6bb0ad83c406909852e9527ddfae1c0ae0a0ceda3b7ef34e3f2f72302aa491bc"
  },
  "note": "Wrapper receipt: proves the process ran and how it ended. It is not a runtime_contract and grants no ledger proof by itself; a contract-writing test may copy `execution` and `source` verbatim.",
  "runner": "long",
  "scene": "res://tests/orison_v2_first_slice_contract_test.tscn",
  "schema": "orison.run-receipt.v1",
  "schema_version": 1,
- "shot_dir": "D:/ov_reports/cast_deformation_20261203/player_hose_camera_qualification01/slice",
+ "shot_dir": "D:/ov_reports/cast_deformation_20261203/player_onset_qualification01/slice",
  "source": {
   "dirty_paths": 0,
   "dirty_sample": [],
-  "repository_head": "3ee1c3b41230b5506803495055b8b2020811f84b",
-  "repository_tree": "9e88337661cddb5a1b9cb6c1d3dc1c2dccaddd0d",
-  "runtime_inputs_sha256": "1f69086505a7ea7613d6b6c72878b58c984b9342826492f5816981e242de2657",
+  "repository_head": "23d96b000f6083eeeb51db3ffa125a262c0d1805",
+  "repository_tree": "3e001945d4427579c1c9e48305c36e16a4bd98a2",
+  "runtime_inputs_sha256": "ed13182befba90bffb92aeb945e210b659cb7a435c692956cd5b55b3c634bf7d",
   "test_path": null,
   "test_sha256": null
  },
