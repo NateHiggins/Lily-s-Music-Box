@@ -82,7 +82,7 @@ func _approach_detour() -> void:
 	var route:=RouteStub.new(); add_child(route); route.actor=_body()
 	for pair: Array in [[0,Vector3.ZERO],[1,Vector3(1,0,0)],[2,Vector3(1,0,1)],[3,Vector3(2,0,0)],[4,Vector3(3,0,0)],[9,Vector3(9,0,0)]]: route.graph.add_point(pair[0],pair[1])
 	for edge: Array in [[0,1],[1,3],[3,4],[1,2],[2,3],[2,0]]: route.graph.connect_points(edge[0],edge[1])
-	var guide:=Guide.new(); guide.route=route; guide._nodes={Guide.ALIGN:3,Guide.OFA:4,Guide.PUBLIC_STREET:0,Guide.PUBLIC_TURN:1}; guide._leg=PackedInt64Array([0,1,3,4]); guide._leg_kind="approach"
+	var guide:=Guide.new(); guide.route=route; guide._nodes={Guide.ALIGN:3,Guide.OFA:4,Guide.PUBLIC_STREET:0,Guide.PUBLIC_PAVEMENT:0,Guide.PUBLIC_TURN:1}; guide._leg=PackedInt64Array([0,1,3,4]); guide._leg_kind="approach"
 	route.current_id=2; route.actor.global_position=route.graph.get_point_position(2).lerp(route.graph.get_point_position(3),.5); route.path=PackedInt64Array([3])
 	var before:=route.actor.global_position
 	_check(guide._install_tail() and route.path==PackedInt64Array([3]) and route.actor.global_position==before,"mid-edge detour preserves exact committed next vertex without relocation")

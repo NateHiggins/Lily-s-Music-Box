@@ -144,7 +144,7 @@ func guide_path() -> bool:
 			if _vertex():
 				_cancel_upstream_approach()
 				_managed=false; return not _cancelled
-			if route.release_blocked_crossing_for_retreat():
+			if not owner.has_active_service_or_transit(str(route.resident), route.actor) and route.release_blocked_crossing_for_retreat():
 				_leg_kind = "approach_retreat"
 				route.path = PackedInt64Array([route.current_id])
 				route.planned_id = route.desired_id

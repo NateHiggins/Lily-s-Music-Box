@@ -840,7 +840,7 @@ func release_blocked_crossing_for_retreat() -> bool:
 	for key in _door_passages.keys():
 		if not is_instance_valid(key): continue
 		var door := key as DoorProp
-		if door.is_ready_for_passage(): continue
+		if door.is_ready_for_passage() or not _route_crosses_door(door): continue
 		var at := door.to_local(actor.global_position).z
 		var back := door.to_local(previous).z
 		var ahead := door.to_local(next).z
