@@ -99,5 +99,6 @@ func _place_leg(body: Skeleton3D, write: Callable, leg: Dictionary, seat_basis: 
 	var sole := foot.basis
 	if leg.has("planted_basis"):
 		var planted: Basis = seat_basis * leg.planted_basis
-		sole = foot.basis.slerp(planted, _weight)
+		var rotation := foot.basis.orthonormalized().slerp(planted.orthonormalized(), _weight)
+		sole = rotation.scaled_local(foot.basis.get_scale())
 	write.call(leg.foot, Transform3D(sole, ankle), "contact")
