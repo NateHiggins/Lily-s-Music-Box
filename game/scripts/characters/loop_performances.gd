@@ -20,6 +20,7 @@ const VISIT_PAIRS := {"tea": ["mae_kessler", "nadia_quell"], "box": ["mae_kessle
 # The route's final edge faces the machine; presentation never moves/turns her.
 const SEWING_FEET := Vector3(.50, 0, -.52)
 const SEWING_REACH_M := .08
+const BENCH_REVEAL_FOCUS := "historical:bench_slide"
 
 static func sewing_position_ready(body: Node3D, machine: Node3D, require_facing := true) -> bool:
 	if not is_instance_valid(body) or not is_instance_valid(machine) or not machine.is_visible_in_tree(): return false
@@ -1049,6 +1050,7 @@ func _process(delta: float) -> void:
 	var contenders := {}
 	var focuses := {}
 	var sewing_surfaces := {}
+	var bench_slide := _visible_bench_slide()
 	for resident: String in world.resident_routes:
 		var route: Node = world.resident_routes[resident]
 		var actor: Node = route.actor
@@ -1071,6 +1073,11 @@ func _process(delta: float) -> void:
 		# A host clearing the approach may be doing chores in the kitchen
 		# while her authored work surface is still in the front room.
 		focuses[resident] = phase.get("focus", "") if route.destination == phase.get("place", "") else ""
+		if (resident == "omar_bell" and is_instance_valid(bench_slide)
+				and activity == "work" and route.destination == "unit:main"
+				and phase.get("place", "") == route.destination
+				and actor.global_position.distance_to(bench_slide.global_position) < 3.2):
+			focuses[resident] = BENCH_REVEAL_FOCUS
 		# One authored standing handwork beat, not a global replacement of
 		# work/chores with a prop-contact animation. Arrival remains route-owned.
 		if resident == "lena_ortiz" and not phase.is_empty() and str(loop.visit_anchor()) == "button" \
@@ -1109,7 +1116,8 @@ func _process(delta: float) -> void:
 		if sewing_surfaces.has(resident):
 			actor.set_loop_activity(plans[resident], true, sewing_surfaces[resident])
 		else:
-			actor.set_loop_activity(plans[resident])
+			var visual: String = "bench_reveal" if focuses[resident] == BENCH_REVEAL_FOCUS else plans[resident]
+			actor.set_loop_activity(visual)
 		_presenting[resident] = actor
 		# Optional authored gaze uses the existing attention owner, never IK grips.
 		var attention: Node = _resident_attention(actor)
@@ -1123,12 +1131,37 @@ func _process(delta: float) -> void:
 		if point.is_finite() and point.distance_to(actor.global_position) < 3.2 \
 				and (attention.staged_target == null or still_owned):
 			attention.staged_target = point
-			_gaze[resident] = {"owner": attention, "point": point}
+			_gaze[resident] = {"owner": attention, "point": point, "focus": focus}
 		else:
 			_release_gaze(resident)
 
 
+## Prioritize the exposed clue only while the same attention owner holds it.
+func has_authored_bench_focus(attention: Node) -> bool:
+	var held: Dictionary = _gaze.get("omar_bell", {})
+	return (held.get("focus") == BENCH_REVEAL_FOCUS and held.get("owner") == attention
+		and attention.staged_target == held.get("point") and is_instance_valid(_visible_bench_slide()))
+
+
+## The strict room and its visible card own disclosure. This presentation
+## never tells the player which stock to move or accepts a step for them.
+func _visible_bench_slide() -> Node3D:
+	if loop == null or loop.visit_anchor() != "bench" or not loop.clue_ready():
+		return null
+	var stage: Node = world.get("loop_stage")
+	if not is_instance_valid(stage):
+		return null
+	var cards: Variant = stage.get("cards")
+	if cards is not Dictionary:
+		return null
+	var card := cards.get("dark_slide") as Node3D
+	return card if is_instance_valid(card) and card.is_visible_in_tree() else null
+
+
 func _focus_point(focus: String) -> Vector3:
+	if focus == BENCH_REVEAL_FOCUS:
+		var slide := _visible_bench_slide()
+		return slide.global_position if is_instance_valid(slide) else Vector3.INF
 	if focus == "historical:adela_head":
 		var tableau := get_tree().get_first_node_in_group("adela_discovery_tableau") if is_inside_tree() else null
 		if tableau != null and tableau.has_method("head_world"):
