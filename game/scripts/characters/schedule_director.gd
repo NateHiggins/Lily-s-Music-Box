@@ -217,10 +217,6 @@ func resolve(slug: String, day: String, minute: float, doy: int,
 	for b in spec.get("blocks", []):
 		if not _covers(b, m):
 			continue
-		# The pair alternates nightly; the single spawned actor follows
-		# guest_b, the night-visible one (schema note in the JSON meta).
-		if str(b.get("role", "")) == "guest_a":
-			continue
 		var days: Array = b.get("days", [])
 		if not days.is_empty() and not days.has(day):
 			continue
@@ -339,8 +335,7 @@ func directive_for(slug: String, block: Dictionary) -> Dictionary:
 
 func _place_directive(slug: String, block: Dictionary) -> Dictionary:
 	if block.is_empty():
-		# Coverage gaps do not exist in the data; this is the guests'
-		# role-filtered hour and the inert fallback.
+		# Use the inert home fallback when there is no scheduled block.
 		return {"mode": "home", "activity": "rest", "key": "unit"}
 	var place := str(block.get("place", "unit"))
 	var activity := str(block.get("activity", ""))

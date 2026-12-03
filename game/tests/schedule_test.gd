@@ -29,9 +29,30 @@ func _ready() -> void:
 	fails += _flavour_days(director)
 	fails += _adela_lives_until(director)
 	fails += _radio_appointment(director)
+	fails += _guest_hours(director)
 	print("[SCHED] RESULT: %s (%d failures)"
 			% ["PASS" if fails == 0 else "FAIL", fails])
 	get_tree().quit(fails)
+
+
+func _guest_hours(director: ScheduleDirector) -> int:
+	var fails := 0
+	for sample: Array in [
+		["fri", 158, 179, "unit", "guest_b", false],
+		["fri", 158, 180, "bodega", "guest_b", false],
+		["fri", 158, 1274, "unit", "", false],
+		["fri", 158, 1275, "corridor", "guest_a", true],
+		["fri", 158, 1379, "corridor", "guest_a", true],
+		["fri", 158, 1380, "unit", "guest_a", false],
+		["sat", 159, 510, "lobby", "", false],
+		["sat", 159, 1320, "harukiya_bar", "", false],
+	]:
+		var block := director.resolve("transient_guests", sample[0], sample[2], sample[1], false)
+		if block.get("place") != sample[3] or block.get("role", "") != sample[4] \
+				or ScheduleDirector.has_appointment(block) != sample[5]:
+			print("[SCHED] FAIL: transient household window ", sample, " resolved ", block)
+			fails += 1
+	return fails
 
 
 ## The 4 Nov 2026 flavour special days (design/ORISON_MYSTERY_CONTINUITY_PASS_2026-11-04.md).
