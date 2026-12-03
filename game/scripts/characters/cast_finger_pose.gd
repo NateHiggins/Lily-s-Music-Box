@@ -69,4 +69,3 @@ func solve(wrist_pose: Transform3D, closing: Vector3, amount: float,
 			parent = posed
 			rest_parent = rest_global
 	return solved
-
