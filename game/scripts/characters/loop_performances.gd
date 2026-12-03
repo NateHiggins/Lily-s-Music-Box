@@ -1145,6 +1145,8 @@ func _process(delta: float) -> void:
 ## The caller and route hold their original authority. This returns only
 ## an active subject that the same arrived actor's attention owns.
 func authored_study_focus(resident: String, attention: Node) -> String:
+	if not is_instance_valid(attention):
+		return ""
 	var held: Dictionary = _gaze.get(resident, {})
 	if held.get("owner") != attention or attention.staged_target != held.get("point"):
 		return ""

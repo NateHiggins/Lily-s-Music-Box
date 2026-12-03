@@ -115,6 +115,9 @@ func _drive(resident: String, actor: Node3D, role: String, partner: String, rout
 	var mode := role
 	if role == "activity":
 		if bool(attention.get("conversing")):
+			# Speech owns the face for this turn. Its release may reset the
+			# expression while this arrived activity remains the same.
+			row.expression = ""
 			_still(row)
 			return
 		var doing: Variant = actor.get("_loop_activity")
