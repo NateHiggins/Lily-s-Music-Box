@@ -246,7 +246,7 @@ func _run() -> void:
 	RealityState.persistence_enabled = old_persistence
 	check(logger.errors.is_empty(), "no engine script errors")
 	check(phase_count >= 47 and anchor_count == 13, "complete phase coverage includes the two dated witnesses")
-	check(ordinary_encounters == 8 and ordinary_lines == 38, "all eight ordinary exchanges and thirty-eight lines executed")
+	check(ordinary_encounters == 8 and ordinary_lines == 38, "all eight synthetic-route ordinary exchanges and thirty-eight lines executed")
 	_write_contract(logger.errors)
 	OS.remove_logger(logger)
 	print("[LOOP PERFORMANCE] RESULT: %s (%d checks, %d failures)" % ["PASS" if failures.is_empty() else "FAIL", checks.size(), failures.size()])
@@ -1103,8 +1103,12 @@ func _move_endpoint(route: Route, offset: Vector3) -> void:
 
 func _ordinary_exchanges() -> void:
 	conversations.conversation_started.connect(func(identity: String, _entry: String): speaker_events.append(identity))
-	check(performance.ordinary.errors.is_empty() and performance.ordinary.encounters.size() == 8, "ordinary encounter reader admits the eight authored exchanges")
+	check(performance.ordinary.errors.is_empty() and performance.ordinary.encounters.size() == 9, "ordinary encounter reader admits the nine authored exchanges")
 	for item: Dictionary in performance.ordinary.encounters:
+		# The installed checkout needs two routed guests and the real counter.
+		# This synthetic route fixture has neither. The native OY08 check covers it.
+		if item.id == "OY08":
+			continue
 		_ordinary_clock()
 		_arrange_encounter(item)
 		check(performance.ordinary.eligible(item, ""), str(item.id) + " both real endpoints admit the encounter")
