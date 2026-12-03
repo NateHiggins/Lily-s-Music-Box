@@ -48,6 +48,7 @@ var _standing_node := ""
 var _standing_voice: LoopVoicePlayback
 var _listener_attention: Node
 var _listener_point := Vector3.ZERO
+var _authored_listener_focus := false
 var _heard: Dictionary = {}
 var _phase_ends: Dictionary = {}
 var _work_stations: Dictionary = {}
@@ -604,6 +605,7 @@ func _release_listener() -> void:
 	if is_instance_valid(_listener_attention) and _listener_attention.ensemble_target == _listener_point:
 		_listener_attention.ensemble_target = null
 	_listener_attention = null
+	_authored_listener_focus = false
 
 
 ## Rebuilt residents expose their model's attention owner on the routed actor.
@@ -651,6 +653,7 @@ func _update_listener() -> void:
 		return
 	_listener_attention = owner
 	_listener_point = source.pipeline.eye_world()
+	_authored_listener_focus = false
 	var marks: Dictionary = _talk_encounter.get("listener_marks", {})
 	if not marks.is_empty() and marks.has(conversations.dialogue.current_node_id):
 		var model: Node = world.resident_routes[speaker].actor.cast_body
@@ -673,7 +676,36 @@ func _update_listener() -> void:
 		var focus: Variant = _radio_listening.focus_point()
 		if focus is Vector3:
 			_listener_point = focus
+	if _talk_phase == "ordinary:OY05":
+		var leaf := _roof_leaf_focus(conversations.dialogue.current_node_id, owner)
+		if leaf.is_finite():
+			_listener_point = leaf
+			_authored_listener_focus = true
 	owner.ensemble_target = _listener_point
+
+
+func has_authored_listener_focus(attention: Node) -> bool:
+	return _authored_listener_focus and _listener_attention == attention \
+			and attention.ensemble_target == _listener_point
+
+
+## Malcolm first redirects Sacha from the light to the plant. Her optional
+## question recalls the same physical subject. Other turns keep partner focus.
+func _roof_leaf_focus(node_id: String, attention: Node) -> Vector3:
+	if node_id not in [ResidentConversations.performance_node_id(2), ResidentConversations.performance_node_id(5)]:
+		return Vector3.INF
+	var deck := world.adapter.resolve("ROOF_DECK_WEST") as Node3D
+	if not is_instance_valid(deck):
+		return Vector3.INF
+	var bed := deck.get_node_or_null("CommunalHerbBed") as Node3D
+	if not is_instance_valid(bed):
+		return Vector3.INF
+	var leaves := bed.find_child("RoofGarden_Leaves", true, false) as MeshInstance3D
+	if not is_instance_valid(leaves) or not leaves.is_visible_in_tree():
+		return Vector3.INF
+	var leaf := leaves.to_global(leaves.get_aabb().get_center())
+	var listener := attention.get_parent() as Node3D
+	return leaf if is_instance_valid(listener) and leaf.distance_to(listener.global_position) <= 3.2 else Vector3.INF
 
 
 ## On Sunday the host opens his own door when both brothers reach their marks.

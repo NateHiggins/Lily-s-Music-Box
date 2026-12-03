@@ -2,127 +2,127 @@
   "evidence_class": "Technical rendered surface review",
   "status": "PASS",
   "reviewer": "Codex",
-  "reviewed_at_utc": "2026-12-03T14:14:55.0382575Z",
+  "reviewed_at_utc": "2026-12-03T17:11:28.6171759Z",
   "human_played": false,
   "artistically_accepted": false,
   "native_pixel_optical_acceptance": false,
-  "surface_inputs_sha256": "2f85d70e708e05d91ff06635517c2a9ff3fa5312c782d66317e6f8d969526fca",
-  "review_scope": "Compared 23 exact main and candidate stock-look frames for visible material fit, optical continuity, and occlusion outside the tested warning. The separate 4B comic capture records the new cue and the original world swap. This is technical rendered review.",
+  "surface_inputs_sha256": "abb6fde390c4a5208d92c716937af9116a8ce7d51fed33828443379ef8389920",
+  "review_scope": "Re-reviewed the 23 matched stock-look surface pairs against exact main for material continuity, geometry, and optical changes. The new gaze is separately verified in the native Sunday dialogue captures. This review does not confer artistic acceptance.",
   "images": [
     {
       "file": "F02_A_MAIN.png",
-      "sha256": "a2d6edf1dd26681a0180452e6c13ed3c93e7bb27810732a6962f7a5835337fd1",
+      "sha256": "379c860b416bebeb5e870f75f8499321b154b89b5f2088dda9c703f54096a80d",
       "observation": "Board joints, table legs, and the prism still read in their original positions. The companion shell holds its contrast."
     },
     {
       "file": "F03_B_BATH_reflection_repair.png",
-      "sha256": "8b84d27b2abd6c25f1896a0d5d69a7be9694e496330f56c797bcefe57ab7885a",
+      "sha256": "e14c3b892b38cba54d9b3f55c110f062a89f63192ec32da134ef20bb90504b91",
       "observation": "The lamp spot still crosses the tiles without acquiring an occluder. Curtain, tile joints and dark fixture retain their edges."
     },
     {
       "file": "F03_B_MAIN.png",
-      "sha256": "27aee0586f9dbce3275bacd1139739901eeeb1096434e3fcba61a270fdb5b472",
-      "observation": "Floor grain and furniture contact read the same. The resident coat and legs remain distinct against the companion and chair."
+      "sha256": "dda078e8a9b00cb3d9d371d2c2e851d67728e0ef6b10bf465a38370535f54088",
+      "observation": "The resident settles with one foot at a slightly different angle. The room material assignments, floor grain, furniture and companion contrast match."
     },
     {
       "file": "F04_C_MAIN.png",
-      "sha256": "4dbb2109edead5a80f5d9f3b1a4838e800db03b5525285f3f5b0d5ac965fba6e",
+      "sha256": "0ecb1da5cb59497b7a5afc75bce333f0519cd9f955e77ff37e1ee9325d5e86c5",
       "observation": "Window slats, rug and wood grain remain distinct. The domestic lighting compositions align."
     },
     {
       "file": "F06_B_KITCHEN_reflection_repair.png",
-      "sha256": "c3cbf3f6a50ab0deffc2c913dd4e7e7f87bdf0c8c7f6c79bfeae741eba6b3f70",
+      "sha256": "d1dd1b381564890b3eaaa5327ac4dde74be4bc4e2ad3be9334d490abb34ed91e",
       "observation": "The sink and counter edges stay sharp against the diffuse wall wash. No new broad reflection or boundary artifact."
     },
     {
       "file": "boiler.png",
-      "sha256": "109f3498cc0ce387ea57526ce4dcc826fd818f5c140eec711e77cf62f9a4e056",
+      "sha256": "c24245526e4c3d0db23d7987a283d7d54f04bcfddd66bdd5a8b4a2a754074b94",
       "observation": "Dial, burner metal and frame remain stable against the gray service wall."
     },
     {
       "file": "bookcase.png",
-      "sha256": "2a3a5ab34f3d1f8260e64cbeca53f61655953d1dbb8da0b45f92849183459db4",
+      "sha256": "36cd91c5e6fa74bd232665ce5b9f665b2a91b0bf5e5aa470d25c4b49b01b9af6",
       "observation": "Shelf, foreground chair and hall trim hold their shape and separation. The darker reading remains comparable."
     },
     {
       "file": "closet_vent_bypass_services.png",
-      "sha256": "54eafa24c7e92a475a16c4a59c4b79da273c3edae5ce214fd3c9d39998e2e050",
+      "sha256": "344790b3076216ea3a5b75714d099111b4c003cb4dbef600fcf86a32a2161930",
       "observation": "Grout and vertical service surfaces remain clean through the corner. The sink rim is defined."
     },
     {
       "file": "dumbwaiter.png",
-      "sha256": "ae483a409781cbbc03ffe1d2db74edb9a51e3822ef91831f3298aaac2251c272",
+      "sha256": "5b88c8ff0244c63a238188e8c244d2b8a575f0fe855469cfedf742982a8d775b",
       "observation": "The rope remains distinct from the timber framework in the wall pocket."
     },
     {
       "file": "fuse_panel.png",
-      "sha256": "bf5cb44f0d889cc63f411adf6a485aaa6ff1c69eb57fca489fe9f026c739b0ce",
+      "sha256": "bcd4c838b971ab2ef174a13b8cc087fc80ec32e5a48564387ef8d5e728f9641a",
       "observation": "Door edge and perforations remain readable. Panel, plinth and wall roughness retain their separate finishes."
     },
     {
       "file": "harukiya_judge.png",
-      "sha256": "7ca96c380173f1ccff7dd67699a8144115f5195af692332806335380cff53ab7",
+      "sha256": "06317e323c8eff0575a684797c303d4c601af41a4f07d7f7cba3c6e0c8ac866a",
       "observation": "The green prop remains visible behind the brass rail in the same dim nook."
     },
     {
       "file": "harukiya_lafitte_detail.png",
-      "sha256": "3891aa31daaf6269a762f526e9444ee75da998d4df320bef28c93db4cd7b5e8d",
+      "sha256": "c2ce4f27cd336f5f8277f76215684f5385c82e1bf876364bb65d8db2157b2370",
       "observation": "Portrait, red display prop and shelf remain placed and discernible in the dark."
     },
     {
       "file": "harukiya_lafitte_standing.png",
-      "sha256": "583f51eef2b26646452961b3f71ef23e9e9d45af1a75f9afb6485644188a3271",
+      "sha256": "c00e2e24d18a630c945e07f8675950526a26ea2a0869fd4489e27dafc7bcab87",
       "observation": "Red overhead beams, portraits and shelf edge retain their silhouettes against the green wall."
     },
     {
       "file": "mail_bank.png",
-      "sha256": "ba1146a1f455523ef6ecae3041eb4cf940bc89d32c4a7660266f5261773aa8ff",
+      "sha256": "5fd7a3f51c117c6b6ef2d9cb1d846e5677a694c8b0f81da96ac4bbf54b9664bb",
       "observation": "Mail slots and lock plate remain dark but distinct. No additional obstruction around the boxes."
     },
     {
       "file": "radiator.png",
-      "sha256": "8f5a8ce1dcb3789702db0baf2d17bf23dfa7d52899d0b79078fe00a2b2aaaccb",
-      "observation": "Ribs, cuffed drape and blind retain separation. The handset silhouette remains readable."
+      "sha256": "8b671fdfb380f78797af4af5e06a6f61bd4c8913f440290665ffed7939cf4213",
+      "observation": "The garment drape is clearer at the right edge in the later sample. Radiator ribs, glazing, handset and trim stay distinct."
     },
     {
       "file": "roof_drive_uv.png",
-      "sha256": "d236f2c85249fcacbbe02b328579c92b196d4faed4c81044032ef5552f51991c",
+      "sha256": "97dcf2923589293e4ee5dd2ec9b6bab9a77f381455bf7474203fff6e74a46e57",
       "observation": "Timber grain, conduit and stair rail retain the same outlines through the landing."
     },
     {
       "file": "roof_tank_uv.png",
-      "sha256": "972d65800a9878ffe9a68ac02d2d5279162fdae355f40f6423bdc70434119258",
-      "observation": "Tank feet, rail and cage retain distinct lines. The distant roof silhouettes and cloud layer match."
+      "sha256": "577c85915400a55756c6a82e55336c7e9154db650b6cb7ca80cfa1f63433ff69",
+      "observation": "The tank cage, fittings, parapet and skyline hold the same contours beneath the paired cloud views."
     },
     {
       "file": "signal_terminal.png",
-      "sha256": "a9ad23633d0942ed1f47be0aa45272786a17596ca84d41826682538135a5411b",
+      "sha256": "c456df42d94e217a55916f28aeb3537c692bf9feccd1d229c06a05fc10ec13f2",
       "observation": "The signal terminal and posted chart read separately with the same green illumination."
     },
     {
       "file": "staff_closet_deep_services.png",
-      "sha256": "490f375f57a2731f4f3bfc024960cb9050d6e4188c7348cc6bf8570e8c8828ce",
+      "sha256": "29d6e154a3219d4f0169c048f82aac0e4367b8803e3570ce4cb0d8b56573f3c8",
       "observation": "Grout, floor sink and cabinet front retain the same fitted seams."
     },
     {
       "file": "tentacle_flowing_residue.png",
-      "sha256": "38dada3dfa58f8fd3b1212a8b088f71b7e6db986883c89412858fd4d18b73eff",
-      "observation": "Iridescent contact patch, floor joint and radiator remain separate inside the lamp spot."
+      "sha256": "abe7042f610ace8de0824c6404292a81536826af0a960adcca0612e027406351",
+      "observation": "The residue remains visible as a distinct iridescent patch. Vantry expression and warm light vary within the same view."
     },
     {
       "file": "tentacle_installed_surfaces.png",
-      "sha256": "bf91c152e089135e6b022a5d3e3f6476ac0f9ad08f861e50fe4ce3ca82245fd1",
+      "sha256": "fd0d5f80522afa48727996923561a387ac587f9068b3a180381f1a526ad7cd26",
       "observation": "Tentacle surface still stands out from the ribs and wood floor in the same lit area."
     },
     {
       "file": "toaster_crumbs.png",
-      "sha256": "5a2b415bd84996b93b92c6a6459e052d34ffb3cc1b54348d24a2c53ebdcbd601",
-      "observation": "The toaster stays visibly brown, the crumb patch is still exposed, and countertop edges remain consistent."
+      "sha256": "9b03b2575401248cd18570d2b46c4ab71d015f2608c9c5e2bb371a426a9b22c8",
+      "observation": "The brown toaster, crumb patch and hardware edges remain separated. Shadow and counter material match the proof."
     },
     {
       "file": "watch_station.png",
-      "sha256": "b07188c96b16069ec99d3ecddaee7c6e1aaad48396b8322ddea43cc360bd8d66",
-      "observation": "The station plate and box are distinct in the wall graze. The edges and lamp falloff align."
+      "sha256": "66b419a9477491151f64678c6b149d1d88827b91d253f1c87175eb4e7c3789be",
+      "observation": "The wall grain and numbered fixture remain distinct in both pools, with a slightly stronger candidate rim highlight."
     }
   ]
 }

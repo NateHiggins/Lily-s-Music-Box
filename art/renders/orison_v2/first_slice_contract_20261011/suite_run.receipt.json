@@ -2,10 +2,10 @@
  "evidence_kind": "suite_run",
  "execution": {
   "completed": true,
-  "elapsed_s": 543.74,
+  "elapsed_s": 515.26,
   "exit_code": 0,
-  "finished_utc": "2026-12-03T14:23:14Z",
-  "started_utc": "2026-12-03T14:14:10Z",
+  "finished_utc": "2026-12-03T17:19:40Z",
+  "started_utc": "2026-12-03T17:11:04Z",
   "timed_out": false
  },
  "log": {
@@ -58,23 +58,23 @@
   "script_error_lines": [],
   "stale_cache_lines": [],
   "stale_cache_suspect": false,
-  "stderr": "D:/ov_reports/cast_deformation_20261203/player_onset_qualification01/slice.log.stderr",
+  "stderr": "D:/ov_reports/cast_deformation_20261203/oy05_roof_qualification01/slice.log.stderr",
   "stderr_sha256": "6aa6446dfc95685c1ca51010565005111f0b5ab8b0e3bf418c86c467235b3750",
-  "stdout": "D:/ov_reports/cast_deformation_20261203/player_onset_qualification01/slice.log",
-  "stdout_sha256": "6bb0ad83c406909852e9527ddfae1c0ae0a0ceda3b7ef34e3f2f72302aa491bc"
+  "stdout": "D:/ov_reports/cast_deformation_20261203/oy05_roof_qualification01/slice.log",
+  "stdout_sha256": "eb920970d5c33a64b59ece9c5b9d28fbc8fe0431188c303faf3d3472462fef29"
  },
  "note": "Wrapper receipt: proves the process ran and how it ended. It is not a runtime_contract and grants no ledger proof by itself; a contract-writing test may copy `execution` and `source` verbatim.",
  "runner": "long",
  "scene": "res://tests/orison_v2_first_slice_contract_test.tscn",
  "schema": "orison.run-receipt.v1",
  "schema_version": 1,
- "shot_dir": "D:/ov_reports/cast_deformation_20261203/player_onset_qualification01/slice",
+ "shot_dir": "D:/ov_reports/cast_deformation_20261203/oy05_roof_qualification01/slice",
  "source": {
   "dirty_paths": 0,
   "dirty_sample": [],
-  "repository_head": "23d96b000f6083eeeb51db3ffa125a262c0d1805",
-  "repository_tree": "3e001945d4427579c1c9e48305c36e16a4bd98a2",
-  "runtime_inputs_sha256": "ed13182befba90bffb92aeb945e210b659cb7a435c692956cd5b55b3c634bf7d",
+  "repository_head": "863c8d3950842d1c489c035ec7f2076ac9062d88",
+  "repository_tree": "eaa31c87a4d3acd15afd114042f1beba652141ea",
+  "runtime_inputs_sha256": "4bf871cfee51c855cf310cc1dbb530ebd22ac5d7d80aa199212ae374c47c2e4c",
   "test_path": null,
   "test_sha256": null
  },
