@@ -11,6 +11,14 @@ func prepare() -> bool:
 			if part.get("component")!="Body" or part.get("finish") is not Dictionary:return false
 	return _prepare_family(data)
 
+func prepare_visual_variants(variants: Array[String]) -> bool:
+	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(PATH))
+	if data is not Dictionary or data.get("assemblies") is not Array:
+		return false
+	data.instances = []
+	data.assemblies = data.assemblies.filter(func(row): return row.id in variants)
+	return data.assemblies.size() == variants.size() and _prepare_family(data, true)
+
 
 func mount_on(body: StaticBody3D, identity: String) -> bool:
 	if identity == EntrySmallStock.STAND_ID:

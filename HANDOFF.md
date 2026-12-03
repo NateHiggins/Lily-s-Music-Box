@@ -1,3 +1,37 @@
+## December 3 Saturday radio exchange
+
+PR #754 stages Cal's Saturday reach beside the 5B radio. Juno catches him, he withdraws, and a spatial creak from the actual chair changes the listener's focus. The installed route passed 19 checks through a primary click, the optional reply and Leave. It preserved the radio's power and knob pose, case, knowledge, trust, visits, inventory and temporal state. Cal appears in the player frame. His reaching hand is foreshortened from the tested angle.
+
+The schedule suite passed, the authored loop suite passed 1,217 checks, the first slice passed 369 checks with 176 waypoints, and 824 surface checks passed with 23 paired views reviewed. Human play and artistic review remain open. [Installed route](D:/ov_reports/ordinary_branch_intake_20261202/oy04_contact/installed02) · [Qualification](D:/ov_reports/ordinary_branch_intake_20261202/oy04_contact/qualification03).
+
+## December 2 Mae’s ordinary appraisal
+
+PR #745 stages Mae’s ordinary coat exchange in the existing 6C dining chair. She stacks two brown gloves as she makes room. The view follows Mae while dialogue owns input. The listening and refusal routes exercised the original replies, Leave and chair release through the installed resident and conversation owners. The listening test also verified that a competing chair claim leaves the dialogue available, and that Leave during the lift lets Mae finish setting the glove down. Neither branch grants a case fact or moves the white case gloves.
+
+The first-slice service and save route passed 369 checks and 176 walking waypoints. The physical surface audit passed 824 checks with 23 main/candidate views reviewed. Human play and artistic approval remain open. The radio still competes with the small glove in the player view. [Installed listening and qualification](D:/ov_reports/ordinary_branch_intake_20261202/oy10/appraisal_qualification01) · [Installed refusal](D:/ov_reports/ordinary_branch_intake_20261202/oy10/appraisal_installed04).
+
+## December 2 Iris and Rhea’s studio visit
+
+The studio-visit branch implements Iris’s Saturday reception at 5C. The installed route passed 21 checks. Rhea waited outside, walked straight to the door after Iris received her, and reached the studio without a key. Iris used her own key to let Rhea out after a restored lock. A separate visit starting with the door locked was refused. [Route evidence](D:/ov_reports/ordinary_branch_intake_20261202/oy06/hosted_route06/survey.json).
+
+The authored exchange plays all five lines through a normal click, with Listen, Leave and Say nothing available. The pair turns to face each other, Rhea raises her hand and Iris looks at her wrist. The installed test passed 50 checks using the private voice pilot, and the scripted loop suite passed 1,209 checks. [Installed evidence](D:/ov_reports/ordinary_branch_intake_20261202/oy06/acting04/survey.json) · [Voice audition](D:/ov_reports/ordinary_branch_intake_20261202/oy06/voice01/studio_voice_audition.wav).
+
+The live dome gates the offer and the wardrobe chooses Rhea’s clothes as usual. Iris’s glance is steep and the sleeve still reads deep violet in the player view, including a private cooler-light trial. The five takes remain in private review. Release voice, full candidate qualification, human play and artistic approval remain open.
+
+The release-default first-slice run passed 369 checks and 176 walking waypoints, including disk reconstruction. The physical surface run passed 824 checks, with all 23 views compared to the pinned main. [Qualification evidence](D:/ov_reports/ordinary_branch_intake_20261202/oy06/integration).
+
+## December 2 ordinary corridor exchange
+
+[PR #743](https://github.com/NateHiggins/Lily-s-Music-Box/pull/743) stages Cam's satchel and sore shoulder and Teresa's flask on the existing Monday appointment. The [installed replay](D:/ov_reports/ordinary_branch_intake_20261202/oy02/installed04/survey.json) passed 40 checks from the scheduled marks, including a native click, the five authored turns, Leave, and released hand ownership. It preserved the case, inventory, knowledge and visit state. The first stipend still arrived independently. The original framing and grip failures remain archived.
+
+The loop suite passed 1,170 checks, the physical surfaces passed 824 with 23 technical comparisons, and the first slice passed 369 checks and 176 waypoints. [Player-view review](D:/ov_reports/ordinary_branch_intake_20261202/oy02/installed04/review.jpg). Cam's bag reaches the subtitle margin in the opening shot. Human play and artistic approval remain open.
+
+## December 2 ordinary mail-bank exchange
+
+[PR #742](https://github.com/NateHiggins/Lily-s-Music-Box/pull/742) stages Evelyn's correction slip and Peter's folding rule. The [installed replay](D:/ov_reports/ordinary_branch_intake_20261202/oy01/arrival_clear_player03/runtime_contract.json) passed 20 checks. From the 17:54 Monday scenario Evelyn walked 42.96 m to the mail bank after the player moved clear of the front leaf, and Peter stayed at his distinct mail mark. The replay then staged the player near the bank and used a normal click, checked hand contact and prop movement, then exercised Leave and expiry. The original failed click and blocked-leaf trace remain in the case.
+
+The authored loop suite passed 1,170 checks, the surface inventory passed 824 with 23 views reviewed, and the service and save route passed 369 checks and 176 waypoints. Human play and artistic approval remain open. Peter's rule has low contrast against his jacket in the captured player view. [Integration evidence](D:/ov_reports/ordinary_branch_intake_20261202/oy01/integration).
+
 ## November 26 private recorded editions
 
 A private KEEP leaves a single paper in the tray beside the Harukiya recorder. The player can lift it into the valise, select it into her glove, play the carried edition from the recorder’s shelf, and return the sheet to the tray. The four historical originals use their own reader. This closes the G3 physical-object task. [Historical originals](https://github.com/NateHiggins/Lily-s-Music-Box/pull/587) · [Player-recorded editions](https://github.com/NateHiggins/Lily-s-Music-Box/pull/588).
@@ -6590,3 +6624,87 @@ No staffaccessor/groupactivation yet; publicRVO/contact and olddoorcheck stillpe
 Compile is not runtime legacy/clearance proof. Coherent integration and meaningful
 reader/lifecycle/native tests required before merge. Private profileproducer/data
 work in staff_occupancy_profile_01; exact shared API base/radius/height.
+
+### OY11 Harukiya rehearsal
+
+PR #746 uses the real Tuesday schedules, Stacy’s counter option and the existing
+dialogue panel. The player can step aside when the counter aisle is occupied.
+Stacy sets down the saucer on the first line. Lily pulls the chair on “Sit down,”
+then Adela takes the seat before her reply. The hidden Vulkan run verified the
+complete exchange and leaving during the chair pull. Actor homes, presentation
+ownership and player controls were restored on both paths. The rehearsal uses
+no durable dialogue grants. Lily’s grip and the performance remain open to
+artistic review.
+[Installed receipt](D:/ov_reports/ordinary_branch_intake_20261202/oy11/counter_pointer03/rehearsal.json)
+
+### OY08 lobby checkout
+
+PR #747 uses Saturday's existing attendance and separate guest bodies under one
+household. Both can leave through the fitted entrance. An optional encounter
+uses the six authored turns, distinct speaking faces, Nadia's point and two
+luggage moves. The native replay checks the player click, the cue gates, case
+priority and releases after both completion and interruption. The composed
+first-slice and rendered surface packets cover the shipped input scope.
+
+The approved voice references supplied six aligned pilot takes. These takes
+remain outside the release manifest pending individual review. Technical
+qualification and Lily's play and artistic review are separate.
+
+[Installed replay](D:/ov_reports/ordinary_branch_intake_20261202/oy08/exchange07/exchange.json)
+[Voiced audition](D:/ov_reports/ordinary_branch_intake_20261202/oy08/checkout_takes01/checkout_audition.wav)
+
+### Transient guests' corridor hour
+
+PR #748 restores the authored roles to the household timetable and lets the
+21:15 appointment reach the route during the first partial agenda step. The
+Vulkan replay walks 4D to the corridor and back with the real entry door.
+The exact-minute query inherits appointment avoidance and place eligibility.
+
+[Focused evidence](D:/ov_reports/ordinary_branch_intake_20261202/guest_role_followthrough_20261203/corridor03/).
+Body rotation and the physical 03:00 bodega arrival remain open. Lily's
+play and artistic review remain separate.
+
+### Expired bodega approach
+
+PR #749 returns expired upstream visits along their existing approach edge
+when a physically blocked leaf prevents the next crossing. The native motor
+still owns the movement, and the queue place releases at the prior vertex.
+The fitted-leaf control records the original door revision. The original
+clock-driven failure and its repaired replay are preserved. Counter arrival
+at 03:00 and alternating physical guest assignments are still open.
+
+[Clock replay and focused proof](D:/ov_reports/ordinary_branch_intake_20261202/guest_role_followthrough_20261203/READINESS.md)
+
+### Nightly transient guests
+
+PR #750 assigns the authored corridor and bodega roles to opposite physical
+guests across each civil night. The same assignment persists across midnight
+and real Title Continue. The second guest owns a distinct queue claim while
+the original household retains the schedule, purchases, keys and case.
+
+Hidden Vulkan proves both corridor presences, the partner's complete bodega
+round trip and the fresh Continue body. Saturday's original checkout passes
+all six voiced pilot turns with active-case refusal, normal release and
+mid-lift interruption. The voice takes remain a pilot. Lily's play and
+artistic reviews remain separate.
+
+[Installed evidence](D:/ov_reports/ordinary_branch_intake_20261202/guest_role_followthrough_20261203/READINESS.md)
+
+
+### Mailbox voice and player choice
+
+Current main **147f6ed09** passed 77 installed checks through the real Friday
+mail route and immediate player interaction. All five private pilot takes
+drove the correct visible speaker, including Peter's rule offer and Evelyn's
+sheet turn. The player's authored question reached Evelyn's last line.
+Leaving restored controls and allowed the deferred lobby reflection to settle.
+The largest corrected audio-to-mouth offset was 84.6 ms against 120 ms.
+
+[Installed receipt and capture](D:/ov_reports/ordinary_branch_intake_20261202/oy01/voice_current03/evidence/runtime_contract.json).
+An installed Leave during Evelyn's line clears audio and input. The follow-up
+passed 34 checks through a physical Day Book save and 20 through byte-identical
+fresh Title Continue. The same clock and stamp return at the 4B bedside.
+There is no old conversation, prop hand lease or voice. A new click at the
+mailbox starts the scene afresh. [Save and Continue evidence](D:/ov_reports/ordinary_branch_intake_20261202/oy01/VOICE_CURRENT.md).
+The original stall and early fixture failures are preserved. Wider pilot
+coverage, publication, human listening and artistic approval remain open.

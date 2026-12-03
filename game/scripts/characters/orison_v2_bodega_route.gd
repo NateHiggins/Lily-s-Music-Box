@@ -36,9 +36,11 @@ var _station := ""
 var _leg := PackedInt64Array()
 var _leg_kind := ""
 var _initial := -1
+var _physical_claimant := ""
 
-func attach(selected: Node3D) -> bool:
+func attach(selected: Node3D, physical_claimant := "") -> bool:
 	if route != null or not is_instance_valid(selected): return false
+	_physical_claimant = physical_claimant
 	route = selected; owner = route.world.get("bodega_admission") as Admission
 	if owner == null: return true # Old reduced fixtures only; production root must require owner.
 	for name: String in [SERVICE,ALIGN,EXT,INT]:
@@ -69,10 +71,16 @@ func attach(selected: Node3D) -> bool:
 		if not route.graph.are_points_connected(a,b): route.graph.connect_points(a,b)
 	_enabled = true; return true
 
+## Admission keys identify the walking body. Household keys, purchases and
+## schedules stay on the route's original resident.
+func _claimant() -> String:
+	return str(route.resident) if _physical_claimant.is_empty() else _physical_claimant
+
+
 func bind_actor() -> bool:
 	if not _enabled: return true
 	if _bound: return true
-	_bound = bool(owner.call("bind",str(route.resident),route.actor))
+	_bound = bool(owner.call("bind",_claimant(),route.actor))
 	return _bound
 
 ## Called once before generic fallback and before any accepted construction placement.
@@ -84,10 +92,10 @@ func initial_placement() -> Dictionary:
 		# A delivery begins at the handcart only if it is physically free; never a queue place.
 		if _point_clear(int(_nodes[RECEIVING])): return _initial_at(int(_nodes[RECEIVING]),"initial delivery stance")
 		return {"handled":true,"ok":false,"reason":"delivery stance occupied"}
-	var marker := owner.call("request_service",str(route.resident),route.actor) as Node3D
+	var marker := owner.call("request_service",_claimant(),route.actor) as Node3D
 	if marker != null:
 		_holding = str(marker.name)
-		if _point_clear(int(_nodes[SERVICE])) and bool(owner.call("try_service",str(route.resident),route.actor,true)):
+		if _point_clear(int(_nodes[SERVICE])) and bool(owner.call("try_service",_claimant(),route.actor,true)):
 			return _initial_at(int(_nodes[SERVICE]),"initial service transfer")
 		if _nodes.has(_holding) and _point_clear(int(_nodes[_holding])): return _initial_at(int(_nodes[_holding]),"initial queued stance")
 	# Capacity/physical refusal never authorizes a doorway or iteration-order fallback.
@@ -107,16 +115,16 @@ func initial_arrived() -> bool:
 	if not _enabled: return true
 	if not is_instance_valid(owner) or _initial < 0 or not _at(_initial): return false
 	_station = str(_nodes.find_key(_initial))
-	return bool(owner.call("arrive_service",str(route.resident),route.actor)) if _station == SERVICE else true
+	return bool(owner.call("arrive_service",_claimant(),route.actor)) if _station == SERVICE else true
 
 ## Retire only a queued upstream request before the existing unseen handoff.
 ## Do not start a new approach while a hidden actor is waiting to reappear.
 func release_upstream_for_outside() -> bool:
 	if not _enabled: return true
 	if not _bound or not is_instance_valid(owner) or not _vertex(): return false
-	if owner.has_active_service_or_transit(str(route.resident), route.actor): return false
+	if owner.has_active_service_or_transit(_claimant(), route.actor): return false
 	if _nodes.values().has(int(route.current_id)) and int(route.current_id)!=int(_nodes[PUBLIC_STREET]): return false
-	if not bool(owner.call("release_service",str(route.resident),route.actor,false)): return false
+	if not bool(owner.call("release_service",_claimant(),route.actor,false)): return false
 	_holding=""; _station=""; _leg.clear(); _leg_kind=""; route.path.clear(); _managed=false
 	return true
 
@@ -131,13 +139,24 @@ func guide_path() -> bool:
 	if not _enabled: return true
 	if not _bound or not is_instance_valid(owner) or not is_instance_valid(route.actor): return _fault("binding retired")
 	var wants: bool = route.destination == "bodega" and not _cancelled
-	_managed = wants or _station == SHELF or not _holding.is_empty() or not _leg.is_empty() or owner.has_active_service_or_transit(str(route.resident), route.actor)
+	_managed = wants or _station == SHELF or not _holding.is_empty() or not _leg.is_empty() or owner.has_active_service_or_transit(_claimant(), route.actor)
 	if not _managed: return not _cancelled
+	if _leg_kind == "approach_retreat":
+		if not _vertex(): return true
+		_cancel_upstream_approach()
+		_managed = wants
+		if not wants: return not _cancelled
 	if not _leg.is_empty():
 		# Retargets finish a committed local leg; global approach may cancel at a vertex.
-		if not wants and _leg_kind == "approach" and _vertex() and (not _nodes.values().has(int(route.current_id)) or int(route.current_id) in [int(_nodes[PUBLIC_STREET]),int(_nodes[PUBLIC_PAVEMENT]),int(_nodes[PUBLIC_TURN])]):
-			owner.call("release_service",str(route.resident),route.actor,false); _holding=""; _leg.clear(); route.path.clear()
-			_managed=false; return not _cancelled
+		if not wants and _leg_kind == "approach" and _upstream_vertex():
+			if _vertex():
+				_cancel_upstream_approach()
+				_managed=false; return not _cancelled
+			if not owner.has_active_service_or_transit(_claimant(), route.actor) and route.release_blocked_crossing_for_retreat():
+				_leg_kind = "approach_retreat"
+				route.path = PackedInt64Array([route.current_id])
+				route.planned_id = route.desired_id
+				return true
 		if int(route.current_id) == int(_leg[-1]) and route.path.is_empty() and _vertex():
 			if not _finish_leg(): return false
 		else: return _install_tail()
@@ -150,13 +169,13 @@ func guide_path() -> bool:
 	if _station == SHELF:
 		if route.bodega_shelf_stop: return _wait("reading the list at the bodega shelf")
 		return _depart()
-	var marker := owner.call("request_service",str(route.resident),route.actor) as Node3D
+	var marker := owner.call("request_service",_claimant(),route.actor) as Node3D
 	if marker == null: return _wait("bodega capacity: hold upstream vertex")
 	_holding=str(marker.name)
-	if bool(owner.call("has_service",str(route.resident),route.actor)):
+	if bool(owner.call("has_service",_claimant(),route.actor)):
 		if _at(int(_nodes[SERVICE])):
 			_station=SERVICE
-			if not bool(owner.call("arrive_service",str(route.resident),route.actor)): return _wait("service arrival not acknowledged")
+			if not bool(owner.call("arrive_service",_claimant(),route.actor)): return _wait("service arrival not acknowledged")
 			if route.bodega_shelf_stop:
 				return _transit([SERVICE,ST,AF,AR,SHELF_TURN,SHELF],"shelf")
 			return _wait("standing at bodega service")
@@ -164,13 +183,26 @@ func guide_path() -> bool:
 	if _station in [FRONT,REAR,OF] and _at(int(_nodes[_station])):
 		var path := _transfer(_station)
 		# Acquire service transfer BEFORE service-bound transit, avoiding departure deadlock.
-		if not _people_path_clear(path) or not bool(owner.call("try_service",str(route.resident),route.actor,_point_clear(int(_nodes[SERVICE])))): return _wait("waiting for service transfer")
+		if not _people_path_clear(path) or not bool(owner.call("try_service",_claimant(),route.actor,_point_clear(int(_nodes[SERVICE])))): return _wait("waiting for service transfer")
 		return _transit(path,"transfer")
 	if _at(int(_nodes[OFA])): _station=OFA; return _transit(_entry(_holding),"entry")
 	# Outside circulation uses original home/street graph to alignment, never a service shortcut.
 	var approach := _public_approach(int(route.current_id))
 	if approach.is_empty(): return _fault("no ordinary upstream approach")
 	return _start_ids(approach,"approach")
+
+
+func _upstream_vertex() -> bool:
+	var current := int(route.current_id)
+	return not _nodes.values().has(current) or current in [_nodes.get(PUBLIC_STREET), _nodes.get(PUBLIC_PAVEMENT), _nodes.get(PUBLIC_TURN)]
+
+
+func _cancel_upstream_approach() -> void:
+	owner.release_service(_claimant(), route.actor, false)
+	_holding = ""
+	_leg.clear()
+	_leg_kind = ""
+	route.path.clear()
 
 ## Cam's dawn delivery (cam_restock_run_20261124): a work block at the bodega.
 ## No one else works there; the semantic place stays the route owner's.
@@ -184,7 +216,7 @@ func _deliver() -> bool:
 	if _station == RECEIVING: return _wait("unloading the delivery at the bodega handcart")
 	if _station.is_empty():
 		if not _holding.is_empty():
-			if not bool(owner.call("release_service",str(route.resident),route.actor,false)): return _wait("queued request retained")
+			if not bool(owner.call("release_service",_claimant(),route.actor,false)): return _wait("queued request retained")
 			_holding = ""
 		if not _at(int(_nodes[OFA])):
 			var approach := _public_approach(int(route.current_id))
@@ -196,9 +228,9 @@ func _deliver() -> bool:
 	if not _people_path_clear(path): return _wait("delivery path occupied")
 	var slot := TRANSIT_HOLDS.find(_station)
 	var allowed: Array[int] = [slot]
-	if slot < 0 or owner.call("request_transit",str(route.resident),route.actor,allowed) == null: return _wait("delivery holding unavailable")
-	if not bool(owner.call("has_service",str(route.resident),route.actor)):
-		if not bool(owner.call("release_service",str(route.resident),route.actor,false)): return _wait("queued delivery retains service holding")
+	if slot < 0 or owner.call("request_transit",_claimant(),route.actor,allowed) == null: return _wait("delivery holding unavailable")
+	if not bool(owner.call("has_service",_claimant(),route.actor)):
+		if not bool(owner.call("release_service",_claimant(),route.actor,false)): return _wait("queued delivery retains service holding")
 		_holding = ""
 	return _transit(path,"delivery")
 
@@ -226,7 +258,7 @@ func _public_approach(from: int) -> PackedInt64Array:
 
 func _depart() -> bool:
 	if _station.is_empty():
-		owner.call("release_service",str(route.resident),route.actor,false); _holding=""; _managed=false
+		owner.call("release_service",_claimant(),route.actor,false); _holding=""; _managed=false
 		return not _cancelled
 	var path := _exit(_station)
 	if path.is_empty(): return _fault("no departure itinerary from " + _station)
@@ -235,9 +267,9 @@ func _depart() -> bool:
 	# Reserve transit at exact held stance BEFORE releasing a queued service slot.
 	var slot := TRANSIT_HOLDS.find(_station)
 	var allowed: Array[int] = [slot]
-	if slot < 0 or owner.call("request_transit",str(route.resident),route.actor,allowed) == null: return _wait("departure holding unavailable")
-	if not bool(owner.call("has_service",str(route.resident),route.actor)):
-		if not bool(owner.call("release_service",str(route.resident),route.actor,false)): return _wait("queued departure retains service holding")
+	if slot < 0 or owner.call("request_transit",_claimant(),route.actor,allowed) == null: return _wait("departure holding unavailable")
+	if not bool(owner.call("has_service",_claimant(),route.actor)):
+		if not bool(owner.call("release_service",_claimant(),route.actor,false)): return _wait("queued departure retains service holding")
 	return _transit(path,"exit")
 
 func _transit(names: Array, kind: String) -> bool:
@@ -247,8 +279,8 @@ func _transit(names: Array, kind: String) -> bool:
 	if not _people_path_clear(names): return _wait("local itinerary physically occupied")
 	var slot := TRANSIT_HOLDS.find(_station)
 	var allowed: Array[int] = [slot]
-	if slot < 0 or owner.call("request_transit",str(route.resident),route.actor,allowed) == null: return _wait("transit holding unavailable")
-	if not bool(owner.call("try_transit",str(route.resident),route.actor,true)): return _wait("waiting for short circulation token/people")
+	if slot < 0 or owner.call("request_transit",_claimant(),route.actor,allowed) == null: return _wait("transit holding unavailable")
+	if not bool(owner.call("try_transit",_claimant(),route.actor,true)): return _wait("waiting for short circulation token/people")
 	var ids := PackedInt64Array()
 	for name: String in names: ids.append(int(_nodes[name]))
 	return _start_ids(ids,kind)
@@ -276,17 +308,17 @@ func _install_tail() -> bool:
 
 func _finish_leg() -> bool:
 	_station=str(_nodes.find_key(int(_leg[-1])))
-	if _leg_kind == "transfer" and not bool(owner.call("arrive_service",str(route.resident),route.actor)): return _wait("service foot acknowledgement pending")
+	if _leg_kind == "transfer" and not bool(owner.call("arrive_service",_claimant(),route.actor)): return _wait("service foot acknowledgement pending")
 	if _leg_kind in ["entry","transfer","exit","shelf","delivery"]:
-		if not bool(owner.call("release_transit",str(route.resident),route.actor,true)): return _wait("transit release pending")
+		if not bool(owner.call("release_transit",_claimant(),route.actor,true)): return _wait("transit release pending")
 	if _leg_kind == "shelf":
-		if not bool(owner.call("release_service",str(route.resident),route.actor,true)): return _wait("service release pending after shelf arrival")
+		if not bool(owner.call("release_service",_claimant(),route.actor,true)): return _wait("service release pending after shelf arrival")
 		_holding=""
 	if _leg_kind == "delivery":
-		if not bool(owner.call("release_service",str(route.resident),route.actor,true)): return _wait("service release pending after delivery arrival")
+		if not bool(owner.call("release_service",_claimant(),route.actor,true)): return _wait("service release pending after delivery arrival")
 		_holding=""
 	if _leg_kind == "exit":
-		if not bool(owner.call("release_service",str(route.resident),route.actor,true)): return _wait("service release pending after physical exit")
+		if not bool(owner.call("release_service",_claimant(),route.actor,true)): return _wait("service release pending after physical exit")
 		_holding=""; _station=""
 	_leg.clear(); _leg_kind=""; return true
 
@@ -391,7 +423,7 @@ func cancel() -> bool:
 	_cancelled=true
 	if not _enabled or not _bound: return true
 	if not is_instance_valid(owner): return false # Missing state owner certifies no clearance.
-	return _station not in [SHELF, RECEIVING] and _holding.is_empty() and _leg.is_empty() and not owner.has_active_service_or_transit(str(route.resident), route.actor)
+	return _station not in [SHELF, RECEIVING] and _holding.is_empty() and _leg.is_empty() and not owner.has_active_service_or_transit(_claimant(), route.actor)
 
 ## Include a queued-for-deletion presentation until it actually leaves the tree.
 ## Logical FIFO pruning is never evidence that its physical space is clear.

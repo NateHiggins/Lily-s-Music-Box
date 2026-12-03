@@ -118,14 +118,19 @@ func _pose() -> void:
 func _arrive() -> void:
 	_clink.play()
 	var on_stage: bool = is_instance_valid(cast) and cast.stage_busy()
-	if on_shift() and not on_stage and conversations.start(STAFF):
+	var rehearsal: Node3D = cast.rehearsal if is_instance_valid(cast) else null
+	if on_shift() and not on_stage and conversations.start(STAFF, "", rehearsal):
 		# She takes the glass: the hand lets go, so no grip outlasts the conversation.
 		var player := get_tree().get_first_node_in_group("player_controller")
 		if player != null and player.has_method("cancel_manipulation"):
 			player.cancel_manipulation()
 		_held = false
 		return
-	notice.text = "Stacy's with the band. She'll be back." if on_stage else NOBODY
+	show_notice("Stacy's with the band. She'll be back." if on_stage else NOBODY)
+
+
+func show_notice(line: String) -> void:
+	notice.text = line
 	_notice_left = NOTICE_SECONDS
 
 

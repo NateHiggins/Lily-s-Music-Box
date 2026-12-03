@@ -26,6 +26,11 @@ const EYE_SETTLE := 0.03
 ## Weights closer than this to what the mesh holds are left alone; far below
 ## a visible change (a hundred-thousandth of a full shape).
 const WRITE_EPSILON := 0.00001
+## The recorded mouth anticipates vowels and protects brief lip closures.
+const VISEME_LEAD := 0.040
+const VISEME_RELEASE := 0.038
+const SEAL_LEAD := 0.008
+const SEAL_RELEASE := 0.012
 var _eye_velocity := Vector2.ZERO
 var bound := false
 ## Shape name to an array of [MeshInstance3D, blend shape index].
@@ -396,6 +401,8 @@ func step(delta: float) -> void:
 
 	# 4. Speech.
 	var mouth_goal: Dictionary = {}
+	var lip_seal := 0.0
+	var sampled_audio := false
 	if _speech_clock >= 0.0 and not _audio_drives_speech:
 		_speech_clock += delta
 		if _speech_clock >= _speech_ends:
@@ -407,6 +414,11 @@ func step(delta: float) -> void:
 			# Two rhythms that do not line up, so the jaw does not tick.
 			var open := maxf(0.0, 0.55 * sin(beat) + 0.45 * sin(beat * 0.37 + 1.3))
 			mouth_goal[str(jaw.shape)] = open * float(jaw.most)
+		elif _audio_drives_speech:
+			var sample := _recorded_mouth(_speech_clock)
+			mouth_goal = sample.mouth
+			lip_seal = sample.lip_seal
+			sampled_audio = true
 		else:
 			# A little ahead of the sound: a mouth forms a shape before it is heard.
 			var at := _speech_clock + 0.04
@@ -420,12 +432,13 @@ func step(delta: float) -> void:
 		mouth_names[shape] = true
 	for shape: String in _mouth:
 		mouth_names[shape] = true
-	if _talk > 0.01:
+	if _talk > 0.01 or lip_seal > 0.0:
 		for shape: String in _data.speech_quiets:
 			if frame.has(shape):
-				frame[shape] = float(frame[shape]) * (1.0 - 0.7 * _talk)
+				frame[shape] = float(frame[shape]) * minf(1.0 - 0.7 * _talk, 1.0 - lip_seal)
 	for shape: String in mouth_names:
-		var now := _toward(float(_mouth.get(shape, 0.0)), float(mouth_goal.get(shape, 0.0)), delta, 0.055)
+		var target := float(mouth_goal.get(shape, 0.0))
+		var now := target if sampled_audio else _toward(float(_mouth.get(shape, 0.0)), target, delta, 0.055)
 		if now < 0.002 and not mouth_goal.has(shape):
 			_mouth.erase(shape)
 		else:
@@ -454,3 +467,44 @@ func step(delta: float) -> void:
 		if amount > 0.0:
 			kept[shape] = amount
 	_values = kept
+
+
+## Sample the current recorded cue and its neighbors at presentation time.
+func _recorded_mouth(at: float) -> Dictionary:
+	var shapes: Dictionary = _data.mouth_shapes
+	var mixed := {}
+	var total := 0.0
+	var seal := 0.0
+	var low := 0
+	var high := _cues.size()
+	while low < high:
+		var middle := low + ((high - low) >> 1)
+		if float(_cues[middle].start) <= at:
+			low = middle + 1
+		else:
+			high = middle
+	for i in range(maxi(0, low - 2), mini(_cues.size(), low + 1)):
+		var cue: Dictionary = _cues[i]
+		var start := float(cue.start)
+		var end := float(cue.end)
+		var letter := str(cue.value)
+		var lead := minf(VISEME_LEAD, (end - start) * 0.40)
+		var tail := minf(VISEME_RELEASE, (end - start) * 0.40)
+		if lead <= 0.0 or tail <= 0.0 or at < start - lead or at > end + tail:
+			continue
+		var envelope := smoothstep(start - lead, start + lead, at) * (1.0 - smoothstep(end - tail, end + tail, at))
+		# Rhubarb A is the closed position for M, B and P.
+		if letter == "A":
+			var rise := minf(0.015, (end - start) * 0.23)
+			var closed := smoothstep(start - SEAL_LEAD, start + rise, at) \
+					* (1.0 - smoothstep(end - rise, end + SEAL_RELEASE, at))
+			seal = maxf(seal, closed)
+		total += envelope
+		var weights: Dictionary = shapes.get(letter, {})
+		for key: String in weights:
+			mixed[key] = float(mixed.get(key, 0.0)) + envelope * float(weights[key])
+	for key: String in mixed:
+		mixed[key] = float(mixed[key]) / maxf(total, 1.0) * (1.0 - seal)
+	if seal > 0.0:
+		mixed["viseme_PP"] = maxf(float(mixed.get("viseme_PP", 0.0)), seal)
+	return {"mouth":mixed, "lip_seal":seal}

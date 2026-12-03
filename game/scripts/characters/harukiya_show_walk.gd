@@ -10,6 +10,7 @@ var actor: Node3D
 var arrived := false
 var blocked_by := ""
 var travelled := 0.0
+var clearance: Callable
 var _points: PackedVector3Array
 var _next := 0
 var _moves: AnimationPlayer
@@ -77,6 +78,10 @@ func advance(delta: float) -> void:
 		_set_walking(false)
 		return
 	next.y = hit.position.y
+	if clearance.is_valid() and not bool(clearance.call(actor, next)):
+		blocked_by = "passing body"
+		_set_walking(false)
+		return
 	_query.transform.origin = next + Vector3.UP * (FLOOR_LIFT + .70)
 	var obstacles := space.intersect_shape(_query, 1)
 	if not obstacles.is_empty():

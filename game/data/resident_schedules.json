@@ -13,7 +13,7 @@
       "outfit": "street | late_night | towel - the wardrobe bible's three states; reserved for #46 model swaps, runtime may ignore until then",
       "with": "other resident slugs sharing the block (SIII interlock pairings)",
       "chance": "optional 0..1 probability the block fires at all that day; chance blocks overlay their base and are exempt from overlap checks",
-      "role": "transient_guests only: guest_a | guest_b - the pair alternates; a single spawned actor should follow guest_b (the night-visible one)",
+      "role": "transient_guests only: guest_a | guest_b - alternating roles within the same household timetable",
       "special_days": "doy = day of year, non-leap arithmetic per the doc; blocks overlay that day's resolved timetable; proposed=true dates await ratification under the bible's evidence discipline",
       "staff": "people who work in the house but hold no unit and no key: the same block shape, read by the schedule director only; the key-ring, presence ledger and routes read residents alone"
     }
@@ -434,7 +434,7 @@
         {"start_min": 960, "end_min": 1140, "place": "unit", "activity": "rest", "outfit": "late_night", "detail": "naps in turns; tv"},
         {"start_min": 1140, "end_min": 1185, "place": "bodega", "activity": "errand", "outfit": "street", "detail": "dinner shopped minibar-style: single-serving everything, nothing that implies a pantry"},
         {"start_min": 1185, "end_min": 1275, "place": "unit", "activity": "eating", "outfit": "late_night", "detail": "whatever channel it was already on; choosing would be a mark; Guest B retires at 20:30 mid-programme"},
-        {"start_min": 1275, "end_min": 1380, "place": "corridor", "activity": "socializing", "outfit": "street", "role": "guest_a", "detail": "THE CORRIDOR HOUR: talking at whoever passes and agreeing with them; forms with Peter, shortcuts with Cam"},
+        {"start_min": 1275, "end_min": 1380, "place": "corridor", "activity": "socializing", "outfit": "street", "role": "guest_a", "appointment": true, "detail": "THE CORRIDOR HOUR: talking at whoever passes and agreeing with them; forms with Peter, shortcuts with Cam"},
         {"start_min": 1380, "end_min": 1440, "place": "unit", "activity": "tv", "outfit": "late_night", "role": "guest_a"},
         {"start_min": 510, "end_min": 570, "place": "lobby", "activity": "ritual", "outfit": "street", "days": ["sat"], "detail": "CHECKOUT DAY: both, with all luggage, asking for a bill at a desk that does not exist; at 09:30 they re-enter the room like new arrivals"},
         {"start_min": 1320, "end_min": 1410, "place": "harukiya_bar", "activity": "socializing", "outfit": "street", "days": ["sat"], "detail": "they drift in behind the actual regulars, order what the last person ordered, sing nothing, are remembered by no one"},

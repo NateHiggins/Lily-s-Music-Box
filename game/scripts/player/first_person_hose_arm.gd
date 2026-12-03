@@ -26,12 +26,15 @@ extends Node3D
 const MODEL := preload("res://assets/characters/player_hose_arm/hose_arm.glb")
 const CEL := preload("res://shaders/hose_arm_cel.gdshader")
 const OUTLINE := preload("res://shaders/hose_arm_outline.gdshader")
-const CelStyle := preload("res://scripts/visuals/cel_style_presentation.gd")
 ## Own render layer (14 in the editor): the first-person camera draws it, and mirrors
 ## leave it out. Bits 15-20 are taken: 16 avatar, 17 and 19 the lamp's depth-isolated
 ## lights and exclusions, 18 lamp receivers, 20 mirrors. A first-person draw on a
 ## lamp exclusion bit would turn off the lamp's depth isolation.
 const LAYER := 1 << 13
+## Only the eye's native-depth pass uses this tag. Shared native subjects can
+## remain visible to optical cameras without admitting first-person geometry.
+const INK_LAYER := 1 << 27
+const DRAW_LAYERS := LAYER | INK_LAYER
 const ARM_BONES := 24
 const FINGERS := ["Index", "Middle", "Ring"]
 ## Camera-local shoulder, below and left of the frame; the set is held at the right.
@@ -41,6 +44,10 @@ const STOWED := Vector3(-0.22, -0.46, -0.20)
 ## Where the glove carries a held item when no part is being worked: low in the
 ## left of the view, close enough to read the item, clear of the reticle.
 const CARRY := Vector3(-0.17, -0.20, -0.42)
+## A single steadying beat during the gradual waking-world warning.
+const STEADY_ENTER := Vector3(-0.25, -0.23, -0.45)
+const STEADY_HOLD := Vector3(-0.21, -0.19, -0.51)
+const STEADY_RELEASE := Vector3(-0.22, -0.29, -0.48)
 const PALM_FROM_WRIST := 0.052
 const DRAWINGS_PER_SECOND := 60.0
 const REACH_SECONDS := 0.36
@@ -85,6 +92,8 @@ var _holding := false
 var _recoil := 0.0
 var _socket: BoneAttachment3D
 var _carrying := false
+var _sleep_progress := 0.0
+var _steadying := false
 var _drawing_seconds := 1.0 / DRAWINGS_PER_SECOND
 var _last_palm := Vector3.ZERO
 var _momentum := Vector3.ZERO    # skeleton space, metres per second
@@ -125,7 +134,7 @@ func bind(owner_player: Node) -> bool:
 	for draw: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
 		# The comic look keeps the arm as drawn, solid black ink, instead of toning
 		# it into the paper (ruling comic_look_kit_fixes_20261201).
-		draw.layers = LAYER | CelStyle.NATIVE_LAYER
+		draw.layers = DRAW_LAYERS
 		draw.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		for surface in draw.mesh.get_surface_count():
 			var source := draw.mesh.surface_get_material(surface)
@@ -169,6 +178,15 @@ func holding() -> bool:
 	return _carrying
 
 
+func set_sleep_steadying(progress: float) -> void:
+	_sleep_progress = progress
+
+
+## The same rendered beat is read by the active mirror avatar.
+func visible_steadying_weight() -> float:
+	return reach if _steadying and visible else 0.0
+
+
 ## Flat paper white for the glove, flat ink for the hose and stitches; all inked round.
 func _finish(key: String) -> ShaderMaterial:
 	var outline := ShaderMaterial.new()
@@ -183,6 +201,16 @@ func _finish(key: String) -> ShaderMaterial:
 func _process(delta: float) -> void:
 	var grab: Object = player.get("_grab") if player != null else null
 	var active: bool = grab != null and bool(grab.call("active")) and not bool(player.call("inspecting"))
+	var steadying := not active and not _carrying and not _holding \
+			and (_steadying or not visible) and _sleep_progress > 0.10 and _sleep_progress < 0.88 \
+			and player != null and bool(player.call("can_show_sleep_steadying"))
+	if _steadying and not steadying:
+		# A grab or a protected view owns the next drawing immediately.
+		reach = 0.0
+		curl = 0.0
+		visible = false
+		_fresh = true
+	_steadying = steadying
 	if active:
 		var target: Dictionary = grab.get("target")
 		var part := target.get("part") as Node3D
@@ -197,7 +225,7 @@ func _process(delta: float) -> void:
 		if not _holding:
 			_recoil = 0.0
 		_holding = true
-	elif not visible:
+	elif not visible and not _steadying:
 		return
 	elif _holding:
 		_holding = false
@@ -211,9 +239,17 @@ func _process(delta: float) -> void:
 	_since_drawing = fmod(_since_drawing, step)
 	elapsed -= _since_drawing
 	clock += elapsed
-	var aim := 1.0 if _holding else 0.0
-	reach = move_toward(reach, aim, elapsed / (REACH_SECONDS if _holding else RETRACT_SECONDS))
-	curl = move_toward(curl, aim, elapsed * CURL_RATE)
+	if _steadying:
+		var lift := smoothstep(0.10, 0.39, _sleep_progress)
+		var settle := smoothstep(0.60, 0.88, _sleep_progress)
+		var camera: Camera3D = player.get("camera")
+		_target = camera.to_global(STEADY_ENTER.lerp(STEADY_HOLD, lift).lerp(STEADY_RELEASE, settle))
+		reach = lift * (1.0 - settle)
+		curl = 0.08 + 0.28 * lift + 0.16 * settle
+	else:
+		var aim := 1.0 if _holding else 0.0
+		reach = move_toward(reach, aim, elapsed / (REACH_SECONDS if _holding else RETRACT_SECONDS))
+		curl = move_toward(curl, aim, elapsed * CURL_RATE)
 	_recoil = move_toward(_recoil, 0.0, elapsed * 1.8)
 	visible = reach > 0.0
 	_drawing_seconds = maxf(elapsed, 0.001)

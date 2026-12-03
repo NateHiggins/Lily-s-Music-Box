@@ -30,9 +30,11 @@ func prepare() -> bool:
 		rows[row.id] = row
 	return true
 
-func mount_on(prop: Node3D, identity: String) -> bool:
+func mount_on(prop: Node3D, identity: String, only_part := "") -> bool:
 	if not rows.has(identity) or model == null: return false
+	var mounted := false
 	for part: Dictionary in rows[identity].parts:
+		if not only_part.is_empty() and part.name != only_part: continue
 		var draw := model.find_child(str(part.name),true,false) as MeshInstance3D
 		draw.owner = null
 		draw.get_parent().remove_child(draw)
@@ -55,6 +57,8 @@ func mount_on(prop: Node3D, identity: String) -> bool:
 		if part.key == "glassish": draw.material_override = clear_glass
 		draw.set_meta("surface_stock_part",str(part.name))
 		draw.set_meta("material_key",str(part.key))
+		mounted = true
+	if not mounted: return false
 	prop.set_meta("v2_native_surface_stock",identity)
 	return true
 

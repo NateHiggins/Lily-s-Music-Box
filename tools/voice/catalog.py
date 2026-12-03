@@ -68,7 +68,8 @@ def build(root: Path, registry: dict, guest_map=None, extra_rows=(), performance
         performance_map = intake.read_json(speech_path)
     speech_entries = {(row['source'], row['pointer']): row for row in (performance_map or {}).get('entries', [])}
 
-    def add(source, pointer, namespace, runtime_node, profile_id, text, node=None, identity=None):
+    def add(source, pointer, namespace, runtime_node, profile_id, text, node=None, identity=None,
+            voice_profile=None):
         if not isinstance(text, str) or not text.strip():
             raise ValueError(f'Empty speech field {source}:{pointer}')
         relative = source.relative_to(root).as_posix()
@@ -77,6 +78,11 @@ def build(root: Path, registry: dict, guest_map=None, extra_rows=(), performance
         owner_resident_id = profile_id
         if node and 'speaker' in node:
             profile_id = speakers.get(node['speaker'].casefold(), 'unmapped_speaker')
+        if voice_profile is not None:
+            variants = registry['profiles'].get(owner_resident_id, {}).get('variants', [])
+            if owner_resident_id != 'transient_guests' or voice_profile not in variants:
+                raise ValueError(f'Invalid guest voice {source}:{pointer}')
+            profile_id = voice_profile
         profile = registry['profiles'].get(profile_id)
         state = 'ready'
         if not any(char.isalnum() for char in text):
@@ -190,7 +196,7 @@ def build(root: Path, registry: dict, guest_map=None, extra_rows=(), performance
             for j, turn in enumerate(encounter['lines']):
                 runtime = 'loop_business' if j == 0 else f'loop_business_{j}'
                 add(source, f'/encounters/{i}/lines/{j}/text', namespace,
-                    runtime, turn['speaker'], turn['text'])
+                    runtime, turn['speaker'], turn['text'], voice_profile=turn.get('voice_profile'))
                 for k, branch_turn in enumerate(turn.get('aside', {}).get('lines', [])):
                     add(source, f'/encounters/{i}/lines/{j}/aside/lines/{k}/text', namespace,
                         f'loop_business_{aside_index}', branch_turn['speaker'], branch_turn['text'])

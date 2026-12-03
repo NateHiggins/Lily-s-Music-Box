@@ -5,12 +5,22 @@ extends Node
 const Momentum := preload("res://scripts/characters/momentum.gd")
 const SOURCE := "res://data/temporal/performances.json"
 const Encounters := preload("res://scripts/characters/loop_encounters.gd")
+const MarginStationery := preload("res://scripts/characters/mail_margin_scene.gd")
+const RadioListening := preload("res://scripts/characters/radio_listening_scene.gd")
+const CourierPause := preload("res://scripts/characters/courier_pause_scene.gd")
+const StudioCall := preload("res://scripts/characters/iris_studio_call.gd")
+const StudioActing := preload("res://scripts/characters/iris_studio_acting.gd")
+const PriceCoffee := preload("res://scripts/characters/price_coffee_scene.gd")
+const PriceShelf := preload("res://scripts/building/orison_v2_price_landing_shelf.gd")
+const Checkout := preload("res://scripts/characters/lobby_checkout_scene.gd")
+const LaundryActing := preload("res://scripts/characters/laundry_cuff_acting.gd")
 const VISIT_PAIRS := {"tea": ["mae_kessler", "nadia_quell"], "box": ["mae_kessler", "nadia_quell"],
 		"drama": ["cal_dwyer", "juno_kells"]}
 # Machine-local floor mark, measured against the actual table/neighbor stock.
 # The route's final edge faces the machine; presentation never moves/turns her.
 const SEWING_FEET := Vector3(.50, 0, -.52)
 const SEWING_REACH_M := .08
+const BENCH_REVEAL_FOCUS := "historical:bench_slide"
 
 static func sewing_position_ready(body: Node3D, machine: Node3D, require_facing := true) -> bool:
 	if not is_instance_valid(body) or not is_instance_valid(machine) or not machine.is_visible_in_tree(): return false
@@ -40,6 +50,7 @@ var _standing_node := ""
 var _standing_voice: LoopVoicePlayback
 var _listener_attention: Node
 var _listener_point := Vector3.ZERO
+var _authored_listener_focus := false
 var _heard: Dictionary = {}
 var _phase_ends: Dictionary = {}
 var _work_stations: Dictionary = {}
@@ -47,6 +58,23 @@ var _presenting: Dictionary = {}
 var _gaze: Dictionary = {}
 var _poll := 0.0
 var _price_guest_received := false
+var _price_coffee: PriceCoffee
+var _price_coffee_cue := ""
+var _margin: MarginStationery
+var _margin_encounter: Dictionary = {}
+var _margin_offer := ""
+var _margin_reverse := ""
+var _margin_turned := false
+var _margin_until := 0.0
+var _radio_listening: RadioListening
+var _radio_listening_cues: Dictionary = {}
+var _courier_pause: CourierPause
+var _checkout: Node3D
+var checkout_refusal := ""
+var _courier_cues: Dictionary = {}
+var _studio_call: StudioCall
+var _studio_acting: StudioActing
+var _laundry_acting: LaundryActing
 var _talk_phase := ""
 var _baseline_body_id := 0
 var _guest_waits: Dictionary = {}
@@ -120,6 +148,14 @@ func setup(runtime: Node3D, temporal: Node, talk: ResidentConversations) -> bool
 	_extend_visit("nadia_quell", "mae_kessler", "visit:6C", "tea_guest")
 	_extend_visit("juno_kells", "cal_dwyer", "visit:5B", "alcove")
 	_extend_visit("juno_kells", "cal_dwyer", "visit:5B:listening", "listening_guest")
+	if world.has_method("unit_at_world") and world.get("campaign_clock") != null:
+		var call := StudioCall.new()
+		if call.setup(world):
+			_studio_call = call
+		_studio_acting = StudioActing.new()
+		_studio_acting.setup(world, _studio_call)
+		ordinary.readiness[StudioActing.ENCOUNTER] = _studio_acting.can_start.bind(_arrived)
+		ordinary.readiness[Checkout.ENCOUNTER] = func(): return not Checkout.ready_routes(world).is_empty()
 	add_to_group("loop_performances")
 	loop.changed.connect(_sync_visit)
 	if conversations != null:
@@ -227,6 +263,10 @@ func phase_at(anchor: String, resident: String, minute: float) -> Dictionary:
 
 ## Empty means inherit the current agenda, including sleep and hard work blocks.
 func whereabouts(resident: String) -> Dictionary:
+	if _studio_call != null and not loop.in_visit() and resident in [StudioCall.HOST, StudioCall.GUEST]:
+		var block := _studio_call.whereabouts(resident)
+		if not block.is_empty():
+			return block
 	var phase := phase_for(resident)
 	if phase.is_empty() or str(phase.place).is_empty():
 		return {}
@@ -324,6 +364,13 @@ func _sync_visit() -> void:
 	_guest_waits.clear()
 	_talk_phase = ""
 	_talk_encounter = {}
+	_clear_price_coffee()
+	_clear_margin()
+	_clear_courier_pause()
+	_clear_checkout()
+	_clear_laundry_acting()
+	if _studio_acting != null:
+		_studio_acting.release()
 	_release_listener()
 	if conversations != null:
 		conversations.cancel_for_transition()
@@ -354,8 +401,10 @@ func _arrived(resident: String) -> bool:
 	var route: Node = world.resident_routes.get(resident)
 	if not is_instance_valid(route) or not is_instance_valid(route.actor) or not route.actor.is_visible_in_tree() \
 			or route.outside or route.desired_id < 0 or route.current_id != route.desired_id \
-			or not route.path.is_empty() or route.actor._walking or route.force_destination != "":
+			or not route.path.is_empty() or route.force_destination != "":
 		return false
+	if resident == "mae_kessler" and route.has_method("appraisal_admitted") and route.appraisal_admitted(): return true
+	if route.actor._walking: return false
 	if route.has_method("sewing_seat_arrived") and route.sewing_seat_arrived(): return true
 	return route.actor.global_position.distance_to(route.graph.get_point_position(route.desired_id)) < 0.15
 
@@ -416,14 +465,14 @@ func conversation_prompt(resident: String) -> String:
 	return str(_line_with_history(resident, history).get("topic", ""))
 
 
-func try_entry(resident: String, player: Node) -> bool:
+func try_entry(resident: String, player: Node, rehearsal: Node3D = null) -> bool:
 	_sync_visit()
 	if world.resident_routes.has(resident):
 		return false
 	# Rhea/guests retain existing door entry, Stacy her staff/counter entry.
 	# Use a dedicated bounded line, never copy it into a tree that can outlive
 	# the visit. This does not create routes or historical bodies.
-	return _begin_line(resident, _line_for(resident, true), player)
+	return _begin_line(resident, _line_for(resident, true), player, rehearsal)
 
 
 func try_conversation(resident: String, player: Node) -> bool:
@@ -431,12 +480,28 @@ func try_conversation(resident: String, player: Node) -> bool:
 	return _begin_line(resident, _line_for(resident), player)
 
 
-func _begin_line(resident: String, line: Dictionary, player: Node) -> bool:
+func _begin_line(resident: String, line: Dictionary, player: Node, rehearsal: Node3D = null) -> bool:
 	if line.is_empty() or conversations == null:
 		return false
-	var accepted: bool = conversations.start_performance_sequence(resident, line.sequence, player) \
-			if line.has("sequence") else conversations.start_performance(resident, str(line.line), player)
+	var lines: Array = line.get("sequence", [{"speaker": resident, "text": str(line.get("line", ""))}])
+	var witnesses: Array = []
+	var checkout: bool = line.phase_id == "ordinary:OY08"
+	if checkout:
+		checkout_refusal = ""
+		_checkout = Checkout.new()
+		add_child(_checkout)
+		if not _checkout.mount(world):
+			checkout_refusal = _checkout.refusal
+			_clear_checkout()
+			return false
+		lines = lines.duplicate(true)
+		lines[1]["continue_when"] = _checkout.point_done
+		lines[2]["continue_when"] = _checkout.first_done
+		lines[3]["continue_when"] = _checkout.second_done
+		witnesses.append(Checkout.PARTNER)
+	var accepted: bool = conversations.start_performance_sequence(resident, lines, player, witnesses, rehearsal)
 	if not accepted:
+		if checkout: _clear_checkout()
 		return false
 	_talk_phase = str(line.phase_id)
 	_baseline_body_id = 0
@@ -446,8 +511,39 @@ func _begin_line(resident: String, line: Dictionary, player: Node) -> bool:
 			_baseline_body_id = route.actor.get_instance_id()
 	_talk_encounter = line.get("encounter", {})
 	_heard[_talk_phase] = true # Presentation only; never a knowledge/visit grant.
+	if _talk_phase == "ordinary:OY07":
+		_begin_price_coffee(line.sequence)
+	elif _talk_phase == "ordinary:OY01":
+		_begin_margin(line.sequence)
+	elif _talk_phase == "ordinary:OY02":
+		_begin_courier_pause(line.sequence)
+	elif _talk_phase == LaundryActing.PHASE:
+		_begin_laundry_acting()
+	elif _talk_phase == "ordinary:OY04":
+		_begin_radio_listening(lines)
+	elif _talk_phase == "ordinary:OY10":
+		var route: Node = world.resident_routes.get(resident)
+		if is_instance_valid(route) and route.has_method("begin_appraisal"):
+			_release_activity(resident)
+			route.begin_appraisal()
 	_update_listener()
+	# The opening signal ran synchronously, before the accepted cast was bound.
+	# Only the clicked body already has a turn toward the player.
+	var opening_speaker := conversations._active_resident
+	if opening_speaker != resident and _talk_encounter.get("open_stance", false) and is_instance_valid(_listener_attention):
+		_open_standing_reply(opening_speaker)
 	return true
+
+
+func appraisal_active() -> bool:
+	return _talk_phase == "ordinary:OY10" and conversations.performance_active() and not loop.in_visit()
+
+
+func appraisal_cue() -> bool:
+	# The two authored exits both put the glove down. These ids retain their
+	# existing normal and optional-refusal dialogue and recording positions.
+	return conversations.dialogue.current_node_id in [
+		ResidentConversations.performance_node_id(1), ResidentConversations.performance_node_id(2)]
 
 
 func _on_speaker_started(resident: String, _entry: String) -> void:
@@ -463,7 +559,7 @@ func _open_standing_reply(resident: String) -> void:
 	var body := world.resident_routes[resident].actor as AnimatedResident
 	var caller := world.get("player") as Node3D
 	var partner := _listener_attention.get_parent() as Node3D
-	if body == null or caller == null or partner == null or not body.is_visible_in_tree():
+	if body == null or not body.face_interacting_player or caller == null or partner == null or not body.is_visible_in_tree():
 		return
 	var toward_caller := caller.global_position - body.global_position
 	var toward_partner := partner.global_position - body.global_position
@@ -502,6 +598,11 @@ func _advance_standing_turn(delta: float, audible: float) -> void:
 func _on_speaker_ended(_resident: String) -> void:
 	_release_listener()
 	if not conversations.performance_active():
+		_clear_checkout()
+		_clear_radio_listening()
+		_clear_laundry_acting()
+		if _talk_phase == StudioActing.PHASE and _studio_acting != null:
+			_studio_acting.release()
 		_talk_phase = ""
 		_talk_encounter = {}
 
@@ -511,6 +612,7 @@ func _release_listener() -> void:
 	if is_instance_valid(_listener_attention) and _listener_attention.ensemble_target == _listener_point:
 		_listener_attention.ensemble_target = null
 	_listener_attention = null
+	_authored_listener_focus = false
 
 
 ## Rebuilt residents expose their model's attention owner on the routed actor.
@@ -529,6 +631,9 @@ func _update_listener() -> void:
 	if not _talk_encounter.is_empty():
 		if not ordinary.eligible(_talk_encounter, str(loop.visit_anchor()) if loop.in_visit() else ""):
 			conversations.cancel_performance()
+			return
+		if _talk_phase == "ordinary:OY08":
+			_release_listener()
 			return
 	elif not _talk_phase.begins_with("baseline:"):
 		pair = VISIT_PAIRS.get(str(loop.visit_anchor()), [])
@@ -555,6 +660,7 @@ func _update_listener() -> void:
 		return
 	_listener_attention = owner
 	_listener_point = source.pipeline.eye_world()
+	_authored_listener_focus = false
 	var marks: Dictionary = _talk_encounter.get("listener_marks", {})
 	if not marks.is_empty() and marks.has(conversations.dialogue.current_node_id):
 		var model: Node = world.resident_routes[speaker].actor.cast_body
@@ -564,7 +670,54 @@ func _update_listener() -> void:
 				var bone := rig.find_bone(marks[conversations.dialogue.current_node_id])
 				if bone >= 0:
 					_listener_point = rig.to_global(rig.get_bone_global_pose(bone).origin)
+	if _talk_phase == "ordinary:OY01" and is_instance_valid(_margin):
+		var node := conversations.dialogue.current_node_id
+		if node == _margin_offer or node == _margin_reverse:
+			_listener_point = _margin.focus_point(node == _margin_offer)
+	if _talk_phase == "ordinary:OY02" and is_instance_valid(_courier_pause):
+		var cue: String = _courier_cues.get(conversations.dialogue.current_node_id, "")
+		var focus: Variant = _courier_pause.focus_point(cue)
+		if focus is Vector3:
+			_listener_point = focus
+	if _talk_phase == "ordinary:OY04" and is_instance_valid(_radio_listening):
+		var focus: Variant = _radio_listening.focus_point()
+		if focus is Vector3:
+			_listener_point = focus
+	if _talk_phase == "ordinary:OY05":
+		var leaf := _roof_leaf_focus(conversations.dialogue.current_node_id, owner)
+		if leaf.is_finite():
+			_listener_point = leaf
+			_authored_listener_focus = true
+	if _talk_phase == LaundryActing.PHASE and is_instance_valid(_laundry_acting):
+		var wrist := _laundry_acting.focus_point(conversations.dialogue.current_node_id)
+		if wrist.is_finite():
+			_listener_point = wrist
+			_authored_listener_focus = true
 	owner.ensemble_target = _listener_point
+
+
+func has_authored_listener_focus(attention: Node) -> bool:
+	return _authored_listener_focus and _listener_attention == attention \
+			and attention.ensemble_target == _listener_point
+
+
+## Malcolm first redirects Sacha from the light to the plant. Her optional
+## question recalls the same physical subject. Other turns keep partner focus.
+func _roof_leaf_focus(node_id: String, attention: Node) -> Vector3:
+	if node_id not in [ResidentConversations.performance_node_id(2), ResidentConversations.performance_node_id(5)]:
+		return Vector3.INF
+	var deck := world.adapter.resolve("ROOF_DECK_WEST") as Node3D
+	if not is_instance_valid(deck):
+		return Vector3.INF
+	var bed := deck.get_node_or_null("CommunalHerbBed") as Node3D
+	if not is_instance_valid(bed):
+		return Vector3.INF
+	var leaves := bed.find_child("RoofGarden_Leaves", true, false) as MeshInstance3D
+	if not is_instance_valid(leaves) or not leaves.is_visible_in_tree():
+		return Vector3.INF
+	var leaf := leaves.to_global(leaves.get_aabb().get_center())
+	var listener := attention.get_parent() as Node3D
+	return leaf if is_instance_valid(listener) and leaf.distance_to(listener.global_position) <= 3.2 else Vector3.INF
 
 
 ## On Sunday the host opens his own door when both brothers reach their marks.
@@ -590,9 +743,235 @@ func _receive_price_guest() -> void:
 			return
 
 
+func _price_marks_ready() -> bool:
+	if not _price_guest_received or str(loop.visit_anchor()) == "notebook":
+		return false
+	for resident: String in ["noel_price", "jonah_price"]:
+		var place := "unit:doorway" if resident == "noel_price" else "visit:4C_doorway"
+		if not _arrived(resident) or world.resident_routes[resident].destination != place \
+				or world.resident_whereabouts(resident).get("place") != place:
+			return false
+		var case_id := RealityCases.case_for_resident(resident)
+		if not case_id.is_empty() and str(RealityState.case_state(case_id).get("stage", "unseen")) in ["active", "reopened"]:
+			return false
+	return true
+
+
+func _begin_price_coffee(sequence: Array) -> void:
+	if is_instance_valid(_price_coffee) or not _price_marks_ready():
+		return
+	var cue := ""
+	for index in sequence.size():
+		if sequence[index].get("beat") == "clear_corner":
+			cue = ResidentConversations.performance_node_id(index)
+			break
+	if cue.is_empty():
+		return
+	var scene := PriceCoffee.new()
+	scene.name = "PriceCoffeeScene"
+	add_child(scene)
+	if not scene.bind(world.resident_routes["noel_price"].actor, world.resident_routes["jonah_price"].actor,
+			world.adapter.resolve(PriceShelf.ID) as StaticBody3D, world.adapter.resolve("6B_k_kmug") as Node3D):
+		scene.queue_free()
+		return
+	_price_coffee = scene
+	_price_coffee_cue = cue
+	scene.advance(0.0, false)
+
+
+func _clear_price_coffee() -> void:
+	if is_instance_valid(_price_coffee):
+		remove_child(_price_coffee)
+		_price_coffee.queue_free()
+	_price_coffee = null
+	_price_coffee_cue = ""
+
+
+func _begin_margin(sequence: Array) -> void:
+	var evelyn: Node = world.resident_routes.get("evelyn_marsh")
+	var peter: Node = world.resident_routes.get("peter_wren")
+	if is_instance_valid(_margin) or evelyn == null or peter == null \
+			or evelyn.destination != "mail_bank" or peter.destination != "mail_bank":
+		return
+	var writer := evelyn.actor as AnimatedResident
+	var reader := peter.actor as AnimatedResident
+	if writer == null or reader == null or writer.cast_body == null or reader.cast_body == null:
+		return
+	var writer_block: Dictionary = world.resident_whereabouts("evelyn_marsh")
+	var reader_block: Dictionary = world.resident_whereabouts("peter_wren")
+	var end := minf(float(writer_block.get("end_min", 0)), float(reader_block.get("end_min", 0)))
+	if end <= conversations.minute_now():
+		return
+	var scene := MarginStationery.new()
+	scene.name = "MailMarginScene"
+	add_child(scene)
+	if not scene.bind(writer, reader, world.adapter.resolve("5A_fold_rule") as Node3D):
+		scene.queue_free()
+		return
+	_margin = scene
+	_margin_encounter = _talk_encounter
+	_margin_until = end
+	_margin_turned = false
+	for index in sequence.size():
+		match sequence[index].get("beat", ""):
+			"offer_rule": _margin_offer = ResidentConversations.performance_node_id(index)
+			"turn_sheet": _margin_reverse = ResidentConversations.performance_node_id(index)
+	scene.advance(0.0, false, false)
+
+
+func _clear_margin() -> void:
+	if is_instance_valid(_margin):
+		remove_child(_margin)
+		_margin.queue_free()
+	_margin = null
+	_margin_encounter = {}
+	_margin_offer = ""
+	_margin_reverse = ""
+	_margin_until = 0.0
+
+
+func _begin_courier_pause(sequence: Array) -> void:
+	var cam: Node = world.resident_routes.get("cam_ortiz")
+	var teresa: Node = world.resident_routes.get("teresa_vale")
+	if is_instance_valid(_courier_pause) or not is_instance_valid(cam) or not is_instance_valid(teresa):
+		return
+	var source := world.adapter.resolve("1D_flask") as Node3D
+	if not is_instance_valid(source):
+		return
+	var flask := source.find_child("1D_flask__nickel_plated", true, false) as MeshInstance3D
+	var scene := CourierPause.new()
+	scene.name = "CourierPauseScene"
+	add_child(scene)
+	if not scene.bind(cam.actor, teresa.actor, flask):
+		scene.queue_free()
+		return
+	_courier_pause = scene
+	for index in sequence.size():
+		if sequence[index].has("beat"):
+			_courier_cues[ResidentConversations.performance_node_id(index)] = sequence[index].beat
+	scene.advance(0.0, "")
+
+
+func _clear_courier_pause() -> void:
+	if is_instance_valid(_courier_pause):
+		remove_child(_courier_pause)
+		_courier_pause.queue_free()
+	_courier_pause = null
+	_courier_cues.clear()
+
+
+func _begin_radio_listening(sequence: Array) -> void:
+	var cal: Node = world.resident_routes.get("cal_dwyer")
+	var juno: Node = world.resident_routes.get("juno_kells")
+	if not is_instance_valid(cal) or not is_instance_valid(juno) \
+			or not cal.actor is AnimatedResident or not juno.actor is AnimatedResident \
+			or not is_instance_valid(world.get("adapter")):
+		return
+	var radio := world.adapter.resolve("5B_story_radio") as Node3D
+	var chair := world.adapter.resolve("5B_radio_chair") as Node3D
+	if radio == null or chair == null:
+		return
+	var scene := RadioListening.new()
+	scene.name = "RadioListeningScene"
+	add_child(scene)
+	var knob := radio.get_node_or_null("PowerTuningKnob") as Node3D
+	if not scene.bind(cal.actor, knob, chair, get_node_or_null("/root/AudioPolicy")):
+		scene.queue_free()
+		return
+	_radio_listening = scene
+	for index in sequence.size():
+		if sequence[index].has("beat"):
+			_radio_listening_cues[ResidentConversations.performance_node_id(index)] = sequence[index].beat
+
+
+func _clear_radio_listening() -> void:
+	if is_instance_valid(_radio_listening):
+		remove_child(_radio_listening)
+		_radio_listening.queue_free()
+	_radio_listening = null
+	_radio_listening_cues.clear()
+
+
+func _clear_checkout() -> void:
+	if is_instance_valid(_checkout):
+		remove_child(_checkout)
+		_checkout.queue_free()
+	_checkout = null
+
+func _tick_checkout(delta: float) -> void:
+	if not is_instance_valid(_checkout): return
+	if _talk_phase != "ordinary:OY08" or not conversations.performance_active():
+		_clear_checkout()
+		return
+	var panel := conversations.dialogue
+	var node_id: String = panel.current_node_id
+	var node: Dictionary = panel._tree.nodes.get(node_id, {})
+	var line := int(node_id.trim_prefix("loop_business_")) if node_id.begins_with("loop_business_") else 0
+	var speaker := str(node.get("presenter", node.get("actor", "")))
+	if not _checkout.advance(delta, line, speaker):
+		checkout_refusal = _checkout.refusal
+		conversations.cancel_performance()
+
+
+func _laundry_body(identity: String) -> AnimatedResident:
+	var route: Node = world.resident_routes.get(identity)
+	if not is_instance_valid(route) or route.get("destination") != "laundry" or not _arrived(identity):
+		return null
+	return route.actor as AnimatedResident
+
+
+func _begin_laundry_acting() -> void:
+	var omar := _laundry_body(LaundryActing.OMAR)
+	if omar == null or _laundry_body(LaundryActing.LENA) == null:
+		return
+	var cue := LaundryActing.new()
+	if cue.bind(omar):
+		_laundry_acting = cue
+
+
+func _tick_laundry_acting(delta: float) -> void:
+	if _laundry_acting == null:
+		return
+	if _talk_phase != LaundryActing.PHASE or not conversations.performance_active() \
+			or not _laundry_acting.owns_hand():
+		_clear_laundry_acting()
+		return
+	var lena := _laundry_body(LaundryActing.LENA)
+	if lena == null or _laundry_body(LaundryActing.OMAR) == null:
+		_clear_laundry_acting()
+		return
+	var node := conversations.dialogue.current_node_id
+	_laundry_acting.advance(delta, node, lena.global_position)
+	# The ordinary listener owns the lease. Refresh its wrist target between
+	# the existing eligibility polls so it follows the solved pose.
+	var wrist := _laundry_acting.focus_point(node)
+	if wrist.is_finite() and is_instance_valid(_listener_attention) \
+			and _listener_attention.ensemble_target == _listener_point:
+		_listener_point = wrist
+		_listener_attention.ensemble_target = wrist
+		_authored_listener_focus = true
+
+
+func _clear_laundry_acting() -> void:
+	if _laundry_acting != null:
+		_laundry_acting.release()
+		_laundry_acting = null
+
+
 func _process(delta: float) -> void:
 	if data.is_empty() or not is_instance_valid(world) or not is_instance_valid(loop):
 		return
+	_tick_checkout(delta)
+	_tick_laundry_acting(delta)
+	if appraisal_active() and conversations.owns_dialogue_input(world.player):
+		var route: Node = world.resident_routes.get("mae_kessler")
+		if is_instance_valid(route) and route.has_method("frame_appraisal"):
+			route.frame_appraisal(world.player,delta)
+	if _studio_acting != null:
+		if _talk_phase == StudioActing.PHASE and conversations.performance_active():
+			_studio_acting.advance(delta, conversations.dialogue.current_node_id)
+		elif not conversations.dialogue.attention_active():
+			_studio_acting.face_partner(delta, _arrived)
 	if is_instance_valid(_standing_speaker):
 		if conversations._active_resident != _standing_speaker.resident_id or not conversations.owns_dialogue_input(world.get("player") as PlayerController):
 			_standing_speaker = null
@@ -605,6 +984,29 @@ func _process(delta: float) -> void:
 				# owner. Read the same audible position without advancing its clock.
 				audible = _standing_voice._last_clock
 			_advance_standing_turn(delta, audible)
+	if is_instance_valid(_price_coffee):
+		if not _price_coffee.owns_hands() or not _price_marks_ready():
+			_clear_price_coffee()
+		else:
+			_price_coffee.advance(delta, _talk_phase == "ordinary:OY07" \
+					and conversations.dialogue.current_node_id == _price_coffee_cue)
+	if is_instance_valid(_margin):
+		if not _margin.owns_hands() or conversations.minute_now() >= _margin_until:
+			_clear_margin()
+		else:
+			var node := conversations.dialogue.current_node_id if _talk_phase == "ordinary:OY01" else ""
+			_margin_turned = _margin_turned or node == _margin_reverse
+			_margin.advance(delta, node == _margin_offer, _margin_turned)
+	if is_instance_valid(_courier_pause):
+		if _talk_phase != "ordinary:OY02" or not conversations.performance_active() or not _courier_pause.owns_hands():
+			_clear_courier_pause()
+		else:
+			_courier_pause.advance(delta, _courier_cues.get(conversations.dialogue.current_node_id, ""))
+	if is_instance_valid(_radio_listening):
+		if _talk_phase != "ordinary:OY04" or not conversations.performance_active() or not _radio_listening.owns_hand():
+			_clear_radio_listening()
+		else:
+			_radio_listening.advance(delta, _radio_listening_cues.get(conversations.dialogue.current_node_id, ""))
 	_poll += delta
 	if _poll < 0.25:
 		return
@@ -612,6 +1014,10 @@ func _process(delta: float) -> void:
 	_poll = 0.0
 	_sync_visit()
 	_receive_price_guest()
+	if _studio_call != null:
+		_studio_call.tick(loop.in_visit(), _arrived)
+	if is_instance_valid(_margin) and not ordinary.eligible(_margin_encounter, str(loop.visit_anchor()) if loop.in_visit() else ""):
+		_clear_margin()
 	# Route motors stop during conversation. A player taking time to read must
 	# not consume the host's opportunity to clear the approach. Process time also
 	# naturally stops with the scene tree, unlike a wall-clock deadline.
@@ -644,6 +1050,7 @@ func _process(delta: float) -> void:
 	var contenders := {}
 	var focuses := {}
 	var sewing_surfaces := {}
+	var bench_slide := _visible_bench_slide()
 	for resident: String in world.resident_routes:
 		var route: Node = world.resident_routes[resident]
 		var actor: Node = route.actor
@@ -666,6 +1073,11 @@ func _process(delta: float) -> void:
 		# A host clearing the approach may be doing chores in the kitchen
 		# while her authored work surface is still in the front room.
 		focuses[resident] = phase.get("focus", "") if route.destination == phase.get("place", "") else ""
+		if (resident == "omar_bell" and is_instance_valid(bench_slide)
+				and activity == "work" and route.destination == "unit:main"
+				and phase.get("place", "") == route.destination
+				and actor.global_position.distance_to(bench_slide.global_position) < 3.2):
+			focuses[resident] = BENCH_REVEAL_FOCUS
 		# One authored standing handwork beat, not a global replacement of
 		# work/chores with a prop-contact animation. Arrival remains route-owned.
 		if resident == "lena_ortiz" and not phase.is_empty() and str(loop.visit_anchor()) == "button" \
@@ -704,7 +1116,8 @@ func _process(delta: float) -> void:
 		if sewing_surfaces.has(resident):
 			actor.set_loop_activity(plans[resident], true, sewing_surfaces[resident])
 		else:
-			actor.set_loop_activity(plans[resident])
+			var visual: String = "bench_reveal" if focuses[resident] == BENCH_REVEAL_FOCUS else plans[resident]
+			actor.set_loop_activity(visual)
 		_presenting[resident] = actor
 		# Optional authored gaze uses the existing attention owner, never IK grips.
 		var attention: Node = _resident_attention(actor)
@@ -718,12 +1131,37 @@ func _process(delta: float) -> void:
 		if point.is_finite() and point.distance_to(actor.global_position) < 3.2 \
 				and (attention.staged_target == null or still_owned):
 			attention.staged_target = point
-			_gaze[resident] = {"owner": attention, "point": point}
+			_gaze[resident] = {"owner": attention, "point": point, "focus": focus}
 		else:
 			_release_gaze(resident)
 
 
+## Prioritize the exposed clue only while the same attention owner holds it.
+func has_authored_bench_focus(attention: Node) -> bool:
+	var held: Dictionary = _gaze.get("omar_bell", {})
+	return (held.get("focus") == BENCH_REVEAL_FOCUS and held.get("owner") == attention
+		and attention.staged_target == held.get("point") and is_instance_valid(_visible_bench_slide()))
+
+
+## The strict room and its visible card own disclosure. This presentation
+## never tells the player which stock to move or accepts a step for them.
+func _visible_bench_slide() -> Node3D:
+	if loop == null or loop.visit_anchor() != "bench" or not loop.clue_ready():
+		return null
+	var stage: Node = world.get("loop_stage")
+	if not is_instance_valid(stage):
+		return null
+	var cards: Variant = stage.get("cards")
+	if cards is not Dictionary:
+		return null
+	var card := cards.get("dark_slide") as Node3D
+	return card if is_instance_valid(card) and card.is_visible_in_tree() else null
+
+
 func _focus_point(focus: String) -> Vector3:
+	if focus == BENCH_REVEAL_FOCUS:
+		var slide := _visible_bench_slide()
+		return slide.global_position if is_instance_valid(slide) else Vector3.INF
 	if focus == "historical:adela_head":
 		var tableau := get_tree().get_first_node_in_group("adela_discovery_tableau") if is_inside_tree() else null
 		if tableau != null and tableau.has_method("head_world"):
@@ -764,7 +1202,10 @@ func _clear_activities() -> void:
 
 
 func _exit_tree() -> void:
+	_clear_laundry_acting()
 	_release_listener()
 	_clear_activities()
+	if _studio_acting != null:
+		_studio_acting.release()
 	if is_instance_valid(conversations):
 		conversations.cancel_performance()

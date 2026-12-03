@@ -336,6 +336,7 @@ func _foreign_attention() -> bool:
 
 
 func _cast_body(resident: String) -> Node:
+	resident = str(CastBodies.GUEST_VOICE_PRESENTER.get(resident, resident))
 	for actor: Node in get_tree().get_nodes_in_group("animated_residents"):
 		if str(actor.get("resident_id")) != resident or not actor is Node3D or not actor.is_visible_in_tree():
 			continue

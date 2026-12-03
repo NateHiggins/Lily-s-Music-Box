@@ -394,7 +394,7 @@ func _ready() -> void:
 	var structural_occlusion := preload("res://scripts/building/orison_v2_structural_occlusion.gd").new()
 	structural_occlusion.name="V2StructuralOcclusion"
 	add_child(structural_occlusion)
-	structural_occlusion.setup(_blockout);_mount_storey_shadow_band()
+	structural_occlusion.setup(_blockout);_mount_storey_shadow_band();_mount_manual_save()
 	# The invisible director (v1r_sanity_layer_20261109). Composed last so
 	# every prop it may touch already stands.
 	var RealityDirector := preload("res://scripts/building/orison_v2_reality_director.gd")
@@ -809,6 +809,10 @@ func _compose_authorities() -> void:
 		startup_failed = true
 		push_error("ORISON V2 RUNTIME: furniture refused: %s" % [furniture.errors])
 		return
+	if not preload("res://scripts/building/orison_v2_price_landing_shelf.gd").mount(adapter.root):
+		startup_failed = true
+		push_error("ORISON V2 RUNTIME: 4C landing shelf mounting refused")
+		return
 	if not preload("res://scripts/building/orison_v2_upper_front_commons.gd").mount(adapter.root, layout):
 		startup_failed = true
 		push_error("ORISON V2 RUNTIME: upper front commons stock refused")
@@ -1137,6 +1141,14 @@ func _compose_authorities() -> void:
 		else:
 			push_warning("ORISON V2 RUNTIME: %s's route refused; simulated only" % resident)
 			route.queue_free()
+	var checkout_lead: Node3D = resident_routes.get("transient_guests")
+	if is_instance_valid(checkout_lead):
+		var checkout_partner := ResidentRoute.new()
+		checkout_partner.name = "CheckoutPartner"
+		add_child(checkout_partner)
+		if not checkout_partner.setup_checkout_partner(self, checkout_lead):
+			push_warning("ORISON V2 RUNTIME: checkout partner route refused")
+			checkout_partner.queue_free()
 	if not preload("res://scripts/building/orison_v2_case_one_placement.gd").new().mount_captions(adapter,mina_routine.actor):
 		startup_failed = true
 		push_error("ORISON V2 RUNTIME: case caption subjects missing")
@@ -2252,6 +2264,38 @@ func _mount_storey_shadow_band() -> void:
 	gate.name="V2StoreyPresentationGate"
 	add_child(gate)
 	gate.setup(band)
+
+
+## The manual save as an act in 4B (Lily, access_manual_save_20261201): the
+## alarm clock on the bedside nightstand, its key turned one full turn, and the
+## day-book and dater on the strip in front of the terminal, the dater pressed
+## home (scripts/props/manual_save_prop.gd). Offsets are in each piece of
+## furniture's own frame, measured on its top on 2026-12-01.
+const MANUAL_SAVE_MOUNTS := [
+	# Dial toward the pillow, winding key toward the bedside where the player stands.
+	{"kind": "bedside_alarm", "furniture": "4B_wake_nightstand", "at": Vector3(-0.13, 0.52, -0.13), "yaw": -PI / 4},
+	{"kind": "day_ledger", "furniture": "4B_terminal_desk", "at": Vector3(-0.25, 0.75, -0.10), "yaw": -PI / 2,
+		"reader": "F04_B_MONITOR_STANCE"},
+]
+
+
+func _mount_manual_save() -> void:
+	for mount: Dictionary in MANUAL_SAVE_MOUNTS:
+		var furniture := _blockout.get_node_or_null(NodePath(str(mount.furniture))) as Node3D
+		if furniture == null:
+			push_warning("V2 manual save: no " + str(mount.furniture))
+			continue
+		var prop := preload("res://scripts/props/manual_save_prop.gd").new() as ManualSaveProp
+		prop.name = "ManualSave_" + str(mount.kind)
+		prop.kind = str(mount.kind)
+		prop.clock = campaign_clock
+		prop.position = mount.at
+		prop.rotation.y = float(mount.yaw)
+		if mount.has("reader"):
+			var reader := _blockout.get_node_or_null(NodePath(str(mount.reader))) as Node3D
+			if reader != null:
+				prop.reader_from = reader.global_position + Vector3.UP * PlayerController.STANDING_EYE
+		furniture.add_child(prop)
 
 
 ## The prologue demo ended at the first fare: the save is already marked; settle
