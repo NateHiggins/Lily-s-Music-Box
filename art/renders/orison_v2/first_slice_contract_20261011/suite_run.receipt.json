@@ -2,10 +2,10 @@
  "evidence_kind": "suite_run",
  "execution": {
   "completed": true,
-  "elapsed_s": 526.66,
+  "elapsed_s": 539.61,
   "exit_code": 0,
-  "finished_utc": "2026-12-03T18:25:44Z",
-  "started_utc": "2026-12-03T18:16:58Z",
+  "finished_utc": "2026-12-03T18:58:42Z",
+  "started_utc": "2026-12-03T18:49:42Z",
   "timed_out": false
  },
  "log": {
@@ -58,23 +58,23 @@
   "script_error_lines": [],
   "stale_cache_lines": [],
   "stale_cache_suspect": false,
-  "stderr": "D:/ov_reports/cast_deformation_20261203/price_cup_qualification01/slice.log.stderr",
+  "stderr": "D:/ov_reports/cast_deformation_20261203/harukiya_seat_timing_qualification02/slice.log.stderr",
   "stderr_sha256": "6aa6446dfc95685c1ca51010565005111f0b5ab8b0e3bf418c86c467235b3750",
-  "stdout": "D:/ov_reports/cast_deformation_20261203/price_cup_qualification01/slice.log",
-  "stdout_sha256": "8a5a1589e0b5088edc7639dc33afc8e1f31c2c514bf8362d3eb6d4284063a67d"
+  "stdout": "D:/ov_reports/cast_deformation_20261203/harukiya_seat_timing_qualification02/slice.log",
+  "stdout_sha256": "153d3dd22200310241ff69653fccf360021c724b3b3582dd55bccfec267966d6"
  },
  "note": "Wrapper receipt: proves the process ran and how it ended. It is not a runtime_contract and grants no ledger proof by itself; a contract-writing test may copy `execution` and `source` verbatim.",
  "runner": "long",
  "scene": "res://tests/orison_v2_first_slice_contract_test.tscn",
  "schema": "orison.run-receipt.v1",
  "schema_version": 1,
- "shot_dir": "D:/ov_reports/cast_deformation_20261203/price_cup_qualification01/slice",
+ "shot_dir": "D:/ov_reports/cast_deformation_20261203/harukiya_seat_timing_qualification02/slice",
  "source": {
   "dirty_paths": 0,
   "dirty_sample": [],
-  "repository_head": "e63795ebc0956ab21351a28a627841314e36ba92",
-  "repository_tree": "e805684ee4c453a0a5d08b72bac855f4f6014bde",
-  "runtime_inputs_sha256": "875625cf3a7b7368a3c3dc2f0295b15a267fea27956713826d90e98cd6483970",
+  "repository_head": "116596047091be7298c9a340c23a12b9aef072c0",
+  "repository_tree": "f8e58b46dddb70aaedbb6f34cf26c612e89eef35",
+  "runtime_inputs_sha256": "42ee13ce3f12d8fbcf64ca27c073360fe7cd41c8a2730cf67259e2ad853ec9c3",
   "test_path": null,
   "test_sha256": null
  },
