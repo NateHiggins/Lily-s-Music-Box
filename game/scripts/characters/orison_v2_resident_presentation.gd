@@ -398,6 +398,9 @@ func begin_bar_seat_blend(entering: bool) -> bool:
 			or _yard_kneel != null or _sewing_seat_blend != null or mina_animation != null
 			or _animation_player == null or _walking):
 		return false
+	var base_pose: RefCounted = attention.pipeline.sewing_seat
+	if base_pose != null and base_pose != _bar_seat_blend:
+		return false
 	if _bar_seat_blend == null:
 		if not _local_loop("clip_06") or (not entering and not _loop_seated()):
 			return false
@@ -412,7 +415,7 @@ func begin_bar_seat_blend(entering: bool) -> bool:
 			blend.clock = clip.length * float(resident_id.hash() & 65535) / 65536.0
 		clear_loop_activity()
 		_bar_seat_blend = blend
-		attention.pipeline.bar_seat_blend = blend
+		attention.pipeline.sewing_seat = blend
 	_bar_seat_entering = entering
 	if not entering:
 		_play_named("idle")
@@ -439,8 +442,8 @@ func finish_bar_seat_blend(seated: bool) -> void:
 		_animation_player.play("clip_06", 0.0)
 		_animation_player.seek(_bar_seat_blend.clock, true)
 	if (is_instance_valid(attention) and attention.pipeline != null
-			and attention.pipeline.bar_seat_blend == _bar_seat_blend):
-		attention.pipeline.bar_seat_blend = null
+			and attention.pipeline.sewing_seat == _bar_seat_blend):
+		attention.pipeline.sewing_seat = null
 	_bar_seat_blend = null
 	_bar_seat_entering = false
 
