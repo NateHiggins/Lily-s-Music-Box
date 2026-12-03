@@ -388,8 +388,10 @@ func _arrived(resident: String) -> bool:
 	var route: Node = world.resident_routes.get(resident)
 	if not is_instance_valid(route) or not is_instance_valid(route.actor) or not route.actor.is_visible_in_tree() \
 			or route.outside or route.desired_id < 0 or route.current_id != route.desired_id \
-			or not route.path.is_empty() or route.actor._walking or route.force_destination != "":
+			or not route.path.is_empty() or route.force_destination != "":
 		return false
+	if resident == "mae_kessler" and route.has_method("appraisal_admitted") and route.appraisal_admitted(): return true
+	if route.actor._walking: return false
 	if route.has_method("sewing_seat_arrived") and route.sewing_seat_arrived(): return true
 	return route.actor.global_position.distance_to(route.graph.get_point_position(route.desired_id)) < 0.15
 
@@ -486,6 +488,11 @@ func _begin_line(resident: String, line: Dictionary, player: Node) -> bool:
 		_begin_margin(line.sequence)
 	elif _talk_phase == "ordinary:OY02":
 		_begin_courier_pause(line.sequence)
+	elif _talk_phase == "ordinary:OY10":
+		var route: Node = world.resident_routes.get(resident)
+		if is_instance_valid(route) and route.has_method("begin_appraisal"):
+			_release_activity(resident)
+			route.begin_appraisal()
 	_update_listener()
 	# The opening signal ran synchronously, before the accepted cast was bound.
 	# Only the clicked body already has a turn toward the player.
@@ -493,6 +500,17 @@ func _begin_line(resident: String, line: Dictionary, player: Node) -> bool:
 	if opening_speaker != resident and _talk_encounter.get("open_stance", false) and is_instance_valid(_listener_attention):
 		_open_standing_reply(opening_speaker)
 	return true
+
+
+func appraisal_active() -> bool:
+	return _talk_phase == "ordinary:OY10" and conversations.performance_active() and not loop.in_visit()
+
+
+func appraisal_cue() -> bool:
+	# The two authored exits both put the glove down. These ids retain their
+	# existing normal and optional-refusal dialogue and recording positions.
+	return conversations.dialogue.current_node_id in [
+		ResidentConversations.performance_node_id(1), ResidentConversations.performance_node_id(2)]
 
 
 func _on_speaker_started(resident: String, _entry: String) -> void:
@@ -766,6 +784,10 @@ func _clear_courier_pause() -> void:
 func _process(delta: float) -> void:
 	if data.is_empty() or not is_instance_valid(world) or not is_instance_valid(loop):
 		return
+	if appraisal_active() and conversations.owns_dialogue_input(world.player):
+		var route: Node = world.resident_routes.get("mae_kessler")
+		if is_instance_valid(route) and route.has_method("frame_appraisal"):
+			route.frame_appraisal(world.player,delta)
 	if _studio_acting != null:
 		if _talk_phase == StudioActing.PHASE and conversations.performance_active():
 			_studio_acting.advance(delta, conversations.dialogue.current_node_id)
