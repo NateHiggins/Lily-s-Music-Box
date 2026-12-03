@@ -26,7 +26,9 @@ class LuggageGrip extends "res://scripts/characters/price_prop_grip.gd":
 			legs.append(leg)
 		return true
 
-	func apply_stance(body: Skeleton3D, write: Callable) -> void:
+	# The existing seated base-pose slot runs before gaze and hand contacts.
+	# Checkout borrows the slot only while a stationary guest owns this act.
+	func apply_base(body: Skeleton3D, _delta: float) -> void:
 		if hip_drop <= .001: return
 		var feet: Array[Transform3D] = []
 		for leg in legs:
@@ -34,11 +36,11 @@ class LuggageGrip extends "res://scripts/characters/price_prop_grip.gd":
 		var hips := body.get_bone_global_pose(pelvis)
 		var forward := (body.to_local(arms[0].target.origin) - hips.origin).slide(Vector3.UP).normalized()
 		hips.origin += Vector3.DOWN * hip_drop - forward * hip_drop * .24
-		if not write.call(pelvis, hips, "checkout_stance"): return
+		body.set_bone_global_pose(pelvis, hips)
 		for i: int in legs.size():
-			_plant(body, write, legs[i], feet[i], forward)
+			_plant(body, legs[i], feet[i], forward)
 
-	func _plant(body: Skeleton3D, write: Callable, leg: Array, foot: Transform3D, forward: Vector3) -> void:
+	func _plant(body: Skeleton3D, leg: Array, foot: Transform3D, forward: Vector3) -> void:
 		var thigh := body.get_bone_global_pose(leg[0])
 		var shin := body.get_bone_global_pose(leg[1])
 		var ankle := body.get_bone_global_pose(leg[2]).origin
@@ -53,12 +55,12 @@ class LuggageGrip extends "res://scripts/characters/price_prop_grip.gd":
 		var hip_projection := (upper * upper + distance * distance - lower * lower) / (2. * distance)
 		var knee := thigh.origin + along * hip_projection + pole * sqrt(maxf(0., upper * upper - hip_projection * hip_projection))
 		var turn := Quaternion((shin.origin - thigh.origin).normalized(), (knee - thigh.origin).normalized())
-		if not write.call(leg[0], Transform3D(Basis(turn) * thigh.basis, thigh.origin), "checkout_stance"): return
+		body.set_bone_global_pose(leg[0], Transform3D(Basis(turn) * thigh.basis, thigh.origin))
 		shin = body.get_bone_global_pose(leg[1])
 		ankle = body.get_bone_global_pose(leg[2]).origin
 		turn = Quaternion((ankle - shin.origin).normalized(), (foot.origin - shin.origin).normalized())
-		if write.call(leg[1], Transform3D(Basis(turn) * shin.basis, shin.origin), "checkout_stance"):
-			write.call(leg[2], foot, "checkout_stance")
+		body.set_bone_global_pose(leg[1], Transform3D(Basis(turn) * shin.basis, shin.origin))
+		body.set_bone_global_pose(leg[2], foot)
 
 	func posture_turn(body: Skeleton3D) -> Quaternion:
 		var hips := body.find_bone("Hips")
@@ -121,6 +123,9 @@ func mount(root: Node3D) -> bool:
 		var actor: AnimatedResident = routes[id].actor
 		if actor.attention == null or actor.attention.pipeline == null or actor.attention.pipeline.work_hands != null:
 			return false
+		var pipeline: Node = actor.attention.pipeline
+		if pipeline.sewing_seat != null or pipeline.seated_feet != null or pipeline.yard_kneel != null:
+			return false
 		var grip: RefCounted = CONTACT.new() if id == NADIA else LuggageGrip.new()
 		if not grip.add_arm(actor.cast_body.skeleton, "Right", id == NADIA): return false
 		if id != NADIA and not grip.bind_stance(actor.cast_body.skeleton): return false
@@ -151,6 +156,8 @@ func mount(root: Node3D) -> bool:
 	stock.finish()
 	for id: String in _actors:
 		_actors[id].attention.pipeline.work_hands = _grips[id]
+		if id != NADIA:
+			_actors[id].attention.pipeline.sewing_seat = _grips[id]
 	return true
 
 func _right_shoulder(actor: AnimatedResident) -> Vector3:
@@ -175,6 +182,9 @@ func advance(delta: float, line: int, speaker: String) -> bool:
 	for id: String in _actors:
 		if not is_instance_valid(_actors[id]) or _actors[id].attention.pipeline.work_hands != _grips[id]:
 			refusal = "checkout lost a hand contact"
+			return false
+		if id != NADIA and _actors[id].attention.pipeline.sewing_seat != _grips[id]:
+			refusal = "checkout lost a standing pose lease"
 			return false
 	if _line != line:
 		_line = line
@@ -244,5 +254,7 @@ func _exit_tree() -> void:
 		if actor.attention.pipeline.work_hands == _grips[id]:
 			actor.attention.pipeline.work_hands = null
 			actor.global_rotation.y = _orientation[id]
+		if actor.attention.pipeline.sewing_seat == _grips[id]:
+			actor.attention.pipeline.sewing_seat = null
 		if actor.attention.ensemble_target == _gaze.get(id):
 			actor.attention.ensemble_target = null
