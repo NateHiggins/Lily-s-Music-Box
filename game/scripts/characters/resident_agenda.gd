@@ -482,6 +482,8 @@ func _decision(slug: String, state: Dictionary) -> Dictionary:
 			"why": pick.why, "motive": pick.motive, "start_min": start,
 			"end_min": int(block.get("end_min", 1440)) if str(pick.source) == "timetable" else int(state.until),
 			"timetable_place": str(block.get("place", "unit")), "deviation": str(pick.source) != "timetable"}
+	if block.has("role"):
+		out["role"] = block.role
 	if str(pick.source) == "timetable":
 		for key in ["detail", "outfit", "with", "knowledge", "route"]:
 			if block.has(key):

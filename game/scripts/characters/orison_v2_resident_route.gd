@@ -193,11 +193,15 @@ func setup_checkout_partner(root: Node3D, lead: Node3D) -> bool:
 	graph = lead.graph
 	identities = lead.identities
 	places = {"unit": "checkout_partner_home", "lobby": "checkout_partner_stance", "out": "checkout_partner_exit"}
+	for place in ["corridor", "bodega", "unit:bathroom"]:
+		if lead.places.has(place): places[place] = lead.places[place]
 	_doors.assign(lead._doors)
 	if not identities.has(places.unit) or not identities.has(places.lobby) or not identities.has(places.out):
 		return false
 	_capsule.radius = .28
 	_capsule.height = 1.40
+	_bodega_route = preload("res://scripts/characters/orison_v2_bodega_route.gd").new()
+	if not _bodega_route.attach(self, CHECKOUT_PARTNER_ID): return false
 	# On Continue within the checkout, the exact side positions reconstruct.
 	_checkout_prepared = _checkout_on(world.campaign_clock.day_info())
 	_select_destination()
@@ -216,7 +220,14 @@ func setup_checkout_partner(root: Node3D, lead: Node3D) -> bool:
 	speech.presenter_id = CHECKOUT_PARTNER_ID
 	actor.add_child(speech)
 	actor.global_position = graph.get_point_position(current_id)
-	if _leaves_unseen():
+	if not _bodega_route.bind_actor(): return false
+	var initial: Dictionary = _bodega_route.initial_placement()
+	if bool(initial.get("handled", false)):
+		if not bool(initial.get("ok", false)): return false
+		current_id = int(initial.point_id)
+		actor.global_position = initial.feet
+		if not _bodega_route.initial_arrived(): return false
+	elif _leaves_unseen():
 		_set_outside(true)
 	elif not _checkout_start_clear(actor.global_position):
 		# A body or moving furniture may occupy a reconstructed mark. Wait
@@ -256,10 +267,26 @@ func _select_checkout_destination(day: Dictionary) -> void:
 		_checkout_prepared = false
 	elif current_id == identities.checkout_partner_home or (current_id < 0 and preparation):
 		_checkout_prepared = true
-	destination = "lobby" if joint and _checkout_prepared else "unit" if preparation or joint else "out"
+	if not preparation and not joint:
+		var block: Dictionary = world.resident_whereabouts(resident)
+		if _night_guest_presenter(block) == CHECKOUT_PARTNER_ID:
+			_select_timetable_destination(block)
+			return
+	# The off-duty body has time to walk home before either night appointment.
+	var at_home := preparation or joint or minute >= 1200.0 or minute < 360.0
+	destination = "lobby" if joint and _checkout_prepared else "unit" if at_home else "out"
 	activity = "ritual" if destination == "lobby" else "rest"
 	desired_id = int(identities[_node_for(destination)])
 	route_speed = .98
+
+
+func _night_guest_presenter(block: Dictionary) -> String:
+	if resident != "transient_guests" or not block.has("role"):
+		return ""
+	var case_id := RealityCases.case_for_resident(resident)
+	if not case_id.is_empty() and RealityState.case_state(case_id).get("stage") in ["active", "reopened"]:
+		return ""
+	return CastBodies.night_guest_presenter(str(block.role), world.campaign_clock.calendar_minutes())
 
 ## Nadia works at her window from the public arcade aisle. Reuse the
 ## street and throat programme so her body actually walks to the display.
@@ -395,6 +422,12 @@ func _select_destination() -> void:
 	if block.is_empty():
 		block = world.resident_presence.resolve(resident,str(info.day),
 				world.campaign_clock.minute_of_day(),int(info.doy),bool(info.first_sat))
+	if _night_guest_presenter(block) == CHECKOUT_PARTNER_ID:
+		block = {"place": "unit", "activity": "rest"}
+	_select_timetable_destination(block)
+
+
+func _select_timetable_destination(block: Dictionary) -> void:
 	destination = str(block.get("place","unit"))
 	activity = str(block.get("activity",""))
 	var itinerary: Variant = block.get("route", [])
