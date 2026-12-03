@@ -396,7 +396,8 @@ func _raised_route_lifecycle(scenario: String, owner: LifecycleRoute, adapter: R
 	if not reached: return
 	if scenario.begins_with("raised_cancel_"):
 		var hold := Marker3D.new(); owner.world.add_child(hold)
-		check(scenario + " holds an actual registry passage before cancellation", registry.configure_passage("raised_lifecycle", [hold])
+		var holding_nodes: Array[Node3D] = [hold]
+		check(scenario + " holds an actual registry passage before cancellation", registry.configure_passage("raised_lifecycle", holding_nodes)
 			and adapter.visit.wait_at("raised_lifecycle") == hold and adapter.visit.try_enter("raised_lifecycle", true))
 		var frozen: Transform3D = owner.actor.global_transform
 		adapter.cancel(); adapter.cancel()

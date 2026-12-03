@@ -29,6 +29,9 @@ var _transition_target := Vector3.ZERO
 var _transition_points := PackedVector3Array()
 var _transition_leg := 1
 var _transition_length := 0.0
+var _transition_previous_legs := 0.0
+var _transition_pose_start := 0.0
+var _transition_pose_actor: Node3D
 var _retry := 0.0
 var _torso := CapsuleShape3D.new()
 
@@ -131,8 +134,12 @@ func update_place(delta: float) -> bool:
 	var state := str(visit.phase())
 	if route.destination != "harukiya_bar" and state in ["reserved", "occupied"]:
 		visit.begin_departure()
-		_start_transition("leaving", graph.get_point_position(_approach_id))
-		route.actor._play_named("idle")
+		var exit_point := graph.get_point_position(_approach_id)
+		if (route.actor.global_position.distance_squared_to(exit_point) <= .000004
+				or not _begin_transition_pose(false)):
+			_finish_transition_pose(false)
+			route.actor._play_named("idle")
+		_start_transition("leaving", exit_point)
 	if not _transition.is_empty():
 		var leg_length := _transition_start.distance_to(_transition_target)
 		var seconds := SEAT_TRANSITION_SECONDS * leg_length / maxf(_transition_length, .00001)
@@ -144,13 +151,21 @@ func update_place(delta: float) -> bool:
 			return true
 		_transition_time = next_time
 		route.actor.global_position = next
+		if is_instance_valid(_transition_pose_actor):
+			var distance := _transition_previous_legs + leg_length * weight
+			var progress := clampf(distance / maxf(_transition_length, .00001), 0.0, 1.0)
+			var pose_target := 0.0 if _transition == "leaving" else 1.0
+			_transition_pose_actor.set_bar_seat_blend_amount(lerpf(_transition_pose_start, pose_target,
+				smoothstep(0.08, 0.96, progress)))
 		if _transition_time >= 1.0:
+			_transition_previous_legs += leg_length
 			_transition_leg += 1
 			if _transition_leg < _transition_points.size():
 				_transition_start = next
 				_transition_target = _transition_points[_transition_leg]
 				_transition_time = 0.0
 			else:
+				_finish_transition_pose(_transition == "seating")
 				if _transition == "leaving": visit.finish_departure()
 				_transition = ""
 		return true
@@ -162,13 +177,15 @@ func update_place(delta: float) -> bool:
 	if not bool(visit.reserve()) or not bool(visit.occupy()): return true
 	route.actor._set_walking(false)
 	route.actor.global_rotation.y = float(_place.npc_yaw)
-	if bool(route.actor.play_seated()):
-		var marker: Marker3D = _place.marker
+	var marker: Marker3D = _place.marker
+	var seat_point := marker.global_position - Vector3.UP * PROVISIONAL_SEATED_SUPPORT
+	var needs_travel: bool = route.actor.global_position.distance_squared_to(seat_point) > .000004
+	if (needs_travel and _begin_transition_pose(true)) or bool(route.actor.play_seated()):
 		route.actor.set_meta("bar_seated_support_qualification", {
 			"status": "UNVERIFIED", "seat": str(_place.seat_id),
 			"model": route.actor.model_path, "support_offset_m": PROVISIONAL_SEATED_SUPPORT,
 			"reason": "personal clip_06 geometry requires measured support and crowd review"})
-		_start_transition("seating", marker.global_position - Vector3.UP * PROVISIONAL_SEATED_SUPPORT)
+		_start_transition("seating", seat_point)
 	# Mina retains her own approved standing idle at the niche approach.
 	return true
 
@@ -180,6 +197,8 @@ func _start_transition(kind: String, target: Vector3) -> void:
 	_transition_leg = 1
 	_transition_target = _transition_points[1]
 	_transition_length = 0.0
+	_transition_previous_legs = 0.0
+	_transition_pose_start = _transition_pose_actor.bar_seat_blend_amount() if is_instance_valid(_transition_pose_actor) else 0.0
 	for index in range(1, _transition_points.size()):
 		_transition_length += _transition_points[index - 1].distance_to(_transition_points[index])
 
@@ -392,6 +411,7 @@ func _people() -> Array[Node3D]:
 ## departure uses finish_departure(), so it can return without rebinding.
 ## A fixture reusing a retired route must explicitly bind_actor() again.
 func cancel() -> void:
+	_finish_transition_pose(false)
 	if visit != null: visit.cancel()
 	visit = null
 	_gate = {}
@@ -401,3 +421,19 @@ func cancel() -> void:
 	_transition_leg = 1
 	_transition_length = 0.0
 	_retry = 0.0
+
+
+func _begin_transition_pose(entering: bool) -> bool:
+	var actor := route.actor as Node3D
+	if (is_instance_valid(actor) and actor.has_method("begin_bar_seat_blend")
+			and actor.begin_bar_seat_blend(entering)):
+		_transition_pose_actor = actor
+		return true
+	_finish_transition_pose(false)
+	return false
+
+
+func _finish_transition_pose(seated: bool) -> void:
+	if is_instance_valid(_transition_pose_actor):
+		_transition_pose_actor.finish_bar_seat_blend(seated)
+	_transition_pose_actor = null

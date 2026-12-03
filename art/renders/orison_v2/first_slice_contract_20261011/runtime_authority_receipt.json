@@ -1511,7 +1511,7 @@
 			"shared_cache_count": 84,
 			"status": "PASS",
 			"tracked_borrowed_shapes": 168,
-			"tracked_nodes": 190200,
+			"tracked_nodes": 190202,
 			"tracked_playbacks": 104,
 			"tracked_resources": 248
 		}
@@ -1519,7 +1519,7 @@
 	"evidence_kind": "runtime_contract",
 	"execution": {
 		"completed": true,
-		"elapsed_s": 496.666,
+		"elapsed_s": 512.156,
 		"exit_code": 0,
 		"timed_out": false
 	},
@@ -4030,8 +4030,8 @@
 	],
 	"source": {
 		"physical_inputs_sha256": "e47d28d90764846b68edfd4398e770f1b00993383943a624ec5a697fef352867",
-		"repository_head": "e63795ebc0956ab21351a28a627841314e36ba92",
-		"runtime_inputs_sha256": "875625cf3a7b7368a3c3dc2f0295b15a267fea27956713826d90e98cd6483970",
+		"repository_head": "116596047091be7298c9a340c23a12b9aef072c0",
+		"runtime_inputs_sha256": "42ee13ce3f12d8fbcf64ca27c073360fe7cd41c8a2730cf67259e2ad853ec9c3",
 		"test_path": "game/tests/orison_v2_first_slice_contract_test.gd",
 		"test_scene_path": "game/tests/orison_v2_first_slice_contract_test.tscn",
 		"test_scene_sha256": "ed868b6b67ba8a751260d5d31411eb6fa3e02be491553c857ebf4a1d09d46e69",
