@@ -26,10 +26,10 @@
       "places": ["corridor_pause"],
       "lines": [
         {"speaker": "teresa_vale", "text": "Other shoulder."},
-        {"speaker": "cam_ortiz", "text": "The left one's just come off its shift."},
-        {"speaker": "teresa_vale", "text": "How about you give both a minute?"},
+        {"beat": "unload_shoulder", "speaker": "cam_ortiz", "text": "The left one's just come off its shift."},
+        {"beat": "rest_shoulder", "speaker": "teresa_vale", "text": "How about you give both a minute?"},
         {"speaker": "cam_ortiz", "text": "When do you come off duty?"},
-        {"speaker": "teresa_vale", "text": "You first."}
+        {"beat": "check_flask", "speaker": "teresa_vale", "text": "You first."}
       ]
     },
     {

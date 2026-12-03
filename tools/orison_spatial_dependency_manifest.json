@@ -21,6 +21,36 @@
  },
  "records": [
   {
+   "key": "a2785dc3a30ca574",
+   "kind": "node_path",
+   "token": "1D_flask__nickel_plated",
+   "file": "game/scripts/characters/loop_performances.gd",
+   "tier": "production",
+   "subsystem": "characters",
+   "symbols": [
+    "_begin_courier_pause"
+   ],
+   "lines": [
+    725
+   ],
+   "count": 1,
+   "context": [
+    "var flask := source.find_child(\"1D_flask__nickel_plated\", true, false) as MeshInstance3D"
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "SCENE_NODE_PATH"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "PRESERVE_OR_ALIAS",
+   "confidence": "MEDIUM",
+   "rationale": "Node-path lookup embeds spatial identity.",
+   "resolved_target": "surface_stock:1D_flask",
+   "target_exists": true
+  },
+  {
    "key": "8cd37022c32d334e",
    "kind": "runtime_id",
    "token": "F04_PRICE_LANDING_SHELF",
