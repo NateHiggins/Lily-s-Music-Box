@@ -177,7 +177,6 @@ func _ready() -> void:
 	_check(Face.load_cues("res://data/voice/no_such_line.json").is_empty(), "a line with no timing file has no cues")
 
 	_check_audio_clock(face, model, cues)
-	_check_brief_closure(face, model)
 	print("NPC FACE: eyes")
 	face.look(Vector2(18, 0))
 	_run(face, 0.4)
@@ -244,6 +243,7 @@ func _ready() -> void:
 	face.express("neutral")
 	_run(face, 2.0)
 
+	_check_brief_closure(face, model)
 	await _captures()
 	print("NPC FACE CONTROLLER TEST: %s (%d checks, %d failures)" % ["PASS" if _fails == 0 else "FAIL", _checks, _fails])
 	get_tree().quit(0 if _fails == 0 else 1)
