@@ -1,128 +1,128 @@
 {
- "evidence_class": "Technical rendered surface review",
- "status": "PASS",
- "reviewer": "Claude",
- "reviewed_at_utc": "2026-12-04T04:52:27Z",
- "human_played": false,
- "artistically_accepted": false,
- "native_pixel_optical_acceptance": false,
- "surface_inputs_sha256": "962eb83b5d03bb64c4b85ad8c040fcfe5e27d5b8f537cffd6e58b2239cbb739b",
- "review_scope": "Claude viewed the 23 candidate frames beside the published packet's frames on the canvas_items stretch head with main 911f09998 merged (order w993922230771). Technical surface review only: no play, no artistic acceptance.",
- "images": [
-  {
-   "file": "F02_A_MAIN.png",
-   "sha256": "68894e0ea02f7ef463dbeddb8dc9b30313646de43a68f44e27ed56b9b7d2edb3",
-   "observation": "Matches the published frame apart from small lighting differences and the carried teletype HUD drawn at the stretch's scale. No missing, black, stretched or unmipped surface seen (mean pixel delta 3.7968)."
-  },
-  {
-   "file": "F03_B_BATH_reflection_repair.png",
-   "sha256": "abab084782ed50d6fd65531fe2c1789d349cddccabe0e01368eab4fa8fe32f26",
-   "observation": "Matches the published frame apart from small lighting differences and the carried teletype HUD drawn at the stretch's scale. No missing, black, stretched or unmipped surface seen (mean pixel delta 0.3036)."
-  },
-  {
-   "file": "F03_B_MAIN.png",
-   "sha256": "78af8a48c61fbb86d3611b76894997b255af96f786c3c1237c9de97ba0940560",
-   "observation": "Matches the published frame apart from small lighting differences and the carried teletype HUD drawn at the stretch's scale. No missing, black, stretched or unmipped surface seen (mean pixel delta 2.9456)."
-  },
-  {
-   "file": "F04_C_MAIN.png",
-   "sha256": "736594ea966e5b9e15874fa75a6a93a88bdcb4ef274941e8b4764fea67720a94",
-   "observation": "Matches the published frame apart from small lighting differences and the carried teletype HUD drawn at the stretch's scale. No missing, black, stretched or unmipped surface seen (mean pixel delta 3.9141)."
-  },
-  {
-   "file": "F06_B_KITCHEN_reflection_repair.png",
-   "sha256": "fdaa537052d1dd1d994bec6c9800f474994158586e7c70efb946bae45571e5ca",
-   "observation": "Matches the published frame apart from small lighting differences and the carried teletype HUD drawn at the stretch's scale. No missing, black, stretched or unmipped surface seen (mean pixel delta 3.9178)."
-  },
-  {
-   "file": "boiler.png",
-   "sha256": "0d180bdaae2f17dcdd25b8e4b1164f84561d3fa4d0d680020a4f07c959751cac",
-   "observation": "Matches the published frame apart from small lighting differences and the carried teletype HUD drawn at the stretch's scale. No missing, black, stretched or unmipped surface seen (mean pixel delta 1.2991)."
-  },
-  {
-   "file": "bookcase.png",
-   "sha256": "8472a37f099ccd780ca59084fc248c1f9a9fcc6f5dd8373e176b943bd3b75ead",
-   "observation": "Matches the published frame apart from small lighting differences and the carried teletype HUD drawn at the stretch's scale. No missing, black, stretched or unmipped surface seen (mean pixel delta 2.9351)."
-  },
-  {
-   "file": "closet_vent_bypass_services.png",
-   "sha256": "1b334bab21cbd7eb7bd53635c82719d13f332c5e32125e23665ab9ad75045ec9",
-   "observation": "Slightly darker overall; tile, pipe, cistern and roll surfaces intact. No missing, black, stretched or unmipped surface seen (mean pixel delta 6.3716)."
-  },
-  {
-   "file": "dumbwaiter.png",
-   "sha256": "dd07eee3910c4198894eb07c184103adead6a581097f30aa0d3b0fa9b02d2bf4",
-   "observation": "Matches the published frame apart from small lighting differences and the carried teletype HUD drawn at the stretch's scale. No missing, black, stretched or unmipped surface seen (mean pixel delta 0.6652)."
-  },
-  {
-   "file": "fuse_panel.png",
-   "sha256": "242222b81f00cc0a23364f09a90e3e0a53685aeac143766b2b37e0f5134b4788",
-   "observation": "Slightly darker overall; panel, door, fuses and shelf intact. No missing, black, stretched or unmipped surface seen (mean pixel delta 6.3487)."
-  },
-  {
-   "file": "harukiya_judge.png",
-   "sha256": "a28056e1e1b7659f52ba3d9da98bf7861b78a84ffbccf6522a18734b5d4f4dec",
-   "observation": "Matches the published frame apart from small lighting differences and the carried teletype HUD drawn at the stretch's scale. No missing, black, stretched or unmipped surface seen (mean pixel delta 0.4868)."
-  },
-  {
-   "file": "harukiya_lafitte_detail.png",
-   "sha256": "36a3f04545e8c6c9423964d91d0a904d2fd5d05dd31129a68f8c0af75c359d9f",
-   "observation": "Matches the published frame apart from small lighting differences and the carried teletype HUD drawn at the stretch's scale. No missing, black, stretched or unmipped surface seen (mean pixel delta 0.1454)."
-  },
-  {
-   "file": "harukiya_lafitte_standing.png",
-   "sha256": "78e561e3a4b9e8873db394c2894fee0b3292731805d9a2f773e09d1d0f3c7874",
-   "observation": "Matches the published frame apart from small lighting differences and the carried teletype HUD drawn at the stretch's scale. No missing, black, stretched or unmipped surface seen (mean pixel delta 0.3112)."
-  },
-  {
-   "file": "mail_bank.png",
-   "sha256": "191186e685d1f6a4c37e01f3eb354a4d92f20aedc95ebaece275c92345c2c794",
-   "observation": "Matches the published frame apart from small lighting differences and the carried teletype HUD drawn at the stretch's scale. No missing, black, stretched or unmipped surface seen (mean pixel delta 1.9071)."
-  },
-  {
-   "file": "radiator.png",
-   "sha256": "5d90429defefe82644238fd81fc02565f084867602b9c04181afac7943825446",
-   "observation": "Matches the published frame apart from small lighting differences and the carried teletype HUD drawn at the stretch's scale. No missing, black, stretched or unmipped surface seen (mean pixel delta 1.4497)."
-  },
-  {
-   "file": "roof_drive_uv.png",
-   "sha256": "314ef214a19018015b073a1db6eb7fde1d61e1f23c2041057b700b0e108f393c",
-   "observation": "Matches the published frame apart from small lighting differences and the carried teletype HUD drawn at the stretch's scale. No missing, black, stretched or unmipped surface seen (mean pixel delta 2.6740)."
-  },
-  {
-   "file": "roof_tank_uv.png",
-   "sha256": "cdaffdccd71cdb734b474445b92967a03a5158e2d578cf3cb07f45d6918e0bc0",
-   "observation": "Matches the published frame apart from small lighting differences and the carried teletype HUD drawn at the stretch's scale. No missing, black, stretched or unmipped surface seen (mean pixel delta 0.4161)."
-  },
-  {
-   "file": "signal_terminal.png",
-   "sha256": "cb0c18689ae11bd01549a4b90bb1cd30142f5acfd82546d62d7a84666927d983",
-   "observation": "Matches the published frame apart from small lighting differences and the carried teletype HUD drawn at the stretch's scale. No missing, black, stretched or unmipped surface seen (mean pixel delta 6.1484)."
-  },
-  {
-   "file": "staff_closet_deep_services.png",
-   "sha256": "fff9fa43e3ae4ce187446d48f30ec10c0f420928fa40f11cf2a2729244bb32eb",
-   "observation": "Slightly darker overall; tile, cistern and seat surfaces intact. No missing, black, stretched or unmipped surface seen (mean pixel delta 8.1137)."
-  },
-  {
-   "file": "tentacle_flowing_residue.png",
-   "sha256": "410fbc03fd4f7a02d857e7ab82b8077da81b59c36ec8d65a467e19dcba68c1c3",
-   "observation": "Matches the published frame apart from small lighting differences and the carried teletype HUD drawn at the stretch's scale. No missing, black, stretched or unmipped surface seen (mean pixel delta 2.0467)."
-  },
-  {
-   "file": "tentacle_installed_surfaces.png",
-   "sha256": "48d4b20124e2546ac3bbb883e558bd3675533ad2c254f9190462b4e98aa43f22",
-   "observation": "The residue tentacle stands in a different animated pose; floor, radiator, desk and teletype surfaces match. No missing, black, stretched or unmipped surface seen (mean pixel delta 8.9275)."
-  },
-  {
-   "file": "toaster_crumbs.png",
-   "sha256": "4f70cfec15a14cbe114500c33b466cde3b001cfbe8da6521680e5a6339af6de3",
-   "observation": "Matches the published frame apart from small lighting differences and the carried teletype HUD drawn at the stretch's scale. No missing, black, stretched or unmipped surface seen (mean pixel delta 5.3017)."
-  },
-  {
-   "file": "watch_station.png",
-   "sha256": "70c5854011adbc39e41d90ac4cec9b4567d743c37a357aefb4897ebbed8c0547",
-   "observation": "The warm lamp wedge on the left wall is absent and the wall reads darker; the station, its paper slot and the hammer are intact. Run-to-run light variance as recorded for this corner before; the canvas stretch does not change 3D lighting. No missing, black, stretched or unmipped surface seen (mean pixel delta 9.1265)."
-  }
- ]
+  "evidence_class": "Technical rendered surface review",
+  "status": "PASS",
+  "reviewer": "Codex",
+  "reviewed_at_utc": "2026-12-04T09:48:58.472447Z",
+  "human_played": false,
+  "artistically_accepted": false,
+  "native_pixel_optical_acceptance": false,
+  "surface_inputs_sha256": "99d98e87f74ce3e29cb9fccc97498f9ca92ac175062050d652d48722e454d3cf",
+  "review_scope": "Paired review of all 23 stock-look physical surface views at 19bfe538b over held main 846c2c8a5. Materials, visual attachment and captured geometry passed technical review.",
+  "images": [
+    {
+      "file": "F02_A_MAIN.png",
+      "sha256": "02c45e2df00641a0178c0e934c4b9744cc85884d89788f874629b75fbe851429",
+      "observation": "Room layout, wood boards, door edges and polished floor reflection remain visible. Companion face differs by a frame."
+    },
+    {
+      "file": "F03_B_BATH_reflection_repair.png",
+      "sha256": "f7f23a79b2a1dd538be57dd27cd0ecac83f68415662658a48b373117ad8380fc",
+      "observation": "Curtain and tile lines resolve across the lamp patch, with matching fixtures through the reflection crop."
+    },
+    {
+      "file": "F03_B_MAIN.png",
+      "sha256": "79cc7cde8b0266a608be04f307a85a5e4c109cc3927d90eb323bed3743fe913b",
+      "observation": "Room, drapes, radiator, table and resident align. No missing materials in the enlarged warm window-side region."
+    },
+    {
+      "file": "F04_C_MAIN.png",
+      "sha256": "bd347f781c6d489e98052ff9d357168b08daa0ce175e972d0e04bc404effe954",
+      "observation": "Table, chair, window and floorboards retain the same material separation and silhouettes."
+    },
+    {
+      "file": "F06_B_KITCHEN_reflection_repair.png",
+      "sha256": "38207b6e955a509a6025de2bfca9395c225df9595433cbc361c7f25079609971",
+      "observation": "Counter sides, white cupboard and dark floorboards read through the broad wall light."
+    },
+    {
+      "file": "boiler.png",
+      "sha256": "a6978672c13df916a445ff5f0510c2a954079948f334b162e6263d6c38a0843e",
+      "observation": "Bolts, door, trim, valves and pipe outlines remain present in the dark recess."
+    },
+    {
+      "file": "bookcase.png",
+      "sha256": "03d1fb7374f264a66af9e9eefcb2cef40ae171891f316c368a1c1b6e3a090186",
+      "observation": "Shelf edges, books, standing frame and doors remain in the same positions, with legible dark wood textures."
+    },
+    {
+      "file": "closet_vent_bypass_services.png",
+      "sha256": "6917362386c777c987558c8c6b1beb920b0c12205560f29c8f77c4819fcb16d1",
+      "observation": "Tile joints and the casing edges stay registered around the vertical pipe. Brightness is comparable."
+    },
+    {
+      "file": "dumbwaiter.png",
+      "sha256": "0c277539e84146da4a8231a12360ad96d8bbe17c15367b451ef6000485fef3e3",
+      "observation": "Same frame, ropes and shaft trim. The nearer wooden mechanism reads darker in this capture and remains visible."
+    },
+    {
+      "file": "fuse_panel.png",
+      "sha256": "e655be31e43cc791023a6df3b22c7519a191df5190ef9e844528e47f2ade2cab",
+      "observation": "Hinged cover and all terminals remain. Interior shadows are deeper on the candidate compared with held main."
+    },
+    {
+      "file": "harukiya_judge.png",
+      "sha256": "8ac7c3dc78b6da8c4365dd0917b54a16f25ec6fc9bd3b921eb5dc1be97dc93e5",
+      "observation": "Cat silhouette, bar footrail and floor tile boundaries remain visible in the same low light."
+    },
+    {
+      "file": "harukiya_lafitte_detail.png",
+      "sha256": "cc3ba41cb7fc4c6d05ee58ddacfaf4c8b90a11dfa35f70838705bd7f4e2cca01",
+      "observation": "Sleeping cat, shelf edge and framed portrait stay present in the same dark booth lighting."
+    },
+    {
+      "file": "harukiya_lafitte_standing.png",
+      "sha256": "658a632eb0ca81174786a881438f32077a26be973b95ef878f4d60605073c571",
+      "observation": "Beam fixings, cabinet edge and wall frames hold the same placement and relative colour."
+    },
+    {
+      "file": "mail_bank.png",
+      "sha256": "e50fe3f9ebe2c874b15de0224feccafa16ba5957173bb830405647e131389661",
+      "observation": "Door cutouts and brass work remain distinct. A small light shift across the boxes retains the label field."
+    },
+    {
+      "file": "radiator.png",
+      "sha256": "3396bfb490b88e0c06e66b71eefbee109f7e43195f305ae92a5d3fef8b2a6532",
+      "observation": "Radiator ribs, wheel and window cloth remain fitted. The piping silhouette and reading chair remain intact."
+    },
+    {
+      "file": "roof_drive_uv.png",
+      "sha256": "275db08061f4b16bf11576c3ec3c742de3f8efa88ffc39e3e9d9f2f1174c7d61",
+      "observation": "Guardrail silhouettes, curves and stair-floor plank seams match across the roof landing."
+    },
+    {
+      "file": "roof_tank_uv.png",
+      "sha256": "d2b41a5d2c92318b249eae5ae5b5c230db0d0fe36acd17f146e54e5b61acbec2",
+      "observation": "Tank seams, struts, catwalk and roof edge stay legible. Minor sky and horizon variation is present."
+    },
+    {
+      "file": "signal_terminal.png",
+      "sha256": "cc13970e1560a57a4024a49f2321efea86948449504cc60481dcbdc5f6be518a",
+      "observation": "Green signal surface, terminal edge and floor reflections are present, with a small lighting difference on the board."
+    },
+    {
+      "file": "staff_closet_deep_services.png",
+      "sha256": "c7b0bec7ae74f24b54367773040be3e279c93ce287b1d0dc51bbf5223f3e29dc",
+      "observation": "Tile lines, service box, small holder and corner junction remain in place."
+    },
+    {
+      "file": "tentacle_flowing_residue.png",
+      "sha256": "d4625174f3f3bad3393fc5a55fb0350db304236ceb62e85c5aee7cb6aaffb752",
+      "observation": "Iridescent pooled surface and rim light remain visible under the lamp. Indoor materials stay legible."
+    },
+    {
+      "file": "tentacle_installed_surfaces.png",
+      "sha256": "e426f5d7565fd4e6025c60c841da37b80715b40b8e2c9f315318d6875db71210",
+      "observation": "Creature, radiator, floorboards and nearby drape retain their silhouettes and texture separation. The side light changes their contrast."
+    },
+    {
+      "file": "toaster_crumbs.png",
+      "sha256": "1f841fe88960443973fa19be96bb5c079ae4b74eaa6fbf439933464263109cfd",
+      "observation": "Kettle, tray and visible crumbs remain present. The toaster has the warm brown surface in the candidate with the shell and handles intact."
+    },
+    {
+      "file": "watch_station.png",
+      "sha256": "a037a65b56ba6de05588dc38cdad623c4c2b4c7d4d38df9aaf7cc30abcc25542",
+      "observation": "Candidate lamp sweep brightens the left wall and right catch. Station housing, tab and plate remain visible and fitted."
+    }
+  ]
 }
