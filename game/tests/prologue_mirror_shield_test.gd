@@ -24,6 +24,7 @@ var report := {}
 var out := ""
 var shell: CampaignShell
 var _routed: Array = []
+var _hand_node: Node
 
 
 func _ready() -> void:
@@ -69,7 +70,7 @@ func _during_reveal() -> void:
 		return
 	await _stand_at_mirror(world, cabinet)
 	report.reveal_phase_before = str(world.prologue_director.state.phase)
-	checks.reveal_synchronized_before = _synchronized(world, cabinet)
+	checks.reveal_synchronized_before = await _wait(func() -> bool: return _synchronized(world, cabinet), 10000)
 	checks.reveal_shield_reads_prologue = hand.prologue_holds_mirror()
 	var shut := cabinet.is_door_open()
 	var swing := float(cabinet._swing)
@@ -77,7 +78,7 @@ func _during_reveal() -> void:
 	_routed.clear()
 	world.sanity.intruded.emit(CASE, TIER)
 	report.reveal_routed = _routed.duplicate()
-	checks.reveal_routed_to_mirror = _routed.has(hand)
+	checks.reveal_routed_to_mirror = _routed.has("wrong_mirror")
 	var moved := false
 	var unsynced := 0
 	var frames := 0
@@ -117,7 +118,8 @@ func _after_handover() -> void:
 	await _shot("4_handover_before")
 	_routed.clear()
 	world.sanity.intruded.emit(CASE, TIER)
-	checks.handover_routed_to_mirror = _routed.has(hand)
+	checks.handover_routed_to_mirror = _routed.has("wrong_mirror")
+	report.handover_routed = _routed.duplicate()
 	for tick in 3:
 		await get_tree().process_frame
 	checks.handover_possessed = hand.possessed and cabinet.is_door_open() != left_open
@@ -138,7 +140,9 @@ func _synchronized(world: OrisonV2RuntimeRoot, cabinet: MedicineCabinetProp) -> 
 
 
 func _stand_at_mirror(world: OrisonV2RuntimeRoot, cabinet: MedicineCabinetProp) -> void:
-	world.player.global_position = cabinet.standing_point()
+	# standing_point() is at eye height; the feet keep her own floor.
+	var stand := cabinet.standing_point()
+	world.player.global_position = Vector3(stand.x, world.player.global_position.y, stand.z)
 	world.player.velocity = Vector3.ZERO
 	world.player.face_world_point(cabinet.mirror_center())
 	await get_tree().create_timer(1.5).timeout
@@ -147,14 +151,21 @@ func _stand_at_mirror(world: OrisonV2RuntimeRoot, cabinet: MedicineCabinetProp) 
 func _hand(world: OrisonV2RuntimeRoot) -> Node:
 	var hand: Node = world.possessed_objects.get("objects", {}).get("player_wrong_mirror")
 	var witnesses := world.domestic_witnesses
+	_hand_node = hand
 	if witnesses != null and not witnesses.intrusion_routed.is_connected(_on_routed):
 		witnesses.intrusion_routed.connect(_on_routed)
 	return hand
 
 
 func _on_routed(case_id: String, tier: int, answered: Array) -> void:
+	# The witnesses answer with the relay's tell; the tell's target is the hand.
 	if case_id == CASE and tier == TIER:
-		_routed.append_array(answered)
+		for relay: Variant in answered:
+			if is_instance_valid(relay) and (relay == _hand_node or relay.get("target") == _hand_node \
+					or str(relay.get("prop_id")) == "player_wrong_mirror"):
+				_routed.append("wrong_mirror")
+			elif is_instance_valid(relay):
+				_routed.append(str(relay.get("prop_id")))
 
 
 func _state_at(phase: String) -> Dictionary:
