@@ -59,33 +59,33 @@
         {
           "name": "LarderLoaf__Body_ON_crumb",
           "key": "crumb",
-          "catalog_key": "toast_crumb",
-          "tile": 0.06,
+          "catalog_key": "paper",
+          "tile": 0.5,
           "tint": [
-            0.98,
+            1.0,
+            0.97,
             0.9,
-            0.68,
             1
           ],
           "finish": {
-            "normal_scale": 0.8,
+            "normal_scale": 1.0,
             "roughness": 1.0
           }
         },
         {
           "name": "LarderLoaf__Body_ON_crust",
           "key": "crust",
-          "catalog_key": "porcelain_fixture",
-          "tile": 0.4,
+          "catalog_key": "paper",
+          "tile": 0.5,
           "tint": [
-            0.62,
-            0.34,
-            0.1,
+            0.64,
+            0.36,
+            0.12,
             1
           ],
           "finish": {
-            "normal_scale": 0.15,
-            "roughness": 2.2
+            "normal_scale": 0.4,
+            "roughness": 1.0
           }
         }
       ],
@@ -161,13 +161,13 @@
           "tile": 0.4,
           "tint": [
             1.0,
-            0.6,
-            0.12,
+            0.62,
+            0.16,
             1
           ],
           "finish": {
             "normal_scale": 0.1,
-            "roughness": 1.6
+            "roughness": 3.5
           }
         },
         {
@@ -176,14 +176,14 @@
           "catalog_key": "porcelain_fixture",
           "tile": 0.4,
           "tint": [
-            0.5,
-            0.28,
-            0.1,
+            0.52,
+            0.3,
+            0.12,
             1
           ],
           "finish": {
             "normal_scale": 0.3,
-            "roughness": 1.8
+            "roughness": 4.0
           }
         }
       ],
@@ -385,17 +385,17 @@
         {
           "name": "DishEggsOnToast__Body_ON_toast_crust",
           "key": "toast_crust",
-          "catalog_key": "porcelain_fixture",
-          "tile": 0.4,
+          "catalog_key": "paper",
+          "tile": 0.5,
           "tint": [
-            0.34,
-            0.15,
-            0.04,
+            0.4,
+            0.19,
+            0.06,
             1
           ],
           "finish": {
-            "normal_scale": 0.15,
-            "roughness": 2.2
+            "normal_scale": 0.4,
+            "roughness": 1.0
           }
         },
         {
@@ -436,14 +436,14 @@
           "catalog_key": "porcelain_fixture",
           "tile": 0.4,
           "tint": [
-            0.96,
-            0.52,
-            0.08,
+            0.97,
+            0.55,
+            0.1,
             1
           ],
           "finish": {
             "normal_scale": 0.05,
-            "roughness": 0.6
+            "roughness": 2.0
           }
         },
         {
@@ -481,17 +481,17 @@
         {
           "name": "DishCheeseToast__Body_ON_toast_crust",
           "key": "toast_crust",
-          "catalog_key": "porcelain_fixture",
-          "tile": 0.4,
+          "catalog_key": "paper",
+          "tile": 0.5,
           "tint": [
-            0.34,
-            0.15,
-            0.04,
+            0.4,
+            0.19,
+            0.06,
             1
           ],
           "finish": {
-            "normal_scale": 0.15,
-            "roughness": 2.2
+            "normal_scale": 0.4,
+            "roughness": 1.0
           }
         }
       ],
@@ -641,33 +641,33 @@
         {
           "name": "DishBreadAndButter__Body_ON_crumb",
           "key": "crumb",
-          "catalog_key": "toast_crumb",
-          "tile": 0.06,
+          "catalog_key": "paper",
+          "tile": 0.5,
           "tint": [
-            0.98,
+            1.0,
+            0.97,
             0.9,
-            0.68,
             1
           ],
           "finish": {
-            "normal_scale": 0.8,
+            "normal_scale": 1.0,
             "roughness": 1.0
           }
         },
         {
           "name": "DishBreadAndButter__Body_ON_crust",
           "key": "crust",
-          "catalog_key": "porcelain_fixture",
-          "tile": 0.4,
+          "catalog_key": "paper",
+          "tile": 0.5,
           "tint": [
-            0.62,
-            0.34,
-            0.1,
+            0.64,
+            0.36,
+            0.12,
             1
           ],
           "finish": {
-            "normal_scale": 0.15,
-            "roughness": 2.2
+            "normal_scale": 0.4,
+            "roughness": 1.0
           }
         }
       ],

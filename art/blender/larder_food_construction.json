@@ -512,33 +512,33 @@
           {
             "name": "LarderLoaf__Body_ON_crumb",
             "key": "crumb",
-            "catalog_key": "toast_crumb",
-            "tile": 0.06,
+            "catalog_key": "paper",
+            "tile": 0.5,
             "tint": [
-              0.98,
+              1.0,
+              0.97,
               0.9,
-              0.68,
               1
             ],
             "finish": {
-              "normal_scale": 0.8,
+              "normal_scale": 1.0,
               "roughness": 1.0
             }
           },
           {
             "name": "LarderLoaf__Body_ON_crust",
             "key": "crust",
-            "catalog_key": "porcelain_fixture",
-            "tile": 0.4,
+            "catalog_key": "paper",
+            "tile": 0.5,
             "tint": [
-              0.62,
-              0.34,
-              0.1,
+              0.64,
+              0.36,
+              0.12,
               1
             ],
             "finish": {
-              "normal_scale": 0.15,
-              "roughness": 2.2
+              "normal_scale": 0.4,
+              "roughness": 1.0
             }
           }
         ],
@@ -614,13 +614,13 @@
             "tile": 0.4,
             "tint": [
               1.0,
-              0.6,
-              0.12,
+              0.62,
+              0.16,
               1
             ],
             "finish": {
               "normal_scale": 0.1,
-              "roughness": 1.6
+              "roughness": 3.5
             }
           },
           {
@@ -629,14 +629,14 @@
             "catalog_key": "porcelain_fixture",
             "tile": 0.4,
             "tint": [
-              0.5,
-              0.28,
-              0.1,
+              0.52,
+              0.3,
+              0.12,
               1
             ],
             "finish": {
               "normal_scale": 0.3,
-              "roughness": 1.8
+              "roughness": 4.0
             }
           }
         ],
@@ -838,17 +838,17 @@
           {
             "name": "DishEggsOnToast__Body_ON_toast_crust",
             "key": "toast_crust",
-            "catalog_key": "porcelain_fixture",
-            "tile": 0.4,
+            "catalog_key": "paper",
+            "tile": 0.5,
             "tint": [
-              0.34,
-              0.15,
-              0.04,
+              0.4,
+              0.19,
+              0.06,
               1
             ],
             "finish": {
-              "normal_scale": 0.15,
-              "roughness": 2.2
+              "normal_scale": 0.4,
+              "roughness": 1.0
             }
           },
           {
@@ -889,14 +889,14 @@
             "catalog_key": "porcelain_fixture",
             "tile": 0.4,
             "tint": [
-              0.96,
-              0.52,
-              0.08,
+              0.97,
+              0.55,
+              0.1,
               1
             ],
             "finish": {
               "normal_scale": 0.05,
-              "roughness": 0.6
+              "roughness": 2.0
             }
           },
           {
@@ -934,17 +934,17 @@
           {
             "name": "DishCheeseToast__Body_ON_toast_crust",
             "key": "toast_crust",
-            "catalog_key": "porcelain_fixture",
-            "tile": 0.4,
+            "catalog_key": "paper",
+            "tile": 0.5,
             "tint": [
-              0.34,
-              0.15,
-              0.04,
+              0.4,
+              0.19,
+              0.06,
               1
             ],
             "finish": {
-              "normal_scale": 0.15,
-              "roughness": 2.2
+              "normal_scale": 0.4,
+              "roughness": 1.0
             }
           }
         ],
@@ -1094,33 +1094,33 @@
           {
             "name": "DishBreadAndButter__Body_ON_crumb",
             "key": "crumb",
-            "catalog_key": "toast_crumb",
-            "tile": 0.06,
+            "catalog_key": "paper",
+            "tile": 0.5,
             "tint": [
-              0.98,
+              1.0,
+              0.97,
               0.9,
-              0.68,
               1
             ],
             "finish": {
-              "normal_scale": 0.8,
+              "normal_scale": 1.0,
               "roughness": 1.0
             }
           },
           {
             "name": "DishBreadAndButter__Body_ON_crust",
             "key": "crust",
-            "catalog_key": "porcelain_fixture",
-            "tile": 0.4,
+            "catalog_key": "paper",
+            "tile": 0.5,
             "tint": [
-              0.62,
-              0.34,
-              0.1,
+              0.64,
+              0.36,
+              0.12,
               1
             ],
             "finish": {
-              "normal_scale": 0.15,
-              "roughness": 2.2
+              "normal_scale": 0.4,
+              "roughness": 1.0
             }
           }
         ],
@@ -1138,9 +1138,9 @@
     ],
     "tint_space": "linear"
   },
-  "asset_sha256": "4d67264310d7302f8d0006361ae8ad7331b37ce0b6c6010ad0c7319915f099b7",
+  "asset_sha256": "c444ea9ae395fe0b6b203105f6e6c2084f268a94a32b7e7f12b3d8438088818f",
   "source_bindings": {
-    "art/data/larder_food/source_plan.json": "698711fbf96082cf72edeec5f9596339afd4b09407837cb00985611f1c378fbc",
+    "art/data/larder_food/source_plan.json": "9805aebeacb149bab193a6c2b7eed69e04d70079cf883b57698b7dd6d8678fe7",
     "art/blender/scripts/build_larder_food.py": "65b8928d461f3d22c20fec8a4f93938748339ae2e874a5ff44cd7dc3b4815508",
     "art/blender/scripts/larder_food_geometry.py": "0788a690c90edc47b0d02902e3bd7552aa12d820b72c4d7979462109d20a58ec",
     "art/blender/scripts/fabrication_normals.py": "d2fe4d985218000b410967f74f24d009e694e3c32165f122282357a55ea5fbf2",
@@ -1149,13 +1149,16 @@
     "art/blender/scripts/fabrication_recipe_migration.py": "d038890622d43b8e11895aadf4bacc3ded3ca6e4172b016d0a04b358e0c4dfbb",
     "game/data/runtime_material_sets.json": "37faebc085f2de20c8856bbffc463e3ef5b014e7894fb5f12d4f03748c0e0e22",
     "art/textures/ai_materials/porcelain_fixture/material.json": "aacc77f80b278f1bc02ad1e0ff845e9d581932f8ddf969acd28c95d8ba2c7bbd",
+    "art/textures/ai_materials/paper/material.json": "3e98baeaa7f7302d5d3a7d6f9eb5b6ea2a11ab54616322a6121d4b62fe47db65",
     "art/textures/ai_materials/toast_crumb/material.json": "fe186352d38ca09a71bbb34f10c6e0a3ff280171449aca747db46dddcfdd0ee1",
     "art/textures/ai_materials/milk_glass/material.json": "1657b195f2ab90deb87f28db7efe4efebb5058a176e980028f820fa1dc6f6cac",
     "art/textures/ai_materials/zinc_quiet/material.json": "b390452b0f9ddbbddeeebae179f089c3776cb7c43c28685d460dd4730dfe3071",
-    "art/textures/ai_materials/paper/material.json": "3e98baeaa7f7302d5d3a7d6f9eb5b6ea2a11ab54616322a6121d4b62fe47db65",
     "game/assets/building/textures/T_ai_materials_porcelain_fixture_albedo.png": "6b3bac1a22af1ad48ade9edc3ea603850f50e126ef7b6c318d2ba53dc55df82f",
     "game/assets/building/textures/T_ai_materials_porcelain_fixture_rough.png": "e6257eec69a02e4c639628e15f2a51db9676006a55c754486add4d45333d453f",
     "game/assets/building/textures/T_ai_materials_porcelain_fixture_normal.png": "da25e2fa06861b152ae7044e0daf1b4767117f6c8d0012b44d92b177daf23d2a",
+    "game/assets/building/textures/T_library_furniture_aged_paper_albedo.png": "2b24c98c11a9b049c15710411d2bf7433552b386e81f5cb2a82338c692043fbb",
+    "game/assets/building/textures/T_library_furniture_aged_paper_rough.png": "78460974c595bcfc8eeb420db4f557cf541c5503284121e55c876313cdb14e32",
+    "game/assets/building/textures/T_library_furniture_aged_paper_normal.png": "21bc3c5032ae6ed6edd811af809ebbbe304bf6f6623d4373d336be6a3b3b7787",
     "game/assets/building/textures/T_ai_materials_toast_crumb_albedo.png": "c2fd3fcf14512fa87ae6761a644b274f026205414db2e9078ee063395f312229",
     "game/assets/building/textures/T_ai_materials_toast_crumb_rough.png": "3cd3bcda13aae6f3502f6e84e32e11d6843b5e6011cae5aa1331f9889712f2a5",
     "game/assets/building/textures/T_ai_materials_toast_crumb_normal.png": "204447a2b5260c667dd76577870b789aa44a3ee8338536fa9fac90a031ae60ad",
@@ -1164,10 +1167,7 @@
     "game/assets/building/textures/T_ai_materials_milk_glass_normal.png": "0973d35f0aecf67bfd8813c881214f2556ba89b7a0f7af000e0bdc41bc1be286",
     "game/assets/building/textures/T_ai_materials_zinc_quiet_albedo.png": "edbf1eb0726842f65f8492887e059ef014708d0b336e44c8d6acae4904b6d541",
     "game/assets/building/textures/T_ai_materials_zinc_quiet_rough.png": "30ea6331bd7a0f576529dca3001dfc6344b9a0698441f364d5966451e8b97fb3",
-    "game/assets/building/textures/T_ai_materials_zinc_quiet_normal.png": "9acd72ffcf9cad4f2c7e91061267a0d0db13037c4065b9b7a05882d0bd7dcf54",
-    "game/assets/building/textures/T_library_furniture_aged_paper_albedo.png": "2b24c98c11a9b049c15710411d2bf7433552b386e81f5cb2a82338c692043fbb",
-    "game/assets/building/textures/T_library_furniture_aged_paper_rough.png": "78460974c595bcfc8eeb420db4f557cf541c5503284121e55c876313cdb14e32",
-    "game/assets/building/textures/T_library_furniture_aged_paper_normal.png": "21bc3c5032ae6ed6edd811af809ebbbe304bf6f6623d4373d336be6a3b3b7787"
+    "game/assets/building/textures/T_ai_materials_zinc_quiet_normal.png": "9acd72ffcf9cad4f2c7e91061267a0d0db13037c4065b9b7a05882d0bd7dcf54"
   },
   "open_work": [
     "Lily's review of these renders before any runtime mount.",
