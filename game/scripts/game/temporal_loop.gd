@@ -78,6 +78,8 @@ var _pace_said := ""
 var _receive_slip: Callable
 ## Asks for a released attachment's release print (CoreLoopDirector).
 var _release_dream: Callable
+## The authored cast schedule supplies the next opportunity to see Sacha work.
+var _study_shift_start: Callable
 
 
 func setup(campaign_clock: CampaignClock, caretaker_economy: Node, receive_slip := Callable()) -> bool:
@@ -836,6 +838,8 @@ func clue_ready() -> bool:
 
 
 func _advance(step: Dictionary) -> void:
+	if _wait_until >= 0.0 and _at_plate_loupe():
+		_settle_pace()
 	(stage().done as Array).append(str(step.id))
 	ledger().state = "RESOLVE_ANCHOR" if current_step().is_empty() else "INVESTIGATE"
 	RealityState.commit_background()
@@ -1211,6 +1215,19 @@ func _box_exchange_pending() -> bool:
 	return visit_anchor() == "box" and holds(RECEIPT_CLUE) and not RealityState.has_knowledge("m_mae_answered")
 
 
+func bind_study_shift_start(start: Callable) -> void:
+	_study_shift_start = start
+
+
+func _at_plate_loupe() -> bool:
+	return visit_anchor() == "plate" and here == "6A" and current_step().get("object") == "6A_loupe"
+
+
+func _can_wait_for_study() -> bool:
+	return _at_plate_loupe() and _study_shift_start.is_valid() \
+			and float(_study_shift_start.call()) > loop_minutes()
+
+
 ## What the clock should run to now, and why: {} when the player has
 ## something to do, or has said STEADY. `until` is in elapsed minutes.
 func pace_plan() -> Dictionary:
@@ -1231,6 +1248,8 @@ func pace_plan() -> Dictionary:
 		if answered(anchor_id):
 			return {"until": ends, "rate": float(rules.done_rate), "why": "done:" + anchor_id,
 					"say": "You have what you came for. I am running the clock to the end of the hours. HOME goes at once."}
+		if _wait_until > now and _at_plate_loupe():
+			return {"until": _wait_until, "rate": float(rules.wait_rate), "why": "wait:plate:study"}
 		var step := current_step()
 		if not step.is_empty() and str(step.kind) == "after":
 			var began := float(_minute_of(str(table.anchors[anchor_id].start)))
@@ -1269,7 +1288,7 @@ func _set_pace() -> void:
 	owner.run_to(float(plan.until), float(plan.rate), "loop:" + str(plan.why), float(rules.landing_seconds), float(rules.ramp_seconds))
 	if _pace_said != str(plan.why):
 		_pace_said = str(plan.why)
-		if not bool(aide().quiet):
+		if not bool(aide().quiet) and plan.has("say"):
 			slip.emit("CLOCK", str(plan.say))
 
 
@@ -1324,6 +1343,8 @@ func _process(delta: float) -> void:
 	_attend_copies()
 	_attend_releases()
 	if in_visit():
+		if _wait_until >= 0.0 and not _at_plate_loupe():
+			_settle_pace()
 		_attend_visit()
 	else:
 		_attend_home()
@@ -1631,6 +1652,8 @@ func visit_hint() -> String:
 	var step := current_step()
 	if step.is_empty():
 		return "%s. It is there now. Take it." % str(clue_of(visit_anchor()).title)
+	if not bool(aide().get("steady", false)) and _can_wait_for_study():
+		return "%s Or say WAIT if you would like Miss Reed to be here." % str(step.hint)
 	return str(step.hint)
 
 
@@ -1906,6 +1929,10 @@ func command(raw: String) -> Dictionary:
 			if bool(aide().get("steady", false)):
 				return {"intent": "temporal", "text": "THE CLOCK IS HELD STEADY. PACE LETS IT RUN."}
 			if in_visit():
+				if _can_wait_for_study():
+					_wait_until = float((ledger().visit as Dictionary).loop_started) + float(_study_shift_start.call())
+					_set_pace()
+					return {"intent": "temporal", "text": "I WILL RUN THE CLOCK UNTIL MISS REED STARTS FOR THE STUDY. STEADY STOPS IT."}
 				return {"intent": "temporal", "text": "RUNNING THE CLOCK." if not pace_plan().is_empty()
 						else "THERE IS SOMETHING TO DO HERE. HINT SAYS WHAT."}
 			_wait_until = (floorf(clock.elapsed_minutes() / float(CampaignClock.MINUTES_PER_DAY)) + 1.0) * float(CampaignClock.MINUTES_PER_DAY)

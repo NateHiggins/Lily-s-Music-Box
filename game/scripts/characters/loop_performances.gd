@@ -21,6 +21,8 @@ const VISIT_PAIRS := {"tea": ["mae_kessler", "nadia_quell"], "box": ["mae_kessle
 const SEWING_FEET := Vector3(.50, 0, -.52)
 const SEWING_REACH_M := .08
 const BENCH_REVEAL_FOCUS := "historical:bench_slide"
+const PLATE_INSPECTION_FOCUS := "historical:plate_loupe"
+const PLATE_STUDY_PLACE := "unit:plate_study"
 
 static func sewing_position_ready(body: Node3D, machine: Node3D, require_facing := true) -> bool:
 	if not is_instance_valid(body) or not is_instance_valid(machine) or not machine.is_visible_in_tree(): return false
@@ -157,6 +159,7 @@ func setup(runtime: Node3D, temporal: Node, talk: ResidentConversations) -> bool
 		ordinary.readiness[StudioActing.ENCOUNTER] = _studio_acting.can_start.bind(_arrived)
 		ordinary.readiness[Checkout.ENCOUNTER] = func(): return not Checkout.ready_routes(world).is_empty()
 	add_to_group("loop_performances")
+	loop.bind_study_shift_start(plate_study_start)
 	loop.changed.connect(_sync_visit)
 	if conversations != null:
 		conversations.conversation_started.connect(_on_speaker_started)
@@ -259,6 +262,15 @@ func phase_at(anchor: String, resident: String, minute: float) -> Dictionary:
 	phase["phase_id"] = "%s:%s:%d" % [anchor, resident, i]
 	phase["start"] = ends[i - 1] if i > 0 else 0.0
 	return phase
+
+
+func plate_study_start() -> float:
+	var start := 0.0
+	for phase: Dictionary in data.anchors.get("plate", {}).get("actors", {}).get("sacha_reed", []):
+		if phase.place == PLATE_STUDY_PLACE and phase.activity == "work":
+			return start
+		start = float(phase.until)
+	return -1.0
 
 
 ## Empty means inherit the current agenda, including sleep and hard work blocks.
@@ -958,11 +970,29 @@ func _clear_laundry_acting() -> void:
 		_laundry_acting = null
 
 
+func _face_plate_desk(delta: float) -> void:
+	if loop.visit_anchor() != "plate" or loop.here != "6A" or not _arrived("sacha_reed"):
+		return
+	if conversations != null and conversations._active_resident == "sacha_reed":
+		return
+	var route: Node = world.resident_routes["sacha_reed"]
+	if route.destination != PLATE_STUDY_PLACE:
+		return
+	var desk := world.adapter.resolve("6A_deskwall") as Node3D
+	if not is_instance_valid(desk):
+		return
+	var body := route.actor as Node3D
+	var toward := (desk.global_position - body.global_position).slide(Vector3.UP)
+	if toward.length_squared() > .0001:
+		Momentum.turn_body(body, atan2(toward.x, toward.z), delta, .26, deg_to_rad(115.0))
+
+
 func _process(delta: float) -> void:
 	if data.is_empty() or not is_instance_valid(world) or not is_instance_valid(loop):
 		return
 	_tick_checkout(delta)
 	_tick_laundry_acting(delta)
+	_face_plate_desk(delta)
 	if appraisal_active() and conversations.owns_dialogue_input(world.player):
 		var route: Node = world.resident_routes.get("mae_kessler")
 		if is_instance_valid(route) and route.has_method("frame_appraisal"):
@@ -1051,6 +1081,7 @@ func _process(delta: float) -> void:
 	var focuses := {}
 	var sewing_surfaces := {}
 	var bench_slide := _visible_bench_slide()
+	var plate_loupe := _plate_inspection_mark()
 	for resident: String in world.resident_routes:
 		var route: Node = world.resident_routes[resident]
 		var actor: Node = route.actor
@@ -1078,6 +1109,10 @@ func _process(delta: float) -> void:
 				and phase.get("place", "") == route.destination
 				and actor.global_position.distance_to(bench_slide.global_position) < 3.2):
 			focuses[resident] = BENCH_REVEAL_FOCUS
+		if resident == "sacha_reed" and is_instance_valid(plate_loupe) and activity == "work" \
+				and route.destination == PLATE_STUDY_PLACE and phase.get("place", "") == route.destination \
+				and actor.global_position.distance_to(plate_loupe.global_position) < 3.2:
+			focuses[resident] = PLATE_INSPECTION_FOCUS
 		# One authored standing handwork beat, not a global replacement of
 		# work/chores with a prop-contact animation. Arrival remains route-owned.
 		if resident == "lena_ortiz" and not phase.is_empty() and str(loop.visit_anchor()) == "button" \
@@ -1136,11 +1171,40 @@ func _process(delta: float) -> void:
 			_release_gaze(resident)
 
 
-## Prioritize the exposed clue only while the same attention owner holds it.
-func has_authored_bench_focus(attention: Node) -> bool:
-	var held: Dictionary = _gaze.get("omar_bell", {})
-	return (held.get("focus") == BENCH_REVEAL_FOCUS and held.get("owner") == attention
-		and attention.staged_target == held.get("point") and is_instance_valid(_visible_bench_slide()))
+## The caller and route hold their original authority. This returns only
+## an active subject that the same arrived actor's attention owns.
+func authored_study_focus(resident: String, attention: Node) -> String:
+	if not is_instance_valid(attention):
+		return ""
+	var held: Dictionary = _gaze.get(resident, {})
+	if held.get("owner") != attention or attention.staged_target != held.get("point"):
+		return ""
+	var focus: String = held.get("focus", "")
+	if focus == BENCH_REVEAL_FOCUS and is_instance_valid(_visible_bench_slide()):
+		return focus
+	if focus == PLATE_INSPECTION_FOCUS and is_instance_valid(_plate_inspection_mark()):
+		return focus
+	return ""
+
+
+func _plate_inspection_mark() -> Node3D:
+	# The accepted lift hides the loupe when the hand sets it aside.
+	# Sacha can still inspect the cleared spot until the drying-rack step.
+	if loop == null or loop.visit_anchor() != "plate" \
+			or loop.current_step().get("id") != "lift_6a_plant_print":
+		return null
+	var stage: Node = world.get("loop_stage")
+	var player: Node3D = world.get("player")
+	if not is_instance_valid(stage) or not is_instance_valid(player):
+		return null
+	var grips: Variant = stage.get("grips")
+	if grips is not Dictionary:
+		return null
+	var grip: Node = grips.get("6A_loupe")
+	var loupe := grip.get("part") as Node3D if is_instance_valid(grip) else null
+	if not is_instance_valid(loupe):
+		return null
+	return loupe if player.global_position.distance_to(loupe.global_position) <= 2.4 else null
 
 
 ## The strict room and its visible card own disclosure. This presentation
@@ -1162,6 +1226,9 @@ func _focus_point(focus: String) -> Vector3:
 	if focus == BENCH_REVEAL_FOCUS:
 		var slide := _visible_bench_slide()
 		return slide.global_position if is_instance_valid(slide) else Vector3.INF
+	if focus == PLATE_INSPECTION_FOCUS:
+		var loupe := _plate_inspection_mark()
+		return loupe.global_position if is_instance_valid(loupe) else Vector3.INF
 	if focus == "historical:adela_head":
 		var tableau := get_tree().get_first_node_in_group("adela_discovery_tableau") if is_inside_tree() else null
 		if tableau != null and tableau.has_method("head_world"):
