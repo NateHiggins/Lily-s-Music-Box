@@ -20,7 +20,7 @@ func shot(label:String)->void:
 func _after_discovery(world:OrisonV2RuntimeRoot)->void:
     var directory:=OS.get_environment("SHOT_DIR")
     _check(not directory.is_empty() and DisplayServer.get_name()!="headless","graphical output")
-    _check(get_viewport().get_visible_rect().size==Vector2(3440,1440),"native fullscreen3440x1440")
+    _check(Vector2(RenderScale.render_size(get_viewport()))==Vector2(3440,1440),"native fullscreen3440x1440")
     if directory.is_empty():return
     var inputs:Dictionary={}
     for path:String in [get_script().resource_path,"res://tests/v2_city_western_frontage_programme.gd","res://data/orison_v2/exterior/city_horizon.json","res://tests/fixtures/orison_city_horizon.json","res://assets/props/city_horizon_near_3_2.glb","res://assets/props/city_horizon_near_3_2_lod1.glb","res://assets/props/city_streets.glb","res://assets/props/orison_ground.glb","res://assets/props/city_ground_apron.glb"]:inputs[path]=FileAccess.get_sha256(path)

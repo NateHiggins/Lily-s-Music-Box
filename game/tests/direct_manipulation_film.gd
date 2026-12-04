@@ -1,15 +1,22 @@
 extends Node
-## A door and a drawer operated by hand in the production V2 world, at a pace a camera can follow (RUL-013 direct
+## A door, a drawer and the manual save operated by hand in the production V2 world, at a pace a camera can follow (RUL-013 direct
 ## manipulation). The production player takes hold with a real click, moves the part with real mouse-motion events
 ## (the fixed-gesture hand), and lets go with a second click, and the world renders every frame between, so the run
 ## can be recorded with --write-movie. Checks that each part is taken, travels, stays where it is left once released,
 ## and is restored afterwards. Windowed; the player and camera are placed by the test, the hand is the game's own.
+## The manual save (order w1f8b8a77ed18) is filmed the same way: the bedside alarm's winding key turned one full turn
+## and the desk dater's plunger pressed home, each along the reticle's own guide in small steps so the act reads on
+## film. Both really keep the day, to a save file of the film's own that is removed afterwards.
 
 const Hand := preload("res://tests/fixed_gesture_patrol_hand.gd")
 ## Steps of travel, one rendered frame each, so the motion reads on film.
 const TRAVEL_STEPS := 36
 const HOLD_FRAMES := 18
 const TURN_FRAMES := 14
+## Pixels of guided motion per rendered frame for the manual save: small, so a turn and a press take seconds on film.
+const KEY_PX := 2.5
+const PLUNGER_PX := 1.2
+const SAVE_PATH := "user://direct_manipulation_film_save.json"
 
 var failures: Array[String] = []
 var checks := 0
@@ -48,6 +55,11 @@ func _click() -> void:
 func _run() -> void:
 	RealityState.persistence_enabled = false
 	RealityState.reset_campaign_for_tests()
+	RealityState.save_path = SAVE_PATH
+	if FileAccess.file_exists(SAVE_PATH):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE_PATH))
+	CampaignTime.set_frozen_for_tests(true)
+	check(CampaignClock.new().configure_date(1928, 11, 10, 20 * 60), "the campaign evening is seeded")
 	GameBoot.launch_mode = GameBoot.LaunchMode.CINEMATIC
 	var selector := preload("res://scripts/building/building_root_selector.gd")
 	selector.reset_for_tests("v2")
@@ -108,7 +120,73 @@ func _run() -> void:
 					"let go, the drawer stays where the hand left it")
 		stove.restore_mechanism(saved)
 		await _frames(6)
+	await _manual_save()
 	_finish()
+
+
+## The manual save as two acts in 4B: the bedside alarm's key turned one full turn, the dater's plunger pressed home.
+func _manual_save() -> void:
+	var alarm := world.find_child("ManualSave_bedside_alarm", true, false) as ManualSaveProp
+	var ledger := world.find_child("ManualSave_day_ledger", true, false) as ManualSaveProp
+	check(alarm != null and ledger != null, "the alarm clock and the day-book stand in 4B")
+	if alarm == null or ledger == null:
+		return
+	var key: Node3D = alarm.pivots.WindKey
+	if await _from_stance(key.global_position, "F04_B_BEDSIDE_RETURN", alarm, key):
+		var used := await _guided(func() -> bool: return bool(ManualSaveProp.saved_state().alarm_set), 900, KEY_PX)
+		check(alarm.last_save_ok and bool(ManualSaveProp.saved_state().alarm_set),
+				"the hand turns the key one full turn and the day is kept (%d frames)" % used)
+		await _frames(HOLD_FRAMES)
+		_click()
+		await _frames(HOLD_FRAMES)
+		check(not player._grab.active(), "let go of the key")
+	var plunger: Node3D = ledger.pivots.Plunger
+	if await _from_stance(plunger.global_position + Vector3.UP * 0.105, "F04_B_MONITOR_STANCE", ledger, plunger):
+		var used := await _guided(func() -> bool: return not str(ManualSaveProp.saved_state().stamped_day).is_empty(), 400, PLUNGER_PX)
+		check(ledger.last_save_ok and ledger.impression_text() == "10 NOV 1928",
+				"the hand presses the dater home and the page shows the day (%d frames, %s)" % [used, ledger.impression_text()])
+		await _frames(HOLD_FRAMES)
+		_click()
+		await _frames(HOLD_FRAMES * 2)
+		check(not player._grab.active() and ledger._plunger_travel < 0.0005, "let go, the plunger springs back")
+	if FileAccess.file_exists(SAVE_PATH):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE_PATH))
+
+
+## Stand on a layout stance, turn the camera onto `aim` over a few frames and take hold with a click.
+func _from_stance(aim: Vector3, stance_id: String, holder: Node, part: Node3D) -> bool:
+	var stance := world.adapter.root.get_node_or_null(stance_id) as Node3D
+	check(stance != null, "the layout stance %s exists" % stance_id)
+	if stance == null:
+		return false
+	player.global_position = stance.global_position
+	var from := aim + Vector3(0.6, 0.35, 0.0)
+	for i in TURN_FRAMES:
+		player.camera.look_at(from.lerp(aim, float(i + 1) / TURN_FRAMES))
+		await get_tree().process_frame
+	await get_tree().physics_frame
+	var target: Dictionary = player._grab.find_target()
+	check(target.get("owner") == holder and target.get("part") == part, "the reticle resolves %s" % part.name)
+	_click()
+	await _frames(2)
+	var taken: bool = player._grab.active() and bool(holder.get("_hand"))
+	check(taken, "a real click takes hold of %s" % part.name)
+	return taken
+
+
+## Real mouse motion along the reticle's own guide, `px` a frame, one rendered frame each, until `done`.
+func _guided(done: Callable, budget: int, px: float) -> int:
+	var used := 0
+	for i in budget:
+		if bool(done.call()):
+			break
+		var guide: Dictionary = player._grab.guide(player._grab.target)
+		var motion := InputEventMouseMotion.new()
+		motion.relative = (guide.get("direction", Vector2.DOWN) as Vector2) * px
+		player._unhandled_input(motion)
+		await get_tree().process_frame
+		used += 1
+	return used
 
 
 ## Prefer 4B, the player's flat; otherwise the first in the building.

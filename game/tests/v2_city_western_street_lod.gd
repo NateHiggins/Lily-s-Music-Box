@@ -76,7 +76,7 @@ func run() -> void:
     add_child(camera)
     camera.make_current()
     var viewport := get_viewport()
-    check(viewport.get_visible_rect().size == Vector2(3440, 1440), "native resolution")
+    check(Vector2(RenderScale.render_size(viewport)) == Vector2(3440, 1440), "native resolution")
     viewport.use_taa = false
     DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
     Engine.max_fps = 0

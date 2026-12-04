@@ -2,127 +2,127 @@
   "evidence_class": "Technical rendered surface review",
   "status": "PASS",
   "reviewer": "Codex",
-  "reviewed_at_utc": "2026-12-03T21:18:58.6749598Z",
+  "reviewed_at_utc": "2026-12-04T10:55:45.333010Z",
   "human_played": false,
   "artistically_accepted": false,
   "native_pixel_optical_acceptance": false,
-  "surface_inputs_sha256": "eb6f2139f3bf36d73f248b6a5e259a286bb0fe873d0416af7343fb4f878e951f",
-  "review_scope": "Reviewed all 23 exact bench candidate render pairs against pinned main. Verified loaded material descriptors where the local light varied. The separate Dark Slide acting review remains a technical witness.",
+  "surface_inputs_sha256": "8654aed19191bd78af9ecc533cf26cd9a0afa121438f45615e681670600fedbc",
+  "review_scope": "Reviewed all 23 renewed stock-look physical surface views at 6b746ea74 against held main 846c2c8a5 and checked the differences against the preceding 6A capture. Technical review covers visible material and geometry continuity.",
   "images": [
     {
       "file": "F02_A_MAIN.png",
-      "sha256": "dcc62b7ab7caaa14a58851a0c2912c70968b1d547676c492b19df4064b227796",
-      "observation": "Warm wood grain and iridescent marks retain their contrast in the same view."
+      "sha256": "ccfaa008653a19a5f9b8ca45efef1de72537251a3af3a324c85d4d4d99c8bd5a",
+      "observation": "Room layout, wood boards, door edges and polished floor reflection remain visible. Companion face differs by a frame."
     },
     {
       "file": "F03_B_BATH_reflection_repair.png",
-      "sha256": "48f5a2f9fd0416a01670952bb987681885cebd2b5651c41cbc8c54930fdb521e",
-      "observation": "Tile grout and the circular beam remain defined through the bath curtain view."
+      "sha256": "51a73c2ecbeda55a8f64d1236473b734e5f4c2f7f91016d3e2a289c7e133e65e",
+      "observation": "Curtain and tile lines resolve across the lamp patch, with matching fixtures through the reflection crop."
     },
     {
       "file": "F03_B_MAIN.png",
-      "sha256": "5ed5bb978c15ee7d44e59d5f3b65ba88bbb484b0c90e120bd4d0e997daad4532",
-      "observation": "The daylit bench room retains wood, dark pipework and the pale wall finish."
+      "sha256": "0ee103d840d7fdcc92e50d1ec28a63319e8f17665f5c583da73dfe351d65d28c",
+      "observation": "Room, drapes, radiator, table and resident align. No missing materials in the enlarged warm window-side region."
     },
     {
       "file": "F04_C_MAIN.png",
-      "sha256": "b3f89784832a5d0339ff1291dee3042e85ccbdbc9485793367909ad20c68a03b",
-      "observation": "The wood flooring and furniture remain distinct from the painted walls."
+      "sha256": "5ada858d5ec5ac2d48a19d42152666c7a2eec6a98454643e5fc8b90e3952572e",
+      "observation": "Table, chair, window and floorboards retain the same material separation and silhouettes."
     },
     {
       "file": "F06_B_KITCHEN_reflection_repair.png",
-      "sha256": "cc099a5834acbc2c0fd4944b378bdc311185ca6ba46cffbfb91cf6f5ef75aeff",
-      "observation": "Counter surfaces and the soft local lamp reflection remain readable."
+      "sha256": "5a779d8501910b11b615978f62dc050f6d1857009c468ffd5af865f929ef98e1",
+      "observation": "Counter sides, white cupboard and dark floorboards read through the broad wall light."
     },
     {
       "file": "boiler.png",
-      "sha256": "af168cfce655534ce4cdc2c6a9aca435726daddb99e4ff3277afbb9ac0452a02",
-      "observation": "Dark housing, brass pipework and panel geometry retain the established rendering."
+      "sha256": "d234e68e46830096c8ae5402bd7190eba15006e584bd9d1b742ddda28835ba29",
+      "observation": "Bolts, door, trim, valves and pipe outlines remain present in the dark recess."
     },
     {
       "file": "bookcase.png",
-      "sha256": "fc89a4547fa954ac4e81f5055bc3d0143857a1c31e14e50e9670d76496f1d74a",
-      "observation": "Wood grain and shelf detail remain consistent with the pinned room view."
+      "sha256": "a1b793c7374db9e6478ced079479d3ff91971d0bc75a309a298f2ecf7465461a",
+      "observation": "Shelf edges, books, standing frame and doors align. The candidate wall is a little warmer, and the dark wood remains distinct."
     },
     {
       "file": "closet_vent_bypass_services.png",
-      "sha256": "c7dc9c2ae0d41b0f49c5554b19e1456f89071e7e50149c43681c1419bfd01248",
-      "observation": "Grout, porcelain and support hardware retain their contrast."
+      "sha256": "cc7051b06c71d91060573e313b7cfcd4691141703826f87d8d9f5ae3f9345d93",
+      "observation": "Tile joints and the casing edges stay registered around the vertical pipe. Brightness is comparable."
     },
     {
       "file": "dumbwaiter.png",
-      "sha256": "339742eaa88995955205295882c7d1439ae4c5dcfe032bdddf123ff9c6991283",
-      "observation": "Warm casing and metal rails remain visible against the blue surround."
+      "sha256": "527f07a03dff803252fc4695be86d8b466fde0897c90fd45d5305a75458d39fa",
+      "observation": "Wooden box, ropes and shaft trim are visible and in the same positions on both views. Their lighting is comparable."
     },
     {
       "file": "fuse_panel.png",
-      "sha256": "ab6bd51c71df7f6bd7b8b5607639b58a4bfe3513c675d74735fc0f3aefe727ef",
-      "observation": "The near cabinet panel shows a warmer shade. Its loaded material descriptors match main."
+      "sha256": "c3aa72d878c5ed6dcb3d0e035099bb56883a1d78405a8a19afc9abc0c0ce0bf4",
+      "observation": "Terminals, open cover and fittings are present. The cover reflects warmer light in the candidate and has the same shape."
     },
     {
       "file": "harukiya_judge.png",
-      "sha256": "80f09017ca1ef7b290a0752482bbf513cbc3ab74fc3d4b6376ee1b20f414b341",
-      "observation": "Rail highlights and tile seams match the low-light comparison."
+      "sha256": "cebaf143f5aa1aeef5579a81b4d9445e69e46be6c0ca0fe7a2c3612ff5619ba0",
+      "observation": "Cat silhouette, bar footrail and floor tile boundaries remain visible in the same low light."
     },
     {
       "file": "harukiya_lafitte_detail.png",
-      "sha256": "efa75fa997f60bd7d32895b262b352f77087ee0c9e5f699c814e7b8a0ab86f49",
-      "observation": "Green wall, ceramics and timber are discernible under the retained light."
+      "sha256": "18412a40aae7a4ebfe2827121b76dd27c83e7620dc92622bf5dfb9ca854c8adb",
+      "observation": "Sleeping cat, shelf edge and framed portrait stay present in the same dark booth lighting."
     },
     {
       "file": "harukiya_lafitte_standing.png",
-      "sha256": "c5ade0cdefc1e4a1895e7e93797d14d534c663315d68cf66de02b655637a41ba",
-      "observation": "Timber underside and bracket edge retain the same lit surfaces."
+      "sha256": "c3523fae3ea6f789b02f8d816868801a6968e9f7078a8845b069d51278e479b9",
+      "observation": "Beam fixings, cabinet edge and wall frames hold the same placement and relative colour."
     },
     {
       "file": "mail_bank.png",
-      "sha256": "2cbecabe55238e45df62832448e658983c0eb9a49bf8a0678a5a8e5066d9f5fd",
-      "observation": "Numbered drawer fronts and dark surround remain evenly readable."
+      "sha256": "7afbc922235813ef435b638fe9b0eb85d057747296973bc72ac754997f023908",
+      "observation": "Door cutouts and brass work remain distinct. A small light shift across the boxes retains the label field."
     },
     {
       "file": "radiator.png",
-      "sha256": "8a7c417f0e99b63fd8795ba961a240a7f47db87ab22bd37c68088a13d7cdfe63",
-      "observation": "Dark ribbed metal and the nearby wood trim retain material separation."
+      "sha256": "779b62a03be5f219119c46c03d41caade9be34596fe62c7d1baa4ee2ba35bee7",
+      "observation": "Ribs, wheel, window cloth, pipe and reading chair remain intact. A brighter wall bounce falls across the upper radiator edge."
     },
     {
       "file": "roof_drive_uv.png",
-      "sha256": "5022508cd89cd3aa9b7f3affa09e16cb5de5316a51ddc20a40ee5a08db12459e",
-      "observation": "Railings, stair edge and wall finish retain continuous detail."
+      "sha256": "1f72ab853318af53c6725e2e0c11362e533dd1eb73f02b591a969656b19ab2cc",
+      "observation": "The landing, rail joins and stair floor planks match. A softer lamp reflection appears on the rail edges."
     },
     {
       "file": "roof_tank_uv.png",
-      "sha256": "780bfb7fbd9eeddb8f422590ed4345964d0d1e71e5521bd6329e28aa68e789b9",
-      "observation": "The tank walls and bands hold the same contrast against the moving sky."
+      "sha256": "aee29edfa3e7658feef253563eeac5984533574b17566a0618316161538ec9ca",
+      "observation": "Tank seams, struts, catwalk and roof edge stay legible. Minor sky and horizon variation is present."
     },
     {
       "file": "signal_terminal.png",
-      "sha256": "fde42c75c013c34330f49ca8fb5180cb7dfb08b6bbfb9b6a8f5cbb4e0de107a4",
-      "observation": "The green terminal frame and warm floorboards remain distinct."
+      "sha256": "33d8edbf57ef46d00399871482d41f1faa1f5d54fff81deb614c9040dbf51fb6",
+      "observation": "Green signal surface, terminal edge and floor reflections are present, with a small lighting difference on the board."
     },
     {
       "file": "staff_closet_deep_services.png",
-      "sha256": "4ebcb794c955c4f18cfb0c09bc863cf8f08f5af54585cfcc0f260b038b3cad57",
-      "observation": "The tile pattern remains legible around the installed fitting."
+      "sha256": "e61d421414f332221a2cf5ad3ea17cfec56735aa7d38a6a8b5b4a06eef82d837",
+      "observation": "Service casing, tile seams and corner fit remain continuous. The warm wash across the right wall is stronger in the candidate."
     },
     {
       "file": "tentacle_flowing_residue.png",
-      "sha256": "af105c6c7c34a1e0748551d537c4486b4d34d992f81a1d71e6414c71bd2b7d65",
-      "observation": "Iridescent residue remains visible with the same warm lamp spill."
+      "sha256": "f2b82c835ab4961a610fe61cfce7c70b256e166c8b9c2ad52461e01c1244416f",
+      "observation": "Iridescent pooled surface and rim light remain visible under the lamp. Indoor materials stay legible."
     },
     {
       "file": "tentacle_installed_surfaces.png",
-      "sha256": "7e0a24c966194c8b526055f45cdfed8764da983342aef2d1981f8ad27325bb2c",
-      "observation": "Tentacle, radiator and floor retain their separate silhouettes and finishes."
+      "sha256": "827efb097ab84e27d13833303a5c0c82ff6b06d2b10d1a7db4927eace8c22330",
+      "observation": "The creature and adjacent radiator, boards and cloth retain their shapes. The renewed lamp patch is similar to main and reveals the surface split."
     },
     {
       "file": "toaster_crumbs.png",
-      "sha256": "267cc7ed804130620b4d3112d73067fba758dabc59c41b0d8c2c974caae4c79c",
-      "observation": "The dark warm toaster, crumb tray and adjacent counter match the prior view."
+      "sha256": "1f73e3ad09d42f8c13f5e1a4a2f2658a87a25c83e18e3b7544d34445b2f1f19c",
+      "observation": "Kettle, crumbs and open tray remain present. The brushed brown shell is brighter at its top and the handles remain distinct."
     },
     {
       "file": "watch_station.png",
-      "sha256": "2b52cbc94e44f8ce75be1c9d514abeb958d5dfa5f22dbad44e2c3d774d71a20d",
-      "observation": "The bright wall patch shifts slightly. The box remains dark and the loaded material descriptors match."
+      "sha256": "9ca2b8ddf9bb79b539c1d8bb8d04d8756388402616c897a142ec1f18a5b913f1",
+      "observation": "Candidate lamp sweep brightens the left wall and right catch. Station housing, tab and plate remain visible and fitted."
     }
   ]
 }

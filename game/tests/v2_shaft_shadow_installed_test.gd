@@ -17,7 +17,7 @@ func _run() -> void:
 	get_window().size = TARGET_SIZE
 	await get_tree().process_frame
 	await get_tree().process_frame
-	var exact_size := Vector2i(get_viewport().get_visible_rect().size) == TARGET_SIZE
+	var exact_size := Vector2i(Vector2(RenderScale.render_size(get_viewport()))) == TARGET_SIZE
 	if not exact_size or RenderingServer.get_current_rendering_method() != "forward_plus":
 		push_error("The shaft shadow proof requires exact hidden 1440p Forward+")
 		get_tree().quit(1)
