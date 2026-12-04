@@ -184,7 +184,6 @@ func _pool() -> void:
 	motion.position = pulled
 	motion.global_position = pulled
 	motion.relative = pulled - pointer
-	motion.screen_relative = motion.relative
 	motion.button_mask = MOUSE_BUTTON_MASK_LEFT
 	await _dispatch(motion)
 	await _button(false, pulled)

@@ -28,7 +28,6 @@ func click() -> void:
 func drag(delta: Vector2) -> void:
 	var event := InputEventMouseMotion.new()
 	event.relative = delta
-	event.screen_relative = event.relative
 	player._unhandled_input(event)
 
 func _run() -> void:

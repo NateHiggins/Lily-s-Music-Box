@@ -26,7 +26,6 @@ func click() -> void:
 func motion(relative: Vector2) -> void:
 	var event := InputEventMouseMotion.new()
 	event.relative=relative
-	event.screen_relative = event.relative
 	player._unhandled_input(event)
 
 func depth(distance: float) -> void:

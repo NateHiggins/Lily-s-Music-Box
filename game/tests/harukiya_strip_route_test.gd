@@ -48,7 +48,6 @@ func _draw(stack: Node3D) -> void:
 			break
 		var motion := InputEventMouseMotion.new()
 		motion.relative = Vector2(0, 6)
-		motion.screen_relative = motion.relative
 		player._unhandled_input(motion)
 		await get_tree().physics_frame
 	if player._grab.active():

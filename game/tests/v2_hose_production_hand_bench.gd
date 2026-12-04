@@ -36,7 +36,7 @@ func _run() -> void:
 		var axis: Vector3=actor.global_basis*Vector3.BACK
 		var screen: Vector2=(player.camera.unproject_position(point+axis*.01)-player.camera.unproject_position(point))/.01
 		if screen.length()<24.:screen=Vector2(0,axis.dot(player.camera.global_basis.z)*180.)
-		var event:=InputEventMouseMotion.new();event.relative=screen*.008;event.screen_relative=event.relative
+		var event:=InputEventMouseMotion.new();event.relative=screen*.008
 		player._unhandled_input(event);await get_tree().physics_frame;player._grab.validate()
 	check(hose.deployed and hose.model.visible and not actor.hose_racked,"actual pull replaces stored cloth with the separate native skin")
 	check(player._grab.holding_pickup() and actor._hand=="hose" and events.count==0,"extraction continues into the same FPS grab without release or extra click")
@@ -45,7 +45,7 @@ func _run() -> void:
 	var errors: Array=[]
 	hose.profile_motion=true
 	for step in 24:
-		var event:=InputEventMouseMotion.new();event.relative=Vector2(2. if step<12 else -2.,.5);event.screen_relative=event.relative
+		var event:=InputEventMouseMotion.new();event.relative=Vector2(2. if step<12 else -2.,.5)
 		player._unhandled_input(event);await get_tree().process_frame;player._grab.follow_holder()
 		var direction: Vector3=joint.body.global_basis.y.normalized()
 		errors.append(rad_to_deg(acos(clampf(direction.dot(-player.camera.global_basis.z),-1.,1.))))

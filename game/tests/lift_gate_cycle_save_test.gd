@@ -172,7 +172,6 @@ func _press_button(button: Area3D, destination: String) -> bool:
 	for step in 6:
 		var motion := InputEventMouseMotion.new()
 		motion.relative = Vector2.UP * 7.0
-		motion.screen_relative = motion.relative
 		player._unhandled_input(motion)
 		await get_tree().physics_frame
 	var full_travel: float = grip.read.call()

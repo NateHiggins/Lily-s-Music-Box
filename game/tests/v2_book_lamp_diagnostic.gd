@@ -951,7 +951,7 @@ func _two_style_hinge(goal: float, timing: Dictionary = {}) -> bool:
 		if tangent.length()<float(target.get("minimum_lever",.025)):tangent=axis.cross(player.camera.global_basis.x)*.06
 		var screen: Vector2=(player.camera.unproject_position(point+tangent*.01)-player.camera.unproject_position(point))/.01
 		if screen.length()<24. and absf(tangent.dot(player.camera.global_basis.z))>tangent.length()*.5:screen=Vector2(0,tangent.dot(player.camera.global_basis.z)*180.)
-		var event:=InputEventMouseMotion.new();event.relative=screen*clampf(goal-before,-.12,.12);event.screen_relative=event.relative
+		var event:=InputEventMouseMotion.new();event.relative=screen*clampf(goal-before,-.12,.12)
 		if timing.is_empty():
 			player._unhandled_input(event)
 		else:

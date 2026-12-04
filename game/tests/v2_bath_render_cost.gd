@@ -165,7 +165,7 @@ func run() -> void:
 				if tick==36:key(KEY_D,true)
 				if tick==48:key(KEY_D,false)
 				if tick<48:
-					var event:=InputEventMouseMotion.new();event.relative=Vector2(1.5 if tick<24 else -1.5,0);event.screen_relative=event.relative;Input.parse_input_event(event)
+					var event:=InputEventMouseMotion.new();event.relative=Vector2(1.5 if tick<24 else -1.5,0);Input.parse_input_event(event)
 				await get_tree().physics_frame
 		else:
 			for frame in 120:await RenderingServer.frame_post_draw

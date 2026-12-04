@@ -15,7 +15,6 @@ class RouteHand extends HandBase.PatrolHand:
 			if absf(goal-before)<.000001:return true
 			var event:=InputEventMouseMotion.new()
 			event.relative=axis.normalized()*clampf(goal-before,-span*.1,span*.1)*pixels/span/float(target.get("motion_scale",1.))
-			event.screen_relative = event.relative
 			player._unhandled_input(event)
 			await get_tree().physics_frame
 			if (float(target.read.call())-before)*(goal-before)<-.000001:follows_cursor=false

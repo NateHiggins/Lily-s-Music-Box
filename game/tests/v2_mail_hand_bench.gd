@@ -81,7 +81,7 @@ func _run() -> void:
 	check(player.inspecting() and player.inspect_owner==bank,"grab and Space enter the bank's physical inspection view")
 	if player.inspecting():
 		var pose: Transform3D=player.camera.global_transform
-		var motion: InputEventMouseMotion=InputEventMouseMotion.new();motion.relative=Vector2(80,10);motion.screen_relative=motion.relative;player._unhandled_input(motion)
+		var motion: InputEventMouseMotion=InputEventMouseMotion.new();motion.relative=Vector2(80,10);player._unhandled_input(motion)
 		await get_tree().physics_frame;await get_tree().physics_frame
 		check(player.camera.global_transform.is_equal_approx(pose) and Input.mouse_mode==Input.MOUSE_MODE_VISIBLE,"inspection camera stays fixed while the selection cursor moves")
 		await shot("mail_inspection")

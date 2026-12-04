@@ -338,7 +338,6 @@ func _turn_tip_down(bottle: Node3D) -> bool:
 			var motion := InputEventMouseMotion.new()
 			input_pixels = Vector2(0.,-angle/.008) if axis == Vector3.AXIS_X else Vector2(angle/.008,0.)
 			motion.relative = input_pixels
-			motion.screen_relative = motion.relative
 			player._unhandled_input(motion)
 		var accepted: Basis = bottle.basis
 		var next_dot := bottle.global_basis.y.normalized().dot(Vector3.DOWN)

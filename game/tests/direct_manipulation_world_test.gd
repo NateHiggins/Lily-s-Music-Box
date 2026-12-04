@@ -70,7 +70,7 @@ func _run() -> void:
 			player._unhandled_input(click)
 			check(player._grab.active() and tap._valve_openings==before,"cap acquisition preserves flow "+tap.unit)
 			for i in 8:
-				var motion := InputEventMouseMotion.new();motion.relative=Vector2(0,-6);motion.screen_relative=motion.relative
+				var motion := InputEventMouseMotion.new();motion.relative=Vector2(0,-6)
 				player._unhandled_input(motion)
 			player._unhandled_input(click)
 			check(tap._valve_openings.x>before.x and is_equal_approx(tap._valve_openings.y,before.y),"drag operates only hot valve "+tap.unit+" actual="+str(tap._valve_openings))
@@ -87,7 +87,7 @@ func _run() -> void:
 		if plug_grip.get("part")==tap._plug_hand.part:
 			var click := InputEventMouseButton.new();click.button_index=MOUSE_BUTTON_LEFT;click.pressed=true
 			player._unhandled_input(click)
-			var motion := InputEventMouseMotion.new();motion.relative=Vector2(0,-32);motion.screen_relative=motion.relative
+			var motion := InputEventMouseMotion.new();motion.relative=Vector2(0,-32)
 			player._unhandled_input(motion)
 			check(not tap._stopper and tap._plug_hand.part.position.y>tap._plug_hand.seat.y,"installed mouse lift unseats drain plug "+tap.unit)
 			player._unhandled_input(click)
@@ -112,7 +112,7 @@ func _run() -> void:
 			player._unhandled_input(click)
 			check(player._grab.active() and same_value(stove._gas_openings,before.gas),"installed gas acquisition leaves settings unchanged "+stove.unit)
 			for direction: Vector2 in [Vector2(12,0),Vector2(0,12),Vector2(-12,0),Vector2(0,-12)]:
-				var motion := InputEventMouseMotion.new();motion.relative=direction;motion.screen_relative=motion.relative
+				var motion := InputEventMouseMotion.new();motion.relative=direction
 				player._unhandled_input(motion)
 				if not is_equal_approx(stove._gas_openings[0],float(before.gas[0])): break
 			player._unhandled_input(click)
@@ -137,7 +137,7 @@ func _run() -> void:
 			var click := InputEventMouseButton.new();click.button_index=MOUSE_BUTTON_LEFT;click.pressed=true
 			player._unhandled_input(click)
 			for i in 4:
-				var motion := InputEventMouseMotion.new();motion.relative=Vector2(-12,0);motion.screen_relative=motion.relative
+				var motion := InputEventMouseMotion.new();motion.relative=Vector2(-12,0)
 				player._unhandled_input(motion)
 			player._unhandled_input(click)
 			check(actor._curtain_hand.travel>.02 and actor._curtain_hand.travel<1.78,"installed mouse drag retains partially gathered curtain")

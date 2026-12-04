@@ -94,7 +94,7 @@ func _run() -> void:
 		key(KEY_S, true); await ticks(24, "walk_back_" + str(repeat)); key(KEY_S, false)
 		phase = "turns_" + str(repeat)
 		for index in 48:
-			var event := InputEventMouseMotion.new(); event.relative = Vector2(3.0 if index<24 else -3.0,0);event.screen_relative=event.relative
+			var event := InputEventMouseMotion.new(); event.relative = Vector2(3.0 if index<24 else -3.0,0)
 			var started := Time.get_ticks_usec(); Input.parse_input_event(event)
 			events.append({"kind":"look", "phase":phase, "physics_frame":Engine.get_physics_frames(), "dispatch_usec":Time.get_ticks_usec()-started})
 			await get_tree().physics_frame

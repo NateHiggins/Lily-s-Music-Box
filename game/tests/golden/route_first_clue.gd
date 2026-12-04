@@ -110,7 +110,6 @@ func _move_grip(grip: Node, point: Vector3, wanted: float) -> bool:
 			break
 		var motion := InputEventMouseMotion.new()
 		motion.relative = direction * 220.0 * clampf(remaining / extent, -.12, .12)
-		motion.screen_relative = motion.relative
 		player._unhandled_input(motion)
 		await get_tree().physics_frame
 	var still_held: bool = player._grab.active()

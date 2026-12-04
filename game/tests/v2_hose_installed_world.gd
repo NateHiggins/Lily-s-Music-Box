@@ -61,7 +61,7 @@ func _play_route() -> void:
 	hose.profile_motion=true
 	profile_phase="empty_held_turn"
 	for step in 60:
-		var event:=InputEventMouseMotion.new();event.relative=Vector2(1.5 if step<30 else -1.5,.2);event.screen_relative=event.relative
+		var event:=InputEventMouseMotion.new();event.relative=Vector2(1.5 if step<30 else -1.5,.2)
 		player._unhandled_input(event);await RenderingServer.frame_post_draw
 		aim_errors.append(rad_to_deg(acos(clampf(joint.body.global_basis.y.normalized().dot(-player.camera.global_basis.z),-1.,1.))))
 		if not player._grab.active():break
@@ -221,7 +221,7 @@ func _extract_installed_nozzle(actor: Node3D, hose: Node3D, joint: Node3D) -> bo
 		var axis: Vector3=actor.global_basis*Vector3.BACK
 		var screen: Vector2=(player.camera.unproject_position(point+axis*.01)-player.camera.unproject_position(point))/.01
 		if screen.length()<24.:screen=Vector2(0,axis.dot(player.camera.global_basis.z)*180.)
-		var event:=InputEventMouseMotion.new();event.relative=screen*.008;event.screen_relative=event.relative
+		var event:=InputEventMouseMotion.new();event.relative=screen*.008
 		player._unhandled_input(event);await get_tree().physics_frame
 	print("INSTALLED HOSE EXTRACTION: ",JSON.stringify({"deployed":hose.deployed,"extraction":hose.extraction,"active":player._grab.active(),"kind":player._grab.target.get("kind",""),"hand":actor._hand,"error":hose.error,"registered_body":player.held_stock_body()==joint.body}))
 	if not _check(hose.deployed and player._grab.holding_pickup() and player.held_stock_body()==joint.body,"actual installed pull continues directly into FPS carry"):return false
@@ -461,7 +461,6 @@ func _payout_turn(local_direction: Vector3) -> bool:
 		var pitch_input := pitch/pitch_control if absf(pitch_control)>.10 else 0.
 		var event := InputEventMouseMotion.new()
 		event.relative = Vector2(-clampf(turn,-.08,.08),clampf(pitch_input,-.08,.08))/(player.MOUSE_SENS*sensitivity)
-		event.screen_relative = event.relative
 		player._unhandled_input(event)
 		await get_tree().physics_frame
 	return false

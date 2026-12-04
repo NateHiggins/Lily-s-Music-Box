@@ -78,7 +78,6 @@ func move_to(goal: float) -> bool:
 		if depth_gesture: screen=Vector2(0,tangent.dot(player.camera.global_basis.z)*180.0)
 		var event := InputEventMouseMotion.new()
 		event.relative=screen*clampf(goal-value,-.15 if target.kind=="hinge" else -.04,.15 if target.kind=="hinge" else .04)
-		event.screen_relative = event.relative
 		# A fixed gesture (architectural doors since 276e2ff4) keeps the screen
 		# direction the hand took at the grab: drag along that, so many pixels
 		# for the whole range, however far the leaf has turned past the camera.
@@ -88,7 +87,6 @@ func move_to(goal: float) -> bool:
 			depth_gesture = true
 			var span := float(target.maximum) - float(target.minimum)
 			event.relative = held * clampf((goal - value) / span * gesture_px, -24.0, 24.0)
-			event.screen_relative = event.relative
 		var before_screen: Vector2=player.camera.unproject_position(point)
 		player._unhandled_input(event)
 		var dispatched_value: float=target.read.call()
@@ -139,7 +137,7 @@ func _run() -> void:
 	check(await move_to(1.65),"door swings clear of internal mechanism")
 	click()
 	check(await acquire("crank"),"exposed native crank is selectable")
-	var motion := InputEventMouseMotion.new();motion.relative=Vector2(80,20);motion.screen_relative=motion.relative
+	var motion := InputEventMouseMotion.new();motion.relative=Vector2(80,20)
 	player._unhandled_input(motion)
 	check(is_zero_approx(station.crank_angle) and line.mark_count()==0,"key custody prevents winding and publication")
 	click()
@@ -177,7 +175,7 @@ func _run() -> void:
 	click()
 	check(line.mark_count()==1,"release cannot duplicate mark")
 	check(await acquire("crank"),"locked crank remains tangible")
-	motion.relative=Vector2(-80,-20);motion.screen_relative=motion.relative;player._unhandled_input(motion)
+	motion.relative=Vector2(-80,-20);player._unhandled_input(motion)
 	check(line.mark_count()==1 and is_equal_approx(station.crank_angle,TAU),"lockout prevents re-winding and duplicate signals")
 	click()
 	check(follows_cursor,"visible rotating parts follow pointer direction")

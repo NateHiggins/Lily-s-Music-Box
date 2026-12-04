@@ -69,7 +69,7 @@ func _run() -> void:
 			var moved := false
 			for direction: Vector2 in [Vector2(10, 0), Vector2(-10, 0), Vector2(0, 10), Vector2(0, -10)]:
 				for i in 6:
-					var motion := InputEventMouseMotion.new();motion.relative = direction;motion.screen_relative=motion.relative
+					var motion := InputEventMouseMotion.new();motion.relative = direction
 					player._unhandled_input(motion)
 				if not is_equal_approx(treatment.get(id), before):
 					moved = true

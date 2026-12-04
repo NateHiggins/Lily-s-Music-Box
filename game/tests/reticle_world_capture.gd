@@ -29,7 +29,6 @@ func _drag(pixels: Vector2) -> void:
 	for step in steps:
 		var motion:=InputEventMouseMotion.new()
 		motion.relative=pixels/float(steps)
-		motion.screen_relative = motion.relative
 		player._unhandled_input(motion)
 		await get_tree().physics_frame
 	await get_tree().process_frame
@@ -82,7 +81,7 @@ func _route() -> void:
 		await _shot("grab_"+word)
 		await _drag(Vector2(300,0))
 		for push in 3:
-			var motion:=InputEventMouseMotion.new();motion.relative=Vector2(12,0);motion.screen_relative=motion.relative
+			var motion:=InputEventMouseMotion.new();motion.relative=Vector2(12,0)
 			player._unhandled_input(motion)
 			await get_tree().physics_frame;await get_tree().physics_frame;await get_tree().process_frame
 		_need(is_equal_approx(tap._valve_openings[index],1.),"right runs the "+word+" valve to its stop")

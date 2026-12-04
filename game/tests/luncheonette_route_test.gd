@@ -34,7 +34,6 @@ func _raise(grip: Dictionary, goal: float) -> void:
 			return
 		var motion := InputEventMouseMotion.new()
 		motion.relative = Vector2(0, -6)
-		motion.screen_relative = motion.relative
 		player._unhandled_input(motion)
 		await get_tree().physics_frame
 

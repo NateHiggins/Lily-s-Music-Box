@@ -253,7 +253,6 @@ func _try_locked_cabinet_leaf(door: DoorProp,grip: Dictionary,label: String) -> 
 	for attempt in 12:
 		var event := InputEventMouseMotion.new()
 		event.relative=_part_gesture(grip,door.motion_target_angle(true))
-		event.screen_relative = event.relative
 		player._unhandled_input(event)
 		await get_tree().physics_frame
 	var refused := is_equal_approx(initial,float(grip.read.call())) and not door.open and door.leaf_state=="locked"
@@ -310,7 +309,6 @@ func _drag_part(owner_node: Node3D, aim: Vector3, goal: float, label: String, ex
 		if not player._grab.active(): break
 		var motion := InputEventMouseMotion.new()
 		motion.relative = _part_gesture(grip,goal)
-		motion.screen_relative = motion.relative
 		player._unhandled_input(motion)
 		await get_tree().physics_frame
 	var reached: bool = absf(float(grip.read.call())-goal)<.00001

@@ -76,7 +76,7 @@ func _drag_part(owner_node: Node3D,aim: Vector3,goal: float,label: String) -> bo
 	if not _require(player._grab.active() and is_equal_approx(initial,float(grip.read.call())),"click grabs without toggling: "+label):return false
 	for step in 160:
 		if absf(float(grip.read.call())-goal)<.00001 or not player._grab.active():break
-		var motion:=InputEventMouseMotion.new();motion.relative=_part_gesture(grip,goal);motion.screen_relative=motion.relative
+		var motion:=InputEventMouseMotion.new();motion.relative=_part_gesture(grip,goal)
 		player._unhandled_input(motion)
 		# Avoid injecting eight expensive movements in physics catch-up before
 		# one render. Each motion gets a process/render opportunity, like the

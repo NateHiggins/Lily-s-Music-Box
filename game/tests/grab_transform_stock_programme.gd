@@ -4,7 +4,7 @@ func _axis(bench: Node,index: int) -> void:
 	var event:=InputEventKey.new();event.pressed=true;event.keycode=[KEY_X,KEY_Y,KEY_Z][index];event.physical_keycode=event.keycode
 	bench.player._unhandled_input(event)
 func _motion(bench: Node,pixels: float) -> void:
-	var event:=InputEventMouseMotion.new();event.relative=Vector2(pixels,0);event.screen_relative=event.relative
+	var event:=InputEventMouseMotion.new();event.relative=Vector2(pixels,0)
 	bench.player._unhandled_input(event)
 func run(bench: Node,stock: Node3D) -> void:
 	var acquired:=false

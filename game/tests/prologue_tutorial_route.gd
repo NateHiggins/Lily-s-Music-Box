@@ -757,7 +757,7 @@ func _review_installed_bath() -> void:
 	if not _require(player._grab.active() and player._grab.target.part==tap._bath_plug,"primary grabs the installed stopper"):return
 	var pixels:Vector2=player.camera.unproject_position(tap.model.to_global(tap.plug_seat))-player.camera.unproject_position(tap._bath_plug.global_position)
 	for index in 12:
-		var motion:=InputEventMouseMotion.new();motion.relative=pixels/12;motion.screen_relative=motion.relative
+		var motion:=InputEventMouseMotion.new();motion.relative=pixels/12
 		player._unhandled_input(motion);await get_tree().physics_frame
 	await _bath_click()
 	if not _require(not player._grab.active() and tap._stopper,"installed stopper snaps into the drain on release"):return
@@ -846,7 +846,6 @@ func _review_refit(carrier: Node) -> void:
 			if index in [10,35,65]:
 				var turn := InputEventMouseMotion.new()
 				turn.relative=Vector2(35 if index!=35 else -70,0)
-				turn.screen_relative = turn.relative
 				player._unhandled_input(turn)
 			await get_tree().process_frame
 			var now := Time.get_ticks_usec()

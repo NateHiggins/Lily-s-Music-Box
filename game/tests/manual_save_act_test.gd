@@ -102,7 +102,6 @@ func _drag(done: Callable, steps: int, px: float) -> int:
 		var direction: Vector2 = guide.get("direction", Vector2.DOWN)
 		var motion := InputEventMouseMotion.new()
 		motion.relative = direction * px
-		motion.screen_relative = motion.relative
 		player._unhandled_input(motion)
 		await get_tree().process_frame
 		used += 1

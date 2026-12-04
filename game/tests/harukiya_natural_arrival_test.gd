@@ -205,7 +205,6 @@ func _stamp() -> Dictionary:
 func _activity() -> void:
 	var before := _stamp(); var event := InputEventMouseMotion.new()
 	event.relative = Vector2(2 if activity_count % 2 == 0 else -2, 0)
-	event.screen_relative = event.relative
 	get_viewport().push_input(event)
 	var after := _stamp(); activity_count += 1
 	if not details.has("activity"): details.activity = []

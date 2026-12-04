@@ -183,7 +183,6 @@ func _guided(done: Callable, budget: int, px: float) -> int:
 		var guide: Dictionary = player._grab.guide(player._grab.target)
 		var motion := InputEventMouseMotion.new()
 		motion.relative = (guide.get("direction", Vector2.DOWN) as Vector2) * px
-		motion.screen_relative = motion.relative
 		player._unhandled_input(motion)
 		await get_tree().process_frame
 		used += 1

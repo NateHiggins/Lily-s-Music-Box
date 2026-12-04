@@ -76,7 +76,7 @@ func _run() -> void:
 			var axis: Vector3=actor.global_basis*Vector3.BACK
 			var screen: Vector2=(player.camera.unproject_position(point+axis*.01)-player.camera.unproject_position(point))/.01
 			if screen.length()<24. and absf(axis.dot(player.camera.global_basis.z))>.5:screen=Vector2(0,axis.dot(player.camera.global_basis.z)*180.)
-			var event:=InputEventMouseMotion.new();event.relative=screen*.006;event.screen_relative=event.relative
+			var event:=InputEventMouseMotion.new();event.relative=screen*.006
 			player._unhandled_input(event);await get_tree().physics_frame
 		check(not hose.deployed and not hose.model.visible and actor.hose_racked and hose.error=="unracked placement obstructed","a real distant obstruction prevents the representation swap")
 		deployment_blocker.free();await get_tree().physics_frame;await get_tree().physics_frame
@@ -85,7 +85,7 @@ func _run() -> void:
 		var last_axis: Vector3=actor.global_basis*Vector3.BACK
 		var last_screen: Vector2=(player.camera.unproject_position(last_point+last_axis*.01)-player.camera.unproject_position(last_point))/.01
 		if last_screen.length()<24. and absf(last_axis.dot(player.camera.global_basis.z))>.5:last_screen=Vector2(0,last_axis.dot(player.camera.global_basis.z)*180.)
-		last_event.relative=last_screen*.008;last_event.screen_relative=last_event.relative;player._unhandled_input(last_event)
+		last_event.relative=last_screen*.008;player._unhandled_input(last_event)
 		await get_tree().physics_frame
 		print("UNRACKED EXTRACTION: deployed=",hose.deployed," distance=",hose.extraction," error=",hose.error," collider=",hose.contact.last_collider.get_path() if hose.contact.last_collider!=null else "none")
 		check(hose.deployed and hose.model.visible and not actor.hose_racked,"actual mouse pull replaces stored stock with full-length round hose")
@@ -104,7 +104,6 @@ func _run() -> void:
 			var displacement: Vector3=actor.global_basis*Vector3(-.004,.001,0)
 			var event:=InputEventMouseMotion.new()
 			event.relative=player.camera.unproject_position(point+displacement)-player.camera.unproject_position(point)
-			event.screen_relative = event.relative
 			var started: int=Time.get_ticks_usec();player._unhandled_input(event)
 			# The isolated camera disables player physics. Drive the same hand
 			# publication normally called by PlayerController after mouse input.
@@ -145,7 +144,6 @@ func _run() -> void:
 		var contact_point: Vector3=actor._play_pipe.to_global(player._grab.contact)
 		var blocked_event:=InputEventMouseMotion.new()
 		blocked_event.relative=player.camera.unproject_position(contact_point+direction*.05)-player.camera.unproject_position(contact_point)
-		blocked_event.screen_relative = blocked_event.relative
 		# FPS mouse motion turns the view; keep requesting movement until the
 		# hand actually reaches the barrier instead of assuming a pixel drag
 		# is an exact five-centimetre world-space displacement.
@@ -251,7 +249,6 @@ func _legacy_full_payout(actor: Node3D,hose: Node3D,joint: Node3D) -> void:
 		var displacement: Vector3=actor.global_basis*Vector3.LEFT*minf(gesture_m,15.10-span)
 		var event:=InputEventMouseMotion.new()
 		event.relative=player.camera.unproject_position(point+displacement)-player.camera.unproject_position(point)
-		event.screen_relative = event.relative
 		var started: int=Time.get_ticks_usec();player._unhandled_input(event)
 		var input_ms: float=(Time.get_ticks_usec()-started)/1000.
 		var pending_frames:=0

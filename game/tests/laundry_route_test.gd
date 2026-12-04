@@ -26,7 +26,6 @@ func _push(pixels: float) -> void:
 	for _step in int(absf(pixels) / 6.0):
 		var motion := InputEventMouseMotion.new()
 		motion.relative = Vector2(0, signf(pixels) * 6.0)
-		motion.screen_relative = motion.relative
 		player._unhandled_input(motion)
 		await get_tree().physics_frame
 

@@ -21,7 +21,6 @@ func _drag(pixels: float) -> void:
 	for _step in int(absf(pixels) / 6.0):
 		var motion := InputEventMouseMotion.new()
 		motion.relative = Vector2(0, signf(pixels) * 6.0)
-		motion.screen_relative = motion.relative
 		player._unhandled_input(motion)
 		await get_tree().physics_frame
 
@@ -120,7 +119,6 @@ func _route() -> void:
 	var yaw_before: float = player.rotation.y
 	var look := InputEventMouseMotion.new()
 	look.relative = Vector2(40, 0)
-	look.screen_relative = look.relative
 	player.apply_look(look.relative)
 	_require(not is_equal_approx(yaw_before, player.rotation.y), "looking around still works")
 

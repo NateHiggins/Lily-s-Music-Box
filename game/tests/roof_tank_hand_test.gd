@@ -52,12 +52,10 @@ func move_to(goal: float) -> bool:
 		var screen: Vector2=(player.camera.unproject_position(point+tangent*.01)-player.camera.unproject_position(point))/.01
 		var event := InputEventMouseMotion.new()
 		event.relative=screen*clampf(goal-value,-.15 if target.kind=="hinge" else -.04,.15 if target.kind=="hinge" else .04)
-		event.screen_relative = event.relative
 		if target.get("control")=="dial":
 			# A dial takes horizontal travel alone: right raises the opening.
 			var span: float=float(target.maximum)-float(target.minimum)
 			event.relative=Vector2(clampf((goal-value)*float(target.gesture_travel_px)/span,-24.,24.),0)
-			event.screen_relative = event.relative
 			player._unhandled_input(event)
 			await get_tree().physics_frame
 			var moved: float=float(target.read.call())-value

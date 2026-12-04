@@ -77,7 +77,6 @@ func _route() -> void:
 	# Move the picker while holding: the glove follows it.
 	var motion := InputEventMouseMotion.new()
 	motion.relative = Vector2(-60, 0)
-	motion.screen_relative = motion.relative
 	player._unhandled_input(motion)
 	for frame in 20:
 		await get_tree().process_frame

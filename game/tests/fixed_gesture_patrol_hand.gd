@@ -23,7 +23,6 @@ func move_to(goal: float) -> bool:
 		var motion:=InputEventMouseMotion.new()
 		var limit:=.12 if target.kind=="hinge" else .02
 		motion.relative=direction*float(target.gesture_travel_px)*clampf(goal-value,-limit,limit)/(float(target.maximum)-float(target.minimum))/float(target.get("motion_scale",1.))
-		motion.screen_relative = motion.relative
 		motion_events+=1;motion_pixels+=motion.relative.length()
 		player._unhandled_input(motion)
 		await get_tree().physics_frame

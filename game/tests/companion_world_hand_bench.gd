@@ -160,7 +160,7 @@ func click() -> void:
 
 func drag(amount: Vector2) -> void:
 	var event := InputEventMouseMotion.new()
-	event.relative = amount;event.screen_relative=event.relative; event.position = get_viewport().get_mouse_position() + amount
+	event.relative = amount; event.position = get_viewport().get_mouse_position() + amount
 	event.global_position = event.position
 	get_viewport().push_input(event, true)
 	await RenderingServer.frame_post_draw

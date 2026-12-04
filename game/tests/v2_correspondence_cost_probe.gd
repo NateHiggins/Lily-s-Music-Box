@@ -61,7 +61,6 @@ func _run() -> void:
 	for i in 48:
 		var motion := InputEventMouseMotion.new()
 		motion.relative = Vector2(3 if i < 24 else -3, 0)
-		motion.screen_relative = motion.relative
 		Input.parse_input_event(motion)
 		await get_tree().physics_frame
 	await key(KEY_E)

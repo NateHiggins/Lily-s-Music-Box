@@ -81,7 +81,7 @@ func _run() -> void:
 		check((book.global_transform*book.pickup_centre()).distance_to(wanted)<.003,"binding reaches FPS held pose")
 		check(book.shelf_slot==-1,"pickup vacates placement spot")
 		var yaw:=player.rotation.y
-		var motion:=InputEventMouseMotion.new();motion.relative=Vector2(12,0);motion.screen_relative=motion.relative;player._unhandled_input(motion)
+		var motion:=InputEventMouseMotion.new();motion.relative=Vector2(12,0);player._unhandled_input(motion)
 		for frame in 8: await get_tree().physics_frame
 		check(not is_equal_approx(yaw,player.rotation.y),"mouse looks while carrying pickup")
 		var hand_wall:=StaticBody3D.new();var hand_shape:=CollisionShape3D.new();var hand_box:=BoxShape3D.new()
@@ -266,7 +266,7 @@ func _input_slot_return(shelf: Node3D, book: Node3D) -> bool:
 		var turn:=error.get_axis()*angle
 		var axis:=turn.abs().max_axis_index()
 		_precision_axis(axis)
-		var motion:=InputEventMouseMotion.new();motion.relative=Vector2(clampf(turn[axis]/.008,-20.,20.),0.);motion.screen_relative=motion.relative
+		var motion:=InputEventMouseMotion.new();motion.relative=Vector2(clampf(turn[axis]/.008,-20.,20.),0.)
 		player._unhandled_input(motion)
 		await get_tree().physics_frame
 	right.pressed=false;player._unhandled_input(right)

@@ -247,7 +247,6 @@ func _drag_to(player: Node3D, goal: float) -> void:
 			var direction: Vector2=grip.get("gesture_screen_axis",Vector2.RIGHT)
 			var dial := InputEventMouseMotion.new()
 			dial.relative=direction.normalized()*clampf(remaining*dial_pixels/span,-12.,12.)/float(grip.get("motion_scale",1.0))
-			dial.screen_relative = dial.relative
 			player._unhandled_input(dial)
 			if is_equal_approx(float(grip.read.call()),before): return
 			continue
@@ -266,7 +265,6 @@ func _drag_to(player: Node3D, goal: float) -> void:
 			pixels=Vector2(0,tangent.dot(player.camera.global_basis.z)*180.0)
 		var event := InputEventMouseMotion.new()
 		event.relative=pixels*step/float(grip.get("motion_scale",1.0))
-		event.screen_relative = event.relative
 		player._unhandled_input(event)
 		if is_equal_approx(float(grip.read.call()),before): return
 

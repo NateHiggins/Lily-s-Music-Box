@@ -87,7 +87,7 @@ func _run() -> void:
 			if tick==24:key(KEY_W,false);key(KEY_S,true)
 			if tick==48:key(KEY_S,false)
 			if tick>=60 and tick<108:
-				var event:=InputEventMouseMotion.new();event.relative=Vector2(2. if tick<84 else -2.,0);event.screen_relative=event.relative;Input.parse_input_event(event)
+				var event:=InputEventMouseMotion.new();event.relative=Vector2(2. if tick<84 else -2.,0);Input.parse_input_event(event)
 			await get_tree().physics_frame
 		set_process(false)
 		key(KEY_W,false);key(KEY_S,false)

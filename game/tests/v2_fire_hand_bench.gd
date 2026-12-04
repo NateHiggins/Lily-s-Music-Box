@@ -173,7 +173,7 @@ func carry_path(actor: Node3D,part: Node3D,point: Vector3,goals: Array,tolerance
 				var wheel:=InputEventMouseButton.new();wheel.pressed=true;wheel.button_index=MOUSE_BUTTON_WHEEL_DOWN if depth>0. else MOUSE_BUTTON_WHEEL_UP;wheel.factor=minf(.025,absf(depth))/.025;player._unhandled_input(wheel)
 			point=part.to_global(player._grab.contact)
 			delta=actor.global_basis*(step_goal-player._grab.target.read.call())
-			var motion:=InputEventMouseMotion.new();motion.relative=(player.camera.unproject_position(point+delta)-player.camera.unproject_position(point)).limit_length(30.);motion.screen_relative=motion.relative
+			var motion:=InputEventMouseMotion.new();motion.relative=(player.camera.unproject_position(point+delta)-player.camera.unproject_position(point)).limit_length(30.)
 			player._unhandled_input(motion);await get_tree().physics_frame
 			stagnant=stagnant+1 if before.distance_to(player._grab.target.read.call())<.0000001 else 0
 			if stagnant>8:break

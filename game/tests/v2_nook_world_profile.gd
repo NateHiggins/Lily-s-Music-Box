@@ -20,7 +20,7 @@ func _play_route() -> void:
 	for frame in 120: await get_tree().process_frame
 	profile_phase="nook_turning"
 	for frame in 48:
-		var event:=InputEventMouseMotion.new();event.relative=Vector2(3. if frame<24 else -3.,0);event.screen_relative=event.relative
+		var event:=InputEventMouseMotion.new();event.relative=Vector2(3. if frame<24 else -3.,0)
 		player._unhandled_input(event);await get_tree().process_frame
 	profile_phase="nook_acquire_excluded"
 	var selected: Node3D
@@ -43,7 +43,7 @@ func _play_route() -> void:
 	if hit is Node: print("NOOK HELD CONTACT OWNER: ",hit.get_path())
 	profile_phase="nook_held_turn"
 	for frame in 32:
-		var event:=InputEventMouseMotion.new();event.relative=Vector2(2. if frame<16 else -2.,0);event.screen_relative=event.relative
+		var event:=InputEventMouseMotion.new();event.relative=Vector2(2. if frame<16 else -2.,0)
 		player._unhandled_input(event);await get_tree().process_frame
 	profile_phase="nook_enter_inspection"
 	var space:=InputEventKey.new();space.keycode=KEY_SPACE;space.physical_keycode=KEY_SPACE;space.pressed=true
