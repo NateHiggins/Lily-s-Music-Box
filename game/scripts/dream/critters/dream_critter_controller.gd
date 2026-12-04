@@ -1522,6 +1522,11 @@ func _write_slot(i: int, c: Dictionary, as_twin: bool) -> void:
 	if true:
 		var m: Dictionary = c.morph
 		_meal[i] = c.get("meal",Vector4.ZERO)
+		# Only the companion carries cartoon acting; its z/w ride the unused meal lanes.
+		if c.has("toon"):
+			var toon: Vector2 = c.toon
+			_meal[i].z = toon.x
+			_meal[i].w = toon.y
 		# Kind ids are stable authored plan ids. The first four retain their
 		# original 0..3 values; the microscopy atlas occupies 4..15.
 		var plan := float(int(m.kind))
