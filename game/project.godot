@@ -148,3 +148,10 @@ lights_and_shadows/positional_shadow/atlas_size=16384
 lights_and_shadows/directional_shadow/size=8192
 lights_and_shadows/directional_shadow/soft_shadow_filter_quality=3
 lights_and_shadows/positional_shadow/soft_shadow_filter_quality=3
+
+[threading]
+
+; Surface pipelines compile as low-priority worker tasks. The default 0.3 left
+; them 7 of 24 threads and stalled the cold first draw: the demo veil fell from
+; 186 s to 110 s at 0.6 (C:/ov/reports/demoload_20261204, 2026-12-04).
+worker_pool/low_priority_thread_ratio=0.6
