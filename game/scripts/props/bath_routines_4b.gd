@@ -54,7 +54,7 @@ var _gesture_done: Dictionary = {}
 var _materials: Dictionary = {}
 var _sheet: MeshInstance3D
 ## Counted for tests and captures; nothing reads them for play.
-var counts := {"brushed": 0, "pasted": 0, "washed": 0, "pills_taken": 0, "sheets": 0}
+var counts := {"brushed": 0, "pasted": 0, "washed": 0, "pills_taken": 0, "sheets": 0, "pill_dream_armed": false}
 
 signal manipulation_changed
 signal routine_done(kind: String)
@@ -386,10 +386,13 @@ func _cabinet_open() -> bool:
 
 # --- the pills and their effect -----------------------------------------------
 
+## A saved document is validated after its JSON round trip, where the count comes back a float.
 static func valid(value: Variant) -> bool:
-	return value is Dictionary and value.size() <= 2 and value.get("pills") is int \
-		and int(value.pills) >= 0 and int(value.pills) <= FULL_PILLS \
-		and value.get("drowsy", false) is bool
+	if value is not Dictionary or value.size() > 2 or value.get("drowsy", false) is not bool:
+		return false
+	var pills: Variant = value.get("pills")
+	return (pills is int or (pills is float and is_finite(pills) and pills == floorf(pills))) \
+		and pills >= 0 and pills <= FULL_PILLS
 
 
 static func state() -> Dictionary:
@@ -408,6 +411,13 @@ func _take_pill() -> void:
 	RealityState.data[SAVE_KEY] = next
 	RealityState.commit()
 	counts.pills_taken += 1
+	# Lily's ruling p4b_pill_in_prologue_20261204: the pill makes a dream possible from
+	# the prologue onward. The campaign shell's DreamDirector arms the next print's
+	# non-consuming preview; outside a campaign shell (or with a dream already armed)
+	# the pill only makes her drowsy.
+	var shell := get_tree().get_first_node_in_group("campaign_shell")
+	if shell != null and shell.get("dream_director") != null:
+		counts.pill_dream_armed = bool(shell.dream_director.arm_pill_dream())
 
 
 ## Read by sleep_pressure_director: a pill taken makes the next sleep warning

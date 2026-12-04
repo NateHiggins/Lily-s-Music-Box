@@ -59,6 +59,21 @@ func _click() -> void:
 	player._unhandled_input(click)
 
 
+## Where a player aims: the brush and tube stand in the tumbler, so their exposed tops,
+## not their hidden middles; every other piece at its centre.
+func _visible_point(piece: Node3D, kind: String) -> Vector3:
+	if kind not in ["toothbrush", "tooth_tube"]:
+		return piece.global_position
+	var box := AABB()
+	var first := true
+	for draw: Node in piece.find_children("*", "MeshInstance3D", true, false):
+		var world_box: AABB = (draw as MeshInstance3D).global_transform * (draw as MeshInstance3D).get_aabb()
+		box = world_box if first else box.merge(world_box)
+		first = false
+	var centre := box.get_center()
+	return Vector3(centre.x, box.end.y - 0.02, centre.z)
+
+
 ## Stands the player a step back from `target` along `away` (flat), eyes on it.
 func _stand(target: Vector3, away: Vector3, distance := 0.62) -> void:
 	var flat := Vector3(away.x, 0.0, away.z).normalized()
@@ -101,16 +116,17 @@ func _routine(kind: String, label: String, capture_mid := "") -> Dictionary:
 	var room := (routines.adapter.resolve("F04_4B_SINK_01") as Node3D).global_basis.z
 	if kind == "paper":
 		room = (routines.adapter.resolve("4B_wc") as Node3D).global_basis.x
-	await _stand(piece.global_position, -room if kind != "paper" else room)
+	var point := _visible_point(piece, kind)
+	await _stand(point, -room if kind != "paper" else room)
 	var aimed: Dictionary = player._grab.find_target()
 	if aimed.get("owner") != routines:
 		# Try the other side of the fixture before calling it a miss.
-		await _stand(piece.global_position, room if kind != "paper" else -room)
+		await _stand(point, room if kind != "paper" else -room)
 		aimed = player._grab.find_target()
 	check(aimed.get("owner") == routines and aimed.get("part") == piece, label + ": the reticle resolves the piece itself")
 	if aimed.get("owner") != routines:
 		var hit: Dictionary = player._grab.call("_ray_hit") if player._grab.has_method("_ray_hit") else {}
-		print("BATH ROUTINES 4B: aim at %s from %s found %s" % [piece.global_position, player.camera.global_position, aimed.get("owner")])
+		print("BATH ROUTINES 4B: aim at %s from %s found %s" % [point, player.camera.global_position, aimed.get("owner")])
 		return {}
 	_click()
 	check(player._grab.active() and routines.get("_hand") == kind, label + ": primary click takes it")
@@ -199,6 +215,8 @@ func run() -> void:
 	check(int(Routines.state().pills) == Routines.FULL_PILLS - 1, "the bottle holds one fewer: %s" % [Routines.state()])
 	check(Routines.drowsy(), "Lily is drowsy after the pill")
 	check(Routines.valid(RealityState.data.get("bath_routines")), "the kept pills pass the save document's shape")
+	check(Routines.valid(JSON.parse_string(JSON.stringify(RealityState.data.get("bath_routines")))),
+		"the kept pills still pass after the save file's JSON round trip")
 	RealityState.data.bath_routines = {"pills": 0, "drowsy": false}
 	routines._gesture_done.erase("pills")
 	counts = await _routine("pills", "empty bottle")

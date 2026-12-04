@@ -73,6 +73,21 @@ func debug_arm_dream(case_id: String, profile_id: String,
 	return _arm_dream(case_id, profile_id, window, true)
 
 
+## A sleeping pill (CoreLoopDirector.pill_dream_request; Lily's rulings
+## p4b_pill_in_prologue_20261204 and p4b_pill_dream_content_20261204) arms the next
+## print as the same non-consuming preview, in any launch mode: it counts no
+## night, records no print as dreamed, moves no case or job boundary, and wakes
+## at the 4B bedside. Refused while any dream is armed, entered or active.
+func arm_pill_dream() -> bool:
+	if core_loop == null:
+		return false
+	var request := core_loop.pill_dream_request()
+	if request.is_empty():
+		return false
+	return _arm_dream(str(request.case_id), str(request.profile_id),
+			request.window as Dictionary, true)
+
+
 func _arm_dream(case_id: String, profile_id: String, window: Dictionary,
 		debug_preview: bool) -> bool:
 	var state := _state()

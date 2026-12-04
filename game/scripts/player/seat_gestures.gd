@@ -212,6 +212,7 @@ func _grip(identity: String) -> Dictionary:
 			return {}
 	return {"owner": self, "part": area, "frame": self, "kind": "slide", "axis": Vector3.DOWN,
 		"minimum": 0.0, "maximum": 1.0, "gesture_travel_px": GESTURE_PIXELS,
+		"sit_over_parts": identity == TOILET_SEAT,
 		"gesture_screen_axis": Vector2.DOWN, "unobstructed_hold": true,
 		"read": func(): return travel,
 		"write": func(value: float):
@@ -249,7 +250,8 @@ func _toilet_ready(toilet: Node) -> bool:
 	if toilet == null or not toilet.has_method("mechanism_snapshot"):
 		return false
 	var state: Variant = toilet.call("mechanism_snapshot")
-	return state is Dictionary and float(state.get("RaisedLid", 0.0)) >= TOILET_LID_UP 		and float(state.get("SeatHinge", 1.0)) <= TOILET_SEAT_DOWN
+	return state is Dictionary and float(state.get("RaisedLid", 0.0)) >= TOILET_LID_UP \
+			and float(state.get("SeatHinge", 1.0)) <= TOILET_SEAT_DOWN
 
 
 func _supported(area: Node3D) -> bool:
