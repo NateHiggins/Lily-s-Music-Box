@@ -504,6 +504,288 @@
       "body": "A FITTED LID KEEPS RAIN OUT AND LOOSE PAPER IN WITHOUT TURNING COLLECTION WASTE INTO PUBLIC STOCK STOP",
       "conditions": {"default": "LID {lid_state} / COLLECTION {collection_state}"},
       "source_ids": ["R029"]
+    },
+    "aspirin_tin": {
+      "title": "ASPIRIN TABLETS",
+      "body": "BAYER INTRODUCED ASPIRIN AS TABLETS IN 1900 AFTER FIRST SUPPLYING IT AS A POWDER STOP",
+      "conditions": {"default": "TIN {tin_state}"},
+      "source_ids": ["R063"]
+    },
+    "bath_shelf": {
+      "title": "BATH SHELF",
+      "body": "A PLATE GLASS SHELF BENEATH THE BATHROOM MIRROR RESTS IN SPRING BRACKETS AND LIFTS OUT FOR CLEANING STOP",
+      "conditions": {"default": "SHELF {shelf_state} / ARTICLES {article_state}"},
+      "source_ids": ["R058", "R064"]
+    },
+    "soap_dish": {
+      "title": "SOAP DISH",
+      "body": "A DRAINING DISH LETS A CAKE OF SOAP DRY BETWEEN USES INSTEAD OF SOFTENING IN ITS OWN WATER STOP",
+      "conditions": {"default": "SOAP {soap_state}"},
+      "source_ids": ["R065"]
+    },
+    "hand_towel": {
+      "title": "HAND TOWEL",
+      "body": "A LINEN HUCKABACK TOWEL HAS A ROUGH UNEVEN WEAVE THAT TAKES UP WATER QUICKLY AND WARMS THE SKIN STOP",
+      "conditions": {"default": "TOWEL {towel_state}"},
+      "source_ids": ["R059"]
+    },
+    "paper_holder": {
+      "title": "TOILET PAPER FIXTURE",
+      "body": "TISSUE ON A ROLL IS ONLY PARTLY CUT BETWEEN SHEETS SO EACH ONE PARTS CLEANLY AS IT IS DRAWN OFF STOP",
+      "conditions": {"default": "ROLL {roll_state}"},
+      "source_ids": ["R066"]
+    },
+    "vent_register": {
+      "title": "VENT REGISTER",
+      "body": "A LOUVRED REGISTER LETS AIR PASS THROUGH THE WALL AND ONE HANDLE SWINGS ALL ITS LOUVERS TO SET HOW MUCH STOP",
+      "conditions": {"default": "DAMPER {damper_state}"},
+      "source_ids": ["R067"]
+    },
+    "ceiling_dome": {
+      "title": "FLUSH CEILING FIXTURE",
+      "body": "A GLASS DOME SPREADS ONE BULB ACROSS THE ROOM AND KEEPS DUST OFF THE SOCKET STOP",
+      "conditions": {"default": "LAMP {lamp_state} / CIRCUIT {circuit_state}"},
+      "source_ids": ["R068"]
+    },
+    "pendant": {
+      "title": "CEILING PENDANT",
+      "body": "A HANGING SHADE BRINGS THE LIGHT DOWN TOWARD THE WORK INSTEAD OF THE PLASTER STOP",
+      "conditions": {"default": "LAMP {lamp_state} / CIRCUIT {circuit_state}"},
+      "source_ids": ["R069"]
+    },
+    "window_treatment": {
+      "title": "WINDOW BLIND AND CURTAINS",
+      "body": "SLATTED BLINDS TILT TO SHUT OUT LIGHT WHILE CURTAINS DRAW CLOSED FOR PRIVACY STOP",
+      "conditions": {"default": "BLIND {blind_state} / CURTAINS {curtain_state}"},
+      "source_ids": ["R059", "R070"]
+    },
+    "cafe_curtain": {
+      "title": "CAFE CURTAIN",
+      "body": "A CURTAIN ACROSS THE LOWER SASH KEEPS THE STREET'S EYES OUT AND LETS THE SKY IN STOP",
+      "conditions": {"default": "CURTAIN {curtain_state}"},
+      "source_ids": ["R059"]
+    },
+    "alarm_clock": {
+      "title": "WIND-UP ALARM CLOCK",
+      "body": "A SEPARATE COIL SPRING DRIVES THE ALARM BELL APART FROM THE SPRING THAT KEEPS THE TIME STOP",
+      "conditions": {"default": "TIME {time_state} / ALARM {alarm_state} / SPRING {spring_state}"},
+      "source_ids": ["R071"]
+    },
+    "bedding": {
+      "title": "BED COVERS",
+      "body": "A WOOL BLANKET IS WASHED ONE PAIR AT A TIME IN FRESH WATER THEN STRETCHED OR HUNG UNTIL QUITE DRY STOP",
+      "conditions": {"default": "COVERS {bedding_state}"},
+      "source_ids": ["R059"]
+    },
+    "boots": {
+      "title": "LACED BOOTS",
+      "body": "A LACED BOOT KEEPS ITS SHAPE BETWEEN WEARINGS WITH A SHOE TREE OR A STUFFING OF PAPER STOP",
+      "conditions": {"default": "BOOTS {boot_state}"},
+      "source_ids": ["R058", "R072"]
+    },
+    "runner": {
+      "title": "HALL RUNNER",
+      "body": "A RUNNER IS BEATEN HUNG FACE DOWN OVER A LINE BECAUSE SHAKING IT TEARS AND FRAYS THE ENDS STOP",
+      "conditions": {"default": "RUNNER {runner_state}"},
+      "source_ids": ["R058"]
+    },
+    "kitchen_sink": {
+      "title": "KITCHEN SINK",
+      "body": "A DEEP SINK WITH A DRAINBOARD LETS WASHING WATER RUN BACK TO THE BOWL INSTEAD OF THE FLOOR STOP",
+      "conditions": {"default": "TAPS {valve_state} / FLOW {water_state} / STOPPER {stopper_state}"},
+      "source_ids": ["R073"]
+    },
+    "counter": {
+      "title": "KITCHEN COUNTER",
+      "body": "A WORK TOP SET TO THE COOK'S OWN HEIGHT LETS THE ARMS WORK WITH THE LEAST STRAIN STOP",
+      "conditions": {"default": "TOP {surface_state}"},
+      "source_ids": ["R061"]
+    },
+    "wall_cupboard": {
+      "title": "WALL CUPBOARD",
+      "body": "CUPBOARDS HUNG ON THE WALL ABOVE THE WORK KEEP DAILY STORES WITHIN REACH OF THE COOK'S HAND STOP",
+      "conditions": {"default": "LEAF {leaf_state} / SHELVES {shelf_state}"},
+      "source_ids": ["R062"]
+    },
+    "prep_cabinet": {
+      "title": "KITCHEN CABINET",
+      "body": "A KITCHEN CABINET GATHERS FLOUR BIN DRAWERS AND WORK TOP INTO ONE PIECE STOP",
+      "conditions": {"default": "DRAWER {drawer_state} / TOP {surface_state}"},
+      "source_ids": ["R062"]
+    },
+    "work_table": {
+      "title": "KITCHEN WORK TABLE",
+      "body": "A BARE WOODEN TOP SOAKS UP WATER STAINS AND GREASE SO IT WANTS SCRUBBING AND SCOURING STOP",
+      "conditions": {"default": "TABLE {surface_state} / BOWL {vessel_state}"},
+      "source_ids": ["R060"]
+    },
+    "larder": {
+      "title": "LARDER SHELVES",
+      "body": "A COOL SHELF AWAY FROM THE RANGE KEEPS FLOUR AND DRY GOODS FROM WEEVILS LONGER THAN A WARM ONE STOP",
+      "conditions": {"default": "STOCK {stock_state}"},
+      "source_ids": ["R061"]
+    },
+    "stove_kettle": {
+      "title": "STOVE KETTLE",
+      "body": "A BOILER INSET IN THE KETTLE COOKS RICE OR CUSTARD WHILE THE WATER BELOW HEATS FOR OTHER USES STOP",
+      "conditions": {"default": "WATER {water_state} / RING {ring_state}"},
+      "source_ids": ["R060"]
+    },
+    "tin": {
+      "title": "TIN CANISTER",
+      "body": "A FITTED LID ON A METAL CANISTER KEEPS DAMP AND INSECTS OUT OF FLOUR AND DRY GOODS STOP",
+      "conditions": {"default": "LID {lid_state} / CONTENTS {contents_state}"},
+      "source_ids": ["R060"]
+    },
+    "refuse_pail": {
+      "title": "KITCHEN REFUSE PAIL",
+      "body": "A LIDDED PAIL HOLDS THE DAY'S WASTE UNTIL IT GOES DOWN TO THE BUILDING'S CANS STOP",
+      "conditions": {"default": "LID {lid_state} / PAIL {fill_state}"},
+      "source_ids": ["R060"]
+    },
+    "drip_tray": {
+      "title": "DRIP TRAY",
+      "body": "A SHALLOW TRAY CATCHES WATER BEFORE IT REACHES THE BOARDS AND MUST BE EMPTIED BEFORE IT BRIMS STOP",
+      "conditions": {"default": "TRAY {tray_state}"},
+      "source_ids": ["R062"]
+    },
+    "bare_window": {
+      "title": "KITCHEN WINDOW",
+      "body": "A RAISED KITCHEN SASH LETS COOKING STEAM AND ODOURS OUT AND FRESH AIR IN STOP",
+      "conditions": {"default": "SASH {sash_state}"},
+      "source_ids": ["R060"]
+    },
+    "threshold": {
+      "title": "DOOR THRESHOLD",
+      "body": "A RAISED SADDLE UNDER THE DOOR BEDS CLOSE TO THE FLOOR AND KEEPS OUT WIND DUST AND RAIN STOP",
+      "conditions": {"default": "SADDLE {threshold_state}"},
+      "source_ids": ["R074"]
+    },
+    "hallstand": {
+      "title": "HALLSTAND",
+      "body": "HOOKS ABOVE AND AN UMBRELLA STAND WITH TRAYS BELOW KEEP COATS AND UMBRELLAS AT THE DOOR STOP",
+      "conditions": {"default": "HOOKS {hook_state} / STAND {stand_state}"},
+      "source_ids": ["R075"]
+    },
+    "sofa": {
+      "title": "UPHOLSTERED SOFA",
+      "body": "COILED SPRINGS UNDER HORSEHAIR AND CLOTH LET A SEAT GIVE WITHOUT SAGGING TO THE FRAME STOP",
+      "conditions": {"default": "SEAT {seat_state} / OCCUPANCY {occupancy_state}"},
+      "source_ids": ["R076"]
+    },
+    "news_stack": {
+      "title": "KEPT NEWSPAPERS",
+      "body": "NEWSPRINT IS GROUND FROM WHOLE WOOD AND THE LIGNIN LEFT IN IT TURNS YELLOW IN LIGHT AND AIR STOP",
+      "conditions": {"default": "STACK {stack_state}"},
+      "source_ids": ["R077"]
+    },
+    "projector_stand": {
+      "title": "PROJECTOR STAND",
+      "body": "A STEADY STAND HOLDS A HOME PROJECTOR LEVEL SO THE PICTURE DOES NOT TREMBLE ON THE WALL STOP",
+      "conditions": {"default": "STAND {stand_state}"},
+      "source_ids": ["R078"]
+    },
+    "wireless_table": {
+      "title": "WIRELESS TABLE",
+      "body": "A SMALL TABLE KEEPS A RECEIVER BESIDE ITS BATTERIES AND AN ACID CELL THAT LEAKS CAN MAR THE WOOD BENEATH IT STOP",
+      "conditions": {"default": "SURFACE {surface_state}"},
+      "source_ids": ["R079"]
+    },
+    "meal_table": {
+      "title": "DINING TABLE",
+      "body": "A DROP-LEAF OR FIXED TABLE SEATS A HOUSEHOLD FOR MEALS AND CLEARS FOR WORK BETWEEN THEM STOP",
+      "conditions": {"default": "SURFACE {surface_state} / SETTING {setting_state}"},
+      "source_ids": ["R080"]
+    },
+    "day_book": {
+      "title": "DAY-BOOK",
+      "body": "A DAY-BOOK TAKES EACH ENTRY ON THE DAY IT HAPPENS SO ITS PAGES KEEP EVENTS IN THEIR ORDER STOP",
+      "conditions": {"default": "PAGE {page_state} / STAMP {stamp_state}"},
+      "source_ids": ["R081"]
+    },
+    "dater": {
+      "title": "DATE STAMP",
+      "body": "A BAND DATER TURNS ITS WHEELS TO THE DAY SO ONE PRESS INKS THE DATE THE SAME WAY EVERY TIME STOP",
+      "conditions": {"default": "BANDS {band_state} / PLUNGER {plunger_state}"},
+      "source_ids": ["R082"]
+    },
+    "boot_tray": {
+      "title": "BOOT TRAY",
+      "body": "A RIMMED TRAY BY THE DOOR HOLDS STREET WATER AND GRIT UNTIL THEY CAN BE SWEPT AWAY STOP",
+      "conditions": {"default": "TRAY {tray_state}"},
+      "source_ids": ["R083"]
+    },
+    "capsule_tin": {
+      "title": "CAPSULE TIN",
+      "body": "GELATINE CAPSULES CARRY A BITTER DOSE PAST THE TONGUE AND DISSOLVE ONCE THEY ARE SWALLOWED STOP",
+      "conditions": {"default": "TIN {tin_state}"},
+      "source_ids": ["R084"]
+    },
+    "bulb_box": {
+      "title": "SPARE LAMP BULBS",
+      "body": "A TUNGSTEN FILAMENT GIVES MORE LIGHT FOR THE SAME CURRENT THAN THE OLD CARBON ONE BUT STILL FAILS IN TIME STOP",
+      "conditions": {"default": "BOX {stock_state}"},
+      "source_ids": ["R085"]
+    },
+    "cap": {
+      "title": "CLOTH CAP",
+      "body": "A CLOTH CAP KEEPS ITS PEAK STIFF WITH A CLOTH-COVERED STIFFENER AND SNAPS ITS CROWN DOWN TO IT STOP",
+      "conditions": {"default": "CAP {cap_state}"},
+      "source_ids": ["R086"]
+    },
+    "closet_rail": {
+      "title": "HANGING RAIL",
+      "body": "A RAIL CARRIES MORE COATS THAN HOOKS AND A SHAPED HANGER KEEPS EACH SHOULDER IN ITS LINE STOP",
+      "conditions": {"default": "RAIL {rail_state}"},
+      "source_ids": ["R087"]
+    },
+    "plaster_wall": {
+      "title": "LIME PLASTER WALL",
+      "body": "THREE COATS OF PLASTER ON LATH SET HARD AS THE LIME TAKES UP CARBON DIOXIDE FROM THE AIR STOP",
+      "conditions": {"default": "FINISH {finish_state}"},
+      "source_ids": ["R088"]
+    },
+    "plank_floor": {
+      "title": "OAK STRIP FLOOR",
+      "body": "TONGUE AND GROOVE STRIPS LOCK EDGE TO EDGE SO A FLOOR STAYS FLAT AS EACH BOARD MOVES STOP",
+      "conditions": {"default": "BOARDS {board_state}"},
+      "source_ids": ["R089"]
+    },
+    "plaster_ceiling": {
+      "title": "PLASTER CEILING",
+      "body": "A CEILING IS PLASTERED BEFORE THE WALLS SO ANY DRIPS FALL ON WORK NOT YET FINISHED STOP",
+      "conditions": {"default": "FINISH {finish_state}"},
+      "source_ids": ["R090"]
+    },
+    "millwork": {
+      "title": "SKIRTING AND CORNICE",
+      "body": "A SKIRTING BOARD TAKES THE KNOCKS OF FEET AND CHAIRS SO THE PLASTER ABOVE IT DOES NOT STOP",
+      "conditions": {"default": "MILLWORK {millwork_state}"},
+      "source_ids": ["R091"]
+    },
+    "tile_wainscot": {
+      "title": "TILED WAINSCOT",
+      "body": "GLAZED TILE ON THE LOWER WALL SHEDS SPLASHES THAT BARE PLASTER WOULD SOAK UP STOP",
+      "conditions": {"default": "TILE {tile_state} / GROUT {grout_state}"},
+      "source_ids": ["R092"]
+    },
+    "hex_tile_floor": {
+      "title": "HEXAGON TILE FLOOR",
+      "body": "SMALL UNGLAZED HEXAGONS KEEP A WET BATHROOM FLOOR FROM TURNING SLICK UNDERFOOT STOP",
+      "conditions": {"default": "TILE {tile_state}"},
+      "source_ids": ["R093"]
+    },
+    "window_sill": {
+      "title": "WINDOW SILL",
+      "body": "THE SILL SLOPES OUTWARD BELOW THE SASH SO RAIN RUNS OFF RATHER THAN INTO THE WALL STOP",
+      "conditions": {"default": "SILL {sill_state}"},
+      "source_ids": ["R094"]
+    },
+    "wear": {
+      "title": "WORN FINISH",
+      "body": "WEAR GATHERS WHERE FEET AND HANDS REPEAT A ROUTE AND SHOWS A ROOM'S HABITS PLAINLY STOP",
+      "conditions": {"default": "WEAR {wear_state}"},
+      "source_ids": ["R095"]
     }
   },
   "matrix_rows": [
