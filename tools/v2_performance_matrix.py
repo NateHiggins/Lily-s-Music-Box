@@ -19,6 +19,10 @@ It is not bound to source hashes: performance evidence that expired with
 every edit would be renewed blindly. The receipt names its commit, and the
 check reports it, so a reader can see how old the measurement is.
 
+The receipt also names the engine that measured. On a machine whose tools
+folder pins an engine (.godot-engine.json), a measurement taken on stock
+Godot is a defect: the two builds differ by milliseconds a station.
+
 Run the measurement through the lane, windowed (hidden desktop), for example:
 
     pwsh -File tools/lane.ps1 run -Scene res://tests/V2PerformanceMatrix.tscn `
@@ -42,6 +46,7 @@ RECEIPT = ROOT / "art/renders/orison_v2/performance_matrix/performance_matrix.js
 SAMPLES_SCHEMA = "orison.v2-performance-samples.v1"
 GENERATED_SIDECARS = (".uid", ".import")
 RECEIPT_SCHEMA = "orison.v2-performance-matrix.v1"
+ENGINE_PIN = ".godot-engine.json"
 
 # The stations a receipt must cover. The test's own table may grow; a receipt
 # that drops one of these is not the matrix.
@@ -182,6 +187,31 @@ def _run_defects(facts: dict) -> list[str]:
     return defects
 
 
+def engine_facts(samples: dict, *pins: Path) -> dict:
+    """Which engine measured, and which one this machine pins. The lane runs
+    the hash-pinned build named in .godot-engine.json when the invoking tools
+    folder has one, and stock Godot otherwise; ORISON_GODOT_EXE overrides
+    both. Stock and pinned builds differ by 1-4 ms a station here
+    (2026-12-04), so a measurement on the wrong one reads as a regression."""
+    pin = None
+    for path in pins:
+        if path and path.is_file():
+            manifest = json.loads(path.read_text(encoding="utf-8-sig"))
+            pin = {"base": manifest.get("base"), "sha256": manifest.get("sha256")}
+            break
+    return {"measured": str(samples.get("engine", "")), "pin": pin}
+
+
+def _engine_defects(engine: dict | None) -> list[str]:
+    # Receipts admitted before this rule carry no engine block.
+    if not engine or not engine.get("pin"):
+        return []
+    if "custom_build" not in engine.get("measured", ""):
+        return ["measured on %r, not the pinned engine %s (%s); frame times do not compare"
+                % (engine.get("measured"), engine["pin"].get("base"), ENGINE_PIN)]
+    return []
+
+
 def _git_in(checkout: Path, *args: str) -> list[str]:
     out = subprocess.run(["git", "-C", str(checkout), *args], capture_output=True,
                          text=True, check=True).stdout
@@ -226,8 +256,9 @@ def admit(samples_path: Path, run_receipt_path: Path, out: Path, checkout: Path 
     facts = _run_facts(run)
     verdict = judge(samples)
     examined = checkout_facts(checkout) if checkout else None
+    engine = engine_facts(samples, ROOT / ENGINE_PIN, *([checkout / ENGINE_PIN] if checkout else []))
     problems = (list(verdict["defects"]) + _run_defects(facts)
-                + _checkout_defects(examined, facts.get("commit")))
+                + _checkout_defects(examined, facts.get("commit")) + _engine_defects(engine))
     receipt = {
         "schema": RECEIPT_SCHEMA,
         "evidence_class": "MEASUREMENT",
@@ -239,6 +270,7 @@ def admit(samples_path: Path, run_receipt_path: Path, out: Path, checkout: Path 
         "machine": _machine(),
         "run": facts,
         "checkout": examined,
+        "engine": engine,
         "samples_sha256": _sha256(samples_path),
         "budgets": BUDGETS,
         "result": "PASS" if not problems else "FAIL",
@@ -271,6 +303,7 @@ def check(path: Path, as_json: bool) -> int:
         verdict = judge(receipt.get("samples", {}))
         defects += verdict["defects"] + _run_defects(receipt.get("run", {}))
         defects += _checkout_defects(receipt.get("checkout"), receipt.get("commit"))
+        defects += _engine_defects(receipt.get("engine"))
         startup = receipt.get("samples", {}).get("startup", {})
         report = {
             "counts": {"stations": len(verdict["rows"]),
@@ -278,6 +311,7 @@ def check(path: Path, as_json: bool) -> int:
                        "defects": len(defects)},
             "defects": defects,
             "info": {"commit": receipt.get("commit"), "captured_utc": receipt.get("captured_utc"),
+                     "engine": receipt.get("samples", {}).get("engine"),
                      "resolution": receipt.get("samples", {}).get("resolution"),
                      "startup_ms": startup.get("startup_ms"),
                      "worst": verdict["worst"], "notes": verdict["notes"]},
