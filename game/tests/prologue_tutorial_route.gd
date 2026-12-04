@@ -201,7 +201,9 @@ func _tutorial_route() -> void:
 	var left := window.get_node_or_null("CurtainLeftControl") as Node3D
 	if not _require(left!=null,"bathroom window has its left drape-panel grip (CurtainLeftControl)"): return
 	var panel_before: float=window.curtain_left
-	if not await _drag_part(window,left.global_position,extent,"prologue_wrong_curtain"): return
+	# Drawn shut, the two panels' grips overlap at the middle; take the left
+	# one by its outer side, where only the left panel answers.
+	if not await _drag_part(window,window.to_global(left.position+Vector3(-.05,0,0)),extent,"prologue_wrong_curtain"): return
 	if not _require(director.message_id=="wrong_curtain" and director.state.phase=="curtain_interaction"
 			and "curtain_pulled" not in director.state.events,"actual window-curtain opening prompts correction without completing shower step"): return
 	if not _require(window.curtain_left>panel_before+.5 and window._held_control=="","the left drape panel really opened under the hand and was let go: "+str(panel_before)+" -> "+str(window.curtain_left)): return
