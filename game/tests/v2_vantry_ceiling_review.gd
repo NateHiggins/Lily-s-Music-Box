@@ -65,7 +65,7 @@ func run(world: Node3D,directory: String) -> Dictionary:
 		check(player.inspecting() and player.inspect_owner==point,"Space enters supported ceiling inspection")
 	if player.inspecting():
 		var cursor: Vector2=player.camera.unproject_position(point._grille.to_global(Vector3(0,-.066,0)))
-		get_viewport().warp_mouse(cursor)
+		Input.warp_mouse(cursor)
 		for frame in 12:
 			await get_tree().process_frame
 			if get_viewport().get_mouse_position().distance_to(cursor)<2.:break
