@@ -55,7 +55,11 @@ var _gesture_done: Dictionary = {}
 var _materials: Dictionary = {}
 var _sheet: MeshInstance3D
 ## Counted for tests and captures; nothing reads them for play.
-var counts := {"brushed": 0, "pasted": 0, "washed": 0, "pills_taken": 0, "sheets": 0, "pill_dream_armed": false}
+var counts := {"brushed": 0, "pasted": 0, "washed": 0, "pills_taken": 0, "sheets": 0, "pill_dream_armed": false, "drowsy_slips": 0}
+## Lily's ruling p4b_pill_drowsy_line_20261204, exactly as she wrote it: printed
+## once on the field slip each time a pill takes hold.
+const DROWSY_SLIP := {"title": "", "body": "Heavy now. Better be near the bed."}
+var _drowsy_slip_pending := false
 
 signal manipulation_changed
 signal routine_done(kind: String)
@@ -337,6 +341,8 @@ func _start(kind: String) -> void:
 
 
 func _process(delta: float) -> void:
+	if _drowsy_slip_pending:
+		_print_drowsy_slip()
 	if not ready_ok:
 		_bind_frames += 1
 		if adapter != null and _try_bind():
@@ -414,6 +420,8 @@ func _take_pill() -> void:
 	RealityState.data[SAVE_KEY] = next
 	RealityState.commit()
 	counts.pills_taken += 1
+	_drowsy_slip_pending = true
+	_print_drowsy_slip()
 	# Lily's ruling p4b_pill_in_prologue_20261204: the pill makes a dream possible from
 	# the prologue onward. The campaign shell's DreamDirector arms the next print's
 	# non-consuming preview; outside a campaign shell (or with a dream already armed)
@@ -421,6 +429,26 @@ func _take_pill() -> void:
 	var shell := get_tree().get_first_node_in_group("campaign_shell")
 	if shell != null and shell.get("dream_director") != null:
 		counts.pill_dream_armed = bool(shell.dream_director.arm_pill_dream())
+
+
+## The slip waits for a free printer (a call, a page still printing) and is
+## dropped if she is no longer drowsy by then; it never prints twice for a pill.
+func _print_drowsy_slip() -> void:
+	if not drowsy():
+		_drowsy_slip_pending = false
+		return
+	var player := get_tree().get_first_node_in_group("player_controller") as PlayerController
+	if player == null or player.call_locked or not is_instance_valid(player.carried_device) \
+			or not player.carried_device.has_method("print_telegram_card"):
+		return
+	var device: Variant = player.carried_device.get("device")
+	var teletype: Variant = device.get("teletype") if device is Node else null
+	if teletype is Node and teletype.has_method("accepts_low_priority_copy") \
+			and not bool(teletype.call("accepts_low_priority_copy")):
+		return
+	if bool(player.carried_device.call("print_telegram_card", DROWSY_SLIP.duplicate())):
+		_drowsy_slip_pending = false
+		counts.drowsy_slips += 1
 
 
 ## Read by sleep_pressure_director: a pill taken makes the next sleep warning

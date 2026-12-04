@@ -85,6 +85,22 @@ func _stand(target: Vector3, away: Vector3, distance := 0.62) -> void:
 	await get_tree().physics_frame
 
 
+## Field-slip copies carrying Lily's drowsy line (p4b_pill_drowsy_line_20261204).
+func _drowsy_slips() -> int:
+	var device: Variant = player.carried_device.get("device") if is_instance_valid(player.carried_device) else null
+	var teletype: Variant = device.get("teletype") if device is Node else null
+	if teletype is not Node:
+		return -1
+	var found := 0
+	for record: Dictionary in teletype.reports:
+		var text := " ".join(record.get("pages", [])).replace("\n", " ")
+		while text.contains("  "):
+			text = text.replace("  ", " ")
+		if text.to_lower().contains("heavy now. better be near the bed."):
+			found += 1
+	return found
+
+
 func _drag(done: Callable, steps: int, px: float) -> int:
 	var used := 0
 	for i in steps:
@@ -94,9 +110,16 @@ func _drag(done: Callable, steps: int, px: float) -> int:
 		var direction: Vector2 = guide.get("direction", Vector2.UP)
 		var motion := InputEventMouseMotion.new()
 		motion.relative = direction * px
+		var was_held: bool = player._grab.active()
 		player._unhandled_input(motion)
 		await get_tree().process_frame
 		used += 1
+		if was_held and not player._grab.active():
+			print("BATH ROUTINES 4B: hand dropped at step %d (hand '%s', travel %s, guide %s, last hit %s)" % [
+				used, routines.get("_hand"), routines.get("_travel"), guide, player._grab.get("last_hit")])
+	if not bool(done.call()):
+		print("BATH ROUTINES 4B: drag ended short (held %s, hand '%s', travel %s, gesture '%s')" % [
+			player._grab.active(), routines.get("_hand"), routines.get("_travel"), routines.get("_gesture")])
 	return used
 
 
@@ -210,8 +233,16 @@ func run() -> void:
 	cabinet.call("set_door_open", true, 0.0)
 	for i in 30: await get_tree().process_frame
 	check(Routines.state().pills == Routines.FULL_PILLS and not Routines.drowsy(), "a full bottle and no drowsiness before")
+	check(_drowsy_slips() == 0 and int(routines.counts.drowsy_slips) == 0,
+		"no drowsy slip prints before a pill (brushing, washing and the rest print none)")
 	counts = await _routine("pills", "sleeping pills", "pill")
 	check(int(counts.get("pills_taken", 0)) == 1, "one pill is taken")
+	for i in 300:
+		if _drowsy_slips() > 0: break
+		await get_tree().process_frame
+	for i in 120: await get_tree().process_frame
+	check(_drowsy_slips() == 1 and int(routines.counts.drowsy_slips) == 1,
+		"the pill prints Lily's line once on the field slip: %d" % _drowsy_slips())
 	check(int(Routines.state().pills) == Routines.FULL_PILLS - 1, "the bottle holds one fewer: %s" % [Routines.state()])
 	check(Routines.drowsy(), "Lily is drowsy after the pill")
 	check(Routines.valid(RealityState.data.get("bath_routines")), "the kept pills pass the save document's shape")
@@ -221,6 +252,8 @@ func run() -> void:
 	routines._gesture_done.erase("pills")
 	counts = await _routine("pills", "empty bottle")
 	check(int(counts.get("pills_taken", 0)) == 1 and not Routines.drowsy(), "an empty bottle gives no pill")
+	for i in 120: await get_tree().process_frame
+	check(_drowsy_slips() == 1, "an empty bottle prints no second slip")
 	cabinet.call("set_door_open", false, 0.0)
 
 	# The paper.
