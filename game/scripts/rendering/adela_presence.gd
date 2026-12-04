@@ -99,7 +99,13 @@ func aura() -> Dictionary:
 	var view := camera.get_viewport().get_visible_rect().size
 	if view.x <= 0.0 or view.y <= 0.0:
 		return none
-	var frame_height := 2.0 * depth * tan(deg_to_rad(camera.fov) * 0.5)
+	# The aura is sized by her distance from the eye, not her depth along the
+	# view: turned so she stands just beside the frame, her depth falls towards
+	# zero and a depth-sized aura swelled until the whole frame went half real
+	# with her off screen (aura audit 2026-12-02; ruling adela_aura_size keeps
+	# the sides comic). By distance it keeps the ruled size however you turn.
+	var reach := camera.global_position.distance_to(point)
+	var frame_height := 2.0 * maxf(depth, reach) * tan(deg_to_rad(camera.fov) * 0.5)
 	if camera.keep_aspect == Camera3D.KEEP_WIDTH:
 		frame_height *= view.y / view.x
 	var grown := lerpf(BLEED_GROWTH, 1.0, smoothstep(0.0, 1.0, presence))
