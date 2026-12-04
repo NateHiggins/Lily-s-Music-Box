@@ -32,6 +32,11 @@
 #    "runner": "serial"|"long", "timeout": 120, "extra_args": ["--import"],
 #    "windowed": false, "shot_dir": ""}
 # "scene" may be empty for an import run.
+# An optional "class" ("test", "capture", "render" or "lora") states the run's
+# priority level: test high, capture and render medium, lora low. Without it the
+# scene name decides, as before, so a res:// film states "capture" to stay medium.
+# Admission stays first come, first served; the level decides only whom a batch
+# yields to between its runs, and what a viewer (Omni) shows.
 # An optional "environment" object scopes string values (or null to unset)
 # to that run, then restores the broker environment, including on failure.
 #
@@ -66,7 +71,9 @@ param(
     [double]$WaitMinutes = 30,
     [switch]$ContinueOnFailure,
     [switch]$Json,
-    [string]$TargetHost = ""
+    [string]$TargetHost = "",
+    [ValidateSet("", "test", "capture", "render", "lora")]
+    [string]$Class = ""
 )
 
 . (Join-Path $PSScriptRoot "lane_common.ps1")
@@ -194,6 +201,7 @@ function Write-LaneStatus {
     if ($Status.holder) {
         $h = $Status.holder
         "  holder: pid $($h.pid) ($($h.runner)) scene '$($h.scene)' since $($h.started_utc) from $($h.worktree)" +
+            $(if ($h.level) { " level=$($h.level)" } else { "" }) +
             $(if (-not $h.alive) { " [STALE: process gone]" } else { "" })
     }
     if ($Status.holder_note) { "  note: $($Status.holder_note)" }
@@ -203,7 +211,8 @@ function Write-LaneStatus {
         if ($g.command_line) { "         $($g.command_line)" }
     }
     foreach ($w in $Status.waiters) {
-        "  waiting: pid $($w.pid) for '$($w.scene)' since $($w.since_utc)" + $(if (-not $w.alive) { " [STALE]" } else { "" })
+        "  waiting: pid $($w.pid) for '$($w.scene)' since $($w.since_utc)" +
+            $(if ($w.level) { " level=$($w.level)" } else { "" }) + $(if (-not $w.alive) { " [STALE]" } else { "" })
     }
 }
 
@@ -211,7 +220,7 @@ function Get-RunSummary {
     param([hashtable]$Spec)
     [ordered]@{ scene = [string]$Spec.scene; runner = [string]$Spec.runner; log = [string]$Spec.log
         windowed = [bool]$Spec.windowed; timeout = $Spec.timeout; skip = [bool]$Spec.skip
-        recipe = [string]$Spec.recipe; host = $LaneHost }
+        recipe = [string]$Spec.recipe; host = $LaneHost; class = [string]$Spec.class }
 }
 
 function Read-LaneBatch {
@@ -229,15 +238,23 @@ function Read-LaneBatch {
             $h.scene = "recipe:$($h.recipe)"
         }
         $null = Get-RunEnvironment -Spec $h
+        if ($h.ContainsKey('class') -and $LANE_CLASSES -cnotcontains [string]$h['class']) {
+            throw "class must be one of: $($LANE_CLASSES -join ', ')"
+        }
         $out += $h
     }
     return ,$out
 }
 
+$LANE_CLASSES = @("test", "capture", "render", "lora")
+$LANE_LEVEL_NAMES = @("high", "medium", "low")
+
 function Get-LanePriority {
     # Lily's ruling (2026-11-06), the same classification as homebrew-tools/lane_priority.py:
-    # tests high (0), renders medium (1), LoRA training low (2).
-    param([string]$Scene)
+    # tests high (0), renders medium (1), LoRA training low (2). A stated class decides;
+    # without one, the scene name does, exactly as before.
+    param([string]$Scene, [string]$Class = "")
+    switch -CaseSensitive ($Class) { "test" { return 0 } "capture" { return 1 } "render" { return 1 } "lora" { return 2 } }
     $s = "$Scene".Trim().Trim("'")
     if ($s.StartsWith("lora ") -or $s.StartsWith("lora:")) { return 2 }
     if ($s.StartsWith("res://") -or $s -match '^\d+ runs?$' -or $s -match 'Test|Bench' -or $s -match '--import' -or $s -eq "") { return 0 }
@@ -245,12 +262,25 @@ function Get-LanePriority {
     return 1
 }
 
+function Get-SpecPriority {
+    param([hashtable]$Spec)
+    return Get-LanePriority -Scene $Spec.scene -Class ([string]$Spec.class)
+}
+
+function Get-QueuePriority {
+    # A waiter's level as its broker recorded it; a record from an older broker has none.
+    param($Entry)
+    $i = [array]::IndexOf($LANE_LEVEL_NAMES, [string]$Entry.level)
+    if ($i -ge 0) { return $i }
+    return Get-LanePriority -Scene $Entry.scene
+}
+
 function Add-LaneRunHistory {
     # One line per finished run, so a viewer can estimate how long a job will take.
     param([hashtable]$Spec, [datetime]$Started, [int]$Exit)
     try {
         $line = [ordered]@{ scene = [string]$Spec.scene; runner = [string]$Spec.runner; windowed = [bool]$Spec.windowed; host = $LaneHost
-            worktree = (Split-Path $PSScriptRoot -Parent); started_utc = $Started.ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ")
+            class = [string]$Spec.class; worktree = (Split-Path $PSScriptRoot -Parent); started_utc = $Started.ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ")
             seconds = [math]::Round(((Get-Date) - $Started).TotalSeconds, 1); exit = $Exit } | ConvertTo-Json -Compress
         Add-Content -LiteralPath (Join-Path (Get-OrisonLaneStateDir) "run_history.jsonl") -Value $line -Encoding utf8
     }
@@ -262,7 +292,7 @@ function Wait-ForLane {
     # requires BOTH the mutex and an empty Godot census, exactly as the
     # runners require; the mutex is released again while Godot is still
     # running elsewhere so a waiting broker never blocks the lane itself.
-    param([double]$Minutes, [string]$What, [object[]]$Runs = @(), [string]$BatchPath = "", [string]$SinceUtc = "")
+    param([double]$Minutes, [string]$What, [object[]]$Runs = @(), [string]$BatchPath = "", [string]$SinceUtc = "", [int]$Level = 0)
     $deadline = (Get-Date).AddMinutes($Minutes)
     $waitDir = Get-OrisonLaneWaitDir -LaneHost $LaneHost
     New-Item -ItemType Directory -Force -Path $waitDir | Out-Null
@@ -272,6 +302,7 @@ function Wait-ForLane {
     # its file when its turn comes (Read-LaneBatch), so edits made while it waits apply.
     [ordered]@{ pid = $PID; scene = $What; worktree = (Split-Path $PSScriptRoot -Parent); host = $LaneHost
                 since_utc = $(if ($SinceUtc) { $SinceUtc } else { (Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ") })
+                level = $LANE_LEVEL_NAMES[$Level]
                 batch_file = $BatchPath; runs = @($Runs | ForEach-Object { Get-RunSummary -Spec $_ }) } |
         ConvertTo-Json -Depth 4 | Set-Content -LiteralPath $stamp -Encoding utf8
     Move-Item -LiteralPath $stamp -Destination $waitFile -Force
@@ -410,7 +441,7 @@ switch ($Command) {
     "run" {
         if (-not $LogPath) { Write-Error "run needs -LogPath (receipts are written beside it)"; exit $EXIT_USAGE }
         $runs = @(@{ scene = $Scene; log = $LogPath; runner = $Runner; timeout = $TimeoutSeconds
-                     extra_args = $ExtraArgs; windowed = [bool]$Windowed; shot_dir = $ShotDir })
+                     extra_args = $ExtraArgs; windowed = [bool]$Windowed; shot_dir = $ShotDir; class = $Class })
     }
     "batch" {
         if (-not $BatchFile -or -not (Test-Path -LiteralPath $BatchFile)) {
@@ -429,7 +460,9 @@ try {
 catch { Write-Error "LANE HOST: $_"; exit $EXIT_USAGE }
 if ($choice.reasons) { Write-Host "[LANE] host $LaneHost ($(@($choice.reasons) -join '; '))" }
 $label = if ($runs.Count -eq 1) { $runs[0].scene } else { "$($runs.Count) runs" }
-$mutex = Wait-ForLane -Minutes $WaitMinutes -What $label -Runs $runs -BatchPath $(if ($Command -eq "batch") { $BatchFile } else { "" })
+# A batch's own priority is its most urgent run's (a batch of tests stays high).
+$queuedLevel = (@($runs | Where-Object { -not $_.skip } | ForEach-Object { Get-SpecPriority $_ }) + @(2) | Measure-Object -Minimum).Minimum
+$mutex = Wait-ForLane -Minutes $WaitMinutes -What $label -Runs $runs -BatchPath $(if ($Command -eq "batch") { $BatchFile } else { "" }) -Level $queuedLevel
 if ($null -eq $mutex) {
     Write-Error "LANE BUSY: not free within $WaitMinutes min; nothing was started."
     Write-LaneStatus (Get-LaneStatus) | ForEach-Object { Write-Host $_ }
@@ -445,12 +478,13 @@ $runs = @($runs | Where-Object { -not $_.skip })
 $final = 0
 $results = @()
 $env:ORISON_LANE_BROKER = "$PID"
-# A batch's own priority is its most urgent run's (a batch of tests stays high).
-$batchLevel = (@($runs | ForEach-Object { Get-LanePriority $_.scene }) + @(2) | Measure-Object -Minimum).Minimum
+$batchLevel = (@($runs | ForEach-Object { Get-SpecPriority $_ }) + @(2) | Measure-Object -Minimum).Minimum
 try {
     for ($i = 0; $i -lt $runs.Count; $i++) {
         $spec = $runs[$i]
         $began = Get-Date
+        # The runners' holder record carries this, so a viewer shows the running job's real level.
+        $env:ORISON_LANE_LEVEL = $LANE_LEVEL_NAMES[(Get-SpecPriority $spec)]
         $code = Invoke-OneRun -Spec $spec
         Add-LaneRunHistory -Spec $spec -Started $began -Exit $code
         $results += [ordered]@{ scene = $spec.scene; log = $spec.log; exit = $code; host = $LaneHost }
@@ -466,7 +500,7 @@ try {
         if ($i -lt $runs.Count - 1) {
             # Between runs, give the lane to anyone waiting who outranks this batch, then rejoin right
             # behind the first of them (ahead of lower-priority work that queued later).
-            $outranks = @(Get-OrisonLaneQueue -LaneHost $LaneHost | Where-Object { $_.pid -ne $PID -and (Get-LanePriority $_.scene) -lt $batchLevel })
+            $outranks = @(Get-OrisonLaneQueue -LaneHost $LaneHost | Where-Object { $_.pid -ne $PID -and (Get-QueuePriority $_) -lt $batchLevel })
             if ($outranks.Count) {
                 $first = $outranks[0]
                 Write-Host "[LANE] yielding to '$($first.scene)' (pid $($first.pid)) before $($runs.Count - $i - 1) more run(s)"
@@ -476,7 +510,7 @@ try {
                 $mutex = $null
                 $rest = @($runs[($i + 1)..($runs.Count - 1)])
                 $since = $first.since.AddSeconds(1).ToString("yyyy-MM-ddTHH:mm:ssZ")
-                $mutex = Wait-ForLane -Minutes $WaitMinutes -What "$($rest.Count) runs" -Runs $rest -BatchPath $(if ($Command -eq "batch") { $BatchFile } else { "" }) -SinceUtc $since
+                $mutex = Wait-ForLane -Minutes $WaitMinutes -What "$($rest.Count) runs" -Runs $rest -BatchPath $(if ($Command -eq "batch") { $BatchFile } else { "" }) -SinceUtc $since -Level $batchLevel
                 if ($null -eq $mutex) {
                     Write-Error "LANE BUSY after yielding: not free within $WaitMinutes min; $($rest.Count) run(s) not started."
                     $final = $EXIT_LANE_BUSY
@@ -488,6 +522,7 @@ try {
 }
 finally {
     Clear-OrisonLaneHolder -LaneHost $LaneHost
+    $env:ORISON_LANE_LEVEL = $null
     if ($null -ne $mutex) {
         try { $mutex.ReleaseMutex() } catch {}
         $mutex.Dispose()
