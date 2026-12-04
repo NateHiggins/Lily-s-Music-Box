@@ -404,7 +404,7 @@ func _input(event: InputEvent) -> void:
 			_let_go_of_coupon()
 		elif _gripped:
 			_release_corner()
-		elif _corner.visible and drawn_rect(_corner).has_point(event.position):
+		elif _corner.visible and _corner.get_global_rect().has_point(event.position):
 			_gripped = true
 			_grip_from = side
 			_turn = 0.0
@@ -427,20 +427,13 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
-## Where `control` is drawn on the canvas. The reader is scaled to fit the
-## screen (and the player's text size), and get_global_rect() leaves that scale
-## out: its box would sit right at a scale of 1 only. Pointer tests use this.
-static func drawn_rect(control: Control) -> Rect2:
-	return control.get_global_transform() * Rect2(Vector2.ZERO, control.size)
-
-
 ## A coupon on the page that can be taken, under the cursor and not scrolled away.
 func _coupon_at(position: Vector2) -> Control:
-	if not drawn_rect(_scroll).has_point(position):
+	if not _scroll.get_global_rect().has_point(position):
 		return null
 	for found: Node in _page.find_children(NewspaperAd.COUPON_NODE, "PanelContainer", true, false):
 		var coupon := found as Control
-		if coupon.visible and coupon.has_meta("order") and drawn_rect(coupon).has_point(position):
+		if coupon.visible and coupon.has_meta("order") and coupon.get_global_rect().has_point(position):
 			return coupon
 	return null
 

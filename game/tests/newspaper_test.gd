@@ -168,7 +168,7 @@ func _pictures(catalog: NewspaperCatalog) -> void:
 	panel._show("speaker", sunday)
 	await get_tree().process_frame
 	_check("a Sunday Speaker has three sides, a weekday two", panel._sides() == ["front", "back", "pictures"])
-	var corner: Vector2 = NewspaperPanel.drawn_rect(panel._corner).get_center()
+	var corner: Vector2 = panel._corner.get_global_rect().get_center()
 	for wanted in ["back", "pictures", "front"]:
 		await _press(corner)
 		await _drag(Vector2(-320, 0))
@@ -216,7 +216,7 @@ func _back_page(catalog: NewspaperCatalog) -> void:
 	add_child(panel)
 	panel.open(null, catalog, "speaker", "1928-11-10")
 	await get_tree().process_frame
-	var plain_corner: Vector2 = NewspaperPanel.drawn_rect(panel._corner).get_center()
+	var plain_corner: Vector2 = panel._corner.get_global_rect().get_center()
 	_check("every published sheet curls its corner", panel._corner.visible)
 	await _press(plain_corner)
 	await _drag(Vector2(-220, 0))
@@ -240,9 +240,9 @@ func _back_page(catalog: NewspaperCatalog) -> void:
 	panel.open(null, catalog, "speaker", "1928-11-10")
 	await get_tree().process_frame
 	_check("a sheet opens on its front", panel._corner.visible and panel.side == "front")
-	var corner: Vector2 = NewspaperPanel.drawn_rect(panel._corner).get_center()
-	print("NEWSPAPER INPUT GEOMETRY ",JSON.stringify({"viewport":str(get_viewport().get_visible_rect()),"corner":str(NewspaperPanel.drawn_rect(panel._corner)),"outside_click":str(Vector2(40,40))}))
-	_check("outside click and corner are distinct visible targets",not NewspaperPanel.drawn_rect(panel._corner).has_point(Vector2(40,40)) and get_viewport().get_visible_rect().has_point(corner))
+	var corner: Vector2 = panel._corner.get_global_rect().get_center()
+	print("NEWSPAPER INPUT GEOMETRY ",JSON.stringify({"viewport":str(get_viewport().get_visible_rect()),"corner":str(panel._corner.get_global_rect()),"outside_click":str(Vector2(40,40))}))
+	_check("outside click and corner are distinct visible targets",not panel._corner.get_global_rect().has_point(Vector2(40,40)) and get_viewport().get_visible_rect().has_point(corner))
 	await _press(Vector2(40, 40))
 	_check("a click away from the corner takes nothing", not panel._gripped)
 	await _press(corner)
@@ -310,7 +310,7 @@ func _renamed_advertisers(catalog: NewspaperCatalog) -> void:
 						panel._scroll.ensure_control_visible(signature)
 						await get_tree().process_frame
 						_check("%s signature is inside the captured viewport" % firm,
-								NewspaperPanel.drawn_rect(panel._scroll).encloses(NewspaperPanel.drawn_rect(signature)))
+								panel._scroll.get_global_rect().encloses(signature.get_global_rect()))
 					DirAccess.make_dir_recursive_absolute(shots)
 					await RenderingServer.frame_post_draw
 					var frame := get_viewport().get_texture().get_image()
@@ -342,7 +342,7 @@ func _real_windows(catalog: NewspaperCatalog) -> void:
 		await get_tree().process_frame
 		await get_tree().process_frame
 		var tag := "%dx%d" % [shape.x, shape.y]
-		var drawn := NewspaperPanel.drawn_rect(panel._corner)
+		var drawn := panel._corner.get_global_rect()
 		_check("%s: the corner is drawn on the canvas" % tag, panel._corner.visible
 				and get_viewport().get_visible_rect().encloses(drawn))
 		await _press(drawn.end + Vector2(4, 4))

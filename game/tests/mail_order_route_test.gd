@@ -23,7 +23,7 @@ func _find_issue(catalog: NewspaperCatalog) -> Dictionary:
 	return {}
 
 func _pull(panel: NewspaperPanel, coupon: Control, pixels: float) -> void:
-	var at := NewspaperPanel.drawn_rect(coupon).get_center()
+	var at := coupon.get_global_rect().get_center()
 	await _press(at)
 	var moved := 0.0
 	while moved < pixels and panel._coupon != null:
