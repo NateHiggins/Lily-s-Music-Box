@@ -264,7 +264,7 @@ func _natural_mirror() -> bool:
 	if not _require(world.player_avatar.visible and world.player_avatar.reflected and world.mirror_renderer.active_mirror()==cabinet,"continuous reveal uses the real reflected player"):return false
 	if not await _wait_natural_phase("cabinet_inspection",30):return false
 	if not await _drag_part(cabinet,cabinet.mirror_center()+cabinet.mirror_normal()*.02,cabinet.DOOR_ANGLE,"continuous_medicine_open"):return false
-	if not _require("cabinet_opened" in director.state.events and cabinet.inventory_names()==["aspirin","iodine","razor"],"continuous real cabinet opening retains ordinary contents"):return false
+	if not _require("cabinet_opened" in director.state.events and cabinet.inventory_names()==["aspirin","iodine","razor","sleeping pills"],"continuous real cabinet opening retains ordinary contents"):return false
 	await _shot("continuous_cabinet_contents.png")
 	if not await _drag_part(cabinet,cabinet.mirror_center()+cabinet.mirror_normal()*.02,0.0,"continuous_medicine_close"):return false
 	return _require(director.state.phase=="reflection_visitor" and "cabinet_closed" in director.state.events,"continuous cabinet closure reaches visitor without a restore or reload")
@@ -660,7 +660,7 @@ func _review_mirror_reveal() -> bool:
 	if not await _drag_part(cabinet,cabinet.mirror_center()+cabinet.mirror_normal()*.02,cabinet.DOOR_ANGLE,"prologue_medicine_open"):return false
 	if not _require("cabinet_opened" in director.state.events and not ("cabinet_closed" in director.state.events),"primary grab motion and release witnesses the real cabinet opening"):return false
 	await _shot("mirror_cabinet_ordinary_contents.png")
-	if not _require(cabinet.inventory_names()==["aspirin","iodine","razor"],"cabinet retains its ordinary authored personal effects"):return false
+	if not _require(cabinet.inventory_names()==["aspirin","iodine","razor","sleeping pills"],"cabinet retains its ordinary authored personal effects"):return false
 	if not await _drag_part(cabinet,cabinet.mirror_center()+cabinet.mirror_normal()*.02,0.0,"prologue_medicine_close"):return false
 	return _require(director.state.phase=="reflection_visitor" and "cabinet_closed" in director.state.events and world.service_set_carrier.is_story_absent(),"actual cabinet closure reaches the next unfinished beat without revealing a world bot")
 

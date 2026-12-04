@@ -432,5 +432,5 @@ static func clear_drowsy() -> void:
 		saved.drowsy = false
 
 
-func mechanism_snapshot() -> Dictionary:
+func routine_snapshot() -> Dictionary:
 	return {"travel": _travel.duplicate(), "gesture": _gesture, "counts": counts.duplicate(), "state": state()}

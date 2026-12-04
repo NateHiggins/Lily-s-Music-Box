@@ -39,7 +39,8 @@ func run() -> void:
 	RealityState.persistence_enabled = true
 	RealityState.reset_campaign_for_tests()
 	RealityState.data.prologue = _state_at(phase)
-	checks.seeded = State.valid(RealityState.data.prologue) and RealityState.save_game()
+	checks.seeded = str(RealityState.data.prologue.get("phase", "")) == phase \
+			and State.valid(RealityState.data.prologue) and RealityState.save_game()
 	if not checks.seeded:
 		_finish()
 		return
@@ -141,6 +142,9 @@ func _state_at(phase: String) -> Dictionary:
 			break
 		for event: String in State.GATES.get(at, []):
 			built = State.observe(built, event)
+		# The director records the companion's arrival before first contact.
+		if at == "companion_crossing":
+			built = State.applied(built, "companion_materialized")
 		built = State.advance(built, State.PHASES[State.PHASES.find(at) + 1])
 	return built
 
