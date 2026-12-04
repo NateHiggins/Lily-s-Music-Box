@@ -159,29 +159,31 @@ def shock(rays):
     return p
 
 def spiral(phase):
-    # An arm wound out from each pupil, turning a sixth per frame in opposite
-    # senses; the arm fades from its outer head to the centre.
+    # Cleaner pinwheel: a bold full-light ring per eye with a quarter gap that
+    # turns a quarter per frame, counter-rotating; one grey tile leads the gap.
     p=blank()
     for cx,turn in ((10,1),(21,-1)):
-        steps=60
-        for i in range(steps+1):
-            t=i/steps*2.3*math.pi
-            r=0.62*t
-            a=turn*(t+phase*math.pi/3)
-            level=1+int(3*i/steps+0.5)
-            put(p,round(cx+math.cos(a)*r),round(5.5+math.sin(a)*r),min(4,level))
-    for x in range(12,20): put(p,x,10 if x%2 else 9,3)
+        gap=(phase*turn)%4
+        for y in range(H):
+            for x in range(W):
+                d=math.hypot(x-cx,y-5.5)
+                if 2.4<=d<=3.4:
+                    q=int(((math.atan2(y-5.5,x-cx)+math.pi)/(math.pi/2)))%4
+                    if q!=gap: put(p,x,y,4)
+        put(p,cx,5,4); put(p,cx,6,4)
+    for x in range(13,19): put(p,x,10,4)
     return p
 
 def drowsy(breath):
+    # Cleaner droop: one bold lid line per eye, the left a row lower, and one
+    # grey row of half-open eye under it that closes on the out-breath.
     p=blank()
     for left,sag in ((7,1),(19,0)):
         for x in range(left,left+6):
-            for level,y in ((1,3),(2,4),(3,5),(4,6),(4,7)):
-                put(p,x,y+sag+breath,level)
-    for x in range(14,18): put(p,x,10,2)
-    for k,(x,level) in enumerate([(29,3),(30,2),(28,1)]):
-        put(p,x,8-2*k-breath,level)
+            put(p,x,5+sag,4)
+            if not breath: put(p,x,6+sag,2)
+    for x in range(14,18): put(p,x,10,4)
+    put(p,29,7-2*breath,4)
     return p
 
 normal=face()
@@ -199,7 +201,7 @@ grey={
  "heart_eyes":[(normal,350),(heart_face(0),500),(heart_face(3),500),(heart_face(2),500),(heart_face(3),500),(heart_face(0),400),(normal,400)],
  "suspicious_squint":[(normal,350),(squint(0),600),(squint(-1),900),(squint(1),700),(squint(0),400),(normal,400)],
  "radial_shock":[(normal,250),(shock(4),700),(shock(2),300),(shock(4),400),(shock(0),500),(normal,400)],
- "spiral_dizzy":[(normal,300)]+[(spiral(i),250) for i in [0,1,2,3,4,5,0,1,2,3,4,5]]+[(normal,400)],
+ "spiral_dizzy":[(normal,300)]+[(spiral(i),250) for i in [0,1,2,3,0,1,2,3,0,1,2,3]]+[(normal,400)],
  "drowsy_drift":[(normal,400),(drowsy(0),900),(drowsy(1),900),(drowsy(0),900),(drowsy(1),900),(drowsy(0),700),(normal,400)],
  "polite_sweat":[(arch_face(),900)]+[(arch_face(drop=y),300) for y in range(1,7)]+[(arch_face(),600),(normal,400)],
 }

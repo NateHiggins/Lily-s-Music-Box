@@ -59,10 +59,15 @@ were built. The brief itself stays outside the repo
    - `suspicious_squint`, `spiral_dizzy`, `drowsy_drift` and `polite_sweat`
      (the sweat-drop subtext leak) sweep from the left.
 
-   The seven older strips regenerate byte for byte. The loader's limits (16
+   Lily accepted the look (ruling **vantry_flipface_look_20261204**) and asked
+   for two strips to be cleaned up, because at 4 mm pitch they read muddy.
+   `spiral_dizzy` is now a pinwheel: a full-light ring per eye with a quarter
+   gap, turning a quarter per frame and counter-rotating. `drowsy_drift` is one
+   lid line per eye over a single grey row that closes on the out-breath, with
+   one rising dot. The seven older strips regenerate byte for byte. The loader's limits (16
    strips, 16 frames, 250 to 2000 ms holds) are unchanged; there are now 14
-   strips, and the longest has 14 frames. The drowsy strip uses rising grey
-   dots instead of the brief's "Z" glyphs, so no letters are added to the face.
+   strips, and the longest has 14 frames. The drowsy strip uses a rising dot
+   instead of the brief's "Z" glyphs, so no letters are added to the face.
 
 None of the new strips is wired to a trigger. When Vantry shows which one is
 Vantry's behaviour, and that is Lily's call. The review sheet presents them so

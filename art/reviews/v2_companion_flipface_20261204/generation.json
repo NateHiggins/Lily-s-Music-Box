@@ -161,37 +161,37 @@
       "id": "spiral_dizzy",
       "frames": 14,
       "minimum_duration_ms": 3700,
-      "maximum_transition_tiles": 65,
+      "maximum_transition_tiles": 55,
       "changed_tiles": [
         22,
-        60,
-        50,
-        52,
         55,
-        50,
-        52,
-        55,
-        50,
-        52,
-        55,
-        50,
-        52,
-        65
+        22,
+        22,
+        22,
+        22,
+        22,
+        22,
+        22,
+        22,
+        22,
+        22,
+        22,
+        54
       ]
     },
     {
       "id": "drowsy_drift",
       "frames": 7,
       "minimum_duration_ms": 5100,
-      "maximum_transition_tiles": 74,
+      "maximum_transition_tiles": 47,
       "changed_tiles": [
         22,
-        74,
-        66,
-        66,
-        66,
-        66,
-        74
+        47,
+        14,
+        14,
+        14,
+        14,
+        47
       ]
     },
     {
