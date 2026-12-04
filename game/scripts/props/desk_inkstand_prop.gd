@@ -13,6 +13,9 @@ extends Node3D
 ##     back into the trough when let go. It is never carried (held objects live
 ##     in the inventory), so the hand moves it and nothing else.
 ## Nothing here is saved or reported; it is a desk thing to handle.
+## The desk zone's reservation box stands between the eye and every part, so a
+## held part is not released for the zone's sake (unobstructed_hold); reach,
+## lock and ownership still end a grip.
 
 const DATA_PATH := "res://data/orison_v2/desk_inkstand.json"
 const KIND := "desk_inkstand"
@@ -139,7 +142,7 @@ func _let_go() -> void:
 func lid_grip() -> Dictionary:
 	if not ready_ok:
 		return {}
-	return {"owner": self, "part": pivots.Lid, "frame": self, "kind": "hinge",
+	return {"owner": self, "part": pivots.Lid, "frame": self, "unobstructed_hold": true, "kind": "hinge",
 		"axis": Vector3(-1, 0, 0), "minimum": 0.0, "maximum": LID_OPEN, "minimum_lever": 0.012,
 		"read": func(): return lid_angle,
 		"owns": func(): return _hand == "Lid",
@@ -165,7 +168,7 @@ func set_lid(angle: float) -> void:
 func rocker_grip() -> Dictionary:
 	if not ready_ok:
 		return {}
-	return {"owner": self, "part": pivots.Rocker, "frame": self, "kind": "hinge",
+	return {"owner": self, "part": pivots.Rocker, "frame": self, "unobstructed_hold": true, "kind": "hinge",
 		"axis": Vector3(0, 0, 1), "minimum": -ROCK_LIMIT, "maximum": ROCK_LIMIT, "minimum_lever": 0.02,
 		"read": func(): return rock_angle,
 		"owns": func(): return _hand == "Rocker",
@@ -195,7 +198,7 @@ func set_rock(angle: float) -> void:
 func pen_grip() -> Dictionary:
 	if not ready_ok:
 		return {}
-	return {"owner": self, "part": pivots.Pen, "frame": self, "kind": "free", "pickup": false,
+	return {"owner": self, "part": pivots.Pen, "frame": self, "unobstructed_hold": true, "kind": "free", "pickup": false,
 		"read": func(): return pen_position(),
 		"owns": func(): return _hand == "Pen",
 		"begin": func(): return _take("Pen"),
