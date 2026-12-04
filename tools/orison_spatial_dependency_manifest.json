@@ -232572,14 +232572,17 @@
    "tier": "production",
    "subsystem": "building",
    "symbols": [
-    "_mount_storey_shadow_band"
+    "_mount_storey_shadow_band",
+    "_mount_desk_inkstand"
    ],
    "lines": [
-    2144
+    2241,
+    2269
    ],
-   "count": 1,
+   "count": 2,
    "context": [
-    "{\"kind\": \"day_ledger\", \"furniture\": \"4B_terminal_desk\", \"at\": Vector3(-0.25, 0.75, -0.10), \"yaw\": -PI / 2,"
+    "{\"kind\": \"day_ledger\", \"furniture\": \"4B_terminal_desk\", \"at\": Vector3(-0.02, 0.75, -0.05), \"yaw\": -PI / 2,",
+    "var desk := _blockout.get_node_or_null(\"4B_terminal_desk\") as Node3D"
    ],
    "gameplay_binding": false,
    "authority": [
@@ -232593,6 +232596,36 @@
    "rationale": "OrisonV2RuntimeRoot mounts production props onto blockout anchors by these identities; each must stay unique in the v2 scene.",
    "resolved_target": "v2_blockout",
    "target_exists": true
+  },
+  {
+   "key": "1d31a03dedb34a27",
+   "kind": "node_path",
+   "token": "4B_terminal_desk",
+   "file": "game/scripts/building/orison_v2_runtime_root.gd",
+   "tier": "production",
+   "subsystem": "building",
+   "symbols": [
+    "_mount_desk_inkstand"
+   ],
+   "lines": [
+    2269
+   ],
+   "count": 1,
+   "context": [
+    "var desk := _blockout.get_node_or_null(\"4B_terminal_desk\") as Node3D"
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "SCENE_NODE_PATH"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "PRESERVE_OR_ALIAS",
+   "confidence": "MEDIUM",
+   "rationale": "Node-path lookup embeds spatial identity.",
+   "resolved_target": "v2_blockout",
+   "target_exists": null
   },
   {
    "key": "0ab0a96e96dbfc03",
@@ -233561,36 +233594,6 @@
    "confidence": "HIGH",
    "rationale": "OrisonV2RuntimeRoot mounts production props onto blockout anchors by these identities; each must stay unique in the v2 scene.",
    "resolved_target": "F04/marker",
-   "target_exists": true
-  },
-  {
-   "key": "264ad019070c1414",
-   "kind": "id_reference",
-   "token": "F04_B_MONITOR_01",
-   "file": "game/scripts/building/orison_v2_runtime_root.gd",
-   "tier": "production",
-   "subsystem": "building",
-   "symbols": [
-    "_compose_authorities"
-   ],
-   "lines": [
-    754
-   ],
-   "count": 1,
-   "context": [
-    "_mount(\"F04_B_MONITOR_01\", terminal)"
-   ],
-   "gameplay_binding": false,
-   "authority": [
-    "RUNTIME_LOOKUP"
-   ],
-   "spatial": [
-    "SEMANTIC_ANCHOR"
-   ],
-   "disposition": "MUST_PRESERVE_ID",
-   "confidence": "HIGH",
-   "rationale": "OrisonV2RuntimeRoot mounts production props onto blockout anchors by these identities; each must stay unique in the v2 scene.",
-   "resolved_target": "F04/marker+acoustic_node+v2_blockout",
    "target_exists": true
   },
   {

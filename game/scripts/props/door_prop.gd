@@ -325,6 +325,11 @@ func interact_prompt() -> String:
 	# Do not offer an action on the carried paper that cannot be accepted.
 	if _moving:
 		return ""
+	# A story hold (the prologue keeps her in 4B) offers no way through: the
+	# leaf rattles when tried instead (interact()), and no prompt
+	# promises an opening the door will refuse.
+	if story_held() and not open:
+		return ""
 	if leaf_state == "locked":
 		return "Unlock and open door" if DoorKeyring.player_has_key(self) else "[E]  Locked"
 	return "[E]  Close door" if open else "[E]  Open door"
@@ -332,13 +337,14 @@ func interact_prompt() -> String:
 
 func key_prompt() -> String:
 	if _moving or _key_turning: return ""
+	if story_held(): return ""
 	if open: return "Close door to use the lock"
 	if not DoorKeyring.player_has_key(self): return "Needs key for " + DoorKeyring.unit_for(self)
 	return "Unlock door" if leaf_state == "locked" else "Lock door"
 
 
 func interact_key(_player: Node) -> Dictionary:
-	if _moving or _key_turning or open or RealityState.save_write_blocked or not DoorKeyring.player_has_key(self): return {}
+	if _moving or _key_turning or open or story_held() or RealityState.save_write_blocked or not DoorKeyring.player_has_key(self): return {}
 	var locked := leaf_state != "locked"
 	leaf_state = "locked" if locked else "closed"
 	_relock_after_close = false
