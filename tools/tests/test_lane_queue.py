@@ -192,6 +192,21 @@ class LaneQueueTests(unittest.TestCase):
         now = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() + 60))
         self.assertEqual(self.queue_of({"me": {"pid": me, "scene": "x", "worktree": "", "since_utc": now}}), [me])
 
+    def test_reader_allows_a_shared_write_handle(self):
+        me = os.getpid()
+        now = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() + 60))
+        self.queue_of({"me": {"pid": me, "scene": "x", "worktree": "", "since_utc": now}})
+        record = self.state / "Orison/waiters/me.json"
+        script = (f". '{TOOLS / 'lane_common.ps1'}'; "
+                  f"$writer = [IO.File]::Open('{record}', 'Open', 'ReadWrite', 'ReadWrite'); "
+                  "try { @(Get-OrisonLaneQueue) | ForEach-Object { $_.pid } } "
+                  "finally { $writer.Dispose() }")
+        result = subprocess.run(["pwsh", "-NoProfile", "-Command", script], env=self.env,
+                                capture_output=True, text=True, check=True, timeout=30)
+        self.assertEqual(result.stdout.split(), [str(me)])
+        self.assertEqual(result.stderr, "")
+
+
     def test_a_departing_waiter_can_disappear_after_enumeration(self):
         me = os.getpid()
         now = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() + 60))
