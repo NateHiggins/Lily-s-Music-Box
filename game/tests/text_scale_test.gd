@@ -11,6 +11,9 @@ const Copy := preload("res://scripts/ui/accessibility_copy.gd")
 const DialoguePanel := preload("res://scripts/ui/case_dialogue_panel.gd")
 
 var failures := 0
+const SECTIONS: Array[StringName] = [&"authority", &"refresh", &"sheets", &"subtitles", &"call_at_double"]
+var _reached: Array[StringName] = []
+var _finished := false
 var _saved: Dictionary
 
 
@@ -23,13 +26,21 @@ func check(ok: bool, label: String) -> void:
 func _ready() -> void:
 	RealityState.persistence_enabled = false
 	_saved = GameBoot.settings.duplicate(true)
-	get_tree().create_timer(90).timeout.connect(func():
+	# A script error aborts the section it happens in, and the run would
+	# otherwise end green on the checks already made: every section must be
+	# seen to finish, and the guard reports any that did not.
+	get_tree().create_timer(25).timeout.connect(func():
 		push_error("text scale test exceeded its time"); _finish())
 	_authority()
+	_reached.append(&"authority")
 	await _refresh()
+	_reached.append(&"refresh")
 	await _sheets()
+	_reached.append(&"sheets")
 	await _subtitles()
+	_reached.append(&"subtitles")
 	await _call_at_double()
+	_reached.append(&"call_at_double")
 	_finish()
 
 
@@ -50,6 +61,11 @@ func _set_sizes(text: float, subtitle: float) -> void:
 
 
 func _finish() -> void:
+	if _finished:
+		return
+	_finished = true
+	for section: StringName in SECTIONS:
+		check(_reached.has(section), "the %s section ran to its end" % section)
 	GameBoot.settings = _saved
 	GameBoot.apply_text_scale()
 	print("TEXT SCALE: ", "PASS" if failures == 0 else "FAIL", "; failures=", failures)
