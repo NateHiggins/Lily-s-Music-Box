@@ -7,12 +7,14 @@ extends RefCounted
 ## tardigrade never carries `toon`, so it draws exactly as before.
 
 ## Positive stretches the body up and thins it; negative squashes it down and widens it. Volume is kept.
-const SQUASH_LIMIT := Vector2(-0.45, 0.6)
-const STIFFNESS := 170.0
-const DAMPING := 7.5
+## Round two (ruling p4b_tardi_takes_20261204: "Push it further: bigger, rubberier takes"): wider range, softer
+## springs that overshoot and wobble on the settle.
+const SQUASH_LIMIT := Vector2(-0.6, 1.0)
+const STIFFNESS := 150.0
+const DAMPING := 4.2
 ## Lean: positive tips the head forward toward what it watches, negative rears it back.
-const LEAN_STIFFNESS := 120.0
-const LEAN_DAMPING := 9.0
+const LEAN_STIFFNESS := 110.0
+const LEAN_DAMPING := 5.0
 
 var squash := 0.0
 var lean := 0.0
@@ -48,18 +50,20 @@ func update(c: Dictionary, state: String, delta: float) -> void:
 	# Anticipation: before it sets off it sinks, then the step launches it upward.
 	if moving and not _was_moving:
 		_pending = "launch"
-		_hold = 0.1
-		_hold_squash = -0.22
+		_hold = 0.22
+		_hold_squash = -0.4
 	elif _was_moving and not moving:
 		# It stops by settling into its feet and rocking back.
-		kick(-3.2, -2.0)
+		kick(-5.0, -3.0)
 	if state != _was_state:
 		match state:
 			"retreat":
-				# The startle: up tall and rearing, then the duck.
-				take("startle", 0.55, -6.0, 0.14)
+				# The startle: a crouch of anticipation, then up tall and rearing, held, then the duck.
+				_pending = "startle"
+				_hold = 0.16
+				_hold_squash = -0.45
 			"peek":
-				kick(1.6, 2.4)
+				kick(2.4, 3.6)
 	_was_moving = moving
 	_was_state = state
 
@@ -67,7 +71,7 @@ func update(c: Dictionary, state: String, delta: float) -> void:
 	var lean_target := 0.0
 	if moving:
 		# A rubber-hose bounce in time with its own steps.
-		target = 0.07 * sin(float(c.get("gait", 0.0)) * 2.0)
+		target = 0.12 * sin(float(c.get("gait", 0.0)) * 2.0)
 		lean_target = 0.25
 	if state == "peek":
 		lean_target = 0.45
@@ -80,7 +84,10 @@ func update(c: Dictionary, state: String, delta: float) -> void:
 		_squash_v = 0.0
 		if _hold <= 0.0 and _pending == "launch":
 			_pending = ""
-			kick(4.5, 1.5)
+			kick(7.5, 2.5)
+		elif _hold <= 0.0 and _pending == "startle":
+			_pending = ""
+			take("startle", 0.95, -9.0, 0.24)
 	else:
 		_squash_v += (STIFFNESS * (target - squash) - DAMPING * _squash_v) * delta
 		squash += _squash_v * delta

@@ -5,7 +5,7 @@ extends Node
 ## springs back; the acting never moves the animal. Windowed, it writes stills of each pose and frame strips of a
 ## real set-off and a real startle to SHOT_DIR for Lily.
 
-const STRIP_FRAMES := 36
+const STRIP_FRAMES := 54
 var failures: Array[String] = []
 var checks := 0
 var world: OrisonV2RuntimeRoot
@@ -13,6 +13,7 @@ var player: PlayerController
 var controller: DreamCritterController
 var directory := ""
 var tardi: Dictionary
+var peak_pose := Vector2.ZERO
 
 
 func check(ok: bool, label: String) -> bool:
@@ -131,13 +132,22 @@ func _run() -> void:
 	toon.update(tardi, "explore", 1.0 / 60.0)
 	var take_trace: Array[float] = []
 	var lean_trace: Array[float] = []
-	for i in 150:
-		toon.update(tardi, "retreat" if i < 60 else "explore", 1.0 / 60.0)
+	for i in 300:
+		toon.update(tardi, "retreat" if i < 70 else "explore", 1.0 / 60.0)
 		take_trace.append(float(toon.squash))
 		lean_trace.append(float(toon.lean))
 	check(toon.last_take == "startle" and take_trace.max() > 0.45 and lean_trace.min() < -0.4,
 			"a startle is a big take: tall (%.2f) and rearing (%.2f)" % [take_trace.max(), lean_trace.min()])
-	check(take_trace.slice(10, 60).min() < 0.0, "after the take it ducks into a squash")
+	var crouch: float = take_trace.slice(0, 9).min()
+	var peak_at: int = take_trace.find(take_trace.max())
+	check(crouch < -0.3 and peak_at > 9, "the startle crouches first (%.2f) before the take peaks" % crouch)
+	check(take_trace.slice(peak_at, 70).min() < 0.0, "after the take it ducks into a squash")
+	var crossings := 0
+	for i in range(peak_at + 1, take_trace.size()):
+		if signf(take_trace[i]) != signf(take_trace[i - 1]):
+			crossings += 1
+	check(crossings >= 3, "it wobbles through the settle (%d crossings)" % crossings)
+	peak_pose = Vector2(take_trace[peak_at], lean_trace[peak_at])
 	check(absf(take_trace[-1]) < 0.05 and absf(lean_trace[-1]) < 0.08, "and settles back to rest")
 	controller.set_physics_process(true)
 
@@ -193,8 +203,8 @@ func _capture() -> void:
 	# Keep Tardi left of centre, clear of the carried teletype drawn at the lower right.
 	camera.look_at(at + up * 0.05 + camera.global_basis.x * 0.28, Vector3.UP)
 	await _frames(20)
-	for pose: Array in [["rest", 0.0, 0.0], ["squash", -0.42, 0.0], ["stretch", 0.58, 0.0],
-			["take_rear", 0.55, -0.9], ["lean_in", 0.1, 0.8]]:
+	for pose: Array in [["rest", 0.0, 0.0], ["squash", -0.58, 0.0], ["stretch", 0.95, 0.0],
+			["take_rear", 0.8, -1.0], ["lean_in", 0.2, 1.0], ["startle_peak", peak_pose.x, peak_pose.y]]:
 		tardi.toon = Vector2(float(pose[1]), float(pose[2]))
 		controller._push()
 		await _frames(4)
