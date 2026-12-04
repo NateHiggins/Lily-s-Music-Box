@@ -1393,6 +1393,11 @@ func _compose_authorities() -> void:
 	guide_bells.name = "MaintenanceGuideBells"
 	add_child(guide_bells)
 	guide_bells.setup(self,player,work_orders)
+	# The guide-bell critters by the 4B wake bed; touching one rings it. Outside the route director.
+	var bell_patch := preload("res://scripts/dream/critters/p4b_bell_patch.gd").new()
+	bell_patch.name = "P4BBellPatch"
+	add_child(bell_patch)
+	bell_patch.setup(self)
 
 func arrival_placement() -> Dictionary:
 	return (_connection.get("arrival", {}) as Dictionary).duplicate(true)
