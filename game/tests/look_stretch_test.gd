@@ -29,6 +29,12 @@ func _turn_by(player: PlayerController, event: InputEventMouseMotion, through_vi
 	return absf(angle_difference(before, player.rotation.y))
 
 
+class DeltaRecorder extends Node:
+	var applied := 0.0
+	func _process(delta: float) -> void:
+		applied += delta
+
+
 ## Turn rate from the right stick held fully right, by a real joypad event.
 func _pad_rate(player: PlayerController) -> float:
 	var push := InputEventJoypadMotion.new()
@@ -37,12 +43,22 @@ func _pad_rate(player: PlayerController) -> float:
 	Input.parse_input_event(push)
 	await get_tree().process_frame
 	await get_tree().process_frame
+	# The player turns by each frame's applied process delta. Sum those deltas
+	# (a recorder that processes after the player), not wall-clock time: the
+	# pad-rate diagnostic on the motion engine measured 2.4500 rad/s per applied
+	# delta at 720p and 1440p alike, while wall time ran up to 9 ms ahead of the
+	# applied deltas and skewed a wall-clock rate by more than 5%.
+	var recorder := DeltaRecorder.new()
+	recorder.process_priority = 1000
+	add_child(recorder)
+	await get_tree().process_frame
 	var start := player.rotation.y
-	var began := Time.get_ticks_usec()
+	recorder.applied = 0.0
 	for frame in 12:
 		await get_tree().process_frame
-	var seconds := float(Time.get_ticks_usec() - began) / 1000000.0
+	var seconds := recorder.applied
 	var turned := absf(angle_difference(start, player.rotation.y))
+	recorder.queue_free()
 	push.axis_value = 0.0
 	Input.parse_input_event(push)
 	await get_tree().process_frame
