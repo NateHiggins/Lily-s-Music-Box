@@ -21,7 +21,7 @@ func click() -> void:
 	player._unhandled_input(event)
 
 func drag(x: float) -> void:
-	var event := InputEventMouseMotion.new(); event.relative = Vector2(x, 0)
+	var event := InputEventMouseMotion.new(); event.relative = Vector2(x, 0);event.screen_relative=event.relative
 	player._unhandled_input(event)
 
 func make_door() -> DoorProp:

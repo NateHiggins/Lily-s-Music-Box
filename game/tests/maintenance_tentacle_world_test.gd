@@ -138,6 +138,7 @@ func _run() -> void:
 		if not acquired or gang.contact_count>0: break
 		var motion := InputEventMouseMotion.new()
 		motion.relative = Vector2(0,12)
+		motion.screen_relative = motion.relative
 		player._unhandled_input(motion)
 		await get_tree().physics_frame
 	if player._grab.active(): hand.click()

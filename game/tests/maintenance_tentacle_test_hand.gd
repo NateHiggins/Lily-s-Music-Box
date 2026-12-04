@@ -27,6 +27,7 @@ func move_to(goal: float) -> bool:
 		if depth_gesture: screen=Vector2(0,tangent.dot(player.camera.global_basis.z)*180.0)
 		var event := InputEventMouseMotion.new()
 		event.relative=screen*clampf(goal-value,-.12 if target.kind=="hinge" else -.02,.12 if target.kind=="hinge" else .02)/float(target.get("motion_scale",1.0))
+		event.screen_relative = event.relative
 		var before_screen: Vector2=player.camera.unproject_position(point)
 		player._unhandled_input(event)
 		await get_tree().physics_frame

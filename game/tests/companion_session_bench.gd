@@ -480,7 +480,7 @@ func exercise_screen_framing() -> void:
 		for pitch: float in [-1.44, 0.0, 1.44]:
 			# Actual mouse events exercise the look path; the staged velocity is
 			# a presentation stressor, not a claimed walked route.
-			var event := InputEventMouseMotion.new(); event.relative = Vector2(1500.0, pitch * 100.0)
+			var event := InputEventMouseMotion.new(); event.relative = Vector2(1500.0, pitch * 100.0);event.screen_relative=event.relative
 			Input.parse_input_event(event)
 			Input.flush_buffered_events()
 			player.camera.rotation.x = pitch

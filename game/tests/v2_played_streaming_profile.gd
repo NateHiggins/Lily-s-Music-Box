@@ -116,7 +116,7 @@ func _play_route() -> void:
 		if not failures.is_empty():break
 		profile_phase=profile_cycle+"nave_turn"
 		for turn in 16:
-			var motion:=InputEventMouseMotion.new();motion.relative=Vector2(160,0)
+			var motion:=InputEventMouseMotion.new();motion.relative=Vector2(160,0);motion.screen_relative=motion.relative
 			Input.parse_input_event(motion)
 			await get_tree().process_frame
 		await _picture(profile_cycle+"nave")

@@ -136,7 +136,7 @@ func _turn_and_hold() -> void:
 	player.set_mouse_released(false)
 	for direction: float in [1.0,-1.0]:
 		for frame in 120:
-			var motion:=InputEventMouseMotion.new();motion.relative=Vector2(direction*9.0,0)
+			var motion:=InputEventMouseMotion.new();motion.relative=Vector2(direction*9.0,0);motion.screen_relative=motion.relative
 			player._unhandled_input(motion)
 			await get_tree().physics_frame
 	_phase=_phase_prefix+"outdoor_sky_hold"

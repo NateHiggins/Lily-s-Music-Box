@@ -66,6 +66,7 @@ func _grab_drag(player: PlayerController) -> float:
 	var drag := InputEventMouseMotion.new()
 	drag.screen_relative = Vector2(0, -40)
 	drag.relative = Vector2(0, -40)
+	drag.screen_relative = drag.relative
 	get_viewport().push_input(drag)
 	await get_tree().process_frame
 	player._grab.release()
@@ -77,6 +78,7 @@ func _motion(window_px: Vector2, canvas_px: Vector2) -> InputEventMouseMotion:
 	var event := InputEventMouseMotion.new()
 	event.screen_relative = window_px
 	event.relative = canvas_px
+	event.screen_relative = event.relative
 	return event
 
 
@@ -107,6 +109,7 @@ func _run() -> void:
 	GameBoot.settings.look_sensitivity = saved_sensitivity
 	var synthetic := InputEventMouseMotion.new()
 	synthetic.relative = Vector2(100, 0)
+	synthetic.screen_relative = synthetic.relative
 	check(is_equal_approx(await _turn_by(player, synthetic, false), expected),
 			"an event carrying only relative (a synthetic one) still turns")
 	if DisplayServer.get_name() != "headless":

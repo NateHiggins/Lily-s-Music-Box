@@ -336,6 +336,7 @@ func _moving_swept_preview(actor: Node3D, hose: Node3D) -> void:
 	for step in 24:
 		var motion := InputEventMouseMotion.new()
 		motion.relative = Vector2(2., 1.)
+		motion.screen_relative = motion.relative
 		player._unhandled_input(motion)
 		await get_tree().process_frame
 		player._grab.follow_holder()

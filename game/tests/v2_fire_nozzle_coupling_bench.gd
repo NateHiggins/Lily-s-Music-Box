@@ -17,7 +17,7 @@ func pickup_with_mouse(joint: Node3D) -> bool:
 		if tangent.length()<.025:tangent=axis.cross(player.camera.global_basis.x)*.06
 		var screen: Vector2=(player.camera.unproject_position(point+tangent*.01)-player.camera.unproject_position(point))/.01
 		if screen.length()<24. and absf(tangent.dot(player.camera.global_basis.z))>tangent.length()*.5:screen=Vector2(0,tangent.dot(player.camera.global_basis.z)*180.)
-		var motion:=InputEventMouseMotion.new();motion.relative=-screen*.12
+		var motion:=InputEventMouseMotion.new();motion.relative=-screen*.12;motion.screen_relative=motion.relative
 		player._unhandled_input(motion);await get_tree().physics_frame
 	print("NOZZLE MOUSE PICKUP: loose=",joint.loose," angle=",joint.angle," clocking=",joint.clocking," spin=",joint.spin," position=",joint.body.position)
 	before=joint.body.transform
@@ -215,7 +215,7 @@ func exercise_nozzle(actor: Node3D,hand: Node) -> void:
 		click()
 		var before: Basis=joint.body.basis
 		var rotate:=InputEventMouseButton.new();rotate.button_index=MOUSE_BUTTON_RIGHT;rotate.pressed=true;player._unhandled_input(rotate)
-		var motion:=InputEventMouseMotion.new();motion.relative=Vector2(18,-12);player._unhandled_input(motion)
+		var motion:=InputEventMouseMotion.new();motion.relative=Vector2(18,-12);motion.screen_relative=motion.relative;player._unhandled_input(motion)
 		rotate.pressed=false;player._unhandled_input(rotate)
 		check(player._grab.active() and not joint.body.basis.is_equal_approx(before),"actual right-drag rotates the grabbed nozzle in two directions")
 		if player._grab.active():click()

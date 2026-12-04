@@ -44,6 +44,7 @@ func _push(grip: Dictionary, goal: float) -> Dictionary:
 			return {"reach": reach, "distance": distance}
 		var motion := InputEventMouseMotion.new()
 		motion.relative = Vector2(0, -6)
+		motion.screen_relative = motion.relative
 		player._unhandled_input(motion)
 		reach = maxf(reach, float(grip.read.call()))
 		distance = maxf(distance, grip.part.global_position.distance_to(home))

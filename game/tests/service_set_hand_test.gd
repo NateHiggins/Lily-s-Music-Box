@@ -29,7 +29,7 @@ func click() -> void:
 	await get_tree().process_frame
 
 func drag(amount: Vector2) -> void:
-	var event:=InputEventMouseMotion.new();event.relative=amount;event.position=get_viewport().get_mouse_position()
+	var event:=InputEventMouseMotion.new();event.relative=amount;event.screen_relative=event.relative;event.position=get_viewport().get_mouse_position()
 	Input.parse_input_event(event)
 	await get_tree().physics_frame
 	await get_tree().process_frame

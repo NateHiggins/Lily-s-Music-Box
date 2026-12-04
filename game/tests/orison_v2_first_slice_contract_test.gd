@@ -42,6 +42,7 @@ class PatrolHand extends Node3D:
 			if depth_gesture: screen=Vector2(0,tangent.dot(player.camera.global_basis.z)*180.0)
 			var event := InputEventMouseMotion.new()
 			event.relative=screen*clampf(goal-value,-.12 if target.kind=="hinge" else -.02,.12 if target.kind=="hinge" else .02)/float(target.get("motion_scale",1.0))
+			event.screen_relative = event.relative
 			# A fixed gesture (architectural doors since 276e2ff4) keeps the screen
 			# direction the hand took at the grab: drag along that, so many pixels
 			# for the whole range, however far the leaf has turned past the camera.
@@ -51,6 +52,7 @@ class PatrolHand extends Node3D:
 				depth_gesture = true
 				var span := float(target.maximum) - float(target.minimum)
 				event.relative = held * clampf((goal - value) / span * gesture_px, -24.0, 24.0)
+				event.screen_relative = event.relative
 			var before_screen: Vector2=player.camera.unproject_position(point)
 			# A captured hand reads the mouse's own travel (screen_relative).
 			event.screen_relative = event.relative

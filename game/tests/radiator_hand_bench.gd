@@ -531,4 +531,5 @@ func _carry_to(player: Node3D,goal: Vector3) -> void:
 		contact=part.to_global(player._grab.contact)
 		var motion := InputEventMouseMotion.new()
 		motion.relative=player.camera.unproject_position(destination)-player.camera.unproject_position(contact)
+		motion.screen_relative = motion.relative
 		player._unhandled_input(motion)

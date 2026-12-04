@@ -88,6 +88,7 @@ class LaunchObserver extends Node:
 		var recoveries: int = world.safety_net.recoveries
 		var motion := InputEventMouseMotion.new()
 		motion.relative = Vector2(12, 0)
+		motion.screen_relative = motion.relative
 		mark("look_input_sent")
 		Input.parse_input_event(motion)
 		Input.flush_buffered_events()
@@ -374,6 +375,7 @@ class LaunchObserver extends Node:
 					var before_look: float = world.player.rotation.y
 					var motion := InputEventMouseMotion.new()
 					motion.relative = Vector2(12, 0)
+					motion.screen_relative = motion.relative
 					Input.parse_input_event(motion)
 					Input.flush_buffered_events()
 					await get_tree().process_frame

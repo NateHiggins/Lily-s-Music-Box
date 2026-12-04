@@ -141,6 +141,7 @@ func _counter_service() -> void:
 		reach = maxf(reach, float(grip.read.call()))
 		var event := InputEventMouseMotion.new()
 		event.relative = Vector2(0, -6)
+		event.screen_relative = event.relative
 		player._unhandled_input(event)
 		reach = maxf(reach, float(grip.read.call()))
 		await get_tree().physics_frame
@@ -211,6 +212,7 @@ func _panel_motion(from: Vector2, to: Vector2) -> void:
 	event.position = to
 	event.global_position = to
 	event.relative = to - from
+	event.screen_relative = event.relative
 	event.button_mask = MOUSE_BUTTON_MASK_LEFT
 	get_viewport().push_input(event, true)
 	await get_tree().process_frame

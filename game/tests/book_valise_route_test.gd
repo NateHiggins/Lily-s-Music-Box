@@ -436,6 +436,7 @@ func _hinge(goal: float) -> bool:
 			screen = Vector2(0, tangent.dot(player.camera.global_basis.z) * 180.)
 		var event := InputEventMouseMotion.new()
 		event.relative = screen * clampf(goal - before, -.12, .12)
+		event.screen_relative = event.relative
 		player._unhandled_input(event)
 		await get_tree().physics_frame
 		stalled = stalled + 1 if is_equal_approx(before, float(target.read.call())) else 0

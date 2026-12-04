@@ -49,6 +49,7 @@ func run(bench: Node,actor: Node3D,hose: Node3D,joint: Node3D) -> void:
 		if absf(turn)<.001 and absf(pitch)<.001:break
 		var event:=InputEventMouseMotion.new()
 		event.relative=Vector2(-clampf(turn,-.08,.08),clampf(pitch,-.08,.08))/(player.MOUSE_SENS*sensitivity)
+		event.screen_relative = event.relative
 		player._unhandled_input(event)
 		await bench.get_tree().physics_frame
 	await _settle(bench,hose,actor,joint,3000)

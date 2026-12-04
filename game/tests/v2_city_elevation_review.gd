@@ -478,7 +478,7 @@ func _review_inspection_camera(world: OrisonV2RuntimeRoot,suite: Node,street_pos
 		suite.check(residency._wanted,"flying away cannot retire geometry supporting the parked operator")
 		player.global_transform=pose;camera.global_transform=camera_pose
 		var before_look:=camera.global_basis
-		var motion:=InputEventMouseMotion.new();motion.relative=Vector2(24,-12)
+		var motion:=InputEventMouseMotion.new();motion.relative=Vector2(24,-12);motion.screen_relative=motion.relative
 		motion.position=world.get_viewport().get_visible_rect().get_center()
 		motion.global_position=motion.position
 		Input.parse_input_event(motion)

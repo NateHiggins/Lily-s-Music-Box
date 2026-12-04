@@ -42,6 +42,7 @@ func drag(pixels: Vector2) -> void:
 	for step in steps:
 		var motion:=InputEventMouseMotion.new()
 		motion.relative=pixels/float(steps)
+		motion.screen_relative = motion.relative
 		player._unhandled_input(motion)
 		await get_tree().physics_frame
 	await get_tree().process_frame

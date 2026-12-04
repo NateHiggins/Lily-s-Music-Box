@@ -37,6 +37,7 @@ func drag(pixels: Vector2) -> void:
 	for step in steps:
 		var motion:=InputEventMouseMotion.new()
 		motion.relative=pixels/float(steps)
+		motion.screen_relative = motion.relative
 		player._unhandled_input(motion)
 		await get_tree().physics_frame
 	await get_tree().process_frame
@@ -111,7 +112,7 @@ func exercise(tap: TapProp,index: int,at: Vector3,aim: Vector3,label: String,cap
 	await drag(Vector2(300,0))
 	var stopped:=false
 	for attempt in 4:
-		var push:=InputEventMouseMotion.new();push.relative=Vector2(12,0)
+		var push:=InputEventMouseMotion.new();push.relative=Vector2(12,0);push.screen_relative=push.relative
 		player._unhandled_input(push)
 		await get_tree().physics_frame;await get_tree().physics_frame;await get_tree().process_frame
 		stopped=stopped or dot.state=="limit"

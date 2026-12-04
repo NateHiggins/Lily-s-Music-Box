@@ -78,6 +78,7 @@ func _route() -> void:
 		for i in 120:
 			var motion := InputEventMouseMotion.new()
 			motion.relative = Vector2(6, 0)
+			motion.screen_relative = motion.relative
 			player._unhandled_input(motion)
 			await get_tree().process_frame
 		phase = "walk_and_grab_%d" % cycle
@@ -86,6 +87,7 @@ func _route() -> void:
 		for i in 120:
 			var motion := InputEventMouseMotion.new()
 			motion.relative = Vector2(-6, 0)
+			motion.screen_relative = motion.relative
 			player._unhandled_input(motion)
 			await get_tree().process_frame
 		phase = "return_and_stream_%d" % cycle

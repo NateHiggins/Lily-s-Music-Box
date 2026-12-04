@@ -149,7 +149,7 @@ func run() -> void:
 	var seat:Vector3=bath.model.to_global(bath.plug_seat)
 	var pixels:=player.camera.unproject_position(seat)-player.camera.unproject_position(bath._bath_plug.global_position)
 	for i in 12:
-		var motion:=InputEventMouseMotion.new();motion.relative=pixels/12
+		var motion:=InputEventMouseMotion.new();motion.relative=pixels/12;motion.screen_relative=motion.relative
 		Input.parse_input_event(motion);await get_tree().physics_frame
 	check(bath._plug_hand.held,"mouse movement retains plug ownership")
 	var held_snapshot:Dictionary=bath.mechanism_snapshot()

@@ -72,6 +72,7 @@ func _run() -> void:
 	for index in 48:
 		var motion := InputEventMouseMotion.new()
 		motion.relative = Vector2(3.0 if index < 24 else -3.0, 0)
+		motion.screen_relative = motion.relative
 		Input.parse_input_event(motion)
 		await _frames(1, "actual_turns")
 	await _frames(60, "turn_settle")

@@ -386,6 +386,7 @@ func _press(at: Vector2) -> void:
 func _drag(by: Vector2) -> void:
 	var event := InputEventMouseMotion.new()
 	event.relative = get_viewport().get_final_transform().basis_xform(by)
+	event.screen_relative = event.relative
 	Input.parse_input_event(event)
 	Input.flush_buffered_events()
 	await get_tree().process_frame

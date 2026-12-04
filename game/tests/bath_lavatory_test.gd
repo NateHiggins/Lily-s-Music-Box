@@ -217,6 +217,7 @@ func _played_lavatory(world: OrisonV2RuntimeRoot, sink: TapProp) -> void:
 	if acquired:
 		var motion := InputEventMouseMotion.new()
 		motion.relative = Vector2(0,-32)
+		motion.screen_relative = motion.relative
 		player._unhandled_input(motion)
 		player.set_physics_process(true)
 		for frame in 8: await get_tree().physics_frame
@@ -436,7 +437,7 @@ func _played_closet(world: OrisonV2RuntimeRoot) -> void:
 	var picked := str(player._grab.target.get("part")) if player._grab.active() else "none"
 	check(acquired, "actual primary selects the removable cover with the new hardware installed; picked=" + picked)
 	if acquired:
-		var motion := InputEventMouseMotion.new();motion.relative = Vector2(0,-32)
+		var motion := InputEventMouseMotion.new();motion.relative = Vector2(0,-32);motion.screen_relative=motion.relative
 		player._unhandled_input(motion)
 		player.set_physics_process(true)
 		for frame in 8: await get_tree().physics_frame

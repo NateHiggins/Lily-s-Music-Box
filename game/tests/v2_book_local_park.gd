@@ -106,6 +106,7 @@ func _local_run() -> void:
 	for frame in 32:
 		var motion := InputEventMouseMotion.new()
 		motion.relative = Vector2(2. if frame < 16 else -2.,0)
+		motion.screen_relative = motion.relative
 		player._unhandled_input(motion)
 		await get_tree().process_frame
 	_park_observe("initial_fps_pickup",local_book)

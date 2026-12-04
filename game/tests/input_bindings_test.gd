@@ -764,6 +764,7 @@ func _m3_controller() -> void:
 	check(player.close_look_cursor().y > moved.y + rect.size.y * .05, "and down when pushed down", c)
 	var motion := InputEventMouseMotion.new()
 	motion.relative = Vector2(3, 0)
+	motion.screen_relative = motion.relative
 	Input.parse_input_event(motion)
 	await _frames(2)
 	check(not player._pad_cursor_live, "moving the mouse gives the cursor back to it", c)

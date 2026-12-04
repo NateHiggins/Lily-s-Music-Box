@@ -656,6 +656,7 @@ func _paid_move_face(washer: Node3D, face: Callable, goal: Vector3) -> bool:
 		delta = goal - face.call()
 		var motion := InputEventMouseMotion.new()
 		motion.relative = (player.camera.unproject_position(point + delta) - player.camera.unproject_position(point)).limit_length(30.)
+		motion.screen_relative = motion.relative
 		player._unhandled_input(motion)
 		await get_tree().physics_frame
 		if step < 3 or step % 15 == 14:

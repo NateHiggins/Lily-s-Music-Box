@@ -67,7 +67,7 @@ func carry(goal: Vector3) -> bool:
 			wheel.factor=minf(.025,absf(depth))/.025;player._unhandled_input(wheel)
 		point=target.part.to_global(player._grab.contact);delta=target.frame.global_basis*(goal-target.read.call())
 		var planar:=delta-player.camera.global_basis.z*delta.dot(player.camera.global_basis.z)
-		var motion:=InputEventMouseMotion.new();motion.relative=(player.camera.unproject_position(point+planar)-player.camera.unproject_position(point)).limit_length(25.)
+		var motion:=InputEventMouseMotion.new();motion.relative=(player.camera.unproject_position(point+planar)-player.camera.unproject_position(point)).limit_length(25.);motion.screen_relative=motion.relative
 		if frame<3: print("CARRY MOTION: ",frame," before=",before," mouse=",motion.relative)
 		player._unhandled_input(motion)
 		if frame<3: print("CARRY MOTION RETURN: ",frame," contact=",target.part._last_motion)

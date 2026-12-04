@@ -185,6 +185,6 @@ func _gesture_to(goal: float) -> bool:
 		var remaining: float=goal-float(target.read.call())
 		if absf(remaining)<.000001:return true
 		var pixels: float=remaining/(float(target.maximum)-float(target.minimum))*float(target.gesture_travel_px)
-		var event:=InputEventMouseMotion.new();event.relative=target.gesture_screen_axis*clampf(pixels,-12.,12.)
+		var event:=InputEventMouseMotion.new();event.relative=target.gesture_screen_axis*clampf(pixels,-12.,12.);event.screen_relative=event.relative
 		player._unhandled_input(event);await get_tree().physics_frame
 	return false

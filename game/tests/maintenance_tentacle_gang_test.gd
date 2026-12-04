@@ -312,6 +312,7 @@ func _run() -> void:
 	for i in 12:
 		var motion := InputEventMouseMotion.new()
 		motion.relative = Vector2(0,12)
+		motion.screen_relative = motion.relative
 		player._unhandled_input(motion)
 		await get_tree().physics_frame
 		if gang.contact_count>0: break

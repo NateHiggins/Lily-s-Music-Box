@@ -313,6 +313,7 @@ func _drag(relative: Vector2, steps: int = 4) -> void:
 	for i in steps:
 		var event := InputEventMouseMotion.new()
 		event.relative = relative / float(steps)
+		event.screen_relative = event.relative
 		_player._unhandled_input(event)
 		await get_tree().physics_frame
 	await get_tree().process_frame

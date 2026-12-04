@@ -46,7 +46,7 @@ func carry_to(goal: Vector3,port_id: String="",steps: int=900) -> bool:
 			var wheel: InputEventMouseButton=InputEventMouseButton.new();wheel.button_index=MOUSE_BUTTON_WHEEL_DOWN if depth>0 else MOUSE_BUTTON_WHEEL_UP;wheel.pressed=true;wheel.factor=absf(depth)/.025;player._unhandled_input(wheel)
 		from=descriptor.part.to_global(player._grab.contact)
 		var target: Vector3=from+board.global_basis*(goal-descriptor.read.call())*fraction
-		var motion: InputEventMouseMotion=InputEventMouseMotion.new();motion.relative=player.camera.unproject_position(target)-player.camera.unproject_position(from);player._unhandled_input(motion)
+		var motion: InputEventMouseMotion=InputEventMouseMotion.new();motion.relative=player.camera.unproject_position(target)-player.camera.unproject_position(from);motion.screen_relative=motion.relative;player._unhandled_input(motion)
 		await get_tree().physics_frame
 	print("PHONE CARRY STOP goal=",goal," actual=",player._grab.target.read.call() if player._grab.active() else "released")
 	return false
@@ -97,7 +97,7 @@ func _run() -> void:
 		check(player.inspecting() and player.inspect_owner==board,"grab and Space inspect the physical board")
 		if player.inspecting():
 			var pose: Transform3D=player.camera.global_transform
-			var motion: InputEventMouseMotion=InputEventMouseMotion.new();motion.relative=Vector2(30,10);player._unhandled_input(motion)
+			var motion: InputEventMouseMotion=InputEventMouseMotion.new();motion.relative=Vector2(30,10);motion.screen_relative=motion.relative;player._unhandled_input(motion)
 			await get_tree().physics_frame;await get_tree().physics_frame
 			check(player.camera.global_transform.is_equal_approx(pose) and Input.mouse_mode==Input.MOUSE_MODE_VISIBLE,"board inspection retains static camera and movable cursor")
 			await shot("board_inspection")
