@@ -267,6 +267,9 @@ func grip(kind: String) -> Dictionary:
 		# A fixed hand stroke, so a lift reads the same when she looks down into
 		# the tumbler (where the projected vertical all but vanishes).
 		"gesture_screen_axis": Vector2.DOWN if paper else Vector2.UP, "gesture_travel_px": GESTURE_PX,
+		# A piece in her hand rising out of the tumbler passes under the cabinet;
+		# keep the hand as pickups do (reach and ownership still release it).
+		"unobstructed_hold": true,
 		"read": func(): return _travel[kind],
 		"owns": func(): return _hand == kind,
 		"begin": func():
