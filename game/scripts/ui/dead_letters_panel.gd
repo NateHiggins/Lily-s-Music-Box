@@ -273,3 +273,6 @@ func _side_anchors(c: Control, from: float, to := 1.0) -> void:
 	c.offset_right = 0.0
 	c.offset_top = 0.0
 	c.offset_bottom = 0.0
+	# A right-hand column that outgrows its share (large text) grows inward.
+	if from > 0.0 and to >= 1.0:
+		c.grow_horizontal = Control.GROW_DIRECTION_BEGIN

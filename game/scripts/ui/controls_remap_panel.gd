@@ -228,7 +228,9 @@ func _build() -> void:
 	sheet.add_child(heads)
 	var scroll := ScrollContainer.new()
 	scroll.name = "ControlsScroll"
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	# At large text sizes a row is wider than the sheet: it scrolls sideways
+	# rather than pushing the sheet off the canvas.
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
 	scroll.follow_focus = true
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	sheet.add_child(scroll)
