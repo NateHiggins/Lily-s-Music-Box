@@ -454,6 +454,12 @@ def main():
                               export_materials="EXPORT", export_animations=False, export_cameras=False,
                               export_lights=False)
     reports = {name: spec.pop("_report") for name, spec in props.items()}
+    # The runtime reads only each root and its parts' names and materials; the
+    # rest of the build spec stays in the build (the reader gate holds new data
+    # to fields a production reader consumes).
+    props = {name: {"root": spec["root"],
+                    "parts": [{"name": p["name"], "material": p["material"]} for p in spec["parts"]]}
+             for name, spec in props.items()}
     data = {"schema_version": 1, "asset": "res://assets/props/bath_routine_props.glb", "props": props}
     out = WRITE_ROOT / "game/data/orison_v2/bath_routine_props.json"
     out.parent.mkdir(parents=True, exist_ok=True)
