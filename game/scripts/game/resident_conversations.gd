@@ -183,6 +183,8 @@ func setup(panel: CaseDialoguePanel, player_unit := Callable(),
 		dialogue.tree_ended.connect(_on_tree_ended)
 	if not dialogue.tree_replaced.is_connected(_on_tree_replaced):
 		dialogue.tree_replaced.connect(_on_tree_replaced)
+	if not dialogue.node_shown.is_connected(_body_mystery_node_shown):
+		dialogue.node_shown.connect(_body_mystery_node_shown)
 	_load_units()
 	_load_trees()
 	_load_notes()
@@ -427,11 +429,15 @@ func _performance_node_shown(node_id: String) -> void:
 	if not _performance_active or not is_same(dialogue._tree, _performance_tree):
 		return
 	var actor := str(_performance_tree.get("nodes", {}).get(node_id, {}).get("actor", ""))
+	_switch_speaker(actor, "loop_business")
+
+
+func _switch_speaker(actor: String, entry: String) -> void:
 	if actor.is_empty() or actor == _active_resident:
 		return
 	conversation_ended.emit(_active_resident)
 	_active_resident = actor
-	conversation_started.emit(actor, "loop_business")
+	conversation_started.emit(actor, entry)
 
 
 ## A resident currently owns this player's attention through this exact tree.
@@ -1064,6 +1070,15 @@ func start_mystery(resident_id: String, spoken_only := false, installed_topic :=
 		return false
 	var tree := {"meta": (mystery[resident_id].meta as Dictionary).duplicate(), "nodes": {}}
 	_graft_thread_nodes(resident_id, tree, active)
+	var cast := {}
+	if spoken_only:
+		for thread: Dictionary in active:
+			for witness: Variant in thread.get("present", []):
+				cast[str(witness)] = true
+		if not cast.is_empty():
+			cast[resident_id] = true
+			tree["body_mystery_host"] = resident_id
+			tree["body_mystery_cast"] = cast
 	var menu := {"line": "...", "choices": []}
 	for thread in active:
 		menu.choices.append({"label": str(thread.topic), "goto": str(thread.root)})
@@ -1074,11 +1089,24 @@ func start_mystery(resident_id: String, spoken_only := false, installed_topic :=
 			func(flag: String, trust: int): _record(resident_id, flag, trust),
 			Callable(),
 			{"framing_resident": resident_id,
+			 "framing_cast": cast,
 			 "available": func(choice: Dictionary): return _available(resident_id, choice),
 			 "transaction_for": _reply_transaction.bind(resident_id),
 			 "on_node_flag": func(flag: String): _record(resident_id, flag, 0)})
 	conversation_started.emit(resident_id, MYSTERY_MENU)
 	return true
+
+
+## The admitted in-person mystery still belongs to its host for knowledge and
+## trust. An authored presenter can hand the visible line to an admitted witness.
+func _body_mystery_node_shown(node_id: String) -> void:
+	if not is_same(dialogue._tree, _active_tree) or not _active_tree.has("body_mystery_host"):
+		return
+	var node: Dictionary = _active_tree.nodes.get(node_id, {})
+	var host: String = _active_tree.body_mystery_host
+	var presenter := str(node.get("presenter", host))
+	if _active_tree.body_mystery_cast.has(presenter):
+		_switch_speaker(presenter, node_id)
 
 
 func _load_mystery() -> void:

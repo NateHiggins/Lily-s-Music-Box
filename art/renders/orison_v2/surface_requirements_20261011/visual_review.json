@@ -1,128 +1,128 @@
 {
   "evidence_class": "Technical rendered surface review",
   "status": "PASS",
-  "reviewer": "Claude",
-  "reviewed_at_utc": "2026-12-04T13:25:29Z",
+  "reviewer": "Codex",
+  "reviewed_at_utc": "2026-12-04T19:16:03Z",
   "human_played": false,
   "artistically_accepted": false,
   "native_pixel_optical_acceptance": false,
-  "surface_inputs_sha256": "521ab190121d1cc91d6a3de41f932f81ca47bdea1a882d8b1b243e91154c5b4e",
-  "review_scope": "Claude compared all 23 candidate frames with the previous packet's by mean pixel delta and viewed the four largest side by side (C:/ov/logs/kitchen/lane5/sheet.jpg). Technical surface review only: no play, no artistic acceptance.",
+  "surface_inputs_sha256": "6b8d3b55c4f6769db3987e7867ba07acba37d833ff58b425481d18e548386d8a",
+  "review_scope": "Four side-by-side sheets of all 23 stock-look V2 surface views on 853906b33 versus held main b2e7bd43e. Technical rendering and loaded surfaces only. Human play and artistic approval remain open. The source-bound paired diagnostic receipt cf46b46839b5256996736395fda959812660c32c176bf2f1b5ef54d99e6cf369 confirmed reversible room-probe appearance changes at 2A and 6B. The all-surfaces native PNGs remain unmodified.",
   "images": [
     {
       "file": "F02_A_MAIN.png",
-      "sha256": "81876ab8158137fdfb38ec92790c84c6a43388efb71b38805e11bdb535154363",
-      "observation": "Matches the previous packet's frame apart from small exposure and lamp-pool variance; slice C changes nothing in this view. No missing, black, stretched or unmipped surface seen (mean pixel delta 0.0051)."
+      "sha256": "eb23f0934123bafa8b27f39c1b60b65a4ca94ab7f3221000fbf03a5192b0f875",
+      "observation": "Room layout, floor finish, table and visible sheen match. Mild light variation on the floor."
     },
     {
       "file": "F03_B_BATH_reflection_repair.png",
-      "sha256": "454db6a2223b43813b1f647f38f2038d49494116c0dc1e1f1ad48f0640ea7943",
-      "observation": "Matches the previous packet's frame apart from small exposure and lamp-pool variance; slice C changes nothing in this view. No missing, black, stretched or unmipped surface seen (mean pixel delta 0.0014)."
+      "sha256": "3533c96f8bbbc1ac0afabf7ca56d105dc497c402253f886672acd2fbabbda8da",
+      "observation": "Wall tile rows and seams remain clear in the lamp spot. The wet wall and curtain retain their detail."
     },
     {
       "file": "F03_B_MAIN.png",
-      "sha256": "14173f3f9d84edf60ca6526a1868745ffc9f2aa4539c204f8b0260537a7ba766",
-      "observation": "Matches the previous packet's frame apart from small exposure and lamp-pool variance; slice C changes nothing in this view. No missing, black, stretched or unmipped surface seen (mean pixel delta 0.0060)."
+      "sha256": "671a778ad74e0bef593c234e724eed3f066f79133e73837cd4fe2af61bc21e8c",
+      "observation": "Floor grain, curtains, fixtures and the resident silhouette remain present. Small face and screen animation differences."
     },
     {
       "file": "F04_C_MAIN.png",
-      "sha256": "e78f636a27f5390a44fb59708c814c85437b38789e3fb5e654ed79e80f8f784f",
-      "observation": "Matches the previous packet's frame apart from small exposure and lamp-pool variance; slice C changes nothing in this view. No missing, black, stretched or unmipped surface seen (mean pixel delta 0.0030)."
+      "sha256": "68c15902cc8cd2f21f11e64c193e07a93a0ed2e3b2256e69ea186186af847f20",
+      "observation": "Floorboard pattern, shelving and window treatment remain consistent. Light and screen pose vary slightly."
     },
     {
       "file": "F06_B_KITCHEN_reflection_repair.png",
-      "sha256": "327921b58b5d0c125466b3ea0b5856f318332659dcbdd0baf1901e95161b36d4",
-      "observation": "Matches the previous packet's frame apart from small exposure and lamp-pool variance; slice C changes nothing in this view. No missing, black, stretched or unmipped surface seen (mean pixel delta 0.0196)."
+      "sha256": "ef01df08bfb136e2c1ac2f5017ec85ff2f3b893d6fe189074e314f0b6438b938",
+      "observation": "The wall and shelf highlights vary with the room probe. The exact candidate view matches the probe-off capture. The same geometry and mapped surfaces retain their detail with the production probe settled."
     },
     {
       "file": "boiler.png",
-      "sha256": "e4f92cfd111a84715ad99da78fb44882df5e7b166cc85895502bc71b4d265037",
-      "observation": "Matches the previous packet's frame apart from small exposure and lamp-pool variance; slice C changes nothing in this view. No missing, black, stretched or unmipped surface seen (mean pixel delta 0.0032)."
+      "sha256": "450ad26fe99e02ea2594462fe05577dcb1324ab1bfa793808ef981cda8146752",
+      "observation": "Boiler faces, gauge and union keep their shape and material boundaries. The basement remains dark."
     },
     {
       "file": "bookcase.png",
-      "sha256": "4e8f6a5d02dab81e2d39d72a283076d6d01170ceb3568d1e5b8b7a96ff62e885",
-      "observation": "The lamp pool on the wall and bookcase interior is gone this run (lighting variance between runs); bookcase, chair, table, plaster and floor surfaces textured and intact. No missing, black or stretched surface (mean pixel delta 0.0340)."
+      "sha256": "0d2478f7d6720773fc1561a2be432cfad255aacbee29f26b5546b8c82c36a964",
+      "observation": "Books and cabinet glass remain visible. The broad warm reflection at left is weaker in the candidate."
     },
     {
       "file": "closet_vent_bypass_services.png",
-      "sha256": "74ffe5c7f36f20db1bbb8d133e845f7965b661a5fdcfa9b56d453ebb5835a13a",
-      "observation": "Matches the previous packet's frame apart from small exposure and lamp-pool variance; slice C changes nothing in this view. No missing, black, stretched or unmipped surface seen (mean pixel delta 0.0116)."
+      "sha256": "01fbb27f150647d2e6e41df1231afd0cb1d75df3e39fdcbe63e92102acbc564e",
+      "observation": "Tile lines, cistern and bypass service geometry remain registered. Exposure and contact shadow vary slightly."
     },
     {
       "file": "dumbwaiter.png",
-      "sha256": "6bba653c24d529b3687b10db1f13e2a1a323d5055ae1db116587367cea24e374",
-      "observation": "Matches the previous packet's frame apart from small exposure and lamp-pool variance; slice C changes nothing in this view. No missing, black, stretched or unmipped surface seen (mean pixel delta 0.0033)."
+      "sha256": "737910fe1ea4099be54c34d840764a73aa45556b2cdb715aba6878f9dbf95306",
+      "observation": "The exposed service handle, frame and layered wall remain distinct from the same stance."
     },
     {
       "file": "fuse_panel.png",
-      "sha256": "94f6b8199505e4fa1583bade75b8cb346cde442115709694904dfa9d69364d9a",
-      "observation": "The panel door reads darker and warmer under different light; fuse, meter, door and plaster surfaces intact. No missing, black or stretched surface (mean pixel delta 0.0257)."
+      "sha256": "7d8a95ae008e9faa35933819f7c55da3fd70a40bea0cb55a6944df9ef9b345cc",
+      "observation": "The casing geometry, wiring, fuse positions and tray remain distinct. The open leaf has a warmer tint in the candidate."
     },
     {
       "file": "harukiya_judge.png",
-      "sha256": "1eac4705048f967a178d0034bb41d574867f7803ac11a3b661c6a8aab1c344d2",
-      "observation": "Matches the previous packet's frame apart from small exposure and lamp-pool variance; slice C changes nothing in this view. No missing, black, stretched or unmipped surface seen (mean pixel delta 0.0017)."
+      "sha256": "c8f304b05e73b116c3b1f6bbcc24d2f3b0c29e3bf7248ac9510cc55f2638784d",
+      "observation": "Judge remains in the same dark recess, with the same counter edge and slanted supports."
     },
     {
       "file": "harukiya_lafitte_detail.png",
-      "sha256": "ea1c074607cda2faf729462fe68f13399cf41dd751805cdaad5d0c212aa1b9fc",
-      "observation": "Matches the previous packet's frame apart from small exposure and lamp-pool variance; slice C changes nothing in this view. No missing, black, stretched or unmipped surface seen (mean pixel delta 0.0005)."
+      "sha256": "c8a29b0fc5368b3dae36a71b2be79bd81e6dfd37735fe8ae68a742b55049b560",
+      "observation": "Lafitte, portrait and shelf retain their dark material and edge detail at the matching angle."
     },
     {
       "file": "harukiya_lafitte_standing.png",
-      "sha256": "f97aed80f39cd9ab4461817871af3c05c9edeee101a2b9b06559e678a49374cd",
-      "observation": "Matches the previous packet's frame apart from small exposure and lamp-pool variance; slice C changes nothing in this view. No missing, black, stretched or unmipped surface seen (mean pixel delta 0.0011)."
+      "sha256": "bed1e1a7a2670eaaf5d4aaa37ae91416589eee10fafc8c006657081abb80c63d",
+      "observation": "Lafitte's standing view, the shelf and ceiling panels match in position and texture."
     },
     {
       "file": "mail_bank.png",
-      "sha256": "1a56cceea38b6e4c31ce380acf57a521d6ab0d986f866a72a5d4f54e59639028",
-      "observation": "Darker exposure on the mailboxes and wainscot; brass, paper and wood surfaces intact. No missing, black or stretched surface (mean pixel delta 0.0250)."
+      "sha256": "78b477dd80f2edf620ea2303c3d5749d99b64751a83b1f070b19f808b3b6672f",
+      "observation": "The faces and identifying labels remain visible. Specular brightness and the lobby board reflection vary."
     },
     {
       "file": "radiator.png",
-      "sha256": "56b90f7a01fca5b86929dd522bf6e02aeee1d1c0a9a16357be4af052a8580040",
-      "observation": "Matches the previous packet's frame apart from small exposure and lamp-pool variance; slice C changes nothing in this view. No missing, black, stretched or unmipped surface seen (mean pixel delta 0.0070)."
+      "sha256": "c2de277af05b74bc98a60a52d9580a695e091889a9f1ba9855cd1e32c1c59537",
+      "observation": "The fins, valve and shadow outlines remain legible. The curtain, blind and window retain their material detail."
     },
     {
       "file": "roof_drive_uv.png",
-      "sha256": "05c7b42b96eb65a826b05c3b623345be5b2623483ae14b7a6d6bb3820ab3d444",
-      "observation": "Matches the previous packet's frame apart from small exposure and lamp-pool variance; slice C changes nothing in this view. No missing, black, stretched or unmipped surface seen (mean pixel delta 0.0076)."
+      "sha256": "a22a55904e4c2547b1c193046b35734decb44cf15017d604f4c5b948987755ac",
+      "observation": "The railings and drive floor retain the same support layout and visible surface pattern."
     },
     {
       "file": "roof_tank_uv.png",
-      "sha256": "0116f9b2a4d6495c4871a23c0b298becf74162cc8f976cc0c3e5106ba92095d6",
-      "observation": "Matches the previous packet's frame apart from small exposure and lamp-pool variance; slice C changes nothing in this view. No missing, black, stretched or unmipped surface seen (mean pixel delta 0.0023)."
+      "sha256": "d5236b207ddd2d4d136042bff2aa3e9d1107183e477bdf26fbc833d9297029c2",
+      "observation": "The tank and supports retain their outline and surface. The cloud pattern and skyline remain consistent."
     },
     {
       "file": "signal_terminal.png",
-      "sha256": "42d8e3c70b318be2ac327c689b87a4ef246a4a91252a6261d573145ea317c4de",
-      "observation": "Matches the previous packet's frame apart from small exposure and lamp-pool variance; slice C changes nothing in this view. No missing, black, stretched or unmipped surface seen (mean pixel delta 0.0199)."
+      "sha256": "e4f2bcd6ac1464bf502cb31ddf053b2c6b333fb2501f45bebeca06c3e8f257ce",
+      "observation": "The terminal housing, board and surrounding floorboards retain their texture and shape. Lighting on the desk and wall differs."
     },
     {
       "file": "staff_closet_deep_services.png",
-      "sha256": "cf03beae2182a51beab956fc48da0fc6d3c9f7da69952f6446c12f7253247894",
-      "observation": "Matches the previous packet's frame apart from small exposure and lamp-pool variance; slice C changes nothing in this view. No missing, black, stretched or unmipped surface seen (mean pixel delta 0.0096)."
+      "sha256": "ffd849da909623fd2183b7a0181826a4de4feec08938e43ae88ca1d7f85405df",
+      "observation": "The tiled corners, siphon and cistern preserve their structure. A brighter right wall changes apparent contrast."
     },
     {
       "file": "tentacle_flowing_residue.png",
-      "sha256": "4bc778d18e2a7086ee1f841882a1c60347854def20f58f0002cfe8662c3f1cf1",
-      "observation": "Matches the previous packet's frame apart from small exposure and lamp-pool variance; slice C changes nothing in this view. No missing, black, stretched or unmipped surface seen (mean pixel delta 0.0075)."
+      "sha256": "8cf2c5e7ac903d14abf9fa23bf2af003e5241ce057519ee1829dd36e880f663c",
+      "observation": "The residue retains iridescence, the underlying floor remains mapped, and surrounding fixtures remain visible."
     },
     {
       "file": "tentacle_installed_surfaces.png",
-      "sha256": "89eefc5ea0cb5c4759eaedf6919da32a4a3f02d9a4c784a31fd0931f7102c553",
-      "observation": "Matches the previous packet's frame apart from small exposure and lamp-pool variance; slice C changes nothing in this view. No missing, black, stretched or unmipped surface seen (mean pixel delta 0.0040)."
+      "sha256": "ec6081db89f8375cc2b0c445131baefbbf0e9987f0af42bacba013b82bb57120",
+      "observation": "The installed form and its textured profile remain visible. The tentacle pose and lamp falloff vary."
     },
     {
       "file": "toaster_crumbs.png",
-      "sha256": "09112158493d78f28f688d5ea3048ff640cf087bacb66d23c3e53a85d234e11c",
-      "observation": "Matches the previous packet's frame apart from small exposure and lamp-pool variance; slice C changes nothing in this view. No missing, black, stretched or unmipped surface seen (mean pixel delta 0.0131)."
+      "sha256": "bb198eca4571e7073a68fa3133c1a4b2d1252092ecf70565c3f485392ca54676",
+      "observation": "The shell, crumbs and cans remain present with the same installed materials and maps as main. The grey take matches the pre-6C grey captures and both probe-off frames on this exact source. The actual settled 2A probe restores the brown reflected finish, and disabling it reproduces the grey."
     },
     {
       "file": "watch_station.png",
-      "sha256": "24e543e2f2859451e263e219918d4d59e9ed96b667b9b09d553e319b5648a504",
-      "observation": "A lamp pool falls on the plaster beside the box this run; box, plaster and handle surfaces intact. No missing, black or stretched surface (mean pixel delta 0.0209)."
+      "sha256": "d4a4c25c49f3c4e5036e8968ab33e2799218fe05f6e2148e3b5b23ea07060946",
+      "observation": "The watch-station plate, dial and wall texture remain visible under matching dark illumination."
     }
   ]
 }
