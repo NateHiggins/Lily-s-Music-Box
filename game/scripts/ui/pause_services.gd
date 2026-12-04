@@ -203,7 +203,7 @@ func _build() -> void:
 	box.add_theme_constant_override("separation", 9)
 	margin.add_child(box)
 	box.add_child(_label("BUILDING SERVICES", 25, Color("dccda8")))
-	box.add_child(_label("THE NIGHT IS HELD. SOUND CHANGES APPLY AT ONCE.", 11,
+	box.add_child(_label("THE NIGHT IS HELD. SOUND CHANGES APPLY AT ONCE.", 13,
 			Color("918d82")))
 	box.add_child(HSeparator.new())
 	cel_shading = CheckBox.new()
@@ -217,7 +217,7 @@ func _build() -> void:
 	for record in LEVELS:
 		var words: String = record[0]
 		var key: String = record[1]
-		box.add_child(_label(words, 11, Color("9c998e")))
+		box.add_child(_label(words, 13, Color("9c998e")))
 		var slider := HSlider.new()
 		slider.name = key.to_pascal_case()
 		slider.min_value = 0.0
@@ -261,7 +261,7 @@ func _build() -> void:
 	call_timer.text = AccessibilityCopyText.CALL_TIMER_LABEL
 	call_timer.tooltip_text = AccessibilityCopyText.CALL_TIMER_HELP
 	box.add_child(call_timer)
-	box.add_child(_label("LOOK SENSITIVITY", 11, Color("9c998e")))
+	box.add_child(_label("LOOK SENSITIVITY", 13, Color("9c998e")))
 	look_sensitivity = HSlider.new()
 	look_sensitivity.name = "LookSensitivity"
 	look_sensitivity.min_value = 0.25
@@ -272,7 +272,7 @@ func _build() -> void:
 	mouse_invert_y.name = "MouseInvertY"
 	mouse_invert_y.text = AccessibilityCopyText.MOUSE_INVERT_LABEL
 	box.add_child(mouse_invert_y)
-	box.add_child(_label("CONTROLLER LOOK SENSITIVITY", 11, Color("9c998e")))
+	box.add_child(_label("CONTROLLER LOOK SENSITIVITY", 13, Color("9c998e")))
 	controller_look_sensitivity = HSlider.new()
 	controller_look_sensitivity.name = "ControllerLookSensitivity"
 	controller_look_sensitivity.min_value = 0.25
@@ -283,14 +283,14 @@ func _build() -> void:
 	controller_invert_y.name = "ControllerInvertY"
 	controller_invert_y.text = "INVERT CONTROLLER LOOK Y"
 	box.add_child(controller_invert_y)
-	box.add_child(_label("CONTROLLER DEAD ZONE", 11, Color("9c998e")))
+	box.add_child(_label("CONTROLLER DEAD ZONE", 13, Color("9c998e")))
 	controller_look_deadzone = HSlider.new()
 	controller_look_deadzone.name = "ControllerLookDeadzone"
 	controller_look_deadzone.min_value = 0.05
 	controller_look_deadzone.max_value = 0.40
 	controller_look_deadzone.step = 0.01
 	box.add_child(controller_look_deadzone)
-	box.add_child(_label("CONTROLLER RESPONSE CURVE", 11, Color("9c998e")))
+	box.add_child(_label("CONTROLLER RESPONSE CURVE", 13, Color("9c998e")))
 	controller_look_curve = HSlider.new()
 	controller_look_curve.name = "ControllerLookCurve"
 	controller_look_curve.min_value = 1.0

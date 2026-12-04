@@ -145,9 +145,9 @@ func _ready() -> void:
 	_respond_box.add_child(_prompt_label)
 	_silence_label = Label.new()
 	_silence_label.modulate = Color(0.54, 0.57, 0.47)
-	_silence_label.add_theme_font_size_override("font_size", 11)
+	_silence_label.add_theme_font_size_override("font_size", 13)
 	_hint = Label.new()
-	_hint.add_theme_font_size_override("font_size", 12)
+	_hint.add_theme_font_size_override("font_size", 14)
 	_hint.modulate = Color(0.72, 0.82, 0.63)
 	vb.add_child(_hint)
 	_subtitle = Label.new()
@@ -156,7 +156,7 @@ func _ready() -> void:
 	_subtitle.custom_minimum_size = Vector2(780, 44)
 	vb.add_child(_subtitle)
 	var leave_btn := _btn(vb, "STEP AWAY FROM DESK (Esc)", leave, false)
-	leave_btn.add_theme_font_size_override("font_size", 10)
+	leave_btn.add_theme_font_size_override("font_size", 13)
 
 	# Shown only when a field phase is live and the player has left the
 	# desk. Without it, walking out of 4B mid-call is indistinguishable
