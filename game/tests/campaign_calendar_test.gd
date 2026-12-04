@@ -8,6 +8,7 @@ var _test_save_path := ""
 var _save_observations: Array[Dictionary] = []
 const SAVE_BUNDLE_SUFFIXES := ["", ".bak", ".txn", ".tmp"]
 const RECEIPT_ENV := "CAMPAIGN_CALENDAR_RECEIPT_PATH"
+const SaveDocument := preload("res://scripts/game/reality_save_document.gd")
 
 
 func _ready() -> void:
@@ -81,7 +82,6 @@ func _test_creation() -> void:
 
 
 func _test_worker_validation() -> void:
-	const SaveDocument := preload("res://scripts/game/reality_save_document.gd")
 	var clock := CampaignClock.new()
 	var main_minute := clock.minute_of_day()
 	var main_record := CampaignClock._checked_record.duplicate(true)
