@@ -35,6 +35,7 @@ const ROLL := "4B_toilet_roll"
 ## The shelf's tumbler, in the shelf's own frame (DomesticObject79's 'glass_plain':
 ## domestic_objects_geometry.bathshelf, source x along the shelf, depth -> -Z, up -> Y).
 const TUMBLER := Vector3(-0.109, 0.1058, -0.042)
+const GESTURE_PX := 140.0
 const LIFT := {"toothbrush": 0.11, "tooth_tube": 0.09, "soap": 0.07, "pills": 0.05, "paper": 0.16}
 const GESTURE_SECONDS := 1.8
 ## How far in front of the eye, and below it, a held piece is shown during its gesture.
@@ -259,7 +260,9 @@ func grip(kind: String) -> Dictionary:
 	var paper := kind == "paper"
 	return {"owner": self, "part": pieces[kind], "frame": pieces[kind].get_parent(), "kind": "slide",
 		"axis": Vector3.DOWN if paper else Vector3.UP, "minimum": 0.0, "maximum": float(LIFT[kind]),
-		"gesture_screen_axis": Vector2.DOWN if paper else Vector2.UP,
+		# A fixed hand stroke, so a lift reads the same when she looks down into
+		# the tumbler (where the projected vertical all but vanishes).
+		"gesture_screen_axis": Vector2.DOWN if paper else Vector2.UP, "gesture_travel_px": GESTURE_PX,
 		"read": func(): return _travel[kind],
 		"owns": func(): return _hand == kind,
 		"begin": func():
