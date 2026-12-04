@@ -111,7 +111,7 @@ class LaunchObserver extends Node:
 		checks["ordinary_movement_reaches_player_without_recovery"] = timing.has("horizontal_motion_confirmed") \
 			and owns_bedroom_control(shell, world) and world.safety_net.recoveries == recoveries
 		var view := get_viewport()
-		timing["settings"] = {"resolution": var_to_str(view.get_visible_rect().size),
+		timing["settings"] = {"resolution": var_to_str(Vector2(RenderScale.render_size(view))),
 			"msaa": view.msaa_3d, "taa": view.use_taa, "scale": view.scaling_3d_scale,
 			"vsync": DisplayServer.window_get_vsync_mode(), "max_fps": Engine.max_fps,
 			"fov": player.camera.fov, "weather_network_enabled": GameBoot.settings.weather_network_enabled}

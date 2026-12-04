@@ -126,7 +126,7 @@ func _build_overlay_pass(camera: Camera3D) -> void:
 	_pass_src = camera
 	var size := get_viewport().get_visible_rect().size
 	_pass_view = SubViewport.new()
-	_pass_view.size = Vector2i(maxi(2, int(size.x)), maxi(2, int(size.y)))
+	_pass_view.size = RenderScale.pixels(get_viewport(), size)
 	# Follow the window. Sized once, the pass keeps the resolution it was
 	# born at and the TextureRect scales it to fit — so resizing the
 	# window, or shipping to a handset whose screen is not the shape of
@@ -212,7 +212,7 @@ func _resize_pass() -> void:
 	if _pass_view == null:
 		return
 	var size := get_viewport().get_visible_rect().size
-	_pass_view.size = Vector2i(maxi(2, int(size.x)), maxi(2, int(size.y)))
+	_pass_view.size = RenderScale.pixels(get_viewport(), size)
 
 
 func _bind_lens_world() -> void:
@@ -241,7 +241,7 @@ func _match_viewport() -> void:
 	if _pass_view == null or not is_inside_tree():
 		return
 	var s := get_viewport().get_visible_rect().size
-	_pass_view.size = Vector2i(maxi(2, int(s.x)), maxi(2, int(s.y)))
+	_pass_view.size = RenderScale.pixels(get_viewport(), s)
 
 
 ## How much wider the frame is than the 16:9 it was posed against. The

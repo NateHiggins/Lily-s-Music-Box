@@ -299,7 +299,7 @@ func cloud_review(bench: Node3D) -> void:
 			bench.environment.volumetric_fog_enabled=previous_fog
 	FileAccess.open(output.path_join("cloud_review.json"),FileAccess.WRITE).store_string(JSON.stringify({
 		"evidence_class":"INERT","scope":"five calendar-selected daytime genera over actual city-horizon bench; particle draws disabled; not occupied-world or annual artistic acceptance",
-		"resolution":str(bench.get_viewport().get_visible_rect().size),"msaa":bench.get_viewport().msaa_3d,"taa":bench.get_viewport().use_taa,
+		"resolution":str(Vector2(RenderScale.render_size(bench.get_viewport()))),"msaa":bench.get_viewport().msaa_3d,"taa":bench.get_viewport().use_taa,
 		"rows":rows,"failures":failures},"\t"))
 	print("SKYWATCH CLOUD RESULT: ","PASS" if failures.is_empty() else "FAIL")
 	bench.get_tree().quit(0 if failures.is_empty() else 1)
@@ -652,7 +652,7 @@ func mirage_review(bench: Node3D) -> void:
 	probe.get_texture().get_image().save_png(out+"/secondary_viewport.png")
 	mirage.bind_camera(bench.camera);probe.queue_free()
 	for frame in range(8):await bench.get_tree().process_frame
-	check(mirage.dimensions==Vector2i(bench.get_viewport().get_visible_rect().size),"returning to the native viewport rebuilds the correct snapshot extent")
+	check(mirage.dimensions==Vector2i(Vector2(RenderScale.render_size(bench.get_viewport()))),"returning to the native viewport rebuilds the correct snapshot extent")
 	Engine.max_fps=0;DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	var frame_times := {"enabled":await measure(bench,28.,false)}
 	mirage.enabled=false;frame_times["disabled"]=await measure(bench,28.,false);mirage.enabled=true

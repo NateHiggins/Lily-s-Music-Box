@@ -2051,7 +2051,9 @@ func begin_inspection() -> bool:
 	_inspect_anchor=camera.global_transform
 	velocity=Vector3.ZERO
 	Input.mouse_mode=Input.MOUSE_MODE_VISIBLE
-	Input.warp_mouse(get_viewport().get_visible_rect().size*.5)
+	# Viewport.warp_mouse takes canvas coordinates; Input.warp_mouse takes window
+	# pixels, which differ from them under the canvas_items stretch.
+	get_viewport().warp_mouse(get_viewport().get_visible_rect().size*.5)
 	_pad_cursor=get_viewport().get_visible_rect().size*.5
 	_pad_cursor_live=false
 	_pad_zoom[&"inspect_zoom_in"]=0.0
