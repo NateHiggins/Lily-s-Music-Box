@@ -628,7 +628,7 @@ HOST_ARTIFACT_FIELDS = {
 # monotonic timings with the externally recorded native process birth. The
 # exact fixture binding makes any change to the receipt or its sinks reviewable.
 TITLE_TIMING_FIXTURE = "game/tests/title_continue_actual_launch_test.gd"
-TITLE_TIMING_FIXTURE_SHA256 = "74859e2bc654d53fe67210e5ea067bddc519a26d7bdeb9e2ea4b1f1f8d08aad4"
+TITLE_TIMING_FIXTURE_SHA256 = "f66882fe9e6c166b5ea9bdbeea1bd19c9a629dc7aa0e6805b8462facddc43609"
 
 
 def _reviewed_title_timing_anchor(ctx: FileContext, line_no: int) -> bool:
