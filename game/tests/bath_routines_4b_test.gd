@@ -149,7 +149,11 @@ func _routine(kind: String, label: String, capture_mid := "") -> Dictionary:
 	check(aimed.get("owner") == routines and aimed.get("part") == piece, label + ": the reticle resolves the piece itself")
 	if aimed.get("owner") != routines:
 		var hit: Dictionary = player._grab.call("_ray_hit") if player._grab.has_method("_ray_hit") else {}
-		print("BATH ROUTINES 4B: aim at %s from %s found %s" % [point, player.camera.global_position, aimed.get("owner")])
+		var seen: Dictionary = player._grab.last_hit
+		print("BATH ROUTINES 4B: aim at %s from %s found %s; ray hit %s at %s; device raised %s, card printing %s" % [
+			point, player.camera.global_position, aimed.get("owner"),
+			str(seen.get("collider", "nothing")) + " (" + (str((seen.collider as Node).get_path()) if seen.get("collider") is Node else "") + ")",
+			seen.get("position", "-"), player.get("_device_raised"), player.telegram_hud.get("_presenting") if player.telegram_hud != null else "-"])
 		return {}
 	_click()
 	check(player._grab.active() and routines.get("_hand") == kind, label + ": primary click takes it")

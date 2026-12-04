@@ -124,6 +124,12 @@ func _build_shelf_pieces() -> void:
 		errors.append("bath routine stock missing")
 		return
 	var model := packed.instantiate()
+	# The shelf is a shared bath detail (every home's shelf is the same assembly),
+	# so the pieces hang from this owner's own frame, placed where 4B's shelf is.
+	var frame := Node3D.new()
+	frame.name = "ShelfFrame"
+	add_child(frame)
+	frame.global_transform = shelf.global_transform
 	for kind: String in ["toothbrush", "tooth_tube"]:
 		var spec: Dictionary = data.props.get(kind, {})
 		var root := model.find_child(str(spec.get("root", "")), true, false) as Node3D
@@ -143,7 +149,7 @@ func _build_shelf_pieces() -> void:
 			draw.material_override = _finish(str(row.material))
 			draw.transform = source.transform
 			piece.add_child(draw)
-		shelf.add_child(piece)
+		frame.add_child(piece)
 		piece.transform = _stand_in_tumbler(kind)
 		_hold(kind, piece)
 	model.free()
@@ -206,15 +212,9 @@ func _bind_pills() -> void:
 		return
 	for node: Node in cabinet.find_children("*", "MeshInstance3D", true, false):
 		if str(node.get_meta("source_kept_name", "")) == PILLS_NAME:
-			var pivot := Node3D.new()
-			pivot.name = "4B_sleeping_pills"
-			var item := node as MeshInstance3D
-			item.get_parent().add_child(pivot)
-			pivot.transform = item.transform
-			item.get_parent().remove_child(item)
-			pivot.add_child(item)
-			item.transform = Transform3D.IDENTITY
-			_hold("pills", pivot)
+			# The cabinet's kept item itself is the bottle, left where the cabinet
+			# seated it: its contents stay the cabinet's own, in order.
+			_hold("pills", node as MeshInstance3D)
 			return
 	errors.append("sleeping pills missing from " + CABINET)
 
