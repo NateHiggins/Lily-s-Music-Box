@@ -98,7 +98,7 @@ func _refresh() -> void:
 	GameBoot.apply_text_scale()
 	check(heard.size() == 1, "saving again unchanged tells no one")
 	_set_sizes(1.0, 1.0)
-	check(label.get_theme_font_size("font_size") == 15 and get_tree().root.theme.default_font_size == 16,
+	check(label.get_theme_font_size("font_size") == 15 and ThemeDB.get_default_theme().default_font_size == 16,
 			"back at 100% everything is its old size")
 	check(plain.get_theme_font_size("font_size") == 16, "and the checkbox is back to 16 px")
 	label.queue_free()

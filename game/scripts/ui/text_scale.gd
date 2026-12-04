@@ -80,24 +80,22 @@ static func refresh(tree: SceneTree = null) -> int:
 	return changed
 
 
-## Every control that sets no size inherits the root window's default font
-## size: buttons, checkboxes, list rows. This sets it to the player's size.
+## Every control that sets no size draws at the default theme's size:
+## buttons, checkboxes, list rows. A theme set on the root window would not
+## reach most of them (a control under a CanvasLayer or a plain Node has no
+## theme owner), so this sets the engine default theme's size and tells every
+## control in the tree to drop its cached size.
 static func apply_default(tree: SceneTree = null) -> void:
 	if tree == null:
 		tree = Engine.get_main_loop() as SceneTree
 	if tree == null or tree.root == null:
 		return
+	var theme := ThemeDB.get_default_theme()
 	var want := px(DEFAULT_PX)
-	var theme := tree.root.theme
-	if theme != null and theme.default_font_size == want:
+	if theme == null or theme.default_font_size == want:
 		return
-	if theme == null:
-		theme = Theme.new()
 	theme.default_font_size = want
-	# Controls already built keep their cached size until the window's theme
-	# is assigned again, which re-propagates it to every child.
-	tree.root.theme = null
-	tree.root.theme = theme
+	tree.root.propagate_notification(Control.NOTIFICATION_THEME_CHANGED)
 
 
 static func _write(control: Control, pixels: int) -> void:
