@@ -119,6 +119,15 @@ func _run() -> void:
 			var real := _motion(Vector2(100, 0), Vector2(100, 0))
 			var turned := await _turn_by(player, real, true)
 			check(is_equal_approx(turned, expected), "%dx%d: 100 window px turns %.4f rad" % [shape.x, shape.y, turned])
+			# The fallback: an event carrying only relative (as many test drivers
+			# build) turns exactly as it did before this fix, by the canvas share
+			# of its travel that Godot leaves it.
+			var legacy := InputEventMouseMotion.new()
+			legacy.relative = Vector2(100, 0)
+			var canvas_share := 100.0 / (float(shape.y) / 720.0)
+			var legacy_turn := await _turn_by(player, legacy, true)
+			check(is_equal_approx(legacy_turn, canvas_share * PlayerController.MOUSE_SENS * sensitivity),
+					"%dx%d: a relative-only event turns as before the fix (%.4f rad)" % [shape.x, shape.y, legacy_turn])
 		var rates := []
 		var drags := []
 		for shape: Vector2i in [Vector2i(1280, 720), Vector2i(2560, 1440)]:
