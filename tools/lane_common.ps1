@@ -55,14 +55,20 @@ function Get-OrisonLaneQueue {
     param([string]$LaneHost = "")
     $waitDir = Get-OrisonLaneWaitDir -LaneHost $LaneHost
     if (-not (Test-Path -LiteralPath $waitDir)) { return @() }
+    # Use one system process snapshot for the entire poll, including when
+    # many old waiters' records remain on disk.
+    $processes = @{}
+    foreach ($process in [System.Diagnostics.Process]::GetProcesses()) {
+        $processes[$process.Id] = $process
+    }
     $live = foreach ($file in Get-ChildItem -LiteralPath $waitDir -Filter "*.json" -ErrorAction SilentlyContinue) {
         try {
             # A departing broker may remove its record after enumeration.
-            # Make that read error terminating so the existing catch skips it.
-            $record = Get-Content -LiteralPath $file.FullName -Raw -ErrorAction Stop | ConvertFrom-Json -DateKind String
+            # The file read throws if it disappeared. The catch skips it.
+            $record = ConvertFrom-Json -InputObject ([System.IO.File]::ReadAllText($file.FullName)) -DateKind String
             $since = [datetime]::Parse($record.since_utc, [cultureinfo]::InvariantCulture,
                 [System.Globalization.DateTimeStyles]::AssumeUniversal -bor [System.Globalization.DateTimeStyles]::AdjustToUniversal)
-            $process = Get-Process -Id $record.pid -ErrorAction SilentlyContinue
+            $process = $processes[[int]$record.pid]
             if ($process -and $process.StartTime.ToUniversalTime() -le $since.AddSeconds(5)) {
                 [pscustomobject]@{ pid = [int]$record.pid; since = $since; scene = $record.scene; worktree = $record.worktree }
             }
