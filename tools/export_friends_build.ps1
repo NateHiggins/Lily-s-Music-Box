@@ -92,6 +92,9 @@ if (-not (Test-Path -LiteralPath $importMarker -PathType Leaf) -or
 New-Item -ItemType Directory -Force -Path $OutputDir | Out-Null
 $exe = Join-Path $OutputDir "PleaseRemainOnTheLine.exe"
 $pck = Join-Path $OutputDir "PleaseRemainOnTheLine.pck"
+$nativeDllName = "orison_hose_math.windows.x86_64.dll"
+$nativeDll = Join-Path $OutputDir $nativeDllName
+$nativeSource = Join-Path $project "native/hose_math/bin/$nativeDllName"
 $manifestPath = Join-Path $OutputDir ".orison_export.json"
 $relativeExe = [IO.Path]::GetRelativePath($project, $exe).Replace('\', '/')
 $attempt = [DateTime]::UtcNow.ToString("yyyyMMddTHHmmss") + "_" + [Guid]::NewGuid().ToString("N").Substring(0, 8)
@@ -176,19 +179,24 @@ if ($LASTEXITCODE -ne 0 -or
         (Get-FileHash -Algorithm SHA256 -LiteralPath $templateManifestPath).Hash -ne $templateManifestHash) {
     throw "Patched runtime template changed during export; no source manifest will be written."
 }
-foreach ($required in @($exe, $pck)) {
+foreach ($required in @($exe, $pck, $nativeDll)) {
     if (-not (Test-Path -LiteralPath $required -PathType Leaf)) {
         throw "Windows export did not produce $required"
     }
 }
+$nativeHash = (Get-FileHash -Algorithm SHA256 -LiteralPath $nativeDll).Hash.ToLowerInvariant()
+if ($nativeHash -ne (Get-FileHash -Algorithm SHA256 -LiteralPath $nativeSource).Hash.ToLowerInvariant()) {
+    throw "Exported native extension does not match the project binary: $nativeDllName"
+}
 
 $manifest = [ordered]@{
-    schema_version = 1
+    schema_version = 2
     commit = $commit
     preset = $Preset
     exported_utc = [DateTime]::UtcNow.ToString("o")
     exe_sha256 = (Get-FileHash -Algorithm SHA256 -LiteralPath $exe).Hash.ToLowerInvariant()
     pck_sha256 = (Get-FileHash -Algorithm SHA256 -LiteralPath $pck).Hash.ToLowerInvariant()
+    native_dll_sha256 = $nativeHash
     template = [ordered]@{
         base = $templateManifest.base
         target = $templateManifest.target
