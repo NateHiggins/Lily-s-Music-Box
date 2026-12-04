@@ -19,3 +19,10 @@ static func of(viewport: Viewport) -> float:
 ## `size` in logical pixels, as whole rendered pixels (never below 2x2).
 static func pixels(viewport: Viewport, size: Vector2) -> Vector2i:
 	return Vector2i((size * of(viewport)).round()).max(Vector2i(2, 2))
+
+
+## The viewport's real render size in pixels: the window size under the
+## canvas_items stretch, the visible size for a SubViewport. Native-resolution
+## captures and their records use this, never the logical canvas size.
+static func render_size(viewport: Viewport) -> Vector2i:
+	return pixels(viewport, viewport.get_visible_rect().size) if viewport != null else Vector2i.ZERO

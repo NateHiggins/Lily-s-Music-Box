@@ -110,7 +110,7 @@ func _route() -> void:
 	file.store_string(JSON.stringify({"evidence_class":"INERT", "kind":"performance_diagnostic",
 		"scope":"Two nearby lobby/entrance/streaming cycles, then stationary attribution if requested; no whole-world or cold-start performance acceptance.",
 		"columns":["phase","wall_ms","process_ms","physics_ms","render_cpu_ms","render_gpu_ms","draw_calls","primitives","residency","engine_monitors","process_frame","sample_usec"],
-		"resolution":str(get_viewport().get_visible_rect().size), "vsync":false,
+		"resolution":str(Vector2(RenderScale.render_size(get_viewport()))), "vsync":false,
 		"settings":{"engine":Engine.get_version_info(),"renderer":RenderingServer.get_current_rendering_method(),
 			"adapter":RenderingServer.get_video_adapter_name(),"msaa_3d":get_viewport().msaa_3d,"taa":get_viewport().use_taa,
 			"max_fps":Engine.max_fps,"physics_ticks_per_second":Engine.physics_ticks_per_second,

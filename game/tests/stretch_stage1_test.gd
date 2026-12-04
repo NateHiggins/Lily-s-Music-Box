@@ -38,6 +38,8 @@ func _run() -> void:
 		check(is_equal_approx(logical.y, 720.0), "%s: the canvas is 720 logical pixels high (%s, window %s)" % [tag, logical, actual])
 		check(absf(RenderScale.of(view) - float(actual.y) / 720.0) < 0.01,
 				"%s: RenderScale is rendered/logical (%.3f)" % [tag, RenderScale.of(view)])
+		check(RenderScale.render_size(view) == actual,
+				"%s: native-resolution checks see the window, not the canvas (%s)" % [tag, RenderScale.render_size(view)])
 		var centre := logical * 0.5
 		var ahead := camera.global_position - camera.global_transform.basis.z * 5.0
 		var on_canvas := camera.unproject_position(ahead)
