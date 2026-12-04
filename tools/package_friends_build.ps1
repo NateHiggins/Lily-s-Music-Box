@@ -110,7 +110,7 @@ if ($LASTEXITCODE -ne 0) {
 
 $readmeText = Get-Content -LiteralPath $readme -Raw -Encoding utf8
 $scope = if ($isDemo) {
-    "After the opening, finish your first shift and read the first lead's slip. The demo ends when you try to pay the first fare. After the end card, BEGIN THE NIGHT starts a fresh game."
+    "After the opening, finish your first exchange with Vantry and read the first lead's slip. The demo ends when you try to pay the first fare. After the end card, BEGIN THE NIGHT starts a fresh game."
 } else {
     "After the opening you have a year to solve your own murder. Travel to dated leads and assemble the evidence in flat 4B."
 }
