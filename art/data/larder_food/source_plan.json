@@ -31,13 +31,13 @@
     "crumb": "paper",
     "toast": "toast_crumb",
     "toast_crust": "paper",
-    "eggshell": "porcelain_fixture",
+    "eggshell": "paper",
     "eggwhite": "porcelain_fixture",
     "yolk": "porcelain_fixture",
     "butter": "porcelain_fixture",
-    "cheese": "porcelain_fixture",
+    "cheese": "paper",
     "cheese_melt": "porcelain_fixture",
-    "rind": "porcelain_fixture",
+    "rind": "paper",
     "soup": "porcelain_fixture",
     "coffee": "porcelain_fixture",
     "milk": "milk_glass",
@@ -80,9 +80,9 @@
       1
     ],
     "eggshell": [
-      0.82,
-      0.6,
-      0.4,
+      0.92,
+      0.72,
+      0.55,
       1
     ],
     "eggwhite": [
@@ -167,7 +167,7 @@
   "finish_parameters": {
     "crockery": {
       "normal_scale": 0.05,
-      "roughness": 0.35
+      "roughness": 1.0
     },
     "crust": {
       "normal_scale": 0.4,
@@ -186,8 +186,8 @@
       "roughness": 1.0
     },
     "eggshell": {
-      "normal_scale": 0.15,
-      "roughness": 1.4
+      "normal_scale": 0.08,
+      "roughness": 1.0
     },
     "eggwhite": {
       "normal_scale": 0.05,
@@ -202,16 +202,16 @@
       "roughness": 0.9
     },
     "cheese": {
-      "normal_scale": 0.1,
-      "roughness": 3.5
+      "normal_scale": 0.08,
+      "roughness": 1.0
     },
     "cheese_melt": {
       "normal_scale": 0.05,
-      "roughness": 2.0
+      "roughness": 1.0
     },
     "rind": {
       "normal_scale": 0.3,
-      "roughness": 4.0
+      "roughness": 1.0
     },
     "soup": {
       "normal_scale": 0.02,
@@ -312,5 +312,8 @@
     "Lily's review of these renders before any runtime mount.",
     "Dish ids and names are drafts until Lily approves the lines.",
     "Godot import, loaded-mipmap and surface checks after mount (RUL-012)."
-  ]
+  ],
+  "placement": {
+    "floor_y": 0
+  }
 }

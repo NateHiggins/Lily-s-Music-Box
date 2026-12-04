@@ -454,26 +454,33 @@
   "runtime": {
     "schema_version": 1,
     "asset": "res://assets/props/larder_food.glb",
+    "floor_y": 0,
     "assemblies": [
       {
         "id": "LarderEggs",
         "kind": "ingredient",
         "ingredient": "eggs",
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "yaw": 0,
         "parts": [
           {
             "name": "LarderEggs__Body_ON_eggshell",
             "key": "eggshell",
-            "catalog_key": "porcelain_fixture",
-            "tile": 0.4,
+            "catalog_key": "paper",
+            "tile": 0.5,
             "tint": [
-              0.82,
-              0.6,
-              0.4,
+              0.92,
+              0.72,
+              0.55,
               1
             ],
             "finish": {
-              "normal_scale": 0.15,
-              "roughness": 1.4
+              "normal_scale": 0.08,
+              "roughness": 1.0
             }
           },
           {
@@ -508,6 +515,12 @@
         "id": "LarderLoaf",
         "kind": "ingredient",
         "ingredient": "white_bread",
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "yaw": 0,
         "parts": [
           {
             "name": "LarderLoaf__Body_ON_crumb",
@@ -557,6 +570,12 @@
         "id": "LarderButter",
         "kind": "ingredient",
         "ingredient": "butter",
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "yaw": 0,
         "parts": [
           {
             "name": "LarderButter__Body_ON_butter",
@@ -606,12 +625,18 @@
         "id": "LarderCheese",
         "kind": "ingredient",
         "ingredient": "cheddar",
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "yaw": 0,
         "parts": [
           {
             "name": "LarderCheese__Body_ON_cheese",
             "key": "cheese",
-            "catalog_key": "porcelain_fixture",
-            "tile": 0.4,
+            "catalog_key": "paper",
+            "tile": 0.5,
             "tint": [
               1.0,
               0.62,
@@ -619,15 +644,15 @@
               1
             ],
             "finish": {
-              "normal_scale": 0.1,
-              "roughness": 3.5
+              "normal_scale": 0.08,
+              "roughness": 1.0
             }
           },
           {
             "name": "LarderCheese__Body_ON_rind",
             "key": "rind",
-            "catalog_key": "porcelain_fixture",
-            "tile": 0.4,
+            "catalog_key": "paper",
+            "tile": 0.5,
             "tint": [
               0.52,
               0.3,
@@ -636,7 +661,7 @@
             ],
             "finish": {
               "normal_scale": 0.3,
-              "roughness": 4.0
+              "roughness": 1.0
             }
           }
         ],
@@ -655,6 +680,12 @@
         "id": "LarderSoupTin",
         "kind": "ingredient",
         "ingredient": "tinned_soup",
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "yaw": 0,
         "parts": [
           {
             "name": "LarderSoupTin__Body_ON_label_soup",
@@ -677,7 +708,6 @@
             "key": "tinplate",
             "catalog_key": "zinc_quiet",
             "tile": 0.6,
-            "tint": null,
             "finish": {
               "normal_scale": 0.1,
               "roughness": 0.8
@@ -699,6 +729,12 @@
         "id": "LarderCoffeeTin",
         "kind": "ingredient",
         "ingredient": "coffee",
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "yaw": 0,
         "parts": [
           {
             "name": "LarderCoffeeTin__Body_ON_label_coffee",
@@ -721,7 +757,6 @@
             "key": "tinplate",
             "catalog_key": "zinc_quiet",
             "tile": 0.6,
-            "tint": null,
             "finish": {
               "normal_scale": 0.1,
               "roughness": 0.8
@@ -743,6 +778,12 @@
         "id": "LarderMilk",
         "kind": "ingredient",
         "ingredient": "milk",
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "yaw": 0,
         "parts": [
           {
             "name": "LarderMilk__Body_ON_cap",
@@ -765,7 +806,6 @@
             "key": "milk",
             "catalog_key": "milk_glass",
             "tile": 0.5,
-            "tint": null,
             "finish": {
               "normal_scale": 0.05,
               "roughness": 0.4
@@ -786,6 +826,12 @@
       {
         "id": "DishEggsOnToast",
         "kind": "dish",
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "yaw": 0,
         "parts": [
           {
             "name": "DishEggsOnToast__Body_ON_crockery",
@@ -800,7 +846,7 @@
             ],
             "finish": {
               "normal_scale": 0.05,
-              "roughness": 0.35
+              "roughness": 1.0
             }
           },
           {
@@ -882,6 +928,12 @@
       {
         "id": "DishCheeseToast",
         "kind": "dish",
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "yaw": 0,
         "parts": [
           {
             "name": "DishCheeseToast__Body_ON_cheese_melt",
@@ -896,7 +948,7 @@
             ],
             "finish": {
               "normal_scale": 0.05,
-              "roughness": 2.0
+              "roughness": 1.0
             }
           },
           {
@@ -912,7 +964,7 @@
             ],
             "finish": {
               "normal_scale": 0.05,
-              "roughness": 0.35
+              "roughness": 1.0
             }
           },
           {
@@ -962,6 +1014,12 @@
       {
         "id": "DishSoup",
         "kind": "dish",
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "yaw": 0,
         "parts": [
           {
             "name": "DishSoup__Body_ON_crockery",
@@ -976,7 +1034,7 @@
             ],
             "finish": {
               "normal_scale": 0.05,
-              "roughness": 0.35
+              "roughness": 1.0
             }
           },
           {
@@ -1010,6 +1068,12 @@
       {
         "id": "DishCoffee",
         "kind": "dish",
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "yaw": 0,
         "parts": [
           {
             "name": "DishCoffee__Body_ON_coffee",
@@ -1040,7 +1104,7 @@
             ],
             "finish": {
               "normal_scale": 0.05,
-              "roughness": 0.35
+              "roughness": 1.0
             }
           }
         ],
@@ -1058,6 +1122,12 @@
       {
         "id": "DishBreadAndButter",
         "kind": "dish",
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "yaw": 0,
         "parts": [
           {
             "name": "DishBreadAndButter__Body_ON_butter",
@@ -1088,7 +1158,7 @@
             ],
             "finish": {
               "normal_scale": 0.05,
-              "roughness": 0.35
+              "roughness": 1.0
             }
           },
           {
@@ -1136,12 +1206,13 @@
         ]
       }
     ],
+    "instances": [],
     "tint_space": "linear"
   },
-  "asset_sha256": "c444ea9ae395fe0b6b203105f6e6c2084f268a94a32b7e7f12b3d8438088818f",
+  "asset_sha256": "c04aef3864e8d91523035aa7b953be17e9f55311ac50d7a0d166cc3456e1e5ca",
   "source_bindings": {
-    "art/data/larder_food/source_plan.json": "9805aebeacb149bab193a6c2b7eed69e04d70079cf883b57698b7dd6d8678fe7",
-    "art/blender/scripts/build_larder_food.py": "65b8928d461f3d22c20fec8a4f93938748339ae2e874a5ff44cd7dc3b4815508",
+    "art/data/larder_food/source_plan.json": "a1c52ec461e2e796fed20182d61c3685f2b799543214260cf5462153b0076c78",
+    "art/blender/scripts/build_larder_food.py": "65168a308746553cc77429f790fc4e8894c485de689966afe23637fa8c62b13a",
     "art/blender/scripts/larder_food_geometry.py": "0788a690c90edc47b0d02902e3bd7552aa12d820b72c4d7979462109d20a58ec",
     "art/blender/scripts/fabrication_normals.py": "d2fe4d985218000b410967f74f24d009e694e3c32165f122282357a55ea5fbf2",
     "art/blender/scripts/fabrication_chart_batch.py": "df5858f6ac094627ed65361943cbe898d24db736b42835085089327d1d28cae4",

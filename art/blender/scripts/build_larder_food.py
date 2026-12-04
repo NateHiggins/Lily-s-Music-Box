@@ -155,9 +155,9 @@ bpy.ops.export_scene.gltf(filepath=str(asset),export_format='GLB',use_selection=
 assert ExportUVHandedness.corrected==len(draws)
 records=[]
 for variant in plan['variants']:
- parts=[{'name':p['name'],'key':p['key'],'catalog_key':plan['catalog_variants'][p['key']],'tile':sets[p['key']]['meters_per_tile'],'tint':plan['material_tints'].get(p['key']),'finish':plan['finish_parameters'].get(p['key'])} for p in inventory if p['assembly']==variant['id']]
- records.append({**variant,'parts':parts,**bounds[variant['id']]})
-runtime={'schema_version':1,'asset':'res://assets/props/larder_food.glb','assemblies':records,'tint_space':plan['tint_space']}
+ parts=[{'name':p['name'],'key':p['key'],'catalog_key':plan['catalog_variants'][p['key']],'tile':sets[p['key']]['meters_per_tile'],**({'tint':plan['material_tints'][p['key']]} if p['key'] in plan['material_tints'] else {}),'finish':plan['finish_parameters'][p['key']]} for p in inventory if p['assembly']==variant['id']]
+ records.append({**variant,'position':[0,0,0],'yaw':0,'parts':parts,**bounds[variant['id']]})
+runtime={'schema_version':1,'asset':'res://assets/props/larder_food.glb','floor_y':0,'assemblies':records,'instances':[],'tint_space':plan['tint_space']}
 (OUT/'game/data/orison_v2').mkdir(parents=True,exist_ok=True)
 (OUT/'game/data/orison_v2/larder_food.json').write_text(json.dumps(runtime,indent=2)+'\n',newline='\n')
 bindings=[plan_path,Path(__file__),ROOT/'art/blender/scripts/larder_food_geometry.py',ROOT/'art/blender/scripts/fabrication_normals.py',ROOT/'art/blender/scripts/fabrication_chart_batch.py',ROOT/'art/blender/scripts/fabrication_uvs.py',ROOT/'art/blender/scripts/fabrication_recipe_migration.py',catalog_path,*material_definitions]
