@@ -2,10 +2,10 @@
  "evidence_kind": "suite_run",
  "execution": {
   "completed": true,
-  "elapsed_s": 554.11,
+  "elapsed_s": 546.17,
   "exit_code": 0,
-  "finished_utc": "2026-12-04T06:51:34Z",
-  "started_utc": "2026-12-04T06:42:19Z",
+  "finished_utc": "2026-12-04T11:55:50Z",
+  "started_utc": "2026-12-04T11:46:44Z",
   "timed_out": false
  },
  "log": {
@@ -58,19 +58,19 @@
   "script_error_lines": [],
   "stale_cache_lines": [],
   "stale_cache_suspect": false,
-  "stderr": "C:/ov/reports/slice_a_20261203/r5/first.log.stderr",
-  "stderr_sha256": "6aa6446dfc95685c1ca51010565005111f0b5ab8b0e3bf418c86c467235b3750",
-  "stdout": "C:/ov/reports/slice_a_20261203/r5/first.log",
-  "stdout_sha256": "0dd0e5d9273f85228e8938d1baf00e9a44ca6791e90ac09f06e5d6a3ed474594"
+  "stderr": "C:/ov/reports/service_cards_20261204/renew2/first_slice/first_slice.log.stderr",
+  "stderr_sha256": "83d807c0ea38d921c256e3a860a6f2a82f898125661d3fd491f20f598dcdf0a4",
+  "stdout": "C:/ov/reports/service_cards_20261204/renew2/first_slice/first_slice.log",
+  "stdout_sha256": "72078cbe9b9c6f5d073b4bd9dcc2e14e4aa38f589f25541055c384d349e4abd7"
  },
  "note": "Wrapper receipt: proves the process ran and how it ended. It is not a runtime_contract and grants no ledger proof by itself; a contract-writing test may copy `execution` and `source` verbatim.",
  "runner": "long",
  "scene": "res://tests/orison_v2_first_slice_contract_test.tscn",
  "schema": "orison.run-receipt.v1",
  "schema_version": 1,
- "shot_dir": "C:/ov/reports/slice_a_20261203/r5/first",
+ "shot_dir": "C:/ov/reports/service_cards_20261204/renew2/first_slice",
  "source": {
-  "dirty_paths": 2669,
+  "dirty_paths": 2673,
   "dirty_sample": [
    "M game/assets/audio/companion/acknowledgement.wav.import",
    " M game/assets/audio/companion/concern.wav.import",
@@ -93,9 +93,9 @@
    " M game/assets/audio/companion/speech/i.ogg.import",
    " M game/assets/audio/companion/speech/introduce.ogg.import"
   ],
-  "repository_head": "78c3facb84791ece23d7c8ed8b81b0306914cb96",
-  "repository_tree": "52ea6a28e403eb9da961f2d726f39a68563ca27b",
-  "runtime_inputs_sha256": "e5738a891fb9452d6b0d05b0cc084f34d6afc3faaaf42bc7bc2ca35db91b6ca9",
+  "repository_head": "4a0b5e943ddde9b0cc5858ba5da2fd89623412f9",
+  "repository_tree": "e075afe6cf9287146fe0f1c62d289601351f48ad",
+  "runtime_inputs_sha256": "8480354f75c3854b6ce6e4824cf492ec729797e153228b1998eddb59c1dcbba0",
   "test_path": null,
   "test_sha256": null
  },

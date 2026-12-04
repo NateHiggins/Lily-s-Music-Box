@@ -76,7 +76,7 @@ func _run() -> void:
 	get_window().size = MATRIX_SIZE
 	await get_tree().process_frame
 	await get_tree().process_frame
-	if Vector2i(get_viewport().get_visible_rect().size) != MATRIX_SIZE \
+	if Vector2i(Vector2(RenderScale.render_size(get_viewport()))) != MATRIX_SIZE \
 			or RenderingServer.get_current_rendering_method() != "forward_plus":
 		push_error("The performance matrix requires exact 2560 × 1440 Forward+")
 		get_tree().quit(1)
@@ -336,7 +336,7 @@ func _write(startup: Dictionary, rows: Array) -> void:
 		failures.append("SHOT_DIR is not set; nothing was written")
 		return
 	DirAccess.make_dir_recursive_absolute(directory)
-	var size := get_viewport().get_visible_rect().size
+	var size := Vector2(RenderScale.render_size(get_viewport()))
 	var record := {
 		"schema": SCHEMA,
 		"scope": "Stationary cost at named stations, four headings each, campaign frozen at 20:00 on 10 Nov 1928, weather network off. Not a walk, not a cold shader cache, not the dream.",

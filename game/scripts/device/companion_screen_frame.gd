@@ -177,7 +177,7 @@ func advance(delta: float, reading: bool) -> void:
 	safe_rect.position = safe_rect.position.lerp(Vector2(0.5, 0.5) - safe_rect.size * 0.5, smoothstep(0.0, 1.0, density_blend))
 	var pixels := Rect2(safe_rect.position * size, safe_rect.size * size)
 	image.position = pixels.position; image.size = pixels.size
-	var wanted_size := Vector2i(pixels.size.round()).max(Vector2i(2, 2))
+	var wanted_size := RenderScale.pixels(camera.get_viewport(), pixels.size)
 	if wanted_size != _size:
 		_size = wanted_size; view.size = _size
 	# The crop and physical fit share a projection. During book zoom, retain

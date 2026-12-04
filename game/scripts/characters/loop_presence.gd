@@ -31,6 +31,7 @@ const HABITS := {
 const FACES := {
 	"work": ["interest", .4], "chores": ["interest", .3], "hobby": ["amusement", .35],
 	"rest": ["neutral", 0.0], "socializing": ["amusement", .5], "listen": ["interest", .55],
+	"plate_inspection": ["concern", .65],
 }
 ## Standing sway, degrees, per mode.
 const SWAY := {"work": .5, "chores": .6, "hobby": .8, "rest": 1.4, "socializing": 1.2, "listen": 1.0, "speak": 1.4}
@@ -114,6 +115,9 @@ func _drive(resident: String, actor: Node3D, role: String, partner: String, rout
 	var mode := role
 	if role == "activity":
 		if bool(attention.get("conversing")):
+			# Speech owns the face for this turn. Its release may reset the
+			# expression while this arrived activity remains the same.
+			row.expression = ""
 			_still(row)
 			return
 		var doing: Variant = actor.get("_loop_activity")
@@ -126,13 +130,16 @@ func _drive(resident: String, actor: Node3D, role: String, partner: String, rout
 		row.until = 0.0
 	# A specific story mark outranks the listener's ordinary glance habits.
 	var authored_reply: bool = mode == "listen" and performances.has_authored_listener_focus(attention)
-	var bench_reveal: bool = role == "activity" and performances.has_authored_bench_focus(attention)
-	if authored_reply or bench_reveal:
-		pipeline.attend(attention.ensemble_target if authored_reply else focus)
-		if bench_reveal:
-			_still(row)
-		else:
-			_move(row, mode, pipeline)
+	var study: String = performances.authored_study_focus(resident, attention) if role == "activity" else ""
+	if not study.is_empty():
+		pipeline.attend(focus)
+		_still(row)
+		var face_mode := "plate_inspection" if resident == "sacha_reed" else mode
+		_face(row, actor, face_mode, "focus")
+		return
+	if authored_reply:
+		pipeline.attend(attention.ensemble_target)
+		_move(row, mode, pipeline)
 		_face(row, actor, mode, "focus")
 		return
 	var eye: Vector3 = pipeline.eye_world() if int(pipeline.frames) > 0 else actor.global_position + Vector3.UP * 1.5

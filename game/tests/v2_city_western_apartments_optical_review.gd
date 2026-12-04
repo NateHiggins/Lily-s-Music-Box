@@ -15,7 +15,7 @@ func _run()->void:
     output=OS.get_environment("SHOT_DIR")
     plan_path=OS.get_environment("ORISON_CITY_OPTICAL_PLAN")
     _check(not output.is_empty() and DirAccess.make_dir_recursive_absolute(output)==OK,"explicit writable optical output")
-    _check(DisplayServer.get_name()!="headless" and get_viewport().get_visible_rect().size==Vector2(3440,1440),"native graphical3440x1440")
+    _check(DisplayServer.get_name()!="headless" and Vector2(RenderScale.render_size(get_viewport()))==Vector2(3440,1440),"native graphical3440x1440")
     _check(FileAccess.file_exists(plan_path),"external native-face proposal exists")
     if failures>0:get_tree().quit(1);return
     plan=JSON.parse_string(FileAccess.get_file_as_string(plan_path))
