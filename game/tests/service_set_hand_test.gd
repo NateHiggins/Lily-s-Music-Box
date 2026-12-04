@@ -43,7 +43,7 @@ func aim(part: Node3D) -> bool:
 		var projected:=carrier._pass_cam.unproject_position(point)
 		for offset in [Vector2.ZERO,Vector2(3,0),Vector2(-3,0),Vector2(0,3),Vector2(0,-3),Vector2(6,0),Vector2(-6,0),Vector2(0,6),Vector2(0,-6)]:
 			var pixel: Vector2=rect.position+(projected+offset)/Vector2(carrier._pass_view.size)*rect.size
-			Input.warp_mouse(pixel)
+			get_viewport().warp_mouse(pixel)
 			await get_tree().physics_frame
 			await get_tree().process_frame
 			await get_tree().process_frame

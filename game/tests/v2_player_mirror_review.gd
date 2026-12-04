@@ -94,14 +94,14 @@ func run() -> void:
 	for target:Vector2 in [Vector2(-10,0),Vector2(10,0),Vector2(0,20),Vector2(0,-20),Vector2.ZERO]:
 		var yaw:=wrapf(base_yaw+deg_to_rad(target.x)-world.player.rotation.y,-PI,PI)
 		var pitch:=base_pitch+deg_to_rad(target.y)-world.player.camera.rotation.x
-		var look:=InputEventMouseMotion.new();look.relative=Vector2(-yaw,-pitch)/sensitivity
+		var look:=InputEventMouseMotion.new();look.relative=Vector2(-yaw,-pitch)/sensitivity;look.screen_relative=look.relative
 		Input.parse_input_event(look);Input.flush_buffered_events()
 		for frame in 3:await RenderingServer.frame_post_draw
 		check(world.mirror_renderer.active_mirror()==mirror and not drawn.is_empty() and drawn.error_degrees<.25,"actual mouse yaw/pitch keeps rendered face aligned: "+str(target))
 		var image:="mirror_aim_%02d.png"%aimed.size()
 		get_viewport().get_texture().get_image().save_png(directory.path_join(image))
 		aimed.append({"degrees":str(target),"image":image,"error_degrees":drawn.get("error_degrees",-1)})
-	var turn:=InputEventMouseMotion.new();turn.relative=Vector2(PI/sensitivity,0);Input.parse_input_event(turn)
+	var turn:=InputEventMouseMotion.new();turn.relative=Vector2(PI/sensitivity,0);turn.screen_relative=turn.relative;Input.parse_input_event(turn)
 	for frame in 8:await RenderingServer.frame_post_draw
 	check(not avatar.reflected and not avatar.is_processing(),"leaving mirror stops reflected animation and head-aim work")
 	check(world.mirror_renderer.active_camera()==null,"sleeping mirror stops retaining distant source shadows")
