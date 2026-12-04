@@ -183,6 +183,8 @@ DYNAMIC_MAP_PATHS_BY_FILE = {
     # LoopPerformances indexes profiles by resident, replies by schedule activity and phases by anchor/resident.
     # Only those identity keys are dynamic; every profile/phase field is audited.
     "temporal/performances.json": frozenset({"profiles", "profiles[].activities", "anchors", "anchors[].actors"}),
+    # Lily's 4B look lines: lines and surfaces keyed by id, read by LookLineDirector.
+    "p4b_descriptions.json": frozenset({"lines", "surfaces"}),
     "carried_case.json": frozenset({"forms"}),
     "shops/bodega.json": frozenset({"groups"}),
     "shops/funeral_parlour.json": frozenset({"groups"}),
