@@ -25,8 +25,9 @@ func _run() -> void:
 	var camera := Camera3D.new()
 	add_child(camera)
 	camera.make_current()
-	camera.position = Vector3(0, 1.6, 0)
-	camera.rotation_degrees = Vector3(-8, 23, 0)
+	# Any off-axis pose will do: turn and tilt so the check isn't axis-aligned.
+	camera.rotate_y(deg_to_rad(23.0))
+	camera.rotate_object_local(Vector3.RIGHT, deg_to_rad(-8.0))
 	for size: Vector2i in [Vector2i(1280, 720), Vector2i(1920, 1080), Vector2i(2560, 1440)]:
 		get_window().size = size
 		for frame in 4: await get_tree().process_frame
