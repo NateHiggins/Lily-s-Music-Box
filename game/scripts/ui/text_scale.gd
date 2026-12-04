@@ -87,11 +87,17 @@ static func apply_default(tree: SceneTree = null) -> void:
 		tree = Engine.get_main_loop() as SceneTree
 	if tree == null or tree.root == null:
 		return
+	var want := px(DEFAULT_PX)
 	var theme := tree.root.theme
+	if theme != null and theme.default_font_size == want:
+		return
 	if theme == null:
 		theme = Theme.new()
-		tree.root.theme = theme
-	theme.default_font_size = px(DEFAULT_PX)
+	theme.default_font_size = want
+	# Controls already built keep their cached size until the window's theme
+	# is assigned again, which re-propagates it to every child.
+	tree.root.theme = null
+	tree.root.theme = theme
 
 
 static func _write(control: Control, pixels: int) -> void:

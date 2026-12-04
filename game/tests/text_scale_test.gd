@@ -79,6 +79,11 @@ func _refresh() -> void:
 	var caption := Label.new()
 	add_child(caption)
 	TextScale.apply(caption, TextScale.SUBTITLE)
+	var plain := CheckBox.new()
+	plain.text = "PLAIN"
+	add_child(plain)
+	await get_tree().process_frame
+	check(plain.get_theme_font_size("font_size") == 16, "a checkbox that sets no size starts at 16 px")
 	var heard := []
 	GameBoot.text_scale_changed.connect(func(): heard.append(true))
 	check(label.get_theme_font_size("font_size") == 15 and caption.get_theme_font_size("font_size") == 16,
@@ -87,16 +92,18 @@ func _refresh() -> void:
 	await get_tree().process_frame
 	check(label.get_theme_font_size("font_size") == 23, "a change re-sizes a label already on screen (15 -> 23)")
 	check(caption.get_theme_font_size("font_size") == 32, "and a default-size caption by the subtitle size (16 -> 32)")
-	check(get_tree().root.theme != null and get_tree().root.theme.default_font_size == 24,
-			"controls that set no size inherit 24 px at 150%")
+	check(plain.get_theme_font_size("font_size") == 24,
+			"a checkbox that sets no size follows to 24 px at 150%% (%d)" % plain.get_theme_font_size("font_size"))
 	check(heard.size() == 1, "panels that fit their own text are told once")
 	GameBoot.apply_text_scale()
 	check(heard.size() == 1, "saving again unchanged tells no one")
 	_set_sizes(1.0, 1.0)
 	check(label.get_theme_font_size("font_size") == 15 and get_tree().root.theme.default_font_size == 16,
 			"back at 100% everything is its old size")
+	check(plain.get_theme_font_size("font_size") == 16, "and the checkbox is back to 16 px")
 	label.queue_free()
 	caption.queue_free()
+	plain.queue_free()
 
 
 func _sheets() -> void:

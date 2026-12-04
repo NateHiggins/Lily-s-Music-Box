@@ -127,6 +127,9 @@ func _ready() -> void:
 	_header = Label.new()
 	TextScale.size(_header, 13)
 	_header.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	# A wrapping label needs its own reading width, or it asks for one line
+	# per character.
+	_header.custom_minimum_size.x = 780.0
 	_header.modulate = Color(0.78, 0.67, 0.38)
 	vb.add_child(_header)
 	_waveform = Control.new()
@@ -154,6 +157,7 @@ func _ready() -> void:
 	_hint = Label.new()
 	TextScale.size(_hint, 14)
 	_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_hint.custom_minimum_size.x = 780.0
 	_hint.modulate = Color(0.72, 0.82, 0.63)
 	vb.add_child(_hint)
 	_subtitle = Label.new()
