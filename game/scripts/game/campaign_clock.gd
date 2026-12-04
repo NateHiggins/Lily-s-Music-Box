@@ -39,7 +39,7 @@ func validate_saved_state() -> bool:
 
 ## Every read binds and so re-validates the saved record (about 11 microseconds); the routes, wardrobe and
 ## schedule read the clock many times a frame (order w836d04dd9eb9, 2026-11-30). The verdict is a pure function
-## of the record, so the last one is kept and reused while the record is unchanged: the same hash and an equal
+## of the record, so the last one is kept on the main thread while the record is unchanged: the same hash and an equal
 ## copy. A changed value or a changed number type changes the hash, and it is checked afresh.
 static var _checked_hash := 0
 static var _checked_record: Dictionary = {}
@@ -47,6 +47,10 @@ static var _checked_verdict: Dictionary = {}
 
 ## Pure inspection of a detached candidate; no sampling, mutation or notices.
 static func validate_snapshot(saved: Variant) -> Dictionary:
+	# Background save verification uses detached snapshots. It must never read
+	# or replace the memoized live clock record while the main thread uses it.
+	if not Thread.is_main_thread():
+		return _validate_snapshot(saved)
 	if saved is Dictionary and not _checked_verdict.is_empty():
 		var key := (saved as Dictionary).hash()
 		if key == _checked_hash and saved == _checked_record:
