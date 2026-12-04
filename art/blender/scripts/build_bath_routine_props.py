@@ -212,13 +212,13 @@ def toothbrush():
         rings.append(section_loop(x, w, thick / 2, 24))
     a.emit("Handle", "porcelain", loft_geo(rings), None, (1, 0, 0))
     # Bristle tufts: rows across Z, columns along X over the head.
-    hx0 = x0 + BRUSH_LEN - HEAD_LEN + 0.003
+    hx0 = x0 + BRUSH_LEN - HEAD_LEN + 0.0028
     for col in range(9):
-        for row, z in enumerate((-0.0032, 0.0, 0.0032)):
-            x = hx0 + col * 0.003
-            # A round tuft, slightly flared at its tip.
-            a.lathe("Bristles", "linen", [(0, 0), (0.00085, 0), (0.00100, 0.0095), (0.00080, 0.0100), (0, 0.0100)],
-                    Matrix.Translation((x, 0.0040, z)) @ Matrix.Rotation(-math.pi / 2, 4, "X"), 10, grain=(0, 0, 1))
+        for row, z in enumerate((-0.0030, 0.0, 0.0030)):
+            x = hx0 + col * 0.0029
+            # A packed round tuft, swelling as natural bristle splays, domed at the tip.
+            a.lathe("Bristles", "linen", [(0, 0), (0.00125, 0), (0.00150, 0.0068), (0.00135, 0.0078), (0.0008, 0.0083), (0, 0.0084)],
+                    Matrix.Translation((x, 0.0040, z)) @ Matrix.Rotation(-math.pi / 2, 4, "X"), 12, grain=(0, 0, 1))
     a.extra["grip"] = {"along": [1, 0, 0], "length": BRUSH_LEN, "hold_at": [x0 + 0.045, 0.002, 0.0]}
     return a
 
