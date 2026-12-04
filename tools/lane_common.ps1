@@ -65,7 +65,14 @@ function Get-OrisonLaneQueue {
         try {
             # A departing broker may remove its record after enumeration.
             # The file read throws if it disappeared. The catch skips it.
-            $record = ConvertFrom-Json -InputObject ([System.IO.File]::ReadAllText($file.FullName)) -DateKind String
+            $stream = [System.IO.File]::Open($file.FullName, [System.IO.FileMode]::Open,
+                [System.IO.FileAccess]::Read, [System.IO.FileShare]::ReadWrite -bor [System.IO.FileShare]::Delete)
+            try {
+                $reader = [System.IO.StreamReader]::new($stream)
+                try { $record = ConvertFrom-Json -InputObject $reader.ReadToEnd() -DateKind String }
+                finally { $reader.Dispose() }
+            }
+            finally { $stream.Dispose() }
             $since = [datetime]::Parse($record.since_utc, [cultureinfo]::InvariantCulture,
                 [System.Globalization.DateTimeStyles]::AssumeUniversal -bor [System.Globalization.DateTimeStyles]::AdjustToUniversal)
             $process = $processes[[int]$record.pid]
