@@ -341,7 +341,8 @@ class ProductionSmokeTests(unittest.TestCase):
         # the lobby bench, the landing interlock and the placeholder resident.
         # Adela adds one carrier-free conversation prompt; no legacy allowance.
         # The Harukiya jukebox adds an empty override for its inherited cabinet prompt.
-        self.assertEqual(summary["prompt_methods"], 99)
+        # Slice C's cookbook is worked by hand now and has no prompt (RUL-013).
+        self.assertEqual(summary["prompt_methods"], 98)
         self.assertEqual(summary["legacy_uncovered"], 0)
         self.assertEqual(summary["baseline_stale"], 0)
         self.assertEqual(summary["forbidden"], 0)
