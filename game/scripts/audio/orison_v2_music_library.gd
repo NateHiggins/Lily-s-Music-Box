@@ -224,7 +224,7 @@ func _build_panel() -> void:
 	_panel.add_child(root)
 	var title := Label.new()
 	title.text = "ORISON PM-1610  //  PERSONAL MUSIC LIBRARY"
-	title.add_theme_font_size_override("font_size", 20)
+	TextScale.size(title, 20)
 	title.modulate = Color(0.52, 0.92, 0.78)
 	root.add_child(title)
 	var body := HBoxContainer.new()
@@ -246,7 +246,7 @@ func _build_panel() -> void:
 	_cover.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	detail.add_child(_cover)
 	_now_playing = Label.new()
-	_now_playing.add_theme_font_size_override("font_size", 17)
+	TextScale.size(_now_playing, 17)
 	_now_playing.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	detail.add_child(_now_playing)
 	_lore = Label.new()

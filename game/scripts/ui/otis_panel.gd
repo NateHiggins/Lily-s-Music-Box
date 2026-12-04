@@ -72,7 +72,7 @@ func _build() -> void:
 	_status.offset_left = 60
 	_status.offset_right = -60
 	_status.add_theme_color_override("font_color", DIM)
-	_status.add_theme_font_size_override("font_size", 14)
+	TextScale.size(_status, 14)
 	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	add_child(_status)
 	_refresh()
@@ -82,7 +82,7 @@ func _line(text: String, size := 15, col := DIM) -> void:
 	var l := Label.new()
 	l.text = text
 	l.add_theme_color_override("font_color", col)
-	l.add_theme_font_size_override("font_size", size)
+	TextScale.size(l, size)
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.custom_minimum_size = Vector2(300, 0)
 	_side.add_child(l)

@@ -53,7 +53,7 @@ func open(player: Node, prop: Node) -> void:
 	marquee.text = String(_prop.cabinet.get("title", ""))
 	marquee.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	marquee.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	marquee.add_theme_font_size_override("font_size", 26)
+	TextScale.size(marquee, 26)
 	marquee.add_theme_color_override("font_color", _accent())
 	column.add_child(marquee)
 
@@ -70,7 +70,7 @@ func open(player: Node, prop: Node) -> void:
 	_hint = Label.new()
 	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_hint.add_theme_font_size_override("font_size", 13)
+	TextScale.size(_hint, 13)
 	_hint.add_theme_color_override("font_color", Color(0.62, 0.64, 0.68))
 	_hint.text = arcade_hint(GameBoot.input_context.family if is_instance_valid(GameBoot.input_context) else "kbm")
 	column.add_child(_hint)
