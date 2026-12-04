@@ -1,128 +1,128 @@
 {
- "evidence_class": "Technical rendered surface review",
- "status": "PASS",
- "reviewer": "Claude",
- "reviewed_at_utc": "2026-12-04T10:26:48Z",
- "human_played": false,
- "artistically_accepted": false,
- "native_pixel_optical_acceptance": false,
- "surface_inputs_sha256": "3a27753b48cbc4239669730bcd816026f38aec2bdbd51e11ba15f50ad72a5cb4",
- "review_scope": "Claude viewed the 23 candidate frames beside the published packet's frames on the Tardi takes head fa5549512 (order w0457191f3831). Technical surface review only: no play, no artistic acceptance.",
- "images": [
-  {
-   "file": "F02_A_MAIN.png",
-   "sha256": "05f0c7939da4bcd3a96f96d97c8a4c27e934fc3c51279e8ad031c4e6d3e38f47",
-   "observation": "Matches the published frame apart from small lighting and exposure differences. No missing, black, stretched or unmipped surface seen (mean pixel delta 3.0459)."
-  },
-  {
-   "file": "F03_B_BATH_reflection_repair.png",
-   "sha256": "316085309c3fe4e015cbf4423807cbd0ae2a01f41dbfbb6838070edb4d8b3a59",
-   "observation": "Matches the published frame apart from small lighting and exposure differences. No missing, black, stretched or unmipped surface seen (mean pixel delta 0.3123)."
-  },
-  {
-   "file": "F03_B_MAIN.png",
-   "sha256": "c34eed49fb34d798119094a84b3b8c2ed1f1dc353ea19d9617de78887f1cdd04",
-   "observation": "Matches the published frame apart from small lighting and exposure differences. No missing, black, stretched or unmipped surface seen (mean pixel delta 1.9369)."
-  },
-  {
-   "file": "F04_C_MAIN.png",
-   "sha256": "47510329b13c57d73436a00a7369bd32a105491149144e74c4fb364877005b6d",
-   "observation": "Matches the published frame apart from small lighting and exposure differences. No missing, black, stretched or unmipped surface seen (mean pixel delta 2.9996)."
-  },
-  {
-   "file": "F06_B_KITCHEN_reflection_repair.png",
-   "sha256": "0f32628a2d1fbaf38d33727789682472c89d3c28e8d4bf7601ec714fa4527b23",
-   "observation": "The timed steam haze differs at this capture moment from the published frame; wall, cabinets, sink and floor surfaces render intact. No missing, black, stretched or unmipped surface seen (mean pixel delta 9.6369)."
-  },
-  {
-   "file": "boiler.png",
-   "sha256": "3b5b439b1a89364d5344580bbab9b07d936e2d073a060a0ee313b48ace459ecd",
-   "observation": "Matches the published frame apart from small lighting and exposure differences. No missing, black, stretched or unmipped surface seen (mean pixel delta 3.1695)."
-  },
-  {
-   "file": "bookcase.png",
-   "sha256": "282c64bcc2552a81ea01e6f0209c22cfe53f4e97a138f2a1a60f388a65dd3057",
-   "observation": "Matches the published frame apart from small lighting and exposure differences. No missing, black, stretched or unmipped surface seen (mean pixel delta 4.8246)."
-  },
-  {
-   "file": "closet_vent_bypass_services.png",
-   "sha256": "f3484e99560d5583e3c38c3e1113fe7252a741a9684fca61ab7caef75f2d3db4",
-   "observation": "Matches the published frame apart from small lighting and exposure differences. No missing, black, stretched or unmipped surface seen (mean pixel delta 6.6801)."
-  },
-  {
-   "file": "dumbwaiter.png",
-   "sha256": "00fffa02b5fd962a158d8bab8eb53a0b489ff87af1a166a50f438158f7c7dbd2",
-   "observation": "Matches the published frame apart from small lighting and exposure differences. No missing, black, stretched or unmipped surface seen (mean pixel delta 0.8133)."
-  },
-  {
-   "file": "fuse_panel.png",
-   "sha256": "a57aafc573ee77ee5ac5678b236771678d579d022edf188b52ab67ebf1286bdd",
-   "observation": "Matches the published frame apart from small lighting and exposure differences. No missing, black, stretched or unmipped surface seen (mean pixel delta 8.4797)."
-  },
-  {
-   "file": "harukiya_judge.png",
-   "sha256": "feaea22090d91af149c2dbc800c24e9c0ed1636c719117d96c304e4fd65c9f70",
-   "observation": "Matches the published frame apart from small lighting and exposure differences. No missing, black, stretched or unmipped surface seen (mean pixel delta 0.3171)."
-  },
-  {
-   "file": "harukiya_lafitte_detail.png",
-   "sha256": "ce4c49af8baa6448986aa323b57ba71d34df7443715348324314b5ad65ea1610",
-   "observation": "Matches the published frame apart from small lighting and exposure differences. No missing, black, stretched or unmipped surface seen (mean pixel delta 0.1367)."
-  },
-  {
-   "file": "harukiya_lafitte_standing.png",
-   "sha256": "924dcd99e014dcf9f13d93559b95e025c884a11aa6a391a90e9521f0072539c0",
-   "observation": "Matches the published frame apart from small lighting and exposure differences. No missing, black, stretched or unmipped surface seen (mean pixel delta 0.4301)."
-  },
-  {
-   "file": "mail_bank.png",
-   "sha256": "e97d9b08cf099b3d140a0aa548fd17f6b3b1dcec19445e788b2c254854acfcf7",
-   "observation": "Matches the published frame apart from small lighting and exposure differences. No missing, black, stretched or unmipped surface seen (mean pixel delta 1.9756)."
-  },
-  {
-   "file": "radiator.png",
-   "sha256": "994c2aab9b1eec3539440024be336b5e55ff36ca308b73a749ac4a58b7945077",
-   "observation": "Matches the published frame apart from small lighting and exposure differences. No missing, black, stretched or unmipped surface seen (mean pixel delta 4.661)."
-  },
-  {
-   "file": "roof_drive_uv.png",
-   "sha256": "8d066094b8cb464ae454414762a39374d663d6aa9cd31ec25076fa2414d0010d",
-   "observation": "Matches the published frame apart from small lighting and exposure differences. No missing, black, stretched or unmipped surface seen (mean pixel delta 1.4141)."
-  },
-  {
-   "file": "roof_tank_uv.png",
-   "sha256": "96be6d0b8a7b7be24932c26259f02087a021343168b2cbf561974b8de8c76c2e",
-   "observation": "Matches the published frame apart from small lighting and exposure differences. No missing, black, stretched or unmipped surface seen (mean pixel delta 0.4398)."
-  },
-  {
-   "file": "signal_terminal.png",
-   "sha256": "783baeadb016dd382fa4ee6beb832ed11161fcbddaf26eb19a59a196a5f1ea42",
-   "observation": "Matches the published frame apart from small lighting and exposure differences. No missing, black, stretched or unmipped surface seen (mean pixel delta 5.4058)."
-  },
-  {
-   "file": "staff_closet_deep_services.png",
-   "sha256": "e65bb88151ef8f887e3000ad864d9fabf79cf7437029432970cb3b173dd5f097",
-   "observation": "Matches the published frame apart from small lighting and exposure differences. No missing, black, stretched or unmipped surface seen (mean pixel delta 6.6466)."
-  },
-  {
-   "file": "tentacle_flowing_residue.png",
-   "sha256": "5255ea25c2ace0a3182523c2a9881a543154c7cd13d320f27dee84220f4f74bd",
-   "observation": "Matches the published frame apart from small lighting and exposure differences. No missing, black, stretched or unmipped surface seen (mean pixel delta 1.7197)."
-  },
-  {
-   "file": "tentacle_installed_surfaces.png",
-   "sha256": "e2ff0df459f202fccd630aea928ba6afabc16a76d800d61c9ba0bed03bdeab29",
-   "observation": "Matches the published frame apart from small lighting and exposure differences. No missing, black, stretched or unmipped surface seen (mean pixel delta 8.9822)."
-  },
-  {
-   "file": "toaster_crumbs.png",
-   "sha256": "c32de16f8e5257decb81c63710607fb01fa56d5655b9ad0b0b9c33bb05b36b8f",
-   "observation": "Matches the published frame apart from small lighting and exposure differences. No missing, black, stretched or unmipped surface seen (mean pixel delta 4.8479)."
-  },
-  {
-   "file": "watch_station.png",
-   "sha256": "634591a9c423a6b63cfbda146e0f2446b73161b1bd705b8d981e84c9a9a15aeb",
-   "observation": "Matches the published frame apart from small lighting and exposure differences. No missing, black, stretched or unmipped surface seen (mean pixel delta 4.1313)."
-  }
- ]
+  "evidence_class": "Technical rendered surface review",
+  "status": "PASS",
+  "reviewer": "Codex",
+  "reviewed_at_utc": "2026-12-04T10:55:45.333010Z",
+  "human_played": false,
+  "artistically_accepted": false,
+  "native_pixel_optical_acceptance": false,
+  "surface_inputs_sha256": "8654aed19191bd78af9ecc533cf26cd9a0afa121438f45615e681670600fedbc",
+  "review_scope": "Reviewed all 23 renewed stock-look physical surface views at 6b746ea74 against held main 846c2c8a5 and checked the differences against the preceding 6A capture. Technical review covers visible material and geometry continuity.",
+  "images": [
+    {
+      "file": "F02_A_MAIN.png",
+      "sha256": "ccfaa008653a19a5f9b8ca45efef1de72537251a3af3a324c85d4d4d99c8bd5a",
+      "observation": "Room layout, wood boards, door edges and polished floor reflection remain visible. Companion face differs by a frame."
+    },
+    {
+      "file": "F03_B_BATH_reflection_repair.png",
+      "sha256": "51a73c2ecbeda55a8f64d1236473b734e5f4c2f7f91016d3e2a289c7e133e65e",
+      "observation": "Curtain and tile lines resolve across the lamp patch, with matching fixtures through the reflection crop."
+    },
+    {
+      "file": "F03_B_MAIN.png",
+      "sha256": "0ee103d840d7fdcc92e50d1ec28a63319e8f17665f5c583da73dfe351d65d28c",
+      "observation": "Room, drapes, radiator, table and resident align. No missing materials in the enlarged warm window-side region."
+    },
+    {
+      "file": "F04_C_MAIN.png",
+      "sha256": "5ada858d5ec5ac2d48a19d42152666c7a2eec6a98454643e5fc8b90e3952572e",
+      "observation": "Table, chair, window and floorboards retain the same material separation and silhouettes."
+    },
+    {
+      "file": "F06_B_KITCHEN_reflection_repair.png",
+      "sha256": "5a779d8501910b11b615978f62dc050f6d1857009c468ffd5af865f929ef98e1",
+      "observation": "Counter sides, white cupboard and dark floorboards read through the broad wall light."
+    },
+    {
+      "file": "boiler.png",
+      "sha256": "d234e68e46830096c8ae5402bd7190eba15006e584bd9d1b742ddda28835ba29",
+      "observation": "Bolts, door, trim, valves and pipe outlines remain present in the dark recess."
+    },
+    {
+      "file": "bookcase.png",
+      "sha256": "a1b793c7374db9e6478ced079479d3ff91971d0bc75a309a298f2ecf7465461a",
+      "observation": "Shelf edges, books, standing frame and doors align. The candidate wall is a little warmer, and the dark wood remains distinct."
+    },
+    {
+      "file": "closet_vent_bypass_services.png",
+      "sha256": "cc7051b06c71d91060573e313b7cfcd4691141703826f87d8d9f5ae3f9345d93",
+      "observation": "Tile joints and the casing edges stay registered around the vertical pipe. Brightness is comparable."
+    },
+    {
+      "file": "dumbwaiter.png",
+      "sha256": "527f07a03dff803252fc4695be86d8b466fde0897c90fd45d5305a75458d39fa",
+      "observation": "Wooden box, ropes and shaft trim are visible and in the same positions on both views. Their lighting is comparable."
+    },
+    {
+      "file": "fuse_panel.png",
+      "sha256": "c3aa72d878c5ed6dcb3d0e035099bb56883a1d78405a8a19afc9abc0c0ce0bf4",
+      "observation": "Terminals, open cover and fittings are present. The cover reflects warmer light in the candidate and has the same shape."
+    },
+    {
+      "file": "harukiya_judge.png",
+      "sha256": "cebaf143f5aa1aeef5579a81b4d9445e69e46be6c0ca0fe7a2c3612ff5619ba0",
+      "observation": "Cat silhouette, bar footrail and floor tile boundaries remain visible in the same low light."
+    },
+    {
+      "file": "harukiya_lafitte_detail.png",
+      "sha256": "18412a40aae7a4ebfe2827121b76dd27c83e7620dc92622bf5dfb9ca854c8adb",
+      "observation": "Sleeping cat, shelf edge and framed portrait stay present in the same dark booth lighting."
+    },
+    {
+      "file": "harukiya_lafitte_standing.png",
+      "sha256": "c3523fae3ea6f789b02f8d816868801a6968e9f7078a8845b069d51278e479b9",
+      "observation": "Beam fixings, cabinet edge and wall frames hold the same placement and relative colour."
+    },
+    {
+      "file": "mail_bank.png",
+      "sha256": "7afbc922235813ef435b638fe9b0eb85d057747296973bc72ac754997f023908",
+      "observation": "Door cutouts and brass work remain distinct. A small light shift across the boxes retains the label field."
+    },
+    {
+      "file": "radiator.png",
+      "sha256": "779b62a03be5f219119c46c03d41caade9be34596fe62c7d1baa4ee2ba35bee7",
+      "observation": "Ribs, wheel, window cloth, pipe and reading chair remain intact. A brighter wall bounce falls across the upper radiator edge."
+    },
+    {
+      "file": "roof_drive_uv.png",
+      "sha256": "1f72ab853318af53c6725e2e0c11362e533dd1eb73f02b591a969656b19ab2cc",
+      "observation": "The landing, rail joins and stair floor planks match. A softer lamp reflection appears on the rail edges."
+    },
+    {
+      "file": "roof_tank_uv.png",
+      "sha256": "aee29edfa3e7658feef253563eeac5984533574b17566a0618316161538ec9ca",
+      "observation": "Tank seams, struts, catwalk and roof edge stay legible. Minor sky and horizon variation is present."
+    },
+    {
+      "file": "signal_terminal.png",
+      "sha256": "33d8edbf57ef46d00399871482d41f1faa1f5d54fff81deb614c9040dbf51fb6",
+      "observation": "Green signal surface, terminal edge and floor reflections are present, with a small lighting difference on the board."
+    },
+    {
+      "file": "staff_closet_deep_services.png",
+      "sha256": "e61d421414f332221a2cf5ad3ea17cfec56735aa7d38a6a8b5b4a06eef82d837",
+      "observation": "Service casing, tile seams and corner fit remain continuous. The warm wash across the right wall is stronger in the candidate."
+    },
+    {
+      "file": "tentacle_flowing_residue.png",
+      "sha256": "f2b82c835ab4961a610fe61cfce7c70b256e166c8b9c2ad52461e01c1244416f",
+      "observation": "Iridescent pooled surface and rim light remain visible under the lamp. Indoor materials stay legible."
+    },
+    {
+      "file": "tentacle_installed_surfaces.png",
+      "sha256": "827efb097ab84e27d13833303a5c0c82ff6b06d2b10d1a7db4927eace8c22330",
+      "observation": "The creature and adjacent radiator, boards and cloth retain their shapes. The renewed lamp patch is similar to main and reveals the surface split."
+    },
+    {
+      "file": "toaster_crumbs.png",
+      "sha256": "1f73e3ad09d42f8c13f5e1a4a2f2658a87a25c83e18e3b7544d34445b2f1f19c",
+      "observation": "Kettle, crumbs and open tray remain present. The brushed brown shell is brighter at its top and the handles remain distinct."
+    },
+    {
+      "file": "watch_station.png",
+      "sha256": "9ca2b8ddf9bb79b539c1d8bb8d04d8756388402616c897a142ec1f18a5b913f1",
+      "observation": "Candidate lamp sweep brightens the left wall and right catch. Station housing, tab and plate remain visible and fitted."
+    }
+  ]
 }
