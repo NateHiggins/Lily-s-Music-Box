@@ -572,7 +572,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			wireless.toggle_play()
 			get_viewport().set_input_as_handled()
 			return
-	if reading and not _player.inspecting() and wyrm_offer != null and event.is_action_pressed("wyrm_play") 			and GameBoot.input_context.fresh(&"wyrm_play") and wyrm_offer.on_offer():
+	# A held part owns D-pad up (grab_depth_in shadows wyrm_play), so the offer waits.
+	if reading and not _player.inspecting() and not _player.holding_part() and wyrm_offer != null \
+			and event.is_action_pressed("wyrm_play") and GameBoot.input_context.fresh(&"wyrm_play") and wyrm_offer.on_offer():
 		if wyrm_offer.accept(): get_viewport().set_input_as_handled()
 		return
 	if reading and not _player.inspecting() and event.is_action_pressed("companion_type"):

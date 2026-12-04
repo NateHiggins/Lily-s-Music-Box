@@ -141,7 +141,7 @@ const ACTIONS := [
 	# button means beneath it while a part is held.
 	{"id": "grab_depth_in", "label": "Push the part away", "layer": "grabbed",
 		"kbm": ["mouse:wheel_up"], "pad": ["pad:dpad_up"],
-		"shadows": ["inspect_zoom_in", "door_key"]},
+		"shadows": ["inspect_zoom_in", "door_key", "wyrm_play"]},
 	{"id": "grab_depth_out", "label": "Draw the part near", "layer": "grabbed",
 		"kbm": ["mouse:wheel_down"], "pad": ["pad:dpad_down"],
 		"shadows": ["inspect_zoom_out", "teletype_read"]},

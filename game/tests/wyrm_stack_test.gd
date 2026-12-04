@@ -85,11 +85,11 @@ func _rules() -> void:
 	board.wyrm = [Vector2i(20, 8), Vector2i(19, 8), Vector2i(18, 8), Vector2i(17, 8), Vector2i(16, 8), Vector2i(15, 8)]
 	for row in Board.ROWS:
 		if row != 5: board.stack[row * Board.COLS] = 1
-	board.stack[5 * Board.COLS + 1] = 1
+	board.stack[6 * Board.COLS + 1] = 1
 	board.piece = [Vector2i(14, 5)]
 	board.pulse()
 	check(board.clears == 1 and "clear" in board.events, "filling a column clears it")
-	check(board.stack[5 * Board.COLS] == 1 and board.stack[5 * Board.COLS + 1] == 0 and board.stack[0] == 0, "the blocks to its right close up one column")
+	check(board.stack[6 * Board.COLS] == 1 and board.stack[6 * Board.COLS + 1] == 0 and board.stack[0] == 0, "the blocks to its right close up one column")
 	check(board.wyrm.size() == 4, "a clear trims two segments off the wyrm")
 	# Crashing into the bezel ends the game.
 	board.reset(3)
