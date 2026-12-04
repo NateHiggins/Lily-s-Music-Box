@@ -42,7 +42,8 @@ PROVIDERS = {
     # parcel and gift templates and provider joins.
     # OY08 selects an explicit guest presenter. The three dynamic providers
     # and their 1,265 spoken rows and 36 component recipes are unchanged.
-    'game/scripts/game/resident_conversations.gd': '32b1a127a7bf5f17580134d3d5d455b528d8db248672c06f86c2fc53ad7b7b79',
+    # The 6C presenter handoff keeps the three dynamic provider functions byte-identical.
+    'game/scripts/game/resident_conversations.gd': '9455e9be3a5efd0de4c895c72e360531ec7a564a0d3f6048b3e6ebff560b36dc',
     'game/scripts/game/resident_weather.gd': 'b35addd59a5b87a8a020a3be2fdd910586338c5fdc7620e79c147122855f3f9f',
     'game/scripts/game/resident_errands.gd': 'c06d32cab10c208a297f102c984fa7fb10236572b6e3589d27cdd38919b97c26',
     'game/scripts/game/parcel_errands.gd': 'fa41fe4a2fb270db882454c167c9e7b758f073a0f590c52894a3b73bf957b356',
