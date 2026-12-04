@@ -6,12 +6,17 @@ extends Node
 ## face's own tiles are the whole picture, and freeing this node ends the game.
 const Board := preload("res://scripts/device/wyrm_stack_board.gd")
 ## Seconds per wyrm step, per piece drift, per pellet shimmer, for the dizzy
-## face after a crash, and for the clear ripple.
+## face after a crash, and for the clear ripple. The ripple lights the well's
+## first RIPPLE_COLUMNS columns, where clears happen. The face moves at most 32
+## tiles at once and each settles in about 0.21 s, so the band's 48 tiles are
+## all light by about 0.53 s and hold a moment before the board returns. A
+## whole-face flash would take well over a second at that budget.
 const STEP := .24
 const DRIFT := .65
 const SHIMMER := .25
 const DIZZY := 1.2
-const RIPPLE := .18
+const RIPPLE := .8
+const RIPPLE_COLUMNS := 4
 const STEERING := {&"ui_up": Vector2i.UP, &"ui_down": Vector2i.DOWN, &"ui_left": Vector2i.LEFT, &"ui_right": Vector2i.RIGHT}
 signal closed
 var board := Board.new()
@@ -95,18 +100,20 @@ func _process(delta: float) -> void:
 		_drift = fmod(_drift, DRIFT); board.drift(); changed = true
 	if _shimmer >= SHIMMER:
 		_shimmer = fmod(_shimmer, SHIMMER); _lit = not _lit; changed = true
-	if "clear" in board.events: _ripple = RIPPLE
+	if "clear" in board.events:
+		# The clear sweeps the well's band light from the left, then the board returns.
+		_ripple = RIPPLE
+		var flash := board.levels(_lit)
+		for row in Board.ROWS:
+			for column in RIPPLE_COLUMNS: flash[row * Board.COLS + column] = Board.LIGHT
+		_rig.display.set_levels(flash)
 	board.events.clear()
 	if not board.over.is_empty():
 		_dizzy = DIZZY; _dizzy_frame = 0
 		return
 	if _ripple > 0.0:
 		_ripple -= delta
-		if _ripple > 0.0:
-			# The clear sweeps the whole face light from the left, then the board returns.
-			var flash := PackedByteArray(); flash.resize(Board.COLS * Board.ROWS); flash.fill(Board.LIGHT)
-			_rig.display.set_levels(flash)
-			return
+		if _ripple > 0.0: return
 		changed = true
 	if changed: _show()
 

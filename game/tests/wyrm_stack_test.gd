@@ -20,6 +20,8 @@ class FakeCarrier extends Node:
 var checks: Array[Dictionary] = []
 var failures: Array[String] = []
 var _done := false
+## A coroutine that dies on a script error returns early; the run only passes if every section reached its end.
+var _reached: Array[String] = []
 
 func check(ok: bool, label: String) -> void:
 	checks.append({"name":label, "passed":ok})
@@ -35,6 +37,7 @@ func _run() -> void:
 	RealityState.reset_campaign_for_tests()
 	_rules()
 	await _played()
+	check(_reached == ["offer", "played"], "every section ran to its end %s" % [_reached])
 	_finish()
 
 func _count(board: Board) -> int:
@@ -129,9 +132,21 @@ func _until(condition: Callable, seconds: float) -> bool:
 		await get_tree().process_frame
 	return condition.call()
 
+## The board's cell lists are typed; a literal reached through an untyped node must be typed first.
+func _cells(cells: Array) -> Array[Vector2i]:
+	var typed: Array[Vector2i] = []
+	typed.assign(cells)
+	return typed
+
+func _band_light(rig: Node) -> bool:
+	for row in Board.ROWS:
+		for column in Play.RIPPLE_COLUMNS:
+			if rig.display.target[row * Board.COLS + column] != Board.LIGHT: return false
+	return true
+
 ## Puts the wyrm back in open arena heading right, so a phase cannot crash by accident.
 func _park(play: Node) -> void:
-	play.board.wyrm = [Vector2i(14, 6), Vector2i(13, 6), Vector2i(12, 6)]
+	play.board.wyrm = _cells([Vector2i(14, 6), Vector2i(13, 6), Vector2i(12, 6)])
 	play.board.heading = Vector2i.RIGHT
 	play.board.steer(Vector2i.RIGHT)
 	play.board.grow = 0
@@ -191,12 +206,13 @@ func _played() -> void:
 	for row in Board.ROWS:
 		if play.board.stack[row * Board.COLS] == 0 and row != 2: play.board.stack[row * Board.COLS] = 1
 	play.board.stack[2 * Board.COLS] = 0
-	play.board.piece = [Vector2i(20, 2)]
+	play.board.piece = _cells([Vector2i(20, 2)])
 	await _tap(KEY_SPACE)
 	check(await _until(func(): return play.board.clears >= 1, 1.0), "a full column clears in play")
+	check(await _until(func(): return _band_light(rig) and rig.display.settled(), 1.0), "the clear ripples the well's band to full light")
 	# Crash, dizzy face, reset.
 	var games: int = play.games
-	play.board.wyrm = [Vector2i(31, 10), Vector2i(30, 10), Vector2i(29, 10)]
+	play.board.wyrm = _cells([Vector2i(31, 10), Vector2i(30, 10), Vector2i(29, 10)])
 	play.board.heading = Vector2i.RIGHT; play.board.steer(Vector2i.RIGHT)
 	check(await _until(func(): return play._dizzy > 0.0, 1.0), "running into the bezel shows the dizzy face")
 	var dizzy_seen := await _until(func(): return rig.display.target == rig.reaction_player.clips.spiral_dizzy.frames[1].pixels or play.games > games, 2.0)
@@ -214,9 +230,9 @@ func _played() -> void:
 	await _until(func(): return rig.display.settled(), 4.0)
 	await get_tree().process_frame
 	check(not rig.display.illustration_active, "the face returns to Vantry's own expressions")
-	var writes: int = rig.display.transform_writes
 	for frame in 30: await get_tree().process_frame
-	check(rig.display.transform_writes - writes < 200, "the face is not driven by the closed toy")
+	check(rig.display.target != play.board.levels(false) and rig.display.target != play.board.levels(true), "the face no longer shows the board once the toy is closed")
+	_reached.append("played")
 
 ## The offer: off in shipped data, then in 4B only in its listed phases.
 func _offer(rig: Node, player: Node) -> void:
@@ -249,6 +265,7 @@ func _offer(rig: Node, player: Node) -> void:
 	await get_tree().process_frame
 	check(not offer.is_playing() and not player.call_locked and not is_instance_valid(offer.play), "leaving frees the game")
 	offer.queue_free(); carrier.queue_free(); world.queue_free()
+	_reached.append("offer")
 
 func _finish() -> void:
 	if _done: return
