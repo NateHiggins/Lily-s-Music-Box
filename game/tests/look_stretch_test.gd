@@ -29,6 +29,50 @@ func _turn_by(player: PlayerController, event: InputEventMouseMotion, through_vi
 	return absf(angle_difference(before, player.rotation.y))
 
 
+## Turn rate from the right stick held fully right, by a real joypad event.
+func _pad_rate(player: PlayerController) -> float:
+	var push := InputEventJoypadMotion.new()
+	push.axis = JOY_AXIS_RIGHT_X
+	push.axis_value = 1.0
+	Input.parse_input_event(push)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var start := player.rotation.y
+	var began := Time.get_ticks_usec()
+	for frame in 12:
+		await get_tree().process_frame
+	var seconds := float(Time.get_ticks_usec() - began) / 1000000.0
+	var turned := absf(angle_difference(start, player.rotation.y))
+	push.axis_value = 0.0
+	Input.parse_input_event(push)
+	await get_tree().process_frame
+	return turned / maxf(seconds, 0.001)
+
+
+## A part on a 20 cm slide with a fixed 200 px gesture, held with the pointer
+## captured, dragged 40 window pixels up: how far it moved.
+func _grab_drag(player: PlayerController) -> float:
+	var owner := Node3D.new()
+	add_child(owner)
+	owner.global_position = player.camera.global_position - player.camera.global_basis.z * 0.6
+	var value := [0.0]
+	var candidate := {"owner": owner, "part": owner, "frame": owner, "kind": "slide", "axis": Vector3.UP,
+		"minimum": 0.0, "maximum": 0.2, "gesture_travel_px": 200.0, "gesture_screen_axis": Vector2.UP,
+		"unobstructed_hold": true, "hit_position": owner.global_position,
+		"read": func(): return value[0], "write": func(v: float): value[0] = v}
+	if not player._grab.acquire(candidate):
+		owner.queue_free()
+		return -1.0
+	var drag := InputEventMouseMotion.new()
+	drag.screen_relative = Vector2(0, -40)
+	drag.relative = Vector2(0, -40)
+	get_viewport().push_input(drag)
+	await get_tree().process_frame
+	player._grab.release()
+	owner.queue_free()
+	return value[0]
+
+
 func _motion(window_px: Vector2, canvas_px: Vector2) -> InputEventMouseMotion:
 	var event := InputEventMouseMotion.new()
 	event.screen_relative = window_px
@@ -54,6 +98,13 @@ func _run() -> void:
 	var at_1440 := await _turn_by(player, _motion(Vector2(100, 0), Vector2(50, 0)), false)
 	check(is_equal_approx(at_720, expected), "100 px of travel turns %.4f rad at 720p (expected %.4f)" % [at_720, expected])
 	check(is_equal_approx(at_1440, at_720), "and the same at 1440p (%.4f), not half" % at_1440)
+	# The look sensitivity setting scales the screen travel as it scaled relative.
+	var saved_sensitivity: Variant = GameBoot.settings.get("look_sensitivity", 1.0)
+	GameBoot.settings.look_sensitivity = 2.0
+	var doubled := await _turn_by(player, _motion(Vector2(100, 0), Vector2(50, 0)), false)
+	check(is_equal_approx(doubled, 2.0 * 100.0 * PlayerController.MOUSE_SENS),
+			"LOOK SENSITIVITY 200%% turns twice as far for the same travel (%.4f)" % doubled)
+	GameBoot.settings.look_sensitivity = saved_sensitivity
 	var synthetic := InputEventMouseMotion.new()
 	synthetic.relative = Vector2(100, 0)
 	check(is_equal_approx(await _turn_by(player, synthetic, false), expected),
@@ -68,6 +119,18 @@ func _run() -> void:
 			var real := _motion(Vector2(100, 0), Vector2(100, 0))
 			var turned := await _turn_by(player, real, true)
 			check(is_equal_approx(turned, expected), "%dx%d: 100 window px turns %.4f rad" % [shape.x, shape.y, turned])
+		var rates := []
+		var drags := []
+		for shape: Vector2i in [Vector2i(1280, 720), Vector2i(2560, 1440)]:
+			get_window().size = shape
+			for frame in 4:
+				await get_tree().process_frame
+			rates.append(await _pad_rate(player))
+			drags.append(await _grab_drag(player))
+		check(rates[0] > 0.5 and absf(rates[1] - rates[0]) <= rates[0] * 0.05,
+				"the right stick turns at the same rate at 720p and 1440p (%.3f, %.3f rad/s)" % rates)
+		check(drags[0] > 0.0 and is_equal_approx(drags[0], drags[1]),
+				"a held part moves as far for the same mouse travel at 720p and 1440p (%.4f, %.4f)" % drags)
 		get_window().size = Vector2i(1280, 720)
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	print("LOOK STRETCH: ", "PASS" if failures == 0 else "FAIL", "; failures=", failures)
