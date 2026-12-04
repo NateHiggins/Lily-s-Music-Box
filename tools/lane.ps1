@@ -72,7 +72,6 @@ param(
     [switch]$ContinueOnFailure,
     [switch]$Json,
     [string]$TargetHost = "",
-    [ValidateSet("", "test", "capture", "render", "lora")]
     [string]$Class = ""
 )
 
@@ -238,9 +237,7 @@ function Read-LaneBatch {
             $h.scene = "recipe:$($h.recipe)"
         }
         $null = Get-RunEnvironment -Spec $h
-        if ($h.ContainsKey('class') -and $LANE_CLASSES -cnotcontains [string]$h['class']) {
-            throw "class must be one of: $($LANE_CLASSES -join ', ')"
-        }
+        if ($h.ContainsKey('class')) { $h['class'] = ConvertTo-LaneClass ([string]$h['class']) }
         $out += $h
     }
     return ,$out
@@ -248,6 +245,15 @@ function Read-LaneBatch {
 
 $LANE_CLASSES = @("test", "capture", "render", "lora")
 $LANE_LEVEL_NAMES = @("high", "medium", "low")
+
+function ConvertTo-LaneClass {
+    # One spelling for -Class and batch entries: any case is accepted and stored lower-case;
+    # anything else throws, which the callers turn into the usage exit (64) before a run starts.
+    param([string]$Class)
+    $c = "$Class".Trim().ToLowerInvariant()
+    if ($c -ne "" -and $LANE_CLASSES -notcontains $c) { throw "class must be one of: $($LANE_CLASSES -join ', ')" }
+    return $c
+}
 
 function Get-LanePriority {
     # Lily's ruling (2026-11-06), the same classification as homebrew-tools/lane_priority.py:
@@ -439,6 +445,7 @@ switch ($Command) {
         exit 0
     }
     "run" {
+        try { $Class = ConvertTo-LaneClass $Class } catch { Write-Error $_; exit $EXIT_USAGE }
         if (-not $LogPath) { Write-Error "run needs -LogPath (receipts are written beside it)"; exit $EXIT_USAGE }
         $runs = @(@{ scene = $Scene; log = $LogPath; runner = $Runner; timeout = $TimeoutSeconds
                      extra_args = $ExtraArgs; windowed = [bool]$Windowed; shot_dir = $ShotDir; class = $Class })
@@ -479,6 +486,9 @@ $final = 0
 $results = @()
 $env:ORISON_LANE_BROKER = "$PID"
 $batchLevel = (@($runs | ForEach-Object { Get-SpecPriority $_ }) + @(2) | Measure-Object -Minimum).Minimum
+# A batch that states any class is ranked by the runs it still has to do, so a test at its head does
+# not keep a later film high. An unclassified batch keeps its whole-batch level, as before.
+$classified = @($runs | Where-Object { $_.class }).Count -gt 0
 try {
     for ($i = 0; $i -lt $runs.Count; $i++) {
         $spec = $runs[$i]
@@ -500,6 +510,9 @@ try {
         if ($i -lt $runs.Count - 1) {
             # Between runs, give the lane to anyone waiting who outranks this batch, then rejoin right
             # behind the first of them (ahead of lower-priority work that queued later).
+            if ($classified) {
+                $batchLevel = (@($runs[($i + 1)..($runs.Count - 1)] | ForEach-Object { Get-SpecPriority $_ }) + @(2) | Measure-Object -Minimum).Minimum
+            }
             $outranks = @(Get-OrisonLaneQueue -LaneHost $LaneHost | Where-Object { $_.pid -ne $PID -and (Get-QueuePriority $_) -lt $batchLevel })
             if ($outranks.Count) {
                 $first = $outranks[0]

@@ -214,6 +214,49 @@ class LaneQueueTests(unittest.TestCase):
                              text=True, check=True).stdout.split()
         self.assertEqual(out, ["1", "0"])  # "2 runs" stated medium; the res:// test, unstated, is high
 
+    def test_a_mixed_batch_is_ranked_by_its_remaining_runs(self):
+        # [test, capture, capture]: once its test is done, the batch is a film and yields to a later test.
+        order = self.state / "order.txt"
+        runs = self.state / "mixed.json"
+        code = "import time,sys;open(sys.argv[1],'a').write(sys.argv[2]+chr(10));time.sleep(float(sys.argv[3]))"
+        specs = [{"gpu": [sys.executable, "-c", code, str(order), name, hold], "scene": scene, "class": cls,
+                  "log": str(self.state / f"{name}.log"), "timeout": 60}
+                 for name, hold, scene, cls in [("check", "4", "res://tests/Check.tscn", "test"),
+                                                ("shot1", "0.3", "res://film/ZZFilm.tscn", "capture"),
+                                                ("shot2", "0.3", "res://film/ZZFilm.tscn", "capture")]]
+        runs.write_text(json.dumps(specs), encoding="utf8")
+        mixed = subprocess.Popen(["pwsh", "-NoProfile", "-File", str(TOOLS / "lane.ps1"), "batch", "-BatchFile", str(runs),
+                                  "-WaitMinutes", "2"], env=self.env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        self.wait_for_line(order, "check")
+        test = self.broker("LaterTest", order, hold=0.3)
+        self.assertEqual(mixed.wait(90), 0)
+        self.assertEqual(test.wait(90), 0)
+        self.assertEqual(order.read_text().split(), ["check", "LaterTest", "shot1", "shot2"])
+
+    def test_class_spelling_is_normalized_and_bad_spelling_starts_nothing(self):
+        # Batch entries: CAPTURE is capture (medium); -Class goes through the same function.
+        order = self.state / "order.txt"
+        holder = self.broker("holder", order, hold=4)
+        self.wait_for_line(order, "holder")
+        film = self.capture_batch(order, "CAPTURE", first_hold=0.3)
+        record = self.waiter_record(film.pid)
+        self.assertEqual(record["level"], "medium")
+        self.assertEqual([r["class"] for r in record["runs"]], ["capture", "capture"])
+        self.assertEqual(holder.wait(60), 0)
+        self.assertEqual(film.wait(60), 0)
+        bad = subprocess.run(["pwsh", "-NoProfile", "-File", str(TOOLS / "lane.ps1"), "run", "-Scene", "res://tests/X.tscn",
+                              "-LogPath", str(self.state / "never.log"), "-Class", "urgent", "-WaitMinutes", "0.1"],
+                             env=self.env, capture_output=True, text=True, timeout=60)
+        self.assertEqual(bad.returncode, 64, bad.stdout + bad.stderr)
+        self.assertFalse((self.state / "Orison" / "waiters").exists() and
+                         any((self.state / "Orison" / "waiters").glob("*.json")))
+        script = (f"$LANE_CLASSES = @('test','capture','render','lora'); "
+                  + "function ConvertTo-LaneClass" + (TOOLS / "lane.ps1").read_text(encoding="utf-8")
+                  .split("function ConvertTo-LaneClass", 1)[1].split("\nfunction ", 1)[0] +
+                  "\nConvertTo-LaneClass 'CAPTURE'; ConvertTo-LaneClass ' Lora '; ConvertTo-LaneClass ''")
+        out = subprocess.run(["pwsh", "-NoProfile", "-Command", script], capture_output=True, text=True, check=True).stdout
+        self.assertEqual(out.splitlines(), ["capture", "lora", ""])
+
     def test_an_unknown_class_is_rejected_before_any_run(self):
         spec, output = self.environment_run("bad_class")
         spec["class"] = "urgent"
