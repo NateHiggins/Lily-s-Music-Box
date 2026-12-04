@@ -1152,6 +1152,13 @@ func _compose_authorities() -> void:
 		prep_4b.add_child(cookbook)
 		cookbook.position = COOKBOOK_AT
 		cookbook.rotation.y = 0.12
+		var kitchen := PlayerKitchen.new()
+		kitchen.name = "PlayerKitchen"
+		prep_4b.add_child(kitchen)
+		kitchen.icebox = adapter.root.find_child("F04_B_FRIDGE_01", true, false)
+		if not kitchen.configure(resident_agenda.larder, cookbook, adapter.root.find_child("F04_B_STOVE_01", true, false),
+				Callable(campaign_clock, "absolute_minutes")):
+			push_warning("ORISON V2 RUNTIME: flat 4B's kitchen unavailable")
 	else:
 		push_warning("ORISON V2 RUNTIME: no cookbook; %s or the larders are missing" % COOKBOOK_TABLE)
 	if resident_agenda != null and resident_agenda.larder != null:
@@ -1700,7 +1707,9 @@ func _compose_observation_ledger() -> void:
 	else:
 		# Every household's pantry and icebox, kept on the campaign save.
 		var kitchens := KitchenLarder.new()
-		if kitchens.load_data(resident_agenda.homes()) and kitchens.bind(RealityState.data, RealityState.commit):
+		# Flat 4B's own larder rides the same save record (slice C, ruling p4b_cooking).
+		if kitchens.load_data(resident_agenda.homes()) and kitchens.load_player() \
+				and kitchens.bind(RealityState.data, RealityState.commit):
 			resident_agenda.larder = kitchens
 			if conversations != null:
 				conversations.errands = ResidentErrands.new()
@@ -2107,7 +2116,7 @@ func _mount_pantries(prep: Dictionary) -> void:
 		var unit := str(row.unit)
 		var station := adapter.root.get_node_or_null(str(row.id)) as Node3D
 		if station == null or not templates.has(str(row.template)) \
-				or not resident_agenda.larder.state.units.has(unit):
+				or not resident_agenda.larder.state.units.has(unit) or unit == resident_agenda.larder.player_unit:
 			continue
 		var size: Dictionary = templates[str(row.template)]
 		var width := float(size.width)
