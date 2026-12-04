@@ -552,7 +552,9 @@ func _kick_pipelines() -> void:
 	if not is_instance_valid(_pipeline_kick):
 		_pipeline_kick = SubViewport.new()
 		_pipeline_kick.name = "PipelineKick"
-		_pipeline_kick.size = Vector2i(4, 4)
+		# Large enough for the environment's mip pyramids and compute buffers;
+		# 4x4 logged "too many mipmaps" and zero-thread dispatches.
+		_pipeline_kick.size = Vector2i(256, 256)
 		_pipeline_kick.world_3d = get_world_3d()
 		_pipeline_kick.positional_shadow_atlas_size = get_viewport().positional_shadow_atlas_size
 		_pipeline_kick.msaa_3d = get_viewport().msaa_3d
