@@ -304,11 +304,14 @@ func _inkstand() -> void:
 	used = await _drag(func(): return absf(stand.rock_angle) > 0.15, 200, 4.0)
 	print("MANUAL SAVE ACT: blotter rocked to %.2f rad in %d motion events" % [stand.rock_angle, used])
 	check(absf(stand.rock_angle) > 0.15, "the blotter rocks on its foot")
+	# The rocker's own vertices, not its bounding box: a turned box dips below the arc it bounds.
 	var foot_low := INF
 	for draw: MeshInstance3D in rocker.find_children("*", "MeshInstance3D", true, false):
-		var box: AABB = stand.global_transform.affine_inverse() * draw.global_transform * draw.get_aabb()
-		foot_low = minf(foot_low, box.position.y)
-	check(foot_low > 0.013, "rolling, the blotter's foot stays on the tray (lowest %.4f m)" % foot_low)
+		var to_stand: Transform3D = stand.global_transform.affine_inverse() * draw.global_transform
+		for vertex: Vector3 in draw.mesh.get_faces():
+			foot_low = minf(foot_low, (to_stand * vertex).y)
+	var rocker_rest: Transform3D = rocker.get_meta("rest")
+	check(foot_low > rocker_rest.origin.y - 0.0005, "rolling, the blotter's foot stays on the tray (lowest %.4f m)" % foot_low)
 	_let_go()
 	for i in 90: await get_tree().process_frame
 	check(absf(stand.rock_angle) < 0.01, "let go, the blotter settles level")

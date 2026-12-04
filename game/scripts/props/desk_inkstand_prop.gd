@@ -111,7 +111,13 @@ func _finish(key: String, tint: Color) -> Material:
 	if _materials.has(id):
 		return _materials[id]
 	var result: Material
-	if MatLib.SETS.has(key):
+	if key.begins_with("glass_") and MatLib.SETS.has(key):
+		# The cut-glass well is the catalogue's refracting dielectric, not a tinted
+		# opaque finish: a tint would overwrite its opacity.
+		result = preload("res://scripts/building/orison_v2_expressive_glass.gd").make(key)
+		if result == null:
+			errors.append("inkstand glass has no style: " + key)
+	elif MatLib.SETS.has(key):
 		var mat := MatLib.get_mat(key).duplicate() as StandardMaterial3D
 		mat.uv1_triplanar = false
 		mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
