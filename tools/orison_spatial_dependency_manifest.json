@@ -301683,6 +301683,36 @@
    "rationale": "Production Godot-space coordinate with gameplay context; candidate named anchor.",
    "resolved_target": null,
    "target_exists": null
+  },
+  {
+   "key": "a6d6e81016d0823b",
+   "kind": "unit_reference",
+   "token": "4B",
+   "file": "game/tests/v2_drape_panels_world_test.gd",
+   "tier": "test",
+   "subsystem": "tests",
+   "symbols": [
+    "_run"
+   ],
+   "lines": [
+    46
+   ],
+   "count": 1,
+   "context": [
+    "if treatment.get_meta(\"unit\", \"\") != \"4B\" or treatment._panels == null: continue"
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "TEST_CONTRACT"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "UPDATE_TEST_FIXTURE",
+   "confidence": "MEDIUM",
+   "rationale": "Test names a layout id; regenerate or update the fixture when the id moves.",
+   "resolved_target": "unit",
+   "target_exists": true
   }
  ]
 }
