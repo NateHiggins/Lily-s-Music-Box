@@ -89,7 +89,7 @@ func _capture() -> void:
 	get_window().size = SIZE
 	get_window().content_scale_size = Vector2i.ZERO
 	for settle in 4: await RenderingServer.frame_post_draw
-	_require(Vector2i(get_viewport().get_visible_rect().size) == SIZE, "actual viewport must be 1920x1080")
+	_require(Vector2i(Vector2(RenderScale.render_size(get_viewport()))) == SIZE, "actual viewport must be 1920x1080")
 	_require(not RealityState.persistence_enabled, "preview must have disabled persistence")
 	_require(manager.source == "campaign-calendar", "authored calendar weather required")
 	_require(manager.clock == preview_clock and director._campaign_clock == preview_clock, "both optical owners use detached date")

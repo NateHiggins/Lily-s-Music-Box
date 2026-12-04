@@ -216,7 +216,7 @@ func _build_menu() -> void:
 	menu.add_theme_constant_override("separation", 8)
 	margin.add_child(menu)
 
-	var eyebrow := _label("THE ORISON  ·  NIGHT SERVICE", 12,
+	var eyebrow := _label("THE ORISON  ·  NIGHT SERVICE", 14,
 			Color(0.59, 0.58, 0.53))
 	eyebrow.name = "Eyebrow"
 	menu.add_child(eyebrow)
@@ -229,18 +229,18 @@ func _build_menu() -> void:
 	title.add_theme_constant_override("shadow_offset_x", 3)
 	title.add_theme_constant_override("shadow_offset_y", 4)
 	menu.add_child(title)
-	var sub := _label("A FIRST-PERSON NIGHT AT THE ORISON", 12,
+	var sub := _label("A FIRST-PERSON NIGHT AT THE ORISON", 14,
 			Color(0.49, 0.61, 0.65))
 	menu.add_child(sub)
 	menu.add_child(HSeparator.new())
 
-	var record_head := _label("NOW PLAYING", 10, Color(0.47, 0.43, 0.35))
+	var record_head := _label("NOW PLAYING", 13, Color(0.47, 0.43, 0.35))
 	menu.add_child(record_head)
 	_record_label = _label("", 17, Color(0.88, 0.71, 0.38))
 	_record_label.name = "RecordTitle"
 	_record_label.add_theme_font_override("font", _serif_font())
 	menu.add_child(_record_label)
-	_record_note = _label("", 10, Color(0.52, 0.55, 0.54))
+	_record_note = _label("", 13, Color(0.52, 0.55, 0.54))
 	menu.add_child(_record_note)
 	_record_progress = ProgressBar.new()
 	_record_progress.name = "RecordProgress"
@@ -254,13 +254,13 @@ func _build_menu() -> void:
 	_record_progress.add_theme_stylebox_override("background", progress_bg)
 	_record_progress.add_theme_stylebox_override("fill", progress_fill)
 	menu.add_child(_record_progress)
-	_record_time = _label("00:00 / 00:00", 10, Color(0.44, 0.44, 0.42))
+	_record_time = _label("00:00 / 00:00", 13, Color(0.44, 0.44, 0.42))
 	_record_time.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	menu.add_child(_record_time)
 	_record_button = _add_button(menu, "", _toggle_record, true)
 	_record_button.name = "RecordSwitch"
 	menu.add_child(HSeparator.new())
-	_save_notice = _label("", 12, Color(0.83, 0.71, 0.49))
+	_save_notice = _label("", 14, Color(0.83, 0.71, 0.49))
 	_save_notice.name = "TitleSaveNotice"
 	_save_notice.custom_minimum_size.x = 360
 	_save_notice.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -276,7 +276,7 @@ func _build_menu() -> void:
 
 	var foot := _label(
 			"AN ORISON PROPERTY  ·  EST. 1912\nPARTIALLY REOPENED 1928",
-			10, Color(0.40, 0.38, 0.34))
+			13, Color(0.40, 0.38, 0.34))
 	foot.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	menu.add_child(foot)
 
@@ -319,7 +319,7 @@ func _build_settings() -> void:
 			Color(0.86, 0.80, 0.66))
 	heading.add_theme_font_override("font", _serif_font())
 	box.add_child(heading)
-	box.add_child(_label("LIGHT AND SHADOW QUALITY", 12,
+	box.add_child(_label("LIGHT AND SHADOW QUALITY", 14,
 			Color(0.61, 0.60, 0.55)))
 	_quality = OptionButton.new()
 	_quality.add_item("Cinematic — maximum (default)", 0)
@@ -391,13 +391,13 @@ func _build_settings() -> void:
 	_live_local_weather.toggled.connect(func(enabled: bool):
 		_weather_location.editable = _weather_network_enabled.button_pressed and enabled)
 	box.add_child(_weather_location)
-	box.add_child(_label("MASTER VOLUME", 12, Color(0.61, 0.60, 0.55)))
+	box.add_child(_label("MASTER VOLUME", 14, Color(0.61, 0.60, 0.55)))
 	_volume = HSlider.new()
 	_volume.min_value = 0.0
 	_volume.max_value = 1.0
 	_volume.step = 0.01
 	box.add_child(_volume)
-	box.add_child(_label("MIX CATEGORIES", 12, Color(0.61, 0.60, 0.55)))
+	box.add_child(_label("MIX CATEGORIES", 14, Color(0.61, 0.60, 0.55)))
 	var mix := GridContainer.new()
 	mix.columns = 2
 	mix.add_theme_constant_override("h_separation", 18)
@@ -410,7 +410,7 @@ func _build_settings() -> void:
 	_world_volume = _add_volume_control(mix, "WORLD / WEATHER", "world_volume")
 	_music_volume = _add_volume_control(mix, "MUSIC", "music_volume")
 	_ui_volume = _add_volume_control(mix, "INTERFACE", "ui_volume")
-	box.add_child(_label("MOUSE LOOK", 12, Color(0.61, 0.60, 0.55)))
+	box.add_child(_label("MOUSE LOOK", 14, Color(0.61, 0.60, 0.55)))
 	var mouse_grid := GridContainer.new()
 	mouse_grid.columns = 2
 	mouse_grid.add_theme_constant_override("h_separation", 18)
@@ -422,7 +422,7 @@ func _build_settings() -> void:
 	_mouse_invert_y.name = "MouseInvertY"
 	_mouse_invert_y.text = "INVERT Y"
 	mouse_grid.add_child(_mouse_invert_y)
-	box.add_child(_label("CONTROLLER LOOK", 12, Color(0.61, 0.60, 0.55)))
+	box.add_child(_label("CONTROLLER LOOK", 14, Color(0.61, 0.60, 0.55)))
 	var controller_grid := GridContainer.new()
 	controller_grid.columns = 2
 	controller_grid.add_theme_constant_override("h_separation", 18)
@@ -549,7 +549,7 @@ func _add_volume_control(parent: Control, words: String,
 	cell.custom_minimum_size.x = 245.0
 	cell.add_theme_constant_override("separation", 2)
 	parent.add_child(cell)
-	cell.add_child(_label(words, 10, Color(0.56, 0.55, 0.51)))
+	cell.add_child(_label(words, 13, Color(0.56, 0.55, 0.51)))
 	var slider := HSlider.new()
 	slider.min_value = 0.0
 	slider.max_value = 1.0
@@ -565,7 +565,7 @@ func _add_controller_slider(parent: Control, words: String, setting_key: String,
 	cell.custom_minimum_size.x = 245.0
 	cell.add_theme_constant_override("separation", 2)
 	parent.add_child(cell)
-	cell.add_child(_label(words, 10, Color(0.56, 0.55, 0.51)))
+	cell.add_child(_label(words, 13, Color(0.56, 0.55, 0.51)))
 	var slider := HSlider.new()
 	slider.name = setting_key.to_pascal_case()
 	slider.min_value = minimum
@@ -697,7 +697,7 @@ func _add_button(parent: Control, copy: String, callback: Callable,
 	button.text = copy
 	button.custom_minimum_size = Vector2(360, 38 if quiet else 44)
 	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	button.add_theme_font_size_override("font_size", 12 if quiet else 16)
+	button.add_theme_font_size_override("font_size", 14 if quiet else 16)
 	button.add_theme_color_override("font_color",
 			Color(0.56, 0.55, 0.51) if quiet else Color(0.78, 0.75, 0.67))
 	button.add_theme_color_override("font_hover_color", Color(0.95, 0.78, 0.43))
