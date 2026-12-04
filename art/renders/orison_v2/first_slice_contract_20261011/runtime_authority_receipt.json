@@ -1253,19 +1253,19 @@
 			"ok": true
 		},
 		{
-			"label": "service walking (1.925, 0.96, -1.5325) actual=(1.925001, 1.162119, -1.606951)",
+			"label": "service walking (1.925, 0.96, -1.5325) actual=(1.925001, 1.183886, -1.60505)",
 			"ok": true
 		},
 		{
-			"label": "service walking (1.925, 1.12, -1.2475) actual=(1.925, 1.345018, -1.319788)",
+			"label": "service walking (1.925, 1.12, -1.2475) actual=(1.925, 1.343866, -1.320053)",
 			"ok": true
 		},
 		{
-			"label": "service walking (1.925, 1.28, -0.9625) actual=(1.925, 1.503851, -1.035057)",
+			"label": "service walking (1.925, 1.28, -0.9625) actual=(1.925, 1.503846, -1.035052)",
 			"ok": true
 		},
 		{
-			"label": "service walking (1.925, 1.44, -0.6775) actual=(1.925, 1.663884, -0.75005)",
+			"label": "service walking (1.925, 1.44, -0.6775) actual=(1.925, 1.663887, -0.750051)",
 			"ok": true
 		},
 		{
@@ -1511,15 +1511,15 @@
 			"shared_cache_count": 84,
 			"status": "PASS",
 			"tracked_borrowed_shapes": 168,
-			"tracked_nodes": 190514,
-			"tracked_playbacks": 103,
+			"tracked_nodes": 190523,
+			"tracked_playbacks": 110,
 			"tracked_resources": 248
 		}
 	},
 	"evidence_kind": "runtime_contract",
 	"execution": {
 		"completed": true,
-		"elapsed_s": 520.132,
+		"elapsed_s": 491.243,
 		"exit_code": 0,
 		"timed_out": false
 	},
@@ -3664,7 +3664,7 @@
 			"target": "(1.925, 0.8, -1.8175)"
 		},
 		{
-			"actual": "(1.925001, 1.162119, -1.606951)",
+			"actual": "(1.925001, 1.183886, -1.60505)",
 			"cargo": {},
 			"carried": "",
 			"collision_mask": 2097153,
@@ -3677,12 +3677,12 @@
 			"target": "(1.925, 0.96, -1.5325)"
 		},
 		{
-			"actual": "(1.925, 1.345018, -1.319788)",
+			"actual": "(1.925, 1.343866, -1.320053)",
 			"cargo": {},
 			"carried": "",
 			"collision_mask": 2097153,
 			"contacts": [],
-			"from": "(1.925001, 1.162119, -1.606951)",
+			"from": "(1.925001, 1.183886, -1.60505)",
 			"native_contact_layers": 2097152,
 			"native_contact_owner": true,
 			"noclip": false,
@@ -3690,12 +3690,12 @@
 			"target": "(1.925, 1.12, -1.2475)"
 		},
 		{
-			"actual": "(1.925, 1.503851, -1.035057)",
+			"actual": "(1.925, 1.503846, -1.035052)",
 			"cargo": {},
 			"carried": "",
 			"collision_mask": 2097153,
 			"contacts": [],
-			"from": "(1.925, 1.345018, -1.319788)",
+			"from": "(1.925, 1.343866, -1.320053)",
 			"native_contact_layers": 2097152,
 			"native_contact_owner": true,
 			"noclip": false,
@@ -3703,12 +3703,12 @@
 			"target": "(1.925, 1.28, -0.9625)"
 		},
 		{
-			"actual": "(1.925, 1.663884, -0.75005)",
+			"actual": "(1.925, 1.663887, -0.750051)",
 			"cargo": {},
 			"carried": "",
 			"collision_mask": 2097153,
 			"contacts": [],
-			"from": "(1.925, 1.503851, -1.035057)",
+			"from": "(1.925, 1.503846, -1.035052)",
 			"native_contact_layers": 2097152,
 			"native_contact_owner": true,
 			"noclip": false,
@@ -3723,7 +3723,7 @@
 			"contacts": [
 				"/root/OrisonV2FirstSliceContractTest/InputViewport/Contract/OrisonV2Runtime/OrisonV2Blockout/PRIMARY_F01_F02/FlightA_Step09/Collision"
 			],
-			"from": "(1.925, 1.663884, -0.75005)",
+			"from": "(1.925, 1.663887, -0.750051)",
 			"native_contact_layers": 2097152,
 			"native_contact_owner": true,
 			"noclip": false,
@@ -4030,8 +4030,8 @@
 	],
 	"source": {
 		"physical_inputs_sha256": "e47d28d90764846b68edfd4398e770f1b00993383943a624ec5a697fef352867",
-		"repository_head": "5b3a374b3466bf7c22623578797c814d067ba217",
-		"runtime_inputs_sha256": "eb9c72691d5c6861c860e98e01eba1fd3f2d20e78496bf78d85061669ba45368",
+		"repository_head": "6b746ea74d375a0e48788c3317b47628eb311a19",
+		"runtime_inputs_sha256": "ce455451f50096054114b8f5c805ce8a8d3963a1a36ea78ba2b3157e052be96a",
 		"test_path": "game/tests/orison_v2_first_slice_contract_test.gd",
 		"test_scene_path": "game/tests/orison_v2_first_slice_contract_test.tscn",
 		"test_scene_sha256": "ed868b6b67ba8a751260d5d31411eb6fa3e02be491553c857ebf4a1d09d46e69",

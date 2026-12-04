@@ -74,7 +74,7 @@ class Route extends Node:
 	var graph := AStar3D.new()
 	var identities := {"main": 0, "kitchen": 1, "studio": 2, "alcove": 3}
 	var places := {"unit": "main", "unit:main": "main", "unit:kitchen": "kitchen",
-		"unit:study": "studio", "visit:6C": "studio", "visit:5B": "alcove"}
+		"unit:study": "studio", "unit:plate_study": "studio", "visit:6C": "studio", "visit:5B": "alcove"}
 	var _doors: Array[DoorProp] = []
 	func arrive(place: String) -> void:
 		destination = place
