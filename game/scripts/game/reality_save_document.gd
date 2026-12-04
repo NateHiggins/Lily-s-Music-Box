@@ -102,6 +102,8 @@ static func validate(candidate: Dictionary, supported_version: int) -> Dictionar
 			return _invalid_shape(key)
 	if candidate.has("intro_complete") and candidate.intro_complete is not bool:
 		return _invalid_shape("intro_complete")
+	if candidate.has("wyrm_stack_offered") and candidate.wyrm_stack_offered is not bool:
+		return _invalid_shape("wyrm_stack_offered")
 	for key in ["building_stability", "reality_coherence"]:
 		if candidate.has(key) and not _finite_number(candidate[key]):
 			return _invalid_shape(key)

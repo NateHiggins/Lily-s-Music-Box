@@ -1332,7 +1332,7 @@ func _wireless_rows() -> void:
 	check("radio_select_next" in rows.grab_axis_next.get("shadows", []) and "radio_select_previous" in rows.grab_axis_previous.get("shadows", []),
 		"a held part's D-pad lock cycle shadows the selector beneath it", c)
 	check(rows.radio_toggle.kbm == ["key:R"] and rows.radio_toggle.layer == "switch", "R still switches the set's power", c)
-	check(Actions.REVISION == 9, "the registry revision moves to 9 with the wireless rows", c)
+	check(Actions.REVISION == 10, "the registry revision moves to 10 with the wireless rows and then the wyrm-stack pulse", c)
 	check(InputContext.words(&"radio_select_next", "pad") == "D-PAD RIGHT" and InputContext.words(&"radio_play", "pad") == "A",
 		"the controls screen names the wireless buttons", c)
 

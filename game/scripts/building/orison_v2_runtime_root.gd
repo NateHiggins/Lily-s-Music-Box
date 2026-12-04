@@ -878,6 +878,10 @@ func _compose_authorities() -> void:
 		startup_failure_reason = str(service_set_carrier.get("failure"))
 		return
 	player.carried_device = service_set_carrier
+	var wyrm_offer: Node = preload("res://scripts/device/wyrm_stack_offer.gd").new()
+	wyrm_offer.name = "WyrmStackOffer"
+	add_child(wyrm_offer)
+	if wyrm_offer.bind(self, player, service_set_carrier): service_set_carrier.wyrm_offer = wyrm_offer
 	_record_startup_milestone("companion_setup_ready")
 	player.set_lamp_enabled(true)
 	call_interface = CallInterface.new()
