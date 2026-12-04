@@ -39,7 +39,7 @@ func _physics_process(delta: float) -> void:
 	super._physics_process(delta)
 
 func _prepare_cost_context() -> bool:
-	if not _check(get_viewport().get_visible_rect().size==Vector2(2560,1440),"actual native client viewport2560x1440"):return false
+	if not _check(Vector2(RenderScale.render_size(get_viewport()))==Vector2(2560,1440),"actual native client viewport2560x1440"):return false
 	if not _check(get_window().mode==Window.MODE_WINDOWED and get_window().get_flag(Window.FLAG_BORDERLESS),"exact borderless cost client applied"):return false
 	var route: Node3D=routes.nadia_quell
 	world.player.set_mouse_released(false)
