@@ -67,6 +67,8 @@ var moon_fill: OmniLight3D
 var service_set_carrier: ServiceSetCarrier
 var first_shift_director: FirstShiftDirector
 var prologue_director: Node
+## Lily's look lines for what she rests her eyes on (data/p4b_descriptions.json; always shown, no carried set needed).
+var look_lines: LookLineDirector
 var _opening_retry: Timer
 var _opening_starting := false
 var _opening_placed := false
@@ -365,6 +367,10 @@ func _ready() -> void:
 	var lamp_air := preload("res://scripts/building/orison_v2_lamp_atmosphere.gd").new()
 	lamp_air.name = "LampAtmosphere"
 	add_child(lamp_air)
+	look_lines = LookLineDirector.new()
+	look_lines.name = "LookLineDirector"
+	add_child(look_lines)
+	look_lines.configure(self)
 	if not lamp_air.setup(player, atmosphere.environment):
 		startup_failed = true
 		push_error("V2 lamp optical state could not be restored")
