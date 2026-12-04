@@ -243,7 +243,7 @@ func _b1_payout(native: RefCounted) -> void:
 	await _b1_payout_attempt(actor, hose, joint, door, mask, outcome, rows)
 	for action: StringName in PAYOUT_ACTIONS:
 		Input.action_release(action)
-	if not _check(get_viewport().get_visible_rect().size == Vector2(3440, 1440), "B1 native viewport is 3440x1440"):
+	if not _check(Vector2(RenderScale.render_size(get_viewport())) == Vector2(3440, 1440), "B1 native viewport is 3440x1440"):
 		outcome.capture_size = str(get_viewport().get_visible_rect().size)
 	await RenderingServer.frame_post_draw
 	var directory := OS.get_environment("SHOT_DIR")

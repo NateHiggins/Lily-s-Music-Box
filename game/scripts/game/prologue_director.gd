@@ -472,7 +472,7 @@ func _window_released(control: String, before: float, after: float) -> void:
 	if not _running or get_tree().paused or player.call_locked or RealityState.save_write_blocked: return
 	if not is_same(_document,RealityState.data): return
 	if state.phase=="curtain_interaction" and "curtain_pulled" not in state.events \
-			and control=="curtain" and after>.1 and after>before+.02:
+			and control.begins_with("curtain") and after>.1 and after>before+.02:
 		_say("wrong_curtain",true)
 
 func _process(delta: float) -> void:

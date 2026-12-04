@@ -149,7 +149,7 @@ func _build_overlay_pass(camera: Camera3D) -> void:
 	var size := get_viewport().get_visible_rect().size
 	_pass_view = SubViewport.new()
 	_pass_view.name = "ServiceSetPass"
-	_pass_view.size = Vector2i(maxi(2, int(size.x / 3.0)), maxi(2, int(size.y)))
+	_pass_view.size = RenderScale.pixels(get_viewport(), Vector2(size.x / 3.0, size.y))
 	_pass_view.transparent_bg = true
 	_pass_view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	_pass_view.handle_input_locally = false
@@ -244,7 +244,7 @@ func _resize_pass() -> void:
 		return
 	var size := get_viewport().get_visible_rect().size
 	var fraction:=.40 if reading else 1./3.
-	_pass_view.size = Vector2i(maxi(2, int(size.x*fraction)), maxi(2, int(size.y)))
+	_pass_view.size = RenderScale.pixels(get_viewport(), Vector2(size.x*fraction, size.y))
 	_device_rect.anchor_left=1.-fraction
 	_pass_reading=reading
 	if _message_line: _message_line.offset_left=-minf(size.x-32,540)

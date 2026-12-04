@@ -222,9 +222,9 @@ func _build() -> void:
 	panel.add_child(sheet)
 	sheet.add_child(_label("CONTROLS", 20, INK))
 	var heads := HBoxContainer.new()
-	heads.add_child(_cell(_label("", 12, HEAD), 250))
-	heads.add_child(_cell(_label("KEYBOARD & MOUSE", 12, HEAD), 260))
-	heads.add_child(_cell(_label("CONTROLLER", 12, HEAD), 260))
+	heads.add_child(_cell(_label("", 14, HEAD), 250))
+	heads.add_child(_cell(_label("KEYBOARD & MOUSE", 14, HEAD), 260))
+	heads.add_child(_cell(_label("CONTROLLER", 14, HEAD), 260))
 	sheet.add_child(heads)
 	var scroll := ScrollContainer.new()
 	scroll.name = "ControlsScroll"
@@ -241,7 +241,7 @@ func _build() -> void:
 		for entry: Dictionary in Actions.ACTIONS:
 			if entry.layer == layer_id and not bool(entry.get("dev", false)):
 				_add_row(entry)
-	status_label = _label("", 12, QUIET)
+	status_label = _label("", 14, QUIET)
 	status_label.name = "ControlsStatus"
 	status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	sheet.add_child(status_label)
@@ -279,7 +279,7 @@ func _add_row(entry: Dictionary) -> void:
 		store.reset_action(action)
 		refresh())
 	reset_one.custom_minimum_size = Vector2(80, 30)
-	var note := _label("", 11, QUIET)
+	var note := _label("", 13, QUIET)
 	note.custom_minimum_size.x = 220
 	note.clip_text = true
 	line.add_child(note)
@@ -302,7 +302,7 @@ func _label(copy: String, size: int, color: Color) -> Label:
 func _button(parent: Control, copy: String, callback: Callable) -> Button:
 	var button := Button.new()
 	button.text = copy
-	button.add_theme_font_size_override("font_size", 12)
+	button.add_theme_font_size_override("font_size", 14)
 	button.add_theme_color_override("font_color", INK)
 	button.add_theme_color_override("font_hover_color", Color(0.95, 0.78, 0.43))
 	button.pressed.connect(callback)

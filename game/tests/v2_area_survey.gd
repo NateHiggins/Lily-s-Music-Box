@@ -38,7 +38,7 @@ func _run() -> void:
 				record.images.append(filename)
 		else:print("AREA SURVEY NO CAPSULE STANCE: ",identity)
 		records.append(record)
-		FileAccess.open(directory.path_join("areas.json"),FileAccess.WRITE).store_string(JSON.stringify({"evidence_class":"INERT","scope":"Four diagnostic camera directions from measured capsule-clear floor poses; fixture placement, no route or interaction grant. Uncaptured areas remain explicit.","source_resolution":str(get_viewport().get_visible_rect().size),"records":records,"failures":failures},"\t"))
+		FileAccess.open(directory.path_join("areas.json"),FileAccess.WRITE).store_string(JSON.stringify({"evidence_class":"INERT","scope":"Four diagnostic camera directions from measured capsule-clear floor poses; fixture placement, no route or interaction grant. Uncaptured areas remain explicit.","source_resolution":str(Vector2(RenderScale.render_size(get_viewport()))),"records":records,"failures":failures},"\t"))
 		print("AREA SURVEY ",records.size(),"/",world.layout.spaces.size()," ",identity," captured=",not pose.is_empty())
 	world.shutdown_for_tests();world.free()
 	await get_tree().physics_frame

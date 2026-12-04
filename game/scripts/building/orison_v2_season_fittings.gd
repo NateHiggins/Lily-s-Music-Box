@@ -51,7 +51,7 @@ func _sync() -> void:
 		if _baseline.is_empty():
 			for treatment: Node in treatments:
 				var had: Dictionary = treatment.settings_snapshot()
-				_baseline.append([float(had.raise), float(had.tilt_degrees), float(had.curtain_open)])
+				_baseline.append([float(had.raise), float(had.tilt_degrees), float(had.curtain_left), float(had.curtain_right)])
 			(loop.ledger().visit as Dictionary)["windows"] = _baseline.duplicate(true)
 		_dress(anchor)
 	dressed_anchor = anchor
@@ -69,7 +69,7 @@ func _dress(anchor: String) -> void:
 	for index in treatments.size():
 		var was: Array = _baseline[index]
 		# A tenant asleep behind shut blinds stays asleep behind them.
-		if float(was[0]) <= 0.001 and float(was[2]) <= 0.001:
+		if float(was[0]) <= 0.001 and float(was[2]) <= 0.001 and float(was[was.size() - 1]) <= 0.001:
 			continue
 		(treatments[index] as Node).restore_settings({"raise": float(pose.raise), "tilt_degrees": float(pose.tilt_degrees),
 				"curtain_open": float(pose.curtain_open)})
@@ -79,7 +79,9 @@ func _put_back() -> void:
 	if _baseline.size() == treatments.size():
 		for index in treatments.size():
 			var was: Array = _baseline[index]
-			(treatments[index] as Node).restore_settings({"raise": float(was[0]), "tilt_degrees": float(was[1]), "curtain_open": float(was[2])})
+			# A visit begun before panels drew apart kept one draw for both.
+			(treatments[index] as Node).restore_settings({"raise": float(was[0]), "tilt_degrees": float(was[1]),
+					"curtain_left": float(was[2]), "curtain_right": float(was[was.size() - 1])})
 	_baseline = []
 
 
