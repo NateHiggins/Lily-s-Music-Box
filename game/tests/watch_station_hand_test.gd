@@ -41,7 +41,7 @@ func acquire(key: String) -> bool:
 	var point: Vector3=part.to_global(Vector3(.196,-.06,.025) if key=="door" else Vector3(0,.056,.025))
 	if player.inspecting():
 		var cursor := player.camera.unproject_position(point)
-		Input.warp_mouse(cursor)
+		get_viewport().warp_mouse(cursor)
 		# The OS warp is asynchronous. Let its motion arrive before grabbing;
 		# otherwise it can become a second, opposite gesture on the held crank.
 		for frame in 12:
