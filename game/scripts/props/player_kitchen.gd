@@ -212,6 +212,7 @@ func make(dish_id: String) -> bool:
 	if dish.is_empty():
 		return false
 	if str(dish.station) == "stove" and not (stove != null and stove.has_method("any_burner_lit") and stove.any_burner_lit()):
+		_say_once(larder.player_line("unlit"))
 		return false
 	if not larder.player_short(dish_id).is_empty():
 		_say(larder.player_line("short"))
@@ -278,6 +279,14 @@ func _carries_groceries() -> bool:
 
 func _now() -> float:
 	return float(clock.call()) if clock.is_valid() else 0.0
+
+
+## As _say, but not again while the same words are still on screen: a
+## repeated attempt does not stack the same line.
+func _say_once(words: String) -> void:
+	if words != "" and shown_line() == words and _line_left > 0.0:
+		return
+	_say(words)
 
 
 func _say(words: String) -> void:

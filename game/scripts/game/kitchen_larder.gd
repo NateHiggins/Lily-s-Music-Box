@@ -447,6 +447,8 @@ func player_line(kind: String) -> String:
 		"short": return str(lines.short)
 		"ready": return str(lines.ready)
 		"empty": return str(lines.empty)
+		# Lily, p4b_stove_unlit_line_20261204.
+		"unlit": return str(lines.unlit)
 	return ""
 
 

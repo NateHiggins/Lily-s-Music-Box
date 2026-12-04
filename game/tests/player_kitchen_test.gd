@@ -101,9 +101,14 @@ func _run() -> void:
 	check(not kitchen.make(book.card) and kitchen.shown_line() == "Only crumbs left.", "no card open: only crumbs")
 	book.card = "coffee"
 	check(not kitchen.make("coffee") and larder.player_served() == "", "coffee is not made over a cold stove")
+	check(kitchen.shown_line() == "Cold burner. Even I know you light it first.", "a cold burner says so (Lily's line)")
+	var shown_for := kitchen._line_left
+	kitchen._line_left -= 1.0
+	kitchen.make("coffee")
+	check(kitchen._line_left == shown_for - 1.0, "a repeated try does not say it again while it shows")
 	gas.lit = true
 	check(kitchen.make("coffee") and larder.player_served() == "coffee", "a lit burner makes the coffee")
-	check(kitchen.shown_line() == "Coffee is ready.", "the ready line names it")
+	check(kitchen.shown_line() == "Coffee is ready.", "the ready line names it, and the cold-burner line is not said")
 	check(is_equal_approx(larder.qty(unit, "coffee"), 7.0) and is_equal_approx(larder.qty(unit, "milk"), 3.75), "it uses the coffee and the milk")
 	check(not kitchen.make("cheese_toast"), "nothing more is made while a dish waits")
 
