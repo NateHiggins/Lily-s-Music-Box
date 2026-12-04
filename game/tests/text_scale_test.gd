@@ -155,7 +155,7 @@ func _subtitles() -> void:
 	var panel := DialoguePanel.new()
 	add_child(panel)
 	await get_tree().process_frame
-	panel.present("Mina", "The kettle has been on since four.", ["Go on."])
+	panel.present("Mina", "The kettle has been on since four.", [{"text": "Go on.", "action": Callable()}])
 	await get_tree().process_frame
 	await get_tree().process_frame
 	check(panel._speaker.get_theme_font_size("font_size") == DialoguePanel.SPEAKER_SIZE * 2,
@@ -163,6 +163,10 @@ func _subtitles() -> void:
 	check(panel._line.get_theme_font_size("font_size") >= DialoguePanel.REPLY_SIZE * 2
 			and panel._line.get_theme_font_size("font_size") <= DialoguePanel.LINE_SIZE * 2,
 			"the spoken line fits between twice the reply and twice the line size (%d)" % panel._line.get_theme_font_size("font_size"))
+	var replies: Array = panel._choices.find_children("*", "Button", true, false)
+	check(replies.size() == 1 and (replies[0] as Button).get_theme_font_size("font_size") == DialoguePanel.REPLY_SIZE * 2
+			and (replies[0] as Button).is_visible_in_tree() and (replies[0] as Button).size.y >= DialoguePanel.REPLY_SIZE * 2,
+			"the reply renders at twice its size (%s)" % [str((replies[0] as Button).get_theme_font_size("font_size")) if not replies.is_empty() else "none"])
 	await _shot("dialogue_subtitles_200")
 	_set_sizes(1.0, 1.0)
 	await get_tree().process_frame
