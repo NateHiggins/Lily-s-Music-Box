@@ -25,7 +25,7 @@ func run(world:OrisonV2RuntimeRoot,supplied_host:Node)->Dictionary:
     var started:=Time.get_ticks_msec();var directory:=OS.get_environment("SHOT_DIR")
     _check(world!=null and world.player!=null and world.safety_net!=null,"externally composed production world/player/safety supplied")
     _check(not directory.is_empty() and DisplayServer.get_name()!="headless","graphical existing output supplied")
-    _check(host.get_viewport().get_visible_rect().size==Vector2(3440,1440),"native graphical3440x1440")
+    _check(Vector2(RenderScale.render_size(host.get_viewport()))==Vector2(3440,1440),"native graphical3440x1440")
     _check(host.scene_file_path=="res://tests/OrisonV2SurfaceInventory.tscn","actual canonical surface scene remains entry owner")
     var dependencies:=_dependencies();var runtime:=_runtime()
     var before_errors:=checks.filter(func(row:Dictionary)->bool:return not bool(row.ok)).size()

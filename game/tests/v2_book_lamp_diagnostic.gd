@@ -129,7 +129,7 @@ func _observe_book(phase: String,book: Node3D) -> void:
 	for draw: MeshInstance3D in book.find_children("*","MeshInstance3D",true,false):
 		draws.append({"path":str(draw.get_path()),"layers":draw.layers,"visible":draw.is_visible_in_tree(),"lamp_layer_overlap":(draw.layers&light.light_cull_mask)!=0,"cast_shadow":draw.cast_shadow})
 	var image: Image=get_viewport().get_texture().get_image()
-	_require(image.get_size()==_optics_pixels and get_viewport().get_visible_rect().size==Vector2(_optics_pixels),
+	_require(image.get_size()==_optics_pixels and Vector2(RenderScale.render_size(get_viewport()))==Vector2(_optics_pixels),
 		"optical image and viewport are actual native%dx%d" % [_optics_pixels.x,_optics_pixels.y])
 	var filename: String=phase+"_book_lamp.png"
 	var output: String=OS.get_environment("SHOT_DIR")

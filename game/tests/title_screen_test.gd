@@ -79,11 +79,17 @@ func _ready() -> void:
 			screen._gameplay_volume != null and screen._voice_volume != null
 			and screen._world_volume != null and screen._music_volume != null
 			and screen._ui_volume != null)
+	# Measure the sheet as a player sees it: open. A closed container keeps the
+	# layout of the last window it was shown in (the 800x600 check above is a
+	# taller canvas under the expand stretch) and re-sorts when it is shown.
+	screen._open_settings()
+	await get_tree().process_frame
 	var settings_rect: Rect2 = screen._settings_panel.get_global_rect()
 	var viewport_rect := Rect2(Vector2.ZERO, screen.get_viewport_rect().size)
 	_check("the expanded mix surface %s remains inside launch viewport %s" % [
 			settings_rect, viewport_rect],
 			viewport_rect.encloses(settings_rect))
+	screen._close_settings()
 	_check("all category levels are persistent settings rather than UI-only state",
 			["gameplay_volume", "voice_volume", "world_volume", "music_volume",
 					"ui_volume"].all(func(key): return GameBoot.settings.has(key)))

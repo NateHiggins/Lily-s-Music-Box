@@ -190,7 +190,7 @@ func world_controls(target: Dictionary) -> void:
 			before = now
 	register.native.visible = true; Engine.max_fps = old_cap
 	RenderingServer.viewport_set_measure_render_time(view.get_viewport_rid(), false)
-	FileAccess.open(OS.get_environment("SHOT_DIR").path_join("accessory_cost.json"), FileAccess.WRITE).store_string(JSON.stringify({"evidence_class": "INERT", "scope": "Same-pose ABBA accessory-visible/hidden render diagnostic, 24 warm-up and 120 intervals per leg; original body and framing stay fixed. Excludes loading/binding and occupied-world/script costs; no gameplay speedup claim.", "resolution": str(get_viewport().get_visible_rect().size), "samples": samples}, "\t"))
+	FileAccess.open(OS.get_environment("SHOT_DIR").path_join("accessory_cost.json"), FileAccess.WRITE).store_string(JSON.stringify({"evidence_class": "INERT", "scope": "Same-pose ABBA accessory-visible/hidden render diagnostic, 24 warm-up and 120 intervals per leg; original body and framing stay fixed. Excludes loading/binding and occupied-world/script costs; no gameplay speedup claim.", "resolution": str(Vector2(RenderScale.render_size(get_viewport()))), "samples": samples}, "\t"))
 	var draft: String = carrier.session.draft
 	carrier.device.set_radio_powered(false)
 	register.advance(.01)

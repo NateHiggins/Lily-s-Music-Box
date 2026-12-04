@@ -26,7 +26,28 @@ func _run() -> void:
         check(absf(actor._slats.multimesh.get_instance_transform(i).basis.get_euler().x)<.001,"every packed slat lies flat")
     var saved := actor.settings_snapshot()
     actor.set_settings(.4,0,1,0);actor.restore_settings(saved)
-    check(actor.settings_snapshot()==saved,"reconstruction restores all three independent settings")
+    check(actor.settings_snapshot()==saved and saved.size()==4,"reconstruction restores all four independent settings")
+    actor.set_panel_settings(0,30,.2,.9,0)
+    check(is_equal_approx(actor.curtain_left,.2) and is_equal_approx(actor.curtain_right,.9),"each panel holds its own draw")
+    var left_panel: Transform3D=actor._panels.multimesh.get_instance_transform(0)
+    var right_panel: Transform3D=actor._panels.multimesh.get_instance_transform(1)
+    check(left_panel.basis.x.length()>right_panel.basis.x.length()+.2,"a closed left panel hangs wider than a gathered right one")
+    var legacy := {"raise":.3,"tilt_degrees":10.0,"curtain_open":.6}
+    check(Treatment.valid_settings(legacy),"a three-field record from an older save is still valid")
+    actor.restore_settings(legacy)
+    check(is_equal_approx(actor.curtain_left,.6) and is_equal_approx(actor.curtain_right,.6) and actor.settings_snapshot().size()==4,
+        "an older single draw opens both panels and saves in the per-panel form")
+    for wrong: Dictionary in [{"raise":.3,"tilt_degrees":10.0,"curtain_left":.6},{"raise":.3,"tilt_degrees":10.0,"curtain_left":.6,"curtain_open":.6},
+            {"raise":.3,"tilt_degrees":10.0,"curtain_left":.6,"curtain_right":1.2}]:
+        check(not Treatment.valid_settings(wrong),"malformed panel record refused "+str(wrong))
+    for side in 2:
+        var id: String=Treatment.PANEL_CONTROLS[side]
+        var grip: Dictionary=actor.control_grip(id,actor.get_node(Treatment.CONTROL_NAMES[id]))
+        var other: float=actor.get(Treatment.PANEL_CONTROLS[1-side])
+        check(grip.begin.call(),id+" grip can be taken")
+        grip.write.call(float(grip.maximum)*.75);grip.end.call()
+        check(is_equal_approx(actor.get(id),.75) and is_equal_approx(actor.get(Treatment.PANEL_CONTROLS[1-side]),other),id+" grip draws only its own panel")
+    actor.restore_settings(saved)
     var owner := preload("res://scripts/building/orison_v2_household_state.gd").new()
     check(owner.validate({"schema_version":1,"records":{"test":{"kind":"blind","value":saved}}},{"test":"blind"}),"household owner admits durable blind settings")
     var bad := saved.duplicate();bad.raise=NAN
@@ -39,11 +60,11 @@ func _run() -> void:
     actor.set_settings(.5,25,.8,.25)
     var motion: Tween=actor._motion
     var completion: Dictionary=preload("res://tests/v2_tween_completion.gd").observe(motion)
-    check(is_equal_approx(actor.settings_snapshot().raise,.5) and is_equal_approx(actor.settings_snapshot().tilt_degrees,25) and is_equal_approx(actor.settings_snapshot().curtain_open,.8),"in-flight snapshot stores destination")
+    check(is_equal_approx(actor.settings_snapshot().raise,.5) and is_equal_approx(actor.settings_snapshot().tilt_degrees,25) and is_equal_approx(actor.settings_snapshot().curtain_left,.8) and is_equal_approx(actor.settings_snapshot().curtain_right,.8),"in-flight snapshot stores destination")
     var finished: bool=await preload("res://tests/v2_tween_completion.gd").wait_for_finish(actor,motion,completion,get_tree())
     check(finished and is_equal_approx(actor.raised,.5) and is_equal_approx(actor.tilt_degrees,25),"height and tilt animation reach requested endpoints through the original tween")
     await get_tree().physics_frame
-    for id in ["LiftControl","TiltControl","CurtainControl"]:
+    for id in ["LiftControl","TiltControl","CurtainLeftControl","CurtainRightControl"]:
         var area: Area3D=actor.get_node(id)
         var ray := PhysicsRayQueryParameters3D.create(area.global_position+Vector3.BACK*.3,area.global_position,1)
         ray.collide_with_areas=true;ray.collide_with_bodies=false
