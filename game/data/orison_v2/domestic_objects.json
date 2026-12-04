@@ -5216,23 +5216,6 @@
       "id": "DomesticObject79",
       "parts": [
         {
-          "name": "DomesticObject79__Body_ON_bone",
-          "component": "Body",
-          "key": "bone",
-          "tile": 0.72,
-          "catalog_key": "enamel_appliance",
-          "tint": [
-            0.84,
-            0.8,
-            0.68,
-            1
-          ],
-          "finish": {
-            "normal_scale": 0.02,
-            "roughness": 0.4
-          }
-        },
-        {
           "name": "DomesticObject79__Body_ON_linen",
           "component": "Body",
           "key": "linen",

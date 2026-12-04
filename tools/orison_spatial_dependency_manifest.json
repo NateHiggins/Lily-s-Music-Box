@@ -287,6 +287,338 @@
    "target_exists": true
   },
   {
+   "key": "8f64c7c1274bc98f",
+   "kind": "floor_reference",
+   "token": "F01",
+   "file": "game/scripts/player/seat_gestures.gd",
+   "tier": "production",
+   "subsystem": "player",
+   "symbols": [
+    "mount"
+   ],
+   "lines": [
+    75
+   ],
+   "count": 1,
+   "context": [
+    "if str(floor.id) == \"F01\":"
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "RUNTIME_LOOKUP"
+   ],
+   "spatial": [
+    "FLOOR_MEMBERSHIP"
+   ],
+   "disposition": "PRESERVE_OR_ALIAS",
+   "confidence": "MEDIUM",
+   "rationale": "Production code looks up a layout id at runtime.",
+   "resolved_target": "floor+v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "acb9fcdf8b191973",
+   "kind": "generated_name",
+   "token": "_add",
+   "file": "game/scripts/player/seat_gestures.gd",
+   "tier": "production",
+   "subsystem": "player",
+   "symbols": [
+    "_add"
+   ],
+   "lines": [
+    185
+   ],
+   "count": 1,
+   "context": [
+    "\"Seat_\" + identity"
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "GENERATED_IDENTITY"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "REGENERATE_CONSUMER",
+   "confidence": "MEDIUM",
+   "rationale": "Node name is generated from layout data; consumers of the pattern regenerate with the new layout, but the TEMPLATE is a contract for any find_child/save use.",
+   "resolved_target": null,
+   "target_exists": null
+  },
+  {
+   "key": "7b41675e40ec2df2",
+   "kind": "id_reference",
+   "token": "4B_desk_chair",
+   "file": "game/scripts/player/seat_gestures.gd",
+   "tier": "production",
+   "subsystem": "player",
+   "symbols": [
+    "<module>"
+   ],
+   "lines": [
+    13
+   ],
+   "count": 1,
+   "context": [
+    "const NOT_FREE := [\"4B_desk_chair\"]"
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "RUNTIME_LOOKUP"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "PRESERVE_OR_ALIAS",
+   "confidence": "MEDIUM",
+   "rationale": "Production code looks up a layout id at runtime.",
+   "resolved_target": "F04/furniture+v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "700b167ba85e615d",
+   "kind": "id_reference",
+   "token": "4B_wc",
+   "file": "game/scripts/player/seat_gestures.gd",
+   "tier": "production",
+   "subsystem": "player",
+   "symbols": [
+    "<module>"
+   ],
+   "lines": [
+    35
+   ],
+   "count": 1,
+   "context": [
+    "const TOILET := \"4B_wc\""
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "RUNTIME_LOOKUP"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "PRESERVE_OR_ALIAS",
+   "confidence": "MEDIUM",
+   "rationale": "Production code looks up a layout id at runtime.",
+   "resolved_target": "F04/furniture+v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "5391eda397af045e",
+   "kind": "id_reference",
+   "token": "storm_shop_news_cigars_stool",
+   "file": "game/scripts/player/seat_gestures.gd",
+   "tier": "production",
+   "subsystem": "player",
+   "symbols": [
+    "_add_counter_row"
+   ],
+   "lines": [
+    155,
+    158,
+    169
+   ],
+   "count": 3,
+   "context": [
+    "if identity == \"storm_shop_news_cigars_stool\" or (identity.begins_with(\"storm_shop_\") and identity.ends_with(\"_top\") and identity.contains(\"_stool\")):",
+    "if name_only.contains(\"_stool\") and name_only != \"storm_shop_news_cigars_stool\" and not _built_stools.has(name_only):",
+    "var material := \"wood_dark\" if name_only == \"storm_shop_news_cigars_stool\" else \"vinyl_oxblood\""
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "RUNTIME_LOOKUP"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "PRESERVE_OR_ALIAS",
+   "confidence": "MEDIUM",
+   "rationale": "Production code looks up a layout id at runtime.",
+   "resolved_target": "F01/furniture",
+   "target_exists": true
+  },
+  {
+   "key": "d2b970a8c9d0beb5",
+   "kind": "generated_name",
+   "token": "_build_shelf_pieces",
+   "file": "game/scripts/props/bath_routines_4b.gd",
+   "tier": "production",
+   "subsystem": "props",
+   "symbols": [
+    "_build_shelf_pieces"
+   ],
+   "lines": [
+    134
+   ],
+   "count": 1,
+   "context": [
+    "\"4B_\" + kind"
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "GENERATED_IDENTITY"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "REGENERATE_CONSUMER",
+   "confidence": "MEDIUM",
+   "rationale": "Node name is generated from layout data; consumers of the pattern regenerate with the new layout, but the TEMPLATE is a contract for any find_child/save use.",
+   "resolved_target": null,
+   "target_exists": null
+  },
+  {
+   "key": "e313acd8127dc7cb",
+   "kind": "id_reference",
+   "token": "4B_bath_shelf",
+   "file": "game/scripts/props/bath_routines_4b.gd",
+   "tier": "production",
+   "subsystem": "props",
+   "symbols": [
+    "<module>"
+   ],
+   "lines": [
+    28
+   ],
+   "count": 1,
+   "context": [
+    "const SHELF := \"4B_bath_shelf\""
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "RUNTIME_LOOKUP"
+   ],
+   "spatial": [],
+   "disposition": "PRESERVE_OR_ALIAS",
+   "confidence": "MEDIUM",
+   "rationale": "Production code looks up a layout id at runtime.",
+   "resolved_target": "v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "74d3f436abf09c50",
+   "kind": "id_reference",
+   "token": "4B_wc",
+   "file": "game/scripts/props/bath_routines_4b.gd",
+   "tier": "production",
+   "subsystem": "props",
+   "symbols": [
+    "<module>"
+   ],
+   "lines": [
+    33
+   ],
+   "count": 1,
+   "context": [
+    "const TOILET := \"4B_wc\""
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "RUNTIME_LOOKUP"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "PRESERVE_OR_ALIAS",
+   "confidence": "MEDIUM",
+   "rationale": "Production code looks up a layout id at runtime.",
+   "resolved_target": "F04/furniture+v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "fbf3285811f0ff32",
+   "kind": "id_reference",
+   "token": "F04_4B_MIRROR_01",
+   "file": "game/scripts/props/bath_routines_4b.gd",
+   "tier": "production",
+   "subsystem": "props",
+   "symbols": [
+    "<module>"
+   ],
+   "lines": [
+    31
+   ],
+   "count": 1,
+   "context": [
+    "const CABINET := \"F04_4B_MIRROR_01\""
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "RUNTIME_LOOKUP"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "PRESERVE_OR_ALIAS",
+   "confidence": "MEDIUM",
+   "rationale": "Production code looks up a layout id at runtime.",
+   "resolved_target": "F04/marker",
+   "target_exists": true
+  },
+  {
+   "key": "bab831dd2ccb8892",
+   "kind": "id_reference",
+   "token": "F04_4B_SINK_01",
+   "file": "game/scripts/props/bath_routines_4b.gd",
+   "tier": "production",
+   "subsystem": "props",
+   "symbols": [
+    "<module>"
+   ],
+   "lines": [
+    29
+   ],
+   "count": 1,
+   "context": [
+    "const SINK := \"F04_4B_SINK_01\""
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "RUNTIME_LOOKUP"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "PRESERVE_OR_ALIAS",
+   "confidence": "MEDIUM",
+   "rationale": "Production code looks up a layout id at runtime.",
+   "resolved_target": "F04/marker+v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "ad67a7083fa42613",
+   "kind": "unit_reference",
+   "token": "4B",
+   "file": "game/scripts/props/bath_routines_4b.gd",
+   "tier": "production",
+   "subsystem": "props",
+   "symbols": [
+    "<module>"
+   ],
+   "lines": [
+    27
+   ],
+   "count": 1,
+   "context": [
+    "const UNIT := \"4B\""
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "RUNTIME_LOOKUP"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "PRESERVE_OR_ALIAS",
+   "confidence": "MEDIUM",
+   "rationale": "Production code looks up a layout id at runtime.",
+   "resolved_target": "unit",
+   "target_exists": true
+  },
+  {
    "key": "684c55534e01d11d",
    "kind": "vector3_coordinate",
    "token": "_add_fixture_route",
@@ -245744,130 +246076,6 @@
    "rationale": "Production Godot-space coordinate with gameplay context; candidate named anchor.",
    "resolved_target": null,
    "target_exists": null
-  },
-  {
-   "key": "8f64c7c1274bc98f",
-   "kind": "floor_reference",
-   "token": "F01",
-   "file": "game/scripts/player/seat_gestures.gd",
-   "tier": "production",
-   "subsystem": "player",
-   "symbols": [
-    "mount"
-   ],
-   "lines": [
-    64
-   ],
-   "count": 1,
-   "context": [
-    "if str(floor.id) == \"F01\":"
-   ],
-   "gameplay_binding": false,
-   "authority": [
-    "RUNTIME_LOOKUP"
-   ],
-   "spatial": [
-    "FLOOR_MEMBERSHIP"
-   ],
-   "disposition": "PRESERVE_OR_ALIAS",
-   "confidence": "MEDIUM",
-   "rationale": "Production code looks up a layout id at runtime.",
-   "resolved_target": "floor+v2_blockout",
-   "target_exists": true
-  },
-  {
-   "key": "acb9fcdf8b191973",
-   "kind": "generated_name",
-   "token": "_add",
-   "file": "game/scripts/player/seat_gestures.gd",
-   "tier": "production",
-   "subsystem": "player",
-   "symbols": [
-    "_add"
-   ],
-   "lines": [
-    174
-   ],
-   "count": 1,
-   "context": [
-    "\"Seat_\" + identity"
-   ],
-   "gameplay_binding": false,
-   "authority": [
-    "GENERATED_IDENTITY"
-   ],
-   "spatial": [
-    "SEMANTIC_ANCHOR"
-   ],
-   "disposition": "REGENERATE_CONSUMER",
-   "confidence": "MEDIUM",
-   "rationale": "Node name is generated from layout data; consumers of the pattern regenerate with the new layout, but the TEMPLATE is a contract for any find_child/save use.",
-   "resolved_target": null,
-   "target_exists": null
-  },
-  {
-   "key": "7b41675e40ec2df2",
-   "kind": "id_reference",
-   "token": "4B_desk_chair",
-   "file": "game/scripts/player/seat_gestures.gd",
-   "tier": "production",
-   "subsystem": "player",
-   "symbols": [
-    "<module>"
-   ],
-   "lines": [
-    13
-   ],
-   "count": 1,
-   "context": [
-    "const NOT_FREE := [\"4B_desk_chair\"]"
-   ],
-   "gameplay_binding": false,
-   "authority": [
-    "RUNTIME_LOOKUP"
-   ],
-   "spatial": [
-    "SEMANTIC_ANCHOR"
-   ],
-   "disposition": "PRESERVE_OR_ALIAS",
-   "confidence": "MEDIUM",
-   "rationale": "Production code looks up a layout id at runtime.",
-   "resolved_target": "F04/furniture+v2_blockout",
-   "target_exists": true
-  },
-  {
-   "key": "5391eda397af045e",
-   "kind": "id_reference",
-   "token": "storm_shop_news_cigars_stool",
-   "file": "game/scripts/player/seat_gestures.gd",
-   "tier": "production",
-   "subsystem": "player",
-   "symbols": [
-    "_add_counter_row"
-   ],
-   "lines": [
-    144,
-    147,
-    158
-   ],
-   "count": 3,
-   "context": [
-    "if identity == \"storm_shop_news_cigars_stool\" or (identity.begins_with(\"storm_shop_\") and identity.ends_with(\"_top\") and identity.contains(\"_stool\")):",
-    "if name_only.contains(\"_stool\") and name_only != \"storm_shop_news_cigars_stool\" and not _built_stools.has(name_only):",
-    "var material := \"wood_dark\" if name_only == \"storm_shop_news_cigars_stool\" else \"vinyl_oxblood\""
-   ],
-   "gameplay_binding": false,
-   "authority": [
-    "RUNTIME_LOOKUP"
-   ],
-   "spatial": [
-    "SEMANTIC_ANCHOR"
-   ],
-   "disposition": "PRESERVE_OR_ALIAS",
-   "confidence": "MEDIUM",
-   "rationale": "Production code looks up a layout id at runtime.",
-   "resolved_target": "F01/furniture",
-   "target_exists": true
   },
   {
    "key": "f99f9643c776f5e5",
