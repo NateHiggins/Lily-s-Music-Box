@@ -68,6 +68,7 @@ var _bodega_route
 var checkout_partner: Node3D
 var _checkout_lead: Node3D
 var _checkout_prepared := false
+var _almost_departure := false
 const CHECKOUT_PARTNER_ID := "transient_guests_b"
 
 static func valid_route_header(source: Variant, expected: String) -> bool:
@@ -202,8 +203,10 @@ func setup_checkout_partner(root: Node3D, lead: Node3D) -> bool:
 	_capsule.height = 1.40
 	_bodega_route = preload("res://scripts/characters/orison_v2_bodega_route.gd").new()
 	if not _bodega_route.attach(self, CHECKOUT_PARTNER_ID): return false
-	# On Continue within the checkout, the exact side positions reconstruct.
-	_checkout_prepared = _checkout_on(world.campaign_clock.day_info())
+	# Both lobby rituals reconstruct the partner's separate resting mark.
+	var day: Dictionary = world.campaign_clock.day_info()
+	var block: Dictionary = world.resident_whereabouts(resident)
+	_checkout_prepared = day.get("valid", false) and (_checkout_on(day, block) or _almost_departure_on(block))
 	_select_destination()
 	if desired_id < 0: return false
 	current_id = desired_id
@@ -253,27 +256,36 @@ func _checkout_start_clear(at: Vector3) -> bool:
 	query.transform.origin = at + Vector3.UP * (.25 + _capsule.height * .5)
 	return space.intersect_shape(query, 1).is_empty()
 
-func _checkout_on(day: Dictionary) -> bool:
-	if not day.get("valid", false) or day.get("day") != "sat": return false
-	var block: Dictionary = world.resident_whereabouts(resident)
-	return block.get("place") == "lobby" and block.get("activity") == "ritual" \
+func _checkout_on(day: Dictionary, block: Dictionary) -> bool:
+	return day.get("valid", false) and day.get("day") == "sat" \
+			and block.get("place") == "lobby" and block.get("activity") == "ritual" \
 			and block.get("start_min") == 510 and block.get("end_min") == 570
+
+
+func _almost_departure_on(block: Dictionary) -> bool:
+	return resident == "transient_guests" and block.get("place") == "lobby" \
+			and block.get("activity") == "ritual" and block.get("start_min") == 450 and block.get("end_min") == 480
+
 
 func _select_checkout_destination(day: Dictionary) -> void:
 	var minute: float = world.campaign_clock.minute_of_day()
-	var preparation: bool = day.get("day") == "sat" and minute >= 480 and minute < 510
-	var joint := _checkout_on(day)
+	var block: Dictionary = world.resident_whereabouts(resident)
+	var before_daily := minute >= 360.0 and minute < 450.0
+	var before_checkout: bool = day.get("day") == "sat" and minute >= 480 and minute < 510
+	var preparation := before_daily or before_checkout
+	_almost_departure = _almost_departure_on(block)
+	var joint := _almost_departure or _checkout_on(day, block)
 	if not preparation and not joint:
 		_checkout_prepared = false
 	elif current_id == identities.checkout_partner_home or (current_id < 0 and preparation):
 		_checkout_prepared = true
 	if not preparation and not joint:
-		var block: Dictionary = world.resident_whereabouts(resident)
 		if _night_guest_presenter(block) == CHECKOUT_PARTNER_ID:
 			_select_timetable_destination(block)
 			return
-	# The off-duty body has time to walk home before either night appointment.
-	var at_home := preparation or joint or minute >= 1200.0 or minute < 360.0
+	# After the daily wait both bodies return to 4D for breakfast.
+	# The off-duty body also returns home before either night appointment.
+	var at_home := joint or minute >= 1200.0 or minute < 540.0
 	destination = "lobby" if joint and _checkout_prepared else "unit" if at_home else "out"
 	activity = "ritual" if destination == "lobby" else "rest"
 	desired_id = int(identities[_node_for(destination)])
@@ -409,6 +421,7 @@ func _point(identity: String, point: Vector3) -> int:
 func _select_destination() -> void:
 	var info: Dictionary = world.campaign_clock.day_info()
 	if not info.get("valid",false): return
+	_almost_departure = false
 	if _checkout_lead != null:
 		_select_checkout_destination(info)
 		return
@@ -428,6 +441,7 @@ func _select_destination() -> void:
 
 
 func _select_timetable_destination(block: Dictionary) -> void:
+	_almost_departure = _almost_departure_on(block)
 	destination = str(block.get("place","unit"))
 	activity = str(block.get("activity",""))
 	var itinerary: Variant = block.get("route", [])
@@ -604,6 +618,8 @@ func _route_tick(delta: float) -> void:
 	if _bodega_route == null or not _bodega_route.manages_path():
 		if path.is_empty() and current_id == desired_id:
 			actor._set_walking(false)
+			if _almost_departure and not _face_lobby_exit(delta):
+				return
 			_park()
 			return
 		if not path.is_empty() and planned_id != desired_id:
@@ -711,6 +727,15 @@ func _route_tick(delta: float) -> void:
 		var yawed := Momentum.glide_angle(actor.global_rotation.y, atan2(walked.x,walked.z), _yaw_velocity, .16, delta, deg_to_rad(260.0))
 		actor.global_rotation.y = yawed.x
 		_yaw_velocity = yawed.y
+
+## The daily wait is directed out the doors. Saturday's checkout has its
+## own speaker and luggage choreography.
+func _face_lobby_exit(delta: float) -> bool:
+	if destination != "lobby" or not identities.has("street"):
+		return true
+	var toward := (graph.get_point_position(int(identities.street)) - actor.global_position).slide(Vector3.UP)
+	return Momentum.turn_body(actor, atan2(toward.x, toward.z), delta)
+
 
 ## How much of this frame's step she takes. Setting off from a standstill she
 ## gathers pace; on the route's last leg she draws up onto her mark. Never

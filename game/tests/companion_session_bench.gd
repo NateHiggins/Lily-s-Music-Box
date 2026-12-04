@@ -595,7 +595,7 @@ func touch_wire(controls: TouchControls) -> void:
 		if button.action != "companion": continue
 		for pressed in [true, false]:
 			var event := InputEventScreenTouch.new()
-			event.index = 4; event.position = button.centre; event.pressed = pressed
+			event.index = 4; event.position = get_viewport().get_final_transform() * button.centre; event.pressed = pressed
 			Input.parse_input_event(event)
 			Input.flush_buffered_events()
 			await frames(3)

@@ -25,7 +25,7 @@ func acquire(key: String) -> bool:
 	var local_point := part.get_aabb().get_center()
 	if key=="stop": local_point.x+=.066
 	var point := part.to_global(local_point)
-	if player.inspecting(): Input.warp_mouse(player.camera.unproject_position(point))
+	if player.inspecting(): get_viewport().warp_mouse(player.camera.unproject_position(point))
 	else: player.camera.look_at(point)
 	await get_tree().physics_frame
 	await get_tree().physics_frame

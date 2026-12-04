@@ -48,7 +48,7 @@ func cursor_to(pixel: Vector2) -> bool:
 		if not DisplayServer.window_is_focused(window_id):
 			DisplayServer.window_move_to_foreground(window_id)
 		await RenderingServer.frame_post_draw
-		Input.warp_mouse(pixel)
+		get_viewport().warp_mouse(pixel)
 		await get_tree().process_frame
 		# The viewport position changes before Windows delivers the warp's
 		# MouseMotion. Let that event traverse a rendered native-window frame

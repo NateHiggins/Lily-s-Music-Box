@@ -244,6 +244,7 @@ func _turn_at(point:Vector3) -> void:
 		var sensitivity:=player.MOUSE_SENS*clampf(float(GameBoot.settings.get("look_sensitivity",1.0)),.25,2)
 		var motion:=InputEventMouseMotion.new()
 		motion.relative=Vector2(-yaw,-pitch)/sensitivity/float(14-i)
+		motion.screen_relative=motion.relative
 		Input.parse_input_event(motion);Input.flush_buffered_events()
 		await get_tree().process_frame
 

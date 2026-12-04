@@ -135,6 +135,8 @@ func _key(code: Key, pressed: bool) -> void:
 func _turn(angle: float) -> void:
 	var event := InputEventMouseMotion.new()
 	event.relative = Vector2(-angle / PlayerController.MOUSE_SENS, 0)
+	# Look follows the mouse's own travel (screen_relative), unscaled by the stretch.
+	event.screen_relative = event.relative
 	Input.parse_input_event(event)
 
 func _aim(point: Vector3) -> void:
@@ -143,6 +145,7 @@ func _aim(point: Vector3) -> void:
 	var pitch := atan2(direction.y, Vector2(direction.x, direction.z).length())
 	var event := InputEventMouseMotion.new()
 	event.relative = Vector2(-angle_difference(player.rotation.y, yaw), -(pitch - player.camera.rotation.x)) / PlayerController.MOUSE_SENS
+	event.screen_relative = event.relative
 	Input.parse_input_event(event)
 
 func _manufactured_radius() -> float:
