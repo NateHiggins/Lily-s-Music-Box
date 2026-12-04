@@ -93,7 +93,7 @@ func _run() -> void:
 			var area: Node3D = treatment.get_node(Treatment.CONTROL_NAMES[id])
 			check(area.position.x * (side * 2 - 1) >= Treatment.PANEL_GRIP_WIDTH * .5 - .0001,
 					"%s %s grip stays on its own half when shut (x %.3f)" % [label, id, area.position.x])
-			var target := treatment.to_global(Vector3((side * 2 - 1) * .02, area.position.y, area.position.z))
+			var target: Vector3 = (treatment as Node3D).to_global(Vector3((side * 2 - 1) * .02, area.position.y, area.position.z))
 			player.global_position = target + treatment.global_basis.z.normalized() * .75 + Vector3.DOWN * player.camera.position.y
 			player.camera.look_at(target)
 			await get_tree().physics_frame
