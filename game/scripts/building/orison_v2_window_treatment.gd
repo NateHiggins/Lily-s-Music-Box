@@ -153,7 +153,7 @@ func _ready() -> void:
         if sheer_fabric!="" and style!="cafe":_build_sheer(metal)
         # Each panel's grip rides that panel's leading edge (placed in _apply).
         for id in PANEL_CONTROLS:
-            _control(id,Vector3(0,.07-(height-.16-length)-length*.5,.17),Vector3(.13,.25,.12))
+            _control(id,Vector3(0,.07-(height-.16-length)-length*.5,.17),Vector3(PANEL_GRIP_WIDTH,.25,.12))
     _apply();set_process(false)
 
 ## Two sheer panels meeting at the middle on a slim inner rod, ringed like the
@@ -198,6 +198,8 @@ const SHEER_ROD := Vector2(.085, .072)
 const ROD_DEPTH := .14
 
 const PANEL_CONTROLS := ["curtain_left","curtain_right"]
+## Across the window, a panel grip is this wide (its box, in metres).
+const PANEL_GRIP_WIDTH := .13
 const CONTROL_NAMES := {"lift":"LiftControl","tilt":"TiltControl",
     "curtain_left":"CurtainLeftControl","curtain_right":"CurtainRightControl"}
 
@@ -355,9 +357,11 @@ func _apply() -> void:
         for side in 2:
             var panel_width := (width+.24)*.5*lerpf(1.02,.26,draws[side])
             var center := (width+.24)*.5-panel_width*.5
-            # The grip sits just inside the panel's leading edge.
+            # The grip sits just inside the panel's leading edge, but never past
+            # the meeting line: drawn shut, the panels overlap at the middle, and
+            # each grip answers only on its own panel's half.
             var grip := get_node_or_null(CONTROL_NAMES[PANEL_CONTROLS[side]]) as Node3D
-            if grip!=null:grip.position.x=(side*2-1)*(center-panel_width*.5+.04)
+            if grip!=null:grip.position.x=(side*2-1)*maxf(center-panel_width*.5+.04,PANEL_GRIP_WIDTH*.5)
             _put(_panels,side,_pose(Vector3((side*2-1)*center,top,ROD_DEPTH),Vector3(panel_width,length,1)))
             for ring in RINGS_PER_PANEL:
                 var x := (side*2-1)*center+panel_width*(float(ring)/float(RINGS_PER_PANEL-1)-.5)*.96
