@@ -87,7 +87,8 @@ func _try_bind() -> bool:
 		var node: Variant = adapter.resolve(id)
 		if node is not Node3D or not (node as Node3D).is_inside_tree():
 			return false
-	if (adapter.resolve(SINK) as Node3D).get_node_or_null(SOAP_DISH) == null 			or (adapter.resolve(TOILET) as Node3D).get_node_or_null(ROLL) == null:
+	if (adapter.resolve(SINK) as Node3D).get_node_or_null(SOAP_DISH) == null \
+			or (adapter.resolve(TOILET) as Node3D).get_node_or_null(ROLL) == null:
 		return false
 	var cabinet := adapter.resolve(CABINET) as Node3D
 	if cabinet.get_node_or_null("CabinetContents") == null:
@@ -227,9 +228,15 @@ func _bind_paper() -> void:
 	if roll == null:
 		errors.append("toilet roll missing")
 		return
+	# The roll is a shared bath detail (one Blender assembly, no collision of its
+	# own), so the sheet hangs from this owner's frame, placed where 4B's roll is.
+	var frame := Node3D.new()
+	frame.name = "RollFrame"
+	add_child(frame)
+	frame.global_transform = roll.global_transform
 	var handle := Node3D.new()
 	handle.name = "4B_paper_sheet"
-	roll.add_child(handle)
+	frame.add_child(handle)
 	handle.position = Vector3(0.0, -0.065, -0.07)
 	_sheet = MeshInstance3D.new()
 	var quad := QuadMesh.new()
