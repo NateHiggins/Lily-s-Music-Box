@@ -37,11 +37,11 @@ func _pad_rate(player: PlayerController) -> float:
 	Input.parse_input_event(push)
 	await get_tree().process_frame
 	await get_tree().process_frame
+	# The stick's real input state, read by the player's own _process over a
+	# fixed 0.1 s step: frame pacing cannot skew the measured rate.
+	var seconds := 0.1
 	var start := player.rotation.y
-	var began := Time.get_ticks_usec()
-	for frame in 12:
-		await get_tree().process_frame
-	var seconds := float(Time.get_ticks_usec() - began) / 1000000.0
+	player._process(seconds)
 	var turned := absf(angle_difference(start, player.rotation.y))
 	push.axis_value = 0.0
 	Input.parse_input_event(push)
@@ -136,7 +136,7 @@ func _run() -> void:
 				await get_tree().process_frame
 			rates.append(await _pad_rate(player))
 			drags.append(await _grab_drag(player))
-		check(rates[0] > 0.5 and absf(rates[1] - rates[0]) <= rates[0] * 0.05,
+		check(rates[0] > 0.5 and is_equal_approx(rates[0], rates[1]),
 				"the right stick turns at the same rate at 720p and 1440p (%.3f, %.3f rad/s)" % rates)
 		check(drags[0] > 0.0 and is_equal_approx(drags[0], drags[1]),
 				"a held part moves as far for the same mouse travel at 720p and 1440p (%.4f, %.4f)" % drags)
