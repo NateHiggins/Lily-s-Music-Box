@@ -7,6 +7,7 @@ const PauseServicesScript := preload("res://scripts/ui/pause_services.gd")
 const DoorPassageGuide := preload("res://scripts/player/door_passage_guide.gd")
 const StandingOccupancy := preload("res://scripts/characters/standing_occupancy.gd")
 const RollingHoop := preload("res://scripts/player/rolling_hoop.gd")
+const ServiceCards := preload("res://scripts/ui/prop_service_cards.gd")
 
 ## THE PLAYER CHANGED SOMETHING IN THE WORLD.
 ##
@@ -1966,6 +1967,17 @@ func _present_interaction_telegram(owner: Node, result: Variant) -> void:
 	if not bool(carried_device.call("radio_is_powered")):
 		return
 	telegram_hud.present(card)
+
+
+## After a grab is released with a change the mechanism accepted, the carried set prints that fitting's researched
+## service card, filled from the owner's live state. Only a card from the researched book prints (it carries a
+## card_id); the generic NO CARD ON FILE slip does not, so not every grab prints. The set must be powered, as for
+## every service card.
+func present_service_card_after_grab(owner: Node) -> void:
+	var card: Dictionary = ServiceCards.card_for(owner)
+	if card.is_empty():
+		return
+	_present_interaction_telegram(owner, card)
 
 
 ## Release the pointer during play, or take it back. While released the
