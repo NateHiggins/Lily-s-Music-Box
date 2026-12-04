@@ -11,13 +11,18 @@ Blinds have constant-length crowned wood slats, ladder cords and rungs, lift
 cords, bottom rail, tassel and tilt wand. Lift packs the bottom slats upwards;
 tilt rotates deployed slats about their long axis. The packed stack lies flat.
 Player interaction with the tassel advances lift by one quarter, the wand
-advances tilt by 25 degrees, and the curtain edge toggles draw. The existing
-interaction ray and prompt owner dispatch all three controls.
+advances tilt by 25 degrees, and each curtain panel's leading edge has its own
+grip. The panels draw independently (curtain_left, curtain_right); the
+existing interaction ray and prompt owner dispatch all four controls.
 
 The continuous API is **set_settings(lift, angle, curtain_open, duration)**.
 Lift/draw range from 0 to 1; tilt ranges from -75 to 75 degrees. Values are
-clamped; nonfinite input is ignored. **restore_settings** requires a complete,
-valid three-field dictionary and cancels an active tween. Saved settings record
+clamped; nonfinite input is ignored; it draws both panels alike, and
+**set_panel_settings(lift, angle, left, right, duration)** draws them apart.
+**restore_settings** requires a complete, valid four-field dictionary (raise,
+tilt_degrees, curtain_left, curtain_right) and cancels an active tween. A
+three-field record from a save written before 2026-12-03 is still valid: its
+single curtain_open opens both panels, and the next save writes four fields. Saved settings record
 the destination at animation start, so unrelated state commits cannot interrupt
 movement or save an accidental intermediate pose. The existing HouseholdState
 and RealityState own persistence; no additional save writer is introduced.
