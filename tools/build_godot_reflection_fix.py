@@ -48,9 +48,18 @@ def check_template():
  try:
   with (ROOT/'game/export_presets.cfg').open(encoding='utf8') as stream:presets.read_file(stream)
  except (OSError,configparser.Error) as error:raise RuntimeError('Cannot read Windows export preset') from error
- windows=[section for section in presets.sections() if not section.endswith('.options') and presets.get(section,'name',fallback='')=='"Windows"']
- if len(windows)!=1 or presets.get(windows[0]+'.options','custom_template/release',fallback='')!=json.dumps(TEMPLATE_RESOURCE):
-  raise RuntimeError('Windows release preset does not select the pinned local template')
+ for name, expect_demo in (('Windows', False), ('Windows Demo', True)):
+  matching = [section for section in presets.sections()
+              if presets.get(section, 'name', fallback='') == json.dumps(name)]
+  if len(matching) != 1:
+   raise RuntimeError(f'Expected one {name} release preset')
+  section = matching[0]
+  template = presets.get(section + '.options', 'custom_template/release', fallback='')
+  if template != json.dumps(TEMPLATE_RESOURCE):
+   raise RuntimeError(f'{name} release preset does not select the pinned local template')
+  features = presets.get(section, 'custom_features', fallback='""').strip('"').split(',')
+  if any(feature.strip() == 'demo' for feature in features) != expect_demo:
+   raise RuntimeError(f'{name} release preset has the wrong demo feature setting')
  return manifest
 
 def main():
