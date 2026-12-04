@@ -70,14 +70,28 @@ func run() -> void:
 			and shell.dream_director.phase() == "armed"
 	checks.armed_as_preview = bool(shell.dream_director.dream_state().get("debug_preview", false))
 	# The production sleep warning (drowsy) carries her in, where nothing blocks it.
+	# A story beat may play on by itself while she is awake (the companion's
+	# contact holds the sleep warning off). The dream answers for the prologue
+	# as it stood when she fell asleep, so that is the baseline from here on.
+	var at_sleep := {"saved": RealityState.data.prologue.duplicate(true)}
 	var natural: bool = checks.armed and await _wait(func() -> bool:
-		return shell.dream_director.phase() in ["entered", "active"], 60000)
+		if shell.dream_director.phase() in ["entered", "active"]:
+			return true
+		at_sleep.saved = RealityState.data.prologue.duplicate(true)
+		return false, 60000)
 	report.natural_entry = natural
 	report.sleep_blocked = str(shell.sleep_pressure.get("_blocked_reason"))
+	if not natural and checks.armed:
+		at_sleep.saved = RealityState.data.prologue.duplicate(true)
 	checks.entered = natural or (checks.armed and shell.dream_director.enter_armed_dream())
 	if not checks.entered:
 		_finish()
 		return
+	report.awake_progress = {"from": phase, "to": str(at_sleep.saved.get("phase", ""))}
+	checks.awake_progress_forward_only = State.PHASES.find(str(at_sleep.saved.get("phase", ""))) \
+			>= State.PHASES.find(phase)
+	phase = str(at_sleep.saved.get("phase", ""))
+	before.saved = at_sleep.saved
 	checks.dream_active = await _wait(func() -> bool:
 		return shell.active_kind == "dream" and shell.dream_director.phase() == "active")
 	checks.prologue_untouched_in_dream = _same(RealityState.data.prologue, before.saved)
