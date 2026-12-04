@@ -118,11 +118,14 @@ func _ready() -> void:
 	style.content_margin_bottom = 11.0
 	_panel.add_theme_stylebox_override("panel", style)
 	add_child(_panel)
+	# Larger text grows the desk panel upward from where its bottom has
+	# always been (y 670), never off the canvas.
+	_panel.resized.connect(func(): _panel.position.y = maxf(8.0, minf(340.0, 670.0 - _panel.size.y)))
 	var vb := VBoxContainer.new()
 	vb.add_theme_constant_override("separation", 8)
 	_panel.add_child(vb)
 	_header = Label.new()
-	_header.add_theme_font_size_override("font_size", 13)
+	TextScale.size(_header, 13)
 	_header.modulate = Color(0.78, 0.67, 0.38)
 	vb.add_child(_header)
 	_waveform = Control.new()
@@ -145,18 +148,18 @@ func _ready() -> void:
 	_respond_box.add_child(_prompt_label)
 	_silence_label = Label.new()
 	_silence_label.modulate = Color(0.54, 0.57, 0.47)
-	_silence_label.add_theme_font_size_override("font_size", 13)
+	TextScale.size(_silence_label, 13)
 	_hint = Label.new()
-	_hint.add_theme_font_size_override("font_size", 14)
+	TextScale.size(_hint, 14)
 	_hint.modulate = Color(0.72, 0.82, 0.63)
 	vb.add_child(_hint)
 	_subtitle = Label.new()
-	_subtitle.add_theme_font_size_override("font_size", 13)
+	TextScale.size(_subtitle, 13, TextScale.SUBTITLE)
 	_subtitle.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_subtitle.custom_minimum_size = Vector2(780, 44)
 	vb.add_child(_subtitle)
 	var leave_btn := _btn(vb, "STEP AWAY FROM DESK (Esc)", leave, false)
-	leave_btn.add_theme_font_size_override("font_size", 13)
+	TextScale.size(leave_btn, 13)
 
 	# Shown only when a field phase is live and the player has left the
 	# desk. Without it, walking out of 4B mid-call is indistinguishable
@@ -165,7 +168,7 @@ func _ready() -> void:
 	_field_banner = Label.new()
 	_field_banner.visible = false
 	_field_banner.position = Vector2(240, 96)
-	_field_banner.add_theme_font_size_override("font_size", 15)
+	TextScale.size(_field_banner, 15)
 	_field_banner.modulate = Color(0.95, 0.65, 0.35)
 	add_child(_field_banner)
 

@@ -37,12 +37,12 @@ func _build() -> void:
 	margin.add_child(column)
 	title_label = Label.new()
 	title_label.name = "NoticeTitle"
-	title_label.add_theme_font_size_override("font_size", 20)
+	TextScale.size(title_label, 20)
 	column.add_child(title_label)
 	message_label = Label.new()
 	message_label.name = "NoticeMessage"
 	message_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	message_label.add_theme_font_size_override("font_size", 16)
+	TextScale.size(message_label, 16)
 	column.add_child(message_label)
 	dismiss_button = Button.new()
 	dismiss_button.name = "DismissNotice"

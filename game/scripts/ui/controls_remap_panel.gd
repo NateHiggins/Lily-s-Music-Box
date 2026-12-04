@@ -294,7 +294,7 @@ func _cell(control: Control, width: float) -> Control:
 func _label(copy: String, size: int, color: Color) -> Label:
 	var label := Label.new()
 	label.text = copy
-	label.add_theme_font_size_override("font_size", size)
+	TextScale.size(label, size)
 	label.add_theme_color_override("font_color", color)
 	return label
 
@@ -302,7 +302,7 @@ func _label(copy: String, size: int, color: Color) -> Label:
 func _button(parent: Control, copy: String, callback: Callable) -> Button:
 	var button := Button.new()
 	button.text = copy
-	button.add_theme_font_size_override("font_size", 14)
+	TextScale.size(button, 14)
 	button.add_theme_color_override("font_color", INK)
 	button.add_theme_color_override("font_hover_color", Color(0.95, 0.78, 0.43))
 	button.pressed.connect(callback)

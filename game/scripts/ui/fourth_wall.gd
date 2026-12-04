@@ -187,7 +187,7 @@ func _volume_drop() -> float:
 	var label := Label.new()
 	label.text = "🔊"
 	label.position = Vector2(16, 20)
-	label.add_theme_font_size_override("font_size", 26)
+	TextScale.size(label, 26)
 	panel.add_child(label)
 	var bar := ProgressBar.new()
 	bar.position = Vector2(58, 28)
@@ -208,7 +208,7 @@ func _save_corrupt() -> float:
 	var panel := _panel(Vector2(560, 128), Vector2(0.5, 0.5))
 	var title := _line(panel, "SAVE DATA CORRUPT", Vector2(24, 20), 18,
 			Color(0.85, 0.24, 0.20))
-	title.add_theme_font_size_override("font_size", 18)
+	TextScale.size(title, 18)
 	_line(panel, "Deleting ORISON APARTMENTS — do not turn off the system.",
 			Vector2(24, 52), 13, Color(0.86, 0.86, 0.86))
 	var bar := ProgressBar.new()
@@ -315,7 +315,7 @@ func _banner(title: String, body: String, tint: Color,
 		seconds: float) -> float:
 	var panel := _panel(Vector2(620, 122), Vector2(0.5, 0.34))
 	var heading := _line(panel, title, Vector2(22, 18), 17, tint)
-	heading.add_theme_font_size_override("font_size", 17)
+	TextScale.size(heading, 17)
 	var text := _line(panel, body, Vector2(22, 52), 13,
 			Color(0.86, 0.86, 0.84))
 	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -349,7 +349,7 @@ func _line(parent: Control, text: String, at: Vector2, font_size: int,
 	var label := Label.new()
 	label.text = text
 	label.position = at
-	label.add_theme_font_size_override("font_size", font_size)
+	TextScale.size(label, font_size)
 	label.modulate = tint
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	parent.add_child(label)

@@ -224,7 +224,7 @@ func _build_overlay_pass(camera: Camera3D) -> void:
 	_message_line.name = "ServiceWireTopLine"
 	_message_line.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_message_line.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_message_line.add_theme_font_size_override("font_size",18)
+	TextScale.size(_message_line, 18)
 	_message_line.add_theme_color_override("font_color",Color("e6dfc5"))
 	_message_line.add_theme_color_override("font_shadow_color",Color.BLACK)
 	_message_line.add_theme_constant_override("shadow_offset_x",1)
