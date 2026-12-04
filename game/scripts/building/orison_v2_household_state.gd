@@ -927,7 +927,8 @@ func _restore(saved: Dictionary, only: Dictionary = {}) -> void:
 			"radiator":
 				if record.value is Dictionary: prop.restore_mechanism(record.value)
 				else: prop.call("set_supply_position", float(record.value), 0.0)
-			"blind": prop.call("restore_settings", record.value)
+			# Saves before 2026-12-03 held one curtain draw; it opens both panels.
+			"blind": prop.call("restore_settings", preload("res://scripts/building/orison_v2_window_treatment.gd").migrate_settings(record.value))
 			"books": prop.call("restore_order", record.value)
 			"window":
 				if record.value is bool: prop.restore_open_state(record.value)
