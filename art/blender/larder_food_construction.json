@@ -458,8 +458,6 @@
     "assemblies": [
       {
         "id": "LarderEggs",
-        "kind": "ingredient",
-        "ingredient": "eggs",
         "position": [
           0,
           0,
@@ -499,22 +497,10 @@
               "roughness": 1.0
             }
           }
-        ],
-        "size_m": [
-          0.132,
-          0.09,
-          0.068
-        ],
-        "low_m": [
-          -0.066,
-          -0.045,
-          0.0
         ]
       },
       {
         "id": "LarderLoaf",
-        "kind": "ingredient",
-        "ingredient": "white_bread",
         "position": [
           0,
           0,
@@ -554,22 +540,10 @@
               "roughness": 1.0
             }
           }
-        ],
-        "size_m": [
-          0.2005,
-          0.121,
-          0.1
-        ],
-        "low_m": [
-          -0.1,
-          -0.0605,
-          0.0
         ]
       },
       {
         "id": "LarderButter",
-        "kind": "ingredient",
-        "ingredient": "butter",
         "position": [
           0,
           0,
@@ -609,22 +583,10 @@
               "roughness": 0.7
             }
           }
-        ],
-        "size_m": [
-          0.12,
-          0.068,
-          0.033
-        ],
-        "low_m": [
-          -0.06,
-          -0.034,
-          0.0
         ]
       },
       {
         "id": "LarderCheese",
-        "kind": "ingredient",
-        "ingredient": "cheddar",
         "position": [
           0,
           0,
@@ -664,22 +626,10 @@
               "roughness": 1.0
             }
           }
-        ],
-        "size_m": [
-          0.119,
-          0.0824,
-          0.058
-        ],
-        "low_m": [
-          0.0015,
-          -0.0412,
-          0.0
         ]
       },
       {
         "id": "LarderSoupTin",
-        "kind": "ingredient",
-        "ingredient": "tinned_soup",
         "position": [
           0,
           0,
@@ -713,22 +663,10 @@
               "roughness": 0.8
             }
           }
-        ],
-        "size_m": [
-          0.069,
-          0.069,
-          0.1
-        ],
-        "low_m": [
-          -0.0345,
-          -0.0345,
-          0.0
         ]
       },
       {
         "id": "LarderCoffeeTin",
-        "kind": "ingredient",
-        "ingredient": "coffee",
         "position": [
           0,
           0,
@@ -762,22 +700,10 @@
               "roughness": 0.8
             }
           }
-        ],
-        "size_m": [
-          0.1024,
-          0.1024,
-          0.126
-        ],
-        "low_m": [
-          -0.0512,
-          -0.0512,
-          0.0
         ]
       },
       {
         "id": "LarderMilk",
-        "kind": "ingredient",
-        "ingredient": "milk",
         "position": [
           0,
           0,
@@ -811,21 +737,10 @@
               "roughness": 0.4
             }
           }
-        ],
-        "size_m": [
-          0.09,
-          0.09,
-          0.231
-        ],
-        "low_m": [
-          -0.045,
-          -0.045,
-          0.0
         ]
       },
       {
         "id": "DishEggsOnToast",
-        "kind": "dish",
         "position": [
           0,
           0,
@@ -913,21 +828,10 @@
               "roughness": 0.35
             }
           }
-        ],
-        "size_m": [
-          0.232,
-          0.232,
-          0.034
-        ],
-        "low_m": [
-          -0.116,
-          -0.116,
-          0.0
         ]
       },
       {
         "id": "DishCheeseToast",
-        "kind": "dish",
         "position": [
           0,
           0,
@@ -999,21 +903,10 @@
               "roughness": 1.0
             }
           }
-        ],
-        "size_m": [
-          0.232,
-          0.232,
-          0.0254
-        ],
-        "low_m": [
-          -0.116,
-          -0.116,
-          0.0
         ]
       },
       {
         "id": "DishSoup",
-        "kind": "dish",
         "position": [
           0,
           0,
@@ -1053,21 +946,10 @@
               "roughness": 0.3
             }
           }
-        ],
-        "size_m": [
-          0.2204,
-          0.2204,
-          0.0635
-        ],
-        "low_m": [
-          -0.1102,
-          -0.1102,
-          0.0
         ]
       },
       {
         "id": "DishCoffee",
-        "kind": "dish",
         "position": [
           0,
           0,
@@ -1107,21 +989,10 @@
               "roughness": 1.0
             }
           }
-        ],
-        "size_m": [
-          0.144,
-          0.144,
-          0.0705
-        ],
-        "low_m": [
-          -0.072,
-          -0.072,
-          0.0
         ]
       },
       {
         "id": "DishBreadAndButter",
-        "kind": "dish",
         "position": [
           0,
           0,
@@ -1193,26 +1064,193 @@
               "roughness": 1.0
             }
           }
-        ],
-        "size_m": [
-          0.232,
-          0.232,
-          0.0269
-        ],
-        "low_m": [
-          -0.116,
-          -0.116,
-          0.0
         ]
       }
     ],
     "instances": [],
     "tint_space": "linear"
   },
+  "assemblies": [
+    {
+      "id": "LarderEggs",
+      "kind": "ingredient",
+      "ingredient": "eggs",
+      "size_m": [
+        0.132,
+        0.09,
+        0.068
+      ],
+      "low_m": [
+        -0.066,
+        -0.045,
+        0.0
+      ]
+    },
+    {
+      "id": "LarderLoaf",
+      "kind": "ingredient",
+      "ingredient": "white_bread",
+      "size_m": [
+        0.2005,
+        0.121,
+        0.1
+      ],
+      "low_m": [
+        -0.1,
+        -0.0605,
+        0.0
+      ]
+    },
+    {
+      "id": "LarderButter",
+      "kind": "ingredient",
+      "ingredient": "butter",
+      "size_m": [
+        0.12,
+        0.068,
+        0.033
+      ],
+      "low_m": [
+        -0.06,
+        -0.034,
+        0.0
+      ]
+    },
+    {
+      "id": "LarderCheese",
+      "kind": "ingredient",
+      "ingredient": "cheddar",
+      "size_m": [
+        0.119,
+        0.0824,
+        0.058
+      ],
+      "low_m": [
+        0.0015,
+        -0.0412,
+        0.0
+      ]
+    },
+    {
+      "id": "LarderSoupTin",
+      "kind": "ingredient",
+      "ingredient": "tinned_soup",
+      "size_m": [
+        0.069,
+        0.069,
+        0.1
+      ],
+      "low_m": [
+        -0.0345,
+        -0.0345,
+        0.0
+      ]
+    },
+    {
+      "id": "LarderCoffeeTin",
+      "kind": "ingredient",
+      "ingredient": "coffee",
+      "size_m": [
+        0.1024,
+        0.1024,
+        0.126
+      ],
+      "low_m": [
+        -0.0512,
+        -0.0512,
+        0.0
+      ]
+    },
+    {
+      "id": "LarderMilk",
+      "kind": "ingredient",
+      "ingredient": "milk",
+      "size_m": [
+        0.09,
+        0.09,
+        0.231
+      ],
+      "low_m": [
+        -0.045,
+        -0.045,
+        0.0
+      ]
+    },
+    {
+      "id": "DishEggsOnToast",
+      "kind": "dish",
+      "size_m": [
+        0.232,
+        0.232,
+        0.034
+      ],
+      "low_m": [
+        -0.116,
+        -0.116,
+        0.0
+      ]
+    },
+    {
+      "id": "DishCheeseToast",
+      "kind": "dish",
+      "size_m": [
+        0.232,
+        0.232,
+        0.0254
+      ],
+      "low_m": [
+        -0.116,
+        -0.116,
+        0.0
+      ]
+    },
+    {
+      "id": "DishSoup",
+      "kind": "dish",
+      "size_m": [
+        0.2204,
+        0.2204,
+        0.0635
+      ],
+      "low_m": [
+        -0.1102,
+        -0.1102,
+        0.0
+      ]
+    },
+    {
+      "id": "DishCoffee",
+      "kind": "dish",
+      "size_m": [
+        0.144,
+        0.144,
+        0.0705
+      ],
+      "low_m": [
+        -0.072,
+        -0.072,
+        0.0
+      ]
+    },
+    {
+      "id": "DishBreadAndButter",
+      "kind": "dish",
+      "size_m": [
+        0.232,
+        0.232,
+        0.0269
+      ],
+      "low_m": [
+        -0.116,
+        -0.116,
+        0.0
+      ]
+    }
+  ],
   "asset_sha256": "c04aef3864e8d91523035aa7b953be17e9f55311ac50d7a0d166cc3456e1e5ca",
   "source_bindings": {
     "art/data/larder_food/source_plan.json": "a1c52ec461e2e796fed20182d61c3685f2b799543214260cf5462153b0076c78",
-    "art/blender/scripts/build_larder_food.py": "65168a308746553cc77429f790fc4e8894c485de689966afe23637fa8c62b13a",
+    "art/blender/scripts/build_larder_food.py": "19087bab6d11df03f9fb0fa6361321eb4e7b16193722a5f1df710795d46887ce",
     "art/blender/scripts/larder_food_geometry.py": "0788a690c90edc47b0d02902e3bd7552aa12d820b72c4d7979462109d20a58ec",
     "art/blender/scripts/fabrication_normals.py": "d2fe4d985218000b410967f74f24d009e694e3c32165f122282357a55ea5fbf2",
     "art/blender/scripts/fabrication_chart_batch.py": "df5858f6ac094627ed65361943cbe898d24db736b42835085089327d1d28cae4",

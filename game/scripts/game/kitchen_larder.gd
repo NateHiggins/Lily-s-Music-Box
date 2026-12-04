@@ -440,6 +440,16 @@ func player_dish(id: String) -> Dictionary:
 	return _player_dishes.get(id, {})
 
 
+## The neutral kitchen lines (approved with the dishes, p4b_kitchen_lines_20261204).
+func player_line(kind: String) -> String:
+	var lines: Dictionary = player.get("lines", {})
+	match kind:
+		"short": return str(lines.short)
+		"ready": return str(lines.ready)
+		"empty": return str(lines.empty)
+	return ""
+
+
 func player_dish_ids() -> Array[String]:
 	var ids: Array[String] = []
 	for dish: Dictionary in player.get("dishes", []):

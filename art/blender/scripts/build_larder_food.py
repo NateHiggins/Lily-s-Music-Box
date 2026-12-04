@@ -156,12 +156,12 @@ assert ExportUVHandedness.corrected==len(draws)
 records=[]
 for variant in plan['variants']:
  parts=[{'name':p['name'],'key':p['key'],'catalog_key':plan['catalog_variants'][p['key']],'tile':sets[p['key']]['meters_per_tile'],**({'tint':plan['material_tints'][p['key']]} if p['key'] in plan['material_tints'] else {}),'finish':plan['finish_parameters'][p['key']]} for p in inventory if p['assembly']==variant['id']]
- records.append({**variant,'position':[0,0,0],'yaw':0,'parts':parts,**bounds[variant['id']]})
+ records.append({'id':variant['id'],'position':[0,0,0],'yaw':0,'parts':parts})
 runtime={'schema_version':1,'asset':'res://assets/props/larder_food.glb','floor_y':0,'assemblies':records,'instances':[],'tint_space':plan['tint_space']}
 (OUT/'game/data/orison_v2').mkdir(parents=True,exist_ok=True)
 (OUT/'game/data/orison_v2/larder_food.json').write_text(json.dumps(runtime,indent=2)+'\n',newline='\n')
 bindings=[plan_path,Path(__file__),ROOT/'art/blender/scripts/larder_food_geometry.py',ROOT/'art/blender/scripts/fabrication_normals.py',ROOT/'art/blender/scripts/fabrication_chart_batch.py',ROOT/'art/blender/scripts/fabrication_uvs.py',ROOT/'art/blender/scripts/fabrication_recipe_migration.py',catalog_path,*material_definitions]
 for key in plan['runtime_keys']:bindings.extend(ROOT/'game/assets/building/textures'/f for f in sets[key]['files'])
-report={'evidence_class':'INERT','classification':plan['classification'],'closed_stocks':stock_checks,'parts':inventory,'triangles':total_triangles,'precision_chart_fallbacks':fallbacks,'runtime':runtime,'asset_sha256':digest(asset),'source_bindings':{p.relative_to(ROOT).as_posix():digest(p) for p in dict.fromkeys(bindings)},'open_work':plan['open_work']}
+report={'evidence_class':'INERT','classification':plan['classification'],'closed_stocks':stock_checks,'parts':inventory,'triangles':total_triangles,'precision_chart_fallbacks':fallbacks,'runtime':runtime,'assemblies':[{**variant,**bounds[variant['id']]} for variant in plan['variants']],'asset_sha256':digest(asset),'source_bindings':{p.relative_to(ROOT).as_posix():digest(p) for p in dict.fromkeys(bindings)},'open_work':plan['open_work']}
 (OUT/'art/blender/larder_food_construction.json').write_text(json.dumps(report,indent=2)+'\n',newline='\n')
 print('LARDER FOOD',len(ids),'assemblies;',len(stock_checks),'closed stocks;',len(draws),'draws;',total_triangles,'triangles;',fallbacks,'chart fallbacks')

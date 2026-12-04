@@ -5,8 +5,6 @@
   "assemblies": [
     {
       "id": "LarderEggs",
-      "kind": "ingredient",
-      "ingredient": "eggs",
       "position": [
         0,
         0,
@@ -46,22 +44,10 @@
             "roughness": 1.0
           }
         }
-      ],
-      "size_m": [
-        0.132,
-        0.09,
-        0.068
-      ],
-      "low_m": [
-        -0.066,
-        -0.045,
-        0.0
       ]
     },
     {
       "id": "LarderLoaf",
-      "kind": "ingredient",
-      "ingredient": "white_bread",
       "position": [
         0,
         0,
@@ -101,22 +87,10 @@
             "roughness": 1.0
           }
         }
-      ],
-      "size_m": [
-        0.2005,
-        0.121,
-        0.1
-      ],
-      "low_m": [
-        -0.1,
-        -0.0605,
-        0.0
       ]
     },
     {
       "id": "LarderButter",
-      "kind": "ingredient",
-      "ingredient": "butter",
       "position": [
         0,
         0,
@@ -156,22 +130,10 @@
             "roughness": 0.7
           }
         }
-      ],
-      "size_m": [
-        0.12,
-        0.068,
-        0.033
-      ],
-      "low_m": [
-        -0.06,
-        -0.034,
-        0.0
       ]
     },
     {
       "id": "LarderCheese",
-      "kind": "ingredient",
-      "ingredient": "cheddar",
       "position": [
         0,
         0,
@@ -211,22 +173,10 @@
             "roughness": 1.0
           }
         }
-      ],
-      "size_m": [
-        0.119,
-        0.0824,
-        0.058
-      ],
-      "low_m": [
-        0.0015,
-        -0.0412,
-        0.0
       ]
     },
     {
       "id": "LarderSoupTin",
-      "kind": "ingredient",
-      "ingredient": "tinned_soup",
       "position": [
         0,
         0,
@@ -260,22 +210,10 @@
             "roughness": 0.8
           }
         }
-      ],
-      "size_m": [
-        0.069,
-        0.069,
-        0.1
-      ],
-      "low_m": [
-        -0.0345,
-        -0.0345,
-        0.0
       ]
     },
     {
       "id": "LarderCoffeeTin",
-      "kind": "ingredient",
-      "ingredient": "coffee",
       "position": [
         0,
         0,
@@ -309,22 +247,10 @@
             "roughness": 0.8
           }
         }
-      ],
-      "size_m": [
-        0.1024,
-        0.1024,
-        0.126
-      ],
-      "low_m": [
-        -0.0512,
-        -0.0512,
-        0.0
       ]
     },
     {
       "id": "LarderMilk",
-      "kind": "ingredient",
-      "ingredient": "milk",
       "position": [
         0,
         0,
@@ -358,21 +284,10 @@
             "roughness": 0.4
           }
         }
-      ],
-      "size_m": [
-        0.09,
-        0.09,
-        0.231
-      ],
-      "low_m": [
-        -0.045,
-        -0.045,
-        0.0
       ]
     },
     {
       "id": "DishEggsOnToast",
-      "kind": "dish",
       "position": [
         0,
         0,
@@ -460,21 +375,10 @@
             "roughness": 0.35
           }
         }
-      ],
-      "size_m": [
-        0.232,
-        0.232,
-        0.034
-      ],
-      "low_m": [
-        -0.116,
-        -0.116,
-        0.0
       ]
     },
     {
       "id": "DishCheeseToast",
-      "kind": "dish",
       "position": [
         0,
         0,
@@ -546,21 +450,10 @@
             "roughness": 1.0
           }
         }
-      ],
-      "size_m": [
-        0.232,
-        0.232,
-        0.0254
-      ],
-      "low_m": [
-        -0.116,
-        -0.116,
-        0.0
       ]
     },
     {
       "id": "DishSoup",
-      "kind": "dish",
       "position": [
         0,
         0,
@@ -600,21 +493,10 @@
             "roughness": 0.3
           }
         }
-      ],
-      "size_m": [
-        0.2204,
-        0.2204,
-        0.0635
-      ],
-      "low_m": [
-        -0.1102,
-        -0.1102,
-        0.0
       ]
     },
     {
       "id": "DishCoffee",
-      "kind": "dish",
       "position": [
         0,
         0,
@@ -654,21 +536,10 @@
             "roughness": 1.0
           }
         }
-      ],
-      "size_m": [
-        0.144,
-        0.144,
-        0.0705
-      ],
-      "low_m": [
-        -0.072,
-        -0.072,
-        0.0
       ]
     },
     {
       "id": "DishBreadAndButter",
-      "kind": "dish",
       "position": [
         0,
         0,
@@ -740,16 +611,6 @@
             "roughness": 1.0
           }
         }
-      ],
-      "size_m": [
-        0.232,
-        0.232,
-        0.0269
-      ],
-      "low_m": [
-        -0.116,
-        -0.116,
-        0.0
       ]
     }
   ],

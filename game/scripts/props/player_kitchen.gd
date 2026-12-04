@@ -12,7 +12,7 @@ extends Node3D
 ## mouth and holds it there until it is gone. The larder (KitchenLarder) owns
 ## the stock, the dish and the meals; this node only shows and asks.
 
-const FOOD := "res://data/orison_v2/larder_food.json"
+const FoodFamily := preload("res://scripts/props/larder_food_family.gd")
 ## Work-table metres (the Oak120 top is 0.9 high, the player stands at -Z).
 const TOP := 0.9
 const PLATE_AT := Vector3(-0.44, TOP, -0.12)
@@ -44,13 +44,6 @@ var _eating := 0.0
 var _unpack_wait := 0.0
 var _line: Label
 var _line_left := 0.0
-
-
-class FoodFamily extends "res://scripts/building/orison_v2_native_domestic_furniture.gd":
-	func prepare() -> bool:
-		return _prepare_family(JSON.parse_string(FileAccess.get_file_as_string("res://data/orison_v2/larder_food.json")), true)
-	func has_variant(id: String) -> bool:
-		return _variants.has(id)
 
 
 func configure(source: KitchenLarder, book: Node, gas_range: Node, minutes: Callable, line := Callable()) -> bool:
@@ -165,7 +158,7 @@ func make(dish_id: String) -> bool:
 	if larder.player_served() != "":
 		return false
 	if dish_id == "":
-		_say(str(larder.player.lines.empty))
+		_say(larder.player_line("empty"))
 		return false
 	var dish := larder.player_dish(dish_id)
 	if dish.is_empty():
@@ -173,11 +166,11 @@ func make(dish_id: String) -> bool:
 	if str(dish.station) == "stove" and not (stove != null and stove.has_method("any_burner_lit") and stove.any_burner_lit()):
 		return false
 	if not larder.player_short(dish_id).is_empty():
-		_say(str(larder.player.lines.short))
+		_say(larder.player_line("short"))
 		return false
 	if not larder.player_make(dish_id, _now()):
 		return false
-	_say(str(larder.player.lines.ready) % str(dish.name))
+	_say(larder.player_line("ready") % str(dish.name))
 	return true
 
 

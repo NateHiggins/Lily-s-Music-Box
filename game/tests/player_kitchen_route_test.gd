@@ -81,7 +81,7 @@ func _route() -> void:
 	var shelf := kitchen.get_node("Larder")
 	_require(shelf.get_node_or_null("LarderLoaf") != null and shelf.get_node_or_null("LarderCoffeeTin") != null \
 			and shelf.get_node_or_null("LarderSoupTin1") != null, "the loaf, the coffee and the soup stand on the table")
-	var icebox := world.adapter.root.find_child("F04_B_FRIDGE_01", true, false)
+	var icebox: Node = world.adapter.root.find_child("F04_B_FRIDGE_01", true, false)
 	_require(icebox != null and bool(icebox.get("larder_bound")) and not (icebox.get("larder_items") as Array).is_empty(),
 			"4B's icebox shows the flat's cold stock")
 	var maps := {}
@@ -111,11 +111,18 @@ func _route() -> void:
 	var book_target: Dictionary = player._grab.find_target()
 	_require(book_target.get("owner") == cookbook, "the aim finds the cookbook's cover")
 	# Fixtures: a lit burner, a dish served, the book laid open on its first card.
-	var stove := world.adapter.root.find_child("F04_B_STOVE_01", true, false)
+	var stove: Node = world.adapter.root.find_child("F04_B_STOVE_01", true, false)
 	_require(stove != null and stove.has_method("any_burner_lit"), "4B's stove answers whether it is lit")
-	stove.set_burner_lit(0, true)
+	# Burner 0 may be the service game's blocked jet; light the first one that takes.
+	var burner := -1
+	for index in 4:
+		if index != int(stove.get("blocked_burner")) and stove.set_burner_lit(index, true):
+			burner = index
+			break
 	await get_tree().create_timer(0.5).timeout
-	_require(kitchen.make("eggs_on_toast") and larder.player_served() == "eggs_on_toast", "eggs on toast is made over the lit burner")
+	_require(burner >= 0 and stove.any_burner_lit(), "a burner on 4B's stove is lit (%d)" % burner)
+	_require(kitchen.make("eggs_on_toast") and larder.player_served() == "eggs_on_toast",
+			"eggs on toast is made over the lit burner (short %s, served '%s', line '%s')" % [larder.player_short("eggs_on_toast"), larder.player_served(), kitchen.shown_line()])
 	var cover: Dictionary = cookbook.cover_grip()
 	cover.begin.call()
 	cover.write.call(PI)
@@ -144,7 +151,8 @@ func _route() -> void:
 	player._unhandled_input(event)
 	await get_tree().physics_frame
 	_require(not player._grab.active() and kitchen._held == "", "the next click lets it go")
-	stove.set_burner_lit(0, false)
+	if burner >= 0:
+		stove.set_burner_lit(burner, false)
 	var directory := OS.get_environment("SHOT_DIR")
 	if not directory.is_empty():
 		FileAccess.open(directory.path_join("player_kitchen_route.json"), FileAccess.WRITE).store_string(JSON.stringify({
