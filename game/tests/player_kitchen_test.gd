@@ -62,6 +62,22 @@ func _run() -> void:
 	add_child(gas)
 	var kitchen := PlayerKitchen.new()
 	add_child(kitchen)
+	# A stand-in icebox holding its rows the way FridgeProp builds them.
+	var cold := Node3D.new()
+	add_child(cold)
+	kitchen.icebox = cold
+	var looks: Dictionary = larder.groceries.icebox_looks
+	for good: String in ["eggs", "butter", "cheddar", "milk", "leftovers"]:
+		if not looks.has(good):
+			continue
+		var look: Array = looks[good]
+		var row := MeshInstance3D.new()
+		row.mesh = BoxMesh.new()
+		row.set_meta("source_larder_item", [str(look[0]), Color.WHITE, float(look[1]), float(look[2]), int(look[4])])
+		var shared := MeshInstance3D.new()
+		shared.name = "SharedStock"
+		row.add_child(shared)
+		cold.add_child(row)
 	if not check(kitchen.configure(larder, book, gas, func(): return 600.0), "the kitchen mounts its food stock"):
 		return
 	var shelf := kitchen.get_node("Larder")
@@ -70,6 +86,13 @@ func _run() -> void:
 		names.append(str(child.name))
 	check(names.has("LarderLoaf") and names.has("LarderCoffeeTin") and names.filter(func(n): return str(n).contains("LarderSoupTin")).size() == 2,
 			"the table shows the loaf, the coffee tin and two tins of soup: %s" % [names])
+	await get_tree().process_frame
+	var dressed := cold.get_children().filter(func(row): return row.has_node("LarderFood"))
+	check(dressed.size() == 4 and dressed.all(func(row): return not (row.get_node("SharedStock") as Node3D).visible and (row as MeshInstance3D).mesh == null and not row.get_node("LarderFood").find_children("*", "MeshInstance3D", true, false).is_empty()),
+			"the icebox's eggs, butter, cheese and milk wear their approved models (%d)" % dressed.size())
+	check(kitchen._dress_icebox() == 4 and dressed.all(func(row): return row.get_children().filter(func(c): return str(c.name).begins_with("LarderFood")).size() == 1),
+			"dressing again changes nothing")
+	check(not (cold.get_child(cold.get_child_count() - 1) as Node).has_node("LarderFood"), "leftovers keep the shared carton")
 	var draws := kitchen.serving.find_children("*", "MeshInstance3D", true, false)
 	check(not draws.is_empty() and draws.all(func(d): return (d as MeshInstance3D).mesh != null and (d as MeshInstance3D).mesh.surface_get_material(0) != null),
 			"every dish draw has its catalogue material")

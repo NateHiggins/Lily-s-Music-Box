@@ -1151,6 +1151,7 @@ func _compose_authorities() -> void:
 		var kitchen := PlayerKitchen.new()
 		kitchen.name = "PlayerKitchen"
 		prep_4b.add_child(kitchen)
+		kitchen.icebox = adapter.root.find_child("F04_B_FRIDGE_01", true, false)
 		if not kitchen.configure(resident_agenda.larder, cookbook, adapter.root.find_child("F04_B_STOVE_01", true, false),
 				Callable(campaign_clock, "absolute_minutes")):
 			push_warning("ORISON V2 RUNTIME: flat 4B's kitchen unavailable")

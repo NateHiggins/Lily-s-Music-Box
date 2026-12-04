@@ -233686,6 +233686,36 @@
    "target_exists": true
   },
   {
+   "key": "714f4b97bc8759b3",
+   "kind": "id_reference",
+   "token": "F04_B_FRIDGE_01",
+   "file": "game/scripts/building/orison_v2_runtime_root.gd",
+   "tier": "production",
+   "subsystem": "building",
+   "symbols": [
+    "_compose_authorities"
+   ],
+   "lines": [
+    1154
+   ],
+   "count": 1,
+   "context": [
+    "kitchen.icebox = adapter.root.find_child(\"F04_B_FRIDGE_01\", true, false)"
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "RUNTIME_LOOKUP"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "MUST_PRESERVE_ID",
+   "confidence": "HIGH",
+   "rationale": "OrisonV2RuntimeRoot mounts production props onto blockout anchors by these identities; each must stay unique in the v2 scene.",
+   "resolved_target": "F04/marker+acoustic_node+v2_blockout",
+   "target_exists": true
+  },
+  {
    "key": "264ad019070c1414",
    "kind": "id_reference",
    "token": "F04_B_MONITOR_01",
@@ -234076,6 +234106,36 @@
    "confidence": "MEDIUM",
    "rationale": "Node-path lookup embeds spatial identity.",
    "resolved_target": "v2_blockout+runtime_created",
+   "target_exists": null
+  },
+  {
+   "key": "e9b7e0fd7a0c1df7",
+   "kind": "node_path",
+   "token": "F04_B_FRIDGE_01",
+   "file": "game/scripts/building/orison_v2_runtime_root.gd",
+   "tier": "production",
+   "subsystem": "building",
+   "symbols": [
+    "_compose_authorities"
+   ],
+   "lines": [
+    1154
+   ],
+   "count": 1,
+   "context": [
+    "kitchen.icebox = adapter.root.find_child(\"F04_B_FRIDGE_01\", true, false)"
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "SCENE_NODE_PATH"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "PRESERVE_OR_ALIAS",
+   "confidence": "MEDIUM",
+   "rationale": "Node-path lookup embeds spatial identity.",
+   "resolved_target": "F04/marker+acoustic_node+v2_blockout",
    "target_exists": null
   },
   {

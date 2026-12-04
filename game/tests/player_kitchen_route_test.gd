@@ -84,6 +84,14 @@ func _route() -> void:
 	var icebox: Node = world.adapter.root.find_child("F04_B_FRIDGE_01", true, false)
 	_require(icebox != null and bool(icebox.get("larder_bound")) and not (icebox.get("larder_items") as Array).is_empty(),
 			"4B's icebox shows the flat's cold stock")
+	var cold_rows: Array = []
+	if icebox != null:
+		cold_rows = icebox.get_children().filter(func(row): return row.has_meta("source_larder_item") and row.has_node("LarderFood"))
+	_require(cold_rows.size() == PlayerKitchen.COLD.size(), "the eggs, butter, cheese and milk on 4B's shelves are the approved models (%d)" % cold_rows.size())
+	for row: Node in cold_rows:
+		_require((row.get_node("LarderFood") as Node3D).is_visible_in_tree()
+				and row.get_children().all(func(c): return c.name == &"LarderFood" or not (c as Node3D).visible),
+				"only the approved model shows on row %s" % row.name)
 	var maps := {}
 	for draw: MeshInstance3D in kitchen.find_children("*", "MeshInstance3D", true, false):
 		var material := draw.mesh.surface_get_material(0) as StandardMaterial3D
@@ -153,8 +161,17 @@ func _route() -> void:
 	_require(not player._grab.active() and kitchen._held == "", "the next click lets it go")
 	if burner >= 0:
 		stove.set_burner_lit(burner, false)
+	# The icebox opened, its shelves seen from where the player would stand.
+	if icebox != null and icebox.has_method("set_door_open"):
+		icebox.set_door_open(true)
+		await get_tree().create_timer(0.7).timeout
+		var box := icebox as Node3D
+		player.camera.global_position = box.to_global(Vector3(0.05, 0.62, -0.78))
+		player.camera.look_at(box.to_global(Vector3(0.0, 0.48, 0.0)))
+		await _shot("kitchen_icebox_open")
+		icebox.set_door_open(false)
 	var directory := OS.get_environment("SHOT_DIR")
 	if not directory.is_empty():
 		FileAccess.open(directory.path_join("player_kitchen_route.json"), FileAccess.WRITE).store_string(JSON.stringify({
-			"evidence_class": "INERT", "scope": "Installed 4B kitchen mount, aim targets, a real click on the plate grip, loaded PBR mips and posed views; drags and save round trips are in PlayerKitchenTest and CookbookDirectTest. No artistic acceptance.",
+			"evidence_class": "INERT", "scope": "Installed 4B kitchen mount, the icebox's approved cold goods, aim targets, a real click on the plate grip, loaded PBR mips and posed views; drags and save round trips are in PlayerKitchenTest and CookbookDirectTest. No artistic acceptance.",
 			"shots": shots, "loaded_maps": maps, "failures": failures}, "\t"))

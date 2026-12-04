@@ -27,6 +27,9 @@ const EAT_SECONDS := 4.0
 const SETTLE_SPEED := 1.4
 const NEAR := 3.0
 const LINE_SECONDS := 5.0
+## The cold goods' approved models: 4B's icebox shows these in place of the
+## shared household stock, on the shelves the fridge's own rows choose.
+const COLD := {"eggs": "LarderEggs", "butter": "LarderButter", "cheddar": "LarderCheese", "milk": "LarderMilk"}
 
 var larder: KitchenLarder
 var cookbook: Node
@@ -34,6 +37,8 @@ var stove: Node
 var clock := Callable()
 var show_line := Callable()
 var serving: Node3D
+## 4B's icebox (a FridgeProp); its larder rows are dressed in the approved food.
+var icebox: Node
 var _dish_draws: Dictionary = {}
 var _shelf: Node3D
 var _family: RefCounted
@@ -76,12 +81,15 @@ func configure(source: KitchenLarder, book: Node, gas_range: Node, minutes: Call
 	preload("res://scripts/props/manipulation_area.gd").install(serving, _grip)
 	larder.changed.connect(_on_larder_changed)
 	refresh()
+	_dress_icebox.call_deferred()
 	return true
 
 
 func _on_larder_changed(unit: String) -> void:
 	if unit == larder.player_unit:
 		refresh()
+		# The runtime root restocks the icebox on the same signal, after this.
+		_dress_icebox.call_deferred()
 
 
 ## Rebuilds the table from the save: the pantry goods in stock and the plate.
@@ -105,6 +113,46 @@ func _place(variant: String, at: Vector3, label := "") -> void:
 	_shelf.add_child(holder)
 	holder.position = at
 	_family.mount_variant_visuals_on(holder, variant)
+
+
+## Each of 4B's icebox rows that is a cold good the larder keeps gets that
+## good's approved model in place of the shared stock's draws; the row, its
+## shelf and its turn stay the fridge's. Returns how many rows wear them.
+func _dress_icebox() -> int:
+	if icebox == null or not is_instance_valid(icebox):
+		return 0
+	var looks: Dictionary = larder.groceries.get("icebox_looks", {})
+	var dressed := 0
+	for row: Node in icebox.get_children():
+		if not row.has_meta("source_larder_item"):
+			continue
+		if row.has_node("LarderFood"):
+			dressed += 1
+			continue
+		var source: Array = row.get_meta("source_larder_item")
+		var variant := ""
+		for good: String in COLD:
+			var look: Array = looks.get(good, [])
+			if look.size() >= 3 and str(look[0]) == str(source[0]) 					and is_equal_approx(float(look[1]), float(source[2])) and is_equal_approx(float(look[2]), float(source[3])):
+				variant = COLD[good]
+		if variant == "":
+			continue
+		for draw: Node in row.get_children():
+			(draw as Node3D).visible = false
+		if row is MeshInstance3D:
+			(row as MeshInstance3D).mesh = null
+		var holder := Node3D.new()
+		holder.name = "LarderFood"
+		row.add_child(holder)
+		_family.mount_variant_visuals_on(holder, variant)
+		var box := AABB()
+		for draw: MeshInstance3D in holder.find_children("*", "MeshInstance3D", true, false):
+			var part := draw.transform * draw.mesh.get_aabb()
+			box = part if box.size == Vector3.ZERO else box.merge(part)
+		# Centred on the row, standing on its shelf.
+		holder.position = Vector3(-box.get_center().x, -box.position.y, -box.get_center().z)
+		dressed += 1
+	return dressed
 
 
 ## The served dish whole; after a meal, that dish's empty crockery; before the
