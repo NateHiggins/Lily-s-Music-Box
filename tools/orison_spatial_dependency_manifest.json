@@ -232666,14 +232666,17 @@
    "tier": "production",
    "subsystem": "building",
    "symbols": [
-    "_mount_storey_shadow_band"
+    "_mount_storey_shadow_band",
+    "_mount_desk_inkstand"
    ],
    "lines": [
-    2144
+    2241,
+    2269
    ],
-   "count": 1,
+   "count": 2,
    "context": [
-    "{\"kind\": \"day_ledger\", \"furniture\": \"4B_terminal_desk\", \"at\": Vector3(-0.25, 0.75, -0.10), \"yaw\": -PI / 2,"
+    "{\"kind\": \"day_ledger\", \"furniture\": \"4B_terminal_desk\", \"at\": Vector3(-0.02, 0.75, -0.05), \"yaw\": -PI / 2,",
+    "var desk := _blockout.get_node_or_null(\"4B_terminal_desk\") as Node3D"
    ],
    "gameplay_binding": false,
    "authority": [
@@ -232687,6 +232690,36 @@
    "rationale": "OrisonV2RuntimeRoot mounts production props onto blockout anchors by these identities; each must stay unique in the v2 scene.",
    "resolved_target": "v2_blockout",
    "target_exists": true
+  },
+  {
+   "key": "1d31a03dedb34a27",
+   "kind": "node_path",
+   "token": "4B_terminal_desk",
+   "file": "game/scripts/building/orison_v2_runtime_root.gd",
+   "tier": "production",
+   "subsystem": "building",
+   "symbols": [
+    "_mount_desk_inkstand"
+   ],
+   "lines": [
+    2269
+   ],
+   "count": 1,
+   "context": [
+    "var desk := _blockout.get_node_or_null(\"4B_terminal_desk\") as Node3D"
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "SCENE_NODE_PATH"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "PRESERVE_OR_ALIAS",
+   "confidence": "MEDIUM",
+   "rationale": "Node-path lookup embeds spatial identity.",
+   "resolved_target": "v2_blockout",
+   "target_exists": null
   },
   {
    "key": "0ab0a96e96dbfc03",
@@ -233655,36 +233688,6 @@
    "confidence": "HIGH",
    "rationale": "OrisonV2RuntimeRoot mounts production props onto blockout anchors by these identities; each must stay unique in the v2 scene.",
    "resolved_target": "F04/marker",
-   "target_exists": true
-  },
-  {
-   "key": "264ad019070c1414",
-   "kind": "id_reference",
-   "token": "F04_B_MONITOR_01",
-   "file": "game/scripts/building/orison_v2_runtime_root.gd",
-   "tier": "production",
-   "subsystem": "building",
-   "symbols": [
-    "_compose_authorities"
-   ],
-   "lines": [
-    754
-   ],
-   "count": 1,
-   "context": [
-    "_mount(\"F04_B_MONITOR_01\", terminal)"
-   ],
-   "gameplay_binding": false,
-   "authority": [
-    "RUNTIME_LOOKUP"
-   ],
-   "spatial": [
-    "SEMANTIC_ANCHOR"
-   ],
-   "disposition": "MUST_PRESERVE_ID",
-   "confidence": "HIGH",
-   "rationale": "OrisonV2RuntimeRoot mounts production props onto blockout anchors by these identities; each must stay unique in the v2 scene.",
-   "resolved_target": "F04/marker+acoustic_node+v2_blockout",
    "target_exists": true
   },
   {
@@ -280848,6 +280851,67 @@
    "target_exists": null
   },
   {
+   "key": "318b3b7bdd392e05",
+   "kind": "id_reference",
+   "token": "F04_B_DESK_ZONE",
+   "file": "game/tests/orison_v2_reading_nook_test.gd",
+   "tier": "test",
+   "subsystem": "tests",
+   "symbols": [
+    "validate_in_world"
+   ],
+   "lines": [
+    112
+   ],
+   "count": 1,
+   "context": [
+    "var zone := world.adapter.root.get_node_or_null(\"F04_B_DESK_ZONE\") as DeskZone"
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "TEST_CONTRACT"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "UPDATE_TEST_FIXTURE",
+   "confidence": "MEDIUM",
+   "rationale": "Test names a layout id; regenerate or update the fixture when the id moves.",
+   "resolved_target": "F04/marker",
+   "target_exists": true
+  },
+  {
+   "key": "c6a1cbfac03c54a0",
+   "kind": "node_path",
+   "token": "F04_B_DESK_ZONE",
+   "file": "game/tests/orison_v2_reading_nook_test.gd",
+   "tier": "test",
+   "subsystem": "tests",
+   "symbols": [
+    "validate_in_world"
+   ],
+   "lines": [
+    112
+   ],
+   "count": 1,
+   "context": [
+    "var zone := world.adapter.root.get_node_or_null(\"F04_B_DESK_ZONE\") as DeskZone"
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "SCENE_NODE_PATH",
+    "TEST_CONTRACT"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "UPDATE_TEST_FIXTURE",
+   "confidence": "MEDIUM",
+   "rationale": "Node-path lookup embeds spatial identity.",
+   "resolved_target": "F04/marker",
+   "target_exists": null
+  },
+  {
    "key": "46f43621e8d3f10e",
    "kind": "id_reference",
    "token": "F03_A_BATH",
@@ -285369,6 +285433,65 @@
    "target_exists": true
   },
   {
+   "key": "526dedbae04bc91a",
+   "kind": "id_reference",
+   "token": "F04_B_MONITOR_STANCE",
+   "file": "game/tests/orison_v2_signal_terminal_test.gd",
+   "tier": "test",
+   "subsystem": "tests",
+   "symbols": [
+    "validate_in_world"
+   ],
+   "lines": [
+    18
+   ],
+   "count": 1,
+   "context": [
+    "var operator := world.adapter.resolve(\"F04_B_MONITOR_STANCE\") as Node3D"
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "TEST_CONTRACT"
+   ],
+   "spatial": [],
+   "disposition": "UPDATE_TEST_FIXTURE",
+   "confidence": "MEDIUM",
+   "rationale": "Test names a layout id; regenerate or update the fixture when the id moves.",
+   "resolved_target": "v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "0e3ea8d7d42f3b48",
+   "kind": "vector3_coordinate",
+   "token": "validate_in_world",
+   "file": "game/tests/orison_v2_signal_terminal_test.gd",
+   "tier": "test",
+   "subsystem": "tests",
+   "symbols": [
+    "validate_in_world"
+   ],
+   "lines": [
+    19
+   ],
+   "count": 1,
+   "context": [
+    "var toward: Vector3 = (operator.global_position - terminal.global_position) * Vector3(1, 0, 1)"
+   ],
+   "gameplay_binding": true,
+   "authority": [
+    "TEST_CONTRACT"
+   ],
+   "spatial": [
+    "CAMERA_STATION",
+    "RAW_GODOT_COORDINATE"
+   ],
+   "disposition": "UPDATE_TEST_FIXTURE",
+   "confidence": "MEDIUM",
+   "rationale": "Test/capture Godot-space coordinate.",
+   "resolved_target": null,
+   "target_exists": null
+  },
+  {
    "key": "b2613bb53047fba1",
    "kind": "floor_reference",
    "token": "F01",
@@ -288417,24 +288540,24 @@
    "target_exists": null
   },
   {
-   "key": "a0e21717e4ca2f60",
+   "key": "177f548580287a22",
    "kind": "vector3_coordinate",
-   "token": "_route",
+   "token": "_tutorial_route",
    "file": "game/tests/prologue_tutorial_route.gd",
    "tier": "test",
    "subsystem": "tests",
    "symbols": [
-    "_route"
+    "_tutorial_route"
    ],
    "lines": [
-    150,
-    150,
-    150,
-    150,
-    153,
-    153,
-    185,
-    193
+    163,
+    163,
+    163,
+    163,
+    166,
+    166,
+    198,
+    212
    ],
    "count": 8,
    "context": [
