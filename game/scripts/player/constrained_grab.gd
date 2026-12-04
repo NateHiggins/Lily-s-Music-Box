@@ -270,6 +270,9 @@ func release(notify_change := true, by_primary := false) -> void:
 				started=Time.get_ticks_usec() if profiling else 0
 				player.world_modified.emit(origin, owner_name)
 				_record_cost("world_modified",owner_name,started)
+		# The carried set prints the owner's researched card for the change the hand just made.
+		if accepted_change and notify_change and player.has_method("present_service_card_after_grab"):
+			player.present_service_card_after_grab(old.owner)
 	changed = false
 
 func _observe_motion() -> void:
