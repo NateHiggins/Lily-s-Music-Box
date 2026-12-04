@@ -245,7 +245,10 @@ func _bind_paper() -> void:
 	_sheet.material_override = _finish("paper")
 	_sheet.visible = false
 	handle.add_child(_sheet)
-	# A grip target the hand can find on the roll's face, with the sheet hanging from it.
+	# A grip target the hand can find on the roll's face, with the sheet hanging
+	# from it. The box only sizes the grab area (manipulation_area.gd reads mesh
+	# bounds); once the area holds its shape the box goes, so no undressed
+	# surface stays in the world (RUL-012).
 	var target := MeshInstance3D.new()
 	var box := BoxMesh.new()
 	box.size = Vector3(0.11, 0.03, 0.02)
@@ -253,6 +256,8 @@ func _bind_paper() -> void:
 	target.visible = false
 	handle.add_child(target)
 	_hold("paper", handle)
+	handle.remove_child(target)
+	target.free()
 
 
 func _hold(kind: String, piece: Node3D) -> void:
