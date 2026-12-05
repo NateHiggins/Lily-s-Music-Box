@@ -10,8 +10,12 @@ The source report is https://github.com/godotengine/godot/issues/122498.
 Freeing the parent buffer also frees its dependent views; do not free them twice.
 
 The companion audio patch drains stopped playbacks and both generations of
-retired bus details after all drivers finish. The editor and release-template
-builds use the same two checked-in patches.
+retired bus details after all drivers finish. The motion patch preserves the
+geometry queries used by direct manipulation. The particle patch refreshes a
+cached Vulkan transform set when enabling motion vectors replaces the instance
+buffer during a frame. This fixes the null uniform set reported in the lamp
+viewport and the main transparent pass during the packaged opening. The editor
+and release template apply the same checked-in patches in the same order.
 
 Build on Windows with Python and SCons installed:
 
@@ -60,7 +64,7 @@ runtime data dependencies. Actual isolated EXE/PCK startup is the qualification.
     python tools/build_godot_reflection_fix.py --check-template
 
 This read-only check requires both runtime and console hashes, the pinned source
-archives and both current patches. `tools/export_friends_build.ps1` checks it
+archives and every current patch. `tools/export_friends_build.ps1` checks it
 before and after export and records template provenance alongside the exported
 EXE/PCK hashes. Each attempt gets a fresh log and receipt. Preserve failed attempts.
 Warm the exact source checkout through `tools/warm_release_checkout.ps1` as usual.

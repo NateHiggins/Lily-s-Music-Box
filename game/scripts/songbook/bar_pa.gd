@@ -15,16 +15,22 @@ extends RefCounted
 
 const BUS := "BarPA"
 const MIC_BUS := "MicRecord"
+## The PA plays music heard in the room, so it answers to the MUSIC slider
+## (audit gap G15); without a send Godot returns a bus straight to Master.
+## MicRecord stays outside the chain and muted.
+const SEND := "Diegetic"
 
 
 static func ensure_bus() -> int:
 	var index := AudioServer.get_bus_index(BUS)
 	if index >= 0:
+		AudioServer.set_bus_send(index, SEND)
 		return index
 	AudioServer.add_bus()
 	index = AudioServer.bus_count - 1
 	AudioServer.set_bus_name(index, BUS)
 	AudioServer.set_bus_volume_db(index, -3.0)
+	AudioServer.set_bus_send(index, SEND)
 
 	var hp := AudioEffectHighPassFilter.new()
 	hp.cutoff_hz = 135.0        # nothing below the chest, like a cheap PA

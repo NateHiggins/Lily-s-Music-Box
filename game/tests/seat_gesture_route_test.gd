@@ -75,7 +75,7 @@ func _sit_on(identity: String) -> void:
 func _route() -> void:
 	seats = world.seat_gestures
 	if not _require(seats != null and seats.seats.has(STOOL), "stools are seats: %d seats" % seats.seats.size()): return
-	for identity: String in ["retail_bar_stool2", "retail_bar_ch0_0", "storm_shop_otis___son_stool1", "storm_shop_news_cigars_stool"]:
+	for identity: String in ["counter_01", "floor_bench_01", "storm_shop_otis___son_stool1", "storm_shop_news_cigars_stool"]:
 		_require(seats.seats.has(identity), "a seat at " + identity)
 	_require(not seats.seats.has("4B_desk_chair"), "the call desk keeps its own chair")
 	for prefix: String in ["storm_shop_luncheonette_stool", "storm_shop_otis___son_stool"]:
@@ -180,7 +180,7 @@ func _route() -> void:
 	_require(absf(player.camera.position.y - player.STANDING_EYE) < 0.01, "and the eye is reset")
 
 	# A real sit on each sort of seat, where it stands in the world.
-	for identity: String in ["retail_bar_stool2", "retail_bar_ch0_0", "storm_shop_news_cigars_stool", "storm_shop_otis___son_stool1", "2A_din_dc1", "3B_stool", "5C_bed_chair"]:
+	for identity: String in ["counter_01", "floor_bench_01", "storm_shop_news_cigars_stool", "storm_shop_otis___son_stool1", "2A_din_dc1", "3B_stool", "5C_bed_chair"]:
 		if not seats.seats.has(identity):
 			print("SEAT ABSENT " + identity)
 			continue

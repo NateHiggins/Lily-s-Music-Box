@@ -688,8 +688,8 @@
 			"room": "F04_B_MAIN",
 			"part": "Millwork",
 			"keys": [],
-			"look": "Picture rail, cornice, skirting: the room's good manners, still on.",
-			"held": true,
+			"look": "Cornice and skirting: the room's good manners, still on.",
+			"held": false,
 			"batch": 5
 		},
 		"F04_B_MAIN:sills": {
@@ -898,8 +898,8 @@
 			"room": "F04_B_ALCOVE",
 			"part": "Millwork",
 			"keys": [],
-			"look": "A picture rail with no pictures. The alcove's waiting to be introduced.",
-			"held": true,
+			"look": "Bare walls and not one picture. The alcove's waiting to be introduced.",
+			"held": false,
 			"batch": 5
 		},
 		"F04_B_ALCOVE:sills": {
