@@ -12,9 +12,11 @@ const SLEEP_WARNING_HELP := \
 const REDUCE_FLASHING_LABEL := "REDUCE FLASHING"
 const REDUCE_FLASHING_HELP := \
 		"Lightning no longer flashes the sky or street, and flickering lamps, fittings and screens dim slowly instead. Weather stays truthful."
-const REDUCE_ROLL_LABEL := "REDUCE CAMERA ROLL"
+# Renamed from REDUCE CAMERA ROLL (Lily, access_camera_comfort_20261205); the
+# setting key stays reduce_camera_roll so saved settings carry over.
+const REDUCE_ROLL_LABEL := "REDUCE CAMERA MOTION"
 const REDUCE_ROLL_HELP := \
-		"Keeps traffic impacts and altered gravity physical without rolling the view."
+		"Keeps traffic impacts and altered gravity physical without rolling the view, and holds the prologue's camera moves still."
 const MOUSE_INVERT_LABEL := "INVERT MOUSE LOOK Y"
 const RUN_TOGGLE_LABEL := "TAP TO RUN (TOGGLE)"
 const RUN_TOGGLE_HELP := \

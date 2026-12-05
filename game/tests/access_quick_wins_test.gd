@@ -127,7 +127,7 @@ func _title_comfort_controls() -> void:
 	check(screen._reduce_flashing.text == AccessibilityCopyText.REDUCE_FLASHING_LABEL
 			and screen._reduce_roll.text == AccessibilityCopyText.REDUCE_ROLL_LABEL
 			and screen._run_toggle.text == AccessibilityCopyText.RUN_TOGGLE_LABEL,
-			"the title shows REDUCE FLASHING, REDUCE CAMERA ROLL and TAP TO RUN in the shared copy")
+			"the title shows REDUCE FLASHING, REDUCE CAMERA MOTION and TAP TO RUN in the shared copy")
 	check(screen._look_sensitivity is HSlider and screen._mouse_invert_y is CheckBox,
 			"the title shows mouse sensitivity and mouse invert")
 	GameBoot.settings.reduce_flashing = true

@@ -10,6 +10,8 @@ func validate_in_world(world: OrisonV2RuntimeRoot) -> Dictionary:
 	var factory: RefCounted = world.adapter.root.get_meta("v2_native_medicine_factory")
 	factory_id = factory.get_instance_id()
 	check(FileAccess.get_sha256(str(fixture.runtime.asset)) == fixture.asset_sha256, "native cabinet export bound to construction")
+	var held := _hold_house_haunts(world)
+	await _settle_cabinets_closed(world,fixture,held)
 	var actors: Array[Cabinet] = []
 	var kept_count := 0
 	for instance: Dictionary in fixture.runtime.instances:
@@ -95,7 +97,28 @@ func validate_in_world(world: OrisonV2RuntimeRoot) -> Dictionary:
 	if OS.get_environment("PROLOGUE_MIRROR_OPTICS")=="1":await _review_story_film(world)
 	check(actors.size()==12 and kept_count==29, "all twelve cabinets and twenty-nine source household items (4B's sleeping pills, order w08ad0bec7a55)")
 	check(unique_triangles==int(fixture.triangles), "all unique native cabinet and kept geometry accounted for")
+	_release_house_haunts(held)
 	return {"checks":checks,"actors":actors.size(),"kept_items":kept_count,"unique_triangles":unique_triangles,"views":discovery.duplicate(true),"failures":failures.duplicate()}
+
+## The house haunt "player_wrong_mirror" holds 4B's cabinet open for its tell's
+## lease (CabinetHand in orison_v2_possessed_objects.gd). With the haunts held
+## and handed back, wait (bounded) on every leaf settled closed before reading
+## the closed-pose geometry. A cabinet still open after that is a real defect
+## and fails the checks below. Each run prints the tells it found live and any
+## leaf still open after the wait.
+func _settle_cabinets_closed(world: OrisonV2RuntimeRoot,fixture: Dictionary,held: Dictionary) -> void:
+	var entry := {"live_tells_at_entry": held.live_tells}
+	var cabinets: Array[Cabinet] = []
+	for instance: Dictionary in fixture.runtime.instances:
+		var prop := world.adapter.resolve(str(instance.id)) as Cabinet
+		if prop != null:cabinets.append(prop)
+	var deadline := Time.get_ticks_msec()+2000
+	while Time.get_ticks_msec()<deadline and cabinets.any(func(prop: Cabinet): return prop.is_door_open() or not is_zero_approx(prop._swing)):
+		await get_tree().physics_frame
+	await get_tree().physics_frame;await get_tree().physics_frame
+	for prop: Cabinet in cabinets:
+		if prop.is_door_open() or not is_zero_approx(prop._swing):entry[str(prop.get_meta("v2_furniture_id",prop.name))]={"open":prop.is_door_open(),"swing":prop._swing}
+	print("CABINET_SETTLED_STATE ",JSON.stringify(entry))
 
 func _check_part(draw: MeshInstance3D, part: Dictionary, fixture: Dictionary) -> void:
 	var key := str(part.name)
@@ -184,6 +207,9 @@ func _capture_cabinet(world: OrisonV2RuntimeRoot, prop: Cabinet, record: Diction
 			world.player.global_position=feet;world.player.face_world_point(target)
 			var blocked := false
 			for corner in 8:
+				# A named tight room frames the carcass's wall side and its contents; the
+				# swung leaf's front corners (local -z) may leave the frame.
+				if TIGHT_ROOMS.has(str(record.id)) and bounds.get_endpoint(corner).z < bounds.get_center().z:continue
 				var p := prop.to_global(bounds.get_endpoint(corner))
 				if camera.is_position_behind(p) or not frame.has_point(camera.unproject_position(p)):blocked=true
 			if blocked:continue
@@ -236,3 +262,9 @@ func _review_story_film(world:OrisonV2RuntimeRoot) -> void:
 	await _settled_optics()
 	check(world.mirror_renderer._material.get_shader_parameter("prologue_film")==Vector2(-1,0),"local film removal restores ordinary mirror response")
 	await shot("mirror_down6_installed")
+
+## Cabinets whose room leaves no standing spot that frames the open leaf too
+## (red_suites 2026-12-05). Every other cabinet frames its whole open box.
+const TIGHT_ROOMS := {
+	"F04_4B_MIRROR_01": "the rebuilt 4B bathroom leaves clear standing only at 0.85 m, where the swung leaf spills out of frame",
+}

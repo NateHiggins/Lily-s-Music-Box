@@ -125,10 +125,49 @@ func _after_handover() -> void:
 	checks.handover_possessed = hand.possessed and cabinet.is_door_open() != left_open
 	await _shot("5_handover_possessed")
 	var started := Time.get_ticks_msec()
-	var restored: bool = await _wait(func() -> bool: return not hand.possessed, int((LEASE + 4.0) * 1000.0))
+	# What the lease runs on: the tell's own tween in game time. Sample it beside the
+	# wall clock so a slow lease says whether game time, the tween or the tree stalled.
+	var witnesses: Node = world.domestic_witnesses
+	var tell: Node = witnesses.find_child("PossessedTell_player_wrong_mirror", true, false) if witnesses != null else null
+	var lease := {"game_s": 0.0, "paused_frames": 0, "frames": 0, "max_delta": 0.0, "min_time_scale": Engine.time_scale,
+		"told": 0, "tell_found": tell != null}
+	var on_told := func(_id: String, _case: String, _tier: int): lease.told += 1
+	if tell != null:
+		tell.told.connect(on_told)
+	# The lease is game time, and project.godot caps a frame's game time at
+	# max_physics_steps_per_frame physics steps; frames slower than that stretch it in
+	# wall time (two of five lane runs waited past a 20 s wall deadline). Wait in game
+	# time, with a wall cap only so a stalled tree cannot hang the suite.
+	var restored := false
+	var wall_cap := started + int((LEASE + 4.0) * 4000.0)
+	while lease.game_s < LEASE + 4.0 and Time.get_ticks_msec() < wall_cap:
+		await get_tree().process_frame
+		var delta := get_process_delta_time()
+		lease.frames += 1
+		lease.game_s += delta
+		lease.max_delta = maxf(lease.max_delta, delta)
+		lease.min_time_scale = minf(lease.min_time_scale, Engine.time_scale)
+		if get_tree().paused:
+			lease.paused_frames += 1
+		if not hand.possessed:
+			restored = true
+			break
+	if tell != null:
+		var tween: Tween = tell.get("_tween")
+		lease.tell_busy = bool(tell.get("busy"))
+		lease.tween_valid = tween != null and tween.is_valid()
+		lease.tween_running = lease.tween_valid and tween.is_running()
+		lease.tween_elapsed_s = tween.get_total_elapsed_time() if lease.tween_valid else -1.0
+		lease.tell_in_tree = tell.is_inside_tree()
+		lease.tell_can_process = tell.can_process()
+		tell.told.disconnect(on_told)
+	lease.possessed_at_end = hand.possessed
+	lease.door_open_at_end = cabinet.is_door_open()
+	lease.left_open = left_open
+	report.handover_lease = lease
 	report.handover_lease_s = (Time.get_ticks_msec() - started) / 1000.0
 	checks.handover_restored_after_lease = restored and cabinet.is_door_open() == left_open \
-			and float(report.handover_lease_s) >= LEASE - 0.5
+			and float(lease.game_s) >= LEASE - 0.5
 	await _shot("6_handover_restored")
 
 
