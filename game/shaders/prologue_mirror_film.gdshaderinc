@@ -1,5 +1,8 @@
 // Local authored withdrawal; negative cover preserves ordinary moisture exactly.
 uniform vec2 prologue_film = vec2(-1.0, 0.0);
+// The player's own wipe (prologue_mirror_wipe.gd): cleared glass in glass UV.
+uniform sampler2D prologue_wipe : hint_default_black, filter_linear;
+uniform bool prologue_wiping = false;
 float story_branch(vec2 p, vec2 a, vec2 b, float growth) {
  vec2 end=mix(a,b,clamp(growth,0.0,1.0));
  vec2 ab=end-a;
@@ -10,6 +13,11 @@ float prologue_mirror_wet(vec2 uv,float natural_wet) {
  if(prologue_film.x<0.0)return natural_wet;
  float progress=clamp(prologue_film.y,0.0,1.0);
  float wet=max(natural_wet,prologue_film.x);
+ if(prologue_wiping){
+  // Only the hand clears it; once enough is wiped the rest thins (progress).
+  float streak=smoothstep(.2,.8,texture(prologue_wipe,uv).r);
+  return wet*(1.0-max(streak,smoothstep(0.0,1.0,progress)));
+ }
  float aa=max(length(fwidth(uv)),.0015);
  float growth=progress*1.75;
  float distance_to_stem=story_branch(uv,vec2(.44,-.05),vec2(.52,.28),growth*3.0);
