@@ -253,6 +253,16 @@ func set_mirror_story(pane:MeshInstance3D,value:Vector2) -> bool:
 		surface.material.set_shader_parameter("prologue_film",value);surface.last_story=value
 	return true
 
+## The prologue wipe's cleared-glass mask; null returns the film to its authored path.
+func set_mirror_wipe(pane:MeshInstance3D,mask:Texture2D) -> bool:
+	if _stopped or not is_instance_valid(pane) or not _mirror_surfaces.has(pane.get_instance_id()):return false
+	var surface:Dictionary=_mirror_surfaces[pane.get_instance_id()]
+	if mask==null:pane.remove_meta("prologue_mirror_wipe")
+	else:pane.set_meta("prologue_mirror_wipe",mask)
+	surface.material.set_shader_parameter("prologue_wipe",mask)
+	surface.material.set_shader_parameter("prologue_wiping",mask!=null)
+	return true
+
 func _sync_spray(index: int) -> void:
 	if _stopped:return
 	var source: Dictionary=_sources[index]
@@ -424,6 +434,7 @@ func shutdown() -> void:
 			if surface.mirror:
 				surface.pane.remove_meta("v2_condensation")
 				surface.pane.remove_meta("prologue_mirror_film")
+				surface.pane.remove_meta("prologue_mirror_wipe")
 	for index in _sources.size():
 		var source: Dictionary=_sources[index]
 		if is_instance_valid(source.tap) and source.tap.flow_changed.is_connected(_sync_spray.bind(index)):
