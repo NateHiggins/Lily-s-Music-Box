@@ -74,6 +74,28 @@ class ReleaseTemplate(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "does not select the pinned local template"):
             build.check_template()
 
+    def test_demo_stock_template_is_refused_when_full_template_is_pinned(self):
+        self.stage()
+        preset = self.root / "game/export_presets.cfg"
+        before, demo = preset.read_text().split('name="Windows Demo"', 1)
+        preset.write_text(before + 'name="Windows Demo"' + demo.replace(build.TEMPLATE_RESOURCE, ""))
+        with self.assertRaisesRegex(RuntimeError, "Windows Demo.*does not select the pinned local template"):
+            build.check_template()
+
+    def test_wrong_demo_feature_is_refused(self):
+        self.stage()
+        preset = self.root / "game/export_presets.cfg"
+        original = preset.read_text()
+        before, windows = original.split('name="Windows"', 1)
+        for label, changed in (
+            ("Windows Demo", original.replace('custom_features="demo"', 'custom_features=""')),
+            ("Windows", before + 'name="Windows"' + windows.replace('custom_features=""', 'custom_features="demo"', 1)),
+        ):
+            with self.subTest(label=label):
+                preset.write_text(changed)
+                with self.assertRaisesRegex(RuntimeError, label + ".*demo feature"):
+                    build.check_template()
+
     def test_runtime_without_required_packaged_qualification_options_is_rejected(self):
         self.stage()
         path = self.root / build.TEMPLATE_CACHE / "manifest.json"
