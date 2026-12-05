@@ -95,16 +95,36 @@ func _run() -> void:
 	DemoBuild.forced = true
 	check(DemoBuild.active(), "the demo feature is on for the rest of the test")
 	var guard := 0
+	var last_reply := ""
 	while loop.awaiting_introduction() and guard < 8:
 		guard += 1
 		var draft: String = loop.arc_draft()
+		if guard == 2:
+			DemoBuild.forced = false
+			var full_reply := str(loop.command(draft).get("text", ""))
+			DemoBuild.forced = true
+			check(full_reply.ends_with(str(loop.table.arc.s01.handoff)),
+					"the Full introduction keeps its authored handoff")
 		var told: Dictionary = loop.command(draft if not draft.is_empty() else "leads")
+		last_reply = str(told.get("text", ""))
 		if told.get("on_printed") is Callable:
 			(told.on_printed as Callable).call()
 	check(not loop.awaiting_introduction(), "in the demo S01 is answered as in the full game")
+	check(last_reply.ends_with(DemoBuild.CASE_HANDOFF) and not last_reply.contains("HOME BRINGS YOU BACK"),
+			"Demo S01 prints the next action without promising the Full campaign")
 	check(str(loop.command("leads").get("text", "")) == loop.leads_text()
 			and loop.unlocked() == (["tea"] as Array[String]) and loop.state() == "CHOOSE_NEXT_ACTION",
 			"the leads are handed over and the first lead is open")
+	var demo_leads := str(loop.command("leads").get("text", ""))
+	check(demo_leads.contains("FARE") and demo_leads.ends_with(DemoBuild.FIRST_FARE_GUIDE)
+			and not demo_leads.contains("BANKED"),
+			"the Demo lead gives the exact command and says where play ends")
+	check(str(loop.command("hint").get("text", "")) == DemoBuild.FIRST_FARE_GUIDE,
+			"the Demo hint repeats the next action instead of sending the player to earn fare")
+	DemoBuild.forced = false
+	check(str(loop.command("leads").get("text", "")).contains("AGAIN. HOME. BANK. WALL. HINT."),
+			"the Full lead keeps its banking and travel instructions")
+	DemoBuild.forced = true
 	check(ended[0] == 0 and not DemoBuild.ended(RealityState.data), "nothing has ended before the first fare")
 
 	# The first fare is the end.
