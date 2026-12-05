@@ -77,7 +77,7 @@ function Get-OrisonLaneQueue {
                 [System.Globalization.DateTimeStyles]::AssumeUniversal -bor [System.Globalization.DateTimeStyles]::AdjustToUniversal)
             $process = $processes[[int]$record.pid]
             if ($process -and $process.StartTime.ToUniversalTime() -le $since.AddSeconds(5)) {
-                [pscustomobject]@{ pid = [int]$record.pid; since = $since; scene = $record.scene; worktree = $record.worktree }
+                [pscustomobject]@{ pid = [int]$record.pid; since = $since; scene = $record.scene; worktree = $record.worktree; level = $record.level }
             }
         }
         catch {}
@@ -108,6 +108,9 @@ function Write-OrisonLaneHolder {
             host = $(if ($LaneHost) { $LaneHost } else { "this-pc" })
             started_utc = (Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ")
         }
+        # The broker states the running job's level (lane.ps1 sets ORISON_LANE_LEVEL per run), so a
+        # viewer shows a film run by the long runner as medium instead of guessing from its res:// path.
+        if ($env:ORISON_LANE_LEVEL -cin @("high", "medium", "low")) { $record.level = $env:ORISON_LANE_LEVEL }
         $record | ConvertTo-Json | Set-Content -LiteralPath (Get-OrisonLaneHolderPath -LaneHost $LaneHost) -Encoding utf8
     }
     catch {
