@@ -26,7 +26,7 @@ caption catalogue that no longer ship.
 | **Stereo Sound** | Declare after MANUAL | **Declare after one MANUAL listen** | Positional 3D audio through the bus tree; Valve asks for left/right placement, which needs one headphone check. |
 | **Playable without Quick Time Events** | Declare after MANUAL | **Declare after MANUAL** | No QTE found (§2.9); the maintenance hold steps need a human to confirm none is a reaction test. |
 | **Color Alternatives** | MANUAL first | **MANUAL first** | No mechanic carries meaning by colour alone (§2.4); the comic look over signage and keys needs a visual pass. |
-| **Camera Comfort** | Not yet | **Not yet: one gap** | Roll and flashing can now be reduced before the prologue, from the title (§2.5). The prologue's forced camera moves still cannot be reduced or skipped (G9). |
+| **Camera Comfort** | Not yet | **Declare** | No head bob, shake or blur; REDUCE CAMERA MOTION, settable from the title before the prologue, removes roll and holds the prologue's two forced camera moves still, and the other two can be skipped (§2.5; Lily's **access_camera_comfort_20261205**). |
 | **Subtitle Options** | Not yet | **Not yet: one gap** | Every spoken line is now a subtitle with its speaker, Vantry's included, and SUBTITLE SIZE scales them; there is still no background or position control (G8). |
 | **Captions** | Not yet | **Not yet** | 63 sound cues and the title song's full lyrics are captioned, but captions are off by default and thunder, ambience and other music are not captioned (§2.2). |
 | **Save Anytime** | No | **No, by ruling** | Two diegetic manual saves in 4B plus autosave (§2.9). Lily chose that over save-anywhere (**access_manual_save_20261201**), so this label is not the target. |
@@ -42,7 +42,8 @@ caption catalogue that no longer ship.
 short check away: Stereo Sound (a headphone listen) and Playable without Quick Time Events (the maintenance
 steps).** Custom Volume Controls, declared on 12-01,
 is held until each category can be truly muted and re-enabled
-(G15, raised in Codex's review of this refresh). Camera Comfort and Subtitle Options are each one gap away (G9, G8).
+(G15, raised in Codex's review of this refresh). Camera Comfort is declarable once the G9 slice lands
+(**access_camera_comfort_20261205**). Subtitle Options is one gap away (G8).
 
 **The store copy that is defensible today, outside the labels:**
 - "Every control can be remapped, on keyboard and mouse and on a controller."
@@ -208,15 +209,20 @@ ground.
 ### 2.5 Camera motion
 
 - **No head bob, screen shake or motion blur** in play (unchanged).
-- **REDUCE CAMERA ROLL** removes the traffic stagger and altered-gravity roll, and cuts the companion's flight and the
+- **REDUCE CAMERA MOTION** (renamed from REDUCE CAMERA ROLL by Lily's **access_camera_comfort_20261205**; the
+  setting key is still `reduce_camera_roll`) removes the traffic stagger and altered-gravity roll, and cuts the companion's flight and the
   mirror crossing. Since PR 714 (G1) it is on the **title screen** as well as the pause sheet, so it can be set before
   the prologue. `AccessQuickWinsTest` checks that the title sheet shows, loads and saves it; no test yet asserts
   the roll removal itself.
 - **Field of view** is fixed at 72°, with authored close looks of 40° to 100°.
-- **Forced camera moves in the prologue (G9, open):** the death-skyline push-in from 64° to 46°, the temporal sky,
-  the stinger and the waking. The sky and the stinger can be skipped, and since G2 a pad can skip them too. The
-  push-in and the waking cannot be reduced or skipped; REDUCE FLASHING softens their white veils, not their motion.
-  Valve's Camera Comfort lists forced camera movement among the things a player should be able to reduce.
+- **Forced camera moves in the prologue (G9, closed by the G9 slice):** the death-skyline push-in from 64° to 46°,
+  the temporal sky, the stinger and the waking. The sky and the stinger can be skipped, and since G2 a pad can skip
+  them too. Under REDUCE CAMERA MOTION, as Lily ruled, the death shot keeps one lens and position (the framing the
+  push-in arrives at), and the waking cuts from sitting to standing behind a 0.35 s black dip either side; with it
+  off, both play exactly as authored (`game/scripts/game/prologue_death_skyline.gd`,
+  `game/scripts/game/prologue_waking.gd`). `CameraMotionTest` sets the box through the pause sheet and plays the
+  real opening: one lens and position across the skyline, only sitting or standing in the waking with the dip at
+  the cut, the authored motion with the setting off, and the hand-back to the player (22 checks).
 
 ### 2.6 Flashing and photosensitivity
 
@@ -287,28 +293,27 @@ then restored. Declare the label once zero mutes the bus, raising the slider unm
 
 ## 3. Gaps that remain, ranked
 
-Closed since 12-01: **G1, G2, G4, G5, G6** (PR 714), **G11** (PRs 773, 795), **G16** (the G16 slice), and most of **G3** (PR 717) and **G13**
+Closed since 12-01: **G1, G2, G4, G5, G6** (PR 714), **G11** (PRs 773, 795), **G16** (the G16 slice), **G9** (the G9 slice), and most of **G3** (PR 717) and **G13**
 (PR 728, to Lily's ruled scope). The costs are estimates for one developer, including the test each change needs.
 
 | Rank | Gap | Cost | Unlocks |
 |---|---|---|---|
 | 1 | **G15** A slider at zero mutes its bus (`set_bus_mute`) and raising it unmutes; a test covers mute and re-enable for all six categories | hours | **Custom Volume Controls** |
 | 2 | **MANUAL pass** (below): a headphone listen, the maintenance steps, the comic look, a real pad, pause in cutscenes, F8/F9 in an export | about a day of play | Stereo Sound, no-QTE; the controller claim; Color Alternatives |
-| 3 | **G9** A reduce option or a skip for the prologue's forced push-in and waking | 1–2 days | **Camera Comfort** |
-| 4 | **G8** Caption and subtitle background, opacity and position | 2–3 days (size is done) | **Subtitle Options** |
-| 5 | **G3 (rest)** Name the four babble cues "Vantry:" | an hour | none (consistency) |
-| 6 | **G14 (new)** Captions for thunder and key ambience, and captions on by default or offered on first launch | 1–2 days | **Captions**, with G8 |
-| 7 | **G10** Mono downmix on Master; split Dialogue from Telephone | about a day | none |
-| 8 | **G12** Expose `hold_assist` and `precision_scale` as an assist setting | 1–2 days | Adjustable Difficulty, in part |
-| 9 | **G7** Keyboard look actions, plus a keyboard path for the radio knobs | 2–3 days | Keyboard Only Option |
-| 10 | — Narrated menus or a screen reader | weeks; Godot 4.7's accessibility server needs evaluating first | Narrated Game Menus |
+| 3 | **G8** Caption and subtitle background, opacity and position | 2–3 days (size is done) | **Subtitle Options** |
+| 4 | **G3 (rest)** Name the four babble cues "Vantry:" | an hour | none (consistency) |
+| 5 | **G14 (new)** Captions for thunder and key ambience, and captions on by default or offered on first launch | 1–2 days | **Captions**, with G8 |
+| 6 | **G10** Mono downmix on Master; split Dialogue from Telephone | about a day | none |
+| 7 | **G12** Expose `hold_assist` and `precision_scale` as an assist setting | 1–2 days | Adjustable Difficulty, in part |
+| 8 | **G7** Keyboard look actions, plus a keyboard path for the radio knobs | 2–3 days | Keyboard Only Option |
+| 9 | — Narrated menus or a screen reader | weeks; Godot 4.7's accessibility server needs evaluating first | Narrated Game Menus |
 
 **Not targets, by ruling or by design:** Save Anytime (Lily ruled two diegetic saves) and Playable at Your Own Pace
 (the dream's real-time pursuer). Neither should be declared.
 
 **Suggested order:** G15 first, since it is hours of work and restores the one label the first pass declared. Then
-the MANUAL pass, which is cheap and moves two labels to Declare. Then G9 and G8,
-which each bring a label to Declare. G3's rename can ride with G8.
+the MANUAL pass, which is cheap and moves two labels to Declare. Then G8, which brings Subtitle Options to
+Declare. G3's rename can ride with G8.
 
 ## 4. Lily's answers to the first pass's questions
 
@@ -342,7 +347,7 @@ taken up.
 |---|---|---|---|
 | Custom Volume Controls | Declare | Not yet: one gap (G15) | Codex's review: zero is -60 dB, not a mute |
 | Adjustable Text Size | No | Declare | PRs 773, 795; the G16 slice; Lily's **text_200_read_20261205** |
-| Camera Comfort | Not yet | Not yet: one gap (G9) | PR 714 (G1) |
+| Camera Comfort | Not yet | Declare | PR 714 (G1); the G9 slice; Lily's **access_camera_comfort_20261205** |
 | Subtitle Options | Not yet | Not yet: one gap (G8) | PRs 717, 727, 795 |
 | Captions | Not yet | Not yet | PR 713 (lyrics), one cue added |
 | Save Anytime | No | No, by ruling | PR 728 |
