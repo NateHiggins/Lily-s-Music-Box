@@ -263,7 +263,8 @@ func _framed_at(world: OrisonV2RuntimeRoot,body: Node3D,bounds: AABB,feet: Vecto
 		if not hit.is_empty() and hit.position.distance_to(probe)>.02:return false
 	return true
 
-## The fewest aimed views (at most three) from `feet` that together show every
+## Up to three aimed views from `feet`, picked greedily (each adds the most
+## still-unseen points; not guaranteed the fewest), that together show every
 ## point of a 3x3x3 grid over `bounds`: in frame and in clear sight, under the
 ## same 16 px margin and occlusion rule as _framed_at. Empty when no such set
 ## exists. Aims are points on the assembly's vertical centre line.
