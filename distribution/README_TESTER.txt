@@ -61,7 +61,7 @@ known to us.
 
 LOCAL FILES
 Settings, saves, screenshots and optional Songbook vocals live under Godot's
-user-data folder named PleaseRemainOnTheLine. Removing the unzipped game does
+user-data folder named {{USER_DATA_FOLDER}}. Removing the unzipped game does
 not automatically remove that user data. Ask for platform-specific removal
 instructions before deleting anything you want to keep.
 

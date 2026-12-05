@@ -50,7 +50,7 @@ if (-not $resumeStartedImport) {
 $attempt = [DateTime]::UtcNow.ToString("yyyyMMddTHHmmss") + "_" + [Guid]::NewGuid().ToString("N").Substring(0, 8)
 $log = Join-Path ([IO.Path]::GetTempPath()) "orison_import_$($commit.Substring(0, 8))_$attempt.log"
 $lane = Join-Path $PSScriptRoot "lane.ps1"
-& $lane run -ProjectPath $project -Runner serial -WaitMinutes $WaitMinutes -TimeoutSeconds 60 -LogPath $log `
+& $lane run -ProjectPath $project -Runner serial -WaitMinutes $WaitMinutes -TimeoutSeconds 175 -LogPath $log `
     -ExtraArgs @("--editor", "--quit")
 $engineExit = $LASTEXITCODE
 if ($engineExit -ne 0) {
