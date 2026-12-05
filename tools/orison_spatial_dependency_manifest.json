@@ -287994,6 +287994,65 @@
    "target_exists": null
   },
   {
+   "key": "3aa4dc61c89aa6d8",
+   "kind": "id_reference",
+   "token": "4B_wake_bed",
+   "file": "game/tests/p4b_tardi_den_review.gd",
+   "tier": "test",
+   "subsystem": "tests",
+   "symbols": [
+    "_run"
+   ],
+   "lines": [
+    94
+   ],
+   "count": 1,
+   "context": [
+    "bed = world.find_child(\"4B_wake_bed\", true, false) as Node3D"
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "TEST_CONTRACT"
+   ],
+   "spatial": [],
+   "disposition": "UPDATE_TEST_FIXTURE",
+   "confidence": "MEDIUM",
+   "rationale": "Test names a layout id; regenerate or update the fixture when the id moves.",
+   "resolved_target": "v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "3e93be070129fc08",
+   "kind": "node_path",
+   "token": "4B_wake_bed",
+   "file": "game/tests/p4b_tardi_den_review.gd",
+   "tier": "test",
+   "subsystem": "tests",
+   "symbols": [
+    "_run"
+   ],
+   "lines": [
+    94
+   ],
+   "count": 1,
+   "context": [
+    "bed = world.find_child(\"4B_wake_bed\", true, false) as Node3D"
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "SCENE_NODE_PATH",
+    "TEST_CONTRACT"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "UPDATE_TEST_FIXTURE",
+   "confidence": "MEDIUM",
+   "rationale": "Node-path lookup embeds spatial identity.",
+   "resolved_target": "v2_blockout",
+   "target_exists": null
+  },
+  {
    "key": "2de6eafd60baf5bd",
    "kind": "id_reference",
    "token": "4B_shelf_STANCE",

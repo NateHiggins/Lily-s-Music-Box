@@ -35,6 +35,13 @@ func _frames(count: int) -> void:
 		await get_tree().process_frame
 
 
+## Wait until `done` holds, at most `seconds` of real time. The caller still asserts the condition afterwards.
+func _until(done: Callable, seconds: float) -> void:
+	var limit := Time.get_ticks_msec() + int(seconds * 1000.0)
+	while not done.call() and Time.get_ticks_msec() < limit:
+		await get_tree().process_frame
+
+
 func _click() -> void:
 	var event := InputEventMouseButton.new()
 	event.button_index = MOUSE_BUTTON_LEFT
@@ -64,7 +71,9 @@ func _run() -> void:
 	if not check(patch != null and bed != null, "the bell patch and the 4B wake bed are mounted"):
 		_finish()
 		return
-	await _frames(120)
+	# Growth runs on delta time, so wait on the bells' own state (up to 15 s), not on a frame count.
+	await _until(func() -> bool: return patch.bells.size() == 3 and patch.bells.all(
+			func(b: Node3D) -> bool: return b.state == Bell.State.INDICATING), 15.0)
 	var bells: Array = patch.bells
 	var grown := bells.filter(func(b: Node3D) -> bool: return b.state == Bell.State.INDICATING)
 	check(bells.size() == 3 and grown.size() == 3, "three bells grow and stand by the bed (%s)" % str(patch.census()))
@@ -110,7 +119,8 @@ func _run() -> void:
 			await _frames(3)
 			if not directory.is_empty():
 				_save("bell_ring_%02d.png" % i)
-		await _frames(180)
+		# The spring relaxes on delta time too: wait on the tip itself (up to 10 s).
+		await _until(func() -> bool: return absf(float(patch._state[0].tip)) < 0.03, 10.0)
 		check(absf(float(patch._state[0].tip)) < 0.03, "and it springs back to rest")
 	if not directory.is_empty() and DisplayServer.get_name() != "headless":
 		await _close_frames(first)
