@@ -212,7 +212,7 @@ try {
         }
     }
     if ($demoStoryDir) {
-        if (-not (Select-String -LiteralPath $log -Pattern '^DEMO STORY PACKAGE: 3 verified resources$' -Quiet)) {
+        if (-not (Select-String -LiteralPath $log -Pattern '^DEMO STORY PACKAGE: [1-9][0-9]* verified resources$' -Quiet)) {
             throw "Windows Demo export did not include the prepared story projection."
         }
         & python -B $demoStoryTool verify --pck $pck --projection $demoStoryDir

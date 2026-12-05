@@ -12,7 +12,8 @@ class RuntimeSourceExport extends EditorExportPlugin:
     const Bake := preload("res://scripts/building/orison_v2_arcade_bake_manifest.gd")
     const Passage := preload("res://scripts/building/orison_v2_passage_region.gd")
     const DEMO_STORY_FILES := ["res://data/temporal/anchors.json",
-        "res://data/temporal/performances.json", "res://data/mystery/companion_mystery.json"]
+        "res://data/temporal/performances.json", "res://data/mystery/companion_mystery.json",
+        "res://data/mail_catalog.json"]
 
     func _get_name() -> String:
         return "OrisonRuntimeSourceBytes"

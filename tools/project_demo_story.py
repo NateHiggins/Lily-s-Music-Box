@@ -1,4 +1,4 @@
-"""Prepare and verify the three Windows Demo story-data replacements."""
+"""Prepare and verify the Windows Demo story-data replacements."""
 
 import argparse
 import hashlib
@@ -9,9 +9,11 @@ import struct
 ANCHORS = "data/temporal/anchors.json"
 PERFORMANCES = "data/temporal/performances.json"
 COMPANION = "data/mystery/companion_mystery.json"
-STORY_FILES = (ANCHORS, PERFORMANCES, COMPANION)
+MAIL = "data/mail_catalog.json"
+STORY_FILES = (ANCHORS, PERFORMANCES, COMPANION, MAIL)
 DEMO_LEADS = {"tea", "owen_window", "july_roof"}
 DUPLICATE_ENDING_LINE = "m_end_keep"
+DUPLICATE_ENDING_LETTER = "epilogue_finished"
 
 
 def sha256(data):
@@ -31,6 +33,7 @@ def project_story(source):
     table = source[ANCHORS]
     performances = source[PERFORMANCES]
     companion = source[COMPANION]
+    mail = source[MAIL]
     anchors = table["anchors"]
     kept = {identity: row for identity, row in anchors.items() if not row["needs"]}
     require(set(kept) == DEMO_LEADS, "Pre-fare lead set changed; review the demo story projection.")
@@ -60,10 +63,19 @@ def project_story(source):
                 all(row["line_id"] != DUPLICATE_ENDING_LINE for row in branch["followups"]),
                 "A companion branch points to the omitted ending line.")
 
+    deliveries = mail["deliveries"]
+    ending_letters = [row for row in deliveries if row["id"] == DUPLICATE_ENDING_LETTER]
+    require(len(ending_letters) == 1 and ending_letters[0]["when"] == {"ending": "finished"},
+            "The mail epilogue is no longer gated on the finished ending.")
+    letter = ending_letters[0]
+    require(f"{letter['title']} {letter['body']}" == arc["last_night"]["epilogues"]["finished"],
+            "The mail epilogue is no longer an exact duplicate of the ending text.")
+
     return {
         ANCHORS: dict(table, anchors=kept, deductions={}, arc=demo_arc),
         PERFORMANCES: dict(performances, anchors={key: row for key, row in performances["anchors"].items() if key in kept}),
         COMPANION: dict(companion, lines=kept_lines),
+        MAIL: dict(mail, deliveries=[row for row in deliveries if row["id"] != DUPLICATE_ENDING_LETTER]),
     }
 
 
