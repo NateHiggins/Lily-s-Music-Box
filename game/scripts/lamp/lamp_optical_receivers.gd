@@ -79,7 +79,7 @@ func _consider(node: Node) -> void:
 				node.layers = DEPTH_LIGHT_LAYER
 			var mask: int = node.light_cull_mask
 			var recorded := mask
-			var prepared: Variant = node.get_meta(PREPARED_LIGHT_META, null)
+			var prepared: Variant = node.get_meta(PREPARED_LIGHT_META) if node.has_meta(PREPARED_LIGHT_META) else null
 			# Untouched since prepare_light(): restore its original bit, not ours.
 			if prepared is Array and int(prepared[1]) == mask: recorded = (mask & ~LAYER) | int(prepared[0])
 			lights[id] = [weakref(node),recorded,original_layers]
