@@ -625,10 +625,7 @@ func _preview_audio_settings() -> void:
 		"Music":_music_volume.value, "UI":_ui_volume.value,
 	}
 	for bus_name in levels:
-		var index := AudioServer.get_bus_index(bus_name)
-		if index >= 0:
-			AudioServer.set_bus_volume_db(index, linear_to_db(
-					maxf(0.001, float(levels[bus_name]))))
+		GameBoot.apply_bus_level(AudioServer.get_bus_index(bus_name), float(levels[bus_name]))
 
 
 func _start_track(index: int, immediate := false) -> void:
