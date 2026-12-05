@@ -207,7 +207,8 @@ func _draw_wall() -> void:
 				BRASS if not empty else BRASS_DIM)
 		if mine:
 			_wall.draw_string(f, r.position + Vector2(8, r.size.y - 8),
-					"you", HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 16, name_px, GREEN)
+					"you", HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 16, name_px,
+					GREEN.darkened(0.62)) # dark ink on the paper plate, like the names
 		elif not empty:
 			var nm := str((b["names"] as Array)[0]).split(" ")
 			_wall.draw_string(f,
