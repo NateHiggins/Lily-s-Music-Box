@@ -177,6 +177,9 @@ stay on screen (PR 795, `TextScaleTest`). There is still no background, opacity 
     Fixing it means scaling each board's geometry with the factor so the text still fits its box.
   - **Controls screen:** at 200% the controller column's second slot runs past the panel's right edge. It can be
     reached by horizontal scrolling, so nothing is lost, but it is clipped until the player scrolls.
+  - **Controls screen headings** (Codex's review of the captures): at 200% the two column headings, fixed 260 px
+    cells side by side (`game/scripts/ui/controls_remap_panel.gd:226-227`), run together as "KEYBOARD &
+    MOUSECONTROLLER". The bounds check cannot see it. It belongs with G16's fix.
 - **MANUAL, still owed:** a person reads the main sheets (title, pause, dialogue, captions) at 200% on a real 1080p
   screen; the TextScaleTest photos cover their layout, not a reading.
 
