@@ -28,7 +28,8 @@ func open(paper: Dictionary, on_close := Callable()) -> void:
 	entry = paper
 	_on_close = on_close
 	layer = 41
-	var k := fit_scale(get_viewport().get_visible_rect().size)
+	# The player's TEXT SIZE enlarges the slip with its words.
+	var k := fit_scale(get_viewport().get_visible_rect().size) * TextScale.factor()
 	var shade := ColorRect.new()
 	shade.color = Color(0.02, 0.015, 0.01, 0.55)
 	shade.set_anchors_preset(Control.PRESET_FULL_RECT)

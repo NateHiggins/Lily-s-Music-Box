@@ -36,6 +36,7 @@ func _init() -> void:
 	column.offset_top = -150.0
 	column.offset_bottom = -64.0
 	column.alignment = BoxContainer.ALIGNMENT_END
+	column.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(column)
 	_column = column
@@ -44,7 +45,7 @@ func _init() -> void:
 	_speaker.text = SPEAKER_NAME
 	_speaker.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_speaker.add_theme_font_override("font", DialoguePanel.SERIF_ITALIC)
-	_speaker.add_theme_font_size_override("font_size", DialoguePanel.SPEAKER_SIZE)
+	TextScale.size(_speaker, DialoguePanel.SPEAKER_SIZE, TextScale.SUBTITLE)
 	_speaker.add_theme_color_override("font_color", DialoguePanel.SPEAKER)
 	_speaker.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))
 	_speaker.add_theme_constant_override("outline_size", 5)
@@ -55,7 +56,7 @@ func _init() -> void:
 	_line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_line.add_theme_font_override("font", DialoguePanel.SERIF)
-	_line.add_theme_font_size_override("font_size", DialoguePanel.LINE_SIZE)
+	TextScale.size(_line, DialoguePanel.LINE_SIZE, TextScale.SUBTITLE)
 	_line.add_theme_color_override("font_color", DialoguePanel.INK)
 	_line.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.55))
 	_line.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))

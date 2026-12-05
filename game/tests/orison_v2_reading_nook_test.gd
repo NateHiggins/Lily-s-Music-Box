@@ -105,18 +105,20 @@ func validate_in_world(world: OrisonV2RuntimeRoot) -> Dictionary:
 		lamp.set_local_enabled(enabled,false)
 		if capture_enabled and not row.existing:
 			await _city_capture(world,feet,lamp.global_position+Vector3.UP*.3,str(row.id)+"_context","fitted task lamp",str(row.id))
-	var terminal := world.adapter.resolve("F04_B_MONITOR_01") as SignalTerminalProp
-	var desk := world.adapter.resolve("4B_terminal_desk") as Node3D
-	check(desk.to_local(terminal.global_position).is_equal_approx(Vector3(.075,.75,0)), "terminal fits within existing desk beside restored lamp")
-	originals["F04_B_MONITOR_01"] = world.adapter._acoustic_originals["F04_B_MONITOR_01"].duplicate(true)
-	check(GameBoot.b2g(AcousticGraphData.nodes["F04_B_MONITOR_01"].pos).is_equal_approx(terminal.global_position), "terminal graph follows fitted body")
+	# The desk radio terminal left 4B (Lily, prologue_vantry_console_20261202);
+	# its anchor stays as the calls' acoustic and conductor origin.
+	var anchor := world.adapter.resolve("F04_B_MONITOR_01") as Node3D
+	check(anchor != null and (not anchor is SignalTerminalProp or anchor.has_meta("fabrication_test_hosted")), "no desk radio terminal is mounted in 4B; its anchor remains")
+	var zone := world.adapter.root.get_node_or_null("F04_B_DESK_ZONE") as DeskZone
+	check(zone != null, "the support desk zone stands without the terminal")
+	if anchor != null and AcousticGraphData.nodes.has("F04_B_MONITOR_01"):
+		check(GameBoot.b2g(AcousticGraphData.nodes["F04_B_MONITOR_01"].pos).distance_to(anchor.global_position) < .01, "call graph node stands at the desk anchor")
 	var operator := world.adapter.resolve("F04_B_MONITOR_STANCE") as Node3D
 	check(_city_clear_station(world,operator.global_position+Vector3.UP*.02), "original terminal working stance remains clear")
-	# The adjacent lamp must not steal the terminal's existing ordinary player ray.
+	# The adjacent lamp must not steal the desk's ordinary player ray.
 	world.player.global_position=operator.global_position
 	world.player.camera.global_position=operator.global_position+Vector3.UP*PlayerController.STANDING_EYE
-	var scope := terminal.find_child("SignalScope",true,false) as MeshInstance3D
-	world.player.face_world_point(scope.global_position)
+	world.player.face_world_point(zone.global_position+Vector3.UP*.9 if zone != null else operator.global_position+Vector3.LEFT)
 	world.call_interface.fast=true; world.call_interface.fast_factor=.05
 	Input.mouse_mode=Input.MOUSE_MODE_CAPTURED
 	await get_tree().physics_frame
@@ -125,7 +127,7 @@ func validate_in_world(world: OrisonV2RuntimeRoot) -> Dictionary:
 	Input.action_release("interact")
 	await get_tree().process_frame; await get_tree().process_frame
 	var entered := world.player.call_locked and world.player.seated_interaction is DeskZone
-	check(entered and world.call_interface._panel.visible and terminal._stage=="call", "actual interact action still enters the sole Vantry call owner")
+	check(entered and world.call_interface._panel.visible, "actual interact action still enters the sole Vantry call owner")
 	if entered:
 		world.player.face_world_point(world.player.global_position+Vector3.LEFT)
 		Input.action_press("interact")

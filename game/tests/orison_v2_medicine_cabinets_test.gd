@@ -93,7 +93,7 @@ func validate_in_world(world: OrisonV2RuntimeRoot) -> Dictionary:
 		check(body.global_transform.is_equal_approx(prop._door.global_transform), "restored solid leaf reaches the closed hinge pose")
 		check(_leaf_in_physics(world,prop,body,shape), "physics ray finds the solid leaf at its restored target")
 	if OS.get_environment("PROLOGUE_MIRROR_OPTICS")=="1":await _review_story_film(world)
-	check(actors.size()==12 and kept_count==28, "all twelve cabinets and twenty-eight source household items")
+	check(actors.size()==12 and kept_count==29, "all twelve cabinets and twenty-nine source household items (4B's sleeping pills, order w08ad0bec7a55)")
 	check(unique_triangles==int(fixture.triangles), "all unique native cabinet and kept geometry accounted for")
 	return {"checks":checks,"actors":actors.size(),"kept_items":kept_count,"unique_triangles":unique_triangles,"views":discovery.duplicate(true),"failures":failures.duplicate()}
 

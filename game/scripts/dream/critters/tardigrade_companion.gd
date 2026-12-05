@@ -12,6 +12,8 @@ var _people: Array[Node] = []
 var _anchor_key := ""
 var _anchor_node: WeakRef
 var lunch = preload("res://scripts/dream/critters/tardigrade_lunch.gd").new()
+## Cartoon acting on top of the posed body (squash, stretch, anticipation, takes). Presentation only.
+var toon = preload("res://scripts/dream/critters/tardi_takes.gd").new()
 
 func _init() -> void: lunch.owner = self
 
@@ -98,6 +100,7 @@ func steer(c: Dictionary, controller, delta: float) -> void:
 		want = player.global_position - pos
 	elif lunch.steer_tardi(c, controller, delta):
 		state = lunch.state
+		toon.update(c, state, delta)
 		return
 	else:
 		var player_distance := pos.distance_to(player.global_position)
@@ -127,3 +130,4 @@ func steer(c: Dictionary, controller, delta: float) -> void:
 	c.companion_state = state
 	c.companion_target = target_id
 	c.spin = float(c.age) * .8
+	toon.update(c, state, delta)

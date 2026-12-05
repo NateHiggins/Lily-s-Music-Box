@@ -66,6 +66,8 @@ func configure(runtime: Node3D, region: Node3D, talk: ResidentConversations) -> 
 	notice.offset_bottom = -70.0
 	notice.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	notice.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	notice.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	TextScale.apply(notice, TextScale.SUBTITLE)
 	notice.add_theme_color_override("font_color", Color(0.93, 0.92, 0.88))
 	notice.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))
 	notice.add_theme_constant_override("outline_size", 6)
