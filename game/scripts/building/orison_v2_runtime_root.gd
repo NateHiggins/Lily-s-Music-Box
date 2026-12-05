@@ -1602,6 +1602,9 @@ func _compose_exterior() -> bool:
 	horizon.reach_radius_m = StreetBoundaries.EXPLORATION_RADIUS_M + 1.0
 	city_shells.add_child(horizon)
 	print("[V2 CITY HORIZON] collision on %d reachable parts; none on %d beyond the boundary" % [horizon.collision_parts, horizon.unreachable_parts])
+	# The title asked for the horizon stock on worker threads; collect those
+	# requests now so stock the horizon freed is not kept alive.
+	preload("res://scripts/building/orison_v2_city_horizon_warmup.gd").release()
 	_record_startup_milestone("city_horizon_ready")
 	var bridge_started:=Time.get_ticks_usec()
 	var bridge:=preload("res://scripts/building/orison_v2_city_bridge.gd").mount(city_shells)

@@ -129,6 +129,8 @@ func _ready() -> void:
 	get_viewport().size_changed.connect(_size_settings)
 	_size_settings()
 	_place_backdrop()
+	# Read the city horizon's stock on worker threads while the title is up.
+	preload("res://scripts/building/orison_v2_city_horizon_warmup.gd").request()
 
 
 func _build_backdrop() -> void:
