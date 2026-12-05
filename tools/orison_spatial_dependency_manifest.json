@@ -269267,7 +269267,7 @@
     "validate_in_world"
    ],
    "lines": [
-    46
+    47
    ],
    "count": 1,
    "context": [
@@ -269298,9 +269298,9 @@
     "_framed_at"
    ],
    "lines": [
-    133,
-    162,
-    240
+    134,
+    163,
+    242
    ],
    "count": 3,
    "context": [
@@ -269333,9 +269333,9 @@
     "_framed_at"
    ],
    "lines": [
-    134,
-    161,
-    240
+    135,
+    162,
+    242
    ],
    "count": 3,
    "context": [
@@ -269354,6 +269354,344 @@
    "confidence": "MEDIUM",
    "rationale": "Test names a layout id; regenerate or update the fixture when the id moves.",
    "resolved_target": "F03/furniture+v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "dbaceb6b68e827f1",
+   "kind": "id_reference",
+   "token": "3B_partscrate",
+   "file": "game/tests/orison_v2_domestic_native_test.gd",
+   "tier": "test",
+   "subsystem": "tests",
+   "symbols": [
+    "validate_after_teardown"
+   ],
+   "lines": [
+    324
+   ],
+   "count": 1,
+   "context": [
+    "\"3B_partscrate\": [\"facing\", \"stands behind the 3B radiator; its far corners are hidden from every clear spot\"],"
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "TEST_CONTRACT"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "UPDATE_TEST_FIXTURE",
+   "confidence": "MEDIUM",
+   "rationale": "Test names a layout id; regenerate or update the fixture when the id moves.",
+   "resolved_target": "F03/furniture+v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "614387b5cc3cc68c",
+   "kind": "id_reference",
+   "token": "3C_bass_case",
+   "file": "game/tests/orison_v2_domestic_native_test.gd",
+   "tier": "test",
+   "subsystem": "tests",
+   "symbols": [
+    "validate_after_teardown"
+   ],
+   "lines": [
+    329
+   ],
+   "count": 1,
+   "context": [
+    "\"3C_bass_case\": [\"facing\", \"sits against the bed in Lily's lived-in flat 3C (PR 297); from every clear spot the bed and its chair hide the room-side lower corne"
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "TEST_CONTRACT"
+   ],
+   "spatial": [],
+   "disposition": "UPDATE_TEST_FIXTURE",
+   "confidence": "MEDIUM",
+   "rationale": "Test names a layout id; regenerate or update the fixture when the id moves.",
+   "resolved_target": "v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "5e2da4070de53354",
+   "kind": "id_reference",
+   "token": "3C_bed0",
+   "file": "game/tests/orison_v2_domestic_native_test.gd",
+   "tier": "test",
+   "subsystem": "tests",
+   "symbols": [
+    "validate_after_teardown"
+   ],
+   "lines": [
+    329
+   ],
+   "count": 1,
+   "context": [
+    "\"3C_bass_case\": [\"facing\", \"sits against the bed in Lily's lived-in flat 3C (PR 297); from every clear spot the bed and its chair hide the room-side lower corne"
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "TEST_CONTRACT"
+   ],
+   "spatial": [],
+   "disposition": "UPDATE_TEST_FIXTURE",
+   "confidence": "MEDIUM",
+   "rationale": "Test names a layout id; regenerate or update the fixture when the id moves.",
+   "resolved_target": "v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "94d267b9fccbceb6",
+   "kind": "id_reference",
+   "token": "3C_bed1_chair",
+   "file": "game/tests/orison_v2_domestic_native_test.gd",
+   "tier": "test",
+   "subsystem": "tests",
+   "symbols": [
+    "validate_after_teardown"
+   ],
+   "lines": [
+    329
+   ],
+   "count": 1,
+   "context": [
+    "\"3C_bass_case\": [\"facing\", \"sits against the bed in Lily's lived-in flat 3C (PR 297); from every clear spot the bed and its chair hide the room-side lower corne"
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "TEST_CONTRACT"
+   ],
+   "spatial": [],
+   "disposition": "UPDATE_TEST_FIXTURE",
+   "confidence": "MEDIUM",
+   "rationale": "Test names a layout id; regenerate or update the fixture when the id moves.",
+   "resolved_target": "v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "ad9c6f6b26943284",
+   "kind": "id_reference",
+   "token": "5B_aerial_wire",
+   "file": "game/tests/orison_v2_domestic_native_test.gd",
+   "tier": "test",
+   "subsystem": "tests",
+   "symbols": [
+    "validate_after_teardown"
+   ],
+   "lines": [
+    330
+   ],
+   "count": 1,
+   "context": [
+    "\"5B_aerial_wire\": [\"partial\", \"a 4.2 m run through walls and doors; no room holds the whole span\"],"
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "TEST_CONTRACT"
+   ],
+   "spatial": [],
+   "disposition": "UPDATE_TEST_FIXTURE",
+   "confidence": "MEDIUM",
+   "rationale": "Test names a layout id; regenerate or update the fixture when the id moves.",
+   "resolved_target": "v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "5fe52b0de22f27b7",
+   "kind": "id_reference",
+   "token": "5C_failed_canvases",
+   "file": "game/tests/orison_v2_domestic_native_test.gd",
+   "tier": "test",
+   "subsystem": "tests",
+   "symbols": [
+    "validate_after_teardown"
+   ],
+   "lines": [
+    325
+   ],
+   "count": 1,
+   "context": [
+    "\"5C_failed_canvases\": [\"facing\", \"leans on the bedroom wall; the box's local -z corners lie in the wall\", \"z-\"],"
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "TEST_CONTRACT"
+   ],
+   "spatial": [],
+   "disposition": "UPDATE_TEST_FIXTURE",
+   "confidence": "MEDIUM",
+   "rationale": "Test names a layout id; regenerate or update the fixture when the id moves.",
+   "resolved_target": "v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "6337cbf51b34d45a",
+   "kind": "id_reference",
+   "token": "B1_cleat_run",
+   "file": "game/tests/orison_v2_domestic_native_test.gd",
+   "tier": "test",
+   "subsystem": "tests",
+   "symbols": [
+    "validate_after_teardown"
+   ],
+   "lines": [
+    327
+   ],
+   "count": 1,
+   "context": [
+    "\"B1_cleat_run\": [\"facing\", \"runs along the coal-room wall beside the fuse panel\"],"
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "TEST_CONTRACT"
+   ],
+   "spatial": [],
+   "disposition": "UPDATE_TEST_FIXTURE",
+   "confidence": "MEDIUM",
+   "rationale": "Test names a layout id; regenerate or update the fixture when the id moves.",
+   "resolved_target": "v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "3827b840a20b5213",
+   "kind": "id_reference",
+   "token": "B1_rinse_taps",
+   "file": "game/tests/orison_v2_domestic_native_test.gd",
+   "tier": "test",
+   "subsystem": "tests",
+   "symbols": [
+    "validate_after_teardown"
+   ],
+   "lines": [
+    328
+   ],
+   "count": 1,
+   "context": [
+    "\"B1_rinse_taps\": [\"facing\", \"mounted on the rinse tub; the box's rear corners lie in the tub\"],"
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "TEST_CONTRACT"
+   ],
+   "spatial": [],
+   "disposition": "UPDATE_TEST_FIXTURE",
+   "confidence": "MEDIUM",
+   "rationale": "Test names a layout id; regenerate or update the fixture when the id moves.",
+   "resolved_target": "v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "49dfa18badcacc30",
+   "kind": "id_reference",
+   "token": "B1_washer_supply",
+   "file": "game/tests/orison_v2_domestic_native_test.gd",
+   "tier": "test",
+   "subsystem": "tests",
+   "symbols": [
+    "validate_after_teardown"
+   ],
+   "lines": [
+    331
+   ],
+   "count": 1,
+   "context": [
+    "\"B1_washer_supply\": [\"partial\", \"a 3 m supply run behind both washers\"],"
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "TEST_CONTRACT"
+   ],
+   "spatial": [],
+   "disposition": "UPDATE_TEST_FIXTURE",
+   "confidence": "MEDIUM",
+   "rationale": "Test names a layout id; regenerate or update the fixture when the id moves.",
+   "resolved_target": "v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "f465c62f8fb4effc",
+   "kind": "id_reference",
+   "token": "F03_riser_hose",
+   "file": "game/tests/orison_v2_domestic_native_test.gd",
+   "tier": "test",
+   "subsystem": "tests",
+   "symbols": [
+    "validate_after_teardown"
+   ],
+   "lines": [
+    333
+   ],
+   "count": 1,
+   "context": [
+    "\"F03_riser_hose\": [\"partial\", \"hangs on the riser behind the riser crate in a narrow service hall\"],"
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "TEST_CONTRACT"
+   ],
+   "spatial": [],
+   "disposition": "UPDATE_TEST_FIXTURE",
+   "confidence": "MEDIUM",
+   "rationale": "Test names a layout id; regenerate or update the fixture when the id moves.",
+   "resolved_target": "v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "538ede658703920f",
+   "kind": "id_reference",
+   "token": "F03_riser_marks",
+   "file": "game/tests/orison_v2_domestic_native_test.gd",
+   "tier": "test",
+   "subsystem": "tests",
+   "symbols": [
+    "validate_after_teardown"
+   ],
+   "lines": [
+    332
+   ],
+   "count": 1,
+   "context": [
+    "\"F03_riser_marks\": [\"partial\", \"marks up the heat-stack riser in a narrow service hall\"],"
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "TEST_CONTRACT"
+   ],
+   "spatial": [],
+   "disposition": "UPDATE_TEST_FIXTURE",
+   "confidence": "MEDIUM",
+   "rationale": "Test names a layout id; regenerate or update the fixture when the id moves.",
+   "resolved_target": "v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "454b0bbef2c22c87",
+   "kind": "id_reference",
+   "token": "ROOF_service_sweep_rods",
+   "file": "game/tests/orison_v2_domestic_native_test.gd",
+   "tier": "test",
+   "subsystem": "tests",
+   "symbols": [
+    "validate_after_teardown"
+   ],
+   "lines": [
+    326
+   ],
+   "count": 1,
+   "context": [
+    "\"ROOF_service_sweep_rods\": [\"facing\", \"stand against the light-court guard beside the soot sack\"],"
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "TEST_CONTRACT"
+   ],
+   "spatial": [],
+   "disposition": "UPDATE_TEST_FIXTURE",
+   "confidence": "MEDIUM",
+   "rationale": "Test names a layout id; regenerate or update the fixture when the id moves.",
+   "resolved_target": "v2_blockout",
    "target_exists": true
   },
   {
@@ -277003,13 +277341,15 @@
     "_review_story_film"
    ],
    "lines": [
-    24,
-    211
+    26,
+    237,
+    269
    ],
-   "count": 2,
+   "count": 3,
    "context": [
     "if identity == \"F04_4B_MIRROR_01\":",
-    "var prop:=world.adapter.resolve(\"F04_4B_MIRROR_01\") as Cabinet"
+    "var prop:=world.adapter.resolve(\"F04_4B_MIRROR_01\") as Cabinet",
+    "\"F04_4B_MIRROR_01\": \"the rebuilt 4B bathroom leaves clear standing only at 0.85 m, where the swung leaf spills out of frame\","
    ],
    "gameplay_binding": false,
    "authority": [
