@@ -22,7 +22,7 @@ caption catalogue that no longer ship.
 | Steam label | 12-01 | Today | Why, in one line |
 |---|---|---|---|
 | **Custom Volume Controls** | Declare | **Not yet: one gap** | Six persistent sliders, including VOICE / TELEPHONE for speech, on the title screen and in game, but zero floors a category at -60 dB rather than muting it, and no true mute and re-enable is verified (G15, §2.7). |
-| **Adjustable Text Size** | No | **Declare after Lily's look** | TEXT SIZE 100–200% on both sheets over a screen-relative interface, and since G16 the game boards' own text too, reads cleanly at 200% on all nine panels (§2.3). Lily confirms the contact sheets. |
+| **Adjustable Text Size** | No | **Declare** | TEXT SIZE 100–200% on both sheets over a screen-relative interface, and since G16 the game boards' own text too, reads cleanly at 200% on all nine panels (§2.3). Lily confirmed it (**text_200_read_20261205**). |
 | **Stereo Sound** | Declare after MANUAL | **Declare after one MANUAL listen** | Positional 3D audio through the bus tree; Valve asks for left/right placement, which needs one headphone check. |
 | **Playable without Quick Time Events** | Declare after MANUAL | **Declare after MANUAL** | No QTE found (§2.9); the maintenance hold steps need a human to confirm none is a reaction test. |
 | **Color Alternatives** | MANUAL first | **MANUAL first** | No mechanic carries meaning by colour alone (§2.4); the comic look over signage and keys needs a visual pass. |
@@ -37,9 +37,10 @@ caption catalogue that no longer ship.
 | **Contrast Controls** · **Narrated Game Menus** · **Playable without Vision** | No | **No** | Absent (§2.3, §2.4). |
 | **Chat Text-to-speech** · **Chat Speech-to-text** | n/a | **Not applicable** | The game has no chat. |
 
-**The honest declaration today is no label outright. Three labels are each one short check away: Adjustable
-Text Size (Lily's look at the 200% contact sheets), Stereo Sound (a headphone listen) and Playable without Quick
-Time Events (the maintenance steps).** Custom Volume Controls, declared on 12-01,
+**The honest declaration today is Adjustable Text Size, which Lily confirmed at 200% on 2026-12-05
+(**text_200_read_20261205**: "Yes, it reads well: declare Adjustable Text Size"). Two more labels are each one
+short check away: Stereo Sound (a headphone listen) and Playable without Quick Time Events (the maintenance
+steps).** Custom Volume Controls, declared on 12-01,
 is held until each category can be truly muted and re-enabled
 (G15, raised in Codex's review of this refresh). Camera Comfort and Subtitle Options are each one gap away (G9, G8).
 
@@ -186,8 +187,9 @@ stay on screen (PR 795, `TextScaleTest`). There is still no background, opacity 
   its label sizes. The controls headings scroll with the rows, spaced and wrapping, and the sheet widens with the
   factor so the second controller slot is on it. Re-captured at 200% (1920×1080, 2560×1421) and 100% (1920×1080)
   and read by eye: everything reads cleanly, nothing is clipped or overlapping, and the 100% layout is unchanged
-  but for the floor (`C:/ov/reports/text200_20261205/after/`, `after2/`, private). One older overlap remains as it
-  was at every size: the Otis car is drawn over its own landing's label.
+  but for the floor (`C:/ov/reports/text200_20261205/after/`, `after2/`, private). Codex's intake then found the
+  Otis car hiding its own landing's letter and name, as it always had; the labels are now drawn over the car.
+  Lily confirmed the 200% sheet (**text_200_read_20261205**).
 - **MANUAL, still owed:** a person reads the main sheets (title, pause, dialogue, captions) at 200% on a real 1080p
   screen; the TextScaleTest photos cover their layout, not a reading.
 
@@ -305,8 +307,7 @@ Closed since 12-01: **G1, G2, G4, G5, G6** (PR 714), **G11** (PRs 773, 795), **G
 (the dream's real-time pursuer). Neither should be declared.
 
 **Suggested order:** G15 first, since it is hours of work and restores the one label the first pass declared. Then
-the MANUAL pass, which is cheap and moves two labels to Declare, and Lily's look at the 200% sheets for
-Adjustable Text Size. Then G9 and G8,
+the MANUAL pass, which is cheap and moves two labels to Declare. Then G9 and G8,
 which each bring a label to Declare. G3's rename can ride with G8.
 
 ## 4. Lily's answers to the first pass's questions
@@ -340,7 +341,7 @@ taken up.
 | Label | 12-01 | 12-05 | Moved by |
 |---|---|---|---|
 | Custom Volume Controls | Declare | Not yet: one gap (G15) | Codex's review: zero is -60 dB, not a mute |
-| Adjustable Text Size | No | Declare after Lily's look | PRs 773, 795; the 200% read of 12-05 and the G16 slice |
+| Adjustable Text Size | No | Declare | PRs 773, 795; the G16 slice; Lily's **text_200_read_20261205** |
 | Camera Comfort | Not yet | Not yet: one gap (G9) | PR 714 (G1) |
 | Subtitle Options | Not yet | Not yet: one gap (G8) | PRs 717, 727, 795 |
 | Captions | Not yet | Not yet | PR 713 (lyrics), one cue added |

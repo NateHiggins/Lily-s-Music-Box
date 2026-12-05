@@ -146,6 +146,9 @@ func _draw_shaft() -> void:
 	var f := ThemeDB.fallback_font
 	var r := _shaft_rect()
 	_view.draw_rect(r.grow(10.0), Color(0.09, 0.085, 0.08))
+	# Each landing's letter and name, drawn after the car so the car never
+	# hides the floor it stands at (Codex's 200% intake).
+	var labels: Array = []
 	for i in game.floors.size():
 		var lr := _landing_rect(i)
 		var lit: bool = i == _hover
@@ -160,15 +163,15 @@ func _draw_shaft() -> void:
 		var name_px := TextScale.px(13)
 		var baseline := lr.position.y + 4.0 + label_px * 0.85
 		var label := game.label_of(i)
-		_view.draw_string(f, Vector2(lr.position.x + 10, baseline),
-				label, HORIZONTAL_ALIGNMENT_LEFT, -1, label_px, BRASS)
+		labels.append([Vector2(lr.position.x + 10, baseline), label, -1.0,
+				label_px, BRASS])
 		var text_end := lr.position.x + 10 + f.get_string_size(label,
 				HORIZONTAL_ALIGNMENT_LEFT, -1, label_px).x
 		var nm := str(game.floors[i].get("name", ""))
 		if nm != "":
 			var nx := text_end + 8.0
-			_view.draw_string(f, Vector2(nx, baseline), nm,
-					HORIZONTAL_ALIGNMENT_LEFT, lr.end.x - nx - 6.0, name_px, DIM)
+			labels.append([Vector2(nx, baseline), nm, lr.end.x - nx - 6.0,
+					name_px, DIM])
 			text_end = nx + f.get_string_size(nm, HORIZONTAL_ALIGNMENT_LEFT,
 					-1, name_px).x
 		# Whoever is standing there, and how long they will stand there.
@@ -212,6 +215,15 @@ func _draw_shaft() -> void:
 		_view.draw_rect(Rect2(car.position
 				+ Vector2(8 + j * 18, car.size.y - 14),
 				Vector2(14, 10)), Color(0.86, 0.82, 0.72))
+	for row: Array in labels:
+		var at: Vector2 = row[0]
+		var px := int(row[3])
+		var back := Rect2(at + Vector2(-3.0, -px * 0.92), Vector2(f.get_string_size(
+				str(row[1]), HORIZONTAL_ALIGNMENT_LEFT, float(row[2]), px).x + 6.0, px * 1.12))
+		if back.intersects(car):
+			_view.draw_rect(back, Color(0.09, 0.085, 0.08, 0.88))
+		_view.draw_string(f, at, row[1], HORIZONTAL_ALIGNMENT_LEFT,
+				float(row[2]), px, row[4])
 
 
 func _on_input(event: InputEvent) -> void:
