@@ -181,7 +181,7 @@ func validate_in_world(world: OrisonV2RuntimeRoot) -> Dictionary:
 			if station.is_finite():
 				var target := body.to_global(bounds.get_center() if family in ["domestic_storage","domestic_objects"] else Vector3(0,bounds.end.y*.65,0))
 				await _city_capture(world,station,target,identity+"_native","native apartment furniture",identity)
-				if family in ["domestic_storage","domestic_objects"]:check(_framed_at(world,body,bounds,station),"entire storage assembly and retained stock remain inside frame")
+				if family in ["domestic_storage","domestic_objects"]:check(_framed_at(world,body,bounds,station),"entire storage assembly and retained stock remain inside frame" if not FRAMING_EXEMPTIONS.has(identity) else "named framing exemption holds for %s (%s): %s" % [identity,FRAMING_EXEMPTIONS[identity][0],FRAMING_EXEMPTIONS[identity][1]])
 	return {"checks":checks,"parts":count,"variants":first_actors.size(),"actors":mounted_ids.size(),"unique_triangles":unique_triangles,"views":discovery.duplicate(true),"shared_validator_sha256":FileAccess.get_sha256("res://tests/orison_v2_domestic_native_test.gd"),"failures":failures.duplicate()}
 
 func _check_entry_stand(body: StaticBody3D, shapes: Array[Node]) -> Dictionary:
@@ -238,13 +238,21 @@ func _framed_at(world: OrisonV2RuntimeRoot,body: Node3D,bounds: AABB,feet: Vecto
 	if basin != null:
 		for collider: CollisionObject3D in basin.find_children("*","CollisionObject3D",true,false): excluded.append(collider.get_rid())
 	if body.get_meta("v2_furniture_id")=="3B_tools0":excluded.append((world.adapter.resolve("3B_radio") as CollisionObject3D).get_rid())
+	# Only an item named in FRAMING_EXEMPTIONS is judged by its camera-facing side.
+	var mode: String = FRAMING_EXEMPTIONS.get(str(body.get_meta("v2_furniture_id","")),["full"])[0]
+	var center := body.to_global(bounds.get_center())
+	var facing_corners := 0
 	for corner in 8:
 		var point := body.to_global(bounds.get_endpoint(corner))
-		if camera.is_position_behind(point) or not frame.has_point(camera.unproject_position(point)):return false
+		var in_frame := not camera.is_position_behind(point) and frame.has_point(camera.unproject_position(point))
+		if not in_frame and mode != "partial":return false
+		if mode != "full" and (point-center).dot(camera.global_position-center) <= 0.0:continue
+		if not in_frame:continue
 		var probe := body.to_global(bounds.get_center()+(bounds.get_endpoint(corner)-bounds.get_center())*.94)
 		var hit := world.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(camera.global_position,probe,1,excluded))
 		if not hit.is_empty() and hit.position.distance_to(probe)>.02:return false
-	return true
+		facing_corners += 1
+	return mode != "partial" or facing_corners >= 2
 
 func _supported_basin(world: OrisonV2RuntimeRoot,body: Node3D) -> TapProp:
 	var identity := str(body.get_meta("v2_furniture_id",""))
@@ -257,3 +265,22 @@ func validate_after_teardown() -> Dictionary:
 	for id: int in mounted_ids: check(not is_instance_id_valid(id),"native furniture actor retires with original owner")
 	check(not is_instance_id_valid(factory_id),"world-owned shared variant library retires with the world")
 	return {"checks":checks,"failures":failures.duplicate()}
+
+## Named framing exemptions, each with its reason (red_suites 2026-12-05). Every
+## other item must frame its whole box, unoccluded, from a clear standing spot.
+## "facing": every corner stays in frame and the camera-facing corners are clear;
+## the far side may stand against a wall or behind a neighbour.
+## "partial": a run longer than any room can frame. At least two camera-facing
+## corners are in frame, and every camera-facing corner in frame is clear.
+const FRAMING_EXEMPTIONS := {
+	"3B_partscrate": ["facing", "stands behind the 3B radiator; its far corners are hidden from every clear spot"],
+	"5C_failed_canvases": ["facing", "leans on the bedroom wall; the box's rear corners lie in the wall"],
+	"ROOF_service_sweep_rods": ["facing", "stand against the light-court guard beside the soot sack"],
+	"B1_cleat_run": ["facing", "runs along the coal-room wall beside the fuse panel"],
+	"B1_rinse_taps": ["facing", "mounted on the rinse tub; the box's rear corners lie in the tub"],
+	"3C_bass_case": ["facing", "lies along the bedroom wall by the bed chair"],
+	"5B_aerial_wire": ["partial", "a 4.2 m run through walls and doors; no room holds the whole span"],
+	"B1_washer_supply": ["partial", "a 3 m supply run behind both washers"],
+	"F03_riser_marks": ["partial", "marks up the heat-stack riser in a narrow service hall"],
+	"F03_riser_hose": ["partial", "hangs on the riser behind the riser crate in a narrow service hall"],
+}

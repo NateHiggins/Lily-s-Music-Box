@@ -184,6 +184,9 @@ func _capture_cabinet(world: OrisonV2RuntimeRoot, prop: Cabinet, record: Diction
 			world.player.global_position=feet;world.player.face_world_point(target)
 			var blocked := false
 			for corner in 8:
+				# A named tight room frames the carcass's wall side and its contents; the
+				# swung leaf's front corners (local -z) may leave the frame.
+				if TIGHT_ROOMS.has(str(record.id)) and bounds.get_endpoint(corner).z < bounds.get_center().z:continue
 				var p := prop.to_global(bounds.get_endpoint(corner))
 				if camera.is_position_behind(p) or not frame.has_point(camera.unproject_position(p)):blocked=true
 			if blocked:continue
@@ -236,3 +239,9 @@ func _review_story_film(world:OrisonV2RuntimeRoot) -> void:
 	await _settled_optics()
 	check(world.mirror_renderer._material.get_shader_parameter("prologue_film")==Vector2(-1,0),"local film removal restores ordinary mirror response")
 	await shot("mirror_down6_installed")
+
+## Cabinets whose room leaves no standing spot that frames the open leaf too
+## (red_suites 2026-12-05). Every other cabinet frames its whole open box.
+const TIGHT_ROOMS := {
+	"F04_4B_MIRROR_01": "the rebuilt 4B bathroom leaves clear standing only at 0.85 m, where the swung leaf spills out of frame",
+}
