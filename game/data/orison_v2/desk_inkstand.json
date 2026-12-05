@@ -1,0 +1,82 @@
+{
+ "schema_version": 1,
+ "asset": "res://assets/props/desk_inkstand.glb",
+ "props": {
+  "desk_inkstand": {
+   "root": "DI_desk_inkstand",
+   "parts": [
+    {
+     "name": "DI_desk_inkstand__Tray_ON_wood_dark",
+     "component": "Tray",
+     "material": "wood_dark",
+     "moving": false
+    },
+    {
+     "name": "DI_desk_inkstand__Well_ON_glass_cut",
+     "component": "Well",
+     "material": "glass_cut",
+     "moving": false
+    },
+    {
+     "name": "DI_desk_inkstand__Collar_ON_brass",
+     "component": "Collar",
+     "material": "brass",
+     "moving": false
+    },
+    {
+     "name": "DI_desk_inkstand__Lid_ON_brass",
+     "component": "Lid",
+     "material": "brass",
+     "moving": true
+    },
+    {
+     "name": "DI_desk_inkstand__Ink_ON_bakelite_black",
+     "component": "Ink",
+     "material": "bakelite_black",
+     "moving": false,
+     "tint": "0d0f1a"
+    },
+    {
+     "name": "DI_desk_inkstand__Rocker_ON_wood_dark",
+     "component": "Rocker",
+     "material": "wood_dark",
+     "moving": true
+    },
+    {
+     "name": "DI_desk_inkstand__Rocker_ON_paper",
+     "component": "Rocker",
+     "material": "paper",
+     "moving": true,
+     "tint": "6f8f74"
+    },
+    {
+     "name": "DI_desk_inkstand__Rocker_ON_brass",
+     "component": "Rocker",
+     "material": "brass",
+     "moving": true
+    },
+    {
+     "name": "DI_desk_inkstand__Pen_ON_wood_dark",
+     "component": "Pen",
+     "material": "wood_dark",
+     "moving": true
+    },
+    {
+     "name": "DI_desk_inkstand__Pen_ON_brass",
+     "component": "Pen",
+     "material": "brass",
+     "moving": true
+    },
+    {
+     "name": "DI_desk_inkstand__Pen_ON_nickel_plated",
+     "component": "Pen",
+     "material": "nickel_plated",
+     "moving": true
+    }
+   ],
+   "rocker": {
+    "radius_m": 0.11
+   }
+  }
+ }
+}

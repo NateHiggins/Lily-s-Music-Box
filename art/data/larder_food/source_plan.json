@@ -1,0 +1,319 @@
+{
+  "evidence_class": "INERT",
+  "classification": "NEW",
+  "purpose": "Flat 4B player larder (order wcbffe55bcc07, ruling p4b_cooking): seven 1929 ingredients and five finished dishes, each a separate assembly the kitchen scripts place and swap. No lettering: tins and bottle carry blank label bands for Label3D.",
+  "runtime_keys": [
+    "crockery",
+    "crust",
+    "crumb",
+    "toast",
+    "toast_crust",
+    "eggshell",
+    "eggwhite",
+    "yolk",
+    "butter",
+    "cheese",
+    "cheese_melt",
+    "rind",
+    "soup",
+    "coffee",
+    "milk",
+    "tinplate",
+    "label_soup",
+    "label_coffee",
+    "wrap",
+    "pulp",
+    "cap"
+  ],
+  "catalog_variants": {
+    "crockery": "porcelain_fixture",
+    "crust": "paper",
+    "crumb": "paper",
+    "toast": "toast_crumb",
+    "toast_crust": "paper",
+    "eggshell": "paper",
+    "eggwhite": "porcelain_fixture",
+    "yolk": "porcelain_fixture",
+    "butter": "porcelain_fixture",
+    "cheese": "paper",
+    "cheese_melt": "porcelain_fixture",
+    "rind": "paper",
+    "soup": "porcelain_fixture",
+    "coffee": "porcelain_fixture",
+    "milk": "milk_glass",
+    "tinplate": "zinc_quiet",
+    "label_soup": "paper",
+    "label_coffee": "paper",
+    "wrap": "paper",
+    "pulp": "paper",
+    "cap": "paper"
+  },
+  "material_tints": {
+    "crockery": [
+      0.93,
+      0.9,
+      0.83,
+      1
+    ],
+    "crust": [
+      0.64,
+      0.36,
+      0.12,
+      1
+    ],
+    "crumb": [
+      1.0,
+      0.97,
+      0.9,
+      1
+    ],
+    "toast": [
+      0.78,
+      0.47,
+      0.16,
+      1
+    ],
+    "toast_crust": [
+      0.4,
+      0.19,
+      0.06,
+      1
+    ],
+    "eggshell": [
+      0.92,
+      0.72,
+      0.55,
+      1
+    ],
+    "eggwhite": [
+      0.97,
+      0.96,
+      0.92,
+      1
+    ],
+    "yolk": [
+      1.0,
+      0.48,
+      0.04,
+      1
+    ],
+    "butter": [
+      1.0,
+      0.88,
+      0.48,
+      1
+    ],
+    "cheese": [
+      1.0,
+      0.62,
+      0.16,
+      1
+    ],
+    "cheese_melt": [
+      0.97,
+      0.55,
+      0.1,
+      1
+    ],
+    "rind": [
+      0.52,
+      0.3,
+      0.12,
+      1
+    ],
+    "soup": [
+      0.5,
+      0.08,
+      0.02,
+      1
+    ],
+    "coffee": [
+      0.05,
+      0.02,
+      0.008,
+      1
+    ],
+    "label_soup": [
+      0.6,
+      0.07,
+      0.05,
+      1
+    ],
+    "label_coffee": [
+      0.3,
+      0.13,
+      0.05,
+      1
+    ],
+    "wrap": [
+      0.95,
+      0.92,
+      0.82,
+      1
+    ],
+    "pulp": [
+      0.6,
+      0.58,
+      0.54,
+      1
+    ],
+    "cap": [
+      0.88,
+      0.84,
+      0.72,
+      1
+    ]
+  },
+  "finish_parameters": {
+    "crockery": {
+      "normal_scale": 0.05,
+      "roughness": 1.0
+    },
+    "crust": {
+      "normal_scale": 0.4,
+      "roughness": 1.0
+    },
+    "crumb": {
+      "normal_scale": 1.0,
+      "roughness": 1.0
+    },
+    "toast": {
+      "normal_scale": 0.7,
+      "roughness": 1.0
+    },
+    "toast_crust": {
+      "normal_scale": 0.4,
+      "roughness": 1.0
+    },
+    "eggshell": {
+      "normal_scale": 0.08,
+      "roughness": 1.0
+    },
+    "eggwhite": {
+      "normal_scale": 0.05,
+      "roughness": 0.6
+    },
+    "yolk": {
+      "normal_scale": 0.02,
+      "roughness": 0.35
+    },
+    "butter": {
+      "normal_scale": 0.05,
+      "roughness": 0.9
+    },
+    "cheese": {
+      "normal_scale": 0.08,
+      "roughness": 1.0
+    },
+    "cheese_melt": {
+      "normal_scale": 0.05,
+      "roughness": 1.0
+    },
+    "rind": {
+      "normal_scale": 0.3,
+      "roughness": 1.0
+    },
+    "soup": {
+      "normal_scale": 0.02,
+      "roughness": 0.3
+    },
+    "coffee": {
+      "normal_scale": 0.0,
+      "roughness": 0.1
+    },
+    "milk": {
+      "normal_scale": 0.05,
+      "roughness": 0.4
+    },
+    "tinplate": {
+      "normal_scale": 0.1,
+      "roughness": 0.8
+    },
+    "label_soup": {
+      "normal_scale": 0.05,
+      "roughness": 0.9
+    },
+    "label_coffee": {
+      "normal_scale": 0.05,
+      "roughness": 0.9
+    },
+    "wrap": {
+      "normal_scale": 0.1,
+      "roughness": 0.7
+    },
+    "pulp": {
+      "normal_scale": 0.5,
+      "roughness": 1.0
+    },
+    "cap": {
+      "normal_scale": 0.05,
+      "roughness": 0.9
+    }
+  },
+  "tint_space": "linear",
+  "variants": [
+    {
+      "id": "LarderEggs",
+      "kind": "ingredient",
+      "ingredient": "eggs"
+    },
+    {
+      "id": "LarderLoaf",
+      "kind": "ingredient",
+      "ingredient": "white_bread"
+    },
+    {
+      "id": "LarderButter",
+      "kind": "ingredient",
+      "ingredient": "butter"
+    },
+    {
+      "id": "LarderCheese",
+      "kind": "ingredient",
+      "ingredient": "cheddar"
+    },
+    {
+      "id": "LarderSoupTin",
+      "kind": "ingredient",
+      "ingredient": "tinned_soup"
+    },
+    {
+      "id": "LarderCoffeeTin",
+      "kind": "ingredient",
+      "ingredient": "coffee"
+    },
+    {
+      "id": "LarderMilk",
+      "kind": "ingredient",
+      "ingredient": "milk"
+    },
+    {
+      "id": "DishEggsOnToast",
+      "kind": "dish"
+    },
+    {
+      "id": "DishCheeseToast",
+      "kind": "dish"
+    },
+    {
+      "id": "DishSoup",
+      "kind": "dish"
+    },
+    {
+      "id": "DishCoffee",
+      "kind": "dish"
+    },
+    {
+      "id": "DishBreadAndButter",
+      "kind": "dish"
+    }
+  ],
+  "open_work": [
+    "Lily's review of these renders before any runtime mount.",
+    "Dish ids and names are drafts until Lily approves the lines.",
+    "Godot import, loaded-mipmap and surface checks after mount (RUL-012)."
+  ],
+  "placement": {
+    "floor_y": 0
+  }
+}

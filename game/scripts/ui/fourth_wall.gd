@@ -187,7 +187,7 @@ func _volume_drop() -> float:
 	var label := Label.new()
 	label.text = "🔊"
 	label.position = Vector2(16, 20)
-	label.add_theme_font_size_override("font_size", 26)
+	TextScale.size(label, 26)
 	panel.add_child(label)
 	var bar := ProgressBar.new()
 	bar.position = Vector2(58, 28)
@@ -208,7 +208,7 @@ func _save_corrupt() -> float:
 	var panel := _panel(Vector2(560, 128), Vector2(0.5, 0.5))
 	var title := _line(panel, "SAVE DATA CORRUPT", Vector2(24, 20), 18,
 			Color(0.85, 0.24, 0.20))
-	title.add_theme_font_size_override("font_size", 18)
+	TextScale.size(title, 18)
 	_line(panel, "Deleting ORISON APARTMENTS — do not turn off the system.",
 			Vector2(24, 52), 13, Color(0.86, 0.86, 0.86))
 	var bar := ProgressBar.new()
@@ -314,13 +314,34 @@ func _photo_behind() -> float:
 func _banner(title: String, body: String, tint: Color,
 		seconds: float) -> float:
 	var panel := _panel(Vector2(620, 122), Vector2(0.5, 0.34))
-	var heading := _line(panel, title, Vector2(22, 18), 17, tint)
-	heading.add_theme_font_size_override("font_size", 17)
-	var text := _line(panel, body, Vector2(22, 52), 13,
-			Color(0.86, 0.86, 0.84))
-	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	text.custom_minimum_size = Vector2(576, 48)
-	text.size = Vector2(576, 48)
+	# A PanelContainer lays its children over each other: the title and body
+	# stack in a column, wrapped to a width the canvas can hold at any text
+	# size, and the notice stays centred where it was anchored.
+	var view := get_viewport().get_visible_rect().size
+	var width := minf(620.0 * TextScale.factor(), view.x - 64.0)
+	panel.custom_minimum_size.x = width
+	var margin := MarginContainer.new()
+	for side in ["left", "right"]:
+		margin.add_theme_constant_override("margin_" + side, 22)
+	for side in ["top", "bottom"]:
+		margin.add_theme_constant_override("margin_" + side, 16)
+	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panel.add_child(margin)
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 8)
+	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	margin.add_child(column)
+	for part in [[title, 17, tint], [body, 13, Color(0.86, 0.86, 0.84)]]:
+		var label := Label.new()
+		label.text = part[0]
+		TextScale.size(label, part[1])
+		label.modulate = part[2]
+		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		label.custom_minimum_size.x = width - 44.0
+		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		column.add_child(label)
+	var centre := Vector2(view.x * 0.5, view.y * 0.34)
+	panel.resized.connect(func(): panel.position = centre - panel.size * 0.5)
 	return seconds
 
 
@@ -349,7 +370,7 @@ func _line(parent: Control, text: String, at: Vector2, font_size: int,
 	var label := Label.new()
 	label.text = text
 	label.position = at
-	label.add_theme_font_size_override("font_size", font_size)
+	TextScale.size(label, font_size)
 	label.modulate = tint
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	parent.add_child(label)

@@ -651,6 +651,28 @@ void vertex() {
   local.y*=1.0+.025*micro_meal.x;
  }
 #endif
+	// The companion's cartoon acting (critter_meal z squash/stretch, w lean), applied over the posed body.
+	// Volume-keeping about the floor it stands on; planted feet stay where the legs put them. Every other
+	// animal leaves z and w at zero and draws exactly as before.
+	if (pos.w > 2.5 && pos.w < 3.5) {
+		float toon_squash = clamp(critter_meal[c].z, -0.6, 1.0);
+		float toon_lean = clamp(critter_meal[c].w, -1.0, 1.0);
+		if (abs(toon_squash) + abs(toon_lean) > 0.0001) {
+			vec3 toon_dims = max(vec3(size.y, size.z, size.x), vec3(0.001));
+			float toon_floor = -0.5 * toon_dims.y;
+			float planted = authored && CUSTOM0.y > -0.5 ? clamp(CUSTOM0.z, 0.0, 1.0) : 0.0;
+			float toon_k = 1.0 + toon_squash;
+			float toon_h = local.y - toon_floor;
+			// Rubber, not scaling: the girth change eases off toward the planted feet and is fullest from the
+			// belly up, so the back follows the body instead of flaring.
+			float belly = 0.6 + 0.6 * smoothstep(0.0, 0.5, toon_h / toon_dims.y);
+			float girth = 1.0 + (inversesqrt(toon_k) - 1.0) * belly;
+			vec3 toon_scale = mix(vec3(girth, toon_k, girth), vec3(1.0), planted);
+			local = vec3(local.x * toon_scale.x, toon_floor + toon_h * toon_scale.y, local.z * toon_scale.z);
+			local.z += toon_lean * 0.45 * toon_dims.z * clamp(toon_h / toon_dims.y, 0.0, 1.5) * (1.0 - planted);
+			nrm = normalize(nrm / toon_scale);
+		}
+	}
 	vec3 world = pos.xyz + side * local.x + up * (local.y + bob) + fwd * local.z;
 	world = mix(pos.xyz, world, authored ? (alive > 0.0 ? 1.0 : 0.0) : (clamp(counts.w, 0.0, 1.0) > 0.0 ? alive : 0.0));
 	VERTEX = (inverse(MODEL_MATRIX) * vec4(world, 1.0)).xyz;

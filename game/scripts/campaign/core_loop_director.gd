@@ -32,6 +32,7 @@ signal wake_completed(anchor_id: String)
 
 const JOB_ID := ChirpHunt.JOB_ID
 const RETURN_ANCHOR_ID := "F04_B_BED"
+const PRINT_ORDER_PATH := "res://data/temporal/anchors.json"
 ## Ordered loop boundaries; persisted as the authoritative campaign position.
 const BOUNDARIES: Array[String] = ["idle", "job_open", "conversation_pending",
 		"conversation_complete", "dream_pending", "wake_complete"]
@@ -271,7 +272,9 @@ func _process(_delta: float) -> void:
 	# armed this job's own print needs no second request.
 	var dream := _dream_state()
 	if str(dream.get("phase", "awake")) != "awake":
-		if str(dream.get("profile_id", "")) == _dream_profile_id():
+		# A pill's preview of this same print is not the print: keep waiting.
+		if str(dream.get("profile_id", "")) == _dream_profile_id() \
+				and not bool(dream.get("debug_preview", false)):
 			_dream_request_sent = true
 			set_process(false)
 		return
@@ -340,13 +343,50 @@ func _process_release_dream() -> void:
 		return
 	var dream := _dream_state()
 	if str(dream.get("phase", "awake")) != "awake":
-		if str(dream.get("profile_id", "")) == profile:
+		if str(dream.get("profile_id", "")) == profile \
+				and not bool(dream.get("debug_preview", false)):
 			_release_request_sent = profile
 			set_process(false)
 		return
 	_release_request_sent = profile
 	set_process(false)
 	dream_requested.emit(str(head.get("case_id", "")), profile, release_window())
+
+
+## A sleeping pill from 4B's mirror cabinet (Lily's rulings p4b_pill_in_prologue_20261204,
+## "It lets you dream from the prologue onward", and p4b_pill_dream_content_20261204, "Mina's
+## dream as a preview that doesn't count; her real dream still plays after her case"). The pill
+## previews the next print: the first in release order whose real dream has not played, so
+## Mina's through the prologue and her case. A second pill before that dream plays previews the
+## same print again; once it has played, the next pill previews the next print. DreamDirector
+## arms it as its non-consuming preview: no night, no release_dreams_done, no boundary moved,
+## and the wake lands at the 4B bedside. Empty when every print has played.
+func pill_dream_request() -> Dictionary:
+	var state := _state()
+	var done: Array = state.release_dreams_done
+	for profile_id: String in _print_order():
+		var incarnation := profile_id.trim_suffix("_release_print")
+		if not DreamIncarnationProfile.CASE_IDS.has(incarnation) or profile_id in done:
+			continue
+		if profile_id == _dream_profile_id() and str(state.boundary) == "wake_complete":
+			continue
+		var window := release_window()
+		window.pill_preview = true
+		return {"case_id": str(DreamIncarnationProfile.CASE_IDS[incarnation]),
+			"profile_id": profile_id, "window": window}
+	return {}
+
+
+## The release order the paper lets the attachments go in (data/temporal/anchors.json).
+func _print_order() -> Array[String]:
+	var order: Array[String] = []
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(PRINT_ORDER_PATH))
+	var arc: Variant = (parsed as Dictionary).get("arc", {}) if parsed is Dictionary else {}
+	var releases: Variant = (arc as Dictionary).get("releases", []) if arc is Dictionary else []
+	for release: Variant in releases if releases is Array else []:
+		if release is Dictionary and str((release as Dictionary).get("dream", "")) != "":
+			order.append(str(release.dream))
+	return order
 
 
 ## The wake boundary for a release print. Records the print as dreamed, moves

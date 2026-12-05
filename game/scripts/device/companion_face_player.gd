@@ -1,6 +1,9 @@
 extends Node
 ## Authored mechanical shorts. No world state, video decoder, new draw calls or
 ## idle processing. Tile motion retains the display's own bounded work budget.
+## Rows use the display's detent glyphs ("." dark, "-" "+" "*" in between,
+## "#" light); a clip may sweep its changes out from the centre.
+const Tiles := preload("res://scripts/device/companion_tile_display.gd")
 const DATA := "res://data/device/companion_face_reactions.json"
 var clips: Dictionary = {}
 var failures: Array[String] = []
@@ -24,17 +27,15 @@ func configure(face: Node3D, clock: Callable) -> bool:
 	for clip: Variant in data.reactions:
 		if clip is not Dictionary or clip.get("id") is not String or clip.id.is_empty() or clip.id.length() > 64 or checked.has(clip.id): return false
 		if not _integer(clip.get("cooldown_ms"), 0, 60000) or clip.get("frames") is not Array or clip.frames.is_empty() or clip.frames.size() > 16: return false
+		var sweep: Variant = clip.get("sweep", "left")
+		if sweep not in ["left", "centre"]: return false
 		var frames: Array[Dictionary] = []
 		for pose: Variant in clip.frames:
-			if pose is not Dictionary or not _integer(pose.get("hold_ms"), 250, 2000) or pose.get("rows") is not Array or pose.rows.size() != 12: return false
-			var pixels := PackedByteArray()
-			for row: Variant in pose.rows:
-				if row is not String or row.length() != 32: return false
-				for glyph in row:
-					if glyph not in [".", "#"]: return false
-					pixels.append(1 if glyph == "#" else 0)
+			if pose is not Dictionary or not _integer(pose.get("hold_ms"), 250, 2000) or pose.get("rows") is not Array: return false
+			var pixels := Tiles.parse_rows(pose.rows)
+			if pixels.is_empty(): return false
 			frames.append({"pixels":pixels, "hold":float(pose.hold_ms) / 1000.0})
-		checked[clip.id] = {"frames":frames, "cooldown":float(clip.cooldown_ms) / 1000.0}
+		checked[clip.id] = {"frames":frames, "cooldown":float(clip.cooldown_ms) / 1000.0, "sweep":str(sweep)}
 	clips = checked; _face = face; _clock = clock
 	return true
 
@@ -42,7 +43,7 @@ func request(id: String) -> bool:
 	if _face == null or not current.is_empty() or not clips.has(id): return false
 	var now: float = _clock.call()
 	if not is_finite(now) or now < float(_last.get(id, -1000000.0)) + float(clips[id].cooldown): return false
-	if not _face.set_pixels(clips[id].frames[0].pixels): return false
+	if not _face.set_levels(clips[id].frames[0].pixels, false, clips[id].sweep): return false
 	_last[id] = now; current = id; frame = 0; _hold = 0.0
 	set_process(true)
 	return true
@@ -65,7 +66,7 @@ func _process(delta: float) -> void:
 		completed += 1
 		cancel()
 		return
-	_face.set_pixels(clips[current].frames[frame].pixels)
+	_face.set_levels(clips[current].frames[frame].pixels, false, clips[current].sweep)
 
 static func _integer(value: Variant, low: int, high: int) -> bool:
 	return (value is int or value is float) and is_finite(float(value)) and float(value) == floor(float(value)) and float(value) >= low and float(value) <= high

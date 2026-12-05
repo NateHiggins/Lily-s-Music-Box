@@ -6,6 +6,19 @@ func _ready() -> void: pass
 
 func validate_in_world(world: OrisonV2RuntimeRoot) -> Dictionary:
 	var terminal := world.adapter.resolve("F04_B_MONITOR_01") as SignalTerminalProp
+	if terminal == null:
+		# The desk radio terminal left 4B (Lily, prologue_vantry_console_20261202);
+		# its owners are kept for a possible return. This test mounts it on its
+		# anchor and desk exactly as the runtime did, to keep the stock qualified.
+		terminal = preload("res://scripts/building/orison_v2_native_signal_terminal.gd").new()
+		terminal.prop_type = "signal_terminal"
+		terminal.set_meta("fabrication_test_hosted", true)
+		world._mount("F04_B_MONITOR_01", terminal)
+		check(preload("res://scripts/building/orison_v2_task_lamp_installations.gd").fit_terminal(world.adapter, terminal),"retained terminal still fits its desk")
+		var operator := world.adapter.resolve("F04_B_MONITOR_STANCE") as Node3D
+		var toward: Vector3 = (operator.global_position - terminal.global_position) * Vector3(1, 0, 1)
+		terminal.global_rotation.y = atan2(-toward.z, toward.x)   # the face (local +X) turns to its operator
+		await get_tree().process_frame
 	check(terminal != null and terminal.get("native_ready") == true,"original signal actor owns native fixed instrument")
 	if terminal == null: return {"checks":checks,"failures":failures.duplicate()}
 	actor_id = terminal.get_instance_id()

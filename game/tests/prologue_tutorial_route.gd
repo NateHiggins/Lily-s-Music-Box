@@ -84,12 +84,21 @@ func _prepare_player_start() -> void:
 	var anchor: Dictionary=world.core_loop.resolve_return_anchor()
 	player.global_position=anchor.position;player.velocity=Vector3.ZERO
 
+## Set on every ordinary end of the route. A SCRIPT ERROR ends the coroutine
+## early without a failure, and the base test would then report 0 failures.
+var _route_ended := false
+
 func _route() -> void:
+	await _tutorial_route()
+	_require(_route_ended or not failures.is_empty(),"tutorial route ran to its end (nothing cut it short)")
+
+func _tutorial_route() -> void:
 	DirAccess.make_dir_recursive_absolute(OS.get_environment("SHOT_DIR"))
 	if _uninterrupted() and not _require(use_installed_director and OS.get_environment("PROLOGUE_FULL_SEQUENCE")=="1","continuous mode requires the actual title owner and full natural sequence"):return
 	if not _check_return_anchor_resolution():return
 	if OS.get_environment("ORISON_BATH_REPAIR_REVIEW")=="1":
 		await _review_installed_bath()
+		_route_ended=true
 		return
 	if use_installed_director:
 		director=world.prologue_director
@@ -105,9 +114,11 @@ func _route() -> void:
 	add_child(frame_trace)
 	if OS.get_environment("PROLOGUE_WAKE_REVIEW")=="1":
 		await _review_waking()
+		_route_ended=true
 		return
 	if OS.get_environment("PROLOGUE_SKYLINE_REVIEW")=="1":
 		await _review_skyline_wake()
+		_route_ended=true
 		return
 	var carrier: Node=world.service_set_carrier
 	var draft_before: String=carrier.session.draft
@@ -116,10 +127,12 @@ func _route() -> void:
 	var contact_source:=OS.get_environment("PROLOGUE_FIRST_CONTACT_SOURCE")
 	if not contact_source.is_empty():
 		await _review_first_contact(contact_source)
+		_route_ended=true
 		return
 	var crossing_source:=OS.get_environment("PROLOGUE_CROSSING_SOURCE")
 	if not crossing_source.is_empty():
 		await _review_crossing_snapshot(crossing_source)
+		_route_ended=true
 		return
 	carrier.session.draft="Unsubmitted draft survives the opening."
 	if OS.get_environment("PROLOGUE_FULL_SEQUENCE")=="1":
@@ -184,9 +197,17 @@ func _route() -> void:
 		window.restore_settings(saved)
 	if not await _walk(Vector3(-6.9,9.6,4.75)): return
 	var extent: float=(window.width+.24)*.38
-	if not await _drag_part(window,window.get_node("CurtainControl").global_position,extent,"prologue_wrong_curtain"): return
+	# PR 774 gave each drape panel its own grip; the left panel draws leftward.
+	var left := window.get_node_or_null("CurtainLeftControl") as Node3D
+	if not _require(left!=null,"bathroom window has its left drape-panel grip (CurtainLeftControl)"): return
+	var panel_before: float=window.curtain_left
+	# Drawn shut, the two panels' grips overlap at the middle; take the left
+	# one by its outer side, where only the left panel answers.
+	if not await _drag_part(window,window.to_global(left.position+Vector3(-.05,0,0)),extent,"prologue_wrong_curtain"): return
 	if not _require(director.message_id=="wrong_curtain" and director.state.phase=="curtain_interaction"
 			and "curtain_pulled" not in director.state.events,"actual window-curtain opening prompts correction without completing shower step"): return
+	if not _require(window.curtain_left>panel_before+.5 and window._held_control=="","the left drape panel really opened under the hand and was let go: "+str(panel_before)+" -> "+str(window.curtain_left)): return
+	print("CURTAIN STEP: left drape panel ",panel_before," -> ",window.curtain_left,"; director says ",director.message_id)
 	player.face_world_point(director._bath_anchor.origin)
 	await get_tree().create_timer(1.6).timeout
 	await _shot("wrong_curtain.png")
@@ -211,6 +232,7 @@ func _route() -> void:
 	if not await _review_crossing():return
 	if OS.get_environment("PROLOGUE_FULL_SEQUENCE")=="1":
 		await _full_sequence_ending()
+		_route_ended=true
 		return
 	var before: Dictionary=shower.mechanism_snapshot()
 	director.shutdown()
@@ -233,6 +255,7 @@ func _route() -> void:
 	if not _require(file!=null,"diagnostic output is writable"): return
 	file.store_string(JSON.stringify({"evidence_class":"INERT","scope":"Actual bed-to-bath walking, curtain/valves/shutoff, mirror withdrawal, drawn reflection, cabinet input and repeated reflection-only visitor observations/reload; no DREAM, physical crossing, first contact, typing-arm finale or production-entry acceptance.","state":director.state,"errors":director.errors,"failures":failures},"\t"))
 	frame_trace.complete=failures.is_empty()
+	_route_ended=true
 
 func _turn_at(point:Vector3) -> void:
 	for i in 14:
@@ -265,7 +288,7 @@ func _natural_mirror() -> bool:
 	if not _require(world.player_avatar.visible and world.player_avatar.reflected and world.mirror_renderer.active_mirror()==cabinet,"continuous reveal uses the real reflected player"):return false
 	if not await _wait_natural_phase("cabinet_inspection",30):return false
 	if not await _drag_part(cabinet,cabinet.mirror_center()+cabinet.mirror_normal()*.02,cabinet.DOOR_ANGLE,"continuous_medicine_open"):return false
-	if not _require("cabinet_opened" in director.state.events and cabinet.inventory_names()==["aspirin","iodine","razor"],"continuous real cabinet opening retains ordinary contents"):return false
+	if not _require("cabinet_opened" in director.state.events and cabinet.inventory_names()==["aspirin","iodine","razor","sleeping pills"],"continuous real cabinet opening retains ordinary contents"):return false
 	await _shot("continuous_cabinet_contents.png")
 	if not await _drag_part(cabinet,cabinet.mirror_center()+cabinet.mirror_normal()*.02,0.0,"continuous_medicine_close"):return false
 	return _require(director.state.phase=="reflection_visitor" and "cabinet_closed" in director.state.events,"continuous cabinet closure reaches visitor without a restore or reload")
@@ -661,7 +684,7 @@ func _review_mirror_reveal() -> bool:
 	if not await _drag_part(cabinet,cabinet.mirror_center()+cabinet.mirror_normal()*.02,cabinet.DOOR_ANGLE,"prologue_medicine_open"):return false
 	if not _require("cabinet_opened" in director.state.events and not ("cabinet_closed" in director.state.events),"primary grab motion and release witnesses the real cabinet opening"):return false
 	await _shot("mirror_cabinet_ordinary_contents.png")
-	if not _require(cabinet.inventory_names()==["aspirin","iodine","razor"],"cabinet retains its ordinary authored personal effects"):return false
+	if not _require(cabinet.inventory_names()==["aspirin","iodine","razor","sleeping pills"],"cabinet retains its ordinary authored personal effects"):return false
 	if not await _drag_part(cabinet,cabinet.mirror_center()+cabinet.mirror_normal()*.02,0.0,"prologue_medicine_close"):return false
 	return _require(director.state.phase=="reflection_visitor" and "cabinet_closed" in director.state.events and world.service_set_carrier.is_story_absent(),"actual cabinet closure reaches the next unfinished beat without revealing a world bot")
 

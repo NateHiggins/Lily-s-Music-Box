@@ -1508,22 +1508,6 @@
   {
    "action_method": "interact_control",
    "action_owner": "same node",
-   "action_source": "props/cookbook_prop.gd",
-   "extraction": "game-only",
-   "family": "control_prompt",
-   "file": "props/cookbook_prop.gd",
-   "identity": {
-    "family": "control_prompt",
-    "file": "props/cookbook_prop.gd"
-   },
-   "method": "control_prompt",
-   "protocol": "named-control",
-   "rationale": "same node action (interact_control) resolved by source tracing",
-   "role": "production"
-  },
-  {
-   "action_method": "interact_control",
-   "action_owner": "same node",
    "action_source": "props/door_prop.gd",
    "extraction": "game-only",
    "family": "control_prompt",
