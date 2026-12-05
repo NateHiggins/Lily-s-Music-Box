@@ -50,7 +50,7 @@ static func make(id: String) -> Node3D:
 		line.mesh = _lines[id]
 		line.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		root.add_child(line)
-	return root
+	return _ranged(root)
 
 ## The clean edge identifies the edition when the singer kept words only.
 ## Optional signed audio samples represent this recording; supply at least
@@ -79,7 +79,7 @@ static func make_player_original(id: String, samples := PackedFloat32Array()) ->
 		line.mesh = _scratch("", samples)
 		line.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		root.add_child(line)
-	return root
+	return _ranged(root)
 
 
 static func _cut_stock(root: Node3D, stock: MeshInstance3D) -> void:
@@ -135,3 +135,12 @@ static func _scratch(id: String, samples := PackedFloat32Array()) -> ArrayMesh:
 			for index in [j - 2, j, j - 1, j, j + 1, j - 1]:
 				trace.add_index(index)
 	return trace.commit()
+
+## Drawn no farther than the house office draws its own paper (RUL-012).
+const RANGE := 14.0
+
+## Every sheet, margin and line carries a visibility range, wherever it is laid.
+static func _ranged(root: Node3D) -> Node3D:
+	for draw: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
+		draw.visibility_range_end = RANGE
+	return root

@@ -116,6 +116,8 @@ $scope = if ($isDemo) {
 }
 $readmeText = $readmeText.Replace('{{BUILD_KIND}}', "$channel build")
 $readmeText = $readmeText.Replace('{{CAMPAIGN_SCOPE}}', $scope)
+$userDataFolder = if ($isDemo) { "PleaseRemainOnTheLineDemo" } else { "PleaseRemainOnTheLine" }
+$readmeText = $readmeText.Replace('{{USER_DATA_FOLDER}}', $userDataFolder)
 $readmeText = $readmeText.Replace('{{BUILD_NUMBER}}', $number)
 $readmeText = $readmeText.Replace('{{SHORT_SHA}}', $shortSha)
 $readmeText = $readmeText.Replace('{{VERSION}}', $version)
