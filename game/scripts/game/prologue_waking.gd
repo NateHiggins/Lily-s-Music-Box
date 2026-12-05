@@ -11,6 +11,9 @@ const SKY_AT:=10.0
 const TEXT_AT:=11.2
 const HOLD_AFTER_TEXT:=1.8
 const STAND_SECONDS:=2.5
+## Under REDUCE CAMERA MOTION the rise from the bed is a cut behind a black dip
+## this long either side of the cut (Lily, access_camera_comfort_20261205).
+const STILL_FADE:=0.35
 const Skyline:=preload("res://scripts/game/prologue_death_skyline.gd")
 var director:Node
 var player:PlayerController
@@ -143,6 +146,8 @@ func seek(seconds:float) -> void:
 		camera.global_transform=_start
 	else:
 		var stand:=smoothstep(_stand_at,_stand_at+STAND_SECONDS,age) if _stand_at<INF else 0.0
+		if _camera_still() and _stand_at<INF:
+			stand=1.0 if age>=_stand_at+STAND_SECONDS*0.5 else 0.0
 		camera.global_transform=_sitting.interpolate_with(_standing,stand)
 	# Darkness conceals the cut from outside; the cut back from the skyline is
 	# a white flash (a black fade under reduced flashing).
@@ -152,6 +157,9 @@ func seek(seconds:float) -> void:
 	else:
 		var back:=1-smoothstep(SKY_AT,SKY_AT+(.9 if _quiet else .45),age)
 		_veil.color=Color(0,0,0,back) if _quiet else Color(1,1,1,back)
+	if _camera_still() and _stand_at<INF:
+		var dip:=1.0-clampf(absf(age-(_stand_at+STAND_SECONDS*0.5))/STILL_FADE,0,1)
+		if dip>0:_veil.color=Color(0,0,0,maxf(dip,_veil.color.a))
 	var flash:=exp(-pow((age-5.7)/.13,2))*.35+exp(-pow((age-9.8)/.20,2))*.7
 	_light.light_energy=.14+.18*sin(PI*smoothstep(3,11,age)) if _quiet else .10+flash
 	_storm.volume_db=lerpf(-28,-24,smoothstep(7,9.8,age))
@@ -176,6 +184,9 @@ func seek(seconds:float) -> void:
 		_stand_at=age+maxf(typing,1.0)+HOLD_AFTER_TEXT
 		_duration=_stand_at+STAND_SECONDS
 	if age>=_duration:_complete()
+
+func _camera_still() -> bool:
+	return bool(GameBoot.settings.get("reduce_camera_roll",false))
 
 func _sky_finished(_completed:bool) -> void:
 	if is_instance_valid(_sky):_sky.queue_free()

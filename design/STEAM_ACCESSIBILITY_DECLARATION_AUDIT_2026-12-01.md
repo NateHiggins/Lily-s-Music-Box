@@ -26,8 +26,8 @@ caption catalogue that no longer ship.
 | **Stereo Sound** | Declare after MANUAL | **Declare after one MANUAL listen** | Positional 3D audio through the bus tree; Valve asks for left/right placement, which needs one headphone check. |
 | **Playable without Quick Time Events** | Declare after MANUAL | **Declare after MANUAL** | No QTE found (§2.9); the maintenance hold steps need a human to confirm none is a reaction test. |
 | **Color Alternatives** | MANUAL first | **MANUAL first** | No mechanic carries meaning by colour alone (§2.4); the comic look over signage and keys needs a visual pass. |
-| **Camera Comfort** | Not yet | **Not yet: one gap** | Roll and flashing can now be reduced before the prologue, from the title (§2.5). The prologue's forced camera moves still cannot be reduced or skipped (G9). |
-| **Subtitle Options** | Not yet | **Not yet: one gap** | Every spoken line is now a subtitle with its speaker, Vantry's included, and SUBTITLE SIZE scales them; there is still no background or position control (G8). |
+| **Camera Comfort** | Not yet | **Declare** | No head bob, shake or blur; REDUCE CAMERA MOTION, settable from the title before the prologue, removes roll and holds the prologue's two forced camera moves still, and the other two can be skipped (§2.5; Lily's **access_camera_comfort_20261205**). |
+| **Subtitle Options** | Not yet | **Declare** | Every spoken line is a subtitle with its speaker, Vantry's included, with SUBTITLE SIZE, SUBTITLE BACKGROUND (0-100%) and SUBTITLE POSITION (bottom or top), as Lily ruled (**access_subtitle_options_20261205**; §2.2). |
 | **Captions** | Not yet | **Not yet** | 63 sound cues and the title song's full lyrics are captioned, but captions are off by default and thunder, ambience and other music are not captioned (§2.2). |
 | **Save Anytime** | No | **No, by ruling** | Two diegetic manual saves in 4B plus autosave (§2.9). Lily chose that over save-anywhere (**access_manual_save_20261201**), so this label is not the target. |
 | **Playable at Your Own Pace** | No | **No: one blocker** | Calls can now wait for ever (STOP THE CALL TIMER). The dream's pursuer is still real-time, slowed but not stopped by DREAM ASSIST (§2.9). |
@@ -37,25 +37,26 @@ caption catalogue that no longer ship.
 | **Contrast Controls** · **Narrated Game Menus** · **Playable without Vision** | No | **No** | Absent (§2.3, §2.4). |
 | **Chat Text-to-speech** · **Chat Speech-to-text** | n/a | **Not applicable** | The game has no chat. |
 
-**The honest declaration today is Adjustable Text Size, which Lily confirmed at 200% on 2026-12-05
-(**text_200_read_20261205**: "Yes, it reads well: declare Adjustable Text Size"). Two more labels are each one
+**The honest declarations today are Adjustable Text Size, which Lily confirmed at 200% on 2026-12-05
+(**text_200_read_20261205**: "Yes, it reads well: declare Adjustable Text Size"), Camera Comfort (the G9 slice,
+**access_camera_comfort_20261205**) and Subtitle Options (the G8 slice, **access_subtitle_options_20261205**). Two more labels are each one
 short check away: Stereo Sound (a headphone listen) and Playable without Quick Time Events (the maintenance
 steps).** Custom Volume Controls, declared on 12-01,
 is held until each category can be truly muted and re-enabled
-(G15, raised in Codex's review of this refresh). Camera Comfort and Subtitle Options are each one gap away (G9, G8).
+(G15, raised in Codex's review of this refresh).
 
 **The store copy that is defensible today, outside the labels:**
 - "Every control can be remapped, on keyboard and mouse and on a controller."
-- "Text size and subtitle size, separately, from 100% to 200%."
+- "Text size and subtitle size, separately, from 100% to 200%, and a subtitle background and position you choose."
 - "Every spoken line appears on screen, with the speaker named."
 - "Captions for 63 gameplay sounds, with their direction, and for the lyrics of the title song."
-- "Reduce flashing, reduce camera roll, tap-to-run, inverted look and a dream assist, all settable before the game
+- "Reduce flashing, reduce camera motion, tap-to-run, inverted look and a dream assist, all settable before the game
   begins."
 - "Six independent audio categories."
 - "Phone calls can wait as long as you need."
 
-**The copy that is not defensible today:** "full subtitles" or "closed captions" (G8 and the uncaptioned
-thunder and ambience), "colourblind mode", "photosensitivity safe", and "full controller support" until a real pad
+**The copy that is not defensible today:** "closed captions" (captions are off by default and thunder and
+ambience are uncaptioned, G14), "colourblind mode", "photosensitivity safe", and "full controller support" until a real pad
 has played the prologue (MANUAL; the code gap G2 is closed).
 
 ## 2. Findings by declaration
@@ -139,9 +140,22 @@ name the speaker. The call line was 13 px; it now follows SUBTITLE SIZE (§2.3).
 - **Display:** outlined text with no background, at a fixed position (`game/scripts/ui/audio_caption_layer.gd:87-88`),
   sized by SUBTITLE SIZE.
 
-**Caption controls: PARTIAL.** SUBTITLE SIZE (100–200%, separate from TEXT SIZE) scales the dialogue panel, the call
+**Caption controls: SUPPORTED.** SUBTITLE SIZE (100–200%, separate from TEXT SIZE) scales the dialogue panel, the call
 line, Vantry's line, sound and dream captions, the overheard lines and the Harukiya notice, and each grows upward to
-stay on screen (PR 795, `TextScaleTest`). There is still no background, opacity or position setting (G8).
+stay on screen (PR 795, `TextScaleTest`).
+
+**Background and position: SUPPORTED (the G8 slice; Lily's access_subtitle_options_20261205).**
+- **SUBTITLE BACKGROUND,** 0-100% in 5% steps, default 0% (today's look), puts a near-black band behind dialogue
+  (speaker and line), the call line, Vantry's name and line, and every sound and dream caption row. A caption row's
+  band is as wide as its words.
+- **SUBTITLE POSITION,** BOTTOM (default) or TOP, moves captions, the call line and Vantry's line. At the top they
+  stack without overprinting: caption rows, then the call line, then Vantry. The dialogue panel stays put.
+- **The open call desk:** at the bottom, caption rows now rise above it instead of printing over its controls. That
+  overlap predates G8 and showed at default settings.
+- One reader, `game/scripts/ui/subtitle_style.gd`; both settings are on the title and pause sheets with shared copy.
+- `SubtitleOptionsTest` sets both through each sheet's own controls and APPLY and reads the real surfaces: the band
+  on each, the top and bottom stacks, nothing over the open desk, the dialogue panel unmoved, dream captions alone,
+  and the bands gone again at 0%. Its windowed photos were read by eye.
 
 ### 2.3 Text size
 
@@ -208,15 +222,20 @@ ground.
 ### 2.5 Camera motion
 
 - **No head bob, screen shake or motion blur** in play (unchanged).
-- **REDUCE CAMERA ROLL** removes the traffic stagger and altered-gravity roll, and cuts the companion's flight and the
+- **REDUCE CAMERA MOTION** (renamed from REDUCE CAMERA ROLL by Lily's **access_camera_comfort_20261205**; the
+  setting key is still `reduce_camera_roll`) removes the traffic stagger and altered-gravity roll, and cuts the companion's flight and the
   mirror crossing. Since PR 714 (G1) it is on the **title screen** as well as the pause sheet, so it can be set before
   the prologue. `AccessQuickWinsTest` checks that the title sheet shows, loads and saves it; no test yet asserts
   the roll removal itself.
 - **Field of view** is fixed at 72°, with authored close looks of 40° to 100°.
-- **Forced camera moves in the prologue (G9, open):** the death-skyline push-in from 64° to 46°, the temporal sky,
-  the stinger and the waking. The sky and the stinger can be skipped, and since G2 a pad can skip them too. The
-  push-in and the waking cannot be reduced or skipped; REDUCE FLASHING softens their white veils, not their motion.
-  Valve's Camera Comfort lists forced camera movement among the things a player should be able to reduce.
+- **Forced camera moves in the prologue (G9, closed by the G9 slice):** the death-skyline push-in from 64° to 46°,
+  the temporal sky, the stinger and the waking. The sky and the stinger can be skipped, and since G2 a pad can skip
+  them too. Under REDUCE CAMERA MOTION, as Lily ruled, the death shot keeps one lens and position (the framing the
+  push-in arrives at), and the waking cuts from sitting to standing behind a 0.35 s black dip either side; with it
+  off, both play exactly as authored (`game/scripts/game/prologue_death_skyline.gd`,
+  `game/scripts/game/prologue_waking.gd`). `CameraMotionTest` sets the box through the pause sheet and plays the
+  real opening: one lens and position across the skyline, only sitting or standing in the waking with the dip at
+  the cut, the authored motion with the setting off, and the hand-back to the player (22 checks).
 
 ### 2.6 Flashing and photosensitivity
 
@@ -287,28 +306,26 @@ then restored. Declare the label once zero mutes the bus, raising the slider unm
 
 ## 3. Gaps that remain, ranked
 
-Closed since 12-01: **G1, G2, G4, G5, G6** (PR 714), **G11** (PRs 773, 795), **G16** (the G16 slice), and most of **G3** (PR 717) and **G13**
+Closed since 12-01: **G1, G2, G4, G5, G6** (PR 714), **G11** (PRs 773, 795), **G16** (the G16 slice), **G9** (the G9 slice), **G8** (the G8 slice), and most of **G3** (PR 717) and **G13**
 (PR 728, to Lily's ruled scope). The costs are estimates for one developer, including the test each change needs.
 
 | Rank | Gap | Cost | Unlocks |
 |---|---|---|---|
 | 1 | **G15** A slider at zero mutes its bus (`set_bus_mute`) and raising it unmutes; a test covers mute and re-enable for all six categories | hours | **Custom Volume Controls** |
 | 2 | **MANUAL pass** (below): a headphone listen, the maintenance steps, the comic look, a real pad, pause in cutscenes, F8/F9 in an export | about a day of play | Stereo Sound, no-QTE; the controller claim; Color Alternatives |
-| 3 | **G9** A reduce option or a skip for the prologue's forced push-in and waking | 1–2 days | **Camera Comfort** |
-| 4 | **G8** Caption and subtitle background, opacity and position | 2–3 days (size is done) | **Subtitle Options** |
-| 5 | **G3 (rest)** Name the four babble cues "Vantry:" | an hour | none (consistency) |
-| 6 | **G14 (new)** Captions for thunder and key ambience, and captions on by default or offered on first launch | 1–2 days | **Captions**, with G8 |
-| 7 | **G10** Mono downmix on Master; split Dialogue from Telephone | about a day | none |
-| 8 | **G12** Expose `hold_assist` and `precision_scale` as an assist setting | 1–2 days | Adjustable Difficulty, in part |
-| 9 | **G7** Keyboard look actions, plus a keyboard path for the radio knobs | 2–3 days | Keyboard Only Option |
-| 10 | — Narrated menus or a screen reader | weeks; Godot 4.7's accessibility server needs evaluating first | Narrated Game Menus |
+| 3 | **G3 (rest)** Name the four babble cues "Vantry:" | an hour | none (consistency) |
+| 4 | **G14 (new)** Captions for thunder and key ambience, and captions on by default or offered on first launch | 1–2 days | **Captions** |
+| 5 | **G10** Mono downmix on Master; split Dialogue from Telephone | about a day | none |
+| 6 | **G12** Expose `hold_assist` and `precision_scale` as an assist setting | 1–2 days | Adjustable Difficulty, in part |
+| 7 | **G7** Keyboard look actions, plus a keyboard path for the radio knobs | 2–3 days | Keyboard Only Option |
+| 8 | — Narrated menus or a screen reader | weeks; Godot 4.7's accessibility server needs evaluating first | Narrated Game Menus |
 
 **Not targets, by ruling or by design:** Save Anytime (Lily ruled two diegetic saves) and Playable at Your Own Pace
 (the dream's real-time pursuer). Neither should be declared.
 
 **Suggested order:** G15 first, since it is hours of work and restores the one label the first pass declared. Then
-the MANUAL pass, which is cheap and moves two labels to Declare. Then G9 and G8,
-which each bring a label to Declare. G3's rename can ride with G8.
+the MANUAL pass, which is cheap and moves two labels to Declare. Then G14, which brings the Captions label within
+reach; whether captions default on is Lily's call. G3's rename can ride with G14.
 
 ## 4. Lily's answers to the first pass's questions
 
@@ -342,8 +359,8 @@ taken up.
 |---|---|---|---|
 | Custom Volume Controls | Declare | Not yet: one gap (G15) | Codex's review: zero is -60 dB, not a mute |
 | Adjustable Text Size | No | Declare | PRs 773, 795; the G16 slice; Lily's **text_200_read_20261205** |
-| Camera Comfort | Not yet | Not yet: one gap (G9) | PR 714 (G1) |
-| Subtitle Options | Not yet | Not yet: one gap (G8) | PRs 717, 727, 795 |
+| Camera Comfort | Not yet | Declare | PR 714 (G1); the G9 slice; Lily's **access_camera_comfort_20261205** |
+| Subtitle Options | Not yet | Declare | PRs 717, 727, 795; the G8 slice; Lily's **access_subtitle_options_20261205** |
 | Captions | Not yet | Not yet | PR 713 (lyrics), one cue added |
 | Save Anytime | No | No, by ruling | PR 728 |
 | Playable at Your Own Pace | No | No: one blocker | PR 717 (call timer) |
