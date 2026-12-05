@@ -22,6 +22,7 @@ config/name="Please Stay on the Line"
 config/version="0.1.0"
 config/use_custom_user_dir=true
 config/custom_user_dir_name="PleaseRemainOnTheLine"
+config/custom_user_dir_name.demo="PleaseRemainOnTheLineDemo"
 run/main_scene="res://scenes/ui/title_screen.tscn"
 config/features=PackedStringArray("4.7")
 

@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "frame": "blockout-local metres: position is [x, y, z] under the V2 blockout node (y is absolute height, floors every 3.2 m); a wall clock's position is the dial centre on the wall surface, a table clock's is its footprint centre on the support top; yaw_deg turns the dial (+Z) about Y",
-  "measured": "wall surfaces and clear stretches measured in the running V2 world on 2026-11-10 (C:/ov/reports/b_clocks/probe02.log)",
+  "measured": "wall surfaces and clear stretches measured in the running V2 world on 2026-11-10 (report archive: b_clocks/probe02.log)",
   "witness": {
     "evelyn_paper_jam": {
       "unit": "1A",
