@@ -92,6 +92,8 @@ var _run_toggle: CheckBox
 var _call_timer: CheckBox
 var _text_size: HSlider
 var _subtitle_size: HSlider
+var _subtitle_background: HSlider
+var _subtitle_position: OptionButton
 var _look_sensitivity: HSlider
 var _mouse_invert_y: CheckBox
 var _controls_button: Button
@@ -389,7 +391,25 @@ func _build_settings() -> void:
 	_subtitle_size = _add_controller_slider(sizes, AccessibilityCopyText.SUBTITLE_SIZE_LABEL,
 			"subtitle_scale", TextScale.MINIMUM, TextScale.MAXIMUM, TextScale.STEP)
 	_subtitle_size.tooltip_text = AccessibilityCopyText.SUBTITLE_SIZE_HELP
-	for pair in [[_text_size, AccessibilityCopyText.TEXT_SIZE_LABEL], [_subtitle_size, AccessibilityCopyText.SUBTITLE_SIZE_LABEL]]:
+	# Subtitle Options (Lily, access_subtitle_options_20261205): the same keys
+	# and copy as the pause sheet.
+	_subtitle_background = _add_controller_slider(sizes, AccessibilityCopyText.SUBTITLE_BACKGROUND_LABEL,
+			SubtitleStyle.BACKGROUND_KEY, 0.0, 1.0, 0.05)
+	_subtitle_background.tooltip_text = AccessibilityCopyText.SUBTITLE_BACKGROUND_HELP
+	var place := VBoxContainer.new()
+	place.custom_minimum_size.x = 245.0
+	place.add_theme_constant_override("separation", 2)
+	sizes.add_child(place)
+	place.add_child(_label(AccessibilityCopyText.SUBTITLE_POSITION_LABEL, 13, Color(0.56, 0.55, 0.51)))
+	_subtitle_position = OptionButton.new()
+	_subtitle_position.name = "SubtitlePosition"
+	_subtitle_position.tooltip_text = AccessibilityCopyText.SUBTITLE_POSITION_HELP
+	for key: String in SubtitleStyle.POSITIONS:
+		_subtitle_position.add_item(str(AccessibilityCopyText.SUBTITLE_POSITIONS[key]))
+	TextScale.size(_subtitle_position, 13)
+	place.add_child(_subtitle_position)
+	for pair in [[_text_size, AccessibilityCopyText.TEXT_SIZE_LABEL], [_subtitle_size, AccessibilityCopyText.SUBTITLE_SIZE_LABEL],
+			[_subtitle_background, AccessibilityCopyText.SUBTITLE_BACKGROUND_LABEL]]:
 		var slider: HSlider = pair[0]
 		var words: Label = slider.get_parent().get_child(0)
 		var head: String = pair[1]
@@ -524,7 +544,9 @@ func _reset_settings_controls() -> void:
 	_look_sensitivity.set_value_no_signal(float(values.look_sensitivity))
 	_text_size.set_value_no_signal(float(values.text_scale))
 	_subtitle_size.set_value_no_signal(float(values.subtitle_scale))
-	for slider: HSlider in [_text_size, _subtitle_size]:
+	_subtitle_background.set_value_no_signal(float(values.subtitle_background))
+	_subtitle_position.select(maxi(0, SubtitleStyle.POSITIONS.find(str(values.subtitle_position))))
+	for slider: HSlider in [_text_size, _subtitle_size, _subtitle_background]:
 		slider.value_changed.emit(slider.value)
 	_volume.set_value_no_signal(float(values.master_volume))
 	_gameplay_volume.set_value_no_signal(float(values.gameplay_volume))
@@ -949,6 +971,8 @@ func _save_settings() -> void:
 	GameBoot.settings.look_sensitivity = _look_sensitivity.value
 	GameBoot.settings.text_scale = _text_size.value
 	GameBoot.settings.subtitle_scale = _subtitle_size.value
+	GameBoot.settings.subtitle_background = _subtitle_background.value
+	GameBoot.settings.subtitle_position = SubtitleStyle.POSITIONS[maxi(0, _subtitle_position.selected)]
 	GameBoot.save_settings()
 	_close_settings()
 

@@ -27,7 +27,7 @@ caption catalogue that no longer ship.
 | **Playable without Quick Time Events** | Declare after MANUAL | **Declare after MANUAL** | No QTE found (§2.9); the maintenance hold steps need a human to confirm none is a reaction test. |
 | **Color Alternatives** | MANUAL first | **MANUAL first** | No mechanic carries meaning by colour alone (§2.4); the comic look over signage and keys needs a visual pass. |
 | **Camera Comfort** | Not yet | **Not yet: one gap** | Roll and flashing can now be reduced before the prologue, from the title (§2.5). The prologue's forced camera moves still cannot be reduced or skipped (G9). |
-| **Subtitle Options** | Not yet | **Not yet: one gap** | Every spoken line is now a subtitle with its speaker, Vantry's included, and SUBTITLE SIZE scales them; there is still no background or position control (G8). |
+| **Subtitle Options** | Not yet | **Declare** | Every spoken line is a subtitle with its speaker, Vantry's included, with SUBTITLE SIZE, SUBTITLE BACKGROUND (0-100%) and SUBTITLE POSITION (bottom or top), as Lily ruled (**access_subtitle_options_20261205**; §2.2). |
 | **Captions** | Not yet | **Not yet** | 63 sound cues and the title song's full lyrics are captioned, but captions are off by default and thunder, ambience and other music are not captioned (§2.2). |
 | **Save Anytime** | No | **No, by ruling** | Two diegetic manual saves in 4B plus autosave (§2.9). Lily chose that over save-anywhere (**access_manual_save_20261201**), so this label is not the target. |
 | **Playable at Your Own Pace** | No | **No: one blocker** | Calls can now wait for ever (STOP THE CALL TIMER). The dream's pursuer is still real-time, slowed but not stopped by DREAM ASSIST (§2.9). |
@@ -139,9 +139,22 @@ name the speaker. The call line was 13 px; it now follows SUBTITLE SIZE (§2.3).
 - **Display:** outlined text with no background, at a fixed position (`game/scripts/ui/audio_caption_layer.gd:87-88`),
   sized by SUBTITLE SIZE.
 
-**Caption controls: PARTIAL.** SUBTITLE SIZE (100–200%, separate from TEXT SIZE) scales the dialogue panel, the call
+**Caption controls: SUPPORTED.** SUBTITLE SIZE (100–200%, separate from TEXT SIZE) scales the dialogue panel, the call
 line, Vantry's line, sound and dream captions, the overheard lines and the Harukiya notice, and each grows upward to
-stay on screen (PR 795, `TextScaleTest`). There is still no background, opacity or position setting (G8).
+stay on screen (PR 795, `TextScaleTest`).
+
+**Background and position: SUPPORTED (the G8 slice; Lily's access_subtitle_options_20261205).**
+- **SUBTITLE BACKGROUND,** 0-100% in 5% steps, default 0% (today's look), puts a near-black band behind dialogue
+  (speaker and line), the call line, Vantry's name and line, and every sound and dream caption row. A caption row's
+  band is as wide as its words.
+- **SUBTITLE POSITION,** BOTTOM (default) or TOP, moves captions, the call line and Vantry's line. At the top they
+  stack without overprinting: caption rows, then the call line, then Vantry. The dialogue panel stays put.
+- **The open call desk:** at the bottom, caption rows now rise above it instead of printing over its controls. That
+  overlap predates G8 and showed at default settings.
+- One reader, `game/scripts/ui/subtitle_style.gd`; both settings are on the title and pause sheets with shared copy.
+- `SubtitleOptionsTest` sets both through each sheet's own controls and APPLY and reads the real surfaces: the band
+  on each, the top and bottom stacks, nothing over the open desk, the dialogue panel unmoved, dream captions alone,
+  and the bands gone again at 0%. Its windowed photos were read by eye.
 
 ### 2.3 Text size
 
@@ -295,7 +308,7 @@ Closed since 12-01: **G1, G2, G4, G5, G6** (PR 714), **G11** (PRs 773, 795), **G
 | 1 | **G15** A slider at zero mutes its bus (`set_bus_mute`) and raising it unmutes; a test covers mute and re-enable for all six categories | hours | **Custom Volume Controls** |
 | 2 | **MANUAL pass** (below): a headphone listen, the maintenance steps, the comic look, a real pad, pause in cutscenes, F8/F9 in an export | about a day of play | Stereo Sound, no-QTE; the controller claim; Color Alternatives |
 | 3 | **G9** A reduce option or a skip for the prologue's forced push-in and waking | 1–2 days | **Camera Comfort** |
-| 4 | **G8** Caption and subtitle background, opacity and position | 2–3 days (size is done) | **Subtitle Options** |
+| 4 | **G8** closed by the G8 slice: subtitle background and position | — | **Subtitle Options** (declared) |
 | 5 | **G3 (rest)** Name the four babble cues "Vantry:" | an hour | none (consistency) |
 | 6 | **G14 (new)** Captions for thunder and key ambience, and captions on by default or offered on first launch | 1–2 days | **Captions**, with G8 |
 | 7 | **G10** Mono downmix on Master; split Dialogue from Telephone | about a day | none |
@@ -343,7 +356,7 @@ taken up.
 | Custom Volume Controls | Declare | Not yet: one gap (G15) | Codex's review: zero is -60 dB, not a mute |
 | Adjustable Text Size | No | Declare | PRs 773, 795; the G16 slice; Lily's **text_200_read_20261205** |
 | Camera Comfort | Not yet | Not yet: one gap (G9) | PR 714 (G1) |
-| Subtitle Options | Not yet | Not yet: one gap (G8) | PRs 717, 727, 795 |
+| Subtitle Options | Not yet | Declare | PRs 717, 727, 795; the G8 slice; Lily's **access_subtitle_options_20261205** |
 | Captions | Not yet | Not yet | PR 713 (lyrics), one cue added |
 | Save Anytime | No | No, by ruling | PR 728 |
 | Playable at Your Own Pace | No | No: one blocker | PR 717 (call timer) |

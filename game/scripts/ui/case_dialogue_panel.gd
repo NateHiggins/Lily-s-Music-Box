@@ -287,6 +287,10 @@ func _present_line(speaker_name: String, words: String, options: Array, delivery
 	_speaker.text = speaker_name
 	_speaker.visible = speaker_name.strip_edges() != ""
 	_line.text = words
+	# SUBTITLE BACKGROUND (G8): the band hugs the line without padding, so the
+	# shrink-to-fit above measures exactly what is drawn. The panel stays put.
+	SubtitleStyle.style_label(_speaker, 0.0)
+	SubtitleStyle.style_label(_line, 0.0)
 	_fit_spoken_line()
 	_set_replies(options)
 	if not _panel.visible:
