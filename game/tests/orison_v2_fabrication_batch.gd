@@ -172,6 +172,10 @@ func _run() -> void:
 		var module: Node = teardown_validators[id]
 		var before: int = int(results[id].checks)
 		var post: Dictionary = await module.validate_after_teardown()
+		# A validator that dies on a script error hands back an empty result.
+		# Report it and go on, so the batch still writes its receipt.
+		if not post.has("checks"):
+			post = {"checks": before + 1, "failures": (results[id].failures as Array) + ["teardown validator ended without a result"]}
 		world_loads += int(post.get("additional_world_loads",0))
 		results[id]["additional_world_loads"] = int(post.get("additional_world_loads",0))
 		results[id].checks = post.checks
