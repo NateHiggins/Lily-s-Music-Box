@@ -44,6 +44,9 @@ var _scene_change_for_tests := Callable()
 ## text_scale_changed after every remembered label is re-sized.
 signal text_scale_changed
 var _text_sizes_applied: Array = [1.0, 1.0]
+## The mute each category bus had before its volume slider reached zero,
+## keyed by bus index; only the sliders' own mutes are ever lifted.
+var _volume_mute_restore: Dictionary = {}
 var settings := {
 	"quality": 0, # 0 cinematic, 1 balanced
 	"cel_shading": true,
@@ -278,7 +281,9 @@ func apply_audio_settings(reapply_policy := true) -> void:
 	]:
 		var bus := AudioServer.get_bus_index(str(record[0]))
 		if bus >= 0:
-			AudioServer.set_bus_volume_db(bus, audio_bus_db(str(record[0])))
+			# The -60 dB curve above zero, and a true mute at zero (Steam's
+			# Custom Volume Controls, audit gap G15).
+			apply_bus_level(bus, float(settings.get(record[1], record[2])))
 	if reapply_policy:
 		var policy := get_node_or_null("/root/AudioPolicy")
 		if policy != null and policy.has_method("reapply_mix"):
@@ -297,6 +302,25 @@ func audio_bus_db(bus_name: String) -> float:
 		return 0.0
 	return linear_to_db(maxf(0.001, float(settings.get(
 			keys[bus_name], defaults[bus_name]))))
+
+
+## Sets one category bus to a slider level from 0 to 1. Used by the saved
+## settings and by both sheets' live previews. Above zero the bus keeps the
+## -60 dB floor; at zero it is truly muted. The sliders own only the mutes
+## they make: the bus's earlier mute state (the debug Master toggle, say) is
+## remembered when zero mutes it and handed back when the level rises, and a
+## level above zero never clears a mute the sliders did not set.
+func apply_bus_level(bus: int, level: float) -> void:
+	if bus < 0:
+		return
+	AudioServer.set_bus_volume_db(bus, linear_to_db(maxf(0.001, level)))
+	if level <= 0.0:
+		if not _volume_mute_restore.has(bus):
+			_volume_mute_restore[bus] = AudioServer.is_bus_mute(bus)
+		AudioServer.set_bus_mute(bus, true)
+	elif _volume_mute_restore.has(bus):
+		AudioServer.set_bus_mute(bus, bool(_volume_mute_restore[bus]))
+		_volume_mute_restore.erase(bus)
 
 
 func save_settings() -> void:

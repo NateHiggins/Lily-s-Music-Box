@@ -92,7 +92,7 @@ func _ready() -> void:
 	for i in 2:
 		var voice := AudioStreamPlayer3D.new()
 		voice.max_distance=6000.0;voice.unit_size=700.0;voice.volume_db=-14.0
-		if AudioServer.get_bus_index("SFX")>=0:voice.bus="SFX"
+		voice.bus="Weather" # thunder answers to WORLD / WEATHER (G15); no SFX bus exists in V2
 		add_child(voice);_voices.append(voice)
 	for i in 3:_sounds.append(_thunder(i+1928))
 

@@ -395,9 +395,7 @@ func _preview(value: float, key: String) -> void:
 		"voice_volume":"Voice", "world_volume":"World",
 		"music_volume":"Music", "ui_volume":"UI",
 	}
-	var bus := AudioServer.get_bus_index(bus_names[key])
-	if bus >= 0:
-		AudioServer.set_bus_volume_db(bus, linear_to_db(maxf(0.001, value)))
+	GameBoot.apply_bus_level(AudioServer.get_bus_index(bus_names[key]), value)
 
 
 func _store_controls() -> void:

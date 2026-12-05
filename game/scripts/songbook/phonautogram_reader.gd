@@ -48,11 +48,14 @@ const GUESSES := [
 static func ensure_bus() -> int:
 	var index := AudioServer.get_bus_index(BUS)
 	if index >= 0:
+		AudioServer.set_bus_send(index, BarPA.SEND)
 		return index
 	AudioServer.add_bus()
 	index = AudioServer.bus_count - 1
 	AudioServer.set_bus_name(index, BUS)
 	AudioServer.set_bus_volume_db(index, -4.5)
+	# Played-back song, so under the MUSIC slider like the PA (G15).
+	AudioServer.set_bus_send(index, BarPA.SEND)
 
 	# A bristle dragging in lampblack is a narrow instrument. Everything below
 	# the chest and above the sibilants was never written down at all, so it

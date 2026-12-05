@@ -35,7 +35,7 @@ func start(owner:Node) -> bool:
 	_motor=AudioStreamPlayer3D.new();_motor.name="AcrossTheGlassMotor"
 	_motor.stream=preload("res://assets/audio/freesound/processed/mechanical/mechanical_hum_loop.ogg")
 	_motor.volume_db=-48;_motor.max_distance=3;_motor.unit_size=.5
-	if AudioServer.get_bus_index("SFX")>=0:_motor.bus="SFX"
+	_motor.bus="Interaction" # the companion's mechanism, as its grille cue (G15); no SFX bus exists in V2
 	add_child(_motor);_motor.global_position=_opening;_motor.play()
 	active=true;set_process(true)
 	return true
