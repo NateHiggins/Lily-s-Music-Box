@@ -197,7 +197,10 @@ func _first_slot() -> Button:
 func _fit() -> void:
 	var available := get_viewport().get_visible_rect().size - Vector2(32, 32)
 	var panel := _root.get_child(0) as Control
-	panel.custom_minimum_size = Vector2(minf(860.0, available.x), minf(680.0, available.y))
+	# Wider with TEXT SIZE, up to the canvas, so the second controller slot
+	# is on the sheet at large sizes rather than only behind a sideways scroll.
+	panel.custom_minimum_size = Vector2(minf(860.0 * TextScale.factor(), available.x),
+			minf(680.0, available.y))
 
 
 # --- building ---------------------------------------------------------------
@@ -221,11 +224,6 @@ func _build() -> void:
 	sheet.add_theme_constant_override("separation", 10)
 	panel.add_child(sheet)
 	sheet.add_child(_label("CONTROLS", 20, INK))
-	var heads := HBoxContainer.new()
-	heads.add_child(_cell(_label("", 14, HEAD), 250))
-	heads.add_child(_cell(_label("KEYBOARD & MOUSE", 14, HEAD), 260))
-	heads.add_child(_cell(_label("CONTROLLER", 14, HEAD), 260))
-	sheet.add_child(heads)
 	var scroll := ScrollContainer.new()
 	scroll.name = "ControlsScroll"
 	# At large text sizes a row is wider than the sheet: it scrolls sideways
@@ -238,6 +236,18 @@ func _build() -> void:
 	_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_list.add_theme_constant_override("separation", 4)
 	scroll.add_child(_list)
+	# The column headings scroll with the rows they head, spaced as a row is,
+	# and wrap inside their column rather than running into the next one at
+	# large text sizes (Codex's review of the 200% captures).
+	var heads := HBoxContainer.new()
+	heads.name = "ControlsHeadings"
+	heads.add_theme_constant_override("separation", 6)
+	_list.add_child(heads)
+	heads.add_child(_cell(_label("", 14, HEAD), 250))
+	for copy: String in ["KEYBOARD & MOUSE", "CONTROLLER"]:
+		var head := _label(copy, 14, HEAD)
+		head.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		heads.add_child(_cell(head, 258))
 	for layer_id: String in Actions.LAYERS:
 		_list.add_child(_label(str(Actions.LAYER_TITLES[layer_id]), 12, HEAD))
 		for entry: Dictionary in Actions.ACTIONS:

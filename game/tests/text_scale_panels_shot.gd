@@ -54,9 +54,16 @@ func _on_wall_clock() -> void:
 	get_tree().quit(1)
 
 
+## TEXT_SCALE_SHOT picks the size (default 2.0, the largest); the photos are
+## named by its percentage, so a 1.0 run gives a baseline beside the 200% one.
+func _shot_scale() -> float:
+	var asked := OS.get_environment("TEXT_SCALE_SHOT")
+	return clampf(float(asked), 1.0, 2.0) if asked.is_valid_float() else 2.0
+
+
 func _scale_200() -> void:
-	GameBoot.settings.text_scale = 2.0
-	GameBoot.settings.subtitle_scale = 2.0
+	GameBoot.settings.text_scale = _shot_scale()
+	GameBoot.settings.subtitle_scale = _shot_scale()
 	GameBoot.apply_text_scale()
 
 
@@ -166,7 +173,7 @@ func _report(label: String, snake: String, panel: Node, opened: bool) -> void:
 		_opened += 1
 	if not _shot_dir.is_empty() and DisplayServer.get_name() != "headless":
 		var image: Image = get_viewport().get_texture().get_image()
-		var path := _shot_dir.path_join("%s_200.png" % snake)
+		var path := _shot_dir.path_join("%s_%d.png" % [snake, roundi(_shot_scale() * 100.0)])
 		if image == null or image.save_png(path) != OK:
 			push_warning("TextScalePanelsShot: could not save %s" % path)
 	var overflow: Array[String] = []

@@ -154,7 +154,9 @@ func _grid() -> Dictionary:
 	var s := get_viewport().get_visible_rect().size
 	var cols := 4
 	var rows := 6
-	var w: float = minf(s.x * 0.30, 360.0)
+	# The wall grows with TEXT SIZE (audit gap G16), up to the room left
+	# between the hand column and the tray column.
+	var w: float = minf(minf(s.x * 0.30, 360.0) * TextScale.factor(), s.x * 0.38)
 	var cw := w / cols
 	var ch: float = minf(cw * 0.62, s.y * 0.72 / rows)
 	return {"cols": cols, "rows": rows, "cw": cw, "ch": ch,
@@ -176,7 +178,7 @@ func _drawer_rect() -> Rect2:
 	var w := float(g["cw"]) * int(g["cols"])
 	return Rect2((g["at"] as Vector2)
 			+ Vector2(0.0, float(g["ch"]) * int(g["rows"]) + 16.0),
-			Vector2(w - 4.0, 34.0))
+			Vector2(w - 4.0, maxf(34.0, TextScale.px(15) + 19.0)))
 
 
 func _draw_wall() -> void:
@@ -192,22 +194,26 @@ func _draw_wall() -> void:
 				else Color(0.24, 0.19, 0.11))
 		_wall.draw_rect(r, BRASS if lit else BRASS_DIM, false,
 				2.0 if lit else 1.0)
-		# The card slot, and the unit on it.
-		_wall.draw_rect(Rect2(r.position + Vector2(5, r.size.y - 17),
-				Vector2(r.size.x - 10, 12)),
+		# The card slot, and the unit on it. Sizes follow TEXT SIZE from the
+		# 13 px floor, and the slot is laid out from them (G16).
+		var unit_px := TextScale.px(15)
+		var name_px := TextScale.px(13)
+		var plate_h := float(name_px) + 3.0
+		_wall.draw_rect(Rect2(r.position + Vector2(5, r.size.y - plate_h - 5),
+				Vector2(r.size.x - 10, plate_h)),
 				Color(0.30, 0.28, 0.24) if empty else PAPER * 0.85)
-		_wall.draw_string(f, r.position + Vector2(8, 17), unit,
-				HORIZONTAL_ALIGNMENT_LEFT, -1, 15,
+		_wall.draw_string(f, r.position + Vector2(8, 2 + unit_px), unit,
+				HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 12, unit_px,
 				BRASS if not empty else BRASS_DIM)
 		if mine:
-			_wall.draw_string(f, r.position + Vector2(8, 34), "you",
-					HORIZONTAL_ALIGNMENT_LEFT, -1, 12, GREEN)
+			_wall.draw_string(f, r.position + Vector2(8, r.size.y - 8),
+					"you", HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 16, name_px, GREEN)
 		elif not empty:
 			var nm := str((b["names"] as Array)[0]).split(" ")
 			_wall.draw_string(f,
-					r.position + Vector2(8, r.size.y - 7),
+					r.position + Vector2(8, r.size.y - 8),
 					str(nm[nm.size() - 1]),
-					HORIZONTAL_ALIGNMENT_LEFT, -1, 11,
+					HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 16, name_px,
 					Color(0.22, 0.19, 0.15))
 	# The drawer.
 	var d := _drawer_rect()
@@ -215,8 +221,8 @@ func _draw_wall() -> void:
 	_wall.draw_rect(d, Color(0.12, 0.10, 0.09))
 	_wall.draw_rect(d, RUST if dlit else BRASS_DIM, false,
 			2.0 if dlit else 1.0)
-	_wall.draw_string(f, d.position + Vector2(10, 23),
-			"DEAD LETTERS", HORIZONTAL_ALIGNMENT_LEFT, -1, 15,
+	_wall.draw_string(f, d.position + Vector2(10, d.size.y * 0.5 + TextScale.px(15) * 0.36),
+			"DEAD LETTERS", HORIZONTAL_ALIGNMENT_LEFT, d.size.x - 20, TextScale.px(15),
 			RUST if dlit else BRASS_DIM)
 
 

@@ -121,8 +121,10 @@ func _refresh() -> void:
 func _shaft_rect() -> Rect2:
 	var s := get_viewport().get_visible_rect().size
 	var h: float = minf(s.y * 0.74, 560.0)
+	# The shaft is already as tall as the screen allows; it widens with
+	# TEXT SIZE instead, up to the car's readout column (audit gap G16).
 	return Rect2(Vector2(s.x * 0.30, s.y * 0.5 - h * 0.5),
-			Vector2(220.0, h))
+			Vector2(minf(220.0 * TextScale.factor(), s.x * 0.36), h))
 
 
 ## Landing 0 is at the bottom, the roof at the top — a shaft drawn the
@@ -152,30 +154,44 @@ func _draw_shaft() -> void:
 				else Color(0.11, 0.105, 0.10))
 		_view.draw_rect(lr, BRASS if lit else BRASS_DIM, false,
 				2.0 if lit else 1.0)
-		_view.draw_string(f, lr.position + Vector2(10, 22),
-				game.label_of(i), HORIZONTAL_ALIGNMENT_LEFT, -1, 17,
-				BRASS)
+		# Labels follow TEXT SIZE from the 13 px floor and the row is laid out
+		# from their sizes (G16).
+		var label_px := TextScale.px(17)
+		var name_px := TextScale.px(13)
+		var baseline := lr.position.y + 4.0 + label_px * 0.85
+		var label := game.label_of(i)
+		_view.draw_string(f, Vector2(lr.position.x + 10, baseline),
+				label, HORIZONTAL_ALIGNMENT_LEFT, -1, label_px, BRASS)
+		var text_end := lr.position.x + 10 + f.get_string_size(label,
+				HORIZONTAL_ALIGNMENT_LEFT, -1, label_px).x
 		var nm := str(game.floors[i].get("name", ""))
 		if nm != "":
-			_view.draw_string(f, lr.position + Vector2(34, 22), nm,
-					HORIZONTAL_ALIGNMENT_LEFT, -1, 12, DIM)
+			var nx := text_end + 8.0
+			_view.draw_string(f, Vector2(nx, baseline), nm,
+					HORIZONTAL_ALIGNMENT_LEFT, lr.end.x - nx - 6.0, name_px, DIM)
+			text_end = nx + f.get_string_size(nm, HORIZONTAL_ALIGNMENT_LEFT,
+					-1, name_px).x
 		# Whoever is standing there, and how long they will stand there.
-		var x := lr.position.x + 96.0
+		var grow := r.size.x / 220.0
+		var x := maxf(lr.position.x + 96.0 * grow, minf(text_end + 12.0,
+				lr.end.x - 40.0))
 		for w in game.waiting:
 			if int(w["from"]) != i:
 				continue
 			var frac: float = clampf(float(w["patience"])
 					/ maxf(1.0, float(game.rules.get("patience", 26.0))),
 					0.0, 1.0)
-			_view.draw_rect(Rect2(Vector2(x, lr.position.y + 8),
-					Vector2(16, 20)),
+			var to := game.label_of(int(w["to"]))
+			var block := 16.0 * minf(grow, 1.5)
+			_view.draw_rect(Rect2(Vector2(x, lr.position.y + 6),
+					Vector2(block, 18)),
 					Color(0.86, 0.82, 0.72).lerp(RUST, 1.0 - frac))
-			_view.draw_rect(Rect2(Vector2(x, lr.position.y + 30),
-					Vector2(16.0 * frac, 3)), GREEN.lerp(RUST, 1.0 - frac))
-			_view.draw_string(f, Vector2(x, lr.position.y + 46),
-					game.label_of(int(w["to"])),
-					HORIZONTAL_ALIGNMENT_LEFT, -1, 11, DIM)
-			x += 22.0
+			_view.draw_rect(Rect2(Vector2(x, lr.position.y + 26),
+					Vector2(block * frac, 3)), GREEN.lerp(RUST, 1.0 - frac))
+			_view.draw_string(f, Vector2(x, lr.end.y - 4), to,
+					HORIZONTAL_ALIGNMENT_LEFT, -1, name_px, DIM)
+			x += maxf(block, f.get_string_size(to, HORIZONTAL_ALIGNMENT_LEFT,
+					-1, name_px).x) + 6.0
 			if x > lr.position.x + lr.size.x - 20.0:
 				break
 	# The car, drawn where it actually is — between landings while it
