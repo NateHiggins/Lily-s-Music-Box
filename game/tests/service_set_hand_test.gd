@@ -23,16 +23,24 @@ func key(code: Key) -> void:
 
 func click() -> void:
 	for pressed in [true,false]:
-		var event:=InputEventMouseButton.new();event.button_index=MOUSE_BUTTON_LEFT;event.pressed=pressed;event.position=get_viewport().get_mouse_position()
+		var event:=InputEventMouseButton.new();event.button_index=MOUSE_BUTTON_LEFT;event.pressed=pressed;event.position=player.close_look_cursor()
 		Input.parse_input_event(event)
 	await get_tree().physics_frame
 	await get_tree().process_frame
 
 func drag(amount: Vector2) -> void:
-	var event:=InputEventMouseMotion.new();event.relative=amount;event.position=get_viewport().get_mouse_position()
+	var at:=player.close_look_cursor()
+	var event:=InputEventMouseMotion.new();event.relative=amount;event.position=at
 	Input.parse_input_event(event)
+	point_at(at)
 	await get_tree().physics_frame
 	await get_tree().process_frame
+
+## The lane's hidden desktop has no OS pointer to warp, so the bench moves the
+## player's own close-look cursor, the one a pad drives (close_look_cursor()).
+## A motion event hands the cursor back to the OS pointer; re-take it after.
+func point_at(pixel: Vector2) -> void:
+	player._pad_cursor=pixel;player._pad_cursor_live=true
 
 func aim(part: Node3D) -> bool:
 	var points: Array[Vector3]=[part.global_position]
@@ -43,7 +51,7 @@ func aim(part: Node3D) -> bool:
 		var projected:=carrier._pass_cam.unproject_position(point)
 		for offset in [Vector2.ZERO,Vector2(3,0),Vector2(-3,0),Vector2(0,3),Vector2(0,-3),Vector2(6,0),Vector2(-6,0),Vector2(0,6),Vector2(0,-6)]:
 			var pixel: Vector2=rect.position+(projected+offset)/Vector2(carrier._pass_view.size)*rect.size
-			get_viewport().warp_mouse(pixel)
+			point_at(pixel)
 			await get_tree().physics_frame
 			await get_tree().process_frame
 			await get_tree().process_frame
@@ -51,7 +59,7 @@ func aim(part: Node3D) -> bool:
 			if target.get("part")==part:return true
 		if part==carrier.device.teletype.lamp_switch or part==carrier.device.teletype.feed_wheels[1]:
 			var hit: Dictionary=carrier._hand.last_hit
-			print("PICK DIAGNOSTIC: part=",part.name," point=",point," projected=",projected," mouse=",get_viewport().get_mouse_position()," rect=",rect," hit=",hit," parent=",hit.collider.get_parent().name if hit.has("collider") else "none")
+			print("PICK DIAGNOSTIC: part=",part.name," point=",point," projected=",projected," cursor=",player.close_look_cursor()," rect=",rect," hit=",hit," parent=",hit.collider.get_parent().name if hit.has("collider") else "none")
 	return false
 
 func _ready() -> void:

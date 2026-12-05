@@ -290643,7 +290643,7 @@
    ],
    "count": 1,
    "context": [
-    "for identity: String in [\"retail_bar_stool2\", \"retail_bar_ch0_0\", \"storm_shop_news_cigars_stool\", \"storm_shop_otis___son_stool1\", \"2A_din_dc1\", \"3B_stool\", \"5C_"
+    "for identity: String in [\"counter_01\", \"floor_bench_01\", \"storm_shop_news_cigars_stool\", \"storm_shop_otis___son_stool1\", \"2A_din_dc1\", \"3B_stool\", \"5C_bed_chair"
    ],
    "gameplay_binding": false,
    "authority": [
@@ -290673,7 +290673,7 @@
    ],
    "count": 1,
    "context": [
-    "for identity: String in [\"retail_bar_stool2\", \"retail_bar_ch0_0\", \"storm_shop_news_cigars_stool\", \"storm_shop_otis___son_stool1\", \"2A_din_dc1\", \"3B_stool\", \"5C_"
+    "for identity: String in [\"counter_01\", \"floor_bench_01\", \"storm_shop_news_cigars_stool\", \"storm_shop_otis___son_stool1\", \"2A_din_dc1\", \"3B_stool\", \"5C_bed_chair"
    ],
    "gameplay_binding": false,
    "authority": [
@@ -290733,7 +290733,7 @@
    ],
    "count": 1,
    "context": [
-    "for identity: String in [\"retail_bar_stool2\", \"retail_bar_ch0_0\", \"storm_shop_news_cigars_stool\", \"storm_shop_otis___son_stool1\", \"2A_din_dc1\", \"3B_stool\", \"5C_"
+    "for identity: String in [\"counter_01\", \"floor_bench_01\", \"storm_shop_news_cigars_stool\", \"storm_shop_otis___son_stool1\", \"2A_din_dc1\", \"3B_stool\", \"5C_bed_chair"
    ],
    "gameplay_binding": false,
    "authority": [
@@ -290744,38 +290744,6 @@
    "confidence": "MEDIUM",
    "rationale": "Test names a layout id; regenerate or update the fixture when the id moves.",
    "resolved_target": "v2_blockout",
-   "target_exists": true
-  },
-  {
-   "key": "000493945b8a26af",
-   "kind": "id_reference",
-   "token": "retail_bar_ch0_0",
-   "file": "game/tests/seat_gesture_route_test.gd",
-   "tier": "test",
-   "subsystem": "tests",
-   "symbols": [
-    "_route"
-   ],
-   "lines": [
-    78,
-    183
-   ],
-   "count": 2,
-   "context": [
-    "for identity: String in [\"retail_bar_stool2\", \"retail_bar_ch0_0\", \"storm_shop_otis___son_stool1\", \"storm_shop_news_cigars_stool\"]:",
-    "for identity: String in [\"retail_bar_stool2\", \"retail_bar_ch0_0\", \"storm_shop_news_cigars_stool\", \"storm_shop_otis___son_stool1\", \"2A_din_dc1\", \"3B_stool\", \"5C_"
-   ],
-   "gameplay_binding": false,
-   "authority": [
-    "TEST_CONTRACT"
-   ],
-   "spatial": [
-    "SEMANTIC_ANCHOR"
-   ],
-   "disposition": "UPDATE_TEST_FIXTURE",
-   "confidence": "MEDIUM",
-   "rationale": "Test names a layout id; regenerate or update the fixture when the id moves.",
-   "resolved_target": "F01/furniture",
    "target_exists": true
   },
   {
@@ -290824,8 +290792,8 @@
    ],
    "count": 2,
    "context": [
-    "for identity: String in [\"retail_bar_stool2\", \"retail_bar_ch0_0\", \"storm_shop_otis___son_stool1\", \"storm_shop_news_cigars_stool\"]:",
-    "for identity: String in [\"retail_bar_stool2\", \"retail_bar_ch0_0\", \"storm_shop_news_cigars_stool\", \"storm_shop_otis___son_stool1\", \"2A_din_dc1\", \"3B_stool\", \"5C_"
+    "for identity: String in [\"counter_01\", \"floor_bench_01\", \"storm_shop_otis___son_stool1\", \"storm_shop_news_cigars_stool\"]:",
+    "for identity: String in [\"counter_01\", \"floor_bench_01\", \"storm_shop_news_cigars_stool\", \"storm_shop_otis___son_stool1\", \"2A_din_dc1\", \"3B_stool\", \"5C_bed_chair"
    ],
    "gameplay_binding": false,
    "authority": [
@@ -290856,8 +290824,8 @@
    ],
    "count": 2,
    "context": [
-    "for identity: String in [\"retail_bar_stool2\", \"retail_bar_ch0_0\", \"storm_shop_otis___son_stool1\", \"storm_shop_news_cigars_stool\"]:",
-    "for identity: String in [\"retail_bar_stool2\", \"retail_bar_ch0_0\", \"storm_shop_news_cigars_stool\", \"storm_shop_otis___son_stool1\", \"2A_din_dc1\", \"3B_stool\", \"5C_"
+    "for identity: String in [\"counter_01\", \"floor_bench_01\", \"storm_shop_otis___son_stool1\", \"storm_shop_news_cigars_stool\"]:",
+    "for identity: String in [\"counter_01\", \"floor_bench_01\", \"storm_shop_news_cigars_stool\", \"storm_shop_otis___son_stool1\", \"2A_din_dc1\", \"3B_stool\", \"5C_bed_chair"
    ],
    "gameplay_binding": false,
    "authority": [
@@ -302556,8 +302524,8 @@
     "_run"
    ],
    "lines": [
-    118,
-    118
+    116,
+    116
    ],
    "count": 2,
    "context": [
