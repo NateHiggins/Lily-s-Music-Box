@@ -1,390 +1,327 @@
-# Steam accessibility declaration audit: V2, 2026-12-01
+# Steam accessibility declaration audit: V2, 2026-12-01 (refreshed 2026-12-05)
 
 Evidence class: **INERT**. This is an audit report for release gate 0 (order **w8b592a0f8625**). It changes no
 code and no requirement status, and it ticks no store box. It replaces the V1-era
 `design/STEAM_ACCESSIBILITY_DECLARATION_AUDIT_2026-08-26.md`, which described a building, a controller scheme and a
 caption catalogue that no longer ship.
 
-- **Base:** `origin/main` at **abc0e6f1a**.
-- **Method:** source reading only; Godot was not launched and no test was executed. Every `file:line` below is at
-  that commit. Where a claim needs a human with a controller, a screen or ears, it says **MANUAL**.
-- **Valve's labels:** read from <https://partner.steamgames.com/doc/accessibility_features> on 2026-12-01. Valve
-  states no verification process, and that is a reason to be strict, not a licence. Valve's list has gained a
-  **Captions** label since August. It still has no controller label and no remapping label, and it gives no
-  photosensitivity guidance.
+- **Base:** `origin/main` at **af5cf516d** (refresh, 2026-12-05). The first pass was at **abc0e6f1a** (2026-12-01).
+- **What the refresh covers:** the accessibility work merged in between: PRs 711, 713, 714, 717, 727, 728, 753,
+  773, 791 (mouse look under the stretch, from 787), 795 (text size and subtitle size, from 789) and 798, and Lily's
+  answers to all seven questions of §4. §6 lists what changed against the first pass, row by row.
+- **Method:** source reading and the PRs' own lane receipts; no new Godot run was made for this refresh. Line
+  numbers carried over from the first pass are at abc0e6f1a and may have drifted by a few lines; new citations name a
+  file, a PR or a receipt at af5cf516d. Where a claim needs a human with a controller, a screen or ears, it says
+  **MANUAL**.
+- **Valve's labels:** read from <https://partner.steamgames.com/doc/accessibility_features> on 2026-12-01, not
+  re-read for this refresh. Valve states no verification process, and that is a reason to be strict, not a licence.
+  It has a **Captions** label, no controller label, no remapping label, and no photosensitivity guidance.
 
 ## 1. Verdict
 
-| Steam label | Today | Why, in one line |
-|---|---|---|
-| **Custom Volume Controls** | **Declare** | Six persistent sliders, including VOICE / TELEPHONE for speech, reachable from the title screen and in game (§2.7). |
-| **Stereo Sound** | **Declare after one MANUAL listen** | Positional 3D audio through the bus tree; Valve asks for left/right placement, which needs one headphone check. |
-| **Playable without Quick Time Events** | **Declare after MANUAL** | No QTE found (§2.9), but the maintenance hold-and-tolerance steps need a human to confirm that none is a reaction test. |
-| **Color Alternatives** | **MANUAL first** | No mechanic found that carries meaning by colour alone (§2.4), but the comic look over signage and keys needs a visual pass. |
-| **Camera Comfort** | Not yet | No head bob, shake or motion blur, and roll can be reduced, but only in game, and the prologue's forced camera moves cannot be turned off (§2.5). |
-| **Captions** | Not yet | 62 non-speech cues are captioned, off by default; music, songs, ambience and thunder are not (§2.2). |
-| **Subtitle Options** | Not yet | Resident speech is always on screen with the speaker named, but there is no size, background or position control, and Vantry's voice is caption-only (§2.2). |
-| **Adjustable Text Size** | No | No scale setting and no stretch mode; menu labels are 10 to 12 px at a 1280×720 base (§2.3). |
-| **Keyboard Only Option** | No | Remapping exists, but look has no keyboard action to bind (§2.1). |
-| **Mouse Only Option** | No | Walking needs keys or a stick (§2.1). |
-| **Save Anytime** | No | One autosave file, no manual save, no slots, and position is not saved (§2.9). |
-| **Playable at Your Own Pace** | No | Calls give a 16 s reply window and the dream has a pursuer (§2.9). |
-| **Adjustable Difficulty** | No | No difficulty setting (§2.8). |
-| **Contrast Controls** · **Narrated Game Menus** · **Playable without Vision** | No | Absent (§2.3, §2.4). |
-| **Chat Text-to-speech** · **Chat Speech-to-text** | Not applicable | The game has no chat. |
+| Steam label | 12-01 | Today | Why, in one line |
+|---|---|---|---|
+| **Custom Volume Controls** | Declare | **Not yet: one gap** | Six persistent sliders, including VOICE / TELEPHONE for speech, on the title screen and in game, but zero floors a category at -60 dB rather than muting it, and no true mute and re-enable is verified (G15, §2.7). |
+| **Adjustable Text Size** | No | **Declare after one MANUAL look** | TEXT SIZE 100–200% on both sheets over a screen-relative interface; at 1080p and 200% the smallest migrated label draws at 39 px (§2.3). |
+| **Stereo Sound** | Declare after MANUAL | **Declare after one MANUAL listen** | Positional 3D audio through the bus tree; Valve asks for left/right placement, which needs one headphone check. |
+| **Playable without Quick Time Events** | Declare after MANUAL | **Declare after MANUAL** | No QTE found (§2.9); the maintenance hold steps need a human to confirm none is a reaction test. |
+| **Color Alternatives** | MANUAL first | **MANUAL first** | No mechanic carries meaning by colour alone (§2.4); the comic look over signage and keys needs a visual pass. |
+| **Camera Comfort** | Not yet | **Not yet: one gap** | Roll and flashing can now be reduced before the prologue, from the title (§2.5). The prologue's forced camera moves still cannot be reduced or skipped (G9). |
+| **Subtitle Options** | Not yet | **Not yet: one gap** | Every spoken line is now a subtitle with its speaker, Vantry's included, and SUBTITLE SIZE scales them; there is still no background or position control (G8). |
+| **Captions** | Not yet | **Not yet** | 63 sound cues and the title song's full lyrics are captioned, but captions are off by default and thunder, ambience and other music are not captioned (§2.2). |
+| **Save Anytime** | No | **No, by ruling** | Two diegetic manual saves in 4B plus autosave (§2.9). Lily chose that over save-anywhere (**access_manual_save_20261201**), so this label is not the target. |
+| **Playable at Your Own Pace** | No | **No: one blocker** | Calls can now wait for ever (STOP THE CALL TIMER). The dream's pursuer is still real-time, slowed but not stopped by DREAM ASSIST (§2.9). |
+| **Adjustable Difficulty** | No | **No: partial** | DREAM ASSIST is one assist switch; there is no difficulty setting, and the built maintenance assists are still not offered (G12). |
+| **Keyboard Only Option** | No | **No** | Look still has no keyboard action to bind (G7). |
+| **Mouse Only Option** | No | **No** | Walking needs keys or a stick (§2.1). |
+| **Contrast Controls** · **Narrated Game Menus** · **Playable without Vision** | No | **No** | Absent (§2.3, §2.4). |
+| **Chat Text-to-speech** · **Chat Speech-to-text** | n/a | **Not applicable** | The game has no chat. |
 
-**The honest declaration today is one label, Custom Volume Controls, plus Stereo Sound after a headphone check.**
-That matches August's count. What has changed underneath is a lot, and it moves three more labels within a few
-days of work (§3).
+**The honest declaration today is no label outright. Three labels are each one short check away: Adjustable Text
+Size (a look at 200%), Stereo Sound (a headphone listen) and Playable without Quick Time Events (the maintenance
+steps).** Custom Volume Controls, declared on 12-01, is held until each category can be truly muted and re-enabled
+(G15, raised in Codex's review of this refresh). Camera Comfort and Subtitle Options are each one gap away (G9, G8).
 
 **The store copy that is defensible today, outside the labels:**
 - "Every control can be remapped, on keyboard and mouse and on a controller."
+- "Text size and subtitle size, separately, from 100% to 200%."
+- "Every spoken line appears on screen, with the speaker named."
+- "Captions for 63 gameplay sounds, with their direction, and for the lyrics of the title song."
+- "Reduce flashing, reduce camera roll, tap-to-run, inverted look and a dream assist, all settable before the game
+  begins."
 - "Six independent audio categories."
-- "Every resident's spoken line appears on screen, with the speaker named."
-- "Optional captions for 62 gameplay sounds, with their direction."
+- "Phone calls can wait as long as you need."
 
-**The copy that is not defensible today:** "full subtitles", "closed captions", "adjustable text", "colourblind
-mode", "photosensitivity mode", and "full controller support" until gap **G2** is closed and a pad has played the
-prologue.
+**The copy that is not defensible today:** "full subtitles" or "closed captions" (G8 and the uncaptioned
+thunder and ambience), "colourblind mode", "photosensitivity safe", and "full controller support" until a real pad
+has played the prologue (MANUAL; the code gap G2 is closed).
 
 ## 2. Findings by declaration
 
 ### 2.1 Input: remapping, keyboard and controller parity
 
-**Remapping is SUPPORTED, which is new since August.**
+**Remapping: SUPPORTED** (unchanged since 12-01).
 - Every player action is in one registry with a keyboard-and-mouse column and a controller column
-  (`game/scripts/input/input_actions.gd:54-262`, revision 9 at `:23`).
-- The bindings are saved to `user://input_bindings.json`, two slots per device (`game/scripts/input/input_bindings.gd:4,13-14,262-270`),
-  and applied at boot (`game/scripts/game_boot.gd:103-123`).
-- The controls screen opens from the title screen and the pause sheet (`game/scripts/ui/title_screen.gd:466`,
-  `game/scripts/ui/pause_services.gd:143`). It is usable by focus alone and refuses a save that would create a
-  conflict (`game/scripts/ui/controls_remap_panel.gd:9,70-81,102-133`).
-- **Tests:** `game/tests/input_bindings_test.gd` asserts:
-  - every player action has a row and no developer key does (`:1423`);
-  - no row is fixed (`:1429`);
-  - developer keys are refused (`:328`);
-  - SAVE writes, applies and reloads (`:1474-1485`).
-- **Developer keys** are behind a debug launch or an environment variable, and none appears in the controls
-  screen: F1, F2, V, F, H (`input_actions.gd:250-261`, `game_boot.gd:96-97`), F6 and F7 (`game/scripts/dev/developer_notes.gd:11-12,27-31`).
-  - The August note about noclip on a bare key is closed (`game/scripts/player/player_controller.gd:598`).
-  - **F8** (`game/scripts/ui/shot_capture.gd:180`) and **F9** (`game/scripts/game/mystery_playtest.gd:13`) are still
-    hard-coded; check that both are gated in a release export.
+  (`game/scripts/input/input_actions.gd`). The bindings are saved to `user://input_bindings.json`, two slots per device,
+  and applied at boot.
+- The controls screen opens from the title screen and the pause sheet, is usable by focus alone, and refuses a save
+  that would create a conflict (`game/scripts/ui/controls_remap_panel.gd`). At 200% text it opens with no control
+  off the canvas (`C:/ov/logs/text_scale/stage2g/panels.log`).
+- **Tests:** `game/tests/input_bindings_test.gd` (every player action has a row, no developer key does, no row is
+  fixed, SAVE writes, applies and reloads).
+- **Developer keys** stay out of the controls screen and behind a debug launch or an environment variable:
+  - **F8** inspection runs only in a DEBUG launch, with developer overlays, or where a review tool enables it
+    (`game/scripts/ui/shot_capture.gd:48`).
+  - **F9** belongs to the mystery playtest, which exists only under `ORISON_MYSTERY_PLAYTEST=1`
+    (`game/scripts/game/mystery_playtest.gd:3`).
+  - Both were open questions on 12-01. They are gated in source; a check of the release export stays on the MANUAL
+    list.
 
-**The controller is nearly complete, which is new since August.**
-- **Movement and look:** the left stick moves and the right stick looks (`input_actions.gd:56-71`,
-  `player_controller.gd:555-567`).
-- **Direct manipulation on a pad:** A grabs and A releases, the right stick moves the held part, the D-pad sets
-  depth and cycles the axis lock, LT turns the part, and B lets go (`player_controller.gd:1315-1327`).
-  Tested at `input_bindings_test.gd:566,739,775,780,789,795-800`.
-- **Dialogue:** the controller moves focus and confirms instead of using the number keys (`game/scripts/ui/case_dialogue_panel.gd:395-398`;
-  test `:988`).
-- **Radio:** the D-pad steps the selector and A plays (`game/scripts/device/companion_world_carrier.gd:431-443`; test `:1310`).
-- **Evidence wall:** the red-string pins use the generic grab, so a pad should reach them
-  (`game/scripts/building/orison_v2_loop_stage.gd:821-845`). No test drives the wall with a pad: **MANUAL**.
+**Controller: the code gap is closed (PR 714, G2).**
+- The controller's A now triggers `ui_accept` (`ENGINE_UI_EXTRAS`), as B already triggered `ui_cancel`.
+  `AccessQuickWinsTest` sends real joypad events and shows a pad operating the title screen and both prologue skips.
+- The pause sheet's and the controls screen's own pad shortcuts were removed with it (a focused checkbox had toggled
+  twice), and the dialogue panel's own pad confirm runs only when Confirm is rebound away from A.
+- Movement, look, direct manipulation, dialogue focus and the radio all had pad paths on 12-01 and still do.
+- **Look under the stretch (PR 791):** since the text-scale stretch (PR 773), mouse look and captured drags had
+  turned ⅔ as far at 1080p and ½ at 1440p. They now read the mouse's own travel, so the same hand movement turns the
+  same angle at any window size, and LOOK SENSITIVITY means the same thing on every screen. The right stick turns at
+  the same rate at 720p and 1440p. `LookStretchTest`, 13 checks, windowed.
+- **MANUAL:** a real pad through the title screen, the prologue and the evidence wall. No test drives the wall with a
+  pad.
 
-**Gap: the controller's A does not confirm `ui_accept` (G2).**
-- Only `ui_cancel` has a pad event (`game_boot.gd:15-17`).
-- The pause sheet and the controls screen work around this with shortcuts (`pause_services.gd:308-320`,
-  `controls_remap_panel.gd:309-330`).
-- The title screen does not (`title_screen.gd:636-648`). Nor do the prologue stinger and sky skips
-  (`game/scripts/game/prologue_tardi_stinger.gd:218`, `game/scripts/game/prologue_temporal_sky.gd:354`) or the Otis panel
-  (`game/scripts/ui/otis_panel.gd:210`).
-- The input test says in its own scope note that it does not cover the title-screen button or a physical controller
-  (`input_bindings_test.gd:1604`).
-- **A pad player may be unable to start the game.** That needs a MANUAL check with a real pad before any controller
-  claim.
-
-**Keyboard-only and mouse-only.**
-- The look actions have an empty keyboard column (`input_actions.gd:64-71`), so there is nothing to rebind look to
-  (G7).
+**Keyboard-only and mouse-only (unchanged).**
+- The look actions still have an empty keyboard column (`input_actions.gd:64-71`), so there is nothing to rebind
+  look to (G7). On keyboard and mouse the radio knobs are turned with the mouse only.
 - Walking needs keys or a stick.
-- On keyboard and mouse the radio knobs are turned with the mouse only.
 
 **Hold or toggle.**
-- Run is hold-only (`player_controller.gd:1477`) and crouch is a toggle (`:603-604`). There is no option to swap
-  either (G4).
-- Grab is click on, click off; turning a part is hold-only (`game/scripts/player/constrained_grab.gd:38-40`).
+- **TAP TO RUN (TOGGLE)** (PR 714, G4): a tap latches running; a second tap or 0.35 s standing still releases it.
+  Hold remains the default. Crouch is a toggle.
+- Grab is click on, click off; turning a part is hold-only (`game/scripts/player/constrained_grab.gd`).
 
 **Sensitivity and inversion.**
-- Mouse and controller sensitivity, controller dead zone and response curve, and controller invert Y are all
-  present (`game_boot.gd:53-54`, `player_controller.gd:879-908`, `pause_services.gd:247-278`).
-- Mouse invert Y is absent (G5).
-- The title screen offers the controller settings but not mouse sensitivity (`title_screen.gd:376-391`).
+- **INVERT MOUSE LOOK Y** (PR 714, G5), beside controller invert Y. Mouse and controller sensitivity, dead zone and
+  response curve are present, and all of them are on the title screen as well as the pause sheet
+  (`game/scripts/ui/title_screen.gd:443-464`).
 
-### 2.2 Subtitles and captions: Vantry and the residents
+### 2.2 Subtitles and captions: Vantry, the residents and the songs
 
-**Residents: SUPPORTED as always-on text.**
-- Every resident tree, knock and loop scene draws through `CaseDialoguePanel`:
-  - the speaker's name at 15 px (`case_dialogue_panel.gd:119-125,276-277`);
-  - the line at 21 px, 17 px for long lines (`:47-49,186-212`);
-  - replies at 17 px (`:338`).
-- A voice clip only plays when its speaker and text hash match the line on screen
-  (`game/scripts/audio/resident_heard_speech.gd:20-31`, `game/scripts/audio/loop_voice_playback.gd:7-8`). So no
-  voiced resident line can play without its subtitle.
-- **Tests:** `game/tests/resident_conversation_test.gd:312-314,450`, `game/tests/loop_voice_playback_test.gd:317`.
+**Residents: SUPPORTED as always-on text.** Every resident tree, knock and loop scene draws through
+`CaseDialoguePanel` with the speaker named, and a voice clip plays only when its speaker and text hash match the line
+on screen (`game/scripts/audio/resident_heard_speech.gd`, `game/scripts/audio/loop_voice_playback.gd`).
 
-**Other speech on screen.**
-- **Luncheonette:** the overheard opinions are text with the speaker named (`game/scripts/props/luncheonette_counter.gd:98-111,316`;
-  test `game/tests/luncheonette_route_test.gd:287`), at the engine's default size.
-- **Switchboard calls:** shown as `[who] text` at **13 px**, timed (`game/scripts/call/call_interface.gd:150-154,344-346`).
+**Vantry: SUPPORTED (PR 717, Lily's access_vantry_subtitles_20261201).**
+- His spoken words now appear as an always-on subtitle line (`VantrySubtitle`) in the dialogue panel's speaker and
+  line style. The text is each cue's authored caption, so what he says and when are unchanged.
+- PR 727 stacks that line above any caption rows, so a sound caption, a sung line and his words never overprint one
+  another (`CaptionSubtitleStackTest`, 720p and 1440p).
+- His wordless babble is not subtitled. When captions are on, four babble cues still name him "Companion:" rather
+  than "Vantry:" (`game/data/audio_cues.json`), which is the small remainder of G3.
 
-**Vantry: PARTIAL.**
-- His 19 spoken words (`game/scripts/audio/prop_audio.gd:11-31`) appear only as sound captions ("Vantry: hello",
-  `game/data/audio_cues.json`), and those are **off by default** (`game_boot.gd:76-78`).
-- Some babble cues name him "Companion:" instead of "Vantry:".
-- His field slips are Label3D on the teletype (`game/scripts/device/mechanical_teletype.gd:231-240`), flown to the
-  foreground while being read (`game/scripts/device/companion_screen_frame.gd:129-136`). They are readable, but they
-  are world text, not subtitles (G3).
+**Other speech on screen.** The luncheonette's overheard opinions and the switchboard's `[who] text` call lines both
+name the speaker. The call line was 13 px; it now follows SUBTITLE SIZE (§2.3).
 
-**Not captioned at all.**
-- Adela's songs at the Harukiya, the title song, and the broadcast music. The caption layer excludes music by design
-  (`game/scripts/ui/audio_caption_layer.gd:3-4`).
-- A radio slip names the record (`game/scripts/building/orison_v2_radio_prop.gd:85-98`), but there are no lyrics
-  (**Q3**).
+**Songs: the title song is captioned (PR 713, Lily's access_song_captions_20261201, "Full lyric captions").**
+- "Pull Up a Chair" is the only recording with sung words. It plays on the title screen, at the Harukiya show, in
+  the finale and on the house radio, and its 24 lines are captioned, timed from the show score's breaths
+  (`game/data/song_captions/pull_up_a_chair.json`, `SongCaptionsTest` 16/16). Lily heard the two uncertain spots and
+  ruled both fine (**song_caption_breaths_20261201**).
+- Adela's other set-list songs have no audio, so there is nothing to caption. Instrumental music is not captioned.
 
 **Sound captions.**
-- One switch, `gameplay_sound_captions`, off by default, drives both waking and dream captions
-  (`title_screen.gd:331-335`, `pause_services.gd:225-229`).
-- `game/data/audio_cues.json` holds **62 cues, all captioned**. They cover the V2 doors, switches, elevator, watch
-  clock, register, telephone, pipe knock, rain on metal, live electrical, knocks, traffic horns and the companion.
-- **Not captioned:** ambience, music, footsteps and thunder.
-- Captions give a direction but no distance, as in August by design (`audio_caption_layer.gd:221,252`).
-- **Display:** at most three lines, held 2.6 s, outlined but with no background, at a fixed position and the default
-  size (`audio_caption_layer.gd:7-9,27-33,66-75`).
-- **Tests:** `game/tests/audio_policy_test.gd:45-49,63-65,78-86`, `game/tests/title_screen_test.gd:72-77`,
-  `game/tests/pause_services_test.gd:68-72`.
+- One switch, CAPTION GAMEPLAY AND DREAM SOUND CUES, **off by default**, on both sheets.
+- `game/data/audio_cues.json` holds **63 captioned cues** (62 on 12-01), with a direction but no distance, by design.
+- **Not captioned:** thunder, ambience, footsteps and instrumental music. A caption player gets "rain on metal" but no
+  thunder.
+- **Display:** outlined text with no background, at a fixed position (`game/scripts/ui/audio_caption_layer.gd:87-88`),
+  sized by SUBTITLE SIZE.
 
-**Caption controls: ABSENT.** There is no subtitle size, background opacity or position setting. Valve's Subtitle
-Options requires all three kinds of customisation (G8).
+**Caption controls: PARTIAL.** SUBTITLE SIZE (100–200%, separate from TEXT SIZE) scales the dialogue panel, the call
+line, Vantry's line, sound and dream captions, the overheard lines and the Harukiya notice, and each grows upward to
+stay on screen (PR 795, `TextScaleTest`). There is still no background, opacity or position setting (G8).
 
 ### 2.3 Text size
 
-**ABSENT.**
-- `game/project.godot:51-52` sets a 1280×720 viewport with no `window/stretch` mode and no theme. So 2D text is
-  fixed in pixels and gets physically smaller on larger screens.
-- No setting exists: a search for `ui_scale|font_scale|text_size|content_scale|stretch` finds only a film tool.
-
-| Surface | Size | Source |
-|---|---|---|
-| Dialogue | 21 / 17 / 15 px | `case_dialogue_panel.gd` |
-| Pause sheet | 25 px heading, **11 px** labels | `pause_services.gd:201-272` |
-| Title screen | 46 px title, **10–12 px** labels | `title_screen.gd:210-644` |
-| Call subtitle | **13 px** | `call_interface.gd:150-154` |
-| Bookshelf, dead letters | 15 px | `game/scripts/ui/bookshelf_panel.gd:82`, `game/scripts/ui/dead_letters_panel.gd:81` |
-| Newspaper | 15 px body, scaled 0.8–2.0× with the window | `game/scripts/ui/newspaper_typesetter.gd:155,190`, `game/scripts/ui/newspaper_panel.gd:109-120` |
-| Slips, evidence cards, carried case | Label3D in the world | `mechanical_teletype.gd:231-240`, `orison_v2_loop_stage.gd:401-415`, `game/scripts/ui/carried_case_view.gd:487-600` |
-
-Valve asks for 38 px text at 1080p, or a setting that reaches it. Nothing here reaches it (G11).
+**SUPPORTED, after one MANUAL look (PRs 773 and 795; Lily's text_scale_* rulings of 2026-12-02).**
+- **The interface scales with the screen** (PR 773, **text_scale_stretch_20261202**): the `canvas_items` stretch on
+  the 1280×720 base, so 2D text is 1.5× at 1080p, 2× at 1440p and 3× at 4K instead of shrinking. Wider windows get
+  more room, not letterboxing. `StretchStage1Test`.
+- **Small labels raised** (**text_scale_small_labels_20261202**): 10–12 px became 13–14 px, and `TextScale` keeps a
+  13 px floor at any setting.
+- **TEXT SIZE** (PR 795), 100–200% in 10% steps, on the title screen and the pause sheet, re-sizes everything on
+  screen when saved. Controls that set no size (buttons, checkboxes, list rows) follow through the engine's default
+  theme. The newspaper, pocket paper and cookbook readers enlarge and reflow the whole page.
+- **The number Valve asks about.** The first pass read Valve as asking for about 38 px text at 1080p, or a setting
+  that reaches it. At 1080p and 200%, a 13 px label draws at 39 px, the 15 px dialogue speaker at 45 px and the 21 px
+  dialogue line at 63 px.
+- **On screen at 200%.** `TextScaleTest` photographs the title settings, the pause sheet, dialogue, captions and the
+  call desk (`C:/ov/logs/text_scale/stage2d/TextScaleTest/`). A second harness opens the songbook, darts, point-ball,
+  dead letters, bookshelf, controls, fourth wall, Otis and arcade panels at 200% and finds no visible control off the
+  canvas in any of the nine (`C:/ov/logs/text_scale/stage2g/panels.log`). PR 798 outlined the title's unchecked
+  boxes and probed them at 200%.
+- **Left as they are, on purpose:** the arcade cabinets' attract screens (in-world textures), two title cards sized
+  to the viewport, the controller cursor glyph and the developer panels. World text (slips, evidence cards, signs) is
+  read by bringing it close with the reading zoom, as Lily ruled (**text_scale_world_text_20261202**).
+- **MANUAL:** a person reads the nine panels and the main sheets at 200% on a 1080p screen. The harness checks
+  bounds, not legibility.
 
 ### 2.4 Colour, contrast and the comic look
 
-- **The red string is one colour** (`STRING_RED`, `orison_v2_loop_stage.gd:43,868-874`), so colour carries no
-  distinction on the wall. The season bands are labelled with month letters as well as tints (`:31-34`).
-- **No mechanic was found that carries meaning by colour alone.** The searches covered wire colours, hot and cold
-  taps, and colour-coded state. The AMBER/GREEN/RED constants in `game/scripts/device/service_set_prop.gd:19-21` are
-  declared but not used there.
-- **The comic look** (COMIC BOOK WORLD and CEL SHADING, `pause_services.gd:205-212`, `game_boot.gd:41-45,224-235`)
-  reduces the world to ink-on-manila tones. Lettering and the companion keep their colour
-  (`game/shaders/comic_world.compute:1-21`). It is the player's choice and can be switched off.
-- **MANUAL:** check that signage, keys and lamp states stay readable in the comic look before declaring Color
-  Alternatives.
-- **No colourblind mode, contrast mode, screen reader or text-to-speech.** Searches for
-  `colou?r.?blind|high.?contrast|tts_|screen_reader` find nothing.
+Unchanged since 12-01 apart from PR 798, which gives the title sheet's unchecked boxes a visible outline on the dark
+ground.
+- The red string is one colour, so colour carries no distinction on the wall; the season bands carry month letters
+  as well as tints.
+- No mechanic was found that carries meaning by colour alone.
+- The comic look reduces the world to ink-on-manila tones, keeps lettering and the companion in colour, and can be
+  switched off.
+- **MANUAL:** signage, keys and lamp states in the comic look before declaring Color Alternatives.
+- No colourblind mode, contrast mode, screen reader or text-to-speech.
 
-### 2.5 Camera motion and head bob
+### 2.5 Camera motion
 
-- **No head bob** in play. The only camera bob is the virus intro walk, reachable from the debug panel
-  (`game/scripts/audio/virus_sound_director.gd:197-201`).
-- **No screen shake and no motion blur.** Searches for `camera_?shake|screen_?shake|motion_blur` find nothing.
-- **Roll** comes from two sources: traffic stagger, 0.085 rad for 0.72 s, and altered gravity
-  (`player_controller.gd:44-47,1356-1367,1457-1461`).
-  - REDUCE CAMERA ROLL removes both (`:1583-1587`). It also cuts the companion's flight to 15% and the mirror
-    crossing to 30% (`companion_screen_frame.gd:190`, `game/scripts/game/prologue_mirror_crossing.gd:56`).
-  - It is offered **in game only** (`pause_services.gd:235-240`); the title screen has no such control (G1).
-  - **No test asserts it.**
-- **Field of view** is fixed at 72° (`player_controller.gd:336`), and there is no setting. Close looks use authored
-  angles of 40° to 100° (`:1974`). Resident conversations move the lens by up to 7°
-  (`game/scripts/ui/resident_speaker_framing.gd:7`).
-- **Forced camera moves** in the prologue:
-  - the death-skyline push-in from 64° to 46° (`game/scripts/game/prologue_death_skyline.gd:135-148`);
-  - the temporal sky and the stinger, both skippable with `ui_accept`, which is G2 on a pad;
-  - the waking (`game/scripts/game/prologue_waking.gd:131`).
-
-  Valve's Camera Comfort lists forced camera movement among the things a player should be able to reduce, so these
-  need a reduce option or a skip (G9).
+- **No head bob, screen shake or motion blur** in play (unchanged).
+- **REDUCE CAMERA ROLL** removes the traffic stagger and altered-gravity roll, and cuts the companion's flight and the
+  mirror crossing. Since PR 714 (G1) it is on the **title screen** as well as the pause sheet, so it can be set before
+  the prologue. `AccessQuickWinsTest` checks that the title sheet shows, loads and saves it; no test yet asserts
+  the roll removal itself.
+- **Field of view** is fixed at 72°, with authored close looks of 40° to 100°.
+- **Forced camera moves in the prologue (G9, open):** the death-skyline push-in from 64° to 46°, the temporal sky,
+  the stinger and the waking. The sky and the stinger can be skipped, and since G2 a pad can skip them too. The
+  push-in and the waking cannot be reduced or skipped; REDUCE FLASHING softens their white veils, not their motion.
+  Valve's Camera Comfort lists forced camera movement among the things a player should be able to reduce.
 
 ### 2.6 Flashing and photosensitivity
 
-Valve has no photosensitivity label. This section is a duty of care, and it bears on the Camera Comfort and store
-copy.
+Valve has no photosensitivity label; this is a duty of care.
 
-**One switch: `reduce_flashing`, shown as "SUPPRESS LIGHTNING FLASHES", in game only (`pause_services.gd:241-246`).**
-- The prologue plays its flashes before a new player can reach the pause sheet, because the title screen does not
-  offer the switch (G1).
+**REDUCE FLASHING (renamed from SUPPRESS LIGHTNING FLASHES), now on the title screen too (PR 714, G1).** A new
+player can set it before the prologue's flashes.
 
-**Gated by the switch.**
-- **Lightning:** up to 12 strokes a minute, each a double pulse. The switch zeroes the bolt, sky, crawler and street
-  flash (`game/scripts/building/deterministic_lightning_manager.gd:38-43,156-157,178-179`;
-  `game/scripts/building/day_night_director.gd:229-231`).
-- **Sky phenomena flagged as flashes** (`game/scripts/building/WeatherManager.gd:375-394`).
-- **Street gas-lamp breathing:** about 1–2 Hz (`game/scripts/building/orison_v2_street_lamps.gd:110`).
-- **Vehicle light tremor** (`game/scripts/building/orison_v2_street_vehicle_lights.gd:88-91`).
-- **Tram arc flashes,** rate-limited (`game/scripts/building/orison_v2_street_trams.gd:442,469,501-528`).
-- **The prologue's white veils,** which become slow dark fades (`prologue_death_skyline.gd:150-156`,
-  `prologue_waking.gd:153-156`, `game/scripts/game/prologue_director.gd:442`).
-- **Tests:** `game/tests/weather_flash_accessibility_test.gd:7-14`, `game/tests/v2_street_lights_test.gd:146-148`,
-  `game/tests/v2_street_trams_test.gd:168-175`.
+**Gated, as on 12-01:** lightning, sky phenomena flagged as flashes, gas-lamp breathing, vehicle light tremor, tram
+arcs, and the prologue's white veils.
 
-**Not gated, and inside the 3–30 Hz band where photosensitive risk is usually judged (G6).**
+**Newly gated (PR 714, G6, Lily's access_flicker_beats_20261201, "They become slow dips"):** the six flickers that
+sat inside the 3–30 Hz band.
 
-| Source | Rate and depth | Where |
+| Source | Before (and still with the switch off) | Under REDUCE FLASHING |
 |---|---|---|
-| Intrusion "stutter" | 5 near-black dips, about 7.7 Hz | `game/scripts/reality/intrusions.gd:322-325` |
-| Broken gas mantle | up to about 6.5 Hz at ±40% | `game/scripts/props/orison_v2_gas_fitting.gd:323` |
-| Carried-lamp contact chatter | 9 Hz at ±25%, 0.18–0.52 s | `game/scripts/lamp/lamp_optical_state.gd:110-113` |
-| Faulty exterior fixture | on-off chatter, 1.6 s in every 19 s | `game/scripts/props/light_fixture_prop.gd:662-667` |
-| Neon under infection above 0.55 | letters or name drop out for 0.06–0.34 s | `game/scripts/props/neon_sign_prop.gd:693-728`, `game/scripts/props/harukiya_stage_neon.gd:110-114` |
-| Phone screen glitch | about 9.5 Hz | `game/scripts/phoneos/phone_3d.gd:737,774,831-854` |
+| Intrusion stutter | 5 near-black dips, about 7.7 Hz | slow dips |
+| Broken gas mantle | up to about 6.5 Hz at ±40% | slow dips |
+| Carried-lamp contact chatter | 9 Hz at ±25% | slow dips |
+| Faulty exterior fixture | on-off chatter | slow dips |
+| Neon dropouts under infection | letters or name out for 0.06–0.34 s | slow dips |
+| Phone glitch and mains flicker | about 9.5 Hz | slow dips |
 
-The Harukiya neon at rest is a ±3% hum at about 1.2 Hz with a 4.2 s ray chase
-(`game/scripts/props/harukiya_neon_emblem.gd:226-231`), which is outside the risk band. The dream documents "never
-strobes" (`game/scripts/dream/dream_maze_root.gd:997-999`).
+The switch is **off by default**, so a player who never opens the settings still meets these. That is Lily's design
+(the horror beats stay), and it is why "photosensitivity safe" is not defensible copy. The store page should carry
+a flashing-lights notice that names the REDUCE FLASHING switch.
 
-### 2.7 Audio sliders after PR 705
+### 2.7 Audio sliders
 
-- PR 705 routed 14 sound players to their proper buses. It added no slider.
-- **Buses:** 18, built in code, with Dialogue and Telephone under Voice (`game/scripts/audio/audio_policy.gd:15-34,146-155`).
-- **Sliders:** six, each saved to `user://orison_settings.cfg` and shown on both the title screen and the pause sheet
-  (`game_boot.gd:47-52,244-273`; `pause_services.gd:6-13,381-397`; `title_screen.gd:357-375,837-842`).
+Unchanged: six persistent sliders (MASTER, GAMEPLAY / CLUES, VOICE / TELEPHONE, WORLD / WEATHER, MUSIC, INTERFACE)
+over 18 buses, on both sheets. Still missing: a dialogue slider separate from the telephone, and a mono downmix
+(G10).
 
-| Key | Default | Label |
-|---|---|---|
-| `master_volume` | 0.82 | MASTER |
-| `gameplay_volume` | 1.0 | GAMEPLAY / CLUES |
-| `voice_volume` | 1.0 | VOICE / TELEPHONE |
-| `world_volume` | 1.0 | WORLD / WEATHER |
-| `music_volume` | 1.0 | MUSIC |
-| `ui_volume` | 1.0 | INTERFACE |
-
-- **Tests:** `game/tests/audio_policy_test.gd:20-23`, `title_screen_test.gd:79-89,137-181`,
-  `pause_services_test.gd:93-101,143`.
-- **Missing:** a separate dialogue slider (Dialogue and Telephone share VOICE) and a mono downmix (G10).
-- **Verdict:** this meets Custom Volume Controls.
+**Held: Custom Volume Controls (G15).** The first pass declared it; Codex's review of this refresh found the gap.
+`GameBoot.apply_audio_settings()` writes only each bus's volume in dB, and `audio_bus_db()` floors a slider at zero
+to `linear_to_db(0.001)`, which is -60 dB, not a mute (`game/scripts/game_boot.gd:270-299`). Nothing in the settings
+path calls `AudioServer.set_bus_mute`. A category at zero is very quiet, not silent, and no test shows it muted and
+then restored. Declare the label once zero mutes the bus, raising the slider unmutes it, and a test covers both.
 
 ### 2.8 Difficulty and assists
 
-- **No difficulty setting.** A search for `difficulty|easy_mode` finds nothing.
-- **Assists that exist:**
-  - **Temporal-loop companion hints:** authored, the first after 4 loop-minutes and then every 12
-    (`game/scripts/game/temporal_loop.gd:60-61,1615-1650`).
-  - **Dream guide bells,** where a case allows directional help (`game/scripts/dream/critters/guide_bell_director.gd:46-50`).
-  - **ALWAYS WARN BEFORE SLEEP,** on both surfaces (`game/scripts/dream/sleep_pressure_director.gd:115-116,219-221`;
-    `title_screen.gd:421`; `pause_services.gd:230-234`).
-    - Its label is tested (`title_screen_test.gd:66-71`), but no test covers the onset choice.
-    - Where a profile allows only the sudden onset, the setting does not arm the onset at all. That needs a decision
-      (**Q5**).
-- **Built but not offered:** maintenance steps take `hold_assist` and `precision_scale` multipliers of 1–4×
-  (`game/scripts/game/maintenance_activity_run.gd:39-41,68`). No caller passes them and no setting exposes them (G12).
-- **Can't be softened:** the hidden sanity pressure (`game/scripts/reality/sanity_director.gd:5-10`).
-- **Skips:** only two prologue scenes can be skipped.
+- **No difficulty setting.**
+- **DREAM ASSIST** (PR 711, Lily's access_dream_assist_20261201): one switch, off by default, on both sheets. In
+  dreams the pursuer moves at 0.7× speed, floor grace doubles from 0.5 s to 1.0 s, and hazards warn from 1.35× as far
+  and 1.6× as long. Lily kept these numbers (**dream_assist_tuning_20261201**). `DreamAssistTest` 12/12.
+- **ALWAYS USE GRADUAL SLEEP WARNING** (PR 717, Lily's access_dream_warning_20261201): with it on, every dream begins
+  gradually, even one whose profile allows only a sudden start; the first pass's Q5 is closed.
+- **Temporal-loop companion hints** and **dream guide bells**: unchanged.
+- **Built but not offered (G12):** the maintenance steps' `hold_assist` and `precision_scale` multipliers of 1–4×
+  (`game/scripts/game/maintenance_activity_run.gd:23-41`). No caller passes them and no setting exposes them.
+- **Cannot be softened:** the hidden sanity pressure.
 
 ### 2.9 Saving, pause and time pressure
 
-- **Saving.**
-  - One file, `user://reality_maintenance_save.json` (`game/scripts/game/reality_game_state.gd:14`).
-  - Autosave through `commit()` and `commit_background()` (`:75,282`) from about 40 scripts.
-  - No manual save, no slots. The player reloads at the bedside, and position is not saved
-    (`game/tests/harukiya_continue_witness.gd:203`) (G13).
-- **Pause.**
-  - Escape or Start pauses the tree (`pause_services.gd:99`).
-  - It refuses during a call, while seated, or under another pause (`:75-78`). Tests:
-    `pause_services_test.gd:109-119`.
-  - About 20 panels and the dream embrace set the call lock (`game/scripts/dream/dream_embrace.gd:53`), so pause is
-    not available everywhere.
-  - Whether it opens during prologue cutscenes is **MANUAL**.
-- **Time pressure.**
-  - Calls give a 16 s reply window, and when it runs out silence is taken as the answer
-    (`call_interface.gd:28,496-497,565-569`). Silence is an authored answer, so this is a design feature (**Q1**).
-  - The dream's pursuer, floor and hazards can end a dream. No one dies, but it is real-time
-    (`game/scripts/dream/dream_parkour.gd:26`, `game/scripts/dream/dream_director.gd:18`) (**Q2**).
-  - No QTE was found (`qte|quick.time|countdown`).
+- **Saving (PR 728, Lily's access_manual_save_20261201 and its three part rulings).** Two manual saves, each an act
+  in 4B by direct manipulation: wind the bedside alarm clock one full turn, or press the dater onto the desk's
+  day-book. Each keeps the day through `RealityState.save_game()` and prints the ruled slip. Autosave and the bedside
+  reload continue. Title Continue returns the clock, the day stamp and the bedside position (PR 753). This is not
+  Save Anytime, and Lily chose it over saving anywhere.
+- **Pause** is unchanged: Escape or Start, refused during a call, while seated or under another pause. Whether it
+  opens during prologue cutscenes is **MANUAL**.
+- **Calls (PR 717, Lily's access_call_timer_20261201):** STOP THE CALL TIMER, off by default, on both sheets. With
+  it on, a call's reply window never runs out and an explicit SAY NOTHING reply gives silence's outcome. The first
+  pass's Q1 is closed.
+- **The dream's pursuer** is still real-time. DREAM ASSIST slows it; nothing stops it. This is the one remaining
+  blocker for Playable at Your Own Pace, and it is the dream's design, not an oversight.
+- **No QTE** found.
 
-## 3. Gaps ranked by cost
+## 3. Gaps that remain, ranked
 
-The costs are estimates for one developer, including the test each change needs. **Label** names the Steam label
-the gap unlocks, if any.
+Closed since 12-01: **G1, G2, G4, G5, G6** (PR 714), **G11** (PRs 773, 795), and most of **G3** (PR 717) and **G13**
+(PR 728, to Lily's ruled scope). The costs are estimates for one developer, including the test each change needs.
 
 | Rank | Gap | Cost | Unlocks |
 |---|---|---|---|
-| 1 | **G1** Put REDUCE CAMERA ROLL, the flash switch and mouse sensitivity on the title screen; test the roll setting | hours | Camera Comfort, with G9 |
-| 2 | **G2** Give `ui_accept` the pad's A in `ENGINE_UI_EXTRAS`, checking it against `interact` in the input context; pad-test the title screen and the two skips | hours | (controller claim) |
-| 3 | **G5** Mouse invert Y | hours | none |
-| 4 | **G4** A run-toggle option | hours | none |
-| 5 | **G10** Mono downmix on Master; split Dialogue from Telephone | about a day | none |
-| 6 | **G3** Name Vantry consistently in captions; show his spoken words as a subtitle line (depends on **Q4**) | about a day | Subtitle Options, with G8 |
-| 7 | **G6** Route the six ungated flickers through `reduce_flashing`, and rename it REDUCE FLASHING (depends on **Q6**) | 1–2 days | none (duty of care) |
-| 8 | **G12** Expose the existing `hold_assist` and `precision_scale` as an assist setting | 1–2 days | Adjustable Difficulty, in part |
-| 9 | **G9** A reduce option or a skip for the prologue's forced camera moves | 1–2 days | Camera Comfort |
-| 10 | **G7** Keyboard look actions, plus a keyboard path for the radio knobs | 2–3 days | Keyboard Only Option |
-| 11 | **G8** Caption and subtitle size, background and opacity; raise the call subtitle from 13 px | 3–5 days | Subtitle Options, Captions (with ambience and music captions) |
-| 12 | **G11** A stretch mode and a UI scale setting reaching 38 px at 1080p, then every panel re-laid out at the largest size | 1–2 weeks | Adjustable Text Size |
-| 13 | **G13** Manual save, slots kept separate from autosave, and saving the player's position (depends on **Q5** and **Q7**) | 2+ weeks, touches the save authority | Save Anytime |
-| 14 | — Narrated menus or screen reader | weeks; Godot 4.7's accessibility server needs evaluating first | Narrated Game Menus |
+| 1 | **G15** A slider at zero mutes its bus (`set_bus_mute`) and raising it unmutes; a test covers mute and re-enable for all six categories | hours | **Custom Volume Controls** |
+| 2 | **MANUAL pass** (below): a 200% read, a headphone listen, the maintenance steps, the comic look, a real pad, pause in cutscenes, F8/F9 in an export | about a day of play | Adjustable Text Size, Stereo Sound, no-QTE; the controller claim; Color Alternatives |
+| 3 | **G9** A reduce option or a skip for the prologue's forced push-in and waking | 1–2 days | **Camera Comfort** |
+| 4 | **G8** Caption and subtitle background, opacity and position | 2–3 days (size is done) | **Subtitle Options** |
+| 5 | **G3 (rest)** Name the four babble cues "Vantry:" | an hour | none (consistency) |
+| 6 | **G14 (new)** Captions for thunder and key ambience, and captions on by default or offered on first launch | 1–2 days | **Captions**, with G8 |
+| 7 | **G10** Mono downmix on Master; split Dialogue from Telephone | about a day | none |
+| 8 | **G12** Expose `hold_assist` and `precision_scale` as an assist setting | 1–2 days | Adjustable Difficulty, in part |
+| 9 | **G7** Keyboard look actions, plus a keyboard path for the radio knobs | 2–3 days | Keyboard Only Option |
+| 10 | — Narrated menus or a screen reader | weeks; Godot 4.7's accessibility server needs evaluating first | Narrated Game Menus |
 
-**MANUAL checks, which cost little and are needed before ticking anything:**
-- A headphone listen for Stereo Sound.
-- The maintenance steps for any reaction window.
-- The comic look over signage and keys.
-- A real pad through the title screen, the prologue and the evidence wall.
-- Whether pause opens during prologue cutscenes.
-- Whether F8 and F9 are inert in a release export.
+**Not targets, by ruling or by design:** Save Anytime (Lily ruled two diegetic saves) and Playable at Your Own Pace
+(the dream's real-time pursuer). Neither should be declared.
 
-**Suggested order:** G1, G2, G5 and G4 together in one short PR, then the MANUAL pass. With that done, Camera
-Comfort is one gap away (G9), and a controller claim becomes honest.
+**Suggested order:** G15 first, since it is hours of work and restores the one label the first pass declared. Then
+the MANUAL pass, which is cheap and moves three labels to Declare. Then G9 and G8,
+which each bring a label to Declare. G3's rename can ride with G8.
 
-## 4. Questions for Lily
+## 4. Lily's answers to the first pass's questions
 
-**Q1:** Calls give 16 s to answer, after which silence is the answer, and pause cannot open mid-call.
-- **(a, recommended)** Keep silence as an answer, but add a setting that stops the timer.
-- **(b)** Keep it as it is.
-- **(c)** Allow pause mid-call.
+All seven were answered on 2026-12-01 and all seven are built.
 
-**Q2:** The dream's pursuer is real-time. Add a dream assist: a slower pursuer, a longer floor grace and earlier
-hazard tells?
-- **(a, recommended)** Yes, as one switch.
-- **(b)** No; the gradual-onset warning is enough.
+| Q | Ruling | Answer | Built in |
+|---|---|---|---|
+| Q1 | **access_call_timer_20261201** | Keep silence as an answer, but add a setting that stops the timer | PR 717 |
+| Q2 | **access_dream_assist_20261201** | Yes, as one switch | PR 711 |
+| Q3 | **access_song_captions_20261201** | Full lyric captions | PR 713 |
+| Q4 | **access_vantry_subtitles_20261201** | Show them as subtitles like residents' lines, always on | PR 717 |
+| Q5 | **access_dream_warning_20261201** | Force the gradual beginning for that dream instead | PR 717 |
+| Q6 | **access_flicker_beats_20261201** | They become slow dips, as the prologue's veils already do | PR 714 |
+| Q7 | **access_manual_save_20261201** | A manual save at the bed and the 4B desk as an act in the world, keeping the bedside reload | PR 728 |
 
-**Q3:** Captions for Adela's songs and the title song.
-- **(a, recommended)** Captions that name the song and singer.
-- **(b)** Full lyric captions.
-- **(c)** Music stays uncaptioned.
-
-**Q4:** Vantry's spoken words are an opt-in caption today.
-- **(a, recommended)** Show them as subtitles the way residents' lines are shown, always on.
-- **(b)** Keep them as captions, but turn captions on by default.
-
-**Q5:** Where a dream profile allows only a sudden onset, ALWAYS WARN BEFORE SLEEP currently stops that dream
-arming at all. What should the warning do in that case?
-- **(a, recommended)** Force the gradual form anyway.
-- **(b)** Keep skipping the dream.
-
-**Q6:** Some of the ungated flickers are horror beats: the intrusion stutter and the neon dropouts.
-- **(a, recommended)** Under REDUCE FLASHING they become slow dips, as the prologue's veils already do.
-- **(b)** Leave them as they are and warn on the store page.
-
-**Q7:** Saving is autosave only, with a bedside reload.
-- **(a, recommended)** Add a manual save at the bed and at the 4B desk as a diegetic act, keeping the bedside reload.
-- **(b)** Full save anywhere.
-- **(c)** Leave it; do not declare Save Anytime.
+No new question is raised here. Whether captions should default on (G14) is a design call for Lily when that gap is
+taken up.
 
 ## 5. Sources
 
-- Valve, *Accessibility Features*, <https://partner.steamgames.com/doc/accessibility_features>, read 2026-12-01. It
-  supplies the label list and each requirement summarised in §1 and §2, notes that no verification process is
-  stated, and has no controller, remapping or photosensitivity label.
-- Production source and tests at **abc0e6f1a**, as cited inline.
+- Valve, *Accessibility Features*, <https://partner.steamgames.com/doc/accessibility_features>, read 2026-12-01.
+- Production source and tests at **af5cf516d**, and at **abc0e6f1a** for line numbers carried over, as cited inline.
+- PR descriptions and lane receipts of PRs 711, 713, 714, 717, 727, 728, 753, 773, 791, 795 and 798, and the text-scale
+  receipts in `C:/ov/logs/text_scale/stage2d` and `stage2g`.
 - The superseded V1 audit: `design/STEAM_ACCESSIBILITY_DECLARATION_AUDIT_2026-08-26.md`. Its §9 evidence template
   still applies to every future claim.
+
+## 6. What changed in this refresh
+
+| Label | 12-01 | 12-05 | Moved by |
+|---|---|---|---|
+| Custom Volume Controls | Declare | Not yet: one gap (G15) | Codex's review: zero is -60 dB, not a mute |
+| Adjustable Text Size | No | Declare after MANUAL | PRs 773, 795 |
+| Camera Comfort | Not yet | Not yet: one gap (G9) | PR 714 (G1) |
+| Subtitle Options | Not yet | Not yet: one gap (G8) | PRs 717, 727, 795 |
+| Captions | Not yet | Not yet | PR 713 (lyrics), one cue added |
+| Save Anytime | No | No, by ruling | PR 728 |
+| Playable at Your Own Pace | No | No: one blocker | PR 717 (call timer) |
+| Adjustable Difficulty | No | No: partial | PR 711 |
+| Controller claim (no label) | blocked by G2 | MANUAL only | PRs 714, 791 |
 
 ## What this document does not do
 
