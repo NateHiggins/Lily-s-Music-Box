@@ -92,113 +92,167 @@ if (-not (Test-Path -LiteralPath $importMarker -PathType Leaf) -or
 New-Item -ItemType Directory -Force -Path $OutputDir | Out-Null
 $exe = Join-Path $OutputDir "PleaseRemainOnTheLine.exe"
 $pck = Join-Path $OutputDir "PleaseRemainOnTheLine.pck"
+$nativeDllName = "orison_hose_math.windows.x86_64.dll"
+$nativeDll = Join-Path $OutputDir $nativeDllName
+$nativeSource = Join-Path $project "native/hose_math/bin/$nativeDllName"
 $manifestPath = Join-Path $OutputDir ".orison_export.json"
-$relativeExe = [IO.Path]::GetRelativePath($project, $exe).Replace('\', '/')
-$attempt = [DateTime]::UtcNow.ToString("yyyyMMddTHHmmss") + "_" + [Guid]::NewGuid().ToString("N").Substring(0, 8)
-$log = Join-Path $OutputDir "export_$($commit.Substring(0, 8))_$attempt.log"
-$lane = Join-Path $PSScriptRoot "lane.ps1"
-
-# Imported glTF/GDScript sources are stripped in templates. Validate their
-# reviewed bindings here; runtime checks the compiled profile JSON seal.
-& python -B (Join-Path $PSScriptRoot "audit_staff_standing_columns.py") --root $repoRoot --check
-if ($LASTEXITCODE -ne 0) {
-    throw "Staff standing-column source/profile binding is stale; export refused."
-}
-
-$bakeDir = Join-Path $OutputDir "arcade_bake_$attempt"
-$buildProfile = Join-Path $OutputDir "arcade_profile_$attempt"
-$bakeLog = Join-Path $OutputDir "arcade_bake_$attempt.log"
-$batchFile = Join-Path $OutputDir "arcade_release_$attempt.json"
-$runs = @(
-    @{
-        scene = "res://tests/ArcadeStreamBake.tscn"
-        project = $project
-        log = $bakeLog
-        timeout = 180
-        windowed = $true
-        extra_args = @("--resolution", "640x360")
-        environment = @{ ORISON_ARCADE_BAKE_DIR = $bakeDir; APPDATA = $buildProfile }
-    },
-    @{
-        project = $project
-        runner = "long"
-        timeout = $ExportTimeoutSeconds
-        log = $log
-        # The shader baker needs a rendering device; a headless export skips it.
-        windowed = $true
-        extra_args = @("--export-release", $Preset, $relativeExe)
-        environment = @{ ORISON_ARCADE_BAKE_DIR = $bakeDir; APPDATA = $buildProfile }
-    }
-)
-ConvertTo-Json -InputObject $runs -Depth 6 | Set-Content -LiteralPath $batchFile -Encoding utf8
-# A windowed editor re-saves project.godot on every export (dropping its
-# comments and any setting equal to its default), which would change a
-# hash-bound arcade bake input mid-export. Its refused save is expected.
-# Hold it read-only for the run and prove it unchanged afterwards.
-$projectFile = Get-Item -LiteralPath (Join-Path $project "project.godot")
-$projectHash = (Get-FileHash -Algorithm SHA256 -LiteralPath $projectFile.FullName).Hash
-$projectFile.IsReadOnly = $true
+# One exporter per checkout can hold project.godot read-only and seal results.
+# Windows releases the file handle if this process exits or is interrupted.
+$exportLockPath = Join-Path $project ".godot/.orison_windows_export.lock"
 try {
-    & $lane batch -BatchFile $batchFile -WaitMinutes $WaitMinutes
-    $engineExit = $LASTEXITCODE
-} finally {
-    $projectFile.IsReadOnly = $false
-    # The refused save logs "Safe save failed" and leaves project.godot<pid>.tmp.
-    Get-ChildItem -LiteralPath $project -Filter "project.godot*.tmp" -File |
-        Remove-Item -Force
+    $exportLock = [IO.File]::Open(
+        $exportLockPath, [IO.FileMode]::OpenOrCreate, [IO.FileAccess]::ReadWrite, [IO.FileShare]::None)
+} catch [IO.IOException] {
+    throw "Cannot claim the Windows export slot for this checkout. Collect the active export or resolve the lock error: $($_.Exception.Message)"
 }
-if ((Get-FileHash -Algorithm SHA256 -LiteralPath $projectFile.FullName).Hash -ne $projectHash) {
-    throw "The export changed game/project.godot; restore it and export again."
-}
-$filtered = @()
-if (Test-Path -LiteralPath $log) {
-    $filtered += Get-Content -LiteralPath $log |
-        Where-Object { $_ -match 'export|ERROR|FAIL|parse error|SCRIPT ERROR|timeout' }
-}
-if (Test-Path -LiteralPath "$log.stderr") {
-    $filtered += Get-Content -LiteralPath "$log.stderr" |
-        Where-Object { $_ -match 'export|ERROR|FAIL|parse error|SCRIPT ERROR|timeout' }
-}
-foreach ($line in $filtered) { Write-Output $line }
-if ($engineExit -ne 0) {
-    throw "Arcade bake or Windows export failed with exit $engineExit. See $bakeLog and $log."
-}
-if (-not (Select-String -LiteralPath $log -Pattern '^ARCADE STREAM PACKAGE: [1-9][0-9]* verified scene pieces$' -Quiet)) {
-    throw "Windows export did not include a verified arcade bake."
-}
-$postExportDirty = @(Get-SourceChanges)
-if ($postExportDirty.Count -ne 0) {
-    throw "Godot changed $($postExportDirty.Count) tracked or untracked paths during export; no source manifest will be written."
-}
-Assert-GeneratedUidSeal
-& python -B $templateChecker --check-template
-if ($LASTEXITCODE -ne 0 -or
-        (Get-FileHash -Algorithm SHA256 -LiteralPath $templateManifestPath).Hash -ne $templateManifestHash) {
-    throw "Patched runtime template changed during export; no source manifest will be written."
-}
-foreach ($required in @($exe, $pck)) {
-    if (-not (Test-Path -LiteralPath $required -PathType Leaf)) {
-        throw "Windows export did not produce $required"
+try {
+    foreach ($target in @($exe, $pck, $nativeDll, $manifestPath)) {
+        if (Test-Path -LiteralPath $target) {
+            throw "Export output already exists: $target. Use a fresh output directory."
+        }
     }
-}
+    $relativeExe = [IO.Path]::GetRelativePath($project, $exe).Replace('\', '/')
+    $attempt = [DateTime]::UtcNow.ToString("yyyyMMddTHHmmss") + "_" + [Guid]::NewGuid().ToString("N").Substring(0, 8)
+    $log = Join-Path $OutputDir "export_$($commit.Substring(0, 8))_$attempt.log"
+    $lane = Join-Path $PSScriptRoot "lane.ps1"
 
-$manifest = [ordered]@{
-    schema_version = 1
-    commit = $commit
-    preset = $Preset
-    exported_utc = [DateTime]::UtcNow.ToString("o")
-    exe_sha256 = (Get-FileHash -Algorithm SHA256 -LiteralPath $exe).Hash.ToLowerInvariant()
-    pck_sha256 = (Get-FileHash -Algorithm SHA256 -LiteralPath $pck).Hash.ToLowerInvariant()
-    template = [ordered]@{
-        base = $templateManifest.base
-        target = $templateManifest.target
-        runtime_sha256 = $templateManifest.binaries.runtime
-        console_sha256 = $templateManifest.binaries.console
-        source_archives = $templateManifest.source_archives
-        local_patches = $templateManifest.local_patches
-        release_options = $templateManifest.release_options
+    # Imported glTF/GDScript sources are stripped in templates. Validate their
+    # reviewed bindings here; runtime checks the compiled profile JSON seal.
+    & python -B (Join-Path $PSScriptRoot "audit_staff_standing_columns.py") --root $repoRoot --check
+    if ($LASTEXITCODE -ne 0) {
+        throw "Staff standing-column source/profile binding is stale; export refused."
     }
+
+    $bakeDir = Join-Path $OutputDir "arcade_bake_$attempt"
+    $buildProfile = Join-Path $OutputDir "arcade_profile_$attempt"
+    $bakeLog = Join-Path $OutputDir "arcade_bake_$attempt.log"
+    $batchFile = Join-Path $OutputDir "arcade_release_$attempt.json"
+    $exportEnvironment = @{ ORISON_ARCADE_BAKE_DIR = $bakeDir; APPDATA = $buildProfile }
+    $demoStoryDir = $null
+    if ($Preset -eq "Windows Demo") {
+        $demoStoryDir = Join-Path $OutputDir "demo_story_$attempt"
+        $demoStoryTool = Join-Path $PSScriptRoot "project_demo_story.py"
+        & python -B $demoStoryTool prepare --project $project --out $demoStoryDir
+        if ($LASTEXITCODE -ne 0) {
+            throw "Windows Demo story projection could not be prepared."
+        }
+        $exportEnvironment.ORISON_DEMO_STORY_DIR = $demoStoryDir
+    }
+    $runs = @(
+        @{
+            scene = "res://tests/ArcadeStreamBake.tscn"
+            project = $project
+            log = $bakeLog
+            timeout = 180
+            windowed = $true
+            extra_args = @("--resolution", "640x360")
+            environment = @{ ORISON_ARCADE_BAKE_DIR = $bakeDir; APPDATA = $buildProfile }
+        },
+        @{
+            project = $project
+            runner = "long"
+            timeout = $ExportTimeoutSeconds
+            log = $log
+            # The shader baker needs a rendering device; a headless export skips it.
+            windowed = $true
+            extra_args = @("--export-release", $Preset, $relativeExe)
+            environment = $exportEnvironment
+        }
+    )
+    ConvertTo-Json -InputObject $runs -Depth 6 | Set-Content -LiteralPath $batchFile -Encoding utf8
+    # A windowed editor re-saves project.godot on every export (dropping its
+    # comments and any setting equal to its default), which would change a
+    # hash-bound arcade bake input mid-export. Its refused save is expected.
+    # Hold it read-only for the run and prove it unchanged afterwards.
+    $projectFile = Get-Item -LiteralPath (Join-Path $project "project.godot")
+    $projectHash = (Get-FileHash -Algorithm SHA256 -LiteralPath $projectFile.FullName).Hash
+    $projectWasReadOnly = $projectFile.IsReadOnly
+    $projectFile.IsReadOnly = $true
+    try {
+        & $lane batch -BatchFile $batchFile -WaitMinutes $WaitMinutes
+        $engineExit = $LASTEXITCODE
+    } finally {
+        $projectFile.IsReadOnly = $projectWasReadOnly
+        # The refused save logs "Safe save failed" and leaves project.godot<pid>.tmp.
+        Get-ChildItem -LiteralPath $project -Filter "project.godot*.tmp" -File |
+            Remove-Item -Force
+    }
+    if ((Get-FileHash -Algorithm SHA256 -LiteralPath $projectFile.FullName).Hash -ne $projectHash) {
+        throw "The export changed game/project.godot; restore it and export again."
+    }
+    $filtered = @()
+    if (Test-Path -LiteralPath $log) {
+        $filtered += Get-Content -LiteralPath $log |
+            Where-Object { $_ -match 'export|ERROR|FAIL|parse error|SCRIPT ERROR|timeout' }
+    }
+    if (Test-Path -LiteralPath "$log.stderr") {
+        $filtered += Get-Content -LiteralPath "$log.stderr" |
+            Where-Object { $_ -match 'export|ERROR|FAIL|parse error|SCRIPT ERROR|timeout' }
+    }
+    foreach ($line in $filtered) { Write-Output $line }
+    if ($engineExit -ne 0) {
+        throw "Arcade bake or Windows export failed with exit $engineExit. See $bakeLog and $log."
+    }
+    if (-not (Select-String -LiteralPath $log -Pattern '^ARCADE STREAM PACKAGE: [1-9][0-9]* verified scene pieces$' -Quiet)) {
+        throw "Windows export did not include a verified arcade bake."
+    }
+    $postExportDirty = @(Get-SourceChanges)
+    if ($postExportDirty.Count -ne 0) {
+        throw "Godot changed $($postExportDirty.Count) tracked or untracked paths during export; no source manifest will be written."
+    }
+    Assert-GeneratedUidSeal
+    & python -B $templateChecker --check-template
+    if ($LASTEXITCODE -ne 0 -or
+            (Get-FileHash -Algorithm SHA256 -LiteralPath $templateManifestPath).Hash -ne $templateManifestHash) {
+        throw "Patched runtime template changed during export; no source manifest will be written."
+    }
+    foreach ($required in @($exe, $pck, $nativeDll)) {
+        if (-not (Test-Path -LiteralPath $required -PathType Leaf)) {
+            throw "Windows export did not produce $required"
+        }
+    }
+    if ($demoStoryDir) {
+        if (-not (Select-String -LiteralPath $log -Pattern '^DEMO STORY PACKAGE: [1-9][0-9]* verified resources$' -Quiet)) {
+            throw "Windows Demo export did not include the prepared story projection."
+        }
+        & python -B $demoStoryTool verify --pck $pck --projection $demoStoryDir
+        if ($LASTEXITCODE -ne 0) {
+            throw "Windows Demo story audit failed; no source manifest will be written."
+        }
+    }
+    $nativeHash = (Get-FileHash -Algorithm SHA256 -LiteralPath $nativeDll).Hash.ToLowerInvariant()
+    if ($nativeHash -ne (Get-FileHash -Algorithm SHA256 -LiteralPath $nativeSource).Hash.ToLowerInvariant()) {
+        throw "Exported native extension does not match the project binary: $nativeDllName"
+    }
+
+    $manifest = [ordered]@{
+        schema_version = 2
+        commit = $commit
+        preset = $Preset
+        exported_utc = [DateTime]::UtcNow.ToString("o")
+        exe_sha256 = (Get-FileHash -Algorithm SHA256 -LiteralPath $exe).Hash.ToLowerInvariant()
+        pck_sha256 = (Get-FileHash -Algorithm SHA256 -LiteralPath $pck).Hash.ToLowerInvariant()
+        native_dll_sha256 = $nativeHash
+        template = [ordered]@{
+            base = $templateManifest.base
+            target = $templateManifest.target
+            runtime_sha256 = $templateManifest.binaries.runtime
+            console_sha256 = $templateManifest.binaries.console
+            source_archives = $templateManifest.source_archives
+            local_patches = $templateManifest.local_patches
+            release_options = $templateManifest.release_options
+        }
+    }
+    $finalCommit = (& git -C $repoRoot rev-parse HEAD).Trim()
+    if ($LASTEXITCODE -ne 0 -or $finalCommit -ne $commit) {
+        throw "The source commit changed during export; no source manifest will be written."
+    }
+    if ($demoStoryDir) {
+        $manifest.demo_story_manifest_sha256 = (Get-FileHash -LiteralPath (Join-Path $demoStoryDir "manifest.json")).Hash.ToLowerInvariant()
+    }
+    $manifest | ConvertTo-Json | Set-Content -LiteralPath $manifestPath -Encoding utf8NoBOM
+    Write-Output "EXPORT PASS commit=$commit"
+    Write-Output "manifest=$manifestPath"
+} finally {
+    $exportLock.Dispose()
 }
-$manifest | ConvertTo-Json | Set-Content -LiteralPath $manifestPath -Encoding utf8NoBOM
-Write-Output "EXPORT PASS commit=$commit"
-Write-Output "manifest=$manifestPath"

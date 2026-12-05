@@ -689,6 +689,51 @@
         0
       ],
       "yaw": 0
+    },
+    {
+      "id": "MedicineItem_sleeping_pills",
+      "parts": [
+        {
+          "name": "MedicineItem_sleeping_pills__Body_ON_bakelite",
+          "component": "Body",
+          "key": "bakelite",
+          "tile": 0.04,
+          "catalog_key": "bakelite",
+          "tint": [
+            0.3,
+            0.32,
+            0.34,
+            1
+          ],
+          "finish": {
+            "normal_scale": 1.0,
+            "roughness": 1.0
+          }
+        },
+        {
+          "name": "MedicineItem_sleeping_pills__Body_ON_bottle",
+          "component": "Body",
+          "key": "bottle",
+          "tile": 0.5,
+          "catalog_key": "milk_glass",
+          "tint": [
+            0.34,
+            0.2,
+            0.095,
+            1
+          ],
+          "finish": {
+            "normal_scale": 0.025,
+            "roughness": 0.35
+          }
+        }
+      ],
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "yaw": 0
     }
   ],
   "instances": [

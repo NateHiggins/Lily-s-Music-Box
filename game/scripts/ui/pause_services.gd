@@ -23,6 +23,8 @@ var reduce_flashing: CheckBox
 var mouse_invert_y: CheckBox
 var run_toggle: CheckBox
 var call_timer: CheckBox
+var text_size: HSlider
+var subtitle_size: HSlider
 var dream_assist: CheckBox
 var cel_shading: CheckBox
 var comic_world: CheckBox
@@ -261,6 +263,9 @@ func _build() -> void:
 	call_timer.text = AccessibilityCopyText.CALL_TIMER_LABEL
 	call_timer.tooltip_text = AccessibilityCopyText.CALL_TIMER_HELP
 	box.add_child(call_timer)
+	# Text and subtitle size (text-scale stage 2): the title sheet's keys and copy.
+	text_size = _size_slider(box, "TextSize", AccessibilityCopyText.TEXT_SIZE_LABEL, AccessibilityCopyText.TEXT_SIZE_HELP)
+	subtitle_size = _size_slider(box, "SubtitleSize", AccessibilityCopyText.SUBTITLE_SIZE_LABEL, AccessibilityCopyText.SUBTITLE_SIZE_HELP)
 	box.add_child(_label("LOOK SENSITIVITY", 13, Color("9c998e")))
 	look_sensitivity = HSlider.new()
 	look_sensitivity.name = "LookSensitivity"
@@ -372,6 +377,8 @@ func _load_controls() -> void:
 	mouse_invert_y.button_pressed = bool(GameBoot.settings.get("mouse_invert_y", false))
 	run_toggle.button_pressed = bool(GameBoot.settings.get("run_toggle", false))
 	call_timer.button_pressed = bool(GameBoot.settings.get("stop_call_timer", false))
+	text_size.value = float(GameBoot.settings.get("text_scale", 1.0))
+	subtitle_size.value = float(GameBoot.settings.get("subtitle_scale", 1.0))
 	controller_look_sensitivity.value = float(GameBoot.settings.get(
 			"controller_look_sensitivity", 1.0))
 	controller_invert_y.button_pressed = bool(GameBoot.settings.get(
@@ -408,6 +415,8 @@ func _store_controls() -> void:
 	GameBoot.settings.mouse_invert_y = mouse_invert_y.button_pressed
 	GameBoot.settings.run_toggle = run_toggle.button_pressed
 	GameBoot.settings.stop_call_timer = call_timer.button_pressed
+	GameBoot.settings.text_scale = text_size.value
+	GameBoot.settings.subtitle_scale = subtitle_size.value
 	GameBoot.settings.controller_look_sensitivity = \
 			controller_look_sensitivity.value
 	GameBoot.settings.controller_invert_y = controller_invert_y.button_pressed
@@ -424,10 +433,25 @@ func _store_controls() -> void:
 		dream_layer.call("refresh_setting")
 
 
+## A size slider under a label that reads its value as a percentage.
+func _size_slider(box: Control, node_name: String, words: String, help: String) -> HSlider:
+	var head := _label(words, 13, Color("9c998e"))
+	box.add_child(head)
+	var slider := HSlider.new()
+	slider.name = node_name
+	slider.min_value = TextScale.MINIMUM
+	slider.max_value = TextScale.MAXIMUM
+	slider.step = TextScale.STEP
+	slider.tooltip_text = help
+	slider.value_changed.connect(func(value: float): head.text = "%s  %d%%" % [words, roundi(value * 100.0)])
+	box.add_child(slider)
+	return slider
+
+
 func _label(copy: String, size: int, color: Color) -> Label:
 	var result := Label.new()
 	result.text = copy
-	result.add_theme_font_size_override("font_size", size)
+	TextScale.size(result, size)
 	result.add_theme_color_override("font_color", color)
 	return result
 

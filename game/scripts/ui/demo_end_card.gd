@@ -49,7 +49,7 @@ func _line(node_name: String, copy: String, size: int, color: Color, font: Font)
 	label.text = copy
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.add_theme_font_override("font", font)
-	label.add_theme_font_size_override("font_size", size)
+	TextScale.size(label, size)
 	label.add_theme_color_override("font_color", color)
 	return label
 

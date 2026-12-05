@@ -585,9 +585,9 @@
           },
           {
             "until": 65,
-            "place": "unit:study",
+            "place": "unit:plate_study",
             "activity": "work",
-            "focus": "6A_light_table",
+            "focus": "6A_deskwall",
             "topic": "Working room.",
             "line": "You can watch from there. I need this side for my elbow; it hasn't learned to be smaller."
           },
@@ -601,9 +601,9 @@
           },
           {
             "until": 100,
-            "place": "unit:study",
+            "place": "unit:plate_study",
             "activity": "work",
-            "focus": "",
+            "focus": "6A_deskwall",
             "topic": "Room to finish.",
             "line": "Leave that edge alone. I want to know what I'm looking at before I decide what to do."
           }

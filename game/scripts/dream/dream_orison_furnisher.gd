@@ -17,8 +17,6 @@ const BoilerScript := preload("res://scripts/props/boiler_prop.gd")
 const AirerScript := preload("res://scripts/props/laundry_airer_prop.gd")
 const MedicineCabinetScript := preload(
 		"res://scripts/props/medicine_cabinet_prop.gd")
-const SignalTerminalScript := preload(
-		"res://scripts/props/signal_terminal_prop.gd")
 const FixtureScript := preload("res://scripts/props/light_fixture_prop.gd")
 
 const CLEAR_CEILING_M := 3.015
@@ -52,9 +50,8 @@ const SOURCE_PROPS := {
 		{"script": FixtureScript, "mount": "ceiling",
 				"properties": {"prop_type": "sconce_globe"}},
 	],
+	# The desk radio terminal left the Orison (Lily, p4b_dream_terminal_20261203).
 	"D05_SERVICE_RISER": [
-		{"script": SignalTerminalScript,
-				"properties": {"prop_type": "signal_terminal"}},
 		{"script": RadiatorScript, "properties": {"unit": "2A"}},
 		{"script": FixtureScript, "mount": "ceiling",
 				"properties": {"prop_type": "cage_bulb"}},

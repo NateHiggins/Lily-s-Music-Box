@@ -423,6 +423,11 @@ func _sputter_out(index: int) -> void:
 	_flame_motions[index].tween_property(_burner_lights[index], "light_energy", 0.0, 0.12)
 
 
+## Whether any burner is alight: the flat's kitchen cooks only over a flame.
+func any_burner_lit() -> bool:
+	return _burner_on.has(true)
+
+
 func set_burner_grime(index: int, amount: float) -> void:
 	if index < 0 or index >= _grease.size():
 		return

@@ -70,7 +70,7 @@ func _build() -> void:
 	_status.offset_top = -50
 	_status.offset_left = 56
 	_status.add_theme_color_override("font_color", DIM)
-	_status.add_theme_font_size_override("font_size", 15)
+	TextScale.size(_status, 15)
 	add_child(_status)
 	_refresh()
 
@@ -81,7 +81,7 @@ func _refresh() -> void:
 	var t := Label.new()
 	t.text = "POINT BALL"
 	t.add_theme_color_override("font_color", DIM)
-	t.add_theme_font_size_override("font_size", 15)
+	TextScale.size(t, 15)
 	_sheet.add_child(t)
 	for p in table.players:
 		var l := Label.new()
@@ -90,18 +90,18 @@ func _refresh() -> void:
 				str(p["name"]), int(p["score"])]
 		l.add_theme_color_override("font_color",
 				IVORY if mine else DIM)
-		l.add_theme_font_size_override("font_size", 26 if mine else 22)
+		TextScale.size(l, 26 if mine else 22)
 		_sheet.add_child(l)
 	var left := Label.new()
 	left.text = "\n%d on the table" % table.object_balls_left()
 	left.add_theme_color_override("font_color", DIM)
-	left.add_theme_font_size_override("font_size", 15)
+	TextScale.size(left, 15)
 	_sheet.add_child(left)
 	for line in table.log_lines.slice(maxi(0, table.log_lines.size() - 4)):
 		var g := Label.new()
 		g.text = str(line)
 		g.add_theme_color_override("font_color", DIM)
-		g.add_theme_font_size_override("font_size", 13)
+		TextScale.size(g, 13)
 		_sheet.add_child(g)
 
 	match table.phase:

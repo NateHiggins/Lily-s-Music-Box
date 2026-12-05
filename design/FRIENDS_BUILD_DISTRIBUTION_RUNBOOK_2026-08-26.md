@@ -17,6 +17,12 @@ Evidence class: **INERT** (runbook).
 > export. Historical direct `godot --export-release` commands below describe
 > the original audit and are not the current operator command.
 > The exporter checks source content both before and after Godot. A fresh
+> output path under `build/` is required if the default contains earlier
+> binaries or an export manifest. Pass that same path to the packager as
+> `-SourceDir`. Each checkout runs one export at a time. A source revision
+> change during export prevents the manifest from being written.
+>
+> A fresh
 > detached checkout at `88a37a1` exhausted the 60-second lane at 98% reimport
 > and produced no binary. Git initially reported 306 `.import` paths modified,
 > but their blob hashes matched and `--ignore-cr-at-eol` proved this was CRLF
@@ -47,9 +53,9 @@ Evidence class: **INERT** (runbook).
 > **PACKAGING CONTRACT CORRECTION:** the earlier template required the final
 > ZIP SHA-256 inside `BUILD_ID.txt`. That is self-referential: inserting a ZIP
 > hash changes the ZIP and therefore changes its hash. The canonical contract
-> is now EXE and PCK hashes inside `BUILD_ID.txt`, plus the final ZIP hash in a
+> is now EXE, PCK and native DLL hashes inside `BUILD_ID.txt`, plus the final ZIP hash in a
 > sibling `<archive>.zip.sha256` file. `tools/package_friends_build.ps1`
-> enforces the exact six-file payload, refuses overwrite/reused build numbers,
+> enforces the exact seven-file V2 payload, refuses overwrite/reused build numbers,
 > requires an owner-supplied license path, and writes the external sidecar.
 >
 > **THIRD-PARTY NOTICE UPDATE — 2026-08-26:** the payload contract is six files,
@@ -251,7 +257,7 @@ not unrun hypotheses.
                      -LicensePath <owner-approved-file>
                    adds README, BUILD_ID, licence and third-party notices
 
- 7. VERIFY         exact six-file allowlist and component hashes          PROVED
+ 7. VERIFY         exact seven-file allowlist and component hashes        REQUIRED
 
  8. HASH           record SHA-256 of the zip; it goes in the release note and
                    in the feedback form
@@ -278,7 +284,8 @@ not unrun hypotheses.
 PleaseRemainOnTheLine_friends-<NNN>_win64_<shortsha>.zip
         └ PleaseRemainOnTheLine_friends-<NNN>_win64_<shortsha>/
              PleaseRemainOnTheLine.exe
-             PleaseRemainOnTheLine.pck        (unless embedded)
+             PleaseRemainOnTheLine.pck
+             orison_hose_math.windows.x86_64.dll
              README_TESTER.txt
              BUILD_ID.txt
              LICENSE.txt                       (owner action, §8)
@@ -288,11 +295,13 @@ PleaseRemainOnTheLine_friends-<NNN>_win64_<shortsha>.zip
 `<NNN>` is a monotonic friends-build number starting at `001`. It never resets
 and never reuses a number, even for a rebuild of the same commit.
 
-**Executable / PCK relationship.** Either a separate `.pck` beside the `.exe`,
-or a single embedded-PCK executable. **Both are acceptable; mixing is not** —
-a stale `.pck` beside a new `.exe` is a bug report you will not be able to
-reproduce. If separate, they ship in the same zip and are never distributed
-apart.
+**Windows runtime files.** Both Windows presets put the `.pck` and native hose
+math DLL alongside the executable. Keep all three in the same ZIP. The export
+manifest records the hashes of all three, and packaging checks them before
+copying any files. The packager streams the multi-gigabyte PCK into the archive
+and checks the recorded length of every member before publishing it locally.
+`Windows Demo` uses the `demo-<NNN>` identity and describes the first-fare
+ending in its README.
 
 **Identity visible to the tester — mechanically proved.** Version `0.1.0` and
 the exact source/export identity enter `BUILD_ID.txt`:
@@ -306,6 +315,7 @@ preset     Windows Desktop
 engine     Godot 4.7.1
 exe_sha256 <of the executable>
 pck_sha256 <of the PCK>
+native_dll_sha256 <of the Windows hose-math extension>
 ```
 
 The final ZIP hash lives in the sibling `.zip.sha256` sidecar; placing it
@@ -324,8 +334,8 @@ but a hand-assembled zip is exactly how it would get there.
 
 The only tester-facing authority is
 `distribution/README_TESTER.txt`. `package_friends_build.ps1` substitutes its
-build number, version and commit tokens and places that rendered copy in the
-six-file payload. Do not paste a second template into this runbook: the old
+build kind, scope, number, version and commit tokens and places that rendered
+copy in the seven-file payload. Do not paste a second template into this runbook: the old
 duplicate outlived controller support, the production performance fix, the
 microphone consent path and the default-off weather network gate.
 

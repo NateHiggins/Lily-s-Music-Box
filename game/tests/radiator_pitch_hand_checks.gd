@@ -11,7 +11,7 @@ func _restore_household(codec: Node,saved: Dictionary) -> void:
 
 func _focus(bench: Node3D,prop: Node3D,player: Node3D,part: Node3D) -> void:
 	var at := part.to_global(Vector3(0,.12*.14,-.14))
-	if player.inspecting():Input.warp_mouse(player.camera.unproject_position(at))
+	if player.inspecting():player.get_viewport().warp_mouse(player.camera.unproject_position(at))
 	else:
 		player.camera.global_position=at+prop.global_basis*Vector3(.035,.18,-.30)
 		player.camera.look_at(at)

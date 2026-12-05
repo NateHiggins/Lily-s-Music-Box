@@ -132,7 +132,7 @@ func _build() -> void:
 	head.text = "THE SONGBOOK   ·   %s   ·   %s   ·   %d BPM" % [
 			song.title.to_upper(), song.key, int(song.bpm)]
 	head.add_theme_color_override("font_color", GREEN_DIM)
-	head.add_theme_font_size_override("font_size", 15)
+	TextScale.size(head, 15)
 	col.add_child(head)
 
 	var rule := ColorRect.new()
@@ -147,7 +147,7 @@ func _build() -> void:
 
 	_status = Label.new()
 	_status.add_theme_color_override("font_color", GREEN_DIM)
-	_status.add_theme_font_size_override("font_size", 14)
+	TextScale.size(_status, 14)
 	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	col.add_child(_status)
 
@@ -167,7 +167,7 @@ func _line(text: String, colour: Color, size := 17) -> Label:
 	var l := Label.new()
 	l.text = text
 	l.add_theme_color_override("font_color", colour)
-	l.add_theme_font_size_override("font_size", size)
+	TextScale.size(l, size)
 	_body.add_child(l)
 	return l
 
@@ -402,7 +402,7 @@ func _show_edit() -> void:
 	_edit.text = str(lyrics.get(_edit_slot, ""))
 	_edit.placeholder_text = "sing something"
 	_edit.add_theme_color_override("font_color", IVORY)
-	_edit.add_theme_font_size_override("font_size", 20)
+	TextScale.size(_edit, 20)
 	_edit.custom_minimum_size = Vector2(0, 38)
 	_edit.text_changed.connect(_on_typed.bind(_edit))
 	_body.add_child(_edit)

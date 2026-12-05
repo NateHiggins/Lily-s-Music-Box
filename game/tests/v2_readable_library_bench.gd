@@ -27,7 +27,7 @@ func cursor_at(point: Vector3) -> bool:
 	print("CURSOR REQUEST: ",pixel)
 	for frame in 8:
 		if not DisplayServer.window_is_focused(get_window().get_window_id()): DisplayServer.window_move_to_foreground(get_window().get_window_id())
-		await RenderingServer.frame_post_draw;Input.warp_mouse(pixel);await get_tree().process_frame
+		await RenderingServer.frame_post_draw;get_viewport().warp_mouse(pixel);await get_tree().process_frame
 		if get_viewport().get_mouse_position().distance_to(pixel)<.6: print("CURSOR DELIVERED: ",frame);return true
 	return false
 func grab_visible_stock(stock: Node3D) -> bool:

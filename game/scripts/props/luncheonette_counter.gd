@@ -104,6 +104,8 @@ func configure(runtime: Node3D, point: Node3D, talk: ResidentConversations) -> b
 	overheard_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	overheard_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	overheard_label.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	overheard_label.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	TextScale.apply(overheard_label, TextScale.SUBTITLE)
 	overheard_label.add_theme_color_override("font_color", Color(0.93, 0.92, 0.88))
 	overheard_label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))
 	overheard_label.add_theme_constant_override("outline_size", 6)

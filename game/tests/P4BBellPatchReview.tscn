@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://tests/p4b_bell_patch_review.gd" id="1"]
+
+[node name="P4BBellPatchReview" type="Node"]
+script = ExtResource("1")

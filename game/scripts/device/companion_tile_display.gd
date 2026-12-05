@@ -1,9 +1,27 @@
 extends Node3D
-## Physical, bistable two-color squares. Two native mesh batches; no viewport,
-## glow, texture animation, resting solver or per-pixel Node3D hierarchy.
+## Physical two-colour squares on vertical spindles, each held in one of five
+## magnetic detents. The in-between detents turn the light face partly away, so
+## the existing lights and the real tile geometry show less of it: grey without
+## a shader. Two native mesh batches; no viewport, glow, texture animation,
+## resting solver or per-pixel Node3D hierarchy. Tiles at rest cost nothing.
 const WIDTH := 32
 const HEIGHT := 12
 const DATA := "res://data/device/service_companion_v2.json"
+## Row glyphs by level: "." dark and "#" light stay as before.
+const GLYPHS := ".-+*#"
+const FULL := 4
+## Detent per level, radians turned from the light face. Levels 1-3 leave about
+## a quarter, half and three quarters of the light face's width facing the
+## viewer (cos 75, 60, 45 degrees), on the spindle's 15-degree detent grid.
+const DETENTS: Array[float] = [PI, 1.3089969389957472, 1.0471975511965976, 0.7853981633974483, 0.0]
+## Spindle spring: underdamped, so a flip overshoots, flutters once and is
+## taken by the detent magnet once its swing falls inside CAPTURE.
+const SPRING_RATE := 40.0
+const SPRING_DAMPING := .5
+const CAPTURE := .05
+## Changed tiles start as a sweep, this many seconds apart per column.
+const COLUMN_STAGGER := .004
+const CLICK_VOICES := 3
 var failures: Array[String] = []
 var dark: MultiMeshInstance3D
 var light: MultiMeshInstance3D
@@ -13,14 +31,24 @@ var _homes: Array[Vector3] = []
 var _waiting: Array[int] = []
 var _active: Array[int] = []
 var _enqueued: Dictionary = {}
+var _release := PackedFloat64Array()
+var _offset := PackedFloat32Array()
+var _speed := PackedFloat32Array()
+var _age := PackedFloat32Array()
+var _now := 0.0
 var _credit := 0.0
 var _last_expression := ""
 var _last_mouth := -1
 var _last_blink:=false
 var _last_gaze:=0
 var transform_writes := 0
+var peak_overshoot := 0.0
+var clicks_played := 0
 var illustration_active := false
-var _click: AudioStreamPlayer3D
+var _clicks: Array[AudioStreamPlayer3D] = []
+var _next_voice := 0
+var _change_size := 0
+var _random := RandomNumberGenerator.new()
 
 func build(model: Node3D) -> bool:
 	var document: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(DATA))
@@ -41,18 +69,25 @@ func build(model: Node3D) -> bool:
 	target.resize(WIDTH * HEIGHT)
 	angles.resize(WIDTH * HEIGHT)
 	angles.fill(PI)
+	_release.resize(WIDTH * HEIGHT)
+	_offset.resize(WIDTH * HEIGHT)
+	_speed.resize(WIDTH * HEIGHT)
+	_age.resize(WIDTH * HEIGHT)
 	for row in HEIGHT:
 		for column in WIDTH:
 			var point := Vector3(float(center[0]) + (column - (WIDTH - 1) * .5) * pitch,
 				float(center[1]) + ((HEIGHT - 1) * .5 - row) * pitch, float(center[2]))
 			_homes.append(to_local(model.to_global(point)))
 			_pose(row * WIDTH + column)
-	_click = AudioStreamPlayer3D.new()
-	_click.stream = PropAudio.get_stream("tick")
-	_click.volume_db = -37.0
-	_click.max_distance = 2.0
-	_click.bus = "State"
-	add_child(_click)
+	_random.seed = 4180
+	for voice in CLICK_VOICES:
+		var click := AudioStreamPlayer3D.new()
+		click.stream = PropAudio.get_stream("tick")
+		click.volume_db = -37.0
+		click.max_distance = 2.0
+		click.bus = "State"
+		add_child(click)
+		_clicks.append(click)
 	set_process(false)
 	return true
 
@@ -68,25 +103,57 @@ func _batch(source: MeshInstance3D) -> MultiMeshInstance3D:
 	add_child(draw)
 	return draw
 
-func set_pixels(pixels: PackedByteArray, instant := false) -> bool:
+## Two-colour image, 0 dark and 1 light, as before.
+func set_pixels(pixels: PackedByteArray, instant := false, sweep := "left") -> bool:
 	if pixels.size() != WIDTH * HEIGHT: return false
 	for value in pixels:
 		if value > 1: return false
+	var levels := PackedByteArray()
+	levels.resize(pixels.size())
+	for index in pixels.size(): levels[index] = FULL if pixels[index] != 0 else 0
+	return _show(levels, instant, sweep)
+
+## Held image with in-between detents, 0 dark to 4 light.
+func set_levels(levels: PackedByteArray, instant := false, sweep := "left") -> bool:
+	if levels.size() != WIDTH * HEIGHT: return false
+	for value in levels:
+		if value > FULL: return false
+	return _show(levels, instant, sweep)
+
+func _show(levels: PackedByteArray, instant: bool, sweep: String) -> bool:
+	if sweep not in ["left", "centre"]: return false
 	_last_expression = ""
 	illustration_active = true
-	for index in pixels.size():
-		if pixels[index] == target[index] and not instant: continue
-		target[index] = pixels[index]
+	var was_still := settled()
+	if was_still: _now = 0.0
+	var changed: Array[int] = []
+	for index in levels.size():
+		if levels[index] == target[index] and not instant: continue
+		target[index] = levels[index]
 		if instant:
-			angles[index] = 0.0 if pixels[index] != 0 else PI
+			angles[index] = DETENTS[levels[index]]
 			_pose(index)
-		elif not _enqueued.has(index):
-			_waiting.append(index)
-			_enqueued[index] = true
+		elif _enqueued.has(index):
+			if _active.has(index): _retarget(index)
+		else:
+			changed.append(index)
 	if instant:
 		_waiting.clear()
 		_active.clear()
 		_enqueued.clear()
+	elif not changed.is_empty():
+		# A sweep, not index order: by column from the left, or out from the centre.
+		var rank := func(index: int) -> int:
+			var column := index % WIDTH
+			return column if sweep == "left" else floori(absf(column - (WIDTH - 1) * .5))
+		changed.sort_custom(func(a: int, b: int) -> bool:
+			return rank.call(a) < rank.call(b) or (rank.call(a) == rank.call(b) and a < b))
+		var first: int = rank.call(changed[0])
+		for index in changed:
+			_release[index] = _now + (rank.call(index) - first) * COLUMN_STAGGER
+			_waiting.append(index)
+			_enqueued[index] = true
+		_change_size = changed.size() if was_still else _change_size + changed.size()
 	set_process(not _waiting.is_empty() or not _active.is_empty())
 	return true
 
@@ -144,32 +211,92 @@ static func expression_pixels(expression: String, openness := 0.0,blink:=false,g
 			pixels[row * WIDTH + column] = 1 if eye or mouth else 0
 	return pixels
 
+## Rows of GLYPHS to levels; empty when any row or glyph is malformed.
+static func parse_rows(rows: Array) -> PackedByteArray:
+	var levels := PackedByteArray()
+	if rows.size() != HEIGHT: return PackedByteArray()
+	for row: Variant in rows:
+		if row is not String or row.length() != WIDTH: return PackedByteArray()
+		for glyph: String in row:
+			var level := GLYPHS.find(glyph)
+			if level < 0: return PackedByteArray()
+			levels.append(level)
+	return levels
+
 func show_illustration(rows: Array[String], instant := false) -> bool:
-	if rows.size() != HEIGHT: return false
-	var pixels := PackedByteArray()
-	for row: String in rows:
-		if row.length() != WIDTH: return false
-		for column in WIDTH:
-			if row[column] not in [".", "#"]: return false
-			pixels.append(1 if row[column] == "#" else 0)
-	return set_pixels(pixels, instant)
+	var levels := parse_rows(rows)
+	return not levels.is_empty() and set_levels(levels, instant)
 
 func _process(delta: float) -> void:
-	_credit = minf(24.0, _credit + maxf(0.0, delta) * 240.0)
+	delta = maxf(0.0, delta)
+	_now += delta
+	_credit = minf(24.0, _credit + delta * 240.0)
 	var start_count := mini(maxi(0, 32 - _active.size()), mini(16, mini(int(_credit), _waiting.size())))
-	if start_count > 0 and _click != null and not _click.playing: _click.play()
-	for count in start_count:
-		_active.append(_waiting.pop_front())
+	var started := 0
+	while started < start_count and _release[_waiting[0]] <= _now + .000001:
+		var index: int = _waiting.pop_front()
+		_offset[index] = angles[index] - DETENTS[target[index]]
+		_speed[index] = 0.0
+		_age[index] = 0.0
+		_active.append(index)
 		_credit -= 1.0
-	for offset in range(_active.size() - 1, -1, -1):
-		var index := _active[offset]
-		var wanted := 0.0 if target[index] != 0 else PI
-		angles[index] = move_toward(angles[index], wanted, delta * PI / .09)
-		_pose(index)
-		if is_equal_approx(angles[index], wanted):
-			_active.remove_at(offset)
+		started += 1
+	var captured := 0
+	for slot in range(_active.size() - 1, -1, -1):
+		var index := _active[slot]
+		_age[index] += delta
+		var swing := _swing(index, _age[index])
+		var wanted: float = DETENTS[target[index]]
+		if swing.y <= CAPTURE:
+			# The detent magnet takes the tile; it now rests and costs nothing.
+			angles[index] = wanted
+			_active.remove_at(slot)
 			_enqueued.erase(index)
+			captured += 1
+		else:
+			angles[index] = wanted + swing.x
+			if signf(swing.x) == -signf(_offset[index]): peak_overshoot = maxf(peak_overshoot, absf(swing.x))
+		_pose(index)
+	_click(started, captured)
 	set_process(not _waiting.is_empty() or not _active.is_empty())
+
+## Closed-form damped spring from the tile's last start: x = offset from its
+## detent, y = remaining swing envelope. Frame-rate independent.
+func _swing(index: int, time: float) -> Vector2:
+	var decay := SPRING_DAMPING * SPRING_RATE
+	var ring := SPRING_RATE * sqrt(1.0 - SPRING_DAMPING * SPRING_DAMPING)
+	var a := _offset[index]
+	var b := (_speed[index] + decay * a) / ring
+	var fade := exp(-decay * time)
+	return Vector2(fade * (a * cos(ring * time) + b * sin(ring * time)), fade * sqrt(a * a + b * b))
+
+## A moving tile given a new detent keeps its angle and speed.
+func _retarget(index: int) -> void:
+	var decay := SPRING_DAMPING * SPRING_RATE
+	var ring := SPRING_RATE * sqrt(1.0 - SPRING_DAMPING * SPRING_DAMPING)
+	var time := _age[index]
+	var a := _offset[index]
+	var b := (_speed[index] + decay * a) / ring
+	var fade := exp(-decay * time)
+	var speed := fade * ((b * ring - decay * a) * cos(ring * time) - (decay * b + a * ring) * sin(ring * time))
+	_offset[index] = angles[index] - DETENTS[target[index]]
+	_speed[index] = speed
+	_age[index] = 0.0
+
+## Clicks scale with how much moves: a lone tile gives one quiet tick; a big
+## change starts a voice most frames and lets the detents chatter as they catch.
+func _click(started: int, captured: int) -> void:
+	if _clicks.is_empty(): return
+	var catches := captured if _change_size >= 8 else 0
+	if started + catches == 0: return
+	if started == 0 and _random.randf() < .45: return
+	var voice := _clicks[_next_voice]
+	_next_voice = (_next_voice + 1) % _clicks.size()
+	var crowd := clampf(log(float(started + catches)) / log(2.0) / 4.0, 0.0, 1.0)
+	voice.volume_db = -37.0 + 5.0 * crowd - (3.0 if started == 0 else 0.0)
+	voice.pitch_scale = 1.0 if _change_size <= 1 else _random.randf_range(.88, 1.2)
+	voice.play(_random.randf_range(0.0, .004) if _change_size >= 8 else 0.0)
+	clicks_played += 1
 
 func settled() -> bool:
 	return _waiting.is_empty() and _active.is_empty()

@@ -88,7 +88,7 @@ func _build() -> void:
 	add_child(top)
 	_ask = Label.new()
 	_ask.add_theme_color_override("font_color", IVORY)
-	_ask.add_theme_font_size_override("font_size", 24)
+	TextScale.size(_ask, 24)
 	_ask.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	top.add_child(_ask)
 
@@ -106,7 +106,7 @@ func _build() -> void:
 	_status.offset_top = -52
 	_status.offset_left = 64
 	_status.add_theme_color_override("font_color", DIM)
-	_status.add_theme_font_size_override("font_size", 15)
+	TextScale.size(_status, 15)
 	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	add_child(_status)
 	_refresh()
@@ -118,14 +118,14 @@ func _refresh() -> void:
 	var r := Label.new()
 	r.text = "ROUND %d" % trivia.round_no
 	r.add_theme_color_override("font_color", DIM)
-	r.add_theme_font_size_override("font_size", 14)
+	TextScale.size(r, 14)
 	_sheet.add_child(r)
 	for i in trivia.players.size():
 		var p: Dictionary = trivia.players[i]
 		var l := Label.new()
 		l.text = "%s   %d" % [str(p["name"]), int(p["score"])]
 		l.add_theme_color_override("font_color", IVORY)
-		l.add_theme_font_size_override("font_size", 26)
+		TextScale.size(l, 26)
 		_sheet.add_child(l)
 		if trivia.thrown.has(i):
 			var t: Dictionary = trivia.thrown[i]
@@ -135,7 +135,7 @@ func _refresh() -> void:
 					else "—"]
 			s.add_theme_color_override("font_color",
 					SLICE.get(str(t["colour"]), DIM))
-			s.add_theme_font_size_override("font_size", 15)
+			TextScale.size(s, 15)
 			_sheet.add_child(s)
 
 	_ask.text = str(trivia.card.get("q", ""))

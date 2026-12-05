@@ -25,3 +25,7 @@ const DREAM_ASSIST_HELP := \
 const CALL_TIMER_LABEL := "STOP THE CALL TIMER"
 const CALL_TIMER_HELP := \
 		"A call waits for your answer. Saying nothing stays an answer: choose SAY NOTHING."
+const TEXT_SIZE_LABEL := "TEXT SIZE"
+const TEXT_SIZE_HELP := 		"Makes menus, papers, prompts and notes larger, up to twice the size."
+const SUBTITLE_SIZE_LABEL := "SUBTITLE SIZE"
+const SUBTITLE_SIZE_HELP := 		"Makes dialogue, call subtitles, sound captions and overheard lines larger, up to twice the size, separately from text size."

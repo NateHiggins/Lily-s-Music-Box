@@ -90,6 +90,8 @@ var _reduce_flashing: CheckBox
 var _reduce_roll: CheckBox
 var _run_toggle: CheckBox
 var _call_timer: CheckBox
+var _text_size: HSlider
+var _subtitle_size: HSlider
 var _look_sensitivity: HSlider
 var _mouse_invert_y: CheckBox
 var _controls_button: Button
@@ -127,6 +129,8 @@ func _ready() -> void:
 	get_viewport().size_changed.connect(_size_settings)
 	_size_settings()
 	_place_backdrop()
+	# Read the city horizon's stock on worker threads while the title is up.
+	preload("res://scripts/building/orison_v2_city_horizon_warmup.gd").request()
 
 
 func _build_backdrop() -> void:
@@ -298,6 +302,7 @@ func _build_settings() -> void:
 	style.border_width_bottom = 1
 	style.border_color = Color(0.50, 0.38, 0.22, 0.72)
 	_settings_panel.add_theme_stylebox_override("panel", style)
+	_settings_panel.theme = _settings_theme()
 	_settings_layer.add_child(_settings_panel)
 	var sheet := VBoxContainer.new()
 	sheet.add_theme_constant_override("separation", 0)
@@ -370,6 +375,25 @@ func _build_settings() -> void:
 	_call_timer.text = AccessibilityCopyText.CALL_TIMER_LABEL
 	_call_timer.tooltip_text = AccessibilityCopyText.CALL_TIMER_HELP
 	box.add_child(_call_timer)
+	# Text and subtitle size (text-scale stage 2): same keys and copy as the
+	# pause sheet; applied to every open label when the sheet is saved.
+	var sizes := GridContainer.new()
+	sizes.name = "TextSizes"
+	sizes.columns = 2
+	sizes.add_theme_constant_override("h_separation", 18)
+	sizes.add_theme_constant_override("v_separation", 6)
+	box.add_child(sizes)
+	_text_size = _add_controller_slider(sizes, AccessibilityCopyText.TEXT_SIZE_LABEL,
+			"text_scale", TextScale.MINIMUM, TextScale.MAXIMUM, TextScale.STEP)
+	_text_size.tooltip_text = AccessibilityCopyText.TEXT_SIZE_HELP
+	_subtitle_size = _add_controller_slider(sizes, AccessibilityCopyText.SUBTITLE_SIZE_LABEL,
+			"subtitle_scale", TextScale.MINIMUM, TextScale.MAXIMUM, TextScale.STEP)
+	_subtitle_size.tooltip_text = AccessibilityCopyText.SUBTITLE_SIZE_HELP
+	for pair in [[_text_size, AccessibilityCopyText.TEXT_SIZE_LABEL], [_subtitle_size, AccessibilityCopyText.SUBTITLE_SIZE_LABEL]]:
+		var slider: HSlider = pair[0]
+		var words: Label = slider.get_parent().get_child(0)
+		var head: String = pair[1]
+		slider.value_changed.connect(func(value: float): words.text = "%s  %d%%" % [head, roundi(value * 100.0)])
 	_weather_network_enabled = CheckBox.new()
 	_weather_network_enabled.name = "WeatherNetworkEnabled"
 	_weather_network_enabled.text = "FETCH LIVE WEATHER FROM OPEN-METEO"
@@ -457,6 +481,20 @@ func _build_settings() -> void:
 	_reset_settings_controls()
 
 
+static func _settings_theme() -> Theme:
+	var theme := Theme.new()
+	var icon := ThemeDB.get_default_theme().get_icon("unchecked", "CheckBox")
+	var size := Vector2i(icon.get_size())
+	var outline := Image.create_empty(size.x, size.y, false, Image.FORMAT_RGBA8)
+	outline.fill(Color.TRANSPARENT)
+	var edge := Color(0.72, 0.68, 0.57)
+	var inner_size := size - Vector2i(2, 2)
+	outline.fill_rect(Rect2i(Vector2i.ONE, inner_size), edge)
+	outline.fill_rect(Rect2i(Vector2i(3, 3), inner_size - Vector2i(4, 4)), Color.TRANSPARENT)
+	theme.set_icon("unchecked", "CheckBox", ImageTexture.create_from_image(outline))
+	return theme
+
+
 func _size_settings() -> void:
 	var available := get_viewport_rect().size - Vector2(32, 32)
 	_settings_panel.custom_minimum_size = Vector2(minf(600.0, available.x), minf(640.0, available.y))
@@ -484,6 +522,10 @@ func _reset_settings_controls() -> void:
 	_call_timer.set_pressed_no_signal(bool(values.stop_call_timer))
 	_mouse_invert_y.set_pressed_no_signal(bool(values.mouse_invert_y))
 	_look_sensitivity.set_value_no_signal(float(values.look_sensitivity))
+	_text_size.set_value_no_signal(float(values.text_scale))
+	_subtitle_size.set_value_no_signal(float(values.subtitle_scale))
+	for slider: HSlider in [_text_size, _subtitle_size]:
+		slider.value_changed.emit(slider.value)
 	_volume.set_value_no_signal(float(values.master_volume))
 	_gameplay_volume.set_value_no_signal(float(values.gameplay_volume))
 	_voice_volume.set_value_no_signal(float(values.voice_volume))
@@ -679,7 +721,7 @@ func _restore_failed_launch() -> void:
 func _label(copy: String, size: int, color: Color) -> Label:
 	var label := Label.new()
 	label.text = copy
-	label.add_theme_font_size_override("font_size", size)
+	TextScale.size(label, size)
 	label.add_theme_color_override("font_color", color)
 	return label
 
@@ -697,7 +739,7 @@ func _add_button(parent: Control, copy: String, callback: Callable,
 	button.text = copy
 	button.custom_minimum_size = Vector2(360, 38 if quiet else 44)
 	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	button.add_theme_font_size_override("font_size", 14 if quiet else 16)
+	TextScale.size(button, 14 if quiet else 16)
 	button.add_theme_color_override("font_color",
 			Color(0.56, 0.55, 0.51) if quiet else Color(0.78, 0.75, 0.67))
 	button.add_theme_color_override("font_hover_color", Color(0.95, 0.78, 0.43))
@@ -908,6 +950,8 @@ func _save_settings() -> void:
 	GameBoot.settings.stop_call_timer = _call_timer.button_pressed
 	GameBoot.settings.mouse_invert_y = _mouse_invert_y.button_pressed
 	GameBoot.settings.look_sensitivity = _look_sensitivity.value
+	GameBoot.settings.text_scale = _text_size.value
+	GameBoot.settings.subtitle_scale = _subtitle_size.value
 	GameBoot.save_settings()
 	_close_settings()
 

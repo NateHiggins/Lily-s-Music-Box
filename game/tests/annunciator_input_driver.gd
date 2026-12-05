@@ -10,7 +10,7 @@ func _init(owner: Node3D,mechanism: OtisProp,actor: PlayerController,driver: Nod
 
 func focus(part: Node3D) -> void:
 	var at := part.to_global(Vector3(.010,.035,0)) if part==board._reset_spindle else part.global_position
-	if player.inspecting():Input.warp_mouse(player.camera.unproject_position(at))
+	if player.inspecting():player.get_viewport().warp_mouse(player.camera.unproject_position(at))
 	else:
 		player.camera.global_position=at+board.global_basis*Vector3(.012,.025,.32)
 		player.camera.look_at(at)

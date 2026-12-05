@@ -422,6 +422,9 @@ func _build_hud() -> void:
 	_prompt_panel.offset_top = -58
 	_prompt_panel.offset_right = 190
 	_prompt_panel.offset_bottom = -18
+	# A larger TEXT SIZE widens the slip about its centre and raises its top.
+	_prompt_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_prompt_panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	_prompt_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_prompt_panel.add_theme_stylebox_override("panel", TelegramStyle.ink_tag())
 	layer.add_child(_prompt_panel)
@@ -683,8 +686,15 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event is InputEventMouseMotion \
 			and pointer_captured():
-		if _grab != null and _grab.active(): _grab.move(event.relative)
-		else: apply_look(event.relative)
+		# With the pointer captured, a turn or a held part follows the mouse's
+		# own travel. `relative` is divided by the canvas stretch (stage 1),
+		# which slowed look in any window above 1280x720; screen_relative is
+		# the unscaled travel. The close look's visible cursor keeps relative.
+		var motion := event as InputEventMouseMotion
+		# An event built without screen travel (a synthetic one) keeps its own.
+		var travel: Vector2 = motion.screen_relative if motion.screen_relative != Vector2.ZERO else motion.relative
+		if _grab != null and _grab.active(): _grab.move(travel)
+		else: apply_look(travel)
 	elif event.is_action_pressed("release_mouse"):
 		set_mouse_released(not mouse_released)
 		get_viewport().set_input_as_handled()

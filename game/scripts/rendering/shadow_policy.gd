@@ -91,7 +91,7 @@ static func _watcher_tree() -> SceneTree:
 class Watcher extends RefCounted:
 	var tree: SceneTree
 	var policy: Script
-	var pending: Array[Light3D] = []
+	var pending: Array[WeakRef] = []
 
 	func watch(next: SceneTree) -> void:
 		if tree != null and tree.node_added.is_connected(_added):
@@ -108,7 +108,7 @@ class Watcher extends RefCounted:
 		if not light.has_meta(policy.WANT_META):
 			# A light no owner has spoken for yet: whatever its builder sets
 			# before the frame ends is the wish.
-			pending.append(light)
+			pending.append(weakref(light))
 			if not tree.process_frame.is_connected(_settle):
 				tree.process_frame.connect(_settle, CONNECT_ONE_SHOT)
 		else:
@@ -117,8 +117,10 @@ class Watcher extends RefCounted:
 	func _settle() -> void:
 		var lights := pending.duplicate()
 		pending.clear()
-		for light: Light3D in lights:
-			if is_instance_valid(light) and light.is_inside_tree() and policy.lamp_only:
+		for pending_light: WeakRef in lights:
+			# A world swap can free lights before the deferred settle runs.
+			var light := pending_light.get_ref() as Light3D
+			if light != null and light.is_inside_tree() and policy.lamp_only:
 				if not light.has_meta(policy.WANT_META):
 					light.set_meta(policy.WANT_META, light.shadow_enabled)
 				policy.apply(light)

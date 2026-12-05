@@ -59,7 +59,7 @@ class FrameTrace extends Node:
 				Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS)*1000.0,
 				Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)])
 		previous=now
-		if is_instance_valid(director) and director.state.phase=="mirror_condensation" and director._withdrawal_seen and film_rows.size()<2048:
+		if is_instance_valid(director) and director.state.phase=="mirror_condensation" and director._withdrawal_seen and film_rows.size()<8192:
 			var pane:MeshInstance3D=director.mirror.mirror_surface()
 			var value:Vector2=pane.get_meta("prologue_mirror_film",Vector2(-1,0))
 			var overlay:ShaderMaterial=director.world.bathroom_moisture._mirror_surfaces[pane.get_instance_id()].material
@@ -84,12 +84,21 @@ func _prepare_player_start() -> void:
 	var anchor: Dictionary=world.core_loop.resolve_return_anchor()
 	player.global_position=anchor.position;player.velocity=Vector3.ZERO
 
+## Set on every ordinary end of the route. A SCRIPT ERROR ends the coroutine
+## early without a failure, and the base test would then report 0 failures.
+var _route_ended := false
+
 func _route() -> void:
+	await _tutorial_route()
+	_require(_route_ended or not failures.is_empty(),"tutorial route ran to its end (nothing cut it short)")
+
+func _tutorial_route() -> void:
 	DirAccess.make_dir_recursive_absolute(OS.get_environment("SHOT_DIR"))
 	if _uninterrupted() and not _require(use_installed_director and OS.get_environment("PROLOGUE_FULL_SEQUENCE")=="1","continuous mode requires the actual title owner and full natural sequence"):return
 	if not _check_return_anchor_resolution():return
 	if OS.get_environment("ORISON_BATH_REPAIR_REVIEW")=="1":
 		await _review_installed_bath()
+		_route_ended=true
 		return
 	if use_installed_director:
 		director=world.prologue_director
@@ -105,9 +114,11 @@ func _route() -> void:
 	add_child(frame_trace)
 	if OS.get_environment("PROLOGUE_WAKE_REVIEW")=="1":
 		await _review_waking()
+		_route_ended=true
 		return
 	if OS.get_environment("PROLOGUE_SKYLINE_REVIEW")=="1":
 		await _review_skyline_wake()
+		_route_ended=true
 		return
 	var carrier: Node=world.service_set_carrier
 	var draft_before: String=carrier.session.draft
@@ -116,10 +127,12 @@ func _route() -> void:
 	var contact_source:=OS.get_environment("PROLOGUE_FIRST_CONTACT_SOURCE")
 	if not contact_source.is_empty():
 		await _review_first_contact(contact_source)
+		_route_ended=true
 		return
 	var crossing_source:=OS.get_environment("PROLOGUE_CROSSING_SOURCE")
 	if not crossing_source.is_empty():
 		await _review_crossing_snapshot(crossing_source)
+		_route_ended=true
 		return
 	carrier.session.draft="Unsubmitted draft survives the opening."
 	if OS.get_environment("PROLOGUE_FULL_SEQUENCE")=="1":
@@ -184,9 +197,17 @@ func _route() -> void:
 		window.restore_settings(saved)
 	if not await _walk(Vector3(-6.9,9.6,4.75)): return
 	var extent: float=(window.width+.24)*.38
-	if not await _drag_part(window,window.get_node("CurtainControl").global_position,extent,"prologue_wrong_curtain"): return
+	# PR 774 gave each drape panel its own grip; the left panel draws leftward.
+	var left := window.get_node_or_null("CurtainLeftControl") as Node3D
+	if not _require(left!=null,"bathroom window has its left drape-panel grip (CurtainLeftControl)"): return
+	var panel_before: float=window.curtain_left
+	# Drawn shut, the two panels' grips overlap at the middle; take the left
+	# one by its outer side, where only the left panel answers.
+	if not await _drag_part(window,window.to_global(left.position+Vector3(-.05,0,0)),extent,"prologue_wrong_curtain"): return
 	if not _require(director.message_id=="wrong_curtain" and director.state.phase=="curtain_interaction"
 			and "curtain_pulled" not in director.state.events,"actual window-curtain opening prompts correction without completing shower step"): return
+	if not _require(window.curtain_left>panel_before+.5 and window._held_control=="","the left drape panel really opened under the hand and was let go: "+str(panel_before)+" -> "+str(window.curtain_left)): return
+	print("CURTAIN STEP: left drape panel ",panel_before," -> ",window.curtain_left,"; director says ",director.message_id)
 	player.face_world_point(director._bath_anchor.origin)
 	await get_tree().create_timer(1.6).timeout
 	await _shot("wrong_curtain.png")
@@ -211,6 +232,7 @@ func _route() -> void:
 	if not await _review_crossing():return
 	if OS.get_environment("PROLOGUE_FULL_SEQUENCE")=="1":
 		await _full_sequence_ending()
+		_route_ended=true
 		return
 	var before: Dictionary=shower.mechanism_snapshot()
 	director.shutdown()
@@ -233,6 +255,7 @@ func _route() -> void:
 	if not _require(file!=null,"diagnostic output is writable"): return
 	file.store_string(JSON.stringify({"evidence_class":"INERT","scope":"Actual bed-to-bath walking, curtain/valves/shutoff, mirror withdrawal, drawn reflection, cabinet input and repeated reflection-only visitor observations/reload; no DREAM, physical crossing, first contact, typing-arm finale or production-entry acceptance.","state":director.state,"errors":director.errors,"failures":failures},"\t"))
 	frame_trace.complete=failures.is_empty()
+	_route_ended=true
 
 func _turn_at(point:Vector3) -> void:
 	for i in 14:
@@ -244,6 +267,7 @@ func _turn_at(point:Vector3) -> void:
 		var sensitivity:=player.MOUSE_SENS*clampf(float(GameBoot.settings.get("look_sensitivity",1.0)),.25,2)
 		var motion:=InputEventMouseMotion.new()
 		motion.relative=Vector2(-yaw,-pitch)/sensitivity/float(14-i)
+		motion.screen_relative=motion.relative
 		Input.parse_input_event(motion);Input.flush_buffered_events()
 		await get_tree().process_frame
 
@@ -259,12 +283,14 @@ func _natural_mirror() -> bool:
 	at.y=player.global_position.y
 	if not await _walk_world(at):return false
 	await _turn_at(cabinet.mirror_center())
-	if not await _wait_natural_phase("protagonist_reveal",15):return false
+	# No clock clears the glass (order w9524f26d5299): her own hand does.
+	if not await _wipe_mirror("continuous"):return false
+	if not await _wait_natural_phase("protagonist_reveal",8):return false
 	await _shot("continuous_mirror_reveal.png")
 	if not _require(world.player_avatar.visible and world.player_avatar.reflected and world.mirror_renderer.active_mirror()==cabinet,"continuous reveal uses the real reflected player"):return false
 	if not await _wait_natural_phase("cabinet_inspection",30):return false
 	if not await _drag_part(cabinet,cabinet.mirror_center()+cabinet.mirror_normal()*.02,cabinet.DOOR_ANGLE,"continuous_medicine_open"):return false
-	if not _require("cabinet_opened" in director.state.events and cabinet.inventory_names()==["aspirin","iodine","razor"],"continuous real cabinet opening retains ordinary contents"):return false
+	if not _require("cabinet_opened" in director.state.events and cabinet.inventory_names()==["aspirin","iodine","razor","sleeping pills"],"continuous real cabinet opening retains ordinary contents"):return false
 	await _shot("continuous_cabinet_contents.png")
 	if not await _drag_part(cabinet,cabinet.mirror_center()+cabinet.mirror_normal()*.02,0.0,"continuous_medicine_close"):return false
 	return _require(director.state.phase=="reflection_visitor" and "cabinet_closed" in director.state.events,"continuous cabinet closure reaches visitor without a restore or reload")
@@ -614,6 +640,7 @@ func _review_mirror_reveal() -> bool:
 	if not _require(director._phase_age==age,"pause holds branching withdrawal without another clock"):return false
 	get_tree().paused=false
 	await get_tree().create_timer(3.0).timeout
+	if not _require(director.mirror_wipe.offered() and world.player_avatar.visible and cabinet.mirror_surface().get_meta("prologue_mirror_film")==Vector2(1,0),"the glass is offered to the hand and no clock clears it"):return false
 	await _shot("mirror_branching.png")
 	var locked_before:bool=player.call_locked
 	var protected_age:float=director._phase_age
@@ -622,14 +649,6 @@ func _review_mirror_reveal() -> bool:
 	await get_tree().create_timer(.3).timeout
 	_require(director._phase_age==protected_age and cabinet.mirror_surface().get_meta("prologue_mirror_film")==protected_film,"protected conversation freezes the shared film without fractional rewind")
 	player.call_locked=locked_before
-	var synchronized:=true
-	var subperiod_changes:=0
-	var samples:Array=frame_trace.film_rows
-	for i in range(1,samples.size()):
-		var previous:Array=samples[i-1];var current:Array=samples[i]
-		synchronized=synchronized and bool(current[3])
-		if float(current[0])>2.1 and float(current[0])>float(previous[0]) and float(current[1])>float(previous[1]) and float(current[2])>float(previous[2]):subperiod_changes+=1
-	_require(synchronized and subperiod_changes>=8,"both optical passes share every frame and advance between story polls: "+str(subperiod_changes))
 	var old_path:String=RealityState.save_path
 	RealityState.save_path=OS.get_environment("SHOT_DIR").path_join("mirror_reload.json")
 	RealityState.persistence_enabled=true
@@ -638,8 +657,18 @@ func _review_mirror_reveal() -> bool:
 	await get_tree().process_frame
 	RealityState.persistence_enabled=false;RealityState.save_path=old_path
 	if not _require(director.state.phase=="mirror_condensation" and director._phase_age<.5 and not world.player_avatar.visible,"reload restages transient withdrawal without inventing reflection observations: phase=%s age=%s visible=%s"%[director.state.phase,director._phase_age,world.player_avatar.visible]):return false
-	await get_tree().create_timer(6.5).timeout
+	await get_tree().create_timer(3.0).timeout
 	await _shot("mirror_branching_body.png")
+	if not await _wipe_mirror("interrupted"):return false
+	if not await _wait_natural_phase("protagonist_reveal",8):return false
+	var synchronized:=true
+	var subperiod_changes:=0
+	var samples:Array=frame_trace.film_rows
+	for i in range(1,samples.size()):
+		var previous:Array=samples[i-1];var current:Array=samples[i]
+		synchronized=synchronized and bool(current[3])
+		if float(current[0])>2.1 and float(current[0])>float(previous[0]) and float(current[1])>float(previous[1]) and float(current[2])>float(previous[2]):subperiod_changes+=1
+	_require(synchronized and subperiod_changes>=8,"both optical passes share every frame and the wiped film thins between story polls: "+str(subperiod_changes))
 	player.face_world_point(player.camera.global_position+Vector3.UP*3)
 	await get_tree().create_timer(5.0).timeout
 	if not _require(director.state.phase=="protagonist_reveal" and not ("reflection_observed" in director.state.events),"looking away cannot falsely witness the protagonist"):return false
@@ -660,10 +689,41 @@ func _review_mirror_reveal() -> bool:
 	if not await _drag_part(cabinet,cabinet.mirror_center()+cabinet.mirror_normal()*.02,cabinet.DOOR_ANGLE,"prologue_medicine_open"):return false
 	if not _require("cabinet_opened" in director.state.events and not ("cabinet_closed" in director.state.events),"primary grab motion and release witnesses the real cabinet opening"):return false
 	await _shot("mirror_cabinet_ordinary_contents.png")
-	if not _require(cabinet.inventory_names()==["aspirin","iodine","razor"],"cabinet retains its ordinary authored personal effects"):return false
+	if not _require(cabinet.inventory_names()==["aspirin","iodine","razor","sleeping pills"],"cabinet retains its ordinary authored personal effects"):return false
 	if not await _drag_part(cabinet,cabinet.mirror_center()+cabinet.mirror_normal()*.02,0.0,"prologue_medicine_close"):return false
 	return _require(director.state.phase=="reflection_visitor" and "cabinet_closed" in director.state.events and world.service_set_carrier.is_story_absent(),"actual cabinet closure reaches the next unfinished beat without revealing a world bot")
 
+
+## The player's own wipe: real primary grabs on the glass, real mouse rows across it,
+## real releases, until the glass is clear enough. Never writes the mask or the director.
+func _wipe_mirror(label:String) -> bool:
+	var wipe:Node=director.mirror_wipe
+	var deadline:=Time.get_ticks_msec()+12000
+	while not wipe.offered() and Time.get_ticks_msec()<deadline:await get_tree().process_frame
+	if not _require(wipe.offered(),"the fogged glass is offered to the hand: "+label):return false
+	var rows:=[0.16,0.04,-0.08,-0.20]
+	for row:float in rows:
+		if wipe.complete():break
+		var aim:Vector3=wipe.to_global(Vector3(-wipe.glass.x*.42,row,0))
+		player.camera.look_at(aim);await get_tree().physics_frame;player.camera.look_at(aim)
+		var grip:Dictionary=player._grab.find_target()
+		if not _require(grip.get("owner")==wipe and grip.get("part")==wipe.hand,"the ray selects the fogged glass: %s row %s"%[label,row]):return false
+		var click:=InputEventMouseButton.new();click.button_index=MOUSE_BUTTON_LEFT;click.pressed=true
+		player._unhandled_input(click)
+		if not _require(player._grab.active() and wipe.holding(),"click takes the glass in hand: %s row %s"%[label,row]):return false
+		var before:float=wipe.coverage()
+		for leg:Vector2 in [Vector2(480,0),Vector2(0,60),Vector2(-480,0)]:
+			var count:=ceili(leg.length()/9.0)
+			for step in count:
+				var motion:=InputEventMouseMotion.new();motion.relative=leg/float(count);motion.screen_relative=motion.relative
+				player._unhandled_input(motion)
+				await get_tree().process_frame
+		if not _require(wipe.holding() and wipe.coverage()>before,"mouse rows wipe a streak under the held hand: %s row %s"%[label,row]):return false
+		player._unhandled_input(click)
+		await get_tree().physics_frame
+		if not _require(not player._grab.active() and not wipe.holding(),"second click lets go of the glass: %s row %s"%[label,row]):return false
+	await _shot("mirror_wiped_%s.png"%label)
+	return _require(wipe.complete(),"the hand wipes enough glass for the reveal: %s %.2f"%[label,wipe.coverage()])
 
 func _bath_click() -> void:
 	var click:=InputEventMouseButton.new();click.button_index=MOUSE_BUTTON_LEFT;click.pressed=true

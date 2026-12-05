@@ -114,7 +114,11 @@ func _fit() -> void:
 	if _fit_root == null:
 		return
 	var screen := get_viewport().get_visible_rect().size
+	# The player's TEXT SIZE enlarges the whole reader, so the page reflows
+	# into fewer logical pixels; it stops where the sheet's narrowest
+	# layout (720 px and its margins) still fits the screen.
 	var k := fit_scale(screen)
+	k = minf(k * TextScale.factor(), maxf(k, screen.x / 760.0))
 	_fit_root.scale = Vector2(k, k)
 	_fit_root.position = Vector2.ZERO
 	_fit_root.size = screen / k
@@ -127,6 +131,9 @@ func _build() -> void:
 	add_child(_fit_root)
 	_fit()
 	get_viewport().size_changed.connect(_fit)
+	var boot := get_node_or_null("/root/GameBoot")
+	if boot != null and boot.has_signal("text_scale_changed"):
+		boot.text_scale_changed.connect(_fit)
 	var bg := ColorRect.new()
 	bg.name = "Dark"
 	bg.color = Color(0.05, 0.045, 0.04, 0.96)

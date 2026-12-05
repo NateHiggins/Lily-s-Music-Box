@@ -33,6 +33,15 @@ class MysteryDialogueTests(unittest.TestCase):
     def test_the_drafts_pass(self):
         self.assertEqual(checker.run()[0], [])
 
+    def test_mystery_presenter_needs_the_thread_cast_and_speaker_label(self):
+        def change(tree):
+            tree["nodes"]["mk_b5"]["presenter"] = "adela_voss"
+            tree["nodes"]["mk_b5"].pop("speaker")
+        self.edit("mae_kessler", change)
+        failures = self.failures()
+        self.assertIn("mae_kessler: node mk_b5 presenter is outside its thread cast", failures)
+        self.assertIn("mae_kessler: node mk_b5 presenter needs a visible speaker label", failures)
+
     def test_unknown_delivery_is_rejected(self):
         self.edit("nadia_quell", lambda doc: doc["nodes"]["nq_c5"].update(delivery="silnet"))
         self.assertIn("nadia_quell: node nq_c5 has unsupported line delivery", self.failures())

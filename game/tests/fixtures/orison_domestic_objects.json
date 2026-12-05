@@ -11942,18 +11942,6 @@
       "volume_m3": 5.08259556314712e-05
     },
     {
-      "name": "DomesticObject79_Toothbrush0",
-      "assembly": "DomesticObject79",
-      "key": "bone",
-      "volume_m3": 5.052991530882473e-06
-    },
-    {
-      "name": "DomesticObject79_Bristles0",
-      "assembly": "DomesticObject79",
-      "key": "linen",
-      "volume_m3": 2.090527988245921e-06
-    },
-    {
       "name": "DomesticObject79_Soap1",
       "assembly": "DomesticObject79",
       "key": "linen",
@@ -29404,18 +29392,11 @@
       "triangles": 384
     },
     {
-      "name": "DomesticObject79__Body_ON_bone",
-      "assembly": "DomesticObject79",
-      "cell": "shared",
-      "key": "bone",
-      "triangles": 188
-    },
-    {
       "name": "DomesticObject79__Body_ON_linen",
       "assembly": "DomesticObject79",
       "cell": "shared",
       "key": "linen",
-      "triangles": 376
+      "triangles": 188
     },
     {
       "name": "DomesticObject79__Body_ON_metal",
@@ -31532,7 +31513,7 @@
       "triangles": 10300
     }
   ],
-  "triangles": 709284,
+  "triangles": 708908,
   "precision_chart_fallbacks": 0,
   "runtime": {
     "schema_version": 1,
@@ -36751,23 +36732,6 @@
       {
         "id": "DomesticObject79",
         "parts": [
-          {
-            "name": "DomesticObject79__Body_ON_bone",
-            "component": "Body",
-            "key": "bone",
-            "tile": 0.72,
-            "catalog_key": "enamel_appliance",
-            "tint": [
-              0.84,
-              0.8,
-              0.68,
-              1
-            ],
-            "finish": {
-              "normal_scale": 0.02,
-              "roughness": 0.4
-            }
-          },
           {
             "name": "DomesticObject79__Body_ON_linen",
             "component": "Body",
@@ -42754,17 +42718,17 @@
     ],
     "tint_space": "linear"
   },
-  "asset_sha256": "d3eccaebdbcc27b40c21c1cb79ad49cece2eeed2501f76e5a1585d83072f87b2",
+  "asset_sha256": "e97de23f02764e7a1ac6ce91de98fef8eb4fbedeca495c3603596a38e9351a26",
   "source_bindings": {
-    "art/data/domestic_objects/source_plan.json": "103b96845ff1d95e7704df1597528fade16150faa203fd508c0ef25c267e8c9a",
+    "art/data/domestic_objects/source_plan.json": "21cb8a6cbb26a0f9aebb9fddff5cfecd3b8b8114f37453eae69f94fc1df9f156",
     "art/data/building_layout.json": "e700ffdebc6e28932722d9d6fc4c5afb9237498d10ef244fee7f0afd301ca998",
     "art/blender/scripts/build_domestic_objects.py": "bf72904ddc21dc3f0396b4f7bfa448aeb60965f6b63c1ca67225d5b8992d44c1",
     "art/blender/scripts/fabrication_uvs.py": "d603b812af9c3dd43e56d0be8c05f4b62867ff0c75a06e33d9b0b8ae42c58979",
     "art/blender/scripts/fabrication_grain.py": "6da15d1c41873a28066bec238fa320a953c4d13c13a43f940276c20ed00ee39b",
     "art/blender/scripts/fabrication_normals.py": "d2fe4d985218000b410967f74f24d009e694e3c32165f122282357a55ea5fbf2",
     "art/blender/scripts/fabrication_chart_batch.py": "df5858f6ac094627ed65361943cbe898d24db736b42835085089327d1d28cae4",
-    "game/data/runtime_material_sets.json": "4af84dc2f77728b46b16aa912b43586eb5e3e9f0a0d41d814be95fd66ab1cb06",
-    "game/scripts/generated/material_sets.gd": "0c1bcae09438467d55e587e62792bdbdc6b14d3ba8a3a655cd4825bdfc6cb243",
+    "game/data/runtime_material_sets.json": "37faebc085f2de20c8856bbffc463e3ef5b014e7894fb5f12d4f03748c0e0e22",
+    "game/scripts/generated/material_sets.gd": "c74f2f57c5d0840c6bac724a3dd888cf1f931e9a3e7b74ad13e76bc2604b566c",
     "game/assets/props/domestic_objects.glb.import": "8d6270d138a0fabf0d20368717103e8557a1c436e9841a4d7535a9de1533120c",
     "art/textures/procedural/bakelite/material.json": "603ae8cb52e04ab4dcc71479d033528fffa5522c62eaf12c401891604ef5e8e2",
     "art/textures/procedural/book_brown/material.json": "8518c104a33de5853adf76e9901da386fee8295ec579219aa68a3cfc1a013eb3",
@@ -42773,16 +42737,16 @@
     "art/textures/procedural/book_navy/material.json": "3cb2a7b03ff42b7bc843be02984720e86e9088ca77b440f23c2717f3455dd666",
     "art/textures/procedural/book_ochre/material.json": "d54d77183eabd14a4affc8dcfbbaa49bfafb4b0e3777c5f4b61f9745c328ca5f",
     "art/textures/procedural/book_teal/material.json": "0096909c023a2d5dabba9ef17e4d5a20afeb68c08cd56f7c816578cc7fdb7a00",
-    "art/textures/ai_materials/brass/material.json": "e6c6706b319af3a9656da33fc9c5b02ef62f5d14149f9ce74af30e800133f755",
+    "art/textures/ai_materials/brass/material.json": "1930f552c32eb7832ad7da258edcba067b4083a712f5866699c4c787a228c287",
     "art/textures/ai_materials/enamel_appliance/material.json": "ef9f6349657d4c690bd96267408d0143d7ff0b8cb0218bb6d42ead47a53b8dcf",
-    "art/textures/ai_materials/linen/material.json": "32daa830d9035551495ad7f2c49db22201ff8fc5b7f391be2f6bbfef9b844910",
+    "art/textures/ai_materials/linen/material.json": "8725d8bb473c546034e5deda597dd95b3ef8d07b867e788f252469e00f5ea27e",
     "art/textures/ai_materials/nickel_plated/material.json": "f2aac7b24fbc456d3643cc4c1d4a861255bd926ebbfa9c7cd72b316033c58965",
     "art/textures/ai_materials/milk_glass/material.json": "1657b195f2ab90deb87f28db7efe4efebb5058a176e980028f820fa1dc6f6cac",
     "art/textures/ai_materials/paper/material.json": "3e98baeaa7f7302d5d3a7d6f9eb5b6ea2a11ab54616322a6121d4b62fe47db65",
     "art/textures/ai_materials/plant/material.json": "d954507b80ab2ec6f26e16d34512f28de4caa89a37cc2790423adf8641faedd6",
     "art/textures/ai_materials/plywood/material.json": "0376a539022e2512e2d344ce7582bf1f488c9aef1d19efd737a91147f6654047",
     "art/textures/ai_materials/rubber_aged/material.json": "356c7af1c52350241145dbd506dc002162024b9a902f595b96be211b091555bd",
-    "art/textures/ai_materials/soil/material.json": "dd2731d8635165a3fc39d5b2390fb558f30d03b97105ac598ea8a2c9b5999f32",
+    "art/textures/ai_materials/soil/material.json": "293b060f211eacfd06ed4b2a2189495823f4d83b98e2648158326ae38b0559c3",
     "art/textures/ai_materials/terracotta/material.json": "13bc7f107bad6e33ed641ba2b6c80d4447c385ef55ed072902a2009ccbd38327",
     "art/textures/ai_materials/oak_work_surface/material.json": "e6f67c0a42f610648b57189f1f2d8ed7e567742ef8c4af32e104fd73acbe7f89",
     "art/textures/ai_materials/zinc_liner/material.json": "caf3516c0f220772a27d9ae1cd53bee2f188eb297f9947c856c6c38774be1d7c",
@@ -42847,24 +42811,24 @@
     "game/assets/building/textures/T_ai_materials_iron_blackened_rough.png": "1e462295aa21593cd02c921e0926d1ab7b2c217ca54c6d8c9d648c30e8bda706",
     "game/assets/building/textures/T_ai_materials_iron_blackened_normal.png": "1c5be2d42551004b823bedd712d230edcd08476ee3ddb98451d6fac353715b65",
     "art/tools/fix_runtime_texture_imports.py": "984b30d57ab4dfb733728268a0e9ee44d4b4390df35094485361f90be83da6b6",
-    "art/data/material_catalog.json": "0124f399d5daf3a2751dbd916d2af6bf99b0312f82ee3c17d9584df7ebd17768",
-    "art/textures/catalog_mapping.json": "67c7bbba13e7853b35bbf9a2941e679f1528464677eb3de3fa8121c464eeee77",
-    "art/tools/generate_runtime_materials.py": "e0448be51b1af58820c3c44f9091943fd6dff829f6ab2d0f04da327cae941a53",
+    "art/data/material_catalog.json": "7673590ecfcc11c0916c110d13a056f6e7016364b98ec17aaf108235fcf0460c",
+    "art/textures/catalog_mapping.json": "bb387915ed62acf63f1e1fb01d47910f17894982358fc89579645db7ecd684a2",
+    "art/tools/generate_runtime_materials.py": "471437472e82eebd24de34ce50139c97f60c8c32272bf4e99ebe8d3cbb307141",
     "art/blender/scripts/inspect_domestic_objects.py": "bc0684214fba14898e7e87e4bfe2fcc8c60c5b6ca857c04276e2ae621d9be0cb",
     "art/blender/scripts/render_domestic_objects.py": "19fb2769778f2cbe137a499480e530010436068f08d916f638044d2caa27217b",
     "art/blender/scripts/domestic_objects_geometry.py": "c27f722775e82cbc47f3286e6540adaf344ea5731b21a898d25cbf9601750fe2",
     "art/blender/scripts/build_orison.py": "042a2489bfadf5b076e2d4575e8a77f8cd21ed19d320d42d87674707afb876d0",
     "game/data/orison_v2/domestic_furniture.json": "19a4ec572100d1e5d48ffde7feab411c71a9011305a76dfbc08a2bad1b5ce67b",
     "game/data/orison_v2/completion_interiors.json": "ec5ea7a557f46b8c47484c3ccb0c056bf049e2b15a1c3034c13448db9f52737c",
-    "art/data/orison_v2/completion_interiors_source.json": "82c19dab0de50547115b536ca3b30c78f63e6b962506d1e18b2d1ec6afecaaeb",
+    "art/data/orison_v2/completion_interiors_source.json": "fd16f7c4fc898ded98e2672153501fbe2a0ff4a103487c00c9290a92eb6790b4",
     "game/assets/building/floor_b1.gltf": "8b0f6061e25df80548ba81bde89240dc1efeed0033f3749e633c547edc1ac82e",
     "game/scripts/building/orison_v2_architectural_materials.gd": "13bd22d13b724fb572b6e66a4d58bd26ce2dd76380edde60dd5d0c169ca5b5ec",
     "game/shaders/lamp_glass_surface.gdshader": "b17cfda6b765fd72c3509eacda38bce4ed33ac3f3a588bdbfaa012931b3c24c8",
     "art/blender/scripts/inspect_domestic_objects_context.py": "a23792cd8fa7512fede2f4dd9d6bf0c79ad26cfc542302528dc65963f2f4d0d3",
-    "game/data/orison_v2_blockout.json": "9107d144ad939983bd0b6cf4e6d24270aaec7c514870fc07195c6a2d811f774b",
+    "game/data/orison_v2_blockout.json": "1dcb6d71d30efacdd1107c9febbea608cdf967ab5d5ba596f5599d24f825fa71",
     "art/blender/work_tables.blend": "ef7682bb04de1c1569eed3ab33b2e33636dde6d555adf2e4696b962fd18711a0",
     "game/data/orison_v2/domestic_surface_props.json": "20ec7e5a42f4db8d81db0eb63707b59aaa1eeafa053e8881d38d30800552acae",
-    "game/tests/fixtures/orison_surface_stock.json": "fcb858b49b75a8320c5d749dfe71b83b455c3e09c074dbac5ae6a9360666b62d",
+    "game/tests/fixtures/orison_surface_stock.json": "4cc999df4f7ba416eb0ce31180ac75cae93a3039d651938f4e94a363ca99567c",
     "art/blender/domestic_storage.blend": "5ea26543ba77f361e4a87e51933292be16b4b1e8642d25cb1ecf96d55842545d",
     "art/blender/prep_cabinets.blend": "12a4d98911bf3bcf2140a0c825cfc0eb724f40f5d6289051e4310dc2480d6555",
     "art/blender/household_wardrobes.blend": "94cacaf3169b9f7bd755b7483d8bb4d1abafcf9a12834cc95313affe702ca2da",
@@ -48400,8 +48364,6 @@
         "DomesticObject79_RailPost0.205",
         "DomesticObject79_Rail",
         "DomesticObject79_Tumbler0",
-        "DomesticObject79_Toothbrush0",
-        "DomesticObject79_Bristles0",
         "DomesticObject79_Soap1",
         "DomesticObject79_CombSpine2",
         "DomesticObject79_CombTooth20",

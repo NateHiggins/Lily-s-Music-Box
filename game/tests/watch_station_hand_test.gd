@@ -41,16 +41,14 @@ func acquire(key: String) -> bool:
 	var point: Vector3=part.to_global(Vector3(.196,-.06,.025) if key=="door" else Vector3(0,.056,.025))
 	if player.inspecting():
 		var cursor := player.camera.unproject_position(point)
-		Input.warp_mouse(cursor)
-		# The OS warp is asynchronous. Let its motion arrive before grabbing;
-		# otherwise it can become a second, opposite gesture on the held crank.
-		for frame in 12:
-			await get_tree().process_frame
-			if get_viewport().get_mouse_position().distance_to(cursor)<2.0: break
-		if get_viewport().get_mouse_position().distance_to(cursor)>=2.0:
-			print("STATION CURSOR DID NOT SETTLE wanted=",cursor," actual=",get_viewport().get_mouse_position())
-			# A hidden desktop has no cursor to warp. Only a diagnostic asks for free look
-			# instead, and it doesn't test the fixed inspection camera; by default this fails.
+		# The lane's hidden desktop has no OS pointer to warp. Move the player's
+		# own close-look cursor instead, the one a pad drives (close_look_cursor()).
+		player._pad_cursor=cursor;player._pad_cursor_live=true
+		await get_tree().process_frame
+		if player.close_look_cursor().distance_to(cursor)>=2.0:
+			print("STATION CURSOR DID NOT SETTLE wanted=",cursor," actual=",player.close_look_cursor())
+			# Only a diagnostic asks for free look instead, and it doesn't test the
+			# fixed inspection camera; by default this fails.
 			if OS.get_environment("ORISON_STATION_FREE_LOOK")!="1": return false
 			no_cursor=true
 			player.end_inspection()

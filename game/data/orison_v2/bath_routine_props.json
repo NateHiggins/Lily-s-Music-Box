@@ -1,0 +1,32 @@
+{
+ "schema_version": 1,
+ "asset": "res://assets/props/bath_routine_props.glb",
+ "props": {
+  "toothbrush": {
+   "root": "BR_toothbrush",
+   "parts": [
+    {
+     "name": "BR_toothbrush__Handle_ON_porcelain",
+     "material": "porcelain"
+    },
+    {
+     "name": "BR_toothbrush__Bristles_ON_linen",
+     "material": "linen"
+    }
+   ]
+  },
+  "tooth_tube": {
+   "root": "BR_tooth_tube",
+   "parts": [
+    {
+     "name": "BR_tooth_tube__Body_ON_nickel_plated",
+     "material": "nickel_plated"
+    },
+    {
+     "name": "BR_tooth_tube__Cap_ON_bakelite_black",
+     "material": "bakelite_black"
+    }
+   ]
+  }
+ }
+}

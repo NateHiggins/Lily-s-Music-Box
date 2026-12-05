@@ -79,7 +79,7 @@ func _build() -> void:
 	_status.offset_left = 56
 	_status.offset_right = -56
 	_status.add_theme_color_override("font_color", DIM)
-	_status.add_theme_font_size_override("font_size", 15)
+	TextScale.size(_status, 15)
 	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	add_child(_status)
 	_refresh()
@@ -90,7 +90,7 @@ func _line(into: VBoxContainer, text: String, size := 15,
 	var l := Label.new()
 	l.text = text
 	l.add_theme_color_override("font_color", col)
-	l.add_theme_font_size_override("font_size", size)
+	TextScale.size(l, size)
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.custom_minimum_size = Vector2(310, 0)
 	into.add_child(l)
@@ -254,3 +254,6 @@ func _side_anchors(c: Control, from: float, to := 1.0) -> void:
 	c.offset_right = 0.0
 	c.offset_top = 0.0
 	c.offset_bottom = 0.0
+	# A right-hand column that outgrows its share (large text) grows inward.
+	if from > 0.0 and to >= 1.0:
+		c.grow_horizontal = Control.GROW_DIRECTION_BEGIN

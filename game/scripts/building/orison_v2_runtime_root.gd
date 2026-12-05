@@ -838,17 +838,11 @@ func _compose_authorities() -> void:
 		push_error("ORISON V2 RUNTIME: native physical house telephone refused")
 		return
 	_mount("LobbyServiceDumbwaiter", DumbwaiterProp.new())
-	var terminal := preload("res://scripts/building/orison_v2_native_signal_terminal.gd").new()
-	terminal.prop_type = "signal_terminal"
-	_mount("F04_B_MONITOR_01", terminal)
-	if not terminal.native_ready:
-		startup_failed = true
-		push_error("ORISON V2 RUNTIME: native signal terminal refused")
-		return
-	if not preload("res://scripts/building/orison_v2_task_lamp_installations.gd").fit_terminal(adapter, terminal):
-		startup_failed = true
-		push_error("ORISON V2 RUNTIME: task lamp/terminal fit refused")
-		return
+	# The 4B desk radio terminal (SignalTerminalProp) is no longer mounted in 4B
+	# (Lily, prologue_vantry_console_20261202: "the weird radio like device that
+	# sits on the desk"; its audio role may return later). Its anchor
+	# F04_B_MONITOR_01 stays: it is the calls' acoustic and conductor origin.
+	# The prop, its native stock, its fit data and fixtures are all kept.
 	player = PlayerController.new()
 	player.name = "Player"
 	player.position = _connection.arrival.position
@@ -878,13 +872,17 @@ func _compose_authorities() -> void:
 		startup_failure_reason = str(service_set_carrier.get("failure"))
 		return
 	player.carried_device = service_set_carrier
+	var wyrm_offer: Node = preload("res://scripts/device/wyrm_stack_offer.gd").new()
+	wyrm_offer.name = "WyrmStackOffer"
+	add_child(wyrm_offer)
+	if wyrm_offer.bind(self, player, service_set_carrier): service_set_carrier.wyrm_offer = wyrm_offer
 	_record_startup_milestone("companion_setup_ready")
 	player.set_lamp_enabled(true)
 	call_interface = CallInterface.new()
 	call_interface.name = "CallInterface"
 	call_interface.world = _blockout
 	add_child(call_interface)
-	if not _compose_call_station(terminal):
+	if not _compose_call_station():
 		startup_failed = true
 		push_error("ORISON V2 RUNTIME: invalid support desk anchors")
 		return
@@ -1154,6 +1152,13 @@ func _compose_authorities() -> void:
 		prep_4b.add_child(cookbook)
 		cookbook.position = COOKBOOK_AT
 		cookbook.rotation.y = 0.12
+		var kitchen := PlayerKitchen.new()
+		kitchen.name = "PlayerKitchen"
+		prep_4b.add_child(kitchen)
+		kitchen.icebox = adapter.root.find_child("F04_B_FRIDGE_01", true, false)
+		if not kitchen.configure(resident_agenda.larder, cookbook, adapter.root.find_child("F04_B_STOVE_01", true, false),
+				Callable(campaign_clock, "absolute_minutes")):
+			push_warning("ORISON V2 RUNTIME: flat 4B's kitchen unavailable")
 	else:
 		push_warning("ORISON V2 RUNTIME: no cookbook; %s or the larders are missing" % COOKBOOK_TABLE)
 	if resident_agenda != null and resident_agenda.larder != null:
@@ -1399,6 +1404,11 @@ func _compose_authorities() -> void:
 	guide_bells.name = "MaintenanceGuideBells"
 	add_child(guide_bells)
 	guide_bells.setup(self,player,work_orders)
+	# The guide-bell critters by the 4B wake bed; touching one rings it. Outside the route director.
+	var bell_patch := preload("res://scripts/dream/critters/p4b_bell_patch.gd").new()
+	bell_patch.name = "P4BBellPatch"
+	add_child(bell_patch)
+	bell_patch.setup(self)
 
 func arrival_placement() -> Dictionary:
 	return (_connection.get("arrival", {}) as Dictionary).duplicate(true)
@@ -1592,6 +1602,9 @@ func _compose_exterior() -> bool:
 	horizon.reach_radius_m = StreetBoundaries.EXPLORATION_RADIUS_M + 1.0
 	city_shells.add_child(horizon)
 	print("[V2 CITY HORIZON] collision on %d reachable parts; none on %d beyond the boundary" % [horizon.collision_parts, horizon.unreachable_parts])
+	# The title asked for the horizon stock on worker threads; collect those
+	# requests now so stock the horizon freed is not kept alive.
+	preload("res://scripts/building/orison_v2_city_horizon_warmup.gd").release()
 	_record_startup_milestone("city_horizon_ready")
 	var bridge_started:=Time.get_ticks_usec()
 	var bridge:=preload("res://scripts/building/orison_v2_city_bridge.gd").mount(city_shells)
@@ -1633,19 +1646,26 @@ func _compose_exterior() -> bool:
 	_street_rock_play.populate()
 	return bool(exterior_cell.set_route_guides_visible(false).get("ok", false))
 
-func _compose_call_station(terminal: SignalTerminalProp) -> bool:
+## The support desk: the sit-and-call zone over the terminal-use footprint, ahead
+## of the stance. It needs no terminal prop (the console left 4B on 2026-12-03);
+## the calls' stage calls land on the F04_B_MONITOR_01 anchor's own stub.
+## An optional terminal, when one is mounted again, is turned to its operator.
+func _compose_call_station(terminal: SignalTerminalProp = null) -> bool:
 	var operator := adapter.resolve("F04_B_MONITOR_STANCE") as Node3D
 	var use := adapter.resolve("F04_B_TERMINAL_USE") as MeshInstance3D
-	if operator == null or use == null or terminal == null:
+	if operator == null or use == null:
 		return false
 	var bounds: AABB = use.global_transform * use.get_aabb()
-	var toward_operator: Vector3 = operator.global_position - terminal.global_position
-	toward_operator.y = 0.0
-	if toward_operator.length_squared() < 0.000001 or bounds.size.x <= 0.0 or bounds.size.z <= 0.0:
+	if bounds.size.x <= 0.0 or bounds.size.z <= 0.0:
 		return false
-	# The instrument face is local +X. Preserve the authored anchor transform;
-	# only the mounted production consumer turns toward its operator.
-	terminal.global_rotation.y = atan2(-toward_operator.z, toward_operator.x)
+	if terminal != null:
+		var toward_operator: Vector3 = operator.global_position - terminal.global_position
+		toward_operator.y = 0.0
+		if toward_operator.length_squared() < 0.000001:
+			return false
+		# The instrument face is local +X. Preserve the authored anchor transform;
+		# only the mounted production consumer turns toward its operator.
+		terminal.global_rotation.y = atan2(-toward_operator.z, toward_operator.x)
 	# The ordinary player ray does not hit an Area from inside it. Keep this
 	# target inside the existing terminal-use footprint, ahead of the stance.
 	var desk := DeskZone.new()
@@ -1690,7 +1710,9 @@ func _compose_observation_ledger() -> void:
 	else:
 		# Every household's pantry and icebox, kept on the campaign save.
 		var kitchens := KitchenLarder.new()
-		if kitchens.load_data(resident_agenda.homes()) and kitchens.bind(RealityState.data, RealityState.commit):
+		# Flat 4B's own larder rides the same save record (slice C, ruling p4b_cooking).
+		if kitchens.load_data(resident_agenda.homes()) and kitchens.load_player() \
+				and kitchens.bind(RealityState.data, RealityState.commit):
 			resident_agenda.larder = kitchens
 			if conversations != null:
 				conversations.errands = ResidentErrands.new()
@@ -2097,7 +2119,7 @@ func _mount_pantries(prep: Dictionary) -> void:
 		var unit := str(row.unit)
 		var station := adapter.root.get_node_or_null(str(row.id)) as Node3D
 		if station == null or not templates.has(str(row.template)) \
-				or not resident_agenda.larder.state.units.has(unit):
+				or not resident_agenda.larder.state.units.has(unit) or unit == resident_agenda.larder.player_unit:
 			continue
 		var size: Dictionary = templates[str(row.template)]
 		var width := float(size.width)
@@ -2237,13 +2259,13 @@ func _mount_storey_shadow_band() -> void:
 
 ## The manual save as an act in 4B (Lily, access_manual_save_20261201): the
 ## alarm clock on the bedside nightstand, its key turned one full turn, and the
-## day-book and dater on the strip in front of the terminal, the dater pressed
+## day-book and dater centred on the desk (the terminal left 4B), the dater pressed
 ## home (scripts/props/manual_save_prop.gd). Offsets are in each piece of
 ## furniture's own frame, measured on its top on 2026-12-01.
 const MANUAL_SAVE_MOUNTS := [
 	# Dial toward the pillow, winding key toward the bedside where the player stands.
 	{"kind": "bedside_alarm", "furniture": "4B_wake_nightstand", "at": Vector3(-0.13, 0.52, -0.13), "yaw": -PI / 4},
-	{"kind": "day_ledger", "furniture": "4B_terminal_desk", "at": Vector3(-0.25, 0.75, -0.10), "yaw": -PI / 2,
+	{"kind": "day_ledger", "furniture": "4B_terminal_desk", "at": Vector3(-0.02, 0.75, -0.05), "yaw": -PI / 2,
 		"reader": "F04_B_MONITOR_STANCE"},
 ]
 
@@ -2265,6 +2287,21 @@ func _mount_manual_save() -> void:
 			if reader != null:
 				prop.reader_from = reader.global_position + Vector3.UP * PlayerController.STANDING_EYE
 		furniture.add_child(prop)
+	_mount_desk_inkstand()
+
+
+## The inkstand on the back of the 4B desk, trough toward the operator, clear of
+## the day-book, the lamp and the key book (p4b_desk_after_terminal_20261203).
+func _mount_desk_inkstand() -> void:
+	var desk := _blockout.get_node_or_null("4B_terminal_desk") as Node3D
+	if desk == null:
+		push_warning("V2 desk inkstand: no 4B_terminal_desk")
+		return
+	var prop := preload("res://scripts/props/desk_inkstand_prop.gd").new() as DeskInkstandProp
+	prop.name = "DeskInkstand"
+	prop.position = Vector3(0.19, 0.75, 0.35)
+	prop.rotation.y = -PI / 2
+	desk.add_child(prop)
 
 
 ## The prologue demo ended at the first fare: the save is already marked; settle

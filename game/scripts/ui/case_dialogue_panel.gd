@@ -78,6 +78,9 @@ var _spoken := preload("res://scripts/audio/resident_heard_speech.gd").new()
 
 func _ready() -> void:
 	add_to_group("attention_people")
+	var boot := get_node_or_null("/root/GameBoot")
+	if boot != null and boot.has_signal("text_scale_changed"):
+		boot.text_scale_changed.connect(_on_text_scale_changed)
 	add_child(_spoken)
 	_spoken.setup(self)
 	layer = 11
@@ -119,7 +122,7 @@ func _ready() -> void:
 	_speaker = Label.new()
 	_speaker.name = "Speaker"
 	_speaker.add_theme_font_override("font", SERIF_ITALIC)
-	_speaker.add_theme_font_size_override("font_size", SPEAKER_SIZE)
+	TextScale.size(_speaker, SPEAKER_SIZE, TextScale.SUBTITLE)
 	_speaker.add_theme_color_override("font_color", SPEAKER)
 	_speaker.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_column.add_child(_speaker)
@@ -127,7 +130,7 @@ func _ready() -> void:
 	_line = Label.new()
 	_line.name = "Line"
 	_line.add_theme_font_override("font", SERIF)
-	_line.add_theme_font_size_override("font_size", LINE_SIZE)
+	TextScale.size(_line, LINE_SIZE, TextScale.SUBTITLE)
 	_line.add_theme_color_override("font_color", INK)
 	_line.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.55))
 	_line.add_theme_constant_override("shadow_offset_x", 1)
@@ -165,6 +168,11 @@ func _ready() -> void:
 	_panel.modulate.a = 0.0
 
 
+func _on_text_scale_changed() -> void:
+	if _line != null and is_inside_tree():
+		_fit_measure()
+
+
 func _fit_measure() -> void:
 	var view := get_viewport().get_visible_rect().size
 	var side := mini(72, int(view.x * .075))
@@ -189,9 +197,11 @@ func _fit_spoken_line() -> void:
 	var gaps := _column.get_theme_constant("separation") * (3 if _speaker.visible else 2)
 	# Keep one reachable reply and leave the upper half of the shot for the face.
 	var budget := view.y * .51 - name_height - gaps - 35.0 - _measure.get_theme_constant("margin_bottom")
-	var size := LINE_SIZE
+	# The player's subtitle size scales the start and the smallest step alike.
+	var size := TextScale.px(LINE_SIZE, TextScale.SUBTITLE)
+	var smallest := TextScale.px(REPLY_SIZE, TextScale.SUBTITLE)
 	var spacing := 3
-	while not _line.text.is_empty() and budget >= SERIF.get_height(REPLY_SIZE):
+	while not _line.text.is_empty() and budget >= SERIF.get_height(smallest):
 		var height := SERIF.get_multiline_string_size(_line.text, HORIZONTAL_ALIGNMENT_LEFT,
 				_line.custom_minimum_size.x, size).y
 		var rows := maxi(1, roundi(height / SERIF.get_height(size)))
@@ -199,7 +209,7 @@ func _fit_spoken_line() -> void:
 			break
 		if spacing > 0:
 			spacing = 0
-		elif size > REPLY_SIZE:
+		elif size > smallest:
 			size -= 1
 		elif spacing > -3:
 			# The 17 px face has a 22.6 px line box. Keep at least 19.6 px
@@ -208,6 +218,7 @@ func _fit_spoken_line() -> void:
 		else:
 			break
 	_line.add_theme_constant_override("line_spacing", spacing)
+	# Fitted, not remembered: a size change re-runs the fit (text_scale_changed).
 	_line.add_theme_font_size_override("font_size", size)
 
 
@@ -335,7 +346,7 @@ func _reply_button(number: int, text: String, silent: bool, evidence: bool,
 	button.focus_mode = Control.FOCUS_ALL
 	button.custom_minimum_size = Vector2(0, 28)
 	button.add_theme_font_override("font", SERIF_ITALIC if silent else SERIF)
-	button.add_theme_font_size_override("font_size", REPLY_SIZE)
+	TextScale.size(button, REPLY_SIZE, TextScale.SUBTITLE)
 	var color := REPLY
 	if silent:
 		color = SILENCE

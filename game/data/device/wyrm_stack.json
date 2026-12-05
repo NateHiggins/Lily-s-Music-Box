@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "rulings": [
+    "vantry_wyrm_stack_20261204",
+    "wyrm_stack_lines_20261204",
+    "wyrm_stack_offer_repeat_20261204",
+    "wyrm_stack_reactions_20261204",
+    "wyrm_stack_when_20261204"
+  ],
+  "offer_enabled": true,
+  "unit": "4B",
+  "phases": [
+    "prologue_complete"
+  ],
+  "lines": {
+    "offer": {
+      "title": "RE CALIBRATION",
+      "body": "SPINDLES STIFF FROM\nSTORAGE STOP WOULD YOU\nEXERCISE THEM A MINUTE STOP\n\n{accept} TO PLAY"
+    },
+    "how_to": {
+      "title": "RE WYRM-STACK",
+      "body": "STEER THE WYRM {steer} STOP\nEAT THE BLINKING PIP STOP\n\n  ##|        ::        o\n  ##|      ::::   ====>\n  ##|\n\nGREY BLOCKS DRIFT LEFT STOP\nBITE THEM SMALLER OR\n{pulse} TO SLAM THEM HOME STOP\nFILL A COLUMN TO CLEAR STOP\n{leave} WHEN YOU HAVE HAD ENOUGH"
+    }
+  }
+}

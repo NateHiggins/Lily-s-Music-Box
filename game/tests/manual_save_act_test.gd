@@ -79,6 +79,15 @@ func _click() -> void:
 	player._unhandled_input(click)
 
 
+## The next click lets go of a held part. With nothing held, a click at the desk
+## would sit the player down, so a lost grip is reported and nothing is clicked.
+func _let_go() -> void:
+	var held: bool = player._grab.active()
+	check(held, "the part is still in the hand when let go")
+	if held:
+		_click()
+
+
 ## Stands the player on a layout stance, eyes on the target, as a player would.
 func _aim(target: Vector3, stance_id: String) -> void:
 	var stance := world.adapter.root.get_node_or_null(stance_id) as Node3D
@@ -218,6 +227,7 @@ func run() -> void:
 		var away := (label.global_position - stance.global_position).slide(Vector3.UP).normalized()
 		check(label.global_basis.y.normalized().dot(away) > 0.95 and label.global_basis.z.normalized().dot(Vector3.UP) > 0.99,
 				"the stamped date lies on the page and reads the right way from the desk")
+	await _inkstand()
 
 	# Save, reload from disk, and compare what was kept.
 	var kept: Dictionary = (RealityState.data.get("manual_save", {}) as Dictionary).duplicate(true)
@@ -251,6 +261,79 @@ func run() -> void:
 		check(alarm != null and absf(alarm.alarm_hand_minutes() - ManualSaveProp.MORNING_MINUTE) < 1.0, "rebuilt, the alarm hand still stands at morning")
 		check(ledger != null and ledger.impression_text() == "10 NOV 1928", "rebuilt, the page still shows the stamped date")
 	_finish()
+
+
+## The inkstand beside the day-book (p4b_desk_after_terminal_20261203): the same
+## hand lifts the inkwell's lid, rolls the rocker blotter and lifts the pen, each
+## through grab, motion and release, and each settles as it physically would.
+func _inkstand() -> void:
+	var stand := world.find_child("DeskInkstand", true, false) as DeskInkstandProp
+	check(stand != null and stand.ready_ok, "the inkstand stands on the 4B desk")
+	if stand == null or not stand.ready_ok:
+		return
+	var desk := stand.get_parent() as Node3D
+	var local: Vector3 = desk.to_local(stand.global_position)
+	check(local.x > 0.06 and local.z > 0.15, "the inkstand is at the back of the desk, clear of the day-book")
+	var lid: Node3D = stand.pivots.Lid
+	# The lid's front edge, away from its knuckle, where a thumb lifts it.
+	await _aim(lid.to_global(Vector3(0, 0.004, 0.030)), "F04_B_MONITOR_STANCE")
+	var aimed: Dictionary = player._grab.find_target()
+	check(aimed.get("owner") == stand and aimed.get("part") == lid, "the reticle resolves the inkwell's lid")
+	_click()
+	check(player._grab.active() and stand._hand == "Lid", "primary click takes the lid")
+	var used := await _drag(func(): return stand.lid_angle > DeskInkstandProp.LID_UPRIGHT + 0.15, 200, 4.0)
+	print("MANUAL SAVE ACT: inkwell lid lifted to %.2f rad in %d motion events" % [stand.lid_angle, used])
+	_let_go()
+	for i in 40: await get_tree().process_frame
+	check(is_equal_approx(stand.lid_angle, DeskInkstandProp.LID_OPEN), "let go past upright, the lid rests open on its stop")
+	await _closeup("inkstand_lid_open", stand.global_position + (player.global_position - stand.global_position).slide(Vector3.UP).normalized() * 0.32 + Vector3.UP * 0.2, stand.global_position + Vector3.UP * 0.05)
+	await _aim(lid.to_global(Vector3(0, 0.004, 0.030)), "F04_B_MONITOR_STANCE")
+	_click()
+	check(player._grab.active() and stand._hand == "Lid", "the open lid is taken again")
+	used = await _drag(func(): return stand.lid_angle < 1.0, 200, -4.0)
+	print("MANUAL SAVE ACT: inkwell lid lowered to %.2f rad in %d motion events" % [stand.lid_angle, used])
+	_let_go()
+	for i in 40: await get_tree().process_frame
+	check(stand.lid_angle < 0.0001, "let go short of upright, the lid drops shut")
+	var rocker: Node3D = stand.pivots.Rocker
+	await _aim(rocker.global_position + Vector3.UP * 0.03, "F04_B_MONITOR_STANCE")
+	aimed = player._grab.find_target()
+	check(aimed.get("owner") == stand and aimed.get("part") == rocker, "the reticle resolves the rocker blotter")
+	_click()
+	check(player._grab.active() and stand._hand == "Rocker", "primary click takes the blotter")
+	used = await _drag(func(): return absf(stand.rock_angle) > 0.15, 200, 4.0)
+	print("MANUAL SAVE ACT: blotter rocked to %.2f rad in %d motion events" % [stand.rock_angle, used])
+	check(absf(stand.rock_angle) > 0.15, "the blotter rocks on its foot")
+	# The rocker's own vertices, not its bounding box: a turned box dips below the arc it bounds.
+	var foot_low := INF
+	for draw: MeshInstance3D in rocker.find_children("*", "MeshInstance3D", true, false):
+		var to_stand: Transform3D = stand.global_transform.affine_inverse() * draw.global_transform
+		for vertex: Vector3 in draw.mesh.get_faces():
+			foot_low = minf(foot_low, (to_stand * vertex).y)
+	var rocker_rest: Transform3D = rocker.get_meta("rest")
+	check(foot_low > rocker_rest.origin.y - 0.0005, "rolling, the blotter's foot stays on the tray (lowest %.4f m)" % foot_low)
+	_let_go()
+	for i in 90: await get_tree().process_frame
+	check(absf(stand.rock_angle) < 0.01, "let go, the blotter settles level")
+	var pen: Node3D = stand.pivots.Pen
+	await _aim(pen.global_position, "F04_B_MONITOR_STANCE")
+	aimed = player._grab.find_target()
+	check(aimed.get("owner") == stand and aimed.get("part") == pen, "the reticle resolves the dip pen")
+	_click()
+	check(player._grab.active() and stand._hand == "Pen" and not player._grab.holding_pickup(),
+			"primary click takes the pen in the hand without carrying it off")
+	for i in 30:
+		var motion := InputEventMouseMotion.new()
+		motion.relative = Vector2(0, -6)
+		player._unhandled_input(motion)
+		await get_tree().process_frame
+	print("MANUAL SAVE ACT: pen lifted to %s" % stand.pen_offset)
+	check(stand.pen_offset.y > 0.02, "the pen lifts out of its trough")
+	check(stand.pen_offset.y <= DeskInkstandProp.PEN_LIFT + 0.0001 and stand.pen_offset.z >= -DeskInkstandProp.PEN_BACK - 0.0001,
+			"the pen stays within reach of its tray")
+	_let_go()
+	for i in 60: await get_tree().process_frame
+	check(stand.pen_offset.length() < 0.0001, "let go, the pen drops back into its trough")
 
 
 func _finish() -> void:

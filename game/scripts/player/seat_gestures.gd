@@ -29,6 +29,14 @@ const SUPPORT_ABOVE := 1.2
 const SUPPORT_RAY := 1.5
 ## Anything else moving the body further than this has taken it off the seat.
 const TAKEN_AWAY := 0.3
+## 4B's toilet is a seat too (order w08ad0bec7a55, slice B), offered only with its
+## lid up and its seat down. The seat runs forward (-Z) from its hinge; the body sits
+## on it facing away from the cistern. Every other flat's water closet is not a seat.
+const TOILET := "4B_wc"
+const TOILET_SEAT := "4B_wc_seat"
+const TOILET_SIT := Vector3(0.0, 0.452, -0.10)
+const TOILET_LID_UP := 1.0
+const TOILET_SEAT_DOWN := 0.2
 
 var world: Node3D
 var seats: Dictionary = {}
@@ -58,6 +66,9 @@ func mount(runtime: Node3D, adapter: Variant) -> bool:
 	for row: Dictionary in seating.instances:
 		if str(row.variant) in CHAIR_VARIANTS:
 			_add_native(adapter, str(row.id), CHAIR_SEAT)
+	var toilet := adapter.resolve(TOILET) as Node3D
+	if toilet != null:
+		_add(TOILET_SEAT, toilet, TOILET_SIT, toilet.global_rotation.y, false)
 	_built_stools = _stools_in(load_stool_parts())
 	var passage: Node3D = world.passage_region
 	for floor: Dictionary in passage.source_layout.floors:
@@ -193,12 +204,15 @@ func _grip(identity: String) -> Dictionary:
 	var area: Node3D = seats[identity].area
 	if holder == null or taken.has(identity) or not _arcade_seat_loaded(identity) or (seat_id != "" and seat_id != identity):
 		return {}
+	if identity == TOILET_SEAT and seat_id == "" and not _toilet_ready(area.get_parent()):
+		return {}
 	if seat_id == "":
 		var apart := area.global_position - holder.global_position
 		if Vector2(apart.x, apart.z).length() > REACH or (seats[identity].streamed and not _supported(area)):
 			return {}
 	return {"owner": self, "part": area, "frame": self, "kind": "slide", "axis": Vector3.DOWN,
 		"minimum": 0.0, "maximum": 1.0, "gesture_travel_px": GESTURE_PIXELS,
+		"sit_over_parts": identity == TOILET_SEAT,
 		"gesture_screen_axis": Vector2.DOWN, "unobstructed_hold": true,
 		"read": func(): return travel,
 		"write": func(value: float):
@@ -230,6 +244,14 @@ func aimed(origin: Vector3, direction: Vector3, hit_distance: float) -> Dictiona
 				best = grip
 				best["hit_position"] = closest
 	return best
+
+
+func _toilet_ready(toilet: Node) -> bool:
+	if toilet == null or not toilet.has_method("mechanism_snapshot"):
+		return false
+	var state: Variant = toilet.call("mechanism_snapshot")
+	return state is Dictionary and float(state.get("RaisedLid", 0.0)) >= TOILET_LID_UP \
+			and float(state.get("SeatHinge", 1.0)) <= TOILET_SEAT_DOWN
 
 
 func _supported(area: Node3D) -> bool:

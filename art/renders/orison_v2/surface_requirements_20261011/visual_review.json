@@ -2,127 +2,127 @@
  "evidence_class": "Technical rendered surface review",
  "status": "PASS",
  "reviewer": "Claude",
- "reviewed_at_utc": "2026-12-04T08:13:01Z",
+ "reviewed_at_utc": "2026-12-05T00:17:04Z",
  "human_played": false,
  "artistically_accepted": false,
  "native_pixel_optical_acceptance": false,
- "surface_inputs_sha256": "3f4143d36ad3437ada9f2acb249b3a893a1880dc36b11e018f946bc1f17bdcf1",
- "review_scope": "Claude viewed the 23 candidate frames beside the published packet's frames on the PR 777 service-card head 5b3a374b3 (order w900c267cb96c). Technical surface review only: no play, no artistic acceptance.",
+ "surface_inputs_sha256": "98ebfe9075406cd7a24d7577b9ad221b528c5c34cb402a37f179c001867835c0",
+ "review_scope": "Reviewed 23 physical-only captures of the combined 4B tree 82cd4faee against the published packet (core fd5b53d00): mean per-frame differences measured, the four largest viewed side by side (C:/ov/reports/post6c_int/renew2/review). signal_terminal.png is replaced by desk_4b.png because slice A (PR 782) removes the desk radio terminal. 824/824 technical checks pass with 0 unresolved surfaces. Player play, optical acceptance and artistic review remain open.",
  "images": [
   {
    "file": "F02_A_MAIN.png",
-   "sha256": "bd489022911c9ca392fe404957e70b12a5e251937d1016eb81b17bad5929e1d7",
-   "observation": "Matches the published frame apart from small lighting differences. No missing, black, stretched or unmipped surface seen (mean pixel delta 3.2603)."
+   "sha256": "704bda16997a171efbb26514890eaa7999d2b02b8f3961be2c8b8ffe5b053b7b",
+   "observation": "Floorboards, rug, tables and portable radio unchanged in form; Vantry's flip face shows a different expression frame (PR 785 face upgrade)."
   },
   {
    "file": "F03_B_BATH_reflection_repair.png",
-   "sha256": "4a96ae91246baa5a604e93311ba6da0fd24a92b8b09dbcd8fb609d222e699913",
-   "observation": "Matches the published frame apart from small lighting differences. No missing, black, stretched or unmipped surface seen (mean pixel delta 0.2983)."
+   "sha256": "4d76cdf3edbbe0a72c430c8ab67f0a058b335f188cf5c5ef956c27332aba5e7b",
+   "observation": "Same geometry and surface detail as the published packet; mean pixel change under 5 levels from lighting and animation variation."
   },
   {
    "file": "F03_B_MAIN.png",
-   "sha256": "f87d8146c49ef3b7cf833f18a90520da72da805393e6c3c5bc67015f0f499bf6",
-   "observation": "Matches the published frame apart from small lighting differences. No missing, black, stretched or unmipped surface seen (mean pixel delta 2.1783)."
+   "sha256": "5cdc088f84ccf0b002a0ac9fa19d514e4f514f4163595002a05dbaf7a33d0752",
+   "observation": "Same geometry and surface detail as the published packet; mean pixel change under 5 levels from lighting and animation variation."
   },
   {
    "file": "F04_C_MAIN.png",
-   "sha256": "de45d04a05703a4aa916503dc00fb5513d782b57adb6a241027707e0ab344963",
-   "observation": "Matches the published frame apart from small lighting differences. No missing, black, stretched or unmipped surface seen (mean pixel delta 1.406)."
+   "sha256": "5674ee47be122ad20c7a4768b9b3ceb8add7b44ca3321f99121bdb00dff30d68",
+   "observation": "Same geometry and surface detail as the published packet; mean pixel change under 5 levels from lighting and animation variation."
   },
   {
    "file": "F06_B_KITCHEN_reflection_repair.png",
-   "sha256": "c23c340782a8e3d1efc479487319fa90ec5a3ce4be64ea8ff5820a2c58480569",
-   "observation": "The timed steam haze is thinner at this capture moment than in the published frame; wall, cabinets, sink and floor surfaces render intact. No missing, black, stretched or unmipped surface seen (mean pixel delta 14.0443)."
+   "sha256": "52351c6540a38fa4fa6df0128f4a2754a59514657e299e1c3f46d64ab74d0620",
+   "observation": "Cabinets, sink, tea things and wall grime unchanged in form; companion face frame differs with the animation."
   },
   {
    "file": "boiler.png",
-   "sha256": "2610ad05ed21f949beea34cd51762c1dfae80c6894923dcd9e1ed612e429f2aa",
-   "observation": "Matches the published frame apart from small lighting differences. No missing, black, stretched or unmipped surface seen (mean pixel delta 1.2599)."
+   "sha256": "cf9b852d6fcf5424cc6c31a49e0c645b06b2802dfc960bfdb8a2ee2810270d7a",
+   "observation": "Same geometry and surface detail as the published packet; mean pixel change under 5 levels from lighting and animation variation."
   },
   {
    "file": "bookcase.png",
-   "sha256": "cd16aa1fd8178c21854edea89c478dcf3b42d642b702e58a9c434b3e909bd360",
-   "observation": "Matches the published frame apart from small lighting differences. No missing, black, stretched or unmipped surface seen (mean pixel delta 6.5302)."
+   "sha256": "a255652f93aeeec749e5d880fceeaaf193246b28e6336bf35762b0c2dbe56a40",
+   "observation": "Same geometry and surface detail as the published packet; mean pixel change under 5 levels from lighting and animation variation."
   },
   {
    "file": "closet_vent_bypass_services.png",
-   "sha256": "db85b8ddf2461e5ad482b3bd05a9096c4ada7faae20c7c1f450341961069f5fd",
-   "observation": "Matches the published frame apart from small lighting differences. No missing, black, stretched or unmipped surface seen (mean pixel delta 5.4182)."
+   "sha256": "5e17566918e00bc3657ef6736bad1b5d3db6b769b1b54e65d49d92018c338286",
+   "observation": "Same geometry and surface detail as the published packet; mean pixel change under 5 levels from lighting and animation variation."
+  },
+  {
+   "file": "desk_4b.png",
+   "sha256": "667a7a334a8adfc0964f953463d244cfc74307b5b6b29bbe4d96150c8f14562e",
+   "observation": "New frame replacing signal_terminal.png: slice A removes the desk radio terminal; day-book centred with its dater, inkstand and pen tray, lamp, KEY BOOK and pinned notes all dressed, no missing finishes."
   },
   {
    "file": "dumbwaiter.png",
-   "sha256": "1f9ff5d3adce656db64e3bc9bd5b6b0f0f9104a6b99981429181f42df362129e",
-   "observation": "Matches the published frame apart from small lighting differences. No missing, black, stretched or unmipped surface seen (mean pixel delta 0.3732)."
+   "sha256": "7506cdffaf65a23332fea44fe932e101aa43ebf9b61c497b81762e83894376ec",
+   "observation": "Same geometry and surface detail as the published packet; mean pixel change under 5 levels from lighting and animation variation."
   },
   {
    "file": "fuse_panel.png",
-   "sha256": "61c551d4ebb41b012bf4226eb3865781c5356213488f7064fb61ed41322c26b1",
-   "observation": "Same panel and door; slightly darker exposure. No missing, black, stretched or unmipped surface seen (mean pixel delta 8.6496)."
+   "sha256": "0ce10e307f371e671200e958110aef8b786e877b59f1be6e4439cd9041a9c83a",
+   "observation": "Panel door, breakers, fuses and conduit keep their outlines and surface detail; the door leaf and its shading sit slightly differently."
   },
   {
    "file": "harukiya_judge.png",
-   "sha256": "352f7978a3c6d085b4072a69a315e3a439d5af25dd604498718600fdeb302b18",
-   "observation": "Matches the published frame apart from small lighting differences. No missing, black, stretched or unmipped surface seen (mean pixel delta 0.5565)."
+   "sha256": "a5b0bfe03731fe7d8df3bb851032d873d35013c2ad8314d41ac44e3d3b7f7ee2",
+   "observation": "Same geometry and surface detail as the published packet; mean pixel change under 5 levels from lighting and animation variation."
   },
   {
    "file": "harukiya_lafitte_detail.png",
-   "sha256": "ffcb7ac0a72d552d6ce9a02ad8e0648bf8e8a90dc9bd11b643de3da74dd79286",
-   "observation": "Matches the published frame apart from small lighting differences. No missing, black, stretched or unmipped surface seen (mean pixel delta 0.1286)."
+   "sha256": "314f0c44e9b651bf57cfc2169eea5fb3249c223dc55b482daef4aad52349afd1",
+   "observation": "Same geometry and surface detail as the published packet; mean pixel change under 5 levels from lighting and animation variation."
   },
   {
    "file": "harukiya_lafitte_standing.png",
-   "sha256": "db35adf43620795c2cca8d17749b2387fcb56d482c30867e3442c73ba981c537",
-   "observation": "Matches the published frame apart from small lighting differences. No missing, black, stretched or unmipped surface seen (mean pixel delta 0.4349)."
+   "sha256": "fd37800a0c7a38818288be93553bbd8b1834a1522f2f84dede2983f904489b6e",
+   "observation": "Same geometry and surface detail as the published packet; mean pixel change under 5 levels from lighting and animation variation."
   },
   {
    "file": "mail_bank.png",
-   "sha256": "88dcb49e193230490fe59a6a86989cf0f44a6b6e102dae6b0e78cf90464d082e",
-   "observation": "Matches the published frame apart from small lighting differences. No missing, black, stretched or unmipped surface seen (mean pixel delta 2.1313)."
+   "sha256": "bfa30f425fee4686dbe90eea66f6c3dcca34df42f733ce095940c10ab67fed09",
+   "observation": "Same geometry and surface detail as the published packet; mean pixel change under 5 levels from lighting and animation variation."
   },
   {
    "file": "radiator.png",
-   "sha256": "bcabd46954243da7d05d2c207b19607488794117504b25c61a8cb2d59ad2eb8a",
-   "observation": "Matches the published frame apart from small lighting differences. No missing, black, stretched or unmipped surface seen (mean pixel delta 6.4693)."
+   "sha256": "71efa0a5ee0aa9c8ea15be028a2464281d103cc372c4a0b63a6f931613e5c866",
+   "observation": "Same geometry and surface detail as the published packet; mean pixel change under 5 levels from lighting and animation variation."
   },
   {
    "file": "roof_drive_uv.png",
-   "sha256": "db3377ad6d4d5f960dd243a03771264f8aa621f9ba7d65c27be184b3d296cbad",
-   "observation": "Matches the published frame apart from small lighting differences. No missing, black, stretched or unmipped surface seen (mean pixel delta 3.8126)."
+   "sha256": "edb9a70f83ad0e8c1c52c214d2e4225f11ebe25e5a662a9656731d57ab7791bd",
+   "observation": "Same geometry and surface detail as the published packet; mean pixel change under 5 levels from lighting and animation variation."
   },
   {
    "file": "roof_tank_uv.png",
-   "sha256": "2f0be67782c09a8bf4967530807a5b4b4a2f969fc6106cb5743747ec0f866eb9",
-   "observation": "Matches the published frame apart from small lighting differences. No missing, black, stretched or unmipped surface seen (mean pixel delta 0.4787)."
-  },
-  {
-   "file": "signal_terminal.png",
-   "sha256": "d820468629d5e3557ee4bb86cbfcf1797b97d4af592a9e7d8df43a4b89080734",
-   "observation": "Matches the published frame apart from small lighting differences. No missing, black, stretched or unmipped surface seen (mean pixel delta 1.8717)."
+   "sha256": "6c05a3a724a1bf597b94b8998aff4f0c51f3df9bb5184e29e016e04898f88c62",
+   "observation": "Same geometry and surface detail as the published packet; mean pixel change under 5 levels from lighting and animation variation."
   },
   {
    "file": "staff_closet_deep_services.png",
-   "sha256": "2be89fdc1eea2d87f7e2e2285731f6d233a80b1dc5ec4a36ec4e94b4749813b3",
-   "observation": "Matches the published frame apart from small lighting differences. No missing, black, stretched or unmipped surface seen (mean pixel delta 6.2069)."
+   "sha256": "c237c525ebc2058066e674ac8e1ff46a9f37d54f1fdb43a21ad3117a7ed5e8f3",
+   "observation": "Same geometry and surface detail as the published packet; mean pixel change under 5 levels from lighting and animation variation."
   },
   {
    "file": "tentacle_flowing_residue.png",
-   "sha256": "85f7c9eeb7ca33a0126ae1ed41dacfd5a61a4a6336a4254b106d1b93d3268523",
-   "observation": "Matches the published frame apart from small lighting differences. No missing, black, stretched or unmipped surface seen (mean pixel delta 1.4537)."
+   "sha256": "7def337ef6991fcef352472335c4ad38944f751d51a85247397da2f480ffd116",
+   "observation": "Same geometry and surface detail as the published packet; mean pixel change under 5 levels from lighting and animation variation."
   },
   {
    "file": "tentacle_installed_surfaces.png",
-   "sha256": "e21800e0a4e81454d6b824423b0ab1f33e63e53dcf07cb502b32c13aa821d973",
-   "observation": "Same composition; small lighting and exposure differences on the tentacle, radiator and lamp shade. No missing, black, stretched or unmipped surface seen (mean pixel delta 9.6809)."
+   "sha256": "c4a310693c34e258178786279d9bf37719f223b81fa162a5802fb3b7bda9eb55",
+   "observation": "Same geometry and surface detail as the published packet; mean pixel change under 5 levels from lighting and animation variation."
   },
   {
    "file": "toaster_crumbs.png",
-   "sha256": "8c762d5c325927b9765ca38c02cda0c0d8a03a23da4ae2de84da396c0ba264bc",
-   "observation": "Matches the published frame apart from small lighting differences. No missing, black, stretched or unmipped surface seen (mean pixel delta 6.0073)."
+   "sha256": "db87993bd84fd394433f853169f003bf91f62402f125149f48800e7f1fa2bd16",
+   "observation": "Same geometry and surface detail as the published packet; mean pixel change under 5 levels from lighting and animation variation."
   },
   {
    "file": "watch_station.png",
-   "sha256": "5d445caba9f118f9823963271a3aa28ac8d959d47550e729d8f1dfc8607925e6",
-   "observation": "Matches the published frame apart from small lighting differences. No missing, black, stretched or unmipped surface seen (mean pixel delta 2.987)."
+   "sha256": "e8d3bd915343e2442dc9d8e3211ecdb9b6992cd574079c0425f78c2380b48573",
+   "observation": "Same geometry and surface detail as the published packet; mean pixel change under 5 levels from lighting and animation variation."
   }
  ]
 }

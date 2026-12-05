@@ -3,6 +3,7 @@ extends RefCounted
 ## Caller snapshots every actual public body BEFORE ordinary route motors.
 ## No navmesh, physics substitute, movement callback, or progress guarantee.
 var map: RID
+var _active_requested := false
 var agents: Dictionary = {}
 var _static_obstacles: Array[RID] = []
 var errors: Array[String] = []
@@ -12,7 +13,15 @@ func open() -> void:
 		return
 	map = NavigationServer3D.map_create()
 	NavigationServer3D.map_set_up(map, Vector3.UP)
-	NavigationServer3D.map_set_active(map, true)
+	set_active(true)
+
+
+## Navigation commands are deferred. The requested state is the pause/close owner.
+func set_active(active: bool) -> void:
+	if not map.is_valid() or _active_requested == active:
+		return
+	_active_requested = active
+	NavigationServer3D.map_set_active(map, active)
 
 ## Called once per fitted post in the public controller's registered bounds.
 func add_static_cylinder(base: Vector3, radius: float, height: float) -> void:
@@ -117,6 +126,6 @@ func close() -> void:
 		NavigationServer3D.free_rid(obstacle)
 	_static_obstacles.clear()
 	if map.is_valid():
-		NavigationServer3D.map_set_active(map, false)
+		set_active(false)
 		NavigationServer3D.free_rid(map)
 		map = RID()

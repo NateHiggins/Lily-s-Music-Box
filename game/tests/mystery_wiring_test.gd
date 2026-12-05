@@ -138,13 +138,29 @@ func _check_mae_naming_retry(owner: ResidentConversations, panel: CaseDialoguePa
 		opened=owner.start_mystery("mae_kessler",true,"mk_box")
 		_check("a second interruption leaves Mae's unfinished topic reachable",opened)
 		if opened:
+			var events: Array[String] = []
+			var started := func(id: String, _entry: String): events.append("start:" + id)
+			var ended := func(id: String): events.append("end:" + id)
+			owner.conversation_started.connect(started)
+			owner.conversation_ended.connect(ended)
 			panel.choose(0)
+			var original_tree: Dictionary = panel._tree
 			for expected: String in ["mk_b2","mk_b3","mk_b4"]:
 				panel.choose_silence()
 				_check("authored silence reaches "+expected+" without naming",panel.current_node_id==expected and not RealityState.has_knowledge("m_mae_answered"))
 			panel.choose_silence()
 			_check("only Nadia's actual final line completes the naming",panel.current_node_id=="mk_b5" and panel._speaker.text=="NADIA" and RealityState.has_knowledge("m_mae_answered"))
+			_check("the active speaker transfers within the existing mystery tree",
+				owner._active_resident == "nadia_quell" and is_same(panel._tree, original_tree)
+				and not owner.performance_active())
+			_check("Mae releases before Nadia takes the same line lease",
+				events == ["end:mae_kessler", "start:nadia_quell"])
 			panel.choose_silence()
+			_check("ending the last line releases Nadia and clears the speaking lease",
+				events == ["end:mae_kessler", "start:nadia_quell", "end:nadia_quell"] and owner._active_resident.is_empty()
+				and not panel.attention_active())
+			owner.conversation_started.disconnect(started)
+			owner.conversation_ended.disconnect(ended)
 	_check("completed Mae exchange is not offered again",not owner.can_offer_body_mystery("mae_kessler",true,"mk_box") and RealityState.has_knowledge("mt:mk_box"))
 	owner.cancel_for_transition();witness.free()
 	RealityState.data=saved_data;owner.playtest_date=saved_date;owner.playtest_minute=saved_minute

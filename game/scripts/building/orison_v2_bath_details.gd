@@ -33,6 +33,13 @@ func mount(adapter: Variant) -> bool:
 				visual.material_override = template.material_override
 				detail.add_child(visual)
 		adapter.resolve(str(record.support)).add_child(detail)
+	# 4B alone lives its routines at the basin and the toilet (order w08ad0bec7a55):
+	# the toothbrush, tube, soap, sleeping pills and paper. Every other flat keeps
+	# its fixed dressing.
+	var routines := preload("res://scripts/props/bath_routines_4b.gd").new()
+	routines.name = "BathRoutines4B"
+	routines.mount(adapter)
+	adapter.root.add_child(routines)
 	return true
 
 func validate(source: Variant, adapter: Variant) -> bool:

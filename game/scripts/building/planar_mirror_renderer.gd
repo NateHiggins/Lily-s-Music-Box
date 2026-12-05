@@ -148,6 +148,10 @@ func _pose_reflection(cabinet: Variant) -> void:
 	var size: Vector2 = cabinet.mirror_surface().get_meta("mirror_size")
 	_material.set_shader_parameter("glass_size", size)
 	_material.set_shader_parameter("prologue_film",cabinet.mirror_surface().get_meta("prologue_mirror_film",Vector2(-1,0)))
+	var pane: MeshInstance3D=cabinet.mirror_surface()
+	var wiped: Variant=pane.get_meta("prologue_mirror_wipe") if pane.has_meta("prologue_mirror_wipe") else null
+	_material.set_shader_parameter("prologue_wipe",wiped)
+	_material.set_shader_parameter("prologue_wiping",wiped is Texture2D)
 	_material.set_shader_parameter("condensation",float(cabinet.mirror_surface().get_meta("v2_condensation",0.0)))
 	_view.size = Vector2i(roundi(HEIGHT * size.x / size.y), HEIGHT)
 	var local_center := _camera.to_local(center)
@@ -181,6 +185,11 @@ func set_mirror_story(pane:MeshInstance3D,value:Vector2) -> void:
 	# the borrowed material now keeps both optical passes on the same frame.
 	if not _stopped and is_instance_valid(_active) and _active.mirror_surface()==pane:
 		_material.set_shader_parameter("prologue_film",value)
+
+func set_mirror_wipe(pane:MeshInstance3D,mask:Texture2D) -> void:
+	if not _stopped and is_instance_valid(_active) and _active.mirror_surface()==pane:
+		_material.set_shader_parameter("prologue_wipe",mask)
+		_material.set_shader_parameter("prologue_wiping",mask!=null)
 
 func set_mirror_crossing(pane:MeshInstance3D,value:Vector2) -> void:
 	if _material!=null and is_instance_valid(_active) and _active.mirror_surface()==pane:

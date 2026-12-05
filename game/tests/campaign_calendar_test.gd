@@ -8,6 +8,7 @@ var _test_save_path := ""
 var _save_observations: Array[Dictionary] = []
 const SAVE_BUNDLE_SUFFIXES := ["", ".bak", ".txn", ".tmp"]
 const RECEIPT_ENV := "CAMPAIGN_CALENDAR_RECEIPT_PATH"
+const SaveDocument := preload("res://scripts/game/reality_save_document.gd")
 
 
 func _ready() -> void:
@@ -22,6 +23,7 @@ func _ready() -> void:
 	RealityState.persistence_enabled = false
 	RealityState.reset_campaign_for_tests()
 	_test_creation()
+	_test_worker_validation()
 	_test_calendar()
 	_test_calendar_against_engine()
 	_test_save_reload()
@@ -77,6 +79,31 @@ func _test_creation() -> void:
 	_check("invalid delta leaves clock unchanged", clock.elapsed_minutes() == before)
 	clock.advance_seconds(30.0)
 	_check("simulation delta preserves fractional minutes", clock.elapsed_minutes() == before + 0.5)
+
+
+func _test_worker_validation() -> void:
+	var clock := CampaignClock.new()
+	var main_minute := clock.minute_of_day()
+	var main_record := CampaignClock._checked_record.duplicate(true)
+	var valid_document: Dictionary = RealityState.data.duplicate(true)
+	valid_document.campaign_clock.elapsed_minutes += 1440.0
+	var invalid_document := valid_document.duplicate(true)
+	invalid_document.campaign_clock.start_minute_of_day = -1
+	var version := RealityState.SAVE_VERSION
+	var worker := Thread.new()
+	var started := worker.start(func() -> Dictionary:
+		return {"off_main": not Thread.is_main_thread(),
+			"valid": SaveDocument.validate(valid_document, version),
+			"invalid": SaveDocument.validate(invalid_document, version)})
+	_check("detached save validation worker starts", started == OK)
+	if started != OK:
+		return
+	var result: Dictionary = worker.wait_to_finish()
+	_check("save worker accepts the valid clock and protects the invalid clock",
+			result.off_main and result.valid.ok and not result.invalid.ok
+			and result.invalid.code == "campaign_clock_read_only")
+	_check("save worker leaves the live clock's cached record and reading intact",
+			CampaignClock._checked_record == main_record and clock.minute_of_day() == main_minute)
 
 
 func _test_calendar() -> void:

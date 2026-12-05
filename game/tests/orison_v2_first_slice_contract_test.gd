@@ -52,6 +52,8 @@ class PatrolHand extends Node3D:
 				var span := float(target.maximum) - float(target.minimum)
 				event.relative = held * clampf((goal - value) / span * gesture_px, -24.0, 24.0)
 			var before_screen: Vector2=player.camera.unproject_position(point)
+			# A captured hand reads the mouse's own travel (screen_relative).
+			event.screen_relative = event.relative
 			player._unhandled_input(event)
 			await get_tree().physics_frame
 			if not depth_gesture and target.kind=="hinge" and absf(float(target.read.call())-value)>.001:
@@ -775,6 +777,7 @@ func _drag_service_part(player: PlayerController,body: Node3D,goal: Vector3) -> 
 		contact=body.to_global(player._grab.contact)
 		var motion:=InputEventMouseMotion.new()
 		motion.relative=player.camera.unproject_position(destination)-player.camera.unproject_position(contact)
+		motion.screen_relative=motion.relative
 		player._unhandled_input(motion);await get_tree().physics_frame
 	print("[SERVICE CARRY BLOCKED] part=",body.name," at=",body.global_position," goal=",goal," active=",player._grab.active()," camera=",player.camera.global_position)
 	return false

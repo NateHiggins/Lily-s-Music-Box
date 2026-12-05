@@ -1,9 +1,10 @@
-PLEASE STAY ON THE LINE — friends build {{BUILD_NUMBER}}
+PLEASE STAY ON THE LINE — {{BUILD_KIND}} {{BUILD_NUMBER}}
 Version {{VERSION}} · commit {{SHORT_SHA}} · not for redistribution
 
 INSTALL
-Unzip the whole folder. Keep PleaseRemainOnTheLine.exe and
-PleaseRemainOnTheLine.pck beside one another. Run the EXE from that folder.
+Unzip the whole folder. Keep PleaseRemainOnTheLine.pck and
+orison_hose_math.windows.x86_64.dll beside PleaseRemainOnTheLine.exe.
+Run the EXE from that folder.
 (The files keep the game's earlier working name on purpose.)
 
 WINDOWS WARNING
@@ -16,7 +17,8 @@ WHAT THIS BUILD IS
 Queens, 1928. You wake in flat 4B of the Orison, an apartment house above the
 Harukiya bar, on 10 November 1928. The opening teaches the flat with your own
 hands, introduces Vantry, the radio, lamp and printer who keeps you company,
-and ends at the title. What follows is a year to solve your own murder.
+and ends at the title.
+{{CAMPAIGN_SCOPE}}
 This is an unfinished build: expect rough edges, missing polish and long loads.
 
 INPUT
@@ -59,12 +61,12 @@ known to us.
 
 LOCAL FILES
 Settings, saves, screenshots and optional Songbook vocals live under Godot's
-user-data folder named PleaseRemainOnTheLine. Removing the unzipped game does
+user-data folder named {{USER_DATA_FOLDER}}. Removing the unzipped game does
 not automatically remove that user data. Ask for platform-specific removal
 instructions before deleting anything you want to keep.
 
 REPORT A PROBLEM
-Include friends build {{BUILD_NUMBER}}, version {{VERSION}}, commit
+Include {{BUILD_KIND}} {{BUILD_NUMBER}}, version {{VERSION}}, commit
 {{SHORT_SHA}}, operating system, CPU/GPU/RAM, input device, where you were in
 the game, what you expected, what happened, and whether it repeats. Do not
 attach a log, recording or screenshot containing personal information without

@@ -24,6 +24,8 @@ func _ready() -> void:
 	margin.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
 	margin.offset_top = -190.0
 	margin.offset_bottom = -54.0
+	# Larger subtitle sizes grow the band upward, never off the bottom.
+	margin.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(margin)
 	_rows = VBoxContainer.new()
@@ -80,6 +82,7 @@ func speak(text: String, hold := HOLD_S) -> void:
 	var label := Label.new()
 	label.text = text
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	TextScale.apply(label, TextScale.SUBTITLE)
 	label.add_theme_color_override("font_color", Color(0.93, 0.92, 0.88))
 	label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))
 	label.add_theme_constant_override("outline_size", 6)

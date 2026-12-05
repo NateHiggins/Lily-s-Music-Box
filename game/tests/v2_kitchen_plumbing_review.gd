@@ -175,7 +175,7 @@ func installed(world: OrisonV2RuntimeRoot,sink: TapProp) -> void:
 			check(player.begin_inspection(),"installed inspection camera has a clear approach")
 			if player.inspecting():
 				var anchor:=player.camera.global_transform
-				Input.warp_mouse(player.camera.unproject_position(owner.wheels[0].to_global(Vector3(.021,0,-.004))))
+				get_viewport().warp_mouse(player.camera.unproject_position(owner.wheels[0].to_global(Vector3(.021,0,-.004))))
 				await get_tree().physics_frame;hand.click()
 				check(player._grab.active() and player._grab.target.owner==sink,"static inspection cursor selects actual stop wheel in retained faucet context")
 				if player._grab.active():check(await hand.move_to(owner.TRAVEL*.5),"inspection cursor turns service mechanism")
