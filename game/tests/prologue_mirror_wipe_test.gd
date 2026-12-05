@@ -15,6 +15,10 @@ const CABINET := "F04_4B_MIRROR_01"
 ## Seconds the fogged glass is watched untouched; the removed timer cleared it by 10.
 const UNTOUCHED := 14.0
 const DEADLINE_MS := 295000
+## The glove is drawn on the held hand, and the hand on the glass: its palm within
+## this distance of the pane's near face (PROUD plus a few millimetres).
+const GLOVE_TOLERANCE := 0.008
+const GLOVE_GLASS_GAP := 0.010
 const SECTIONS := ["booted", "offered", "untouched_stays_fogged", "first_stroke", "second_stroke", "revealed", "grip_retired"]
 
 var checks := {}
@@ -29,6 +33,7 @@ var cabinet: MedicineCabinetProp
 var wipe: Node
 var arm: Node3D
 var _frame := 0
+var _glove_gap_max := 0.0
 
 
 func _ready() -> void:
@@ -93,6 +98,14 @@ func _witness() -> void:
 		return
 	sections.first_stroke = true
 	checks.first_stroke_not_complete = not wipe.complete() and director.state.phase == "mirror_condensation"
+	# Between strokes the feathered rim fogs over again; palm-cleared glass does not.
+	var fringe_before := _fringe()
+	var coverage_rested: float = wipe.coverage()
+	await get_tree().create_timer(2.5).timeout
+	report.fringe_before = fringe_before
+	report.fringe_after = _fringe()
+	checks.rim_fogs_back = report.fringe_after < fringe_before
+	checks.creep_keeps_cleared = wipe.coverage() == coverage_rested
 	# 4. Later strokes: new grabs on lower bands until enough is clear (bounded).
 	var rows := [0.04, -0.08, -0.20, 0.24]
 	var taken := 0
@@ -106,7 +119,11 @@ func _witness() -> void:
 		taken += 1
 	report.later_strokes = taken
 	report.coverage_after = wipe.coverage()
+	report.glove_gap_max_m = _glove_gap_max
 	checks.wiped_enough = wipe.complete()
+	# Water pushed off the rims ran down the glass as drips.
+	report.drip_pixels = _drip_pixels()
+	checks.drips_ran = report.drip_pixels >= 4
 	if taken >= 1 and checks.wiped_enough:
 		sections.second_stroke = true
 	# 5. The rest of the film thins and the reveal follows; the order is the director's.
@@ -168,8 +185,13 @@ func _stroke(label: String, start: Vector2, legs: Array, capture: bool) -> Dicti
 			if arm.visible and float(arm.get("reach")) > 0.5:
 				glove_frames += 1
 				var target: Vector3 = arm.get("_target")
-				if target.distance_to(wipe.hand.global_position) < _glove_tolerance():
+				# The arm draws from the contact it read this frame, before or after the
+				# drag moved the hand: on the hand's path across the step.
+				var path_from: Vector3 = wipe.to_global(before)
+				var on_path := Geometry3D.get_closest_point_to_segment(target, path_from, wipe.hand.global_position)
+				if target.distance_to(on_path) < GLOVE_TOLERANCE:
 					glove_on_hand += 1
+				_glove_gap_max = maxf(_glove_gap_max, _glove_gap(target))
 			if _cleared_at(wipe.hand.position):
 				streak_under_hand += 1
 			if capture and _frame < 60 and step % 2 == 0:
@@ -186,22 +208,47 @@ func _stroke(label: String, start: Vector2, legs: Array, capture: bool) -> Dicti
 	checks[label + "_held_through"] = held_through
 	checks[label + "_hand_moved"] = moved >= 60
 	checks[label + "_glove_drawn_on_hand"] = glove_frames >= 40 and glove_on_hand >= glove_frames - 4
+	checks[label + "_glove_on_glass"] = _glove_gap_max <= GLOVE_GLASS_GAP
 	checks[label + "_streak_follows_hand"] = streak_under_hand >= moved - 2
 	checks[label + "_cleared_more"] = wipe.coverage() > coverage_before + 0.08
 	checks[label + "_second_click_releases"] = not player._grab.active() and not wipe.holding()
 	if capture:
 		await get_tree().create_timer(0.3).timeout
 		await _shot("3_after_first_stroke")
-	for key: String in [label + "_held_through", label + "_hand_moved", label + "_glove_drawn_on_hand",
+	for key: String in [label + "_held_through", label + "_hand_moved", label + "_glove_drawn_on_hand", label + "_glove_on_glass",
 			label + "_streak_follows_hand", label + "_cleared_more", label + "_second_click_releases"]:
 		if not checks[key]:
 			return {}
 	return result
 
 
-## The grip stands just proud of the leaf's own target; the glove rests on that face.
-func _glove_tolerance() -> float:
-	return absf(float(wipe.grip_plane) - float(wipe.hand.position.z)) * wipe.scale.z + 0.02
+## The glove's palm, measured from the glass along its normal. The hand rides PROUD in
+## front of the glass; the grip (where the ray lands) stands further out, in front of
+## the leaf's own target, and must not carry the glove off the pane.
+func _glove_gap(target: Vector3) -> float:
+	var local: Vector3 = wipe.to_local(target)
+	var front := signf(float(wipe.hand.position.z) - float(wipe.pane.mesh.get_aabb().get_center().z))
+	return ((local.z - float(wipe.hand.position.z)) * front + wipe.PROUD) * wipe.global_basis.get_scale().z
+
+
+## Feathered rim pixels: touched by a palm but not cleared.
+func _fringe() -> int:
+	var count := 0
+	for y in wipe.MASK.y:
+		for x in wipe.MASK.x:
+			var r: float = wipe.image.get_pixel(x, y).r
+			if r > 0.0 and r < 0.5:
+				count += 1
+	return count
+
+
+func _drip_pixels() -> int:
+	var count := 0
+	for y in wipe.MASK.y:
+		for x in wipe.MASK.x:
+			if wipe.image.get_pixel(x, y).g >= 0.5:
+				count += 1
+	return count
 
 
 func _screen_x(local_x: float) -> float:

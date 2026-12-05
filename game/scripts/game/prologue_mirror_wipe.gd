@@ -21,9 +21,18 @@ const MASK := Vector2i(64, 88)
 const PALM := 0.045
 ## The share of the glass that must be cleared before the reveal may follow.
 const COMPLETE := 0.5
-## The grip plane sits this far in front of the glass, so the ray meets it before the
-## leaf's own cabinet target.
+## The hand rides this far in front of the glass: the glove's palm on the near face.
 const PROUD := 0.006
+## Water gathered at a streak's rim runs: the chance per stamped lower-rim pixel that it
+## sheds a drip, how fast a drip starts (glass heights per second; it slows as it
+## thins), and how many may run at once.
+const DRIP_CHANCE := 0.004
+const DRIP_SPEED := 0.22
+const DRIP_LIMIT := 5
+## Fog creeps back into a streak's feathered rim, never into glass the palm cleared
+## (mask >= 0.5, the share that counts toward COMPLETE). Mask units per second.
+const CREEP := 0.05
+const CREEP_HZ := 10.0
 
 ## Hit by the player's ray; hands back the wipe's descriptor.
 class GlassGrip extends Area3D:
@@ -49,6 +58,10 @@ var _offered := false
 var _last := Vector2.INF
 var _cleared := 0
 var _dirty := false
+## Running drips: x, y in mask pixels, speed in pixels per second, length left.
+var _drips: Array[Vector4] = []
+var _creep_clock := 0.0
+var _rng := RandomNumberGenerator.new()
 
 
 ## Builds the grip and mask on the cabinet's mirror pane. Nothing is offered yet.
@@ -64,7 +77,8 @@ func configure(mirror: Node3D) -> bool:
 	var front: Vector3 = pane.global_basis.inverse() * (mirror.call("mirror_normal") as Vector3)
 	var bounds := pane.mesh.get_aabb()
 	_plane = bounds.get_center().z + signf(front.z) * (bounds.size.z * 0.5 + PROUD)
-	image = Image.create(MASK.x, MASK.y, false, Image.FORMAT_R8)
+	image = Image.create(MASK.x, MASK.y, false, Image.FORMAT_RG8)
+	_rng.seed = 1929
 	texture = ImageTexture.create_from_image(image)
 	hand = Node3D.new()
 	hand.name = "WipeHand"
@@ -90,8 +104,9 @@ func configure(mirror: Node3D) -> bool:
 
 ## The cabinet's own leaf target is boxed from its merged meshes, frame and all, so it
 ## stands proud of the glass. The grip must sit in front of it over the glass, or the
-## player's ray meets the leaf first. The hand still wipes on the glass itself; the
-## grabbed contact keeps the small gap, so the glove rests on the near face of the pane.
+## player's ray meets the leaf first. The hand still wipes on the glass itself, and the
+## grab's contact is moved onto the hand when a stroke begins, so the glove presses on
+## the glass rather than on the grip's face.
 func _front_of_leaf_targets(mirror: Node3D, facing: float) -> float:
 	# Distances are measured along the glass's outward normal.
 	var best := _plane * facing
@@ -145,6 +160,8 @@ func reset() -> void:
 	travel = 0.0
 	_last = Vector2.INF
 	_dirty = false
+	_drips.clear()
+	_creep_clock = 0.0
 
 
 func coverage() -> float:
@@ -165,7 +182,7 @@ func grip_at(hit: Dictionary) -> Dictionary:
 	if not _held and hit.get("position") is Vector3:
 		# The hand lands where the ray met the glass.
 		hand.position = _on_glass(to_local(hit.position))
-	return {"owner": self, "part": hand, "frame": self, "kind": "free", "pickup": false,
+	var descriptor := {"owner": self, "part": hand, "frame": self, "kind": "free", "pickup": false,
 		"unobstructed_hold": true,
 		"read": func(): return hand.position,
 		"write": func(value: Vector3):
@@ -173,17 +190,21 @@ func grip_at(hit: Dictionary) -> Dictionary:
 				hand.position = _on_glass(value)
 				_paint_to(hand.position),
 		"owns": func(): return _held,
-		"begin": func():
-			if _held or not _offered:
-				return false
-			_held = true
-			strokes += 1
-			_last = Vector2.INF
-			_paint_to(hand.position)
-			return true,
 		"end": func():
 			_held = false
 			_last = Vector2.INF}
+	# The grab takes its contact from hit_position after begin. The ray met the grip's
+	# face, in front of the leaf target; the palm belongs on the glass under it.
+	descriptor["begin"] = func():
+		if _held or not _offered:
+			return false
+		_held = true
+		strokes += 1
+		_last = Vector2.INF
+		descriptor["hit_position"] = hand.global_position
+		_paint_to(hand.position)
+		return true
+	return descriptor
 
 
 func _on_glass(point: Vector3) -> Vector3:
@@ -213,15 +234,64 @@ func _stamp(center: Vector2, radius: Vector2) -> void:
 			var amount := clampf((1.0 - offset.length()) * 3.0, 0.0, 1.0)
 			if amount <= 0.0:
 				continue
-			var before := image.get_pixel(x, y).r
+			var pixel := image.get_pixel(x, y)
+			var before := pixel.r
 			if amount <= before:
 				continue
-			image.set_pixel(x, y, Color(amount, 0.0, 0.0))
+			image.set_pixel(x, y, Color(amount, pixel.g, 0.0))
 			if before < 0.5 and amount >= 0.5:
 				_cleared += 1
+			# The palm's lower rim pushes water ahead of it; some of it runs.
+			if offset.y < -0.6 and amount < 0.6 and _drips.size() < DRIP_LIMIT \
+					and _rng.randf() < DRIP_CHANCE:
+				_drips.append(Vector4(x + 0.5, y + 0.5, DRIP_SPEED * MASK.y * _rng.randf_range(0.6, 1.2),
+					_rng.randf_range(0.18, 0.5) * MASK.y))
 
 
-func _process(_delta: float) -> void:
+## Drips run down the glass (mask y falls toward the bottom of the pane) and leave a
+## thin clear track in the green channel. Tracks do not count toward the wipe.
+func _run_drips(delta: float) -> void:
+	for index in range(_drips.size() - 1, -1, -1):
+		var drip := _drips[index]
+		var step := minf(drip.z * delta, drip.w)
+		var from := Vector2(drip.x, drip.y)
+		var to := from + Vector2(sin(drip.y * 0.9) * 0.15 * step, -step)
+		var samples := maxi(1, ceili(step))
+		for sample in samples + 1:
+			var at := from.lerp(to, float(sample) / float(samples))
+			var x := int(at.x)
+			var y := int(at.y)
+			if x < 0 or x >= MASK.x or y < 0 or y >= MASK.y:
+				continue
+			var pixel := image.get_pixel(x, y)
+			image.set_pixel(x, y, Color(pixel.r, maxf(pixel.g, 0.6), 0.0))
+		drip = Vector4(to.x, to.y, drip.z * (1.0 - delta * 0.9), drip.w - step)
+		if drip.w <= 0.0 or to.y < 0.0 or drip.z < 1.0:
+			_drips.remove_at(index)
+		else:
+			_drips[index] = drip
+		_dirty = true
+
+
+## The feathered rim fogs over again; palm-cleared glass (>= 0.5) stays clear.
+func _creep(seconds: float) -> void:
+	var fall := CREEP * seconds
+	for y in MASK.y:
+		for x in MASK.x:
+			var pixel := image.get_pixel(x, y)
+			if pixel.r > 0.0 and pixel.r < 0.5:
+				image.set_pixel(x, y, Color(maxf(0.0, pixel.r - fall), pixel.g, 0.0))
+				_dirty = true
+
+
+func _process(delta: float) -> void:
+	if not _drips.is_empty():
+		_run_drips(delta)
+	if _offered and not complete():
+		_creep_clock += delta
+		if _creep_clock >= 1.0 / CREEP_HZ:
+			_creep(_creep_clock)
+			_creep_clock = 0.0
 	if _dirty:
 		texture.update(image)
 		_dirty = false
