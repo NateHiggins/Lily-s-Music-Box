@@ -9,6 +9,11 @@ var arms: Array[MeshInstance3D]=[]
 var _signature: Array=[]
 
 static func imported_faces(mesh: Mesh) -> PackedVector3Array:
+	var cache: Dictionary=preload("res://scripts/props/native_annular_collision.gd").cache_for(mesh)
+	if not cache.has(&"imported_faces"):cache[&"imported_faces"]=_imported_faces(mesh)
+	return cache[&"imported_faces"]
+
+static func _imported_faces(mesh: Mesh) -> PackedVector3Array:
 	# Mesh.get_faces()/create_trimesh_shape() weld through a rounded TriangleMesh.
 	# These small native bearings need the actual imported vertices instead.
 	var faces:=PackedVector3Array()

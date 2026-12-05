@@ -404,11 +404,16 @@ func install_native_hand_controls() -> bool:
 		for draw: MeshInstance3D in draws:
 			if draw.mesh == null: continue
 			var local: Transform3D = part.global_transform.affine_inverse()*draw.global_transform
+			# Stations share part meshes; reuse each mesh's built hand stock.
+			var stock_cache: Dictionary = preload("res://scripts/props/native_annular_collision.gd").cache_for(draw.mesh)
+			if not stock_cache.has(&"hand_trimesh"): stock_cache[&"hand_trimesh"] = draw.mesh.create_trimesh_shape()
+			if not stock_cache.has(&"hand_convex"):
+				var made: ConvexPolygonShape3D = draw.mesh.create_convex_shape()
+				made.margin = .00001; stock_cache[&"hand_convex"] = made
 			var collision: CollisionShape3D = CollisionShape3D.new()
-			collision.shape = draw.mesh.create_trimesh_shape(); collision.transform = local
+			collision.shape = stock_cache[&"hand_trimesh"]; collision.transform = local
 			body.add_child(collision)
-			var shape: ConvexPolygonShape3D = draw.mesh.create_convex_shape()
-			shape.margin = .00001
+			var shape: ConvexPolygonShape3D = stock_cache[&"hand_convex"]
 			_stock[id].append({"shape":shape, "frame":local})
 		if _stock[id].is_empty(): return false
 	_gasket_body=preload("res://scripts/props/fire_line_gasket.gd").new();_gasket_body.name="PhysicalGasket";add_child(_gasket_body);_gasket_body.configure(self)

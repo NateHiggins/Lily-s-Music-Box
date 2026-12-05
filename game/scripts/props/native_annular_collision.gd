@@ -1,7 +1,23 @@
 extends RefCounted
 ## Convex angular sectors clipped from actual imported annular stock.
 ## Shapes are collision only; no generated visual or filled-bore substitute.
+## Built collision stock is never changed after it is made, and the eight fire
+## stations mount the same shared meshes. Each result is kept on its mesh, so
+## later stations reuse the same shapes instead of rebuilding them (about 2 s).
+const CACHE_META:=&"native_collision_stock"
+
+static func cache_for(mesh: Mesh) -> Dictionary:
+	if not mesh.has_meta(CACHE_META):mesh.set_meta(CACHE_META,{})
+	return mesh.get_meta(CACHE_META)
+
 static func build(mesh: Mesh,cuts: Array[float],sectors: int=48,frame: Transform3D=Transform3D.IDENTITY) -> Array[ConvexPolygonShape3D]:
+	var cache:=cache_for(mesh)
+	var key:="annular:%s:%d:%s"%[var_to_str(cuts),sectors,var_to_str(frame)]
+	if not cache.has(key):cache[key]=_build(mesh,cuts,sectors,frame)
+	var shapes: Array[ConvexPolygonShape3D]=cache[key]
+	return shapes.duplicate()
+
+static func _build(mesh: Mesh,cuts: Array[float],sectors: int,frame: Transform3D) -> Array[ConvexPolygonShape3D]:
 	# Mesh.get_faces rounds positions to100um. Keep actual imported vertices
 	# for small bores, and optionally align a transverse spindle with local Y.
 	var faces:=PackedVector3Array()
