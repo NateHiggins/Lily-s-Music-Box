@@ -44,6 +44,9 @@ var _scene_change_for_tests := Callable()
 ## text_scale_changed after every remembered label is re-sized.
 signal text_scale_changed
 var _text_sizes_applied: Array = [1.0, 1.0]
+## Remember only mutes the volume sliders own, so raising a slider does not
+## clear an independent mute already applied to the bus.
+var _volume_mute_restore: Dictionary[String, bool] = {}
 var settings := {
 	"quality": 0, # 0 cinematic, 1 balanced
 	"cel_shading": true,
@@ -276,13 +279,25 @@ func apply_audio_settings(reapply_policy := true) -> void:
 		["Music", "music_volume", 1.0],
 		["UI", "ui_volume", 1.0],
 	]:
-		var bus := AudioServer.get_bus_index(str(record[0]))
+		var bus_name := str(record[0])
+		var bus := AudioServer.get_bus_index(bus_name)
 		if bus >= 0:
-			AudioServer.set_bus_volume_db(bus, audio_bus_db(str(record[0])))
+			AudioServer.set_bus_volume_db(bus, audio_bus_db(bus_name))
+			_apply_volume_mute(bus_name, bus, float(settings.get(record[1], record[2])))
 	if reapply_policy:
 		var policy := get_node_or_null("/root/AudioPolicy")
 		if policy != null and policy.has_method("reapply_mix"):
 			policy.call("reapply_mix")
+
+
+func _apply_volume_mute(bus_name: String, bus: int, linear_level: float) -> void:
+	if linear_level <= 0.0:
+		if not _volume_mute_restore.has(bus_name):
+			_volume_mute_restore[bus_name] = AudioServer.is_bus_mute(bus)
+		AudioServer.set_bus_mute(bus, true)
+	elif _volume_mute_restore.has(bus_name):
+		AudioServer.set_bus_mute(bus, _volume_mute_restore[bus_name])
+		_volume_mute_restore.erase(bus_name)
 
 
 func audio_bus_db(bus_name: String) -> float:
