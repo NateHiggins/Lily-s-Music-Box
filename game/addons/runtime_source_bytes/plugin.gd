@@ -11,6 +11,8 @@ class RuntimeSourceExport extends EditorExportPlugin:
     const ArcadeBundle := preload("res://scripts/building/orison_v2_arcade_runtime_bundle.gd")
     const Bake := preload("res://scripts/building/orison_v2_arcade_bake_manifest.gd")
     const Passage := preload("res://scripts/building/orison_v2_passage_region.gd")
+    const DEMO_STORY_FILES := ["res://data/temporal/anchors.json",
+        "res://data/temporal/performances.json", "res://data/mystery/companion_mystery.json"]
 
     func _get_name() -> String:
         return "OrisonRuntimeSourceBytes"
@@ -82,9 +84,37 @@ class RuntimeSourceExport extends EditorExportPlugin:
         print("ARCADE STREAM PACKAGE: %d verified scene pieces" % files.size())
         return true
 
+    func _add_demo_story(directory: String) -> bool:
+        if not directory.is_absolute_path():
+            return false
+        var manifest: Variant = JSON.parse_string(
+            FileAccess.get_file_as_string(directory.path_join("manifest.json")))
+        if manifest is not Dictionary or manifest.size() != DEMO_STORY_FILES.size():
+            return false
+        var replacements := {}
+        for path: String in DEMO_STORY_FILES:
+            var row: Variant = manifest.get(path)
+            if row is not Dictionary or row.get("filename") != path.get_file():
+                return false
+            var input := directory.path_join(path.get_file())
+            if FileAccess.get_sha256(input) != row.get("projected_sha256", ""):
+                return false
+            var bytes := FileAccess.get_file_as_bytes(input)
+            if bytes.is_empty():
+                return false
+            replacements[path] = bytes
+        for path: String in DEMO_STORY_FILES:
+            add_file(path, replacements[path], false)
+        print("DEMO STORY PACKAGE: %d verified resources" % replacements.size())
+        return true
+
     func _export_begin(features: PackedStringArray, _debug: bool, _path: String, _flags: int) -> void:
         # Android remains a separate qualification track.
         if not features.has("windows") and not features.has("Windows"): return
+        var is_demo := features.has("demo")
+        if is_demo and not _add_demo_story(OS.get_environment("ORISON_DEMO_STORY_DIR")):
+            push_error("DEMO STORY PACKAGE: use tools/export_friends_build.ps1 to prepare the Windows Demo")
+            return
         var paths := {"res://assets/props/companion_time_register.glb": true,
             "res://assets/props/companion_typing_arm.glb": true}
         # Hash-bound source inputs are a runtime dependency, even when imported.
@@ -113,6 +143,8 @@ class RuntimeSourceExport extends EditorExportPlugin:
                 paths[path] = true
         var total := 0
         for path: String in paths:
+            if is_demo and path in DEMO_STORY_FILES:
+                continue
             if not path.begins_with("res://") or ".." in path or not FileAccess.file_exists(path):
                 push_error("Required runtime source bytes missing: " + path)
                 continue

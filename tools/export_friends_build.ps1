@@ -127,6 +127,17 @@ try {
     $buildProfile = Join-Path $OutputDir "arcade_profile_$attempt"
     $bakeLog = Join-Path $OutputDir "arcade_bake_$attempt.log"
     $batchFile = Join-Path $OutputDir "arcade_release_$attempt.json"
+    $exportEnvironment = @{ ORISON_ARCADE_BAKE_DIR = $bakeDir; APPDATA = $buildProfile }
+    $demoStoryDir = $null
+    if ($Preset -eq "Windows Demo") {
+        $demoStoryDir = Join-Path $OutputDir "demo_story_$attempt"
+        $demoStoryTool = Join-Path $PSScriptRoot "project_demo_story.py"
+        & python -B $demoStoryTool prepare --project $project --out $demoStoryDir
+        if ($LASTEXITCODE -ne 0) {
+            throw "Windows Demo story projection could not be prepared."
+        }
+        $exportEnvironment.ORISON_DEMO_STORY_DIR = $demoStoryDir
+    }
     $runs = @(
         @{
             scene = "res://tests/ArcadeStreamBake.tscn"
@@ -145,7 +156,7 @@ try {
             # The shader baker needs a rendering device; a headless export skips it.
             windowed = $true
             extra_args = @("--export-release", $Preset, $relativeExe)
-            environment = @{ ORISON_ARCADE_BAKE_DIR = $bakeDir; APPDATA = $buildProfile }
+            environment = $exportEnvironment
         }
     )
     ConvertTo-Json -InputObject $runs -Depth 6 | Set-Content -LiteralPath $batchFile -Encoding utf8
@@ -200,6 +211,15 @@ try {
             throw "Windows export did not produce $required"
         }
     }
+    if ($demoStoryDir) {
+        if (-not (Select-String -LiteralPath $log -Pattern '^DEMO STORY PACKAGE: 3 verified resources$' -Quiet)) {
+            throw "Windows Demo export did not include the prepared story projection."
+        }
+        & python -B $demoStoryTool verify --pck $pck --projection $demoStoryDir
+        if ($LASTEXITCODE -ne 0) {
+            throw "Windows Demo story audit failed; no source manifest will be written."
+        }
+    }
     $nativeHash = (Get-FileHash -Algorithm SHA256 -LiteralPath $nativeDll).Hash.ToLowerInvariant()
     if ($nativeHash -ne (Get-FileHash -Algorithm SHA256 -LiteralPath $nativeSource).Hash.ToLowerInvariant()) {
         throw "Exported native extension does not match the project binary: $nativeDllName"
@@ -226,6 +246,9 @@ try {
     $finalCommit = (& git -C $repoRoot rev-parse HEAD).Trim()
     if ($LASTEXITCODE -ne 0 -or $finalCommit -ne $commit) {
         throw "The source commit changed during export; no source manifest will be written."
+    }
+    if ($demoStoryDir) {
+        $manifest.demo_story_manifest_sha256 = (Get-FileHash -LiteralPath (Join-Path $demoStoryDir "manifest.json")).Hash.ToLowerInvariant()
     }
     $manifest | ConvertTo-Json | Set-Content -LiteralPath $manifestPath -Encoding utf8NoBOM
     Write-Output "EXPORT PASS commit=$commit"
