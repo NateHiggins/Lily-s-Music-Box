@@ -8,6 +8,8 @@ const LAYER := 1 << 17
 const DEPTH_LIGHT_LAYER := 1 << 16
 const DEPTH_CAMERA_EXCLUSIONS := DEPTH_LIGHT_LAYER | (1 << 18)
 const RECEIVER_META := &"lamp_optical_receiver"
+## prepare_light() records [original LAYER bit, mask it wrote] here.
+const PREPARED_LIGHT_META := &"lamp_optical_prepared_mask"
 var root: Node
 var lamp: Light3D
 var field: RefCounted
@@ -28,6 +30,17 @@ func setup(owner_root: Node, owner_lamp: Light3D, owner_field: RefCounted, depth
 	isolate_depth_lights = depth_light_isolation
 	root.get_tree().node_added.connect(_node_added)
 	_scan(root)
+
+## Clear the receiver layer from a light as it enters the tree, before the
+## renderer pairs it with geometry. Changing a paired light's cull mask (even to
+## the same value) unpairs and re-pairs it with everything in range, about 13 ms
+## per light in the composed building. _consider() then finds the mask already
+## right and leaves it alone, and still restores the light's original bit.
+static func prepare_light(light: Light3D) -> void:
+	if light.has_meta(PREPARED_LIGHT_META): return
+	var mask := light.light_cull_mask
+	light.set_meta(PREPARED_LIGHT_META, [mask & LAYER, mask & ~LAYER])
+	if mask & LAYER: light.light_cull_mask = mask & ~LAYER
 
 func select_lamp(active_lamp: Light3D) -> void:
 	if lamp == active_lamp: return
@@ -64,9 +77,15 @@ func _consider(node: Node) -> void:
 			if isolate_depth_lights and node != lamp and node.layers == 1:
 				original_layers = node.layers
 				node.layers = DEPTH_LIGHT_LAYER
-			lights[id] = [weakref(node),node.light_cull_mask,original_layers]
+			var mask: int = node.light_cull_mask
+			var recorded := mask
+			var prepared: Variant = node.get_meta(PREPARED_LIGHT_META, null)
+			# Untouched since prepare_light(): restore its original bit, not ours.
+			if prepared is Array and int(prepared[1]) == mask: recorded = (mask & ~LAYER) | int(prepared[0])
+			lights[id] = [weakref(node),recorded,original_layers]
 			node.tree_exiting.connect(_release_light.bind(id),CONNECT_ONE_SHOT)
-			node.light_cull_mask = (node.light_cull_mask | LAYER) if node == lamp else (node.light_cull_mask & ~LAYER)
+			var wanted := (mask | LAYER) if node == lamp else (mask & ~LAYER)
+			if wanted != mask: node.light_cull_mask = wanted
 	if node is MeshInstance3D and node.has_meta(RECEIVER_META):
 		if not receivers.has(node.get_instance_id()):
 			node.visible = false
