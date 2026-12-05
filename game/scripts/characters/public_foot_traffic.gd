@@ -82,12 +82,12 @@ func _physics_process(delta: float) -> void:
 	if not _configured or _retired or _world.get_ref()==null: return
 	if get_tree().paused:
 		if not _paused:
-			NavigationServer3D.map_set_active(solver.map,false); _paused=true
+			solver.set_active(false); _paused=true
 			_proposals.clear(); _submitted.clear()
 		return
 	if _paused:
 		for entry: Dictionary in solver.agents.values(): entry.frame=-1
-		NavigationServer3D.map_set_active(solver.map,true); _paused=false
+		solver.set_active(true); _paused=false
 	var world: Node3D=_world.get_ref()
 	_bodies.clear(); _routes.clear(); _proposals.clear()
 	var nodes: Array[Node3D]=[]
