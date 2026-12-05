@@ -10,6 +10,7 @@ func _family() -> String: return ""
 func _factory_key() -> String: return "v2_native_domestic_factory"
 
 func validate_in_world(world: OrisonV2RuntimeRoot) -> Dictionary:
+	var held := _hold_house_haunts(world)
 	var family := _family()
 	var fixture: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tests/fixtures/orison_"+family+".json"))
 	check(FileAccess.get_sha256(str(fixture.runtime.asset)) == fixture.asset_sha256,"native export matches construction: "+family)
@@ -182,6 +183,7 @@ func validate_in_world(world: OrisonV2RuntimeRoot) -> Dictionary:
 				var target := body.to_global(bounds.get_center() if family in ["domestic_storage","domestic_objects"] else Vector3(0,bounds.end.y*.65,0))
 				await _city_capture(world,station,target,identity+"_native","native apartment furniture",identity)
 				if family in ["domestic_storage","domestic_objects"]:check(_framed_at(world,body,bounds,station),"entire storage assembly and retained stock remain inside frame" if not FRAMING_EXEMPTIONS.has(identity) else "named framing exemption holds for %s (%s): %s" % [identity,FRAMING_EXEMPTIONS[identity][0],FRAMING_EXEMPTIONS[identity][1]])
+	_release_house_haunts(held)
 	return {"checks":checks,"parts":count,"variants":first_actors.size(),"actors":mounted_ids.size(),"unique_triangles":unique_triangles,"views":discovery.duplicate(true),"shared_validator_sha256":FileAccess.get_sha256("res://tests/orison_v2_domestic_native_test.gd"),"failures":failures.duplicate()}
 
 func _check_entry_stand(body: StaticBody3D, shapes: Array[Node]) -> Dictionary:
@@ -239,20 +241,63 @@ func _framed_at(world: OrisonV2RuntimeRoot,body: Node3D,bounds: AABB,feet: Vecto
 		for collider: CollisionObject3D in basin.find_children("*","CollisionObject3D",true,false): excluded.append(collider.get_rid())
 	if body.get_meta("v2_furniture_id")=="3B_tools0":excluded.append((world.adapter.resolve("3B_radio") as CollisionObject3D).get_rid())
 	# Only an item named in FRAMING_EXEMPTIONS is judged by its camera-facing side.
-	var mode: String = FRAMING_EXEMPTIONS.get(str(body.get_meta("v2_furniture_id","")),["full"])[0]
+	var rule: Array = FRAMING_EXEMPTIONS.get(str(body.get_meta("v2_furniture_id","")),["full"])
+	var mode: String = rule[0]
+	# A named back face lies against a wall; its corners are inside the wall and
+	# are never visible, so only they skip the occlusion probe.
+	var back: String = rule[2] if rule.size() > 2 else ""
+	# Named neighbours that may hide this one item. Each must resolve, so a
+	# renamed or removed neighbour fails instead of silently excusing nothing.
+	for neighbour: String in (rule[3] if rule.size() > 3 else []):
+		var other := world.adapter.resolve(neighbour) as Node
+		if other == null:return false
+		if other is CollisionObject3D:excluded.append((other as CollisionObject3D).get_rid())
+		for owned: CollisionObject3D in other.find_children("*","CollisionObject3D",true,false):excluded.append(owned.get_rid())
 	var center := body.to_global(bounds.get_center())
 	var facing_corners := 0
 	for corner in 8:
 		var point := body.to_global(bounds.get_endpoint(corner))
 		var in_frame := not camera.is_position_behind(point) and frame.has_point(camera.unproject_position(point))
 		if not in_frame and mode != "partial":return false
-		if mode != "full" and (point-center).dot(camera.global_position-center) <= 0.0:continue
+		if back != "" and _on_face(bounds,bounds.get_endpoint(corner),back):continue
+		if mode != "full" and back == "" and (point-center).dot(camera.global_position-center) <= 0.0:continue
 		if not in_frame:continue
 		var probe := body.to_global(bounds.get_center()+(bounds.get_endpoint(corner)-bounds.get_center())*.94)
 		var hit := world.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(camera.global_position,probe,1,excluded))
 		if not hit.is_empty() and hit.position.distance_to(probe)>.02:return false
 		facing_corners += 1
 	return mode != "partial" or facing_corners >= 2
+
+func _on_face(bounds: AABB,local: Vector3,face: String) -> bool:
+	var axis := "xyz".find(face[0])
+	return (local[axis] < bounds.get_center()[axis]) == (face[1] == "-")
+
+## House haunts fire on the building's own schedule (sanity director to domestic
+## witnesses). Their tells flip pictures (iris_picture_frame turns 5C_canvas_a on
+## its face), turn objects and seize 4B's medicine cabinet, so a validation that
+## landed inside a tell's lease saw a moved subject and failed at random. Hold
+## them for the length of a fabrication validation and hand back any live tell.
+## The haunts themselves are tested by their own suites (v2_domestic_witnesses,
+## prologue_mirror_shield). Returns what _release_house_haunts gives back.
+func _hold_house_haunts(world: OrisonV2RuntimeRoot) -> Dictionary:
+	var held := {"connections": [], "live_tells": []}
+	var witnesses: Node = world.get("domestic_witnesses")
+	if witnesses != null:
+		for connection: Dictionary in witnesses.get_incoming_connections():
+			if (connection.callable as Callable).get_method() == "_on_intruded":
+				(connection.signal as Signal).disconnect(connection.callable);held.connections.append(connection)
+		for tell: Variant in witnesses.tells.values():
+			if is_instance_valid(tell) and bool(tell.get("busy")):held.live_tells.append(str(tell.name))
+		witnesses.restore_all()
+	# A world with no witnesses, or none bound to a director, has no schedule to
+	# hold. A renamed route would make this hold silently empty, so name it.
+	check(witnesses == null or witnesses.has_method("_on_intruded"),"house intrusion route is the one held for the fabrication validation")
+	if not (held.live_tells as Array).is_empty():print("HOUSE HAUNTS LIVE AT ENTRY ",held.live_tells)
+	return held
+
+func _release_house_haunts(held: Dictionary) -> void:
+	for connection: Dictionary in held.connections:
+		if not (connection.signal as Signal).is_connected(connection.callable):(connection.signal as Signal).connect(connection.callable)
 
 func _supported_basin(world: OrisonV2RuntimeRoot,body: Node3D) -> TapProp:
 	var identity := str(body.get_meta("v2_furniture_id",""))
@@ -269,16 +314,19 @@ func validate_after_teardown() -> Dictionary:
 ## Named framing exemptions, each with its reason (red_suites 2026-12-05). Every
 ## other item must frame its whole box, unoccluded, from a clear standing spot.
 ## "facing": every corner stays in frame and the camera-facing corners are clear;
-## the far side may stand against a wall or behind a neighbour.
+## the far side may stand against a wall or behind a neighbour. A third field
+## names the box face embedded in a wall: exactly those corners skip the probe.
+## A fourth field names neighbours allowed to hide the item; walls and every
+## other neighbour still block.
 ## "partial": a run longer than any room can frame. At least two camera-facing
 ## corners are in frame, and every camera-facing corner in frame is clear.
 const FRAMING_EXEMPTIONS := {
 	"3B_partscrate": ["facing", "stands behind the 3B radiator; its far corners are hidden from every clear spot"],
-	"5C_failed_canvases": ["facing", "leans on the bedroom wall; the box's rear corners lie in the wall"],
+	"5C_failed_canvases": ["facing", "leans on the bedroom wall; the box's local -z corners lie in the wall", "z-"],
 	"ROOF_service_sweep_rods": ["facing", "stand against the light-court guard beside the soot sack"],
 	"B1_cleat_run": ["facing", "runs along the coal-room wall beside the fuse panel"],
 	"B1_rinse_taps": ["facing", "mounted on the rinse tub; the box's rear corners lie in the tub"],
-	"3C_bass_case": ["facing", "lies along the bedroom wall by the bed chair"],
+	"3C_bass_case": ["facing", "sits against the bed in Lily's lived-in flat 3C (PR 297); from every clear spot the bed and its chair hide the room-side lower corners", "", ["3C_bed0", "3C_bed1_chair"]],
 	"5B_aerial_wire": ["partial", "a 4.2 m run through walls and doors; no room holds the whole span"],
 	"B1_washer_supply": ["partial", "a 3 m supply run behind both washers"],
 	"F03_riser_marks": ["partial", "marks up the heat-stack riser in a narrow service hall"],

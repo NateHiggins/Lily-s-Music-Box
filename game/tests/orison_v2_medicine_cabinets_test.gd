@@ -10,6 +10,8 @@ func validate_in_world(world: OrisonV2RuntimeRoot) -> Dictionary:
 	var factory: RefCounted = world.adapter.root.get_meta("v2_native_medicine_factory")
 	factory_id = factory.get_instance_id()
 	check(FileAccess.get_sha256(str(fixture.runtime.asset)) == fixture.asset_sha256, "native cabinet export bound to construction")
+	var held := _hold_house_haunts(world)
+	await _settle_cabinets_closed(world,fixture,held)
 	var actors: Array[Cabinet] = []
 	var kept_count := 0
 	for instance: Dictionary in fixture.runtime.instances:
@@ -95,7 +97,28 @@ func validate_in_world(world: OrisonV2RuntimeRoot) -> Dictionary:
 	if OS.get_environment("PROLOGUE_MIRROR_OPTICS")=="1":await _review_story_film(world)
 	check(actors.size()==12 and kept_count==29, "all twelve cabinets and twenty-nine source household items (4B's sleeping pills, order w08ad0bec7a55)")
 	check(unique_triangles==int(fixture.triangles), "all unique native cabinet and kept geometry accounted for")
+	_release_house_haunts(held)
 	return {"checks":checks,"actors":actors.size(),"kept_items":kept_count,"unique_triangles":unique_triangles,"views":discovery.duplicate(true),"failures":failures.duplicate()}
+
+## The house haunt "player_wrong_mirror" holds 4B's cabinet open for its tell's
+## lease (CabinetHand in orison_v2_possessed_objects.gd). With the haunts held
+## and handed back, wait (bounded) on every leaf settled closed before reading
+## the closed-pose geometry. A cabinet still open after that is a real defect
+## and fails the checks below. Each run prints the tells it found live and any
+## leaf still open after the wait.
+func _settle_cabinets_closed(world: OrisonV2RuntimeRoot,fixture: Dictionary,held: Dictionary) -> void:
+	var entry := {"live_tells_at_entry": held.live_tells}
+	var cabinets: Array[Cabinet] = []
+	for instance: Dictionary in fixture.runtime.instances:
+		var prop := world.adapter.resolve(str(instance.id)) as Cabinet
+		if prop != null:cabinets.append(prop)
+	var deadline := Time.get_ticks_msec()+2000
+	while Time.get_ticks_msec()<deadline and cabinets.any(func(prop: Cabinet): return prop.is_door_open() or not is_zero_approx(prop._swing)):
+		await get_tree().physics_frame
+	await get_tree().physics_frame;await get_tree().physics_frame
+	for prop: Cabinet in cabinets:
+		if prop.is_door_open() or not is_zero_approx(prop._swing):entry[str(prop.get_meta("v2_furniture_id",prop.name))]={"open":prop.is_door_open(),"swing":prop._swing}
+	print("CABINET_SETTLED_STATE ",JSON.stringify(entry))
 
 func _check_part(draw: MeshInstance3D, part: Dictionary, fixture: Dictionary) -> void:
 	var key := str(part.name)
