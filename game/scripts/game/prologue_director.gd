@@ -50,6 +50,11 @@ var _avatar_visible:=true
 var _avatar_leased:=false
 var _reflection_dwell:=0.0
 var _withdrawal_seen:=false
+## The player's wipe of the fogged mirror (Lily, 2026-12-05, order w9524f26d5299).
+var mirror_wipe:Node
+## Phase age when enough glass was wiped; the rest of the film then thins.
+var _wiped_at:=-1.0
+const WIPE_SETTLE:=1.6
 var _knock_index:=0
 var _tap_wait:=0.0
 var _knock:AudioStreamPlayer3D
@@ -137,6 +142,8 @@ func configure(owner_world: Node3D) -> bool:
 	if mirror==null:return _fail("missing installed 4B medicine cabinet")
 	if mirror.mirror_surface().has_meta("prologue_mirror_film"):return _fail("mirror presentation already owned")
 	mirror.manipulation_released.connect(_cabinet_released)
+	mirror_wipe=preload("res://scripts/game/prologue_mirror_wipe.gd").new()
+	if not mirror_wipe.configure(mirror):return _fail("mirror wipe refused")
 	RealityState.state_changed.connect(_restore)
 	_restore()
 	return errors.is_empty()
@@ -337,9 +344,10 @@ func _enter_phase() -> void:
 	_release_contact(state.phase in ["identity_mystery","temporal_command"])
 	_contact_index=0;_contact_age=0;_contact_thinking_age=0;_contact_serial=-1
 	if _visitor_active and state.phase!="companion_crossing":_end_visitor()
-	_phase_age=0;_comfortable=0;message_id="";_reflection_dwell=0;_knock_index=0;_tap_wait=0.0;_withdrawal_seen=false
+	_phase_age=0;_comfortable=0;message_id="";_reflection_dwell=0;_knock_index=0;_tap_wait=0.0;_withdrawal_seen=false;_wiped_at=-1.0
 	if _avatar_leased:
 		world.player_avatar.visible=State.PHASES.find(state.phase)>=State.PHASES.find("protagonist_reveal") and _avatar_visible
+	_stage_wipe(state.phase=="mirror_condensation")
 	if state.phase in ["mirror_tapping","mirror_condensation"]:_set_mirror_film(Vector2(1,0))
 	elif state.phase in ["protagonist_reveal","cabinet_inspection","reflection_visitor"]:_set_mirror_film(Vector2(1,1))
 	elif mirror!=null:_set_mirror_film(Vector2(-1,0))
@@ -513,7 +521,7 @@ func _process(delta: float) -> void:
 	_phase_age+=step
 	if state.phase=="mirror_condensation":
 		if not _withdrawal_seen:_phase_age=minf(_phase_age,1.5)
-		else:_set_mirror_film(Vector2(1,smoothstep(2.0,10.0,_phase_age)))
+		else:_set_mirror_film(Vector2(1,_wipe_settle()))
 	# Presentation consumes the same phase age every frame. Story observations
 	# retain their existing cadence, with no protected-input time accumulated.
 	_poll+=step
@@ -552,10 +560,14 @@ func _process(delta: float) -> void:
 				if not _withdrawal_seen:
 					# The tapping keeps calling; phase age is held, so it has its own clock.
 					_phase_age=minf(_phase_age,1.5);_tap_wait+=elapsed;_tap_mirror(0.0,_tap_wait);return
-			# Restore the synchronized body behind opaque film before paths open.
-			if _avatar_leased and _phase_age>=2.5:world.player_avatar.visible=_avatar_visible
-			_set_mirror_film(Vector2(1,smoothstep(2.0,10.0,_phase_age)))
-			if _phase_age>=10.0:_advance("protagonist_reveal")
+			# Restore the synchronized body behind opaque film, then offer the glass.
+			# No clock clears it: only the player's wipe does (order w9524f26d5299).
+			if _phase_age>=2.5:
+				if _avatar_leased:world.player_avatar.visible=_avatar_visible
+				if is_instance_valid(mirror_wipe) and not mirror_wipe.offered():mirror_wipe.offer(true)
+			var settle:=_wipe_settle()
+			_set_mirror_film(Vector2(1,settle))
+			if settle>=1.0:_advance("protagonist_reveal")
 		"protagonist_reveal":
 			if _mirror_observed():_reflection_dwell+=elapsed
 			if _reflection_dwell>=8.0:
@@ -721,6 +733,28 @@ func _end_visitor() -> void:
 	if is_instance_valid(_carrier):_carrier.end_story_reflection(self)
 	_visitor_active=false
 
+## Fogs the glass afresh for the wipe beat, or closes the grip in any other.
+## Which beat offers it is this director's choice alone; the wipe rides the leaf.
+func _stage_wipe(on:bool) -> void:
+	if not is_instance_valid(mirror_wipe) or not is_instance_valid(mirror):return
+	var pane:=mirror.mirror_surface()
+	if on:
+		mirror_wipe.offer(false);mirror_wipe.reset()
+		world.bathroom_moisture.set_mirror_wipe(pane,mirror_wipe.texture)
+		world.mirror_renderer.set_mirror_wipe(pane,mirror_wipe.texture)
+	else:
+		mirror_wipe.offer(false)
+		world.bathroom_moisture.set_mirror_wipe(pane,null)
+		world.mirror_renderer.set_mirror_wipe(pane,null)
+
+## 0 until enough glass is wiped, then the remaining film thins on the phase clock,
+## so pause and protected input hold it like every other presentation.
+func _wipe_settle() -> float:
+	if _wiped_at<0.0:
+		if not is_instance_valid(mirror_wipe) or not mirror_wipe.complete():return 0.0
+		_wiped_at=_phase_age
+	return clampf((_phase_age-_wiped_at)/WIPE_SETTLE,0.0,1.0)
+
 func _set_mirror_film(value:Vector2) -> void:
 	if not is_instance_valid(mirror):return
 	var pane:=mirror.mirror_surface()
@@ -774,6 +808,9 @@ func shutdown() -> void:
 	if is_instance_valid(_knock):_knock.stop();_knock.queue_free()
 	_knock=null
 	if is_instance_valid(mirror):
+		_stage_wipe(false)
+		if is_instance_valid(mirror_wipe):mirror_wipe.retire()
+		mirror_wipe=null
 		_set_mirror_film(Vector2(-1,0))
 		if mirror.manipulation_released.is_connected(_cabinet_released):mirror.manipulation_released.disconnect(_cabinet_released)
 	if _avatar_leased and is_instance_valid(world) and is_instance_valid(world.player_avatar):world.player_avatar.visible=_avatar_visible

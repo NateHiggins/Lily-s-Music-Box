@@ -19917,7 +19917,7 @@
     },
     "res://scripts/building/v2_bathroom_moisture.gd": {
       "kind": "lf",
-      "sha256": "088b46ca6827e2ccc718a217af31941402c0ff33a11de21d7b49b39ec3ec0f81"
+      "sha256": "8e05c467d6ff010486dc739fb5d59bdd28b452d2ff63bfe8dc53f1828d3c8f4b"
     },
     "res://scripts/building/v2_city_day_night_director.gd": {
       "kind": "lf",
@@ -20509,11 +20509,15 @@
     },
     "res://scripts/game/prologue_director.gd": {
       "kind": "lf",
-      "sha256": "977d274c45b2a80d02cb08ea60074fd648c2cc6bad225f9131c187dfd0cbaf54"
+      "sha256": "7c41e878f56229b2f2f1ee91d0e59459110a62f3ff48bab6523037cff81bcccf"
     },
     "res://scripts/game/prologue_mirror_crossing.gd": {
       "kind": "lf",
       "sha256": "fdaee99b7e3d157b1bbcc60ea0bc1066655a00c599fd0f92b1e035f2887be46a"
+    },
+    "res://scripts/game/prologue_mirror_wipe.gd": {
+      "kind": "lf",
+      "sha256": "e6c7994d8b278efeb019373bc563214e9de3df99d7ddd6f74af4bddd32c67303"
     },
     "res://scripts/game/prologue_state.gd": {
       "kind": "lf",
@@ -21549,7 +21553,7 @@
     },
     "res://shaders/prologue_mirror_film.gdshaderinc": {
       "kind": "raw",
-      "sha256": "443e9c7415d3e6280651c456c0080b89e986050b47d7deb38fde9e48d63664a4"
+      "sha256": "b70d6cee36874edd24591bb0d649535d9c45ee85aa6f573586ecff55dad0d054"
     },
     "res://shaders/prologue_temporal_residue.gdshader": {
       "kind": "lf",
