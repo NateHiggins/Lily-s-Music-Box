@@ -562,13 +562,32 @@ func _ready() -> void:
 			if label.global_position.y > highest:
 				highest = label.global_position.y
 				top_figure = label.text
-	_check(stage.ice_card != null and world.unit_at_world(stage.ice_card.global_position) == "4B" and top_figure == "75",
+	_check(stage.ice_card != null and world.unit_at_world(stage.ice_card.global_position + stage.ice_card.global_basis.z * 0.3) == "4B" and top_figure == "75",
 			"on 20 July the ice card hangs in 4B's window turned to 75 pounds (%s at the top)" % top_figure)
 	if stage.ice_card != null:
 		_feet = stage.ice_card.global_position - stage.ice_card.global_basis.z * -1.2
 		_feet.y = stage._wall_frame.origin.y - 1.45
 		_look = stage.ice_card.global_position
 		await _snap("ice_card_july")
+		# On the glass, turned to the room (Lily's ruling ice_card_facing_20261204): its back a few millimetres off the pane.
+		var card_pane: Node3D = stage.ice_card.get_meta("glass", null) as Node3D
+		var back_gap: float = INF
+		if card_pane != null:
+			var room: Vector3 = stage.ice_card.global_basis.z.normalized()
+			back_gap = (stage.ice_card.global_position - card_pane.global_position).dot(room) - 0.0125
+		_check(back_gap > 0.0 and back_gap < 0.01, "on 20 July the ice card hangs on the glass facing the room (back %.4f m off the pane)" % back_gap)
+		# Read from the room through the drawn glass curtain, the blind up and the drapes back, the case's paper lifted.
+		var card_dressing: Node = card_pane.get_parent().get_node_or_null("WindowTreatment") if card_pane != null else null
+		if card_dressing != null:
+			var card_had: Dictionary = card_dressing.call("settings_snapshot")
+			card_dressing.call("set_panel_settings", 1.0, 0.0, 1.0, 1.0, 0.0)
+			var card_sheets: Array[Node] = stage.find_children("LoopWindowPaper_*", "Node3D", true, false)
+			for sheet: Node in card_sheets:
+				(sheet as Node3D).visible = false
+			await _snap("ice_card_july_through_sheer")
+			for sheet: Node in card_sheets:
+				(sheet as Node3D).visible = true
+			card_dressing.call("restore_settings", card_had)
 	CampaignClock.new().configure_date(1929, 10, 2, 12 * 60)
 	loop.changed.emit()
 	await _frames(4)
