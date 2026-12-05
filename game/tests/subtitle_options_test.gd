@@ -280,6 +280,10 @@ func _longest_at_max() -> void:
 	var longest := _longest_caption()
 	check(longest.length() >= 60, "the longest caption is found (%d characters: '%s')" % [longest.length(), longest])
 	var screen := get_viewport().get_visible_rect()
+	# The dialogue panel's own place is checked above (dialogue_stays); a
+	# resident's dialogue and an open call desk do not share the screen.
+	_dialogue.close()
+	await _frames()
 	for size: float in [1.0, 2.0]:
 		for place: String in ["top", "bottom"]:
 			var when := "at %s %d%%" % [place.to_upper(), roundi(size * 100.0)]
@@ -304,9 +308,8 @@ func _longest_at_max() -> void:
 					"%s the longest caption shows, newest, with its band" % when)
 			shown.append({"name": "Vantry's name", "rect": _vantry._speaker.get_global_rect()})
 			shown.append({"name": "Vantry's line", "rect": _vantry._line.get_global_rect()})
-			if place == "top":
-				shown.append({"name": "the call line", "rect": _calls._subtitle.get_global_rect()})
-			else:
+			shown.append({"name": "the call line", "rect": _calls._subtitle.get_global_rect()})
+			if place == "bottom":
 				check(_calls._subtitle.get_parent() == _calls._subtitle_home, "%s the call line stays in the desk" % when)
 			var desk := _calls._panel.get_global_rect()
 			var tools_top := (_calls._tools as Control).get_global_rect().position.y
@@ -318,7 +321,9 @@ func _longest_at_max() -> void:
 				var rect: Rect2 = shown[a].rect
 				if not screen.encloses(rect):
 					off.append("%s %s" % [shown[a].name, rect])
-				if rect.intersects(controls if size > 1.0 else desk):
+				# At the bottom the call line is the desk's own line, inside it by design.
+				var desk_line: bool = place == "bottom" and shown[a].name == "the call line"
+				if not desk_line and rect.intersects(controls if size > 1.0 else desk):
 					over.append("%s %s" % [shown[a].name, rect])
 				for b in range(a + 1, shown.size()):
 					if rect.intersects(shown[b].rect):
