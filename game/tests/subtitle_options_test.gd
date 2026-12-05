@@ -5,12 +5,14 @@ extends Node
 ## captions, call lines and Vantry; the dialogue panel stays put), set through
 ## each settings sheet's own controls and APPLY, then read off the real
 ## surfaces: the sound and dream caption layers, Vantry's subtitle, the call
-## desk's line and the dialogue panel. Fails unless every section finishes.
+## desk's line and the dialogue panel. The longest real caption, cue or sung
+## lyric, is then shown at the largest text and subtitle sizes with a full
+## band, at the top and the bottom. Fails unless every section finishes.
 ## The player's settings are restored and saved back at the end.
 
 const DialoguePanel := preload("res://scripts/ui/case_dialogue_panel.gd")
 const Copy := preload("res://scripts/ui/accessibility_copy.gd")
-const SECTIONS := ["defaults", "pause_top", "surfaces_top", "dialogue_stays", "dream_alone", "title_bottom", "surfaces_bottom", "zero", "restore"]
+const SECTIONS := ["defaults", "pause_top", "surfaces_top", "dialogue_stays", "dream_alone", "title_bottom", "surfaces_bottom", "longest_at_max", "zero", "restore"]
 
 var failures := 0
 var _reached: Array[String] = []
@@ -44,6 +46,7 @@ func _ready() -> void:
 	await _dream_alone()
 	await _title_bottom()
 	await _surfaces_bottom()
+	await _longest_at_max()
 	await _zero()
 	_restore()
 	_finish()
@@ -251,6 +254,83 @@ func _surfaces_bottom() -> void:
 	_reached.append("surfaces_bottom")
 
 
+## The longest caption the game can print: a cue's caption with the longest
+## sector, or a row of the title song's lyrics.
+func _longest_caption() -> String:
+	var longest := ""
+	for cue: Dictionary in AudioPolicy.cues.values():
+		var words := "%s — BEHIND RIGHT" % str(cue.get("caption", "")).strip_edges()
+		if words.length() > longest.length():
+			longest = words
+	var song := SongCaptions.new()
+	for index in song.cues.size():
+		for row: String in song.rows_for(index):
+			if row.length() > longest.length():
+				longest = row
+	return longest
+
+
+## The longest caption, a short neighbour, a long call line and a long Vantry
+## line with the call desk open and a full band, at 100% and at TEXT and
+## SUBTITLE SIZE 200%, at the top and the bottom (Lily,
+## g8_desk_room_200_20261205): nothing leaves the screen, nothing overprints
+## anything else, nothing covers the desk's controls; at 100% nothing covers
+## the desk at all. The newest caption always shows; older rows may give way.
+func _longest_at_max() -> void:
+	var longest := _longest_caption()
+	check(longest.length() >= 60, "the longest caption is found (%d characters: '%s')" % [longest.length(), longest])
+	var screen := get_viewport().get_visible_rect()
+	for size: float in [1.0, 2.0]:
+		for place: String in ["top", "bottom"]:
+			var when := "at %s %d%%" % [place.to_upper(), roundi(size * 100.0)]
+			GameBoot.settings.text_scale = size
+			GameBoot.settings.subtitle_scale = size
+			GameBoot.settings.subtitle_background = 1.0
+			GameBoot.settings.subtitle_position = place
+			GameBoot.apply_text_scale()
+			for row: Dictionary in _captions._live.duplicate():
+				_captions._retire(row.label)
+			_captions._live.clear()
+			_captions.speak("door closes — LEFT")
+			_captions.speak(longest)
+			_vantry.show_words("I am here, and I will stay on the line with you for as long as it takes to find the way out.")
+			_calls._subtitle.text = "[CALLER]  Is anyone on the line? I have been ringing since the lamps were lit and nobody answers."
+			await _frames(6)
+			var shown: Array[Dictionary] = []
+			for row: Dictionary in _captions._live:
+				shown.append({"name": "caption '%s'" % (row.label as Label).text.left(24), "rect": (row.label as Label).get_global_rect()})
+			check(not _captions._live.is_empty() and (_captions._live.back().label as Label).text == longest
+					and is_equal_approx(_band(_captions._live.back().label), 1.0),
+					"%s the longest caption shows, newest, with its band" % when)
+			shown.append({"name": "Vantry's name", "rect": _vantry._speaker.get_global_rect()})
+			shown.append({"name": "Vantry's line", "rect": _vantry._line.get_global_rect()})
+			if place == "top":
+				shown.append({"name": "the call line", "rect": _calls._subtitle.get_global_rect()})
+			else:
+				check(_calls._subtitle.get_parent() == _calls._subtitle_home, "%s the call line stays in the desk" % when)
+			var desk := _calls._panel.get_global_rect()
+			var tools_top := (_calls._tools as Control).get_global_rect().position.y
+			var controls := Rect2(desk.position.x, tools_top, desk.size.x, desk.end.y - tools_top)
+			var off := []
+			var over := []
+			var crossed := []
+			for a in shown.size():
+				var rect: Rect2 = shown[a].rect
+				if not screen.encloses(rect):
+					off.append("%s %s" % [shown[a].name, rect])
+				if rect.intersects(controls if size > 1.0 else desk):
+					over.append("%s %s" % [shown[a].name, rect])
+				for b in range(a + 1, shown.size()):
+					if rect.intersects(shown[b].rect):
+						crossed.append("%s / %s" % [shown[a].name, shown[b].name])
+			check(off.is_empty(), "%s nothing leaves the screen %s" % [when, off])
+			check(crossed.is_empty(), "%s nothing overprints anything else %s" % [when, crossed])
+			check(over.is_empty(), "%s nothing covers the desk%s (desk %s, controls from %.0f) %s"
+					% [when, "'s controls" if size > 1.0 else "", desk, tools_top, over])
+			await _shot("longest_%s_%d" % [place, roundi(size * 100.0)])
+	_reached.append("longest_at_max")
+
+
 func _zero() -> void:
 	GameBoot.settings.subtitle_background = 0.0
 	_captions.speak("radiator knocks, left")
@@ -262,6 +342,7 @@ func _zero() -> void:
 
 func _restore() -> void:
 	GameBoot.settings = _saved
+	GameBoot.apply_text_scale()
 	GameBoot.save_settings()
 	_reached.append("restore")
 

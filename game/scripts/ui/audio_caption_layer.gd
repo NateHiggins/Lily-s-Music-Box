@@ -9,6 +9,9 @@ const SETTING_KEY := "gameplay_sound_captions"
 const HOLD_S := 2.6
 const FADE_S := 0.45
 const MAX_LINES := 3
+## The nearest any subtitle comes to a screen edge, and the gap between stacked strips.
+const EDGE := 8.0
+const GAP := 8.0
 
 var enabled := false
 var _rows: VBoxContainer
@@ -43,22 +46,71 @@ func _restyle() -> void:
 		SubtitleStyle.style_label(row.label)
 
 
-## The strip's place, and at the bottom, clear of an open call desk: rows
-## rise to sit above it instead of printing over its controls. Any visible
-## Control in the "caption_obstacles" group counts.
+## The strip's place, clear of an open call desk (Lily,
+## g8_desk_room_200_20261205). The whole stack (these rows, Vantry's line and,
+## at the top, the call line) keeps off the desk when it fits; when it does
+## not, it may cover the desk's title bar and waveform but never its controls,
+## and never leaves the screen: the oldest rows give way first.
 func _place() -> void:
 	SubtitleStyle.place_strip(_margin, 54.0, 190.0)
-	if SubtitleStyle.at_top():
+	var limits := _obstacle_limits()
+	if limits.y == INF:
 		return
 	var view := get_viewport().get_visible_rect().size.y
-	var lowest_clear := view
-	for node: Node in get_tree().get_nodes_in_group("caption_obstacles"):
-		var control := node as Control
-		if control != null and control.is_visible_in_tree():
-			lowest_clear = minf(lowest_clear, control.get_global_rect().position.y)
-	if lowest_clear < view - 54.0:
-		_margin.offset_bottom = -(view - lowest_clear + 8.0)
+	var peers := _peer_height()
+	var need := _rows_height() + peers
+	if SubtitleStyle.at_top():
+		var start := 54.0
+		var floor_y := limits.x if start + need + GAP <= limits.x else limits.y
+		if start + need + GAP > floor_y:
+			start = EDGE
+		SubtitleStyle.place_strip(_margin, start, start + 136.0)
+		_fit_rows(floor_y - GAP - start - peers)
+		return
+	var line := limits.x if limits.x - need - GAP >= EDGE else limits.y
+	if line < view - 54.0:
+		_margin.offset_bottom = -(view - line + GAP)
 		_margin.offset_top = _margin.offset_bottom - 136.0
+	_fit_rows(line - GAP - EDGE - peers)
+
+
+## The topmost open obstacle's (desk top, controls top), or INF for none.
+func _obstacle_limits() -> Vector2:
+	var limits := Vector2(INF, INF)
+	for node: Node in get_tree().get_nodes_in_group("caption_obstacles"):
+		if node.has_method("caption_limits"):
+			var edge: Vector2 = node.call("caption_limits")
+			limits = Vector2(minf(limits.x, edge.x), minf(limits.y, edge.y))
+		elif node is Control and (node as Control).is_visible_in_tree():
+			var top := (node as Control).get_global_rect().position.y
+			limits = Vector2(minf(limits.x, top), minf(limits.y, top))
+	return limits
+
+
+## The room the other strips in the stack take, each with its gap.
+func _peer_height() -> float:
+	var total := 0.0
+	for node: Node in get_tree().get_nodes_in_group("caption_stack_peers"):
+		if node != self and node.has_method("stack_height"):
+			var height := float(node.call("stack_height"))
+			if height > 0.0:
+				total += height + GAP
+	return total
+
+
+func _rows_height() -> float:
+	var total := 0.0
+	for row in _live:
+		var label: Label = row.label
+		if is_instance_valid(label) and label.visible:
+			total += label.size.y + float(_rows.get_theme_constant("separation"))
+	return total
+
+
+## Retires the oldest rows until the rest fit in `room` pixels; the newest stays.
+func _fit_rows(room: float) -> void:
+	while _live.size() > 1 and _rows_height() > room:
+		_retire(_live.pop_front().label)
 
 
 ## The bottom edge of the rows when they sit at the top: the lowest row still

@@ -18,6 +18,8 @@ var caption_layer: Node = null
 const ABOVE_CAPTIONS := 8.0
 const STRIP_HEIGHT := 86.0
 const BOTTOM := -64.0
+## The nearest any subtitle comes to a screen edge.
+const EDGE := 8.0
 var _column: VBoxContainer
 var _speaker: Label
 var _line: Label
@@ -29,6 +31,8 @@ func _init() -> void:
 	layer = 58
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	add_to_group("vantry_subtitle")
+	# The caption layer leaves room for his line (stack_height).
+	add_to_group("caption_stack_peers")
 	var column := VBoxContainer.new()
 	column.name = "VantrySubtitleColumn"
 	column.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
@@ -105,6 +109,11 @@ func _process(delta: float) -> void:
 	_stack_above_captions()
 
 
+## His name and line's height while they show, else 0.
+func stack_height() -> float:
+	return _column.size.y if visible else 0.0
+
+
 ## SUBTITLE BACKGROUND (G8): the band behind his name and his line.
 func _restyle() -> void:
 	_style_stamp = SubtitleStyle.stamp()
@@ -138,6 +147,9 @@ func _stack_above_captions() -> void:
 		_column.offset_right = -160.0
 		_column.alignment = BoxContainer.ALIGNMENT_BEGIN
 		_column.grow_vertical = Control.GROW_DIRECTION_END
+		# Never off the bottom of the screen.
+		var room := get_viewport().get_visible_rect().size.y - EDGE - _column.size.y
+		below = minf(below, maxf(EDGE, room))
 		_column.offset_top = below
 		_column.offset_bottom = below + STRIP_HEIGHT
 		return
@@ -152,5 +164,7 @@ func _stack_above_captions() -> void:
 		var top := float(captions.call("occupied_top"))
 		if top < INF:
 			bottom = minf(BOTTOM, top - ABOVE_CAPTIONS - height)
+	# Never off the top of the screen.
+	bottom = maxf(bottom, EDGE + _column.size.y - height)
 	_column.offset_bottom = bottom
 	_column.offset_top = bottom - STRIP_HEIGHT
