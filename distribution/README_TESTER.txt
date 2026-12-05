@@ -53,11 +53,13 @@ separate per-app permission prompt for this desktop build.
 WEATHER AND NETWORK
 Network weather is off by default, so weather makes no internet request and the
 authored Queens conditions remain the fallback. If you enable FETCH LIVE
-WEATHER, fixed Queens coordinates are sent to Open-Meteo. If you additionally
-opt into local weather, the city or postal text you type is sent for geocoding.
-Like any internet request, Open-Meteo can observe connection metadata such as
-your IP address. The game contains no analytics or crash uploader currently
-known to us.
+WEATHER, the game sends fixed Queens coordinates to Open-Meteo. If your Windows
+environment supplies an OpenWeatherMap API key, the game sends the Queens
+request and key to OpenWeatherMap. If you also enable local weather, the game
+sends the city or postal text you enter to Open-Meteo for lookup and requests a
+forecast for the resulting coordinates. The weather provider receives connection
+information such as your IP address. The game contains no analytics or crash
+uploader currently known to us.
 
 LOCAL FILES
 Settings, saves, screenshots and optional Songbook vocals live under Godot's
