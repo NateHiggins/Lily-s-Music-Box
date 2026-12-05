@@ -18416,8 +18416,8 @@
       "sha256": "1472d26c259e737a82a4fe0af13bf4b4e71bab17424558fc59334b16addf88a8"
     },
     "res://native/hose_math/hose_math.gdextension": {
-      "kind": "raw",
-      "sha256": "64258de1113d4726eb4f431d027888eda5da087fd3f818e866ec63816ab2e965"
+      "kind": "lf",
+      "sha256": "9051d4249968ddefdf716670e7b2b2704218fd6245eaf6c3c5f149a7f984a950"
     },
     "res://native/hose_math/src/hose_projection.cpp": {
       "kind": "raw",
@@ -19917,7 +19917,7 @@
     },
     "res://scripts/building/v2_bathroom_moisture.gd": {
       "kind": "lf",
-      "sha256": "088b46ca6827e2ccc718a217af31941402c0ff33a11de21d7b49b39ec3ec0f81"
+      "sha256": "8e05c467d6ff010486dc739fb5d59bdd28b452d2ff63bfe8dc53f1828d3c8f4b"
     },
     "res://scripts/building/v2_city_day_night_director.gd": {
       "kind": "lf",
@@ -20509,11 +20509,15 @@
     },
     "res://scripts/game/prologue_director.gd": {
       "kind": "lf",
-      "sha256": "977d274c45b2a80d02cb08ea60074fd648c2cc6bad225f9131c187dfd0cbaf54"
+      "sha256": "7c41e878f56229b2f2f1ee91d0e59459110a62f3ff48bab6523037cff81bcccf"
     },
     "res://scripts/game/prologue_mirror_crossing.gd": {
       "kind": "lf",
       "sha256": "d3e8cd0da69dc5dc88c0710d8d081b63c96cb1ed88c09979882eb3e16d886048"
+    },
+    "res://scripts/game/prologue_mirror_wipe.gd": {
+      "kind": "lf",
+      "sha256": "e6c7994d8b278efeb019373bc563214e9de3df99d7ddd6f74af4bddd32c67303"
     },
     "res://scripts/game/prologue_state.gd": {
       "kind": "lf",
@@ -21332,12 +21336,12 @@
       "sha256": "8fe01c6d501b06d3500ec49ce17095da26298bf003d974b3312d2788010a1d55"
     },
     "res://shaders/dream_architecture_relief.gdshaderinc": {
-      "kind": "raw",
-      "sha256": "973cd7715d588b4037983fb2c0871a12a917e9599860868a957fe7279de9e2ef"
+      "kind": "lf",
+      "sha256": "4af733970c550818907d57a001ed92f5a2e6d4d10a9e903bff991072e120f483"
     },
     "res://shaders/dream_cellular_surface.gdshaderinc": {
-      "kind": "raw",
-      "sha256": "472843d56e6935cbf37981cab17a3c9cbf0c8496bba2c3137971997e8622cc5a"
+      "kind": "lf",
+      "sha256": "39754ce5aee16da2cc2734845266b7826e3c1689f23eb2b180795c2a0ce8b5ba"
     },
     "res://shaders/dream_cilia.gdshader": {
       "kind": "lf",
@@ -21348,16 +21352,16 @@
       "sha256": "fa0c6bc5afd1130d7bb1298ad058c34d953b328fa5c351924fb062787f31276f"
     },
     "res://shaders/dream_corruption_layers.gdshaderinc": {
-      "kind": "raw",
-      "sha256": "aab8d6db58bd11195f949084bab714fc0b29e1049f53b799ffd0c725264e5e39"
+      "kind": "lf",
+      "sha256": "10a4bddd459e0324e2490dc33fce03ea48fa1105cc3ef04a7ba7f6caba611163"
     },
     "res://shaders/dream_critter.gdshader": {
       "kind": "lf",
       "sha256": "9935e268b2ad059c3b627a24494a553bdfb658a9225fa157950db07e9d9310e2"
     },
     "res://shaders/dream_critter_body.gdshaderinc": {
-      "kind": "raw",
-      "sha256": "f2cfb195208d928a48e93ea164d2321b6669252878cd0aa7265dfc53c54adf0c"
+      "kind": "lf",
+      "sha256": "0df3eec50284377e5b1b26390abca71ed32d5ddc84005e1c65740dd6a96040f8"
     },
     "res://shaders/dream_critter_membrane.gdshader": {
       "kind": "lf",
@@ -21372,24 +21376,24 @@
       "sha256": "e2fef7bfacd21b731cb5f0e0ad1bd5f3c14a69e47ba178db9aef26ee093011f0"
     },
     "res://shaders/dream_entity_surface.gdshaderinc": {
-      "kind": "raw",
-      "sha256": "bfb44e2302f6d425c382babccb55f489e23bb20ad41c945432466ac0e6febbcc"
+      "kind": "lf",
+      "sha256": "b66dd38c1b3f83a6af98f0c371843ae5f3316fe620f22a6d7926c3d260e92f2a"
     },
     "res://shaders/dream_eye.gdshader": {
       "kind": "lf",
       "sha256": "a75368b1370a5c6eacc9cc78a9d6ded85f89cb2593c38404236a5fd3e91f3c44"
     },
     "res://shaders/dream_eye_surface.gdshaderinc": {
-      "kind": "raw",
-      "sha256": "e50633ba1381355d2a072fb521bae50ecd09d602527eb590f426ed4df90fb29f"
+      "kind": "lf",
+      "sha256": "43eb591e03d3cd06ed9d1948493b1703bc224b677a11f7b8ea06d623c9e947c8"
     },
     "res://shaders/dream_eyelid.gdshader": {
       "kind": "lf",
       "sha256": "e3235b377c841b06e06d670764d65943378dfcf01b6be00882c291e22ef384e2"
     },
     "res://shaders/dream_eyelid_surface.gdshaderinc": {
-      "kind": "raw",
-      "sha256": "ee00234cff85a851893af554039435512c65aab8e7dc091433c7acc4b59df4c1"
+      "kind": "lf",
+      "sha256": "b8301c33f69aa94b7043773969544cd0c11f9854ff4d243fd93bc9abd1c92065"
     },
     "res://shaders/dream_eyelid_translucent.gdshader": {
       "kind": "lf",
@@ -21400,8 +21404,8 @@
       "sha256": "2a64cfceb71dda17a1c9f78945168f444094dd71dd501824f4f496d6e15c8068"
     },
     "res://shaders/dream_fauna_surface.gdshaderinc": {
-      "kind": "raw",
-      "sha256": "b706a5889eb98fe6abc136ae9f25054f9299a58651c1db2fd6861a9ffb71ce2f"
+      "kind": "lf",
+      "sha256": "7f24cf7d5c752e02d60db379cc4328e893cbce55f9787e2fb05dc971de9e785a"
     },
     "res://shaders/dream_gold.gdshader": {
       "kind": "lf",
@@ -21412,12 +21416,12 @@
       "sha256": "7ba52ccbdaef7949950a3f0830ab5b48ea6894ee9aa3b280b84c99e16226f154"
     },
     "res://shaders/dream_incarnation.gdshaderinc": {
-      "kind": "raw",
-      "sha256": "4c6b74bd55e8b30d0d15a9bee0425347273a0ad66aeda6f80e498b2cd1ef0424"
+      "kind": "lf",
+      "sha256": "ecf02d5b5e6947988da1d37a4b18948e8bf55a7a34fab66a15c574261a3e957a"
     },
     "res://shaders/dream_irradiance.gdshaderinc": {
-      "kind": "raw",
-      "sha256": "bc31c7231650c2d1dd935d84cbb5da62bef312928198728888e10fa3451f8105"
+      "kind": "lf",
+      "sha256": "17a13034f8fb75ea29e9cbd8b4936740975ea8f49104ad203ff578d9fb6ab507"
     },
     "res://shaders/dream_klimt.gdshader": {
       "kind": "lf",
@@ -21440,8 +21444,8 @@
       "sha256": "8c29b4265f5a15fe2f367c2e0ba7838df7ba1e9de89acc9a4b172ef5d5c4729c"
     },
     "res://shaders/dream_phase_transition.gdshaderinc": {
-      "kind": "raw",
-      "sha256": "36934c48c205d306e5775e0af3577a0083a839ae2e838c346b87c0e2eed2b600"
+      "kind": "lf",
+      "sha256": "60fa63bd5353d767f196531e5608f2f9704432973eb978fefbd776fd435eaf34"
     },
     "res://shaders/dream_residue.gdshader": {
       "kind": "lf",
@@ -21464,12 +21468,12 @@
       "sha256": "1db3c6703ee1af5dfa0ca0afe24eff353666d39e101cc30c741e9c2c7a843e5e"
     },
     "res://shaders/dream_tissue_maps.gdshaderinc": {
-      "kind": "raw",
-      "sha256": "20fcf8559dd98793b7b705e1977611abc53845e994a53474a6142b9b7a2a0d7a"
+      "kind": "lf",
+      "sha256": "23740f7ab328226c4403954646523c2253011e201e5fe7ef32d780fd12a9d762"
     },
     "res://shaders/guide_bell_deform.gdshaderinc": {
-      "kind": "raw",
-      "sha256": "d1cde6f68c267e555e402cff19c7d55e44979b14ca4feac269fdbf5b3f351bd7"
+      "kind": "lf",
+      "sha256": "7244ff8e174b35f950d3a9d7de1360d73bcc04931a7aa1bf38524a306da320b8"
     },
     "res://shaders/guide_bell_membrane.gdshader": {
       "kind": "lf",
@@ -21484,16 +21488,16 @@
       "sha256": "22b45d534f4828b95b0ca1795a423e90f87883cb175760be2f90fd4cd1f9da79"
     },
     "res://shaders/lamp_field.compute": {
-      "kind": "raw",
-      "sha256": "dd19d477f9ebcfede1d969cee3ef717636d23a5acbbbdc26e55e856e98efff23"
+      "kind": "lf",
+      "sha256": "61d71766b7f95090169683a1d9ccd162c03312168aa047c664cb0e60f2facac7"
     },
     "res://shaders/lamp_glass_surface.gdshader": {
       "kind": "lf",
       "sha256": "b17cfda6b765fd72c3509eacda38bce4ed33ac3f3a588bdbfaa012931b3c24c8"
     },
     "res://shaders/lamp_material_transport.gdshaderinc": {
-      "kind": "raw",
-      "sha256": "5bd701791d19605259c5d7659ce5e66c2dfd398b8498418073fef318d1167d0e"
+      "kind": "lf",
+      "sha256": "d6f71e3c56a76f1137c59219ecf2e96da766cc51d2f87a1dc15d5f1f4585f846"
     },
     "res://shaders/lamp_optical_air.gdshader": {
       "kind": "lf",
@@ -21508,12 +21512,12 @@
       "sha256": "95a968ea87935c997663dddee63d08703d99dd406125022157d93fdc136779de"
     },
     "res://shaders/lamp_optical_sample.gdshaderinc": {
-      "kind": "raw",
-      "sha256": "4e58519a783d4bc8b0d616fe4efb73895806fb12dc724b5e12c8ec974e77bca7"
+      "kind": "lf",
+      "sha256": "1b54132f5ebb40b8d115d532275e8652caa77d587d3859eb9eafc7067c224af0"
     },
     "res://shaders/lamp_scene_shadow.compute": {
-      "kind": "raw",
-      "sha256": "3c3a81e851a23671b548ffc133a48675c4cb255b9f20a3ce2e95292169432cee"
+      "kind": "lf",
+      "sha256": "50d6beea028ac5f0c563cbaf251a5e0b84ec92fbc45faf9665f57447720a3235"
     },
     "res://shaders/orison_owner_component.gdshader": {
       "kind": "lf",
@@ -21528,8 +21532,8 @@
       "sha256": "88e587812bb8abc9488af96f6d776f4f2b564bf853917e3b600af996b3f1805f"
     },
     "res://shaders/orison_surface.gdshaderinc": {
-      "kind": "raw",
-      "sha256": "d4b9124e873a09ace7eb743007f1751bcec7049f7c9717c728c6ea4a5710ca14"
+      "kind": "lf",
+      "sha256": "22e9a0e84fa8a425aa590f91130562f0381c70d98d3fd5ce0022365fc01c169d"
     },
     "res://shaders/orison_surface_cutout.gdshader": {
       "kind": "lf",
@@ -21549,7 +21553,7 @@
     },
     "res://shaders/prologue_mirror_film.gdshaderinc": {
       "kind": "raw",
-      "sha256": "443e9c7415d3e6280651c456c0080b89e986050b47d7deb38fde9e48d63664a4"
+      "sha256": "b70d6cee36874edd24591bb0d649535d9c45ee85aa6f573586ecff55dad0d054"
     },
     "res://shaders/prologue_temporal_residue.gdshader": {
       "kind": "lf",
@@ -21564,8 +21568,8 @@
       "sha256": "4395503b3dfb8054a75376bb69126166d2e4019f14321885596b19e0e74a4afb"
     },
     "res://shaders/queens_surface_wetness.gdshaderinc": {
-      "kind": "raw",
-      "sha256": "8a2e0b9cfd4f498423277049c727a0a99dd85eb4da7dc07b764e798643076b58"
+      "kind": "lf",
+      "sha256": "cb002715ef3c1bb1f25d984f2bb947ee9807e4295b5716940169090f1a09ba4b"
     },
     "res://shaders/queens_weather_air.gdshader": {
       "kind": "lf",
@@ -21588,32 +21592,32 @@
       "sha256": "0094a42050a65f623a3ac50a882180a972b2ede799e243d4a14abc74625cea6f"
     },
     "res://shaders/skywatch_mirage.compute": {
-      "kind": "raw",
-      "sha256": "899358f37b2779657c5392130a0f3836ef7b41835eb6a6e85555ce06cc11caf2"
+      "kind": "lf",
+      "sha256": "5bf37de034015856b8324f537f13ff9a97cbbcc7bc63baa7c527b27059ce4c14"
     },
     "res://shaders/skywatch_moon.gdshaderinc": {
-      "kind": "raw",
-      "sha256": "c317f24fd30cdf01d68109d1f3b764675a40d1594d20aa135031f8eb1b50e80a"
+      "kind": "lf",
+      "sha256": "28012214bbeab78b6a4a60181f7ac14b1abe223754de88a07ccd27e076fb8dfa"
     },
     "res://shaders/skywatch_planets.gdshaderinc": {
-      "kind": "raw",
-      "sha256": "7977d655ce25b1292545dd9b2c183c3d526a9d79a09641d200a24b57b047df1d"
+      "kind": "lf",
+      "sha256": "65cd2d8cae1fc904d0d7d4f7aa1dbe96c95709bca3816979451a83457106ca3f"
     },
     "res://shaders/skywatch_stars.gdshaderinc": {
-      "kind": "raw",
-      "sha256": "baffac84d23d3d77fc8c37babe40ac1af5b8c1e8e0a446ab9083403e6cb3b9b8"
+      "kind": "lf",
+      "sha256": "8d261fc3600430510d26dcbe3d000b76af9a9d4ff43016d25bc071e28a197ad0"
     },
     "res://shaders/skywatch_sun.gdshaderinc": {
-      "kind": "raw",
-      "sha256": "7d65bdbfe031b3f6a3787c21ce1bae556ca09d4279da4253047154b9d5635860"
+      "kind": "lf",
+      "sha256": "9b53f5c61c706d12a6f1484e563aa6c752d0e9172f420d01a11914c26d382bd6"
     },
     "res://shaders/stage_wisps.gdshader": {
       "kind": "lf",
       "sha256": "9ec7ea5b0d101ff1d4a72ea6de6bea5b49dc27d21ba004549d3c1c6ceff36abe"
     },
     "res://shaders/star_god_lens.compute": {
-      "kind": "raw",
-      "sha256": "d38353c16013a39339760db46a7789be9688c1918d1b78d963b0d7b3ea14306f"
+      "kind": "lf",
+      "sha256": "bb2005a572e2979db5d23e3c65fd94dadf839e70f7989a0db29c91dc5add944b"
     },
     "res://shaders/street_ice_pillar.gdshader": {
       "kind": "lf",
@@ -21632,8 +21636,8 @@
       "sha256": "f37ec96cb324c15d9bb1cb23bd3d2cb7b455ad346ac91f5409724a88016e8a02"
     },
     "res://shaders/tentacle_gang_deform.gdshaderinc": {
-      "kind": "raw",
-      "sha256": "e9d0547ce7e03744db9c32c0d886de12f76a57909cedcb99dedb048358cf45f3"
+      "kind": "lf",
+      "sha256": "a8e52beae5d112e504201ce1334ae1d1c3d2ae36b0863ea3510aa20168af771a"
     },
     "res://shaders/tentacle_gang_eye.gdshader": {
       "kind": "lf",
