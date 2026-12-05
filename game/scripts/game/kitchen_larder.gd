@@ -16,6 +16,9 @@ const GROCERIES := "res://data/kitchen/groceries.json"
 const COOKBOOK := "res://data/kitchen/cookbook.json"
 const PROFILES := "res://data/apartment_life_profiles.json"
 const STATE_KEY := "household_larders"
+## Flat 4B's own kitchen (ruling p4b_cooking): the player's larder in the same
+## record shape, its five dishes and their approved lines.
+const PLAYER_DISHES := "res://data/kitchen/player_dishes.json"
 ## How many recent household events the save keeps.
 var event_limit := 80
 const SHELF_ROWS := 4
@@ -31,6 +34,36 @@ var _dishes: Dictionary = {}
 var _units: Dictionary = {}
 var _limits: Dictionary = {}
 var _commit := Callable()
+## The player's flat and dishes, once load_player() has read them; "" keeps
+## the larder resident-only.
+var player_unit := ""
+var player: Dictionary = {}
+var _player_dishes: Dictionary = {}
+
+
+## Reads the player's dishes and validates them against the groceries. Call
+## after load_data and before bind, so bind can seed the flat.
+func load_player() -> bool:
+	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(PLAYER_DISHES))
+	if data is not Dictionary or float(data.get("schema_version", 0)) != 1.0 or str(data.get("unit", "")) == "":
+		errors.append("player dishes unreadable")
+		return false
+	for item: String in data.seed:
+		if not groceries.ingredients.has(item):
+			errors.append("player seed: unknown grocery " + item)
+	for dish: Dictionary in data.dishes:
+		if str(dish.station) not in ["stove", "prep"] or str(dish.name) == "" or str(dish.first) == "" \
+				or str(dish.again) == "" or str(dish.model) == "":
+			errors.append("player dish malformed: " + str(dish.id))
+		for row: Array in dish.ingredients:
+			if not groceries.ingredients.has(str(row[0])) or float(row[1]) <= 0.0:
+				errors.append("player dish %s: unknown or empty ingredient %s" % [dish.id, row[0]])
+		_player_dishes[str(dish.id)] = dish
+	if not errors.is_empty():
+		return false
+	player = data
+	player_unit = str(data.unit)
+	return true
 
 
 ## residents: resident id -> unit. Validates every dish against the shops.
@@ -106,6 +139,12 @@ func bind(store: Dictionary, commit := Callable()) -> bool:
 		if not state.units.has(unit):
 			state.units[unit] = {"stock": {}, "portions": 0, "dish": "", "cooked": -1.0, "dirty": 0}
 			_seed(unit)
+	if player_unit != "" and not state.units.has(player_unit):
+		# A few days' plain groceries, bought before the story starts.
+		var stock := {}
+		for item: String in player.seed:
+			stock[item] = {"qty": float(player.seed[item]), "bought": 0.0}
+		state.units[player_unit] = {"stock": stock, "portions": 0, "dish": "", "cooked": -1.0, "dirty": 0, "eaten": {}}
 	return true
 
 
@@ -119,6 +158,8 @@ static func valid(value: Variant) -> bool:
 		for key in ["portions", "dirty", "cooked"]:
 			if typeof(unit.get(key)) not in [TYPE_INT, TYPE_FLOAT]:
 				return false
+		if unit.has("eaten") and unit.eaten is not Dictionary:
+			return false
 		for batch: Variant in unit.stock.values():
 			if batch is not Dictionary or typeof(batch.get("qty")) not in [TYPE_INT, TYPE_FLOAT] \
 					or typeof(batch.get("bought")) not in [TYPE_INT, TYPE_FLOAT]:
@@ -257,6 +298,9 @@ func pantry_rows(unit: String, limit := 8) -> Array:
 	if record.is_empty():
 		return rows
 	var order: Array[String] = []
+	if unit == player_unit:
+		for item: String in player.seed:
+			order.append(item)
 	for resident: String in _units:
 		if str(_units[resident]) == unit:
 			for row: Array in _dishes[resident].ingredients:
@@ -390,6 +434,102 @@ func spoil(stamp: float) -> void:
 			record.dirty = int(record.dirty) + 1
 
 
+## ---- the player's kitchen (flat 4B) -----------------------------------
+
+func player_dish(id: String) -> Dictionary:
+	return _player_dishes.get(id, {})
+
+
+## The neutral kitchen lines (approved with the dishes, p4b_kitchen_lines_20261204).
+func player_line(kind: String) -> String:
+	var lines: Dictionary = player.get("lines", {})
+	match kind:
+		"short": return str(lines.short)
+		"ready": return str(lines.ready)
+		"empty": return str(lines.empty)
+		# Lily, p4b_stove_unlit_line_20261204.
+		"unlit": return str(lines.unlit)
+	return ""
+
+
+func player_dish_ids() -> Array[String]:
+	var ids: Array[String] = []
+	for dish: Dictionary in player.get("dishes", []):
+		ids.append(str(dish.id))
+	return ids
+
+
+## What the flat lacks to make this dish: item -> amount short.
+func player_short(id: String) -> Dictionary:
+	var out := {}
+	for row: Array in player_dish(id).get("ingredients", []):
+		var had := qty(player_unit, str(row[0]))
+		if float(row[1]) - had > 0.0001:
+			out[str(row[0])] = float(row[1]) - had
+	return out
+
+
+## The dish served and not yet eaten, or "".
+func player_served() -> String:
+	var record: Dictionary = state.get("units", {}).get(player_unit, {})
+	return str(record.get("dish", "")) if int(record.get("portions", 0)) > 0 else ""
+
+
+func player_eaten(id: String) -> int:
+	return int(state.get("units", {}).get(player_unit, {}).get("eaten", {}).get(id, 0))
+
+
+## Home again: the player's groceries from the shop counter go into the flat's
+## pantry and icebox, as a resident's do.
+func player_unpack(stamp: float) -> Array[String]:
+	var put: Array[String] = []
+	if player_unit == "" or not state.get("units", {}).has(player_unit):
+		return put
+	var bag := PersonInventory.unpack(PersonInventory.PLAYER)
+	for item: String in bag:
+		var batch: Dictionary = state.units[player_unit].stock.get(item, {"qty": 0.0, "bought": stamp})
+		batch.qty = float(batch.qty) + float(bag[item])
+		batch.bought = stamp
+		state.units[player_unit].stock[item] = batch
+		put.append(item)
+	if not put.is_empty():
+		put.sort()
+		_log(stamp, player_unit, "", "unpacked", ", ".join(put))
+	return put
+
+
+## Makes one serving if everything is in and nothing is already served.
+func player_make(id: String, stamp: float) -> bool:
+	if player_unit == "" or not state.get("units", {}).has(player_unit) or player_dish(id).is_empty() \
+			or player_served() != "" or not player_short(id).is_empty():
+		return false
+	for row: Array in player_dish(id).ingredients:
+		_use(player_unit, str(row[0]), float(row[1]))
+	var record: Dictionary = state.units[player_unit]
+	record.dish = id
+	record.portions = 1
+	record.cooked = stamp
+	_log(stamp, player_unit, "", "made", str(player_dish(id).name))
+	return true
+
+
+## Eats the served dish: returns its approved line, first time or again, or
+## "" when nothing is served.
+func player_eat(stamp: float) -> String:
+	var id := player_served()
+	if id == "":
+		return ""
+	var record: Dictionary = state.units[player_unit]
+	if record.get("eaten") is not Dictionary:
+		record.eaten = {}
+	var before := int(record.eaten.get(id, 0))
+	record.eaten[id] = before + 1
+	record.portions = 0
+	record.dirty = int(record.dirty) + 1
+	_log(stamp, player_unit, "", "ate", str(player_dish(id).name))
+	return str(player_dish(id).first if before == 0 else player_dish(id).again)
+
+
 func _use(unit: String, item: String, amount: float) -> void:
 	var batch: Dictionary = state.units[unit].stock.get(item, {"qty": 0.0, "bought": 0.0})
 	batch.qty = maxf(0.0, float(batch.qty) - amount)
@@ -397,6 +537,8 @@ func _use(unit: String, item: String, amount: float) -> void:
 
 
 func _dish_name(id: String) -> String:
+	if _player_dishes.has(id):
+		return str(_player_dishes[id].name).to_lower()
 	for dish: Dictionary in cookbook.get("dishes", []):
 		if str(dish.id) == id:
 			return str(dish.name)

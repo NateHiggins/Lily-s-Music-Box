@@ -2,10 +2,10 @@
  "evidence_kind": "suite_run",
  "execution": {
   "completed": true,
-  "elapsed_s": 270.04,
+  "elapsed_s": 235.82,
   "exit_code": 0,
-  "finished_utc": "2026-12-04T21:53:15Z",
-  "started_utc": "2026-12-04T21:48:45Z",
+  "finished_utc": "2026-12-05T00:16:07Z",
+  "started_utc": "2026-12-05T00:12:11Z",
   "timed_out": false
  },
  "log": {
@@ -19,25 +19,46 @@
   "script_error_lines": [],
   "stale_cache_lines": [],
   "stale_cache_suspect": false,
-  "stderr": "D:/ov_reports/cast_deformation_20261203/oy08_daily_departure09/qualification/surface.log.stderr",
+  "stderr": "C:/ov/reports/post6c_int/renew2/logs/surface.log.stderr",
   "stderr_sha256": "6aa6446dfc95685c1ca51010565005111f0b5ab8b0e3bf418c86c467235b3750",
-  "stdout": "D:/ov_reports/cast_deformation_20261203/oy08_daily_departure09/qualification/surface.log",
-  "stdout_sha256": "824a6e15800e63d519d9bb6474c858da2826de159b2fba9d43d6ea9462156b54"
+  "stdout": "C:/ov/reports/post6c_int/renew2/logs/surface.log",
+  "stdout_sha256": "49646eebd3a293d7a5dc8eb736d135cbfeca3074ce9ff6efb6fecfbef12337ee"
  },
  "note": "Wrapper receipt: proves the process ran and how it ended. It is not a runtime_contract and grants no ledger proof by itself; a contract-writing test may copy `execution` and `source` verbatim.",
  "runner": "long",
  "scene": "res://tests/OrisonV2SurfaceInventory.tscn",
  "schema": "orison.run-receipt.v1",
  "schema_version": 1,
- "shot_dir": "D:/ov_reports/cast_deformation_20261203/oy08_daily_departure09/qualification/surface",
+ "shot_dir": "C:/ov/reports/post6c_int/renew2/surface",
  "source": {
-  "dirty_paths": 0,
-  "dirty_sample": [],
-  "repository_head": "fd5b53d009284147c26d3edd212912ca4dafbcf2",
-  "repository_tree": "7e1123293b9d65c5c2bf684f69af3fac2c20cd45",
-  "runtime_inputs_sha256": "e90de7569976ccc566811d1120798d6c9a6c35a2ddfd4122264f10d5ae414ca7",
+  "dirty_paths": 2681,
+  "dirty_sample": [
+   "M game/assets/audio/companion/acknowledgement.wav.import",
+   " M game/assets/audio/companion/concern.wav.import",
+   " M game/assets/audio/companion/confusion.wav.import",
+   " M game/assets/audio/companion/encore.wav.import",
+   " M game/assets/audio/companion/speech/again.ogg.import",
+   " M game/assets/audio/companion/speech/am.ogg.import",
+   " M game/assets/audio/companion/speech/cal_dwyer__cd_fb_open.ogg.import",
+   " M game/assets/audio/companion/speech/cal_dwyer__cd_open.ogg.import",
+   " M game/assets/audio/companion/speech/cal_dwyer__cd_rt_open.ogg.import",
+   " M game/assets/audio/companion/speech/cal_dwyer__op_cd_op_wales_r1.ogg.import",
+   " M game/assets/audio/companion/speech/cam_ortiz__co_slow.ogg.import",
+   " M game/assets/audio/companion/speech/cam_ortiz__co_what_sil.ogg.import",
+   " M game/assets/audio/companion/speech/can.ogg.import",
+   " M game/assets/audio/companion/speech/confident.ogg.import",
+   " M game/assets/audio/companion/speech/correct.ogg.import",
+   " M game/assets/audio/companion/speech/hello.ogg.import",
+   " M game/assets/audio/companion/speech/help.ogg.import",
+   " M game/assets/audio/companion/speech/here.ogg.import",
+   " M game/assets/audio/companion/speech/i.ogg.import",
+   " M game/assets/audio/companion/speech/introduce.ogg.import"
+  ],
+  "repository_head": "82cd4faee7816778224059a486f737d5133b8497",
+  "repository_tree": "02d49e185704cacbf8cfc6b1354fd35612b01272",
+  "runtime_inputs_sha256": "9f0247fee6f1297256346e8b2dbe0e883a94f7db97e30e968d39f623a73b4e0b",
   "test_path": "game/tests/orison_v2_surface_inventory.gd",
-  "test_sha256": "e51792cedae90d27741af7af8bd1daa9fdedd14ce0b0bbafc2508bd5fa027b79"
+  "test_sha256": "5dc3f02c61eeb1eac20ddea36e125fe145e3fa4d80f8c9719896f2a87e9af0f0"
  },
  "windowed": true
 }

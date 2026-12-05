@@ -422,6 +422,9 @@ func _build_hud() -> void:
 	_prompt_panel.offset_top = -58
 	_prompt_panel.offset_right = 190
 	_prompt_panel.offset_bottom = -18
+	# A larger TEXT SIZE widens the slip about its centre and raises its top.
+	_prompt_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_prompt_panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	_prompt_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_prompt_panel.add_theme_stylebox_override("panel", TelegramStyle.ink_tag())
 	layer.add_child(_prompt_panel)

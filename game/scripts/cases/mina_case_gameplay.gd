@@ -226,7 +226,7 @@ func _build_visit_boundary() -> void:
 	_visit_label.position = Vector2(-230, -30)
 	_visit_label.size = Vector2(460, 80)
 	_visit_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_visit_label.add_theme_font_size_override("font_size", 22)
+	TextScale.size(_visit_label, 22)
 	_visit_label.modulate = Color(0.72, 0.82, 0.78, 0.0)
 	layer.add_child(_visit_label)
 

@@ -40,6 +40,10 @@ var look_override := ""
 # Only the scene operation is replaceable in the button-handler fixture;
 # campaign validation, archival, persistence and launch gates remain real.
 var _scene_change_for_tests := Callable()
+## The text and subtitle sizes last applied; a save that changes either emits
+## text_scale_changed after every remembered label is re-sized.
+signal text_scale_changed
+var _text_sizes_applied: Array = [1.0, 1.0]
 var settings := {
 	"quality": 0, # 0 cinematic, 1 balanced
 	"cel_shading": true,
@@ -91,6 +95,12 @@ var settings := {
 	# Captions semantic gameplay cues with only the source class and relative
 	# sector already available to a listener. No distance, room or case owner.
 	"gameplay_sound_captions": false,
+	# Accessibility (text-scale stage 2; Lily, text_scale_small_labels_20261202
+	# and text_scale_subtitle_size_20261202): the interface's text size and,
+	# separately, the size of dialogue, call subtitles, captions and overheard
+	# lines. 1.0 to 2.0; TextScale is the one reader.
+	"text_scale": 1.0,
+	"subtitle_scale": 1.0,
 	# Measured once by the Songbook's clap check and kept for good.
 	# _load_settings only reads keys that already exist here, so a
 	# setting absent from this dict is a setting that never persists.
@@ -115,6 +125,7 @@ func developer_keys_enabled() -> bool:
 func _ready() -> void:
 	_load_settings()
 	apply_user_settings()
+	TextScale.apply_default(get_tree())
 	for entry: Dictionary in InputActions.ACTIONS:
 		for family: String in InputActions.FAMILIES:
 			if family in entry.get("fixed", []):
@@ -294,6 +305,18 @@ func save_settings() -> void:
 		config.set_value("display", key, settings[key])
 	config.save(SETTINGS_PATH)
 	apply_user_settings()
+	apply_text_scale()
+
+
+## Re-sizes every remembered label to the saved text and subtitle sizes, and
+## tells panels that fit their own text to fit it again.
+func apply_text_scale() -> void:
+	var sizes := [TextScale.factor(TextScale.TEXT), TextScale.factor(TextScale.SUBTITLE)]
+	if sizes == _text_sizes_applied:
+		return
+	_text_sizes_applied = sizes
+	TextScale.refresh(get_tree())
+	text_scale_changed.emit()
 
 
 func _load_settings() -> void:
@@ -302,6 +325,10 @@ func _load_settings() -> void:
 		return
 	for key in settings:
 		settings[key] = config.get_value("display", key, settings[key])
+	# Labels built from here on read the loaded sizes; only a later change
+	# needs the refresh.
+	_text_sizes_applied = [clampf(float(settings.text_scale), TextScale.MINIMUM, TextScale.MAXIMUM),
+			clampf(float(settings.subtitle_scale), TextScale.MINIMUM, TextScale.MAXIMUM)]
 
 
 ## Blender (Z-up, Y-north) -> Godot (Y-up, -Z north) via the glTF convention.

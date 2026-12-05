@@ -15,6 +15,7 @@ var serial := 0
 var _paper: PanelContainer
 var _title: Label
 var _body: Label
+var _body_clip: Control
 var _condition: Label
 var _stamp: Label
 var _footer: Label
@@ -36,6 +37,9 @@ func _ready() -> void:
 			"TELEGRAM_REDUCED_TYPEWRITER") == "1"
 	_build()
 	get_viewport().size_changed.connect(_layout)
+	var boot := get_node_or_null("/root/GameBoot")
+	if boot != null and boot.has_signal("text_scale_changed"):
+		boot.text_scale_changed.connect(_layout)
 	_layout()
 
 
@@ -163,6 +167,7 @@ func _build() -> void:
 	# A fixed reading measure breaks Godot Label's zero-width/autowrap minimum
 	# cycle (which otherwise asks the VBox for one line per character).
 	var body_clip := Control.new()
+	_body_clip = body_clip
 	body_clip.custom_minimum_size = Vector2(0, 74)
 	body_clip.clip_contents = true
 	body_clip.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -186,8 +191,13 @@ func _layout() -> void:
 	if _paper == null:
 		return
 	var viewport_size := get_viewport().get_visible_rect().size
-	var width := minf(MAX_WIDTH, maxf(300.0, viewport_size.x - 32.0))
-	var height := minf(CARD_HEIGHT, maxf(156.0, viewport_size.y * 0.34))
+	# The card and its clipped body grow with the player's TEXT SIZE, as far
+	# as the screen allows.
+	var grow := TextScale.factor()
+	if _body_clip != null:
+		_body_clip.custom_minimum_size.y = roundf(74.0 * grow)
+	var width := minf(MAX_WIDTH * grow, maxf(300.0, viewport_size.x - 32.0))
+	var height := minf(CARD_HEIGHT * grow, maxf(156.0 * grow, minf(viewport_size.y * 0.34 * grow, viewport_size.y * 0.7)))
 	_home = Vector2(viewport_size.x - width - 24.0,
 			viewport_size.y - height - 24.0)
 	_paper.position = _home

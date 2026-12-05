@@ -335,6 +335,16 @@
         ],
         0.09,
         0.02
+      ],
+      [
+        "sleeping pills",
+        [
+          0.3,
+          0.18,
+          0.08
+        ],
+        0.026,
+        0.058
       ]
     ],
     "5A": [
@@ -660,6 +670,22 @@
         0.11
       ],
       "source_id": "F06_6B_MIRROR_01"
+    },
+    {
+      "id": "MedicineItem_sleeping_pills",
+      "kind": "cabinet_item",
+      "source_name": "sleeping pills",
+      "source_item": [
+        "sleeping pills",
+        [
+          0.3,
+          0.18,
+          0.08
+        ],
+        0.026,
+        0.058
+      ],
+      "source_id": "F04_4B_MIRROR_01"
     }
   ],
   "instances": [

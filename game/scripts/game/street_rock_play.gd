@@ -267,7 +267,7 @@ func _make_hud() -> void:
 	_hud.add_theme_color_override("font_color", HUD_COLOR)
 	_hud.add_theme_color_override("font_outline_color", Color("#1a160f"))
 	_hud.add_theme_constant_override("outline_size", 5)
-	_hud.add_theme_font_size_override("font_size", 17)
+	TextScale.size(_hud, 17)
 	root.add_child(_hud)
 	_hud.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
 	_hud.offset_top = -107
