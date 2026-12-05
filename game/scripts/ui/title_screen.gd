@@ -300,6 +300,7 @@ func _build_settings() -> void:
 	style.border_width_bottom = 1
 	style.border_color = Color(0.50, 0.38, 0.22, 0.72)
 	_settings_panel.add_theme_stylebox_override("panel", style)
+	_settings_panel.theme = _settings_theme()
 	_settings_layer.add_child(_settings_panel)
 	var sheet := VBoxContainer.new()
 	sheet.add_theme_constant_override("separation", 0)
@@ -476,6 +477,20 @@ func _build_settings() -> void:
 		button.custom_minimum_size.x = 0.0
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_reset_settings_controls()
+
+
+static func _settings_theme() -> Theme:
+	var theme := Theme.new()
+	var icon := ThemeDB.get_default_theme().get_icon("unchecked", "CheckBox")
+	var size := Vector2i(icon.get_size())
+	var outline := Image.create_empty(size.x, size.y, false, Image.FORMAT_RGBA8)
+	outline.fill(Color.TRANSPARENT)
+	var edge := Color(0.72, 0.68, 0.57)
+	var inner_size := size - Vector2i(2, 2)
+	outline.fill_rect(Rect2i(Vector2i.ONE, inner_size), edge)
+	outline.fill_rect(Rect2i(Vector2i(3, 3), inner_size - Vector2i(4, 4)), Color.TRANSPARENT)
+	theme.set_icon("unchecked", "CheckBox", ImageTexture.create_from_image(outline))
+	return theme
 
 
 func _size_settings() -> void:
