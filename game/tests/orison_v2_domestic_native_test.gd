@@ -177,6 +177,23 @@ func validate_in_world(world: OrisonV2RuntimeRoot) -> Dictionary:
 					feet.y = world.adapter.root.global_position.y + float(levels[str(anchors[identity].level)]) + .02
 					if _city_clear_station(world,feet) and (family not in ["domestic_storage","domestic_objects"] or _framed_at(world,body,bounds,feet)): station=feet; break
 				if station.is_finite(): break
+			# A tall assembly in a small room can have no single framing on the
+			# generic ring. Then, and only for an assembly with an authored
+			# stance, the stance must cover the whole of it in a few aimed views
+			# (every point of a 3x3x3 grid over its bounds in frame and in clear
+			# sight in at least one view). The ring and its rule are unchanged.
+			var split: Array[Vector3] = []
+			var split_feet := Vector3.INF
+			if not station.is_finite() and family in ["domestic_storage","domestic_objects"]:
+				var authored := world.adapter.resolve(identity+"_STANCE") as Node3D
+				if authored != null:
+					split_feet = Vector3(authored.global_position.x, world.adapter.root.global_position.y + float(levels[str(anchors[identity].level)]) + .02, authored.global_position.z)
+					if _city_clear_station(world,split_feet):split=_split_views(world,body,bounds,split_feet)
+			if not split.is_empty():
+				check(true,"authored stance covers the whole storage assembly in %d aimed views: %s" % [split.size(),identity])
+				for view in split.size():
+					await _city_capture(world,split_feet,split[view],"%s_native_%d" % [identity,view+1],"native apartment furniture",identity)
+				continue
 			check(station.is_finite(),"clear standing camera station: "+identity)
 			if station.is_finite():
 				var target := body.to_global(bounds.get_center() if family in ["domestic_storage","domestic_objects"] else Vector3(0,bounds.end.y*.65,0))
@@ -245,6 +262,49 @@ func _framed_at(world: OrisonV2RuntimeRoot,body: Node3D,bounds: AABB,feet: Vecto
 		var hit := world.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(camera.global_position,probe,1,excluded))
 		if not hit.is_empty() and hit.position.distance_to(probe)>.02:return false
 	return true
+
+## The fewest aimed views (at most three) from `feet` that together show every
+## point of a 3x3x3 grid over `bounds`: in frame and in clear sight, under the
+## same 16 px margin and occlusion rule as _framed_at. Empty when no such set
+## exists. Aims are points on the assembly's vertical centre line.
+func _split_views(world: OrisonV2RuntimeRoot,body: Node3D,bounds: AABB,feet: Vector3) -> Array[Vector3]:
+	var samples: Array[Vector3]=[]
+	for i in 3:
+		for j in 3:
+			for k in 3:
+				samples.append(bounds.position+bounds.size*Vector3(i*.5,j*.5,k*.5))
+	var excluded: Array[RID]=[world.player.get_rid(),(body as CollisionObject3D).get_rid()]
+	var aims: Array[Vector3]=[]
+	var seen: Array=[]
+	for step in 9:
+		var aim := body.to_global(Vector3(bounds.get_center().x,bounds.position.y+bounds.size.y*step/8.,bounds.get_center().z))
+		world.player.global_position=feet
+		world.player.face_world_point(aim)
+		var camera: Camera3D=world.player.camera
+		var frame := camera.get_viewport().get_visible_rect().grow(-16)
+		var visible := {}
+		for index in samples.size():
+			var point := body.to_global(samples[index])
+			if camera.is_position_behind(point) or not frame.has_point(camera.unproject_position(point)):continue
+			var probe := body.to_global(bounds.get_center()+(samples[index]-bounds.get_center())*.94)
+			var hit := world.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(camera.global_position,probe,1,excluded))
+			if not hit.is_empty() and hit.position.distance_to(probe)>.02:continue
+			visible[index]=true
+		aims.append(aim);seen.append(visible)
+	var chosen: Array[Vector3]=[]
+	var covered := {}
+	while covered.size()<samples.size() and chosen.size()<3:
+		var best := -1
+		var gain := 0
+		for a in aims.size():
+			var fresh := 0
+			for index: int in seen[a]:
+				if not covered.has(index):fresh+=1
+			if fresh>gain:best=a;gain=fresh
+		if best<0:break
+		chosen.append(aims[best])
+		for index: int in seen[best]:covered[index]=true
+	return chosen if covered.size()==samples.size() else ([] as Array[Vector3])
 
 func _supported_basin(world: OrisonV2RuntimeRoot,body: Node3D) -> TapProp:
 	var identity := str(body.get_meta("v2_furniture_id",""))
