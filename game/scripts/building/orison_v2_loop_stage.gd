@@ -900,7 +900,7 @@ func _deduction_place(deduction_id: String) -> Vector3:
 
 ## Bring every card in line with the ledger.
 ## The year's occasion in a window of the room she is in: 4B at home, the lead's own flat in a visit, dressed for the
-## day the clock shows. One piece, hung on the room side of the first window there; gone on an ordinary day.
+## day the clock shows. One piece, hung on the glass of the first window there, facing the street; gone on an ordinary day.
 ## The ice card in a window of the room she is in, May to September, turned so the day's pounds stand at the top: its
 ## four figures are live text round the edges. Hung low on the window, clear of an occasion's piece.
 func _sync_ice_card() -> void:
@@ -1013,11 +1013,19 @@ func _sync_occasion() -> void:
 		var centre: Vector3 = dressing.global_transform * box.get_center()
 		if world.unit_at_world(centre + normal * 0.45) != unit:
 			normal = -normal
-		# Right-handed (across x up = normal), so a piece is not hung as its mirror image.
-		var across := Vector3.UP.cross(normal).normalized()
-		var at: Vector3 = centre + Vector3.UP * box.size.y * 0.18 + normal * (box.size[thin] * 0.5 + 0.03)
-		occasion = _piece(piece, Basis(across, Vector3.UP, normal), at)
+		# Hung on the glass, face to the street, as a window piece is: behind the blind and the drapes, not in the room.
+		# A backed recess has no glass to hang on; the next window does.
+		var glass := dressing.get_parent().get_node_or_null("Glazing") as Node3D
+		if glass == null:
+			continue
+		var at: Vector3 = centre + Vector3.UP * box.size.y * 0.18
+		# The pane is 25 mm thick about its centre; the piece's face stands 3 mm off its room side.
+		at += normal * ((glass.global_position - at).dot(normal) + 0.0125 + 0.003 + stock.size(piece).z)
+		# Right-handed (across x up = face), so a piece is not hung as its mirror image.
+		var across := Vector3.UP.cross(-normal).normalized()
+		occasion = _piece(piece, Basis(across, Vector3.UP, -normal), at)
 		occasion.name = "LoopOccasion"
+		occasion.set_meta("glass", glass)
 		return
 
 

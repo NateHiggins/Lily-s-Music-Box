@@ -506,7 +506,7 @@ func _ready() -> void:
 			"the wreath is up from mid-December to Twelfth Night, and the flag for the year's other holidays")
 	_check(loop.occasion_for("1928-11-27") == "occasion_turkey" and loop.occasion_for("1929-03-29") == "occasion_egg"
 			and loop.occasion_for("1929-04-02").is_empty(), "a paper turkey for Thanksgiving week, a paper egg for Easter week")
-	for pair: Array in [[[1929, 10, 28], "occasion_pumpkin"], [[1928, 12, 24], "occasion_wreath"], [[1928, 11, 28], "occasion_turkey"], [[1929, 3, 30], "occasion_egg"], [[1929, 7, 2], "occasion_flag"], [[1929, 8, 1], ""]]:
+	for pair: Array in [[[1929, 10, 28], "occasion_pumpkin"], [[1928, 12, 24], "occasion_wreath"], [[1928, 11, 28], "occasion_turkey"], [[1929, 3, 30], "occasion_egg"], [[1929, 7, 2], "occasion_flag"], [[1929, 11, 9], "occasion_poppy"], [[1929, 8, 1], ""]]:
 		var day: Array = pair[0]
 		CampaignClock.new().configure_date(int(day[0]), int(day[1]), int(day[2]), 12 * 60)
 		loop.changed.emit()
@@ -514,12 +514,41 @@ func _ready() -> void:
 		if str(pair[1]).is_empty():
 			_check(stage.occasion == null, "on an ordinary day nothing hangs")
 		else:
-			_check(stage.occasion != null and world.unit_at_world(stage.occasion.global_position) == "4B"
+			# It faces the street, so the room is behind its back.
+			_check(stage.occasion != null and world.unit_at_world(stage.occasion.global_position - stage.occasion.global_basis.z * 0.3) == "4B"
 					and str(stage.occasion_key).ends_with(str(pair[1])), "on %s the day's piece hangs in 4B's window (%s)" % [str(day), str(pair[1])])
-			_feet = stage.occasion.global_position - stage.occasion.global_basis.z * -1.6
+			if stage.occasion != null:
+				# On the glass, behind the blind and the drapes: its face a few millimetres off the pane's room side.
+				var glass: Node3D = stage.occasion.get_meta("glass", null) as Node3D
+				var face_gap: float = INF
+				if glass != null:
+					var street: Vector3 = stage.occasion.global_basis.z.normalized()
+					face_gap = (glass.global_position - stage.occasion.global_position).dot(street) - 0.0125 - (stage.stock.call("size", str(pair[1])) as Vector3).z
+				_check(face_gap > 0.0 and face_gap < 0.01, "on %s the piece hangs on the glass facing the street (face %.4f m off the pane)" % [str(day), face_gap])
+			_feet = stage.occasion.global_position - stage.occasion.global_basis.z * 1.6
 			_feet.y = stage._wall_frame.origin.y - 1.45
 			_look = stage.occasion.global_position
 			await _snap(str(pair[1]))
+			# The blind drawn up and the drapes back, to see it there on the pane.
+			var pane: Node3D = stage.occasion.get_meta("glass", null) as Node3D
+			var dressing: Node = pane.get_parent().get_node_or_null("WindowTreatment") if pane != null else null
+			if dressing != null:
+				var had: Dictionary = dressing.call("settings_snapshot")
+				dressing.call("set_panel_settings", 1.0, 0.0, 1.0, 1.0, 0.0)
+				# This late in the case the windows are papered on the room side; lift the paper for the shot.
+				var sheets: Array[Node] = stage.find_children("LoopWindowPaper_*", "Node3D", true, false)
+				for sheet: Node in sheets:
+					(sheet as Node3D).visible = false
+				await _snap(str(pair[1]) + "_blind_up")
+				# And through the bare glass, without the glass curtain.
+				var sheer: Node3D = dressing.get_node_or_null("GlassCurtains") as Node3D
+				if sheer != null:
+					sheer.visible = false
+					await _snap(str(pair[1]) + "_bare_glass")
+					sheer.visible = true
+				for sheet: Node in sheets:
+					(sheet as Node3D).visible = true
+				dressing.call("restore_settings", had)
 	# The ice card, May to September, turned to the day's pounds: more in the heat.
 	_check(loop.ice_for("1929-07-20") == 75 and loop.ice_for("1929-06-01") == 50 and loop.ice_for("1929-09-30") == 25
 			and loop.ice_for("1929-10-01") == 0 and loop.ice_for("1929-04-30") == 0, "ice in the season, more in the heat, none out of it")
