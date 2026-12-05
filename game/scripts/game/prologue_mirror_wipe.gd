@@ -242,7 +242,8 @@ func _stamp(center: Vector2, radius: Vector2) -> void:
 			if before < 0.5 and amount >= 0.5:
 				_cleared += 1
 			# The palm's lower rim pushes water ahead of it; some of it runs.
-			if offset.y < -0.6 and amount < 0.6 and _drips.size() < DRIP_LIMIT 					and _rng.randf() < DRIP_CHANCE:
+			if offset.y < -0.6 and amount < 0.6 and _drips.size() < DRIP_LIMIT \
+					and _rng.randf() < DRIP_CHANCE:
 				_drips.append(Vector4(x + 0.5, y + 0.5, DRIP_SPEED * MASK.y * _rng.randf_range(0.6, 1.2),
 					_rng.randf_range(0.18, 0.5) * MASK.y))
 
