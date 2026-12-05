@@ -21,7 +21,7 @@ caption catalogue that no longer ship.
 
 | Steam label | 12-01 | Today | Why, in one line |
 |---|---|---|---|
-| **Custom Volume Controls** | Declare | **Declare** | Six persistent sliders, including VOICE / TELEPHONE for speech, on the title screen and in game (§2.7). |
+| **Custom Volume Controls** | Declare | **Not yet: one gap** | Six persistent sliders, including VOICE / TELEPHONE for speech, on the title screen and in game, but zero floors a category at -60 dB rather than muting it, and no true mute and re-enable is verified (G15, §2.7). |
 | **Adjustable Text Size** | No | **Declare after one MANUAL look** | TEXT SIZE 100–200% on both sheets over a screen-relative interface; at 1080p and 200% the smallest migrated label draws at 39 px (§2.3). |
 | **Stereo Sound** | Declare after MANUAL | **Declare after one MANUAL listen** | Positional 3D audio through the bus tree; Valve asks for left/right placement, which needs one headphone check. |
 | **Playable without Quick Time Events** | Declare after MANUAL | **Declare after MANUAL** | No QTE found (§2.9); the maintenance hold steps need a human to confirm none is a reaction test. |
@@ -37,9 +37,10 @@ caption catalogue that no longer ship.
 | **Contrast Controls** · **Narrated Game Menus** · **Playable without Vision** | No | **No** | Absent (§2.3, §2.4). |
 | **Chat Text-to-speech** · **Chat Speech-to-text** | n/a | **Not applicable** | The game has no chat. |
 
-**The honest declaration today is Custom Volume Controls, plus three labels each one short check away: Adjustable
-Text Size (a look at 200%), Stereo Sound (a headphone listen) and Playable without Quick Time Events (the maintenance
-steps).** That is up from one on 12-01. Camera Comfort and Subtitle Options are each one gap away (G9, G8).
+**The honest declaration today is no label outright. Three labels are each one short check away: Adjustable Text
+Size (a look at 200%), Stereo Sound (a headphone listen) and Playable without Quick Time Events (the maintenance
+steps).** Custom Volume Controls, declared on 12-01, is held until each category can be truly muted and re-enabled
+(G15, raised in Codex's review of this refresh). Camera Comfort and Subtitle Options are each one gap away (G9, G8).
 
 **The store copy that is defensible today, outside the labels:**
 - "Every control can be remapped, on keyboard and mouse and on a controller."
@@ -219,8 +220,14 @@ a flashing-lights notice that names the REDUCE FLASHING switch.
 ### 2.7 Audio sliders
 
 Unchanged: six persistent sliders (MASTER, GAMEPLAY / CLUES, VOICE / TELEPHONE, WORLD / WEATHER, MUSIC, INTERFACE)
-over 18 buses, on both sheets. **This meets Custom Volume Controls.** Still missing: a dialogue slider separate from
-the telephone, and a mono downmix (G10).
+over 18 buses, on both sheets. Still missing: a dialogue slider separate from the telephone, and a mono downmix
+(G10).
+
+**Held: Custom Volume Controls (G15).** The first pass declared it; Codex's review of this refresh found the gap.
+`GameBoot.apply_audio_settings()` writes only each bus's volume in dB, and `audio_bus_db()` floors a slider at zero
+to `linear_to_db(0.001)`, which is -60 dB, not a mute (`game/scripts/game_boot.gd:270-299`). Nothing in the settings
+path calls `AudioServer.set_bus_mute`. A category at zero is very quiet, not silent, and no test shows it muted and
+then restored. Declare the label once zero mutes the bus, raising the slider unmutes it, and a test covers both.
 
 ### 2.8 Difficulty and assists
 
@@ -258,20 +265,22 @@ Closed since 12-01: **G1, G2, G4, G5, G6** (PR 714), **G11** (PRs 773, 795), and
 
 | Rank | Gap | Cost | Unlocks |
 |---|---|---|---|
-| 1 | **MANUAL pass** (below): a 200% read, a headphone listen, the maintenance steps, the comic look, a real pad, pause in cutscenes, F8/F9 in an export | about a day of play | Adjustable Text Size, Stereo Sound, no-QTE; the controller claim; Color Alternatives |
-| 2 | **G9** A reduce option or a skip for the prologue's forced push-in and waking | 1–2 days | **Camera Comfort** |
-| 3 | **G8** Caption and subtitle background, opacity and position | 2–3 days (size is done) | **Subtitle Options** |
-| 4 | **G3 (rest)** Name the four babble cues "Vantry:" | an hour | none (consistency) |
-| 5 | **G14 (new)** Captions for thunder and key ambience, and captions on by default or offered on first launch | 1–2 days | **Captions**, with G8 |
-| 6 | **G10** Mono downmix on Master; split Dialogue from Telephone | about a day | none |
-| 7 | **G12** Expose `hold_assist` and `precision_scale` as an assist setting | 1–2 days | Adjustable Difficulty, in part |
-| 8 | **G7** Keyboard look actions, plus a keyboard path for the radio knobs | 2–3 days | Keyboard Only Option |
-| 9 | — Narrated menus or a screen reader | weeks; Godot 4.7's accessibility server needs evaluating first | Narrated Game Menus |
+| 1 | **G15** A slider at zero mutes its bus (`set_bus_mute`) and raising it unmutes; a test covers mute and re-enable for all six categories | hours | **Custom Volume Controls** |
+| 2 | **MANUAL pass** (below): a 200% read, a headphone listen, the maintenance steps, the comic look, a real pad, pause in cutscenes, F8/F9 in an export | about a day of play | Adjustable Text Size, Stereo Sound, no-QTE; the controller claim; Color Alternatives |
+| 3 | **G9** A reduce option or a skip for the prologue's forced push-in and waking | 1–2 days | **Camera Comfort** |
+| 4 | **G8** Caption and subtitle background, opacity and position | 2–3 days (size is done) | **Subtitle Options** |
+| 5 | **G3 (rest)** Name the four babble cues "Vantry:" | an hour | none (consistency) |
+| 6 | **G14 (new)** Captions for thunder and key ambience, and captions on by default or offered on first launch | 1–2 days | **Captions**, with G8 |
+| 7 | **G10** Mono downmix on Master; split Dialogue from Telephone | about a day | none |
+| 8 | **G12** Expose `hold_assist` and `precision_scale` as an assist setting | 1–2 days | Adjustable Difficulty, in part |
+| 9 | **G7** Keyboard look actions, plus a keyboard path for the radio knobs | 2–3 days | Keyboard Only Option |
+| 10 | — Narrated menus or a screen reader | weeks; Godot 4.7's accessibility server needs evaluating first | Narrated Game Menus |
 
 **Not targets, by ruling or by design:** Save Anytime (Lily ruled two diegetic saves) and Playable at Your Own Pace
 (the dream's real-time pursuer). Neither should be declared.
 
-**Suggested order:** the MANUAL pass first, since it is cheap and moves three labels to Declare. Then G9 and G8,
+**Suggested order:** G15 first, since it is hours of work and restores the one label the first pass declared. Then
+the MANUAL pass, which is cheap and moves three labels to Declare. Then G9 and G8,
 which each bring a label to Declare. G3's rename can ride with G8.
 
 ## 4. Lily's answers to the first pass's questions
@@ -304,6 +313,7 @@ taken up.
 
 | Label | 12-01 | 12-05 | Moved by |
 |---|---|---|---|
+| Custom Volume Controls | Declare | Not yet: one gap (G15) | Codex's review: zero is -60 dB, not a mute |
 | Adjustable Text Size | No | Declare after MANUAL | PRs 773, 795 |
 | Camera Comfort | Not yet | Not yet: one gap (G9) | PR 714 (G1) |
 | Subtitle Options | Not yet | Not yet: one gap (G8) | PRs 717, 727, 795 |
