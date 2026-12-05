@@ -365,7 +365,9 @@ func _ensure_companion() -> void:
 	if companion.specimen_id >= 0 or _space == null or not is_instance_valid(companion.player): return
 	if critters.size() >= MAX_LIVE: return
 	var at: Vector3 = companion.player.global_position + companion.player.global_basis.x * .8
-	var query := PhysicsRayQueryParameters3D.create(at + Vector3.UP, at - Vector3.UP * 2.0)
+	# Under the 4B bed while its den is armed (tardi_den.gd); otherwise this ray, beside the player.
+	var ray: Array = companion.spawn_ray(_space, at)
+	var query := PhysicsRayQueryParameters3D.create(ray[0], ray[1])
 	var hit := _space.intersect_ray(query)
 	if hit.is_empty(): return
 	var m := GeneratorScript.generate(SpeciesScript.Kind.TARDIGRADE, 240304)
