@@ -62,6 +62,13 @@ var _ticks_heard := 0
 var _panel: PanelContainer
 var _header: Label
 var _subtitle: Label
+## SUBTITLE POSITION top (G8): the call line leaves the desk for this strip at
+## the top of the screen, and goes back to its place in the desk at bottom.
+var _subtitle_home: VBoxContainer
+## The desk's controls: the topmost row of buttons and all below it.
+var _tools: Control
+var _subtitle_top: MarginContainer
+var _style_stamp := ""
 var _hint: Label
 var _waveform: Control
 var _isolate_btn: Button
@@ -121,6 +128,10 @@ func _ready() -> void:
 	# Larger text grows the desk panel upward from where its bottom has
 	# always been (y 670), never off the canvas.
 	_panel.resized.connect(_keep_panel_on_canvas)
+	# Captions and Vantry's line keep clear of the open desk (caption_limits).
+	add_to_group("caption_obstacles")
+	# At the top, the call line is part of the subtitle stack (stack_height).
+	add_to_group("caption_stack_peers")
 	var vb := VBoxContainer.new()
 	vb.add_theme_constant_override("separation", 8)
 	_panel.add_child(vb)
@@ -140,6 +151,7 @@ func _ready() -> void:
 	var tools := HFlowContainer.new()
 	tools.add_theme_constant_override("h_separation", 10)
 	vb.add_child(tools)
+	_tools = tools
 	_isolate_btn = _btn(tools, "ISOLATE", _press_isolate)
 	_isolate_btn.toggle_mode = true
 	_capture_btn = _btn(tools, "CAPTURE", press_capture)
@@ -165,6 +177,21 @@ func _ready() -> void:
 	_subtitle.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_subtitle.custom_minimum_size = Vector2(780, 44)
 	vb.add_child(_subtitle)
+	_subtitle_home = vb
+	_subtitle_top = MarginContainer.new()
+	_subtitle_top.name = "CallSubtitleTop"
+	_subtitle_top.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	_subtitle_top.offset_left = 240.0
+	_subtitle_top.offset_right = -240.0
+	_subtitle_top.offset_top = 54.0
+	_subtitle_top.offset_bottom = 120.0
+	_subtitle_top.grow_vertical = Control.GROW_DIRECTION_END
+	_subtitle_top.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_subtitle_top.visible = false
+	# Vantry's line stacks below any visible strip in this group at the top.
+	_subtitle_top.add_to_group("top_subtitle_strips")
+	add_child(_subtitle_top)
+	_restyle_subtitle()
 	var leave_btn := _btn(vb, "STEP AWAY FROM DESK (Esc)", leave, false)
 	TextScale.size(leave_btn, 13)
 
@@ -186,6 +213,21 @@ func _ready() -> void:
 	Conductor.motif_tick.connect(_on_motif_tick)
 	_load_case()
 	set_process(true)
+
+
+## Where subtitles may sit while the desk is open, as two y edges: the desk's
+## top, which they keep above when there is room, and its controls' top, which
+## they never cross (Lily, g8_desk_room_200_20261205: the title bar and the
+## waveform may be covered, the buttons never). INF while the desk is shut.
+func caption_limits() -> Vector2:
+	if _panel == null or not _panel.is_visible_in_tree():
+		return Vector2(INF, INF)
+	return Vector2(_panel.get_global_rect().position.y, _tools.get_global_rect().position.y)
+
+
+## The call line's height when it stands in the top stack, else 0.
+func stack_height() -> float:
+	return _subtitle_top.size.y if _subtitle_top.visible and not _subtitle.text.is_empty() else 0.0
 
 
 static func call_timer_stopped() -> bool:
@@ -585,7 +627,35 @@ func _seq_outcome(kind: String, rid: int) -> void:
 
 # ------------------------------------------------------------ per-frame
 
+## SUBTITLE BACKGROUND and POSITION (G8) for the call line.
+func _restyle_subtitle() -> void:
+	_style_stamp = SubtitleStyle.stamp()
+	SubtitleStyle.style_label(_subtitle)
+	var home: Node = _subtitle_top if SubtitleStyle.at_top() else _subtitle_home
+	if _subtitle.get_parent() == home:
+		return
+	_subtitle.get_parent().remove_child(_subtitle)
+	home.add_child(_subtitle)
+	if home == _subtitle_home:
+		# Back in its place in the desk: below the hint, above STEP AWAY.
+		_subtitle_home.move_child(_subtitle, _hint.get_index() + 1)
+
+
 func _process(delta: float) -> void:
+	if SubtitleStyle.stamp() != _style_stamp:
+		_restyle_subtitle()
+	_subtitle_top.visible = _panel.visible and SubtitleStyle.at_top()
+	if _subtitle_top.visible:
+		# At the top the call line sits below whatever caption rows show (or
+		# the caption strip's top edge, which comes up to 8 px when the open
+		# desk leaves little room).
+		var below := 54.0
+		var policy := get_node_or_null("/root/AudioPolicy")
+		var captions: Node = policy.call("caption_layer") if policy != null and policy.has_method("caption_layer") else null
+		if captions != null and is_instance_valid(captions) and captions.has_method("occupied_bottom"):
+			below = float(captions.call("occupied_bottom")) + 8.0
+		_subtitle_top.offset_top = below
+		_subtitle_top.offset_bottom = below + 66.0
 	_blink += delta
 	for p in _pulses:
 		p.age += delta

@@ -104,6 +104,11 @@ var settings := {
 	# lines. 1.0 to 2.0; TextScale is the one reader.
 	"text_scale": 1.0,
 	"subtitle_scale": 1.0,
+	# Accessibility (Lily, access_subtitle_options_20261205): a 0-100% dark band
+	# behind subtitles and captions (0 is today's look), and whether captions,
+	# call lines and Vantry sit at the bottom or the top. SubtitleStyle reads both.
+	"subtitle_background": 0.0,
+	"subtitle_position": "bottom",
 	# Measured once by the Songbook's clap check and kept for good.
 	# _load_settings only reads keys that already exist here, so a
 	# setting absent from this dict is a setting that never persists.

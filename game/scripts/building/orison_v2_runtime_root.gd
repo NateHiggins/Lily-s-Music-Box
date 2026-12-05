@@ -208,6 +208,11 @@ func _ready() -> void:
 	var started := Time.get_ticks_usec()
 	_startup_started_usec=started
 	startup_milestones.clear()
+	# Clear the carried lamp's receiver layer from each light as it enters, before
+	# the renderer pairs it with geometry; the lamp's receiver binding later finds
+	# every mask already right instead of re-pairing 700 lights (about 9 s).
+	if RenderingServer.get_current_rendering_method() == "forward_plus" and RenderingServer.get_rendering_device() != null:
+		get_tree().node_added.connect(_prepare_lamp_light)
 	# The veil hides the world while it is built. Hold 3D off for the whole build,
 	# switched once here, before anything has rendered, and once back before the
 	# first real draw: toggling it frees the 3D buffers, so it must not happen
@@ -2066,7 +2071,13 @@ func shutdown_for_tests() -> void:
 	# Positional owners restore inside the selected topology; release its base last.
 	if acoustic_topology!=null: acoustic_topology.release()
 
+func _prepare_lamp_light(node: Node) -> void:
+	if node is Light3D and is_ancestor_of(node):
+		preload("res://scripts/lamp/lamp_optical_receivers.gd").prepare_light(node)
+
 func _exit_tree() -> void:
+	if get_tree().node_added.is_connected(_prepare_lamp_light):
+		get_tree().node_added.disconnect(_prepare_lamp_light)
 	# A build that stopped part-way never reached the first draw: give 3D back.
 	if _loading_3d_held:
 		get_viewport().disable_3d = false

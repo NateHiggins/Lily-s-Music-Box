@@ -25,6 +25,8 @@ var run_toggle: CheckBox
 var call_timer: CheckBox
 var text_size: HSlider
 var subtitle_size: HSlider
+var subtitle_background: HSlider
+var subtitle_position: OptionButton
 var dream_assist: CheckBox
 var cel_shading: CheckBox
 var comic_world: CheckBox
@@ -266,6 +268,27 @@ func _build() -> void:
 	# Text and subtitle size (text-scale stage 2): the title sheet's keys and copy.
 	text_size = _size_slider(box, "TextSize", AccessibilityCopyText.TEXT_SIZE_LABEL, AccessibilityCopyText.TEXT_SIZE_HELP)
 	subtitle_size = _size_slider(box, "SubtitleSize", AccessibilityCopyText.SUBTITLE_SIZE_LABEL, AccessibilityCopyText.SUBTITLE_SIZE_HELP)
+	# Subtitle Options (Lily, access_subtitle_options_20261205): the title
+	# sheet's keys and copy.
+	var background_head := _label(AccessibilityCopyText.SUBTITLE_BACKGROUND_LABEL, 13, Color("9c998e"))
+	box.add_child(background_head)
+	subtitle_background = HSlider.new()
+	subtitle_background.name = "SubtitleBackground"
+	subtitle_background.min_value = 0.0
+	subtitle_background.max_value = 1.0
+	subtitle_background.step = 0.05
+	subtitle_background.tooltip_text = AccessibilityCopyText.SUBTITLE_BACKGROUND_HELP
+	subtitle_background.value_changed.connect(func(value: float): background_head.text = "%s  %d%%" % [
+			AccessibilityCopyText.SUBTITLE_BACKGROUND_LABEL, roundi(value * 100.0)])
+	box.add_child(subtitle_background)
+	box.add_child(_label(AccessibilityCopyText.SUBTITLE_POSITION_LABEL, 13, Color("9c998e")))
+	subtitle_position = OptionButton.new()
+	subtitle_position.name = "SubtitlePosition"
+	subtitle_position.tooltip_text = AccessibilityCopyText.SUBTITLE_POSITION_HELP
+	for key: String in SubtitleStyle.POSITIONS:
+		subtitle_position.add_item(str(AccessibilityCopyText.SUBTITLE_POSITIONS[key]))
+	TextScale.size(subtitle_position, 13)
+	box.add_child(subtitle_position)
 	box.add_child(_label("LOOK SENSITIVITY", 13, Color("9c998e")))
 	look_sensitivity = HSlider.new()
 	look_sensitivity.name = "LookSensitivity"
@@ -379,6 +402,9 @@ func _load_controls() -> void:
 	call_timer.button_pressed = bool(GameBoot.settings.get("stop_call_timer", false))
 	text_size.value = float(GameBoot.settings.get("text_scale", 1.0))
 	subtitle_size.value = float(GameBoot.settings.get("subtitle_scale", 1.0))
+	subtitle_background.value = SubtitleStyle.background()
+	subtitle_background.value_changed.emit(subtitle_background.value)
+	subtitle_position.select(1 if SubtitleStyle.at_top() else 0)
 	controller_look_sensitivity.value = float(GameBoot.settings.get(
 			"controller_look_sensitivity", 1.0))
 	controller_invert_y.button_pressed = bool(GameBoot.settings.get(
@@ -415,6 +441,8 @@ func _store_controls() -> void:
 	GameBoot.settings.stop_call_timer = call_timer.button_pressed
 	GameBoot.settings.text_scale = text_size.value
 	GameBoot.settings.subtitle_scale = subtitle_size.value
+	GameBoot.settings.subtitle_background = subtitle_background.value
+	GameBoot.settings.subtitle_position = SubtitleStyle.POSITIONS[maxi(0, subtitle_position.selected)]
 	GameBoot.settings.controller_look_sensitivity = \
 			controller_look_sensitivity.value
 	GameBoot.settings.controller_invert_y = controller_invert_y.button_pressed
