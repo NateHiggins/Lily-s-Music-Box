@@ -187,6 +187,8 @@ DYNAMIC_MAP_PATHS_BY_FILE = {
     "temporal/performances.json": frozenset({"profiles", "profiles[].activities", "anchors", "anchors[].actors"}),
     # Lily's 4B look lines: lines and surfaces keyed by id, read by LookLineDirector.
     "p4b_descriptions.json": frozenset({"lines", "surfaces"}),
+    # Service cards are looked up by the owner's card id (PropServiceWire.card_record).
+    "prop_service_wire.json": frozenset({"cards"}),
     "carried_case.json": frozenset({"forms"}),
     "shops/bodega.json": frozenset({"groups"}),
     "shops/funeral_parlour.json": frozenset({"groups"}),

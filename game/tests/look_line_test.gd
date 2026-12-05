@@ -71,8 +71,11 @@ func _run() -> void:
 	check(missing.is_empty(), "every row on a named 4B fixture resolves to its object %s" % str(missing))
 
 	print("LOOK LINES: surfaces %d attached; kept out %s" % [director.surfaces.size(), str(director.surfaces_out)])
-	check(director.surfaces_out.has("F04_B_MAIN:millwork (held for rewording)") and director.surfaces_out.has("F04_B_ALCOVE:millwork (held for rewording)"),
-			"the two lines that name a picture rail stay out until reworded: V2 builds no picture rail")
+	# Reworded under Lily's ruling p4b_card_wording_f3_20261204: V2 builds no picture rail, so neither line names one.
+	for id: String in ["F04_B_MAIN:millwork", "F04_B_ALCOVE:millwork"]:
+		var look := str(director.surfaces.get(id, {}).get("look", ""))
+		check(director.surfaces.has(id) and not look.to_lower().contains("picture rail"),
+				"%s is released, attaches to the room's millwork and names no picture rail (%s)" % [id, look])
 	var main_missing: Array[String] = []
 	for part: String in ["walls", "floor", "ceiling"]:
 		if not director.surfaces.has("F04_B_MAIN:" + part):
