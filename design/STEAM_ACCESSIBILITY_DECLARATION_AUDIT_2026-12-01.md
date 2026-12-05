@@ -22,7 +22,7 @@ caption catalogue that no longer ship.
 | Steam label | 12-01 | Today | Why, in one line |
 |---|---|---|---|
 | **Custom Volume Controls** | Declare | **Not yet: one gap** | Six persistent sliders, including VOICE / TELEPHONE for speech, on the title screen and in game, but zero floors a category at -60 dB rather than muting it, and no true mute and re-enable is verified (G15, §2.7). |
-| **Adjustable Text Size** | No | **Not yet: one gap** | TEXT SIZE 100–200% on both sheets over a screen-relative interface reads cleanly at 200% on all nine panels, but the text drawn into three game boards ignores it (G16, §2.3). |
+| **Adjustable Text Size** | No | **Declare after Lily's look** | TEXT SIZE 100–200% on both sheets over a screen-relative interface, and since G16 the game boards' own text too, reads cleanly at 200% on all nine panels (§2.3). Lily confirms the contact sheets. |
 | **Stereo Sound** | Declare after MANUAL | **Declare after one MANUAL listen** | Positional 3D audio through the bus tree; Valve asks for left/right placement, which needs one headphone check. |
 | **Playable without Quick Time Events** | Declare after MANUAL | **Declare after MANUAL** | No QTE found (§2.9); the maintenance hold steps need a human to confirm none is a reaction test. |
 | **Color Alternatives** | MANUAL first | **MANUAL first** | No mechanic carries meaning by colour alone (§2.4); the comic look over signage and keys needs a visual pass. |
@@ -37,9 +37,9 @@ caption catalogue that no longer ship.
 | **Contrast Controls** · **Narrated Game Menus** · **Playable without Vision** | No | **No** | Absent (§2.3, §2.4). |
 | **Chat Text-to-speech** · **Chat Speech-to-text** | n/a | **Not applicable** | The game has no chat. |
 
-**The honest declaration today is no label outright. Two labels are each one short check away: Stereo Sound (a
-headphone listen) and Playable without Quick Time Events (the maintenance steps).** Adjustable Text Size passed its
-200% read except for the text drawn inside three game boards (G16). Custom Volume Controls, declared on 12-01,
+**The honest declaration today is no label outright. Three labels are each one short check away: Adjustable
+Text Size (Lily's look at the 200% contact sheets), Stereo Sound (a headphone listen) and Playable without Quick
+Time Events (the maintenance steps).** Custom Volume Controls, declared on 12-01,
 is held until each category can be truly muted and re-enabled
 (G15, raised in Codex's review of this refresh). Camera Comfort and Subtitle Options are each one gap away (G9, G8).
 
@@ -180,6 +180,14 @@ stay on screen (PR 795, `TextScaleTest`). There is still no background, opacity 
   - **Controls screen headings** (Codex's review of the captures): at 200% the two column headings, fixed 260 px
     cells side by side (`game/scripts/ui/controls_remap_panel.gd:226-227`), run together as "KEYBOARD &
     MOUSECONTROLLER". The bounds check cannot see it. It belongs with G16's fix.
+- **G16 closed (the G16 slice, branch `claude/text-scale-boards-g16-20261205`).** The three boards' text now sizes
+  from `TextScale.px` with the 13 px floor, and each board's geometry grows with the factor: the shelf taller, the
+  letter wall wider (with "you" on its name plate in dark ink), the Otis shaft wider with each landing laid out from
+  its label sizes. The controls headings scroll with the rows, spaced and wrapping, and the sheet widens with the
+  factor so the second controller slot is on it. Re-captured at 200% (1920×1080, 2560×1421) and 100% (1920×1080)
+  and read by eye: everything reads cleanly, nothing is clipped or overlapping, and the 100% layout is unchanged
+  but for the floor (`C:/ov/reports/text200_20261205/after/`, `after2/`, private). One older overlap remains as it
+  was at every size: the Otis car is drawn over its own landing's label.
 - **MANUAL, still owed:** a person reads the main sheets (title, pause, dialogue, captions) at 200% on a real 1080p
   screen; the TextScaleTest photos cover their layout, not a reading.
 
@@ -277,28 +285,28 @@ then restored. Declare the label once zero mutes the bus, raising the slider unm
 
 ## 3. Gaps that remain, ranked
 
-Closed since 12-01: **G1, G2, G4, G5, G6** (PR 714), **G11** (PRs 773, 795), and most of **G3** (PR 717) and **G13**
+Closed since 12-01: **G1, G2, G4, G5, G6** (PR 714), **G11** (PRs 773, 795), **G16** (the G16 slice), and most of **G3** (PR 717) and **G13**
 (PR 728, to Lily's ruled scope). The costs are estimates for one developer, including the test each change needs.
 
 | Rank | Gap | Cost | Unlocks |
 |---|---|---|---|
 | 1 | **G15** A slider at zero mutes its bus (`set_bus_mute`) and raising it unmutes; a test covers mute and re-enable for all six categories | hours | **Custom Volume Controls** |
-| 2 | **G16 (new)** Scale the board text in the bookshelf, dead-letter and Otis panels with TEXT SIZE, with each board's geometry, and lift its 11–12 px labels to the 13 px floor | about a day | **Adjustable Text Size** |
-| 3 | **MANUAL pass** (below): a headphone listen, the maintenance steps, the comic look, a real pad, pause in cutscenes, F8/F9 in an export | about a day of play | Stereo Sound, no-QTE; the controller claim; Color Alternatives |
-| 4 | **G9** A reduce option or a skip for the prologue's forced push-in and waking | 1–2 days | **Camera Comfort** |
-| 5 | **G8** Caption and subtitle background, opacity and position | 2–3 days (size is done) | **Subtitle Options** |
-| 6 | **G3 (rest)** Name the four babble cues "Vantry:" | an hour | none (consistency) |
-| 7 | **G14 (new)** Captions for thunder and key ambience, and captions on by default or offered on first launch | 1–2 days | **Captions**, with G8 |
-| 8 | **G10** Mono downmix on Master; split Dialogue from Telephone | about a day | none |
-| 9 | **G12** Expose `hold_assist` and `precision_scale` as an assist setting | 1–2 days | Adjustable Difficulty, in part |
-| 10 | **G7** Keyboard look actions, plus a keyboard path for the radio knobs | 2–3 days | Keyboard Only Option |
-| 11 | — Narrated menus or a screen reader | weeks; Godot 4.7's accessibility server needs evaluating first | Narrated Game Menus |
+| 2 | **MANUAL pass** (below): a headphone listen, the maintenance steps, the comic look, a real pad, pause in cutscenes, F8/F9 in an export | about a day of play | Stereo Sound, no-QTE; the controller claim; Color Alternatives |
+| 3 | **G9** A reduce option or a skip for the prologue's forced push-in and waking | 1–2 days | **Camera Comfort** |
+| 4 | **G8** Caption and subtitle background, opacity and position | 2–3 days (size is done) | **Subtitle Options** |
+| 5 | **G3 (rest)** Name the four babble cues "Vantry:" | an hour | none (consistency) |
+| 6 | **G14 (new)** Captions for thunder and key ambience, and captions on by default or offered on first launch | 1–2 days | **Captions**, with G8 |
+| 7 | **G10** Mono downmix on Master; split Dialogue from Telephone | about a day | none |
+| 8 | **G12** Expose `hold_assist` and `precision_scale` as an assist setting | 1–2 days | Adjustable Difficulty, in part |
+| 9 | **G7** Keyboard look actions, plus a keyboard path for the radio knobs | 2–3 days | Keyboard Only Option |
+| 10 | — Narrated menus or a screen reader | weeks; Godot 4.7's accessibility server needs evaluating first | Narrated Game Menus |
 
 **Not targets, by ruling or by design:** Save Anytime (Lily ruled two diegetic saves) and Playable at Your Own Pace
 (the dream's real-time pursuer). Neither should be declared.
 
 **Suggested order:** G15 first, since it is hours of work and restores the one label the first pass declared. Then
-G16, which completes Adjustable Text Size, and the MANUAL pass, which is cheap and moves two labels to Declare. Then G9 and G8,
+the MANUAL pass, which is cheap and moves two labels to Declare, and Lily's look at the 200% sheets for
+Adjustable Text Size. Then G9 and G8,
 which each bring a label to Declare. G3's rename can ride with G8.
 
 ## 4. Lily's answers to the first pass's questions
@@ -332,7 +340,7 @@ taken up.
 | Label | 12-01 | 12-05 | Moved by |
 |---|---|---|---|
 | Custom Volume Controls | Declare | Not yet: one gap (G15) | Codex's review: zero is -60 dB, not a mute |
-| Adjustable Text Size | No | Not yet: one gap (G16) | PRs 773, 795; the 200% read of 12-05 |
+| Adjustable Text Size | No | Declare after Lily's look | PRs 773, 795; the 200% read of 12-05 and the G16 slice |
 | Camera Comfort | Not yet | Not yet: one gap (G9) | PR 714 (G1) |
 | Subtitle Options | Not yet | Not yet: one gap (G8) | PRs 717, 727, 795 |
 | Captions | Not yet | Not yet | PR 713 (lyrics), one cue added |
