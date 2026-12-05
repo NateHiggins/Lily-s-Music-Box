@@ -132,6 +132,13 @@ Assert-Contract ($exportSource.Contains('schema_version = 2') -and
     $exportSource.Contains('native_dll_sha256 = $nativeHash') -and
     $exportSource.Contains('does not match the project binary')) `
     "the export seals the copied native extension against its source"
+Assert-Contract ($exportSource.Contains('Export output already exists:') -and
+    $exportSource.IndexOf('Export output already exists:') -lt $exportSource.IndexOf('& $lane batch')) `
+    "a previous payload cannot be adopted as a fresh export"
+Assert-Contract ($exportSource.Contains('[IO.FileShare]::None') -and
+    $exportSource.Contains('$exportLock.Dispose()') -and
+    $exportSource.Contains('$finalCommit -ne $commit')) `
+    "the export holds its checkout slot and rechecks HEAD before sealing"
 Assert-Contract ($packageSource.Contains('[IO.Compression.ZipFile]::CreateFromDirectory') -and
     $packageSource.Contains('$entry.Length') -and -not $packageSource.Contains('Compress-Archive')) `
     "the package streams multi-gigabyte files and verifies archive entry lengths"

@@ -17,6 +17,12 @@ Evidence class: **INERT** (runbook).
 > export. Historical direct `godot --export-release` commands below describe
 > the original audit and are not the current operator command.
 > The exporter checks source content both before and after Godot. A fresh
+> output path under `build/` is required if the default contains earlier
+> binaries or an export manifest. Pass that same path to the packager as
+> `-SourceDir`. Each checkout runs one export at a time. A source revision
+> change during export prevents the manifest from being written.
+>
+> A fresh
 > detached checkout at `88a37a1` exhausted the 60-second lane at 98% reimport
 > and produced no binary. Git initially reported 306 `.import` paths modified,
 > but their blob hashes matched and `--ignore-cr-at-eol` proved this was CRLF
