@@ -55,5 +55,21 @@ func _run() -> void:
 	var shown: Array[String] = slip.call("shown_lines")
 	check((slip.printed as Array) == ACCEPTED, "the slip prints every line in build order")
 	check(shown == ACCEPTED.slice(ACCEPTED.size() - 4), "the latest four lines show, the newest at the bottom (%s)" % str(shown))
+	# The printer works while the build runs: a new line types out, and a slip
+	# told to hold still shows it whole with the carriage at rest.
+	var typing: Node = Slip.new()
+	layer.add_child(typing)
+	typing.call("reached", keys[0])
+	var fresh: Vector2i = typing.call("_state")
+	check(fresh.x >= 1 and fresh.x < ACCEPTED[0].length(), "a new line types out from its first letter (%d of %d)" % [fresh.x, ACCEPTED[0].length()])
+	# The build's draws see the printer move only if the slip records its new state.
+	var before: Vector2i = typing.get("_drawn_state")
+	typing.set("_typed_at_usec", Time.get_ticks_usec() - 400000)
+	typing.call("refresh")
+	check((typing.get("_drawn_state") as Vector2i).x > before.x, "refresh records the letters typed since (%s, then %s)" % [before, typing.get("_drawn_state")])
+	typing.call("hold_still")
+	typing.call("refresh")
+	check(typing.call("_state") == Vector2i(ACCEPTED[0].length(), 0), "held still, the newest line reads whole and the carriage rests")
+	check((typing.printed as Array) == [ACCEPTED[0]], "typing changes nothing printed")
 	print("LOADING SLIP TEST %s (%d failures)" % ["PASS" if failures.is_empty() else "FAIL", failures.size()])
 	get_tree().quit(0 if failures.is_empty() else 1)
