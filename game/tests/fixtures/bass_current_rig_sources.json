@@ -20245,7 +20245,7 @@
     },
     "res://scripts/dream/critters/guide_bell.gd": {
       "kind": "lf",
-      "sha256": "802ff1924bf0e820ee0db3f72f2b5c69e8e0099bfaa48540da2092b3934f4a35"
+      "sha256": "b28cd759f7f946ff7335870699f4d3a1ab8b6e533a29436bc5652f521dbdc0b6"
     },
     "res://scripts/dream/critters/guide_bell_director.gd": {
       "kind": "lf",
@@ -20537,7 +20537,7 @@
     },
     "res://scripts/game/prologue_waking.gd": {
       "kind": "lf",
-      "sha256": "f08eade130f2065e01c82b724fa5033488fae2ce65baa200d2dff062723154bb"
+      "sha256": "8823a0fa0bc750af55d8883ef79e667f1fe7a295a95e3a085711db43dd666a69"
     },
     "res://scripts/game/radio_clearing_network.gd": {
       "kind": "lf",
@@ -21273,7 +21273,7 @@
     },
     "res://scripts/ui/audio_caption_layer.gd": {
       "kind": "lf",
-      "sha256": "9c5821c56f74911d5e10f16fd77a846cee44a5f17d61e7657f647561f1b23a44"
+      "sha256": "c97bdff2a7e9d7052094a2e2ed8e44c384b2bd08c0803e770afe750b8c39ec4b"
     },
     "res://scripts/ui/bookshelf_panel.gd": {
       "kind": "lf",
@@ -21317,7 +21317,7 @@
     },
     "res://scripts/ui/title_screen.gd": {
       "kind": "lf",
-      "sha256": "e60e480a56fae423da6f9359b265e994adb67462911f5456ffaf84e462f36db1"
+      "sha256": "30f5d67acd6674af08b41c589f8be3c625841f9fbd10d6724c04a468f4a5e332"
     },
     "res://shaders/character_hair.gdshader": {
       "kind": "lf",
@@ -21475,13 +21475,17 @@
       "kind": "lf",
       "sha256": "7244ff8e174b35f950d3a9d7de1360d73bcc04931a7aa1bf38524a306da320b8"
     },
+    "res://shaders/guide_bell_living.gdshaderinc": {
+      "kind": "lf",
+      "sha256": "68cea2ef0cc200a75e1e233b9ce71df902df0f527d0762d956f62813b338bb73"
+    },
     "res://shaders/guide_bell_membrane.gdshader": {
       "kind": "lf",
-      "sha256": "0814904af79a7990df1d99bdb474734c9f65630eead67a7d8861cd247abe3fcb"
+      "sha256": "1eb78b40a82a5c14ab206fb2c854af25687517b30b62d0d19dd2d3b195f6e181"
     },
     "res://shaders/guide_bell_tissue.gdshader": {
       "kind": "lf",
-      "sha256": "697a01b4c774e9d7d0e5e02bb308ff8cce1c9e5ab67a62a516fc8ad4c4fa94ed"
+      "sha256": "421b9d2fa8458a80b92550774da49321a4b3168646bbc14ccfd76aa4666c4ea3"
     },
     "res://shaders/lamp_beam_fog.gdshader": {
       "kind": "lf",
