@@ -11,6 +11,9 @@ extends RefCounted
 const FEATURE := "demo"
 const END_TITLE := "PLEASE STAY ON THE LINE"
 const END_LINE := "End of the prologue"
+const CASE_HANDOFF := "THE CASE IS YOURS."
+const READ_FIRST_LEAD := "TYPE LEADS."
+const FIRST_FARE_GUIDE := "TYPE JUMP 1. ENDS DEMO."
 
 ## Tests force the demo on without an export.
 static var forced := false

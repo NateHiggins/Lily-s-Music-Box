@@ -1382,7 +1382,8 @@ func _attend_copies() -> void:
 			if now < CampaignClock.calendar_minute_of(int(parts[0]), int(parts[1]), int(parts[2]),
 					float(_clock_minutes(str(copy.time)))):
 				break
-		if not _receive_slip.call(book, received_copy(number, str(copy.text))):
+		var guidance := DemoBuild.READ_FIRST_LEAD if DemoBuild.active() and number == 1 else ""
+		if not _receive_slip.call(book, received_copy(number, str(copy.text), guidance)):
 			break
 		copies.append(number)
 		accepted = true
@@ -1391,8 +1392,11 @@ func _attend_copies() -> void:
 		RealityState.commit_background()
 
 
-static func received_copy(number: int, text: String) -> String:
-	return "RECEIVED COPY %d. %s" % [number, text]
+static func received_copy(number: int, text: String, guidance := "") -> String:
+	var heading := "RECEIVED COPY %d." % number
+	if not guidance.is_empty():
+		return "%s\n%s\n%s" % [heading, guidance, text]
+	return "%s %s" % [heading, text]
 
 
 ## A release is a paper notice of an attachment already let go. The stable
@@ -1674,6 +1678,8 @@ func home_hint() -> String:
 		if tries < 3:
 			return "Something on the wall wants joining. Pull the pin of one piece, then the pin of another, and see if the string holds."
 		return "Try a string from %s to %s." % [str(item_text(str(loose.needs[0])).title), str(item_text(str(loose.needs[1])).title)]
+	if DemoBuild.active() and not unlocked().is_empty():
+		return DemoBuild.FIRST_FARE_GUIDE
 	var index := 0
 	var cheapest := -1
 	for anchor_id: String in unlocked():
@@ -1881,7 +1887,10 @@ func _introduce() -> Dictionary:
 	var line := _introduced_lines()
 	var text := str(exchanges[line].reply)
 	if line + 1 >= exchanges.size():
-		text += "\n\n" + str(table.arc.s01.handoff)
+		if DemoBuild.active():
+			text += "\n" + DemoBuild.CASE_HANDOFF
+		else:
+			text += "\n\n" + str(table.arc.s01.handoff)
 	return {"intent": "temporal", "text": text, "on_printed": _introduced.bind(line)}
 
 
@@ -2047,7 +2056,11 @@ func leads_text() -> String:
 		lines.append(str(table.arc.rescue.offered))
 	if last_night_open():
 		lines.append(str(table.arc.last_night.offered))
-	lines.append("BANKED %s. JUMP n. AGAIN. HOME. BANK. WALL. HINT." % Economy.money(bank_cents()))
+	if DemoBuild.active():
+		if index > 0:
+			lines.push_front(DemoBuild.FIRST_FARE_GUIDE)
+	else:
+		lines.append("BANKED %s. JUMP n. AGAIN. HOME. BANK. WALL. HINT." % Economy.money(bank_cents()))
 	return "\n".join(lines)
 
 
