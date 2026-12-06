@@ -54,6 +54,9 @@ const LUNCHEONETTE_ACROSS := 19.05
 const LUNCHEONETTE_ALONG := -42.58
 const LUNCHEONETTE_SERVED_ALONG := -43.05
 
+## In the retained bar's source frame, west of the strip card and glass.
+const HARUKIYA_BAR_POINT := [0.13, -30.23, -1.72]
+
 
 static func mount(world: Node3D) -> Dictionary:
 	var points := {}
@@ -180,6 +183,11 @@ static func seat_on_bodega_counter(world: Node3D, point: Node3D, margin := BODEG
 			shift[axis] = box.end[axis] - margin - high
 	point.global_position += frame.basis * shift
 	return true
+
+
+static func mount_harukiya(world: Node3D, actors: Node3D) -> Node3D:
+	var bar_pose := Transform3D(Basis(Vector3.UP, PI), GameBoot.b2g(HARUKIYA_BAR_POINT))
+	return _place(world, "harukiya", actors, actors.global_transform * bar_pose, ["bar"])
 
 
 ## The carriage stands on the cutter's vises, worked from the shop floor side.
