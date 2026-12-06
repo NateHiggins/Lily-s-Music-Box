@@ -102,10 +102,18 @@ func _state() -> Vector2i:
 	return Vector2i(mini(newest, int(float(now - _typed_at_usec) / TYPE_USEC) + 1), 1 if posmod(now, 2 * BLINK_USEC) < BLINK_USEC else 0)
 
 
-func _process(_delta: float) -> void:
-	_still = false
+## The slip draws retained commands, so a draw shows what was last recorded.
+## While the build runs no frame ticks _process; the world calls this before
+## each draw it asks for, bringing the newest line and the carriage up to the
+## wall clock. A slip held still stays still.
+func refresh() -> void:
 	if _state() != _drawn_state:
 		_redraw()
+
+
+func _process(_delta: float) -> void:
+	_still = false
+	refresh()
 
 
 ## The lines on the paper now, oldest first.

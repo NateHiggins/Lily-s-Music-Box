@@ -557,7 +557,10 @@ func _pump_loading(node: Node) -> void:
 	if loading_presented_usec.is_empty() \
 			or Time.get_ticks_usec() - loading_presented_usec[-1] < LOADING_PUMP_USEC:
 		return
-	_present_loading(_loading_draws and _loading_slip() != null)
+	var slip := _loading_slip() if _loading_draws else null
+	if slip != null:
+		slip.call("refresh")
+	_present_loading(slip != null)
 
 
 func _draw_veil_only() -> void:
