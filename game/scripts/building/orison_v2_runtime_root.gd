@@ -499,12 +499,12 @@ func _record_startup_milestone(stage: String) -> void:
 			_present_loading(true)
 
 
-## The last startup stage after which a draw is still safe (bisected 2026-12-01):
-## a draw after lift/ventilation/drainage/lighting logged 2 engine errors
-## ("uniform_set is null"), after owner finishes 30, after the reality director 36.
-## Past this stage the build only keeps the window answering and the slip waits;
-## the later stages' lines join as those stages are made safe.
-const LOADING_DRAW_LAST := "all_authorities_ready"
+## The last startup stage after which the veil still draws. On 2026-12-01 draws
+## after all_authorities_ready logged "uniform_set is null"; those came from
+## offscreen views, which the build's draws now hold. On 2026-12-06 draws through
+## waking_organism_ready logged none, so every stage's line prints. After this
+## the 3D world is released and the slip holds still until the world is shown.
+const LOADING_DRAW_LAST := "waking_organism_ready"
 var _loading_draws := true
 func _loading_draw_last() -> String:
 	var forced := OS.get_environment("ORISON_LOADING_DRAW_LAST")
