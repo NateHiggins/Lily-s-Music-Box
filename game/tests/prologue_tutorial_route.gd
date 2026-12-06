@@ -717,7 +717,10 @@ func _wipe_mirror(label:String) -> bool:
 			for step in count:
 				var motion:=InputEventMouseMotion.new();motion.relative=leg/float(count);motion.screen_relative=motion.relative
 				player._unhandled_input(motion)
+				# Release on the completion frame before the reveal retires the grip.
+				if wipe.complete():break
 				await get_tree().process_frame
+			if wipe.complete():break
 		if not _require(wipe.holding() and wipe.coverage()>before,"mouse rows wipe a streak under the held hand: %s row %s"%[label,row]):return false
 		player._unhandled_input(click)
 		await get_tree().physics_frame
