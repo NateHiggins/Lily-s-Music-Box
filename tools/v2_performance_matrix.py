@@ -19,9 +19,9 @@ It is not bound to source hashes: performance evidence that expired with
 every edit would be renewed blindly. The receipt names its commit, and the
 check reports it, so a reader can see how old the measurement is.
 
-The receipt also names the engine that measured. On a machine whose tools
-folder pins an engine (.godot-engine.json), a measurement taken on stock
-Godot is a defect: the two builds differ by milliseconds a station.
+The receipt also names the engine and records its executable hash. On a
+machine whose tools folder pins an engine (.godot-engine.json), a new
+measurement must match the launcher or engine binary in that pin.
 
 Run the measurement through the lane, windowed (hidden desktop), for example:
 
@@ -187,7 +187,25 @@ def _run_defects(facts: dict) -> list[str]:
     return defects
 
 
-def engine_facts(samples: dict, *pins: Path) -> dict:
+def engine_pin_path(checkout: Path) -> Path:
+    """Resolve the explicit checkout's pin in the same order as the lane."""
+    local = checkout / ENGINE_PIN
+    if local.is_file() or not (checkout / ".git").is_file():
+        return local
+    try:
+        shared = subprocess.run(
+            ["git", "-C", str(checkout), "rev-parse", "--path-format=absolute", "--git-common-dir"],
+            capture_output=True, text=True,
+        )
+    except OSError:
+        return local
+    common = Path(shared.stdout.strip())
+    if shared.returncode == 0 and common.name == ".git":
+        return common.parent / ENGINE_PIN
+    return local
+
+
+def engine_facts(samples: dict, *pins: Path | None) -> dict:
     """Which engine measured, and which one this machine pins. The lane runs
     the hash-pinned build named in .godot-engine.json when the invoking tools
     folder has one, and stock Godot otherwise; ORISON_GODOT_EXE overrides
@@ -197,18 +215,29 @@ def engine_facts(samples: dict, *pins: Path) -> dict:
     for path in pins:
         if path and path.is_file():
             manifest = json.loads(path.read_text(encoding="utf-8-sig"))
-            pin = {"base": manifest.get("base"), "sha256": manifest.get("sha256")}
+            pin = {"base": manifest.get("base"), "sha256": manifest.get("sha256"),
+                   "binary_sha256": sorted(set(manifest.get("binaries", {}).values()))}
             break
-    return {"measured": str(samples.get("engine", "")), "pin": pin}
+    return {"measured": str(samples.get("engine", "")),
+            "measured_sha256": str(samples.get("engine_sha256", "")).lower(), "pin": pin}
 
 
 def _engine_defects(engine: dict | None) -> list[str]:
-    # Receipts admitted before this rule carry no engine block.
     if not engine or not engine.get("pin"):
         return []
+    pin = engine["pin"]
+    if "measured_sha256" in engine:
+        actual = engine["measured_sha256"]
+        expected = {value.lower() for value in (pin.get("sha256"), *pin.get("binary_sha256", []))
+                    if isinstance(value, str) and len(value) == 64}
+        if not actual or actual not in expected:
+            return ["measured executable SHA-256 %s differs from the pinned engine (%s)"
+                    % (actual or "missing", ENGINE_PIN)]
+        return []
+    # Preserve the interpretation of historical receipts that recorded only a version string.
     if "custom_build" not in engine.get("measured", ""):
         return ["measured on %r, not the pinned engine %s (%s); frame times do not compare"
-                % (engine.get("measured"), engine["pin"].get("base"), ENGINE_PIN)]
+                % (engine.get("measured"), pin.get("base"), ENGINE_PIN)]
     return []
 
 
@@ -256,7 +285,7 @@ def admit(samples_path: Path, run_receipt_path: Path, out: Path, checkout: Path 
     facts = _run_facts(run)
     verdict = judge(samples)
     examined = checkout_facts(checkout) if checkout else None
-    engine = engine_facts(samples, ROOT / ENGINE_PIN, *([checkout / ENGINE_PIN] if checkout else []))
+    engine = engine_facts(samples, engine_pin_path(checkout or ROOT))
     problems = (list(verdict["defects"]) + _run_defects(facts)
                 + _checkout_defects(examined, facts.get("commit")) + _engine_defects(engine))
     receipt = {
@@ -300,19 +329,24 @@ def check(path: Path, as_json: bool) -> int:
         defects = []
         if receipt.get("schema") != RECEIPT_SCHEMA:
             defects.append("receipt schema is %r" % receipt.get("schema"))
-        verdict = judge(receipt.get("samples", {}))
+        samples = receipt.get("samples", {})
+        engine = receipt.get("engine") or {}
+        verdict = judge(samples)
         defects += verdict["defects"] + _run_defects(receipt.get("run", {}))
         defects += _checkout_defects(receipt.get("checkout"), receipt.get("commit"))
-        defects += _engine_defects(receipt.get("engine"))
-        startup = receipt.get("samples", {}).get("startup", {})
+        defects += _engine_defects(engine)
+        if str(samples.get("engine_sha256", "")).lower() != engine.get("measured_sha256", ""):
+            defects.append("measured executable SHA-256 differs between the samples and receipt")
+        startup = samples.get("startup", {})
         report = {
             "counts": {"stations": len(verdict["rows"]),
                        "over_budget": sum(1 for row in verdict["rows"] if row["over_budget"]),
                        "defects": len(defects)},
             "defects": defects,
             "info": {"commit": receipt.get("commit"), "captured_utc": receipt.get("captured_utc"),
-                     "engine": receipt.get("samples", {}).get("engine"),
-                     "resolution": receipt.get("samples", {}).get("resolution"),
+                     "engine": samples.get("engine"),
+                     "engine_sha256": engine.get("measured_sha256"),
+                     "resolution": samples.get("resolution"),
                      "startup_ms": startup.get("startup_ms"),
                      "worst": verdict["worst"], "notes": verdict["notes"]},
         }

@@ -85,7 +85,8 @@ class Judge(unittest.TestCase):
 
 
 CLEAN = {"head": "a" * 40, "content_changed": [], "untracked_game_paths": []}
-PIN = {"base": "4.7.1-stable", "sha256": "d" * 64, "path": "C:/engine/godot.exe"}
+PIN = {"base": "4.7.1-stable", "sha256": "d" * 64, "path": "C:/engine/godot.console.exe",
+       "binaries": {"C:/engine/godot.exe": "e" * 64}}
 
 
 class Receipt(unittest.TestCase):
@@ -149,20 +150,77 @@ class Receipt(unittest.TestCase):
                 self.assertEqual(self.code, 1)
                 self.assertEqual(matrix.check(out, True), 1)
 
-    def test_a_stock_engine_on_a_pinned_machine_is_not_admitted_clean(self):
-        for label, engine, code in [("stock", "4.7.1-stable (official)", 1),
-                                    ("pinned", "4.7.1-stable (custom_build)", 0)]:
+    def test_pinned_measurements_require_the_actual_engine_hash(self):
+        cases = [
+            ("stock", "4.7.1-stable (official)", "a" * 64, 1),
+            ("other custom", "4.7.1-stable (custom_build)", "f" * 64, 1),
+            ("missing hash", "4.7.1-stable (custom_build)", "", 1),
+            ("pinned launcher", "4.7.1-stable (custom_build)", "d" * 64, 0),
+            ("pinned engine", "4.7.1-stable (custom_build)", "e" * 64, 0),
+        ]
+        for label, engine, digest, code in cases:
             with self.subTest(label), tempfile.TemporaryDirectory() as temp:
                 data = samples()
-                data["engine"] = engine
+                data.update(engine=engine, engine_sha256=digest)
                 out = self.write(Path(temp), data, run_receipt(), pinned=True)
                 self.assertEqual(self.code, code)
                 receipt = json.loads(out.read_text(encoding="utf-8"))
                 self.assertEqual(receipt["engine"]["pin"]["sha256"], "d" * 64)
+                self.assertEqual(receipt["engine"]["measured_sha256"], digest)
                 self.assertNotIn("C:/engine", json.dumps(receipt["engine"]))
                 self.assertEqual(matrix.check(out, True), code)
                 if code:
                     self.assertTrue(any("pinned engine" in line for line in receipt["defects"]))
+
+    def test_linked_checkout_uses_its_shared_pin_unless_it_has_its_own(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            linked = root / "linked"
+            linked.mkdir()
+            (linked / ".git").write_text("gitdir: example", encoding="utf-8")
+            common = root / "canonical" / ".git"
+            shared_pin = common.parent / matrix.ENGINE_PIN
+            common.mkdir(parents=True)
+            shared_pin.write_text(json.dumps(PIN), encoding="utf-8")
+            with patch.object(matrix.subprocess, "run") as git:
+                git.return_value.returncode = 0
+                git.return_value.stdout = str(common) + "\n"
+                self.assertEqual(matrix.engine_pin_path(linked), shared_pin)
+                inherited = matrix.engine_facts({"engine_sha256": "e" * 64}, matrix.engine_pin_path(linked))
+                self.assertEqual(matrix._engine_defects(inherited), [])
+                local_pin = linked / matrix.ENGINE_PIN
+                local_pin.write_text(json.dumps(PIN), encoding="utf-8")
+                git.reset_mock()
+                self.assertEqual(matrix.engine_pin_path(linked), local_pin)
+                git.assert_not_called()
+
+    def test_checked_receipt_agrees_with_the_sample_engine_hash(self):
+        for field in ("different sample hash", "missing sample hash", "missing receipt hash"):
+            with self.subTest(field), tempfile.TemporaryDirectory() as temp:
+                data = samples()
+                data.update(engine="4.7.1-stable (custom_build)", engine_sha256="d" * 64)
+                out = self.write(Path(temp), data, run_receipt(), pinned=True)
+                self.assertEqual(self.code, 0)
+                receipt = json.loads(out.read_text(encoding="utf-8"))
+                if field == "different sample hash":
+                    receipt["samples"]["engine_sha256"] = "f" * 64
+                elif field == "missing sample hash":
+                    del receipt["samples"]["engine_sha256"]
+                else:
+                    del receipt["engine"]["measured_sha256"]
+                out.write_text(json.dumps(receipt), encoding="utf-8")
+                self.assertEqual(matrix.check(out, True), 1)
+
+    def test_a_legacy_pinned_receipt_can_still_be_checked(self):
+        with tempfile.TemporaryDirectory() as temp:
+            data = samples()
+            data.update(engine="4.7.1-stable (custom_build)", engine_sha256="d" * 64)
+            out = self.write(Path(temp), data, run_receipt(), pinned=True)
+            receipt = json.loads(out.read_text(encoding="utf-8"))
+            del receipt["engine"]["measured_sha256"]
+            del receipt["samples"]["engine_sha256"]
+            out.write_text(json.dumps(receipt), encoding="utf-8")
+            self.assertEqual(matrix.check(out, True), 0)
 
     def test_an_unpinned_machine_or_an_older_receipt_is_not_held_to_a_pin(self):
         with tempfile.TemporaryDirectory() as temp:
