@@ -50,6 +50,7 @@ var _track_offers := [
 var _hero_art: TextureRect
 var _shade: TextureRect
 var _menu_scroll: ScrollContainer
+var _menu_card: PanelContainer
 var _settings_layer: CenterContainer
 var _settings_panel: PanelContainer
 var _settings_scroll: ScrollContainer
@@ -112,6 +113,7 @@ var _current_track := TRACK_CHAIR
 ## Lyric captions for the opening record, when the player has captions on.
 var _song_captions := SongCaptions.new("pull_up_a_chair")
 var _leaving := false
+var _captions_waiting := false
 
 
 func _ready() -> void:
@@ -127,8 +129,12 @@ func _ready() -> void:
 	if notice_layer != null:
 		notice_layer.set_title_presenter(self)
 	_first_menu_button.grab_focus()
+	# Lyric captions keep to the cover's column, clear of the menu card.
+	add_to_group("caption_lanes")
+	_show_focus()
 	get_viewport().size_changed.connect(_place_backdrop)
 	get_viewport().size_changed.connect(_size_settings)
+	get_viewport().size_changed.connect(_show_focus)
 	_size_settings()
 	_place_backdrop()
 	# Read the city horizon's stock on worker threads while the title is up.
@@ -198,6 +204,7 @@ func _build_menu() -> void:
 	var panel := PanelContainer.new()
 	panel.name = "TitleCard"
 	panel.custom_minimum_size = Vector2(430, 0)
+	_menu_card = panel
 	var panel_style := StyleBoxFlat.new()
 	panel_style.bg_color = Color(0.018, 0.022, 0.028, 0.70)
 	panel_style.border_width_left = 1
@@ -229,6 +236,11 @@ func _build_menu() -> void:
 	var title := _label("PLEASE\nSTAY ON\nTHE LINE", 46,
 			Color(0.90, 0.84, 0.70))
 	title.name = "GameTitle"
+	# Display type, larger than any TEXT SIZE asks of body text, and the cover
+	# carries the name too: it keeps its base, so at 200% the menu keeps its room.
+	title.remove_from_group(TextScale.GROUP)
+	title.remove_meta(TextScale.BASE_META)
+	title.add_theme_font_size_override("font_size", 46)
 	title.add_theme_font_override("font", _serif_font())
 	title.add_theme_constant_override("line_spacing", -7)
 	title.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.95))
@@ -703,19 +715,38 @@ func _leave(go: Callable, return_focus: Control = null) -> void:
 	_launch_modulate = modulate
 	_launch_music_position = _players[_current_track].get_playback_position()
 	_set_main_buttons_disabled(true)
+	_mark_chosen(_return_focus as Button, true)
 	if _music_fade and _music_fade.is_valid():
 		_music_fade.kill()
 	_leave_tween = create_tween()
 	for player in _players:
 		_leave_tween.parallel().tween_property(player, "volume_db", -60.0, 0.7)
+	# The chosen button stays lit while the title goes down to the veil's black
+	# with the record, so the click answers at once and the veil is no cut.
+	_leave_tween.parallel().tween_property(self, "modulate", Color.BLACK, 0.7) \
+			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
 	_leave_tween.tween_callback(func():
 		if not bool(go.call()):
 			_restore_failed_launch())
 
 
+## The button that launched the night keeps its pressed look while it is
+## disabled for the leave, instead of greying out with the rest of the menu.
+func _mark_chosen(button: Button, chosen: bool) -> void:
+	if button == null or not is_instance_valid(button):
+		return
+	if chosen:
+		button.add_theme_stylebox_override("disabled", button.get_theme_stylebox("pressed"))
+		button.add_theme_color_override("font_disabled_color", Color(0.95, 0.78, 0.43))
+	else:
+		button.remove_theme_stylebox_override("disabled")
+		button.remove_theme_color_override("font_disabled_color")
+
+
 func _restore_failed_launch() -> void:
 	_leaving = false
 	modulate = _launch_modulate
+	_mark_chosen(_return_focus as Button, false)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	_set_main_buttons_disabled(false)
 	_refresh_save_actions()
@@ -977,6 +1008,30 @@ func _save_settings() -> void:
 	_close_settings()
 
 
+## Scrolls the menu to the focused button once the card is laid out, so a
+## controller player sees where focus starts at any TEXT SIZE.
+func _show_focus() -> void:
+	await get_tree().process_frame
+	if not is_inside_tree():
+		return
+	var focus := get_viewport().gui_get_focus_owner()
+	if focus != null and _menu_scroll.is_ancestor_of(focus):
+		_menu_scroll.ensure_control_visible(focus)
+
+
+## The column the lyric captions keep to: the cover's side of the screen, up to
+## the menu card (AudioCaptionLayer's "caption_lanes").
+func caption_lane() -> Vector2:
+	return Vector2(16.0, _menu_card.get_global_rect().position.x - 16.0)
+
+
+## A sheet or choice stands over the menu: the record plays on, but its lyric
+## captions wait, so they never lie over the sheet's own controls.
+func _sheet_open() -> bool:
+	return _settings_layer.visible or _replacement_layer.visible \
+			or (is_instance_valid(_controls) and _controls.visible)
+
+
 func _place_backdrop() -> void:
 	var viewport_size := get_viewport_rect().size
 	var margin := viewport_size.y * COVER_MARGIN
@@ -1003,7 +1058,13 @@ func _process(delta: float) -> void:
 	var player := _players[_current_track]
 	var duration := _tracks[_current_track].get_length()
 	var position := player.get_playback_position() if player.playing else 0.0
-	_song_captions.update(position, _current_track == TRACK_CHAIR and player.playing)
+	var sheet := _sheet_open() or _leaving
+	if sheet and not _captions_waiting:
+		var layer := _song_captions._layer()
+		if layer != null and layer.has_method("clear"):
+			layer.call("clear")
+	_captions_waiting = sheet
+	_song_captions.update(position, _current_track == TRACK_CHAIR and player.playing and not sheet)
 	_record_progress.value = 100.0 * clampf(position / maxf(duration, 0.001), 0.0, 1.0)
 	_record_time.text = "%s / %s" % [_format_time(position), _format_time(duration)]
 

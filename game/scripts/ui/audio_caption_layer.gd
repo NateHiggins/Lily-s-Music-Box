@@ -53,6 +53,7 @@ func _restyle() -> void:
 ## and never leaves the screen: the oldest rows give way first.
 func _place() -> void:
 	SubtitleStyle.place_strip(_margin, 54.0, 190.0)
+	_keep_to_lane()
 	var limits := _obstacle_limits()
 	if limits.y == INF:
 		return
@@ -72,6 +73,33 @@ func _place() -> void:
 		_margin.offset_bottom = -(view - line + GAP)
 		_margin.offset_top = _margin.offset_bottom - 136.0
 	_fit_rows(line - GAP - EDGE - peers)
+
+
+## A shown member of "caption_lanes" (the title, whose menu card stands beside
+## its cover) gives the strip a column to keep to, caption_lane() ->
+## Vector2(left, right) in viewport pixels; rows wider than the column wrap.
+## With no lane the strip is full width and rows never wrap.
+func _keep_to_lane() -> void:
+	var lane := Vector2(-1.0, -1.0)
+	for node: Node in get_tree().get_nodes_in_group("caption_lanes"):
+		if node is CanvasItem and (node as CanvasItem).is_visible_in_tree() and node.has_method("caption_lane"):
+			lane = node.call("caption_lane")
+			break
+	var width := get_viewport().get_visible_rect().size.x
+	var wanted := lane.x >= 0.0 and lane.y - lane.x >= 160.0
+	_margin.offset_left = lane.x if wanted else 0.0
+	_margin.offset_right = lane.y - width if wanted else 0.0
+	for row in _live:
+		var label: Label = row.label
+		if not is_instance_valid(label):
+			continue
+		var room := lane.y - lane.x
+		var box := label.get_theme_stylebox("normal")
+		var need := label.get_theme_font("font").get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1,
+				label.get_theme_font_size("font_size")).x + box.get_margin(SIDE_LEFT) + box.get_margin(SIDE_RIGHT)
+		var wrap := wanted and need > room
+		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if wrap else TextServer.AUTOWRAP_OFF
+		label.custom_minimum_size.x = room if wrap else 0.0
 
 
 ## The topmost open obstacle's (desk top, controls top), or INF for none.
@@ -138,6 +166,13 @@ func occupied_top() -> float:
 	if top == INF and _margin != null:
 		top = _margin.get_global_rect().end.y
 	return top
+
+
+## Takes every row down at once (the title, when a sheet opens over its record).
+func clear() -> void:
+	for row in _live:
+		_retire(row.label)
+	_live.clear()
 
 
 func refresh_setting() -> void:
