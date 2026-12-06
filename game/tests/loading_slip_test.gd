@@ -63,10 +63,10 @@ func _run() -> void:
 	var fresh: Vector2i = typing.call("_state")
 	check(fresh.x >= 1 and fresh.x < ACCEPTED[0].length(), "a new line types out from its first letter (%d of %d)" % [fresh.x, ACCEPTED[0].length()])
 	# The build's draws see the printer move only if the slip records its new state.
-	var recorded: Vector2i = typing.get("_drawn_state")
+	var before: Vector2i = typing.get("_drawn_state")
 	typing.set("_typed_at_usec", Time.get_ticks_usec() - 400000)
 	typing.call("refresh")
-	check((typing.get("_drawn_state") as Vector2i).x > recorded.x, "refresh records the letters typed since (%s, then %s)" % [recorded, typing.get("_drawn_state")])
+	check((typing.get("_drawn_state") as Vector2i).x > before.x, "refresh records the letters typed since (%s, then %s)" % [before, typing.get("_drawn_state")])
 	typing.call("hold_still")
 	typing.call("refresh")
 	check(typing.call("_state") == Vector2i(ACCEPTED[0].length(), 0), "held still, the newest line reads whole and the carriage rests")
