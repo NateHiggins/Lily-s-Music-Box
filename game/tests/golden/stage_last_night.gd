@@ -31,8 +31,9 @@ func walk_last_night() -> void:
 	for floor: float in [9.6,12.8]:
 		path.append_array([Vector3(1.925,floor+1.6,1.3),Vector3(3.975,floor+1.6,1.3),Vector3(3.975,floor+3.2,-2.4),
 			Vector3(3.85,floor+3.2,-3.3),Vector3(1.925,floor+3.2,-3.4)])
-	path.append_array([Vector3(1.925,17.6,1.3),Vector3(3.975,17.6,1.3),Vector3(3.975,19.2,-3.4),
-		Vector3(3.975,19.2,-3),Vector3(4.9,19.2,-3),Vector3(4.9,19.2,2.5),Vector3(-1.35,19.2,2.5),
+	# Turn on the roof landing before the fire cabinet.
+	path.append_array([Vector3(1.925,17.6,1.3),Vector3(3.975,17.6,1.3),Vector3(3.975,19.2,-3),
+		Vector3(4.9,19.2,-3),Vector3(4.9,19.2,2.5),Vector3(-1.35,19.2,2.5),
 		Vector3(-1.35,19.2,0),Vector3(-3.9,19.2,0)])
 	if not await _walk_all(path.slice(7)):
 		return
