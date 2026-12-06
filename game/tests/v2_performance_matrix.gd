@@ -345,6 +345,7 @@ func _write(startup: Dictionary, rows: Array) -> void:
 		"vsync": false, "max_fps": Engine.max_fps,
 		"display_server": DisplayServer.get_name(),
 		"engine": Engine.get_version_info().get("string", ""),
+		"engine_sha256": FileAccess.get_sha256(OS.get_executable_path()),
 		"renderer": RenderingServer.get_current_rendering_method(),
 		"adapter": RenderingServer.get_video_adapter_name(),
 		"msaa_3d": get_viewport().msaa_3d, "taa": get_viewport().use_taa,
