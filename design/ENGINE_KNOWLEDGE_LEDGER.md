@@ -2,6 +2,47 @@
 
 Evidence class: **INERT**. Living observations, not acceptance.
 
+## December 5 — Engine identity in a linked checkout
+
+A linked checkout without a local engine manifest selected the stock Godot
+installation while the canonical checkout used the patched motion build. The
+same suite and source could therefore produce measurements on different
+engines. The lane now honors the explicit executable override first, followed
+by a worktree-local manifest and then the canonical manifest. Git's common
+directory locates that manifest from both detached and branch worktrees. Pin
+validation covers the launcher and each configured companion binary. The
+Windows resolver selected the canonical launcher in an actual linked checkout,
+and the isolated selection and queue checks passed.
+[Lane resolver](../tools/lane_common.ps1) · [PR #835](https://github.com/NateHiggins/Lily-s-Music-Box/pull/835)
+
+The version string can identify the engine family and report a custom build.
+Different custom executables can share that string. The frame-time matrix
+candidate samples the executable SHA-256 after timing, admits the launcher or
+a named companion from the applicable pin, and checks that the receipt agrees
+with the sample. Its Python controls accepted both actual motion binaries and
+rejected a different patched release editor. Historical version-only receipts
+retain their original interpretation. Live measurement on the integrated
+release source remains due.
+[Matrix procedure](../tools/PIPELINE_TOOLS.md#v2-performance-matrix) · [PR #834](https://github.com/NateHiggins/Lily-s-Music-Box/pull/834)
+
+## December 5 — Separate installed play from test support
+
+Installed Windows qualification binds the executable, PCK, native extension
+and save profile to the same evidence case. Test-only scripts can arrive in a
+separate PCK. Before mounting it, verify that the game pack contains the
+required shipped fixtures and excludes the test paths. Mount without replacing
+existing resources, then compare the added scripts with their source hashes.
+This keeps production authority in the shipped pack when the witness drives
+Title Continue, the companion printer or the end card.
+[Export tooling](../tools/export_friends_build.ps1) · [Demo scope](DEMO_BUILD_SCOPE_2026-11-30.md)
+
+A generated GDScript witness reached the sealed Windows launcher and failed
+to parse where a multiline Boolean expression inside a callback lacked explicit
+grouping. The packaging checks had already passed. Preserve the launcher log
+and compile the generated scripts on the same sealed pack before replaying the
+route. A compile result proves script loading. Player input, native rendering
+and the saved outcome each require an exercised route.
+
 ## November 25 — Reduce shadow submissions at the owner of the work
 
 The passenger-lift mirror selected an eligible pane behind solid shaft masonry,

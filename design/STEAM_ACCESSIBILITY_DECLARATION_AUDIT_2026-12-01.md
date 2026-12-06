@@ -1,4 +1,4 @@
-# Steam accessibility declaration audit: V2, 2026-12-01 (refreshed 2026-12-05)
+# Steam accessibility declaration audit: V2, 2026-12-01 (refreshed 2026-12-06)
 
 Evidence class: **INERT**. This is an audit report for release gate 0 (order **w8b592a0f8625**). It changes no
 code and no requirement status, and it ticks no store box. It replaces the V1-era
@@ -6,13 +6,15 @@ code and no requirement status, and it ticks no store box. It replaces the V1-er
 caption catalogue that no longer ship.
 
 - **Base:** `origin/main` at **af5cf516d** (refresh, 2026-12-05). The first pass was at **abc0e6f1a** (2026-12-01).
-- **What the refresh covers:** the accessibility work merged in between: PRs 711, 713, 714, 717, 727, 728, 753,
+- **What the 12-05 refresh covered:** the accessibility work merged in between: PRs 711, 713, 714, 717, 727, 728, 753,
   773, 791 (mouse look under the stretch, from 787), 795 (text size and subtitle size, from 789) and 798, and Lily's
   answers to all seven questions of §4. §6 lists what changed against the first pass, row by row.
-- **Method:** source reading and the PRs' own lane receipts; no new Godot run was made for this refresh. Line
-  numbers carried over from the first pass are at abc0e6f1a and may have drifted by a few lines; new citations name a
-  file, a PR or a receipt at af5cf516d. Where a claim needs a human with a controller, a screen or ears, it says
-  **MANUAL**.
+- **Method:** the 12-05 refresh used source and the PRs' lane receipts. The 12-06 check ran the volume, text size
+  and subtitle witnesses on the unpublished Windows Full export at **5c73763e2**. It passed 250
+  assertions across five launches, with the text and subtitle tests at 1280×720 and 2560×1440. The
+  `VERIFIED_INSTALLED_ACCESSIBILITY.json` receipt in the private release evidence has SHA-256
+  `379e2d61c52e996fc32faf78eafc3ecb39293b74373c9a93c65aa89cddee848f`.
+  Where a claim needs a human with a controller, a screen or ears, it says **MANUAL**.
 - **Valve's labels:** read from <https://partner.steamgames.com/doc/accessibility_features> on 2026-12-01, not
   re-read for this refresh. Valve states no verification process, and that is a reason to be strict, not a licence.
   It has a **Captions** label, no controller label, no remapping label, and no photosensitivity guidance.
@@ -21,7 +23,7 @@ caption catalogue that no longer ship.
 
 | Steam label | 12-01 | Today | Why, in one line |
 |---|---|---|---|
-| **Custom Volume Controls** | Declare | **Not yet: one gap** | Six persistent sliders, including VOICE / TELEPHONE for speech, on the title screen and in game, but zero floors a category at -60 dB rather than muting it, and no true mute and re-enable is verified (G15, §2.7). |
+| **Custom Volume Controls** | Declare | **Verified for declaration** | Six persistent sliders on both settings sheets. Zero mutes the selected bus and raising the slider restores it. The installed Full test passed all 78 checks (PR 809, §2.7). |
 | **Adjustable Text Size** | No | **Declare** | TEXT SIZE 100–200% on both sheets over a screen-relative interface, and since G16 the game boards' own text too, reads cleanly at 200% on all nine panels (§2.3). Lily confirmed it (**text_200_read_20261205**). |
 | **Stereo Sound** | Declare after MANUAL | **Declare after one MANUAL listen** | Positional 3D audio through the bus tree; Valve asks for left/right placement, which needs one headphone check. |
 | **Playable without Quick Time Events** | Declare after MANUAL | **Declare after MANUAL** | No QTE found (§2.9); the maintenance hold steps need a human to confirm none is a reaction test. |
@@ -37,13 +39,11 @@ caption catalogue that no longer ship.
 | **Contrast Controls** · **Narrated Game Menus** · **Playable without Vision** | No | **No** | Absent (§2.3, §2.4). |
 | **Chat Text-to-speech** · **Chat Speech-to-text** | n/a | **Not applicable** | The game has no chat. |
 
-**The honest declarations today are Adjustable Text Size, which Lily confirmed at 200% on 2026-12-05
-(**text_200_read_20261205**: "Yes, it reads well: declare Adjustable Text Size"), Camera Comfort (the G9 slice,
-**access_camera_comfort_20261205**) and Subtitle Options (the G8 slice, **access_subtitle_options_20261205**). Two more labels are each one
-short check away: Stereo Sound (a headphone listen) and Playable without Quick Time Events (the maintenance
-steps).** Custom Volume Controls, declared on 12-01,
-is held until each category can be truly muted and re-enabled
-(G15, raised in Codex's review of this refresh).
+Custom Volume Controls has installed verification after PR 809. The current evidence also supports Adjustable
+Text Size, which Lily confirmed at 200% (**text_200_read_20261205**), Camera Comfort (**access_camera_comfort_20261205**)
+and Subtitle Options (**access_subtitle_options_20261205**). Stereo Sound still needs the headphone check, and
+Playable without Quick Time Events still needs a human pass through the maintenance steps. The final storefront
+review is separate from this audit.
 
 **The store copy that is defensible today, outside the labels:**
 - "Every control can be remapped, on keyboard and mouse and on a controller."
@@ -265,15 +265,14 @@ a flashing-lights notice that names the REDUCE FLASHING switch.
 
 ### 2.7 Audio sliders
 
-Unchanged: six persistent sliders (MASTER, GAMEPLAY / CLUES, VOICE / TELEPHONE, WORLD / WEATHER, MUSIC, INTERFACE)
-over 18 buses, on both sheets. Still missing: a dialogue slider separate from the telephone, and a mono downmix
-(G10).
+The title and pause sheets expose six persistent sliders (MASTER, GAMEPLAY / CLUES, VOICE / TELEPHONE,
+WORLD / WEATHER, MUSIC, INTERFACE). G10 still tracks a separate dialogue slider and mono downmix.
 
-**Held: Custom Volume Controls (G15).** The first pass declared it; Codex's review of this refresh found the gap.
-`GameBoot.apply_audio_settings()` writes only each bus's volume in dB, and `audio_bus_db()` floors a slider at zero
-to `linear_to_db(0.001)`, which is -60 dB, not a mute (`game/scripts/game_boot.gd:270-299`). Nothing in the settings
-path calls `AudioServer.set_bus_mute`. A category at zero is very quiet, not silent, and no test shows it muted and
-then restored. Declare the label once zero mutes the bus, raising the slider unmutes it, and a test covers both.
+**Closed: Custom Volume Controls (G15).** PR 809 applies true bus mute at zero and restores the selected bus
+when the category is raised. The installed `VolumeMuteTest` passed 78 checks, including all six independent
+mute and restore paths, title and pause previews, and restoration of the committed level when the player
+backs out. The test used the dummy audio output. The headphone and Windows microphone-indicator checks
+remain manual.
 
 ### 2.8 Difficulty and assists
 
@@ -306,26 +305,24 @@ then restored. Declare the label once zero mutes the bus, raising the slider unm
 
 ## 3. Gaps that remain, ranked
 
-Closed since 12-01: **G1, G2, G4, G5, G6** (PR 714), **G11** (PRs 773, 795), **G16** (the G16 slice), **G9** (the G9 slice), **G8** (the G8 slice), and most of **G3** (PR 717) and **G13**
+Closed since 12-01: **G1, G2, G4, G5, G6** (PR 714), **G11** (PRs 773, 795), **G16** (the G16 slice), **G9** (the G9 slice), **G8** (the G8 slice), **G15** (PR 809), and most of **G3** (PR 717) and **G13**
 (PR 728, to Lily's ruled scope). The costs are estimates for one developer, including the test each change needs.
 
 | Rank | Gap | Cost | Unlocks |
 |---|---|---|---|
-| 1 | **G15** A slider at zero mutes its bus (`set_bus_mute`) and raising it unmutes; a test covers mute and re-enable for all six categories | hours | **Custom Volume Controls** |
-| 2 | **MANUAL pass** (below): a headphone listen, the maintenance steps, the comic look, a real pad, pause in cutscenes, F8/F9 in an export | about a day of play | Stereo Sound, no-QTE; the controller claim; Color Alternatives |
-| 3 | **G3 (rest)** Name the four babble cues "Vantry:" | an hour | none (consistency) |
-| 4 | **G14 (new)** Captions for thunder and key ambience, and captions on by default or offered on first launch | 1–2 days | **Captions** |
-| 5 | **G10** Mono downmix on Master; split Dialogue from Telephone | about a day | none |
-| 6 | **G12** Expose `hold_assist` and `precision_scale` as an assist setting | 1–2 days | Adjustable Difficulty, in part |
-| 7 | **G7** Keyboard look actions, plus a keyboard path for the radio knobs | 2–3 days | Keyboard Only Option |
-| 8 | — Narrated menus or a screen reader | weeks; Godot 4.7's accessibility server needs evaluating first | Narrated Game Menus |
+| 1 | **MANUAL pass** (below): a headphone listen, the maintenance steps, the comic look, a real pad, pause in cutscenes, F8/F9 in an export | about a day of play | Stereo Sound, no-QTE; the controller claim; Color Alternatives |
+| 2 | **G3 (rest)** Name the four babble cues "Vantry:" | an hour | none (consistency) |
+| 3 | **G14 (new)** Captions for thunder and key ambience, and captions on by default or offered on first launch | 1–2 days | **Captions** |
+| 4 | **G10** Mono downmix on Master; split Dialogue from Telephone | about a day | none |
+| 5 | **G12** Expose `hold_assist` and `precision_scale` as an assist setting | 1–2 days | Adjustable Difficulty, in part |
+| 6 | **G7** Keyboard look actions, plus a keyboard path for the radio knobs | 2–3 days | Keyboard Only Option |
+| 7 | — Narrated menus or a screen reader | weeks; Godot 4.7's accessibility server needs evaluating first | Narrated Game Menus |
 
 **Not targets, by ruling or by design:** Save Anytime (Lily ruled two diegetic saves) and Playable at Your Own Pace
 (the dream's real-time pursuer). Neither should be declared.
 
-**Suggested order:** G15 first, since it is hours of work and restores the one label the first pass declared. Then
-the MANUAL pass, which is cheap and moves two labels to Declare. Then G14, which brings the Captions label within
-reach; whether captions default on is Lily's call. G3's rename can ride with G14.
+**Suggested order:** Start with the manual pass. G14 and the remaining G3 cue labels can follow. Lily decides
+whether captions default on.
 
 ## 4. Lily's answers to the first pass's questions
 
@@ -353,7 +350,7 @@ taken up.
 - The superseded V1 audit: `design/STEAM_ACCESSIBILITY_DECLARATION_AUDIT_2026-08-26.md`. Its §9 evidence template
   still applies to every future claim.
 
-## 6. What changed in this refresh
+## 6. What changed in the 12-05 refresh
 
 | Label | 12-01 | 12-05 | Moved by |
 |---|---|---|---|
