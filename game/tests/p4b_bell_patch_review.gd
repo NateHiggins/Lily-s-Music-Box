@@ -6,6 +6,8 @@ extends Node
 
 const Hand := preload("res://tests/fixed_gesture_patrol_hand.gd")
 const Bell = preload("res://scripts/dream/critters/guide_bell.gd")
+## Game seconds a bell may live before it must stand: its 1.3 s growth with room to spare.
+const GROWTH_GRACE_S := 4.0
 
 var failures: Array[String] = []
 var checks := 0
@@ -71,11 +73,25 @@ func _run() -> void:
 	if not check(patch != null and bed != null, "the bell patch and the 4B wake bed are mounted"):
 		_finish()
 		return
-	# Growth runs on delta time, so wait on the bells' own state (up to 15 s), not on a frame count.
-	await _until(func() -> bool: return patch.bells.size() == 3 and patch.bells.all(
-			func(b: Node3D) -> bool: return b.state == Bell.State.INDICATING), 15.0)
+	# Growth runs on game time (1.3 s), and the first frames after startup can take 250 ms or more each with
+	# delta capped, so a wall-clock wait alone runs out while the bells are still growing. Wait on the bells'
+	# own clocks instead: until all three stand, or each has lived GROWTH_GRACE_S of game time, with a wide
+	# wall cap only as a backstop. A bell still germinating after that much game time is a real failure.
+	var waited_from := Time.get_ticks_msec()
+	var frames_from := Engine.get_process_frames()
+	await _until(func() -> bool:
+		if patch.bells.size() != 3:
+			return false
+		return patch.bells.all(func(b: Node3D) -> bool: return b.state == Bell.State.INDICATING) \
+				or patch.bells.all(func(b: Node3D) -> bool: return float(b.age) >= GROWTH_GRACE_S), 90.0)
 	var bells: Array = patch.bells
 	var grown := bells.filter(func(b: Node3D) -> bool: return b.state == Bell.State.INDICATING)
+	# What the wait saw: the bells' own growth clocks against wall time and frames, so a slow grow says why.
+	var growth := {"wall_s": (Time.get_ticks_msec() - waited_from) / 1000.0,
+			"frames": Engine.get_process_frames() - frames_from,
+			"bell_elapsed": bells.map(func(b: Node3D) -> float: return snappedf(float(b.elapsed), 0.01)),
+			"bell_age": bells.map(func(b: Node3D) -> float: return snappedf(float(b.age), 0.01))}
+	print("[BELL PATCH] growth %s" % JSON.stringify(growth))
 	check(bells.size() == 3 and grown.size() == 3, "three bells grow and stand by the bed (%s)" % str(patch.census()))
 	var near := bells.filter(func(b: Node3D) -> bool:
 		var flat := b.global_position - bed.global_position
@@ -141,6 +157,15 @@ func _close_frames(bell: Node3D) -> void:
 	camera.look_at(middle + Vector3.UP * 0.35, Vector3.UP)
 	await _frames(20)
 	_save("close_bells_rest.png")
+	# One bell close: its foot, stalk and head fill the frame, so the skin and the ink read.
+	var lone := bell.global_position
+	camera.global_position = lone + away.normalized() * 0.62 + Vector3.UP * 0.42
+	camera.look_at(lone + Vector3.UP * 0.3, Vector3.UP)
+	await _frames(20)
+	_save("close_bell_detail.png")
+	camera.global_position = middle + away.normalized() * 1.2 + Vector3.UP * 0.55
+	camera.look_at(middle + Vector3.UP * 0.35, Vector3.UP)
+	await _frames(4)
 	patch._state[0].tip = 0.9
 	patch._state[0].velocity = 0.0
 	patch.ring(0)
