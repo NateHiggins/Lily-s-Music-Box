@@ -187,6 +187,24 @@ def _run_defects(facts: dict) -> list[str]:
     return defects
 
 
+def engine_pin_path(checkout: Path) -> Path:
+    """Resolve the explicit checkout's pin in the same order as the lane."""
+    local = checkout / ENGINE_PIN
+    if local.is_file() or not (checkout / ".git").is_file():
+        return local
+    try:
+        shared = subprocess.run(
+            ["git", "-C", str(checkout), "rev-parse", "--path-format=absolute", "--git-common-dir"],
+            capture_output=True, text=True,
+        )
+    except OSError:
+        return local
+    common = Path(shared.stdout.strip())
+    if shared.returncode == 0 and common.name == ".git":
+        return common.parent / ENGINE_PIN
+    return local
+
+
 def engine_facts(samples: dict, *pins: Path | None) -> dict:
     """Which engine measured, and which one this machine pins. The lane runs
     the hash-pinned build named in .godot-engine.json when the invoking tools
@@ -267,7 +285,7 @@ def admit(samples_path: Path, run_receipt_path: Path, out: Path, checkout: Path 
     facts = _run_facts(run)
     verdict = judge(samples)
     examined = checkout_facts(checkout) if checkout else None
-    engine = engine_facts(samples, checkout / ENGINE_PIN if checkout else None, ROOT / ENGINE_PIN)
+    engine = engine_facts(samples, engine_pin_path(checkout or ROOT))
     problems = (list(verdict["defects"]) + _run_defects(facts)
                 + _checkout_defects(examined, facts.get("commit")) + _engine_defects(engine))
     receipt = {

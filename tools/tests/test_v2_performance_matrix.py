@@ -172,6 +172,28 @@ class Receipt(unittest.TestCase):
                 if code:
                     self.assertTrue(any("pinned engine" in line for line in receipt["defects"]))
 
+    def test_linked_checkout_uses_its_shared_pin_unless_it_has_its_own(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            linked = root / "linked"
+            linked.mkdir()
+            (linked / ".git").write_text("gitdir: example", encoding="utf-8")
+            common = root / "canonical" / ".git"
+            shared_pin = common.parent / matrix.ENGINE_PIN
+            common.mkdir(parents=True)
+            shared_pin.write_text(json.dumps(PIN), encoding="utf-8")
+            with patch.object(matrix.subprocess, "run") as git:
+                git.return_value.returncode = 0
+                git.return_value.stdout = str(common) + "\n"
+                self.assertEqual(matrix.engine_pin_path(linked), shared_pin)
+                inherited = matrix.engine_facts({"engine_sha256": "e" * 64}, matrix.engine_pin_path(linked))
+                self.assertEqual(matrix._engine_defects(inherited), [])
+                local_pin = linked / matrix.ENGINE_PIN
+                local_pin.write_text(json.dumps(PIN), encoding="utf-8")
+                git.reset_mock()
+                self.assertEqual(matrix.engine_pin_path(linked), local_pin)
+                git.assert_not_called()
+
     def test_a_legacy_pinned_receipt_can_still_be_checked(self):
         with tempfile.TemporaryDirectory() as temp:
             data = samples()
