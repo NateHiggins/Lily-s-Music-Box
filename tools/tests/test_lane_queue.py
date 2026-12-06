@@ -152,6 +152,35 @@ class LaneQueueTests(unittest.TestCase):
         self.assertEqual(record["exit"], 0)
         self.assertGreater(record["seconds"], 0.3)
 
+    def auto_timeout_batch(self, history_text: str | None) -> subprocess.CompletedProcess:
+        # "timeout": "auto" reads the private state dir's history; a gpu task stands in for Godot.
+        folder = self.state / "Orison"
+        folder.mkdir(parents=True, exist_ok=True)
+        if history_text is not None:
+            (folder / "run_history.jsonl").write_text(history_text, encoding="utf8")
+        runs = self.state / "auto.json"
+        runs.write_text(json.dumps([{"gpu": [sys.executable, "-c", "pass"], "scene": "res://tests/AutoProbe.tscn",
+                                     "runner": "serial", "log": str(self.state / "auto.log"), "timeout": "auto"}]),
+                        encoding="utf8")
+        return subprocess.run(["pwsh", "-NoProfile", "-File", str(TOOLS / "lane.ps1"), "batch", "-BatchFile", str(runs),
+                               "-WaitMinutes", "2"], env=self.env, capture_output=True, text=True, timeout=120)
+
+    def test_auto_timeout_takes_a_ceiling_from_passing_history(self):
+        line = {"scene": "res://tests/AutoProbe.tscn", "runner": "serial", "windowed": False, "host": "this-pc",
+                "seconds": 100, "exit": 0}
+        result = self.auto_timeout_batch("".join(json.dumps(line) + "\n" for _ in range(3)))
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("auto ceiling for 'res://tests/AutoProbe.tscn': 150 s", result.stdout)
+
+    def test_auto_timeout_without_usable_history_keeps_the_default(self):
+        thin = json.dumps({"scene": "res://tests/AutoProbe.tscn", "runner": "serial", "seconds": 100, "exit": 0}) + "\n"
+        for label, history in [("missing", None), ("malformed", "{not json\n\x00\x01garbage\n[]\n"), ("thin", thin)]:
+            with self.subTest(history=label):
+                (self.state / "Orison" / "run_history.jsonl").unlink(missing_ok=True)
+                result = self.auto_timeout_batch(history)
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertIn("no usable history; the default ceiling stands", result.stdout)
+
     def test_a_failed_compile_check_ends_its_batch_even_when_continuing_past_failures(self):
         # 11-07: a broken script let two tests behind a failed CompileChangedScripts run to their ceilings.
         order = self.state / "order.txt"
