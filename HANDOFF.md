@@ -1,3 +1,9 @@
+## December 5 Windows release and demo handoff
+
+Private Windows Demo 989 and Full 990 were sealed from **bb656bbdc**. The installed checks passed launch, save isolation, Continue and the demo's first fare. Both Full endings retained eleven filings. Bedroom control took 153.4 seconds with a fresh profile and 149.3 seconds with a warm profile. Both measurements retained the operating system's driver cache. The 30-second startup target, Lily's full playthrough and final storefront and depot approval remain open.
+
+Claude owns Begin through bedroom control and the startup improvements. Codex owns the route from bedroom control through the first fare and end card, along with save, Continue and Windows release qualification. Draft PR #832 puts Lily's approved short commands on the first pages of Vantry's demo slips. Candidate **161c75584** passed 30 focused checks with the native printer, validated save, end card and title. The next combined Windows candidate needs an installed replay of the opening and first fare.
+
 ## December 3 Saturday radio exchange
 
 PR #754 stages Cal's Saturday reach beside the 5B radio. Juno catches him, he withdraws, and a spatial creak from the actual chair changes the listener's focus. The installed route passed 19 checks through a primary click, the optional reply and Leave. It preserved the radio's power and knob pose, case, knowledge, trust, visits, inventory and temporal state. Cal appears in the player frame. His reaching hand is foreshortened from the tested angle.
