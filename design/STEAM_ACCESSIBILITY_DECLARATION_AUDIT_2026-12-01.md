@@ -77,8 +77,12 @@ has played the prologue (MANUAL; the code gap G2 is closed).
     (`game/scripts/ui/shot_capture.gd:48`).
   - **F9** belongs to the mystery playtest, which exists only under `ORISON_MYSTERY_PLAYTEST=1`
     (`game/scripts/game/mystery_playtest.gd:3`).
-  - Both were open questions on 12-01. They are gated in source; a check of the release export stays on the MANUAL
-    list.
+  - The unpublished Windows Demo and Full exports at **5c73763e2** passed ten checks each. After Begin reached
+    normal bedroom control, the witness sent F8 and F9 through viewport input. F8 kept the player camera and
+    controls active, and F9 left the mystery playtest overlay absent. The same F8 input opened inspection with
+    developer overlays explicitly enabled and returned control after inspection closed. The private
+    `VERIFIED_INSTALLED_DEVELOPER_KEYS.json` receipt has SHA-256
+    `b77243fb1fd45d0a27f4b22d6e494c556703c6641d66ccfbfe16fb3b06b82710`.
 
 **Controller: the code gap is closed (PR 714, G2).**
 - The controller's A now triggers `ui_accept` (`ENGINE_UI_EXTRAS`), as B already triggered `ui_cancel`.
@@ -310,7 +314,7 @@ Closed since 12-01: **G1, G2, G4, G5, G6** (PR 714), **G11** (PRs 773, 795), **G
 
 | Rank | Gap | Cost | Unlocks |
 |---|---|---|---|
-| 1 | **MANUAL pass** (below): a headphone listen, the maintenance steps, the comic look, a real pad, pause in cutscenes, F8/F9 in an export | about a day of play | Stereo Sound, no-QTE; the controller claim; Color Alternatives |
+| 1 | **MANUAL pass** covering a headphone listen, the maintenance steps, the comic look, a real pad and pause in cutscenes | about a day of play | Stereo Sound, no-QTE; the controller claim; Color Alternatives |
 | 2 | **G3 (rest)** Name the four babble cues "Vantry:" | an hour | none (consistency) |
 | 3 | **G14 (new)** Captions for thunder and key ambience, and captions on by default or offered on first launch | 1–2 days | **Captions** |
 | 4 | **G10** Mono downmix on Master; split Dialogue from Telephone | about a day | none |
