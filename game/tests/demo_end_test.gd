@@ -10,6 +10,7 @@ const EndCard := preload("res://scripts/ui/demo_end_card.gd")
 const State := preload("res://scripts/game/prologue_state.gd")
 const Loop := preload("res://scripts/game/temporal_loop.gd")
 const Economy := preload("res://scripts/game/caretaker_economy.gd")
+const TEST_PATH := "game/tests/demo_end_test.gd"
 
 var failures: Array[String] = []
 var checks := 0
@@ -52,7 +53,44 @@ func _accept_slip(_ledger: Dictionary, _text: String) -> bool:
 	return true
 
 
+func _source_binding() -> Dictionary:
+	var root := ProjectSettings.globalize_path("res://").path_join("..").simplify_path()
+	var head: Array = []
+	var digest: Array = []
+	if OS.execute("git", ["-C", root, "rev-parse", "HEAD"], head) != 0 \
+			or OS.execute("python", [root.path_join("tools/run_receipt.py"), "digest", "--root", root], digest) != 0:
+		return {}
+	return {"repository_head": str(head[0]).strip_edges(),
+		"runtime_inputs_sha256": str(digest[0]).strip_edges(), "test_path": TEST_PATH,
+		"test_sha256": FileAccess.get_file_as_string(root.path_join(TEST_PATH)).replace("\r\n", "\n").sha256_text(),
+		"test_scene_lf_sha256": FileAccess.get_file_as_string("res://tests/DemoEndTest.tscn").replace("\r\n", "\n").sha256_text()}
+
+
+func _write_contract(path: String, before: Dictionary, started: int) -> bool:
+	var after := _source_binding()
+	if before.is_empty() or before != after:
+		failures.append("Could not bind the run to stable inputs")
+	if FileAccess.file_exists(path):
+		return false
+	var file := FileAccess.open(path, FileAccess.WRITE)
+	if file == null:
+		return false
+	var source := before.duplicate()
+	source.merge({"before": before, "after": after})
+	file.store_string(JSON.stringify({"schema_version": 2, "evidence_kind": "runtime_contract",
+		"selector": "v2", "production_runtime": false,
+		"scope": "Focused Demo and Full checks with the real temporal loop, disk save, end card and title. No composed world or physical input route.",
+		"source": source, "checks": checks, "failures": failures,
+		"execution": {"completed": true, "exit_code": 0 if failures.is_empty() else 1,
+			"timed_out": false, "elapsed_s": (Time.get_ticks_msec() - started) / 1000.0}}, "\t"))
+	file.close()
+	return true
+
+
 func _run() -> void:
+	var started := Time.get_ticks_msec()
+	var receipt_dir := OS.get_environment("SHOT_DIR")
+	var source := _source_binding() if not receipt_dir.is_empty() else {}
 	var old_path: String = RealityState.save_path
 	var old_persistence: bool = RealityState.persistence_enabled
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("user://tests"))
@@ -200,6 +238,8 @@ func _run() -> void:
 	RealityState.persistence_enabled = false
 	RealityState.save_path = old_path
 	RealityState.persistence_enabled = old_persistence
+	if not receipt_dir.is_empty() and not _write_contract(receipt_dir.path_join("demo_end.runtime.json"), source, started):
+		failures.append("Could not write a new demo end contract")
 	print("DEMO END TEST: %d checks, %d failures" % [checks, failures.size()])
 	for failure in failures:
 		print("  FAILED: " + failure)
