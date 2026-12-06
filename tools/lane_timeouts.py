@@ -97,17 +97,24 @@ def ceiling_for(seconds: list[float], runner: str) -> int | None:
     return max(FLOOR.get(runner, FLOOR["long"]), min(cap, math.ceil(percentile(recent, 0.95) * FACTOR)))
 
 
+def timing(row: dict) -> float | None:
+    """A row's seconds when it is a real duration: finite and positive ("Infinity", NaN, 0 and
+    negatives are discarded before any percentile)."""
+    try:
+        seconds = float(row.get("seconds"))
+    except (TypeError, ValueError):
+        return None
+    return seconds if math.isfinite(seconds) and seconds > 0 else None
+
+
 def passing_seconds(rows: list[dict], key: tuple[str, str, bool]) -> list[float]:
     out = []
     for row in rows:
-        if not _local(row) or key_of(row) != key:
+        if not _local(row) or key_of(row) != key or str(row.get("exit")) != "0":
             continue
-        try:
-            if int(row.get("exit")) != 0:
-                continue
-            out.append(float(row.get("seconds")))
-        except (TypeError, ValueError):
-            continue
+        seconds = timing(row)
+        if seconds is not None:
+            out.append(seconds)
     return out
 
 
@@ -129,7 +136,7 @@ def suggest(rows: list[dict], needle: str = "") -> list[dict]:
         if ceiling is None:
             continue
         kills = [r for r in rows if _local(r) and key_of(r) == key and str(r.get("exit")) == "124"]
-        saved = sum(max(0.0, float(r.get("seconds") or 0) - ceiling) for r in kills)
+        saved = sum(max(0.0, (timing(r) or 0.0) - ceiling) for r in kills)
         table.append({"scene": scene, "runner": runner, "windowed": windowed, "passing_runs": len(seconds),
                       "p95_s": round(percentile(seconds[-WINDOW:], 0.95), 1), "ceiling_s": ceiling,
                       "passing_over_ceiling": sum(1 for s in seconds if s > ceiling),

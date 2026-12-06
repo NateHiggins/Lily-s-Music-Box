@@ -337,10 +337,17 @@ function Resolve-AutoTimeout {
 }
 
 function Get-SpecTimeout {
-    # The spec's ceiling in seconds, or $null for the path's own default.
-    param([hashtable]$Spec)
+    # The spec's ceiling in seconds, or $null for the path's own default. "auto" is for Godot scene
+    # runs only: a GPU task or recipe keeps its own default whatever its scene label says.
+    param([hashtable]$Spec, [switch]$SceneRun)
     if (-not $Spec.timeout) { return $null }
-    if ("$($Spec.timeout)" -eq "auto") { return Resolve-AutoTimeout -Spec $Spec }
+    if ("$($Spec.timeout)" -eq "auto") {
+        if (-not $SceneRun) {
+            Write-Host "[LANE] auto ceiling applies to scene runs only; '$($Spec.scene)' keeps its default"
+            return $null
+        }
+        return Resolve-AutoTimeout -Spec $Spec
+    }
     return [int]$Spec.timeout
 }
 
@@ -383,7 +390,7 @@ function Invoke-OneRunBody {
     $project = if ($Spec.project) { $Spec.project } elseif ($ProjectPath) { $ProjectPath } else { Join-Path (Split-Path $PSScriptRoot -Parent) "game" }
     $params = @{ ProjectPath = $project; LogPath = $Spec.log }
     if ($Spec.scene) { $params.Scene = $Spec.scene }
-    $ceiling = Get-SpecTimeout -Spec $Spec
+    $ceiling = Get-SpecTimeout -Spec $Spec -SceneRun
     if ($ceiling) { $params.TimeoutSeconds = $ceiling }
     if ($Spec.windowed) { $params.Windowed = $true }
     if ($Spec.shot_dir) { $params.ShotDir = $Spec.shot_dir }

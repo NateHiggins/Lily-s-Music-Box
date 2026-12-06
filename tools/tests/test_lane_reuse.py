@@ -62,9 +62,11 @@ class CandidateTests(unittest.TestCase):
 
 
 class ReceiptTests(unittest.TestCase):
-    def write(self, folder, name, scene="res://tests/A.tscn", exit_code=0, timed_out=False, test="t1", inputs="r1"):
+    def write(self, folder, name, scene="res://tests/A.tscn", exit_code=0, timed_out=False, test="t1", inputs="r1",
+              completed=True):
         receipt = {"scene": scene, "runner": "long", "windowed": True,
-                   "execution": {"exit_code": exit_code, "timed_out": timed_out, "finished_utc": name, "elapsed_s": 10},
+                   "execution": {"completed": completed, "exit_code": exit_code, "timed_out": timed_out,
+                                 "finished_utc": name, "elapsed_s": 10},
                    "source": {"repository_head": "abc", "test_sha256": test, "runtime_inputs_sha256": inputs},
                    "log": {"pass_lines": 1}}
         (folder / f"{name}.log.receipt.json").write_text(json.dumps(receipt))
@@ -81,6 +83,8 @@ class ReceiptTests(unittest.TestCase):
             self.write(root, "other-scene", scene="res://tests/B.tscn")
             self.write(root, "old-test", test="t0")
             self.write(root, "old-inputs", inputs="r0")
+            self.write(root, "incomplete", completed=False)
+            self.write(root, "completed-missing", completed=None)
             (root / "broken.receipt.json").write_text("{")
             pruned = root / "frames"
             pruned.mkdir()
@@ -93,6 +97,60 @@ class ReceiptTests(unittest.TestCase):
             self.assertEqual(want, {"test_sha256": "t1", "runtime_inputs_sha256": "r1"})
             self.assertEqual([Path(r["receipt"]).name for r in found],
                              ["2026-12-06-good.log.receipt.json", "2026-12-05-good.log.receipt.json"])
+
+    def test_a_missing_scene_or_test_never_matches_a_null_receipt(self):
+        # Codex's 12-06 reproduction: a missing scene hashed to null and "matched" a receipt with a null test hash.
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.write(root, "null-test", test=None)
+            with mock.patch.object(lr.run_receipt, "runtime_inputs_sha256", return_value="r1"):
+                with self.assertRaises(ValueError):
+                    lr.receipts("res://tests/Absent.tscn", root, [root], days=14)
+                done = lr.main(["receipts", "--scene", "res://tests/Absent.tscn", "--worktree", str(root),
+                                "--roots", str(root)])
+            self.assertEqual(done, 2)
+
+    def test_receipts_with_null_digests_never_match(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.write(root, "null-test", test=None)
+            self.write(root, "null-inputs", inputs=None)
+            with mock.patch.object(lr.run_receipt, "scene_test_script", return_value=str(root / "a.gd")), \
+                    mock.patch.object(lr.run_receipt, "sha256_file", return_value=None), \
+                    mock.patch.object(lr.run_receipt, "runtime_inputs_sha256", return_value=None), \
+                    mock.patch.object(Path, "is_file", return_value=True):
+                with self.assertRaises(ValueError):
+                    lr.receipts("res://tests/A.tscn", root, [root], days=14)
+
+    def test_gaps_name_the_scene_and_transitive_dependencies(self):
+        gaps = " ".join(lr.RECEIPT_GAPS)
+        for word in ("scene file", "transitive", "extra_args", "environment", "engine"):
+            self.assertIn(word, gaps)
+
+
+class SurveyTests(unittest.TestCase):
+    def test_an_untracked_addition_makes_a_checkout_unavailable(self):
+        # Codex's 12-06 reproduction: `?? game/unsaved_addition.gd` left a warm detached tree a candidate.
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp) / "co"
+            (repo / "game" / ".godot" / "imported").mkdir(parents=True)
+            (repo / "game" / ".godot" / "imported" / "x.ctex").write_text("x")
+            (repo / ".gitignore").write_text(".godot/\n")
+            (repo / "game" / "kept.gd").write_text("extends Node\n")
+            for args in (["init", "-q"], ["add", "."], ["-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "x"]):
+                lr.subprocess.run(["git", "-C", str(repo), *args], check=True, capture_output=True)
+            head = lr._git(repo, "rev-parse", "HEAD")
+            lr.subprocess.run(["git", "-C", str(repo), "checkout", "-q", "--detach"], check=True, capture_output=True)
+            tree = {"worktree": str(repo), "HEAD": head, "detached": True}
+            clean = lr._survey_one(tree, "HEAD", {}, Path(tmp) / "canonical", None)
+            self.assertEqual(clean["untracked_files"], 0)
+            self.assertNotIn("1 untracked", clean["unavailable"])
+            (repo / "game" / "unsaved_addition.gd").write_text("extends Node\n")
+            (repo / "game" / ".godot" / "imported" / "ignored.ctex").write_text("y")  # ignored: does not count
+            row = lr._survey_one(tree, "HEAD", {}, Path(tmp) / "canonical", None)
+            self.assertEqual(row["untracked_files"], 1)
+            self.assertIn("1 untracked", row["unavailable"])
+            self.assertEqual(lr.candidates([row]), [])
 
 
 class WorktreeListTests(unittest.TestCase):

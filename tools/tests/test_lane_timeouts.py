@@ -52,6 +52,15 @@ class CeilingTests(unittest.TestCase):
             self.assertIsNone(lt.resolve(rows, scene, "serial", False))
         self.assertEqual(lt.suggest(rows), [])
 
+    def test_nonfinite_and_nonpositive_timings_are_discarded(self):
+        scene = "res://tests/N.tscn"
+        bad = [row(scene, s) for s in ("Infinity", float("inf"), float("nan"), "-Infinity", 0, -5, "abc", None)]
+        self.assertIsNone(lt.resolve(bad + [row(scene, 100)] * 2, scene, "long", False))  # two real runs: thin
+        self.assertEqual(lt.resolve(bad + [row(scene, 200)] * 3, scene, "long", False), 300)
+        kills = [row(scene, s, exit=124) for s in ("Infinity", float("nan"), -1)]
+        (entry,) = lt.suggest(bad + [row(scene, 200)] * 3 + kills)
+        self.assertEqual((entry["kills"], entry["kill_minutes_saved"]), (3, 0.0))
+
     def test_suggest_counts_kills_it_would_shorten(self):
         scene = "res://tests/H.tscn"
         rows = [row(scene, 200) for _ in range(4)] + [row(scene, 1500, exit=124)]
@@ -78,6 +87,17 @@ class CommandLineTests(unittest.TestCase):
             self.assertEqual((thin.returncode, thin.stdout.strip()), (3, ""))
             missing = self.run_tool(Path(tmp) / "absent.jsonl", "resolve", "--scene", "res://tests/R.tscn")
             self.assertEqual(missing.returncode, 3)
+
+    def test_suggest_survives_infinite_rows(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            history = Path(tmp) / "run_history.jsonl"
+            good = [json.dumps(row("res://tests/I.tscn", 100)) for _ in range(3)]
+            history.write_text("\n".join(good + ['{"scene": "res://tests/I.tscn", "runner": "long", "seconds": Infinity, "exit": 0}',
+                                                 '{"scene": "res://tests/I.tscn", "runner": "long", "seconds": "Infinity", "exit": 124}']),
+                               encoding="utf-8")
+            done = self.run_tool(history, "suggest")
+            self.assertEqual(done.returncode, 0, done.stderr)
+            self.assertIn("res://tests/I.tscn", done.stdout)
 
 
 if __name__ == "__main__":

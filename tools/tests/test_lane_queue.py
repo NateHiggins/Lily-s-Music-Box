@@ -152,34 +152,92 @@ class LaneQueueTests(unittest.TestCase):
         self.assertEqual(record["exit"], 0)
         self.assertGreater(record["seconds"], 0.3)
 
-    def auto_timeout_batch(self, history_text: str | None) -> subprocess.CompletedProcess:
-        # "timeout": "auto" reads the private state dir's history; a gpu task stands in for Godot.
+    AUTO_SCENE = "res://tests/AutoProbe.tscn"
+    STUB_RUNNER = (
+        "param([string]$ProjectPath, [string]$LogPath, [string]$Scene, [int]$TimeoutSeconds = 0,\n"
+        "    [switch]$Windowed, [string]$ShotDir, [string[]]$ExtraArgs)\n"
+        "$t = if ($PSBoundParameters.ContainsKey('TimeoutSeconds')) { $TimeoutSeconds } else { $null }\n"
+        "([ordered]@{ scene = $Scene; timeout = $t } | ConvertTo-Json -Compress) |"
+        " Set-Content -LiteralPath ($LogPath + '.stub.json') -Encoding utf8\n"
+        "exit 0\n")
+
+    def stub_tools(self) -> pathlib.Path:
+        # A private copy of the broker beside a stub runner: an ordinary scene run goes through
+        # Invoke-OneRunBody exactly as in the lane, and the stub records the -TimeoutSeconds it was given.
+        tools = self.state / "stub" / "tools"
+        if not tools.exists():
+            tools.mkdir(parents=True)
+            for name in ("lane.ps1", "lane_common.ps1", "lane_timeouts.py"):
+                (tools / name).write_bytes((TOOLS / name).read_bytes())
+            for name in ("run_godot_serial.ps1", "run_godot_long_suite.ps1"):
+                (tools / name).write_text(self.STUB_RUNNER, encoding="utf8")
+        return tools
+
+    def history(self, text: str | None) -> None:
         folder = self.state / "Orison"
         folder.mkdir(parents=True, exist_ok=True)
-        if history_text is not None:
-            (folder / "run_history.jsonl").write_text(history_text, encoding="utf8")
-        runs = self.state / "auto.json"
-        runs.write_text(json.dumps([{"gpu": [sys.executable, "-c", "pass"], "scene": "res://tests/AutoProbe.tscn",
-                                     "runner": "serial", "log": str(self.state / "auto.log"), "timeout": "auto"}]),
-                        encoding="utf8")
-        return subprocess.run(["pwsh", "-NoProfile", "-File", str(TOOLS / "lane.ps1"), "batch", "-BatchFile", str(runs),
-                               "-WaitMinutes", "2"], env=self.env, capture_output=True, text=True, timeout=120)
+        path = folder / "run_history.jsonl"
+        path.unlink(missing_ok=True)
+        if text is not None:
+            path.write_text(text, encoding="utf8")
 
-    def test_auto_timeout_takes_a_ceiling_from_passing_history(self):
-        line = {"scene": "res://tests/AutoProbe.tscn", "runner": "serial", "windowed": False, "host": "this-pc",
-                "seconds": 100, "exit": 0}
-        result = self.auto_timeout_batch("".join(json.dumps(line) + "\n" for _ in range(3)))
+    def passing_history(self, runs: int = 3, seconds: float = 100) -> str:
+        line = {"scene": self.AUTO_SCENE, "runner": "serial", "windowed": False, "host": "this-pc",
+                "seconds": seconds, "exit": 0}
+        return "".join(json.dumps(line) + "\n" for _ in range(runs))
+
+    def scene_run(self, timeout) -> tuple[subprocess.CompletedProcess, dict]:
+        tools = self.stub_tools()
+        log = self.state / "scene.log"
+        stub = pathlib.Path(str(log) + ".stub.json")
+        stub.unlink(missing_ok=True)
+        spec = {"scene": self.AUTO_SCENE, "runner": "serial", "log": str(log), "project": str(self.state / "stub" / "game")}
+        if timeout is not None:
+            spec["timeout"] = timeout
+        runs = self.state / "scene.json"
+        runs.write_text(json.dumps([spec]), encoding="utf8")
+        result = subprocess.run(["pwsh", "-NoProfile", "-File", str(tools / "lane.ps1"), "batch", "-BatchFile", str(runs),
+                                 "-WaitMinutes", "2"], env=self.env, capture_output=True, text=True, timeout=120)
+        self.assertTrue(stub.exists(), result.stdout + result.stderr)
+        return result, json.loads(stub.read_text(encoding="utf-8-sig"))
+
+    def test_auto_timeout_passes_a_history_ceiling_to_the_scene_runner(self):
+        self.history(self.passing_history())
+        result, seen = self.scene_run("auto")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        self.assertIn("auto ceiling for 'res://tests/AutoProbe.tscn': 150 s", result.stdout)
+        self.assertEqual(seen, {"scene": self.AUTO_SCENE, "timeout": 150})
+        self.assertIn(f"auto ceiling for '{self.AUTO_SCENE}': 150 s", result.stdout)
 
-    def test_auto_timeout_without_usable_history_keeps_the_default(self):
-        thin = json.dumps({"scene": "res://tests/AutoProbe.tscn", "runner": "serial", "seconds": 100, "exit": 0}) + "\n"
-        for label, history in [("missing", None), ("malformed", "{not json\n\x00\x01garbage\n[]\n"), ("thin", thin)]:
+    def test_auto_timeout_without_usable_history_passes_no_ceiling(self):
+        nonfinite = json.dumps({"scene": self.AUTO_SCENE, "runner": "serial", "seconds": "Infinity", "exit": 0})
+        malformed = "{not json\n\x01garbage\n[]\n" + "\n".join([nonfinite] * 3) + "\n"
+        for label, text in [("missing", None), ("malformed", malformed), ("thin", self.passing_history(runs=2))]:
             with self.subTest(history=label):
-                (self.state / "Orison" / "run_history.jsonl").unlink(missing_ok=True)
-                result = self.auto_timeout_batch(history)
+                self.history(text)
+                result, seen = self.scene_run("auto")
                 self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertIsNone(seen["timeout"])  # the runner's own default stands
                 self.assertIn("no usable history; the default ceiling stands", result.stdout)
+
+    def test_numeric_and_absent_timeouts_reach_the_runner_unchanged(self):
+        self.history(self.passing_history())
+        for timeout, expected in [(77, 77), ("120", 120), (None, None)]:
+            with self.subTest(timeout=timeout):
+                result, seen = self.scene_run(timeout)
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertEqual(seen["timeout"], expected)
+                self.assertNotIn("auto ceiling", result.stdout)
+
+    def test_auto_on_a_gpu_task_keeps_its_default_whatever_its_scene_label(self):
+        self.history(self.passing_history())
+        runs = self.state / "gpu_auto.json"
+        runs.write_text(json.dumps([{"gpu": [sys.executable, "-c", "pass"], "scene": self.AUTO_SCENE, "runner": "serial",
+                                     "log": str(self.state / "gpu_auto.log"), "timeout": "auto"}]), encoding="utf8")
+        result = subprocess.run(["pwsh", "-NoProfile", "-File", str(TOOLS / "lane.ps1"), "batch", "-BatchFile", str(runs),
+                                 "-WaitMinutes", "2"], env=self.env, capture_output=True, text=True, timeout=120)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("auto ceiling applies to scene runs only", result.stdout)
+        self.assertNotIn("150 s", result.stdout)
 
     def test_a_failed_compile_check_ends_its_batch_even_when_continuing_past_failures(self):
         # 11-07: a broken script let two tests behind a failed CompileChangedScripts run to their ceilings.

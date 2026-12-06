@@ -18,7 +18,8 @@ Subcommands
       with the canonical checkout's, clean or dirty, locked, whether the lane holder
       or a live waiter names it, when the lane last ran there (a checkout used
       within --quiet-hours, default 6, is not a candidate), the branch it is on (line-ending-only .import
-      rewrites are counted apart and do not make a checkout dirty), and how many game/ files differ
+      rewrites are counted apart and do not make a checkout dirty; untracked,
+      non-ignored files do), and how many game/ files differ
       from REF (default origin/main). Lists as candidates the idle, clean, warm,
       unlocked, short-path checkouts on a detached HEAD, pinned first, then by
       fewest differing files. A candidate is not a go-ahead: an idle checkout can
@@ -28,8 +29,10 @@ Subcommands
   receipts --scene res://tests/X.tscn [--worktree W] [--roots DIR ...] [--days N] [--json]
       Lists receipts under the roots (default C:/ov/reports and D:/ov_reports,
       modified in the last N days, default 14) for the same scene whose
-      execution exited 0 without a timeout and whose test_sha256 and
-      runtime_inputs_sha256 equal W's (default: this checkout).
+      execution completed, exited 0 without a timeout, and whose test_sha256 and
+      runtime_inputs_sha256 are present and equal W's (default: this checkout).
+      Exits 2 when W has no test digest or runtime-input digest for the scene
+      (a missing scene or script never matches anything).
 
 The survey runs git in every worktree and takes a minute or two on this machine.
 
@@ -53,7 +56,9 @@ import run_receipt  # noqa: E402
 
 DEFAULT_ROOTS = ["C:/ov/reports", "D:/ov_reports"]
 # What a receipt does not record, so an input match cannot rule it out.
-RECEIPT_GAPS = ["extra_args (flags such as --write-movie, --resolution, --import)",
+RECEIPT_GAPS = ["the scene file itself (.tscn) beyond its root script",
+                "the test's transitive dependencies (preloads, helper scripts, fixtures) outside the runtime inputs",
+                "extra_args (flags such as --write-movie, --resolution, --import)",
                 "environment values (SHOT_DIR, APPDATA, scope variables)",
                 "engine identity (.godot-engine.json pin and binary hash)"]
 OWNERSHIP = ("an idle checkout can still be held by a supervisor waiting on a later stage: "
@@ -185,6 +190,8 @@ def _survey_one(tree: dict, ref: str, claims: dict[str, str], canonical: Path, p
     # Godot rewrites .import files with line-ending-only changes; only real changes make a checkout busy.
     changed = set(_git(path, "diff", "--name-only", "HEAD").splitlines())
     dirty = sorted(set(_git(path, "diff", "--ignore-cr-at-eol", "--name-only", "HEAD").splitlines()))
+    # git diff never lists untracked files; an unsaved addition (a new .gd, say) is work in progress too.
+    untracked = [l for l in _git(path, "ls-files", "--others", "--exclude-standard").splitlines() if l.strip()]
     diff = _git(path, "diff", "--name-only", "HEAD", ref, "--", "game")
     branch = str(tree.get("branch", "")).removeprefix("refs/heads/")
     row = {"path": path.as_posix(), "path_length": len(path.as_posix()),
@@ -192,7 +199,7 @@ def _survey_one(tree: dict, ref: str, claims: dict[str, str], canonical: Path, p
            "canonical": _norm(str(path)) == _norm(str(canonical)),
            "locked": "locked" in tree, "warm": _warm(path),
            "pin": "match" if pin is not None and local_pin == pin else ("missing" if local_pin is None else "differs"),
-           "dirty_files": len(dirty), "line_ending_only": len(changed - set(dirty)), "lane": claims.get(_norm(str(path))),
+           "dirty_files": len(dirty), "untracked_files": len(untracked), "line_ending_only": len(changed - set(dirty)), "lane": claims.get(_norm(str(path))),
            "game_files_to_switch": len(diff.splitlines()) if diff or _git(path, "rev-parse", "--verify", "-q", ref) else None}
     reasons = []
     if row["canonical"]:
@@ -203,6 +210,8 @@ def _survey_one(tree: dict, ref: str, claims: dict[str, str], canonical: Path, p
         reasons.append("locked")
     if row["dirty_files"]:
         reasons.append(f"{row['dirty_files']} dirty")
+    if row["untracked_files"]:
+        reasons.append(f"{row['untracked_files']} untracked")
     if row["lane"]:
         reasons.append(f"in lane use ({row['lane']})")
     if not row["warm"]:
@@ -236,6 +245,10 @@ def receipts(scene: str, worktree: Path, roots: list[Path], days: float) -> tupl
     test_path = Path(test_rel) if test_rel else None
     want = {"test_sha256": run_receipt.sha256_file(test_path) if test_path and test_path.is_file() else None,
             "runtime_inputs_sha256": run_receipt.runtime_inputs_sha256(worktree)}
+    missing = [k for k, v in want.items() if not v]
+    if missing:
+        # A missing scene or test script hashes to null; null must never "match" another null.
+        raise ValueError(f"{scene} has no current {' or '.join(missing)} in {worktree} (is the scene there, with a test script?)")
     cutoff = time.time() - days * 86400
     found = []
     for root in roots:
@@ -258,7 +271,9 @@ def receipts(scene: str, worktree: Path, roots: list[Path], days: float) -> tupl
                 if not isinstance(receipt, dict) or receipt.get("scene") != scene:
                     continue
                 execution, source = receipt.get("execution") or {}, receipt.get("source") or {}
-                if execution.get("exit_code") != 0 or execution.get("timed_out"):
+                if execution.get("completed") is not True or execution.get("exit_code") != 0 or execution.get("timed_out"):
+                    continue
+                if not source.get("test_sha256") or not source.get("runtime_inputs_sha256"):
                     continue
                 if source.get("runtime_inputs_sha256") != want["runtime_inputs_sha256"]:
                     continue
@@ -301,16 +316,22 @@ def main(argv: list[str] | None = None) -> int:
             state = "candidate" if not row["unavailable"] else "; ".join(row["unavailable"])
             print(f"{row['path']:<60} {row['head']}  pin {row['pin']:<7} {files:>5} game files  {state}")
         if pick:
-            print(f"\nRecommended: {pick['path']} ({pick['game_files_to_switch']} game files differ from {args.branch}).")
-            print(f"  git -C {pick['path']} switch -c <your-branch> {args.branch}")
+            print(f"\nBest candidate: {pick['path']} ({pick['game_files_to_switch']} game files differ from {args.branch}).")
+            print(f"  Verify ownership first: {OWNERSHIP}.")
+            print(f"  Then: git -C {pick['path']} switch -c <your-branch> {args.branch}")
             if pick["line_ending_only"]:
-                print(f"  first restore its {pick['line_ending_only']} line-ending-only files: git -C {pick['path']} checkout -- .")
+                print(f"  It has {pick['line_ending_only']} line-ending-only change(s); read `git -C {pick['path']} status` "
+                      "and resolve any the switch refuses, file by file.")
             if pick["pin"] != "match":
-                print("  then copy the canonical .godot-engine.json into it before any run")
+                print("  Copy the canonical .godot-engine.json into it before any run.")
         else:
-            print(f"\nNo idle, clean, warm checkout on a detached HEAD; a fresh short-path worktree needs --import twice.")
+            print("\nNo candidate: no idle, clean, warm checkout on a detached HEAD. A fresh short-path worktree needs --import twice.")
         return 0
-    want, found = receipts(args.scene, args.worktree.resolve(), args.roots, args.days)
+    try:
+        want, found = receipts(args.scene, args.worktree.resolve(), args.roots, args.days)
+    except ValueError as error:
+        print(f"No comparison: {error}", file=sys.stderr)
+        return 2
     if args.json:
         print(json.dumps({"scene": args.scene, "inputs": want, "matches": found, "not_compared": RECEIPT_GAPS}, indent=1))
         return 0

@@ -428,13 +428,14 @@ timeout behaves exactly as before. `suggest` prints the table and the 124-kill
 minutes each ceiling would have saved.
 
 `lane_reuse.py checkouts` lists this repository's worktrees with their warm import
-cache, engine pin, real (not line-ending-only) changes, lane claims and recent lane
-use. It names candidates to `git switch` instead of paying a fresh worktree's
+cache, engine pin, real (not line-ending-only) changes, untracked files, lane
+claims and recent lane use. It names candidates to `git switch` instead of paying a fresh worktree's
 double import. A candidate still needs its owner's word: an idle checkout can be
-held for a later stage. `receipts` finds passing receipts with the same scene,
-test digest and runtime-input digest. A receipt does not record extra arguments,
-environment or engine identity, so a match is something to read, not a skipped
-run. Both are read-only.
+held for a later stage. `receipts` finds completed, passing receipts with the same
+scene, test digest and runtime-input digest; both digests must exist on each side.
+A receipt does not record the scene file, the test's transitive dependencies,
+extra arguments, environment or engine identity, so a match is something to read,
+not a skipped run. Both are read-only.
 
 ## Lane ledger
 
