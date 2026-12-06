@@ -130,10 +130,10 @@ void main() {
 	// outside the lamp stays readable at night.
 	float t = clamp(lum, 0.0, 1.0);
 	float tone = 0.15
-		+ 0.15 * smoothstep(0.050, 0.075, t)
-		+ 0.21 * smoothstep(0.175, 0.205, t)
-		+ 0.23 * smoothstep(0.380, 0.420, t)
-		+ 0.17 * smoothstep(0.640, 0.690, t);
+		+ 0.15 * smoothstep(0.059, 0.066, t)
+		+ 0.21 * smoothstep(0.186, 0.194, t)
+		+ 0.23 * smoothstep(0.395, 0.405, t)
+		+ 0.17 * smoothstep(0.659, 0.671, t);
 	// Hue from the render where there is enough light to trust it.
 	vec3 hue = shown / max(lum, 1e-4);
 	hue = mix(vec3(1.0), clamp(hue, 0.0, 3.0), smoothstep(0.015, 0.09, lum));
