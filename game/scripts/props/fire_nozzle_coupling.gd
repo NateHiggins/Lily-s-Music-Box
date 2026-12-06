@@ -75,7 +75,10 @@ func configure(owner_actor: Node3D) -> bool:
 
 func _draw_shapes(draw: MeshInstance3D) -> Array[ConvexPolygonShape3D]:
 	if bool(draw.get_meta("nozzle_collision_solid",false)):
-		var convex:=draw.mesh.create_convex_shape();convex.margin=.00001;return [convex]
+		var cache: Dictionary=preload("res://scripts/props/native_annular_collision.gd").cache_for(draw.mesh)
+		if not cache.has(&"solid_convex"):
+			var made:=draw.mesh.create_convex_shape();made.margin=.00001;cache[&"solid_convex"]=made
+		var convex: ConvexPolygonShape3D=cache[&"solid_convex"];return [convex]
 	var aligned: Transform3D=draw.get_meta("nozzle_collision_axis",Transform3D.IDENTITY)
 	var bounds: AABB=aligned*draw.mesh.get_aabb()
 	var cuts: Array[float]=[bounds.position.y,bounds.end.y]

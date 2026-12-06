@@ -8,6 +8,8 @@ extends CanvasLayer
 const DialoguePanel := preload("res://scripts/ui/case_dialogue_panel.gd")
 const MIN_SECONDS := 2.2
 const CHARACTERS_PER_SECOND := 13.0
+## Logical pixels at SUBTITLE SIZE 100%.
+const LINE_SIZE := 24
 
 var _line: Label
 var _left := 0.0
@@ -24,6 +26,8 @@ func _init() -> void:
 	column.offset_right = -200.0
 	column.offset_top = -236.0
 	column.offset_bottom = -156.0
+	# A long line at a large SUBTITLE SIZE wraps upward, away from the caption rows.
+	column.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	column.alignment = BoxContainer.ALIGNMENT_END
 	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(column)
@@ -32,11 +36,17 @@ func _init() -> void:
 	_line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_line.add_theme_font_override("font", DialoguePanel.SERIF_ITALIC)
-	_line.add_theme_font_size_override("font_size", DialoguePanel.LINE_SIZE)
+	# It follows SUBTITLE SIZE like every other spoken line, a step above the
+	# dialogue's size because it stands on the bare world with no panel behind
+	# it; the heavier outline keeps the thin italic off pale walls.
+	TextScale.size(_line, LINE_SIZE, TextScale.SUBTITLE)
 	_line.add_theme_color_override("font_color", DialoguePanel.INK)
-	_line.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.55))
-	_line.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))
-	_line.add_theme_constant_override("outline_size", 5)
+	_line.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.7))
+	_line.add_theme_constant_override("shadow_offset_x", 1)
+	_line.add_theme_constant_override("shadow_offset_y", 2)
+	_line.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.95))
+	_line.add_theme_constant_override("outline_size", 8)
+	SubtitleStyle.style_label(_line)
 	_line.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	column.add_child(_line)
 	visible = false
@@ -45,6 +55,7 @@ func _init() -> void:
 func show_line(words: String) -> void:
 	if words.strip_edges().is_empty():
 		return
+	SubtitleStyle.style_label(_line)
 	_line.text = words
 	_left = maxf(MIN_SECONDS, words.length() / CHARACTERS_PER_SECOND + 1.0)
 	visible = true
