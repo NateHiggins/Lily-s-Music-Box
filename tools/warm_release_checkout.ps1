@@ -47,22 +47,30 @@ if (-not $resumeStartedImport) {
     New-Item -ItemType Directory -Force -Path (Split-Path $startedMarker -Parent) | Out-Null
     Set-Content -LiteralPath $startedMarker -Value $commit -Encoding ascii
 }
+$marker = Join-Path $project ".godot\.orison_import_ready"
+$uidManifest = Join-Path $project ".godot\.orison_import_uids.json"
+foreach ($priorSeal in @($marker, $uidManifest)) {
+    if (Test-Path -LiteralPath $priorSeal -PathType Leaf) {
+        Remove-Item -LiteralPath $priorSeal
+    }
+}
 $attempt = [DateTime]::UtcNow.ToString("yyyyMMddTHHmmss") + "_" + [Guid]::NewGuid().ToString("N").Substring(0, 8)
-$log = Join-Path ([IO.Path]::GetTempPath()) "orison_import_$($commit.Substring(0, 8))_$attempt.log"
 $lane = Join-Path $PSScriptRoot "lane.ps1"
-& $lane run -ProjectPath $project -Runner serial -WaitMinutes $WaitMinutes -TimeoutSeconds 175 -LogPath $log `
-    -ExtraArgs @("--editor", "--quit")
-$engineExit = $LASTEXITCODE
-if ($engineExit -ne 0) {
-    throw "Import did not finish inside this lane (exit $engineExit). Run this command again manually; it never retries itself."
+# The first pass imports restored embedded textures. The second rebuilds
+# the pet scenes against those imported textures before the UID seal.
+foreach ($pass in 1..2) {
+    $log = Join-Path ([IO.Path]::GetTempPath()) "orison_import_$($commit.Substring(0, 8))_${attempt}_$pass.log"
+    & $lane run -ProjectPath $project -Runner long -WaitMinutes $WaitMinutes -TimeoutSeconds 900 -LogPath $log `
+        -ExtraArgs @("--import")
+    $engineExit = $LASTEXITCODE
+    if ($engineExit -ne 0) {
+        throw "Release import pass $pass failed (exit $engineExit). Receipt: $log.receipt.json"
+    }
 }
 $after = @(Get-SourceChanges -AllowGeneratedUids)
 if ($after.Count -ne 0) {
     throw "Import changed $($after.Count) source paths; readiness marker withheld."
 }
-$marker = Join-Path $project ".godot\.orison_import_ready"
-Set-Content -LiteralPath $marker -Value $commit -Encoding ascii
-$uidManifest = Join-Path $project ".godot\.orison_import_uids.json"
 $uidRecords = @(& git -c core.safecrlf=false -C $repoRoot `
         ls-files --others --exclude-standard | Where-Object {
             $_ -match '^game/.+\.(gd|gdshader|gdshaderinc|gdextension)\.uid$'
@@ -75,6 +83,7 @@ $uidRecords = @(& git -c core.safecrlf=false -C $repoRoot `
         }
     })
 @($uidRecords) | ConvertTo-Json | Set-Content -LiteralPath $uidManifest -Encoding utf8NoBOM
+Set-Content -LiteralPath $marker -Value $commit -Encoding ascii
 Write-Output "IMPORT PASS commit=$commit"
 Write-Output "marker=$marker"
 Write-Output "generated_uids=$($uidRecords.Count)"

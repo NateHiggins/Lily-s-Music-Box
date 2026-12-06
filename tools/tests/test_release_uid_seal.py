@@ -27,10 +27,20 @@ class ReleaseUidSeal(unittest.TestCase):
         # Explicit fake seams: the UID lifecycle is under test, not compilation.
         (self.root / "tools/build_godot_reflection_fix.py").write_text("print('fixture template check')\n")
         (self.root / "tools/lane.ps1").write_text("""
+param($Command, $ProjectPath, $Runner, $WaitMinutes, $TimeoutSeconds, $LogPath, $ExtraArgs)
+if ($Command -ne 'run' -or $Runner -ne 'long' -or
+        $ExtraArgs.Count -ne 1 -or $ExtraArgs[0] -ne '--import') {
+    throw 'Cold release import must enter the lane as an explicit import.'
+}
 $fixtureRoot = Split-Path $PSScriptRoot -Parent
 $cache = Join-Path $fixtureRoot 'game/.godot'
 New-Item -ItemType Directory -Force -Path $cache | Out-Null
-Add-Content -LiteralPath (Join-Path $cache 'lane_calls.txt') -Value 'import'
+$calls = Join-Path $cache 'lane_calls.txt'
+Add-Content -LiteralPath $calls -Value $ExtraArgs[0]
+if ($env:ORISON_FIXTURE_UID_CHURN -eq 'second-pass-error' -and @(Get-Content -LiteralPath $calls).Count % 2 -eq 0) {
+    $global:LASTEXITCODE = 7
+    return
+}
 $native = Join-Path $fixtureRoot 'game/native/hose.gdextension.uid'
 $script = Join-Path $fixtureRoot 'game/scripts/world.gd.uid'
 New-Item -ItemType Directory -Force -Path (Split-Path $native) | Out-Null
@@ -64,6 +74,7 @@ $global:LASTEXITCODE = 0
         result = self.run_script("warm_release_checkout.ps1")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         cache = self.root / "game/.godot"
+        self.assertEqual((cache / "lane_calls.txt").read_text().splitlines(), ["--import", "--import"])
         self.assertEqual((cache / ".orison_import_ready").read_text().strip(), self.git("rev-parse", "HEAD"))
         records = json.loads((cache / ".orison_import_uids.json").read_text(encoding="utf-8-sig"))
         self.assertEqual({r["path"] for r in records},
@@ -78,6 +89,16 @@ $global:LASTEXITCODE = 0
         result = self.run_script("warm_release_checkout.ps1", "source")
         self.assertNotEqual(result.returncode, 0)
         self.assertFalse((self.root / "game/.godot/.orison_import_ready").exists())
+
+    def test_second_pass_failure_withholds_both_release_markers(self):
+        warmed = self.run_script("warm_release_checkout.ps1")
+        self.assertEqual(warmed.returncode, 0, warmed.stdout + warmed.stderr)
+        result = self.run_script("warm_release_checkout.ps1", "second-pass-error")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("Release import pass 2 failed", result.stdout + result.stderr)
+        cache = self.root / "game/.godot"
+        self.assertFalse((cache / ".orison_import_ready").exists())
+        self.assertFalse((cache / ".orison_import_uids.json").exists())
 
     def test_native_uid_change_after_import_refuses_export_before_engine(self):
         warmed = self.run_script("warm_release_checkout.ps1")
