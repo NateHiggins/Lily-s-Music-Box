@@ -84,12 +84,17 @@ func _redraw() -> void:
 	var lines := shown_lines()
 	if lines.is_empty():
 		return
+	# The slip follows TEXT SIZE: the type, and the paper around it.
+	var font_size := TextScale.px(FONT_SIZE)
+	var grow := float(font_size) / float(FONT_SIZE)
+	var padding := PADDING * grow
+	var gap := LINE_GAP * grow
 	var font: Font = TelegramStyle.BODY_FONT
-	var height := font.get_height(FONT_SIZE)
-	var widest := PAPER_WIDTH - PADDING.x * 2.0
+	var height := font.get_height(font_size)
+	var widest := PAPER_WIDTH * grow - padding.x * 2.0
 	for line: String in lines:
-		widest = maxf(widest, font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x)
-	var paper_size := Vector2(widest + PADDING.x * 2.0, PADDING.y * 2.0 + lines.size() * height + (lines.size() - 1) * LINE_GAP)
+		widest = maxf(widest, font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x)
+	var paper_size := Vector2(widest + padding.x * 2.0, padding.y * 2.0 + lines.size() * height + (lines.size() - 1) * gap)
 	var paper := Rect2(Vector2((area.x - paper_size.x) * 0.5, area.y * 0.72 - paper_size.y), paper_size)
 	_paper.draw(_item, paper)
 	for index in lines.size():
@@ -97,5 +102,5 @@ func _redraw() -> void:
 		var age := lines.size() - 1 - index
 		var ink := TelegramStyle.CARBON
 		ink.a = 1.0 - 0.2 * age
-		var baseline := paper.position + Vector2(PADDING.x, PADDING.y + index * (height + LINE_GAP) + font.get_ascent(FONT_SIZE))
-		font.draw_string(_item, baseline, lines[index], HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, ink)
+		var baseline := paper.position + Vector2(padding.x, padding.y + index * (height + gap) + font.get_ascent(font_size))
+		font.draw_string(_item, baseline, lines[index], HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, ink)
