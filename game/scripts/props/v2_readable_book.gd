@@ -24,6 +24,8 @@ var _left_solids: Array[CollisionShape3D] = []
 var _group_solids: Dictionary = {}
 var _cover_area: Area3D
 var _cover_target: CollisionShape3D
+## The gathering points the current cover halo was built from.
+var _cover_source:=PackedVector3Array()
 var _closed_solid: CollisionShape3D
 var _native_draws: Array[MeshInstance3D] = []
 var _spine: Node3D
@@ -256,7 +258,15 @@ func _ready() -> void:
 func _sync_cover_target() -> void:
 	# A 1 mm picking halo follows the accepted physical gathering. It wins
 	# the ray-depth tie against the book body without selecting another part.
-	var points: PackedVector3Array=_group_solids.left.shape.points.duplicate()
+	var source: PackedVector3Array=_group_solids.left.shape.points
+	# Arranging a shelf hands back the same closed gathering. Its halo is
+	# already built from these points, so only the pose is refreshed; a new
+	# hull for every book cost about 1.5 s of startup.
+	if _cover_target.shape!=null and source==_cover_source:
+		_cover_target.transform=left.transform.affine_inverse()*_group_solids.left.transform
+		return
+	_cover_source=source
+	var points: PackedVector3Array=source.duplicate()
 	var extent:=Vector3.ZERO
 	for point: Vector3 in points: extent=extent.max(point.abs())
 	var scale:=Vector3.ONE+Vector3.ONE*.001/extent.max(Vector3.ONE*.00001)
