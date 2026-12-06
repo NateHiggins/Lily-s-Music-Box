@@ -13,6 +13,11 @@ extends Node
 ## res://data/loading_slip_lines.json, keyed by the startup milestone after
 ## which each line prints ("start" prints as composition begins). A stage with
 ## no line, or an absent or malformed file, prints nothing.
+##
+## The printer works while the build runs: the newest line types out a few
+## letters at a time and the carriage mark blinks after it, both read from the
+## wall clock, so every draw the build asks for shows the slip moving. Lines
+## that have fed up are always whole.
 
 const LINES_PATH := "res://data/loading_slip_lines.json"
 const SCHEMA := "orison.loading-slip.v1"
@@ -21,11 +26,17 @@ const FONT_SIZE := 20
 const PAPER_WIDTH := 420.0
 const PADDING := Vector2(26, 18)
 const LINE_GAP := 6.0
+## Wall time to type one letter of the newest line, and one carriage blink.
+const TYPE_USEC := 30000
+const BLINK_USEC := 500000
 
 var printed: Array[String] = []
 var _lines_by_stage := {}
 var _item := RID()
 var _paper: StyleBox
+var _typed_at_usec := 0
+var _still := false
+var _drawn_state := Vector2i(-1, -1)
 
 
 func _ready() -> void:
@@ -66,8 +77,43 @@ func reached(stage: String) -> bool:
 	if text.is_empty():
 		return false
 	printed.append(text)
+	_typed_at_usec = Time.get_ticks_usec()
+	_still = false
 	_redraw()
 	return true
+
+
+## Called by the world when it can no longer draw the veil for a while: the
+## newest line finishes typing and the carriage rests, so the last frame shown
+## reads whole. Ordinary frames bring the printer back.
+func hold_still() -> void:
+	_still = true
+	_redraw()
+
+
+## Letters of the newest line typed now, and whether the carriage mark shows.
+func _state() -> Vector2i:
+	if printed.is_empty():
+		return Vector2i(0, 0)
+	var newest: int = printed[-1].length()
+	if _still:
+		return Vector2i(newest, 0)
+	var now := Time.get_ticks_usec()
+	return Vector2i(mini(newest, int(float(now - _typed_at_usec) / TYPE_USEC) + 1), 1 if posmod(now, 2 * BLINK_USEC) < BLINK_USEC else 0)
+
+
+## The slip draws retained commands, so a draw shows what was last recorded.
+## While the build runs no frame ticks _process; the world calls this before
+## each draw it asks for, bringing the newest line and the carriage up to the
+## wall clock. A slip held still stays still.
+func refresh() -> void:
+	if _state() != _drawn_state:
+		_redraw()
+
+
+func _process(_delta: float) -> void:
+	_still = false
+	refresh()
 
 
 ## The lines on the paper now, oldest first.
@@ -81,16 +127,18 @@ func _redraw() -> void:
 	var area := get_viewport().get_visible_rect().size
 	RenderingServer.canvas_item_clear(_item)
 	RenderingServer.canvas_item_add_rect(_item, Rect2(Vector2.ZERO, area), Color.BLACK)
+	_drawn_state = _state()
 	var lines := shown_lines()
 	if lines.is_empty():
 		return
-	# The slip follows TEXT SIZE: the type, and the paper around it.
+	# Measure complete lines so the paper stays put while the newest one types.
 	var font_size := TextScale.px(FONT_SIZE)
 	var grow := float(font_size) / float(FONT_SIZE)
 	var padding := PADDING * grow
 	var gap := LINE_GAP * grow
 	var font: Font = TelegramStyle.BODY_FONT
 	var height := font.get_height(font_size)
+	var ascent := font.get_ascent(font_size)
 	var widest := PAPER_WIDTH * grow - padding.x * 2.0
 	for line: String in lines:
 		widest = maxf(widest, font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x)
@@ -102,5 +150,13 @@ func _redraw() -> void:
 		var age := lines.size() - 1 - index
 		var ink := TelegramStyle.CARBON
 		ink.a = 1.0 - 0.2 * age
-		var baseline := paper.position + Vector2(padding.x, padding.y + index * (height + gap) + font.get_ascent(font_size))
-		font.draw_string(_item, baseline, lines[index], HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, ink)
+		var baseline := paper.position + Vector2(padding.x, padding.y + index * (height + gap) + ascent)
+		var text: String = lines[index]
+		if age == 0:
+			text = text.left(_drawn_state.x)
+		font.draw_string(_item, baseline, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, ink)
+		if age == 0 and _drawn_state.y == 1:
+			var end := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+			var mark_position := baseline + Vector2(end + 3.0 * grow, -ascent * 0.7)
+			var mark_size := Vector2(font_size * 0.45, ascent * 0.8)
+			RenderingServer.canvas_item_add_rect(_item, Rect2(mark_position, mark_size), ink)
