@@ -49,7 +49,8 @@ func _fake_scene_change(path: String) -> Error:
 	return OK
 
 
-func _accept_slip(_ledger: Dictionary, _text: String) -> bool:
+func _accept_slip(_ledger: Dictionary, text: String, copies: Array[String]) -> bool:
+	copies.append(text)
 	return true
 
 
@@ -79,7 +80,7 @@ func _write_contract(path: String, before: Dictionary, started: int) -> bool:
 	source.merge({"before": before, "after": after})
 	file.store_string(JSON.stringify({"schema_version": 2, "evidence_kind": "runtime_contract",
 		"selector": "v2", "production_runtime": false,
-		"scope": "Focused Demo and Full checks with the real temporal loop, disk save, end card and title. No composed world or physical input route.",
+		"scope": "Focused Demo and Full checks with the real temporal loop, companion printer, disk save, end card and title. No composed world or physical input route.",
 		"source": source, "checks": checks, "failures": failures,
 		"execution": {"completed": true, "exit_code": 0 if failures.is_empty() else 1,
 			"timed_out": false, "elapsed_s": (Time.get_ticks_msec() - started) / 1000.0}}, "\t"))
@@ -124,7 +125,8 @@ func _run() -> void:
 	add_child(economy)
 	var loop := Loop.new()
 	add_child(loop)
-	check(loop.setup(clock, economy, _accept_slip), "the anchors load")
+	var copies: Array[String] = []
+	check(loop.setup(clock, economy, _accept_slip.bind(copies)), "the anchors load")
 	var ended := [0]
 	loop.demo_ended.connect(func() -> void: ended[0] += 1)
 	RealityState.data.prologue.phase = "prologue_complete"
@@ -149,16 +151,41 @@ func _run() -> void:
 			(told.on_printed as Callable).call()
 	check(not loop.awaiting_introduction(), "in the demo S01 is answered as in the full game")
 	check(last_reply.ends_with(DemoBuild.CASE_HANDOFF) and not last_reply.contains("HOME BRINGS YOU BACK"),
-			"Demo S01 prints the next action without promising the Full campaign")
+			"Demo S01 closes the exchange with the case handoff")
+	loop.here = "4B"
+	loop._attend_copies()
+	check(copies.size() == 1 and copies[0].begins_with("RECEIVED COPY 1.\n")
+			and copies[0].ends_with(str(loop.table.arc.copies[0].text)),
+			"the first received copy keeps its number and authored text")
 	check(str(loop.command("leads").get("text", "")) == loop.leads_text()
 			and loop.unlocked() == (["tea"] as Array[String]) and loop.state() == "CHOOSE_NEXT_ACTION",
 			"the leads are handed over and the first lead is open")
 	var demo_leads := str(loop.command("leads").get("text", ""))
-	check(demo_leads.contains("FARE") and demo_leads.ends_with(DemoBuild.FIRST_FARE_GUIDE)
+	check(demo_leads.contains("FARE") and demo_leads.begins_with(DemoBuild.FIRST_FARE_GUIDE)
 			and not demo_leads.contains("BANKED"),
 			"the Demo lead gives the exact command and says where play ends")
 	check(str(loop.command("hint").get("text", "")) == DemoBuild.FIRST_FARE_GUIDE,
 			"the Demo hint repeats the next action instead of sending the player to earn fare")
+
+	var device := ServiceSetProp.new()
+	device.model_scene = load("res://assets/props/service_companion_v2.glb")
+	device.stock_applier = preload("res://scripts/device/companion_stock.gd").apply
+	device.phosphor_stock = true
+	add_child(device)
+	check(device.presentation_ready, "the native companion printer loads")
+	if device.presentation_ready:
+		var paper: Node = device.teletype
+		var correspondence := {"title": "CORRESPONDENCE", "body": copies[0] if not copies.is_empty() else ""}
+		check(device.print_telegram_card(correspondence, true, paper.FACE_COPY_ROWS)
+				and not paper.pages.is_empty() and paper.pages[0].contains(DemoBuild.READ_FIRST_LEAD),
+				"the live companion printer puts LEADS on the first page of the received copy")
+		correspondence = {"title": "CORRESPONDENCE", "body": demo_leads}
+		check(device.print_telegram_card(correspondence, true, paper.FACE_COPY_ROWS)
+				and not paper.pages.is_empty() and paper.pages[0].contains(DemoBuild.FIRST_FARE_GUIDE)
+				and paper.pages[0].contains("THE RADIATOR IN 6C"),
+				"the live companion printer puts the jump and the first lead on the same first page")
+	device.queue_free()
+
 	DemoBuild.forced = false
 	check(str(loop.command("leads").get("text", "")).contains("AGAIN. HOME. BANK. WALL. HINT."),
 			"the Full lead keeps its banking and travel instructions")
