@@ -60,7 +60,7 @@ $lane = Join-Path $PSScriptRoot "lane.ps1"
 # the pet scenes against those imported textures before the UID seal.
 foreach ($pass in 1..2) {
     $log = Join-Path ([IO.Path]::GetTempPath()) "orison_import_$($commit.Substring(0, 8))_${attempt}_$pass.log"
-    & $lane run -ProjectPath $project -Runner long -WaitMinutes $WaitMinutes -TimeoutSeconds 900 -LogPath $log `
+    & $lane run -ProjectPath $project -Runner long -WaitMinutes $WaitMinutes -LogPath $log `
         -ExtraArgs @("--import")
     $engineExit = $LASTEXITCODE
     if ($engineExit -ne 0) {
