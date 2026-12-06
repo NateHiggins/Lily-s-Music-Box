@@ -17,9 +17,12 @@ trim, -6.8 dB, levels its measured -12.0 LUFS with the waltz's -12.3 LUFS at
 ## The cover (2026-11-06)
 
 The title art is `assets/ui/title/pull_up_a_chair_cover_v1.png`, a 1929-style
-comic cover of the night of the song: Adela at the upright piano, Lily on
-string bass, Stacy behind the bar, an empty chair pulled out, under a full
-moon. It replaces the waking-world hero. Owner rulings, 2026-11-06:
+comic cover of the night of the song: Adela singing at the microphone, Lily
+leaning on her string bass, Stacy behind the bar, an empty chair pulled out,
+under a full moon. Redrawn 2026-12-06 (owner ruling `title_cover_redo_20261206`:
+the 11-06 cover pasted three solo renders over a room; the redraw is one
+render of the whole scene, fixed by an edit pass, with red spot ink on
+Adela's hair). Same file, same lettering. It replaces the waking-world hero. Owner rulings, 2026-11-06:
 `title_cover_format` puts the cover whole on the left of a manila field with
 the menu on the right; `title_cover_public` allows Lily's and Stacy's
 likenesses in this public repository; `title_cover_stacy` approves Stacy's
