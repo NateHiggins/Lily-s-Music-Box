@@ -1262,10 +1262,19 @@ class LiveRepoSmokeTests(unittest.TestCase):
                     "contract.B1_BOILER_01", "contract.F02_B_RADIATOR_01",
                     "job.lena_radiator_round_2b"):
             self.assertEqual(req(current, rid)["status"], "RUNTIME_PROVEN", rid)
-        receipt_path = (REPO_ROOT / "art/renders/orison_v2/windows_preview_4795_first_slice"
-                        / "runtime_authority_receipt.json")
-        receipt = json.loads(receipt_path.read_text(encoding="utf-8"))
-        self.assertEqual(audit.runtime_receipt_errors(receipt, REPO_ROOT), [])
+        expected_digest = audit.runtime_inputs_sha256(REPO_ROOT)
+        expected_test = "game/tests/orison_v2_first_slice_contract_test.gd"
+        receipts_dir = REPO_ROOT / audit.RECEIPT_GLOB
+        current_contracts = []
+        for path in sorted(receipts_dir.glob("*/runtime_authority_receipt.json")):
+            receipt = json.loads(path.read_text(encoding="utf-8"))
+            source = receipt.get("source", {})
+            if source.get("test_path") == expected_test and source.get("runtime_inputs_sha256") == expected_digest:
+                current_contracts.append(receipt)
+        self.assertTrue(current_contracts, "Current first-slice runtime receipt is missing")
+        for receipt in current_contracts:
+            self.assertIn("physical_service_round", receipt["contracts"])
+            self.assertEqual(audit.runtime_receipt_errors(receipt, REPO_ROOT), [])
 
     def test_played_cohorts_do_not_leak_into_capture_only_history(self):
         # These rooms' played proof lapsed when their cohort suites were
