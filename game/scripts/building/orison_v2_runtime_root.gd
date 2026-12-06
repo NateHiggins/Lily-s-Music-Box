@@ -220,6 +220,8 @@ func _ready() -> void:
 	_loading_3d_held = DisplayServer.get_name() != "headless" and not get_viewport().disable_3d
 	if _loading_3d_held:
 		get_viewport().disable_3d = true
+		_loading_views.assign(get_tree().root.find_children("*", "SubViewport", true, false))
+		get_tree().node_added.connect(_pump_loading)
 	_loading_slip_reached("start")
 	_present_loading(true)
 	preload("res://scripts/building/v2_entry_render_preparation.gd").prepare_room_reflections()
@@ -490,6 +492,11 @@ func _record_startup_milestone(stage: String) -> void:
 	_present_loading(_loading_slip_reached(stage))
 	if stage == _loading_draw_last():
 		_loading_draws = false
+		# The frame left up until ordinary frames return reads whole.
+		var slip := _loading_slip()
+		if slip != null:
+			slip.call("hold_still")
+			_present_loading(true)
 
 
 ## The last startup stage after which a draw is still safe (bisected 2026-12-01):
@@ -507,9 +514,13 @@ func _loading_draw_last() -> String:
 ## The loading veil's field slip types the line for the stage now beginning
 ## (Lily, demo_loading_state_20261201 and loading_slip_lines_20261201).
 func _loading_slip_reached(stage: String) -> bool:
-	var shell := get_tree().get_first_node_in_group("campaign_shell") as CampaignShell
-	var slip: Node = shell.opening_slip(self) if shell != null else null
+	var slip := _loading_slip()
 	return slip != null and bool(slip.call("reached", stage))
+
+
+func _loading_slip() -> Node:
+	var shell := get_tree().get_first_node_in_group("campaign_shell") as CampaignShell
+	return shell.opening_slip(self) if shell != null else null
 
 ## Composition runs inside one engine frame. Between its stages, keep the window
 ## answering: pump the OS messages, so Windows does not mark it "Not Responding".
@@ -529,11 +540,36 @@ func _present_loading(draw_veil := false) -> void:
 	loading_presented_usec.append(Time.get_ticks_usec())
 
 
+## Composition adds nodes all through its long stages, between the milestones.
+## As one arrives, at most once per LOADING_PUMP_USEC of wall time, answer the
+## window again and, while veil draws are safe, draw the veil, so its printer
+## is seen working through a long stage. As at the milestones, no game frame
+## runs. Ends when the build gives 3D back.
+const LOADING_PUMP_USEC := 250000
+var _loading_views: Array[SubViewport] = []
+func _pump_loading(node: Node) -> void:
+	if not _loading_3d_held or startup_ms > 0.0:
+		get_tree().node_added.disconnect(_pump_loading)
+		_loading_views.clear()
+		return
+	if node is SubViewport:
+		_loading_views.append(node as SubViewport)
+	if loading_presented_usec.is_empty() \
+			or Time.get_ticks_usec() - loading_presented_usec[-1] < LOADING_PUMP_USEC:
+		return
+	_present_loading(_loading_draws and _loading_slip() != null)
+
+
 func _draw_veil_only() -> void:
 	var viewport := get_viewport()
 	var held: Array = []
-	for node: Node in get_tree().root.find_children("*", "SubViewport", true, false):
+	# While the pump runs it has seen every view arrive; a tree walk per draw would cost seconds.
+	var views: Array = _loading_views if get_tree().node_added.is_connected(_pump_loading) \
+			else get_tree().root.find_children("*", "SubViewport", true, false)
+	for node: Node in views:
 		var view := node as SubViewport
+		if view == null or not view.is_inside_tree():
+			continue
 		held.append([view, view.render_target_update_mode])
 		view.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	RenderingServer.force_draw(true)
@@ -2078,6 +2114,8 @@ func _prepare_lamp_light(node: Node) -> void:
 func _exit_tree() -> void:
 	if get_tree().node_added.is_connected(_prepare_lamp_light):
 		get_tree().node_added.disconnect(_prepare_lamp_light)
+	if get_tree().node_added.is_connected(_pump_loading):
+		get_tree().node_added.disconnect(_pump_loading)
 	# A build that stopped part-way never reached the first draw: give 3D back.
 	if _loading_3d_held:
 		get_viewport().disable_3d = false
