@@ -1407,6 +1407,12 @@ class LiveRepoSmokeTests(unittest.TestCase):
         self.assertGreater(m09, ids.index(
             "M16-whole-building-performance-navigation"))
         self.assertEqual(ids[-1], "M18-v1-retirement")
+        plan = {item["id"]: item for item in self.payload["queue"]}
+        self.assertEqual(plan["M17-v1-fallback-window"]["outstanding"], [])
+        self.assertIn("V2 campaign", plan["M10-golden-shift-v2"]["scope"])
+        self.assertIn("production qualification", plan["M09-production-cutover-proposal"]["scope"])
+        selector = req(self.payload, "selector.reversible_two_root")
+        self.assertIn("V2 is the only selectable root", selector["notes"])
 
     def test_live_v1_coverage_is_honest(self):
         coverage = self.payload["v1_room_coverage"]
