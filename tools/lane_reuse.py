@@ -222,6 +222,14 @@ def candidates(rows: list[dict]) -> list[dict]:
     return ready
 
 
+PRUNE = {".git", ".godot", "imported", "frames", "node_modules", "__pycache__"}
+
+
+def _is_link(path: str) -> bool:
+    isjunction = getattr(os.path, "isjunction", None)
+    return os.path.islink(path) or bool(isjunction and isjunction(path))
+
+
 def receipts(scene: str, worktree: Path, roots: list[Path], days: float) -> tuple[dict, list[dict]]:
     project = worktree / "game"
     test_rel = run_receipt.scene_test_script(project, scene)
@@ -233,7 +241,10 @@ def receipts(scene: str, worktree: Path, roots: list[Path], days: float) -> tupl
     for root in roots:
         if not root.is_dir():
             continue
-        for folder, _dirs, files in os.walk(root):
+        for folder, dirs, files in os.walk(root):
+            # Junctions (C:/ov/reports links movies and evidence to D:) would be walked twice; image,
+            # import-cache and repository folders hold no receipts.
+            dirs[:] = [d for d in dirs if d.lower() not in PRUNE and not _is_link(os.path.join(folder, d))]
             for name in files:
                 if not name.endswith(".receipt.json"):
                     continue

@@ -82,6 +82,9 @@ class ReceiptTests(unittest.TestCase):
             self.write(root, "old-test", test="t0")
             self.write(root, "old-inputs", inputs="r0")
             (root / "broken.receipt.json").write_text("{")
+            pruned = root / "frames"
+            pruned.mkdir()
+            self.write(pruned, "2026-12-07-in-a-frame-folder")
             with mock.patch.object(lr.run_receipt, "scene_test_script", return_value=str(root / "a.gd")), \
                     mock.patch.object(lr.run_receipt, "sha256_file", return_value="t1"), \
                     mock.patch.object(lr.run_receipt, "runtime_inputs_sha256", return_value="r1"), \
