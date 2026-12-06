@@ -55,5 +55,15 @@ func _run() -> void:
 	var shown: Array[String] = slip.call("shown_lines")
 	check((slip.printed as Array) == ACCEPTED, "the slip prints every line in build order")
 	check(shown == ACCEPTED.slice(ACCEPTED.size() - 4), "the latest four lines show, the newest at the bottom (%s)" % str(shown))
+	# The printer works while the build runs: a new line types out, and a slip
+	# told to hold still shows it whole with the carriage at rest.
+	var typing: Node = Slip.new()
+	layer.add_child(typing)
+	typing.call("reached", keys[0])
+	var fresh: Vector2i = typing.call("_state")
+	check(fresh.x >= 1 and fresh.x < ACCEPTED[0].length(), "a new line types out from its first letter (%d of %d)" % [fresh.x, ACCEPTED[0].length()])
+	typing.call("hold_still")
+	check(typing.call("_state") == Vector2i(ACCEPTED[0].length(), 0), "held still, the newest line reads whole and the carriage rests")
+	check((typing.printed as Array) == [ACCEPTED[0]], "typing changes nothing printed")
 	print("LOADING SLIP TEST %s (%d failures)" % ["PASS" if failures.is_empty() else "FAIL", failures.size()])
 	get_tree().quit(0 if failures.is_empty() else 1)
