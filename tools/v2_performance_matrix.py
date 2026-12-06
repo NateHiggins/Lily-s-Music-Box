@@ -329,20 +329,24 @@ def check(path: Path, as_json: bool) -> int:
         defects = []
         if receipt.get("schema") != RECEIPT_SCHEMA:
             defects.append("receipt schema is %r" % receipt.get("schema"))
-        verdict = judge(receipt.get("samples", {}))
+        samples = receipt.get("samples", {})
+        engine = receipt.get("engine") or {}
+        verdict = judge(samples)
         defects += verdict["defects"] + _run_defects(receipt.get("run", {}))
         defects += _checkout_defects(receipt.get("checkout"), receipt.get("commit"))
-        defects += _engine_defects(receipt.get("engine"))
-        startup = receipt.get("samples", {}).get("startup", {})
+        defects += _engine_defects(engine)
+        if str(samples.get("engine_sha256", "")).lower() != engine.get("measured_sha256", ""):
+            defects.append("measured executable SHA-256 differs between the samples and receipt")
+        startup = samples.get("startup", {})
         report = {
             "counts": {"stations": len(verdict["rows"]),
                        "over_budget": sum(1 for row in verdict["rows"] if row["over_budget"]),
                        "defects": len(defects)},
             "defects": defects,
             "info": {"commit": receipt.get("commit"), "captured_utc": receipt.get("captured_utc"),
-                     "engine": receipt.get("samples", {}).get("engine"),
-                     "engine_sha256": (receipt.get("engine") or {}).get("measured_sha256"),
-                     "resolution": receipt.get("samples", {}).get("resolution"),
+                     "engine": samples.get("engine"),
+                     "engine_sha256": engine.get("measured_sha256"),
+                     "resolution": samples.get("resolution"),
                      "startup_ms": startup.get("startup_ms"),
                      "worst": verdict["worst"], "notes": verdict["notes"]},
         }

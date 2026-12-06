@@ -194,6 +194,23 @@ class Receipt(unittest.TestCase):
                 self.assertEqual(matrix.engine_pin_path(linked), local_pin)
                 git.assert_not_called()
 
+    def test_checked_receipt_agrees_with_the_sample_engine_hash(self):
+        for field in ("different sample hash", "missing sample hash", "missing receipt hash"):
+            with self.subTest(field), tempfile.TemporaryDirectory() as temp:
+                data = samples()
+                data.update(engine="4.7.1-stable (custom_build)", engine_sha256="d" * 64)
+                out = self.write(Path(temp), data, run_receipt(), pinned=True)
+                self.assertEqual(self.code, 0)
+                receipt = json.loads(out.read_text(encoding="utf-8"))
+                if field == "different sample hash":
+                    receipt["samples"]["engine_sha256"] = "f" * 64
+                elif field == "missing sample hash":
+                    del receipt["samples"]["engine_sha256"]
+                else:
+                    del receipt["engine"]["measured_sha256"]
+                out.write_text(json.dumps(receipt), encoding="utf-8")
+                self.assertEqual(matrix.check(out, True), 1)
+
     def test_a_legacy_pinned_receipt_can_still_be_checked(self):
         with tempfile.TemporaryDirectory() as temp:
             data = samples()
@@ -201,6 +218,7 @@ class Receipt(unittest.TestCase):
             out = self.write(Path(temp), data, run_receipt(), pinned=True)
             receipt = json.loads(out.read_text(encoding="utf-8"))
             del receipt["engine"]["measured_sha256"]
+            del receipt["samples"]["engine_sha256"]
             out.write_text(json.dumps(receipt), encoding="utf-8")
             self.assertEqual(matrix.check(out, True), 0)
 
