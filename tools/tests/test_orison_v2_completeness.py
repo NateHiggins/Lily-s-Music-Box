@@ -811,6 +811,24 @@ class ScopeAndModeTests(unittest.TestCase):
             self.assertEqual(req(payload, "evidence.receipts")["status"],
                              "RUNTIME_PROVEN")
 
+    def test_retirement_authorization_does_not_accept_route_readability(self):
+        with TempRepo() as root:
+            acceptance = root / "design/ORISON_V2_MINI_HUMAN_ACCEPTANCE_2026-08-28.json"
+            acceptance.write_text(json.dumps({
+                "schema_version": 1,
+                "receipt_type": "orison_v2_v1_retirement_authorization",
+                "verdict": "PASS",
+                "scope": "V1 retirement authorization only.",
+                "authorization": {"v1_retirement": True},
+            }), encoding="utf-8")
+            _, payload, _ = run_payload(root)
+            self.assertEqual(req(payload, "retirement.authorization")["status"],
+                             "HUMAN_ACCEPTED")
+            self.assertEqual(req(payload, "human.route_readability")["status"],
+                             "ABSENT")
+            self.assertEqual(req(payload, "golden.eleven_beats")["status"],
+                             "ABSENT")
+
     def test_changed_state_comparison(self):
         with TempRepo() as root:
             baseline = root / "baseline_v2.json"

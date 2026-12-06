@@ -1279,9 +1279,6 @@ class Evidence:
 
         self.receipts = inputs.receipts
         self.acceptances = inputs.acceptance_records
-        self.route_accepted = any(
-            str(a.get("verdict", "")).upper() == "PASS"
-            for a in self.acceptances)
 
         # v1 fallbacks and preserved contracts from the dependency
         # manifest.
@@ -1963,10 +1960,13 @@ class Ledger:
                      v1_fallback=not in_v2)
 
     def _dim_readability_evidence(self):
-        acc = self.evidence.acceptances
+        acc = [a for a in self.evidence.acceptances
+               if a.get("receipt_type") == "orison_v2_route_readability_acceptance"]
+        route_accepted = any(str(a.get("verdict", "")).upper() == "PASS"
+                             for a in acc)
         self.add("19 human route readability", "human.route_readability",
                  {"scope": [a.get("scope") for a in acc]},
-                 "HUMAN_ACCEPTED" if self.evidence.route_accepted
+                 "HUMAN_ACCEPTED" if route_accepted
                  else "ABSENT",
                  "HUMAN_ACCEPTED",
                  [f"acceptance:{a['_file']} (verdict "
