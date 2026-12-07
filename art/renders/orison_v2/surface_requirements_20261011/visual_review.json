@@ -1,128 +1,128 @@
 {
- "evidence_class": "Technical rendered surface review",
- "status": "PASS",
- "reviewer": "Claude",
- "reviewed_at_utc": "2026-12-05T00:17:04Z",
- "human_played": false,
- "artistically_accepted": false,
- "native_pixel_optical_acceptance": false,
- "surface_inputs_sha256": "98ebfe9075406cd7a24d7577b9ad221b528c5c34cb402a37f179c001867835c0",
- "review_scope": "Reviewed 23 physical-only captures of the combined 4B tree 82cd4faee against the published packet (core fd5b53d00): mean per-frame differences measured, the four largest viewed side by side (C:/ov/reports/post6c_int/renew2/review). signal_terminal.png is replaced by desk_4b.png because slice A (PR 782) removes the desk radio terminal. 824/824 technical checks pass with 0 unresolved surfaces. Player play, optical acceptance and artistic review remain open.",
- "images": [
-  {
-   "file": "F02_A_MAIN.png",
-   "sha256": "704bda16997a171efbb26514890eaa7999d2b02b8f3961be2c8b8ffe5b053b7b",
-   "observation": "Floorboards, rug, tables and portable radio unchanged in form; Vantry's flip face shows a different expression frame (PR 785 face upgrade)."
-  },
-  {
-   "file": "F03_B_BATH_reflection_repair.png",
-   "sha256": "4d76cdf3edbbe0a72c430c8ab67f0a058b335f188cf5c5ef956c27332aba5e7b",
-   "observation": "Same geometry and surface detail as the published packet; mean pixel change under 5 levels from lighting and animation variation."
-  },
-  {
-   "file": "F03_B_MAIN.png",
-   "sha256": "5cdc088f84ccf0b002a0ac9fa19d514e4f514f4163595002a05dbaf7a33d0752",
-   "observation": "Same geometry and surface detail as the published packet; mean pixel change under 5 levels from lighting and animation variation."
-  },
-  {
-   "file": "F04_C_MAIN.png",
-   "sha256": "5674ee47be122ad20c7a4768b9b3ceb8add7b44ca3321f99121bdb00dff30d68",
-   "observation": "Same geometry and surface detail as the published packet; mean pixel change under 5 levels from lighting and animation variation."
-  },
-  {
-   "file": "F06_B_KITCHEN_reflection_repair.png",
-   "sha256": "52351c6540a38fa4fa6df0128f4a2754a59514657e299e1c3f46d64ab74d0620",
-   "observation": "Cabinets, sink, tea things and wall grime unchanged in form; companion face frame differs with the animation."
-  },
-  {
-   "file": "boiler.png",
-   "sha256": "cf9b852d6fcf5424cc6c31a49e0c645b06b2802dfc960bfdb8a2ee2810270d7a",
-   "observation": "Same geometry and surface detail as the published packet; mean pixel change under 5 levels from lighting and animation variation."
-  },
-  {
-   "file": "bookcase.png",
-   "sha256": "a255652f93aeeec749e5d880fceeaaf193246b28e6336bf35762b0c2dbe56a40",
-   "observation": "Same geometry and surface detail as the published packet; mean pixel change under 5 levels from lighting and animation variation."
-  },
-  {
-   "file": "closet_vent_bypass_services.png",
-   "sha256": "5e17566918e00bc3657ef6736bad1b5d3db6b769b1b54e65d49d92018c338286",
-   "observation": "Same geometry and surface detail as the published packet; mean pixel change under 5 levels from lighting and animation variation."
-  },
-  {
-   "file": "desk_4b.png",
-   "sha256": "667a7a334a8adfc0964f953463d244cfc74307b5b6b29bbe4d96150c8f14562e",
-   "observation": "New frame replacing signal_terminal.png: slice A removes the desk radio terminal; day-book centred with its dater, inkstand and pen tray, lamp, KEY BOOK and pinned notes all dressed, no missing finishes."
-  },
-  {
-   "file": "dumbwaiter.png",
-   "sha256": "7506cdffaf65a23332fea44fe932e101aa43ebf9b61c497b81762e83894376ec",
-   "observation": "Same geometry and surface detail as the published packet; mean pixel change under 5 levels from lighting and animation variation."
-  },
-  {
-   "file": "fuse_panel.png",
-   "sha256": "0ce10e307f371e671200e958110aef8b786e877b59f1be6e4439cd9041a9c83a",
-   "observation": "Panel door, breakers, fuses and conduit keep their outlines and surface detail; the door leaf and its shading sit slightly differently."
-  },
-  {
-   "file": "harukiya_judge.png",
-   "sha256": "a5b0bfe03731fe7d8df3bb851032d873d35013c2ad8314d41ac44e3d3b7f7ee2",
-   "observation": "Same geometry and surface detail as the published packet; mean pixel change under 5 levels from lighting and animation variation."
-  },
-  {
-   "file": "harukiya_lafitte_detail.png",
-   "sha256": "314f0c44e9b651bf57cfc2169eea5fb3249c223dc55b482daef4aad52349afd1",
-   "observation": "Same geometry and surface detail as the published packet; mean pixel change under 5 levels from lighting and animation variation."
-  },
-  {
-   "file": "harukiya_lafitte_standing.png",
-   "sha256": "fd37800a0c7a38818288be93553bbd8b1834a1522f2f84dede2983f904489b6e",
-   "observation": "Same geometry and surface detail as the published packet; mean pixel change under 5 levels from lighting and animation variation."
-  },
-  {
-   "file": "mail_bank.png",
-   "sha256": "bfa30f425fee4686dbe90eea66f6c3dcca34df42f733ce095940c10ab67fed09",
-   "observation": "Same geometry and surface detail as the published packet; mean pixel change under 5 levels from lighting and animation variation."
-  },
-  {
-   "file": "radiator.png",
-   "sha256": "71efa0a5ee0aa9c8ea15be028a2464281d103cc372c4a0b63a6f931613e5c866",
-   "observation": "Same geometry and surface detail as the published packet; mean pixel change under 5 levels from lighting and animation variation."
-  },
-  {
-   "file": "roof_drive_uv.png",
-   "sha256": "edb9a70f83ad0e8c1c52c214d2e4225f11ebe25e5a662a9656731d57ab7791bd",
-   "observation": "Same geometry and surface detail as the published packet; mean pixel change under 5 levels from lighting and animation variation."
-  },
-  {
-   "file": "roof_tank_uv.png",
-   "sha256": "6c05a3a724a1bf597b94b8998aff4f0c51f3df9bb5184e29e016e04898f88c62",
-   "observation": "Same geometry and surface detail as the published packet; mean pixel change under 5 levels from lighting and animation variation."
-  },
-  {
-   "file": "staff_closet_deep_services.png",
-   "sha256": "c237c525ebc2058066e674ac8e1ff46a9f37d54f1fdb43a21ad3117a7ed5e8f3",
-   "observation": "Same geometry and surface detail as the published packet; mean pixel change under 5 levels from lighting and animation variation."
-  },
-  {
-   "file": "tentacle_flowing_residue.png",
-   "sha256": "7def337ef6991fcef352472335c4ad38944f751d51a85247397da2f480ffd116",
-   "observation": "Same geometry and surface detail as the published packet; mean pixel change under 5 levels from lighting and animation variation."
-  },
-  {
-   "file": "tentacle_installed_surfaces.png",
-   "sha256": "c4a310693c34e258178786279d9bf37719f223b81fa162a5802fb3b7bda9eb55",
-   "observation": "Same geometry and surface detail as the published packet; mean pixel change under 5 levels from lighting and animation variation."
-  },
-  {
-   "file": "toaster_crumbs.png",
-   "sha256": "db87993bd84fd394433f853169f003bf91f62402f125149f48800e7f1fa2bd16",
-   "observation": "Same geometry and surface detail as the published packet; mean pixel change under 5 levels from lighting and animation variation."
-  },
-  {
-   "file": "watch_station.png",
-   "sha256": "e8d3bd915343e2442dc9d8e3211ecdb9b6992cd574079c0425f78c2380b48573",
-   "observation": "Same geometry and surface detail as the published packet; mean pixel change under 5 levels from lighting and animation variation."
-  }
- ]
+  "evidence_class": "Technical rendered surface review",
+  "status": "PASS",
+  "reviewer": "Codex",
+  "reviewed_at_utc": "2026-12-07T04:35:53.273034+00:00",
+  "human_played": false,
+  "artistically_accepted": false,
+  "native_pixel_optical_acceptance": false,
+  "surface_inputs_sha256": "5b9f1d7537eb23b3f0914cee4b71b3aaca1c5be4c936cd5ff08e42948d6a284f",
+  "review_scope": "Inspected all 23 representative physical surface views. Compared the five largest measured frame differences against the verified prior PNGs with the same aspect ratio and a common preview resolution. This review covers the visible material presentation and preserves the separate human playthrough, artistic and optical acceptance decisions.",
+  "images": [
+    {
+      "file": "F02_A_MAIN.png",
+      "sha256": "fb9002ad82a782943c773349ce582a391a7d48e18c4e252dd8cb4fe618e45792",
+      "observation": "Comparison shows the same floorboard direction, joinery, central table and recorder; the luminous floor effect remains localized in front of the table."
+    },
+    {
+      "file": "F03_B_BATH_reflection_repair.png",
+      "sha256": "97d336dec22cecf3cd626c414aaba43e47695664450eba0d8ce5e1f0f21a21f2",
+      "observation": "The lamp spot crosses cleanly from plaster onto glazed tile. Curtain weave and tile grout stay separable in the lit patch."
+    },
+    {
+      "file": "F03_B_MAIN.png",
+      "sha256": "6dacc8c5cd4da4b3873234f5541c150f3937506c49fa9853d0f3873bb0da05a0",
+      "observation": "Floor seams, wooden chairs, bench tools and radiator are visible under the pendant, with the grate and window frame in shadow."
+    },
+    {
+      "file": "F04_C_MAIN.png",
+      "sha256": "574865a02859bb1d6e12ca37309e587401824d96b071ee7a678b7b3921816a44",
+      "observation": "Floorboard seams lead to the rear window and shelving. The chair and table remain distinct from the shadowed room edges."
+    },
+    {
+      "file": "F06_B_KITCHEN_reflection_repair.png",
+      "sha256": "c5b2a3c1b05ef767b6b69bb4b0d04c9ed71a9615342143c3857d1a8ea0e48af8",
+      "observation": "The paired view keeps the cabinet edges, sink fittings and wall grain. The companion display and brighter wall patch differ between captures."
+    },
+    {
+      "file": "boiler.png",
+      "sha256": "6de03837c5ccbec69b180cf7b3de731d1dbd6bb71121e3ae0a83394cf6789b95",
+      "observation": "The casing, raised gauge, tubing and dark service panel read as distinct surfaces against the concrete."
+    },
+    {
+      "file": "bookcase.png",
+      "sha256": "91fa3eb5aefab890ce3709bbc255c4d7d2c983093163499f8b8991ed639c6ff7",
+      "observation": "The bookcase glazing and wooden frame remain visible against the wallpaper, with floorboards continuing through the doorway."
+    },
+    {
+      "file": "closet_vent_bypass_services.png",
+      "sha256": "5e79def5afb76b36af91af03e180bb91d0799765a74a5c836f21dd33ba31a29b",
+      "observation": "The wainscot tile joints remain continuous around the corner and the pale cistern stays distinct from the wall and pipe."
+    },
+    {
+      "file": "desk_4b.png",
+      "sha256": "e8a3ecce24b148ec4b60ea9a222466b7b1ca0365f3a4ac49cb788e7c7575c40a",
+      "observation": "Yellow lamplight reveals the desk grain and leaves the paper, wire fixtures and dark key book individually visible."
+    },
+    {
+      "file": "dumbwaiter.png",
+      "sha256": "3d2ece3ae4fc65a4364d44c86f0c615f2c0925809529618d6fbb188904530a43",
+      "observation": "The timber carrier and metal mechanism are visible in the dark shaft, with the wall edge naturally occluding the right side."
+    },
+    {
+      "file": "fuse_panel.png",
+      "sha256": "0bbd712caee59d5675901339afafaa0a7604b43c783e5aee6efcf5f379f3dc44",
+      "observation": "The open housing exposes terminal fittings and fuse faces. The door and conduit cast separate shadows on the wall."
+    },
+    {
+      "file": "harukiya_judge.png",
+      "sha256": "cc64e159bca2ceab619c81ff9247567d35e5fd5736f6b85968f2cb24bde1a4ac",
+      "observation": "The under-counter view resolves the crossbar, tiled floor and recessed bedding. The recess is too dark for a close pet appearance judgment."
+    },
+    {
+      "file": "harukiya_lafitte_detail.png",
+      "sha256": "efd1314ba13297bffa218cecb9e40902fe2400c143c1efe13e8563a03827fdb9",
+      "observation": "The close view shows Lafitte above the timber shelf, with the shelf edge and adjacent framed print distinguishable in the dim bar light."
+    },
+    {
+      "file": "harukiya_lafitte_standing.png",
+      "sha256": "849645f4baf5379527e6ae6d38423eb2e7d6609113f2b673eb35ffa5f1e5418e",
+      "observation": "The standing view exposes the layered red overhang, lit shelf and framed print. The bracket obscures some of the rear shelf."
+    },
+    {
+      "file": "mail_bank.png",
+      "sha256": "42545bd7c7fbdeab28eaf8a78ccafb65ddaa4d438e244c08d236896a24c58a15",
+      "observation": "The paired views retain the bank doors, brass labels and bench silhouette. The current glass insert catches more light than the prior image."
+    },
+    {
+      "file": "radiator.png",
+      "sha256": "9406c29a64c8fbb6d596aabd015200e8d6de439805e90df993b0ff3e95c12655",
+      "observation": "The ribs, valve, bend in the pipe and aged window trim read separately under the mixed light."
+    },
+    {
+      "file": "roof_drive_uv.png",
+      "sha256": "8ec3fa52bd7435dea57a8ed415dde3c5a6120b6570c838c36090beaef15b105f",
+      "observation": "The caged drive retains hardware silhouettes and visible timber grain around the roof-access landing."
+    },
+    {
+      "file": "roof_tank_uv.png",
+      "sha256": "88577e481d291f3adc75bda93e13f43035970d3f958331d7e12fa0532b04cabe",
+      "observation": "The tank, pipework and rail cage remain readable against the brighter sky, with the roof and farther buildings separated tonally."
+    },
+    {
+      "file": "staff_closet_deep_services.png",
+      "sha256": "f271df7857196bb69071d2afa503a58fc09c0effb1f917b5c5e5e543d9b69eae",
+      "observation": "The tile joints continue behind the exposed rails. The cistern and wooden seat retain distinct edges against the pale tile."
+    },
+    {
+      "file": "tentacle_flowing_residue.png",
+      "sha256": "821d75c475b5e169137fb00a30424e18c8c76308fe92059e93015b2ae7bc848a",
+      "observation": "The localized iridescent residue remains separate from the wider plank and radiator materials at the visible boundary."
+    },
+    {
+      "file": "tentacle_installed_surfaces.png",
+      "sha256": "7e9b2e2d5f92fc5d26c04fad7256c1e41511dabc8ee29870f07d9a9d7719e34f",
+      "observation": "The paired views retain the ribs, floor grain and wet upright surface. The current draped cloth at left is warmer in this frame."
+    },
+    {
+      "file": "toaster_crumbs.png",
+      "sha256": "a0edd667b4115e58c734eaa7397c332c45a56d94e9cf027fc8ea0d5edc110725",
+      "observation": "Crumbs remain visible on the extended dark tray. Kettle, worktop and adjacent wood show distinct surface tones."
+    },
+    {
+      "file": "watch_station.png",
+      "sha256": "1690a51c70b1b1152fe307095dbc33431c30221aed05d1ffb475d9bc71df005e",
+      "observation": "The current and earlier views retain the station label, case and cog silhouette. The nearby lighter fixture reads differently under the current light."
+    }
+  ]
 }
