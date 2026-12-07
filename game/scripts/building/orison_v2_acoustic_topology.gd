@@ -3,12 +3,14 @@ extends RefCounted
 ## Other networks remain explicit migration debt; no nearest-owner guessing.
 const DATA := "res://data/orison_v2/acoustic_ventilation.json"
 const LEGACY := "res://data/acoustic_graph.json"
+const WATER := "res://data/orison_v2/acoustic_water.json"
 const PARITY := ["F02_A_MAIN_VANTRY_POINT", "F02_A_MONITOR_01",
 	"F04_B_MONITOR_01", "F03_B_RADIATOR_01"]
 var errors: Array[String] = []
 var _lease := 0
 var _local_nodes := {}
 var _routes: Array = []
+var _water: Dictionary = {}
 var heating
 var flue
 
@@ -101,14 +103,39 @@ func mount(adapter: OrisonV2AnchorAdapter, layout: Dictionary) -> bool:
 	if not heating.merge_into(merged,adapter,layout):return _reject("Heating topology refused: "+str(heating.errors))
 	flue=preload("res://scripts/building/orison_v2_acoustic_flue.gd").new()
 	if not flue.merge_into(merged,adapter,layout):return _reject("Flue topology refused: "+str(flue.errors))
+	if not _mount_water_main(merged, adapter): return false
 	_lease=AcousticGraphData.push_topology(merged)
 	if _lease==0: return _reject("Propagation owner refused topology")
 	_local_nodes=local_nodes;_routes=data.routes
 	return true
 
+func _mount_water_main(merged: Dictionary, adapter: OrisonV2AnchorAdapter) -> bool:
+	var plan: Variant = JSON.parse_string(FileAccess.get_file_as_string(WATER))
+	if plan is not Dictionary or plan.get("schema_version") != 1:
+		return _reject("Invalid laundry water topology")
+	var identity := str(plan.get("node", ""))
+	var record: Dictionary = merged.get(identity, {})
+	var anchor := adapter.resolve(str(plan.get("owner", ""))) as Node3D
+	if record.get("network") != "water" or anchor == null or not _point(plan.get("position_local_blender")).is_finite():
+		return _reject("Laundry water main has no physical source")
+	var point := anchor.to_global(GameBoot.b2g(plan.position_local_blender))
+	record.pos = [point.x, -point.z, point.y]
+	_water = plan
+	return true
+
+
 func physical_owners_valid(adapter: OrisonV2AnchorAdapter) -> bool:
 	if flue==null or not flue.physical_owners_valid(adapter):return _reject("Physical flue owners refused: "+str(flue.errors if flue!=null else []))
 	if heating==null or not heating.physical_owners_valid(adapter):return _reject("Physical heating owners refused: "+str(heating.errors if heating!=null else []))
+	var supply := adapter.resolve(str(_water.get("owner", ""))) as StaticBody3D
+	if supply == null:
+		return _reject("Laundry water supply was not installed")
+	var pipe := supply.get_node_or_null(NodePath(str(_water.get("mesh", "")))) as MeshInstance3D
+	var point := supply.to_global(GameBoot.b2g(_water.position_local_blender))
+	if pipe == null or pipe.mesh == null or not pipe.get_aabb().has_point(pipe.to_local(point)):
+		return _reject("Laundry water main falls outside the installed pipe")
+	if AcousticGraphData.node_pos(str(_water.node)).distance_to(point) > .001:
+		return _reject("Laundry water main differs from its physical supply")
 	for route: Dictionary in _routes:
 		if not adapter.root.get_node_or_null(NodePath(str(route.owner))) is StaticBody3D: return _reject("Installed duct owner missing: "+str(route.owner))
 	for identity: String in _local_nodes:
@@ -121,4 +148,5 @@ func release() -> bool:
 	if _lease==0: return true
 	if not AcousticGraphData.release_topology(_lease): return _reject("Unknown topology lease")
 	_lease=0;_local_nodes.clear();_routes.clear()
+	_water.clear()
 	return true
