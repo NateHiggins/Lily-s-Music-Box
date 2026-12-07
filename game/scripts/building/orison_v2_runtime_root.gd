@@ -1017,6 +1017,10 @@ func _compose_authorities() -> void:
 		push_error("ORISON V2 RUNTIME: roof lighting supply refused: %s" % [roof_supply.errors])
 		return
 	adapter.root.set_meta("v2_native_roof_lighting_supply", roof_supply)
+	if not adapter.install_acoustic_overrides(["B1_ELECTRICAL_HUB", "ROOF_ELECTRICAL_RISER"]):
+		startup_failed = true
+		push_error("ORISON V2 RUNTIME: electrical acoustic contacts refused")
+		return
 	var front_supply := preload("res://scripts/building/orison_v2_front_lighting_supply.gd").new()
 	if not front_supply.mount(self,electrical_service):
 		startup_failed = true

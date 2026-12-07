@@ -65,7 +65,12 @@ func _dispatch_motif(node_id: String, event_index: int, accent: float,
 ## Out-of-order release cannot resurrect a world that has already retired.
 func push_topology(replacement: Dictionary) -> int:
 	if not _valid_topology(replacement): return 0
-	if _topology_scopes.is_empty(): _topology_base = nodes.duplicate(true)
+	if _topology_scopes.is_empty():
+		_topology_base = nodes.duplicate(true)
+	else:
+		# Installed carriers can update positions after their topology mounts.
+		# Suspending it must save the live records, including those positions.
+		_topology_scopes[_topology_scopes.size() - 1].nodes = nodes.duplicate(true)
 	var token := _next_topology_token
 	_next_topology_token += 1
 	_topology_scopes.append({"token":token,"nodes":replacement.duplicate(true)})
