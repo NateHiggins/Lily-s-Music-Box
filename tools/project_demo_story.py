@@ -4,7 +4,8 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
-import struct
+
+from windows_release_pck import read_directory, read_exact
 
 ANCHORS = "data/temporal/anchors.json"
 PERFORMANCES = "data/temporal/performances.json"
@@ -102,32 +103,21 @@ def verify(pack, projection):
     manifest = json.loads((projection / "manifest.json").read_bytes())
     require(set(manifest) == {"res://" + path for path in STORY_FILES}, "The demo story manifest has unexpected paths.")
     forbidden = {digest for row in manifest.values() for digest in row["original_pack_digests"]}
-    size = pack.stat().st_size
     with pack.open("rb") as stream:
-        magic, format_version, major, minor, patch, flags, base, directory = struct.unpack("<4sIIIIIQQ", stream.read(40))
-        require((magic, format_version, major, minor, patch, flags) == (b"GDPC", 4, 4, 7, 1, 2),
-                "The Windows demo PCK format is outside this verifier's scope.")
-        require(40 <= base <= directory < size, "The Windows demo PCK has an invalid directory.")
-        stream.seek(directory)
-        count, = struct.unpack("<I", stream.read(4))
-        require(0 < count < 50000, "The Windows demo PCK has an invalid member count.")
+        _, members = read_directory(stream)
         found = {}
-        for _ in range(count):
-            width, = struct.unpack("<I", stream.read(4))
-            require(0 < width < 4096, "The Windows demo PCK contains an invalid path length.")
-            name = "res://" + stream.read(width).rstrip(b"\x00").decode().removeprefix("res://")
-            offset, length, digest, member_flags = struct.unpack("<QQ16sI", stream.read(36))
-            require(digest.hex() not in forbidden, f"Original story bytes remain in the Windows demo PCK: {name}")
-            if name not in manifest:
+        for member in members:
+            require(member.checksum.hex() not in forbidden,
+                    f"Original story bytes remain in the Windows demo PCK: {member.path}")
+            if member.path not in manifest:
                 continue
-            require(name not in found and not member_flags and base <= base + offset <= base + offset + length <= directory,
-                    f"Duplicate or invalid story member: {name}")
-            found[name] = (base + offset, length, digest)
+            require(member.path not in found, f"Duplicate story member: {member.path}")
+            found[member.path] = member
         require(set(found) == set(manifest), "The Windows demo PCK is missing projected story resources.")
-        for name, (offset, length, digest) in found.items():
-            stream.seek(offset)
-            actual = stream.read(length)
-            require(pack_digest(actual) == digest and sha256(actual) == manifest[name]["projected_sha256"],
+        for name, member in found.items():
+            stream.seek(member.offset)
+            actual = read_exact(stream, member.size)
+            require(pack_digest(actual) == member.checksum and sha256(actual) == manifest[name]["projected_sha256"],
                     f"Projected story resource mismatch: {name}")
     print(f"DEMO STORY PACKAGE PASS: {len(found)} projected resources and no original story payloads")
 
@@ -147,7 +137,7 @@ def main():
             prepare(args.project, args.out)
         else:
             verify(args.pck, args.projection)
-    except (OSError, ValueError, KeyError, TypeError, struct.error) as exc:
+    except (OSError, ValueError, KeyError, TypeError) as exc:
         parser.exit(1, f"DEMO STORY PACKAGE FAIL: {exc}\n")
 
 
