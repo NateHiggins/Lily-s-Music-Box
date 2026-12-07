@@ -1,11 +1,13 @@
 extends "res://tests/orison_v2_owner_service_finish_test.gd"
-## One-world cloth contacts, physical reach and original pulley state exercise.
+## One-world cloth contacts, physical reach and pulley direct manipulation.
+const PatrolHand := preload("res://tests/orison_v2_first_slice_contract_test.gd").PatrolHand
+
 class ServiceWalker extends "res://tests/orison_v2_connected_exterior_route_test.gd":
 	func _ready() -> void: pass
 
 func _init() -> void:
 	contract_key="wet_cloth"
-	contract_scope="Native V2 airer original control, interrupted travel, suspension endpoints, cloth/tub clearance, original physical reach, repeated shower curtain poses, local residue deployment, live collision-controlled laundry/boiler service approaches and teardown. Save reconstruction and full building routes are not exercised."
+	contract_scope="Native V2 airer direct rack grab, travel and release, interrupted travel, suspension endpoints, cloth/tub clearance, retained rinse reach, repeated shower curtain poses, local residue deployment, live collision-controlled laundry/boiler service approaches and teardown."
 
 func validate_in_world(world: OrisonV2RuntimeRoot) -> Dictionary:
 	contract_started=Time.get_ticks_msec()
@@ -26,9 +28,13 @@ func validate_in_world(world: OrisonV2RuntimeRoot) -> Dictionary:
 	var body: StaticBody3D=airer.get_node("RinseTubCollision")
 	var shape: CollisionShape3D=body.get_child(0)
 	check(shape.shape.size.is_equal_approx(Vector3(1.24,.82,.58)) and shape.position.is_equal_approx(Vector3(0,.41,0)),"original rinse collision retained")
-	for id in ["RinseReach","AirerReach"]:
-		var area: PropControlArea=airer.get_node(id)
-		check(area!=null and area.get_child(0) is CollisionShape3D,"original physical reach area retained: "+id)
+	var rinse := airer.get_node_or_null("RinseReach") as PropControlArea
+	check(rinse != null and rinse.get_child_count() > 0 and rinse.get_child(0) is CollisionShape3D,
+		"original rinse inspection area retains its physical shape")
+	var rack: Node3D = airer._rack
+	var rack_target := rack.get_node_or_null("ManipulationTarget") as Area3D
+	check(rack_target != null and rack_target.get_child_count() > 0,
+		"the moving rack owns its direct-manipulation contact shapes")
 	# Follow the complete retained travel, including interrupted/reversed tween.
 	for step in 17:
 		airer._rack.position.y=lerpf(1.38,1.98,float(step)/16.)
@@ -46,21 +52,35 @@ func validate_in_world(world: OrisonV2RuntimeRoot) -> Dictionary:
 	airer.set_airer_lowered(false,.10)
 	await airer._rack_tween.finished
 	check(not airer.is_airer_lowered() and is_equal_approx(airer._rack.position.y,1.98),"cancelled descent follows original raised state")
-	airer.interact_control("airer")
-	await airer._rack_tween.finished
-	check(airer.is_airer_lowered() and is_equal_approx(airer._rack.position.y,1.38),"original verb lowers complete rack")
 	var approach: Vector3=world.adapter.root.to_global(Vector3(-5.3,-3.18,1.6))
 	check(_city_clear_station(world,approach),"retained laundry approach has player clearance")
-	var target: Vector3=airer.get_node("AirerReach").get_child(0).global_position
-	var query:=PhysicsRayQueryParameters3D.create(approach+Vector3.UP*1.41,target)
-	query.collide_with_areas=true
-	var hit: Dictionary=world.get_world_3d().direct_space_state.intersect_ray(query)
-	check(not hit.is_empty() and hit.collider==airer.get_node("AirerReach"),"original pulley control physically reachable from retained route")
+	var hand := PatrolHand.new()
+	hand.player = world.player
+	add_child(hand)
+	world.player.global_position = approach
+	world.player.velocity = Vector3.ZERO
+	world.player.camera.make_current()
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	var lower_point := _rack_contact(world.player, rack_target)
+	check(lower_point.is_finite(), "the raised rack is reachable from the laundry approach")
+	if lower_point.is_finite():
+		var moved := await hand.operate(lower_point, 1.38, airer)
+		check(moved and airer.is_airer_lowered() and is_equal_approx(rack.position.y, 1.38),
+			"player grab, mouse travel and release lower the complete rack")
 	var cloth_count: int=airer._rack.find_children("Cloth?","MeshInstance3D",true,false).size()
 	check(cloth_count==int(fixture.cloth_count),"three source cloths, no invented stock")
 	if capture_enabled:
 		await _city_capture(world,approach,airer.to_global(Vector3(0,1.1,0)),"airer_lowered","native wet-work stock lowered","B1_LAUNDRY_AIRER_01")
-		airer.set_airer_lowered(false,0)
+	var raise_point := _rack_contact(world.player, rack_target)
+	check(raise_point.is_finite(), "the lowered rack is reachable from the laundry approach")
+	if raise_point.is_finite():
+		var moved := await hand.operate(raise_point, 1.98, airer)
+		check(moved and not airer.is_airer_lowered() and is_equal_approx(rack.position.y, 1.98),
+			"player grab, mouse travel and release raise and leave the complete rack")
+	hand.free()
+	if capture_enabled:
 		await _city_capture(world,approach,airer.to_global(Vector3(0,1.25,0)),"airer_raised","native wet-work stock raised","B1_LAUNDRY_AIRER_01")
 	airer.set_airer_lowered(lowered,0)
 	for actor: TapProp in world.find_children("*","Node3D",true,false).filter(func(a):return a is TapProp and a.fixture=="shower"):
@@ -114,3 +134,21 @@ func validate_in_world(world: OrisonV2RuntimeRoot) -> Dictionary:
 	validation_completed=true
 	return {"checks":checks,"failures":failures,"cloth_count":cloth_count,"local_residue_slots":local_slots,"walked_service_approaches":walked,"views":discovery.duplicate(true)}
 
+
+
+func _rack_contact(player: PlayerController, target: Area3D) -> Vector3:
+	if target == null:
+		return Vector3.INF
+	var origin := player.camera.global_position
+	var space := player.get_world_3d().direct_space_state
+	for node in target.get_children():
+		var shape := node as CollisionShape3D
+		if shape == null:
+			continue
+		var point := shape.global_position
+		var ray := PhysicsRayQueryParameters3D.create(origin, point)
+		ray.collide_with_areas = true
+		ray.exclude = [player.get_rid()]
+		if space.intersect_ray(ray).get("collider") == target:
+			return point
+	return Vector3.INF
