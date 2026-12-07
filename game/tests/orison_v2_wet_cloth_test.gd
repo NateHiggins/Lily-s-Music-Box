@@ -1,6 +1,7 @@
 extends "res://tests/orison_v2_owner_service_finish_test.gd"
 ## One-world cloth contacts, physical reach and pulley direct manipulation.
 const PatrolHand := preload("res://tests/orison_v2_first_slice_contract_test.gd").PatrolHand
+const ClawfootBath := preload("res://scripts/props/clawfoot_bath_prop.gd")
 
 class ServiceWalker extends "res://tests/orison_v2_connected_exterior_route_test.gd":
 	func _ready() -> void: pass
@@ -84,17 +85,7 @@ func validate_in_world(world: OrisonV2RuntimeRoot) -> Dictionary:
 		await _city_capture(world,approach,airer.to_global(Vector3(0,1.25,0)),"airer_raised","native wet-work stock raised","B1_LAUNDRY_AIRER_01")
 	airer.set_airer_lowered(lowered,0)
 	for actor: TapProp in world.find_children("*","Node3D",true,false).filter(func(a):return a is TapProp and a.fixture=="shower"):
-		var opened: bool=actor.is_curtain_open()
-		for open in [true,false]:
-			actor.set_curtain_open(open)
-			check(actor._curtain_gathered.visible==open and actor._curtain_closed.visible!=open,"original curtain control selects native pose")
-			var curtain: Node3D=actor._curtain_gathered if open else actor._curtain_closed
-			var lowest:=INF
-			for part: MeshInstance3D in curtain.find_children("*","MeshInstance3D",true,false):
-				var pose:=actor.global_transform.affine_inverse()*part.global_transform
-				for point: Vector3 in part.mesh.get_faces(): lowest=minf(lowest,(pose*point).y)
-			check(lowest>=.1539 and lowest<.17,"physical curtain hem clears receptor in each pose")
-		actor.set_curtain_open(opened)
+		_check_curtain_travel(actor)
 		retained.append(weakref(actor))
 	var local_slots:=0
 	for actor in world.find_children("*","Node3D",true,false):
@@ -133,6 +124,40 @@ func validate_in_world(world: OrisonV2RuntimeRoot) -> Dictionary:
 		await _city_capture(world,boiler.to_global(Vector3(.6,.03,-2.15)),boiler.to_global(Vector3(0,.55,0)),"B1_BOILER_ROOM_finish","firing approach and local service use","B1_BOILER_ROOM")
 	validation_completed=true
 	return {"checks":checks,"failures":failures,"cloth_count":cloth_count,"local_residue_slots":local_slots,"walked_service_approaches":walked,"views":discovery.duplicate(true)}
+
+
+func _check_curtain_travel(actor: TapProp) -> void:
+	var motion = actor._curtain_hand
+	var curtain := actor._curtain_closed
+	var target := actor._curtain_area
+	check(motion != null and curtain != null and target != null, "installed shower retains its cloth and hand travel: " + actor.unit)
+	if motion == null or curtain == null or target == null:
+		return
+	var saved_travel: float = motion.travel
+	for fraction: float in [1.0, 0.5, 0.0]:
+		motion.set_travel(motion.TRAVEL * fraction)
+		check(is_equal_approx(motion.travel, motion.TRAVEL * fraction) and actor.is_curtain_open() == (fraction > 0.8),
+			"installed shower follows continuous curtain travel: " + actor.unit)
+		check(curtain.visible and target.get_child_count() > 0,
+			"the moving curtain keeps its visible cloth and real selection shapes: " + actor.unit)
+		var hem := INF
+		for draw: MeshInstance3D in curtain.find_children("*", "MeshInstance3D", true, false):
+			if draw.mesh == null:
+				continue
+			var pose := actor.global_transform.affine_inverse() * draw.global_transform
+			for point: Vector3 in draw.mesh.get_faces():
+				hem = minf(hem, (pose * point).y)
+		if actor.get_script() == ClawfootBath:
+			# The oval curtain's shader changes the horizontal rail position at a fixed hem height.
+			check(is_equal_approx(float(motion.material.get_shader_parameter("gather")), fraction),
+				"the clawfoot cloth receives live gather travel")
+			check(hem > actor._water_empty_y + 0.02 and hem < actor._water_full_y,
+				"the clawfoot hem hangs inside the bowl above the empty water datum")
+		else:
+			check(hem >= 0.1539 and hem < 0.17,
+				"the rectangular shower hem clears its receptor throughout travel: " + actor.unit)
+	motion.set_travel(saved_travel)
+	check(is_equal_approx(motion.travel, saved_travel), "the installed shower restores its prior curtain travel: " + actor.unit)
 
 
 
