@@ -272,8 +272,8 @@ func _report(unit: String, case_id: String, presence: Dictionary) -> void:
 	ledger[unit] = {
 		"count": n, "order_id": order_id, "case_id": case_id, "owner": owner,
 		"reported_at": observed_minute, "reported_at_basis": TIMESTAMP_BASIS,
-		"condition": "", "prop": "",
-		"rolls": 0, "fixed": false, "closed": false, "at": [at.x, at.y, at.z],
+		"condition": "", "rolls": 0, "fixed": false, "closed": false,
+		"site_in_unit": _site_in_unit(flat, at),
 	}
 	RealityState.data.organism_incidents = ledger
 	RealityState.commit()
@@ -338,35 +338,106 @@ func _try_condition(unit: String) -> bool:
 	return true
 
 
-func _pick_prop(unit: String, record: Dictionary) -> Node:
+## Express the report relative to the current flat, so a rebuilt flat supplies
+## its own footprint and floor height.
+func _site_in_unit(flat: Dictionary, at: Vector3) -> Array:
+	var rect: Vector4 = flat.rect
+	return [inverse_lerp(rect.x, rect.z, at.x), at.y - float(flat.floor_y),
+		inverse_lerp(rect.y, rect.w, at.z)]
+
+
+func _report_position(flat: Dictionary, record: Dictionary) -> Vector3:
+	var rect: Vector4 = flat.rect
+	var local := _read_position(record.get("site_in_unit"))
+	if local.is_finite():
+		return Vector3(lerpf(rect.x, rect.z, local.x),
+			float(flat.floor_y) + local.y, lerpf(rect.y, rect.w, local.z))
+	var legacy := _read_position(record.get("at"))
+	if legacy.is_finite():
+		return legacy
+	return Vector3((rect.x + rect.z) * .5, float(flat.floor_y), (rect.y + rect.w) * .5)
+
+
+func _read_position(value: Variant) -> Vector3:
+	if value is not Array or value.size() != 3:
+		return Vector3.INF
+	for coordinate: Variant in value:
+		if not (coordinate is int or coordinate is float):
+			return Vector3.INF
+	return Vector3(float(value[0]), float(value[1]), float(value[2]))
+
+
+func _pick_prop(unit: String, record: Dictionary) -> FunctionalProp:
 	var rows: Array = flat_props.get(unit, [])
 	if rows.is_empty():
 		return null
-	var at_list: Array = record.get("at", [0.0, 0.0, 0.0])
-	var at := Vector3(float(at_list[0]), float(at_list[1]), float(at_list[2]))
-	var best: Node = null
+	var at := _report_position(flats[unit], record)
+	var best: FunctionalProp = null
 	var best_d := INF
-	for prop in rows:
+	for prop: FunctionalProp in rows:
 		if not is_instance_valid(prop):
 			continue
-		if (prop as FunctionalProp).state == FunctionalProp.PState.FAULT:
+		if prop.state == FunctionalProp.PState.FAULT:
 			continue
-		var d: float = (prop as Node3D).global_position.distance_to(at)
+		var d := prop.global_position.distance_to(at)
 		if d < best_d:
 			best_d = d
 			best = prop
 	return best
 
 
-func _arm_condition(unit: String, record: Dictionary, prop: Node) -> void:
-	(prop as FunctionalProp).state = FunctionalProp.PState.FAULT
-	record.condition = str((prop as FunctionalProp).prop_type)
-	record.prop = str(root.get_path_to(prop))
+func _arm_condition(unit: String, record: Dictionary, prop: FunctionalProp) -> void:
+	prop.state = FunctionalProp.PState.FAULT
+	record.condition = prop.prop_type
+	_remember_appliance(unit, record, prop)
 	record.fixed = false
 	RealityState.commit()
 	var point := OrganismConditionPoint.new()
 	point.setup(self, unit, prop)
 	prop.add_child(point)
+
+
+func _appliance_identity(prop: FunctionalProp) -> String:
+	var fixture := str(prop.get_meta("v2_furniture_id", ""))
+	if not fixture.is_empty():
+		return "fixture:" + fixture
+	if not prop.graph_node_id.is_empty():
+		return "acoustic:" + prop.graph_node_id
+	var node_name := str(prop.name)
+	return "" if node_name.begins_with("@") else "named:" + node_name
+
+
+func _find_appliance(unit: String, record: Dictionary) -> FunctionalProp:
+	var identity := str(record.get("appliance", ""))
+	var old_path := NodePath(str(record.get("prop", "")))
+	var applicable: Array = flat_props.get(unit, [])
+	var kind := str(record.get("condition", ""))
+	if identity.is_empty() and not old_path.is_empty() and not old_path.is_absolute():
+		var original := root.get_node_or_null(old_path) as FunctionalProp
+		if original != null and original in applicable and original.prop_type == kind:
+			return original
+	var old_name := str(old_path.get_name(old_path.get_name_count() - 1)) if old_path.get_name_count() > 0 else ""
+	var found: FunctionalProp
+	for prop: FunctionalProp in applicable:
+		if not is_instance_valid(prop) or prop.prop_type != kind:
+			continue
+		var matches := _appliance_identity(prop) == identity if not identity.is_empty() \
+			else not old_name.is_empty() and not old_name.begins_with("@") and str(prop.name) == old_name
+		if matches:
+			if found != null:
+				return null
+			found = prop
+	return found
+
+
+func _remember_appliance(unit: String, record: Dictionary, prop: FunctionalProp) -> void:
+	var identity := _appliance_identity(prop)
+	if not identity.is_empty() and _find_appliance(unit, {"appliance": identity, "condition": record.condition}) == prop:
+		record.appliance = identity
+		record.erase("prop")
+	else:
+		record.erase("appliance")
+		record.prop = str(root.get_path_to(prop))
 
 
 func _prop_label(prop: Node) -> String:
@@ -430,14 +501,14 @@ func _rearm_from_ledger() -> void:
 	var ledger: Dictionary = RealityState.data.get("organism_incidents", {})
 	for unit in ledger:
 		var record: Dictionary = ledger[unit]
-		if bool(record.get("fixed", false)) or str(record.get("condition", "")).is_empty():
+		if bool(record.get("fixed", false)) or bool(record.get("closed", false)) \
+				or str(record.get("condition", "")).is_empty():
 			continue
-		var prop := root.get_node_or_null(str(record.get("prop", "")))
-		if prop == null or not (prop is FunctionalProp):
+		var prop := _find_appliance(str(unit), record)
+		if prop == null or prop.get_node_or_null("OrganismConditionPoint") != null:
 			continue
-		if prop.get_node_or_null("OrganismConditionPoint") != null:
-			continue
-		(prop as FunctionalProp).state = FunctionalProp.PState.FAULT
+		_remember_appliance(str(unit), record, prop)
+		prop.state = FunctionalProp.PState.FAULT
 		var point := OrganismConditionPoint.new()
 		point.setup(self, str(unit), prop)
 		prop.add_child(point)
