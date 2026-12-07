@@ -28,10 +28,46 @@ var presence := 0.0
 var target_presence := 0.0
 var adela: Node3D
 var _refind := 0.0
+var _bodies: Array[Node3D] = []
+
+
+func _enter_tree() -> void:
+	var tree := get_tree()
+	tree.node_added.connect(_track_body)
+	tree.node_renamed.connect(_track_body)
+	tree.node_removed.connect(_untrack_body)
+	# Seed bodies already staged when the comic look is enabled. Later
+	# arrivals and renames update this small list as the scene changes.
+	for node in tree.root.find_children(BODY_PATTERN, "Node3D", true, false):
+		_track_body(node)
+
+
+func _exit_tree() -> void:
+	var tree := get_tree()
+	tree.node_added.disconnect(_track_body)
+	tree.node_renamed.disconnect(_track_body)
+	tree.node_removed.disconnect(_untrack_body)
+	_bodies.clear()
+	adela = null
 
 
 func _ready() -> void:
 	process_priority = 170
+
+
+func _track_body(node: Node) -> void:
+	if not (node is CastModel):
+		return
+	if str(node.name).match(BODY_PATTERN):
+		if not _bodies.has(node):
+			_bodies.append(node as Node3D)
+	else:
+		_bodies.erase(node)
+
+
+func _untrack_body(node: Node) -> void:
+	if node is CastModel:
+		_bodies.erase(node)
 
 
 func _process(delta: float) -> void:
@@ -45,10 +81,13 @@ func _process(delta: float) -> void:
 
 ## Her whole cast body (a cast model presentation) while it is on stage.
 func _find_adela() -> Node3D:
-	for node: Node in get_tree().root.find_children(BODY_PATTERN, "Node3D", true, false):
-		if node is CastModel and (node as Node3D).is_visible_in_tree():
-			return node as Node3D
-	return null
+	var first: Node3D
+	for body in _bodies:
+		if is_instance_valid(body) and body.is_visible_in_tree():
+			# Match the original tree traversal even after a cast reparent.
+			if first == null or first.is_greater_than(body):
+				first = body
+	return first
 
 
 func focus() -> Vector3:
