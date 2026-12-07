@@ -338,6 +338,21 @@ class DriftTests(unittest.TestCase):
             self.assertEqual(code, 1, out)
             self.assertIn("F01_A_MAIN", out)
 
+    def test_authored_call_field_path_requires_spatial_classification(self):
+        with TempRepo() as root:
+            manifest = write_manifest(root)
+            library = root / "game/scripts/call/case_library.gd"
+            library.parent.mkdir(parents=True, exist_ok=True)
+            library.write_text('const CASES := [{"field": {\n'
+                               '\t"node": "F01_LOBBY/Floor",\n'
+                               '\t"banner": "F01_A_MAIN/Floor",\n'
+                               '}}]\n', encoding="utf-8")
+            code, out, _ = run_main("--root", str(root), "--layout", MINI_LAYOUT,
+                                    "--manifest", str(manifest), "--json")
+            self.assertEqual(code, 1, out)
+            fields = rec(json.loads(out)["drift"]["new_failing"], kind="node_path")
+            self.assertEqual([field["token"] for field in fields], ["F01_LOBBY/Floor"])
+
     def test_new_raw_gameplay_coordinate_fails(self):
         with TempRepo() as root:
             manifest = write_manifest(root)
