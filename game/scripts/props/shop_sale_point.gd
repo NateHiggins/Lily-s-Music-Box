@@ -81,6 +81,15 @@ func configure(shop_sales: ShopSales, identities: Array[String]) -> bool:
 	_product = _letter(terminal, "Product", "", Vector3(0, .125, -.03), .016, false)
 	_product.outline_size = 8
 	_product.outline_modulate = Color(.04, .025, .015)
+	if sales.shop_id == "harukiya":
+		# The bar's wide top keeps a standing customer farther from the lettering.
+		_product.position.y = .184
+		_product.pixel_size = .04 / float(_product.font_size)
+		_price.position = Vector3(0, .133, -.03)
+		_price.pixel_size = .032 / float(_price.font_size)
+		_price.modulate = _product.modulate
+		_price.outline_size = _product.outline_size
+		_price.outline_modulate = _product.outline_modulate
 	_show_selection()
 	return true
 
