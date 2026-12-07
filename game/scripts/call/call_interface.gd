@@ -28,12 +28,13 @@ enum Stage { IDLE, CALL, ISOLATION, CAPTURE, TRANSMISSION, RESPONSE, OUTCOME }
 const SILENCE_WINDOW := 16.0
 
 ## A field phase turns the response window into something you can answer with
-## your feet. The case names a prop, a radius and the outcome that standing
-## there means; the runner watches the player's position for as long as the
-## window is open. Cases without one behave exactly as before.
+## your feet. The case names a scene node, a radius and the outcome for
+## reaching it. The caller who opened the desk can leave the seat during this
+## window.
 var _field: Dictionary = {}
 var _field_target := Vector3.ZERO
 var _field_live := false
+var _field_player: Node3D
 
 var stage: Stage = Stage.IDLE
 var outcome := ""
@@ -360,6 +361,7 @@ func _advance() -> void:
 
 func enter(player: Node, seat_owner: Node = null) -> void:
 	_player = player
+	_field_player = player as Node3D
 	_seat_owner = seat_owner
 	if _player:
 		_player.call_locked = true
@@ -573,9 +575,8 @@ func _open_response(hint: String) -> void:
 	print("[CALL] response window open")
 
 
-## Resolve the field target from the prop the case names. Using the prop
-## rather than a copied coordinate means the place you have to stand is,
-## by construction, exactly where the door is going to be.
+## Resolve the target from the built scene so a moved hallway carries its
+## field response with it.
 func _open_field() -> void:
 	_field = _case.get("field", {})
 	_field_live = false
@@ -583,7 +584,7 @@ func _open_field() -> void:
 		return
 	var anchor: Node3D = world.get_node_or_null(NodePath(_field.node))
 	if anchor == null:
-		push_warning("case field: no prop named %s" % _field.node)
+		push_warning("case field: scene node %s is missing" % _field.node)
 		return
 	_field_target = anchor.global_position
 	_field_live = true
@@ -691,21 +692,15 @@ func _exit_tree() -> void:
 	_murmur = null
 	_breath = null
 	_vocal = null
+	_field_player = null
 	world = null
 
 
-## Standing where the route ends is an answer, and it is not the same answer
-## as letting the window run out at the desk. One is walking two floors down
-## to meet the thing; the other is staying in the chair. A case that has a
-## field phase scores them separately, which is the only way the walk means
-## anything.
+## The walking answer stays available after the player leaves the seat.
 func _check_field() -> void:
-	if world == null:
+	if not is_instance_valid(_field_player):
 		return
-	var body: Node3D = world.get("player")
-	if body == null:
-		return
-	if body.global_position.distance_to(_field_target) <= float(_field.radius):
+	if _field_player.global_position.distance_to(_field_target) <= float(_field.radius):
 		print("[CALL] field target reached on foot")
 		press_respond(_field.response)
 
