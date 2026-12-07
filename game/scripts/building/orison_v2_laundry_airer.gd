@@ -23,6 +23,44 @@ func _build_visual() -> void:
 	_update_suspension()
 	set_meta("v2_native_airer",true)
 
+
+func mount_ceiling_contact(ceiling: MeshInstance3D) -> bool:
+	if ceiling == null or ceiling.mesh == null:
+		return false
+	var fixed := _fixed.get_node_or_null("Fixed")
+	if fixed == null:
+		return false
+	var contacts: Array[Vector3] = []
+	for child in fixed.get_children():
+		var plate := child as MeshInstance3D
+		if plate == null or not str(plate.name).begins_with("CeilingPlate") or plate.mesh == null:
+			continue
+		var bounds := plate.get_aabb()
+		var top := bounds.get_center()
+		top.y = bounds.end.y
+		contacts.append(plate.to_global(top))
+	if contacts.size() != 2 or contacts[0].distance_to(contacts[1]) <= .001:
+		return false
+	var center := contacts[0].lerp(contacts[1], .5)
+	var faces := ceiling.mesh.get_faces()
+	for contact: Vector3 in [contacts[0], center, contacts[1]]:
+		var start := ceiling.to_local(contact - Vector3.UP * .002)
+		var finish := ceiling.to_local(contact + Vector3.UP * .002)
+		var touches := false
+		for index in range(0, faces.size(), 3):
+			if Geometry3D.segment_intersects_triangle(
+					start, finish, faces[index], faces[index + 1], faces[index + 2]) != null:
+				touches = true
+				break
+		if not touches:
+			return false
+	var carrier := Marker3D.new()
+	carrier.name = "B1_LAUNDRY_JOIST"
+	add_child(carrier)
+	carrier.global_position = center
+	return true
+
+
 func _skin(root: Node) -> void:
 	root.owner=null
 	if root is MeshInstance3D:
