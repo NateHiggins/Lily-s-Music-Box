@@ -15,6 +15,13 @@ func validate_in_world(world: OrisonV2RuntimeRoot) -> Dictionary:
 	check(airer is LaundryAirerProp and airer.has_meta("v2_native_airer"),"native presentation retains original airer class")
 	if airer==null: return {"checks":checks,"failures":failures}
 	retained.append(weakref(airer))
+	var joist := airer.get_node_or_null("B1_LAUNDRY_JOIST") as Marker3D
+	check(joist != null, "airer owns the structural contact")
+	if joist != null:
+		var expected: Vector3 = world.adapter.root.to_global(Vector3(-6.0, -.2, 2.7))
+		check(joist.global_position.distance_to(expected) <= .001, "joist is at the midpoint of the fitted ceiling plates")
+		check(AcousticGraphData.node_pos("B1_LAUNDRY_JOIST").distance_to(joist.global_position) <= .001,
+				"structural graph uses the installed airer contact")
 	var lowered: bool=airer.is_airer_lowered()
 	var body: StaticBody3D=airer.get_node("RinseTubCollision")
 	var shape: CollisionShape3D=body.get_child(0)
