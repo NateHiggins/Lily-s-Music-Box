@@ -119,10 +119,15 @@ class Base(unittest.TestCase):
             {"name": "Optimus", "omni_machine": "Optimus", "runs": ["recipe"], "gpu": False,
              "receipt": "optimus.cpu-precheck.v2", "status_timeout_seconds": 2}]}), encoding="utf-8")
         self.machines = self.state / "machines.json"
-        self.patch_env = mock.patch.dict(os.environ, {"ORISON_LANE_HOSTS_FILE": str(self.hosts_file),
-                                                      "ORISON_OMNI_MACHINES": str(self.machines)})
-        self.patch_env.start()
-        self.addCleanup(self.patch_env.stop)
+        # Restore only the values these tests own. Rebuilding os.environ on
+        # Windows drops unrelated empty inherited values from child processes.
+        for key, path in (("ORISON_LANE_HOSTS_FILE", self.hosts_file), ("ORISON_OMNI_MACHINES", self.machines)):
+            previous = os.environ.get(key)
+            if previous is None:
+                self.addCleanup(os.environ.pop, key, None)
+            else:
+                self.addCleanup(os.environ.__setitem__, key, previous)
+            os.environ[key] = str(path)
         self.poll = mock.patch.object(H, "POLL_SECONDS", 0.05)
         self.poll.start()
         self.addCleanup(self.poll.stop)
