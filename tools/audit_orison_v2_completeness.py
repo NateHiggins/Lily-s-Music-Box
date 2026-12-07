@@ -748,9 +748,11 @@ def runtime_receipt_errors(data: dict, root: Path,
 # ---------------------------------------------------------------------------
 
 class Inputs:
-    def __init__(self, root: Path, args):
+    def __init__(self, root: Path, args, digests: _InputDigests | None = None):
         self.root = root
-        self.digests = _InputDigests(root)
+        if digests is not None and digests.root != root.resolve():
+            raise AuditError("input digest snapshot belongs to another checkout")
+        self.digests = digests if digests is not None else _InputDigests(root)
         self.provenance: dict[str, str] = {}
         self.admitted_evidence: list[dict] = []
 
@@ -2775,9 +2777,10 @@ def evidence_impact(args) -> int:
 
     without = argparse.Namespace(**vars(args))
     without._exclude_doc = resolved
-    base_ledger = Ledger(Inputs(root, without))
+    base_inputs = Inputs(root, without)
+    base_ledger = Ledger(base_inputs)
 
-    design_dir = Inputs(root, without).design_dir
+    design_dir = base_inputs.design_dir
     in_design_dir = resolved.parent == design_dir.resolve()
     staged: Path | None = None
     try:
@@ -2792,7 +2795,9 @@ def evidence_impact(args) -> int:
             staged.write_bytes(target.read_bytes())
         with_args = argparse.Namespace(**vars(args))
         with_args._exclude_doc = None
-        with_ledger = Ledger(Inputs(root, with_args))
+        # Both sides examine the same source tree. Ledger rechecks the
+        # shared digests before each result is accepted.
+        with_ledger = Ledger(Inputs(root, with_args, digests=base_inputs.digests))
     finally:
         if staged is not None and staged.exists():
             staged.unlink()

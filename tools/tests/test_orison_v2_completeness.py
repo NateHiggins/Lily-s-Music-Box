@@ -21,6 +21,7 @@ import unittest
 NL = chr(10)
 from contextlib import redirect_stdout, redirect_stderr
 from pathlib import Path
+from unittest.mock import patch
 
 TOOLS_DIR = Path(__file__).resolve().parents[1]
 REPO_ROOT = TOOLS_DIR.parent
@@ -1624,6 +1625,33 @@ class EvidenceImpactTests(unittest.TestCase):
                      str(candidate))
             after = sorted(p.name for p in (root / "design").iterdir())
             self.assertEqual(before, after)
+
+    def test_evidence_impact_refuses_runtime_edits_between_ledgers(self):
+        with TempRepo() as root:
+            make_slice_complete(root)
+            candidate = root / "ORISON_V2_MINI_CORE_CHECKPOINT_2026-08-28.md"
+            candidate.write_text(self.BODY, encoding="utf-8")
+            runtime_input = root / "game/data/acoustic_graph.json"
+            original_ledger = audit.Ledger
+            changed = False
+
+            def ledger_then_edit(inputs):
+                nonlocal changed
+                result = original_ledger(inputs)
+                if not changed:
+                    # Leave the JSON valid while changing its source digest.
+                    runtime_input.write_bytes(runtime_input.read_bytes() + NL.encode())
+                    changed = True
+                return result
+
+            with patch.object(audit, "Ledger", side_effect=ledger_then_edit):
+                code, out, err = run_main("--root", str(root), "--json",
+                                          "--evidence-impact", str(candidate))
+            self.assertTrue(changed)
+            self.assertEqual(code, 3)
+            self.assertEqual(out, "")
+            self.assertIn("runtime inputs changed during completeness audit", err)
+            self.assertFalse((root / "design" / candidate.name).exists())
 
     def test_orphan_anchor_is_named_not_just_counted(self):
         """DEV-REHEARSE-1: an unnamed finding is an unactionable one.
