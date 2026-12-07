@@ -2020,15 +2020,22 @@ class Ledger:
         selector = (self.inputs.root /
                     "game/scripts/building/building_root_selector.gd")
         present = selector.is_file()
+        source = selector.read_text(encoding="utf-8") if present else ""
+        self.v1_rollback_retired = bool(
+            re.search(r'^const DEFAULT_ID := "v2"[^\n]*v1r_rollback_20261109', source, re.M)
+            and re.search(r'^const PATHS := \{\s*"v2"\s*:\s*"[^"]+",?\s*\}', source, re.M))
+        if present:
+            self.inputs._record(selector)
         self.add("21 reversible selector and v1 fallback",
                  "selector.reversible_two_root", {"kind": "composition"},
                  "RUNTIME_PROVEN" if present else "ABSENT",
                  "RUNTIME_PROVEN",
-                 (["source:game/scripts/building/building_root_selector"
-                   ".gd (v1 default, session-pinned)"] if present else []) +
+                 ([f"source:{selector.relative_to(self.inputs.root).as_posix()}"] if present else []) +
                  [f"checkpoint:{M08D_DOC}"],
-                 notes="The v1 fallback window is a cutover REQUIREMENT, "
-                       "not a debt: it stays until retirement gates pass.")
+                 notes=("V2 is the only selectable root. Lily retired rollback "
+                        "under v1r_rollback_20261109; the checkpoint documents the earlier state."
+                        if self.v1_rollback_retired else
+                        "The v1 fallback window applies to the historical two-root cutover plan."))
 
     def _dim_furnishing(self):
         programmed = [s for s in self.model.spaces.values()
@@ -2465,6 +2472,42 @@ def build_queue(ledger: Ledger) -> list[dict]:
                     "this ledger; v1 tagged as frozen fixture.",
         },
     ]
+    if ledger.v1_rollback_retired:
+        plan = {item["id"]: item for item in queue_templates}
+        plan["M08F-runtime-composition-of-m08e"].update(
+            automated_proof="V2 first-shift and service-round runtime contracts; save round trip.")
+        plan["M10-golden-shift-v2"].update(
+            scope="Author and human-run the eleven golden-shift beats in the V2 campaign.",
+            exit="GOLDEN_SHIFT_V2 scope clean.")
+        plan["M15-whole-building-runtime-matrix"].update(
+            automated_proof="V2 consumer census and reconstruction of supported save fixtures.")
+        plan["M09-production-cutover-proposal"].update(
+            scope="Complete V2 production qualification. Lily authorized the default switch on 2026-09-21.",
+            prerequisite="M16-whole-building-performance-navigation",
+            blocked_consumers=["release qualification"],
+            required_ids=["current V2 production acceptance evidence"],
+            automated_proof="Completeness ledger production-cutover scope and V2 runtime gates.",
+            human_evidence="Owner approval of production release.",
+            files_change=["V2 qualification evidence"],
+            files_forbidden=["selector", "protected paths", "save owners"],
+            exit="PRODUCTION_CUTOVER evidence complete for the V2 build.")
+        plan["M17-v1-fallback-window"].update(
+            scope="Historical rollback window. Lily retired V1 and its rollback on 2026-11-11.",
+            prerequisite="",
+            outstanding=[],
+            required_ids=[],
+            automated_proof="Current selector has only a V2 path.",
+            human_evidence="Owner ruling v1r_rollback_20261109.",
+            files_forbidden=["selector", "historical V1 evidence"],
+            exit="V1 and its rollback retired.")
+        plan["M18-v1-retirement"].update(
+            scope="Close remaining compatibility and evidence gaps after retirement of the V1 runtime.",
+            automated_proof="V2 compatibility and save matrix; audit any preserved aliases.",
+            human_evidence="Owner ruling v1r_rollback_20261109.",
+            files_change=["V2 compatibility and qualification evidence"],
+            files_forbidden=["selector", "protected paths", "save owners"],
+            exit="Remaining V1_RETIREMENT-scope requirements satisfied in V2.")
+
     queue = []
     for template in queue_templates:
         item = dict(template)
