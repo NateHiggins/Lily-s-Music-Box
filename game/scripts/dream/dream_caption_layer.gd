@@ -25,6 +25,8 @@ const FADE_S := 0.45
 ## caption player is the same as it not working.
 const MAX_LINES := 3
 
+var _margin: MarginContainer
+var _style_stamp := ""
 var enabled := false
 var _rows: VBoxContainer
 var _live: Array[Dictionary] = []
@@ -34,16 +36,25 @@ func _ready() -> void:
 	layer = 60
 	refresh_setting()
 	var margin := MarginContainer.new()
-	margin.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
-	margin.offset_top = -190.0
-	margin.offset_bottom = -54.0
+	_margin = margin
 	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(margin)
 	_rows = VBoxContainer.new()
-	_rows.alignment = BoxContainer.ALIGNMENT_END
 	_rows.add_theme_constant_override("separation", 6)
 	_rows.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	margin.add_child(_rows)
+	_restyle()
+
+
+## SUBTITLE POSITION and BACKGROUND (G8), as the waking captions do: the strip
+## sits 54-190 px in from the bottom or top edge and grows away from it, and
+## each row carries the background band.
+func _restyle() -> void:
+	_style_stamp = SubtitleStyle.stamp()
+	SubtitleStyle.place_strip(_margin, 54.0, 190.0)
+	_rows.alignment = BoxContainer.ALIGNMENT_BEGIN if SubtitleStyle.at_top() else BoxContainer.ALIGNMENT_END
+	for row in _live:
+		SubtitleStyle.style_label(row.label)
 
 
 func refresh_setting() -> void:
@@ -72,10 +83,14 @@ func speak(text: String) -> void:
 	var label := Label.new()
 	label.text = text
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	TextScale.apply(label, TextScale.SUBTITLE)
 	label.add_theme_color_override("font_color", Color(0.93, 0.92, 0.88))
 	label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))
 	label.add_theme_constant_override("outline_size", 6)
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# The row is as wide as its words, so a background band hugs them.
+	label.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	SubtitleStyle.style_label(label)
 	_rows.add_child(label)
 	_live.append({"label": label, "age": 0.0})
 	while _live.size() > MAX_LINES:
@@ -83,6 +98,8 @@ func speak(text: String) -> void:
 
 
 func _process(delta: float) -> void:
+	if SubtitleStyle.stamp() != _style_stamp:
+		_restyle()
 	var keep: Array[Dictionary] = []
 	for row in _live:
 		var label: Label = row.label

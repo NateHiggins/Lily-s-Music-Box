@@ -811,6 +811,24 @@ class ScopeAndModeTests(unittest.TestCase):
             self.assertEqual(req(payload, "evidence.receipts")["status"],
                              "RUNTIME_PROVEN")
 
+    def test_retirement_authorization_does_not_accept_route_readability(self):
+        with TempRepo() as root:
+            acceptance = root / "design/ORISON_V2_MINI_HUMAN_ACCEPTANCE_2026-08-28.json"
+            acceptance.write_text(json.dumps({
+                "schema_version": 1,
+                "receipt_type": "orison_v2_v1_retirement_authorization",
+                "verdict": "PASS",
+                "scope": "V1 retirement authorization only.",
+                "authorization": {"v1_retirement": True},
+            }), encoding="utf-8")
+            _, payload, _ = run_payload(root)
+            self.assertEqual(req(payload, "retirement.authorization")["status"],
+                             "HUMAN_ACCEPTED")
+            self.assertEqual(req(payload, "human.route_readability")["status"],
+                             "ABSENT")
+            self.assertEqual(req(payload, "golden.eleven_beats")["status"],
+                             "ABSENT")
+
     def test_changed_state_comparison(self):
         with TempRepo() as root:
             baseline = root / "baseline_v2.json"
@@ -1227,10 +1245,11 @@ class LiveRepoSmokeTests(unittest.TestCase):
         cls.addClassCleanup(cls.historical_design.cleanup)
         historical = Path(cls.historical_design.name)
         for source in (REPO_ROOT / "design").glob("*"):
-            if source.is_file() and "SPATIAL_ACCESS_CHECKPOINT" not in source.name and source.name not in {
-                "ORISON_V2_FIRST_SLICE_RUNTIME_COMPOSITION_CHECKPOINT_2026-10-11.md",
-            }:
-                shutil.copy2(source, historical / source.name)
+            if not source.is_file() or "SPATIAL_ACCESS_CHECKPOINT" in source.name:
+                continue
+            if source.name.startswith("ORISON_V2_FIRST_SLICE_RUNTIME_COMPOSITION_CHECKPOINT_"):
+                continue
+            shutil.copy2(source, historical / source.name)
         cls.code, cls.payload, _ = run_payload(REPO_ROOT, "--design-dir", str(historical))
         cls.current_code, cls.current_payload, _ = run_payload(REPO_ROOT)
 
@@ -1243,7 +1262,9 @@ class LiveRepoSmokeTests(unittest.TestCase):
                     "contract.B1_BOILER_01", "contract.F02_B_RADIATOR_01",
                     "job.lena_radiator_round_2b"):
             self.assertEqual(req(current, rid)["status"], "RUNTIME_PROVEN", rid)
-        receipt = json.loads((REPO_ROOT / "art/renders/orison_v2/first_slice_contract_20261011/runtime_authority_receipt.json").read_text(encoding="utf8"))
+        receipt_path = (REPO_ROOT / "art/renders/orison_v2/windows_preview_4795_first_slice"
+                        / "runtime_authority_receipt.json")
+        receipt = json.loads(receipt_path.read_text(encoding="utf-8"))
         self.assertEqual(audit.runtime_receipt_errors(receipt, REPO_ROOT), [])
 
     def test_played_cohorts_do_not_leak_into_capture_only_history(self):

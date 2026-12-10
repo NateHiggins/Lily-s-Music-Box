@@ -67,6 +67,8 @@ var moon_fill: OmniLight3D
 var service_set_carrier: ServiceSetCarrier
 var first_shift_director: FirstShiftDirector
 var prologue_director: Node
+## Lily's look lines for what she rests her eyes on (data/p4b_descriptions.json; always shown, no carried set needed).
+var look_lines: LookLineDirector
 var _opening_retry: Timer
 var _opening_starting := false
 var _opening_placed := false
@@ -206,6 +208,11 @@ func _ready() -> void:
 	var started := Time.get_ticks_usec()
 	_startup_started_usec=started
 	startup_milestones.clear()
+	# Clear the carried lamp's receiver layer from each light as it enters, before
+	# the renderer pairs it with geometry; the lamp's receiver binding later finds
+	# every mask already right instead of re-pairing 700 lights (about 9 s).
+	if RenderingServer.get_current_rendering_method() == "forward_plus" and RenderingServer.get_rendering_device() != null:
+		get_tree().node_added.connect(_prepare_lamp_light)
 	# The veil hides the world while it is built. Hold 3D off for the whole build,
 	# switched once here, before anything has rendered, and once back before the
 	# first real draw: toggling it frees the 3D buffers, so it must not happen
@@ -213,6 +220,8 @@ func _ready() -> void:
 	_loading_3d_held = DisplayServer.get_name() != "headless" and not get_viewport().disable_3d
 	if _loading_3d_held:
 		get_viewport().disable_3d = true
+		_loading_views.assign(get_tree().root.find_children("*", "SubViewport", true, false))
+		get_tree().node_added.connect(_pump_loading)
 	_loading_slip_reached("start")
 	_present_loading(true)
 	preload("res://scripts/building/v2_entry_render_preparation.gd").prepare_room_reflections()
@@ -365,6 +374,10 @@ func _ready() -> void:
 	var lamp_air := preload("res://scripts/building/orison_v2_lamp_atmosphere.gd").new()
 	lamp_air.name = "LampAtmosphere"
 	add_child(lamp_air)
+	look_lines = LookLineDirector.new()
+	look_lines.name = "LookLineDirector"
+	add_child(look_lines)
+	look_lines.configure(self)
 	if not lamp_air.setup(player, atmosphere.environment):
 		startup_failed = true
 		push_error("V2 lamp optical state could not be restored")
@@ -479,14 +492,19 @@ func _record_startup_milestone(stage: String) -> void:
 	_present_loading(_loading_slip_reached(stage))
 	if stage == _loading_draw_last():
 		_loading_draws = false
+		# The frame left up until ordinary frames return reads whole.
+		var slip := _loading_slip()
+		if slip != null:
+			slip.call("hold_still")
+			_present_loading(true)
 
 
-## The last startup stage after which a draw is still safe (bisected 2026-12-01):
-## a draw after lift/ventilation/drainage/lighting logged 2 engine errors
-## ("uniform_set is null"), after owner finishes 30, after the reality director 36.
-## Past this stage the build only keeps the window answering and the slip waits;
-## the later stages' lines join as those stages are made safe.
-const LOADING_DRAW_LAST := "all_authorities_ready"
+## The last startup stage after which the veil still draws. On 2026-12-01 draws
+## after all_authorities_ready logged "uniform_set is null"; those came from
+## offscreen views, which the build's draws now hold. On 2026-12-06 draws through
+## waking_organism_ready logged none, so every stage's line prints. After this
+## the 3D world is released and the slip holds still until the world is shown.
+const LOADING_DRAW_LAST := "waking_organism_ready"
 var _loading_draws := true
 func _loading_draw_last() -> String:
 	var forced := OS.get_environment("ORISON_LOADING_DRAW_LAST")
@@ -496,9 +514,13 @@ func _loading_draw_last() -> String:
 ## The loading veil's field slip types the line for the stage now beginning
 ## (Lily, demo_loading_state_20261201 and loading_slip_lines_20261201).
 func _loading_slip_reached(stage: String) -> bool:
-	var shell := get_tree().get_first_node_in_group("campaign_shell") as CampaignShell
-	var slip: Node = shell.opening_slip(self) if shell != null else null
+	var slip := _loading_slip()
 	return slip != null and bool(slip.call("reached", stage))
+
+
+func _loading_slip() -> Node:
+	var shell := get_tree().get_first_node_in_group("campaign_shell") as CampaignShell
+	return shell.opening_slip(self) if shell != null else null
 
 ## Composition runs inside one engine frame. Between its stages, keep the window
 ## answering: pump the OS messages, so Windows does not mark it "Not Responding".
@@ -518,11 +540,39 @@ func _present_loading(draw_veil := false) -> void:
 	loading_presented_usec.append(Time.get_ticks_usec())
 
 
+## Composition adds nodes all through its long stages, between the milestones.
+## As one arrives, at most once per LOADING_PUMP_USEC of wall time, answer the
+## window again and, while veil draws are safe, draw the veil, so its printer
+## is seen working through a long stage. As at the milestones, no game frame
+## runs. Ends when the build gives 3D back.
+const LOADING_PUMP_USEC := 250000
+var _loading_views: Array[SubViewport] = []
+func _pump_loading(node: Node) -> void:
+	if not _loading_3d_held or startup_ms > 0.0:
+		get_tree().node_added.disconnect(_pump_loading)
+		_loading_views.clear()
+		return
+	if node is SubViewport:
+		_loading_views.append(node as SubViewport)
+	if loading_presented_usec.is_empty() \
+			or Time.get_ticks_usec() - loading_presented_usec[-1] < LOADING_PUMP_USEC:
+		return
+	var slip := _loading_slip() if _loading_draws else null
+	if slip != null:
+		slip.call("refresh")
+	_present_loading(slip != null)
+
+
 func _draw_veil_only() -> void:
 	var viewport := get_viewport()
 	var held: Array = []
-	for node: Node in get_tree().root.find_children("*", "SubViewport", true, false):
+	# While the pump runs it has seen every view arrive; a tree walk per draw would cost seconds.
+	var views: Array = _loading_views if get_tree().node_added.is_connected(_pump_loading) \
+			else get_tree().root.find_children("*", "SubViewport", true, false)
+	for node: Node in views:
 		var view := node as SubViewport
+		if view == null or not view.is_inside_tree():
+			continue
 		held.append([view, view.render_target_update_mode])
 		view.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	RenderingServer.force_draw(true)
@@ -832,17 +882,11 @@ func _compose_authorities() -> void:
 		push_error("ORISON V2 RUNTIME: native physical house telephone refused")
 		return
 	_mount("LobbyServiceDumbwaiter", DumbwaiterProp.new())
-	var terminal := preload("res://scripts/building/orison_v2_native_signal_terminal.gd").new()
-	terminal.prop_type = "signal_terminal"
-	_mount("F04_B_MONITOR_01", terminal)
-	if not terminal.native_ready:
-		startup_failed = true
-		push_error("ORISON V2 RUNTIME: native signal terminal refused")
-		return
-	if not preload("res://scripts/building/orison_v2_task_lamp_installations.gd").fit_terminal(adapter, terminal):
-		startup_failed = true
-		push_error("ORISON V2 RUNTIME: task lamp/terminal fit refused")
-		return
+	# The 4B desk radio terminal (SignalTerminalProp) is no longer mounted in 4B
+	# (Lily, prologue_vantry_console_20261202: "the weird radio like device that
+	# sits on the desk"; its audio role may return later). Its anchor
+	# F04_B_MONITOR_01 stays: it is the calls' acoustic and conductor origin.
+	# The prop, its native stock, its fit data and fixtures are all kept.
 	player = PlayerController.new()
 	player.name = "Player"
 	player.position = _connection.arrival.position
@@ -872,13 +916,17 @@ func _compose_authorities() -> void:
 		startup_failure_reason = str(service_set_carrier.get("failure"))
 		return
 	player.carried_device = service_set_carrier
+	var wyrm_offer: Node = preload("res://scripts/device/wyrm_stack_offer.gd").new()
+	wyrm_offer.name = "WyrmStackOffer"
+	add_child(wyrm_offer)
+	if wyrm_offer.bind(self, player, service_set_carrier): service_set_carrier.wyrm_offer = wyrm_offer
 	_record_startup_milestone("companion_setup_ready")
 	player.set_lamp_enabled(true)
 	call_interface = CallInterface.new()
 	call_interface.name = "CallInterface"
 	call_interface.world = _blockout
 	add_child(call_interface)
-	if not _compose_call_station(terminal):
+	if not _compose_call_station():
 		startup_failed = true
 		push_error("ORISON V2 RUNTIME: invalid support desk anchors")
 		return
@@ -1148,6 +1196,13 @@ func _compose_authorities() -> void:
 		prep_4b.add_child(cookbook)
 		cookbook.position = COOKBOOK_AT
 		cookbook.rotation.y = 0.12
+		var kitchen := PlayerKitchen.new()
+		kitchen.name = "PlayerKitchen"
+		prep_4b.add_child(kitchen)
+		kitchen.icebox = adapter.root.find_child("F04_B_FRIDGE_01", true, false)
+		if not kitchen.configure(resident_agenda.larder, cookbook, adapter.root.find_child("F04_B_STOVE_01", true, false),
+				Callable(campaign_clock, "absolute_minutes")):
+			push_warning("ORISON V2 RUNTIME: flat 4B's kitchen unavailable")
 	else:
 		push_warning("ORISON V2 RUNTIME: no cookbook; %s or the larders are missing" % COOKBOOK_TABLE)
 	if resident_agenda != null and resident_agenda.larder != null:
@@ -1393,6 +1448,11 @@ func _compose_authorities() -> void:
 	guide_bells.name = "MaintenanceGuideBells"
 	add_child(guide_bells)
 	guide_bells.setup(self,player,work_orders)
+	# The guide-bell critters by the 4B wake bed; touching one rings it. Outside the route director.
+	var bell_patch := preload("res://scripts/dream/critters/p4b_bell_patch.gd").new()
+	bell_patch.name = "P4BBellPatch"
+	add_child(bell_patch)
+	bell_patch.setup(self)
 
 func arrival_placement() -> Dictionary:
 	return (_connection.get("arrival", {}) as Dictionary).duplicate(true)
@@ -1586,6 +1646,9 @@ func _compose_exterior() -> bool:
 	horizon.reach_radius_m = StreetBoundaries.EXPLORATION_RADIUS_M + 1.0
 	city_shells.add_child(horizon)
 	print("[V2 CITY HORIZON] collision on %d reachable parts; none on %d beyond the boundary" % [horizon.collision_parts, horizon.unreachable_parts])
+	# The title asked for the horizon stock on worker threads; collect those
+	# requests now so stock the horizon freed is not kept alive.
+	preload("res://scripts/building/orison_v2_city_horizon_warmup.gd").release()
 	_record_startup_milestone("city_horizon_ready")
 	var bridge_started:=Time.get_ticks_usec()
 	var bridge:=preload("res://scripts/building/orison_v2_city_bridge.gd").mount(city_shells)
@@ -1627,19 +1690,26 @@ func _compose_exterior() -> bool:
 	_street_rock_play.populate()
 	return bool(exterior_cell.set_route_guides_visible(false).get("ok", false))
 
-func _compose_call_station(terminal: SignalTerminalProp) -> bool:
+## The support desk: the sit-and-call zone over the terminal-use footprint, ahead
+## of the stance. It needs no terminal prop (the console left 4B on 2026-12-03);
+## the calls' stage calls land on the F04_B_MONITOR_01 anchor's own stub.
+## An optional terminal, when one is mounted again, is turned to its operator.
+func _compose_call_station(terminal: SignalTerminalProp = null) -> bool:
 	var operator := adapter.resolve("F04_B_MONITOR_STANCE") as Node3D
 	var use := adapter.resolve("F04_B_TERMINAL_USE") as MeshInstance3D
-	if operator == null or use == null or terminal == null:
+	if operator == null or use == null:
 		return false
 	var bounds: AABB = use.global_transform * use.get_aabb()
-	var toward_operator: Vector3 = operator.global_position - terminal.global_position
-	toward_operator.y = 0.0
-	if toward_operator.length_squared() < 0.000001 or bounds.size.x <= 0.0 or bounds.size.z <= 0.0:
+	if bounds.size.x <= 0.0 or bounds.size.z <= 0.0:
 		return false
-	# The instrument face is local +X. Preserve the authored anchor transform;
-	# only the mounted production consumer turns toward its operator.
-	terminal.global_rotation.y = atan2(-toward_operator.z, toward_operator.x)
+	if terminal != null:
+		var toward_operator: Vector3 = operator.global_position - terminal.global_position
+		toward_operator.y = 0.0
+		if toward_operator.length_squared() < 0.000001:
+			return false
+		# The instrument face is local +X. Preserve the authored anchor transform;
+		# only the mounted production consumer turns toward its operator.
+		terminal.global_rotation.y = atan2(-toward_operator.z, toward_operator.x)
 	# The ordinary player ray does not hit an Area from inside it. Keep this
 	# target inside the existing terminal-use footprint, ahead of the stance.
 	var desk := DeskZone.new()
@@ -1684,7 +1754,9 @@ func _compose_observation_ledger() -> void:
 	else:
 		# Every household's pantry and icebox, kept on the campaign save.
 		var kitchens := KitchenLarder.new()
-		if kitchens.load_data(resident_agenda.homes()) and kitchens.bind(RealityState.data, RealityState.commit):
+		# Flat 4B's own larder rides the same save record (slice C, ruling p4b_cooking).
+		if kitchens.load_data(resident_agenda.homes()) and kitchens.load_player() \
+				and kitchens.bind(RealityState.data, RealityState.commit):
 			resident_agenda.larder = kitchens
 			if conversations != null:
 				conversations.errands = ResidentErrands.new()
@@ -2038,7 +2110,15 @@ func shutdown_for_tests() -> void:
 	# Positional owners restore inside the selected topology; release its base last.
 	if acoustic_topology!=null: acoustic_topology.release()
 
+func _prepare_lamp_light(node: Node) -> void:
+	if node is Light3D and is_ancestor_of(node):
+		preload("res://scripts/lamp/lamp_optical_receivers.gd").prepare_light(node)
+
 func _exit_tree() -> void:
+	if get_tree().node_added.is_connected(_prepare_lamp_light):
+		get_tree().node_added.disconnect(_prepare_lamp_light)
+	if get_tree().node_added.is_connected(_pump_loading):
+		get_tree().node_added.disconnect(_pump_loading)
 	# A build that stopped part-way never reached the first draw: give 3D back.
 	if _loading_3d_held:
 		get_viewport().disable_3d = false
@@ -2091,7 +2171,7 @@ func _mount_pantries(prep: Dictionary) -> void:
 		var unit := str(row.unit)
 		var station := adapter.root.get_node_or_null(str(row.id)) as Node3D
 		if station == null or not templates.has(str(row.template)) \
-				or not resident_agenda.larder.state.units.has(unit):
+				or not resident_agenda.larder.state.units.has(unit) or unit == resident_agenda.larder.player_unit:
 			continue
 		var size: Dictionary = templates[str(row.template)]
 		var width := float(size.width)
@@ -2231,13 +2311,13 @@ func _mount_storey_shadow_band() -> void:
 
 ## The manual save as an act in 4B (Lily, access_manual_save_20261201): the
 ## alarm clock on the bedside nightstand, its key turned one full turn, and the
-## day-book and dater on the strip in front of the terminal, the dater pressed
+## day-book and dater centred on the desk (the terminal left 4B), the dater pressed
 ## home (scripts/props/manual_save_prop.gd). Offsets are in each piece of
 ## furniture's own frame, measured on its top on 2026-12-01.
 const MANUAL_SAVE_MOUNTS := [
 	# Dial toward the pillow, winding key toward the bedside where the player stands.
 	{"kind": "bedside_alarm", "furniture": "4B_wake_nightstand", "at": Vector3(-0.13, 0.52, -0.13), "yaw": -PI / 4},
-	{"kind": "day_ledger", "furniture": "4B_terminal_desk", "at": Vector3(-0.25, 0.75, -0.10), "yaw": -PI / 2,
+	{"kind": "day_ledger", "furniture": "4B_terminal_desk", "at": Vector3(-0.02, 0.75, -0.05), "yaw": -PI / 2,
 		"reader": "F04_B_MONITOR_STANCE"},
 ]
 
@@ -2259,6 +2339,21 @@ func _mount_manual_save() -> void:
 			if reader != null:
 				prop.reader_from = reader.global_position + Vector3.UP * PlayerController.STANDING_EYE
 		furniture.add_child(prop)
+	_mount_desk_inkstand()
+
+
+## The inkstand on the back of the 4B desk, trough toward the operator, clear of
+## the day-book, the lamp and the key book (p4b_desk_after_terminal_20261203).
+func _mount_desk_inkstand() -> void:
+	var desk := _blockout.get_node_or_null("4B_terminal_desk") as Node3D
+	if desk == null:
+		push_warning("V2 desk inkstand: no 4B_terminal_desk")
+		return
+	var prop := preload("res://scripts/props/desk_inkstand_prop.gd").new() as DeskInkstandProp
+	prop.name = "DeskInkstand"
+	prop.position = Vector3(0.19, 0.75, 0.35)
+	prop.rotation.y = -PI / 2
+	desk.add_child(prop)
 
 
 ## The prologue demo ended at the first fare: the save is already marked; settle

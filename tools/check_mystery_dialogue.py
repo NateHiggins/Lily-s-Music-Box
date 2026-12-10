@@ -35,7 +35,7 @@ PRE_DEATH = re.compile(r"\b(late miss|was killed|her death|funeral|the body|she 
 # The conclusive chain of section 4.5 and the one telling.
 SOLVE = ("m_white_kid", "m_glove_scrap", "m_button_book", "m_route_book", "m_letter_compared", "m_told_nadia", "m_drama_disc")
 TREE_CHOICE_KEYS = {"label", "goto", "requires", "unless", "evidence", "infer", "trust", "flag"}
-TREE_NODE_KEYS = {"line", "choices", "silence_goto", "silence_trust", "flag", "flags", "bank", "speaker", "delivery"}
+TREE_NODE_KEYS = {"line", "choices", "silence_goto", "silence_trust", "flag", "flags", "bank", "speaker", "delivery", "presenter"}
 
 
 def bank_family(bank: str) -> str:
@@ -55,6 +55,7 @@ def check_tree(name: str, tree: dict, granted: set[str], required: dict, seen_ba
     if not tree.get("meta", {}).get("notes"):
         errors.append(f"{name}: meta.notes is empty")
     reached: set[str] = set()
+    presenter_admissions: dict[str, set[str]] = {}
     ids = set()
     roots: dict[str, str] = {}
     for thread in threads:
@@ -82,6 +83,11 @@ def check_tree(name: str, tree: dict, granted: set[str], required: dict, seen_ba
             walk.add(node_id)
             stack.extend(targets(nodes[node_id]))
         reached |= walk
+        # Shared nodes may be reached from several threads. An authored
+        # presenter must be admitted along every route that reaches the line.
+        present = {name, *thread.get("present", [])}
+        for node_id in walk:
+            presenter_admissions.setdefault(node_id, present.copy()).intersection_update(present)
         # A thread wholly before the death may not speak from after it.
         if thread["until"] <= DEATH:
             for node_id in walk & set(nodes):
@@ -96,6 +102,12 @@ def check_tree(name: str, tree: dict, granted: set[str], required: dict, seen_ba
         unknown = set(node) - TREE_NODE_KEYS
         if unknown:
             errors.append(f"{name}: node {node_id} has unknown fields {sorted(unknown)}")
+        if "presenter" in node:
+            presenter = node["presenter"]
+            if not isinstance(presenter, str) or presenter not in presenter_admissions.get(node_id, set()):
+                errors.append(f"{name}: node {node_id} presenter is outside its thread cast")
+            if not isinstance(node.get("speaker"), str) or not node["speaker"].strip():
+                errors.append(f"{name}: node {node_id} presenter needs a visible speaker label")
         line = node.get("line", "")
         if not line:
             errors.append(f"{name}: node {node_id} has no line")

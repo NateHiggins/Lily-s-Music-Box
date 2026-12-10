@@ -46,7 +46,7 @@ func aim(at: Vector3) -> void:
 			pointer.global_position = pointer.position
 			viewport.push_input(pointer, true)
 		else:
-			Input.warp_mouse(pixel)
+			get_viewport().warp_mouse(pixel)
 	else:
 		player.camera.look_at(at)
 	await get_tree().physics_frame

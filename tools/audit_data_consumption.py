@@ -61,6 +61,8 @@ DYNAMIC_MAP_PATHS_BY_SCHEMA = {
 # These declarations classify record identities only. They grant neither a
 # FILE reader nor a reader for any field in a record value.
 DYNAMIC_MAP_PATHS_BY_FILE = {
+    # Flat 4B's opening larder, keyed by grocery id; KitchenLarder seeds it.
+    'kitchen/player_dishes.json': frozenset({'seed'}),
     # Entry material/stock IDs are resolved by the actual native/retirement owners.
     # Descendant value fields and FILE_UNREAD remain independently audited.
     'orison_v2/harukiya_entry.json': frozenset({'materials'}),
@@ -183,6 +185,10 @@ DYNAMIC_MAP_PATHS_BY_FILE = {
     # LoopPerformances indexes profiles by resident, replies by schedule activity and phases by anchor/resident.
     # Only those identity keys are dynamic; every profile/phase field is audited.
     "temporal/performances.json": frozenset({"profiles", "profiles[].activities", "anchors", "anchors[].actors"}),
+    # Lily's 4B look lines: lines and surfaces keyed by id, read by LookLineDirector.
+    "p4b_descriptions.json": frozenset({"lines", "surfaces"}),
+    # Service cards are looked up by the owner's card id (PropServiceWire.card_record).
+    "prop_service_wire.json": frozenset({"cards"}),
     "carried_case.json": frozenset({"forms"}),
     "shops/bodega.json": frozenset({"groups"}),
     "shops/funeral_parlour.json": frozenset({"groups"}),

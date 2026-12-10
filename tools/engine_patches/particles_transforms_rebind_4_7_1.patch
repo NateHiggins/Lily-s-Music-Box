@@ -1,0 +1,19 @@
+diff --git a/servers/rendering/renderer_rd/forward_clustered/render_forward_clustered.cpp b/servers/rendering/renderer_rd/forward_clustered/render_forward_clustered.cpp
+index 370d3b6..18090b4 100644
+--- a/servers/rendering/renderer_rd/forward_clustered/render_forward_clustered.cpp
++++ b/servers/rendering/renderer_rd/forward_clustered/render_forward_clustered.cpp
+@@ -417,6 +417,14 @@ void RenderForwardClustered::_render_list_template(RenderingDevice::DrawListID p
+ 		pipeline_key.primitive_type = surf->primitive;
+ 
+ 		RID xforms_uniform_set = surf->owner->transforms_uniform_set;
++		if (xforms_uniform_set.is_valid() && surf->owner->data->base_type == RSE::INSTANCE_PARTICLES && !RD::get_singleton()->uniform_set_is_valid(xforms_uniform_set)) {
++			// update_particles() can replace this system's instance buffer earlier in the
++			// same frame (another particles instance's first update), which frees the
++			// transforms set this instance cached. Fetch the current one instead of
++			// binding a freed RID.
++			xforms_uniform_set = RendererRD::ParticlesStorage::get_singleton()->particles_get_instance_buffer_uniform_set(surf->owner->data->base, scene_shader.default_shader_rd, TRANSFORMS_UNIFORM_SET);
++			surf->owner->transforms_uniform_set = xforms_uniform_set;
++		}
+ 
+ 		SceneShaderForwardClustered::ShaderSpecialization pipeline_specialization = p_params->base_specialization;
+ 		pipeline_specialization.multimesh = bool(surf->owner->base_flags & INSTANCE_DATA_FLAG_MULTIMESH);

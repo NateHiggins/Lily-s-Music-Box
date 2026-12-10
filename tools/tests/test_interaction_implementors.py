@@ -331,13 +331,14 @@ class ProductionSmokeTests(unittest.TestCase):
         # resident-conversation entry; it is a ray target, not a blocker.
         # Original3C bass can be put away into inventory, without a carrying body.
         # The native jukebox disables the inherited whole-cabinet prompt.
-        self.assertEqual(summary["discovered"], 98)
+        self.assertEqual(summary["discovered"], 97)
         self.assertEqual(summary["by_family"],
-                         {"control_prompt": 24, "interact_prompt": 74})
+                         {"control_prompt": 23, "interact_prompt": 74})
         self.assertEqual(summary["by_role"],
-                         {"adapter": 1, "debug-only": 1, "production": 96})
+                         {"adapter": 1, "debug-only": 1, "production": 95})
         named = {(i["file"], i["method"]): i for i in self.report["implementors"]}
-        for kind in ("cookbook_prop", "door_prop", "news_rack_prop"):
+        # The cookbook is worked by hand now (slice C, p4b_legacy_controls).
+        for kind in ("door_prop", "news_rack_prop"):
             rel = "props/" + kind + ".gd"
             control = named[(rel, "control_prompt")]
             self.assertEqual(control["action_method"], "interact_control")

@@ -1,0 +1,115 @@
+{
+	"schema_version": 1,
+	"unit": "4B",
+	"seed": {
+		"eggs": 6,
+		"white_bread": 10,
+		"butter": 8,
+		"cheddar": 8,
+		"tinned_soup": 2,
+		"coffee": 8,
+		"milk": 4
+	},
+	"lines": {
+		"short": "Not enough in the icebox for that.",
+		"ready": "%s is ready.",
+		"empty": "Only crumbs left.",
+		"unlit": "Cold burner. Even I know you light it first."
+	},
+	"dishes": [
+		{
+			"id": "eggs_on_toast",
+			"name": "Eggs on toast",
+			"station": "stove",
+			"model": "DishEggsOnToast",
+			"ingredients": [
+				[
+					"eggs",
+					2
+				],
+				[
+					"white_bread",
+					1
+				],
+				[
+					"butter",
+					0.25
+				]
+			],
+			"first": "I mop the last of the yolk up with the crust.",
+			"again": "Eggs on toast. It always works."
+		},
+		{
+			"id": "cheese_toast",
+			"name": "Cheese toast",
+			"station": "stove",
+			"model": "DishCheeseToast",
+			"ingredients": [
+				[
+					"white_bread",
+					1
+				],
+				[
+					"cheddar",
+					1
+				]
+			],
+			"first": "The cheese has browned at the edges, which is the best part.",
+			"again": "I burn my tongue a little, and don't mind."
+		},
+		{
+			"id": "tomato_soup",
+			"name": "A bowl of soup",
+			"station": "stove",
+			"model": "DishSoup",
+			"ingredients": [
+				[
+					"tinned_soup",
+					1
+				],
+				[
+					"milk",
+					1
+				]
+			],
+			"first": "Hot, a little sweet, and it makes the flat feel warmer.",
+			"again": "I hold the bowl in both hands to finish it."
+		},
+		{
+			"id": "coffee",
+			"name": "Coffee",
+			"station": "stove",
+			"model": "DishCoffee",
+			"ingredients": [
+				[
+					"coffee",
+					1
+				],
+				[
+					"milk",
+					0.25
+				]
+			],
+			"first": "Strong enough to stand a spoon in. I'm awake now.",
+			"again": "The second cup is never as good as the first."
+		},
+		{
+			"id": "bread_and_butter",
+			"name": "Bread and butter",
+			"station": "prep",
+			"model": "DishBreadAndButter",
+			"ingredients": [
+				[
+					"white_bread",
+					1
+				],
+				[
+					"butter",
+					0.25
+				]
+			],
+			"first": "Plain, and exactly enough.",
+			"again": "Bread and butter. Nobody's ever been sorry."
+		}
+	]
+}

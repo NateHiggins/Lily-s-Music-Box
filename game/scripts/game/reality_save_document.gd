@@ -55,6 +55,8 @@ static func validate(candidate: Dictionary, supported_version: int) -> Dictionar
 		return _invalid_shape("field_slips")
 	if candidate.has("manual_save") and not preload("res://scripts/props/manual_save_prop.gd").valid(candidate.manual_save):
 		return _invalid_shape("manual_save")
+	if candidate.has("bath_routines") and not preload("res://scripts/props/bath_routines_4b.gd").valid(candidate.bath_routines):
+		return _invalid_shape("bath_routines")
 	if candidate.has("luncheonette_served") and not preload("res://scripts/props/luncheonette_counter.gd").valid(candidate.luncheonette_served):
 		return _invalid_shape("luncheonette_served")
 	if candidate.has("mail_orders") and not preload("res://scripts/game/mail_orders.gd").valid(candidate.mail_orders):
@@ -102,6 +104,8 @@ static func validate(candidate: Dictionary, supported_version: int) -> Dictionar
 			return _invalid_shape(key)
 	if candidate.has("intro_complete") and candidate.intro_complete is not bool:
 		return _invalid_shape("intro_complete")
+	if candidate.has("wyrm_stack_offered") and candidate.wyrm_stack_offered is not bool:
+		return _invalid_shape("wyrm_stack_offered")
 	for key in ["building_stability", "reality_coherence"]:
 		if candidate.has(key) and not _finite_number(candidate[key]):
 			return _invalid_shape(key)

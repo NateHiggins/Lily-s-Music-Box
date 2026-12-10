@@ -1511,15 +1511,15 @@
 			"shared_cache_count": 84,
 			"status": "PASS",
 			"tracked_borrowed_shapes": 168,
-			"tracked_nodes": 190504,
-			"tracked_playbacks": 126,
+			"tracked_nodes": 191022,
+			"tracked_playbacks": 111,
 			"tracked_resources": 248
 		}
 	},
 	"evidence_kind": "runtime_contract",
 	"execution": {
 		"completed": true,
-		"elapsed_s": 514.339,
+		"elapsed_s": 487.965,
 		"exit_code": 0,
 		"timed_out": false
 	},
@@ -4029,12 +4029,12 @@
 		}
 	],
 	"source": {
-		"physical_inputs_sha256": "e47d28d90764846b68edfd4398e770f1b00993383943a624ec5a697fef352867",
-		"repository_head": "4a0b5e943ddde9b0cc5858ba5da2fd89623412f9",
-		"runtime_inputs_sha256": "8480354f75c3854b6ce6e4824cf492ec729797e153228b1998eddb59c1dcbba0",
+		"physical_inputs_sha256": "50ff38fb9e3a7aadf83718f048001eae8c0dea0342f6e559d162373ac6067091",
+		"repository_head": "82cd4faee7816778224059a486f737d5133b8497",
+		"runtime_inputs_sha256": "9f0247fee6f1297256346e8b2dbe0e883a94f7db97e30e968d39f623a73b4e0b",
 		"test_path": "game/tests/orison_v2_first_slice_contract_test.gd",
 		"test_scene_path": "game/tests/orison_v2_first_slice_contract_test.tscn",
 		"test_scene_sha256": "ed868b6b67ba8a751260d5d31411eb6fa3e02be491553c857ebf4a1d09d46e69",
-		"test_sha256": "d5f30a3ae704ddf1ff990f73e0119a6aa6121005952ccd52108a43f31851aab0"
+		"test_sha256": "3ce66bcdd284273c3bccf71150be62c1dbc75735ba563a601dd346fb6daa3e25"
 	}
 }

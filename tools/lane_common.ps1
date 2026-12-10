@@ -140,7 +140,18 @@ function Resolve-OrisonGodot {
     if ($env:ORISON_GODOT_EXE) {
         return (Get-Item -LiteralPath $env:ORISON_GODOT_EXE -ErrorAction Stop).FullName
     }
-    $manifestPath = Join-Path (Split-Path $PSScriptRoot -Parent) '.godot-engine.json'
+    $checkout = Split-Path $PSScriptRoot -Parent
+    $manifestPath = Join-Path $checkout '.godot-engine.json'
+    if (-not (Test-Path -LiteralPath $manifestPath) -and
+        (Test-Path -LiteralPath (Join-Path $checkout '.git') -PathType Leaf)) {
+        $git = Get-Command git -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+        if ($git) {
+            $commonDir = & $git.Source -C $checkout rev-parse --path-format=absolute --git-common-dir 2>$null
+            if ($LASTEXITCODE -eq 0 -and $commonDir -and (Split-Path -Leaf $commonDir) -eq '.git') {
+                $manifestPath = Join-Path (Split-Path -Parent $commonDir) '.godot-engine.json'
+            }
+        }
+    }
     if (Test-Path -LiteralPath $manifestPath) {
         $engine = Get-Content -LiteralPath $manifestPath -Raw | ConvertFrom-Json
         $binary = Get-Item -LiteralPath $engine.path -ErrorAction Stop

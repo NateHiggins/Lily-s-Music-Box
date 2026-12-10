@@ -410,6 +410,33 @@ needed by the test. This scopes configuration; it does not establish a completed
 run or performance improvement. FIFO order and the existing batch mutex are
 unchanged.
 
+### History ceilings and reuse
+
+```
+python tools/lane_timeouts.py suggest [--scene Probe]
+python tools/lane_reuse.py checkouts [--branch origin/main]
+python tools/lane_reuse.py receipts --scene res://tests/X.tscn [--worktree C:/ov/vw]
+```
+
+A batch entry may set **"timeout": "auto"**. The broker asks
+`lane_timeouts.py resolve` for a ceiling from that scene's passing runs on this
+PC with the same runner and windowed flag in `run_history.jsonl`: p95 x 1.5,
+at least 60 s (serial) or 180 s (long), at most the runner's own ceiling. Fewer
+than three passing runs, or a missing or unreadable history, passes no ceiling, and
+the runner default stands. Only `res://` scenes resolve. An absent or numeric
+timeout behaves exactly as before. `suggest` prints the table and the 124-kill
+minutes each ceiling would have saved.
+
+`lane_reuse.py checkouts` lists this repository's worktrees with their warm import
+cache, engine pin, real (not line-ending-only) changes, untracked files, lane
+claims and recent lane use. It names candidates to `git switch` instead of paying a fresh worktree's
+double import. A candidate still needs its owner's word: an idle checkout can be
+held for a later stage. `receipts` finds completed, passing receipts with the same
+scene, test digest and runtime-input digest; both digests must exist on each side.
+A receipt does not record the scene file, the test's transitive dependencies,
+extra arguments, environment or engine identity, so a match is something to read,
+not a skipped run. Both are read-only.
+
 ## Lane ledger
 
 ```

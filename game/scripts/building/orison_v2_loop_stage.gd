@@ -900,9 +900,9 @@ func _deduction_place(deduction_id: String) -> Vector3:
 
 ## Bring every card in line with the ledger.
 ## The year's occasion in a window of the room she is in: 4B at home, the lead's own flat in a visit, dressed for the
-## day the clock shows. One piece, hung on the room side of the first window there; gone on an ordinary day.
+## day the clock shows. One piece, hung on the glass of the first window there, facing the street; gone on an ordinary day.
 ## The ice card in a window of the room she is in, May to September, turned so the day's pounds stand at the top: its
-## four figures are live text round the edges. Hung low on the window, clear of an occasion's piece.
+## four figures are live text round the edges. Hung low on the glass facing the room, clear of an occasion's piece.
 func _sync_ice_card() -> void:
 	var unit := "4B"
 	if loop.in_visit():
@@ -937,12 +937,20 @@ func _sync_ice_card() -> void:
 		# Right-handed (across x up = normal), so a piece is not hung as its mirror image.
 		var across := Vector3.UP.cross(normal).normalized()
 		var wide := box.size[(thin + 1) % 3] if (thin + 1) % 3 != 1 else box.size[(thin + 2) % 3]
-		var at: Vector3 = centre - Vector3.UP * box.size.y * 0.22 + across * wide * 0.28 + normal * (box.size[thin] * 0.5 + 0.03)
+		# Against the glass like the occasion's piece, but turned to the room so the pounds read through the glass
+		# curtain from inside (Lily's ruling ice_card_facing_20261204). A backed recess has no glass; the next window does.
+		var glass := dressing.get_parent().get_node_or_null("Glazing") as Node3D
+		if glass == null:
+			continue
+		var at: Vector3 = centre - Vector3.UP * box.size.y * 0.22 + across * wide * 0.28
+		# Its back 3 mm off the room side of the 25 mm pane.
+		at += normal * ((glass.global_position - at).dot(normal) + 0.0125 + 0.003)
 		# The card's own figures run 25, 50, 75, 100 clockwise from the top; turned a quarter turn for each step past 25 brings the day's figure to the top.
 		var turn := figures.find(pounds)
 		var face := Basis(across, Vector3.UP, normal) * Basis(Vector3.BACK, turn * PI / 2.0)
 		ice_card = _piece("ice_card", face, at)
 		ice_card.name = "LoopIceCard"
+		ice_card.set_meta("glass", glass)
 		for index in figures.size():
 			var label := Label3D.new()
 			label.name = "Pounds%d" % int(figures[index])
@@ -1013,11 +1021,19 @@ func _sync_occasion() -> void:
 		var centre: Vector3 = dressing.global_transform * box.get_center()
 		if world.unit_at_world(centre + normal * 0.45) != unit:
 			normal = -normal
-		# Right-handed (across x up = normal), so a piece is not hung as its mirror image.
-		var across := Vector3.UP.cross(normal).normalized()
-		var at: Vector3 = centre + Vector3.UP * box.size.y * 0.18 + normal * (box.size[thin] * 0.5 + 0.03)
-		occasion = _piece(piece, Basis(across, Vector3.UP, normal), at)
+		# Hung on the glass, face to the street, as a window piece is: behind the blind and the drapes, not in the room.
+		# A backed recess has no glass to hang on; the next window does.
+		var glass := dressing.get_parent().get_node_or_null("Glazing") as Node3D
+		if glass == null:
+			continue
+		var at: Vector3 = centre + Vector3.UP * box.size.y * 0.18
+		# The pane is 25 mm thick about its centre; the piece's face stands 3 mm off its room side.
+		at += normal * ((glass.global_position - at).dot(normal) + 0.0125 + 0.003 + stock.size(piece).z)
+		# Right-handed (across x up = face), so a piece is not hung as its mirror image.
+		var across := Vector3.UP.cross(-normal).normalized()
+		occasion = _piece(piece, Basis(across, Vector3.UP, -normal), at)
 		occasion.name = "LoopOccasion"
+		occasion.set_meta("glass", glass)
 		return
 
 

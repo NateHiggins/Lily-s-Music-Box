@@ -11,6 +11,18 @@ const SKY_AT:=10.0
 const TEXT_AT:=11.2
 const HOLD_AFTER_TEXT:=1.8
 const STAND_SECONDS:=2.5
+## Under REDUCE CAMERA MOTION the rise from the bed is a cut behind a black dip
+## this long either side of the cut (Lily, access_camera_comfort_20261205).
+const STILL_FADE:=0.35
+## The storm bed, dB: it leads the picture up out of the dark and swells to the thunder. The skyline ducks it by
+## DUCK (the skyline is Adela's July evening, not this storm); the handoff fades the shot's sound out over
+## RELEASE_FADE seconds instead of cutting it.
+const STORM_BED:=-22.0
+const STORM_SWELL:=-18.0
+const DUCK:=-30.0
+const DUCK_IN:=0.8
+const DUCK_OUT:=0.5
+const RELEASE_FADE:=1.6
 const Skyline:=preload("res://scripts/game/prologue_death_skyline.gd")
 var director:Node
 var player:PlayerController
@@ -46,6 +58,7 @@ var _sky_done:=false
 var _text_started:=false
 var _stand_at:=INF
 var _duration:=INF
+var _duck:=0.0
 
 func _init() -> void:set_process(false)
 
@@ -115,7 +128,7 @@ func start(owner:Node,cover_scene:PackedScene) -> bool:
 	_light.global_position=_bed.to_global(Vector3(.9,2.0,.1));_light.look_at(center)
 	start_costs.camera_and_light_ms=(Time.get_ticks_usec()-mark)/1000.0;mark=Time.get_ticks_usec()
 	_storm=AudioStreamPlayer.new();_storm.stream=preload("res://assets/audio/freesound/processed/beds/ambient_roof_storm_city.ogg")
-	_storm.bus="Weather";_storm.volume_db=-28;add_child(_storm);_storm.play()
+	_storm.bus="Weather";_storm.volume_db=STORM_BED;add_child(_storm);_storm.play()
 	_thunder=AudioStreamPlayer.new();_thunder.stream=preload("res://scripts/building/deterministic_lightning_manager.gd")._thunder(19281110)
 	_thunder.bus="Weather";_thunder.volume_db=-21;add_child(_thunder)
 	_breath=AudioStreamPlayer3D.new();_breath.stream=preload("res://assets/audio/freesound/processed/mechanical/distant_breath.ogg")
@@ -123,6 +136,9 @@ func start(owner:Node,cover_scene:PackedScene) -> bool:
 	_breath.play()
 	_rustle=AudioStreamPlayer3D.new();_rustle.stream=preload("res://scripts/game/prologue_tardi_stinger.gd")._rustle()
 	_rustle.bus="World";_rustle.volume_db=-26;_rustle.max_distance=4;add_child(_rustle);_rustle.global_position=center
+	# The skyline disables the world it is drawn from; the shot's own sound must not freeze with it, or the thunder
+	# stops mid-roll and the storm drops to digital silence. Pausable, so a real pause still holds it.
+	for sound:Node in [_storm,_thunder,_breath,_rustle]:sound.process_mode=Node.PROCESS_MODE_PAUSABLE
 	start_costs.audio_ms=(Time.get_ticks_usec()-mark)/1000.0;mark=Time.get_ticks_usec()
 	active=true;_awake=owner.state.phase=="awakening"
 	# A restored awakening resumes sitting up, after the skyline.
@@ -143,6 +159,8 @@ func seek(seconds:float) -> void:
 		camera.global_transform=_start
 	else:
 		var stand:=smoothstep(_stand_at,_stand_at+STAND_SECONDS,age) if _stand_at<INF else 0.0
+		if _camera_still() and _stand_at<INF:
+			stand=1.0 if age>=_stand_at+STAND_SECONDS*0.5 else 0.0
 		camera.global_transform=_sitting.interpolate_with(_standing,stand)
 	# Darkness conceals the cut from outside; the cut back from the skyline is
 	# a white flash (a black fade under reduced flashing).
@@ -152,9 +170,12 @@ func seek(seconds:float) -> void:
 	else:
 		var back:=1-smoothstep(SKY_AT,SKY_AT+(.9 if _quiet else .45),age)
 		_veil.color=Color(0,0,0,back) if _quiet else Color(1,1,1,back)
+	if _camera_still() and _stand_at<INF:
+		var dip:=1.0-clampf(absf(age-(_stand_at+STAND_SECONDS*0.5))/STILL_FADE,0,1)
+		if dip>0:_veil.color=Color(0,0,0,maxf(dip,_veil.color.a))
 	var flash:=exp(-pow((age-5.7)/.13,2))*.35+exp(-pow((age-9.8)/.20,2))*.7
 	_light.light_energy=.14+.18*sin(PI*smoothstep(3,11,age)) if _quiet else .10+flash
-	_storm.volume_db=lerpf(-28,-24,smoothstep(7,9.8,age))
+	_storm.volume_db=lerpf(STORM_BED,STORM_SWELL,smoothstep(7,9.8,age))+_duck
 	if age>=6.2 and previous<6.2:_rustle.play()
 	if age>=9.8 and previous<9.8:_rustle.play();_thunder.play()
 	if age>=SKY_AT and not _sky_done:
@@ -163,6 +184,8 @@ func seek(seconds:float) -> void:
 		_sky=Skyline.new();add_child(_sky)
 		if _sky.start(director.world):
 			_sky.finished.connect(_sky_finished,CONNECT_ONE_SHOT)
+			# The thunder rolls on across the cut while the rain falls away under the skyline.
+			_fade_duck(DUCK,DUCK_IN)
 			# The skyline owns its own flashes; this shot's flash-back veil waits for its return.
 			_veil.color.a=0.0
 			set_process(false);return
@@ -177,11 +200,15 @@ func seek(seconds:float) -> void:
 		_duration=_stand_at+STAND_SECONDS
 	if age>=_duration:_complete()
 
+func _camera_still() -> bool:
+	return bool(GameBoot.settings.get("reduce_camera_roll",false))
+
 func _sky_finished(_completed:bool) -> void:
 	if is_instance_valid(_sky):_sky.queue_free()
 	_sky=null
 	if not active:return
-	# Back from the skyline: the white flash lands on sitting up in bed.
+	# Back from the skyline: the white flash lands on sitting up in bed, and the rain comes back under it.
+	_fade_duck(0.0,DUCK_OUT)
 	if is_instance_valid(camera) and not camera.is_current():camera.make_current()
 	set_process(true);seek(SKY_AT)
 
@@ -204,7 +231,7 @@ func cancel() -> void:
 	if not active:return
 	_release();finished.emit(false)
 
-func _release() -> void:
+func _release(fade:=true) -> void:
 	active=false;set_process(false)
 	if is_instance_valid(camera) and camera.is_current() and is_instance_valid(_old_camera) and _old_camera.is_inside_tree():_old_camera.make_current()
 	if is_instance_valid(player):player.release_text_input(self)
@@ -212,12 +239,37 @@ func _release() -> void:
 		if is_instance_valid(node):node.show()
 	_hidden.clear()
 	if is_instance_valid(_hud):_hud.visible=_hud_visible
-	for node:Node in [_model,camera,_light,_breath,_storm,_thunder,_rustle]:
+	for node:Node in [_model,camera,_light]:
 		if is_instance_valid(node):node.queue_free()
+	if fade:_fade_out_sound()
+	else:
+		for sound:Node in [_breath,_storm,_thunder,_rustle]:
+			if is_instance_valid(sound):sound.queue_free()
 	if is_instance_valid(_veil):_veil.get_parent().queue_free()
 
+## Ease the storm's duck toward `target` dB. A tree tween, so it runs while the skyline holds this shot still.
+func _fade_duck(target:float,seconds:float) -> void:
+	if not is_inside_tree() or not is_instance_valid(_storm):return
+	get_tree().create_tween().tween_method(func(value:float):
+		_duck=value
+		if is_instance_valid(_storm) and not _storm.is_queued_for_deletion():
+			_storm.volume_db=lerpf(STORM_BED,STORM_SWELL,smoothstep(7,9.8,age))+value,_duck,target,seconds)
+
+## Hand the shot's sound to the director and fade it out there, so control arrives without the room going dead
+## in one frame. Freed at once when there is no director to hold it (the shot leaving the tree).
+func _fade_out_sound() -> void:
+	var holder:Node=director if is_instance_valid(director) and director.is_inside_tree() and not director.is_queued_for_deletion() else null
+	for sound:Node in [_breath,_storm,_thunder,_rustle]:
+		if not is_instance_valid(sound) or sound.is_queued_for_deletion():continue
+		if holder==null or not sound.playing or not is_inside_tree():
+			sound.queue_free();continue
+		sound.reparent(holder)
+		var fade:=get_tree().create_tween()
+		fade.tween_property(sound,"volume_db",float(sound.volume_db)-40.0,RELEASE_FADE).set_ease(Tween.EASE_IN)
+		fade.tween_callback(sound.queue_free)
+
 func _exit_tree() -> void:
-	if active or (is_instance_valid(player) and player.text_input_owner==self):_release()
+	if active or (is_instance_valid(player) and player.text_input_owner==self):_release(false)
 
 func _refuse(reason:String) -> bool:
 	if is_instance_valid(player):player.release_text_input(self)

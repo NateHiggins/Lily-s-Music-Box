@@ -1,12 +1,14 @@
 """Original 32x12 mechanical face strips and derived review GIFs, no source photos.
-Run from the repository root. The game consumes only the structured bit planes.
+Run from the repository root. The game consumes only the structured planes.
+Levels 0-4 are the display's spindle detents: 0 dark, 4 light, 1-3 held in
+between (rows "." "-" "+" "*" "#"). The first seven strips are two-level.
 """
 from pathlib import Path
 import argparse, json, math
 from PIL import Image, ImageDraw
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "game/data/device/companion_face_reactions.json"
-REVIEW = ROOT / "art/reviews/v2_companion_faces_20261025"
+REVIEW = ROOT / "art/reviews/v2_companion_flipface_20261204"
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--review-dir", type=Path, default=REVIEW)
 REVIEW = parser.parse_args().review_dir
@@ -93,7 +95,97 @@ def stage_face(glance=0, wink=False, chin=0, crooked=False):
     if crooked: dot(p, 24, 6 + chin)
     return p
 
-def rows(p): return ["".join("#" if x else "." for x in row) for row in p]
+GLYPHS = ".-+*#"
+
+def lv(p): return [[4 if x else 0 for x in row] for row in p]
+def rows(p): return ["".join(GLYPHS[x] for x in row) for row in p]
+
+# Grey-level strips from the flip-vane face brief (Lily, 2026-12-04).
+def put(p,x,y,level):
+    if 0 <= x < W and 0 <= y < H: p[y][x] = max(p[y][x], level)
+
+def smile(p, level=4):
+    for x,y in [(12,8),(13,9),(14,10),(15,10),(16,10),(17,10),(18,9),(19,8)]: put(p,x,y,level)
+
+def arch_face(cheek=2, drop=None):
+    p=blank()
+    for left in (7,19):
+        for dx,y in enumerate([6,5,4,4,5,6]):
+            put(p,left+dx,y,4); put(p,left+dx,y+1,2)
+    for x in (3,4,5,26,27,28):
+        for y in (7,8): put(p,x,y,cheek)
+    smile(p)
+    if drop is not None:
+        for y in range(1,drop): put(p,30,y,1)
+        put(p,30,drop,2); put(p,30,drop+1,1)
+    return p
+
+HEART=[".##.##.","#######","#######",".#####.","..###..","...#..."]
+def heart_face(halo):
+    p=blank()
+    for left in (7,18):
+        cells={(left+x,2+y) for y,r in enumerate(HEART) for x,c in enumerate(r) if c=="#"}
+        for x,y in cells: put(p,x,y,4)
+        if halo:
+            for x,y in cells:
+                for dx in (-1,0,1):
+                    for dy in (-1,0,1):
+                        if (x+dx,y+dy) not in cells: put(p,x+dx,y+dy,halo)
+    smile(p)
+    return p
+
+def squint(look=0):
+    p=blank()
+    for left in (7,19):
+        for x in range(left,left+6):
+            put(p,x,5,1); put(p,x,6,4)
+        pupil={-1:left,0:left+2,1:left+5}[look]
+        p[6][pupil]=0
+    for x in range(14,18): put(p,x,10,4)
+    return p
+
+def shock(rays):
+    p=blank()
+    for cx in (10,21):
+        for y in range(H):
+            for x in range(W):
+                d=math.hypot(x-cx,y-5.5)
+                if 2.6<=d<=3.6: put(p,x,y,4)
+                elif d<1.0: put(p,x,y,2)
+    for x in (1,30):
+        for y in range(2,7): put(p,x,y,rays)
+        put(p,x,8,rays)
+    for x,y in [(15,10),(16,10),(15,11),(16,11)]: put(p,x,y,3)
+    return p
+
+def spiral(phase):
+    # Cleaner pinwheel: a bold full-light ring per eye with a quarter gap that
+    # turns a quarter per frame, counter-rotating; one grey tile leads the gap.
+    p=blank()
+    for cx,turn in ((10,1),(21,-1)):
+        gap=(phase*turn)%4
+        for y in range(H):
+            for x in range(W):
+                d=math.hypot(x-cx,y-5.5)
+                if 2.4<=d<=3.4:
+                    q=int(((math.atan2(y-5.5,x-cx)+math.pi)/(math.pi/2)))%4
+                    if q!=gap: put(p,x,y,4)
+        put(p,cx,5,4); put(p,cx,6,4)
+    for x in range(13,19): put(p,x,10,4)
+    return p
+
+def drowsy(breath):
+    # Cleaner droop: one bold lid line per eye, the left a row lower, and one
+    # grey row of half-open eye under it that closes on the out-breath.
+    p=blank()
+    for left,sag in ((7,1),(19,0)):
+        for x in range(left,left+6):
+            put(p,x,5+sag,4)
+            if not breath: put(p,x,6+sag,2)
+    for x in range(14,18): put(p,x,10,4)
+    put(p,29,7-2*breath,4)
+    return p
+
 normal=face()
 strips={
  "vaudeville_wink":[(stage_face(),250),(stage_face(glance=1),280),(stage_face(glance=1,wink=True,crooked=True),500),(stage_face(crooked=True),300),(stage_face(),250)],
@@ -104,6 +196,20 @@ strips={
  "catnap":[(normal,400),(face(yawning=True),500),(face(blink=True),500),(face(blink=True),500),(normal,400)],
  "good_side":[(stage_face(glance=-2),330),(stage_face(glance=-2,chin=1,crooked=True),380),(stage_face(wink=True,crooked=True),540),(stage_face(crooked=True),380),(stage_face(),300)],
 }
+grey={
+ "happy_arch":[(normal,350),(arch_face(),900),(arch_face(cheek=1),500),(arch_face(),700),(normal,400)],
+ "heart_eyes":[(normal,350),(heart_face(0),500),(heart_face(3),500),(heart_face(2),500),(heart_face(3),500),(heart_face(0),400),(normal,400)],
+ "suspicious_squint":[(normal,350),(squint(0),600),(squint(-1),900),(squint(1),700),(squint(0),400),(normal,400)],
+ "radial_shock":[(normal,250),(shock(4),700),(shock(2),300),(shock(4),400),(shock(0),500),(normal,400)],
+ "spiral_dizzy":[(normal,300)]+[(spiral(i),250) for i in [0,1,2,3,0,1,2,3,0,1,2,3]]+[(normal,400)],
+ "drowsy_drift":[(normal,400),(drowsy(0),900),(drowsy(1),900),(drowsy(0),900),(drowsy(1),900),(drowsy(0),700),(normal,400)],
+ "polite_sweat":[(arch_face(),900)]+[(arch_face(drop=y),300) for y in range(1,7)]+[(arch_face(),600),(normal,400)],
+}
+SWEEP={"happy_arch":"centre","heart_eyes":"centre","radial_shock":"centre"}
+strips={name:[(lv(p),ms) for p,ms in frames] for name,frames in strips.items()}
+strips.update(grey)
+normal=lv(normal)
+SHADE=[(28,24,20),(76,68,52),(124,112,84),(174,160,120),(224,208,157)]
 REVIEW.mkdir(parents=True,exist_ok=True)
 document={"schema_version":1,"width":W,"height":H,"reactions":[]}
 report={"evidence_class":"INERT","scope":"Original code-authored bit planes and derived GIF preview; not renderer verification","reactions":[]}
@@ -114,9 +220,11 @@ for index,(name,frames) in enumerate(strips.items()):
         assert len(p)==H and all(len(row)==W for row in p)
         prev=frames[n-1][0] if n else normal
         changes.append(sum(a!=b for ra,rb in zip(prev,p) for a,b in zip(ra,rb)))
-        im=Image.new("RGB",(W,H),(28,24,20));im.putdata([(224,208,157) if bit else (28,24,20) for row in p for bit in row]);images.append(im.resize((W*10,H*10),Image.Resampling.NEAREST))
+        im=Image.new("RGB",(W,H),(28,24,20));im.putdata([SHADE[level] for row in p for level in row]);images.append(im.resize((W*10,H*10),Image.Resampling.NEAREST))
     # Playback waits for actual tiles to settle, so no frame silently outruns hardware.
-    document["reactions"].append({"id":name,"cooldown_ms":8000,"frames":[{"hold_ms":ms,"rows":rows(p)} for p,ms in frames]})
+    clip={"id":name,"cooldown_ms":8000,"frames":[{"hold_ms":ms,"rows":rows(p)} for p,ms in frames]}
+    if name in SWEEP: clip["sweep"]=SWEEP[name]
+    document["reactions"].append(clip)
     images[0].save(REVIEW/(name+".gif"),save_all=True,append_images=images[1:],duration=[ms for _,ms in frames],loop=0,optimize=False)
     contact.paste(images[min(2,len(images)-1)],((index%3)*W*10,(index//3)*H*10))
     report["reactions"].append({"id":name,"frames":len(frames),"minimum_duration_ms":sum(ms for _,ms in frames),"maximum_transition_tiles":max(changes),"changed_tiles":changes})

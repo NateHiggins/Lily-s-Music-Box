@@ -287,6 +287,540 @@
    "target_exists": true
   },
   {
+   "key": "8f64c7c1274bc98f",
+   "kind": "floor_reference",
+   "token": "F01",
+   "file": "game/scripts/player/seat_gestures.gd",
+   "tier": "production",
+   "subsystem": "player",
+   "symbols": [
+    "mount"
+   ],
+   "lines": [
+    75
+   ],
+   "count": 1,
+   "context": [
+    "if str(floor.id) == \"F01\":"
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "RUNTIME_LOOKUP"
+   ],
+   "spatial": [
+    "FLOOR_MEMBERSHIP"
+   ],
+   "disposition": "PRESERVE_OR_ALIAS",
+   "confidence": "MEDIUM",
+   "rationale": "Production code looks up a layout id at runtime.",
+   "resolved_target": "floor+v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "acb9fcdf8b191973",
+   "kind": "generated_name",
+   "token": "_add",
+   "file": "game/scripts/player/seat_gestures.gd",
+   "tier": "production",
+   "subsystem": "player",
+   "symbols": [
+    "_add"
+   ],
+   "lines": [
+    185
+   ],
+   "count": 1,
+   "context": [
+    "\"Seat_\" + identity"
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "GENERATED_IDENTITY"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "REGENERATE_CONSUMER",
+   "confidence": "MEDIUM",
+   "rationale": "Node name is generated from layout data; consumers of the pattern regenerate with the new layout, but the TEMPLATE is a contract for any find_child/save use.",
+   "resolved_target": null,
+   "target_exists": null
+  },
+  {
+   "key": "7b41675e40ec2df2",
+   "kind": "id_reference",
+   "token": "4B_desk_chair",
+   "file": "game/scripts/player/seat_gestures.gd",
+   "tier": "production",
+   "subsystem": "player",
+   "symbols": [
+    "<module>"
+   ],
+   "lines": [
+    13
+   ],
+   "count": 1,
+   "context": [
+    "const NOT_FREE := [\"4B_desk_chair\"]"
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "RUNTIME_LOOKUP"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "PRESERVE_OR_ALIAS",
+   "confidence": "MEDIUM",
+   "rationale": "Production code looks up a layout id at runtime.",
+   "resolved_target": "F04/furniture+v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "700b167ba85e615d",
+   "kind": "id_reference",
+   "token": "4B_wc",
+   "file": "game/scripts/player/seat_gestures.gd",
+   "tier": "production",
+   "subsystem": "player",
+   "symbols": [
+    "<module>"
+   ],
+   "lines": [
+    35
+   ],
+   "count": 1,
+   "context": [
+    "const TOILET := \"4B_wc\""
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "RUNTIME_LOOKUP"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "PRESERVE_OR_ALIAS",
+   "confidence": "MEDIUM",
+   "rationale": "Production code looks up a layout id at runtime.",
+   "resolved_target": "F04/furniture+v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "5391eda397af045e",
+   "kind": "id_reference",
+   "token": "storm_shop_news_cigars_stool",
+   "file": "game/scripts/player/seat_gestures.gd",
+   "tier": "production",
+   "subsystem": "player",
+   "symbols": [
+    "_add_counter_row"
+   ],
+   "lines": [
+    155,
+    158,
+    169
+   ],
+   "count": 3,
+   "context": [
+    "if identity == \"storm_shop_news_cigars_stool\" or (identity.begins_with(\"storm_shop_\") and identity.ends_with(\"_top\") and identity.contains(\"_stool\")):",
+    "if name_only.contains(\"_stool\") and name_only != \"storm_shop_news_cigars_stool\" and not _built_stools.has(name_only):",
+    "var material := \"wood_dark\" if name_only == \"storm_shop_news_cigars_stool\" else \"vinyl_oxblood\""
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "RUNTIME_LOOKUP"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "PRESERVE_OR_ALIAS",
+   "confidence": "MEDIUM",
+   "rationale": "Production code looks up a layout id at runtime.",
+   "resolved_target": "F01/furniture",
+   "target_exists": true
+  },
+  {
+   "key": "d2b970a8c9d0beb5",
+   "kind": "generated_name",
+   "token": "_build_shelf_pieces",
+   "file": "game/scripts/props/bath_routines_4b.gd",
+   "tier": "production",
+   "subsystem": "props",
+   "symbols": [
+    "_build_shelf_pieces"
+   ],
+   "lines": [
+    134
+   ],
+   "count": 1,
+   "context": [
+    "\"4B_\" + kind"
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "GENERATED_IDENTITY"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "REGENERATE_CONSUMER",
+   "confidence": "MEDIUM",
+   "rationale": "Node name is generated from layout data; consumers of the pattern regenerate with the new layout, but the TEMPLATE is a contract for any find_child/save use.",
+   "resolved_target": null,
+   "target_exists": null
+  },
+  {
+   "key": "e313acd8127dc7cb",
+   "kind": "id_reference",
+   "token": "4B_bath_shelf",
+   "file": "game/scripts/props/bath_routines_4b.gd",
+   "tier": "production",
+   "subsystem": "props",
+   "symbols": [
+    "<module>"
+   ],
+   "lines": [
+    28
+   ],
+   "count": 1,
+   "context": [
+    "const SHELF := \"4B_bath_shelf\""
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "RUNTIME_LOOKUP"
+   ],
+   "spatial": [],
+   "disposition": "PRESERVE_OR_ALIAS",
+   "confidence": "MEDIUM",
+   "rationale": "Production code looks up a layout id at runtime.",
+   "resolved_target": "v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "74d3f436abf09c50",
+   "kind": "id_reference",
+   "token": "4B_wc",
+   "file": "game/scripts/props/bath_routines_4b.gd",
+   "tier": "production",
+   "subsystem": "props",
+   "symbols": [
+    "<module>"
+   ],
+   "lines": [
+    33
+   ],
+   "count": 1,
+   "context": [
+    "const TOILET := \"4B_wc\""
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "RUNTIME_LOOKUP"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "PRESERVE_OR_ALIAS",
+   "confidence": "MEDIUM",
+   "rationale": "Production code looks up a layout id at runtime.",
+   "resolved_target": "F04/furniture+v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "fbf3285811f0ff32",
+   "kind": "id_reference",
+   "token": "F04_4B_MIRROR_01",
+   "file": "game/scripts/props/bath_routines_4b.gd",
+   "tier": "production",
+   "subsystem": "props",
+   "symbols": [
+    "<module>"
+   ],
+   "lines": [
+    31
+   ],
+   "count": 1,
+   "context": [
+    "const CABINET := \"F04_4B_MIRROR_01\""
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "RUNTIME_LOOKUP"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "PRESERVE_OR_ALIAS",
+   "confidence": "MEDIUM",
+   "rationale": "Production code looks up a layout id at runtime.",
+   "resolved_target": "F04/marker",
+   "target_exists": true
+  },
+  {
+   "key": "bab831dd2ccb8892",
+   "kind": "id_reference",
+   "token": "F04_4B_SINK_01",
+   "file": "game/scripts/props/bath_routines_4b.gd",
+   "tier": "production",
+   "subsystem": "props",
+   "symbols": [
+    "<module>"
+   ],
+   "lines": [
+    29
+   ],
+   "count": 1,
+   "context": [
+    "const SINK := \"F04_4B_SINK_01\""
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "RUNTIME_LOOKUP"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "PRESERVE_OR_ALIAS",
+   "confidence": "MEDIUM",
+   "rationale": "Production code looks up a layout id at runtime.",
+   "resolved_target": "F04/marker+v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "ad67a7083fa42613",
+   "kind": "unit_reference",
+   "token": "4B",
+   "file": "game/scripts/props/bath_routines_4b.gd",
+   "tier": "production",
+   "subsystem": "props",
+   "symbols": [
+    "<module>"
+   ],
+   "lines": [
+    27
+   ],
+   "count": 1,
+   "context": [
+    "const UNIT := \"4B\""
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "RUNTIME_LOOKUP"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "PRESERVE_OR_ALIAS",
+   "confidence": "MEDIUM",
+   "rationale": "Production code looks up a layout id at runtime.",
+   "resolved_target": "unit",
+   "target_exists": true
+  },
+  {
+   "key": "532c30a5440b6304",
+   "kind": "unit_reference",
+   "token": "4B",
+   "file": "game/tests/demo_end_test.gd",
+   "tier": "test",
+   "subsystem": "tests",
+   "symbols": [
+    "_run"
+   ],
+   "lines": [
+    155
+   ],
+   "count": 1,
+   "context": [
+    "loop.here = \"4B\""
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "TEST_CONTRACT"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "UPDATE_TEST_FIXTURE",
+   "confidence": "MEDIUM",
+   "rationale": "Test names a layout id; regenerate or update the fixture when the id moves.",
+   "resolved_target": "unit",
+   "target_exists": true
+  },
+  {
+   "key": "251e377b617d2c8c",
+   "kind": "asset_path",
+   "token": "res://scenes/building/orison_v2_runtime.tscn",
+   "file": "game/tests/equipment_shelf_station_probe.gd",
+   "tier": "test",
+   "subsystem": "tests",
+   "symbols": [
+    "_probe"
+   ],
+   "lines": [
+    25
+   ],
+   "count": 1,
+   "context": [],
+   "gameplay_binding": false,
+   "authority": [
+    "TEST_CONTRACT"
+   ],
+   "spatial": [
+    "ASSET_PATH"
+   ],
+   "disposition": "UPDATE_TEST_FIXTURE",
+   "confidence": "MEDIUM",
+   "rationale": "Building asset path; the rebuild will re-bake these files or remap the reference.",
+   "resolved_target": null,
+   "target_exists": null
+  },
+  {
+   "key": "d2874b7e980e54b8",
+   "kind": "floor_reference",
+   "token": "F04",
+   "file": "game/tests/equipment_shelf_station_probe.gd",
+   "tier": "test",
+   "subsystem": "tests",
+   "symbols": [
+    "_measure"
+   ],
+   "lines": [
+    81
+   ],
+   "count": 1,
+   "context": [
+    "var level_y: float = world.adapter.root.level_y[\"F04\"]"
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "TEST_CONTRACT"
+   ],
+   "spatial": [
+    "FLOOR_MEMBERSHIP"
+   ],
+   "disposition": "UPDATE_TEST_FIXTURE",
+   "confidence": "MEDIUM",
+   "rationale": "Test names a layout id; regenerate or update the fixture when the id moves.",
+   "resolved_target": "floor+v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "5fef395ec1ac783f",
+   "kind": "id_reference",
+   "token": "4B_equipment_shelf",
+   "file": "game/tests/equipment_shelf_station_probe.gd",
+   "tier": "test",
+   "subsystem": "tests",
+   "symbols": [
+    "<module>"
+   ],
+   "lines": [
+    10
+   ],
+   "count": 1,
+   "context": [
+    "const SHELF := \"4B_equipment_shelf\""
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "TEST_CONTRACT"
+   ],
+   "spatial": [],
+   "disposition": "UPDATE_TEST_FIXTURE",
+   "confidence": "MEDIUM",
+   "rationale": "Test names a layout id; regenerate or update the fixture when the id moves.",
+   "resolved_target": "v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "9b409ac70c8e1399",
+   "kind": "id_reference",
+   "token": "4B_equipment_shelf_STANCE",
+   "file": "game/tests/equipment_shelf_station_probe.gd",
+   "tier": "test",
+   "subsystem": "tests",
+   "symbols": [
+    "<module>"
+   ],
+   "lines": [
+    11
+   ],
+   "count": 1,
+   "context": [
+    "const STANCE := \"4B_equipment_shelf_STANCE\""
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "TEST_CONTRACT"
+   ],
+   "spatial": [],
+   "disposition": "UPDATE_TEST_FIXTURE",
+   "confidence": "MEDIUM",
+   "rationale": "Test names a layout id; regenerate or update the fixture when the id moves.",
+   "resolved_target": "v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "e54531a0161cd199",
+   "kind": "id_reference",
+   "token": "F01_VESTIBULE",
+   "file": "game/tests/equipment_shelf_station_probe.gd",
+   "tier": "test",
+   "subsystem": "tests",
+   "symbols": [
+    "_probe"
+   ],
+   "lines": [
+    35
+   ],
+   "count": 1,
+   "context": [
+    "var vestibule: Dictionary = world.layout.spaces.filter(func(row): return row.id == \"F01_VESTIBULE\")[0]"
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "TEST_CONTRACT"
+   ],
+   "spatial": [],
+   "disposition": "UPDATE_TEST_FIXTURE",
+   "confidence": "MEDIUM",
+   "rationale": "Test names a layout id; regenerate or update the fixture when the id moves.",
+   "resolved_target": "v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "939e8c5dc19a01c8",
+   "kind": "id_reference",
+   "token": "F04_B_CLOSET",
+   "file": "game/tests/equipment_shelf_station_probe.gd",
+   "tier": "test",
+   "subsystem": "tests",
+   "symbols": [
+    "_measure"
+   ],
+   "lines": [
+    142
+   ],
+   "count": 1,
+   "context": [
+    "if row.id == \"F04_B_CLOSET\":"
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "TEST_CONTRACT"
+   ],
+   "spatial": [
+    "ROOM_MEMBERSHIP"
+   ],
+   "disposition": "UPDATE_TEST_FIXTURE",
+   "confidence": "MEDIUM",
+   "rationale": "Test names a layout id; regenerate or update the fixture when the id moves.",
+   "resolved_target": "F04/room+v2_blockout",
+   "target_exists": true
+  },
+  {
    "key": "684c55534e01d11d",
    "kind": "vector3_coordinate",
    "token": "_add_fixture_route",
@@ -232666,14 +233200,17 @@
    "tier": "production",
    "subsystem": "building",
    "symbols": [
-    "_mount_storey_shadow_band"
+    "_mount_storey_shadow_band",
+    "_mount_desk_inkstand"
    ],
    "lines": [
-    2144
+    2241,
+    2269
    ],
-   "count": 1,
+   "count": 2,
    "context": [
-    "{\"kind\": \"day_ledger\", \"furniture\": \"4B_terminal_desk\", \"at\": Vector3(-0.25, 0.75, -0.10), \"yaw\": -PI / 2,"
+    "{\"kind\": \"day_ledger\", \"furniture\": \"4B_terminal_desk\", \"at\": Vector3(-0.02, 0.75, -0.05), \"yaw\": -PI / 2,",
+    "var desk := _blockout.get_node_or_null(\"4B_terminal_desk\") as Node3D"
    ],
    "gameplay_binding": false,
    "authority": [
@@ -232687,6 +233224,36 @@
    "rationale": "OrisonV2RuntimeRoot mounts production props onto blockout anchors by these identities; each must stay unique in the v2 scene.",
    "resolved_target": "v2_blockout",
    "target_exists": true
+  },
+  {
+   "key": "1d31a03dedb34a27",
+   "kind": "node_path",
+   "token": "4B_terminal_desk",
+   "file": "game/scripts/building/orison_v2_runtime_root.gd",
+   "tier": "production",
+   "subsystem": "building",
+   "symbols": [
+    "_mount_desk_inkstand"
+   ],
+   "lines": [
+    2269
+   ],
+   "count": 1,
+   "context": [
+    "var desk := _blockout.get_node_or_null(\"4B_terminal_desk\") as Node3D"
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "SCENE_NODE_PATH"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "PRESERVE_OR_ALIAS",
+   "confidence": "MEDIUM",
+   "rationale": "Node-path lookup embeds spatial identity.",
+   "resolved_target": "v2_blockout",
+   "target_exists": null
   },
   {
    "key": "0ab0a96e96dbfc03",
@@ -233655,36 +234222,6 @@
    "confidence": "HIGH",
    "rationale": "OrisonV2RuntimeRoot mounts production props onto blockout anchors by these identities; each must stay unique in the v2 scene.",
    "resolved_target": "F04/marker",
-   "target_exists": true
-  },
-  {
-   "key": "264ad019070c1414",
-   "kind": "id_reference",
-   "token": "F04_B_MONITOR_01",
-   "file": "game/scripts/building/orison_v2_runtime_root.gd",
-   "tier": "production",
-   "subsystem": "building",
-   "symbols": [
-    "_compose_authorities"
-   ],
-   "lines": [
-    754
-   ],
-   "count": 1,
-   "context": [
-    "_mount(\"F04_B_MONITOR_01\", terminal)"
-   ],
-   "gameplay_binding": false,
-   "authority": [
-    "RUNTIME_LOOKUP"
-   ],
-   "spatial": [
-    "SEMANTIC_ANCHOR"
-   ],
-   "disposition": "MUST_PRESERVE_ID",
-   "confidence": "HIGH",
-   "rationale": "OrisonV2RuntimeRoot mounts production props onto blockout anchors by these identities; each must stay unique in the v2 scene.",
-   "resolved_target": "F04/marker+acoustic_node+v2_blockout",
    "target_exists": true
   },
   {
@@ -241723,6 +242260,94 @@
    "target_exists": null
   },
   {
+   "key": "83651dd7458c032e",
+   "kind": "generated_name",
+   "token": "_grow",
+   "file": "game/scripts/dream/critters/p4b_bell_patch.gd",
+   "tier": "production",
+   "subsystem": "dream",
+   "symbols": [
+    "_grow"
+   ],
+   "lines": [
+    70
+   ],
+   "count": 1,
+   "context": [
+    "\"P4BBell%d\" % i"
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "GENERATED_IDENTITY"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "REGENERATE_CONSUMER",
+   "confidence": "MEDIUM",
+   "rationale": "Node name is generated from layout data; consumers of the pattern regenerate with the new layout, but the TEMPLATE is a contract for any find_child/save use.",
+   "resolved_target": null,
+   "target_exists": null
+  },
+  {
+   "key": "b45f59f4a0e3ee46",
+   "kind": "id_reference",
+   "token": "4B_wake_bed",
+   "file": "game/scripts/dream/critters/p4b_bell_patch.gd",
+   "tier": "production",
+   "subsystem": "dream",
+   "symbols": [
+    "setup"
+   ],
+   "lines": [
+    36
+   ],
+   "count": 1,
+   "context": [
+    "_bed = world.find_child(\"4B_wake_bed\", true, false) as Node3D"
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "RUNTIME_LOOKUP"
+   ],
+   "spatial": [],
+   "disposition": "PRESERVE_OR_ALIAS",
+   "confidence": "MEDIUM",
+   "rationale": "Production code looks up a layout id at runtime.",
+   "resolved_target": "v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "1a8549992a28779a",
+   "kind": "node_path",
+   "token": "4B_wake_bed",
+   "file": "game/scripts/dream/critters/p4b_bell_patch.gd",
+   "tier": "production",
+   "subsystem": "dream",
+   "symbols": [
+    "setup"
+   ],
+   "lines": [
+    36
+   ],
+   "count": 1,
+   "context": [
+    "_bed = world.find_child(\"4B_wake_bed\", true, false) as Node3D"
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "SCENE_NODE_PATH"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "PRESERVE_OR_ALIAS",
+   "confidence": "MEDIUM",
+   "rationale": "Node-path lookup embeds spatial identity.",
+   "resolved_target": "v2_blockout",
+   "target_exists": null
+  },
+  {
    "key": "5b8d81cdaccefd4d",
    "kind": "manual_contract",
    "token": "dream_spawn_path_mix",
@@ -245655,130 +246280,6 @@
    "target_exists": null
   },
   {
-   "key": "8f64c7c1274bc98f",
-   "kind": "floor_reference",
-   "token": "F01",
-   "file": "game/scripts/player/seat_gestures.gd",
-   "tier": "production",
-   "subsystem": "player",
-   "symbols": [
-    "mount"
-   ],
-   "lines": [
-    64
-   ],
-   "count": 1,
-   "context": [
-    "if str(floor.id) == \"F01\":"
-   ],
-   "gameplay_binding": false,
-   "authority": [
-    "RUNTIME_LOOKUP"
-   ],
-   "spatial": [
-    "FLOOR_MEMBERSHIP"
-   ],
-   "disposition": "PRESERVE_OR_ALIAS",
-   "confidence": "MEDIUM",
-   "rationale": "Production code looks up a layout id at runtime.",
-   "resolved_target": "floor+v2_blockout",
-   "target_exists": true
-  },
-  {
-   "key": "acb9fcdf8b191973",
-   "kind": "generated_name",
-   "token": "_add",
-   "file": "game/scripts/player/seat_gestures.gd",
-   "tier": "production",
-   "subsystem": "player",
-   "symbols": [
-    "_add"
-   ],
-   "lines": [
-    174
-   ],
-   "count": 1,
-   "context": [
-    "\"Seat_\" + identity"
-   ],
-   "gameplay_binding": false,
-   "authority": [
-    "GENERATED_IDENTITY"
-   ],
-   "spatial": [
-    "SEMANTIC_ANCHOR"
-   ],
-   "disposition": "REGENERATE_CONSUMER",
-   "confidence": "MEDIUM",
-   "rationale": "Node name is generated from layout data; consumers of the pattern regenerate with the new layout, but the TEMPLATE is a contract for any find_child/save use.",
-   "resolved_target": null,
-   "target_exists": null
-  },
-  {
-   "key": "7b41675e40ec2df2",
-   "kind": "id_reference",
-   "token": "4B_desk_chair",
-   "file": "game/scripts/player/seat_gestures.gd",
-   "tier": "production",
-   "subsystem": "player",
-   "symbols": [
-    "<module>"
-   ],
-   "lines": [
-    13
-   ],
-   "count": 1,
-   "context": [
-    "const NOT_FREE := [\"4B_desk_chair\"]"
-   ],
-   "gameplay_binding": false,
-   "authority": [
-    "RUNTIME_LOOKUP"
-   ],
-   "spatial": [
-    "SEMANTIC_ANCHOR"
-   ],
-   "disposition": "PRESERVE_OR_ALIAS",
-   "confidence": "MEDIUM",
-   "rationale": "Production code looks up a layout id at runtime.",
-   "resolved_target": "F04/furniture+v2_blockout",
-   "target_exists": true
-  },
-  {
-   "key": "5391eda397af045e",
-   "kind": "id_reference",
-   "token": "storm_shop_news_cigars_stool",
-   "file": "game/scripts/player/seat_gestures.gd",
-   "tier": "production",
-   "subsystem": "player",
-   "symbols": [
-    "_add_counter_row"
-   ],
-   "lines": [
-    144,
-    147,
-    158
-   ],
-   "count": 3,
-   "context": [
-    "if identity == \"storm_shop_news_cigars_stool\" or (identity.begins_with(\"storm_shop_\") and identity.ends_with(\"_top\") and identity.contains(\"_stool\")):",
-    "if name_only.contains(\"_stool\") and name_only != \"storm_shop_news_cigars_stool\" and not _built_stools.has(name_only):",
-    "var material := \"wood_dark\" if name_only == \"storm_shop_news_cigars_stool\" else \"vinyl_oxblood\""
-   ],
-   "gameplay_binding": false,
-   "authority": [
-    "RUNTIME_LOOKUP"
-   ],
-   "spatial": [
-    "SEMANTIC_ANCHOR"
-   ],
-   "disposition": "PRESERVE_OR_ALIAS",
-   "confidence": "MEDIUM",
-   "rationale": "Production code looks up a layout id at runtime.",
-   "resolved_target": "F01/furniture",
-   "target_exists": true
-  },
-  {
    "key": "f99f9643c776f5e5",
    "kind": "generated_name",
    "token": "bind_lift",
@@ -248171,7 +248672,7 @@
    ],
    "count": 2,
    "context": [
-    "{\"label\": \"kettle · polished nickel\", \"properties\": {\"unit\": \"1A\"}},",
+    "{\"label\": \"kettle \u00b7 polished nickel\", \"properties\": {\"unit\": \"1A\"}},",
     "if unit == \"1A\":"
    ],
    "gameplay_binding": false,
@@ -248244,7 +248745,7 @@
    ],
    "count": 2,
    "context": [
-    "{\"label\": \"kettle · aged copper\", \"properties\": {\"unit\": \"3D\"}},",
+    "{\"label\": \"kettle \u00b7 aged copper\", \"properties\": {\"unit\": \"3D\"}},",
     "_body_color = BODY_COPPER if unit in [\"3D\", \"4C\", \"6C\"] else BODY_NICKEL"
    ],
    "gameplay_binding": false,
@@ -268968,7 +269469,7 @@
     "validate_in_world"
    ],
    "lines": [
-    46
+    47
    ],
    "count": 1,
    "context": [
@@ -268999,9 +269500,9 @@
     "_framed_at"
    ],
    "lines": [
-    133,
-    162,
-    240
+    134,
+    163,
+    242
    ],
    "count": 3,
    "context": [
@@ -269034,9 +269535,9 @@
     "_framed_at"
    ],
    "lines": [
-    134,
-    161,
-    240
+    135,
+    162,
+    242
    ],
    "count": 3,
    "context": [
@@ -269055,6 +269556,344 @@
    "confidence": "MEDIUM",
    "rationale": "Test names a layout id; regenerate or update the fixture when the id moves.",
    "resolved_target": "F03/furniture+v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "dbaceb6b68e827f1",
+   "kind": "id_reference",
+   "token": "3B_partscrate",
+   "file": "game/tests/orison_v2_domestic_native_test.gd",
+   "tier": "test",
+   "subsystem": "tests",
+   "symbols": [
+    "validate_after_teardown"
+   ],
+   "lines": [
+    324
+   ],
+   "count": 1,
+   "context": [
+    "\"3B_partscrate\": [\"facing\", \"stands behind the 3B radiator; its far corners are hidden from every clear spot\"],"
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "TEST_CONTRACT"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "UPDATE_TEST_FIXTURE",
+   "confidence": "MEDIUM",
+   "rationale": "Test names a layout id; regenerate or update the fixture when the id moves.",
+   "resolved_target": "F03/furniture+v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "614387b5cc3cc68c",
+   "kind": "id_reference",
+   "token": "3C_bass_case",
+   "file": "game/tests/orison_v2_domestic_native_test.gd",
+   "tier": "test",
+   "subsystem": "tests",
+   "symbols": [
+    "validate_after_teardown"
+   ],
+   "lines": [
+    329
+   ],
+   "count": 1,
+   "context": [
+    "\"3C_bass_case\": [\"facing\", \"sits against the bed in Lily's lived-in flat 3C (PR 297); from every clear spot the bed and its chair hide the room-side lower corne"
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "TEST_CONTRACT"
+   ],
+   "spatial": [],
+   "disposition": "UPDATE_TEST_FIXTURE",
+   "confidence": "MEDIUM",
+   "rationale": "Test names a layout id; regenerate or update the fixture when the id moves.",
+   "resolved_target": "v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "5e2da4070de53354",
+   "kind": "id_reference",
+   "token": "3C_bed0",
+   "file": "game/tests/orison_v2_domestic_native_test.gd",
+   "tier": "test",
+   "subsystem": "tests",
+   "symbols": [
+    "validate_after_teardown"
+   ],
+   "lines": [
+    329
+   ],
+   "count": 1,
+   "context": [
+    "\"3C_bass_case\": [\"facing\", \"sits against the bed in Lily's lived-in flat 3C (PR 297); from every clear spot the bed and its chair hide the room-side lower corne"
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "TEST_CONTRACT"
+   ],
+   "spatial": [],
+   "disposition": "UPDATE_TEST_FIXTURE",
+   "confidence": "MEDIUM",
+   "rationale": "Test names a layout id; regenerate or update the fixture when the id moves.",
+   "resolved_target": "v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "94d267b9fccbceb6",
+   "kind": "id_reference",
+   "token": "3C_bed1_chair",
+   "file": "game/tests/orison_v2_domestic_native_test.gd",
+   "tier": "test",
+   "subsystem": "tests",
+   "symbols": [
+    "validate_after_teardown"
+   ],
+   "lines": [
+    329
+   ],
+   "count": 1,
+   "context": [
+    "\"3C_bass_case\": [\"facing\", \"sits against the bed in Lily's lived-in flat 3C (PR 297); from every clear spot the bed and its chair hide the room-side lower corne"
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "TEST_CONTRACT"
+   ],
+   "spatial": [],
+   "disposition": "UPDATE_TEST_FIXTURE",
+   "confidence": "MEDIUM",
+   "rationale": "Test names a layout id; regenerate or update the fixture when the id moves.",
+   "resolved_target": "v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "ad9c6f6b26943284",
+   "kind": "id_reference",
+   "token": "5B_aerial_wire",
+   "file": "game/tests/orison_v2_domestic_native_test.gd",
+   "tier": "test",
+   "subsystem": "tests",
+   "symbols": [
+    "validate_after_teardown"
+   ],
+   "lines": [
+    330
+   ],
+   "count": 1,
+   "context": [
+    "\"5B_aerial_wire\": [\"partial\", \"a 4.2 m run through walls and doors; no room holds the whole span\"],"
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "TEST_CONTRACT"
+   ],
+   "spatial": [],
+   "disposition": "UPDATE_TEST_FIXTURE",
+   "confidence": "MEDIUM",
+   "rationale": "Test names a layout id; regenerate or update the fixture when the id moves.",
+   "resolved_target": "v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "5fe52b0de22f27b7",
+   "kind": "id_reference",
+   "token": "5C_failed_canvases",
+   "file": "game/tests/orison_v2_domestic_native_test.gd",
+   "tier": "test",
+   "subsystem": "tests",
+   "symbols": [
+    "validate_after_teardown"
+   ],
+   "lines": [
+    325
+   ],
+   "count": 1,
+   "context": [
+    "\"5C_failed_canvases\": [\"facing\", \"leans on the bedroom wall; the box's local -z corners lie in the wall\", \"z-\"],"
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "TEST_CONTRACT"
+   ],
+   "spatial": [],
+   "disposition": "UPDATE_TEST_FIXTURE",
+   "confidence": "MEDIUM",
+   "rationale": "Test names a layout id; regenerate or update the fixture when the id moves.",
+   "resolved_target": "v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "6337cbf51b34d45a",
+   "kind": "id_reference",
+   "token": "B1_cleat_run",
+   "file": "game/tests/orison_v2_domestic_native_test.gd",
+   "tier": "test",
+   "subsystem": "tests",
+   "symbols": [
+    "validate_after_teardown"
+   ],
+   "lines": [
+    327
+   ],
+   "count": 1,
+   "context": [
+    "\"B1_cleat_run\": [\"facing\", \"runs along the coal-room wall beside the fuse panel\"],"
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "TEST_CONTRACT"
+   ],
+   "spatial": [],
+   "disposition": "UPDATE_TEST_FIXTURE",
+   "confidence": "MEDIUM",
+   "rationale": "Test names a layout id; regenerate or update the fixture when the id moves.",
+   "resolved_target": "v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "3827b840a20b5213",
+   "kind": "id_reference",
+   "token": "B1_rinse_taps",
+   "file": "game/tests/orison_v2_domestic_native_test.gd",
+   "tier": "test",
+   "subsystem": "tests",
+   "symbols": [
+    "validate_after_teardown"
+   ],
+   "lines": [
+    328
+   ],
+   "count": 1,
+   "context": [
+    "\"B1_rinse_taps\": [\"facing\", \"mounted on the rinse tub; the box's rear corners lie in the tub\"],"
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "TEST_CONTRACT"
+   ],
+   "spatial": [],
+   "disposition": "UPDATE_TEST_FIXTURE",
+   "confidence": "MEDIUM",
+   "rationale": "Test names a layout id; regenerate or update the fixture when the id moves.",
+   "resolved_target": "v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "49dfa18badcacc30",
+   "kind": "id_reference",
+   "token": "B1_washer_supply",
+   "file": "game/tests/orison_v2_domestic_native_test.gd",
+   "tier": "test",
+   "subsystem": "tests",
+   "symbols": [
+    "validate_after_teardown"
+   ],
+   "lines": [
+    331
+   ],
+   "count": 1,
+   "context": [
+    "\"B1_washer_supply\": [\"partial\", \"a 3 m supply run behind both washers\"],"
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "TEST_CONTRACT"
+   ],
+   "spatial": [],
+   "disposition": "UPDATE_TEST_FIXTURE",
+   "confidence": "MEDIUM",
+   "rationale": "Test names a layout id; regenerate or update the fixture when the id moves.",
+   "resolved_target": "v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "f465c62f8fb4effc",
+   "kind": "id_reference",
+   "token": "F03_riser_hose",
+   "file": "game/tests/orison_v2_domestic_native_test.gd",
+   "tier": "test",
+   "subsystem": "tests",
+   "symbols": [
+    "validate_after_teardown"
+   ],
+   "lines": [
+    333
+   ],
+   "count": 1,
+   "context": [
+    "\"F03_riser_hose\": [\"partial\", \"hangs on the riser behind the riser crate in a narrow service hall\"],"
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "TEST_CONTRACT"
+   ],
+   "spatial": [],
+   "disposition": "UPDATE_TEST_FIXTURE",
+   "confidence": "MEDIUM",
+   "rationale": "Test names a layout id; regenerate or update the fixture when the id moves.",
+   "resolved_target": "v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "538ede658703920f",
+   "kind": "id_reference",
+   "token": "F03_riser_marks",
+   "file": "game/tests/orison_v2_domestic_native_test.gd",
+   "tier": "test",
+   "subsystem": "tests",
+   "symbols": [
+    "validate_after_teardown"
+   ],
+   "lines": [
+    332
+   ],
+   "count": 1,
+   "context": [
+    "\"F03_riser_marks\": [\"partial\", \"marks up the heat-stack riser in a narrow service hall\"],"
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "TEST_CONTRACT"
+   ],
+   "spatial": [],
+   "disposition": "UPDATE_TEST_FIXTURE",
+   "confidence": "MEDIUM",
+   "rationale": "Test names a layout id; regenerate or update the fixture when the id moves.",
+   "resolved_target": "v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "454b0bbef2c22c87",
+   "kind": "id_reference",
+   "token": "ROOF_service_sweep_rods",
+   "file": "game/tests/orison_v2_domestic_native_test.gd",
+   "tier": "test",
+   "subsystem": "tests",
+   "symbols": [
+    "validate_after_teardown"
+   ],
+   "lines": [
+    326
+   ],
+   "count": 1,
+   "context": [
+    "\"ROOF_service_sweep_rods\": [\"facing\", \"stand against the light-court guard beside the soot sack\"],"
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "TEST_CONTRACT"
+   ],
+   "spatial": [],
+   "disposition": "UPDATE_TEST_FIXTURE",
+   "confidence": "MEDIUM",
+   "rationale": "Test names a layout id; regenerate or update the fixture when the id moves.",
+   "resolved_target": "v2_blockout",
    "target_exists": true
   },
   {
@@ -276704,13 +277543,15 @@
     "_review_story_film"
    ],
    "lines": [
-    24,
-    211
+    26,
+    237,
+    269
    ],
-   "count": 2,
+   "count": 3,
    "context": [
     "if identity == \"F04_4B_MIRROR_01\":",
-    "var prop:=world.adapter.resolve(\"F04_4B_MIRROR_01\") as Cabinet"
+    "var prop:=world.adapter.resolve(\"F04_4B_MIRROR_01\") as Cabinet",
+    "\"F04_4B_MIRROR_01\": \"the rebuilt 4B bathroom leaves clear standing only at 0.85 m, where the swung leaf spills out of frame\","
    ],
    "gameplay_binding": false,
    "authority": [
@@ -280757,6 +281598,67 @@
    "confidence": "MEDIUM",
    "rationale": "Test/capture Godot-space coordinate.",
    "resolved_target": null,
+   "target_exists": null
+  },
+  {
+   "key": "318b3b7bdd392e05",
+   "kind": "id_reference",
+   "token": "F04_B_DESK_ZONE",
+   "file": "game/tests/orison_v2_reading_nook_test.gd",
+   "tier": "test",
+   "subsystem": "tests",
+   "symbols": [
+    "validate_in_world"
+   ],
+   "lines": [
+    112
+   ],
+   "count": 1,
+   "context": [
+    "var zone := world.adapter.root.get_node_or_null(\"F04_B_DESK_ZONE\") as DeskZone"
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "TEST_CONTRACT"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "UPDATE_TEST_FIXTURE",
+   "confidence": "MEDIUM",
+   "rationale": "Test names a layout id; regenerate or update the fixture when the id moves.",
+   "resolved_target": "F04/marker",
+   "target_exists": true
+  },
+  {
+   "key": "c6a1cbfac03c54a0",
+   "kind": "node_path",
+   "token": "F04_B_DESK_ZONE",
+   "file": "game/tests/orison_v2_reading_nook_test.gd",
+   "tier": "test",
+   "subsystem": "tests",
+   "symbols": [
+    "validate_in_world"
+   ],
+   "lines": [
+    112
+   ],
+   "count": 1,
+   "context": [
+    "var zone := world.adapter.root.get_node_or_null(\"F04_B_DESK_ZONE\") as DeskZone"
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "SCENE_NODE_PATH",
+    "TEST_CONTRACT"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "UPDATE_TEST_FIXTURE",
+   "confidence": "MEDIUM",
+   "rationale": "Node-path lookup embeds spatial identity.",
+   "resolved_target": "F04/marker",
    "target_exists": null
   },
   {
@@ -285281,6 +286183,65 @@
    "target_exists": true
   },
   {
+   "key": "526dedbae04bc91a",
+   "kind": "id_reference",
+   "token": "F04_B_MONITOR_STANCE",
+   "file": "game/tests/orison_v2_signal_terminal_test.gd",
+   "tier": "test",
+   "subsystem": "tests",
+   "symbols": [
+    "validate_in_world"
+   ],
+   "lines": [
+    18
+   ],
+   "count": 1,
+   "context": [
+    "var operator := world.adapter.resolve(\"F04_B_MONITOR_STANCE\") as Node3D"
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "TEST_CONTRACT"
+   ],
+   "spatial": [],
+   "disposition": "UPDATE_TEST_FIXTURE",
+   "confidence": "MEDIUM",
+   "rationale": "Test names a layout id; regenerate or update the fixture when the id moves.",
+   "resolved_target": "v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "0e3ea8d7d42f3b48",
+   "kind": "vector3_coordinate",
+   "token": "validate_in_world",
+   "file": "game/tests/orison_v2_signal_terminal_test.gd",
+   "tier": "test",
+   "subsystem": "tests",
+   "symbols": [
+    "validate_in_world"
+   ],
+   "lines": [
+    19
+   ],
+   "count": 1,
+   "context": [
+    "var toward: Vector3 = (operator.global_position - terminal.global_position) * Vector3(1, 0, 1)"
+   ],
+   "gameplay_binding": true,
+   "authority": [
+    "TEST_CONTRACT"
+   ],
+   "spatial": [
+    "CAMERA_STATION",
+    "RAW_GODOT_COORDINATE"
+   ],
+   "disposition": "UPDATE_TEST_FIXTURE",
+   "confidence": "MEDIUM",
+   "rationale": "Test/capture Godot-space coordinate.",
+   "resolved_target": null,
+   "target_exists": null
+  },
+  {
    "key": "b2613bb53047fba1",
    "kind": "floor_reference",
    "token": "F01",
@@ -287512,6 +288473,128 @@
    "target_exists": null
   },
   {
+   "key": "98f289ece0dc5ce9",
+   "kind": "id_reference",
+   "token": "4B_wake_bed",
+   "file": "game/tests/p4b_bell_patch_review.gd",
+   "tier": "test",
+   "subsystem": "tests",
+   "symbols": [
+    "_run",
+    "_close_frames"
+   ],
+   "lines": [
+    63,
+    125
+   ],
+   "count": 2,
+   "context": [
+    "var bed := world.find_child(\"4B_wake_bed\", true, false) as Node3D"
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "TEST_CONTRACT"
+   ],
+   "spatial": [],
+   "disposition": "UPDATE_TEST_FIXTURE",
+   "confidence": "MEDIUM",
+   "rationale": "Test names a layout id; regenerate or update the fixture when the id moves.",
+   "resolved_target": "v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "ef646a91891da3a0",
+   "kind": "node_path",
+   "token": "4B_wake_bed",
+   "file": "game/tests/p4b_bell_patch_review.gd",
+   "tier": "test",
+   "subsystem": "tests",
+   "symbols": [
+    "_run",
+    "_close_frames"
+   ],
+   "lines": [
+    63,
+    125
+   ],
+   "count": 2,
+   "context": [
+    "var bed := world.find_child(\"4B_wake_bed\", true, false) as Node3D"
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "SCENE_NODE_PATH",
+    "TEST_CONTRACT"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "UPDATE_TEST_FIXTURE",
+   "confidence": "MEDIUM",
+   "rationale": "Node-path lookup embeds spatial identity.",
+   "resolved_target": "v2_blockout",
+   "target_exists": null
+  },
+  {
+   "key": "3aa4dc61c89aa6d8",
+   "kind": "id_reference",
+   "token": "4B_wake_bed",
+   "file": "game/tests/p4b_tardi_den_review.gd",
+   "tier": "test",
+   "subsystem": "tests",
+   "symbols": [
+    "_run"
+   ],
+   "lines": [
+    94
+   ],
+   "count": 1,
+   "context": [
+    "bed = world.find_child(\"4B_wake_bed\", true, false) as Node3D"
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "TEST_CONTRACT"
+   ],
+   "spatial": [],
+   "disposition": "UPDATE_TEST_FIXTURE",
+   "confidence": "MEDIUM",
+   "rationale": "Test names a layout id; regenerate or update the fixture when the id moves.",
+   "resolved_target": "v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "3e93be070129fc08",
+   "kind": "node_path",
+   "token": "4B_wake_bed",
+   "file": "game/tests/p4b_tardi_den_review.gd",
+   "tier": "test",
+   "subsystem": "tests",
+   "symbols": [
+    "_run"
+   ],
+   "lines": [
+    94
+   ],
+   "count": 1,
+   "context": [
+    "bed = world.find_child(\"4B_wake_bed\", true, false) as Node3D"
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "SCENE_NODE_PATH",
+    "TEST_CONTRACT"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "UPDATE_TEST_FIXTURE",
+   "confidence": "MEDIUM",
+   "rationale": "Node-path lookup embeds spatial identity.",
+   "resolved_target": "v2_blockout",
+   "target_exists": null
+  },
+  {
    "key": "2de6eafd60baf5bd",
    "kind": "id_reference",
    "token": "4B_shelf_STANCE",
@@ -287790,6 +288873,36 @@
    "rationale": "Test/capture Godot-space coordinate.",
    "resolved_target": null,
    "target_exists": null
+  },
+  {
+   "key": "96a1308004bfa7ec",
+   "kind": "id_reference",
+   "token": "F04_4B_MIRROR_01",
+   "file": "game/tests/prologue_mirror_wipe_test.gd",
+   "tier": "test",
+   "subsystem": "tests",
+   "symbols": [
+    "<module>"
+   ],
+   "lines": [
+    14
+   ],
+   "count": 1,
+   "context": [
+    "const CABINET := \"F04_4B_MIRROR_01\""
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "TEST_CONTRACT"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "UPDATE_TEST_FIXTURE",
+   "confidence": "MEDIUM",
+   "rationale": "Test names a layout id; regenerate or update the fixture when the id moves.",
+   "resolved_target": "F04/marker",
+   "target_exists": true
   },
   {
    "key": "b9e158b7d8d5805e",
@@ -288266,24 +289379,24 @@
    "target_exists": null
   },
   {
-   "key": "a0e21717e4ca2f60",
+   "key": "177f548580287a22",
    "kind": "vector3_coordinate",
-   "token": "_route",
+   "token": "_tutorial_route",
    "file": "game/tests/prologue_tutorial_route.gd",
    "tier": "test",
    "subsystem": "tests",
    "symbols": [
-    "_route"
+    "_tutorial_route"
    ],
    "lines": [
-    150,
-    150,
-    150,
-    150,
-    153,
-    153,
-    185,
-    193
+    163,
+    163,
+    163,
+    163,
+    166,
+    166,
+    198,
+    212
    ],
    "count": 8,
    "context": [
@@ -290102,7 +291215,7 @@
    ],
    "count": 1,
    "context": [
-    "for identity: String in [\"retail_bar_stool2\", \"retail_bar_ch0_0\", \"storm_shop_news_cigars_stool\", \"storm_shop_otis___son_stool1\", \"2A_din_dc1\", \"3B_stool\", \"5C_"
+    "for identity: String in [\"counter_01\", \"floor_bench_01\", \"storm_shop_news_cigars_stool\", \"storm_shop_otis___son_stool1\", \"2A_din_dc1\", \"3B_stool\", \"5C_bed_chair"
    ],
    "gameplay_binding": false,
    "authority": [
@@ -290132,7 +291245,7 @@
    ],
    "count": 1,
    "context": [
-    "for identity: String in [\"retail_bar_stool2\", \"retail_bar_ch0_0\", \"storm_shop_news_cigars_stool\", \"storm_shop_otis___son_stool1\", \"2A_din_dc1\", \"3B_stool\", \"5C_"
+    "for identity: String in [\"counter_01\", \"floor_bench_01\", \"storm_shop_news_cigars_stool\", \"storm_shop_otis___son_stool1\", \"2A_din_dc1\", \"3B_stool\", \"5C_bed_chair"
    ],
    "gameplay_binding": false,
    "authority": [
@@ -290192,7 +291305,7 @@
    ],
    "count": 1,
    "context": [
-    "for identity: String in [\"retail_bar_stool2\", \"retail_bar_ch0_0\", \"storm_shop_news_cigars_stool\", \"storm_shop_otis___son_stool1\", \"2A_din_dc1\", \"3B_stool\", \"5C_"
+    "for identity: String in [\"counter_01\", \"floor_bench_01\", \"storm_shop_news_cigars_stool\", \"storm_shop_otis___son_stool1\", \"2A_din_dc1\", \"3B_stool\", \"5C_bed_chair"
    ],
    "gameplay_binding": false,
    "authority": [
@@ -290203,38 +291316,6 @@
    "confidence": "MEDIUM",
    "rationale": "Test names a layout id; regenerate or update the fixture when the id moves.",
    "resolved_target": "v2_blockout",
-   "target_exists": true
-  },
-  {
-   "key": "000493945b8a26af",
-   "kind": "id_reference",
-   "token": "retail_bar_ch0_0",
-   "file": "game/tests/seat_gesture_route_test.gd",
-   "tier": "test",
-   "subsystem": "tests",
-   "symbols": [
-    "_route"
-   ],
-   "lines": [
-    78,
-    183
-   ],
-   "count": 2,
-   "context": [
-    "for identity: String in [\"retail_bar_stool2\", \"retail_bar_ch0_0\", \"storm_shop_otis___son_stool1\", \"storm_shop_news_cigars_stool\"]:",
-    "for identity: String in [\"retail_bar_stool2\", \"retail_bar_ch0_0\", \"storm_shop_news_cigars_stool\", \"storm_shop_otis___son_stool1\", \"2A_din_dc1\", \"3B_stool\", \"5C_"
-   ],
-   "gameplay_binding": false,
-   "authority": [
-    "TEST_CONTRACT"
-   ],
-   "spatial": [
-    "SEMANTIC_ANCHOR"
-   ],
-   "disposition": "UPDATE_TEST_FIXTURE",
-   "confidence": "MEDIUM",
-   "rationale": "Test names a layout id; regenerate or update the fixture when the id moves.",
-   "resolved_target": "F01/furniture",
    "target_exists": true
   },
   {
@@ -290283,8 +291364,8 @@
    ],
    "count": 2,
    "context": [
-    "for identity: String in [\"retail_bar_stool2\", \"retail_bar_ch0_0\", \"storm_shop_otis___son_stool1\", \"storm_shop_news_cigars_stool\"]:",
-    "for identity: String in [\"retail_bar_stool2\", \"retail_bar_ch0_0\", \"storm_shop_news_cigars_stool\", \"storm_shop_otis___son_stool1\", \"2A_din_dc1\", \"3B_stool\", \"5C_"
+    "for identity: String in [\"counter_01\", \"floor_bench_01\", \"storm_shop_otis___son_stool1\", \"storm_shop_news_cigars_stool\"]:",
+    "for identity: String in [\"counter_01\", \"floor_bench_01\", \"storm_shop_news_cigars_stool\", \"storm_shop_otis___son_stool1\", \"2A_din_dc1\", \"3B_stool\", \"5C_bed_chair"
    ],
    "gameplay_binding": false,
    "authority": [
@@ -290315,8 +291396,8 @@
    ],
    "count": 2,
    "context": [
-    "for identity: String in [\"retail_bar_stool2\", \"retail_bar_ch0_0\", \"storm_shop_otis___son_stool1\", \"storm_shop_news_cigars_stool\"]:",
-    "for identity: String in [\"retail_bar_stool2\", \"retail_bar_ch0_0\", \"storm_shop_news_cigars_stool\", \"storm_shop_otis___son_stool1\", \"2A_din_dc1\", \"3B_stool\", \"5C_"
+    "for identity: String in [\"counter_01\", \"floor_bench_01\", \"storm_shop_otis___son_stool1\", \"storm_shop_news_cigars_stool\"]:",
+    "for identity: String in [\"counter_01\", \"floor_bench_01\", \"storm_shop_news_cigars_stool\", \"storm_shop_otis___son_stool1\", \"2A_din_dc1\", \"3B_stool\", \"5C_bed_chair"
    ],
    "gameplay_binding": false,
    "authority": [
@@ -291553,6 +292634,65 @@
    "confidence": "MEDIUM",
    "rationale": "Test/capture Godot-space coordinate.",
    "resolved_target": null,
+   "target_exists": null
+  },
+  {
+   "key": "efec408837ffdc52",
+   "kind": "id_reference",
+   "token": "4B_wake_bed",
+   "file": "game/tests/tardi_takes_review.gd",
+   "tier": "test",
+   "subsystem": "tests",
+   "symbols": [
+    "_run"
+   ],
+   "lines": [
+    64
+   ],
+   "count": 1,
+   "context": [
+    "var bed := world.find_child(\"4B_wake_bed\", true, false) as Node3D"
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "TEST_CONTRACT"
+   ],
+   "spatial": [],
+   "disposition": "UPDATE_TEST_FIXTURE",
+   "confidence": "MEDIUM",
+   "rationale": "Test names a layout id; regenerate or update the fixture when the id moves.",
+   "resolved_target": "v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "4e650aa763c0d2e9",
+   "kind": "node_path",
+   "token": "4B_wake_bed",
+   "file": "game/tests/tardi_takes_review.gd",
+   "tier": "test",
+   "subsystem": "tests",
+   "symbols": [
+    "_run"
+   ],
+   "lines": [
+    64
+   ],
+   "count": 1,
+   "context": [
+    "var bed := world.find_child(\"4B_wake_bed\", true, false) as Node3D"
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "SCENE_NODE_PATH",
+    "TEST_CONTRACT"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "UPDATE_TEST_FIXTURE",
+   "confidence": "MEDIUM",
+   "rationale": "Node-path lookup embeds spatial identity.",
+   "resolved_target": "v2_blockout",
    "target_exists": null
   },
   {
@@ -301956,8 +303096,8 @@
     "_run"
    ],
    "lines": [
-    118,
-    118
+    116,
+    116
    ],
    "count": 2,
    "context": [
@@ -302199,6 +303339,3507 @@
    "confidence": "MEDIUM",
    "rationale": "Test names a layout id; regenerate or update the fixture when the id moves.",
    "resolved_target": "unit",
+   "target_exists": true
+  },
+  {
+   "key": "7f82a5f68bb2596e",
+   "kind": "id_candidate",
+   "token": "F04_B_ALCOVE_WINDOWS",
+   "file": "game/data/p4b_descriptions.json",
+   "tier": "data",
+   "subsystem": "data",
+   "symbols": [
+    "/lines"
+   ],
+   "lines": [
+    0
+   ],
+   "count": 1,
+   "context": [],
+   "gameplay_binding": false,
+   "authority": [
+    "DATA_FOREIGN_KEY"
+   ],
+   "spatial": [
+    "UNKNOWN_DYNAMIC"
+   ],
+   "disposition": "UNRESOLVED",
+   "confidence": "LOW",
+   "rationale": "Id-shaped literal not present in the layout universe: stale reference, runtime-created name or dynamic fragment; resolve by hand.",
+   "resolved_target": null,
+   "target_exists": false
+  },
+  {
+   "key": "157d8c18037bec58",
+   "kind": "id_candidate",
+   "token": "F04_B_MAIN_WINDOWS",
+   "file": "game/data/p4b_descriptions.json",
+   "tier": "data",
+   "subsystem": "data",
+   "symbols": [
+    "/lines"
+   ],
+   "lines": [
+    0
+   ],
+   "count": 1,
+   "context": [],
+   "gameplay_binding": false,
+   "authority": [
+    "DATA_FOREIGN_KEY"
+   ],
+   "spatial": [
+    "UNKNOWN_DYNAMIC"
+   ],
+   "disposition": "UNRESOLVED",
+   "confidence": "LOW",
+   "rationale": "Id-shaped literal not present in the layout universe: stale reference, runtime-created name or dynamic fragment; resolve by hand.",
+   "resolved_target": null,
+   "target_exists": false
+  },
+  {
+   "key": "bf51ea571b76abb9",
+   "kind": "id_candidate",
+   "token": "F04_B_STOVE_01_BROILER",
+   "file": "game/data/p4b_descriptions.json",
+   "tier": "data",
+   "subsystem": "data",
+   "symbols": [
+    "/lines"
+   ],
+   "lines": [
+    0
+   ],
+   "count": 1,
+   "context": [],
+   "gameplay_binding": false,
+   "authority": [
+    "DATA_FOREIGN_KEY"
+   ],
+   "spatial": [
+    "UNKNOWN_DYNAMIC"
+   ],
+   "disposition": "UNRESOLVED",
+   "confidence": "LOW",
+   "rationale": "Id-shaped literal not present in the layout universe: stale reference, runtime-created name or dynamic fragment; resolve by hand.",
+   "resolved_target": null,
+   "target_exists": false
+  },
+  {
+   "key": "3ea6352f41e302ea",
+   "kind": "id_reference",
+   "token": "4B_alcove_runner",
+   "file": "game/data/p4b_descriptions.json",
+   "tier": "data",
+   "subsystem": "data",
+   "symbols": [
+    "/lines",
+    "/lines/4B_alcove_runner/nodes[0]"
+   ],
+   "lines": [
+    0,
+    0
+   ],
+   "count": 2,
+   "context": [],
+   "gameplay_binding": false,
+   "authority": [
+    "DATA_FOREIGN_KEY"
+   ],
+   "spatial": [],
+   "disposition": "PRESERVE_OR_ALIAS",
+   "confidence": "MEDIUM",
+   "rationale": "Data file keys on a layout id; the id (or an alias) must survive or this data silently stops applying.",
+   "resolved_target": "v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "2d3bdb9296b3a7ff",
+   "kind": "id_reference",
+   "token": "4B_bath_shelf",
+   "file": "game/data/p4b_descriptions.json",
+   "tier": "data",
+   "subsystem": "data",
+   "symbols": [
+    "/lines",
+    "/lines/4B_bath_shelf/nodes[0]"
+   ],
+   "lines": [
+    0,
+    0
+   ],
+   "count": 2,
+   "context": [],
+   "gameplay_binding": false,
+   "authority": [
+    "DATA_FOREIGN_KEY"
+   ],
+   "spatial": [],
+   "disposition": "PRESERVE_OR_ALIAS",
+   "confidence": "MEDIUM",
+   "rationale": "Data file keys on a layout id; the id (or an alias) must survive or this data silently stops applying.",
+   "resolved_target": "v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "b64eb2da2304387c",
+   "kind": "id_reference",
+   "token": "4B_case_wall",
+   "file": "game/data/p4b_descriptions.json",
+   "tier": "data",
+   "subsystem": "data",
+   "symbols": [
+    "/lines",
+    "/lines/4B_case_wall/nodes[0]"
+   ],
+   "lines": [
+    0,
+    0
+   ],
+   "count": 2,
+   "context": [],
+   "gameplay_binding": false,
+   "authority": [
+    "DATA_FOREIGN_KEY"
+   ],
+   "spatial": [],
+   "disposition": "PRESERVE_OR_ALIAS",
+   "confidence": "MEDIUM",
+   "rationale": "Data file keys on a layout id; the id (or an alias) must survive or this data silently stops applying.",
+   "resolved_target": "v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "c7557a74cd61e897",
+   "kind": "id_reference",
+   "token": "4B_closet_rail",
+   "file": "game/data/p4b_descriptions.json",
+   "tier": "data",
+   "subsystem": "data",
+   "symbols": [
+    "/lines",
+    "/lines/4B_closet_rail/nodes[0]"
+   ],
+   "lines": [
+    0,
+    0
+   ],
+   "count": 2,
+   "context": [],
+   "gameplay_binding": false,
+   "authority": [
+    "DATA_FOREIGN_KEY"
+   ],
+   "spatial": [],
+   "disposition": "PRESERVE_OR_ALIAS",
+   "confidence": "MEDIUM",
+   "rationale": "Data file keys on a layout id; the id (or an alias) must survive or this data silently stops applying.",
+   "resolved_target": "v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "e9a81323620436f1",
+   "kind": "id_reference",
+   "token": "4B_coffee",
+   "file": "game/data/p4b_descriptions.json",
+   "tier": "data",
+   "subsystem": "data",
+   "symbols": [
+    "/lines",
+    "/lines/4B_coffee/nodes[0]"
+   ],
+   "lines": [
+    0,
+    0
+   ],
+   "count": 2,
+   "context": [],
+   "gameplay_binding": false,
+   "authority": [
+    "DATA_FOREIGN_KEY"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "PRESERVE_OR_ALIAS",
+   "confidence": "MEDIUM",
+   "rationale": "Data file keys on a layout id; the id (or an alias) must survive or this data silently stops applying.",
+   "resolved_target": "F04/furniture+v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "3c113ebbe507d4ba",
+   "kind": "id_reference",
+   "token": "4B_couch",
+   "file": "game/data/p4b_descriptions.json",
+   "tier": "data",
+   "subsystem": "data",
+   "symbols": [
+    "/lines",
+    "/lines/4B_couch/nodes[0]"
+   ],
+   "lines": [
+    0,
+    0
+   ],
+   "count": 2,
+   "context": [],
+   "gameplay_binding": false,
+   "authority": [
+    "DATA_FOREIGN_KEY"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "PRESERVE_OR_ALIAS",
+   "confidence": "MEDIUM",
+   "rationale": "Data file keys on a layout id; the id (or an alias) must survive or this data silently stops applying.",
+   "resolved_target": "F04/furniture+v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "d403b3a2ff350b58",
+   "kind": "id_reference",
+   "token": "4B_desk_chair",
+   "file": "game/data/p4b_descriptions.json",
+   "tier": "data",
+   "subsystem": "data",
+   "symbols": [
+    "/lines",
+    "/lines/4B_desk_chair/nodes[0]"
+   ],
+   "lines": [
+    0,
+    0
+   ],
+   "count": 2,
+   "context": [],
+   "gameplay_binding": false,
+   "authority": [
+    "DATA_FOREIGN_KEY"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "PRESERVE_OR_ALIAS",
+   "confidence": "MEDIUM",
+   "rationale": "Data file keys on a layout id; the id (or an alias) must survive or this data silently stops applying.",
+   "resolved_target": "F04/furniture+v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "87b3bdbd7d086825",
+   "kind": "id_reference",
+   "token": "4B_dishrack",
+   "file": "game/data/p4b_descriptions.json",
+   "tier": "data",
+   "subsystem": "data",
+   "symbols": [
+    "/lines",
+    "/lines/4B_dishrack/nodes[0]"
+   ],
+   "lines": [
+    0,
+    0
+   ],
+   "count": 2,
+   "context": [],
+   "gameplay_binding": false,
+   "authority": [
+    "DATA_FOREIGN_KEY"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "PRESERVE_OR_ALIAS",
+   "confidence": "MEDIUM",
+   "rationale": "Data file keys on a layout id; the id (or an alias) must survive or this data silently stops applying.",
+   "resolved_target": "F04/furniture",
+   "target_exists": true
+  },
+  {
+   "key": "8d65fb14d5511bdd",
+   "kind": "id_reference",
+   "token": "4B_equipment_shelf",
+   "file": "game/data/p4b_descriptions.json",
+   "tier": "data",
+   "subsystem": "data",
+   "symbols": [
+    "/lines",
+    "/lines/4B_equipment_shelf/nodes[0]"
+   ],
+   "lines": [
+    0,
+    0
+   ],
+   "count": 2,
+   "context": [],
+   "gameplay_binding": false,
+   "authority": [
+    "DATA_FOREIGN_KEY"
+   ],
+   "spatial": [],
+   "disposition": "PRESERVE_OR_ALIAS",
+   "confidence": "MEDIUM",
+   "rationale": "Data file keys on a layout id; the id (or an alias) must survive or this data silently stops applying.",
+   "resolved_target": "v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "3bbc61ec22c7a51f",
+   "kind": "id_reference",
+   "token": "4B_hall_boots",
+   "file": "game/data/p4b_descriptions.json",
+   "tier": "data",
+   "subsystem": "data",
+   "symbols": [
+    "/lines",
+    "/lines/4B_hall_boots/nodes[0]"
+   ],
+   "lines": [
+    0,
+    0
+   ],
+   "count": 2,
+   "context": [],
+   "gameplay_binding": false,
+   "authority": [
+    "DATA_FOREIGN_KEY"
+   ],
+   "spatial": [],
+   "disposition": "PRESERVE_OR_ALIAS",
+   "confidence": "MEDIUM",
+   "rationale": "Data file keys on a layout id; the id (or an alias) must survive or this data silently stops applying.",
+   "resolved_target": "v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "582965c10f190f67",
+   "kind": "id_reference",
+   "token": "4B_hallstand",
+   "file": "game/data/p4b_descriptions.json",
+   "tier": "data",
+   "subsystem": "data",
+   "symbols": [
+    "/lines",
+    "/lines/4B_hallstand/nodes[0]"
+   ],
+   "lines": [
+    0,
+    0
+   ],
+   "count": 2,
+   "context": [],
+   "gameplay_binding": false,
+   "authority": [
+    "DATA_FOREIGN_KEY"
+   ],
+   "spatial": [],
+   "disposition": "PRESERVE_OR_ALIAS",
+   "confidence": "MEDIUM",
+   "rationale": "Data file keys on a layout id; the id (or an alias) must survive or this data silently stops applying.",
+   "resolved_target": "v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "dc91cef97481af84",
+   "kind": "id_reference",
+   "token": "4B_meal_chair_01",
+   "file": "game/data/p4b_descriptions.json",
+   "tier": "data",
+   "subsystem": "data",
+   "symbols": [
+    "/lines/4B_meal_chairs/nodes[0]"
+   ],
+   "lines": [
+    0
+   ],
+   "count": 1,
+   "context": [],
+   "gameplay_binding": false,
+   "authority": [
+    "DATA_FOREIGN_KEY"
+   ],
+   "spatial": [],
+   "disposition": "PRESERVE_OR_ALIAS",
+   "confidence": "MEDIUM",
+   "rationale": "Data file keys on a layout id; the id (or an alias) must survive or this data silently stops applying.",
+   "resolved_target": "v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "9a09a1217948dbbb",
+   "kind": "id_reference",
+   "token": "4B_meal_chair_02",
+   "file": "game/data/p4b_descriptions.json",
+   "tier": "data",
+   "subsystem": "data",
+   "symbols": [
+    "/lines/4B_meal_chairs/nodes[1]"
+   ],
+   "lines": [
+    0
+   ],
+   "count": 1,
+   "context": [],
+   "gameplay_binding": false,
+   "authority": [
+    "DATA_FOREIGN_KEY"
+   ],
+   "spatial": [],
+   "disposition": "PRESERVE_OR_ALIAS",
+   "confidence": "MEDIUM",
+   "rationale": "Data file keys on a layout id; the id (or an alias) must survive or this data silently stops applying.",
+   "resolved_target": "v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "38c9c19b4bafef79",
+   "kind": "id_reference",
+   "token": "4B_meal_table",
+   "file": "game/data/p4b_descriptions.json",
+   "tier": "data",
+   "subsystem": "data",
+   "symbols": [
+    "/lines",
+    "/lines/4B_meal_table/nodes[0]"
+   ],
+   "lines": [
+    0,
+    0
+   ],
+   "count": 2,
+   "context": [],
+   "gameplay_binding": false,
+   "authority": [
+    "DATA_FOREIGN_KEY"
+   ],
+   "spatial": [],
+   "disposition": "PRESERVE_OR_ALIAS",
+   "confidence": "MEDIUM",
+   "rationale": "Data file keys on a layout id; the id (or an alias) must survive or this data silently stops applying.",
+   "resolved_target": "v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "e64d959405d67d8e",
+   "kind": "id_reference",
+   "token": "4B_mug",
+   "file": "game/data/p4b_descriptions.json",
+   "tier": "data",
+   "subsystem": "data",
+   "symbols": [
+    "/lines",
+    "/lines/4B_mug/nodes[0]"
+   ],
+   "lines": [
+    0,
+    0
+   ],
+   "count": 2,
+   "context": [],
+   "gameplay_binding": false,
+   "authority": [
+    "DATA_FOREIGN_KEY"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "PRESERVE_OR_ALIAS",
+   "confidence": "MEDIUM",
+   "rationale": "Data file keys on a layout id; the id (or an alias) must survive or this data silently stops applying.",
+   "resolved_target": "F04/furniture",
+   "target_exists": true
+  },
+  {
+   "key": "7b156ad3adb6a6e4",
+   "kind": "id_reference",
+   "token": "4B_prep_cabinet",
+   "file": "game/data/p4b_descriptions.json",
+   "tier": "data",
+   "subsystem": "data",
+   "symbols": [
+    "/lines",
+    "/lines/4B_prep_cabinet/nodes[0]"
+   ],
+   "lines": [
+    0,
+    0
+   ],
+   "count": 2,
+   "context": [],
+   "gameplay_binding": false,
+   "authority": [
+    "DATA_FOREIGN_KEY"
+   ],
+   "spatial": [],
+   "disposition": "PRESERVE_OR_ALIAS",
+   "confidence": "MEDIUM",
+   "rationale": "Data file keys on a layout id; the id (or an alias) must survive or this data silently stops applying.",
+   "resolved_target": "v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "982e4e17f1aac68d",
+   "kind": "id_reference",
+   "token": "4B_projector_stand",
+   "file": "game/data/p4b_descriptions.json",
+   "tier": "data",
+   "subsystem": "data",
+   "symbols": [
+    "/lines",
+    "/lines/4B_projector_stand/nodes[0]"
+   ],
+   "lines": [
+    0,
+    0
+   ],
+   "count": 2,
+   "context": [],
+   "gameplay_binding": false,
+   "authority": [
+    "DATA_FOREIGN_KEY"
+   ],
+   "spatial": [],
+   "disposition": "PRESERVE_OR_ALIAS",
+   "confidence": "MEDIUM",
+   "rationale": "Data file keys on a layout id; the id (or an alias) must survive or this data silently stops applying.",
+   "resolved_target": "v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "0ded1d7d81bc6861",
+   "kind": "id_reference",
+   "token": "4B_shelf",
+   "file": "game/data/p4b_descriptions.json",
+   "tier": "data",
+   "subsystem": "data",
+   "symbols": [
+    "/lines",
+    "/lines/4B_shelf/nodes[0]"
+   ],
+   "lines": [
+    0,
+    0
+   ],
+   "count": 2,
+   "context": [],
+   "gameplay_binding": false,
+   "authority": [
+    "DATA_FOREIGN_KEY"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "PRESERVE_OR_ALIAS",
+   "confidence": "MEDIUM",
+   "rationale": "Data file keys on a layout id; the id (or an alias) must survive or this data silently stops applying.",
+   "resolved_target": "F04/furniture+v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "1abf55e36ebcae77",
+   "kind": "id_reference",
+   "token": "4B_sink_counter",
+   "file": "game/data/p4b_descriptions.json",
+   "tier": "data",
+   "subsystem": "data",
+   "symbols": [
+    "/lines",
+    "/lines/4B_sink_counter/nodes[0]"
+   ],
+   "lines": [
+    0,
+    0
+   ],
+   "count": 2,
+   "context": [],
+   "gameplay_binding": false,
+   "authority": [
+    "DATA_FOREIGN_KEY"
+   ],
+   "spatial": [],
+   "disposition": "PRESERVE_OR_ALIAS",
+   "confidence": "MEDIUM",
+   "rationale": "Data file keys on a layout id; the id (or an alias) must survive or this data silently stops applying.",
+   "resolved_target": "v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "0dd33baae4ac7ea6",
+   "kind": "id_reference",
+   "token": "4B_terminal_desk",
+   "file": "game/data/p4b_descriptions.json",
+   "tier": "data",
+   "subsystem": "data",
+   "symbols": [
+    "/lines",
+    "/lines/4B_terminal_desk/nodes[0]"
+   ],
+   "lines": [
+    0,
+    0
+   ],
+   "count": 2,
+   "context": [],
+   "gameplay_binding": false,
+   "authority": [
+    "DATA_FOREIGN_KEY"
+   ],
+   "spatial": [],
+   "disposition": "PRESERVE_OR_ALIAS",
+   "confidence": "MEDIUM",
+   "rationale": "Data file keys on a layout id; the id (or an alias) must survive or this data silently stops applying.",
+   "resolved_target": "v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "609108971a5c714f",
+   "kind": "id_reference",
+   "token": "4B_threshold",
+   "file": "game/data/p4b_descriptions.json",
+   "tier": "data",
+   "subsystem": "data",
+   "symbols": [
+    "/lines",
+    "/lines/4B_threshold/nodes[0]"
+   ],
+   "lines": [
+    0,
+    0
+   ],
+   "count": 2,
+   "context": [],
+   "gameplay_binding": false,
+   "authority": [
+    "DATA_FOREIGN_KEY"
+   ],
+   "spatial": [],
+   "disposition": "PRESERVE_OR_ALIAS",
+   "confidence": "MEDIUM",
+   "rationale": "Data file keys on a layout id; the id (or an alias) must survive or this data silently stops applying.",
+   "resolved_target": "v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "fd20ce87406dc6eb",
+   "kind": "id_reference",
+   "token": "4B_wake_bed",
+   "file": "game/data/p4b_descriptions.json",
+   "tier": "data",
+   "subsystem": "data",
+   "symbols": [
+    "/lines",
+    "/lines/4B_wake_bed/nodes[0]"
+   ],
+   "lines": [
+    0,
+    0
+   ],
+   "count": 2,
+   "context": [],
+   "gameplay_binding": false,
+   "authority": [
+    "DATA_FOREIGN_KEY"
+   ],
+   "spatial": [],
+   "disposition": "PRESERVE_OR_ALIAS",
+   "confidence": "MEDIUM",
+   "rationale": "Data file keys on a layout id; the id (or an alias) must survive or this data silently stops applying.",
+   "resolved_target": "v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "b288b55a422fdb54",
+   "kind": "id_reference",
+   "token": "4B_wake_boots",
+   "file": "game/data/p4b_descriptions.json",
+   "tier": "data",
+   "subsystem": "data",
+   "symbols": [
+    "/lines",
+    "/lines/4B_wake_boots/nodes[0]"
+   ],
+   "lines": [
+    0,
+    0
+   ],
+   "count": 2,
+   "context": [],
+   "gameplay_binding": false,
+   "authority": [
+    "DATA_FOREIGN_KEY"
+   ],
+   "spatial": [],
+   "disposition": "PRESERVE_OR_ALIAS",
+   "confidence": "MEDIUM",
+   "rationale": "Data file keys on a layout id; the id (or an alias) must survive or this data silently stops applying.",
+   "resolved_target": "v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "bbc42402bc531d51",
+   "kind": "id_reference",
+   "token": "4B_wake_nightstand",
+   "file": "game/data/p4b_descriptions.json",
+   "tier": "data",
+   "subsystem": "data",
+   "symbols": [
+    "/lines",
+    "/lines/4B_wake_nightstand/nodes[0]"
+   ],
+   "lines": [
+    0,
+    0
+   ],
+   "count": 2,
+   "context": [],
+   "gameplay_binding": false,
+   "authority": [
+    "DATA_FOREIGN_KEY"
+   ],
+   "spatial": [],
+   "disposition": "PRESERVE_OR_ALIAS",
+   "confidence": "MEDIUM",
+   "rationale": "Data file keys on a layout id; the id (or an alias) must survive or this data silently stops applying.",
+   "resolved_target": "v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "ecbcd8a7446f5e2e",
+   "kind": "id_reference",
+   "token": "4B_wall_cupboard",
+   "file": "game/data/p4b_descriptions.json",
+   "tier": "data",
+   "subsystem": "data",
+   "symbols": [
+    "/lines",
+    "/lines/4B_wall_cupboard/nodes[0]"
+   ],
+   "lines": [
+    0,
+    0
+   ],
+   "count": 2,
+   "context": [],
+   "gameplay_binding": false,
+   "authority": [
+    "DATA_FOREIGN_KEY"
+   ],
+   "spatial": [],
+   "disposition": "PRESERVE_OR_ALIAS",
+   "confidence": "MEDIUM",
+   "rationale": "Data file keys on a layout id; the id (or an alias) must survive or this data silently stops applying.",
+   "resolved_target": "v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "3dd223d83b594335",
+   "kind": "id_reference",
+   "token": "4B_wc",
+   "file": "game/data/p4b_descriptions.json",
+   "tier": "data",
+   "subsystem": "data",
+   "symbols": [
+    "/lines",
+    "/lines/4B_wc/nodes[0]"
+   ],
+   "lines": [
+    0,
+    0
+   ],
+   "count": 2,
+   "context": [],
+   "gameplay_binding": false,
+   "authority": [
+    "DATA_FOREIGN_KEY"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "PRESERVE_OR_ALIAS",
+   "confidence": "MEDIUM",
+   "rationale": "Data file keys on a layout id; the id (or an alias) must survive or this data silently stops applying.",
+   "resolved_target": "F04/furniture+v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "0716c299a366d4a3",
+   "kind": "id_reference",
+   "token": "4B_wireless_table",
+   "file": "game/data/p4b_descriptions.json",
+   "tier": "data",
+   "subsystem": "data",
+   "symbols": [
+    "/lines",
+    "/lines/4B_wireless_table/nodes[0]"
+   ],
+   "lines": [
+    0,
+    0
+   ],
+   "count": 2,
+   "context": [],
+   "gameplay_binding": false,
+   "authority": [
+    "DATA_FOREIGN_KEY"
+   ],
+   "spatial": [],
+   "disposition": "PRESERVE_OR_ALIAS",
+   "confidence": "MEDIUM",
+   "rationale": "Data file keys on a layout id; the id (or an alias) must survive or this data silently stops applying.",
+   "resolved_target": "v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "0a99a5bc1bfdb72f",
+   "kind": "id_reference",
+   "token": "F04_4B_KITCHEN_SINK_01",
+   "file": "game/data/p4b_descriptions.json",
+   "tier": "data",
+   "subsystem": "data",
+   "symbols": [
+    "/lines",
+    "/lines/F04_4B_KITCHEN_SINK_01/nodes[0]"
+   ],
+   "lines": [
+    0,
+    0
+   ],
+   "count": 2,
+   "context": [],
+   "gameplay_binding": false,
+   "authority": [
+    "DATA_FOREIGN_KEY"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "PRESERVE_OR_ALIAS",
+   "confidence": "MEDIUM",
+   "rationale": "Data file keys on a layout id; the id (or an alias) must survive or this data silently stops applying.",
+   "resolved_target": "F04/marker+v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "703e53b80777cd61",
+   "kind": "id_reference",
+   "token": "F04_4B_MIRROR_01",
+   "file": "game/data/p4b_descriptions.json",
+   "tier": "data",
+   "subsystem": "data",
+   "symbols": [
+    "/lines",
+    "/lines/F04_4B_MIRROR_01/nodes[0]"
+   ],
+   "lines": [
+    0,
+    0
+   ],
+   "count": 2,
+   "context": [],
+   "gameplay_binding": false,
+   "authority": [
+    "DATA_FOREIGN_KEY"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "PRESERVE_OR_ALIAS",
+   "confidence": "MEDIUM",
+   "rationale": "Data file keys on a layout id; the id (or an alias) must survive or this data silently stops applying.",
+   "resolved_target": "F04/marker",
+   "target_exists": true
+  },
+  {
+   "key": "0cd87b220eba8f38",
+   "kind": "id_reference",
+   "token": "F04_4B_SHOWER_01",
+   "file": "game/data/p4b_descriptions.json",
+   "tier": "data",
+   "subsystem": "data",
+   "symbols": [
+    "/lines",
+    "/lines/F04_4B_SHOWER_01/nodes[0]"
+   ],
+   "lines": [
+    0,
+    0
+   ],
+   "count": 2,
+   "context": [],
+   "gameplay_binding": false,
+   "authority": [
+    "DATA_FOREIGN_KEY"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "PRESERVE_OR_ALIAS",
+   "confidence": "MEDIUM",
+   "rationale": "Data file keys on a layout id; the id (or an alias) must survive or this data silently stops applying.",
+   "resolved_target": "F04/marker+v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "61de2c0f321fec50",
+   "kind": "id_reference",
+   "token": "F04_4B_SINK_01",
+   "file": "game/data/p4b_descriptions.json",
+   "tier": "data",
+   "subsystem": "data",
+   "symbols": [
+    "/lines",
+    "/lines/F04_4B_SINK_01/nodes[0]"
+   ],
+   "lines": [
+    0,
+    0
+   ],
+   "count": 2,
+   "context": [],
+   "gameplay_binding": false,
+   "authority": [
+    "DATA_FOREIGN_KEY"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "PRESERVE_OR_ALIAS",
+   "confidence": "MEDIUM",
+   "rationale": "Data file keys on a layout id; the id (or an alias) must survive or this data silently stops applying.",
+   "resolved_target": "F04/marker+v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "ff757e7d3ba1a50f",
+   "kind": "id_reference",
+   "token": "F04_B_ALCOVE",
+   "file": "game/data/p4b_descriptions.json",
+   "tier": "data",
+   "subsystem": "data",
+   "symbols": [
+    "/surfaces/F04_B_ALCOVE:walls/room",
+    "/surfaces/F04_B_ALCOVE:floor/room",
+    "/surfaces/F04_B_ALCOVE:ceiling/room",
+    "/surfaces/F04_B_ALCOVE:millwork/room",
+    "/surfaces/F04_B_ALCOVE:sills/room"
+   ],
+   "lines": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "count": 5,
+   "context": [],
+   "gameplay_binding": false,
+   "authority": [
+    "DATA_FOREIGN_KEY"
+   ],
+   "spatial": [
+    "ROOM_MEMBERSHIP"
+   ],
+   "disposition": "PRESERVE_OR_ALIAS",
+   "confidence": "MEDIUM",
+   "rationale": "Data file keys on a layout id; the id (or an alias) must survive or this data silently stops applying.",
+   "resolved_target": "F04/room+v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "674a0d77195e365e",
+   "kind": "id_reference",
+   "token": "F04_B_ALCOVE_APPROACH",
+   "file": "game/data/p4b_descriptions.json",
+   "tier": "data",
+   "subsystem": "data",
+   "symbols": [
+    "/surfaces/F04_B_ALCOVE_APPROACH:room/room"
+   ],
+   "lines": [
+    0
+   ],
+   "count": 1,
+   "context": [],
+   "gameplay_binding": false,
+   "authority": [
+    "DATA_FOREIGN_KEY"
+   ],
+   "spatial": [],
+   "disposition": "PRESERVE_OR_ALIAS",
+   "confidence": "MEDIUM",
+   "rationale": "Data file keys on a layout id; the id (or an alias) must survive or this data silently stops applying.",
+   "resolved_target": "v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "2f0dfeb7a08ea5ef",
+   "kind": "id_reference",
+   "token": "F04_B_ALCOVE_LT_FLUSH_DOME",
+   "file": "game/data/p4b_descriptions.json",
+   "tier": "data",
+   "subsystem": "data",
+   "symbols": [
+    "/lines",
+    "/lines/F04_B_ALCOVE_LT_FLUSH_DOME/nodes[0]"
+   ],
+   "lines": [
+    0,
+    0
+   ],
+   "count": 2,
+   "context": [],
+   "gameplay_binding": false,
+   "authority": [
+    "DATA_FOREIGN_KEY"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "PRESERVE_OR_ALIAS",
+   "confidence": "MEDIUM",
+   "rationale": "Data file keys on a layout id; the id (or an alias) must survive or this data silently stops applying.",
+   "resolved_target": "F04/marker+acoustic_node+fixture+v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "b96ba37ca01eb2b3",
+   "kind": "id_reference",
+   "token": "F04_B_ALCOVE_SWITCH",
+   "file": "game/data/p4b_descriptions.json",
+   "tier": "data",
+   "subsystem": "data",
+   "symbols": [
+    "/lines",
+    "/lines/F04_B_ALCOVE_SWITCH/nodes[0]"
+   ],
+   "lines": [
+    0,
+    0
+   ],
+   "count": 2,
+   "context": [],
+   "gameplay_binding": false,
+   "authority": [
+    "DATA_FOREIGN_KEY"
+   ],
+   "spatial": [],
+   "disposition": "PRESERVE_OR_ALIAS",
+   "confidence": "MEDIUM",
+   "rationale": "Data file keys on a layout id; the id (or an alias) must survive or this data silently stops applying.",
+   "resolved_target": "v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "4c7497de7e271b95",
+   "kind": "id_reference",
+   "token": "F04_B_BATH",
+   "file": "game/data/p4b_descriptions.json",
+   "tier": "data",
+   "subsystem": "data",
+   "symbols": [
+    "/surfaces/F04_B_BATH:wainscot/room",
+    "/surfaces/F04_B_BATH:grout/room",
+    "/surfaces/F04_B_BATH:walls/room",
+    "/surfaces/F04_B_BATH:floor/room",
+    "/surfaces/F04_B_BATH:ceiling/room",
+    "/surfaces/F04_B_BATH:wear/room"
+   ],
+   "lines": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "count": 6,
+   "context": [],
+   "gameplay_binding": false,
+   "authority": [
+    "DATA_FOREIGN_KEY"
+   ],
+   "spatial": [
+    "ROOM_MEMBERSHIP"
+   ],
+   "disposition": "PRESERVE_OR_ALIAS",
+   "confidence": "MEDIUM",
+   "rationale": "Data file keys on a layout id; the id (or an alias) must survive or this data silently stops applying.",
+   "resolved_target": "F04/room+v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "b05ceded591d9423",
+   "kind": "id_reference",
+   "token": "F04_B_BATH_DOOR",
+   "file": "game/data/p4b_descriptions.json",
+   "tier": "data",
+   "subsystem": "data",
+   "symbols": [
+    "/lines",
+    "/lines/F04_B_BATH_DOOR/nodes[1]"
+   ],
+   "lines": [
+    0,
+    0
+   ],
+   "count": 2,
+   "context": [],
+   "gameplay_binding": false,
+   "authority": [
+    "DATA_FOREIGN_KEY"
+   ],
+   "spatial": [],
+   "disposition": "PRESERVE_OR_ALIAS",
+   "confidence": "MEDIUM",
+   "rationale": "Data file keys on a layout id; the id (or an alias) must survive or this data silently stops applying.",
+   "resolved_target": "v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "d3d37bb20f569fa7",
+   "kind": "id_reference",
+   "token": "F04_B_BATH_LT_FLUSH_DOME",
+   "file": "game/data/p4b_descriptions.json",
+   "tier": "data",
+   "subsystem": "data",
+   "symbols": [
+    "/lines",
+    "/lines/F04_B_BATH_LT_FLUSH_DOME/nodes[0]"
+   ],
+   "lines": [
+    0,
+    0
+   ],
+   "count": 2,
+   "context": [],
+   "gameplay_binding": false,
+   "authority": [
+    "DATA_FOREIGN_KEY"
+   ],
+   "spatial": [],
+   "disposition": "PRESERVE_OR_ALIAS",
+   "confidence": "MEDIUM",
+   "rationale": "Data file keys on a layout id; the id (or an alias) must survive or this data silently stops applying.",
+   "resolved_target": "v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "1dfbd81370f09806",
+   "kind": "id_reference",
+   "token": "F04_B_BATH_SWITCH",
+   "file": "game/data/p4b_descriptions.json",
+   "tier": "data",
+   "subsystem": "data",
+   "symbols": [
+    "/lines",
+    "/lines/F04_B_BATH_SWITCH/nodes[0]"
+   ],
+   "lines": [
+    0,
+    0
+   ],
+   "count": 2,
+   "context": [],
+   "gameplay_binding": false,
+   "authority": [
+    "DATA_FOREIGN_KEY"
+   ],
+   "spatial": [],
+   "disposition": "PRESERVE_OR_ALIAS",
+   "confidence": "MEDIUM",
+   "rationale": "Data file keys on a layout id; the id (or an alias) must survive or this data silently stops applying.",
+   "resolved_target": "v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "b2c5f97781fae385",
+   "kind": "id_reference",
+   "token": "F04_B_BATH_VENT_REGISTER",
+   "file": "game/data/p4b_descriptions.json",
+   "tier": "data",
+   "subsystem": "data",
+   "symbols": [
+    "/lines",
+    "/lines/F04_B_BATH_VENT_REGISTER/nodes[0]"
+   ],
+   "lines": [
+    0,
+    0
+   ],
+   "count": 2,
+   "context": [],
+   "gameplay_binding": false,
+   "authority": [
+    "DATA_FOREIGN_KEY"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "PRESERVE_OR_ALIAS",
+   "confidence": "MEDIUM",
+   "rationale": "Data file keys on a layout id; the id (or an alias) must survive or this data silently stops applying.",
+   "resolved_target": "F04/vent+acoustic_node+v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "a01887ff7897febf",
+   "kind": "id_reference",
+   "token": "F04_B_BATH_WINDOW_E",
+   "file": "game/data/p4b_descriptions.json",
+   "tier": "data",
+   "subsystem": "data",
+   "symbols": [
+    "/lines"
+   ],
+   "lines": [
+    0
+   ],
+   "count": 1,
+   "context": [],
+   "gameplay_binding": false,
+   "authority": [
+    "DATA_FOREIGN_KEY"
+   ],
+   "spatial": [],
+   "disposition": "PRESERVE_OR_ALIAS",
+   "confidence": "MEDIUM",
+   "rationale": "Data file keys on a layout id; the id (or an alias) must survive or this data silently stops applying.",
+   "resolved_target": "v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "dd296645a18a7ec3",
+   "kind": "id_reference",
+   "token": "F04_B_CLOCK_01",
+   "file": "game/data/p4b_descriptions.json",
+   "tier": "data",
+   "subsystem": "data",
+   "symbols": [
+    "/lines",
+    "/lines/F04_B_CLOCK_01/nodes[0]"
+   ],
+   "lines": [
+    0,
+    0
+   ],
+   "count": 2,
+   "context": [],
+   "gameplay_binding": false,
+   "authority": [
+    "DATA_FOREIGN_KEY"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "PRESERVE_OR_ALIAS",
+   "confidence": "MEDIUM",
+   "rationale": "Data file keys on a layout id; the id (or an alias) must survive or this data silently stops applying.",
+   "resolved_target": "F04/marker+acoustic_node",
+   "target_exists": true
+  },
+  {
+   "key": "538c55273296d3da",
+   "kind": "id_reference",
+   "token": "F04_B_CLOSET",
+   "file": "game/data/p4b_descriptions.json",
+   "tier": "data",
+   "subsystem": "data",
+   "symbols": [
+    "/surfaces/F04_B_CLOSET:room/room"
+   ],
+   "lines": [
+    0
+   ],
+   "count": 1,
+   "context": [],
+   "gameplay_binding": false,
+   "authority": [
+    "DATA_FOREIGN_KEY"
+   ],
+   "spatial": [
+    "ROOM_MEMBERSHIP"
+   ],
+   "disposition": "PRESERVE_OR_ALIAS",
+   "confidence": "MEDIUM",
+   "rationale": "Data file keys on a layout id; the id (or an alias) must survive or this data silently stops applying.",
+   "resolved_target": "F04/room+v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "a2f12a1bd3767928",
+   "kind": "id_reference",
+   "token": "F04_B_CLOSET_DOOR",
+   "file": "game/data/p4b_descriptions.json",
+   "tier": "data",
+   "subsystem": "data",
+   "symbols": [
+    "/lines",
+    "/lines/F04_B_CLOSET_DOOR/nodes[1]"
+   ],
+   "lines": [
+    0,
+    0
+   ],
+   "count": 2,
+   "context": [],
+   "gameplay_binding": false,
+   "authority": [
+    "DATA_FOREIGN_KEY"
+   ],
+   "spatial": [],
+   "disposition": "PRESERVE_OR_ALIAS",
+   "confidence": "MEDIUM",
+   "rationale": "Data file keys on a layout id; the id (or an alias) must survive or this data silently stops applying.",
+   "resolved_target": "v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "35e6ca44db534261",
+   "kind": "id_reference",
+   "token": "F04_B_CLOSET_LT_FLUSH_DOME",
+   "file": "game/data/p4b_descriptions.json",
+   "tier": "data",
+   "subsystem": "data",
+   "symbols": [
+    "/lines",
+    "/lines/F04_B_CLOSET_LT_FLUSH_DOME/nodes[0]"
+   ],
+   "lines": [
+    0,
+    0
+   ],
+   "count": 2,
+   "context": [],
+   "gameplay_binding": false,
+   "authority": [
+    "DATA_FOREIGN_KEY"
+   ],
+   "spatial": [],
+   "disposition": "PRESERVE_OR_ALIAS",
+   "confidence": "MEDIUM",
+   "rationale": "Data file keys on a layout id; the id (or an alias) must survive or this data silently stops applying.",
+   "resolved_target": "v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "3960cb3fa92dd859",
+   "kind": "id_reference",
+   "token": "F04_B_FRIDGE_01",
+   "file": "game/data/p4b_descriptions.json",
+   "tier": "data",
+   "subsystem": "data",
+   "symbols": [
+    "/lines",
+    "/lines/F04_B_FRIDGE_01/nodes[0]"
+   ],
+   "lines": [
+    0,
+    0
+   ],
+   "count": 2,
+   "context": [],
+   "gameplay_binding": false,
+   "authority": [
+    "DATA_FOREIGN_KEY"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "PRESERVE_OR_ALIAS",
+   "confidence": "MEDIUM",
+   "rationale": "Data file keys on a layout id; the id (or an alias) must survive or this data silently stops applying.",
+   "resolved_target": "F04/marker+acoustic_node+v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "3e093c35f377b1a5",
+   "kind": "id_reference",
+   "token": "F04_B_HALL_DOOR",
+   "file": "game/data/p4b_descriptions.json",
+   "tier": "data",
+   "subsystem": "data",
+   "symbols": [
+    "/lines",
+    "/lines/F04_B_HALL_DOOR/nodes[1]"
+   ],
+   "lines": [
+    0,
+    0
+   ],
+   "count": 2,
+   "context": [],
+   "gameplay_binding": false,
+   "authority": [
+    "DATA_FOREIGN_KEY"
+   ],
+   "spatial": [],
+   "disposition": "PRESERVE_OR_ALIAS",
+   "confidence": "MEDIUM",
+   "rationale": "Data file keys on a layout id; the id (or an alias) must survive or this data silently stops applying.",
+   "resolved_target": "v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "5daa3b8bc6f78ff1",
+   "kind": "id_reference",
+   "token": "F04_B_KITCHEN",
+   "file": "game/data/p4b_descriptions.json",
+   "tier": "data",
+   "subsystem": "data",
+   "symbols": [
+    "/surfaces/F04_B_KITCHEN:walls/room",
+    "/surfaces/F04_B_KITCHEN:floor/room",
+    "/surfaces/F04_B_KITCHEN:ceiling/room",
+    "/surfaces/F04_B_KITCHEN:skirting/room"
+   ],
+   "lines": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "count": 4,
+   "context": [],
+   "gameplay_binding": false,
+   "authority": [
+    "DATA_FOREIGN_KEY"
+   ],
+   "spatial": [
+    "ROOM_MEMBERSHIP"
+   ],
+   "disposition": "PRESERVE_OR_ALIAS",
+   "confidence": "MEDIUM",
+   "rationale": "Data file keys on a layout id; the id (or an alias) must survive or this data silently stops applying.",
+   "resolved_target": "F04/room+v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "9ec655d054ce300d",
+   "kind": "id_reference",
+   "token": "F04_B_KITCHEN_LT_FLUSH_DOME",
+   "file": "game/data/p4b_descriptions.json",
+   "tier": "data",
+   "subsystem": "data",
+   "symbols": [
+    "/lines",
+    "/lines/F04_B_KITCHEN_LT_FLUSH_DOME/nodes[0]"
+   ],
+   "lines": [
+    0,
+    0
+   ],
+   "count": 2,
+   "context": [],
+   "gameplay_binding": false,
+   "authority": [
+    "DATA_FOREIGN_KEY"
+   ],
+   "spatial": [],
+   "disposition": "PRESERVE_OR_ALIAS",
+   "confidence": "MEDIUM",
+   "rationale": "Data file keys on a layout id; the id (or an alias) must survive or this data silently stops applying.",
+   "resolved_target": "v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "16a5002175084a0e",
+   "kind": "id_reference",
+   "token": "F04_B_KITCHEN_SWITCH",
+   "file": "game/data/p4b_descriptions.json",
+   "tier": "data",
+   "subsystem": "data",
+   "symbols": [
+    "/lines",
+    "/lines/F04_B_KITCHEN_SWITCH/nodes[0]"
+   ],
+   "lines": [
+    0,
+    0
+   ],
+   "count": 2,
+   "context": [],
+   "gameplay_binding": false,
+   "authority": [
+    "DATA_FOREIGN_KEY"
+   ],
+   "spatial": [],
+   "disposition": "PRESERVE_OR_ALIAS",
+   "confidence": "MEDIUM",
+   "rationale": "Data file keys on a layout id; the id (or an alias) must survive or this data silently stops applying.",
+   "resolved_target": "v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "8e813f171a1c7fad",
+   "kind": "id_reference",
+   "token": "F04_B_KITCHEN_WINDOW_W",
+   "file": "game/data/p4b_descriptions.json",
+   "tier": "data",
+   "subsystem": "data",
+   "symbols": [
+    "/lines",
+    "/lines/F04_B_KITCHEN_WINDOW_W/nodes[1]"
+   ],
+   "lines": [
+    0,
+    0
+   ],
+   "count": 2,
+   "context": [],
+   "gameplay_binding": false,
+   "authority": [
+    "DATA_FOREIGN_KEY"
+   ],
+   "spatial": [],
+   "disposition": "PRESERVE_OR_ALIAS",
+   "confidence": "MEDIUM",
+   "rationale": "Data file keys on a layout id; the id (or an alias) must survive or this data silently stops applying.",
+   "resolved_target": "v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "d102dc8137362e67",
+   "kind": "id_reference",
+   "token": "F04_B_LAMP_01",
+   "file": "game/data/p4b_descriptions.json",
+   "tier": "data",
+   "subsystem": "data",
+   "symbols": [
+    "/lines",
+    "/lines/F04_B_LAMP_01/nodes[0]"
+   ],
+   "lines": [
+    0,
+    0
+   ],
+   "count": 2,
+   "context": [],
+   "gameplay_binding": false,
+   "authority": [
+    "DATA_FOREIGN_KEY"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "PRESERVE_OR_ALIAS",
+   "confidence": "MEDIUM",
+   "rationale": "Data file keys on a layout id; the id (or an alias) must survive or this data silently stops applying.",
+   "resolved_target": "F04/marker+acoustic_node",
+   "target_exists": true
+  },
+  {
+   "key": "7b300c4a31beb4c3",
+   "kind": "id_reference",
+   "token": "F04_B_MAIN",
+   "file": "game/data/p4b_descriptions.json",
+   "tier": "data",
+   "subsystem": "data",
+   "symbols": [
+    "/surfaces/F04_B_MAIN:walls/room",
+    "/surfaces/F04_B_MAIN:floor/room",
+    "/surfaces/F04_B_MAIN:ceiling/room",
+    "/surfaces/F04_B_MAIN:millwork/room",
+    "/surfaces/F04_B_MAIN:sills/room"
+   ],
+   "lines": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "count": 5,
+   "context": [],
+   "gameplay_binding": false,
+   "authority": [
+    "DATA_FOREIGN_KEY"
+   ],
+   "spatial": [
+    "ROOM_MEMBERSHIP"
+   ],
+   "disposition": "PRESERVE_OR_ALIAS",
+   "confidence": "MEDIUM",
+   "rationale": "Data file keys on a layout id; the id (or an alias) must survive or this data silently stops applying.",
+   "resolved_target": "F04/room+v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "f5904cb39fd54214",
+   "kind": "id_reference",
+   "token": "F04_B_MAIN_LT_PENDANT_SHADE",
+   "file": "game/data/p4b_descriptions.json",
+   "tier": "data",
+   "subsystem": "data",
+   "symbols": [
+    "/lines",
+    "/lines/F04_B_MAIN_LT_PENDANT_SHADE/nodes[0]"
+   ],
+   "lines": [
+    0,
+    0
+   ],
+   "count": 2,
+   "context": [],
+   "gameplay_binding": false,
+   "authority": [
+    "DATA_FOREIGN_KEY"
+   ],
+   "spatial": [],
+   "disposition": "PRESERVE_OR_ALIAS",
+   "confidence": "MEDIUM",
+   "rationale": "Data file keys on a layout id; the id (or an alias) must survive or this data silently stops applying.",
+   "resolved_target": "v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "9528910d678ac5f4",
+   "kind": "id_reference",
+   "token": "F04_B_MAIN_SWITCH",
+   "file": "game/data/p4b_descriptions.json",
+   "tier": "data",
+   "subsystem": "data",
+   "symbols": [
+    "/lines",
+    "/lines/F04_B_MAIN_SWITCH/nodes[0]"
+   ],
+   "lines": [
+    0,
+    0
+   ],
+   "count": 2,
+   "context": [],
+   "gameplay_binding": false,
+   "authority": [
+    "DATA_FOREIGN_KEY"
+   ],
+   "spatial": [],
+   "disposition": "PRESERVE_OR_ALIAS",
+   "confidence": "MEDIUM",
+   "rationale": "Data file keys on a layout id; the id (or an alias) must survive or this data silently stops applying.",
+   "resolved_target": "v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "56e906082f9522d0",
+   "kind": "id_reference",
+   "token": "F04_B_PRIVATE_HALL",
+   "file": "game/data/p4b_descriptions.json",
+   "tier": "data",
+   "subsystem": "data",
+   "symbols": [
+    "/surfaces/F04_B_PRIVATE_HALL:walls/room",
+    "/surfaces/F04_B_PRIVATE_HALL:floor/room",
+    "/surfaces/F04_B_PRIVATE_HALL:ceiling/room"
+   ],
+   "lines": [
+    0,
+    0,
+    0
+   ],
+   "count": 3,
+   "context": [],
+   "gameplay_binding": false,
+   "authority": [
+    "DATA_FOREIGN_KEY"
+   ],
+   "spatial": [],
+   "disposition": "PRESERVE_OR_ALIAS",
+   "confidence": "MEDIUM",
+   "rationale": "Data file keys on a layout id; the id (or an alias) must survive or this data silently stops applying.",
+   "resolved_target": "v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "c4235ba91498f387",
+   "kind": "id_reference",
+   "token": "F04_B_PRIVATE_HALL_LT_FLUSH_DOME",
+   "file": "game/data/p4b_descriptions.json",
+   "tier": "data",
+   "subsystem": "data",
+   "symbols": [
+    "/lines",
+    "/lines/F04_B_PRIVATE_HALL_LT_FLUSH_DOME/nodes[0]"
+   ],
+   "lines": [
+    0,
+    0
+   ],
+   "count": 2,
+   "context": [],
+   "gameplay_binding": false,
+   "authority": [
+    "DATA_FOREIGN_KEY"
+   ],
+   "spatial": [],
+   "disposition": "PRESERVE_OR_ALIAS",
+   "confidence": "MEDIUM",
+   "rationale": "Data file keys on a layout id; the id (or an alias) must survive or this data silently stops applying.",
+   "resolved_target": "v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "bff551f58147d837",
+   "kind": "id_reference",
+   "token": "F04_B_PRIVATE_HALL_SWITCH",
+   "file": "game/data/p4b_descriptions.json",
+   "tier": "data",
+   "subsystem": "data",
+   "symbols": [
+    "/lines",
+    "/lines/F04_B_PRIVATE_HALL_SWITCH/nodes[0]"
+   ],
+   "lines": [
+    0,
+    0
+   ],
+   "count": 2,
+   "context": [],
+   "gameplay_binding": false,
+   "authority": [
+    "DATA_FOREIGN_KEY"
+   ],
+   "spatial": [],
+   "disposition": "PRESERVE_OR_ALIAS",
+   "confidence": "MEDIUM",
+   "rationale": "Data file keys on a layout id; the id (or an alias) must survive or this data silently stops applying.",
+   "resolved_target": "v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "77c5e48d46a165ae",
+   "kind": "id_reference",
+   "token": "F04_B_RADIATOR_01",
+   "file": "game/data/p4b_descriptions.json",
+   "tier": "data",
+   "subsystem": "data",
+   "symbols": [
+    "/lines",
+    "/lines/F04_B_RADIATOR_01/nodes[0]"
+   ],
+   "lines": [
+    0,
+    0
+   ],
+   "count": 2,
+   "context": [],
+   "gameplay_binding": false,
+   "authority": [
+    "DATA_FOREIGN_KEY"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "PRESERVE_OR_ALIAS",
+   "confidence": "MEDIUM",
+   "rationale": "Data file keys on a layout id; the id (or an alias) must survive or this data silently stops applying.",
+   "resolved_target": "F04/marker+acoustic_node+v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "8320d320b837a197",
+   "kind": "id_reference",
+   "token": "F04_B_STOVE_01",
+   "file": "game/data/p4b_descriptions.json",
+   "tier": "data",
+   "subsystem": "data",
+   "symbols": [
+    "/lines",
+    "/lines/F04_B_STOVE_01/nodes[0]"
+   ],
+   "lines": [
+    0,
+    0
+   ],
+   "count": 2,
+   "context": [],
+   "gameplay_binding": false,
+   "authority": [
+    "DATA_FOREIGN_KEY"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "PRESERVE_OR_ALIAS",
+   "confidence": "MEDIUM",
+   "rationale": "Data file keys on a layout id; the id (or an alias) must survive or this data silently stops applying.",
+   "resolved_target": "F04/marker+v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "1eae8b4c09cd58d8",
+   "kind": "id_reference",
+   "token": "F04_B_TOASTER_01",
+   "file": "game/data/p4b_descriptions.json",
+   "tier": "data",
+   "subsystem": "data",
+   "symbols": [
+    "/lines",
+    "/lines/F04_B_TOASTER_01/nodes[0]"
+   ],
+   "lines": [
+    0,
+    0
+   ],
+   "count": 2,
+   "context": [],
+   "gameplay_binding": false,
+   "authority": [
+    "DATA_FOREIGN_KEY"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "PRESERVE_OR_ALIAS",
+   "confidence": "MEDIUM",
+   "rationale": "Data file keys on a layout id; the id (or an alias) must survive or this data silently stops applying.",
+   "resolved_target": "F04/marker+acoustic_node",
+   "target_exists": true
+  },
+  {
+   "key": "f8e3d19f33ae99cc",
+   "kind": "id_reference",
+   "token": "F04_B_VESTIBULE",
+   "file": "game/data/p4b_descriptions.json",
+   "tier": "data",
+   "subsystem": "data",
+   "symbols": [
+    "/surfaces/F04_B_VESTIBULE:walls/room",
+    "/surfaces/F04_B_VESTIBULE:floor/room",
+    "/surfaces/F04_B_VESTIBULE:ceiling/room"
+   ],
+   "lines": [
+    0,
+    0,
+    0
+   ],
+   "count": 3,
+   "context": [],
+   "gameplay_binding": false,
+   "authority": [
+    "DATA_FOREIGN_KEY"
+   ],
+   "spatial": [
+    "ROOM_MEMBERSHIP"
+   ],
+   "disposition": "PRESERVE_OR_ALIAS",
+   "confidence": "MEDIUM",
+   "rationale": "Data file keys on a layout id; the id (or an alias) must survive or this data silently stops applying.",
+   "resolved_target": "F04/room+v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "d4268895fead9dcb",
+   "kind": "id_reference",
+   "token": "F04_B_VESTIBULE_LT_FLUSH_DOME",
+   "file": "game/data/p4b_descriptions.json",
+   "tier": "data",
+   "subsystem": "data",
+   "symbols": [
+    "/lines",
+    "/lines/F04_B_VESTIBULE_LT_FLUSH_DOME/nodes[0]"
+   ],
+   "lines": [
+    0,
+    0
+   ],
+   "count": 2,
+   "context": [],
+   "gameplay_binding": false,
+   "authority": [
+    "DATA_FOREIGN_KEY"
+   ],
+   "spatial": [],
+   "disposition": "PRESERVE_OR_ALIAS",
+   "confidence": "MEDIUM",
+   "rationale": "Data file keys on a layout id; the id (or an alias) must survive or this data silently stops applying.",
+   "resolved_target": "v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "a1921d454213230a",
+   "kind": "id_reference",
+   "token": "F04_B_VESTIBULE_SWITCH",
+   "file": "game/data/p4b_descriptions.json",
+   "tier": "data",
+   "subsystem": "data",
+   "symbols": [
+    "/lines",
+    "/lines/F04_B_VESTIBULE_SWITCH/nodes[0]"
+   ],
+   "lines": [
+    0,
+    0
+   ],
+   "count": 2,
+   "context": [],
+   "gameplay_binding": false,
+   "authority": [
+    "DATA_FOREIGN_KEY"
+   ],
+   "spatial": [],
+   "disposition": "PRESERVE_OR_ALIAS",
+   "confidence": "MEDIUM",
+   "rationale": "Data file keys on a layout id; the id (or an alias) must survive or this data silently stops applying.",
+   "resolved_target": "v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "0a0623e0a6f5d1ca",
+   "kind": "id_reference",
+   "token": "F04_DOOR_03",
+   "file": "game/data/p4b_descriptions.json",
+   "tier": "data",
+   "subsystem": "data",
+   "symbols": [
+    "/lines",
+    "/lines/F04_DOOR_03/nodes[0]"
+   ],
+   "lines": [
+    0,
+    0
+   ],
+   "count": 2,
+   "context": [],
+   "gameplay_binding": false,
+   "authority": [
+    "DATA_FOREIGN_KEY"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "PRESERVE_OR_ALIAS",
+   "confidence": "MEDIUM",
+   "rationale": "Data file keys on a layout id; the id (or an alias) must survive or this data silently stops applying.",
+   "resolved_target": "F04/marker+v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "1339b251163274a5",
+   "kind": "id_candidate",
+   "token": "F04_B_STOVE_01_BROILER",
+   "file": "game/tests/look_line_test.gd",
+   "tier": "test",
+   "subsystem": "tests",
+   "symbols": [
+    "<module>"
+   ],
+   "lines": [
+    11
+   ],
+   "count": 1,
+   "context": [
+    "\"F04_B_STOVE_01\", \"F04_B_STOVE_01_BROILER\", \"F04_B_FRIDGE_01\", \"F04_4B_KITCHEN_SINK_01\", \"4B_prep_cabinet\","
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "TEST_CONTRACT"
+   ],
+   "spatial": [
+    "UNKNOWN_DYNAMIC"
+   ],
+   "disposition": "UNRESOLVED",
+   "confidence": "LOW",
+   "rationale": "Id-shaped literal not present in the layout universe: stale reference, runtime-created name or dynamic fragment; resolve by hand.",
+   "resolved_target": null,
+   "target_exists": false
+  },
+  {
+   "key": "4628bf64dee353ac",
+   "kind": "id_reference",
+   "token": "4B_prep_cabinet",
+   "file": "game/tests/look_line_test.gd",
+   "tier": "test",
+   "subsystem": "tests",
+   "symbols": [
+    "<module>"
+   ],
+   "lines": [
+    11
+   ],
+   "count": 1,
+   "context": [
+    "\"F04_B_STOVE_01\", \"F04_B_STOVE_01_BROILER\", \"F04_B_FRIDGE_01\", \"F04_4B_KITCHEN_SINK_01\", \"4B_prep_cabinet\","
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "TEST_CONTRACT"
+   ],
+   "spatial": [],
+   "disposition": "UPDATE_TEST_FIXTURE",
+   "confidence": "MEDIUM",
+   "rationale": "Test names a layout id; regenerate or update the fixture when the id moves.",
+   "resolved_target": "v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "10ac1a46f5e19a7d",
+   "kind": "id_reference",
+   "token": "4B_wc",
+   "file": "game/tests/look_line_test.gd",
+   "tier": "test",
+   "subsystem": "tests",
+   "symbols": [
+    "<module>"
+   ],
+   "lines": [
+    9
+   ],
+   "count": 1,
+   "context": [
+    "const REQUIRED := [\"F04_4B_SHOWER_01\", \"F04_4B_SINK_01\", \"F04_4B_MIRROR_01\", \"4B_wc\", \"F04_B_BATH_SWITCH\","
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "TEST_CONTRACT"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "UPDATE_TEST_FIXTURE",
+   "confidence": "MEDIUM",
+   "rationale": "Test names a layout id; regenerate or update the fixture when the id moves.",
+   "resolved_target": "F04/furniture+v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "4d2ef292a9c061b4",
+   "kind": "id_reference",
+   "token": "F04_4B_KITCHEN_SINK_01",
+   "file": "game/tests/look_line_test.gd",
+   "tier": "test",
+   "subsystem": "tests",
+   "symbols": [
+    "<module>"
+   ],
+   "lines": [
+    11
+   ],
+   "count": 1,
+   "context": [
+    "\"F04_B_STOVE_01\", \"F04_B_STOVE_01_BROILER\", \"F04_B_FRIDGE_01\", \"F04_4B_KITCHEN_SINK_01\", \"4B_prep_cabinet\","
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "TEST_CONTRACT"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "UPDATE_TEST_FIXTURE",
+   "confidence": "MEDIUM",
+   "rationale": "Test names a layout id; regenerate or update the fixture when the id moves.",
+   "resolved_target": "F04/marker+v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "78c4be7cf160d6f3",
+   "kind": "id_reference",
+   "token": "F04_4B_MIRROR_01",
+   "file": "game/tests/look_line_test.gd",
+   "tier": "test",
+   "subsystem": "tests",
+   "symbols": [
+    "<module>"
+   ],
+   "lines": [
+    9
+   ],
+   "count": 1,
+   "context": [
+    "const REQUIRED := [\"F04_4B_SHOWER_01\", \"F04_4B_SINK_01\", \"F04_4B_MIRROR_01\", \"4B_wc\", \"F04_B_BATH_SWITCH\","
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "TEST_CONTRACT"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "UPDATE_TEST_FIXTURE",
+   "confidence": "MEDIUM",
+   "rationale": "Test names a layout id; regenerate or update the fixture when the id moves.",
+   "resolved_target": "F04/marker",
+   "target_exists": true
+  },
+  {
+   "key": "098bdba52b0c29c7",
+   "kind": "id_reference",
+   "token": "F04_4B_SHOWER_01",
+   "file": "game/tests/look_line_test.gd",
+   "tier": "test",
+   "subsystem": "tests",
+   "symbols": [
+    "<module>"
+   ],
+   "lines": [
+    9,
+    16
+   ],
+   "count": 2,
+   "context": [
+    "const REQUIRED := [\"F04_4B_SHOWER_01\", \"F04_4B_SINK_01\", \"F04_4B_MIRROR_01\", \"4B_wc\", \"F04_B_BATH_SWITCH\",",
+    "const GAZES := [[\"F04_4B_SHOWER_01\", \"F04_4B_SHOWER_01_STANCE\"], [\"F04_B_STOVE_01\", \"F04_B_STOVE_01_STANCE\"],"
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "TEST_CONTRACT"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "UPDATE_TEST_FIXTURE",
+   "confidence": "MEDIUM",
+   "rationale": "Test names a layout id; regenerate or update the fixture when the id moves.",
+   "resolved_target": "F04/marker+v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "ceaa7b6375a7be6f",
+   "kind": "id_reference",
+   "token": "F04_4B_SHOWER_01_STANCE",
+   "file": "game/tests/look_line_test.gd",
+   "tier": "test",
+   "subsystem": "tests",
+   "symbols": [
+    "<module>"
+   ],
+   "lines": [
+    16
+   ],
+   "count": 1,
+   "context": [
+    "const GAZES := [[\"F04_4B_SHOWER_01\", \"F04_4B_SHOWER_01_STANCE\"], [\"F04_B_STOVE_01\", \"F04_B_STOVE_01_STANCE\"],"
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "TEST_CONTRACT"
+   ],
+   "spatial": [],
+   "disposition": "UPDATE_TEST_FIXTURE",
+   "confidence": "MEDIUM",
+   "rationale": "Test names a layout id; regenerate or update the fixture when the id moves.",
+   "resolved_target": "v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "ca6217d04700bf9a",
+   "kind": "id_reference",
+   "token": "F04_4B_SINK_01",
+   "file": "game/tests/look_line_test.gd",
+   "tier": "test",
+   "subsystem": "tests",
+   "symbols": [
+    "<module>"
+   ],
+   "lines": [
+    9
+   ],
+   "count": 1,
+   "context": [
+    "const REQUIRED := [\"F04_4B_SHOWER_01\", \"F04_4B_SINK_01\", \"F04_4B_MIRROR_01\", \"4B_wc\", \"F04_B_BATH_SWITCH\","
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "TEST_CONTRACT"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "UPDATE_TEST_FIXTURE",
+   "confidence": "MEDIUM",
+   "rationale": "Test names a layout id; regenerate or update the fixture when the id moves.",
+   "resolved_target": "F04/marker+v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "9265abaa12607a83",
+   "kind": "id_reference",
+   "token": "F04_B_ALCOVE_SWITCH",
+   "file": "game/tests/look_line_test.gd",
+   "tier": "test",
+   "subsystem": "tests",
+   "symbols": [
+    "<module>"
+   ],
+   "lines": [
+    10
+   ],
+   "count": 1,
+   "context": [
+    "\"F04_B_BATH_LT_FLUSH_DOME\", \"F04_B_BATH_DOOR\", \"ManualSave_bedside_alarm\", \"F04_B_ALCOVE_SWITCH\","
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "TEST_CONTRACT"
+   ],
+   "spatial": [],
+   "disposition": "UPDATE_TEST_FIXTURE",
+   "confidence": "MEDIUM",
+   "rationale": "Test names a layout id; regenerate or update the fixture when the id moves.",
+   "resolved_target": "v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "c2247f7e96becf92",
+   "kind": "id_reference",
+   "token": "F04_B_BATH_DOOR",
+   "file": "game/tests/look_line_test.gd",
+   "tier": "test",
+   "subsystem": "tests",
+   "symbols": [
+    "<module>"
+   ],
+   "lines": [
+    10
+   ],
+   "count": 1,
+   "context": [
+    "\"F04_B_BATH_LT_FLUSH_DOME\", \"F04_B_BATH_DOOR\", \"ManualSave_bedside_alarm\", \"F04_B_ALCOVE_SWITCH\","
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "TEST_CONTRACT"
+   ],
+   "spatial": [],
+   "disposition": "UPDATE_TEST_FIXTURE",
+   "confidence": "MEDIUM",
+   "rationale": "Test names a layout id; regenerate or update the fixture when the id moves.",
+   "resolved_target": "v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "797cc4aa4c041922",
+   "kind": "id_reference",
+   "token": "F04_B_BATH_LT_FLUSH_DOME",
+   "file": "game/tests/look_line_test.gd",
+   "tier": "test",
+   "subsystem": "tests",
+   "symbols": [
+    "<module>"
+   ],
+   "lines": [
+    10
+   ],
+   "count": 1,
+   "context": [
+    "\"F04_B_BATH_LT_FLUSH_DOME\", \"F04_B_BATH_DOOR\", \"ManualSave_bedside_alarm\", \"F04_B_ALCOVE_SWITCH\","
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "TEST_CONTRACT"
+   ],
+   "spatial": [],
+   "disposition": "UPDATE_TEST_FIXTURE",
+   "confidence": "MEDIUM",
+   "rationale": "Test names a layout id; regenerate or update the fixture when the id moves.",
+   "resolved_target": "v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "2152b196e6c9e7d4",
+   "kind": "id_reference",
+   "token": "F04_B_BATH_SWITCH",
+   "file": "game/tests/look_line_test.gd",
+   "tier": "test",
+   "subsystem": "tests",
+   "symbols": [
+    "<module>"
+   ],
+   "lines": [
+    9
+   ],
+   "count": 1,
+   "context": [
+    "const REQUIRED := [\"F04_4B_SHOWER_01\", \"F04_4B_SINK_01\", \"F04_4B_MIRROR_01\", \"4B_wc\", \"F04_B_BATH_SWITCH\","
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "TEST_CONTRACT"
+   ],
+   "spatial": [],
+   "disposition": "UPDATE_TEST_FIXTURE",
+   "confidence": "MEDIUM",
+   "rationale": "Test names a layout id; regenerate or update the fixture when the id moves.",
+   "resolved_target": "v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "267de905e07241cf",
+   "kind": "id_reference",
+   "token": "F04_B_CLOCK_01",
+   "file": "game/tests/look_line_test.gd",
+   "tier": "test",
+   "subsystem": "tests",
+   "symbols": [
+    "<module>"
+   ],
+   "lines": [
+    13
+   ],
+   "count": 1,
+   "context": [
+    "\"F04_B_CLOCK_01\", \"DomesticRadio_4B\", \"ManualSave_day_ledger\", \"NightManKeyBook\", \"F04_B_MAIN_SWITCH\","
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "TEST_CONTRACT"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "UPDATE_TEST_FIXTURE",
+   "confidence": "MEDIUM",
+   "rationale": "Test names a layout id; regenerate or update the fixture when the id moves.",
+   "resolved_target": "F04/marker+acoustic_node",
+   "target_exists": true
+  },
+  {
+   "key": "aba2c5b43b5f56f5",
+   "kind": "id_reference",
+   "token": "F04_B_CLOSET_DOOR",
+   "file": "game/tests/look_line_test.gd",
+   "tier": "test",
+   "subsystem": "tests",
+   "symbols": [
+    "<module>"
+   ],
+   "lines": [
+    14
+   ],
+   "count": 1,
+   "context": [
+    "\"F04_B_HALL_DOOR\", \"F04_B_CLOSET_DOOR\", \"F04_B_PRIVATE_HALL_SWITCH\"]"
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "TEST_CONTRACT"
+   ],
+   "spatial": [],
+   "disposition": "UPDATE_TEST_FIXTURE",
+   "confidence": "MEDIUM",
+   "rationale": "Test names a layout id; regenerate or update the fixture when the id moves.",
+   "resolved_target": "v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "f12a2324bcb36ef2",
+   "kind": "id_reference",
+   "token": "F04_B_FRIDGE_01",
+   "file": "game/tests/look_line_test.gd",
+   "tier": "test",
+   "subsystem": "tests",
+   "symbols": [
+    "<module>"
+   ],
+   "lines": [
+    11
+   ],
+   "count": 1,
+   "context": [
+    "\"F04_B_STOVE_01\", \"F04_B_STOVE_01_BROILER\", \"F04_B_FRIDGE_01\", \"F04_4B_KITCHEN_SINK_01\", \"4B_prep_cabinet\","
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "TEST_CONTRACT"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "UPDATE_TEST_FIXTURE",
+   "confidence": "MEDIUM",
+   "rationale": "Test names a layout id; regenerate or update the fixture when the id moves.",
+   "resolved_target": "F04/marker+acoustic_node+v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "8a6d78ab78258a9d",
+   "kind": "id_reference",
+   "token": "F04_B_HALL_DOOR",
+   "file": "game/tests/look_line_test.gd",
+   "tier": "test",
+   "subsystem": "tests",
+   "symbols": [
+    "<module>"
+   ],
+   "lines": [
+    14
+   ],
+   "count": 1,
+   "context": [
+    "\"F04_B_HALL_DOOR\", \"F04_B_CLOSET_DOOR\", \"F04_B_PRIVATE_HALL_SWITCH\"]"
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "TEST_CONTRACT"
+   ],
+   "spatial": [],
+   "disposition": "UPDATE_TEST_FIXTURE",
+   "confidence": "MEDIUM",
+   "rationale": "Test names a layout id; regenerate or update the fixture when the id moves.",
+   "resolved_target": "v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "7de026f58b7d014f",
+   "kind": "id_reference",
+   "token": "F04_B_KITCHEN_SWITCH",
+   "file": "game/tests/look_line_test.gd",
+   "tier": "test",
+   "subsystem": "tests",
+   "symbols": [
+    "<module>"
+   ],
+   "lines": [
+    12
+   ],
+   "count": 1,
+   "context": [
+    "\"F04_B_TOASTER_01\", \"KitchenPrep_4B\", \"Cookbook\", \"F04_B_KITCHEN_SWITCH\", \"F04_B_LAMP_01\", \"F04_B_RADIATOR_01\","
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "TEST_CONTRACT"
+   ],
+   "spatial": [],
+   "disposition": "UPDATE_TEST_FIXTURE",
+   "confidence": "MEDIUM",
+   "rationale": "Test names a layout id; regenerate or update the fixture when the id moves.",
+   "resolved_target": "v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "ae4a21a57397ce9f",
+   "kind": "id_reference",
+   "token": "F04_B_LAMP_01",
+   "file": "game/tests/look_line_test.gd",
+   "tier": "test",
+   "subsystem": "tests",
+   "symbols": [
+    "<module>"
+   ],
+   "lines": [
+    12
+   ],
+   "count": 1,
+   "context": [
+    "\"F04_B_TOASTER_01\", \"KitchenPrep_4B\", \"Cookbook\", \"F04_B_KITCHEN_SWITCH\", \"F04_B_LAMP_01\", \"F04_B_RADIATOR_01\","
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "TEST_CONTRACT"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "UPDATE_TEST_FIXTURE",
+   "confidence": "MEDIUM",
+   "rationale": "Test names a layout id; regenerate or update the fixture when the id moves.",
+   "resolved_target": "F04/marker+acoustic_node",
+   "target_exists": true
+  },
+  {
+   "key": "f28b9fdae4ee237c",
+   "kind": "id_reference",
+   "token": "F04_B_MAIN_REVIEW",
+   "file": "game/tests/look_line_test.gd",
+   "tier": "test",
+   "subsystem": "tests",
+   "symbols": [
+    "_run"
+   ],
+   "lines": [
+    107
+   ],
+   "count": 1,
+   "context": [
+    "var review := world.adapter.root.get_node_or_null(\"F04_B_MAIN_REVIEW\") as Node3D"
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "TEST_CONTRACT"
+   ],
+   "spatial": [],
+   "disposition": "UPDATE_TEST_FIXTURE",
+   "confidence": "MEDIUM",
+   "rationale": "Test names a layout id; regenerate or update the fixture when the id moves.",
+   "resolved_target": "v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "a299c4c815c0df07",
+   "kind": "id_reference",
+   "token": "F04_B_MAIN_SWITCH",
+   "file": "game/tests/look_line_test.gd",
+   "tier": "test",
+   "subsystem": "tests",
+   "symbols": [
+    "<module>"
+   ],
+   "lines": [
+    13
+   ],
+   "count": 1,
+   "context": [
+    "\"F04_B_CLOCK_01\", \"DomesticRadio_4B\", \"ManualSave_day_ledger\", \"NightManKeyBook\", \"F04_B_MAIN_SWITCH\","
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "TEST_CONTRACT"
+   ],
+   "spatial": [],
+   "disposition": "UPDATE_TEST_FIXTURE",
+   "confidence": "MEDIUM",
+   "rationale": "Test names a layout id; regenerate or update the fixture when the id moves.",
+   "resolved_target": "v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "ee028731610f4a1b",
+   "kind": "id_reference",
+   "token": "F04_B_PRIVATE_HALL_SWITCH",
+   "file": "game/tests/look_line_test.gd",
+   "tier": "test",
+   "subsystem": "tests",
+   "symbols": [
+    "<module>"
+   ],
+   "lines": [
+    14
+   ],
+   "count": 1,
+   "context": [
+    "\"F04_B_HALL_DOOR\", \"F04_B_CLOSET_DOOR\", \"F04_B_PRIVATE_HALL_SWITCH\"]"
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "TEST_CONTRACT"
+   ],
+   "spatial": [],
+   "disposition": "UPDATE_TEST_FIXTURE",
+   "confidence": "MEDIUM",
+   "rationale": "Test names a layout id; regenerate or update the fixture when the id moves.",
+   "resolved_target": "v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "5249570933df28d0",
+   "kind": "id_reference",
+   "token": "F04_B_RADIATOR_01",
+   "file": "game/tests/look_line_test.gd",
+   "tier": "test",
+   "subsystem": "tests",
+   "symbols": [
+    "<module>"
+   ],
+   "lines": [
+    12,
+    17
+   ],
+   "count": 2,
+   "context": [
+    "\"F04_B_TOASTER_01\", \"KitchenPrep_4B\", \"Cookbook\", \"F04_B_KITCHEN_SWITCH\", \"F04_B_LAMP_01\", \"F04_B_RADIATOR_01\",",
+    "[\"F04_B_RADIATOR_01\", \"F04_B_RADIATOR_STANCE\"]]"
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "TEST_CONTRACT"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "UPDATE_TEST_FIXTURE",
+   "confidence": "MEDIUM",
+   "rationale": "Test names a layout id; regenerate or update the fixture when the id moves.",
+   "resolved_target": "F04/marker+acoustic_node+v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "cf6190467538541b",
+   "kind": "id_reference",
+   "token": "F04_B_RADIATOR_STANCE",
+   "file": "game/tests/look_line_test.gd",
+   "tier": "test",
+   "subsystem": "tests",
+   "symbols": [
+    "<module>"
+   ],
+   "lines": [
+    17
+   ],
+   "count": 1,
+   "context": [
+    "[\"F04_B_RADIATOR_01\", \"F04_B_RADIATOR_STANCE\"]]"
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "TEST_CONTRACT"
+   ],
+   "spatial": [],
+   "disposition": "UPDATE_TEST_FIXTURE",
+   "confidence": "MEDIUM",
+   "rationale": "Test names a layout id; regenerate or update the fixture when the id moves.",
+   "resolved_target": "v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "619dd52311c845c7",
+   "kind": "id_reference",
+   "token": "F04_B_STOVE_01",
+   "file": "game/tests/look_line_test.gd",
+   "tier": "test",
+   "subsystem": "tests",
+   "symbols": [
+    "<module>"
+   ],
+   "lines": [
+    11,
+    16
+   ],
+   "count": 2,
+   "context": [
+    "\"F04_B_STOVE_01\", \"F04_B_STOVE_01_BROILER\", \"F04_B_FRIDGE_01\", \"F04_4B_KITCHEN_SINK_01\", \"4B_prep_cabinet\",",
+    "const GAZES := [[\"F04_4B_SHOWER_01\", \"F04_4B_SHOWER_01_STANCE\"], [\"F04_B_STOVE_01\", \"F04_B_STOVE_01_STANCE\"],"
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "TEST_CONTRACT"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "UPDATE_TEST_FIXTURE",
+   "confidence": "MEDIUM",
+   "rationale": "Test names a layout id; regenerate or update the fixture when the id moves.",
+   "resolved_target": "F04/marker+v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "46ea28978d9cbffd",
+   "kind": "id_reference",
+   "token": "F04_B_STOVE_01_STANCE",
+   "file": "game/tests/look_line_test.gd",
+   "tier": "test",
+   "subsystem": "tests",
+   "symbols": [
+    "<module>"
+   ],
+   "lines": [
+    16
+   ],
+   "count": 1,
+   "context": [
+    "const GAZES := [[\"F04_4B_SHOWER_01\", \"F04_4B_SHOWER_01_STANCE\"], [\"F04_B_STOVE_01\", \"F04_B_STOVE_01_STANCE\"],"
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "TEST_CONTRACT"
+   ],
+   "spatial": [],
+   "disposition": "UPDATE_TEST_FIXTURE",
+   "confidence": "MEDIUM",
+   "rationale": "Test names a layout id; regenerate or update the fixture when the id moves.",
+   "resolved_target": "v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "ff466b32d52e1626",
+   "kind": "id_reference",
+   "token": "F04_B_TOASTER_01",
+   "file": "game/tests/look_line_test.gd",
+   "tier": "test",
+   "subsystem": "tests",
+   "symbols": [
+    "<module>"
+   ],
+   "lines": [
+    12
+   ],
+   "count": 1,
+   "context": [
+    "\"F04_B_TOASTER_01\", \"KitchenPrep_4B\", \"Cookbook\", \"F04_B_KITCHEN_SWITCH\", \"F04_B_LAMP_01\", \"F04_B_RADIATOR_01\","
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "TEST_CONTRACT"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "UPDATE_TEST_FIXTURE",
+   "confidence": "MEDIUM",
+   "rationale": "Test names a layout id; regenerate or update the fixture when the id moves.",
+   "resolved_target": "F04/marker+acoustic_node",
+   "target_exists": true
+  },
+  {
+   "key": "042731d4e0f44348",
+   "kind": "node_path",
+   "token": "F04_B_MAIN_REVIEW",
+   "file": "game/tests/look_line_test.gd",
+   "tier": "test",
+   "subsystem": "tests",
+   "symbols": [
+    "_run"
+   ],
+   "lines": [
+    107
+   ],
+   "count": 1,
+   "context": [
+    "var review := world.adapter.root.get_node_or_null(\"F04_B_MAIN_REVIEW\") as Node3D"
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "SCENE_NODE_PATH",
+    "TEST_CONTRACT"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "UPDATE_TEST_FIXTURE",
+   "confidence": "MEDIUM",
+   "rationale": "Node-path lookup embeds spatial identity.",
+   "resolved_target": "v2_blockout",
+   "target_exists": null
+  },
+  {
+   "key": "4f5f4334d3f7b53f",
+   "kind": "vector3_coordinate",
+   "token": "_run",
+   "file": "game/tests/look_line_test.gd",
+   "tier": "test",
+   "subsystem": "tests",
+   "symbols": [
+    "_run"
+   ],
+   "lines": [
+    110
+   ],
+   "count": 1,
+   "context": [
+    "player.camera.look_at(player.camera.global_position + Vector3.UP * 4.0 + Vector3(0.01, 0.0, 0.0))"
+   ],
+   "gameplay_binding": true,
+   "authority": [
+    "TEST_CONTRACT"
+   ],
+   "spatial": [
+    "CAMERA_STATION",
+    "RAW_GODOT_COORDINATE"
+   ],
+   "disposition": "UPDATE_TEST_FIXTURE",
+   "confidence": "MEDIUM",
+   "rationale": "Test/capture Godot-space coordinate.",
+   "resolved_target": null,
+   "target_exists": null
+  },
+  {
+   "key": "a7c075060d1c9f39",
+   "kind": "unit_reference",
+   "token": "4B",
+   "file": "game/data/device/wyrm_stack.json",
+   "tier": "data",
+   "subsystem": "data",
+   "symbols": [
+    "/unit"
+   ],
+   "lines": [
+    0
+   ],
+   "count": 1,
+   "context": [],
+   "gameplay_binding": false,
+   "authority": [
+    "DATA_FOREIGN_KEY"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "PRESERVE_OR_ALIAS",
+   "confidence": "MEDIUM",
+   "rationale": "Data file keys on a layout id; the id (or an alias) must survive or this data silently stops applying.",
+   "resolved_target": "unit",
+   "target_exists": true
+  },
+  {
+   "key": "98654f2eb110b97f",
+   "kind": "unit_reference",
+   "token": "4A",
+   "file": "game/tests/wyrm_stack_test.gd",
+   "tier": "test",
+   "subsystem": "tests",
+   "symbols": [
+    "_offer"
+   ],
+   "lines": [
+    250
+   ],
+   "count": 1,
+   "context": [
+    "world.unit = \"4A\""
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "TEST_CONTRACT"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "UPDATE_TEST_FIXTURE",
+   "confidence": "MEDIUM",
+   "rationale": "Test names a layout id; regenerate or update the fixture when the id moves.",
+   "resolved_target": "unit",
+   "target_exists": true
+  },
+  {
+   "key": "3ac1ba6523354d92",
+   "kind": "unit_reference",
+   "token": "4B",
+   "file": "game/tests/wyrm_stack_test.gd",
+   "tier": "test",
+   "subsystem": "tests",
+   "symbols": [
+    "<module>",
+    "_offer"
+   ],
+   "lines": [
+    15,
+    252
+   ],
+   "count": 2,
+   "context": [
+    "var unit := \"4B\"",
+    "world.unit = \"4B\""
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "TEST_CONTRACT"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "UPDATE_TEST_FIXTURE",
+   "confidence": "MEDIUM",
+   "rationale": "Test names a layout id; regenerate or update the fixture when the id moves.",
+   "resolved_target": "unit",
+   "target_exists": true
+  },
+  {
+   "key": "e985b4fbc3349eea",
+   "kind": "unit_reference",
+   "token": "4B",
+   "file": "game/data/kitchen/player_dishes.json",
+   "tier": "data",
+   "subsystem": "data",
+   "symbols": [
+    "/unit"
+   ],
+   "lines": [
+    0
+   ],
+   "count": 1,
+   "context": [],
+   "gameplay_binding": false,
+   "authority": [
+    "DATA_FOREIGN_KEY"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "PRESERVE_OR_ALIAS",
+   "confidence": "MEDIUM",
+   "rationale": "Data file keys on a layout id; the id (or an alias) must survive or this data silently stops applying.",
+   "resolved_target": "unit",
+   "target_exists": true
+  },
+  {
+   "key": "714f4b97bc8759b3",
+   "kind": "id_reference",
+   "token": "F04_B_FRIDGE_01",
+   "file": "game/scripts/building/orison_v2_runtime_root.gd",
+   "tier": "production",
+   "subsystem": "building",
+   "symbols": [
+    "_compose_authorities"
+   ],
+   "lines": [
+    1154
+   ],
+   "count": 1,
+   "context": [
+    "kitchen.icebox = adapter.root.find_child(\"F04_B_FRIDGE_01\", true, false)"
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "RUNTIME_LOOKUP"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "MUST_PRESERVE_ID",
+   "confidence": "HIGH",
+   "rationale": "OrisonV2RuntimeRoot mounts production props onto blockout anchors by these identities; each must stay unique in the v2 scene.",
+   "resolved_target": "F04/marker+acoustic_node+v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "3ea70a8916ebb5b6",
+   "kind": "id_reference",
+   "token": "F04_B_STOVE_01",
+   "file": "game/scripts/building/orison_v2_runtime_root.gd",
+   "tier": "production",
+   "subsystem": "building",
+   "symbols": [
+    "_compose_authorities"
+   ],
+   "lines": [
+    1154
+   ],
+   "count": 1,
+   "context": [
+    "if not kitchen.configure(resident_agenda.larder, cookbook, adapter.root.find_child(\"F04_B_STOVE_01\", true, false),"
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "RUNTIME_LOOKUP"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "MUST_PRESERVE_ID",
+   "confidence": "HIGH",
+   "rationale": "OrisonV2RuntimeRoot mounts production props onto blockout anchors by these identities; each must stay unique in the v2 scene.",
+   "resolved_target": "F04/marker+v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "e9b7e0fd7a0c1df7",
+   "kind": "node_path",
+   "token": "F04_B_FRIDGE_01",
+   "file": "game/scripts/building/orison_v2_runtime_root.gd",
+   "tier": "production",
+   "subsystem": "building",
+   "symbols": [
+    "_compose_authorities"
+   ],
+   "lines": [
+    1154
+   ],
+   "count": 1,
+   "context": [
+    "kitchen.icebox = adapter.root.find_child(\"F04_B_FRIDGE_01\", true, false)"
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "SCENE_NODE_PATH"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "PRESERVE_OR_ALIAS",
+   "confidence": "MEDIUM",
+   "rationale": "Node-path lookup embeds spatial identity.",
+   "resolved_target": "F04/marker+acoustic_node+v2_blockout",
+   "target_exists": null
+  },
+  {
+   "key": "1c2294a4d3aad71b",
+   "kind": "node_path",
+   "token": "F04_B_STOVE_01",
+   "file": "game/scripts/building/orison_v2_runtime_root.gd",
+   "tier": "production",
+   "subsystem": "building",
+   "symbols": [
+    "_compose_authorities"
+   ],
+   "lines": [
+    1154
+   ],
+   "count": 1,
+   "context": [
+    "if not kitchen.configure(resident_agenda.larder, cookbook, adapter.root.find_child(\"F04_B_STOVE_01\", true, false),"
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "SCENE_NODE_PATH"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "PRESERVE_OR_ALIAS",
+   "confidence": "MEDIUM",
+   "rationale": "Node-path lookup embeds spatial identity.",
+   "resolved_target": "F04/marker+v2_blockout",
+   "target_exists": null
+  },
+  {
+   "key": "f727b0f48778a49d",
+   "kind": "id_reference",
+   "token": "F04_B_FRIDGE_01",
+   "file": "game/tests/player_kitchen_route_test.gd",
+   "tier": "test",
+   "subsystem": "tests",
+   "symbols": [
+    "_route"
+   ],
+   "lines": [
+    84
+   ],
+   "count": 1,
+   "context": [
+    "var icebox: Node = world.adapter.root.find_child(\"F04_B_FRIDGE_01\", true, false)"
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "TEST_CONTRACT"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "UPDATE_TEST_FIXTURE",
+   "confidence": "MEDIUM",
+   "rationale": "Test names a layout id; regenerate or update the fixture when the id moves.",
+   "resolved_target": "F04/marker+acoustic_node+v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "2df14fc59c2bcb5b",
+   "kind": "id_reference",
+   "token": "F04_B_STOVE_01",
+   "file": "game/tests/player_kitchen_route_test.gd",
+   "tier": "test",
+   "subsystem": "tests",
+   "symbols": [
+    "_route"
+   ],
+   "lines": [
+    114
+   ],
+   "count": 1,
+   "context": [
+    "var stove: Node = world.adapter.root.find_child(\"F04_B_STOVE_01\", true, false)"
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "TEST_CONTRACT"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "UPDATE_TEST_FIXTURE",
+   "confidence": "MEDIUM",
+   "rationale": "Test names a layout id; regenerate or update the fixture when the id moves.",
+   "resolved_target": "F04/marker+v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "806f09814cfd1f01",
+   "kind": "node_path",
+   "token": "F04_B_FRIDGE_01",
+   "file": "game/tests/player_kitchen_route_test.gd",
+   "tier": "test",
+   "subsystem": "tests",
+   "symbols": [
+    "_route"
+   ],
+   "lines": [
+    84
+   ],
+   "count": 1,
+   "context": [
+    "var icebox: Node = world.adapter.root.find_child(\"F04_B_FRIDGE_01\", true, false)"
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "SCENE_NODE_PATH",
+    "TEST_CONTRACT"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "UPDATE_TEST_FIXTURE",
+   "confidence": "MEDIUM",
+   "rationale": "Node-path lookup embeds spatial identity.",
+   "resolved_target": "F04/marker+acoustic_node+v2_blockout",
+   "target_exists": null
+  },
+  {
+   "key": "a0d22e1717eca32f",
+   "kind": "node_path",
+   "token": "F04_B_STOVE_01",
+   "file": "game/tests/player_kitchen_route_test.gd",
+   "tier": "test",
+   "subsystem": "tests",
+   "symbols": [
+    "_route"
+   ],
+   "lines": [
+    114
+   ],
+   "count": 1,
+   "context": [
+    "var stove: Node = world.adapter.root.find_child(\"F04_B_STOVE_01\", true, false)"
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "SCENE_NODE_PATH",
+    "TEST_CONTRACT"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "UPDATE_TEST_FIXTURE",
+   "confidence": "MEDIUM",
+   "rationale": "Node-path lookup embeds spatial identity.",
+   "resolved_target": "F04/marker+v2_blockout",
+   "target_exists": null
+  },
+  {
+   "key": "42ae53b7ef8bbd95",
+   "kind": "unit_reference",
+   "token": "4B",
+   "file": "game/tests/player_kitchen_route_test.gd",
+   "tier": "test",
+   "subsystem": "tests",
+   "symbols": [
+    "_route"
+   ],
+   "lines": [
+    79,
+    79
+   ],
+   "count": 2,
+   "context": [
+    "_require(larder.player_unit == \"4B\" and larder.state.units.has(\"4B\"), \"4B's larder rides the household save record\")"
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "TEST_CONTRACT"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "UPDATE_TEST_FIXTURE",
+   "confidence": "MEDIUM",
+   "rationale": "Test names a layout id; regenerate or update the fixture when the id moves.",
+   "resolved_target": "unit",
+   "target_exists": true
+  },
+  {
+   "key": "a9ffd501ffe33664",
+   "kind": "vector3_coordinate",
+   "token": "_route",
+   "file": "game/tests/player_kitchen_route_test.gd",
+   "tier": "test",
+   "subsystem": "tests",
+   "symbols": [
+    "_route"
+   ],
+   "lines": [
+    140
+   ],
+   "count": 1,
+   "context": [
+    "player.camera.global_position = kitchen.serving.global_position + Vector3(0.0, 0.32, -0.28)"
+   ],
+   "gameplay_binding": true,
+   "authority": [
+    "TEST_CONTRACT"
+   ],
+   "spatial": [
+    "CAMERA_STATION",
+    "RAW_GODOT_COORDINATE"
+   ],
+   "disposition": "UPDATE_TEST_FIXTURE",
+   "confidence": "MEDIUM",
+   "rationale": "Test/capture Godot-space coordinate.",
+   "resolved_target": null,
+   "target_exists": null
+  },
+  {
+   "key": "32521a23244fb459",
+   "kind": "unit_reference",
+   "token": "4B",
+   "file": "game/tests/player_kitchen_test.gd",
+   "tier": "test",
+   "subsystem": "tests",
+   "symbols": [
+    "_run"
+   ],
+   "lines": [
+    51,
+    51,
+    121,
+    122
+   ],
+   "count": 4,
+   "context": [
+    "check(unit == \"4B\" and larder.state.units.has(\"4B\"), \"flat 4B has a larder record\")",
+    "check(reloaded.get(\"units\", {}).get(\"4B\", {}).get(\"eaten\", {}).get(\"coffee\", 0) == 2 \\",
+    "and is_equal_approx(float(reloaded.units[\"4B\"].stock.eggs.qty), 12.0), \"the reload keeps the meals and the stock\")"
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "TEST_CONTRACT"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "UPDATE_TEST_FIXTURE",
+   "confidence": "MEDIUM",
+   "rationale": "Test names a layout id; regenerate or update the fixture when the id moves.",
+   "resolved_target": "unit",
+   "target_exists": true
+  },
+  {
+   "key": "c5742c6d52e59efa",
+   "kind": "id_reference",
+   "token": "4B_bath_shelf",
+   "file": "game/tests/bath_routines_4b_test.gd",
+   "tier": "test",
+   "subsystem": "tests",
+   "symbols": [
+    "run"
+   ],
+   "lines": [
+    208
+   ],
+   "count": 1,
+   "context": [
+    "var shelf := routines.adapter.resolve(\"4B_bath_shelf\") as Node3D"
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "TEST_CONTRACT"
+   ],
+   "spatial": [],
+   "disposition": "UPDATE_TEST_FIXTURE",
+   "confidence": "MEDIUM",
+   "rationale": "Test names a layout id; regenerate or update the fixture when the id moves.",
+   "resolved_target": "v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "41f1119667f26de2",
+   "kind": "id_reference",
+   "token": "4B_wc",
+   "file": "game/tests/bath_routines_4b_test.gd",
+   "tier": "test",
+   "subsystem": "tests",
+   "symbols": [
+    "_routine",
+    "run"
+   ],
+   "lines": [
+    141,
+    275
+   ],
+   "count": 2,
+   "context": [
+    "room = (routines.adapter.resolve(\"4B_wc\") as Node3D).global_basis.x",
+    "var toilet := routines.adapter.resolve(\"4B_wc\") as Node3D"
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "TEST_CONTRACT"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "UPDATE_TEST_FIXTURE",
+   "confidence": "MEDIUM",
+   "rationale": "Test names a layout id; regenerate or update the fixture when the id moves.",
+   "resolved_target": "F04/furniture+v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "f6d2844623a4882a",
+   "kind": "id_reference",
+   "token": "F04_4B_MIRROR_01",
+   "file": "game/tests/bath_routines_4b_test.gd",
+   "tier": "test",
+   "subsystem": "tests",
+   "symbols": [
+    "run"
+   ],
+   "lines": [
+    232
+   ],
+   "count": 1,
+   "context": [
+    "var cabinet := routines.adapter.resolve(\"F04_4B_MIRROR_01\") as Node3D"
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "TEST_CONTRACT"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "UPDATE_TEST_FIXTURE",
+   "confidence": "MEDIUM",
+   "rationale": "Test names a layout id; regenerate or update the fixture when the id moves.",
+   "resolved_target": "F04/marker",
+   "target_exists": true
+  },
+  {
+   "key": "1d86e7dd8fdc05dc",
+   "kind": "id_reference",
+   "token": "F04_4B_SINK_01",
+   "file": "game/tests/bath_routines_4b_test.gd",
+   "tier": "test",
+   "subsystem": "tests",
+   "symbols": [
+    "_stand",
+    "_routine",
+    "run"
+   ],
+   "lines": [
+    80,
+    139,
+    220
+   ],
+   "count": 3,
+   "context": [
+    "var floor_y := (routines.adapter.resolve(\"F04_4B_SINK_01\") as Node3D).global_position.y",
+    "var room := (routines.adapter.resolve(\"F04_4B_SINK_01\") as Node3D).global_basis.z",
+    "var sink := routines.adapter.resolve(\"F04_4B_SINK_01\") as Node3D"
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "TEST_CONTRACT"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "UPDATE_TEST_FIXTURE",
+   "confidence": "MEDIUM",
+   "rationale": "Test names a layout id; regenerate or update the fixture when the id moves.",
+   "resolved_target": "F04/marker+v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "3116dd49cbd64384",
+   "kind": "id_reference",
+   "token": "F04_DOOR_03",
+   "file": "game/tests/prologue_dream_swap_test.gd",
+   "tier": "test",
+   "subsystem": "tests",
+   "symbols": [
+    "_prologue_facts"
+   ],
+   "lines": [
+    217
+   ],
+   "count": 1,
+   "context": [
+    "var opening := world.adapter.resolve(\"F04_DOOR_03\") as Node3D"
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "TEST_CONTRACT"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "UPDATE_TEST_FIXTURE",
+   "confidence": "MEDIUM",
+   "rationale": "Test names a layout id; regenerate or update the fixture when the id moves.",
+   "resolved_target": "F04/marker+v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "43256c457ed9710a",
+   "kind": "node_path",
+   "token": "F04_DOOR_03_Leaf",
+   "file": "game/tests/prologue_dream_swap_test.gd",
+   "tier": "test",
+   "subsystem": "tests",
+   "symbols": [
+    "_prologue_facts"
+   ],
+   "lines": [
+    218
+   ],
+   "count": 1,
+   "context": [
+    "var door: DoorProp = opening.get_node_or_null(\"F04_DOOR_03_Leaf\") as DoorProp if opening != null else null"
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "SCENE_NODE_PATH",
+    "TEST_CONTRACT"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "UPDATE_TEST_FIXTURE",
+   "confidence": "MEDIUM",
+   "rationale": "Node-path lookup embeds spatial identity.",
+   "resolved_target": null,
+   "target_exists": null
+  },
+  {
+   "key": "16aacc91244e2454",
+   "kind": "id_reference",
+   "token": "F04_4B_MIRROR_01",
+   "file": "game/tests/prologue_mirror_shield_test.gd",
+   "tier": "test",
+   "subsystem": "tests",
+   "symbols": [
+    "<module>"
+   ],
+   "lines": [
+    14
+   ],
+   "count": 1,
+   "context": [
+    "const CABINET := \"F04_4B_MIRROR_01\""
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "TEST_CONTRACT"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "UPDATE_TEST_FIXTURE",
+   "confidence": "MEDIUM",
+   "rationale": "Test names a layout id; regenerate or update the fixture when the id moves.",
+   "resolved_target": "F04/marker",
+   "target_exists": true
+  },
+  {
+   "key": "2b5ab736ce06088b",
+   "kind": "runtime_id",
+   "token": "F04_B_BED",
+   "file": "game/tests/prologue_mirror_shield_test.gd",
+   "tier": "test",
+   "subsystem": "tests",
+   "symbols": [
+    "_seed_completed"
+   ],
+   "lines": [
+    189
+   ],
+   "count": 1,
+   "context": [
+    "RealityState.data.core_loop = {\"safe_return_anchor\": \"F04_B_BED\", \"boundary\": \"wake_complete\", \"active_job_id\": \"\","
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "GENERATED_IDENTITY",
+    "TEST_CONTRACT"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "UPDATE_TEST_FIXTURE",
+   "confidence": "HIGH",
+   "rationale": "Stable identifier created at runtime by production code (station/register/service anchor); not in the layout JSON but a contract for props, saves and tests.",
+   "resolved_target": "v2_blockout+runtime_created",
    "target_exists": true
   }
  ]

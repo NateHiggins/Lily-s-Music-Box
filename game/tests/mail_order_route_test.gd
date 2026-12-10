@@ -28,9 +28,10 @@ func _pull(panel: NewspaperPanel, coupon: Control, pixels: float) -> void:
 	var moved := 0.0
 	while moved < pixels and panel._coupon != null:
 		var event := InputEventMouseMotion.new()
-		event.position = at
-		event.global_position = at
-		event.relative = Vector2(14, 0)
+		event.position = _to_window(at)
+		event.global_position = event.position
+		event.relative = get_viewport().get_final_transform().basis_xform(Vector2(14, 0))
+		event.screen_relative = event.relative
 		Input.parse_input_event(event)
 		await get_tree().process_frame
 		moved += 14.0

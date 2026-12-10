@@ -130,6 +130,7 @@ func _run() -> void:
 	await _input_ownership(catalog)
 	await _pictures(catalog)
 	await _renamed_advertisers(catalog)
+	await _real_windows(catalog)
 
 
 ## The new pages: pictures are optional, and turning reaches a Sunday's third side.
@@ -323,11 +324,54 @@ func _renamed_advertisers(catalog: NewspaperCatalog) -> void:
 	_check("both renamed firms have an authored page", false)
 
 
+## A player at a real window of any shape grabs the drawn corner and turns the
+## sheet: the click goes in as window pixels, the stretch carries it to the
+## canvas, and only the corner as drawn (fit scale included) takes it.
+func _real_windows(catalog: NewspaperCatalog) -> void:
+	if DisplayServer.get_name() == "headless":
+		print("NEWSPAPERS: window shapes need a windowed run; skipped headless")
+		return
+	var original := get_window().size
+	for shape: Vector2i in [Vector2i(1280, 720), Vector2i(1366, 768), Vector2i(1920, 1080), Vector2i(2560, 1080)]:
+		get_window().size = shape
+		for frame in 4:
+			await get_tree().process_frame
+		var panel := NewspaperPanel.new()
+		add_child(panel)
+		panel.open(null, catalog, "speaker", "1929-08-25")
+		await get_tree().process_frame
+		await get_tree().process_frame
+		var tag := "%dx%d" % [shape.x, shape.y]
+		var drawn := panel._corner.get_global_rect()
+		_check("%s: the corner is drawn on the canvas" % tag, panel._corner.visible
+				and get_viewport().get_visible_rect().encloses(drawn))
+		await _press(drawn.end + Vector2(4, 4))
+		_check("%s: just past the drawn corner takes nothing" % tag, not panel._gripped)
+		await _press(drawn.get_center())
+		_check("%s: a click on the drawn corner takes it" % tag, panel._gripped)
+		await _drag(Vector2(-320, 0))
+		await _press(drawn.get_center())
+		_check("%s: dragged past halfway, the back comes round" % tag, panel.side == "back" and not panel._gripped)
+		panel.close()
+		await get_tree().process_frame
+	get_window().size = original
+	for frame in 2:
+		await get_tree().process_frame
+
+
+## Pointer input enters as the operating system's does: in window pixels.
+## Godot maps window pixels to the stretched canvas, so a target found on the
+## canvas is converted to the window first (stage 1 stretch, PR 773). A test
+## that injected canvas coordinates would miss whenever the two differ.
+func _to_window(at: Vector2) -> Vector2:
+	return get_viewport().get_final_transform() * at
+
+
 func _press(at: Vector2) -> void:
 	var event := InputEventMouseButton.new()
 	event.button_index = MOUSE_BUTTON_LEFT
-	event.position = at
-	event.global_position = at
+	event.position = _to_window(at)
+	event.global_position = event.position
 	event.pressed = true
 	Input.parse_input_event(event)
 	Input.flush_buffered_events()
@@ -341,7 +385,7 @@ func _press(at: Vector2) -> void:
 
 func _drag(by: Vector2) -> void:
 	var event := InputEventMouseMotion.new()
-	event.relative = by
+	event.relative = get_viewport().get_final_transform().basis_xform(by)
 	Input.parse_input_event(event)
 	Input.flush_buffered_events()
 	await get_tree().process_frame

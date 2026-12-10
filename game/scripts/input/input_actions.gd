@@ -20,7 +20,7 @@ extends RefCounted
 ## Closing a panel is the engine's `ui_cancel` (Escape, controller B) and
 ## moving in a panel's list is `ui_up/down/left/right`; neither is a row.
 
-const REVISION := 9
+const REVISION := 10
 
 const KBM := "kbm"
 const PAD := "pad"
@@ -133,12 +133,15 @@ const ACTIONS := [
 	# also the world's (InputContext.fresh, step M2), so it shadows interact.
 	{"id": "companion_type", "label": "Type to the companion", "layer": "reading",
 		"kbm": ["key:Enter"], "pad": ["pad:a"], "shadows": ["interact"]},
+	# Taking Vantry's offer of WYRM-STACK while it is held up to read.
+	{"id": "wyrm_play", "label": "Play Vantry's game", "layer": "reading",
+		"kbm": ["key:N"], "pad": ["pad:dpad_up"], "shadows": ["door_key"]},
 	# Direct manipulation of a latched part (design section 7.1). Named actions
 	# since M1; controller defaults since M3. A layer above shadows what the same
 	# button means beneath it while a part is held.
 	{"id": "grab_depth_in", "label": "Push the part away", "layer": "grabbed",
 		"kbm": ["mouse:wheel_up"], "pad": ["pad:dpad_up"],
-		"shadows": ["inspect_zoom_in", "door_key"]},
+		"shadows": ["inspect_zoom_in", "door_key", "wyrm_play"]},
 	{"id": "grab_depth_out", "label": "Draw the part near", "layer": "grabbed",
 		"kbm": ["mouse:wheel_down"], "pad": ["pad:dpad_down"],
 		"shadows": ["inspect_zoom_out", "teletype_read"]},
@@ -214,6 +217,9 @@ const ACTIONS := [
 		"kbm": ["key:Tab"], "pad": ["pad:y"], "panels": ["bookshelf"]},
 	{"id": "phone_erase", "label": "Phone: erase", "layer": "panel",
 		"kbm": ["key:Backspace"], "pad": ["pad:y"], "panels": ["phone"]},
+	# WYRM-STACK on Vantry's face steers with the engine ui_* arrows and D-pad.
+	{"id": "wyrm_pulse", "label": "Wyrm-stack: pulse", "layer": "panel",
+		"kbm": ["key:Space"], "pad": ["pad:a"], "panels": ["wyrm_stack"]},
 	# The arcade cabinet has its own controls: the player standing at it keeps
 	# Orison's walking bindings, and the cabinet does not inherit them.
 	{"id": "arcade_forward", "label": "Arcade: forward", "layer": "panel",

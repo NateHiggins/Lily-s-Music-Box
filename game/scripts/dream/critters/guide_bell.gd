@@ -4,6 +4,9 @@ extends Node3D
 enum State { UNSPAWNED, GERMINATING, INDICATING, PASSED_PENDING, WILTING, RETRACTING, CLEARED }
 const PASS_MARGIN := .55
 const PASS_CONFIRM_S := .4
+## The lamp's optical layer, and the comic pass's native layer so the bells keep their own
+## living, inked skin (guide_bell_living.gdshaderinc) like the waking cell, not tone bands.
+const LAYERS := (1<<17)|(1<<25)
 var state := State.UNSPAWNED
 var elapsed := 0.0
 var age := 0.0
@@ -45,7 +48,7 @@ func start(anchor: Dictionary,remaining: float,direction: Vector3,seed_id: int,m
 		var stock := "membrane" if role.begins_with("Membrane") or role.begins_with("Vacuole") else "tissue"
 		var key := stock+str(role.begins_with("Cilium"))+str(role.begins_with("Vacuole") or role.begins_with("Nucleus"))+str(role.begins_with("Granule"))
 		if shared.has(key):
-			draw.material_override=shared[key]; draw.layers=1<<17
+			draw.material_override=shared[key]; draw.layers=LAYERS
 			draw.set_meta(&"lamp_optical_receiver",true)
 			if stock=="membrane": draw.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			if role.begins_with("Cilium_2_"): draw.visible=maturity>.5
@@ -58,7 +61,7 @@ func start(anchor: Dictionary,remaining: float,direction: Vector3,seed_id: int,m
 		mat.set_shader_parameter("organ",1.0 if role.begins_with("Vacuole") or role.begins_with("Nucleus") else 0.0)
 		mat.set_shader_parameter("maturity",maturity)
 		mat.set_shader_parameter("particulate",1.0 if role.begins_with("Granule") else 0.0)
-		draw.material_override=mat; draw.layers=1<<17
+		draw.material_override=mat; draw.layers=LAYERS
 		draw.set_meta(&"lamp_optical_receiver",true)
 		if stock=="membrane": draw.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		materials.append(mat)
@@ -78,7 +81,7 @@ func start(anchor: Dictionary,remaining: float,direction: Vector3,seed_id: int,m
 			local.scale=Vector3.ONE*.055
 			add_child(local); symbionts.append(local)
 			for draw: MeshInstance3D in local.find_children("*","MeshInstance3D",true,false):
-				draw.material_override=prey_material; draw.layers=1<<17
+				draw.material_override=prey_material; draw.layers=LAYERS
 	_enter(State.GERMINATING,"route_activated")
 	return true
 

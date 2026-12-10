@@ -141,7 +141,9 @@ func seek(seconds: float) -> void:
 	age = clampf(seconds, 0.0, DURATION)
 	# Super-dramatic: low over the parapet, the lens slowly pushing in and
 	# climbing toward the storm over Manhattan while the minute holds.
-	var t := smoothstep(0.0, DURATION, age)
+	# REDUCE CAMERA MOTION (Lily, access_camera_comfort_20261205) holds the shot
+	# still: a fixed lens and position, the framing the push-in arrives at.
+	var t := 1.0 if bool(GameBoot.settings.get("reduce_camera_roll", false)) 			else smoothstep(0.0, DURATION, age)
 	var bearing := deg_to_rad(lerpf(318., 326., t))
 	var toward := Vector3(sin(bearing), lerpf(.02, .16, t), -cos(bearing)).normalized()
 	camera.global_transform = Transform3D(Basis.looking_at(toward, Vector3.UP), _eye + Vector3.DOWN * .35 + toward * lerpf(0., .6, t))

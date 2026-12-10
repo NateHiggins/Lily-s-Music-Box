@@ -237,6 +237,12 @@
       "kind": "cabinet_item",
       "cell": "shared",
       "source_record": "F06_6B_MIRROR_01"
+    },
+    {
+      "id": "MedicineItem_sleeping_pills",
+      "kind": "cabinet_item",
+      "cell": "shared",
+      "source_record": "F04_4B_MIRROR_01"
     }
   ],
   "closed_stocks": [
@@ -1385,6 +1391,18 @@
       "assembly": "MedicineItem_QUELL_TONIC",
       "key": "paper",
       "volume_m3": 2.456225081818411e-07
+    },
+    {
+      "name": "MedicineItem_sleeping_pills_Bottle",
+      "assembly": "MedicineItem_sleeping_pills",
+      "key": "bottle",
+      "volume_m3": 6.3157548281912285e-06
+    },
+    {
+      "name": "MedicineItem_sleeping_pills_Stopper",
+      "assembly": "MedicineItem_sleeping_pills",
+      "key": "bakelite",
+      "volume_m3": 1.0026933305797637e-06
     }
   ],
   "contacts": [
@@ -1732,6 +1750,21 @@
         0
       ],
       "label": "bottle heel"
+    },
+    {
+      "assembly": "MedicineItem_sleeping_pills",
+      "owner": "support",
+      "point": [
+        0,
+        0,
+        -0.01157
+      ],
+      "direction": [
+        0,
+        1,
+        0
+      ],
+      "label": "bottle heel"
     }
   ],
   "parts": [
@@ -1972,9 +2005,23 @@
       "cell": "shared",
       "key": "paper",
       "triangles": 384
+    },
+    {
+      "name": "MedicineItem_sleeping_pills__Body_ON_bakelite",
+      "assembly": "MedicineItem_sleeping_pills",
+      "cell": "shared",
+      "key": "bakelite",
+      "triangles": 384
+    },
+    {
+      "name": "MedicineItem_sleeping_pills__Body_ON_bottle",
+      "assembly": "MedicineItem_sleeping_pills",
+      "cell": "shared",
+      "key": "bottle",
+      "triangles": 1152
     }
   ],
-  "triangles": 48284,
+  "triangles": 49820,
   "precision_chart_fallbacks": 0,
   "runtime": {
     "schema_version": 1,
@@ -2667,6 +2714,51 @@
           0
         ],
         "yaw": 0
+      },
+      {
+        "id": "MedicineItem_sleeping_pills",
+        "parts": [
+          {
+            "name": "MedicineItem_sleeping_pills__Body_ON_bakelite",
+            "component": "Body",
+            "key": "bakelite",
+            "tile": 0.04,
+            "catalog_key": "bakelite",
+            "tint": [
+              0.3,
+              0.32,
+              0.34,
+              1
+            ],
+            "finish": {
+              "normal_scale": 1.0,
+              "roughness": 1.0
+            }
+          },
+          {
+            "name": "MedicineItem_sleeping_pills__Body_ON_bottle",
+            "component": "Body",
+            "key": "bottle",
+            "tile": 0.5,
+            "catalog_key": "milk_glass",
+            "tint": [
+              0.34,
+              0.2,
+              0.095,
+              1
+            ],
+            "finish": {
+              "normal_scale": 0.025,
+              "roughness": 0.35
+            }
+          }
+        ],
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "yaw": 0
       }
     ],
     "instances": [
@@ -2757,17 +2849,17 @@
       "surface_roughness": 0.06
     }
   },
-  "asset_sha256": "9b10805dd54a517cbfd87cdd2b28748b351cee4efbccb2b0bf0ab3b980077a28",
+  "asset_sha256": "fa8a556fadf5f6180402da17ea454ab84106c1b6fa6f66709ca74916bc6548e7",
   "source_bindings": {
-    "art/data/medicine_cabinets/source_plan.json": "211ad2e069893bd0b36de651c0edda00b9489f77301bd93e1464c44aea7da7c0",
+    "art/data/medicine_cabinets/source_plan.json": "9d6dcbb88491431295ea692d22dda7a3947c776f32cf664b7e75110bbb671351",
     "art/data/building_layout.json": "e700ffdebc6e28932722d9d6fc4c5afb9237498d10ef244fee7f0afd301ca998",
     "art/blender/scripts/build_medicine_cabinets.py": "39d1c8b6600690ecd22a242951847ecff1682cfc696a912b83add308acb36407",
     "art/blender/scripts/fabrication_uvs.py": "d603b812af9c3dd43e56d0be8c05f4b62867ff0c75a06e33d9b0b8ae42c58979",
     "art/blender/scripts/fabrication_grain.py": "6da15d1c41873a28066bec238fa320a953c4d13c13a43f940276c20ed00ee39b",
     "art/blender/scripts/fabrication_normals.py": "d2fe4d985218000b410967f74f24d009e694e3c32165f122282357a55ea5fbf2",
     "art/blender/scripts/fabrication_chart_batch.py": "df5858f6ac094627ed65361943cbe898d24db736b42835085089327d1d28cae4",
-    "game/data/runtime_material_sets.json": "4af84dc2f77728b46b16aa912b43586eb5e3e9f0a0d41d814be95fd66ab1cb06",
-    "game/scripts/generated/material_sets.gd": "0c1bcae09438467d55e587e62792bdbdc6b14d3ba8a3a655cd4825bdfc6cb243",
+    "game/data/runtime_material_sets.json": "37faebc085f2de20c8856bbffc463e3ef5b014e7894fb5f12d4f03748c0e0e22",
+    "game/scripts/generated/material_sets.gd": "c74f2f57c5d0840c6bac724a3dd888cf1f931e9a3e7b74ad13e76bc2604b566c",
     "game/assets/props/medicine_cabinets.glb.import": "537d80d39f99973a02f436e34ab9929d0cbafa2ec486ad20ef3d263c54ff7f9f",
     "art/textures/ai_materials/enamel_appliance/material.json": "ef9f6349657d4c690bd96267408d0143d7ff0b8cb0218bb6d42ead47a53b8dcf",
     "art/textures/ai_materials/nickel_plated/material.json": "f2aac7b24fbc456d3643cc4c1d4a861255bd926ebbfa9c7cd72b316033c58965",
@@ -2801,16 +2893,16 @@
     "game/assets/building/textures/T_glass_rough.png": "70b2c511748e2f03f86b1ba37c9d15f018cb8ddbe136e16eb7dde3a5153ff30e",
     "game/assets/building/textures/T_glass_normal.png": "9be08cdc9efe9a6cfde68339b730a992d1bbaf1a5948aab0740167eb5b33be67",
     "art/tools/fix_runtime_texture_imports.py": "984b30d57ab4dfb733728268a0e9ee44d4b4390df35094485361f90be83da6b6",
-    "art/data/material_catalog.json": "9e773b595844c31ec2fae2d7e086a3921ac3e974c03cfc8f4197d75823d92544",
-    "art/textures/catalog_mapping.json": "67c7bbba13e7853b35bbf9a2941e679f1528464677eb3de3fa8121c464eeee77",
-    "art/tools/generate_runtime_materials.py": "e0448be51b1af58820c3c44f9091943fd6dff829f6ab2d0f04da327cae941a53",
+    "art/data/material_catalog.json": "7673590ecfcc11c0916c110d13a056f6e7016364b98ec17aaf108235fcf0460c",
+    "art/textures/catalog_mapping.json": "bb387915ed62acf63f1e1fb01d47910f17894982358fc89579645db7ecd684a2",
+    "art/tools/generate_runtime_materials.py": "471437472e82eebd24de34ce50139c97f60c8c32272bf4e99ebe8d3cbb307141",
     "art/blender/scripts/inspect_medicine_cabinets.py": "ca2895c7295eb8075d4e525db635bb23f692540083bf64188d212076f122debe",
     "art/blender/scripts/render_medicine_cabinets.py": "0e8c86f3758ac537e41042ddfab5162a6eb1a69f9678969b67fa88bd508eb98a",
     "art/blender/scripts/medicine_cabinets_geometry.py": "1d40785a86b3fab574b84a90cc1a88b6e976383644a9e6da156ec63c7d58b2c4",
     "art/blender/scripts/build_orison.py": "042a2489bfadf5b076e2d4575e8a77f8cd21ed19d320d42d87674707afb876d0",
     "game/data/orison_v2/domestic_furniture.json": "19a4ec572100d1e5d48ffde7feab411c71a9011305a76dfbc08a2bad1b5ce67b",
     "game/data/orison_v2/completion_interiors.json": "ec5ea7a557f46b8c47484c3ccb0c056bf049e2b15a1c3034c13448db9f52737c",
-    "art/data/orison_v2/completion_interiors_source.json": "82c19dab0de50547115b536ca3b30c78f63e6b962506d1e18b2d1ec6afecaaeb",
+    "art/data/orison_v2/completion_interiors_source.json": "fd16f7c4fc898ded98e2672153501fbe2a0ff4a103487c00c9290a92eb6790b4",
     "game/assets/building/floor_b1.gltf": "8b0f6061e25df80548ba81bde89240dc1efeed0033f3749e633c547edc1ac82e",
     "game/scripts/building/orison_v2_architectural_materials.gd": "13bd22d13b724fb572b6e66a4d58bd26ce2dd76380edde60dd5d0c169ca5b5ec",
     "game/shaders/lamp_glass_surface.gdshader": "b17cfda6b765fd72c3509eacda38bce4ed33ac3f3a588bdbfaa012931b3c24c8",
@@ -2818,16 +2910,16 @@
     "art/blender/scripts/render_medicine_cabinet_interiors.py": "1a5f7d76c7bb7a660fa5a74aaf589ea3a560d805e5221f94588d7e0b1af43e2a",
     "art/blender/scripts/inspect_medicine_cabinet_motion.py": "10b0a82f0a5a13d6b7478f16631a96e1bd37226616609de4452ad40108d927d5",
     "art/blender/scripts/inspect_medicine_cabinets_context.py": "2e8926edf0610cfeebd870d37e9fd62c07941f455ebb31cfb270eaac686dc121",
-    "game/data/orison_v2_blockout.json": "9107d144ad939983bd0b6cf4e6d24270aaec7c514870fc07195c6a2d811f774b",
+    "game/data/orison_v2_blockout.json": "1dcb6d71d30efacdd1107c9febbea608cdf967ab5d5ba596f5599d24f825fa71",
     "art/blender/work_tables.blend": "ef7682bb04de1c1569eed3ab33b2e33636dde6d555adf2e4696b962fd18711a0",
     "game/data/orison_v2/domestic_surface_props.json": "20ec7e5a42f4db8d81db0eb63707b59aaa1eeafa053e8881d38d30800552acae",
-    "game/tests/fixtures/orison_surface_stock.json": "fcb858b49b75a8320c5d749dfe71b83b455c3e09c074dbac5ae6a9360666b62d",
+    "game/tests/fixtures/orison_surface_stock.json": "4cc999df4f7ba416eb0ce31180ac75cae93a3039d651938f4e94a363ca99567c",
     "art/blender/domestic_storage.blend": "5ea26543ba77f361e4a87e51933292be16b4b1e8642d25cb1ecf96d55842545d",
     "art/blender/prep_cabinets.blend": "12a4d98911bf3bcf2140a0c825cfc0eb724f40f5d6289051e4310dc2480d6555",
     "art/blender/household_wardrobes.blend": "94cacaf3169b9f7bd755b7483d8bb4d1abafcf9a12834cc95313affe702ca2da",
-    "art/blender/domestic_objects.blend": "4ee50fb3077fb8ee2e773fc5399a14cd65701feb43f733c8de1d3e5d6346a177",
-    "game/scripts/props/medicine_cabinet_prop.gd": "be726141e605578712884880b6491e216f7e85d7b2e9899dd53b50a1083e79c9",
-    "game/scripts/props/functional_prop.gd": "eac077969d96b0c8f5c099e549d23df52a44c217119de8d6de42821a3854eb51",
+    "art/blender/domestic_objects.blend": "0c18c3cce16cbd6c0d59348dc2b0ca7900c506af55eba039c5e9be673aa4b73a",
+    "game/scripts/props/medicine_cabinet_prop.gd": "217c5b467d9a815f81644a244c45068748f55899283caa83ad370666ab923a9b",
+    "game/scripts/props/functional_prop.gd": "6ba9754524a008dca9e59276899fa7de3461d5213e7b5ed776b5be64bd6821eb",
     "game/data/orison_v2/household_accessories.json": "cb5a8580d11fedac2fe7a0b1ae6dfaa82421803b9b7d3c2abc666e81c0ff1a32",
     "art/blender/scripts/surface_stock_geometry.py": "d7be3aa02882d35e512e23fe2a719916833095ac347c4cffe865482b77a367a1",
     "art/blender/domestic_seating.blend": "a3d3f94f4ef0f6d6af8a16076cf5fe469acd008ef6cba0e33e5d707a30c487f4",
@@ -2998,6 +3090,18 @@
         0.24,
         0.46,
         0.5
+      ],
+      "native_bottom": 0
+    },
+    {
+      "assembly": "MedicineItem_sleeping_pills",
+      "source_name": "sleeping pills",
+      "source_width": 0.026,
+      "source_height": 0.058,
+      "source_colour": [
+        0.3,
+        0.18,
+        0.08
       ],
       "native_bottom": 0
     }
@@ -3276,6 +3380,14 @@
         "MedicineItem_QUELL_TONIC_Bottle",
         "MedicineItem_QUELL_TONIC_Stopper",
         "MedicineItem_QUELL_TONIC_PaperSleeve"
+      ]
+    },
+    {
+      "assembly": "MedicineItem_sleeping_pills",
+      "id": "MedicineItem_sleeping_pills_KeptItem",
+      "stocks": [
+        "MedicineItem_sleeping_pills_Bottle",
+        "MedicineItem_sleeping_pills_Stopper"
       ]
     }
   ],

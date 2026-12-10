@@ -98,7 +98,7 @@ func _build() -> void:
 func _fit_page() -> void:
 	var screen := get_viewport().get_visible_rect().size
 	var compact := screen.x < 900
-	_reading_scale = clampf(minf(screen.x / 1280.0, screen.y / 720.0), 0.9, 2.0)
+	_reading_scale = clampf(minf(screen.x / 1280.0, screen.y / 720.0), 0.9, 2.0) * TextScale.factor()
 	_layout.vertical = compact
 	_contents.size_flags_vertical = Control.SIZE_FILL if compact else Control.SIZE_EXPAND_FILL
 	_contents.custom_minimum_size = Vector2(0, clampf(screen.y * 0.20, 60.0, 120.0)) if compact \

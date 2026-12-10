@@ -66,7 +66,7 @@ Assert-Contract ($preset.Contains('binary_format/embed_pck=false')) `
 
 $readme = Get-Content -LiteralPath (Join-Path $repoRoot `
     "distribution\README_TESTER.txt") -Raw -Encoding UTF8
-foreach ($token in @("{{BUILD_NUMBER}}", "{{SHORT_SHA}}", "{{VERSION}}")) {
+foreach ($token in @("{{BUILD_KIND}}", "{{CAMPAIGN_SCOPE}}", "{{BUILD_NUMBER}}", "{{SHORT_SHA}}", "{{VERSION}}")) {
     Assert-Contract ($readme.Contains($token)) "tester readme carries $token"
 }
 foreach ($contentNote in @(
@@ -106,17 +106,18 @@ foreach ($audit in @(
     Assert-Contract ($packageSource.Contains($audit)) `
         "friends packaging runs $audit"
 }
-$sixFiles = @(
+$payloadFiles = @(
     "BUILD_ID.txt",
     "LICENSE.txt",
     "PleaseRemainOnTheLine.exe",
     "PleaseRemainOnTheLine.pck",
+    "orison_hose_math.windows.x86_64.dll",
     "README_TESTER.txt",
     "THIRD_PARTY_NOTICES.txt"
 )
-foreach ($name in $sixFiles) {
+foreach ($name in $payloadFiles) {
     Assert-Contract ($packageSource.Contains('"' + $name + '"')) `
-        "six-file payload names $name"
+        "Windows payload names $name"
 }
 Assert-Contract ($packageSource.Contains('[Parameter(Mandatory = $true)]') -and
     $packageSource.Contains('[string]$LicensePath')) `
@@ -124,8 +125,26 @@ Assert-Contract ($packageSource.Contains('[Parameter(Mandatory = $true)]') -and
 Assert-Contract ($packageSource.Contains('.orison_export.json') -and
     $packageSource.Contains('manifest.commit -ne $commit') -and
     $packageSource.Contains('manifest.exe_sha256') -and
-    $packageSource.Contains('manifest.pck_sha256')) `
+    $packageSource.Contains('manifest.pck_sha256') -and
+    $packageSource.Contains('manifest.native_dll_sha256')) `
     "package refuses stale or changed export components"
+Assert-Contract ($exportSource.Contains('schema_version = 2') -and
+    $exportSource.Contains('native_dll_sha256 = $nativeHash') -and
+    $exportSource.Contains('does not match the project binary')) `
+    "the export seals the copied native extension against its source"
+Assert-Contract ($exportSource.Contains('Export output already exists:') -and
+    $exportSource.IndexOf('Export output already exists:') -lt $exportSource.IndexOf('& $lane batch')) `
+    "a previous payload cannot be adopted as a fresh export"
+Assert-Contract ($exportSource.Contains('[IO.FileShare]::None') -and
+    $exportSource.Contains('$exportLock.Dispose()') -and
+    $exportSource.Contains('$finalCommit -ne $commit')) `
+    "the export holds its checkout slot and rechecks HEAD before sealing"
+Assert-Contract ($packageSource.Contains('[IO.Compression.ZipFile]::CreateFromDirectory') -and
+    $packageSource.Contains('$entry.Length') -and -not $packageSource.Contains('Compress-Archive')) `
+    "the package streams multi-gigabyte files and verifies archive entry lengths"
+Assert-Contract ($packageSource.Contains("$" + 'channel-$number') -and
+    $packageSource.Contains('the first fare') -and $packageSource.Contains('starts a fresh game')) `
+    "the demo carries its own build identity and ruled endpoint"
 
 # The second-machine performance matrix measured the V1 building through
 # perf_probe.gd. Both left with V1 on 2026-11-11; V2 has no release

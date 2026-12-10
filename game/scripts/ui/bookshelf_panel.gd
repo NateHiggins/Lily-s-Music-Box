@@ -79,7 +79,7 @@ func _build() -> void:
 	_status.offset_left = 56
 	_status.offset_right = -56
 	_status.add_theme_color_override("font_color", DIM)
-	_status.add_theme_font_size_override("font_size", 15)
+	TextScale.size(_status, 15)
 	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	add_child(_status)
 	_refresh()
@@ -90,7 +90,7 @@ func _line(into: VBoxContainer, text: String, size := 15,
 	var l := Label.new()
 	l.text = text
 	l.add_theme_color_override("font_color", col)
-	l.add_theme_font_size_override("font_size", size)
+	TextScale.size(l, size)
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.custom_minimum_size = Vector2(310, 0)
 	into.add_child(l)
@@ -144,8 +144,12 @@ func _refresh() -> void:
 
 func _shelf_rect() -> Rect2:
 	var s := get_viewport().get_visible_rect().size
-	return Rect2(Vector2(s.x * 0.34, s.y * 0.36),
-			Vector2(minf(s.x * 0.34, 460.0), 260.0))
+	# The shelf grows with TEXT SIZE so the spine titles keep room to run
+	# (audit gap G16), between the heading above and the status line below.
+	var h := minf(260.0 * TextScale.factor(), s.y * 0.66)
+	var top := minf(s.y * 0.36 + 130.0 - h * 0.5, s.y * 0.80 - h)
+	return Rect2(Vector2(s.x * 0.34, maxf(top, s.y * 0.12)),
+			Vector2(minf(s.x * 0.34, 460.0), h))
 
 
 func _spine_rect(i: int) -> Rect2:
@@ -189,11 +193,13 @@ func _draw_shelf() -> void:
 				Vector2(sr.size.x - 4, 2)), col.darkened(0.45))
 		var t := str(b.get("title", ""))
 		var short := t.substr(0, mini(t.length(), 18))
+		# Spine titles follow TEXT SIZE from the 13 px floor (G16).
+		var size := mini(TextScale.px(13), int(sr.size.x) - 6)
 		_view.draw_set_transform(sr.position
-				+ Vector2(sr.size.x * 0.5 + 5, sr.size.y - 12),
+				+ Vector2(sr.size.x * 0.5 + size * 0.36, sr.size.y - 12),
 				-PI * 0.5, Vector2.ONE)
 		_view.draw_string(f, Vector2.ZERO, short,
-				HORIZONTAL_ALIGNMENT_LEFT, sr.size.y - 22, 11,
+				HORIZONTAL_ALIGNMENT_LEFT, sr.size.y - 22, size,
 				Color(0.94, 0.92, 0.86, 0.86))
 		_view.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
@@ -254,3 +260,6 @@ func _side_anchors(c: Control, from: float, to := 1.0) -> void:
 	c.offset_right = 0.0
 	c.offset_top = 0.0
 	c.offset_bottom = 0.0
+	# A right-hand column that outgrows its share (large text) grows inward.
+	if from > 0.0 and to >= 1.0:
+		c.grow_horizontal = Control.GROW_DIRECTION_BEGIN

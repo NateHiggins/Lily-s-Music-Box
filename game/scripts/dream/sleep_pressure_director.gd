@@ -17,6 +17,11 @@ const FORMS: Array[String] = ["gradual", "sudden"]
 ## 2.6 s warning Mina's first dream teaches (dream_profiles.json).
 const GRADUAL_FALLBACK_SECONDS := 2.6
 const SAVE_STEP_SECONDS := 0.5
+## A sleeping pill from 4B's mirror cabinet (bath_routines_4b.gd; ruling
+## p4b_sleeping_pill_20261203): drowsy, the warning comes on this much faster, so the
+## bed leads to the dream sooner. The drowsiness ends when the dream is entered.
+const DROWSY_RATE := 2.0
+const BathRoutines := preload("res://scripts/props/bath_routines_4b.gd")
 
 var dream_director: DreamDirector
 var player: Node3D
@@ -182,7 +187,7 @@ func _advance(delta: float) -> void:
 		onset_started.emit(str(dream_director.context().case_id),
 			onset_form(), _duration_s)
 	var elapsed := minf(_duration_s,
-			float(state.get("elapsed_s", 0.0)) + delta)
+			float(state.get("elapsed_s", 0.0)) + delta * (DROWSY_RATE if BathRoutines.drowsy() else 1.0))
 	state.elapsed_s = elapsed
 	_apply_presentation()
 	var bucket := int(floor(elapsed / SAVE_STEP_SECONDS))
@@ -208,6 +213,7 @@ func _on_dream_armed(_case_id: String, profile_id: String) -> void:
 
 
 func _on_dream_entered(_case_id: String, _seed_hex: String) -> void:
+	BathRoutines.clear_drowsy()
 	_clear_state()
 
 

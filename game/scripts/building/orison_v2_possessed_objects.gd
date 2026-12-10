@@ -22,12 +22,19 @@ const PREFIX := "DomesticAnomaly_"
 ## The tell on a V2 object that moves by a mechanism of its own: the cabinet
 ## mirror in 4B's bath is found standing the other way from how it was left.
 class CabinetHand extends Node3D:
+	const PrologueState := preload("res://scripts/game/prologue_state.gd")
 	var cabinet: Node
+	var root: Node
 	var possessed := false
 	var _left_open := false
 
 	func set_possessed(on: bool) -> void:
 		if possessed == on or not is_instance_valid(cabinet):
+			return
+		# Lily, prologue_mirror_haunt_20261204: "shield the prologue". While the
+		# prologue holds 4B's mirror a house relay does not seize it; nothing
+		# else about the haunt changes, and after the handover it seizes as before.
+		if on and prologue_holds_mirror():
 			return
 		possessed = on
 		if on:
@@ -38,6 +45,22 @@ class CabinetHand extends Node3D:
 
 	func tell_signature() -> Array:
 		return [bool(cabinet.is_door_open())] if is_instance_valid(cabinet) else []
+
+	## True from the first saved prologue phase until "prologue_complete": the
+	## live director's own phase when it has bound this cabinet as its mirror,
+	## else (before the director is composed) the validated save's prologue fact.
+	## A save with no prologue record is not a prologue.
+	func prologue_holds_mirror() -> bool:
+		var director: Variant = root.get("prologue_director") if is_instance_valid(root) else null
+		var phase := ""
+		if director is Node and is_instance_valid(director) and director.get("state") is Dictionary:
+			if director.get("mirror") != cabinet:
+				return false
+			phase = str((director.get("state") as Dictionary).get("phase", ""))
+		else:
+			var saved: Variant = RealityState.data.get("prologue")
+			phase = str((saved as Dictionary).get("phase", "")) if saved is Dictionary else ""
+		return phase in PrologueState.PHASES and phase != "prologue_complete"
 
 
 ## Returns {"objects": {id: node}, "node": the holder under the blockout,
@@ -110,6 +133,7 @@ static func mount(root: Node3D, blockout: Node3D, layout: Dictionary, adapter: V
 		var hand := CabinetHand.new()
 		hand.name = PREFIX + id
 		hand.cabinet = target
+		hand.root = root
 		target.add_child(hand)
 		# Stand the hand in front of the glass, so "watched" means the mirror.
 		if target.has_method("mirror_center") and target.has_method("mirror_normal"):

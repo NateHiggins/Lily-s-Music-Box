@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "receipt_type": "orison_v2_v1_retirement_authorization",
+  "date": "2026-11-11",
+  "implementation_commit": "64e3845c5e6fcb799386a661cd320df932df4cc3",
+  "verdict": "AUTHORIZED",
+  "scope": "V1 retirement and removal of the V1 rollback after the approved system imports were merged.",
+  "ruling_id": "v1r_rollback_20261109",
+  "sources": [
+    "design/RULINGS.json (RUL-004)",
+    "design/V1_RETIREMENT_PLAN_2026-11-09.md (section 9)",
+    "PR 231 (V1 removal)"
+  ],
+  "rollback_reference": "before-v1-removal-20261111",
+  "authorization": {
+    "m09": false,
+    "production_cutover": false,
+    "default_selector_change": false,
+    "v1_retirement": true
+  }
+}

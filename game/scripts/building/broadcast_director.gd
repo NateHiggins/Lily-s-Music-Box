@@ -199,7 +199,7 @@ func _show_card() -> void:
 		label.text = str(line)
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		label.add_theme_font_size_override("font_size", 22)
+		TextScale.size(label, 22)
 		label.modulate = Color(0.93, 0.85, 0.62)
 		box.add_child(label)
 	_video.paused = true

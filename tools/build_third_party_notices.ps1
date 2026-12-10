@@ -46,12 +46,17 @@ limits the rights the licences below give you.
 "@.TrimEnd())
 
 # --- Engine and native runtimes ------------------------------------------------
+# These are the upstream LICENSE.txt and COPYRIGHT.txt from the pinned Godot
+# 4.7.1-stable template source. Update them alongside the engine version.
+$engineNotices = "tools\licenses\godot\4.7.1"
+$engineLicense = Read-Required "$engineNotices\LICENSE.txt" @("Godot Engine contributors", "Permission is hereby granted")
 $sections.Add((Section "GODOT ENGINE" @"
 Godot Engine is distributed under the MIT License.
-Copyright (c) 2014-present Godot Engine contributors.
-Copyright (c) 2007-2014 Juan Linietsky, Ariel Manzur.
-Official licence and bundled-component notices: https://godotengine.org/license/
+https://godotengine.org/license/
+
+$engineLicense
 "@))
+$sections.Add((Section "GODOT ENGINE THIRD-PARTY COPYRIGHT AND LICENSES" (Read-Required "$engineNotices\COPYRIGHT.txt" @("Exhaustive licensing information", "Files: thirdparty/"))))
 
 $nativeDir = "game\native\hose_math\licenses"
 $sections.Add((Section "GODOT-CPP (hose_math native library)" (Read-Required "$nativeDir\godot-cpp-LICENSE.md" @("MIT License"))))

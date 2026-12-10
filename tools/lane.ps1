@@ -37,6 +37,10 @@
 # scene name decides, as before, so a res:// film states "capture" to stay medium.
 # Admission stays first come, first served; the level decides only whom a batch
 # yields to between its runs, and what a viewer (Omni) shows.
+# "timeout" may be "auto": tools/lane_timeouts.py suggests a ceiling from the scene's
+# passing history (p95 x 1.5 within the runner's bounds). Thin, missing or unreadable
+# history passes no ceiling, so the runner's own default stands; a numeric or absent
+# timeout behaves exactly as before.
 # An optional "environment" object scopes string values (or null to unset)
 # to that run, then restores the broker environment, including on failure.
 #
@@ -350,10 +354,45 @@ function Wait-ForLane {
     }
 }
 
+function Resolve-AutoTimeout {
+    # A suggestion only (order w2b7826e54163): seconds from the scene's passing history, or $null to keep the default.
+    param([hashtable]$Spec)
+    $runnerName = if ($Spec.runner) { [string]$Spec.runner } else { "serial" }
+    $history = Join-Path (Get-OrisonLaneStateDir) "run_history.jsonl"
+    $toolArgs = @((Join-Path $PSScriptRoot "lane_timeouts.py"), "--history", $history, "resolve",
+        "--scene", [string]$Spec.scene, "--runner", $runnerName)
+    if ($Spec.windowed) { $toolArgs += "--windowed" }
+    $seconds = $null
+    try {
+        $out = & python @toolArgs 2>$null
+        if ($LASTEXITCODE -eq 0 -and "$out".Trim() -match '^\d+$') { $seconds = [int]"$out".Trim() }
+    }
+    catch { $seconds = $null }
+    if ($seconds) { Write-Host "[LANE] auto ceiling for '$($Spec.scene)': $seconds s from its passing history" }
+    else { Write-Host "[LANE] auto ceiling for '$($Spec.scene)': no usable history; the default ceiling stands" }
+    return $seconds
+}
+
+function Get-SpecTimeout {
+    # The spec's ceiling in seconds, or $null for the path's own default. "auto" is for Godot scene
+    # runs only: a GPU task or recipe keeps its own default whatever its scene label says.
+    param([hashtable]$Spec, [switch]$SceneRun)
+    if (-not $Spec.timeout) { return $null }
+    if ("$($Spec.timeout)" -eq "auto") {
+        if (-not $SceneRun) {
+            Write-Host "[LANE] auto ceiling applies to scene runs only; '$($Spec.scene)' keeps its default"
+            return $null
+        }
+        return Resolve-AutoTimeout -Spec $Spec
+    }
+    return [int]$Spec.timeout
+}
+
 function Invoke-GpuTask {
     param([hashtable]$Spec)
     Write-OrisonLaneHolder -Runner "lane/gpu" -Scene $Spec.scene -Worktree (Split-Path $PSScriptRoot -Parent) -LaneHost $LaneHost
-    $limit = if ($Spec.timeout) { [int]$Spec.timeout } else { 900 }
+    $ceiling = Get-SpecTimeout -Spec $Spec
+    $limit = if ($ceiling) { $ceiling } else { 900 }
     $request = @{command = [string[]]$Spec.gpu; log = [string]$Spec.log; timeout = $limit}
     $raw = $request | ConvertTo-Json -Compress -EscapeHandling EscapeNonAscii |
         & python (Join-Path $PSScriptRoot 'lane_owned_process.py')
@@ -388,7 +427,8 @@ function Invoke-OneRunBody {
     $project = if ($Spec.project) { $Spec.project } elseif ($ProjectPath) { $ProjectPath } else { Join-Path (Split-Path $PSScriptRoot -Parent) "game" }
     $params = @{ ProjectPath = $project; LogPath = $Spec.log }
     if ($Spec.scene) { $params.Scene = $Spec.scene }
-    if ($Spec.timeout) { $params.TimeoutSeconds = [int]$Spec.timeout }
+    $ceiling = Get-SpecTimeout -Spec $Spec -SceneRun
+    if ($ceiling) { $params.TimeoutSeconds = $ceiling }
     if ($Spec.windowed) { $params.Windowed = $true }
     if ($Spec.shot_dir) { $params.ShotDir = $Spec.shot_dir }
     if ($Spec.extra_args) { $params.ExtraArgs = [string[]]$Spec.extra_args }

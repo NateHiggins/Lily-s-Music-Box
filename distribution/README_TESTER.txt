@@ -1,9 +1,10 @@
-PLEASE STAY ON THE LINE — friends build {{BUILD_NUMBER}}
+PLEASE STAY ON THE LINE — {{BUILD_KIND}} {{BUILD_NUMBER}}
 Version {{VERSION}} · commit {{SHORT_SHA}} · not for redistribution
 
 INSTALL
-Unzip the whole folder. Keep PleaseRemainOnTheLine.exe and
-PleaseRemainOnTheLine.pck beside one another. Run the EXE from that folder.
+Unzip the whole folder. Keep PleaseRemainOnTheLine.pck and
+orison_hose_math.windows.x86_64.dll beside PleaseRemainOnTheLine.exe.
+Run the EXE from that folder.
 (The files keep the game's earlier working name on purpose.)
 
 WINDOWS WARNING
@@ -16,7 +17,8 @@ WHAT THIS BUILD IS
 Queens, 1928. You wake in flat 4B of the Orison, an apartment house above the
 Harukiya bar, on 10 November 1928. The opening teaches the flat with your own
 hands, introduces Vantry, the radio, lamp and printer who keeps you company,
-and ends at the title. What follows is a year to solve your own murder.
+and ends at the title.
+{{CAMPAIGN_SCOPE}}
 This is an unfinished build: expect rough edges, missing polish and long loads.
 
 INPUT
@@ -51,20 +53,22 @@ separate per-app permission prompt for this desktop build.
 WEATHER AND NETWORK
 Network weather is off by default, so weather makes no internet request and the
 authored Queens conditions remain the fallback. If you enable FETCH LIVE
-WEATHER, fixed Queens coordinates are sent to Open-Meteo. If you additionally
-opt into local weather, the city or postal text you type is sent for geocoding.
-Like any internet request, Open-Meteo can observe connection metadata such as
-your IP address. The game contains no analytics or crash uploader currently
-known to us.
+WEATHER, the game sends fixed Queens coordinates to Open-Meteo. If your Windows
+environment supplies an OpenWeatherMap API key, the game sends the Queens
+request and key to OpenWeatherMap. If you also enable local weather, the game
+sends the city or postal text you enter to Open-Meteo for lookup and requests a
+forecast for the resulting coordinates. The weather provider receives connection
+information such as your IP address. The game contains no analytics or crash
+uploader currently known to us.
 
 LOCAL FILES
 Settings, saves, screenshots and optional Songbook vocals live under Godot's
-user-data folder named PleaseRemainOnTheLine. Removing the unzipped game does
+user-data folder named {{USER_DATA_FOLDER}}. Removing the unzipped game does
 not automatically remove that user data. Ask for platform-specific removal
 instructions before deleting anything you want to keep.
 
 REPORT A PROBLEM
-Include friends build {{BUILD_NUMBER}}, version {{VERSION}}, commit
+Include {{BUILD_KIND}} {{BUILD_NUMBER}}, version {{VERSION}}, commit
 {{SHORT_SHA}}, operating system, CPU/GPU/RAM, input device, where you were in
 the game, what you expected, what happened, and whether it repeats. Do not
 attach a log, recording or screenshot containing personal information without

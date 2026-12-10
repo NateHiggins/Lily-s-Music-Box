@@ -1,0 +1,619 @@
+{
+  "schema_version": 1,
+  "asset": "res://assets/props/larder_food.glb",
+  "floor_y": 0,
+  "assemblies": [
+    {
+      "id": "LarderEggs",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "yaw": 0,
+      "parts": [
+        {
+          "name": "LarderEggs__Body_ON_eggshell",
+          "key": "eggshell",
+          "catalog_key": "paper",
+          "tile": 0.5,
+          "tint": [
+            0.92,
+            0.72,
+            0.55,
+            1
+          ],
+          "finish": {
+            "normal_scale": 0.08,
+            "roughness": 1.0
+          }
+        },
+        {
+          "name": "LarderEggs__Body_ON_pulp",
+          "key": "pulp",
+          "catalog_key": "paper",
+          "tile": 0.5,
+          "tint": [
+            0.6,
+            0.58,
+            0.54,
+            1
+          ],
+          "finish": {
+            "normal_scale": 0.5,
+            "roughness": 1.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "LarderLoaf",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "yaw": 0,
+      "parts": [
+        {
+          "name": "LarderLoaf__Body_ON_crumb",
+          "key": "crumb",
+          "catalog_key": "paper",
+          "tile": 0.5,
+          "tint": [
+            1.0,
+            0.97,
+            0.9,
+            1
+          ],
+          "finish": {
+            "normal_scale": 1.0,
+            "roughness": 1.0
+          }
+        },
+        {
+          "name": "LarderLoaf__Body_ON_crust",
+          "key": "crust",
+          "catalog_key": "paper",
+          "tile": 0.5,
+          "tint": [
+            0.64,
+            0.36,
+            0.12,
+            1
+          ],
+          "finish": {
+            "normal_scale": 0.4,
+            "roughness": 1.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "LarderButter",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "yaw": 0,
+      "parts": [
+        {
+          "name": "LarderButter__Body_ON_butter",
+          "key": "butter",
+          "catalog_key": "porcelain_fixture",
+          "tile": 0.4,
+          "tint": [
+            1.0,
+            0.88,
+            0.48,
+            1
+          ],
+          "finish": {
+            "normal_scale": 0.05,
+            "roughness": 0.9
+          }
+        },
+        {
+          "name": "LarderButter__Body_ON_wrap",
+          "key": "wrap",
+          "catalog_key": "paper",
+          "tile": 0.5,
+          "tint": [
+            0.95,
+            0.92,
+            0.82,
+            1
+          ],
+          "finish": {
+            "normal_scale": 0.1,
+            "roughness": 0.7
+          }
+        }
+      ]
+    },
+    {
+      "id": "LarderCheese",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "yaw": 0,
+      "parts": [
+        {
+          "name": "LarderCheese__Body_ON_cheese",
+          "key": "cheese",
+          "catalog_key": "paper",
+          "tile": 0.5,
+          "tint": [
+            1.0,
+            0.62,
+            0.16,
+            1
+          ],
+          "finish": {
+            "normal_scale": 0.08,
+            "roughness": 1.0
+          }
+        },
+        {
+          "name": "LarderCheese__Body_ON_rind",
+          "key": "rind",
+          "catalog_key": "paper",
+          "tile": 0.5,
+          "tint": [
+            0.52,
+            0.3,
+            0.12,
+            1
+          ],
+          "finish": {
+            "normal_scale": 0.3,
+            "roughness": 1.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "LarderSoupTin",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "yaw": 0,
+      "parts": [
+        {
+          "name": "LarderSoupTin__Body_ON_label_soup",
+          "key": "label_soup",
+          "catalog_key": "paper",
+          "tile": 0.5,
+          "tint": [
+            0.6,
+            0.07,
+            0.05,
+            1
+          ],
+          "finish": {
+            "normal_scale": 0.05,
+            "roughness": 0.9
+          }
+        },
+        {
+          "name": "LarderSoupTin__Body_ON_tinplate",
+          "key": "tinplate",
+          "catalog_key": "zinc_quiet",
+          "tile": 0.6,
+          "finish": {
+            "normal_scale": 0.1,
+            "roughness": 0.8
+          }
+        }
+      ]
+    },
+    {
+      "id": "LarderCoffeeTin",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "yaw": 0,
+      "parts": [
+        {
+          "name": "LarderCoffeeTin__Body_ON_label_coffee",
+          "key": "label_coffee",
+          "catalog_key": "paper",
+          "tile": 0.5,
+          "tint": [
+            0.3,
+            0.13,
+            0.05,
+            1
+          ],
+          "finish": {
+            "normal_scale": 0.05,
+            "roughness": 0.9
+          }
+        },
+        {
+          "name": "LarderCoffeeTin__Body_ON_tinplate",
+          "key": "tinplate",
+          "catalog_key": "zinc_quiet",
+          "tile": 0.6,
+          "finish": {
+            "normal_scale": 0.1,
+            "roughness": 0.8
+          }
+        }
+      ]
+    },
+    {
+      "id": "LarderMilk",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "yaw": 0,
+      "parts": [
+        {
+          "name": "LarderMilk__Body_ON_cap",
+          "key": "cap",
+          "catalog_key": "paper",
+          "tile": 0.5,
+          "tint": [
+            0.88,
+            0.84,
+            0.72,
+            1
+          ],
+          "finish": {
+            "normal_scale": 0.05,
+            "roughness": 0.9
+          }
+        },
+        {
+          "name": "LarderMilk__Body_ON_milk",
+          "key": "milk",
+          "catalog_key": "milk_glass",
+          "tile": 0.5,
+          "finish": {
+            "normal_scale": 0.05,
+            "roughness": 0.4
+          }
+        }
+      ]
+    },
+    {
+      "id": "DishEggsOnToast",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "yaw": 0,
+      "parts": [
+        {
+          "name": "DishEggsOnToast__Body_ON_crockery",
+          "key": "crockery",
+          "catalog_key": "porcelain_fixture",
+          "tile": 0.4,
+          "tint": [
+            0.93,
+            0.9,
+            0.83,
+            1
+          ],
+          "finish": {
+            "normal_scale": 0.05,
+            "roughness": 1.0
+          }
+        },
+        {
+          "name": "DishEggsOnToast__Body_ON_eggwhite",
+          "key": "eggwhite",
+          "catalog_key": "porcelain_fixture",
+          "tile": 0.4,
+          "tint": [
+            0.97,
+            0.96,
+            0.92,
+            1
+          ],
+          "finish": {
+            "normal_scale": 0.05,
+            "roughness": 0.6
+          }
+        },
+        {
+          "name": "DishEggsOnToast__Body_ON_toast",
+          "key": "toast",
+          "catalog_key": "toast_crumb",
+          "tile": 0.06,
+          "tint": [
+            0.78,
+            0.47,
+            0.16,
+            1
+          ],
+          "finish": {
+            "normal_scale": 0.7,
+            "roughness": 1.0
+          }
+        },
+        {
+          "name": "DishEggsOnToast__Body_ON_toast_crust",
+          "key": "toast_crust",
+          "catalog_key": "paper",
+          "tile": 0.5,
+          "tint": [
+            0.4,
+            0.19,
+            0.06,
+            1
+          ],
+          "finish": {
+            "normal_scale": 0.4,
+            "roughness": 1.0
+          }
+        },
+        {
+          "name": "DishEggsOnToast__Body_ON_yolk",
+          "key": "yolk",
+          "catalog_key": "porcelain_fixture",
+          "tile": 0.4,
+          "tint": [
+            1.0,
+            0.48,
+            0.04,
+            1
+          ],
+          "finish": {
+            "normal_scale": 0.02,
+            "roughness": 0.35
+          }
+        }
+      ]
+    },
+    {
+      "id": "DishCheeseToast",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "yaw": 0,
+      "parts": [
+        {
+          "name": "DishCheeseToast__Body_ON_cheese_melt",
+          "key": "cheese_melt",
+          "catalog_key": "porcelain_fixture",
+          "tile": 0.4,
+          "tint": [
+            0.97,
+            0.55,
+            0.1,
+            1
+          ],
+          "finish": {
+            "normal_scale": 0.05,
+            "roughness": 1.0
+          }
+        },
+        {
+          "name": "DishCheeseToast__Body_ON_crockery",
+          "key": "crockery",
+          "catalog_key": "porcelain_fixture",
+          "tile": 0.4,
+          "tint": [
+            0.93,
+            0.9,
+            0.83,
+            1
+          ],
+          "finish": {
+            "normal_scale": 0.05,
+            "roughness": 1.0
+          }
+        },
+        {
+          "name": "DishCheeseToast__Body_ON_toast",
+          "key": "toast",
+          "catalog_key": "toast_crumb",
+          "tile": 0.06,
+          "tint": [
+            0.78,
+            0.47,
+            0.16,
+            1
+          ],
+          "finish": {
+            "normal_scale": 0.7,
+            "roughness": 1.0
+          }
+        },
+        {
+          "name": "DishCheeseToast__Body_ON_toast_crust",
+          "key": "toast_crust",
+          "catalog_key": "paper",
+          "tile": 0.5,
+          "tint": [
+            0.4,
+            0.19,
+            0.06,
+            1
+          ],
+          "finish": {
+            "normal_scale": 0.4,
+            "roughness": 1.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "DishSoup",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "yaw": 0,
+      "parts": [
+        {
+          "name": "DishSoup__Body_ON_crockery",
+          "key": "crockery",
+          "catalog_key": "porcelain_fixture",
+          "tile": 0.4,
+          "tint": [
+            0.93,
+            0.9,
+            0.83,
+            1
+          ],
+          "finish": {
+            "normal_scale": 0.05,
+            "roughness": 1.0
+          }
+        },
+        {
+          "name": "DishSoup__Body_ON_soup",
+          "key": "soup",
+          "catalog_key": "porcelain_fixture",
+          "tile": 0.4,
+          "tint": [
+            0.5,
+            0.08,
+            0.02,
+            1
+          ],
+          "finish": {
+            "normal_scale": 0.02,
+            "roughness": 0.3
+          }
+        }
+      ]
+    },
+    {
+      "id": "DishCoffee",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "yaw": 0,
+      "parts": [
+        {
+          "name": "DishCoffee__Body_ON_coffee",
+          "key": "coffee",
+          "catalog_key": "porcelain_fixture",
+          "tile": 0.4,
+          "tint": [
+            0.05,
+            0.02,
+            0.008,
+            1
+          ],
+          "finish": {
+            "normal_scale": 0.0,
+            "roughness": 0.1
+          }
+        },
+        {
+          "name": "DishCoffee__Body_ON_crockery",
+          "key": "crockery",
+          "catalog_key": "porcelain_fixture",
+          "tile": 0.4,
+          "tint": [
+            0.93,
+            0.9,
+            0.83,
+            1
+          ],
+          "finish": {
+            "normal_scale": 0.05,
+            "roughness": 1.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "DishBreadAndButter",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "yaw": 0,
+      "parts": [
+        {
+          "name": "DishBreadAndButter__Body_ON_butter",
+          "key": "butter",
+          "catalog_key": "porcelain_fixture",
+          "tile": 0.4,
+          "tint": [
+            1.0,
+            0.88,
+            0.48,
+            1
+          ],
+          "finish": {
+            "normal_scale": 0.05,
+            "roughness": 0.9
+          }
+        },
+        {
+          "name": "DishBreadAndButter__Body_ON_crockery",
+          "key": "crockery",
+          "catalog_key": "porcelain_fixture",
+          "tile": 0.4,
+          "tint": [
+            0.93,
+            0.9,
+            0.83,
+            1
+          ],
+          "finish": {
+            "normal_scale": 0.05,
+            "roughness": 1.0
+          }
+        },
+        {
+          "name": "DishBreadAndButter__Body_ON_crumb",
+          "key": "crumb",
+          "catalog_key": "paper",
+          "tile": 0.5,
+          "tint": [
+            1.0,
+            0.97,
+            0.9,
+            1
+          ],
+          "finish": {
+            "normal_scale": 1.0,
+            "roughness": 1.0
+          }
+        },
+        {
+          "name": "DishBreadAndButter__Body_ON_crust",
+          "key": "crust",
+          "catalog_key": "paper",
+          "tile": 0.5,
+          "tint": [
+            0.64,
+            0.36,
+            0.12,
+            1
+          ],
+          "finish": {
+            "normal_scale": 0.4,
+            "roughness": 1.0
+          }
+        }
+      ]
+    }
+  ],
+  "instances": [],
+  "tint_space": "linear"
+}

@@ -12,8 +12,18 @@ var _people: Array[Node] = []
 var _anchor_key := ""
 var _anchor_node: WeakRef
 var lunch = preload("res://scripts/dream/critters/tardigrade_lunch.gd").new()
+## Cartoon acting on top of the posed body (squash, stretch, anticipation, takes). Presentation only.
+var toon = preload("res://scripts/dream/critters/tardi_takes.gd").new()
+## Under the 4B bed during the prologue, when the bell patch is mounted (ruling p4b_tardi_behaviour). Never armed otherwise.
+var den = preload("res://scripts/dream/critters/tardi_den.gd").new()
 
-func _init() -> void: lunch.owner = self
+func _init() -> void:
+	lunch.owner = self
+	den.toon = toon
+
+## The ray its birth is seated with: under the bed while the den is armed, otherwise beside the player.
+func spawn_ray(space: PhysicsDirectSpaceState3D, default_at: Vector3) -> Array:
+	return den.spawn_ray(space, default_at)
 
 func near_resident(pos: Vector3) -> Vector3:
 	var nearest := Vector3.INF
@@ -31,6 +41,7 @@ func setup(world: Node, observer: Node3D) -> void:
 	player = observer
 
 func refresh(delta: float) -> void:
+	if specimen_id < 0: den.try_bind(building, player)
 	_refresh -= delta
 	if _refresh > 0.0 or not is_instance_valid(building): return
 	_refresh = .25
@@ -75,6 +86,13 @@ func refresh(delta: float) -> void:
 func steer(c: Dictionary, controller, delta: float) -> void:
 	if not is_instance_valid(player): return
 	c.lunch_speed = 1.0
+	if den.steer(c, controller, delta):
+		state = den.state
+		c.companion_state = state
+		c.companion_target = ""
+		c.spin = float(c.age) * .8
+		toon.update(c, den.toon_state, delta)
+		return
 	var pos: Vector3 = c.pos
 	var nearest := Vector3.INF
 	var distance := 2.2
@@ -98,6 +116,7 @@ func steer(c: Dictionary, controller, delta: float) -> void:
 		want = player.global_position - pos
 	elif lunch.steer_tardi(c, controller, delta):
 		state = lunch.state
+		toon.update(c, state, delta)
 		return
 	else:
 		var player_distance := pos.distance_to(player.global_position)
@@ -127,3 +146,4 @@ func steer(c: Dictionary, controller, delta: float) -> void:
 	c.companion_state = state
 	c.companion_target = target_id
 	c.spin = float(c.age) * .8
+	toon.update(c, state, delta)

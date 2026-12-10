@@ -23,18 +23,24 @@ func _key(keycode: Key) -> void:
 	Input.parse_input_event(event)
 	await get_tree().process_frame
 
+## Pointer events enter in window pixels, as the operating system's do; the
+## canvas_items stretch maps them back to `at` on the canvas.
+func _to_window(at: Vector2) -> Vector2:
+	return get_viewport().get_final_transform() * at
+
+
 func _motion(at: Vector2) -> void:
 	var event := InputEventMouseMotion.new()
-	event.position = at
-	event.global_position = at
+	event.position = _to_window(at)
+	event.global_position = event.position
 	Input.parse_input_event(event)
 	await get_tree().process_frame
 
 func _press(at: Vector2, button := MOUSE_BUTTON_LEFT) -> void:
 	await _motion(at)
 	var event := InputEventMouseButton.new()
-	event.position = at
-	event.global_position = at
+	event.position = _to_window(at)
+	event.global_position = event.position
 	event.button_index = button
 	event.pressed = true
 	Input.parse_input_event(event)

@@ -409,7 +409,7 @@ func _run() -> void:
 		["F04_4A_BOOKSHELF_01",Vector3(.35,.85,1.6),Vector3(0,.8,.15),"bookcase"],
 		["F02_B_RADIATOR_01",Vector3(.35,.65,-1.1),Vector3(0,.48,0),"radiator"],
 		["B1_BOILER_01",Vector3(.6,1.45,-2.15),Vector3(0,1.,0),"boiler"],
-		["F04_B_MONITOR_01",Vector3(.35,.8,-1.3),Vector3(0,.3,-.2),"signal_terminal"],
+		["ManualSave_day_ledger",Vector3(.45,.5,.55),Vector3(0,.04,0),"desk_4b"],
 		["F02_2A_TOASTER_01",Vector3(.25,.35,-.65),Vector3(0,.1,0),"toaster_crumbs"],
 		["F01_STAFF_WC",Vector3(.72,1.28,.04),Vector3(0,.95,.49),"staff_closet_deep_services"],
 		["5A_wc",Vector3(.72,1.28,.04),Vector3(-.08,.95,.39),"closet_vent_bypass_services"],

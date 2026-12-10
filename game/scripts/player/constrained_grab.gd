@@ -113,6 +113,11 @@ func find_target() -> Dictionary:
 	var node: Node = hit.collider
 	while node != null:
 		if node.has_method("manipulation_target"):
+			# A seat that is itself an operable part (4B's lowered toilet seat; seat_gestures'
+			# sit_over_parts) is sat on from its top face; its edge still operates the part.
+			if (hit.normal as Vector3).y > 0.7:
+				var seat := _seat_target(origin,camera.project_ray_normal(cursor),origin.distance_to(hit.position))
+				if bool(seat.get("sit_over_parts",false)): return seat
 			var result: Dictionary = node.call("manipulation_target",hit)
 			if result.get("legacy",false): return {}
 			if result.is_empty(): return {"blocked":true}

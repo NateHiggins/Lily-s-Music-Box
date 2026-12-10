@@ -1,0 +1,924 @@
+{
+	"schema_version": 1,
+	"approved_batches": [
+		1,
+		2,
+		3,
+		4,
+		5
+	],
+	"lines": {
+		"F04_4B_SHOWER_01": {
+			"batch": 1,
+			"nodes": [
+				"F04_4B_SHOWER_01"
+			],
+			"look": "A bath with feet and a shower on a stalk. It's a tub that wants to be taken dancing."
+		},
+		"4B_shower_curtain": {
+			"batch": 1,
+			"nodes": [
+				"F04_4B_SHOWER_01/StaticFixture/CurtainDrawn"
+			],
+			"look": "The curtain's the only thing in here that ever gets to be dramatic."
+		},
+		"F04_4B_SINK_01": {
+			"batch": 1,
+			"nodes": [
+				"F04_4B_SINK_01"
+			],
+			"look": "Hot on the left, cold on the right, and neither one in any hurry."
+		},
+		"F04_4B_MIRROR_01": {
+			"batch": 1,
+			"nodes": [
+				"F04_4B_MIRROR_01"
+			],
+			"look": "There I am. Ink holding up nicely, considering."
+		},
+		"4B_mirror_aspirin": {
+			"batch": 1,
+			"nodes": [
+				"F04_4B_MIRROR_01/Aspirin"
+			],
+			"look": "A tin of aspirin. Bayer's been selling tablets since the War; the head's older."
+		},
+		"4B_mirror_iodine": {
+			"batch": 1,
+			"nodes": [
+				"F04_4B_MIRROR_01/Iodine"
+			],
+			"look": "Iodine. For when a little stinging is the cure."
+		},
+		"4B_mirror_razor": {
+			"batch": 1,
+			"nodes": [
+				"F04_4B_MIRROR_01/Razor"
+			],
+			"look": "A safety razor. The safest thing about it is that it stays in here."
+		},
+		"4B_wc": {
+			"batch": 1,
+			"nodes": [
+				"4B_wc"
+			],
+			"look": "The throne, with the tank up on the wall where it can keep an eye on things."
+		},
+		"4B_bath_shelf": {
+			"batch": 1,
+			"nodes": [
+				"4B_bath_shelf"
+			],
+			"look": "One tumbler, one toothbrush, one comb. Somebody here lives very tidily, or very alone."
+		},
+		"4B_soap_dish": {
+			"batch": 1,
+			"nodes": [
+				"4B_soap_dish"
+			],
+			"look": "Ivory. It floats, which is more than I can say for my plans."
+		},
+		"4B_hand_towel": {
+			"batch": 1,
+			"nodes": [
+				"4B_hand_towel"
+			],
+			"look": "A towel that's been folded by a person with standards. Not me."
+		},
+		"4B_toilet_roll": {
+			"batch": 1,
+			"nodes": [
+				"4B_toilet_roll"
+			],
+			"look": "Tissue on a roll, like a modern girl. The fixture squeaks."
+		},
+		"F04_B_BATH_VENT_REGISTER": {
+			"batch": 1,
+			"nodes": [
+				"F04_B_BATH_VENT_REGISTER"
+			],
+			"look": "The vent. The steam leaves through it, eventually, like a guest who says goodbye twice."
+		},
+		"F04_B_BATH_DOOR": {
+			"batch": 1,
+			"nodes": [
+				"F04_B_BATH_DOOR_Leaf",
+				"F04_B_BATH_DOOR"
+			],
+			"look": "A door that knows exactly how much privacy it can afford."
+		},
+		"F04_B_BATH_SWITCH": {
+			"batch": 1,
+			"nodes": [
+				"F04_B_BATH_SWITCH"
+			],
+			"look": "Click. The bathroom remembers it has a ceiling."
+		},
+		"F04_B_BATH_LT_FLUSH_DOME": {
+			"batch": 1,
+			"nodes": [
+				"F04_B_BATH_LT_FLUSH_DOME"
+			],
+			"look": "A glass dome holding one patient bulb."
+		},
+		"F04_B_BATH_WINDOW_E": {
+			"batch": 1,
+			"nodes": [
+				"F04_B_BATH_WINDOW_E/WindowTreatment"
+			],
+			"look": "Half a curtain: the neighbours get my hat and none of my business."
+		},
+		"4B_wake_bed": {
+			"batch": 1,
+			"nodes": [
+				"4B_wake_bed"
+			],
+			"look": "Where I keep waking up. I'd like a word with whoever keeps putting me here."
+		},
+		"4B_wake_cover": {
+			"batch": 1,
+			"nodes": [
+				"4B_wake_bed/*_Blanket"
+			],
+			"look": "Kicked off in a hurry. The blanket and I both had a night."
+		},
+		"4B_wake_nightstand": {
+			"batch": 1,
+			"nodes": [
+				"4B_wake_nightstand"
+			],
+			"look": "A nightstand holding the essentials: a clock, a slip, and my dignity, barely."
+		},
+		"ManualSave_bedside_alarm": {
+			"batch": 1,
+			"nodes": [
+				"ManualSave_bedside_alarm"
+			],
+			"look": "A wind-up alarm. Wind it, set it, and it will be very loud about it."
+		},
+		"4B_wake_slip": {
+			"batch": 1,
+			"nodes": [
+				"4B_wake_slip"
+			],
+			"look": "A slip of paper by the bed. Things that wait by the bed are usually important or bad news."
+		},
+		"4B_wake_boots": {
+			"batch": 1,
+			"nodes": [
+				"4B_wake_boots"
+			],
+			"look": "My boots, standing to attention. At least somebody's ready."
+		},
+		"F04_B_ALCOVE_WINDOWS": {
+			"batch": 1,
+			"nodes": [
+				"F04_B_ALCOVE_WINDOW_W/WindowTreatment",
+				"F04_B_ALCOVE_WINDOW_N/WindowTreatment"
+			],
+			"look": "Blinds for the morning, curtains for the drama, and the city out there pretending not to look."
+		},
+		"F04_B_ALCOVE_SWITCH": {
+			"batch": 1,
+			"nodes": [
+				"F04_B_ALCOVE_SWITCH"
+			],
+			"look": "Click. The alcove's lamp would like you to know it was already awake."
+		},
+		"F04_B_ALCOVE_LT_FLUSH_DOME": {
+			"batch": 1,
+			"nodes": [
+				"F04_B_ALCOVE_LT_FLUSH_DOME"
+			],
+			"look": "One light, hung low, exactly like a good secret."
+		},
+		"4B_alcove_runner": {
+			"batch": 1,
+			"nodes": [
+				"4B_alcove_runner"
+			],
+			"look": "A runner down the little hall, worn pale exactly where people stop and think."
+		},
+		"F04_B_STOVE_01": {
+			"batch": 2,
+			"nodes": [
+				"F04_B_STOVE_01"
+			],
+			"look": "Four rings, an oven and a broiler. It cooks beautifully, provided nobody sees what I do to it."
+		},
+		"F04_B_STOVE_01_BROILER": {
+			"batch": 2,
+			"nodes": [
+				"F04_B_STOVE_01/BroilerDrawer"
+			],
+			"look": "The broiler drawer. Where toast goes when the toaster's feeling proud."
+		},
+		"F04_B_FRIDGE_01": {
+			"batch": 2,
+			"nodes": [
+				"F04_B_FRIDGE_01"
+			],
+			"look": "Milk, a parcel, and a bottle of lager keeping its head down. These days, we all are."
+		},
+		"F04_4B_KITCHEN_SINK_01": {
+			"batch": 2,
+			"nodes": [
+				"F04_4B_KITCHEN_SINK_01"
+			],
+			"look": "The kitchen sink. It's seen things, and it's said nothing."
+		},
+		"4B_sink_counter": {
+			"batch": 2,
+			"nodes": [
+				"4B_sink_counter"
+			],
+			"look": "Counter space: the one thing every flat promises and no flat delivers."
+		},
+		"4B_wall_cupboard": {
+			"batch": 2,
+			"nodes": [
+				"4B_wall_cupboard"
+			],
+			"look": "The cupboard. Everything in it is either a plate or a mystery."
+		},
+		"4B_prep_cabinet": {
+			"batch": 2,
+			"nodes": [
+				"4B_prep_cabinet"
+			],
+			"look": "A drawer full of string, corks, and a spoon nobody admits to bending."
+		},
+		"F04_B_TOASTER_01": {
+			"batch": 2,
+			"nodes": [
+				"F04_B_TOASTER_01"
+			],
+			"look": "It pops. Every morning it surprises me, and every morning I deserve it."
+		},
+		"KitchenPrep_4B": {
+			"batch": 2,
+			"nodes": [
+				"KitchenPrep_4B"
+			],
+			"look": "A mixing bowl, ready for the day I become the sort of woman who bakes."
+		},
+		"Pantry": {
+			"batch": 2,
+			"nodes": [
+				"Pantry"
+			],
+			"look": "The larder: tins, flour and optimism, in that order."
+		},
+		"Cookbook": {
+			"batch": 2,
+			"nodes": [
+				"Cookbook"
+			],
+			"look": "A cookbook with its spine broken at the cheap pages."
+		},
+		"4B_mug": {
+			"batch": 2,
+			"nodes": [
+				"4B_mug"
+			],
+			"look": "A mug with a ring inside it like a tree. Old coffee, strong opinions."
+		},
+		"4B_dishrack": {
+			"batch": 2,
+			"nodes": [
+				"4B_dishrack"
+			],
+			"look": "The dish rack, doing the drying so nobody else has to."
+		},
+		"4B_p_kettle": {
+			"batch": 2,
+			"nodes": [
+				"4B_p_kettle"
+			],
+			"look": "A kettle on the ring. It whistles when it's ready, which is more than most men manage."
+		},
+		"4B_p_tin": {
+			"batch": 2,
+			"nodes": [
+				"4B_p_tin"
+			],
+			"look": "A tin with no label. Coffee, buttons, or bad news."
+		},
+		"4B_trash": {
+			"batch": 2,
+			"nodes": [
+				"4B_trash"
+			],
+			"look": "The bin, and its policy of asking no questions."
+		},
+		"4B_drip_tray": {
+			"batch": 2,
+			"nodes": [
+				"4B_drip_tray"
+			],
+			"look": "A drip tray, catching what the day lets go of."
+		},
+		"F04_B_KITCHEN_WINDOW_W": {
+			"batch": 2,
+			"nodes": [
+				"F04_B_KITCHEN_WINDOW_W/WindowTreatment",
+				"F04_B_KITCHEN_WINDOW_W"
+			],
+			"look": "No curtain. The kitchen likes to see who's coming."
+		},
+		"F04_B_KITCHEN_SWITCH": {
+			"batch": 2,
+			"nodes": [
+				"F04_B_KITCHEN_SWITCH"
+			],
+			"look": "Click. The kitchen at night looks like it's been waiting up for me."
+		},
+		"F04_B_KITCHEN_LT_FLUSH_DOME": {
+			"batch": 2,
+			"nodes": [
+				"F04_B_KITCHEN_LT_FLUSH_DOME"
+			],
+			"look": "One bulb over the work, the way the good lord intended."
+		},
+		"F04_DOOR_03": {
+			"batch": 2,
+			"nodes": [
+				"F04_DOOR_03"
+			],
+			"look": "The front door, which has decided I'm staying in tonight."
+		},
+		"4B_threshold": {
+			"batch": 2,
+			"nodes": [
+				"4B_threshold"
+			],
+			"look": "The threshold. Lovers get carried over it; I keep tripping on it."
+		},
+		"4B_door_plate": {
+			"batch": 2,
+			"nodes": [
+				"F04_DOOR_03/F04_DOOR_03_Leaf/HingedLeaf/UnitNumeralPlate"
+			],
+			"look": "4B, in brass. At least the door knows where it lives."
+		},
+		"4B_hallstand": {
+			"batch": 2,
+			"nodes": [
+				"4B_hallstand"
+			],
+			"look": "A hallstand with hooks for hats, coats and good intentions."
+		},
+		"4B_slip_stack": {
+			"batch": 2,
+			"nodes": [
+				"4B_slip_stack"
+			],
+			"look": "A stack of slips, squared off neatly, which means somebody's worried."
+		},
+		"player_answering_machine": {
+			"batch": 2,
+			"nodes": [
+				"DomesticAnomaly_player_answering_machine"
+			],
+			"look": "A telephone that takes messages all by itself. These days, that's either the future or a haunting."
+		},
+		"letter": {
+			"batch": 2,
+			"nodes": [
+				"PROVISIONAL_TESTIMONY"
+			],
+			"look": "A letter, opened, read, and set down very carefully."
+		},
+		"F04_B_VESTIBULE_SWITCH": {
+			"batch": 2,
+			"nodes": [
+				"F04_B_VESTIBULE_SWITCH"
+			],
+			"look": "Click. The hallway always looks guilty when you catch it in the light."
+		},
+		"F04_B_VESTIBULE_LT_FLUSH_DOME": {
+			"batch": 2,
+			"nodes": [
+				"F04_B_VESTIBULE_LT_FLUSH_DOME"
+			],
+			"look": "A small light for a small hall and a big decision."
+		},
+		"F04_B_LAMP_01": {
+			"batch": 3,
+			"nodes": [
+				"F04_B_LAMP_01"
+			],
+			"look": "The desk lamp. One pool of light, and everything outside it is somebody else's problem."
+		},
+		"F04_B_RADIATOR_01": {
+			"batch": 3,
+			"nodes": [
+				"F04_B_RADIATOR_01"
+			],
+			"look": "The radiator knocks like it's been locked out. It hasn't. It just likes the drama."
+		},
+		"F04_B_CLOCK_01": {
+			"batch": 3,
+			"nodes": [
+				"F04_B_CLOCK_01"
+			],
+			"look": "A wall clock that wants winding and judges me for knowing it."
+		},
+		"4B_couch": {
+			"batch": 3,
+			"nodes": [
+				"4B_couch"
+			],
+			"look": "A sofa built for one good nap and absolutely no good posture."
+		},
+		"4B_coffee": {
+			"batch": 3,
+			"nodes": [
+				"4B_coffee"
+			],
+			"look": "A low table, the natural home of mugs and things nobody finished reading."
+		},
+		"4B_couch_mug": {
+			"batch": 3,
+			"nodes": [
+				"4B_couch_mug"
+			],
+			"look": "A mug on the table, cold. Whoever drank it had somewhere to be."
+		},
+		"4B_couch_slip": {
+			"batch": 3,
+			"nodes": [
+				"4B_couch_slip"
+			],
+			"look": "A slip left by the sofa. Things left by the sofa are usually confessions or grocery lists."
+		},
+		"4B_shelf": {
+			"batch": 3,
+			"nodes": [
+				"4B_shelf"
+			],
+			"look": "A shelf that's mostly paper and the dust that loves it."
+		},
+		"ShelfPapers": {
+			"batch": 3,
+			"nodes": [
+				"ShelfPapers"
+			],
+			"look": "Papers kept on purpose. Somebody here believes in evidence."
+		},
+		"NewsStack": {
+			"batch": 3,
+			"nodes": [
+				"NewsStack"
+			],
+			"look": "Yesterday's news, folded, stacked, and ready to be useful at the worst possible moment."
+		},
+		"4B_projector_stand": {
+			"batch": 3,
+			"nodes": [
+				"4B_projector_stand"
+			],
+			"look": "A stand for a projector. Even the furniture here wants to go to the pictures."
+		},
+		"4B_wireless_table": {
+			"batch": 3,
+			"nodes": [
+				"4B_wireless_table"
+			],
+			"look": "The little table the wireless sits on, like a pedestal for a very chatty saint."
+		},
+		"DomesticRadio_4B": {
+			"batch": 3,
+			"nodes": [
+				"DomesticRadio_4B"
+			],
+			"look": "The wireless. Batteries, leads, and a voice from somewhere better dressed."
+		},
+		"4B_meal_table": {
+			"batch": 3,
+			"nodes": [
+				"4B_meal_table"
+			],
+			"look": "A table for two, set for one. I'm not reading anything into that."
+		},
+		"4B_meal_chairs": {
+			"batch": 3,
+			"nodes": [
+				"4B_meal_chair_01",
+				"4B_meal_chair_02"
+			],
+			"look": "A chair. It'd be rude not to."
+		},
+		"4B_desk_chair": {
+			"batch": 3,
+			"nodes": [
+				"4B_desk_chair"
+			],
+			"look": "The desk chair, worn into the shape of long nights."
+		},
+		"4B_terminal_desk": {
+			"batch": 3,
+			"nodes": [
+				"4B_terminal_desk"
+			],
+			"look": "A desk with nothing on it that isn't somebody's business."
+		},
+		"ManualSave_day_ledger": {
+			"batch": 3,
+			"nodes": [
+				"ManualSave_day_ledger"
+			],
+			"look": "The day-book. Stamp the date and the day stays put, which is more than I manage."
+		},
+		"ManualSave_day_ledger_plunger": {
+			"batch": 3,
+			"nodes": [
+				"ManualSave_day_ledger/Plunger"
+			],
+			"look": "A date stamp. One firm press and it's official, like a judge with a sore wrist."
+		},
+		"NightManKeyBook": {
+			"batch": 3,
+			"nodes": [
+				"NightManKeyBook"
+			],
+			"look": "A book of keys and whose doors they open. Small book, big trust."
+		},
+		"4B_case_wall": {
+			"batch": 3,
+			"nodes": [
+				"4B_case_wall"
+			],
+			"look": "The wall, the pins, the red string. Either this is a case or I've finally lost it."
+		},
+		"F04_B_MAIN_WINDOWS": {
+			"batch": 3,
+			"nodes": [
+				"F04_B_MAIN_WINDOW_W_S/WindowTreatment",
+				"F04_B_MAIN_WINDOW_W_N/WindowTreatment"
+			],
+			"look": "Sheers for the day, curtains for the night, and blinds for when the neighbours get curious."
+		},
+		"F04_B_MAIN_SWITCH": {
+			"batch": 3,
+			"nodes": [
+				"F04_B_MAIN_SWITCH"
+			],
+			"look": "Click. The room jumps like it was caught doing something."
+		},
+		"F04_B_MAIN_LT_PENDANT_SHADE": {
+			"batch": 3,
+			"nodes": [
+				"F04_B_MAIN_LT_PENDANT_SHADE"
+			],
+			"look": "One light for a whole room, doing its best like the rest of us."
+		},
+		"F04_B_HALL_DOOR": {
+			"batch": 4,
+			"nodes": [
+				"F04_B_HALL_DOOR_Leaf",
+				"F04_B_HALL_DOOR"
+			],
+			"look": "The hall door, which squeaks exactly once, at exactly the wrong moment."
+		},
+		"4B_hall_boots": {
+			"batch": 4,
+			"nodes": [
+				"4B_hall_boots"
+			],
+			"look": "A boot tray, holding the mud so the floor doesn't have to."
+		},
+		"F04_B_PRIVATE_HALL_SWITCH": {
+			"batch": 4,
+			"nodes": [
+				"F04_B_PRIVATE_HALL_SWITCH"
+			],
+			"look": "Click. The hall gets a little longer when it's lit; I don't make the rules."
+		},
+		"F04_B_PRIVATE_HALL_LT_FLUSH_DOME": {
+			"batch": 4,
+			"nodes": [
+				"F04_B_PRIVATE_HALL_LT_FLUSH_DOME"
+			],
+			"look": "A small light that's seen everybody come home late."
+		},
+		"F04_B_CLOSET_DOOR": {
+			"batch": 4,
+			"nodes": [
+				"F04_B_CLOSET_DOOR_Leaf",
+				"F04_B_CLOSET_DOOR"
+			],
+			"look": "The closet door. Behind every closet door is either a coat or a decision."
+		},
+		"4B_equipment_shelf": {
+			"batch": 4,
+			"nodes": [
+				"4B_equipment_shelf"
+			],
+			"look": "A shelf of equipment, arranged by someone who knows where everything is and isn't telling."
+		},
+		"4B_capsule_tin": {
+			"batch": 4,
+			"nodes": [
+				"4B_capsule_tin"
+			],
+			"look": "A tin of capsules. I'll leave the guessing to people with medical degrees."
+		},
+		"4B_bulb_box": {
+			"batch": 4,
+			"nodes": [
+				"4B_bulb_box"
+			],
+			"look": "Spare light bulbs, in their box like eggs. Somebody here plans for the dark."
+		},
+		"4B_old_cap": {
+			"batch": 4,
+			"nodes": [
+				"4B_old_cap"
+			],
+			"look": "An old cap, shaped to somebody's head, waiting for it to come back."
+		},
+		"4B_closet_rail": {
+			"batch": 4,
+			"nodes": [
+				"4B_closet_rail"
+			],
+			"look": "A rail for hanging coats, and one wire hanger that refuses to behave."
+		},
+		"F04_B_CLOSET_LT_FLUSH_DOME": {
+			"batch": 4,
+			"nodes": [
+				"F04_B_CLOSET_LT_FLUSH_DOME"
+			],
+			"look": "A light in the closet, which is how you know this flat had ambitions."
+		}
+	},
+	"surfaces": {
+		"F04_B_MAIN:walls": {
+			"room": "F04_B_MAIN",
+			"part": "Wall",
+			"keys": [
+				"limewash_plaster"
+			],
+			"look": "Plaster the colour of weak tea, holding up the room and a few opinions.",
+			"held": false,
+			"batch": 5
+		},
+		"F04_B_MAIN:floor": {
+			"room": "F04_B_MAIN",
+			"part": "Floor",
+			"keys": [
+				"floor_oak"
+			],
+			"look": "Oak boards that creak in one exact place, which I will find in the dark.",
+			"held": false,
+			"batch": 5
+		},
+		"F04_B_MAIN:ceiling": {
+			"room": "F04_B_MAIN",
+			"part": "Ceiling",
+			"keys": [
+				"limewash_plaster"
+			],
+			"look": "A high ceiling. Good for thinking. Bad for spiders' rent.",
+			"held": false,
+			"batch": 5
+		},
+		"F04_B_MAIN:millwork": {
+			"room": "F04_B_MAIN",
+			"part": "Millwork",
+			"keys": [],
+			"look": "Cornice and skirting: the room's good manners, still on.",
+			"held": false,
+			"batch": 5
+		},
+		"F04_B_MAIN:sills": {
+			"room": "F04_B_MAIN",
+			"part": "Sill",
+			"keys": [],
+			"look": "A deep sill, made for a cat, a plant, or a girl who needs a minute.",
+			"held": false,
+			"batch": 5
+		},
+		"F04_B_KITCHEN:walls": {
+			"room": "F04_B_KITCHEN",
+			"part": "Wall",
+			"keys": [
+				"limewash_plaster"
+			],
+			"look": "Kitchen walls, faintly glazed with every breakfast this flat has ever had.",
+			"held": false,
+			"batch": 5
+		},
+		"F04_B_KITCHEN:floor": {
+			"room": "F04_B_KITCHEN",
+			"part": "Floor",
+			"keys": [
+				"floor_oak"
+			],
+			"look": "Boards worn smooth in a path from range to sink to range again.",
+			"held": false,
+			"batch": 5
+		},
+		"F04_B_KITCHEN:ceiling": {
+			"room": "F04_B_KITCHEN",
+			"part": "Ceiling",
+			"keys": [
+				"limewash_plaster"
+			],
+			"look": "The ceiling over the range has a darker patch that knows what happened.",
+			"held": false,
+			"batch": 5
+		},
+		"F04_B_KITCHEN:skirting": {
+			"room": "F04_B_KITCHEN",
+			"part": "Skirting",
+			"keys": [],
+			"look": "The skirting's been kicked by every chair in this kitchen and forgiven them all.",
+			"held": false,
+			"batch": 5
+		},
+		"F04_B_BATH:wainscot": {
+			"room": "F04_B_BATH",
+			"part": "Wainscot",
+			"keys": [
+				"bath_wall_tile"
+			],
+			"look": "White tile to shoulder height, so the splashes have somewhere to go.",
+			"held": false,
+			"batch": 5
+		},
+		"F04_B_BATH:grout": {
+			"room": "F04_B_BATH",
+			"part": "Grout",
+			"keys": [],
+			"look": "Grout lines, mostly white, occasionally a small personal failing.",
+			"held": false,
+			"batch": 5
+		},
+		"F04_B_BATH:walls": {
+			"room": "F04_B_BATH",
+			"part": "Wall",
+			"keys": [
+				"limewash_plaster"
+			],
+			"look": "Plaster above the tile, sweating politely whenever the shower's on.",
+			"held": false,
+			"batch": 5
+		},
+		"F04_B_BATH:floor": {
+			"room": "F04_B_BATH",
+			"part": "Floor",
+			"keys": [
+				"bath_floor_tile"
+			],
+			"look": "Little hexagon tiles, a whole honeycomb for very clean bees.",
+			"held": false,
+			"batch": 5
+		},
+		"F04_B_BATH:ceiling": {
+			"room": "F04_B_BATH",
+			"part": "Ceiling",
+			"keys": [
+				"limewash_plaster"
+			],
+			"look": "The bathroom ceiling, quietly collecting the steam's opinions.",
+			"held": false,
+			"batch": 5
+		},
+		"F04_B_BATH:wear": {
+			"room": "F04_B_BATH",
+			"part": "Wear",
+			"keys": [],
+			"look": "Worn patches where the feet always stand. The floor remembers the routine.",
+			"held": false,
+			"batch": 5
+		},
+		"F04_B_VESTIBULE:walls": {
+			"room": "F04_B_VESTIBULE",
+			"part": "Wall",
+			"keys": [
+				"limewash_plaster"
+			],
+			"look": "The hall walls, scuffed at shoulder height by everyone carrying something.",
+			"held": false,
+			"batch": 5
+		},
+		"F04_B_VESTIBULE:floor": {
+			"room": "F04_B_VESTIBULE",
+			"part": "Floor",
+			"keys": [
+				"floor_oak"
+			],
+			"look": "The floor by the door, where every weather of the year comes in to visit.",
+			"held": false,
+			"batch": 5
+		},
+		"F04_B_VESTIBULE:ceiling": {
+			"room": "F04_B_VESTIBULE",
+			"part": "Ceiling",
+			"keys": [
+				"limewash_plaster"
+			],
+			"look": "A plain ceiling and a cornice doing its best impression of money.",
+			"held": false,
+			"batch": 5
+		},
+		"F04_B_PRIVATE_HALL:walls": {
+			"room": "F04_B_PRIVATE_HALL",
+			"part": "Wall",
+			"keys": [
+				"limewash_plaster"
+			],
+			"look": "A narrow hall, all skirting and second thoughts.",
+			"held": false,
+			"batch": 5
+		},
+		"F04_B_PRIVATE_HALL:floor": {
+			"room": "F04_B_PRIVATE_HALL",
+			"part": "Floor",
+			"keys": [
+				"floor_oak"
+			],
+			"look": "Boards that talk under the runner, mostly in complaints.",
+			"held": false,
+			"batch": 5
+		},
+		"F04_B_PRIVATE_HALL:ceiling": {
+			"room": "F04_B_PRIVATE_HALL",
+			"part": "Ceiling",
+			"keys": [
+				"limewash_plaster"
+			],
+			"look": "A low hall ceiling, for keeping secrets close.",
+			"held": false,
+			"batch": 5
+		},
+		"F04_B_ALCOVE_APPROACH:room": {
+			"room": "F04_B_ALCOVE_APPROACH",
+			"part": "Wall",
+			"keys": [
+				"limewash_plaster"
+			],
+			"look": "A short passage that makes the bed feel further away than it is.",
+			"held": false,
+			"batch": 5
+		},
+		"F04_B_ALCOVE:walls": {
+			"room": "F04_B_ALCOVE",
+			"part": "Wall",
+			"keys": [
+				"limewash_plaster"
+			],
+			"look": "Bedroom walls, close enough to hear the building breathe.",
+			"held": false,
+			"batch": 5
+		},
+		"F04_B_ALCOVE:floor": {
+			"room": "F04_B_ALCOVE",
+			"part": "Floor",
+			"keys": [
+				"floor_oak"
+			],
+			"look": "Cold boards beside the bed. The first bad news of every morning.",
+			"held": false,
+			"batch": 5
+		},
+		"F04_B_ALCOVE:ceiling": {
+			"room": "F04_B_ALCOVE",
+			"part": "Ceiling",
+			"keys": [
+				"limewash_plaster"
+			],
+			"look": "The ceiling over the bed. I've looked at it more than I'd like to admit.",
+			"held": false,
+			"batch": 5
+		},
+		"F04_B_ALCOVE:millwork": {
+			"room": "F04_B_ALCOVE",
+			"part": "Millwork",
+			"keys": [],
+			"look": "Bare walls and not one picture. The alcove's waiting to be introduced.",
+			"held": false,
+			"batch": 5
+		},
+		"F04_B_ALCOVE:sills": {
+			"room": "F04_B_ALCOVE",
+			"part": "Sill",
+			"keys": [],
+			"look": "A sill with a little dust and a view of other people's lamps.",
+			"held": false,
+			"batch": 5
+		},
+		"F04_B_CLOSET:room": {
+			"room": "F04_B_CLOSET",
+			"part": "Wall",
+			"keys": [
+				"limewash_plaster"
+			],
+			"look": "The closet: four walls, a floor, a lid, and the smell of wool and patience.",
+			"held": false,
+			"batch": 5
+		}
+	}
+}
