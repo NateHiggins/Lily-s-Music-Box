@@ -60,8 +60,8 @@ var _tour_all := false
 var _tour_done := false
 var _stop_when := ""
 var _fog_level := 0.0
-var _tour_voice := AudioStreamPlayer.new()
-var _tour_caption := VantrySubtitle.new()
+var _tour_voice: AudioStreamPlayer
+var _tour_caption: VantrySubtitle
 var _tour_lines: Dictionary = {}
 var _remarks: Node
 var _scoping := false
@@ -516,9 +516,11 @@ func _speak_tour_stop() -> void:
 	if not _touring or _sky_index < 0:
 		return
 	var id := str(_stops[_sky_index].get("id", ""))
-	if _tour_lines.is_empty():
+	if _tour_voice == null:
+		_tour_voice = AudioStreamPlayer.new()
 		_tour_voice.bus = &"Dialogue"
 		add_child(_tour_voice)
+		_tour_caption = VantrySubtitle.new()
 		add_child(_tour_caption)
 		_tour_caption.layer = overlay.layer + 1
 		_tour_lines = JSON.parse_string(FileAccess.get_file_as_string("res://showcase/scope_lines.json"))
@@ -533,7 +535,7 @@ func _speak_tour_stop() -> void:
 	_tour_voice.play()
 
 func _hush_tour() -> void:
-	if _tour_voice.is_inside_tree():
+	if _tour_voice != null:
 		_tour_voice.stop()
 		_tour_caption.clear()
 
