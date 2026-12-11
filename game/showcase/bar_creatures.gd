@@ -26,6 +26,8 @@ var fov_home := 70.0
 var locomotion_home := true
 var lamp_home := false
 var lamp_pose_home := Transform3D.IDENTITY
+var inspection_entry_eye := Vector3.ZERO
+var _camera_volume := SphereShape3D.new()
 var caption_layer: CanvasLayer
 var caption: Label
 var _awaiting_stage := false
@@ -33,6 +35,7 @@ var _awaiting_stage := false
 func setup(runtime: OrisonV2RuntimeRoot, observer: PlayerController) -> void:
 	world = runtime
 	player = observer
+	_camera_volume.radius = .09
 	bar = world.bar_region
 	# Physical support, the same caster and the lamp receiver field are available
 	# on the first physics tick. Queries here would be outside the physics step.
@@ -213,6 +216,7 @@ func interact() -> void:
 	var subject := aim_target()
 	if subject.is_empty(): return
 	focused = subject
+	inspection_entry_eye = player.camera.global_position
 	eye_home = player.camera.transform
 	fov_home = player.camera.fov
 	locomotion_home = player.is_physics_processing()
@@ -227,15 +231,50 @@ func interact() -> void:
 	_update_eye()
 	print("SHOWCASE CREATURE INSPECT ", focused)
 
+func _clear_tardi_view(at: Vector3, centre: Vector3) -> bool:
+	var space := get_world_3d().direct_space_state
+	var exclusion: Array[RID] = [player.get_rid()]
+	var volume := PhysicsShapeQueryParameters3D.new()
+	volume.shape = _camera_volume
+	volume.transform.origin = at
+	volume.exclude = exclusion
+	if not space.intersect_shape(volume, 1).is_empty():
+		return false
+	# Both ends of the walking animal must remain visible. A clear ray to
+	# the body's midpoint can still put the mouth behind a chair or table.
+	var half_length := float(specimen.morph.length) * .36
+	var axis: Vector3 = specimen.fwd
+	for point: Vector3 in [centre, centre + axis * half_length, centre - axis * half_length]:
+		var beam := PhysicsRayQueryParameters3D.create(at, point, 0xffffffff, exclusion)
+		beam.hit_from_inside = true
+		if not space.intersect_ray(beam).is_empty():
+			return false
+	return true
+
+func _tardi_eye(centre: Vector3) -> Vector3:
+	# The open approach is on the aisle side, toward smaller local Z. Never
+	# orbit to the furniture side because Tardi happened to reverse heading.
+	var span := float(specimen.morph.length)
+	for local: Vector3 in [Vector3(.21,.88,-1.53), Vector3(-.52,1.04,-1.42),
+			Vector3(.78,1.05,-1.17),Vector3(0,1.48,-.65),Vector3(0,1.82,-.20)]:
+		var candidate := centre + bar.global_basis * local * span
+		if _clear_tardi_view(candidate, centre):
+			return candidate
+	# The last resort approaches along the player's original, visibly aimed
+	# line. Retain their entry eye when no collision-safe macro position fits.
+	var sight := centre.direction_to(inspection_entry_eye)
+	for distance: float in [1.75, 1.35, 1.12]:
+		var candidate := centre + sight * span * distance
+		if _clear_tardi_view(candidate, centre):
+			return candidate
+	return inspection_entry_eye
+
 func _update_eye() -> void:
 	var target := target_position(focused)
 	if not target.is_finite(): return
 	var offset: Vector3
 	if focused == TARDI:
-		var heading: Vector3 = specimen.fwd
-		# Across the body so the lobopods, paired stylets and the cuticle read.
-		var span := float(specimen.morph.length)
-		offset = (Vector3.UP.cross(heading) * 1.42 + Vector3.UP * .64 + heading * .49) * span
+		offset = _tardi_eye(target) - target
 	else:
 		offset = bar.global_basis * Vector3(.67, .42, -.55)
 	player.camera.global_position = target + offset
