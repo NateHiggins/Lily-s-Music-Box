@@ -193,9 +193,9 @@ def build(base_dir, destination, film, exhibits):
         originals.pop("res://" + preview + "c")
         with (ROOT / "game" / preview).open("rb") as resource:
             put(preview, resource)
-        stars = "shaders/skywatch_stars.gdshaderinc"
-        with (ROOT / "game" / stars).open("rb") as resource:
-            put(stars, resource)
+        for shader in ("shaders/skywatch_stars.gdshaderinc", "shaders/queens_weather_sky.gdshader"):
+            with (ROOT / "game" / shader).open("rb") as resource:
+                put(shader, resource)
         for path in sorted((ROOT / "game/showcase").iterdir()):
             if path.suffix in (".gd", ".tscn", ".gdshader", ".json"):
                 with path.open("rb") as resource:

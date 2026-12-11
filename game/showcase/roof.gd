@@ -11,6 +11,11 @@ const SPEED_LABELS := ["Reverse: an hour per second", "Reverse: a minute per sec
 const TOUR_SECONDS := 9.0
 const OPENING_MINUTE := 18 * 60 + 10
 const FIRST_SIGHTS := ["aurora", "mammatus", "rainbow", "tornado", "red_sprite"]
+# The guided tour is a short reel: the first sights plus three gentler ones.
+# Every other dated stop stays one press away once the reel completes.
+const REEL_EXTRA := ["halo_22", "crepuscular_rays", "noctilucent"]
+const SKY_ROWS_HEIGHT := 158.0
+const SUN_RADIUS := 0.004653 # 0.2666 degrees in radians
 
 var roof_active := true
 var _touring := false
@@ -44,6 +49,11 @@ var _bot: Node3D
 var _bot_carrier: Node
 var _scope: Node3D
 var _scope_mask: ColorRect
+var _solar_level := 0.0
+var _reel_size := 0
+var _tour_all := false
+var _tour_done := false
+var _stop_when := ""
 var _remarks: Node
 var _scoping := false
 var _scope_fov := 12.0
@@ -233,6 +243,28 @@ func _fit_roof_menu() -> void:
 	var wanted := _menu_content.get_combined_minimum_size() + Vector2(60., 36.)
 	_roof_panel.size = Vector2(minf(extent.x, wanted.x), minf(extent.y, wanted.y))
 	_roof_panel.position = Vector2(margin, maxf(margin, (visible_size.y - _roof_panel.size.y * zoom) * .5))
+	if _fit_sky_rows():
+		_fit_roof_menu.call_deferred()
+
+## Sizes the weather list to a whole number of rows so no title is cut in half.
+## Returns true when the height changed and the panel needs fitting again.
+func _fit_sky_rows() -> bool:
+	if _sky_picker.item_count < 2:
+		return false
+	var pitch := _sky_picker.get_item_rect(1).position.y - _sky_picker.get_item_rect(0).position.y
+	if pitch < 4.0:
+		# Item rows are measured on the list's first draw; fit again after it.
+		if _roof_panel.visible and not get_tree().process_frame.is_connected(_fit_roof_menu):
+			get_tree().process_frame.connect(_fit_roof_menu, CONNECT_ONE_SHOT)
+		return false
+	var panel := _sky_picker.get_theme_stylebox("panel")
+	var chrome := panel.get_margin(SIDE_TOP) + panel.get_margin(SIDE_BOTTOM) if panel != null else 0.0
+	var rows := maxi(3, floori((SKY_ROWS_HEIGHT - chrome) / pitch))
+	var height := rows * pitch + chrome
+	if is_equal_approx(_sky_picker.custom_minimum_size.y, height):
+		return false
+	_sky_picker.custom_minimum_size.y = height
+	return true
 
 func _queue_highlight(index: int) -> void:
 	if _roof_panel.visible:
@@ -334,11 +366,12 @@ func _collect_stops() -> void:
 	# Open the tour on instantly recognisable daylight/night contrasts. Every
 	# other dated stop remains available in the same repeatable cycle.
 	var opening: Array[Dictionary] = []
-	for id: String in FIRST_SIGHTS:
+	for id: String in FIRST_SIGHTS + REEL_EXTRA:
 		for i in _stops.size():
 			if _stops[i].get("id", "") == id:
 				opening.append(_stops.pop_at(i))
 				break
+	_reel_size = opening.size()
 	_stops = opening + _stops
 
 func _preview_ready() -> void:
@@ -450,14 +483,26 @@ func _visit_stop(index: int, hold_phenomenon := false) -> void:
 		player.global_rotation.y = atan2(-aim.x, -aim.z)
 		player.camera.rotation = Vector3(clampf(asin(aim.y) + (.30 if stop.id == "aurora" else .16), -.08, 1.25), 0., 0.)
 	_sky_flash_left = 0.0
+	_stop_when = _when_text()
 	_sky_picker.select(index)
 	_sky_picker.ensure_current_is_visible()
+
+func _when_text() -> String:
+	var d := preview_clock.local_datetime()
+	var hour := int(d.hour) % 12
+	return "%d %s %d, %d:%02d %s" % [d.day, CampaignWeather.MONTHS[int(d.month) - 1], d.year,
+		12 if hour == 0 else hour, d.minute, "AM" if int(d.hour) < 12 else "PM"]
+
+func _tour_length() -> int:
+	return _stops.size() if _tour_all or _reel_size <= 0 else _reel_size
 
 func _begin_tour() -> void:
 	if _stops.is_empty():
 		return
 	_speed_before_tour = _sky_speed
 	_touring = true
+	_tour_all = false
+	_tour_done = false
 	_tour_left = TOUR_SECONDS
 	_sky_speed = 12.0
 	_speed_picker.select(SPEEDS.find(12.0))
@@ -466,6 +511,7 @@ func _begin_tour() -> void:
 
 func _end_tour() -> void:
 	_touring = false
+	_tour_done = false
 	_sky_speed = _speed_before_tour
 	_speed_picker.select(SPEEDS.find(_sky_speed))
 	player.set_physics_process(true)
@@ -473,8 +519,21 @@ func _end_tour() -> void:
 
 func _step_tour(direction: int) -> void:
 	_tour_left = TOUR_SECONDS
-	_visit_stop(posmod(_sky_index + direction, _stops.size()), true)
+	var length := _tour_length()
+	var next := _sky_index + direction
+	if not _tour_all and direction > 0 and next >= length:
+		# The reel ends on its last sky and offers the full calendar.
+		_tour_done = true
+		_update_hint()
+		return
+	_tour_done = false
+	_visit_stop(posmod(next, length), true)
 	_update_hint()
+
+func _continue_full_tour() -> void:
+	_tour_all = true
+	_tour_done = false
+	_step_tour(1)
 
 func _move_bot(delta: float) -> void:
 	if not is_instance_valid(_bot):
@@ -575,9 +634,11 @@ func _update_hint() -> void:
 	elif _scoping:
 		_roof_hint.text = "Hold steady to identify   •   %s   •   %s to leave" % [
 			"Right stick to aim   •   LB / RB to zoom" if _pad_hints else "Mouse to aim   •   Wheel to zoom", back]
+	elif _touring and _tour_done:
+		_roof_hint.text = "Tour complete\n%s   See all %d skies   •   %s back to the roof" % [use, _stops.size(), back]
 	elif _touring:
-		_roof_hint.text = "%s   •   %d of %d\n%s previous / next   •   %s leave tour" % [
-			_stops[_sky_index].title, _sky_index + 1, _stops.size(), "LB / RB" if _pad_hints else "← / →", back]
+		_roof_hint.text = "%s   •   %s   •   %d of %d\n%s previous / next   •   %s leave tour" % [
+			_stops[_sky_index].title, _stop_when, _sky_index + 1, _tour_length(), "LB / RB" if _pad_hints else "← / →", back]
 	elif _aimed_instrument() == _scope:
 		_roof_hint.text = "%s   Look through telescope with Vantry" % use
 	elif _aimed_instrument() == _bot:
@@ -585,7 +646,13 @@ func _update_hint() -> void:
 	else:
 		var place: Vector3 = world.adapter.root.to_local(player.global_position)
 		var move := "Y" if _pad_hints else "Space"
-		_roof_hint.text = "%s   Jump to the street" % move if place.z < -10.5 else "Find Vantry to change the sky   •   Telescope at the front parapet"
+		if place.z < -10.5:
+			_roof_hint.text = "%s   Jump to the street" % move
+		elif _sky_index >= 0:
+			# A chosen sky keeps its name on screen; Vantry flies at the player's side.
+			_roof_hint.text = "%s   •   turn to Vantry to change it" % _stops[_sky_index].title
+		else:
+			_roof_hint.text = "Turn to Vantry to change the sky"
 
 func rotate_view(motion: Vector2) -> void:
 	super(motion)
@@ -646,13 +713,45 @@ func _set_scope(active: bool) -> void:
 		if _remarks != null:
 			_remarks.stop()
 		player.camera.position = _scope_eye_home
+		_solar_level = 0.0
+		if manager.sky != null:
+			manager.sky.set_shader_parameter("scope_solar_detail", 0.0)
 	player.camera.fov = _scope_fov if active else 78.0
 	_update_hint()
+
+func _update_solar_filter(delta: float) -> void:
+	var sky: ShaderMaterial = manager.sky
+	var camera: Camera3D = player.camera
+	var wanted := 0.0
+	var solar: Variant = sky.get_shader_parameter("sun_direction") if sky != null else null
+	if _scoping and solar is Vector3 and (solar as Vector3).length_squared() > .5:
+		var sun := (solar as Vector3).normalized()
+		var cover: Variant = sky.get_shader_parameter("cloud_coverage")
+		var gain: Variant = sky.get_shader_parameter("celestial_strength")
+		var clear := (float(cover) if cover != null else 0.0) < .83 and (float(gain) if gain != null else 1.0) > .025
+		var forward := -camera.global_basis.z
+		if sun.y > .012 and clear and forward.dot(sun) > 0.0:
+			var view := get_viewport().get_visible_rect().size
+			var point := camera.unproject_position(camera.global_position + sun * 1000.0)
+			var at := point / view
+			var core: Variant = sky.get_shader_parameter("celestial_core_radius")
+			var angle := maxf(SUN_RADIUS, float(core) if core != null else 0.0)
+			var radius := tan(angle) / tan(deg_to_rad(camera.fov) * .5) * .5
+			# Any part of the disc inside the eyepiece (radius .455 of height).
+			var offset := (at - Vector2(.5, .5)) * Vector2(view.x / view.y, 1.0)
+			if offset.length() < .455 + radius * 2.0:
+				wanted = 1.0
+	_solar_level = move_toward(_solar_level, wanted, delta / .25)
+	if sky != null:
+		sky.set_shader_parameter("scope_solar_detail", _solar_level)
+
 
 func _finish_roof() -> void:
 	# The preview's native focus-loss handler releases exploration while this
 	# flag is true. The street, venue and their modals now own player movement.
 	ready_for_input = false
+	if _scoping:
+		_set_scope(false)
 	if _remarks != null:
 		_remarks.stop()
 	roof_active = false
@@ -682,7 +781,9 @@ func _process(delta: float) -> void:
 	if not pointer:
 		var look := Input.get_vector("look_left", "look_right", "look_up", "look_down")
 		rotate_view(look * delta * 2.0 * (_scope_fov / 78.0 if _scoping else 1.0))
-	if _touring:
+	if _scoping or _solar_level > 0.0:
+		_update_solar_filter(delta)
+	if _touring and not _tour_done:
 		_tour_left -= delta
 		if _tour_left <= 0.0:
 			_step_tour(1)
@@ -770,6 +871,8 @@ func _input(event: InputEvent) -> void:
 	if interact:
 		if _scoping:
 			_set_scope(false)
+		elif _touring and _tour_done:
+			_continue_full_tour()
 		elif _touring:
 			_end_tour()
 		elif _aimed_instrument() == _scope:

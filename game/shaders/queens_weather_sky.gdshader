@@ -74,9 +74,10 @@ uniform float star_god_rift = 0.0;
 
 
 // Smoked glass on a narrow view pointed at the Sun (0 elsewhere, and at night).
+uniform float scope_solar_detail = 0.0;
 float solar_filter(vec3 direction) {
 	if (moon_phase_enabled || sun_flatten <= 0.0) return 0.0;
-	float detail = sun_detail_amount(camera_fov);
+	float detail = max(scope_solar_detail, sun_detail_amount(camera_fov));
 	if (detail <= 0.0) return 0.0;
 	float off_sun = acos(clamp(dot(direction, normalize(celestial_direction)), -1.0, 1.0));
 	return detail * (1.0 - smoothstep(radians(1.5), radians(3.0), off_sun));
@@ -269,7 +270,7 @@ vec3 celestial_base(vec3 direction,out vec3 point_stars) {
 			}
 		}
 		// Telescope fields resolve granulation, spots and the limb's prominences.
-		float detail = sun_detail_amount(camera_fov);
+		float detail = max(scope_solar_detail, sun_detail_amount(camera_fov));
 		// The Sun outshines the sky; in the eyepiece the solar filter brings it down
 		// to a bright orange disc the granulation can show on.
 		disc_gain = mix(6.0, 1.4, detail);
