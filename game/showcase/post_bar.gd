@@ -355,6 +355,9 @@ func _refresh_prompt() -> void:
 	if not listener.is_empty():
 		hint.text = listener + ("   ·   Start for the menu" if pad_mode else "   ·   Esc for the menu")
 		return
+	if room.to_local(player.global_position).y > -.45:
+		hint.text = "Harukiya gallery" + ("   ·   Start for the menu" if pad_mode else "   ·   Esc for the menu")
+		return
 	var nearest := 3.2 * 3.2
 	var guide := "Explore Harukiya"
 	for name: String in waypoints:
