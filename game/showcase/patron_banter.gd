@@ -159,7 +159,9 @@ func _process(delta: float) -> void:
 		var attention: Node = actor.get("attention")
 		_prior[looked] = attention.get("ensemble_target") if attention != null else null
 	_attend(actor, player.camera.global_position)
-	if _turned_to_eye(actor) or _dwell >= DWELL + TURN_WAIT:
+	var escort: Node = post.escort
+	var staged := not is_instance_valid(escort) or bool(escort.has_cleared_speaker())
+	if (_turned_to_eye(actor) and staged) or _dwell >= DWELL + TURN_WAIT:
 		_speak(looked)
 
 
@@ -267,7 +269,9 @@ func _attend(actor: Node3D, target: Vector3) -> void:
 ## The head of whoever is speaking now, for Vantry to keep clear of.
 func speaker_head() -> Variant:
 	# Also while a patron is turning to speak, so Vantry is clear by the first word.
-	var who := speaking if not speaking.is_empty() else (_held if _prior.has(_held) else "")
+	var who := speaking
+	if who.is_empty() and not _held.is_empty() and _dwell >= .12 and _rest[_held] <= 0.0:
+		who = _held
 	var actor := _body(who) if not who.is_empty() else null
 	return _head(actor) if actor != null else null
 

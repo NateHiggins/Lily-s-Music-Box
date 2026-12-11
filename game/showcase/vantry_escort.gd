@@ -34,6 +34,9 @@ var hold: Callable = func() -> bool: return false
 ## While someone else speaks: their head (Vector3), or null. Vantry keeps
 ## to the far side of the frame from it and out of its patch of the view.
 var avoid: Callable = func() -> Variant: return null
+## Keep one camera-side mark for this approach. A speaking head moves around
+## the reticle; its tiny shifts must never send Vantry across the face.
+var _speaker_side := 0.0
 var _velocity := Vector3.ZERO
 var _clock := 0.0
 ## Real time (ms) before which no ordinary comment may start; it keeps
@@ -135,9 +138,14 @@ func _goal() -> Vector3:
 	var side := BESIDE
 	var speaker: Variant = avoid.call()
 	if speaker is Vector3 and not player.camera.is_position_behind(speaker):
-		var mark := player.camera.unproject_position(speaker).x / player.camera.get_viewport().get_visible_rect().size.x
-		# Wider out, on the side away from whoever is talking.
-		side = deg_to_rad(52.0) * (-1.0 if mark >= .5 else 1.0)
+		if _speaker_side == 0.0:
+			# Stay on the bot's current side of the sightline as the player
+			# turns. Walking across the centre to reach the opposite shoulder
+			# can silhouette the speaker even with a well-framed destination.
+			_speaker_side = -1.0 if is_instance_valid(bot) and (bot.global_position - eye).dot(right) < 0.0 else 1.0
+		side = deg_to_rad(52.0) * _speaker_side
+	else:
+		_speaker_side = 0.0
 	var offset := (ahead * cos(side) + right * sin(side)) * reach
 	if narrow:
 		# In the stair it drops behind the visitor's shoulder.
@@ -172,6 +180,18 @@ func _clear_of_centre(goal: Vector3) -> Vector3:
 			var right := _flat_forward().cross(Vector3.UP).normalized()
 			goal += right * (1.0 if mark.x >= face.x else -1.0) * .6
 	return goal
+
+
+## Start the line only after the actual spring-mounted bot has eased to the
+## chosen side with margin. The patron's head-turn timeout bounds this wait.
+func has_cleared_speaker() -> bool:
+	if not present or not is_instance_valid(bot):
+		return true
+	var camera := player.camera
+	if camera.is_position_behind(bot.global_position):
+		return true
+	var position_on_screen := camera.unproject_position(bot.global_position) / camera.get_viewport().get_visible_rect().size
+	return (position_on_screen.x - .5) * _speaker_side > .20 or absf(position_on_screen.y - .5) > .23
 
 
 func _process(delta: float) -> void:
