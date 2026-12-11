@@ -8,6 +8,7 @@ import hashlib
 import io
 import json
 import os
+import re
 from pathlib import Path
 import shutil
 import struct
@@ -93,6 +94,56 @@ def validate_film(film):
     ], check=True)
 
 
+def copy_showcase_base(src, out, members, base):
+    # Imported textures have separate metadata and payloads. Preserve a
+    # payload whenever even one retained import points at it.
+    cast_source = (ROOT / "game/showcase/bar.gd").read_text(encoding="utf-8")
+    cast_line = re.search(r"^const GUESTS := (\[.*\])$", cast_source, re.MULTILINE)
+    if not cast_line:
+        raise ValueError("Missing Harukiya guest roster")
+    cast = set(json.loads(cast_line.group(1))) | {"adela_voss", "mina_vale", "shared"}
+    omitted = set()
+    required_imports = set()
+    discarded_imports = set()
+    for row in members:
+        name = row.path.removeprefix("res://")
+        remove = name.startswith(("assets/dream/incarnations/", "assets/memory_art/"))
+        if name.startswith("assets/characters/cast/"):
+            remove = name.split("/")[3] not in cast
+        if name.startswith("assets/ui/comics/strips/"):
+            remove = name.rsplit("/", 1)[-1] != "1929-11-09.webp.import"
+        if remove:
+            omitted.add(row.path)
+        if name.endswith(".import"):
+            src.seek(row.offset)
+            metadata = read_exact(src, row.size)
+            target = discarded_imports if remove else required_imports
+            target.update(p.decode() for p in re.findall(rb'"(res://\.godot/imported/[^"]+)"', metadata))
+    omitted.update(discarded_imports - required_imports)
+    src.seek(0)
+    out.write(read_exact(src, base))
+    copied = {}
+    directory = {}
+    skipped_bytes = 0
+    for row in sorted(members, key=lambda entry: entry.offset):
+        if row.path in omitted:
+            skipped_bytes += row.size
+            continue
+        location = (row.offset, row.size)
+        if location not in copied:
+            out.write(bytes(-out.tell() % 16))
+            copied[location] = out.tell()
+            src.seek(row.offset)
+            remaining = row.size
+            while remaining:
+                count = min(CHUNK, remaining)
+                out.write(read_exact(src, count))
+                remaining -= count
+        directory[row.path] = row._replace(offset=copied[location])
+    print(f"Showcase excluded {len(omitted)} unused members ({skipped_bytes:,} source bytes)")
+    return directory
+
+
 def build(base_dir, destination, film, exhibits):
     base_dir = base_dir.resolve()
     destination = destination.resolve()
@@ -102,7 +153,7 @@ def build(base_dir, destination, film, exhibits):
         raise FileNotFoundError("The reading exhibit directory is missing")
     # The supplemental art directory is private. Package only the selected issue,
     # newspaper and loading still, even if extra production proofs sit beside them.
-    exhibit_names = ["presentation/curtain.jpg", "speaker/front.webp", "speaker/back.webp"]
+    exhibit_names = ["presentation/curtain.jpg", "presentation/skyline.jpg", "speaker/front.webp", "speaker/back.webp"]
     exhibit_names.extend(f"lilith_01/page_{number:02}.jpg" for number in range(1, 10))
     media = [exhibits / name for name in exhibit_names]
     absent = [str(path) for path in media if not path.is_file()]
@@ -112,7 +163,7 @@ def build(base_dir, destination, film, exhibits):
     scene_dir = ROOT / "game/showcase"
     required = ("main.tscn", "main.gd", "roof.gd", "street.gd", "rubber_street.gd", "bar.gd",
                 "post_bar.gd", "bar_creatures.gd", "readables.gd", "frontage.gd",
-                "road_markings.gdshader", "roof_finishes.gd")
+                "road_markings.gdshader", "roof_finishes.gd", "pause_card.gd", "showcase_world.gd", "jukebox.gd")
     missing = [name for name in required if not (scene_dir / name).is_file()]
     if missing:
         raise FileNotFoundError(", ".join(missing))
@@ -123,18 +174,23 @@ def build(base_dir, destination, film, exhibits):
         _, members = read_directory(src)
         src.seek(0)
         header = list(HEADER.unpack(read_exact(src, HEADER.size)))
-        base, directory = header[-2:]
+        base = header[-2]
         originals = {m.path: m for m in members}
         project = originals["res://project.binary"]
         src.seek(project.offset)
         settings = project_settings(read_exact(src, project.size))
-        src.seek(0)
-        while out.tell() < directory:
-            out.write(read_exact(src, min(CHUNK, directory - out.tell())))
+        originals = copy_showcase_base(src, out, members, base)
         def put(name, resource):
             member = append_member(out, name, resource)
             originals[member.path] = member
         put("project.binary", io.BytesIO(settings))
+        # Use the preview's current world factory with the original imported
+        # engine resources. The standard inspector still selects the V2 world.
+        preview = "scripts/building/roof_weather_preview.gd"
+        originals.pop("res://" + preview + ".remap")
+        originals.pop("res://" + preview + "c")
+        with (ROOT / "game" / preview).open("rb") as resource:
+            put(preview, resource)
         for path in sorted((ROOT / "game/showcase").iterdir()):
             if path.suffix in (".gd", ".tscn", ".gdshader", ".json"):
                 with path.open("rb") as resource:

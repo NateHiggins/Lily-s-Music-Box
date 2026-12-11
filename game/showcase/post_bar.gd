@@ -2,6 +2,7 @@ extends Node
 ## First-person access to the venue after the set. Exhibition and reader input
 ## stay local to this detached world and never enter the campaign inventory.
 signal credits_requested
+signal pause_requested
 
 const READABLES := "res://showcase/readables.gd"
 const CREATURES := "res://showcase/bar_creatures.gd"
@@ -10,11 +11,13 @@ var world: OrisonV2RuntimeRoot
 var player: PlayerController
 var room: OrisonV2BarRegion
 var readables: Node3D
+var jukebox: Node3D
 var creatures: Node3D
 var exhibits: Array[Node3D] = []
 var floor_rect: Rect2
 var entry: Vector3
 var active := false
+var pad_mode := false
 var hud: CanvasLayer
 var hint: Label
 var reticle: Label
@@ -34,7 +37,27 @@ func setup(runtime: OrisonV2RuntimeRoot, viewer: PlayerController) -> void:
 	player.camera.make_current()
 	readables = _exhibit(READABLES)
 	creatures = _exhibit(CREATURES)
+	jukebox = _exhibit("res://showcase/jukebox.gd")
+	_light_gallery()
 	_make_hud()
+
+
+func _light_gallery() -> void:
+	var landing := room.destination.get_node_or_null("Navigation/stair_top") as Node3D
+	var foot := room.destination.get_node_or_null("Navigation/stair_lower") as Node3D
+	if landing == null or foot == null:
+		return
+	# Spill from the landing across the winding stair, below the house glow.
+	var rake := SpotLight3D.new()
+	rake.light_color = Color("#d8ba9c")
+	rake.light_energy = 2.8
+	rake.spot_range = 7.0
+	rake.spot_angle = 43.0
+	rake.light_specular = .28
+	rake.shadow_enabled = false
+	room.add_child(rake)
+	rake.global_position = landing.global_position + room.global_basis * Vector3(-.70, 1.95, .38)
+	rake.look_at(landing.global_position.lerp(foot.global_position, .62), Vector3.UP)
 
 
 func _exhibit(source: String) -> Node3D:
@@ -137,7 +160,7 @@ func _physics_process(delta: float) -> void:
 	if not active:
 		return
 	var reading := _open_exhibit() != null
-	var should_walk := not reading and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
+	var should_walk := not reading and (pad_mode or Input.mouse_mode == Input.MOUSE_MODE_CAPTURED)
 	if player.is_physics_processing() != should_walk:
 		player.velocity = Vector3.ZERO
 		player.set_physics_process(should_walk)
@@ -167,21 +190,26 @@ func _refresh_prompt() -> void:
 		hud.hide()
 		return
 	hud.show()
-	reticle.visible = Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
+	reticle.visible = pad_mode or Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
 	if not reticle.visible:
 		hint.text = "Click to resume   ·   Esc for credits"
 		return
 	for exhibit: Node3D in exhibits:
 		var label := _target_label(exhibit)
 		if not label.is_empty():
-			hint.text = "E or click   ·   " + label
+			hint.text = ("X   ·   " if pad_mode else "E or click   ·   ") + label
 			return
-	hint.text = "Read at the counter   ·   Look for creatures by the pool table and stage   ·   WASD to walk   ·   Esc for credits"
+	var controls := "Left stick to walk   ·   B for credits" if pad_mode else "WASD to walk   ·   Esc for credits"
+	hint.text = "Records at the jukebox   ·   Books at the counter   ·   Creatures by the pool table and stage   ·   " + controls
 
 
 func _input(event: InputEvent) -> void:
 	if not active:
 		return
+	if event is InputEventJoypadButton or event is InputEventJoypadMotion and absf(event.axis_value) > .24:
+		pad_mode = true
+	elif event is InputEventKey or event is InputEventMouseButton:
+		pad_mode = false
 	var opened := _open_exhibit()
 	if opened != null:
 		if opened.handle_overlay_input(event):
@@ -193,14 +221,19 @@ func _input(event: InputEvent) -> void:
 		return
 	if not event.is_pressed() or event.is_echo():
 		return
-	if event.is_action_pressed("ui_cancel"):
+	var pad := event as InputEventJoypadButton
+	if pad != null and pad.button_index == JOY_BUTTON_START:
+		pause_requested.emit()
+		get_viewport().set_input_as_handled()
+		return
+	if event.is_action_pressed("ui_cancel") or pad != null and pad.button_index == JOY_BUTTON_B:
 		suspend()
 		credits_requested.emit()
 		get_viewport().set_input_as_handled()
 		return
 	var click: bool = event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT
 	var use: bool = event is InputEventKey and event.physical_keycode == KEY_E
-	if not (use or click or event is InputEventJoypadButton and event.is_action_pressed("ui_accept")):
+	if not (use or click or pad != null and pad.button_index == JOY_BUTTON_X):
 		return
 	if click and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED

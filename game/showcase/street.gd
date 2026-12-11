@@ -30,9 +30,16 @@ var hand_mount: Node3D
 var hud: CanvasLayer
 var hint: Label
 var zoom := false
+var pad_hints := false
+var release_sound := false
+var impact: AudioStreamPlayer
+var release: AudioStreamPlayer
 
 func start(world: OrisonV2RuntimeRoot, body: PlayerController) -> void:
 	player = body
+	pad_hints = not Input.get_connected_joypads().is_empty()
+	impact = _foley(preload("res://assets/audio/freesound/processed/objects/book_tap.ogg"), .66, -7.)
+	release = _foley(preload("res://assets/audio/freesound/processed/objects/toaster_pop.ogg"), .78, -14.)
 	bar = world.bar_region
 	door = world.bar_region.doors["F01_BAR_RED_DOOR"]
 	player.set_physics_process(false)
@@ -60,6 +67,14 @@ func start(world: OrisonV2RuntimeRoot, body: PlayerController) -> void:
 	phase = Phase.FALL
 	hint.text = ""
 
+func _foley(clip: AudioStream, pitch: float, db: float) -> AudioStreamPlayer:
+	var sound := AudioStreamPlayer.new()
+	sound.stream = clip
+	sound.pitch_scale = pitch
+	sound.volume_db = db
+	add_child(sound)
+	return sound
+
 func _physics_process(delta: float) -> void:
 	if phase == Phase.IDLE or phase == Phase.ENTERED or not is_instance_valid(player):
 		return
@@ -70,10 +85,12 @@ func _physics_process(delta: float) -> void:
 		point.y = lerpf(origin.y, landing.y + 0.04, t * t) + 1.15 * sin(PI * t)
 		player.global_position = point
 		player.rotation.y = lerp_angle(fall_yaw, street_yaw, smoothstep(0.0, 0.72, t))
-		player.camera.rotation.x = lerpf(fall_pitch, -0.80, smoothstep(0.0, 0.70, t))
+		player.camera.rotation.x = lerpf(fall_pitch, -0.98, smoothstep(0.0, 0.32, t)) + .30 * smoothstep(.78, 1., t)
+		player.camera.fov = 76.0 + 11.0 * sin(PI * t)
 		_pose_hands(t, 0.0, 1.0)
 		if t >= 1.0:
 			phase = Phase.REBOUND
+			impact.play()
 			hint.text = "THE ORISON   /   STREET LEVEL"
 			elapsed = 0.0
 	elif phase == Phase.REBOUND:
@@ -85,11 +102,14 @@ func _bounce(_delta: float) -> void:
 	# The first downward stroke is a real depression below the street datum.
 	# For a beat the hands and the eye follow the bottom of the bowl. Once the
 	# pavement throws the player clear, their trajectories separate.
-	var dent := sin(0.5 * PI * minf(elapsed / COMPRESSION_SECONDS, 1.0))
+	var dent := sin(0.5 * PI * pow(minf(elapsed / COMPRESSION_SECONDS, 1.0), .64))
 	var crest := 0.0
 	var feet_y := -RubberStreet.DEPTH * dent
 	var oscillation := 0.0
 	if elapsed > COMPRESSION_SECONDS:
+		if not release_sound:
+			release_sound = true
+			release.play()
 		var active_time := elapsed - COMPRESSION_SECONDS
 		var cycle := 0.96
 		var bounce_no := floori(active_time / cycle)
@@ -102,9 +122,13 @@ func _bounce(_delta: float) -> void:
 		var flight := clampf((beat - 0.18) / 0.64, 0.0, 1.0)
 		var thrown := 4.0 * flight * (1.0 - flight) * 1.65 * strength
 		feet_y = -RubberStreet.DEPTH * dent + RubberStreet.CREST * crest + thrown
+	# Give maximum contact a short extra squash before recoil. The subsequent
+	# smaller hops settle at their original depth.
+	var squash := lerpf(1.0, .74, smoothstep(.035, .18, absf(elapsed - .345)))
+	feet_y += RubberStreet.DEPTH * dent * (1.0 - squash)
+	dent *= squash
 	var fade := 1.0 - smoothstep(REBOUND_SECONDS - 0.34, REBOUND_SECONDS, elapsed)
-	patch.set_blend_shape_value(0, dent * fade)
-	patch.set_blend_shape_value(1, crest * fade)
+	patch.drive(dent * fade, crest * fade)
 	player.global_position = landing + Vector3.UP * (0.04 + feet_y * fade)
 	# The body stretches into the depression while the head leans back:
 	# keep the lip, the sloping paint and the gloves together in frame.
@@ -124,7 +148,7 @@ func _bounce(_delta: float) -> void:
 	hand_mount.queue_free()
 	patch.restore_carriageway()
 	phase = Phase.WALK
-	hint.text = "HARUKIYA   /   Cross to the neon stair"
+	hint.text = "HARUKIYA   /   Cross to the red lantern"
 
 func _walk(delta: float) -> void:
 	var local := bar.to_local(player.global_position)
@@ -144,7 +168,7 @@ func _walk(delta: float) -> void:
 	player.camera.fov = lerpf(player.camera.fov, 35.0 if zoom else 76.0, 1.0 - exp(-12.0 * delta))
 	var near := _near_leaf()
 	if near:
-		hint.text = "HARUKIYA   /   E or click to enter the red door"
+		hint.text = "HARUKIYA   /   A to enter the red door" if pad_hints else "HARUKIYA   /   E or click to enter the red door"
 		var forward := -player.global_basis.z
 		var toward := door.global_position - player.global_position
 		if Input.is_action_pressed("move_forward") and toward.length() < 1.20 and forward.dot(toward.normalized()) > 0.25:
@@ -152,22 +176,35 @@ func _walk(delta: float) -> void:
 	elif local.z >= 27.8:
 		hint.text = "HARUKIYA   /   Down the neon stair. Turn right at the red door."
 	else:
-		hint.text = "HARUKIYA   /   Cross to the neon stair     •     WASD move     •     Hold right mouse to look closer"
+		var controls := "Sticks move and look     •     Hold LT to look closer" if pad_hints else "WASD move     •     Hold right mouse to look closer"
+		hint.text = "HARUKIYA   /   Cross to the red lantern     •     " + controls
 	if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
-		hint.text = "Click to resume   /   Esc releases the mouse"
+		hint.text = "Click to resume   /   Esc opens the menu"
 
 func _input(event: InputEvent) -> void:
-	if phase != Phase.WALK:
+	if get_tree().paused or phase != Phase.WALK:
 		return
+	var key := event as InputEventKey
+	var pad := event as InputEventJoypadButton
+	if (key != null and key.pressed and not key.echo and key.physical_keycode == KEY_ESCAPE) or (pad != null and pad.pressed and pad.button_index in [JOY_BUTTON_B, JOY_BUTTON_START]):
+		get_viewport().set_input_as_handled()
+		get_parent().show_pause_menu()
+		return
+	if event is InputEventJoypadMotion or event is InputEventJoypadButton:
+		pad_hints = true
+		if event is InputEventJoypadButton and event.pressed and event.button_index in [JOY_BUTTON_A, JOY_BUTTON_X] and _near_leaf():
+			_enter()
+			get_viewport().set_input_as_handled()
+		if event is InputEventJoypadMotion and event.axis == JOY_AXIS_TRIGGER_LEFT:
+			zoom = event.axis_value > .35
+		return
+	if event is InputEventMouseButton or event is InputEventKey:
+		pad_hints = false
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		player.apply_look(event.screen_relative)
 		get_viewport().set_input_as_handled()
 	elif event is InputEventKey and event.pressed and not event.echo:
-		if event.physical_keycode == KEY_ESCAPE:
-			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-			zoom = false
-			get_viewport().set_input_as_handled()
-		elif event.physical_keycode == KEY_E and _near_leaf():
+		if event.physical_keycode == KEY_E and _near_leaf():
 			_enter()
 			get_viewport().set_input_as_handled()
 	elif event is InputEventMouseButton:
@@ -179,6 +216,10 @@ func _input(event: InputEvent) -> void:
 			elif _near_leaf():
 				_enter()
 		get_viewport().set_input_as_handled()
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and is_inside_tree() and not get_tree().paused and phase == Phase.WALK:
+		get_parent().call_deferred("show_pause_menu")
 
 func _near_leaf() -> bool:
 	return player.global_position.distance_to(door.global_position) < 1.55 and bar.to_local(player.global_position).y < -1.9
@@ -198,15 +239,46 @@ func _light_street() -> void:
 	# An oblique ambient bounce along the front pavement ties the warm stair
 	# and the cold road together while leaving roof weather and skyline alone.
 	_light_pool("FrontageWash", bar.to_global(Vector3(2.0, 5.6, 22.2)),
-			bar.to_global(Vector3(4.875, 1.6, 28.45)), Color(0.53, 0.68, 0.87), 13.0, 20.0, 64.0)
+			bar.to_global(Vector3(4.875, 1.6, 28.45)), Color(0.53, 0.68, 0.87), 7.0, 20.0, 64.0)
 	# Local practical spill, confined to the carriageway and stair. The sky,
 	# weather owner, exposure and the distant city all keep their chosen look.
-	_light_pool("MarqueeSpill", landing + Vector3(-4.0, 2.25, 1.8),
-			landing + Vector3(0.15, 0.0, 0.0), Color(0.28, 0.90, 1.0), 10.0, 13.5, 56.0)
-	_light_pool("StreetLampRake", landing + Vector3(3.4, 3.7, -2.4),
-			landing + Vector3(-0.20, 0.0, 0.4), Color(1.0, 0.61, 0.30), 7.5, 12.0, 50.0)
+	_lamp_bounce("MarqueeSpill", landing + Vector3(-3.5, 2.25, 1.8), Color(.28, .90, 1.), 4.8)
+	_lamp_bounce("StreetLampRake", landing + Vector3(3.4, 3.1, -2.4), Color(1., .61, .30), 3.4)
+	_sidewalk_joints()
 	_light_pool("HarukiyaStairSpill", bar.to_global(Vector3(5.8, 3.6, 31.9)),
-			bar.to_global(Vector3(5.1, -0.4, 27.4)), Color(1.0, 0.43, 0.27), 8.0, 14.0, 57.0)
+			bar.to_global(Vector3(5.1, -0.4, 27.4)), Color(1.0, 0.43, 0.27), 4.0, 14.0, 57.0)
+
+func _lamp_bounce(id: String, at: Vector3, tint: Color, energy: float) -> void:
+	var lamp := OmniLight3D.new()
+	lamp.name = id
+	lamp.light_color = tint
+	lamp.light_energy = energy
+	lamp.omni_range = 11.
+	lamp.omni_attenuation = 1.6
+	lamp.light_specular = .52
+	add_child(lamp)
+	lamp.global_position = at
+
+func _sidewalk_joints() -> void:
+	# Seat the joints on the existing flat sidewalk at its measured grade.
+	# Only mortar and lightly chipped stone edges contribute fragments.
+	var at := bar.to_global(Vector3(4.4, .36, 26.1))
+	var contact := bar.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(at, at + Vector3.DOWN * .65))
+	if contact.is_empty():
+		return
+	var imprint := MeshInstance3D.new()
+	imprint.name = "SidewalkSlabJoints"
+	var surface := PlaneMesh.new()
+	surface.size = Vector2(27., 4.0)
+	imprint.mesh = surface
+	imprint.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var joints := ShaderMaterial.new()
+	joints.shader = preload("res://showcase/road_markings.gdshader")
+	joints.set_shader_parameter("pavement_joints", true)
+	imprint.material_override = joints
+	add_child(imprint)
+	imprint.global_basis = bar.global_basis
+	imprint.global_position = Vector3(contact.position) + Vector3.UP * .007
 
 func _light_pool(id: String, at: Vector3, target: Vector3, tint: Color, energy: float, reach: float, angle: float) -> void:
 	var lamp := SpotLight3D.new()
@@ -257,8 +329,8 @@ func _pose_hands(fall: float, spring: float, weight: float) -> void:
 	for i in hands.size():
 		var arm = hands[i]
 		var side := -1.0 if i == 0 else 1.0
-		var beat := fall * 7.0 + elapsed * 2.5 + float(i) * 0.65
-		var wrist := Vector3(side * (0.27 + 0.085 * cos(beat)), -0.10 + 0.12 * sin(beat) + spring * 0.16, -0.53 - 0.14 * fall)
+		var beat := fall * 9.0 + elapsed * 3.2 + float(i) * 2.20
+		var wrist := Vector3(side * (0.27 + 0.085 * cos(beat)), -0.10 + 0.12 * sin(beat) + spring * 0.30, -0.53 - 0.14 * fall)
 		arm._target = player.camera.to_global(wrist)
 		arm.reach = smoothstep(0.0, 0.35, fall) * weight
 		arm.curl = 0.15 + 0.3 * (1.0 - spring)

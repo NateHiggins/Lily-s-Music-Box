@@ -1,0 +1,218 @@
+extends Node3D
+## After the encore the original Harukiya cabinet accepts requests. The record
+## stays on its own three-dimensional pickup when visitors leave the selector.
+const Cabinet := preload("res://scripts/props/harukiya_jukebox.gd")
+const FACE := preload("res://assets/fonts/limelight/Limelight-Regular.ttf")
+const TRACKS := ["wishes_in_the_glass", "stripes_of_velvet", "that_was_selection",
+	"golden_hour_blinds", "velvet_firelight", "desk_lamp_confessions",
+	"after_the_last_elevator", "a_threat_in_the_blue"]
+const HOUSE_DB := -11.0
+var cabinet: Cabinet
+var listener: PlayerController
+var pickup: AudioStreamPlayer3D
+var layer: CanvasLayer
+var status: Label
+var choices: Array[Button] = []
+var current := -1
+var pending := -1
+var fade: Tween
+var old_mouse: Input.MouseMode
+var old_physics := false
+
+
+func setup(world: OrisonV2RuntimeRoot, player: PlayerController) -> void:
+	listener = player
+	for prop in world.bar_region.actors.get_children():
+		if prop is Cabinet and prop.ready_for_play:
+			cabinet = prop
+			break
+	if cabinet == null:
+		push_error("Harukiya record cabinet is missing")
+		return
+	pickup = cabinet._jukebox_player
+	pickup.finished.connect(_finished)
+	# Soft spill from the cabinet's backlit title glass makes its controls
+	# legible in the unlit corner even before the first record is chosen.
+	var spill := OmniLight3D.new()
+	spill.light_color = Color("#ffd5ae")
+	spill.light_energy = .85
+	spill.omni_range = 1.8
+	spill.light_specular = .25
+	cabinet.add_child(spill)
+	spill.position = Vector3(0, 1.35, .75)
+	_idle_sign()
+	_build_selector()
+
+
+func aim_point() -> Vector3:
+	return cabinet.to_global(Vector3(0, .90, .32))
+
+
+func aim_target() -> String:
+	if cabinet == null or is_open():
+		return ""
+	var eye := listener.camera.global_position
+	var point := aim_point()
+	var ray := point - eye
+	if ray.length() > 2.45 or ray.normalized().dot(-listener.camera.global_basis.z) < .92:
+		return ""
+	var query := PhysicsRayQueryParameters3D.create(eye, point, 1, [listener.get_rid(), cabinet.get_rid()])
+	if not listener.get_world_3d().direct_space_state.intersect_ray(query).is_empty():
+		return ""
+	return "Harukiya jukebox"
+
+
+func _build_selector() -> void:
+	layer = CanvasLayer.new()
+	layer.layer = 178
+	add_child(layer)
+	var centre := CenterContainer.new()
+	layer.add_child(centre)
+	centre.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var panel := PanelContainer.new()
+	var box := StyleBoxFlat.new()
+	box.bg_color = Color("#1e1822")
+	box.border_color = Color("#c29876")
+	box.set_border_width_all(2)
+	for side: Side in [SIDE_LEFT, SIDE_RIGHT, SIDE_TOP, SIDE_BOTTOM]:
+		box.set_content_margin(side, 22.0)
+	panel.add_theme_stylebox_override("panel", box)
+	centre.add_child(panel)
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 10)
+	panel.add_child(column)
+	var title := Label.new()
+	title.text = "Harukiya Jukebox"
+	title.add_theme_font_override("font", FACE)
+	title.add_theme_font_size_override("font_size", 30)
+	title.modulate = Color("#ffced5")
+	column.add_child(title)
+	status = Label.new()
+	column.add_child(status)
+	var grid := GridContainer.new()
+	grid.columns = 2
+	column.add_child(grid)
+	for index in TRACKS.size():
+		var record: Dictionary = cabinet._jukebox_catalog[TRACKS[index]]
+		var button := Button.new()
+		button.text = "%02d   %s" % [index + 1, record.title]
+		button.tooltip_text = str(record.artist)
+		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		button.custom_minimum_size = Vector2(265, 42)
+		grid.add_child(button)
+		choices.append(button)
+		button.pressed.connect(_request.bind(index))
+	var actions := HBoxContainer.new()
+	column.add_child(actions)
+	var stop := Button.new()
+	stop.text = "Stop record"
+	stop.pressed.connect(_request.bind(-1))
+	actions.add_child(stop)
+	var back := Button.new()
+	back.text = "Back to the bar"
+	back.pressed.connect(_close)
+	actions.add_child(back)
+	layer.hide()
+	_refresh()
+
+
+func _refresh() -> void:
+	var selected := pending if pending >= 0 else current
+	if selected >= 0:
+		var row: Dictionary = cabinet._jukebox_catalog[TRACKS[selected]]
+		status.text = "%s  ·  %s" % [row.title, row.artist]
+	else:
+		status.text = "Choose a record"
+
+
+func is_open() -> bool:
+	return layer != null and layer.visible
+
+
+func interact() -> void:
+	if is_open() or aim_target().is_empty():
+		return
+	old_mouse = Input.mouse_mode
+	old_physics = listener.is_physics_processing()
+	listener.set_physics_process(false)
+	listener.velocity = Vector3.ZERO
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	layer.show()
+	choices[maxi(current, 0)].grab_focus()
+
+
+func _close() -> void:
+	layer.hide()
+	get_viewport().gui_release_focus()
+	Input.mouse_mode = old_mouse
+	listener.set_physics_process(old_physics)
+
+
+func handle_overlay_input(event: InputEvent) -> bool:
+	if not is_open() or not event.is_pressed() or event.is_echo():
+		return false
+	if event is InputEventJoypadButton and event.button_index in [JOY_BUTTON_B, JOY_BUTTON_X]:
+		_close()
+		return true
+	if event is InputEventKey:
+		if event.keycode in [KEY_ESCAPE, KEY_E]:
+			_close()
+			return true
+		if event.keycode >= KEY_1 and event.keycode <= KEY_8:
+			_request(event.keycode - KEY_1)
+			return true
+	return false
+
+
+func _request(index: int) -> void:
+	if fade != null:
+		fade.kill()
+	pending = index
+	if pickup.playing:
+		fade = create_tween()
+		fade.tween_property(pickup, "volume_db", -48.0, .18)
+		fade.tween_callback(_change_record.bind(index))
+	else:
+		_change_record(index)
+	_refresh()
+
+
+func _change_record(index: int) -> void:
+	pickup.stop()
+	current = -1
+	pending = -1
+	if index < 0:
+		cabinet._return_jukebox_coin()
+		_idle_sign()
+		_refresh()
+		return
+	var record: Dictionary = cabinet._jukebox_catalog[TRACKS[index]]
+	var stream := load(str(record.path)) as AudioStream
+	if stream == null:
+		push_error("Harukiya could not load " + str(record.path))
+		_finished()
+		return
+	current = index
+	cabinet._jukebox_title = str(record.title).to_upper()
+	cabinet._title_strip.text = cabinet._jukebox_title
+	cabinet._jukebox_coin_state = "HELD"
+	cabinet._jukebox_sign_material.emission_energy_multiplier = .70
+	cabinet._jukebox_sign_material.emission_enabled = true
+	cabinet._control_click.play()
+	pickup.stream = stream
+	pickup.volume_db = -48.0
+	pickup.play()
+	fade = create_tween()
+	fade.tween_property(pickup, "volume_db", HOUSE_DB, .26)
+	_refresh()
+
+
+func _finished() -> void:
+	current = -1
+	_idle_sign()
+	_refresh()
+
+func _idle_sign() -> void:
+	cabinet._title_strip.text = "HARUKIYA RECORDS"
+	cabinet._jukebox_sign_material.emission_energy_multiplier = .32
+	cabinet._jukebox_sign_material.emission_enabled = true

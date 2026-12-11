@@ -23,6 +23,7 @@ func install(venue: OrisonV2BarRegion) -> void:
 	bill.modulate = Color("#f0d8ae")
 	bill.shaded = false
 	add_child(bill)
+	_dress_entry(venue)
 
 func _wall_position(at: Vector2) -> Vector3:
 	var from := to_global(Vector3(at.x, at.y, 27.1))
@@ -46,3 +47,60 @@ func _paint(words: String, at: Vector3, width: float, face: Font, ink: Color) ->
 	sign.rotation.y = PI
 	sign.position = at
 	add_child(sign)
+
+# The original entry stock includes three blank overlapping bills, a flat
+# newspaper bundle and delivery crates. Dress their actual measured faces.
+func _dress_entry(venue: OrisonV2BarRegion) -> void:
+	var ink := Image.new()
+	if ink.load_webp_from_buffer(FileAccess.get_file_as_bytes("res://showcase/exhibits/speaker/front.webp")) != OK:
+		return
+	ink.resize(500, roundi(500.0 * ink.get_height() / ink.get_width()), Image.INTERPOLATE_LANCZOS)
+	ink.generate_mipmaps()
+	var paper := ImageTexture.create_from_image(ink)
+	var oak := MatLib.get_mat("oak_quartered", Color(.42, .30, .20), .8)
+	for storey: Dictionary in venue.source_layout.floors:
+		if storey.id != "F01":
+			continue
+		for item: Dictionary in storey.furniture:
+			var id := str(item.id)
+			if not (id.begins_with("retail_bar_acc_bill") or id.begins_with("retail_bar_acc_crate") or id == "retail_bar_acc_news1"):
+				continue
+			var r: Array = item.rect
+			var low := Vector3(float(r[0]), float(item.z0), -float(r[3]))
+			var size := Vector3(float(r[2])-float(r[0]), float(item.h), float(r[3])-float(r[1]))
+			var centre := low + size * .5
+			if id.begins_with("retail_bar_acc_bill"):
+				# The existing stepped silhouette is pasted news and a house bill.
+				var texture: Texture2D = Cover if id.ends_with("2") else paper
+				_sheet(texture, Vector2(size.z, size.y), Vector3(low.x-.002, centre.y, centre.z), Vector3(0,-PI*.5,0))
+			elif id == "retail_bar_acc_news1":
+				_sheet(paper, Vector2(size.z, size.x), Vector3(centre.x,low.y+size.y+.001,centre.z),Vector3(-PI*.5,PI*.5,0))
+			else:
+				# Dark-grained slats and an open joint show each separate crate
+				# even when the stair lantern washes over the end of the stack.
+				for row in 3:
+					var y := low.y + size.y * (row + .5) / 3.0
+					_batten(Vector3(centre.x,y,low.z-.007),Vector3(size.x,.085,.018),oak)
+					_batten(Vector3(low.x-.006,y,centre.z),Vector3(.016,.085,size.z),oak)
+		break
+
+func _sheet(art: Texture2D, dimension: Vector2, at: Vector3, angles: Vector3) -> void:
+	var face := Sprite3D.new()
+	face.texture = art
+	face.shaded = true
+	face.double_sided = false
+	face.modulate = Color("#c6b493")
+	face.pixel_size = 1.0 / art.get_height()
+	face.scale = Vector3(dimension.x * art.get_height() / art.get_width(), dimension.y, 1.0)
+	face.position = at
+	face.rotation = angles
+	add_child(face)
+
+func _batten(at: Vector3, dimension: Vector3, finish: Material) -> void:
+	var piece := MeshInstance3D.new()
+	var box := BoxMesh.new()
+	box.size = dimension
+	piece.mesh = box
+	piece.material_override = finish
+	piece.position = at
+	add_child(piece)

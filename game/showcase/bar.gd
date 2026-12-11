@@ -9,8 +9,10 @@ const Audience := preload("res://scripts/characters/harukiya_show_audience.gd")
 const FilmTitle := preload("res://assets/fonts/limelight/Limelight-Regular.ttf")
 const BodyFont := preload("res://assets/fonts/oldstandardtt/OldStandard-Regular.ttf")
 const FILM := "res://showcase/pull_up_a_chair.ogv"
+const SKYLINE := "res://showcase/exhibits/presentation/skyline.jpg"
+const NightBed := preload("res://assets/audio/freesound/processed/beds/ambient_city_night.ogg")
 const CONTACT_FILE := "employment-contact.txt"
-const GUESTS := ["juno_kells", "omar_bell", "evelyn_marsh", "cam_ortiz", "peter_wren"]
+const GUESTS := ["juno_kells", "lena_ortiz", "evelyn_marsh", "cam_ortiz", "peter_wren"]
 const ORDER := ["adela_voss", "stacy", "lily"]
 const PLACES := {"adela_voss": 6, "stacy": 5, "lily": 12}
 
@@ -24,12 +26,15 @@ var session: Session
 var actors := {}
 var legs := {}
 var house_walks := {}
+var entrances := {}
+var answered_cue := false
+var house_gains := {}
 var walking: Walk
 var performer := 0
 var holding_beat := false
 var elapsed := 0.0
 var paused_film := false
-var dissolve: Tween
+var credits_bed: AudioStreamPlayer
 var screen: CanvasLayer
 var background: ColorRect
 var frame: AspectRatioContainer
@@ -144,18 +149,27 @@ func _prepare_cast() -> bool:
 			return false
 		var person: Node3D = actors[id]
 		person.global_position = path[0]
-		# They acknowledge the house before turning toward their own marks.
-		var facing := player.camera.global_position - person.global_position
-		person.global_rotation.y = atan2(facing.x, facing.z)
-		var entrance := Walk.new()
-		if not entrance.begin(person, path.slice(1, 2)):
-			return false
-		house_walks[id] = entrance
+		entrances[id] = path.slice(1, 2)
 		legs[id] = path.slice(2)
+	# Lily catches Stacy's eye, Adela acknowledges a listener, then Stacy
+	# returns the cue. Their head/eye rigs own the looks above their walking clips.
+	_mark("lily", actors.stacy.global_position + Vector3.UP * 1.4, "amusement", .36)
+	_mark("stacy", actors.lily.global_position + Vector3.UP * 1.4, "interest", .44)
+	_mark("adela_voss", player.camera.global_position, "recognition", .43)
 	# The movie owns the only audible copy, starting on the live downbeat.
 	session._transport._player.volume_db = -80.0
 	print("SHOWCASE BAR CAST READY")
 	return true
+
+
+func _mark(id: String, target: Vector3, expression: String, strength: float) -> void:
+	var actor: Node3D = actors[id]
+	var house := actor.global_position.direction_to(player.camera.global_position)
+	var toward := actor.global_position.direction_to(target)
+	var facing := house.lerp(toward, .48)
+	actor.global_rotation.y = atan2(facing.x, facing.z)
+	actor.attention.ensemble_target = target
+	actor.express(expression, strength)
 
 
 func _house_camera(weight: float) -> void:
@@ -165,21 +179,39 @@ func _house_camera(weight: float) -> void:
 	var aim := Vector3(-.04, -1.51, 34.70).lerp(Vector3(-1.53, -1.42, 36.31), weight)
 	player.camera.global_position = room.to_global(at)
 	player.camera.look_at(room.to_global(aim), Vector3.UP)
+	player.camera.fov = lerpf(58.0, 47.0, weight)
 
 
 func _physics_process(delta: float) -> void:
 	match act:
 		Act.HOUSE:
 			elapsed += delta
+			if not answered_cue and elapsed >= .55:
+				answered_cue = true
+				actors.stacy.attention.ensemble_target = actors.adela_voss.global_position + Vector3.UP * 1.38
+				actors.stacy.express("recognition", .45)
+				actors.adela_voss.attention.ensemble_target = actors.stacy.global_position + Vector3.UP * 1.38
 			for index in ORDER.size():
 				var id: String = ORDER[index]
-				if elapsed < 1.15 + index * .4 or not house_walks.has(id):
+				if elapsed < .58 + index * .5:
+					continue
+				if entrances.has(id):
+					var route: PackedVector3Array = entrances[id]
+					entrances.erase(id)
+					var entry_walk := Walk.new()
+					if not entry_walk.begin(actors[id], route):
+						_begin_film("stage approach unavailable for " + id)
+						return
+					actors[id].attention.ensemble_target = route[-1] + Vector3.UP * 1.1
+					house_walks[id] = entry_walk
+				if not house_walks.has(id):
 					continue
 				var entrance: Walk = house_walks[id]
 				entrance.advance(delta)
 				if entrance.arrived:
 					entrance.release()
 					house_walks.erase(id)
+					actors[id].attention.ensemble_target = null
 			if elapsed >= 2.75 and house_walks.is_empty():
 				_next_leg()
 			elif elapsed >= 8.0:
@@ -197,7 +229,7 @@ func _physics_process(delta: float) -> void:
 				_begin_film("stage approach blocked by " + walking.blocked_by)
 		Act.DOWNBEAT:
 			elapsed += delta
-			if holding_beat and elapsed >= 1.25:
+			if holding_beat and elapsed >= 1.75:
 				session._transport._player.play()
 				session._transport.set_process(true)
 				_begin_film()
@@ -218,6 +250,11 @@ func _next_leg() -> void:
 	elapsed = 0.0
 	if performer == ORDER.size():
 		_house_camera(1.0)
+		if is_instance_valid(room.hours):
+			for fixture: LightFixtureProp in room.hours._fixtures():
+				var gain: float = fixture._state_gain
+				house_gains[fixture] = gain
+				create_tween().tween_method(fixture.set_state_gain, gain, gain * .46, 1.1)
 		session.set_listeners(Audience.collect(world))
 		if not session.start():
 			_begin_film("instrument transfer refused")
@@ -253,7 +290,7 @@ func _build_screen() -> void:
 	frame.add_child(film)
 	film.finished.connect(_show_credits)
 	clock_label = Label.new()
-	clock_label.text = "Paused    ·    Space to resume    ·    Esc for credits"
+	clock_label.text = "Paused    ·    Space or A to resume    ·    Esc or B for credits"
 	clock_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	clock_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	clock_label.add_theme_constant_override("outline_size", 8)
@@ -282,8 +319,9 @@ func _begin_film(reason := "") -> void:
 	reel.file = FILM
 	film.stream = reel
 	film.volume_db = 0.0
-	# Let the live trio read for one introductory beat through the dissolve.
-	background.modulate.a = 0.0
+	# Cut on the first note. The film and live master look at the same trio
+	# from different marks; superimposing them doubles the faces and sign.
+	background.modulate.a = 1.0
 	background.show()
 	frame.show()
 	film.play()
@@ -292,8 +330,6 @@ func _begin_film(reason := "") -> void:
 		_show_credits("The projection could not start.")
 		return
 	print("SHOWCASE BAR FILM START")
-	dissolve = create_tween()
-	dissolve.tween_property(background, "modulate:a", 1.0, 1.25)
 	_quiet_room()
 
 
@@ -310,7 +346,7 @@ func _quiet_room() -> void:
 func _process(delta: float) -> void:
 	if act == Act.FILM and not paused_film and not has_screen:
 		elapsed += delta
-		if elapsed >= 1.3:
+		if elapsed >= .15:
 			_close_curtain()
 
 
@@ -325,17 +361,23 @@ func _close_curtain() -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if act != Act.FILM or not event is InputEventKey or not event.pressed or event.echo:
+	if not event.is_pressed() or event.is_echo():
 		return
-	match event.physical_keycode:
-		KEY_SPACE:
-			paused_film = not paused_film
-			film.paused = paused_film
-			clock_label.visible = paused_film
-			get_viewport().set_input_as_handled()
-		KEY_ESCAPE:
-			_show_credits()
-			get_viewport().set_input_as_handled()
+	var key := event as InputEventKey
+	var pad := event as InputEventJoypadButton
+	var back: bool = key != null and key.physical_keycode == KEY_ESCAPE or pad != null and pad.button_index == JOY_BUTTON_B
+	var menu: bool = pad != null and pad.button_index == JOY_BUTTON_START
+	if act in [Act.HOUSE, Act.APPROACH, Act.DOWNBEAT, Act.FILM] and (menu or back and act != Act.FILM):
+		get_parent().show_pause_menu()
+	elif act == Act.FILM and (key != null and key.physical_keycode == KEY_SPACE or pad != null and pad.button_index == JOY_BUTTON_A):
+		paused_film = not paused_film
+		film.paused = paused_film
+		clock_label.visible = paused_film
+	elif act == Act.FILM and back:
+		_show_credits()
+	else:
+		return
+	get_viewport().set_input_as_handled()
 
 
 func _show_credits(problem := "") -> void:
@@ -345,8 +387,6 @@ func _show_credits(problem := "") -> void:
 	print("SHOWCASE BAR CREDITS")
 	_close_curtain()
 	_quiet_room()
-	if dissolve != null:
-		dissolve.kill()
 	film.stop()
 	frame.hide()
 	clock_label.hide()
@@ -354,10 +394,22 @@ func _show_credits(problem := "") -> void:
 	background.color = Color("#120e19")
 	background.show()
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	_play_city_tail()
 	if is_instance_valid(card):
 		card.show()
 		explore_button.grab_focus()
 		return
+	if FileAccess.file_exists(SKYLINE):
+		var still := Image.new()
+		if still.load_jpg_from_buffer(FileAccess.get_file_as_bytes(SKYLINE)) == OK:
+			var skyline := TextureRect.new()
+			skyline.texture = ImageTexture.create_from_image(still)
+			skyline.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			skyline.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+			skyline.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			skyline.modulate = Color(.58, .56, .65)
+			background.add_child(skyline)
+			skyline.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	card = CenterContainer.new()
 	background.add_child(card)
 	card.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -366,7 +418,7 @@ func _show_credits(problem := "") -> void:
 	card.add_child(column)
 	if not problem.is_empty():
 		_line(column, problem, 18, Color("#ffadae"))
-	_line(column, "Please Stay on the Line", 44, Color("#ffb9c2"), FilmTitle)
+	_line(column, "Please Stay on the Line", 50, Color("#ffb9c2"), FilmTitle)
 	_line(column, "A game by Lily Fern Higgins", 28, Color("#a1e6db"))
 	_line(column, "“Pull Up a Chair”", 31, Color("#ffd6db"), FilmTitle)
 	_line(column, "Adela Voss  ·  piano and voice", 20)
@@ -390,12 +442,13 @@ func _show_credits(problem := "") -> void:
 	explore_button.pressed.connect(_explore)
 	controls.add_child(explore_button)
 	var replay := Button.new()
-	replay.text = "Return to roof"
+	replay.text = "Reload rooftop"
+	replay.tooltip_text = "Rebuild the city and start on the rooftop (about 90 seconds)."
 	replay.pressed.connect(func(): replay_requested.emit(), CONNECT_ONE_SHOT)
 	controls.add_child(replay)
 	var exit_button := Button.new()
 	exit_button.text = "Quit"
-	exit_button.pressed.connect(func(): get_tree().quit())
+	exit_button.pressed.connect(func(): get_parent().confirm_quit())
 	controls.add_child(exit_button)
 	if explore_button.disabled:
 		replay.grab_focus()
@@ -407,12 +460,16 @@ func _explore() -> void:
 	if act != Act.CREDITS:
 		return
 	act = Act.EXPLORE
+	if is_instance_valid(credits_bed):
+		credits_bed.stop()
 	_restore_buses()
 	world.process_mode = saved_world_mode
 	get_viewport().disable_3d = prior_disable_3d
 	has_screen = false
 	background.hide()
 	if post == null:
+		for fixture: LightFixtureProp in house_gains:
+			fixture.set_state_gain(house_gains[fixture])
 		if is_instance_valid(session):
 			# Let the musicians stand up at their own instruments and resume
 			# their idle poses; the exhibition has no second song playing.
@@ -421,7 +478,27 @@ func _explore() -> void:
 		add_child(post)
 		post.setup(world, player)
 		post.credits_requested.connect(_show_credits)
+		post.pause_requested.connect(func(): get_parent().show_pause_menu())
 	post.show_floor()
+
+
+func _play_city_tail() -> void:
+	if not is_instance_valid(credits_bed):
+		credits_bed = AudioStreamPlayer.new()
+		credits_bed.bus = &"RoomTone"
+		var bed := NightBed.duplicate() as AudioStreamOggVorbis
+		bed.loop = true
+		credits_bed.stream = bed
+		add_child(credits_bed)
+	# Keep the player's gain and mute settings on this bus and its parents.
+	var bus := credits_bed.bus
+	while bus != &"Master" and saved_buses.has(bus):
+		var index := AudioServer.get_bus_index(bus)
+		AudioServer.set_bus_mute(index, saved_buses[bus])
+		bus = AudioServer.get_bus_send(index)
+	credits_bed.volume_db = -50.0
+	credits_bed.play()
+	create_tween().tween_property(credits_bed, "volume_db", -18.0, 1.25)
 
 
 func _contact_text() -> String:
@@ -440,6 +517,8 @@ func _line(parent: Control, words: String, size_px: int, tint := Color("#faece5"
 	line.add_theme_font_override("font", font)
 	line.add_theme_font_size_override("font_size", size_px)
 	line.add_theme_color_override("font_color", tint)
+	line.add_theme_color_override("font_outline_color", Color("#160f1a"))
+	line.add_theme_constant_override("outline_size", 3)
 	parent.add_child(line)
 
 

@@ -87,7 +87,7 @@ func _stage() -> void:
 				bells.append(bell)
 			else:
 				bell.queue_free()
-		_pool_light(specimen_floor)
+		_pool_light(specimen_floor, true)
 	var stage_hit := _floor(CELL_FLOOR)
 	if not stage_hit.is_empty():
 		var spot: Vector3 = stage_hit.position
@@ -109,19 +109,21 @@ func _stage() -> void:
 		_pool_light(spot)
 	print("SHOWCASE CREATURES ready tardi=", not specimen.is_empty(), " cell=", is_instance_valid(cell), " bells=", bells.size())
 
-func _pool_light(at: Vector3) -> void:
+func _pool_light(at: Vector3, beside_table := false) -> void:
 	# Low, warm practical spill reveals the membrane against the bar's dark
 	# floor. The player's own beam supplies the directional optical response.
 	var pool := SpotLight3D.new()
 	add_child(pool)
-	pool.light_color = Color(1.0, .75, .46)
-	pool.light_energy = 1.7
-	pool.spot_range = 3.4
-	pool.spot_angle = 36.0
+	pool.light_color = Color(1.0, .81, .62) if beside_table else Color(.75, .59, 1.0)
+	pool.light_energy = 1.35 if beside_table else 1.7
+	pool.light_specular = .27 if beside_table else .65
+	pool.spot_range = 1.60 if beside_table else 3.4
+	pool.spot_angle = 32.0 if beside_table else 36.0
 	pool.light_cull_mask |= (1 << 14) | (1 << 17) | (1 << 25)
 	pool.shadow_enabled = false
-	pool.global_position = at + bar.global_basis * Vector3(.36, 1.65, -.35)
-	pool.look_at(at, Vector3.UP)
+	var offset := Vector3(.02, 1.28, .18) if beside_table else Vector3(.36, 1.65, -.35)
+	pool.global_position = at + bar.global_basis * offset
+	pool.look_at(at + bar.global_basis.z * (-.15 if beside_table else 0.0), Vector3.UP)
 
 func _bind_tardi() -> void:
 	controller._space = get_world_3d().direct_space_state
@@ -226,7 +228,8 @@ func interact() -> void:
 	player.velocity = Vector3.ZERO
 	player.camera.fov = 44.
 	player.set_lamp_enabled(true)
-	caption.text = "%s\nE or click to return" % focused
+	var pad: bool = get_parent().get("pad_mode") == true
+	caption.text = "%s\n%s" % [focused, "B or X to return" if pad else "E or click to return"]
 	caption_layer.show()
 	_update_eye()
 	print("SHOWCASE CREATURE INSPECT ", focused)
@@ -297,6 +300,8 @@ func is_open() -> bool:
 func handle_overlay_input(event: InputEvent) -> bool:
 	if not is_open(): return false
 	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode in [KEY_E, KEY_ESCAPE]:
+		_close()
+	elif event is InputEventJoypadButton and event.pressed and event.button_index in [JOY_BUTTON_B, JOY_BUTTON_X]:
 		_close()
 	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
 		_close()

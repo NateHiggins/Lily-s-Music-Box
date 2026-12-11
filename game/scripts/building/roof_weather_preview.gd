@@ -82,13 +82,13 @@ func _build() -> void:
 	for key: String in ["WEATHER_SIMULATE","WEATHER_FORMATION","WEATHER_PHENOMENON","WEATHER_SKY_BASELINE","DAYNIGHT_FORCE"]: OS.set_environment(key,"")
 	OS.set_environment("CAMPAIGN_TIME_FREEZE","1")
 	OS.set_environment("DAYNIGHT","1")
-	world=load(Selector.scene_path()).instantiate()
+	world=_create_world()
 	add_child(world)
 	while not world.startup_failed and world.startup_ms<=0.0: await get_tree().process_frame
 	if not world.startup_failed and world.shots!=null:world.shots.set_meta("inspection_enabled",true)
 	if _closing:return
 	if world.startup_failed: push_error("Roof weather preview: V2 startup refused");close_preview(1);return
-	world.resident_agenda.set_process(false)
+	if is_instance_valid(world.resident_agenda): world.resident_agenda.set_process(false)
 	player=world.player
 	player.set_process(false);player.set_process_input(false);player.set_process_unhandled_input(false)
 	player.global_position=world.adapter.root.to_global(ROOF_STANCE)
@@ -112,6 +112,9 @@ func _build() -> void:
 	ready_for_input=true
 	refresh_weather()
 	_preview_ready()
+
+func _create_world() -> OrisonV2RuntimeRoot:
+	return load(Selector.scene_path()).instantiate() as OrisonV2RuntimeRoot
 
 func _preview_ready() -> void: pass
 

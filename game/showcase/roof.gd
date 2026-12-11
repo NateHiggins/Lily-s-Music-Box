@@ -23,13 +23,21 @@ var _roof_hint: Label
 var _sky_picker: ItemList
 var _view_stop: Button
 var _speed_picker: OptionButton
-var _date_entry: LineEdit
-var _validation: Label
+var _month_picker: OptionButton
+var _day: SpinBox
+var _hour: SpinBox
+var _minute: SpinBox
+var _period: OptionButton
+var _tour_button: Button
+var _date_button: Button
+var _speed_before_tour := 1.0
+var _pad_hints := false
 var _flight := 0.0
 var _flight_lead := Vector3.FORWARD
 var _bot: Node3D
 var _bot_carrier: Node
 var _scope: Node3D
+var _scope_mask: ColorRect
 var _scoping := false
 var _scope_fov := 12.0
 var _scope_eye_home := Vector3.ZERO
@@ -44,6 +52,23 @@ func _build_overlay() -> void:
 	overlay = CanvasLayer.new()
 	overlay.layer = 90
 	add_child(overlay)
+	_scope_mask = ColorRect.new()
+	overlay.add_child(_scope_mask)
+	_scope_mask.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_scope_mask.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var optic := Shader.new()
+	optic.code = """shader_type canvas_item;
+void fragment() {
+	vec2 p = (SCREEN_UV - vec2(0.5)) * vec2(SCREEN_PIXEL_SIZE.y / SCREEN_PIXEL_SIZE.x, 1.0);
+	float r = length(p);
+	float edge = smoothstep(0.435, 0.46, r);
+	float rim = 1.0 - smoothstep(0.001, 0.0025, abs(r - 0.455));
+	COLOR = vec4(mix(vec3(0.012,0.014,0.018), vec3(0.32,0.23,0.13), rim), edge);
+}"""
+	var eyepiece := ShaderMaterial.new()
+	eyepiece.shader = optic
+	_scope_mask.material = eyepiece
+	_scope_mask.hide()
 	_roof_hint = Label.new()
 	overlay.add_child(_roof_hint)
 	_roof_hint.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
@@ -84,13 +109,38 @@ func _build_overlay() -> void:
 	columns.add_child(travel)
 	var calendar_label := Label.new()
 	calendar_label.text = "Local date and time"
+	calendar_label.tooltip_text = "From November 10, 1928 to November 9, 1929"
 	travel.add_child(calendar_label)
-	_date_entry = LineEdit.new()
-	_date_entry.placeholder_text = "YYYY-MM-DD HH:MM"
-	_date_entry.tooltip_text = "November 10, 1928 through November 9, 1929"
-	travel.add_child(_date_entry)
-	_date_entry.text_submitted.connect(func(_s: String): _apply_date())
-	_add_button(travel, "Travel to date and time", _apply_date)
+	var date_range := Label.new()
+	date_range.text = "10 Nov 1928 — 9 Nov 1929"
+	date_range.add_theme_color_override("font_color", Color("#adbabc"))
+	date_range.add_theme_font_size_override("font_size", 14)
+	travel.add_child(date_range)
+	var date_row := HBoxContainer.new()
+	travel.add_child(date_row)
+	_month_picker = OptionButton.new()
+	for i in 13:
+		var month := (10 + i) % 12 + 1
+		var year := 1928 if i < 2 else 1929
+		_month_picker.add_item("%s %d" % [CampaignWeather.MONTHS[month - 1], year])
+	date_row.add_child(_month_picker)
+	_day = _number(date_row, 1, 31, "Day of month")
+	_month_picker.item_selected.connect(_limit_days)
+	var clock_row := HBoxContainer.new()
+	travel.add_child(clock_row)
+	_hour = _number(clock_row, 1, 12, "Hour")
+	var colon := Label.new()
+	colon.text = ":"
+	clock_row.add_child(colon)
+	_minute = _number(clock_row, 0, 59, "Minute")
+	_period = OptionButton.new()
+	_period.add_item("AM")
+	_period.add_item("PM")
+	clock_row.add_child(_period)
+	_date_button = _add_button(travel, "Travel to date and time", _apply_date)
+	var speed_label := Label.new()
+	speed_label.text = "Clock speed"
+	travel.add_child(speed_label)
 	_speed_picker = OptionButton.new()
 	for description: String in SPEED_LABELS:
 		_speed_picker.add_item(description)
@@ -98,7 +148,15 @@ func _build_overlay() -> void:
 	_speed_picker.select(SPEEDS.find(1.0))
 	travel.add_child(_speed_picker)
 	_speed_picker.item_selected.connect(func(i: int): _sky_speed = SPEEDS[i])
-	_add_button(travel, "Take the guided sky tour", _begin_tour)
+	_tour_button = _add_button(travel, "Take the guided sky tour", _begin_tour)
+	_tour_button.tooltip_text = "One cycle visits every listed phenomenon. Skip forwards or backwards at any time."
+	var tour_skin := StyleBoxFlat.new()
+	tour_skin.bg_color = Color("#acdcd4")
+	tour_skin.content_margin_top = 5
+	tour_skin.content_margin_bottom = 5
+	_tour_button.add_theme_stylebox_override("normal", tour_skin)
+	_tour_button.add_theme_color_override("font_color", Color("#112726"))
+	_tour_button.add_theme_color_override("font_focus_color", Color("#183735"))
 	var sky := VBoxContainer.new()
 	columns.add_child(sky)
 	var catalogue_label := Label.new()
@@ -120,17 +178,33 @@ func _build_overlay() -> void:
 	var actions := HBoxContainer.new()
 	box.add_child(actions)
 	_add_button(actions, "Return to rooftop", _roof_menu.bind(false))
-	_add_button(actions, "Quit showcase", close_preview)
-	_validation = Label.new()
-	_validation.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	box.add_child(_validation)
+	var gap := Control.new()
+	gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	actions.add_child(gap)
+	_add_button(actions, "Quit showcase", Callable(self, "confirm_quit"))
 	_roof_panel.hide()
 
-func _add_button(box: Control, caption: String, action: Callable) -> void:
+func _add_button(box: Control, caption: String, action: Callable) -> Button:
 	var button := Button.new()
 	button.text = caption
 	box.add_child(button)
 	button.pressed.connect(action)
+	return button
+
+func _number(parent: Control, low: int, high: int, hint: String) -> SpinBox:
+	var spin := SpinBox.new()
+	spin.min_value = low
+	spin.max_value = high
+	spin.tooltip_text = hint
+	spin.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	spin.custom_minimum_size.x = 62
+	parent.add_child(spin)
+	return spin
+
+func _limit_days(index: int) -> void:
+	var month := (10 + index) % 12 + 1
+	_day.min_value = 10 if index == 0 else 1
+	_day.max_value = 9 if index == 12 else CampaignClock._days_in_month(1928 if index < 2 else 1929, month)
 
 func _view_selected_weather() -> void:
 	var selected := _sky_picker.get_selected_items()
@@ -236,7 +310,7 @@ func _preview_ready() -> void:
 	var opening := Vector3(sin(deg_to_rad(272.)), 0., -cos(deg_to_rad(272.)))
 	player.global_position = deck.to_global(Vector3(-3.0, 19.29, -9.45))
 	player.global_rotation.y = atan2(-opening.x, -opening.z)
-	player.camera.rotation = Vector3(.10, 0., 0.)
+	player.camera.rotation = Vector3(.15, 0., 0.)
 	_flight_lead = deck.global_basis.inverse() * opening
 	var fill := OmniLight3D.new()
 	_bot.add_child(fill)
@@ -251,22 +325,15 @@ func _preview_ready() -> void:
 	_update_hint()
 
 func _apply_date() -> void:
-	var words := _date_entry.text.strip_edges().split(" ", false)
-	if words.size() != 2:
-		_invalid_date()
-		return
-	var fields := words[0].split("-")
-	var hm := words[1].split(":")
-	var ordinal: int = manager.schedule.ordinal_of(words[0])
-	if fields.size() != 3 or hm.size() != 2 or not hm[0].is_valid_int() or not hm[1].is_valid_int() or ordinal < 0:
-		_invalid_date()
-		return
+	for spin: SpinBox in [_day, _hour, _minute]:
+		spin.apply()
+	var index := _month_picker.selected
+	var year := 1928 if index < 2 else 1929
+	var month := (10 + index) % 12 + 1
+	var ordinal := CampaignClock._ordinal(year, month, int(_day.value))
 	var pos := ordinal * 1440.0 - preview_clock.epoch_minutes
-	var hour := int(hm[0])
-	var minute := int(hm[1])
-	if pos < 0 or pos >= preview_clock.YEAR_MINUTES or hour < 0 or hour > 23 or minute < 0 or minute > 59:
-		_invalid_date()
-		return
+	var hour := int(_hour.value) % 12 + 12 * _period.selected
+	var minute := int(_minute.value)
 	_touring = false
 	_sky_index = -1
 	_sky_picker.select(0)
@@ -275,9 +342,6 @@ func _apply_date() -> void:
 	_published_position = INF
 	refresh_weather()
 	_roof_menu(false)
-
-func _invalid_date() -> void:
-	_validation.text = "Choose November 10, 1928 through November 9, 1929. Use a 24-hour time."
 
 func _visit_stop(index: int, hold_phenomenon := false) -> void:
 	_sky_index = index
@@ -313,19 +377,32 @@ func _visit_stop(index: int, hold_phenomenon := false) -> void:
 func _begin_tour() -> void:
 	if _stops.is_empty():
 		return
+	_speed_before_tour = _sky_speed
 	_touring = true
 	_tour_left = TOUR_SECONDS
 	_sky_speed = 12.0
 	_speed_picker.select(SPEEDS.find(12.0))
-	_visit_stop(0)
+	_visit_stop(0, true)
 	_roof_menu(false)
+
+func _end_tour() -> void:
+	_touring = false
+	_sky_speed = _speed_before_tour
+	_speed_picker.select(SPEEDS.find(_sky_speed))
+	player.set_physics_process(true)
+	_update_hint()
+
+func _step_tour(direction: int) -> void:
+	_tour_left = TOUR_SECONDS
+	_visit_stop(posmod(_sky_index + direction, _stops.size()), true)
+	_update_hint()
 
 func _move_bot(delta: float) -> void:
 	if not is_instance_valid(_bot):
 		return
 	_flight += delta
 	var observer: Vector3 = world.adapter.root.to_local(player.global_position)
-	var lead := observer + _flight_lead * 1.8 + _flight_lead.cross(Vector3.UP) * .35
+	var lead := observer + _flight_lead * lerpf(1.35, 1.8, smoothstep(4., 9., _flight)) + _flight_lead.cross(Vector3.UP) * .35
 	var center := Vector3(clampf(lead.x, -14., 14.), DECK_Y + 1.55, clampf(lead.z, -11.5, 10.))
 	if _touring or _scoping:
 		center = observer + Vector3.UP * 1.7 + world.adapter.root.global_basis.inverse() * player.camera.global_basis.z * 2.8
@@ -353,12 +430,21 @@ func _aimed_instrument() -> Node3D:
 	return _scope if scope_score > bot_score else _bot
 
 func _roof_menu(open: bool) -> void:
+	if is_instance_valid(_bot_carrier) and is_instance_valid(_bot_carrier.rig):
+		_bot_carrier.rig.display.set_expression("listening" if open else "grinning")
 	if open:
-		_touring = false
+		if _touring:
+			_end_tour()
 		_roof_panel.show()
 		var d := preview_clock.local_datetime()
-		_date_entry.text = "%04d-%02d-%02d %02d:%02d" % [d.year, d.month, d.day, d.hour, d.minute]
-		_validation.text = ""
+		var index := (int(d.year) - 1928) * 12 + int(d.month) - 11
+		_month_picker.select(index)
+		_limit_days(index)
+		_day.value = d.day
+		_hour.value = 12 if int(d.hour) % 12 == 0 else int(d.hour) % 12
+		_minute.value = d.minute
+		_period.select(0 if int(d.hour) < 12 else 1)
+		_tour_button.grab_focus()
 	else:
 		_roof_panel.hide()
 	set_exploration(not open, not open)
@@ -375,27 +461,67 @@ func update_label() -> void:
 			str(manager.atmosphere_state.get("scenario_label", ""))]
 
 func _update_hint() -> void:
+	var use := "A" if _pad_hints else "E"
+	var back := "B" if _pad_hints else "Esc"
 	if _roof_panel.visible:
 		_roof_hint.text = ""
 	elif _scoping:
-		_roof_hint.text = "Telescope   |   Mouse to aim   |   Wheel to magnify   |   E to leave"
+		_roof_hint.text = "Telescope   •   %s   •   %s to leave" % [
+			"Right stick to aim   •   LB / RB to zoom" if _pad_hints else "Mouse to aim   •   Wheel to zoom", back]
 	elif _touring:
-		_roof_hint.text = "%s    |    %d / %d\nE to leave tour" % [_stops[_sky_index].title, _sky_index + 1, _stops.size()]
+		_roof_hint.text = "%s   •   %d of %d\n%s previous / next   •   %s leave tour" % [
+			_stops[_sky_index].title, _sky_index + 1, _stops.size(), "LB / RB" if _pad_hints else "← / →", back]
 	elif _aimed_instrument() == _scope:
-		_roof_hint.text = "E   Look through telescope"
+		_roof_hint.text = "%s   Look through telescope" % use
 	elif _aimed_instrument() == _bot:
-		_roof_hint.text = "E   Speak to Vantry\nWASD to walk   |   Space to jump over the front parapet"
+		_roof_hint.text = "%s   Change the sky with Vantry" % use
 	else:
 		var place: Vector3 = world.adapter.root.to_local(player.global_position)
-		_roof_hint.text = "Space   Jump to the street" if place.z < -10.5 else "Meet Vantry to change the sky   |   Telescope at the front parapet"
+		var move := "Y" if _pad_hints else "Space"
+		_roof_hint.text = "%s   Jump to the street" % move if place.z < -10.5 else "Find Vantry to change the sky   •   Telescope at the front parapet"
 
 func rotate_view(motion: Vector2) -> void:
 	super(motion)
 	if _scoping:
 		player.camera.global_position = _scope.to_global(Vector3(0, 1.50, -.76))
 
+func _frame_scope_landmark() -> void:
+	var towers := world.get_node_or_null("CityShells/RooftopTanks")
+	if towers == null: return
+	var eye := player.camera.global_position
+	var front := -_scope.global_basis.z
+	var best := INF
+	var target := Vector3.INF
+	var tried := {}
+	for draw: MeshInstance3D in towers.find_children("*galvanized_roof", "MeshInstance3D", true, false):
+		var site := str(draw.name).get_slice("__",0)
+		if tried.has(site): continue
+		tried[site] = true
+		var crown := draw.to_global(draw.get_aabb().get_center())
+		var direction := eye.direction_to(crown)
+		var distance := eye.distance_to(crown)
+		if direction.dot(front) < .12 or distance >= best or distance < 16.:
+			continue
+		var ray := PhysicsRayQueryParameters3D.create(eye,crown,1,[player.get_rid()])
+		var hit := player.get_world_3d().direct_space_state.intersect_ray(ray)
+		if not hit.is_empty() and not towers.is_ancestor_of(hit.collider):
+			continue
+		best = distance
+		target = crown - Vector3.UP * .65
+	if target.is_finite():
+		var direction := eye.direction_to(target)
+		player.global_rotation.y = atan2(-direction.x,-direction.z)
+		player.camera.rotation = Vector3(asin(direction.y),0,0)
+		player.camera.global_position = eye
+		print("SHOWCASE TELESCOPE tower distance ",best)
+
 func _set_scope(active: bool) -> void:
 	_scoping = active
+	_scope_mask.visible = active
+	# The physical tube has no collision proxy for its glass. When the head
+	# swivels toward a landmark the inner wall can fill the entire field.
+	# The observer is looking through the optical image while using it.
+	_scope.visible = not active
 	player.set_physics_process(not active)
 	player.velocity = Vector3.ZERO
 	if active:
@@ -403,7 +529,8 @@ func _set_scope(active: bool) -> void:
 		# Place the optical centre just outside the objective glass.
 		player.global_rotation.y = _scope.global_rotation.y
 		player.camera.global_position = _scope.to_global(Vector3(0, 1.50, -.76))
-		player.camera.rotation.x = .17
+		player.camera.rotation = Vector3(.008, 0., 0.)
+		_frame_scope_landmark()
 	else:
 		player.camera.position = _scope_eye_home
 	player.camera.fov = _scope_fov if active else 78.0
@@ -436,12 +563,11 @@ func _process(delta: float) -> void:
 		_ground_home = pos
 	if not pointer:
 		var look := Input.get_vector("look_left", "look_right", "look_up", "look_down")
-		rotate_view(look * delta * (0.3 if _scoping else 2.0))
+		rotate_view(look * delta * 2.0 * (_scope_fov / 78.0 if _scoping else 1.0))
 	if _touring:
 		_tour_left -= delta
 		if _tour_left <= 0.0:
-			_tour_left = TOUR_SECONDS
-			_visit_stop((_sky_index + 1) % _stops.size())
+			_step_tour(1)
 	preview_clock.seek(preview_clock.position_minutes + _sky_speed * delta / 60.0)
 	tick_left -= delta
 	if tick_left <= 0.0:
@@ -458,6 +584,12 @@ func _process(delta: float) -> void:
 func _input(event: InputEvent) -> void:
 	if not ready_for_input or not roof_active or _closing:
 		return
+	var pad := event as InputEventJoypadButton
+	var pad_down := pad != null and pad.pressed
+	if pad_down or event is InputEventJoypadMotion and absf(event.axis_value) > .35:
+		_pad_hints = true
+	elif event is InputEventKey or event is InputEventMouseButton:
+		_pad_hints = false
 	if event is InputEventMouseMotion and mouse_look:
 		rotate_view(event.relative * .002 * (_scope_fov / 78.0 if _scoping else 1.0))
 		get_viewport().set_input_as_handled()
@@ -469,25 +601,53 @@ func _input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 			return
 	var key := event as InputEventKey
-	if key != null and key.pressed and not key.echo and key.physical_keycode == KEY_ESCAPE:
+	var key_down := key != null and key.pressed and not key.echo
+	var back := key_down and key.physical_keycode == KEY_ESCAPE or pad_down and pad.button_index == JOY_BUTTON_B
+	if back and _roof_panel.visible:
+		for picker: OptionButton in [_month_picker, _period, _speed_picker]:
+			if picker.get_popup().visible:
+				picker.get_popup().hide()
+				get_viewport().set_input_as_handled()
+				return
+	if back or pad_down and pad.button_index == JOY_BUTTON_START:
 		if _scoping:
 			_set_scope(false)
+		elif _touring:
+			_end_tour()
 		else:
 			_roof_menu(not _roof_panel.visible)
 		get_viewport().set_input_as_handled()
 		return
 	if _roof_panel.visible:
+		# D-pad is also useful for adjusting the numeric controls without text entry.
+		if pad_down and pad.button_index in [JOY_BUTTON_DPAD_LEFT, JOY_BUTTON_DPAD_RIGHT]:
+			for spin: SpinBox in [_day, _hour, _minute]:
+				if spin.get_line_edit().has_focus():
+					spin.value += -1 if pad.button_index == JOY_BUTTON_DPAD_LEFT else 1
+					get_viewport().set_input_as_handled()
+					return
 		return
-	var interact := key != null and key.pressed and not key.echo and key.physical_keycode == KEY_E
+	var direction := 0
+	if pad_down and pad.button_index in [JOY_BUTTON_LEFT_SHOULDER, JOY_BUTTON_RIGHT_SHOULDER]:
+		direction = -1 if pad.button_index == JOY_BUTTON_LEFT_SHOULDER else 1
+	elif key_down and key.physical_keycode in [KEY_LEFT, KEY_RIGHT]:
+		direction = -1 if key.physical_keycode == KEY_LEFT else 1
+	if direction != 0 and (_touring or _scoping):
+		if _touring:
+			_step_tour(direction)
+		else:
+			_scope_fov = clampf(_scope_fov * (.8 if direction > 0 else 1.25), 3.0, 28.0)
+			player.camera.fov = _scope_fov
+		get_viewport().set_input_as_handled()
+		return
+	var interact := key_down and key.physical_keycode == KEY_E or event.is_action_pressed("interact")
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		interact = true
 	if interact:
 		if _scoping:
 			_set_scope(false)
 		elif _touring:
-			_touring = false
-			player.set_physics_process(true)
-			_update_hint()
+			_end_tour()
 		elif _aimed_instrument() == _scope:
 			_set_scope(true)
 		elif _aimed_instrument() == _bot:

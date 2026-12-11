@@ -1,14 +1,25 @@
 extends "res://showcase/roof.gd"
 
+const PauseCard := preload("res://showcase/pause_card.gd")
 const Frontage := preload("res://showcase/frontage.gd")
 const Street := preload("res://showcase/street.gd")
 const Bar := preload("res://showcase/bar.gd")
 
+var pause_card: PauseCard
 var street_scene: Node
 var bar_scene: Node
 var loading_caption: Label
+var loading_progress: ProgressBar
+var loading_views: Array[SubViewport] = []
+var last_caption := ""
 var loading_started := 0
 var next_present := 0
+
+
+func _create_world() -> OrisonV2RuntimeRoot:
+	var venue_world := preload("res://showcase/showcase_world.gd").new()
+	venue_world.name = "OrisonV2Runtime"
+	return venue_world
 
 
 func _ready() -> void:
@@ -56,6 +67,21 @@ func _ready() -> void:
 	lower.add_child(loading_caption)
 	loading_caption.position = Vector2(44, 96)
 	loading_caption.size = Vector2(1166, 38)
+	loading_progress = ProgressBar.new()
+	loading_progress.show_percentage = false
+	loading_progress.max_value = 10
+	var track := StyleBoxFlat.new()
+	track.bg_color = Color("#302433")
+	var beam := StyleBoxFlat.new()
+	beam.bg_color = Color("#90d7c8")
+	loading_progress.add_theme_stylebox_override("background", track)
+	loading_progress.add_theme_stylebox_override("fill", beam)
+	lower.add_child(loading_progress)
+	loading_progress.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	loading_progress.offset_left = 44
+	loading_progress.offset_right = -44
+	loading_progress.offset_top = -15
+	loading_progress.offset_bottom = -12
 
 func _build() -> void:
 	# Present the marquee before composition starts doing synchronous engine work.
@@ -65,26 +91,56 @@ func _build() -> void:
 			return
 	await super()
 
-func _refresh_loading(_node: Node) -> void:
+# The release composes its city synchronously. Present the title between real
+# construction events while holding offscreen 3D views, as in the native veil.
+func _refresh_loading(node: Node) -> void:
+	if node is SubViewport:
+		loading_views.append(node as SubViewport)
 	var now := Time.get_ticks_msec()
-	if now < next_present or not is_instance_valid(loading_caption):
+	if now < next_present or not world._loading_3d_held:
 		return
-	next_present = now + 2200
-	if not world._loading_3d_held or not world._loading_draws:
-		return
-	var milestones := world.startup_milestones.size()
-	var subject := "Loading the city"
-	if milestones >= 3:
-		subject = "Lighting the street"
-	if milestones >= 6:
-		subject = "Opening Harukiya"
-	var seconds := int((now - loading_started) / 1000)
-	loading_caption.text = "Roof to Harukiya    /    %s    %d:%02d" % [subject, int(seconds / 60), seconds % 60]
-	world._draw_veil_only()
+	next_present = now + 950
+	var marks: Array = world.startup_milestones
+	var last := "" if marks.is_empty() else str(marks.back().stage)
+	var subject := "Building the Orison"
+	match last:
+		"layout_ready": subject = "Fitting the roof"
+		"showcase_roof_ready", "exterior_begin": subject = "Opening the street"
+		"street_arcade_bar_and_receiving_ready": subject = "Raising the skyline"
+		"city_shells_roof_equipment_transport_and_streets_ready", "city_horizon_ready": subject = "Lighting the windows"
+		"exterior_complete": subject = "Calling the residents"
+		"showcase_company_ready": subject = "Tuning the weather"
+		"showcase_weather_ready", "startup_complete": subject = "Preparing the rooftop"
+	if last != "" and last != last_caption:
+		last_caption = last
+		print("SHOWCASE MARQUEE ", marks.size(), " ", subject)
+	var seconds := int((now - loading_started) / 1000.0)
+	loading_caption.text = "Roof to Harukiya    /    %s    %d:%02d" % [subject, int(seconds / 60.0), seconds % 60]
+	loading_progress.value = marks.size()
+	var held: Array = []
+	for view: SubViewport in loading_views:
+		if is_instance_valid(view) and view.is_inside_tree():
+			held.append([view, view.render_target_update_mode])
+			view.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	RenderingServer.force_draw(true)
+	for pair: Array in held:
+		if is_instance_valid(pair[0]):
+			pair[0].render_target_update_mode = pair[1]
 
 func _preview_ready() -> void:
 	if get_tree().node_added.is_connected(_refresh_loading):
 		get_tree().node_added.disconnect(_refresh_loading)
+	loading_views.clear()
+	# These directors belong to the detached campaign world, which also owns
+	# the cast, sky and city. Keep unrelated incident beats out of this show.
+	if is_instance_valid(world.sanity):
+		world.sanity.enabled = false
+		world.sanity.set_process(false)
+	if is_instance_valid(world.organism_incidents):
+		world.organism_incidents.set("enabled", false)
+		world.organism_incidents.process_mode = Node.PROCESS_MODE_DISABLED
+	pause_card = PauseCard.new()
+	add_child(pause_card)
 	super()
 	Frontage.new().install(world.bar_region)
 
@@ -94,6 +150,7 @@ func _watch_showcase_world(node: Node) -> void:
 	if node != world:
 		return
 	child_entered_tree.disconnect(_watch_showcase_world)
+	loading_views.assign(get_tree().root.find_children("*", "SubViewport", true, false))
 	node.child_entered_tree.connect(_watch_city_shells)
 	get_tree().node_added.connect(_refresh_loading)
 
@@ -125,3 +182,22 @@ func _start_bar() -> void:
 func _replay() -> void:
 	await retire_preview()
 	get_tree().reload_current_scene()
+
+func show_pause_menu() -> void:
+	if is_instance_valid(pause_card) and not _closing:
+		pause_card.present()
+
+func confirm_quit() -> void:
+	if is_instance_valid(pause_card):
+		pause_card.present(true)
+
+func _notification(what: int) -> void:
+	super(what)
+	if what != NOTIFICATION_APPLICATION_FOCUS_OUT or roof_active or _closing:
+		return
+	if not is_instance_valid(pause_card) or pause_card.visible:
+		return
+	if is_instance_valid(bar_scene) and bar_scene.act in [5, 6]:
+		if bar_scene.act == 5 or bar_scene.post._open_exhibit() != null:
+			return
+	show_pause_menu()

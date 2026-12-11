@@ -5,7 +5,7 @@ const ART := "res://showcase/exhibits/"
 const STRIP := "res://assets/ui/comics/strips/1929-11-09.webp"
 const TITLES := ["The Loud Speaker", "Left the Light On", "Lilith, the Silk Widow"]
 const DETAILS := ["Evening edition · April 1, 1929", "Lily’s daily strip · November 9, 1929", "No. 1 · The Alderman’s Soup"]
-const COUNTER_X := [-4.25, -2.65, -1.05]
+const COUNTER_X := [-2.75, -1.50, -.25]
 const PAPER_SIZE := [Vector2(0.42, 0.58), Vector2(0.64, 0.25), Vector2(0.33, 0.51)]
 const FACE := preload("res://assets/fonts/eb_garamond/EBGaramond[wght].ttf")
 
@@ -106,7 +106,10 @@ func interact() -> void:
 	player.set_physics_process(false)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	_layer.show()
+	set_process(true)
 	_title.text = "%s   /   %s" % [TITLES[index], DETAILS[index]]
+	var floor_owner := get_parent()
+	_tip.text = "D-pad to turn pages   ·   LB / RB to zoom   ·   Left stick to pan   ·   B to close" if floor_owner.get("pad_mode") else "Scroll to magnify   ·   Drag to pan   ·   ← → turn pages   ·   Esc to put down"
 	zoom = 1.0
 	_show_page(0)
 
@@ -184,6 +187,16 @@ func _build_reader() -> void:
 	_tip.add_theme_font_size_override("font_size", 13)
 	column.add_child(_tip)
 	_layer.hide()
+	set_process(false)
+
+
+func _process(delta: float) -> void:
+	if not is_open() or zoom <= 1.0:
+		return
+	var axis := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
+	if axis.length_squared() > .01:
+		_pan -= axis * delta * 440.0
+		_layout_page()
 
 func _button(caption: String, action: Callable) -> Button:
 	var button := Button.new()
@@ -232,6 +245,16 @@ func _set_zoom(wanted: float, focus: Vector2) -> void:
 func handle_overlay_input(event: InputEvent) -> bool:
 	if not is_open():
 		return false
+	if event is InputEventJoypadButton and event.pressed:
+		match event.button_index:
+			JOY_BUTTON_B, JOY_BUTTON_X: _close()
+			JOY_BUTTON_DPAD_LEFT: _show_page(page_index - 1)
+			JOY_BUTTON_DPAD_RIGHT: _show_page(page_index + 1)
+			JOY_BUTTON_LEFT_SHOULDER: _set_zoom(zoom / 1.45, _region.size / 2)
+			JOY_BUTTON_RIGHT_SHOULDER: _set_zoom(zoom * 1.45, _region.size / 2)
+			JOY_BUTTON_Y: _set_zoom(1.0, _region.size / 2)
+			_: return false
+		return true
 	if event is InputEventKey and event.pressed:
 		match event.keycode:
 			KEY_ESCAPE, KEY_E: _close()
@@ -266,6 +289,7 @@ func handle_overlay_input(event: InputEvent) -> bool:
 	return false
 
 func _close() -> void:
+	set_process(false)
 	if not is_open():
 		return
 	current = -1
