@@ -80,10 +80,18 @@ uniform float scope_solar_detail = 0.0;
 uniform float showcase_fog = 0.0;
 float solar_filter(vec3 direction) {
 	if (moon_phase_enabled || sun_flatten <= 0.0) return 0.0;
-	float detail = max(scope_solar_detail, sun_detail_amount(camera_fov));
-	if (detail <= 0.0) return 0.0;
+	// The telescope's solar glass covers the whole eyepiece field; the roof
+	// raises scope_solar_detail only while the Sun is in (or entering) view.
+	// A very narrow unscoped view keeps the old local glass around the disc.
 	float off_sun = acos(clamp(dot(direction, normalize(celestial_direction)), -1.0, 1.0));
-	return detail * (1.0 - smoothstep(radians(1.5), radians(3.0), off_sun));
+	float near_sun = sun_detail_amount(camera_fov) * (1.0 - smoothstep(radians(1.5), radians(3.0), off_sun));
+	return max(scope_solar_detail, near_sun);
+}
+// Smoked amber glass: what fraction of each channel the filter lets through.
+// The sky behind it reads as a dark amber field; the disc is lifted by the
+// same per-channel factor (see celestial_base) so it keeps its own colour.
+vec3 solar_glass(float filter_amount) {
+	return mix(vec3(1.0), vec3(0.024, 0.0125, 0.0035), filter_amount);
 }
 
 // Kasten & Young relative air mass at an elevation in degrees.
@@ -328,9 +336,16 @@ vec3 celestial_base(vec3 direction,out vec3 point_stars) {
 	// keeps any equirectangular pole stretch out of the playable horizon.
 	float horizon_haze = smoothstep(0.60, 0.96, v);
 	color = mix(color, fog_horizon_color, horizon_haze * 0.82);
-	// sky() darkens the whole field through the filter at the very end; the disc
-	// is lifted here so it comes out of the glass at its own brightness.
-	if (sun_through_haze) color += disc_light * (1.0 - horizon_haze * 0.35) / (1.0 - 0.93 * sun_filter);
+	// sky() darkens the whole field through the amber glass at the very end; the
+	// disc is lifted here, per channel, so it comes out at its own brightness.
+	vec3 seen_disc = disc_light;
+	if (sun_filter > 0.0) {
+		// Through the glass the photosphere shows at one readable brightness
+		// whatever the sky's exposure; granulation and the limb keep their relief.
+		float source = celestial_strength * disc_gain * max(dot(celestial_color, vec3(0.3, 0.59, 0.11)), 0.001);
+		seen_disc *= mix(vec3(1.0), vec3(1.0, 0.56, 0.17) * (0.95 / max(source, 0.0001)), sun_filter);
+	}
+	if (sun_through_haze) color += seen_disc * (1.0 - horizon_haze * 0.35) / solar_glass(sun_filter);
 	point_stars *= 1.0-horizon_haze*.82;
 	// Queens never owns a coal-black horizon. Keep the glow shallow so the
 	// measured Milky Way survives overhead while distant building feet belong
@@ -681,6 +696,6 @@ void sky() {
         float tau=wx_height_tau(wx_camera_km.y*1000.0,max(EYEDIR.y,0.0),3000.0,rho,140.0);
         vec3 haze=mix(wx_haze_color(normalize(sun_direction)),fog_horizon_color,showcase_fog);
         COLOR=mix(combined,haze,1.0-exp(-tau));
-        COLOR*=1.0-0.93*solar_filter(EYEDIR);
+        COLOR*=solar_glass(solar_filter(EYEDIR));
     }
 }
