@@ -16,6 +16,11 @@ const FIRST_SIGHTS := ["aurora", "mammatus", "rainbow", "tornado", "red_sprite"]
 const REEL_EXTRA := ["halo_22", "crepuscular_rays", "noctilucent"]
 const SKY_ROWS_HEIGHT := 158.0
 const SUN_RADIUS := 0.004653 # 0.2666 degrees in radians
+# A calendar weather stop keeps its title on screen only while that weather is
+# actually present; these read the live conditions the sky is drawn from.
+const STOP_WEATHER := {"Rain": "rain_intensity", "Snow": "snowing", "Hail": "hailing",
+	"Thunderstorm": "thunderstorm", "Fog": "foggy"}
+const FOG_LOOK := Vector3(-.9994, .035, -.0349) # the opening's Manhattan bearing, at the skyline
 
 var roof_active := true
 var _touring := false
@@ -54,6 +59,10 @@ var _reel_size := 0
 var _tour_all := false
 var _tour_done := false
 var _stop_when := ""
+var _fog_level := 0.0
+var _tour_voice := AudioStreamPlayer.new()
+var _tour_caption := VantrySubtitle.new()
+var _tour_lines: Dictionary = {}
 var _remarks: Node
 var _scoping := false
 var _scope_fov := 12.0
@@ -345,6 +354,9 @@ func _collect_stops() -> void:
 				if float(choices[title]) > float(best.get(title, {}).get("strength", 0.0)):
 					best[title] = {"title": title, "strength": choices[title],
 						"minute": manager.schedule.ordinal_of(date_key) * 1440.0 + minute - preview_clock.epoch_minutes}
+	var fog := _daylight_fog()
+	if not fog.is_empty():
+		best["Fog"] = fog
 	for title: String in best:
 		_stops.append(best[title])
 	var epoch := float(Time.get_unix_time_from_datetime_string("1928-11-10T00:00:00"))
@@ -455,6 +467,76 @@ func _apply_date() -> void:
 	refresh_weather()
 	_roof_menu(false, true)
 
+## The calendar's only fog falls overnight (7-8 January 1929), where a dark
+## sky hides it. The engine keeps a frame's weather until halfway to the next
+## frame, so the same episode is shown at its lightest truthful minute, and the
+## stop holds the clock inside that window while it is the chosen sky.
+func _daylight_fog() -> Dictionary:
+	var timeline: Array[Vector2] = []
+	for date_key: String in CampaignWeather._dates:
+		var start: float = manager.schedule.ordinal_of(date_key) * 1440.0
+		for frame: Dictionary in CampaignWeather._days[date_key].frames:
+			timeline.append(Vector2(start + float(frame.minute), float(int(frame.weather_code) in [45, 48])))
+	var chosen := {}
+	var nearest := INF
+	for i in timeline.size() - 1:
+		if timeline[i].y < .5:
+			continue
+		var from := timeline[i].x
+		var until := (from + timeline[i + 1].x) * .5 - 20.0
+		var noon := floorf(until / 1440.0) * 1440.0 + 720.0
+		var at := clampf(noon, from, until)
+		if absf(at - noon) < nearest and until > from:
+			nearest = absf(at - noon)
+			chosen = {"title": "Fog", "strength": 1.0, "minute": at - 25.0 - preview_clock.epoch_minutes,
+				"hold_until": until - preview_clock.epoch_minutes, "look": FOG_LOOK}
+	return chosen
+
+## True while the chosen stop's sky is really what is showing.
+func _stop_holds() -> bool:
+	if _sky_index < 0 or _sky_index >= _stops.size():
+		return false
+	var stop := _stops[_sky_index]
+	if stop.has("id"):
+		return true # a held phenomenon is forced for as long as it is chosen
+	var key := str(STOP_WEATHER.get(stop.title, ""))
+	if key.is_empty():
+		return absf(preview_clock.position_minutes - float(stop.minute)) < 60.0
+	var value: Variant = manager.current.get(key, false)
+	return float(value) > .01 if value is float else bool(value)
+
+func _update_fog(delta: float) -> void:
+	var wanted := 1.0 if _stop_holds() and _stops[_sky_index].title == "Fog" else 0.0
+	_fog_level = move_toward(_fog_level, wanted, delta / 1.5)
+	if manager.sky != null:
+		manager.sky.set_shader_parameter("showcase_fog", _fog_level)
+
+func _speak_tour_stop() -> void:
+	_hush_tour()
+	if not _touring or _sky_index < 0:
+		return
+	var id := str(_stops[_sky_index].get("id", ""))
+	if _tour_lines.is_empty():
+		_tour_voice.bus = &"Dialogue"
+		add_child(_tour_voice)
+		add_child(_tour_caption)
+		_tour_caption.layer = overlay.layer + 1
+		_tour_lines = JSON.parse_string(FileAccess.get_file_as_string("res://showcase/scope_lines.json"))
+	var path := "res://showcase/scope_voice/%s.ogg" % id
+	if id.is_empty() or not _tour_lines.has(id) or not FileAccess.file_exists(path):
+		return
+	var clip := AudioStreamOggVorbis.load_from_buffer(FileAccess.get_file_as_bytes(path))
+	if clip == null:
+		return
+	_tour_caption.show_words(str(_tour_lines[id]))
+	_tour_voice.stream = clip
+	_tour_voice.play()
+
+func _hush_tour() -> void:
+	if _tour_voice.is_inside_tree():
+		_tour_voice.stop()
+		_tour_caption.clear()
+
 func _visit_stop(index: int, hold_phenomenon := false) -> void:
 	_sky_index = index
 	var stop := _stops[index]
@@ -482,8 +564,13 @@ func _visit_stop(index: int, hold_phenomenon := false) -> void:
 					aim = -aim
 		player.global_rotation.y = atan2(-aim.x, -aim.z)
 		player.camera.rotation = Vector3(clampf(asin(aim.y) + (.30 if stop.id == "aurora" else .16), -.08, 1.25), 0., 0.)
+	elif stop.has("look"):
+		var look: Vector3 = stop.look
+		player.global_rotation.y = atan2(-look.x, -look.z)
+		player.camera.rotation = Vector3(asin(look.y), 0., 0.)
 	_sky_flash_left = 0.0
 	_stop_when = _when_text()
+	_speak_tour_stop()
 	_sky_picker.select(index)
 	_sky_picker.ensure_current_is_visible()
 
@@ -510,6 +597,7 @@ func _begin_tour() -> void:
 	_roof_menu(false, true)
 
 func _end_tour() -> void:
+	_hush_tour()
 	_touring = false
 	_tour_done = false
 	_sky_speed = _speed_before_tour
@@ -657,9 +745,12 @@ func update_label() -> void:
 		var d := preview_clock.local_datetime()
 		var hour := int(d.hour) % 12
 		var prefix := "Preview  ·  " if _roof_panel.visible and _applied_highlight >= 0 else ""
+		# A chosen stop names its sky while that sky is showing; otherwise the
+		# label describes the cloud the calendar has drawn.
+		var sky_name := str(_stops[_sky_index].title) if _stop_holds() \
+			else str(manager.atmosphere_state.get("scenario_label", ""))
 		label.text = "%s%s %d, %d   |   %d:%02d %s\n%s" % [prefix, CampaignWeather.MONTHS[int(d.month) - 1],
-			d.day, d.year, 12 if hour == 0 else hour, d.minute, "AM" if int(d.hour) < 12 else "PM",
-			str(manager.atmosphere_state.get("scenario_label", ""))]
+			d.day, d.year, 12 if hour == 0 else hour, d.minute, "AM" if int(d.hour) < 12 else "PM", sky_name]
 
 func _update_hint() -> void:
 	_pad_hints = preload("res://showcase/input_device.gd").is_pad()
@@ -684,11 +775,11 @@ func _update_hint() -> void:
 		var move := "Y" if _pad_hints else "Space"
 		if place.z < -10.5:
 			_roof_hint.text = "%s   Jump to the street" % move
-		elif _sky_index >= 0:
+		elif _stop_holds():
 			# A chosen sky keeps its name on screen; Vantry flies at the player's side.
-			_roof_hint.text = "%s   •   turn to Vantry to change it" % _stops[_sky_index].title
+			_roof_hint.text = "%s   •   turn to Vantry to change it   •   Front parapet: jump to the street" % _stops[_sky_index].title
 		else:
-			_roof_hint.text = "Turn to Vantry to change the sky"
+			_roof_hint.text = "Turn to Vantry to change the sky   •   Front parapet: jump to the street"
 
 func rotate_view(motion: Vector2) -> void:
 	super(motion)
@@ -734,6 +825,7 @@ func _set_scope(active: bool) -> void:
 	player.set_physics_process(not active)
 	player.velocity = Vector3.ZERO
 	if active:
+		_hush_tour()
 		_scope_eye_home = player.camera.position
 		# Place the optical centre just outside the objective glass.
 		player.global_rotation.y = _scope.global_rotation.y
@@ -790,6 +882,10 @@ func _finish_roof() -> void:
 		_set_scope(false)
 	if _remarks != null:
 		_remarks.stop()
+	_hush_tour()
+	_fog_level = 0.0
+	if manager.sky != null:
+		manager.sky.set_shader_parameter("showcase_fog", 0.0)
 	roof_active = false
 	_touring = false
 	overlay.hide()
@@ -825,6 +921,10 @@ func _process(delta: float) -> void:
 			_step_tour(1)
 	if not _roof_panel.visible:
 		preview_clock.seek(preview_clock.position_minutes + _sky_speed * delta / 60.0)
+	if _sky_index >= 0 and _stops[_sky_index].has("hold_until") \
+			and preview_clock.position_minutes > float(_stops[_sky_index].hold_until):
+		preview_clock.seek(_stops[_sky_index].hold_until)
+	_update_fog(delta)
 	tick_left -= delta
 	if tick_left <= 0.0:
 		tick_left = .15

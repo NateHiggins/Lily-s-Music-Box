@@ -75,6 +75,9 @@ uniform float star_god_rift = 0.0;
 
 // Smoked glass on a narrow view pointed at the Sun (0 elsewhere, and at night).
 uniform float scope_solar_detail = 0.0;
+// The showcase roof's Fog stop: the sky closes into the same fog colour the
+// city geometry already wears. Zero everywhere else.
+uniform float showcase_fog = 0.0;
 float solar_filter(vec3 direction) {
 	if (moon_phase_enabled || sun_flatten <= 0.0) return 0.0;
 	float detail = max(scope_solar_detail, sun_detail_amount(camera_fov));
@@ -674,8 +677,10 @@ void sky() {
         combined+=point_stars*point_transmission;
         combined=spectacle_front(EYEDIR,combined,HALF_RES_COLOR.a);
         float rho=mix(living_enabled ? mix(.00015,.00055,living_aerosol/.4) : .00035,0.045,wx_whiteout);
+        rho=mix(rho,0.02,showcase_fog);
         float tau=wx_height_tau(wx_camera_km.y*1000.0,max(EYEDIR.y,0.0),3000.0,rho,140.0);
-        COLOR=mix(combined,wx_haze_color(normalize(sun_direction)),1.0-exp(-tau));
+        vec3 haze=mix(wx_haze_color(normalize(sun_direction)),fog_horizon_color,showcase_fog);
+        COLOR=mix(combined,haze,1.0-exp(-tau));
         COLOR*=1.0-0.93*solar_filter(EYEDIR);
     }
 }
