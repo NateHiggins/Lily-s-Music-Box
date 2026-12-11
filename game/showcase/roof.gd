@@ -546,8 +546,44 @@ func _move_bot(delta: float) -> void:
 		center = observer + Vector3.UP * 1.7 + world.adapter.root.global_basis.inverse() * player.camera.global_basis.z * 2.8
 	var drift := Vector3(sin(_flight * .52) * .85, sin(_flight * 1.23) * .15, sin(_flight * .82) * .32)
 	var dest: Vector3 = world.adapter.root.to_global(center + drift)
-	_bot.global_position = dest if delta == 0 else _bot.global_position.lerp(dest, 1.0 - exp(-delta * 2.1))
 	var eye := player.camera.global_position
+	# On a crossing course, drift to one side before the observer reaches the set.
+	var travel := Vector3(player.velocity.x, 0.0, player.velocity.z)
+	if travel.length_squared() > 0.36 and not _scoping and not _touring:
+		var forward := travel.normalized()
+		var side := forward.cross(Vector3.UP)
+		var ahead := dest - eye
+		var along := ahead.dot(forward)
+		var across := ahead.dot(side)
+		if along > -0.5 and along < 3.4 and absf(across) < 1.65:
+			var direction := -1.0 if across < -0.15 else 1.0
+			dest += side * (direction * 1.65 - across)
+	var next := dest if delta == 0.0 else _bot.global_position.lerp(dest, 1.0 - exp(-delta * 2.1))
+	# Reserve room for the scaled case as well as the movement origin.
+	var offset := Vector3(next.x - eye.x, 0.0, next.z - eye.z)
+	if offset.length_squared() < 1.65 * 1.65:
+		var away := offset.normalized() if offset.length_squared() > 0.0001 else player.global_basis.x
+		next.x = eye.x + away.x * 1.65
+		next.z = eye.z + away.z * 1.65
+	if delta > 0.0 and not _scoping and not _touring:
+		var query := PhysicsRayQueryParameters3D.create(eye, next, 1, [player.get_rid()])
+		var space := player.get_world_3d().direct_space_state
+		var wall := space.intersect_ray(query)
+		if not wall.is_empty():
+			# At the service door, hold on the observer's side of the wall.
+			var horizontal := Vector3(next.x - eye.x, 0.0, next.z - eye.z)
+			var tangent := Vector3.UP.cross(wall.normal).normalized()
+			if horizontal.dot(tangent) < 0.0:
+				tangent = -tangent
+			for direction: Vector3 in [tangent, -tangent, Vector3(wall.normal.x, 0.0, wall.normal.z).normalized()]:
+				if direction.length_squared() < 0.01:
+					continue
+				var side_step := Vector3(eye.x, next.y, eye.z) + direction * 1.75
+				query.to = side_step + direction * 0.25
+				if space.intersect_ray(query).is_empty():
+					next = side_step
+					break
+	_bot.global_position = next
 	eye.y = _bot.global_position.y + .04
 	if eye.distance_squared_to(_bot.global_position) > .01:
 		_bot.look_at(eye, Vector3.UP, true)
