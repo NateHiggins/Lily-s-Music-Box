@@ -6,6 +6,7 @@ var roof_button: Button
 var quit_button: Button
 var curtain_button: Button
 var curtain_call := Callable()
+var curtain_label := "Curtain call"
 var previous_focus: Control
 var previous_mouse: Input.MouseMode
 var confirming := false
@@ -46,10 +47,11 @@ func _button(stack: Control, words: String, action: Callable) -> Button:
 	stack.add_child(button)
 	return button
 
-func present(only_quit := false, credits := Callable()) -> void:
+func present(only_quit := false, credits := Callable(), credits_label := "Curtain call") -> void:
 	if visible:
 		return
 	curtain_call = credits
+	curtain_label = credits_label
 	previous_focus = get_viewport().gui_get_focus_owner()
 	previous_mouse = Input.mouse_mode
 	get_tree().paused = true
@@ -65,6 +67,8 @@ func _layout(ask: bool) -> void:
 	resume_button.text = "Stay here" if ask else "Resume"
 	roof_button.visible = not ask
 	curtain_button.visible = not ask and curtain_call.is_valid()
+	curtain_button.text = curtain_label
+	curtain_button.tooltip_text = "Leave the film for the credits." if curtain_label != "Curtain call" else "Leave the bar for the credits."
 	quit_button.text = "Quit to desktop" if ask else "Quit showcase"
 	resume_button.grab_focus()
 

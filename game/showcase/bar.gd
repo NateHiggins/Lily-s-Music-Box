@@ -309,7 +309,7 @@ func _build_screen() -> void:
 	frame.add_child(film)
 	film.finished.connect(_film_completed)
 	clock_label = Label.new()
-	clock_label.text = "Paused    ·    Space or A to resume    ·    Esc or B for credits"
+	clock_label.text = "Paused    ·    Space or A to resume    ·    Esc or Start for the menu"
 	clock_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	clock_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	clock_label.add_theme_constant_override("outline_size", 8)
@@ -443,16 +443,19 @@ func _input(event: InputEvent) -> void:
 	credits_pad_input = InputDevice.is_pad()
 	var back: bool = key != null and key.physical_keycode == KEY_ESCAPE or pad != null and pad.button_index == JOY_BUTTON_B
 	var menu: bool = pad != null and pad.button_index == JOY_BUTTON_START
-	if act in [Act.HOUSE, Act.APPROACH, Act.DOWNBEAT, Act.FILM] and (menu or back and act != Act.FILM):
+	if act in [Act.HOUSE, Act.APPROACH, Act.DOWNBEAT] and (menu or back):
 		get_parent().show_pause_menu()
+	elif act == Act.FILM and (menu or back):
+		# No single press throws the song away: Esc, Start and B open the
+		# intermission, which holds the film (tree pause) with Resume focused and
+		# offers Skip to credits. Resume continues from the same frame.
+		get_parent().show_pause_menu(_skip_film, "Skip to credits")
 	elif act == Act.FILM and (key != null and key.physical_keycode == KEY_SPACE or pad != null and pad.button_index == JOY_BUTTON_A):
 		paused_film = not paused_film
 		film.paused = paused_film
-		clock_label.text = InputDevice.pick("Paused    ·    Space to resume    ·    Esc for credits",
-				"Paused    ·    A to resume    ·    B for credits")
+		clock_label.text = InputDevice.pick("Paused    ·    Space to resume    ·    Esc for the menu",
+				"Paused    ·    A to resume    ·    Start for the menu")
 		clock_label.visible = paused_film
-	elif act == Act.FILM and back:
-		_show_credits()
 	else:
 		return
 	get_viewport().set_input_as_handled()
@@ -464,6 +467,13 @@ func _curtain_call() -> void:
 		return
 	post.suspend()
 	_show_credits()
+
+
+## The intermission's Skip to credits during the film: a deliberate skip, which
+## never counts as hearing the whole song.
+func _skip_film() -> void:
+	if act == Act.FILM:
+		_show_credits()
 
 
 ## Only the master playing to its last frame counts as the whole song; a skip

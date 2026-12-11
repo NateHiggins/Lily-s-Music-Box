@@ -65,3 +65,17 @@ static func is_pause(event: InputEvent) -> bool:
 static func is_escape(event: InputEvent) -> bool:
 	var key := event as InputEventKey
 	return key != null and key.pressed and not key.echo and key.physical_keycode == KEY_ESCAPE
+
+
+## Before any input, a controller connected at launch decides the prompts, so a
+## pad player's first instruction names a button. Once per process: a rooftop
+## reload keeps whatever device the player has used since.
+static func seed_from_joypads(joypads: Array) -> bool:
+	var context: Node = GameBoot.input_context
+	if not is_instance_valid(context) or context.has_meta("showcase_device_seeded"):
+		return false
+	context.set_meta("showcase_device_seeded", true)
+	if joypads.is_empty():
+		return false
+	context.set("family", PAD)
+	return true

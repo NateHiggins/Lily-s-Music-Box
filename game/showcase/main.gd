@@ -25,6 +25,8 @@ func _create_world() -> OrisonV2RuntimeRoot:
 
 
 func _ready() -> void:
+	# A controller connected at launch speaks first (once per process).
+	preload("res://showcase/input_device.gd").seed_from_joypads(Input.get_connected_joypads())
 	GameBoot.settings.quality = 1
 	get_viewport().msaa_3d = Viewport.MSAA_2X
 	GameBoot.apply_render_profile()
@@ -234,9 +236,9 @@ func _replay() -> void:
 		push_error("Showcase rooftop reload failed: " + error_string(result))
 
 ## `curtain_call` adds the intermission's route to the credits (the aftershow only).
-func show_pause_menu(curtain_call := Callable()) -> void:
+func show_pause_menu(curtain_call := Callable(), curtain_label := "Curtain call") -> void:
 	if is_instance_valid(pause_card) and not _closing:
-		pause_card.present(false, curtain_call)
+		pause_card.present(false, curtain_call, curtain_label)
 
 func confirm_quit() -> void:
 	if is_instance_valid(pause_card):
