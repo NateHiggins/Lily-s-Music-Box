@@ -46,6 +46,9 @@ var card: CenterContainer
 var clock_label: Label
 var prior_disable_3d := false
 var saved_buses := {}
+var saved_volumes := {}
+var walk_on_title: Control
+var walk_on_time := 0.0
 var has_screen := false
 var saved_world_mode: ProcessMode
 var credits_pad_input := false
@@ -189,6 +192,7 @@ func _house_camera(weight: float) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	_fade_walk_on_title(delta)
 	match act:
 		Act.HOUSE:
 			elapsed += delta
@@ -236,6 +240,10 @@ func _physics_process(delta: float) -> void:
 		Act.DOWNBEAT:
 			elapsed += delta
 			# Close the live shot before the first film frame arrives on its downbeat.
+			# Hush the venue and street under the held beat so the room goes
+			# quiet before the first note, rather than cutting off with it.
+			if holding_beat:
+				_hush_room(smoothstep(0.0, 1.5, elapsed))
 			if holding_beat and elapsed >= 1.53:
 				frame.hide()
 				background.modulate.a = smoothstep(1.53, 1.75, elapsed)
@@ -308,6 +316,51 @@ func _build_screen() -> void:
 	background.add_child(clock_label)
 	clock_label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	clock_label.hide()
+	_build_walk_on_title()
+
+
+# A playbill lower third over the walk-on, which has no control and no words.
+func _fade_walk_on_title(delta: float) -> void:
+	if walk_on_title == null:
+		return
+	if act in [Act.HOUSE, Act.APPROACH]:
+		walk_on_time += delta
+		walk_on_title.modulate.a = smoothstep(.6, 1.6, walk_on_time) * (1.0 - smoothstep(8.0, 9.2, walk_on_time))
+	else:
+		walk_on_title.modulate.a = maxf(walk_on_title.modulate.a - delta * 2.5, 0.0)
+	walk_on_title.visible = walk_on_title.modulate.a > 0.0
+
+
+func _build_walk_on_title() -> void:
+	walk_on_title = VBoxContainer.new()
+	walk_on_title.add_theme_constant_override("separation", 4)
+	screen.add_child(walk_on_title)
+	walk_on_title.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
+	walk_on_title.offset_left = 72
+	walk_on_title.offset_top = -180
+	walk_on_title.offset_bottom = -64
+	walk_on_title.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	var lines := [["Harukiya", FilmTitle, 46, Color("#ffd9a8")], ["Tonight:  Pull Up a Chair", BodyFont, 26, Color("#f3e6cf")]]
+	for index in lines.size():
+		var line: Array = lines[index]
+		var label := Label.new()
+		label.text = line[0]
+		label.add_theme_font_override("font", line[1])
+		label.add_theme_font_size_override("font_size", line[2])
+		label.add_theme_color_override("font_color", line[3])
+		label.add_theme_color_override("font_shadow_color", Color(0, 0, 0, .8))
+		label.add_theme_constant_override("shadow_offset_x", 2)
+		label.add_theme_constant_override("shadow_offset_y", 2)
+		label.add_theme_constant_override("shadow_outline_size", 6)
+		walk_on_title.add_child(label)
+		if index == 0:
+			var rule := ColorRect.new()
+			rule.color = Color("#ffd9a8b0")
+			rule.custom_minimum_size = Vector2(260, 2)
+			rule.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+			walk_on_title.add_child(rule)
+	walk_on_title.modulate.a = 0.0
+	walk_on_title.hide()
 
 
 func _begin_film(reason := "") -> void:
@@ -344,6 +397,14 @@ func _begin_film(reason := "") -> void:
 	_quiet_room()
 
 
+func _hush_room(amount: float) -> void:
+	for index in range(1, AudioServer.bus_count):
+		var bus := AudioServer.get_bus_name(index)
+		if not saved_volumes.has(bus):
+			saved_volumes[bus] = AudioServer.get_bus_volume_db(index)
+		AudioServer.set_bus_volume_db(index, saved_volumes[bus] - 30.0 * amount)
+
+
 func _quiet_room() -> void:
 	# The video's audio is on Master. The venue and the street have their own
 	# mix buses and must not bleed into the film.
@@ -352,6 +413,8 @@ func _quiet_room() -> void:
 		if not saved_buses.has(bus):
 			saved_buses[bus] = AudioServer.is_bus_mute(index)
 		AudioServer.set_bus_mute(index, true)
+	# The hush has done its work; muted buses carry their own gains again.
+	_unhush_room()
 
 
 func _process(delta: float) -> void:
@@ -581,3 +644,12 @@ func _restore_buses() -> void:
 		if index >= 0:
 			AudioServer.set_bus_mute(index, saved_buses[bus])
 	saved_buses.clear()
+	_unhush_room()
+
+
+func _unhush_room() -> void:
+	for bus: StringName in saved_volumes:
+		var index := AudioServer.get_bus_index(bus)
+		if index >= 0:
+			AudioServer.set_bus_volume_db(index, saved_volumes[bus])
+	saved_volumes.clear()

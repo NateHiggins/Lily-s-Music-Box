@@ -13,6 +13,9 @@ var loading_progress: ProgressBar
 var loading_views: Array[SubViewport] = []
 var last_caption := ""
 var next_present := 0
+var marquee_still: TextureRect
+var marquee_started := 0
+var marquee_bed: AudioStreamPlayer
 
 
 func _create_world() -> OrisonV2RuntimeRoot:
@@ -39,6 +42,19 @@ func _ready() -> void:
 	still.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	loading.add_child(still)
 	still.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	# A slow push-in on the curtain still while the city composes.
+	marquee_still = still
+	marquee_started = Time.get_ticks_msec()
+	# A quiet city bed under the marquee. The mixer runs on its own thread,
+	# so it keeps playing through the synchronous city build.
+	marquee_bed = AudioStreamPlayer.new()
+	var bed := preload("res://assets/audio/freesound/processed/beds/ambient_city_night.ogg").duplicate() as AudioStreamOggVorbis
+	bed.loop = true
+	marquee_bed.stream = bed
+	marquee_bed.bus = &"RoomTone" if AudioServer.get_bus_index(&"RoomTone") >= 0 else &"Master"
+	marquee_bed.volume_db = -40.0
+	add_child(marquee_bed)
+	marquee_bed.play()
 	var lower := ColorRect.new()
 	lower.color = Color("#100c18e8")
 	loading.add_child(lower)
@@ -120,6 +136,12 @@ func _refresh_loading(node: Node) -> void:
 		print("SHOWCASE MARQUEE ", marks.size(), " ", subject)
 	loading_caption.text = "Roof to Harukiya    /    " + subject
 	loading_progress.value = marks.size()
+	# Frames arrive only between construction events, so the push is set from
+	# wall time rather than tweened: 1.0 to 1.05 over the ~30 s startup.
+	var push := 1.0 + .05 * smoothstep(0.0, 32.0, (now - marquee_started) / 1000.0)
+	marquee_still.pivot_offset = marquee_still.size * Vector2(.5, .42)
+	marquee_still.scale = Vector2.ONE * push
+	marquee_bed.volume_db = lerpf(-40.0, -22.0, smoothstep(0.0, 3.0, (now - marquee_started) / 1000.0))
 	var held: Array = []
 	for view: SubViewport in loading_views:
 		if is_instance_valid(view) and view.is_inside_tree():
@@ -134,6 +156,10 @@ func _preview_ready() -> void:
 	if get_tree().node_added.is_connected(_refresh_loading):
 		get_tree().node_added.disconnect(_refresh_loading)
 	loading_views.clear()
+	if is_instance_valid(marquee_bed):
+		var fade := create_tween()
+		fade.tween_property(marquee_bed, "volume_db", -60.0, 2.0)
+		fade.tween_callback(marquee_bed.queue_free)
 	# These directors belong to the detached campaign world, which also owns
 	# the cast, sky and city. Keep unrelated incident beats out of this show.
 	if is_instance_valid(world.sanity):
