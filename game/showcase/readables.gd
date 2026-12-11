@@ -1,0 +1,281 @@
+extends Node3D
+## Post-show house copies. Opening a copy borrows input without touching the
+## campaign's purchases, pocket or current newspaper publication date.
+const ART := "res://showcase/exhibits/"
+const STRIP := "res://assets/ui/comics/strips/1929-11-09.webp"
+const TITLES := ["The Loud Speaker", "Left the Light On", "Lilith, the Silk Widow"]
+const DETAILS := ["Evening edition · April 1, 1929", "Lily’s daily strip · November 9, 1929", "No. 1 · The Alderman’s Soup"]
+const COUNTER_X := [-4.25, -2.65, -1.05]
+const PAPER_SIZE := [Vector2(0.42, 0.58), Vector2(0.64, 0.25), Vector2(0.33, 0.51)]
+const FACE := preload("res://assets/fonts/eb_garamond/EBGaramond[wght].ttf")
+
+var player: PlayerController
+var room: Node3D
+var anchors: Array[Node3D] = []
+var current := -1
+var page_index := 0
+var zoom := 1.0
+var page_art: TextureRect
+var _layer: CanvasLayer
+var _region: Control
+var _title: Label
+var _folio: Label
+var _tip: Label
+var _previous: Button
+var _next: Button
+var _toolbar: HBoxContainer
+var _drag := false
+var _prior_physics := false
+var _prior_cursor: Input.MouseMode
+var _pan := Vector2.ZERO
+
+func setup(world: OrisonV2RuntimeRoot, viewer: PlayerController) -> void:
+	player = viewer
+	room = world.bar_region
+	for index in TITLES.size():
+		_place_copy(index)
+	_build_reader()
+
+func _place_copy(index: int) -> void:
+	var cover := _texture(index, 0, true)
+	var stock := Node3D.new()
+	stock.name = ["EveningEdition", "DailyStrip", "HouseComic"][index]
+	add_child(stock)
+	stock.global_transform = room.global_transform * Transform3D(Basis.IDENTITY, GameBoot.b2g([COUNTER_X[index], -30.10, -1.71]))
+	var dim: Vector2 = PAPER_SIZE[index]
+	var size_y := sin(deg_to_rad(38.0)) * dim.y
+	var holder := MeshInstance3D.new()
+	var base := BoxMesh.new()
+	base.size = Vector3(dim.x + .025, .025, dim.y * .78)
+	holder.mesh = base
+	holder.position.y = .0125
+	holder.material_override = MatLib.get_mat("brass_dull")
+	stock.add_child(holder)
+	var page := MeshInstance3D.new()
+	var sheet := QuadMesh.new()
+	sheet.size = dim
+	page.mesh = sheet
+	page.rotation.x = deg_to_rad(-52.0)
+	page.position.y = .027 + size_y * .5
+	page.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var mat := StandardMaterial3D.new()
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	mat.albedo_texture = cover
+	mat.emission_enabled = true
+	mat.emission_texture = cover
+	mat.emission = Color.WHITE
+	mat.emission_energy_multiplier = .17
+	mat.roughness = .93
+	page.material_override = mat
+	stock.add_child(page)
+	anchors.append(page)
+
+func _aim_index() -> int:
+	if not is_instance_valid(player) or not is_instance_valid(player.camera):
+		return -1
+	var eye := player.camera.global_position
+	var ray := -player.camera.global_basis.z
+	var nearest := 2.4
+	var picked := -1
+	for i in anchors.size():
+		var page := anchors[i]
+		var local_eye := page.to_local(eye)
+		var heading := page.global_basis.inverse() * ray
+		if heading.z >= -0.001 or local_eye.z <= 0.0:
+			continue
+		var distance := -local_eye.z / heading.z
+		var hit := local_eye + heading * distance
+		var half_extent: Vector2 = PAPER_SIZE[i] * 0.5 + Vector2(0.10, 0.10)
+		if distance < nearest and absf(hit.x) <= half_extent.x and absf(hit.y) <= half_extent.y:
+			picked = i
+			nearest = distance
+	return picked
+
+func aim_target() -> String:
+	var index := _aim_index()
+	return "Read " + str(TITLES[index]) if index >= 0 else ""
+
+func interact() -> void:
+	var index := _aim_index()
+	if index < 0 or is_open():
+		return
+	current = index
+	_prior_physics = player.is_physics_processing()
+	_prior_cursor = Input.mouse_mode
+	player.velocity = Vector3.ZERO
+	player.set_physics_process(false)
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	_layer.show()
+	_title.text = "%s   /   %s" % [TITLES[index], DETAILS[index]]
+	zoom = 1.0
+	_show_page(0)
+
+func is_open() -> bool:
+	return current >= 0
+
+func page_count() -> int:
+	return [2, 1, 9][current] if is_open() else 0
+
+func _texture(index: int, number: int, small := false) -> Texture2D:
+	if index == 1:
+		return load(STRIP) as Texture2D
+	var path := ART + ("speaker/%s.webp" % ["front" if number == 0 else "back"] if index == 0 else "lilith_01/page_%02d.jpg" % (number + 1))
+	if not FileAccess.file_exists(path):
+		push_error("Missing showcase publication page: " + path)
+		return null
+	var bytes := FileAccess.get_file_as_bytes(path)
+	var im := Image.new()
+	var err := im.load_webp_from_buffer(bytes) if index == 0 else im.load_jpg_from_buffer(bytes)
+	if err != OK:
+		push_error("Publication page decode failed: " + path)
+		return null
+	if small:
+		im.resize(384, roundi(384.0 * im.get_height() / im.get_width()), Image.INTERPOLATE_LANCZOS)
+		im.generate_mipmaps()
+	return ImageTexture.create_from_image(im)
+
+func _build_reader() -> void:
+	_layer = CanvasLayer.new()
+	_layer.layer = 180
+	add_child(_layer)
+	var ground := ColorRect.new()
+	ground.color = Color("#18161a")
+	_layer.add_child(ground)
+	ground.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var margin := MarginContainer.new()
+	ground.add_child(margin)
+	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	for side in ["left", "right", "top", "bottom"]:
+		margin.add_theme_constant_override("margin_" + side, 12)
+	var column := VBoxContainer.new()
+	margin.add_child(column)
+	var header := HBoxContainer.new()
+	column.add_child(header)
+	_title = Label.new()
+	_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_title.add_theme_font_override("font", FACE)
+	_title.add_theme_font_size_override("font_size", 23)
+	header.add_child(_title)
+	_folio = Label.new()
+	header.add_child(_folio)
+	_region = Control.new()
+	_region.clip_contents = true
+	_region.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	column.add_child(_region)
+	page_art = TextureRect.new()
+	page_art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	page_art.stretch_mode = TextureRect.STRETCH_SCALE
+	page_art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_region.add_child(page_art)
+	_region.resized.connect(_layout_page)
+	_toolbar = HBoxContainer.new()
+	_toolbar.alignment = BoxContainer.ALIGNMENT_CENTER
+	column.add_child(_toolbar)
+	_previous = _button("‹  Previous", func(): _show_page(page_index - 1))
+	_next = _button("Next  ›", func(): _show_page(page_index + 1))
+	_button("−", func(): _set_zoom(zoom / 1.45, _region.size / 2))
+	_button("+", func(): _set_zoom(zoom * 1.45, _region.size / 2))
+	_button("Fit", func(): _set_zoom(1.0, _region.size / 2))
+	_button("Close", _close)
+	_tip = Label.new()
+	_tip.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_tip.text = "Scroll to magnify   ·   Drag to pan   ·   ← → turn pages   ·   Esc to put down"
+	_tip.add_theme_font_size_override("font_size", 13)
+	column.add_child(_tip)
+	_layer.hide()
+
+func _button(caption: String, action: Callable) -> Button:
+	var button := Button.new()
+	button.text = caption
+	button.custom_minimum_size = Vector2(40, 33)
+	_toolbar.add_child(button)
+	button.pressed.connect(action)
+	return button
+
+func _show_page(number: int) -> void:
+	if number < 0 or number >= page_count():
+		return
+	page_index = number
+	page_art.texture = _texture(current, page_index)
+	_previous.disabled = page_index == 0
+	_next.disabled = page_index + 1 == page_count()
+	var side := "%d / %d" % [page_index + 1, page_count()]
+	if current == 0:
+		side = "Front" if page_index == 0 else "Reverse"
+	_folio.text = side if page_art.texture != null else "Page unavailable"
+	_pan = Vector2.ZERO
+	_layout_page()
+	if zoom > 1.0:
+		_pan.y = maxf(0.0, (page_art.size.y - _region.size.y) / 2)
+		_layout_page()
+
+func _layout_page() -> void:
+	if not is_instance_valid(page_art) or page_art.texture == null or not is_open():
+		return
+	var source := page_art.texture.get_size()
+	var fit := minf(_region.size.x / source.x, _region.size.y / source.y)
+	page_art.size = source * fit * zoom
+	var limit := ((_region.size - page_art.size) * -0.5).max(Vector2.ZERO)
+	_pan = _pan.clamp(-limit, limit)
+	page_art.position = (_region.size - page_art.size) * 0.5 + _pan
+
+func _set_zoom(wanted: float, focus: Vector2) -> void:
+	if page_art.texture == null:
+		return
+	var before := zoom
+	zoom = clampf(wanted, 1.0, 10.0)
+	var offset := focus - _region.size * .5
+	_pan = offset + (_pan - offset) * (zoom / before)
+	_layout_page()
+
+func handle_overlay_input(event: InputEvent) -> bool:
+	if not is_open():
+		return false
+	if event is InputEventKey and event.pressed:
+		match event.keycode:
+			KEY_ESCAPE, KEY_E: _close()
+			KEY_RIGHT, KEY_PAGEDOWN: _show_page(page_index + 1)
+			KEY_LEFT, KEY_PAGEUP: _show_page(page_index - 1)
+			KEY_HOME: _show_page(0)
+			KEY_END: _show_page(page_count() - 1)
+			KEY_PLUS, KEY_EQUAL, KEY_KP_ADD: _set_zoom(zoom * 1.45, _region.size / 2)
+			KEY_MINUS, KEY_KP_SUBTRACT: _set_zoom(zoom / 1.45, _region.size / 2)
+			KEY_UP: _pan.y += 82; _layout_page()
+			KEY_DOWN: _pan.y -= 82; _layout_page()
+			_: return false
+		return true
+	if event is InputEventMouseButton:
+		var local: Vector2 = _region.get_global_transform_with_canvas().affine_inverse() * event.position
+		if not event.pressed and event.button_index == MOUSE_BUTTON_LEFT and _drag:
+			_drag = false
+			return true
+		if not Rect2(Vector2.ZERO, _region.size).has_point(local):
+			return false
+		if event.button_index == MOUSE_BUTTON_WHEEL_UP and event.pressed:
+			_set_zoom(zoom * 1.25, local)
+		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN and event.pressed:
+			_set_zoom(zoom / 1.25, local)
+		elif event.button_index == MOUSE_BUTTON_LEFT:
+			_drag = event.pressed
+		return true
+	if event is InputEventMouseMotion and _drag:
+		_pan += event.relative
+		_layout_page()
+		return true
+	return false
+
+func _close() -> void:
+	if not is_open():
+		return
+	current = -1
+	_drag = false
+	_layer.hide()
+	page_art.texture = null
+	if is_instance_valid(player):
+		player.set_physics_process(_prior_physics)
+	Input.mouse_mode = _prior_cursor
+
+func _exit_tree() -> void:
+	if is_open() and is_instance_valid(_layer):
+		_close()

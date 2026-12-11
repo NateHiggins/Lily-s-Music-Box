@@ -6,7 +6,12 @@ const DECK_Y := 19.2
 const FRONT_Z := -12.35
 const SCOPE_AT := Vector3(-1.5, 19.26, -10.2)
 const SPEEDS := [-3600.0, -60.0, 0.0, 1.0, 12.0, 60.0, 3600.0, 86400.0]
+const SPEED_LABELS := ["Reverse: an hour per second", "Reverse: a minute per second", "Paused",
+	"Real time", "12 seconds per second", "A minute per second", "An hour per second", "A day per second"]
 const TOUR_SECONDS := 9.0
+const OPENING_MINUTE := 18 * 60 + 10
+const FIRST_SIGHTS := ["aurora", "mammatus", "rainbow", "tornado", "red_sprite"]
+
 var roof_active := true
 var _touring := false
 var _tour_left := 0.0
@@ -21,6 +26,7 @@ var _speed_picker: OptionButton
 var _date_entry: LineEdit
 var _validation: Label
 var _flight := 0.0
+var _flight_lead := Vector3.FORWARD
 var _bot: Node3D
 var _bot_carrier: Node
 var _scope: Node3D
@@ -86,8 +92,9 @@ func _build_overlay() -> void:
 	_date_entry.text_submitted.connect(func(_s: String): _apply_date())
 	_add_button(travel, "Travel to date and time", _apply_date)
 	_speed_picker = OptionButton.new()
-	for speed in SPEEDS:
-		_speed_picker.add_item("Time speed    %s" % ("Paused" if speed == 0 else "%dx" % int(speed)))
+	for description: String in SPEED_LABELS:
+		_speed_picker.add_item(description)
+	_speed_picker.tooltip_text = "Passage of time"
 	_speed_picker.select(SPEEDS.find(1.0))
 	travel.add_child(_speed_picker)
 	_speed_picker.item_selected.connect(func(i: int): _sky_speed = SPEEDS[i])
@@ -173,10 +180,21 @@ func _collect_stops() -> void:
 			"minute": (float(entry.start) + float(entry.end)) * .5 - preview_clock.epoch_minutes,
 			"bearing": float(entry.bearing), "slot": int(fact.slot), "flash": bool(fact.get("flash", false))})
 
+	# Open the tour on instantly recognisable daylight/night contrasts. Every
+	# other dated stop remains available in the same repeatable cycle.
+	var opening: Array[Dictionary] = []
+	for id: String in FIRST_SIGHTS:
+		for i in _stops.size():
+			if _stops[i].get("id", "") == id:
+				opening.append(_stops.pop_at(i))
+				break
+	_stops = opening + _stops
+
 func _preview_ready() -> void:
 	# Translate the four original wall/collision assemblies together. A short
 	# lip remains for a deliberate jump. The native cap follows its walls.
 	var deck: Node3D = world.adapter.root
+	preload("res://showcase/roof_finishes.gd").install(world)
 	for side: String in ["SOUTH", "NORTH", "EAST", "WEST"]:
 		for prefix: String in ["ROOF_PARAPET_", "ROOF_COPING_"]:
 			var wall := deck.get_node_or_null(prefix + side) as Node3D
@@ -210,8 +228,24 @@ func _preview_ready() -> void:
 		_bot = (load("res://assets/props/service_companion_v2.glb") as PackedScene).instantiate() as Node3D
 		deck.add_child(_bot)
 		_bot.scale = Vector3.ONE * 1.7
-	player.global_position = deck.to_global(ROOF_STANCE)
-	player.camera.rotation.x = .14
+	# The calendar dates these sunbeams over Manhattan for this very evening.
+	# Stage the observer in the open front strip with the low western sun just
+	# off-centre. City rooflines and water towers stay in the lower third.
+	preview_clock.seek((CampaignClock._ordinal(1929, 8, 15) - CampaignClock._ordinal(1928, 11, 10)) * 1440.0 + OPENING_MINUTE)
+	refresh_weather()
+	var opening := Vector3(sin(deg_to_rad(272.)), 0., -cos(deg_to_rad(272.)))
+	player.global_position = deck.to_global(Vector3(-3.0, 19.29, -9.45))
+	player.global_rotation.y = atan2(-opening.x, -opening.z)
+	player.camera.rotation = Vector3(.10, 0., 0.)
+	_flight_lead = deck.global_basis.inverse() * opening
+	var fill := OmniLight3D.new()
+	_bot.add_child(fill)
+	fill.position = Vector3(.25, .32, .44)
+	fill.omni_range = 1.15
+	fill.light_color = Color(.89, .92, 1.)
+	fill.light_energy = .82
+	fill.light_cull_mask = 1 << (ServiceSetProp.DEVICE_LAYER - 1)
+	fill.shadow_enabled = false
 	_move_bot(0.0)
 	set_exploration(true, true)
 	_update_hint()
@@ -243,7 +277,7 @@ func _apply_date() -> void:
 	_roof_menu(false)
 
 func _invalid_date() -> void:
-	_validation.text = "Enter a date from 1928-11-10 through 1929-11-09 and a time from 00:00 through 23:59."
+	_validation.text = "Choose November 10, 1928 through November 9, 1929. Use a 24-hour time."
 
 func _visit_stop(index: int, hold_phenomenon := false) -> void:
 	_sky_index = index
@@ -291,7 +325,8 @@ func _move_bot(delta: float) -> void:
 		return
 	_flight += delta
 	var observer: Vector3 = world.adapter.root.to_local(player.global_position)
-	var center := Vector3(clampf(observer.x, -14., 14.), DECK_Y + 1.55, clampf(observer.z - 1.8, -11.5, 10.))
+	var lead := observer + _flight_lead * 1.8 + _flight_lead.cross(Vector3.UP) * .35
+	var center := Vector3(clampf(lead.x, -14., 14.), DECK_Y + 1.55, clampf(lead.z, -11.5, 10.))
 	if _touring or _scoping:
 		center = observer + Vector3.UP * 1.7 + world.adapter.root.global_basis.inverse() * player.camera.global_basis.z * 2.8
 	var drift := Vector3(sin(_flight * .52) * .85, sin(_flight * 1.23) * .15, sin(_flight * .82) * .32)
@@ -302,11 +337,20 @@ func _move_bot(delta: float) -> void:
 	if eye.distance_squared_to(_bot.global_position) > .01:
 		_bot.look_at(eye, Vector3.UP, true)
 
-func _target_near(node: Node3D, height: float, distance: float) -> bool:
+func _aim_score(node: Node3D, height: float, distance: float) -> float:
 	if not is_instance_valid(node):
-		return false
+		return -1.
 	var offset := node.global_position + Vector3.UP * height - player.camera.global_position
-	return offset.length() <= distance and (-player.camera.global_basis.z).dot(offset.normalized()) > .78
+	if offset.length() > distance or offset.length_squared() < .0001:
+		return -1.
+	return (-player.camera.global_basis.z).dot(offset.normalized())
+
+func _aimed_instrument() -> Node3D:
+	var scope_score := _aim_score(_scope, 1.1, 2.8)
+	var bot_score := _aim_score(_bot, 0., 4.5)
+	if maxf(scope_score, bot_score) <= .78:
+		return null
+	return _scope if scope_score > bot_score else _bot
 
 func _roof_menu(open: bool) -> void:
 	if open:
@@ -324,7 +368,11 @@ func _roof_menu(open: bool) -> void:
 
 func update_label() -> void:
 	if is_instance_valid(label):
-		label.text = preview_clock.datetime_string() + "    |    " + str(manager.atmosphere_state.get("scenario_label", ""))
+		var d := preview_clock.local_datetime()
+		var hour := int(d.hour) % 12
+		label.text = "%s %d, %d   |   %d:%02d %s\n%s" % [CampaignWeather.MONTHS[int(d.month) - 1],
+			d.day, d.year, 12 if hour == 0 else hour, d.minute, "AM" if int(d.hour) < 12 else "PM",
+			str(manager.atmosphere_state.get("scenario_label", ""))]
 
 func _update_hint() -> void:
 	if _roof_panel.visible:
@@ -333,9 +381,9 @@ func _update_hint() -> void:
 		_roof_hint.text = "Telescope   |   Mouse to aim   |   Wheel to magnify   |   E to leave"
 	elif _touring:
 		_roof_hint.text = "%s    |    %d / %d\nE to leave tour" % [_stops[_sky_index].title, _sky_index + 1, _stops.size()]
-	elif _target_near(_scope, 1.1, 2.8):
+	elif _aimed_instrument() == _scope:
 		_roof_hint.text = "E   Look through telescope"
-	elif _target_near(_bot, 0., 4.5):
+	elif _aimed_instrument() == _bot:
 		_roof_hint.text = "E   Speak to Vantry\nWASD to walk   |   Space to jump over the front parapet"
 	else:
 		var place: Vector3 = world.adapter.root.to_local(player.global_position)
@@ -440,9 +488,9 @@ func _input(event: InputEvent) -> void:
 			_touring = false
 			player.set_physics_process(true)
 			_update_hint()
-		elif _target_near(_scope, 1.1, 2.8):
+		elif _aimed_instrument() == _scope:
 			_set_scope(true)
-		elif _target_near(_bot, 0., 4.5):
+		elif _aimed_instrument() == _bot:
 			_roof_menu(true)
 		get_viewport().set_input_as_handled()
 

@@ -1,0 +1,282 @@
+extends Node3D
+## The two living subjects from the Harukiya film, still observable after the song.
+## All coordinates below are in the installed bar's Godot frame.
+const Bell := preload("res://scripts/dream/critters/guide_bell.gd")
+const TARDI_FLOOR := Vector3(-7.21, -2.80, 34.16)
+const CELL_FLOOR := Vector3(-1.75, -2.80, 35.18)
+const TARDI := "Tardi"
+const CELL := "Waking cell"
+
+var world: OrisonV2RuntimeRoot
+var player: PlayerController
+var bar: Node3D
+var controller: DreamCritterController
+var specimen := {}
+var previous_specimen := {}
+var was_running := false
+var was_visible := false
+var cell: DreamMossColonyRenderer
+var bells: Array[Node3D] = []
+var specimen_floor := Vector3.ZERO
+var age := 0.0
+var walking_seconds := 0.0
+var focused := ""
+var eye_home := Transform3D.IDENTITY
+var fov_home := 70.0
+var locomotion_home := true
+var lamp_home := false
+var lamp_pose_home := Transform3D.IDENTITY
+var caption_layer: CanvasLayer
+var caption: Label
+var _awaiting_stage := false
+
+func setup(runtime: OrisonV2RuntimeRoot, observer: PlayerController) -> void:
+	world = runtime
+	player = observer
+	bar = world.bar_region
+	# Physical support, the same caster and the lamp receiver field are available
+	# on the first physics tick. Queries here would be outside the physics step.
+	_awaiting_stage = true
+	caption_layer = CanvasLayer.new()
+	caption_layer.layer = 115
+	add_child(caption_layer)
+	caption = Label.new()
+	caption_layer.add_child(caption)
+	caption.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	caption.offset_top = -72
+	caption.offset_bottom = -18
+	caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	caption.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	caption.add_theme_constant_override("outline_size", 6)
+	caption.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	caption_layer.hide()
+
+func _floor(at: Vector3) -> Dictionary:
+	var point := bar.to_global(at)
+	var ray := PhysicsRayQueryParameters3D.create(point + Vector3.UP * .48,
+		point - Vector3.UP * .52, 1, [player.get_rid()])
+	return get_world_3d().direct_space_state.intersect_ray(ray)
+
+func _stage() -> void:
+	var floor_hit := _floor(TARDI_FLOOR)
+	if not floor_hit.is_empty():
+		specimen_floor = floor_hit.position
+		for node in world.get_children():
+			if node is DreamCritterController and node.companion != null:
+				controller = node
+				break
+		if controller != null:
+			_bind_tardi()
+		var air := world.get_node_or_null("LampAtmosphere")
+		var spots := [Vector2(-.29, -.24), Vector2(.24, .37), Vector2(.52, -.10)]
+		for offset: Vector2 in spots:
+			var hit := _floor(TARDI_FLOOR + Vector3(offset.x, 0, offset.y))
+			if hit.is_empty():
+				continue
+			var bell := Bell.new()
+			add_child(bell)
+			var p: Vector3 = hit.position
+			var contact := hit.collider as Node3D
+			if not contact.is_visible_in_tree():
+				contact = bar
+			if bell.start({"owner": contact, "position": p, "coordinate": p}, 10.0,
+					specimen_floor, 61025 + bells.size() * 97, 1.0, air.field if air != null else null):
+				bells.append(bell)
+			else:
+				bell.queue_free()
+		_pool_light(specimen_floor)
+	var stage_hit := _floor(CELL_FLOOR)
+	if not stage_hit.is_empty():
+		var spot: Vector3 = stage_hit.position
+		var colony := DreamMossColony.new()
+		colony.configure(9129, 77)
+		colony.seed_at(spot)
+		var residue := DreamResidue.new()
+		add_child(residue)
+		residue.setup(9129)
+		cell = DreamMossColonyRenderer.new()
+		cell.residue = residue
+		# The front of the stage, clear of the band, chairs and reading tables.
+		cell.crawl_bounds = Rect2(Vector2(spot.x - .95, spot.z - .9), Vector2(1.90, 1.80))
+		# Hold the film's emergence in its roaming phase for the playable visit.
+		# The native renderer still drives the cilia, lamp response, trail and feet.
+		cell.arc_enabled = false
+		add_child(cell)
+		cell.setup(colony)
+		_pool_light(spot)
+	print("SHOWCASE CREATURES ready tardi=", not specimen.is_empty(), " cell=", is_instance_valid(cell), " bells=", bells.size())
+
+func _pool_light(at: Vector3) -> void:
+	# Low, warm practical spill reveals the membrane against the bar's dark
+	# floor. The player's own beam supplies the directional optical response.
+	var pool := SpotLight3D.new()
+	add_child(pool)
+	pool.light_color = Color(1.0, .75, .46)
+	pool.light_energy = 1.7
+	pool.spot_range = 3.4
+	pool.spot_angle = 36.0
+	pool.light_cull_mask |= (1 << 14) | (1 << 17) | (1 << 25)
+	pool.shadow_enabled = false
+	pool.global_position = at + bar.global_basis * Vector3(.36, 1.65, -.35)
+	pool.look_at(at, Vector3.UP)
+
+func _bind_tardi() -> void:
+	controller._space = get_world_3d().direct_space_state
+	for c: Dictionary in controller.critters:
+		if int(c.id) == int(controller.companion.specimen_id):
+			specimen = c
+			break
+	if specimen.is_empty():
+		# Same authored companion body/seed the installed controller would
+		# create. This covers a player who reached the bar before its birth.
+		var morph: Dictionary = controller.GeneratorScript.generate(controller.SpeciesScript.Kind.TARDIGRADE, 240304)
+		specimen = controller._spawn_specimen(morph, specimen_floor + Vector3.UP * float(morph.tall) * .5,
+			Vector3.UP, INF, null, {})
+		controller.companion.specimen_id = int(specimen.id)
+	previous_specimen = specimen.duplicate(true)
+	was_running = controller.is_physics_processing()
+	was_visible = controller.visible
+	controller.set_physics_process(false)
+	controller.show()
+	specimen.leg_state = []
+	specimen.erase("leg_ray_delta")
+	specimen.leg_ray_pos = Vector3.INF
+	specimen.tun = 0.0
+	specimen.fold = 0.0
+	specimen.meal = Vector4.ZERO
+	_pose_tardi(0.0)
+
+func _pose_tardi(delta: float) -> void:
+	# A loop along the same lamp pool used in the film. Turns, settled poses
+	# and contact are drawn through the native eight-leg gait and toon springs.
+	var t := fmod(age, 11.0)
+	var pace := smoothstep(0.0, .7, t) * (1.0 - smoothstep(7.6, 8.4, t))
+	walking_seconds += delta * pace
+	var bearing := walking_seconds * .48
+	var offset := Vector3(.48 * sin(bearing), 0, .21 * cos(bearing))
+	var heading := bar.global_basis * Vector3(.48 * cos(bearing), 0, -.21 * sin(bearing))
+	var next := specimen_floor + bar.global_basis * offset + Vector3.UP * float(specimen.morph.tall) * .52
+	var travel := minf(.04, next.distance_to(specimen.get("pos", next)))
+	specimen.pos = next
+	specimen.up = Vector3.UP
+	specimen.fwd = heading.normalized()
+	specimen.age = float(specimen.age) + delta
+	specimen.moving = pace > .12
+	specimen.gait = float(specimen.gait) + travel / .085 * TAU
+	specimen.spin = float(specimen.age) * .8
+	controller.companion.toon.update(specimen, "explore" if specimen.moving else "peek", delta)
+	controller._leg_frustum_ready = false
+	controller._advance_crab_gait(specimen, delta)
+	controller._push()
+	for bell in bells:
+		var away: Vector3 = bell.global_position - next
+		bell.colony_alarm = 1.0 - smoothstep(.13, .72, away.length())
+		if away.length_squared() > .0001:
+			bell.direction_target = bell.global_position + away.normalized() * .45
+
+func _physics_process(delta: float) -> void:
+	if _awaiting_stage:
+		_awaiting_stage = false
+		_stage()
+	age += delta
+	if not specimen.is_empty() and is_instance_valid(controller):
+		_pose_tardi(delta)
+
+func target_position(subject: String) -> Vector3:
+	if subject == TARDI and not specimen.is_empty():
+		return specimen.pos
+	if subject == CELL and is_instance_valid(cell) and is_instance_valid(cell._waking):
+		return cell._waking.global_position + Vector3.UP * .09
+	return Vector3.INF
+
+func aim_target() -> String:
+	if not is_instance_valid(player) or is_open():
+		return ""
+	var eye := player.camera.global_position
+	var forward := -player.camera.global_basis.z
+	var chosen := ""
+	var best := .86
+	for subject: String in [TARDI, CELL]:
+		var point := target_position(subject)
+		if not point.is_finite(): continue
+		var to := point - eye
+		if to.length() <= .02 or to.length() > 4.2: continue
+		var match_score := forward.dot(to.normalized())
+		if match_score > best:
+			var ray := PhysicsRayQueryParameters3D.create(eye, point + Vector3.UP * .05, 1, [player.get_rid()])
+			if get_world_3d().direct_space_state.intersect_ray(ray).is_empty():
+				chosen = subject
+				best = match_score
+	return chosen
+
+func interact() -> void:
+	var subject := aim_target()
+	if subject.is_empty(): return
+	focused = subject
+	eye_home = player.camera.transform
+	fov_home = player.camera.fov
+	locomotion_home = player.is_physics_processing()
+	lamp_home = player.lamp_is_enabled()
+	lamp_pose_home = player.flashlight.transform
+	player.set_physics_process(false)
+	player.velocity = Vector3.ZERO
+	player.camera.fov = 44.
+	player.set_lamp_enabled(true)
+	caption.text = "%s\nE or click to return" % focused
+	caption_layer.show()
+	_update_eye()
+	print("SHOWCASE CREATURE INSPECT ", focused)
+
+func _update_eye() -> void:
+	var target := target_position(focused)
+	if not target.is_finite(): return
+	var offset: Vector3
+	if focused == TARDI:
+		var heading: Vector3 = specimen.fwd
+		# Across the body so the lobopods, paired stylets and the cuticle read.
+		var span := float(specimen.morph.length)
+		offset = (Vector3.UP.cross(heading) * 1.42 + Vector3.UP * .64 + heading * .49) * span
+	else:
+		offset = bar.global_basis * Vector3(.67, .42, -.55)
+	player.camera.global_position = target + offset
+	player.camera.look_at(target, Vector3.UP)
+	# The player-only membrane discards fragments from other cameras. Publish
+	# the final inspection eye after tracking the walking body this frame.
+	if focused == TARDI and controller.blender_visuals != null:
+		for material: ShaderMaterial in controller.blender_visuals.micro_materials:
+			material.set_shader_parameter("micro_pc_eye", player.camera.global_position)
+	player.flashlight.global_position = target + offset * .72 + Vector3.UP * .16
+	player.flashlight.look_at(target, Vector3.UP)
+
+func _process(_delta: float) -> void:
+	if is_open():
+		_update_eye()
+
+func is_open() -> bool:
+	return not focused.is_empty()
+
+func handle_overlay_input(event: InputEvent) -> bool:
+	if not is_open(): return false
+	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode in [KEY_E, KEY_ESCAPE]:
+		_close()
+	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+		_close()
+	return true
+
+func _close() -> void:
+	focused = ""
+	player.camera.transform = eye_home
+	player.camera.fov = fov_home
+	player.flashlight.transform = lamp_pose_home
+	player.set_lamp_enabled(lamp_home)
+	player.set_physics_process(locomotion_home)
+	caption_layer.hide()
+
+func _exit_tree() -> void:
+	if is_open() and is_instance_valid(player) and is_instance_valid(player.camera):
+		_close()
+	if is_instance_valid(controller) and not previous_specimen.is_empty():
+		specimen.clear()
+		specimen.merge(previous_specimen)
+		controller.visible = was_visible
+		controller.set_physics_process(was_running)

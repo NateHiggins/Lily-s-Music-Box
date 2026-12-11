@@ -6,10 +6,12 @@ The campaign export and the developer's save namespace are never modified.
 import argparse
 import hashlib
 import io
+import json
 import os
 from pathlib import Path
 import shutil
 import struct
+import subprocess
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
@@ -69,13 +71,48 @@ def append_member(out, name, source):
     return Member("res://" + name, offset, out.tell() - offset, digest.digest())
 
 
-def build(base_dir, destination, film):
+def validate_film(film):
+    metadata = subprocess.check_output([
+        "ffprobe", "-v", "error", "-show_entries",
+        "stream=codec_name,width,height:format=duration", "-of", "json", str(film)
+    ])
+    media = json.loads(metadata)
+    streams = media["streams"]
+    if not any(s["codec_name"] == "theora" and s.get("width") == 1920 and
+               s.get("height") == 1080 for s in streams):
+        raise ValueError("The full HD Theora picture is missing")
+    if not any(s["codec_name"] == "vorbis" for s in streams):
+        raise ValueError("The Vorbis soundtrack is missing")
+    if float(media["format"]["duration"]) < 182:
+        raise ValueError("The film ends before the full song")
+    # Some encoders write valid Ogg headers with corrupt Theora packets.
+    # Check both streams all the way to EOF before creating the installer payload.
+    subprocess.run([
+        "ffmpeg", "-nostdin", "-v", "error", "-xerror", "-i", str(film),
+        "-map", "0:v:0", "-map", "0:a:0", "-f", "null", "-"
+    ], check=True)
+
+
+def build(base_dir, destination, film, exhibits):
     base_dir = base_dir.resolve()
     destination = destination.resolve()
     if base_dir == destination or not film.is_file():
         raise ValueError("Provide a separate output directory and the full Ogg Theora film")
+    if not exhibits.is_dir():
+        raise FileNotFoundError("The reading exhibit directory is missing")
+    # The supplemental art directory is private. Package only the selected issue,
+    # newspaper and loading still, even if extra production proofs sit beside them.
+    exhibit_names = ["presentation/curtain.jpg", "speaker/front.webp", "speaker/back.webp"]
+    exhibit_names.extend(f"lilith_01/page_{number:02}.jpg" for number in range(1, 10))
+    media = [exhibits / name for name in exhibit_names]
+    absent = [str(path) for path in media if not path.is_file()]
+    if absent:
+        raise FileNotFoundError(", ".join(absent))
+    validate_film(film)
     scene_dir = ROOT / "game/showcase"
-    required = ("main.tscn", "main.gd", "roof.gd", "street.gd", "rubber_street.gd", "bar.gd")
+    required = ("main.tscn", "main.gd", "roof.gd", "street.gd", "rubber_street.gd", "bar.gd",
+                "post_bar.gd", "bar_creatures.gd", "readables.gd", "frontage.gd",
+                "road_markings.gdshader", "roof_finishes.gd")
     missing = [name for name in required if not (scene_dir / name).is_file()]
     if missing:
         raise FileNotFoundError(", ".join(missing))
@@ -102,6 +139,9 @@ def build(base_dir, destination, film):
             if path.suffix in (".gd", ".tscn", ".gdshader", ".json"):
                 with path.open("rb") as resource:
                     put("showcase/" + path.name, resource)
+        for path in media:
+            with path.open("rb") as resource:
+                put("showcase/exhibits/" + path.relative_to(exhibits).as_posix(), resource)
         with film.open("rb") as resource:
             if resource.read(4) != b"OggS":
                 raise ValueError("Invalid movie container")
@@ -127,8 +167,5 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("base_dir", "destination", "film"):
         parser.add_argument(name, type=Path)
+    parser.add_argument("--exhibits", type=Path, required=True)
     build(**vars(parser.parse_args()))
-
-
-
-

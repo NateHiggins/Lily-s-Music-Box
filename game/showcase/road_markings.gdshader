@@ -2,7 +2,7 @@ shader_type spatial;
 render_mode cull_back, depth_draw_opaque, diffuse_burley, specular_schlick_ggx;
 
 // Pigment, tar seams and a service cover all ride the moving asphalt vertices.
-// UVs are road-local metres at 0.55 repeats per metre.
+// UVs are road-local metres at 1.65 repeats per metre.
 float grain(vec2 p) {
 	vec2 cell = floor(p);
 	return fract(sin(dot(cell, vec2(12.9898, 78.233))) * 43758.5453);
@@ -13,7 +13,7 @@ void vertex() {
 }
 
 void fragment() {
-	vec2 p = UV / 0.55;
+	vec2 p = UV / 1.65;
 	if (length(p) > 2.94) {
 		discard;
 	}

@@ -4,6 +4,7 @@ signal replay_requested
 
 const Session := preload("res://scripts/characters/harukiya_show_session.gd")
 const Walk := preload("res://scripts/characters/harukiya_show_walk.gd")
+const PostBar := preload("res://showcase/post_bar.gd")
 const Audience := preload("res://scripts/characters/harukiya_show_audience.gd")
 const FilmTitle := preload("res://assets/fonts/limelight/Limelight-Regular.ttf")
 const BodyFont := preload("res://assets/fonts/oldstandardtt/OldStandard-Regular.ttf")
@@ -13,7 +14,7 @@ const GUESTS := ["juno_kells", "omar_bell", "evelyn_marsh", "cam_ortiz", "peter_
 const ORDER := ["adela_voss", "stacy", "lily"]
 const PLACES := {"adela_voss": 6, "stacy": 5, "lily": 12}
 
-enum Act { WAITING, HOUSE, APPROACH, DOWNBEAT, FILM, CREDITS }
+enum Act { WAITING, HOUSE, APPROACH, DOWNBEAT, FILM, CREDITS, EXPLORE }
 var act := Act.WAITING
 var world: OrisonV2RuntimeRoot
 var player: PlayerController
@@ -25,6 +26,7 @@ var legs := {}
 var house_walks := {}
 var walking: Walk
 var performer := 0
+var holding_beat := false
 var elapsed := 0.0
 var paused_film := false
 var dissolve: Tween
@@ -37,6 +39,9 @@ var clock_label: Label
 var prior_disable_3d := false
 var saved_buses := {}
 var has_screen := false
+var saved_world_mode: ProcessMode
+var post: PostBar
+var explore_button: Button
 
 
 func start(runtime: OrisonV2RuntimeRoot, viewer: PlayerController) -> void:
@@ -64,7 +69,7 @@ func start(runtime: OrisonV2RuntimeRoot, viewer: PlayerController) -> void:
 		return
 	player.global_position = aisle.global_position
 	player.camera.make_current()
-	player.camera.fov = 54.0
+	player.camera.fov = 58.0
 	player.camera.cull_mask |= (1 << 14) | (1 << 15) | (1 << 17)
 	_house_camera(0.0)
 	if is_instance_valid(world.finale):
@@ -139,7 +144,8 @@ func _prepare_cast() -> bool:
 			return false
 		var person: Node3D = actors[id]
 		person.global_position = path[0]
-		var facing := path[1] - path[0]
+		# They acknowledge the house before turning toward their own marks.
+		var facing := player.camera.global_position - person.global_position
 		person.global_rotation.y = atan2(facing.x, facing.z)
 		var entrance := Walk.new()
 		if not entrance.begin(person, path.slice(1, 2)):
@@ -153,10 +159,10 @@ func _prepare_cast() -> bool:
 
 
 func _house_camera(weight: float) -> void:
-	# Approach camera two from the film's east-aisle master. The gallery
-	# columns, counter patrons and low pendant shades stay behind this axis.
-	var at := Vector3(1.48, -1.02, 31.90).lerp(Vector3(1.50, -1.25, 33.10), weight)
-	var aim := Vector3(-.22, -1.42, 34.85).lerp(Vector3(-1.60, -1.35, 35.60), weight)
+	# Both gallery posts stand at z=32.65. Work from their stage side,
+	# bringing the central aisle straight onto the trio as each takes a place.
+	var at := Vector3(-1.65, -.95, 33.12).lerp(Vector3(-1.45, -1.08, 33.40), weight)
+	var aim := Vector3(-.04, -1.51, 34.70).lerp(Vector3(-1.53, -1.42, 36.31), weight)
 	player.camera.global_position = room.to_global(at)
 	player.camera.look_at(room.to_global(aim), Vector3.UP)
 
@@ -167,7 +173,7 @@ func _physics_process(delta: float) -> void:
 			elapsed += delta
 			for index in ORDER.size():
 				var id: String = ORDER[index]
-				if elapsed < index * .4 or not house_walks.has(id):
+				if elapsed < 1.15 + index * .4 or not house_walks.has(id):
 					continue
 				var entrance: Walk = house_walks[id]
 				entrance.advance(delta)
@@ -191,8 +197,19 @@ func _physics_process(delta: float) -> void:
 				_begin_film("stage approach blocked by " + walking.blocked_by)
 		Act.DOWNBEAT:
 			elapsed += delta
-			if session._performing:
+			if holding_beat and elapsed >= 1.25:
+				session._transport._player.play()
+				session._transport.set_process(true)
 				_begin_film()
+			elif session._performing and not holding_beat:
+				# A breath with everyone at their instruments before frame zero
+				# of the film. Playback of its master runs from the beginning.
+				session._transport.set_process(false)
+				session._transport._player.stop()
+				session._seek(0.0)
+				holding_beat = true
+				elapsed = 0.0
+				print("SHOWCASE BAR STAGE PORTRAIT")
 			elif elapsed >= 3.0:
 				_begin_film("stage transfer timed out")
 
@@ -200,6 +217,7 @@ func _physics_process(delta: float) -> void:
 func _next_leg() -> void:
 	elapsed = 0.0
 	if performer == ORDER.size():
+		_house_camera(1.0)
 		session.set_listeners(Audience.collect(world))
 		if not session.start():
 			_begin_film("instrument transfer refused")
@@ -284,7 +302,8 @@ func _quiet_room() -> void:
 	# mix buses and must not bleed into the film.
 	for index in range(1, AudioServer.bus_count):
 		var bus := AudioServer.get_bus_name(index)
-		saved_buses[bus] = AudioServer.is_bus_mute(index)
+		if not saved_buses.has(bus):
+			saved_buses[bus] = AudioServer.is_bus_mute(index)
 		AudioServer.set_bus_mute(index, true)
 
 
@@ -301,6 +320,7 @@ func _close_curtain() -> void:
 	has_screen = true
 	prior_disable_3d = get_viewport().disable_3d
 	get_viewport().disable_3d = true
+	saved_world_mode = world.process_mode
 	world.process_mode = Node.PROCESS_MODE_DISABLED
 
 
@@ -324,6 +344,7 @@ func _show_credits(problem := "") -> void:
 	act = Act.CREDITS
 	print("SHOWCASE BAR CREDITS")
 	_close_curtain()
+	_quiet_room()
 	if dissolve != null:
 		dissolve.kill()
 	film.stop()
@@ -333,6 +354,10 @@ func _show_credits(problem := "") -> void:
 	background.color = Color("#120e19")
 	background.show()
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	if is_instance_valid(card):
+		card.show()
+		explore_button.grab_focus()
+		return
 	card = CenterContainer.new()
 	background.add_child(card)
 	card.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -341,16 +366,29 @@ func _show_credits(problem := "") -> void:
 	card.add_child(column)
 	if not problem.is_empty():
 		_line(column, problem, 18, Color("#ffadae"))
-	_line(column, "Pull Up a Chair", 40, Color("#ffb9c2"), FilmTitle)
+	_line(column, "Please Stay on the Line", 44, Color("#ffb9c2"), FilmTitle)
+	_line(column, "A game by Lily Fern Higgins", 28, Color("#a1e6db"))
+	_line(column, "“Pull Up a Chair”", 31, Color("#ffd6db"), FilmTitle)
 	_line(column, "Adela Voss  ·  piano and voice", 20)
 	_line(column, "Lily  ·  bass and voice     /     Stacy  ·  drums", 20)
 	_line(column, "Thank you for spending an evening at the Orison.", 24)
-	_line(column, "Lily Fern Higgins", 32, Color("#a1e6db"), FilmTitle)
 	_line(column, "Open to Godot development and technical art roles", 21)
 	_line(column, _contact_text(), 20, Color("#a1e6db"))
 	var controls := HBoxContainer.new()
 	controls.alignment = BoxContainer.ALIGNMENT_CENTER
+	controls.add_theme_constant_override("separation", 12)
 	column.add_child(controls)
+	explore_button = Button.new()
+	explore_button.text = "Explore Harukiya"
+	explore_button.custom_minimum_size = Vector2(158, 38)
+	var primary := StyleBoxFlat.new()
+	primary.bg_color = Color("#a1e6db")
+	explore_button.add_theme_stylebox_override("normal", primary)
+	explore_button.add_theme_color_override("font_color", Color("#13121c"))
+	explore_button.add_theme_color_override("font_focus_color", Color("#13121c"))
+	explore_button.disabled = not is_instance_valid(room) or not is_instance_valid(room.destination)
+	explore_button.pressed.connect(_explore)
+	controls.add_child(explore_button)
 	var replay := Button.new()
 	replay.text = "Return to roof"
 	replay.pressed.connect(func(): replay_requested.emit(), CONNECT_ONE_SHOT)
@@ -359,7 +397,31 @@ func _show_credits(problem := "") -> void:
 	exit_button.text = "Quit"
 	exit_button.pressed.connect(func(): get_tree().quit())
 	controls.add_child(exit_button)
-	replay.grab_focus()
+	if explore_button.disabled:
+		replay.grab_focus()
+	else:
+		explore_button.grab_focus()
+
+
+func _explore() -> void:
+	if act != Act.CREDITS:
+		return
+	act = Act.EXPLORE
+	_restore_buses()
+	world.process_mode = saved_world_mode
+	get_viewport().disable_3d = prior_disable_3d
+	has_screen = false
+	background.hide()
+	if post == null:
+		if is_instance_valid(session):
+			# Let the musicians stand up at their own instruments and resume
+			# their idle poses; the exhibition has no second song playing.
+			session.stop()
+		post = PostBar.new()
+		add_child(post)
+		post.setup(world, player)
+		post.credits_requested.connect(_show_credits)
+	post.show_floor()
 
 
 func _contact_text() -> String:
@@ -388,7 +450,12 @@ func _exit_tree() -> void:
 		entrance.release()
 	if has_screen:
 		get_viewport().disable_3d = prior_disable_3d
+	_restore_buses()
+
+
+func _restore_buses() -> void:
 	for bus: StringName in saved_buses:
 		var index := AudioServer.get_bus_index(bus)
 		if index >= 0:
 			AudioServer.set_bus_mute(index, saved_buses[bus])
+	saved_buses.clear()
