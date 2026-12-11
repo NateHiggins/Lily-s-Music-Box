@@ -3,7 +3,7 @@ import argparse
 import gc
 import json
 import re
-import subprocess
+from master_bar_voice import PROFILE, encode
 from pathlib import Path
 
 from render_vantry_scope import CABINET, MODEL, PROMPT, ROOT, SEED, SHOWCASE, digest
@@ -43,7 +43,7 @@ def render_group(rows, vantry, opts, profiles):
         receipt = opts.takes / f"{key}.json"
         output = opts.output / f"{key}.ogg"
         prior = json.loads(receipt.read_bytes()) if receipt.exists() else {}
-        if output.exists() and prior.get("settings") == settings and prior["ogg_sha256"] == digest(output):
+        if output.exists() and prior.get("settings") == settings and prior.get("mastering", {}).get("profile") == PROFILE and prior["ogg_sha256"] == digest(output):
             continue
         if model is None:
             model = Qwen3TTSModel.from_pretrained(str(model_dir), device_map="cpu",
@@ -63,13 +63,9 @@ def render_group(rows, vantry, opts, profiles):
         # Keep raw takes in private working storage; only Vorbis is shipped.
         dry = opts.takes / f"{key}-{seed}.wav"
         soundfile.write(dry, wavs[0], rate)
-        tmp = output.with_suffix(".tmp.ogg")
-        subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-y", "-i", str(dry),
-                        "-af", settings["treatment"], "-ar", "24000", "-ac", "1",
-                        "-c:a", "libvorbis", "-q:a", "5", str(tmp)], check=True)
-        tmp.replace(output)
+        master = encode(dry, output, settings)
         info = dict(settings=settings, dry=dry.name, dry_sha256=digest(dry), ogg_sha256=digest(output),
-                    seconds=round(len(wavs[0]) / rate, 3), sample_rate=rate)
+                    seconds=master["seconds"], mastering=master, sample_rate=rate)
         receipt.write_text(json.dumps(info, indent=2), encoding="utf-8")
         print(key, info["seconds"], flush=True)
 
