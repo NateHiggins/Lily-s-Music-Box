@@ -57,6 +57,7 @@ static func mount(root: Node3D, blockout: Node3D, layout: Dictionary, adapter: V
 		_pose(clock, place)
 		holder.add_child(clock)
 		result.clocks[case_id] = clock
+	var honest_acoustic_ids: Array[String] = []
 	for place: Dictionary in placed.get("honest", []):
 		if not _legal(place, spaces, adapter, errors, str(place.id)):
 			continue
@@ -70,6 +71,11 @@ static func mount(root: Node3D, blockout: Node3D, layout: Dictionary, adapter: V
 		_pose(honest, place)
 		holder.add_child(honest)
 		result.honest.append(honest)
+		honest_acoustic_ids.append(honest.graph_node_id)
+	# Their authored timing and connectivity stay on the existing graph. The
+	# installed clock body provides its V2 position and the adapter restores it.
+	if not honest_acoustic_ids.is_empty() and not adapter.install_acoustic_overrides(honest_acoustic_ids):
+		errors.append("honest clock acoustic positions could not be bound")
 	print("[V2 WITNESS CLOCKS] %d witness clocks and %d honest clocks mounted" % [
 			result.clocks.size(), result.honest.size()])
 	return result

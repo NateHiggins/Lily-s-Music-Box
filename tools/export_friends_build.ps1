@@ -220,6 +220,14 @@ try {
             throw "Windows Demo story audit failed; no source manifest will be written."
         }
     }
+    $packVerifier = Join-Path $PSScriptRoot "windows_release_pck.py"
+    $packVerificationJson = & python -B $packVerifier $pck
+    if ($LASTEXITCODE -ne 0) {
+        throw "Windows PCK member verification failed; no source manifest will be written."
+    }
+    $packVerification = $packVerificationJson | ConvertFrom-Json
+    Write-Output "WINDOWS PCK INTEGRITY PASS: $($packVerification.member_count) verified directory entries"
+
     $nativeHash = (Get-FileHash -Algorithm SHA256 -LiteralPath $nativeDll).Hash.ToLowerInvariant()
     if ($nativeHash -ne (Get-FileHash -Algorithm SHA256 -LiteralPath $nativeSource).Hash.ToLowerInvariant()) {
         throw "Exported native extension does not match the project binary: $nativeDllName"
@@ -231,7 +239,11 @@ try {
         preset = $Preset
         exported_utc = [DateTime]::UtcNow.ToString("o")
         exe_sha256 = (Get-FileHash -Algorithm SHA256 -LiteralPath $exe).Hash.ToLowerInvariant()
-        pck_sha256 = (Get-FileHash -Algorithm SHA256 -LiteralPath $pck).Hash.ToLowerInvariant()
+        pck_sha256 = $packVerification.sha256
+        pck_integrity = [ordered]@{
+            member_count = $packVerification.member_count
+            verified_payload_bytes = $packVerification.verified_payload_bytes
+        }
         native_dll_sha256 = $nativeHash
         template = [ordered]@{
             base = $templateManifest.base

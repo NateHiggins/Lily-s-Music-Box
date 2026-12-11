@@ -147,6 +147,7 @@ FUNC_RE = re.compile(r"^(?:static\s+)?func\s+([A-Za-z_][A-Za-z0-9_]*)")
 NAME_ASSIGN_RE = re.compile(r"\.name\s*=\s*(.+)$")
 NODE_LOOKUP_RE = re.compile(
     r'\b(?:get_node|get_node_or_null|find_child|has_node|NodePath)\s*\(\s*&?"([^"]+)"')
+CALL_FIELD_PATH_RE = re.compile(r'^\s*"node"\s*:\s*"([^"/]+/[^"/][^"]*)"')
 RES_PATH_RE = re.compile(r'"(res://[^"]+)"')
 DISTANCE_RE = re.compile(r"\bdistance_(?:to|squared_to)\s*\(")
 
@@ -883,7 +884,13 @@ class Scanner:
                     self._get("generated_name", rel, symbol, tier).hit(
                         i, symbol, context=expr[:160])
 
-            for lm in NODE_LOOKUP_RE.finditer(line):
+            lookups = list(NODE_LOOKUP_RE.finditer(line))
+            if rel == "game/scripts/call/case_library.gd":
+                # The call interface resolves the authored field node relative to the world.
+                field_path = CALL_FIELD_PATH_RE.match(line)
+                if field_path:
+                    lookups.append(field_path)
+            for lm in lookups:
                 target = lm.group(1)
                 if self._path_is_spatial(target):
                     self._get("node_path", rel, target, tier).hit(

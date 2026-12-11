@@ -63,7 +63,14 @@ func mount(world: Node3D,native: RefCounted) -> bool:
 		_span(Vector3(at.x,-.291,at.z),Vector3(at.x,-.204,at.z),"CeilingRodUnit",.0035)
 		_draw("CeilingSeat",Vector3(at.x,-.202,at.z))
 		_draw("CeilingScrews",Vector3(at.x,-.202,at.z))
-	return errors.is_empty()
+	if not errors.is_empty():
+		return false
+	# The first installed span starts at the panel's measured side outlet.
+	var outlet := Marker3D.new()
+	outlet.name = "B1_ELECTRICAL_HUB"
+	_root.add_child(outlet)
+	outlet.position = segments[0].a
+	return true
 
 func _point(p: Array) -> Vector3:return Vector3(p[0],p[1],p[2])
 func _draw(key: String,at: Vector3,basis: Basis = Basis.IDENTITY) -> MeshInstance3D:

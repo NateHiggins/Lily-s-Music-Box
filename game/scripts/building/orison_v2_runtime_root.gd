@@ -1017,6 +1017,10 @@ func _compose_authorities() -> void:
 		push_error("ORISON V2 RUNTIME: roof lighting supply refused: %s" % [roof_supply.errors])
 		return
 	adapter.root.set_meta("v2_native_roof_lighting_supply", roof_supply)
+	if not adapter.install_acoustic_overrides(["B1_ELECTRICAL_HUB", "ROOF_ELECTRICAL_RISER"]):
+		startup_failed = true
+		push_error("ORISON V2 RUNTIME: electrical acoustic contacts refused")
+		return
 	var front_supply := preload("res://scripts/building/orison_v2_front_lighting_supply.gd").new()
 	if not front_supply.mount(self,electrical_service):
 		startup_failed = true
@@ -1371,6 +1375,12 @@ func _compose_authorities() -> void:
 	harukiya_strips.name="HarukiyaStripStack"
 	if not harukiya_strips.configure(self,bar_region,ShopSales.new("harukiya",shop_catalogue,shop_stock,shop_clearing),harukiya_counter.notice):
 		startup_failed=true;push_error("ORISON V2 RUNTIME: Harukiya strip stack refused");return
+
+	shop_counters["harukiya"] = preload("res://scripts/building/orison_v2_shop_counters.gd").mount_harukiya(self, bar_region.actors)
+	if shop_counters["harukiya"] == null:
+		startup_failed = true
+		push_error("ORISON V2 RUNTIME: Harukiya sale point refused")
+		return
 	clue_carriers=preload("res://scripts/building/orison_v2_clue_carriers.gd").mount(self,adapter)
 	if clue_carriers.is_empty():
 		startup_failed=true;push_error("ORISON V2 RUNTIME: clue carriers refused");return

@@ -128,17 +128,11 @@ const CASES := [
 	"prompt": "THE ROUTE IS WALKING —",
 	"silence_note": "(or get up, and be standing where it ends)",
 	"timeout": "stay",
-	## Long enough to actually walk it: 4B is two floors above the corridor
-	## the route ends in. At the desk-length 16 s this would be a door
-	## closing in your face rather than a choice.
+	## Leave enough time to reach the third-floor west hall from the desk.
 	"window": 150.0,
-	## The one action in this case that should never have been a button.
-	## Standing where the route ends is answered with your feet, and the
-	## anchor is the door itself — so the place you have to be is, by
-	## construction, exactly where the door is going to appear.
 	"field": {
-		"node": "F03_UTILITY_ANOMALY",
-		"radius": 2.6,
+		"node": "F03_WEST_HALL/Floor",
+		"radius": 0.55,
 		"response": "walk",
 		"banner": "The route is still walking. It ends on three, west corridor.",
 	},
@@ -167,12 +161,10 @@ const CASES := [
 		{"propagate": ["F03_D_RADIATOR_01", 2, 0.9, -4.0]},
 		{"say": "It stopped. It's waiting at the end of my hall. Is it waiting for you?"},
 		{"delay": 2.0},
-		{"respond": "It ends two floors below you, in your own west corridor — a stretch longer than the building is wide. Answer from the desk, or go down and be standing in it."},
+		{"respond": "It ends downstairs, in your west corridor. Answer from the desk, or go down and meet it."},
 	],
 	"outcomes": {
-		## Every branch leaves the same door, because the door is what the
-		## route was FOR. What changes is what the building learned about
-		## whether you can be led.
+		## Each answer changes how the footsteps end in the west hall.
 		"match": [
 			{"hint": "You walked it at its own tempo."},
 			{"delay": 1.2},
@@ -181,8 +173,7 @@ const CASES := [
 			{"delay": 1.4},
 			{"say": "My door's open. You're standing at the end of my hallway. We are not in the same CITY."},
 			{"delay": 1.0},
-			{"reveal": "F03_UTILITY_ANOMALY"},
-			{"resident": "There's a door in my hall that isn't on my plans. I'm not opening it without a work order."},
+			{"resident": "The last step landed right where you'd stand. Then nothing."},
 		],
 		"against": [
 			{"hint": "You walked into it."},
@@ -192,8 +183,7 @@ const CASES := [
 			{"delay": 2.0},
 			{"say": "It went quiet. Then it started again from the other end. It's learning the way back."},
 			{"delay": 1.0},
-			{"reveal": "F03_UTILITY_ANOMALY"},
-			{"resident": "Door's on the wrong side of the hall now. Same door. I checked twice."},
+			{"resident": "It came back from the far end. Stopped in the same place."},
 		],
 		"strike": [
 			{"hint": "You hit the riser and gave it a different way to go."},
@@ -203,11 +193,9 @@ const CASES := [
 			{"delay": 2.2},
 			{"say": "Whatever you just did, it went somewhere else. Somebody else's ceiling now."},
 			{"delay": 1.0},
-			{"reveal": "F03_UTILITY_ANOMALY"},
-			{"resident": "You rerouted it into MY floor. Thanks for that. There's a door here now."},
+			{"resident": "You rerouted it into MY floor. Thanks for that. It ran down the west hall and stopped."},
 		],
-		## Answered on foot: the player left the desk mid-call, went down two
-		## floors, and was standing in the corridor when the route arrived.
+		## Answered on foot: the player left the desk and met it in the west hall.
 		"walk": [
 			{"hint": "You left the desk and went down to meet it."},
 			{"infection_to": [0.70, 3.0]},
@@ -216,8 +204,7 @@ const CASES := [
 			{"delay": 1.2},
 			{"say": "…it stopped. Did it stop because of you? You aren't even in my building."},
 			{"delay": 1.0},
-			{"reveal": "F03_UTILITY_ANOMALY"},
-			{"resident": "It put the door exactly where you were standing. You understand that's worse."},
+			{"resident": "I heard the last one stop where you were standing. I don't know how."},
 		],
 		## Answered by not answering, from the chair. The route finishes
 		## without anyone present, and the building learns it can simply be
@@ -230,8 +217,7 @@ const CASES := [
 			{"delay": 1.6},
 			{"say": "It finished on its own. I don't think it needed either of us for that part."},
 			{"delay": 1.2},
-			{"reveal": "F03_UTILITY_ANOMALY"},
-			{"resident": "Door went in while nobody was watching. That's the part I don't like."},
+			{"resident": "The last step stopped in the west hall. It waited. Then it was quiet."},
 		],
 	},
 },

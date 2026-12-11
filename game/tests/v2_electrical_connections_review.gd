@@ -11,6 +11,7 @@ func run(world: Node3D,suite: Node) -> void:
 	if native==null:return
 	var actor: Node3D=native.source_actor.get_ref()
 	check(suite,actor!=null and actor.get_meta("v2_furniture_id","")=="B1_fuse_conduit","original source owner retained")
+	_check_acoustic_contacts(world, suite, native)
 	var space := world.get_world_3d().direct_space_state
 	var excludes: Array[RID]=[world.player.get_rid()]
 	var bore_excludes: Array[RID]=[world.player.get_rid()]
@@ -39,7 +40,37 @@ func run(world: Node3D,suite: Node) -> void:
 		await suite.shot(shot.name)
 	camera.free();world.player.camera.make_current()
 	for draw: MeshInstance3D in native.installed:retired.append(weakref(draw))
+func _check_acoustic_contacts(world: Node3D, suite: Node, native: RefCounted) -> void:
+	var outlet := world.adapter.resolve("B1_ELECTRICAL_HUB") as Marker3D
+	var riser := world.adapter.resolve("ROOF_ELECTRICAL_RISER") as Marker3D
+	var outlet_at: Vector3 = native._root.to_global(native.segments[0].a)
+	check(suite, outlet != null and outlet.global_position.distance_to(outlet_at) < .0001,
+		"acoustic hub is at the start of the installed conduit")
+	var casting := riser.get_parent() as MeshInstance3D if riser != null else null
+	check(suite, casting != null and casting.name == &"RoofFeedCross"
+			and riser.global_position.distance_to(casting.global_position) < .0001,
+		"acoustic riser is at the real feed casting")
+	for marker: Marker3D in [outlet, riser]:
+		if marker == null:
+			continue
+		retired.append(weakref(marker))
+		var original := _original_acoustic_record(str(marker.name))
+		var at := marker.global_position
+		original.pos = [at.x, -at.z, at.y]
+		check(suite, AcousticGraphData.nodes.get(str(marker.name)) == original,
+			"mounted graph position follows " + str(marker.name) + " and preserves its other fields")
+
+func _original_acoustic_record(identity: String) -> Dictionary:
+	var graph: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/acoustic_graph.json"))
+	for row: Dictionary in graph.nodes:
+		if row.id == identity:
+			return row
+	return {}
+
 func after_teardown(suite: Node) -> void:
+	for identity: String in ["B1_ELECTRICAL_HUB", "ROOF_ELECTRICAL_RISER"]:
+		check(suite, AcousticGraphData.nodes.get(identity) == _original_acoustic_record(identity),
+			"teardown restores the entire original " + identity + " graph record")
 	var alive := 0
 	for ref: WeakRef in retired:
 		if ref.get_ref()!=null:alive+=1

@@ -239635,42 +239635,6 @@
    "target_exists": true
   },
   {
-   "key": "5594b1e70d082293",
-   "kind": "id_reference",
-   "token": "F03_UTILITY_ANOMALY",
-   "file": "game/scripts/call/case_library.gd",
-   "tier": "production",
-   "subsystem": "call",
-   "symbols": [
-    "<module>"
-   ],
-   "lines": [
-    140,
-    184,
-    195,
-    206,
-    219,
-    233
-   ],
-   "count": 6,
-   "context": [
-    "\"node\": \"F03_UTILITY_ANOMALY\",",
-    "{\"reveal\": \"F03_UTILITY_ANOMALY\"},"
-   ],
-   "gameplay_binding": false,
-   "authority": [
-    "RUNTIME_LOOKUP"
-   ],
-   "spatial": [
-    "SEMANTIC_ANCHOR"
-   ],
-   "disposition": "PRESERVE_OR_ALIAS",
-   "confidence": "MEDIUM",
-   "rationale": "Production code looks up a layout id at runtime.",
-   "resolved_target": "F03/marker+acoustic_node",
-   "target_exists": true
-  },
-  {
    "key": "8fd3d91e529aa29f",
    "kind": "id_reference",
    "token": "F04_B_MONITOR_01",
@@ -306840,6 +306804,521 @@
    "confidence": "HIGH",
    "rationale": "Stable identifier created at runtime by production code (station/register/service anchor); not in the layout JSON but a contract for props, saves and tests.",
    "resolved_target": "v2_blockout+runtime_created",
+   "target_exists": true
+  },
+  {
+   "key": "8391ba96971755b2",
+   "kind": "id_reference",
+   "token": "B1_WATER_MAIN",
+   "file": "game/data/orison_v2/acoustic_water.json",
+   "tier": "data",
+   "subsystem": "data",
+   "symbols": [
+    "/node"
+   ],
+   "lines": [
+    0
+   ],
+   "count": 1,
+   "context": [],
+   "gameplay_binding": false,
+   "authority": [
+    "DATA_FOREIGN_KEY"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "PRESERVE_OR_ALIAS",
+   "confidence": "MEDIUM",
+   "rationale": "Data file keys on a layout id; the id (or an alias) must survive or this data silently stops applying.",
+   "resolved_target": "acoustic_node",
+   "target_exists": true
+  },
+  {
+   "key": "d116f064eee1f06b",
+   "kind": "id_reference",
+   "token": "B1_washer_supply",
+   "file": "game/data/orison_v2/acoustic_water.json",
+   "tier": "data",
+   "subsystem": "data",
+   "symbols": [
+    "/owner"
+   ],
+   "lines": [
+    0
+   ],
+   "count": 1,
+   "context": [],
+   "gameplay_binding": false,
+   "authority": [
+    "DATA_FOREIGN_KEY"
+   ],
+   "spatial": [],
+   "disposition": "PRESERVE_OR_ALIAS",
+   "confidence": "MEDIUM",
+   "rationale": "Data file keys on a layout id; the id (or an alias) must survive or this data silently stops applying.",
+   "resolved_target": "v2_blockout",
+   "target_exists": true
+  },
+  {
+   "key": "ff4a4ff571d6a4a1",
+   "kind": "id_reference",
+   "token": "B1_LAUNDRY_JOIST",
+   "file": "game/scripts/building/orison_v2_laundry.gd",
+   "tier": "production",
+   "subsystem": "building",
+   "symbols": [
+    "mount"
+   ],
+   "lines": [
+    21
+   ],
+   "count": 1,
+   "context": [
+    "return adapter.install_acoustic_overrides([\"B1_LAUNDRY_JOIST\"])"
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "RUNTIME_LOOKUP"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "PRESERVE_OR_ALIAS",
+   "confidence": "MEDIUM",
+   "rationale": "Production code looks up a layout id at runtime.",
+   "resolved_target": "acoustic_node",
+   "target_exists": true
+  },
+  {
+   "key": "9e8d55296388f254",
+   "kind": "node_path",
+   "token": "B1_LAUNDRY/Ceiling",
+   "file": "game/scripts/building/orison_v2_laundry.gd",
+   "tier": "production",
+   "subsystem": "building",
+   "symbols": [
+    "mount"
+   ],
+   "lines": [
+    18
+   ],
+   "count": 1,
+   "context": [
+    "var ceiling := adapter.root.get_node_or_null(\"B1_LAUNDRY/Ceiling\") as MeshInstance3D"
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "SCENE_NODE_PATH"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "PRESERVE_OR_ALIAS",
+   "confidence": "MEDIUM",
+   "rationale": "Node-path lookup embeds spatial identity.",
+   "resolved_target": null,
+   "target_exists": null
+  },
+  {
+   "key": "e616164c397f0454",
+   "kind": "id_reference",
+   "token": "B1_LAUNDRY_JOIST",
+   "file": "game/scripts/building/orison_v2_laundry_airer.gd",
+   "tier": "production",
+   "subsystem": "building",
+   "symbols": [
+    "mount_ceiling_contact"
+   ],
+   "lines": [
+    58
+   ],
+   "count": 1,
+   "context": [
+    "carrier.name = \"B1_LAUNDRY_JOIST\""
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "RUNTIME_LOOKUP"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "PRESERVE_OR_ALIAS",
+   "confidence": "MEDIUM",
+   "rationale": "Production code looks up a layout id at runtime.",
+   "resolved_target": "acoustic_node",
+   "target_exists": true
+  },
+  {
+   "key": "12be149960b0579d",
+   "kind": "id_reference",
+   "token": "B1_ELECTRICAL_HUB",
+   "file": "game/scripts/building/orison_v2_native_electrical_connections.gd",
+   "tier": "production",
+   "subsystem": "building",
+   "symbols": [
+    "mount"
+   ],
+   "lines": [
+    70
+   ],
+   "count": 1,
+   "context": [
+    "outlet.name = \"B1_ELECTRICAL_HUB\""
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "RUNTIME_LOOKUP"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "PRESERVE_OR_ALIAS",
+   "confidence": "MEDIUM",
+   "rationale": "Production code looks up a layout id at runtime.",
+   "resolved_target": "acoustic_node",
+   "target_exists": true
+  },
+  {
+   "key": "891cb80ccc104e35",
+   "kind": "id_reference",
+   "token": "ROOF_ELECTRICAL_RISER",
+   "file": "game/scripts/building/orison_v2_roof_lighting_supply.gd",
+   "tier": "production",
+   "subsystem": "building",
+   "symbols": [
+    "mount"
+   ],
+   "lines": [
+    59
+   ],
+   "count": 1,
+   "context": [
+    "riser.name = \"ROOF_ELECTRICAL_RISER\""
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "RUNTIME_LOOKUP"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "PRESERVE_OR_ALIAS",
+   "confidence": "MEDIUM",
+   "rationale": "Production code looks up a layout id at runtime.",
+   "resolved_target": "acoustic_node",
+   "target_exists": true
+  },
+  {
+   "key": "5562f5d7125f943f",
+   "kind": "id_reference",
+   "token": "B1_ELECTRICAL_HUB",
+   "file": "game/scripts/building/orison_v2_runtime_root.gd",
+   "tier": "production",
+   "subsystem": "building",
+   "symbols": [
+    "_compose_authorities"
+   ],
+   "lines": [
+    1020
+   ],
+   "count": 1,
+   "context": [
+    "if not adapter.install_acoustic_overrides([\"B1_ELECTRICAL_HUB\", \"ROOF_ELECTRICAL_RISER\"]):"
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "RUNTIME_LOOKUP"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "MUST_PRESERVE_ID",
+   "confidence": "HIGH",
+   "rationale": "OrisonV2RuntimeRoot mounts production props onto blockout anchors by these identities; each must stay unique in the v2 scene.",
+   "resolved_target": "acoustic_node",
+   "target_exists": true
+  },
+  {
+   "key": "240790b557b145c9",
+   "kind": "id_reference",
+   "token": "ROOF_ELECTRICAL_RISER",
+   "file": "game/scripts/building/orison_v2_runtime_root.gd",
+   "tier": "production",
+   "subsystem": "building",
+   "symbols": [
+    "_compose_authorities"
+   ],
+   "lines": [
+    1020
+   ],
+   "count": 1,
+   "context": [
+    "if not adapter.install_acoustic_overrides([\"B1_ELECTRICAL_HUB\", \"ROOF_ELECTRICAL_RISER\"]):"
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "RUNTIME_LOOKUP"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "MUST_PRESERVE_ID",
+   "confidence": "HIGH",
+   "rationale": "OrisonV2RuntimeRoot mounts production props onto blockout anchors by these identities; each must stay unique in the v2 scene.",
+   "resolved_target": "acoustic_node",
+   "target_exists": true
+  },
+  {
+   "key": "6a187b975ddf3ae5",
+   "kind": "node_path",
+   "token": "F03_WEST_HALL/Floor",
+   "file": "game/scripts/call/case_library.gd",
+   "tier": "production",
+   "subsystem": "call",
+   "symbols": [
+    "<module>"
+   ],
+   "lines": [
+    134
+   ],
+   "count": 1,
+   "context": [
+    "\"node\": \"F03_WEST_HALL/Floor\","
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "SCENE_NODE_PATH"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "PRESERVE_OR_ALIAS",
+   "confidence": "MEDIUM",
+   "rationale": "Node-path lookup embeds spatial identity.",
+   "resolved_target": null,
+   "target_exists": null
+  },
+  {
+   "key": "17cd5b7500adfd69",
+   "kind": "id_reference",
+   "token": "B1_LAUNDRY_JOIST",
+   "file": "game/tests/orison_v2_wet_cloth_test.gd",
+   "tier": "test",
+   "subsystem": "tests",
+   "symbols": [
+    "validate_in_world"
+   ],
+   "lines": [
+    20,
+    25
+   ],
+   "count": 2,
+   "context": [
+    "var joist := airer.get_node_or_null(\"B1_LAUNDRY_JOIST\") as Marker3D",
+    "check(AcousticGraphData.node_pos(\"B1_LAUNDRY_JOIST\").distance_to(joist.global_position) <= .001,"
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "TEST_CONTRACT"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "UPDATE_TEST_FIXTURE",
+   "confidence": "MEDIUM",
+   "rationale": "Test names a layout id; regenerate or update the fixture when the id moves.",
+   "resolved_target": "acoustic_node",
+   "target_exists": true
+  },
+  {
+   "key": "4ee435b2ce01afe2",
+   "kind": "node_path",
+   "token": "B1_LAUNDRY_JOIST",
+   "file": "game/tests/orison_v2_wet_cloth_test.gd",
+   "tier": "test",
+   "subsystem": "tests",
+   "symbols": [
+    "validate_in_world"
+   ],
+   "lines": [
+    20
+   ],
+   "count": 1,
+   "context": [
+    "var joist := airer.get_node_or_null(\"B1_LAUNDRY_JOIST\") as Marker3D"
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "SCENE_NODE_PATH",
+    "TEST_CONTRACT"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "UPDATE_TEST_FIXTURE",
+   "confidence": "MEDIUM",
+   "rationale": "Node-path lookup embeds spatial identity.",
+   "resolved_target": "acoustic_node",
+   "target_exists": null
+  },
+  {
+   "key": "ed01aac5dae2862d",
+   "kind": "id_reference",
+   "token": "B1_ELECTRICAL_HUB",
+   "file": "game/tests/v2_electrical_connections_review.gd",
+   "tier": "test",
+   "subsystem": "tests",
+   "symbols": [
+    "_check_acoustic_contacts",
+    "after_teardown"
+   ],
+   "lines": [
+    44,
+    71
+   ],
+   "count": 2,
+   "context": [
+    "var outlet := world.adapter.resolve(\"B1_ELECTRICAL_HUB\") as Marker3D",
+    "for identity: String in [\"B1_ELECTRICAL_HUB\", \"ROOF_ELECTRICAL_RISER\"]:"
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "TEST_CONTRACT"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "UPDATE_TEST_FIXTURE",
+   "confidence": "MEDIUM",
+   "rationale": "Test names a layout id; regenerate or update the fixture when the id moves.",
+   "resolved_target": "acoustic_node",
+   "target_exists": true
+  },
+  {
+   "key": "4beb2f1ad61dc623",
+   "kind": "id_reference",
+   "token": "ROOF_ELECTRICAL_RISER",
+   "file": "game/tests/v2_electrical_connections_review.gd",
+   "tier": "test",
+   "subsystem": "tests",
+   "symbols": [
+    "_check_acoustic_contacts",
+    "after_teardown"
+   ],
+   "lines": [
+    45,
+    71
+   ],
+   "count": 2,
+   "context": [
+    "var riser := world.adapter.resolve(\"ROOF_ELECTRICAL_RISER\") as Marker3D",
+    "for identity: String in [\"B1_ELECTRICAL_HUB\", \"ROOF_ELECTRICAL_RISER\"]:"
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "TEST_CONTRACT"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "UPDATE_TEST_FIXTURE",
+   "confidence": "MEDIUM",
+   "rationale": "Test names a layout id; regenerate or update the fixture when the id moves.",
+   "resolved_target": "acoustic_node",
+   "target_exists": true
+  },
+  {
+   "key": "7dbe0e9339f8b2b2",
+   "kind": "vector3_coordinate",
+   "token": "_ready",
+   "file": "game/tests/v2_organism_incidents_test.gd",
+   "tier": "test",
+   "subsystem": "tests",
+   "symbols": [
+    "_ready"
+   ],
+   "lines": [
+    92
+   ],
+   "count": 1,
+   "context": [
+    "_check(shifted_position.distance_to(at + Vector3(2, 3.2, -3)) < .001,"
+   ],
+   "gameplay_binding": true,
+   "authority": [
+    "TEST_CONTRACT"
+   ],
+   "spatial": [
+    "CAMERA_STATION",
+    "DISTANCE_THRESHOLD",
+    "RAW_GODOT_COORDINATE"
+   ],
+   "disposition": "UPDATE_TEST_FIXTURE",
+   "confidence": "MEDIUM",
+   "rationale": "Test/capture Godot-space coordinate.",
+   "resolved_target": null,
+   "target_exists": null
+  },
+  {
+   "key": "77cb9c1c558e119b",
+   "kind": "id_reference",
+   "token": "F01_LOBBY_CLOCK_01",
+   "file": "game/tests/v2_witness_clocks_test.gd",
+   "tier": "test",
+   "subsystem": "tests",
+   "symbols": [
+    "_ready"
+   ],
+   "lines": [
+    35
+   ],
+   "count": 1,
+   "context": [
+    "for identity: String in [\"F01_LOBBY_CLOCK_01\", \"F04_B_CLOCK_01\"]:"
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "TEST_CONTRACT"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "UPDATE_TEST_FIXTURE",
+   "confidence": "MEDIUM",
+   "rationale": "Test names a layout id; regenerate or update the fixture when the id moves.",
+   "resolved_target": "F01/marker+acoustic_node",
+   "target_exists": true
+  },
+  {
+   "key": "3da292a91f72c780",
+   "kind": "id_reference",
+   "token": "F04_B_CLOCK_01",
+   "file": "game/tests/v2_witness_clocks_test.gd",
+   "tier": "test",
+   "subsystem": "tests",
+   "symbols": [
+    "_ready"
+   ],
+   "lines": [
+    35
+   ],
+   "count": 1,
+   "context": [
+    "for identity: String in [\"F01_LOBBY_CLOCK_01\", \"F04_B_CLOCK_01\"]:"
+   ],
+   "gameplay_binding": false,
+   "authority": [
+    "TEST_CONTRACT"
+   ],
+   "spatial": [
+    "SEMANTIC_ANCHOR"
+   ],
+   "disposition": "UPDATE_TEST_FIXTURE",
+   "confidence": "MEDIUM",
+   "rationale": "Test names a layout id; regenerate or update the fixture when the id moves.",
+   "resolved_target": "F04/marker+acoustic_node",
    "target_exists": true
   }
  ]

@@ -18,6 +18,7 @@ var _world: Node
 var _stand := Vector3.ZERO
 var _look := Vector3.ZERO
 var _framing := false
+var _original_clock_acoustics: Dictionary = {}
 
 
 func _check(ok: bool, label: String) -> void:
@@ -31,6 +32,8 @@ func _ready() -> void:
 	process_priority = 1000
 	RealityState.persistence_enabled = false
 	RealityState.reset_campaign_for_tests()
+	for identity: String in ["F01_LOBBY_CLOCK_01", "F04_B_CLOCK_01"]:
+		_original_clock_acoustics[identity] = (AcousticGraphData.nodes[identity] as Dictionary).duplicate(true)
 	_world = (load("res://scenes/building/orison_v2_runtime.tscn") as PackedScene).instantiate()
 	add_child(_world)
 	while not _world.startup_failed and _world.startup_ms <= 0.0:
@@ -60,6 +63,13 @@ func _ready() -> void:
 	await _time_checks(clocks, honest)
 	await _haunt_checks(clocks, profiles, mounted.node)
 	await _honest_checks(honest)
+	for clock: Node3D in honest:
+		var identity := str(clock.name)
+		_check(AcousticGraphData.node_pos(identity).distance_to(clock.global_position) < .001,
+			"%s acoustic position follows the mounted clock" % identity)
+		var actual: Dictionary = (AcousticGraphData.nodes[identity] as Dictionary).duplicate(true)
+		actual.pos = _original_clock_acoustics[identity].pos
+		_check(actual == _original_clock_acoustics[identity], "%s keeps its acoustic properties and connections" % identity)
 	if not OS.get_environment("SHOT_DIR").is_empty():
 		await _photograph(clocks, honest)
 	_finish()
@@ -399,8 +409,6 @@ func _shoot(path: String) -> void:
 
 
 func _finish() -> void:
-	var ok := _fails == 0
-	print("[V2 WITNESS CLOCKS] RESULT: %s (%d checks, %d failures)" % ["PASS" if ok else "FAIL", _checks, _fails])
 	_framing = false
 	if _world != null:
 		if _world.has_method("shutdown_for_tests"):
@@ -408,4 +416,9 @@ func _finish() -> void:
 		remove_child(_world)
 		_world.free()
 		_world = null
+	for identity: String in _original_clock_acoustics:
+		_check(AcousticGraphData.nodes[identity] == _original_clock_acoustics[identity],
+			"%s acoustic record is restored at teardown" % identity)
+	var ok := _fails == 0
+	print("[V2 WITNESS CLOCKS] RESULT: %s (%d checks, %d failures)" % ["PASS" if ok else "FAIL", _checks, _fails])
 	get_tree().quit(0 if ok else 1)

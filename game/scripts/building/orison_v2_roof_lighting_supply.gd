@@ -25,6 +25,7 @@ func mount(world: Node3D, native: RefCounted) -> bool:
 	root = packed.instantiate() as Node3D
 	root.name = "NativeRoofLightingSupply"
 	var materials: Dictionary = {}
+	var feed: MeshInstance3D
 	for draw: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
 		var mesh := draw.mesh.duplicate() as ArrayMesh
 		for i in mesh.get_surface_count():
@@ -38,6 +39,10 @@ func mount(world: Node3D, native: RefCounted) -> bool:
 				materials[key] = mat
 			mesh.surface_set_material(i, materials[key])
 		draw.mesh = mesh
+		if draw.name == &"RoofFeedCross":
+			if feed != null:
+				errors.append("duplicate roof feed cross")
+			feed = draw
 		draw.set_meta("native_roof_lighting_supply", str(draw.name))
 		var body := StaticBody3D.new()
 		draw.add_child(body)
@@ -45,9 +50,14 @@ func mount(world: Node3D, native: RefCounted) -> bool:
 		collider.shape = mesh.create_trimesh_shape()
 		body.add_child(collider)
 		installed.append(draw)
+	if feed == null or not feed.get_aabb().has_point(Vector3.ZERO):
+		errors.append("roof feed contact missing at the casting origin")
 	if not errors.is_empty(): root.free(); installed.clear(); return false
 	world.adapter.root.add_child(root)
 	root.position = _point(data.origin)
+	var riser := Marker3D.new()
+	riser.name = "ROOF_ELECTRICAL_RISER"
+	feed.add_child(riser)
 	native.installed.erase(cap)
 	cap.get_parent().remove_child(cap)
 	cap.free()
