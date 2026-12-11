@@ -1,0 +1,134 @@
+"""Build the isolated showcase on the existing qualified Windows full export.
+
+Reuses imported resources and the matching executable/native extension as a unit.
+The campaign export and the developer's save namespace are never modified.
+"""
+import argparse
+import hashlib
+import io
+import os
+from pathlib import Path
+import shutil
+import struct
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
+from windows_release_pck import ENTRY, HEADER, UINT32, Member, read_directory, read_exact
+
+ROOT = Path(__file__).resolve().parents[2]
+CHUNK = 4 * 1024 * 1024
+
+
+def counted(stream):
+    return read_exact(stream, UINT32.unpack(read_exact(stream, 4))[0])
+
+
+def field(data):
+    return UINT32.pack(len(data)) + data
+
+
+def project_settings(original):
+    stream = io.BytesIO(original)
+    if stream.read(4) != b"ECFG":
+        raise ValueError("Unexpected project settings")
+    count, = UINT32.unpack(stream.read(4))
+    values = {}
+    for _ in range(count):
+        key = counted(stream)
+        values[key] = counted(stream)
+    for key, text in {
+        "application/config/version": "1.0",
+        "application/config/name": "Orison - Roof to Harukiya",
+        "application/config/custom_user_dir_name": "OrisonRoofToHarukiya",
+        "application/run/main_scene": "res://showcase/main.tscn",
+    }.items():
+        if key.encode() not in values:
+            raise ValueError(key)
+        data = text.encode()
+        values[key.encode()] = UINT32.pack(4) + field(data) + bytes(-len(data) % 4)
+    # Apply the balanced Forward+ profile before the first Vulkan viewport exists.
+    for setting, value in {
+        "rendering/anti_aliasing/quality/msaa_3d": 1,
+        "rendering/lights_and_shadows/directional_shadow/size": 4096,
+        "rendering/lights_and_shadows/positional_shadow/atlas_size": 4096,
+        "rendering/lights_and_shadows/directional_shadow/soft_shadow_filter_quality": 2,
+        "rendering/lights_and_shadows/positional_shadow/soft_shadow_filter_quality": 2,
+    }.items():
+        values[setting.encode()] = struct.pack("<II", 2, value)
+    values[b"audio/driver/enable_input"] = struct.pack("<II", 1, 0)
+    return b"ECFG" + UINT32.pack(len(values)) + b"".join(field(k) + field(v) for k, v in values.items())
+
+
+def append_member(out, name, source):
+    out.write(bytes(-out.tell() % 16))
+    offset = out.tell()
+    digest = hashlib.md5(usedforsecurity=False)
+    while block := source.read(CHUNK):
+        out.write(block)
+        digest.update(block)
+    return Member("res://" + name, offset, out.tell() - offset, digest.digest())
+
+
+def build(base_dir, destination, film):
+    base_dir = base_dir.resolve()
+    destination = destination.resolve()
+    if base_dir == destination or not film.is_file():
+        raise ValueError("Provide a separate output directory and the full Ogg Theora film")
+    scene_dir = ROOT / "game/showcase"
+    required = ("main.tscn", "main.gd", "roof.gd", "street.gd", "rubber_street.gd", "bar.gd")
+    missing = [name for name in required if not (scene_dir / name).is_file()]
+    if missing:
+        raise FileNotFoundError(", ".join(missing))
+    destination.mkdir(parents=True, exist_ok=True)
+    destination_pack = destination / "Orison.pck"
+    temporary = destination_pack.with_suffix(".building")
+    with (base_dir / "PleaseRemainOnTheLine.pck").open("rb") as src, temporary.open("wb") as out:
+        _, members = read_directory(src)
+        src.seek(0)
+        header = list(HEADER.unpack(read_exact(src, HEADER.size)))
+        base, directory = header[-2:]
+        originals = {m.path: m for m in members}
+        project = originals["res://project.binary"]
+        src.seek(project.offset)
+        settings = project_settings(read_exact(src, project.size))
+        src.seek(0)
+        while out.tell() < directory:
+            out.write(read_exact(src, min(CHUNK, directory - out.tell())))
+        def put(name, resource):
+            member = append_member(out, name, resource)
+            originals[member.path] = member
+        put("project.binary", io.BytesIO(settings))
+        for path in sorted((ROOT / "game/showcase").iterdir()):
+            if path.suffix in (".gd", ".tscn", ".gdshader", ".json"):
+                with path.open("rb") as resource:
+                    put("showcase/" + path.name, resource)
+        with film.open("rb") as resource:
+            if resource.read(4) != b"OggS":
+                raise ValueError("Invalid movie container")
+            resource.seek(0)
+            put("showcase/pull_up_a_chair.ogv", resource)
+        out.write(bytes(-out.tell() % 16))
+        header[-1] = out.tell()
+        out.write(UINT32.pack(len(originals)))
+        for name, member in sorted(originals.items()):
+            path = name.removeprefix("res://").encode()
+            out.write(field(path + bytes(-len(path) % 4)))
+            out.write(ENTRY.pack(member.offset - base, member.size, member.checksum, 0))
+        out.seek(0)
+        out.write(HEADER.pack(*header))
+    os.replace(temporary, destination_pack)
+    shutil.copyfile(base_dir / "PleaseRemainOnTheLine.exe", destination / "Orison.exe")
+    (destination / "employment-contact.txt").write_text("Contact details forthcoming\n", encoding="utf-8")
+    for name in ("orison_hose_math.windows.x86_64.dll", "LICENSE.txt", "THIRD_PARTY_NOTICES.txt"):
+        shutil.copyfile(base_dir / name, destination / name)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    for name in ("base_dir", "destination", "film"):
+        parser.add_argument(name, type=Path)
+    build(**vars(parser.parse_args()))
+
+
+
+
