@@ -56,6 +56,7 @@ func setup(runtime: OrisonV2RuntimeRoot, viewer: PlayerController) -> void:
 	_light_gallery()
 	_period_counter_lamps()
 	_stair_sconce()
+	_open_gallery_occluder()
 	_make_hud()
 	banter = preload("res://showcase/patron_banter.gd").new()
 	banter.name = "PatronBanter"
@@ -65,6 +66,7 @@ func setup(runtime: OrisonV2RuntimeRoot, viewer: PlayerController) -> void:
 	if is_instance_valid(escort):
 		escort.hold = func() -> bool: return not active or _open_exhibit() != null or not banter.quiet() or get_tree().paused
 		banter.busy = func() -> bool: return escort.speaking()
+		escort.avoid = func() -> Variant: return banter.speaker_head() if is_instance_valid(banter) else null
 		banter.third_line_heard.connect(func(_who: String) -> void: escort.comment("vantry_patrons", "amused"))
 
 
@@ -105,6 +107,24 @@ func _light_gallery() -> void:
 	rake.look_at(landing.global_position.lerp(foot.global_position, .62), Vector3.UP)
 
 
+## The common brick wall's occlusion proxy (ExactWall_1) culls Lena's
+## gallery seat and its rail from the public approach, though the real view
+## there is open railing (Codex, native same-eye A/B, qa/encounter-integrated06
+## /gallery-ab). The showcase turns that one proxy off; the wall itself, its
+## collision and the other three proxies are untouched.
+func _open_gallery_occluder() -> void:
+	var occlusion: Node = room.get("wall_occlusion")
+	if not is_instance_valid(occlusion):
+		return
+	var proxy := occlusion.get_node_or_null("ExactWall_1") as OccluderInstance3D
+	var records: Array = occlusion.get("records")
+	if proxy == null or records.size() < 2 or not str(records[1].path).contains("brick"):
+		push_warning("showcase: gallery occluder not where expected; left on")
+		return
+	proxy.visible = false
+	print("SHOWCASE OCCLUDER off ", records[1].identity, " ", records[1].path)
+
+
 ## The two counter lights over the house copies are the linear kitchen
 ## fitting, which reads as a fluorescent tube under the red wash. Show the
 ## venue's own brass caged bulb in their place; their light stays as it was.
@@ -134,6 +154,17 @@ func _period_counter_lamps() -> void:
 			anchor.add_child(copy)
 			copy.transform = source.global_transform.affine_inverse() * part.global_transform
 			copy.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		# The venue lamp hangs on a stage-length drop; over the counter it
+		# would cross the faces of those seated there (Juno). Shorten the drop:
+		# the cage sits at most 0.45 m under the mount, its rod above hidden in
+		# the ceiling. The counter light itself is unchanged.
+		var lowest := INF
+		for copy: MeshInstance3D in anchor.get_children():
+			var box := copy.global_transform * copy.get_aabb()
+			lowest = minf(lowest, box.position.y)
+		var drop := anchor.global_position.y - lowest
+		if drop > .45 and drop < 4.0:
+			anchor.global_position += Vector3.UP * (drop - .45)
 
 
 ## A warm practical at the top of the west stair: a light to walk toward from

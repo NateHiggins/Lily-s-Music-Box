@@ -13,11 +13,22 @@ const DWELL := 0.5
 const BETWEEN := 4.0
 ## The cone, in cosine, that counts as looking at a seated head.
 const LOOK_COS := 0.965
+## Lines start only from in front: the visitor within this many degrees of
+## the seated torso's facing, so the head and shoulders can turn to them
+## (neck 68° with the chest's share) and the face is seen, never the back.
+const FACE_ARC := 50.0
+## The patron turns to the visitor before speaking; the line waits for the
+## head to arrive (within this angle), or this long at most.
+const TURNED := 25.0
+const TURN_WAIT := 1.2
 const PEOPLE := {
 	"evelyn_marsh": {"key": "evelyn", "name": "Evelyn Marsh", "faces": ["interest", "amusement", "frustration"]},
 	"cam_ortiz": {"key": "cam", "name": "Cam Ortiz", "faces": ["interest", "amusement", "surprise"]},
-	"juno_kells": {"key": "juno", "name": "Juno Kells", "faces": ["neutral", "amusement", "interest"]},
-	"lena_ortiz": {"key": "lena", "name": "Lena Ortiz", "faces": ["interest", "amusement", "concern"]},
+	# Juno sits side-on at the counter; 45° is as far as she turns (accepted).
+	"juno_kells": {"key": "juno", "name": "Juno Kells", "faces": ["neutral", "amusement", "interest"], "turn_pass": 45.0, "fill": true},
+	# Lena sits with the gallery sconce behind her; a small warm fill on her
+	# face, only while she speaks, keeps the speaker readable.
+	"lena_ortiz": {"key": "lena", "name": "Lena Ortiz", "faces": ["interest", "amusement", "concern"], "fill": true, "turn_pass": 50.0},
 	"peter_wren": {"key": "peter", "name": "Peter Wren", "faces": ["concern", "interest", "recognition"]},
 }
 
@@ -127,18 +138,73 @@ func _process(delta: float) -> void:
 			_finish()
 		return
 	if _blocked():
+		_let_go(_held)
+		_held = ""
 		_dwell = 0.0
 		return
 	var looked := _looked_at()
 	if looked != _held:
+		_let_go(_held)
 		_held = looked
 		_dwell = 0.0
 		return
 	if looked.is_empty():
 		return
 	_dwell += delta
-	if _dwell >= DWELL and _rest[looked] <= 0.0 and _said[looked] < 3 and not busy.call():
+	if _dwell < DWELL or _rest[looked] > 0.0 or _said[looked] >= 3 or busy.call():
+		return
+	# Noticed: the patron turns to the visitor first, and speaks once turned.
+	var actor := _body(looked)
+	if not _prior.has(looked):
+		var attention: Node = actor.get("attention")
+		_prior[looked] = attention.get("ensemble_target") if attention != null else null
+	_attend(actor, player.camera.global_position)
+	if _turned_to_eye(actor) or _dwell >= DWELL + TURN_WAIT:
 		_speak(looked)
+
+
+## Release a patron who was turning to the visitor but was not spoken to.
+func _let_go(id: String) -> void:
+	if id.is_empty() or id == speaking or not _prior.has(id):
+		return
+	var actor := _body(id)
+	if actor != null:
+		_attend_release(actor, _prior[id])
+	_prior.erase(id)
+
+
+func _pipeline(actor: Node3D) -> Node:
+	var attention: Node = actor.get("attention")
+	return attention.get("pipeline") if attention != null else null
+
+
+## The seated torso's own facing in the world (before any gaze turn).
+func _torso_facing(actor: Node3D) -> Vector3:
+	var pipe := _pipeline(actor)
+	if pipe == null or not pipe.has_method("get_skeleton") or pipe.get_skeleton() == null:
+		return actor.global_basis.z
+	var chest: Vector3 = pipe.get("last_chest_forward")
+	return actor.global_basis.z if chest.length_squared() < .0001 else (pipe.get_skeleton().global_basis.orthonormalized() * chest).normalized()
+
+
+## The visitor stands where this patron can turn and show their face.
+func _from_front(eye: Vector3, actor: Node3D) -> bool:
+	var ahead := _torso_facing(actor)
+	var to := eye - _head(actor)
+	ahead.y = 0.0
+	to.y = 0.0
+	if ahead.length_squared() < .0001 or to.length_squared() < .0001:
+		return true
+	return ahead.normalized().dot(to.normalized()) >= cos(deg_to_rad(FACE_ARC))
+
+
+func _turned_to_eye(actor: Node3D) -> bool:
+	var pipe := _pipeline(actor)
+	if pipe == null or not pipe.has_method("head_facing"):
+		return true
+	var facing: Vector3 = pipe.get_skeleton().global_basis.orthonormalized() * pipe.head_facing()
+	var to := (player.camera.global_position - _head(actor)).normalized()
+	return facing.normalized().dot(to) >= cos(deg_to_rad(TURNED))
 
 
 func _looked_at() -> String:
@@ -156,7 +222,7 @@ func _looked_at() -> String:
 		if to.length() > REACH:
 			continue
 		var facing := ray.dot(to.normalized())
-		if facing > best_cos and _in_sight(eye, actor):
+		if facing > best_cos and _from_front(eye, actor) and _in_sight(eye, actor):
 			best_cos = facing
 			best = id
 	return best
@@ -171,11 +237,19 @@ func _in_sight(eye: Vector3, actor: Node3D) -> bool:
 	var hit := player.get_world_3d().direct_space_state.intersect_ray(query)
 	if not hit.is_empty() and not actor.is_ancestor_of(hit.collider) and eye.distance_to(hit.position) < eye.distance_to(head) - .25:
 		return false
+	var camera := player.camera
+	var width := camera.get_viewport().get_visible_rect().size.x
 	for id: String in PEOPLE:
 		var other := _body(id)
 		if other == null or other == actor:
 			continue
 		var at := _head(other)
+		# Another patron nearer than the speaker, inside the centre third of
+		# the frame, would sit in front of the scene: wait for a clear view.
+		if eye.distance_to(at) < eye.distance_to(head) and not camera.is_position_behind(at):
+			var across := camera.unproject_position(at).x / width
+			if across > 1.0 / 3.0 and across < 2.0 / 3.0:
+				return false
 		var along := (at - eye).dot((head - eye).normalized())
 		if along > .2 and along < eye.distance_to(head) - .3:
 			var closest := eye + (head - eye).normalized() * along
@@ -188,6 +262,14 @@ func _attend(actor: Node3D, target: Vector3) -> void:
 	var attention: Node = actor.get("attention")
 	if attention != null:
 		attention.set("ensemble_target", target)
+
+
+## The head of whoever is speaking now, for Vantry to keep clear of.
+func speaker_head() -> Variant:
+	# Also while a patron is turning to speak, so Vantry is clear by the first word.
+	var who := speaking if not speaking.is_empty() else (_held if _prior.has(_held) else "")
+	var actor := _body(who) if not who.is_empty() else null
+	return _head(actor) if actor != null else null
 
 
 func _speak(id: String) -> void:
@@ -216,12 +298,40 @@ func _speak(id: String) -> void:
 		body.call("express", PEOPLE[id].faces[_said[id] - 1], 1.0)
 		if body.has_method("speak_untimed"):
 			# With a recording the mouth runs for the clip; without one, for the reading time.
-			body.call("speak_untimed", clip.get_length() if clip != null else minf(_left - .4, words.length() / 15.0))
+			body.call("speak_untimed", clip.get_length() if clip != null else minf(_left - .4, maxf(1.2, words.length() / 15.0)))
 	var attention: Node = actor.get("attention")
-	if attention != null:
+	if attention != null and not _prior.has(id):
 		_prior[id] = attention.get("ensemble_target")
 	_attend(actor, player.camera.global_position)
+	if PEOPLE[id].get("fill", false):
+		_fill_on(actor)
 	print("SHOWCASE PATRON LINE ", line)
+
+
+var _fill: OmniLight3D
+
+
+## A small warm shadowless fill from the visitor's side onto the speaker's face.
+func _fill_on(actor: Node3D) -> void:
+	if not is_instance_valid(_fill):
+		_fill = OmniLight3D.new()
+		_fill.name = "SpeakerFill"
+		_fill.light_color = Color("#ffd6aa")
+		_fill.omni_range = 1.3
+		_fill.shadow_enabled = false
+		add_child(_fill)
+	var head := _head(actor)
+	_fill.global_position = head + (player.camera.global_position - head).normalized() * .65 + Vector3.UP * .12
+	_fill.light_energy = 0.0
+	_fill.visible = true
+	create_tween().tween_property(_fill, "light_energy", 1.1, .35)
+
+
+func _fill_off() -> void:
+	if is_instance_valid(_fill) and _fill.visible:
+		var fade := create_tween()
+		fade.tween_property(_fill, "light_energy", 0.0, .35)
+		fade.tween_callback(func() -> void: _fill.visible = false)
 
 
 func _finish() -> void:
@@ -236,6 +346,8 @@ func _finish() -> void:
 			body.call("express", "neutral", 1.0)
 			if body.has_method("stop_speaking"):
 				body.call("stop_speaking")
+	_prior.erase(id)
+	_fill_off()
 	(_strips[id] as CanvasLayer).call("clear")
 	_rest[id] = BETWEEN
 	if _said[id] >= 3:

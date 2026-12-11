@@ -357,6 +357,7 @@ func _mount_guests() -> bool:
 	if not seat_gestures.mount_bar(bar_region):
 		_refuse("Harukiya seat registry")
 		return false
+	_seat_juno_in_lounge()
 	for guest: String in PATRONS:
 		var route := VenueGuest.new()
 		route.name = guest.to_pascal_case() + "Routine"
@@ -384,6 +385,23 @@ func _mount_guests() -> bool:
 	add_child(finale)
 	_record_startup_milestone("showcase_company_ready")
 	return true
+
+
+## Juno's own place (counter_01) faces into the bar, so from the public floor
+## she shows only her back. In the showcase only, she and Nadia (who is not
+## in the showcase) exchange their whole native place rows before any guest
+## route mounts, so the bar route walks Juno to lounge_03 and claims it
+## through the registry's own reserve/occupy. The campaign data is untouched.
+func _seat_juno_in_lounge() -> void:
+	var registry: Node = bar_region.get("resident_places")
+	var places: Dictionary = registry.get("places") if registry != null else {}
+	if not places.has("juno_kells") or not places.has("nadia_quell") or "nadia_quell" in PATRONS:
+		push_warning("SHOWCASE WORLD: Juno keeps her counter seat")
+		return
+	var counter: Dictionary = places.juno_kells
+	places.juno_kells = places.nadia_quell
+	places.nadia_quell = counter
+	print("SHOWCASE WORLD Juno place ", places.juno_kells.get("seat_id", "?"), " (Nadia's row takes ", counter.get("seat_id", "?"), ")")
 
 
 func resident_whereabouts(npc: String) -> Dictionary:

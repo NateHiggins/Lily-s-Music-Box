@@ -31,6 +31,9 @@ var present := false
 var narrow := false
 ## Returns true while a comment must wait (film, a modal, a patron's line).
 var hold: Callable = func() -> bool: return false
+## While someone else speaks: their head (Vector3), or null. Vantry keeps
+## to the far side of the frame from it and out of its patch of the view.
+var avoid: Callable = func() -> Variant: return null
 var _velocity := Vector3.ZERO
 var _clock := 0.0
 ## Real time (ms) before which no ordinary comment may start; it keeps
@@ -130,6 +133,11 @@ func _goal() -> Vector3:
 	var right := ahead.cross(Vector3.UP).normalized()
 	var reach := NARROW if narrow else DISTANCE
 	var side := BESIDE
+	var speaker: Variant = avoid.call()
+	if speaker is Vector3 and not player.camera.is_position_behind(speaker):
+		var mark := player.camera.unproject_position(speaker).x / player.camera.get_viewport().get_visible_rect().size.x
+		# Wider out, on the side away from whoever is talking.
+		side = deg_to_rad(52.0) * (-1.0 if mark >= .5 else 1.0)
 	var offset := (ahead * cos(side) + right * sin(side)) * reach
 	if narrow:
 		# In the stair it drops behind the visitor's shoulder.
@@ -156,6 +164,13 @@ func _clear_of_centre(goal: Vector3) -> Vector3:
 		var right := _flat_forward().cross(Vector3.UP).normalized()
 		var away := 1.0 if mark.x >= .5 else -1.0
 		goal += right * away * .45
+	var speaker: Variant = avoid.call()
+	if speaker is Vector3 and not camera.is_position_behind(speaker):
+		var face := camera.unproject_position(speaker) / view
+		mark = camera.unproject_position(goal) / view
+		if absf(mark.x - face.x) < .26 and absf(mark.y - face.y) < .3:
+			var right := _flat_forward().cross(Vector3.UP).normalized()
+			goal += right * (1.0 if mark.x >= face.x else -1.0) * .6
 	return goal
 
 
