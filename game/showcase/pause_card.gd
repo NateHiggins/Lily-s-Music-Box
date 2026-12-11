@@ -10,12 +10,11 @@ var previous_focus: Control
 var previous_mouse: Input.MouseMode
 var confirming := false
 var quit_only := false
+var veil := ColorRect.new()
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	layer = 170
-	var veil := ColorRect.new()
-	veil.color = Color("#110e19ed")
 	add_child(veil)
 	veil.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var center := CenterContainer.new()
@@ -60,6 +59,7 @@ func present(only_quit := false, credits := Callable()) -> void:
 	_layout(only_quit)
 
 func _layout(ask: bool) -> void:
+	veil.color = Color("#110e19") if ask else Color("#110e19ed")
 	confirming = ask
 	title.text = "Leave the Orison?" if ask else "Intermission"
 	resume_button.text = "Stay here" if ask else "Resume"
