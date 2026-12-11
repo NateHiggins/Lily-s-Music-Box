@@ -537,6 +537,9 @@ func _set_scope(active: bool) -> void:
 	_update_hint()
 
 func _finish_roof() -> void:
+	# The preview's native focus-loss handler releases exploration while this
+	# flag is true. The street, venue and their modals now own player movement.
+	ready_for_input = false
 	roof_active = false
 	_touring = false
 	overlay.hide()

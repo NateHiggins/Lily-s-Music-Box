@@ -43,6 +43,25 @@ func setup(runtime: OrisonV2RuntimeRoot, viewer: PlayerController) -> void:
 
 
 func _light_gallery() -> void:
+	# After the set, the red counterlight falls off and the front bench picks
+	# up cooler house light. The performance keeps its own lighting cues.
+	if is_instance_valid(world.finale) and is_instance_valid(world.finale.lights):
+		for spot: SpotLight3D in world.finale.lights.get_children():
+			if spot.light_color.r > .8 and spot.light_color.g < .1:
+				spot.light_energy *= .26
+	var bench := room.destination.get_node_or_null("SeatSockets/floor_bench_01") as Marker3D
+	var neighbour := room.destination.get_node_or_null("SeatSockets/floor_bench_02") as Marker3D
+	if bench != null and neighbour != null:
+		var middle := bench.global_position.lerp(neighbour.global_position, .5)
+		var fill := SpotLight3D.new()
+		fill.light_color = Color("#cbe0e8")
+		fill.light_energy = 2.0
+		fill.light_specular = .22
+		fill.spot_range = 3.5
+		fill.spot_angle = 40.0
+		room.add_child(fill)
+		fill.global_position = middle + room.global_basis * Vector3(.35, 1.85, 1.05)
+		fill.look_at(middle + Vector3.UP * .53, Vector3.UP)
 	var landing := room.destination.get_node_or_null("Navigation/stair_top") as Node3D
 	var foot := room.destination.get_node_or_null("Navigation/stair_lower") as Node3D
 	if landing == null or foot == null:

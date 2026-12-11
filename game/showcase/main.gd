@@ -180,8 +180,16 @@ func _start_bar() -> void:
 	bar_scene.start(world, player)
 
 func _replay() -> void:
-	await retire_preview()
-	get_tree().reload_current_scene()
+	if _closing:
+		return
+	_closing = true
+	# The venue, exhibits and their actors still borrow the city's nodes.
+	# Scene replacement retires those later children before the world, then
+	# the preview's exit handler releases its detached campaign context.
+	var result := get_tree().reload_current_scene()
+	if result != OK:
+		_closing = false
+		push_error("Showcase rooftop reload failed: " + error_string(result))
 
 func show_pause_menu() -> void:
 	if is_instance_valid(pause_card) and not _closing:

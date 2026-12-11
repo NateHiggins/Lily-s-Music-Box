@@ -3,11 +3,27 @@ extends OrisonV2RuntimeRoot
 ## owners still supply the room, weather, street, collision, actors and optics.
 const PATRONS := preload("res://showcase/bar.gd").GUESTS
 const PhotoFixture := preload("res://scripts/props/photo_darkroom_light.gd")
+var _load_window_closed := false
 
 # The player never meets these five residents at home. Give their existing route
 # owner its actual venue graph and bind the same actor, visit, seating, collision
 # and wardrobe. The native bar director starts their walk to their reserved seats.
 class VenueGuest extends "res://scripts/characters/orison_v2_resident_route.gd":
+	# The seated listeners keep their own street clothes throughout this one set.
+	# Evelyn's scarf and belted overcoat read clearly under the red stage spill.
+	const EVENING_CLOTHES := {
+		"evelyn_marsh": ["b_top", "b_bottom", "b_feet", "b_over"],
+		"cam_ortiz": ["c_top", "c_bottom", "c_feet", "c_over"],
+		"juno_kells": ["a_top", "a_bottom", "a_feet", "a_over"],
+		"lena_ortiz": ["b_top", "b_bottom", "b_feet", "b_over"],
+		"peter_wren": ["a_top", "a_bottom", "a_feet", "a_over"],
+	}
+
+	func _dress_unseen() -> void:
+		# Campaign wardrobe changes follow the calendar; this staged cast holds
+		# the costume fitted during setup, even when the roof clock jumps.
+		pass
+
 	func mount_bar(host: Node3D) -> bool:
 		world = host
 		activity = "visit"
@@ -29,6 +45,8 @@ class VenueGuest extends "res://scripts/characters/orison_v2_resident_route.gd":
 		add_child(actor)
 		actor.global_position = graph.get_point_position(current_id)
 		set_physics_process(false)
+		if actor.cast_body == null or not actor.cast_body.wear(EVENING_CLOTHES[resident]):
+			return false
 		return actor._model != null and _bar_route.bind_actor()
 
 class StreetMoths extends "res://scripts/building/orison_v2_commensals.gd":
@@ -36,6 +54,7 @@ class StreetMoths extends "res://scripts/building/orison_v2_commensals.gd":
 		pass
 
 func _ready() -> void:
+	get_tree().root.close_requested.connect(_on_load_window_closed, CONNECT_ONE_SHOT)
 	if not _contact_precision.bind(get_world_3d()):
 		startup_failed=true;startup_failure_reason="V2 native contact precision unavailable";return
 	# Refuse the source boundary before creating campaign services, imported
@@ -112,10 +131,12 @@ func _ready() -> void:
 		push_error("ORISON V2 RUNTIME: first-floor redistribution refused")
 		return
 	_record_startup_milestone("layout_ready")
+	if await _stop_between_stages(): return
 	_mount_envelope()
 	if startup_failed: return
+	if await _stop_between_stages(): return
 	await _mount_route()
-	if startup_failed: return
+	if startup_failed or _load_window_closed: return
 	print("SHOWCASE WORLD mounted player, street, carrier ",Time.get_ticks_msec())
 	var lamp_air := preload("res://scripts/building/orison_v2_lamp_atmosphere.gd").new()
 	lamp_air.name = "LampAtmosphere"
@@ -150,8 +171,10 @@ func _ready() -> void:
 	add_child(commensals)
 	commensals.compose(self,_blockout,layout)
 	print("SHOWCASE WORLD installed visible fixture stock ",Time.get_ticks_msec())
+	if await _stop_between_stages(): return
 	if not _mount_guests():
 		return
+	if await _stop_between_stages(): return
 	atmosphere.bind_weather(self)
 	_record_startup_milestone("showcase_weather_ready")
 	preload("res://scripts/building/orison_v2_owner_building_finishes.gd").new().apply(self)
@@ -171,7 +194,18 @@ func _ready() -> void:
 		_loading_3d_held = false
 	startup_ms = float(Time.get_ticks_usec() - started) / 1000.
 	_record_startup_milestone("startup_complete")
+	get_tree().root.close_requested.disconnect(_on_load_window_closed)
 	print("[ORISON V2 RUNTIME] ready startup_ms=%.3f" % startup_ms)
+
+func _on_load_window_closed() -> void:
+	_load_window_closed = true
+	get_tree().quit()
+
+func _stop_between_stages() -> bool:
+	# Native mounting stays on the main thread. Let the OS deliver a queued
+	# title-bar close before beginning the next complete construction stage.
+	await get_tree().process_frame
+	return _load_window_closed
 
 func _refuse(part: String) -> void:
 	startup_failed = true
@@ -297,11 +331,13 @@ func _mount_route() -> void:
 	if not hose_arm.bind(player):
 		startup_failed=true;push_error("ORISON V2 RUNTIME: first-person hose arm refused");return
 	player_avatar.refresh_hand()
+	if await _stop_between_stages(): return
 	if not _compose_exterior():
 		startup_failed = true
 		push_error("ORISON V2 RUNTIME: exterior composition failed")
 		return
 	_record_startup_milestone("exterior_complete")
+	if await _stop_between_stages(): return
 	print("SHOWCASE WORLD mounting Vantry ",Time.get_ticks_msec())
 	service_set_carrier = preload("res://scripts/device/companion_world_carrier.gd").new()
 	service_set_carrier.name = "ServiceSetCarrier"
