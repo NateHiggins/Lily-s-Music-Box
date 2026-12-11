@@ -1,0 +1,33 @@
+{
+  "material": "cast_stone_ashlar",
+  "generator": "art/tools/build_cast_stone_ashlar.py",
+  "seed": 19291211,
+  "meters_per_tile": 0.6,
+  "uv_contract": "one block face per 0..1 tile; joints on all four borders",
+  "height_min_m": 0.0,
+  "height_max_m": 0.009192761500217804,
+  "normal_strength": 1.0,
+  "normal_authoring": {
+    "profile": "cast_stone_ashlar",
+    "height_units": "metres",
+    "normal_convention": "OpenGL",
+    "normal_strength": 1.0,
+    "meters_per_tile": 0.6,
+    "resolution": 1024,
+    "height_source": "authored joint, drafted margin and grain; independent of albedo and lighting",
+    "rms_relief_m": 0.002554574325084296,
+    "maximum_slope": 1.6088346942025236
+  },
+  "maps": {
+    "albedo": "albedo.png",
+    "roughness": "roughness.png",
+    "normal": "normal.png",
+    "height": "height.png"
+  },
+  "map_sha256": {
+    "albedo": "2af9fe3ecb967c214d6b9add90196404cc3a7dc485e948506d2521344594801d",
+    "roughness": "fbe34dae90a266d51f66ec42da33f9615604773175a2b1497fc3e3c0294d8622",
+    "normal": "4d9adf1491b1bf4937ec47af84341318672e0214370be199551c5c78f837e6cd",
+    "height": "f78ba7bba5cec946926954c0bc123dd6c996a981fe6fa4cd3a4945e75434e186"
+  }
+}

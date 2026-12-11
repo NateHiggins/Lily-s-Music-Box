@@ -256,6 +256,9 @@ func _ready() -> void:
 		return
 	if not _mount_scene("gateway", "res://assets/building/orison_v2/exterior/passage_gateway.gltf"):
 		return
+	if not preload("res://scripts/building/orison_v2_gateway_ashlar_arch.gd").mount(cell_nodes["gateway"]):
+		_fail("gateway ashlar arch refused")
+		return
 	if uses_prepared_geometry():
 		_ready_prepared()
 		return

@@ -406,6 +406,20 @@
       "roughness_multiplier": 0.6,
       "visual_lock": false
     },
+    "cast_stone_ashlar": {
+      "alpha": false,
+      "canonical_meters_per_tile": 0.6,
+      "catalog_mapping": "procedural/cast_stone_ashlar",
+      "files": [
+        "T_ai_materials_cast_stone_ashlar_albedo.png",
+        "T_ai_materials_cast_stone_ashlar_rough.png",
+        "T_ai_materials_cast_stone_ashlar_normal.png"
+      ],
+      "metallic": 0.0,
+      "meters_per_tile": 0.6,
+      "roughness_multiplier": 1.0,
+      "visual_lock": false
+    },
     "ceramic": {
       "alpha": false,
       "canonical_meters_per_tile": 0.65,
