@@ -24,6 +24,8 @@ var player: PlayerController
 var room: OrisonV2BarRegion
 var cast: Node3D
 var session: Session
+## Set only by the film's natural end (VideoStreamPlayer.finished).
+var whole_song_heard := false
 var actors := {}
 var legs := {}
 var house_walks := {}
@@ -177,7 +179,9 @@ func _mark(id: String, target: Vector3, expression: String, strength: float) -> 
 func _house_camera(weight: float) -> void:
 	# Both gallery posts stand at z=32.65. Work from their stage side,
 	# bringing the central aisle straight onto the trio as each takes a place.
-	var at := Vector3(-1.65, -.95, 33.12).lerp(Vector3(-1.45, -1.08, 33.40), weight)
+	# The final framing rises 0.70 m so the bass scroll falls below the
+	# HARUKIYA letters instead of cutting them (BAR polish 06).
+	var at := Vector3(-1.65, -.95, 33.12).lerp(Vector3(-1.45, -.38, 33.40), weight)
 	var aim := Vector3(-.04, -1.51, 34.70).lerp(Vector3(-1.53, -1.42, 36.31), weight)
 	player.camera.global_position = room.to_global(at)
 	player.camera.look_at(room.to_global(aim), Vector3.UP)
@@ -295,7 +299,7 @@ func _build_screen() -> void:
 	film.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	film.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	frame.add_child(film)
-	film.finished.connect(_show_credits)
+	film.finished.connect(_film_completed)
 	clock_label = Label.new()
 	clock_label.text = "Paused    ·    Space or A to resume    ·    Esc or B for credits"
 	clock_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -396,6 +400,13 @@ func _curtain_call() -> void:
 	if act != Act.EXPLORE or post == null:
 		return
 	post.suspend()
+	_show_credits()
+
+
+## Only the master playing to its last frame counts as the whole song; a skip
+## or a projection fault reaches the same credits without it.
+func _film_completed() -> void:
+	whole_song_heard = true
 	_show_credits()
 
 
@@ -504,11 +515,13 @@ func _explore() -> void:
 			# their idle poses; the exhibition has no second song playing.
 			session.stop()
 		post = PostBar.new()
+		post.stage_performer = actors.get("adela_voss")
 		add_child(post)
 		post.setup(world, player)
 		post.credits_requested.connect(_show_credits)
 		post.pause_requested.connect(func(): get_parent().show_pause_menu(_curtain_call))
 	post.pad_mode = InputDevice.is_pad()
+	post.whole_song_heard = whole_song_heard
 	post.show_floor()
 
 

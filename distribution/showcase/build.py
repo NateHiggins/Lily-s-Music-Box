@@ -163,7 +163,9 @@ def build(base_dir, destination, film, exhibits):
     scene_dir = ROOT / "game/showcase"
     required = ("main.tscn", "main.gd", "roof.gd", "street.gd", "rubber_street.gd", "bar.gd",
                 "post_bar.gd", "bar_creatures.gd", "readables.gd", "frontage.gd",
-                "road_markings.gdshader", "roof_finishes.gd", "pause_card.gd", "showcase_world.gd", "jukebox.gd")
+                "road_markings.gdshader", "roof_finishes.gd", "pause_card.gd", "showcase_world.gd", "jukebox.gd",
+                "patron_banter.gd", "showcase_lines.gd", "vantry_escort.gd", "patron_vantry_lines.json",
+                "scope_commentary.gd", "scope_city_sights.gd", "scope_sky_sights.gd", "scope_lines.json")
     missing = [name for name in required if not (scene_dir / name).is_file()]
     if missing:
         raise FileNotFoundError(", ".join(missing))

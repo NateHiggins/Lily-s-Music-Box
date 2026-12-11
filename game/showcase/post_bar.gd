@@ -23,6 +23,12 @@ var hud: CanvasLayer
 var hint: Label
 var reticle: Label
 var waypoints := {}
+var banter: Node
+var whole_song_heard := false
+var escort: Node
+var stage_performer: Node3D
+var _stage_dwell := 0.0
+var _vantry_quips := {"Harukiya jukebox": "vantry_jukebox", "Tardi": "vantry_tardi", "Waking cell": "vantry_waking_cell"}
 
 
 func setup(runtime: OrisonV2RuntimeRoot, viewer: PlayerController) -> void:
@@ -48,7 +54,18 @@ func setup(runtime: OrisonV2RuntimeRoot, viewer: PlayerController) -> void:
 		waypoints["Look below the pool-table lamp"] = room.to_global(creatures.TARDI_FLOOR)
 		waypoints["Look along the stage apron"] = room.to_global(creatures.CELL_FLOOR)
 	_light_gallery()
+	_period_counter_lamps()
+	_stair_sconce()
 	_make_hud()
+	banter = preload("res://showcase/patron_banter.gd").new()
+	banter.name = "PatronBanter"
+	add_child(banter)
+	banter.setup(world, player, self)
+	escort = world.get_meta("showcase_escort") if world.has_meta("showcase_escort") else null
+	if is_instance_valid(escort):
+		escort.hold = func() -> bool: return not active or _open_exhibit() != null or not banter.quiet() or get_tree().paused
+		banter.busy = func() -> bool: return escort.speaking()
+		banter.third_line_heard.connect(func(_who: String) -> void: escort.comment("vantry_patrons", "amused"))
 
 
 func _light_gallery() -> void:
@@ -86,6 +103,78 @@ func _light_gallery() -> void:
 	room.add_child(rake)
 	rake.global_position = landing.global_position + room.global_basis * Vector3(-.70, 1.95, .38)
 	rake.look_at(landing.global_position.lerp(foot.global_position, .62), Vector3.UP)
+
+
+## The two counter lights over the house copies are the linear kitchen
+## fitting, which reads as a fluorescent tube under the red wash. Show the
+## venue's own brass caged bulb in their place; their light stays as it was.
+func _period_counter_lamps() -> void:
+	var source := room.actors.get_node_or_null("F01_BAR_LT_STAGE0") as Node3D
+	if source == null:
+		return
+	for id: String in ["F01_BAR_LT_CAN0", "F01_BAR_LT_CAN1"]:
+		var fitting := room.actors.get_node_or_null(id) as Node3D
+		if fitting == null:
+			continue
+		var centre := Vector3.ZERO
+		var hidden := 0
+		for part: MeshInstance3D in fitting.find_children("kitchen_linear*", "MeshInstance3D", true, false):
+			if str(part.name).contains("Mount"):
+				centre = part.global_position
+			part.visible = false
+			hidden += 1
+		if hidden == 0:
+			continue
+		var anchor := Node3D.new()
+		anchor.name = "PeriodLamp"
+		fitting.add_child(anchor)
+		anchor.global_transform = Transform3D(source.global_basis, centre if centre != Vector3.ZERO else fitting.global_position)
+		for part: MeshInstance3D in source.find_children("*", "MeshInstance3D", true, false):
+			var copy := part.duplicate(0) as MeshInstance3D
+			anchor.add_child(copy)
+			copy.transform = source.global_transform.affine_inverse() * part.global_transform
+			copy.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
+## A warm practical at the top of the west stair: a light to walk toward from
+## the floor, and a face for whoever sits on the gallery beside it.
+func _stair_sconce() -> void:
+	var landing := room.destination.get_node_or_null("Navigation/stair_top") as Node3D
+	var source := room.actors.get_node_or_null("F01_BAR_LT_DECK0") as Node3D
+	if landing == null or source == null:
+		return
+	var head := landing.global_position + Vector3.UP * 1.95
+	var space := room.get_world_3d().direct_space_state
+	var nearest := {}
+	for step in 8:
+		var heading := room.global_basis * Vector3(sin(step * TAU / 8.0), 0.0, cos(step * TAU / 8.0))
+		var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(head, head + heading * 1.6))
+		if not hit.is_empty() and (nearest.is_empty() or head.distance_to(hit.position) < head.distance_to(nearest.position)):
+			nearest = hit
+	if nearest.is_empty():
+		return
+	var wall: Vector3 = nearest.normal
+	var mount := Node3D.new()
+	mount.name = "StairTopSconce"
+	room.add_child(mount)
+	# Face the room: the source sconce's own outward axis follows the wall normal.
+	var out := source.global_basis.z.normalized()
+	var turn := atan2(wall.x, wall.z) - atan2(out.x, out.z)
+	mount.global_transform = Transform3D(source.global_basis.rotated(Vector3.UP, turn), nearest.position)
+	for part: MeshInstance3D in source.find_children("*", "MeshInstance3D", true, false):
+		var copy := part.duplicate(0) as MeshInstance3D
+		mount.add_child(copy)
+		copy.transform = source.global_transform.affine_inverse() * part.global_transform
+		copy.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var glow := OmniLight3D.new()
+	glow.light_color = Color("#ffc58f")
+	glow.light_energy = 1.4
+	glow.omni_range = 3.6
+	glow.omni_attenuation = 1.4
+	glow.light_specular = .2
+	glow.shadow_enabled = false
+	mount.add_child(glow)
+	glow.global_position = nearest.position + wall * .28
 
 
 func _exhibit(source: String) -> Node3D:
@@ -173,11 +262,21 @@ func show_floor() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	hud.show()
 	_refresh_prompt()
+	banter.active = true
+	if is_instance_valid(escort):
+		escort.narrow = false
+		escort.reappear()
+		if whole_song_heard:
+			escort.owe("vantry_after_show", "amused")
 	print("SHOWCASE BAR EXPLORING")
 
 
 func suspend() -> void:
 	active = false
+	if is_instance_valid(banter):
+		banter.stop()
+	if is_instance_valid(escort):
+		escort.withdraw()
 	hud.hide()
 	player.velocity = Vector3.ZERO
 	player.set_physics_process(false)
@@ -198,7 +297,28 @@ func _physics_process(delta: float) -> void:
 		if not floor_rect.grow(.1).has_point(Vector2(at.x, at.z)) or at.y < -3.65:
 			player.global_position = entry
 			player.velocity = Vector3.ZERO
+	if should_walk and is_instance_valid(stage_performer) and is_instance_valid(escort) and not escort.heard("vantry_stage"):
+		_study_stage(delta)
+	else:
+		_stage_dwell = 0.0
 	_refresh_prompt()
+
+
+func _study_stage(delta: float) -> void:
+	var eye := player.camera.global_position
+	var target := stage_performer.global_position + Vector3.UP * 1.25
+	var toward := target - eye
+	if toward.length_squared() > 64.0 or (-player.camera.global_basis.z).dot(toward.normalized()) < .975:
+		_stage_dwell = 0.0
+		return
+	var ray := PhysicsRayQueryParameters3D.create(eye, target, 0xFFFFFFFF, [player.get_rid()])
+	var hit := player.get_world_3d().direct_space_state.intersect_ray(ray)
+	if not hit.is_empty() and hit.position.distance_to(target) > .4:
+		_stage_dwell = 0.0
+		return
+	_stage_dwell += delta
+	if _stage_dwell >= 1.0:
+		escort.comment("vantry_stage", "curious")
 
 
 func _open_exhibit() -> Node3D:
@@ -227,7 +347,14 @@ func _refresh_prompt() -> void:
 		var label := _target_label(exhibit)
 		if not label.is_empty():
 			hint.text = ("A   ·   " if pad_mode else "E or click   ·   ") + label
+			if is_instance_valid(escort):
+				var quip: String = "vantry_readables" if label.begins_with("Read ") else str(_vantry_quips.get(label, ""))
+				escort.comment(quip, "curious")
 			return
+	var listener: String = banter.aimed_name() if is_instance_valid(banter) else ""
+	if not listener.is_empty():
+		hint.text = listener + ("   ·   Start for the menu" if pad_mode else "   ·   Esc for the menu")
+		return
 	var nearest := 3.2 * 3.2
 	var guide := "Explore Harukiya"
 	for name: String in waypoints:

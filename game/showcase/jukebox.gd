@@ -7,6 +7,8 @@ const TRACKS := ["wishes_in_the_glass", "stripes_of_velvet", "that_was_selection
 	"golden_hour_blinds", "velvet_firelight", "desk_lamp_confessions",
 	"after_the_last_elevator", "a_threat_in_the_blue"]
 const HOUSE_DB := -11.0
+## Amber for the record now on the turntable.
+const PLAYING := Color("#ffc46b")
 var cabinet: Cabinet
 var listener: PlayerController
 var pickup: AudioStreamPlayer3D
@@ -45,7 +47,8 @@ func setup(world: OrisonV2RuntimeRoot, player: PlayerController) -> void:
 
 
 func aim_point() -> Vector3:
-	return cabinet.to_global(Vector3(0, .90, .32))
+	# Aim at the record window and buttons, below the milk-glass crown.
+	return cabinet.to_global(Vector3(0, .72, .32))
 
 
 func aim_target() -> String:
@@ -123,6 +126,16 @@ func _refresh() -> void:
 		status.text = "%s  ·  %s" % [row.title, row.artist]
 	else:
 		status.text = "Choose a record"
+	# The record on the turntable is marked in the list, apart from focus.
+	for index in choices.size():
+		var record: Dictionary = cabinet._jukebox_catalog[TRACKS[index]]
+		var on := index == selected
+		choices[index].text = ("%02d   %s   · playing" if on else "%02d   %s") % [index + 1, record.title]
+		for state: String in ["font_color", "font_focus_color", "font_hover_color", "font_pressed_color"]:
+			if on:
+				choices[index].add_theme_color_override(state, PLAYING)
+			else:
+				choices[index].remove_theme_color_override(state)
 
 
 func is_open() -> bool:

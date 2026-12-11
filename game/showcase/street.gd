@@ -36,6 +36,10 @@ var pad_hints := false
 var release_sound := false
 var impact: AudioStreamPlayer
 var release: AudioStreamPlayer
+## Vantry, borrowed from the roof once the bounce settles (patrons_vantry 06).
+var escort: Node
+var _walk_time := 0.0
+var _facade_for := 0.0
 
 func start(world: OrisonV2RuntimeRoot, body: PlayerController) -> void:
 	player = body
@@ -155,6 +159,7 @@ func _bounce(_delta: float) -> void:
 
 func _walk(delta: float) -> void:
 	var local := bar.to_local(player.global_position)
+	_accompany(delta, local)
 	var before := local
 	if local.z > STAIR.position.y and local.x >= STAIR.position.x - 0.10 and local.x <= STAIR.end.x + 0.10:
 		local.x = clampf(local.x, STAIR.position.x, STAIR.end.x)
@@ -184,6 +189,43 @@ func _walk(delta: float) -> void:
 		hint.text = "HARUKIYA   /   Cross to the red lantern     •     " + controls
 	if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 		hint.text = InputDevice.pick("Click to resume   /   Esc opens the menu", "A to resume   /   Start opens the menu")
+
+func _accompany(delta: float, local: Vector3) -> void:
+	if not is_instance_valid(escort):
+		return
+	_walk_time += delta
+	if _walk_time < 1.5:
+		return
+	if not escort.present:
+		escort.hold = func() -> bool: return get_tree().paused or (Input.mouse_mode != Input.MOUSE_MODE_CAPTURED and not InputDevice.is_pad())
+		escort.arrive()
+		return
+	escort.narrow = local.z > STAIR.position.y
+	escort.comment("vantry_land", "amused")
+	if Input.is_action_just_pressed("jump") and player.velocity.y > 0.5:
+		var from_landing := player.global_position - landing
+		if Vector2(from_landing.x, from_landing.z).length() < RubberStreet.RADIUS:
+			escort.comment("vantry_bounce2", "concerned")
+	# Rain on the open pavement, after a while out in it (not on the stair).
+	var weather: Variant = get_parent().get("manager")
+	if weather != null and not escort.narrow and _walk_time > 9.0:
+		var wet := float((weather.get("current") as Dictionary).get("precipitation_intensity", 0.0))
+		if wet > .15:
+			escort.comment("vantry_rain", "concerned")
+	if _near_leaf():
+		escort.comment("vantry_red_door", "amused")
+		return
+	if escort.narrow and local.y < -0.9:
+		escort.comment("vantry_enter_bar", "curious")
+		return
+	# Studying the Harukiya front from the pavement.
+	var toward := door.global_position + Vector3.UP * 2.2 - player.camera.global_position
+	if toward.length() > 3.5 and (-player.camera.global_basis.z).dot(toward.normalized()) > .93:
+		_facade_for += delta
+		if _facade_for >= .5:
+			escort.comment("vantry_facade", "curious")
+	else:
+		_facade_for = 0.0
 
 func _input(event: InputEvent) -> void:
 	if get_tree().paused or phase != Phase.WALK:
@@ -240,6 +282,8 @@ func _enter() -> void:
 	player.camera.fov = 68.0
 	door.request_passage(player)
 	hud.hide()
+	if is_instance_valid(escort):
+		escort.withdraw()
 	bar_entered.emit()
 
 func _light_street() -> void:

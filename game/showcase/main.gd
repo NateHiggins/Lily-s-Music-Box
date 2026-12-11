@@ -174,8 +174,21 @@ func _start_street() -> void:
 	add_child(street_scene)
 	street_scene.bar_entered.connect(_start_bar, CONNECT_ONE_SHOT)
 	street_scene.start(world, player)
+	street_scene.escort = _escort()
+
+## Vantry leaves the roof with the visitor and floats with them below.
+func _escort() -> Node:
+	if world.has_meta("showcase_escort") and is_instance_valid(world.get_meta("showcase_escort")):
+		return world.get_meta("showcase_escort")
+	var escort: Node = preload("res://showcase/vantry_escort.gd").new()
+	escort.name = "VantryEscort"
+	add_child(escort)
+	escort.setup(world, player)
+	world.set_meta("showcase_escort", escort)
+	return escort
 
 func _start_bar() -> void:
+	_escort()
 	street_scene.queue_free()
 	bar_scene = Bar.new()
 	add_child(bar_scene)

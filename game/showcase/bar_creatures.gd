@@ -202,7 +202,9 @@ func aim_target() -> String:
 	var eye := player.camera.global_position
 	var forward := -player.camera.global_basis.z
 	var chosen := ""
-	var best := .86
+	# Leave room for controller aim without selecting the floor exhibit when
+	# the reticle is on the performers above it.
+	var best := cos(deg_to_rad(12.0))
 	for subject: String in [TARDI, CELL]:
 		var point := target_position(subject)
 		if not point.is_finite(): continue

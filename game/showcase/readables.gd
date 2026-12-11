@@ -72,7 +72,7 @@ func _place_copy(index: int) -> void:
 	holder.layers |= PAPER_LAYER
 	var booklight := SpotLight3D.new()
 	booklight.light_cull_mask = PAPER_LAYER
-	booklight.light_color = Color("#e8f5ff")
+	booklight.light_color = Color("#ffe6c8")
 	booklight.light_energy = 1.2
 	booklight.light_specular = .08
 	booklight.spot_range = 1.6
