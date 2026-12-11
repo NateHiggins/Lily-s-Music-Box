@@ -4,6 +4,8 @@ var title: Label
 var resume_button: Button
 var roof_button: Button
 var quit_button: Button
+var curtain_button: Button
+var curtain_call := Callable()
 var previous_focus: Control
 var previous_mouse: Input.MouseMode
 var confirming := false
@@ -30,6 +32,8 @@ func _ready() -> void:
 	title.add_theme_color_override("font_color", Color("#ffced2"))
 	stack.add_child(title)
 	resume_button = _button(stack, "Resume", _back)
+	curtain_button = _button(stack, "Curtain call", _curtain_call)
+	curtain_button.tooltip_text = "Leave the bar for the credits."
 	roof_button = _button(stack, "Reload rooftop", _return_roof)
 	roof_button.tooltip_text = "Rebuild the city and return to the rooftop."
 	quit_button = _button(stack, "Quit showcase", _quit_or_confirm)
@@ -43,9 +47,10 @@ func _button(stack: Control, words: String, action: Callable) -> Button:
 	stack.add_child(button)
 	return button
 
-func present(only_quit := false) -> void:
+func present(only_quit := false, credits := Callable()) -> void:
 	if visible:
 		return
+	curtain_call = credits
 	previous_focus = get_viewport().gui_get_focus_owner()
 	previous_mouse = Input.mouse_mode
 	get_tree().paused = true
@@ -59,6 +64,7 @@ func _layout(ask: bool) -> void:
 	title.text = "Leave the Orison?" if ask else "Intermission"
 	resume_button.text = "Stay here" if ask else "Resume"
 	roof_button.visible = not ask
+	curtain_button.visible = not ask and curtain_call.is_valid()
 	quit_button.text = "Quit to desktop" if ask else "Quit showcase"
 	resume_button.grab_focus()
 
@@ -74,6 +80,12 @@ func dismiss() -> void:
 	Input.mouse_mode = previous_mouse
 	if is_instance_valid(previous_focus) and previous_focus.is_visible_in_tree():
 		previous_focus.grab_focus()
+
+func _curtain_call() -> void:
+	var credits := curtain_call
+	dismiss()
+	if credits.is_valid():
+		credits.call()
 
 func _return_roof() -> void:
 	dismiss()

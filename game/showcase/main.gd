@@ -191,9 +191,10 @@ func _replay() -> void:
 		_closing = false
 		push_error("Showcase rooftop reload failed: " + error_string(result))
 
-func show_pause_menu() -> void:
+## `curtain_call` adds the intermission's route to the credits (the aftershow only).
+func show_pause_menu(curtain_call := Callable()) -> void:
 	if is_instance_valid(pause_card) and not _closing:
-		pause_card.present()
+		pause_card.present(false, curtain_call)
 
 func confirm_quit() -> void:
 	if is_instance_valid(pause_card):

@@ -61,13 +61,25 @@ func _place_copy(index: int) -> void:
 	var mat := StandardMaterial3D.new()
 	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 	mat.albedo_texture = cover
-	mat.emission_enabled = true
-	mat.emission_texture = cover
-	mat.emission = Color.WHITE
-	mat.emission_energy_multiplier = .17
+	mat.metallic_specular = .08
 	mat.roughness = .93
 	page.material_override = mat
 	stock.add_child(page)
+	# Each angled rack has its own narrow reading light. Restrict the beam
+	# to the paper and brass support so it never recolours the nearby bench.
+	const PAPER_LAYER := 1 << 12
+	page.layers |= PAPER_LAYER
+	holder.layers |= PAPER_LAYER
+	var booklight := SpotLight3D.new()
+	booklight.light_cull_mask = PAPER_LAYER
+	booklight.light_color = Color("#e8f5ff")
+	booklight.light_energy = 1.2
+	booklight.light_specular = .08
+	booklight.spot_range = 1.6
+	booklight.spot_angle = 30.0
+	booklight.position = page.position + Vector3(0, .72, .50)
+	stock.add_child(booklight)
+	booklight.look_at(page.global_position, Vector3.UP)
 	anchors.append(page)
 
 func _aim_index() -> int:
@@ -108,10 +120,15 @@ func interact() -> void:
 	_layer.show()
 	set_process(true)
 	_title.text = "%s   /   %s" % [TITLES[index], DETAILS[index]]
-	var floor_owner := get_parent()
-	_tip.text = "D-pad to turn pages   ·   LB / RB to zoom   ·   Left stick to pan   ·   B to close" if floor_owner.get("pad_mode") else "Scroll to magnify   ·   Drag to pan   ·   ← → turn pages   ·   Esc to put down"
+	refresh_input_hint(get_parent().get("pad_mode") == true)
 	zoom = 1.0
 	_show_page(0)
+
+func refresh_input_hint(pad: bool) -> void:
+	var pages := "D-pad: turn pages   ·   " if pad else "← → turn pages   ·   "
+	if page_count() == 1:
+		pages = ""
+	_tip.text = pages + ("LB/RB zoom   ·   Stick pans   ·   B closes" if pad else "Scroll to zoom   ·   Drag to pan   ·   Esc closes")
 
 func is_open() -> bool:
 	return current >= 0
@@ -133,7 +150,7 @@ func _texture(index: int, number: int, small := false) -> Texture2D:
 		push_error("Publication page decode failed: " + path)
 		return null
 	if small:
-		im.resize(384, roundi(384.0 * im.get_height() / im.get_width()), Image.INTERPOLATE_LANCZOS)
+		im.resize(768, roundi(768.0 * im.get_height() / im.get_width()), Image.INTERPOLATE_LANCZOS)
 		im.generate_mipmaps()
 	return ImageTexture.create_from_image(im)
 

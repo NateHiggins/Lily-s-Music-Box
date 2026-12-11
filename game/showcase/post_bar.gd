@@ -6,6 +6,7 @@ signal pause_requested
 
 const READABLES := "res://showcase/readables.gd"
 const CREATURES := "res://showcase/bar_creatures.gd"
+const InputDevice := preload("res://showcase/input_device.gd")
 
 var world: OrisonV2RuntimeRoot
 var player: PlayerController
@@ -21,6 +22,7 @@ var pad_mode := false
 var hud: CanvasLayer
 var hint: Label
 var reticle: Label
+var waypoints := {}
 
 
 func setup(runtime: OrisonV2RuntimeRoot, viewer: PlayerController) -> void:
@@ -38,6 +40,13 @@ func setup(runtime: OrisonV2RuntimeRoot, viewer: PlayerController) -> void:
 	readables = _exhibit(READABLES)
 	creatures = _exhibit(CREATURES)
 	jukebox = _exhibit("res://showcase/jukebox.gd")
+	if is_instance_valid(readables) and readables.anchors.size() == 3:
+		waypoints["Editions at the counter"] = readables.anchors[1].global_position
+	if is_instance_valid(jukebox) and is_instance_valid(jukebox.cabinet):
+		waypoints["Records at the jukebox"] = jukebox.aim_point()
+	if is_instance_valid(creatures):
+		waypoints["Look below the pool-table lamp"] = room.to_global(creatures.TARDI_FLOOR)
+		waypoints["Look along the stage apron"] = room.to_global(creatures.CELL_FLOOR)
 	_light_gallery()
 	_make_hud()
 
@@ -209,27 +218,38 @@ func _refresh_prompt() -> void:
 		hud.hide()
 		return
 	hud.show()
+	pad_mode = InputDevice.is_pad()
 	reticle.visible = pad_mode or Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
 	if not reticle.visible:
-		hint.text = "Click to resume   ·   Esc for credits"
+		hint.text = "Click to resume   ·   Esc for the menu"
 		return
 	for exhibit: Node3D in exhibits:
 		var label := _target_label(exhibit)
 		if not label.is_empty():
-			hint.text = ("X   ·   " if pad_mode else "E or click   ·   ") + label
+			hint.text = ("A   ·   " if pad_mode else "E or click   ·   ") + label
 			return
-	var controls := "Left stick to walk   ·   B for credits" if pad_mode else "WASD to walk   ·   Esc for credits"
-	hint.text = "Records at the jukebox   ·   Books at the counter   ·   Creatures by the pool table and stage   ·   " + controls
+	var nearest := 3.2 * 3.2
+	var guide := "Explore Harukiya"
+	for name: String in waypoints:
+		var distance := player.global_position.distance_squared_to(waypoints[name])
+		if distance < nearest:
+			nearest = distance
+			guide = name
+	hint.text = guide + ("   ·   Start for the menu" if pad_mode else "   ·   Esc for the menu")
 
 
 func _input(event: InputEvent) -> void:
 	if not active:
 		return
-	if event is InputEventJoypadButton or event is InputEventJoypadMotion and absf(event.axis_value) > .24:
-		pad_mode = true
-	elif event is InputEventKey or event is InputEventMouseButton:
-		pad_mode = false
+	var previous := pad_mode
+	InputDevice.observe(event)
+	pad_mode = InputDevice.is_pad()
 	var opened := _open_exhibit()
+	if previous != pad_mode:
+		if opened != null and opened.has_method("refresh_input_hint"):
+			opened.refresh_input_hint(pad_mode)
+		else:
+			_refresh_prompt()
 	if opened != null:
 		if opened.handle_overlay_input(event):
 			get_viewport().set_input_as_handled()
@@ -240,19 +260,18 @@ func _input(event: InputEvent) -> void:
 		return
 	if not event.is_pressed() or event.is_echo():
 		return
-	var pad := event as InputEventJoypadButton
-	if pad != null and pad.button_index == JOY_BUTTON_START:
+	# No single press ends the visit: Start or Esc opens the intermission, which
+	# offers the curtain call. B is "back" and there is nothing open to close.
+	if InputDevice.is_pause(event) or InputDevice.is_escape(event):
 		pause_requested.emit()
 		get_viewport().set_input_as_handled()
 		return
-	if event.is_action_pressed("ui_cancel") or pad != null and pad.button_index == JOY_BUTTON_B:
-		suspend()
-		credits_requested.emit()
+	if InputDevice.is_pad_back(event):
 		get_viewport().set_input_as_handled()
 		return
 	var click: bool = event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT
 	var use: bool = event is InputEventKey and event.physical_keycode == KEY_E
-	if not (use or click or pad != null and pad.button_index == JOY_BUTTON_X):
+	if not (use or click or InputDevice.is_use(event)):
 		return
 	if click and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED

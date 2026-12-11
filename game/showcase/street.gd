@@ -3,6 +3,8 @@ extends Node
 ## source frame, which follows the registered front-door threshold.
 signal bar_entered
 
+const InputDevice := preload("res://showcase/input_device.gd")
+
 const Hose := preload("res://scripts/player/first_person_hose_arm.gd")
 const RubberStreet := preload("res://showcase/rubber_street.gd")
 const FRONTAGE := Rect2(-11.5, 13.0, 24.0, 15.32)
@@ -37,7 +39,7 @@ var release: AudioStreamPlayer
 
 func start(world: OrisonV2RuntimeRoot, body: PlayerController) -> void:
 	player = body
-	pad_hints = not Input.get_connected_joypads().is_empty()
+	pad_hints = InputDevice.is_pad()
 	impact = _foley(preload("res://assets/audio/freesound/processed/objects/book_tap.ogg"), .66, -7.)
 	release = _foley(preload("res://assets/audio/freesound/processed/objects/toaster_pop.ogg"), .78, -14.)
 	bar = world.bar_region
@@ -63,6 +65,7 @@ func start(world: OrisonV2RuntimeRoot, body: PlayerController) -> void:
 	patch.global_position = landing
 	patch.open_carriageway()
 	_light_street()
+	preload("res://showcase/street_polish.gd").new().install(world, bar)
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	phase = Phase.FALL
 	hint.text = ""
@@ -166,6 +169,7 @@ func _walk(delta: float) -> void:
 	if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		player.apply_look_rate(Input.get_vector("look_left","look_right","look_up","look_down"), delta)
 	player.camera.fov = lerpf(player.camera.fov, 35.0 if zoom else 76.0, 1.0 - exp(-12.0 * delta))
+	pad_hints = InputDevice.is_pad()
 	var near := _near_leaf()
 	if near:
 		hint.text = "HARUKIYA   /   A to enter the red door" if pad_hints else "HARUKIYA   /   E or click to enter the red door"
@@ -179,27 +183,30 @@ func _walk(delta: float) -> void:
 		var controls := "Sticks move and look     •     Hold LT to look closer" if pad_hints else "WASD move     •     Hold right mouse to look closer"
 		hint.text = "HARUKIYA   /   Cross to the red lantern     •     " + controls
 	if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
-		hint.text = "Click to resume   /   Esc opens the menu"
+		hint.text = InputDevice.pick("Click to resume   /   Esc opens the menu", "A to resume   /   Start opens the menu")
 
 func _input(event: InputEvent) -> void:
 	if get_tree().paused or phase != Phase.WALK:
 		return
-	var key := event as InputEventKey
-	var pad := event as InputEventJoypadButton
-	if (key != null and key.pressed and not key.echo and key.physical_keycode == KEY_ESCAPE) or (pad != null and pad.pressed and pad.button_index in [JOY_BUTTON_B, JOY_BUTTON_START]):
+	InputDevice.observe(event)
+	pad_hints = InputDevice.is_pad()
+	# Start or Esc pauses. B is "back" and there is nothing to back out of here.
+	if InputDevice.is_escape(event) or InputDevice.is_pause(event):
 		get_viewport().set_input_as_handled()
 		get_parent().show_pause_menu()
 		return
 	if event is InputEventJoypadMotion or event is InputEventJoypadButton:
-		pad_hints = true
-		if event is InputEventJoypadButton and event.pressed and event.button_index in [JOY_BUTTON_A, JOY_BUTTON_X] and _near_leaf():
+		if InputDevice.is_pad_back(event):
+			get_viewport().set_input_as_handled()
+		elif InputDevice.is_use(event) and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+			get_viewport().set_input_as_handled()
+		elif InputDevice.is_use(event) and _near_leaf():
 			_enter()
 			get_viewport().set_input_as_handled()
 		if event is InputEventJoypadMotion and event.axis == JOY_AXIS_TRIGGER_LEFT:
 			zoom = event.axis_value > .35
 		return
-	if event is InputEventMouseButton or event is InputEventKey:
-		pad_hints = false
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		player.apply_look(event.screen_relative)
 		get_viewport().set_input_as_handled()

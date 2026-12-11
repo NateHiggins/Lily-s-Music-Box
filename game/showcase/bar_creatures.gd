@@ -71,7 +71,9 @@ func _stage() -> void:
 		if controller != null:
 			_bind_tardi()
 		var air := world.get_node_or_null("LampAtmosphere")
-		var spots := [Vector2(-.29, -.24), Vector2(.24, .37), Vector2(.52, -.10)]
+		# The bells sit outside the walking oval, leaving the head and eight feet
+		# visible from the near edge of the table throughout the gait.
+		var spots := [Vector2(-.86, .28), Vector2(-.14, .80), Vector2(.87, .36)]
 		for offset: Vector2 in spots:
 			var hit := _floor(TARDI_FLOOR + Vector3(offset.x, 0, offset.y))
 			if hit.is_empty():
@@ -110,18 +112,18 @@ func _stage() -> void:
 	print("SHOWCASE CREATURES ready tardi=", not specimen.is_empty(), " cell=", is_instance_valid(cell), " bells=", bells.size())
 
 func _pool_light(at: Vector3, beside_table := false) -> void:
-	# Low, warm practical spill reveals the membrane against the bar's dark
-	# floor. The player's own beam supplies the directional optical response.
+	# Rake the table-side specimen from behind. Its feet catch the cool
+	# edge of the light while the red tile remains visible through its body.
 	var pool := SpotLight3D.new()
 	add_child(pool)
-	pool.light_color = Color(1.0, .81, .62) if beside_table else Color(.75, .59, 1.0)
-	pool.light_energy = 1.35 if beside_table else 1.7
-	pool.light_specular = .27 if beside_table else .65
+	pool.light_color = Color(.36, .84, 1.0) if beside_table else Color(.75, .59, 1.0)
+	pool.light_energy = 2.15 if beside_table else 1.7
+	pool.light_specular = .48 if beside_table else .65
 	pool.spot_range = 1.60 if beside_table else 3.4
 	pool.spot_angle = 32.0 if beside_table else 36.0
 	pool.light_cull_mask |= (1 << 14) | (1 << 17) | (1 << 25)
 	pool.shadow_enabled = false
-	var offset := Vector3(.02, 1.28, .18) if beside_table else Vector3(.36, 1.65, -.35)
+	var offset := Vector3(.46, .54, .75) if beside_table else Vector3(.36, 1.65, -.35)
 	pool.global_position = at + bar.global_basis * offset
 	pool.look_at(at + bar.global_basis.z * (-.15 if beside_table else 0.0), Vector3.UP)
 
@@ -228,11 +230,13 @@ func interact() -> void:
 	player.velocity = Vector3.ZERO
 	player.camera.fov = 44.
 	player.set_lamp_enabled(true)
-	var pad: bool = get_parent().get("pad_mode") == true
-	caption.text = "%s\n%s" % [focused, "B or X to return" if pad else "E or click to return"]
+	refresh_input_hint(get_parent().get("pad_mode") == true)
 	caption_layer.show()
 	_update_eye()
 	print("SHOWCASE CREATURE INSPECT ", focused)
+
+func refresh_input_hint(pad: bool) -> void:
+	caption.text = "%s\n%s" % [focused, "B to return" if pad else "Esc, E or click to return"]
 
 func _clear_tardi_view(at: Vector3, centre: Vector3) -> bool:
 	var space := get_world_3d().direct_space_state

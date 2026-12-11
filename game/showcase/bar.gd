@@ -2,6 +2,7 @@ extends Node
 ## The detached showcase world ends here. It never advances the campaign finale.
 signal replay_requested
 
+const InputDevice := preload("res://showcase/input_device.gd")
 const Session := preload("res://scripts/characters/harukiya_show_session.gd")
 const Walk := preload("res://scripts/characters/harukiya_show_walk.gd")
 const PostBar := preload("res://showcase/post_bar.gd")
@@ -45,6 +46,7 @@ var prior_disable_3d := false
 var saved_buses := {}
 var has_screen := false
 var saved_world_mode: ProcessMode
+var credits_pad_input := false
 var post: PostBar
 var explore_button: Button
 
@@ -365,6 +367,8 @@ func _input(event: InputEvent) -> void:
 		return
 	var key := event as InputEventKey
 	var pad := event as InputEventJoypadButton
+	InputDevice.observe(event)
+	credits_pad_input = InputDevice.is_pad()
 	var back: bool = key != null and key.physical_keycode == KEY_ESCAPE or pad != null and pad.button_index == JOY_BUTTON_B
 	var menu: bool = pad != null and pad.button_index == JOY_BUTTON_START
 	if act in [Act.HOUSE, Act.APPROACH, Act.DOWNBEAT, Act.FILM] and (menu or back and act != Act.FILM):
@@ -372,12 +376,22 @@ func _input(event: InputEvent) -> void:
 	elif act == Act.FILM and (key != null and key.physical_keycode == KEY_SPACE or pad != null and pad.button_index == JOY_BUTTON_A):
 		paused_film = not paused_film
 		film.paused = paused_film
+		clock_label.text = InputDevice.pick("Paused    ·    Space to resume    ·    Esc for credits",
+				"Paused    ·    A to resume    ·    B for credits")
 		clock_label.visible = paused_film
 	elif act == Act.FILM and back:
 		_show_credits()
 	else:
 		return
 	get_viewport().set_input_as_handled()
+
+
+## The intermission's curtain call: the only way from the aftershow to the credits.
+func _curtain_call() -> void:
+	if act != Act.EXPLORE or post == null:
+		return
+	post.suspend()
+	_show_credits()
 
 
 func _show_credits(problem := "") -> void:
@@ -478,7 +492,8 @@ func _explore() -> void:
 		add_child(post)
 		post.setup(world, player)
 		post.credits_requested.connect(_show_credits)
-		post.pause_requested.connect(func(): get_parent().show_pause_menu())
+		post.pause_requested.connect(func(): get_parent().show_pause_menu(_curtain_call))
+	post.pad_mode = InputDevice.is_pad()
 	post.show_floor()
 
 

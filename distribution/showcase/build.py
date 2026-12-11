@@ -195,6 +195,13 @@ def build(base_dir, destination, film, exhibits):
             if path.suffix in (".gd", ".tscn", ".gdshader", ".json"):
                 with path.open("rb") as resource:
                     put("showcase/" + path.name, resource)
+        lines = json.loads((scene_dir / "scope_lines.json").read_text(encoding="utf-8-sig"))
+        for key in sorted(lines):
+            if not re.fullmatch(r"[a-z0-9_]+", key):
+                raise ValueError(f"Invalid telescope voice id {key!r}")
+            voice = f"scope_voice/{key}.ogg"
+            with (scene_dir / voice).open("rb") as resource:
+                put("showcase/" + voice, resource)
         for path in media:
             with path.open("rb") as resource:
                 put("showcase/exhibits/" + path.relative_to(exhibits).as_posix(), resource)

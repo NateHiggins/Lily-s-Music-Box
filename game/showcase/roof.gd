@@ -19,6 +19,12 @@ var _sky_speed := 1.0
 var _sky_index := -1
 var _stops: Array[Dictionary] = []
 var _roof_panel: PanelContainer
+var _menu_columns: GridContainer
+var _menu_content: VBoxContainer
+var _preview_delay: Timer
+var _highlight := -1
+var _applied_highlight := -1
+var _prior_sky: Dictionary = {}
 var _roof_hint: Label
 var _sky_picker: ItemList
 var _view_stop: Button
@@ -38,6 +44,7 @@ var _bot: Node3D
 var _bot_carrier: Node
 var _scope: Node3D
 var _scope_mask: ColorRect
+var _remarks: Node
 var _scoping := false
 var _scope_fov := 12.0
 var _scope_eye_home := Vector3.ZERO
@@ -63,7 +70,13 @@ void fragment() {
 	float r = length(p);
 	float edge = smoothstep(0.435, 0.46, r);
 	float rim = 1.0 - smoothstep(0.001, 0.0025, abs(r - 0.455));
-	COLOR = vec4(mix(vec3(0.012,0.014,0.018), vec3(0.32,0.23,0.13), rim), edge);
+	// Four etched marks leave the centre clear for small stars.
+	vec2 a = abs(p);
+	float tick = (1.0 - smoothstep(0.0007, 0.0017, min(a.x, a.y)))
+			* smoothstep(0.005, 0.007, r) * (1.0 - smoothstep(0.012, 0.014, r));
+	vec3 brass = vec3(0.66, 0.55, 0.36);
+	COLOR = vec4(mix(mix(vec3(0.012,0.014,0.018), vec3(0.32,0.23,0.13), rim), brass, tick),
+			max(edge, tick * 0.64));
 }"""
 	var eyepiece := ShaderMaterial.new()
 	eyepiece.shader = optic
@@ -80,9 +93,7 @@ void fragment() {
 	_roof_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_roof_panel = PanelContainer.new()
 	overlay.add_child(_roof_panel)
-	_roof_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-	_roof_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	_roof_panel.grow_vertical = Control.GROW_DIRECTION_BOTH
+	_roof_panel.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
 	var skin := StyleBoxFlat.new()
 	skin.bg_color = Color("#111824f6")
 	skin.content_margin_left = 22
@@ -92,17 +103,26 @@ void fragment() {
 	skin.border_color = Color("#49d4ce")
 	skin.border_width_left = 3
 	_roof_panel.add_theme_stylebox_override("panel", skin)
+	var scroll := ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.follow_focus = true
+	_roof_panel.add_child(scroll)
 	var box := VBoxContainer.new()
+	_menu_content = box
+	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	box.add_theme_constant_override("separation", 7)
-	_roof_panel.add_child(box)
+	scroll.add_child(box)
 	var title := Label.new()
 	title.text = "VANTRY   /   ROOFTOP OBSERVATORY"
 	title.add_theme_color_override("font_color", Color("#8ef4e2"))
 	box.add_child(title)
 	label = Label.new()
 	box.add_child(label)
-	var columns := HBoxContainer.new()
-	columns.add_theme_constant_override("separation", 14)
+	var columns := GridContainer.new()
+	_menu_columns = columns
+	columns.columns = 2
+	columns.add_theme_constant_override("h_separation", 14)
+	columns.add_theme_constant_override("v_separation", 12)
 	box.add_child(columns)
 	var travel := VBoxContainer.new()
 	travel.custom_minimum_size.x = 202
@@ -162,14 +182,30 @@ void fragment() {
 	var catalogue_label := Label.new()
 	catalogue_label.text = "Weather phenomena"
 	sky.add_child(catalogue_label)
+	var preview_tip := Label.new()
+	preview_tip.text = "Highlight to preview. View to keep."
+	preview_tip.add_theme_font_size_override("font_size", 14)
+	preview_tip.add_theme_color_override("font_color", Color("#adbabc"))
+	sky.add_child(preview_tip)
 	_collect_stops()
 	_sky_picker = ItemList.new()
 	_sky_picker.custom_minimum_size = Vector2(246, 158)
 	_sky_picker.focus_mode = Control.FOCUS_ALL
+	_sky_picker.allow_reselect = true
+	_sky_picker.tooltip_text = "Highlight a phenomenon to preview it. View keeps the sky. Esc or B restores the previous sky."
 	for stop: Dictionary in _stops:
 		_sky_picker.add_item(stop.title)
 	sky.add_child(_sky_picker)
 	_sky_picker.select(0)
+	_preview_delay = Timer.new()
+	_preview_delay.wait_time = .32
+	_preview_delay.one_shot = true
+	add_child(_preview_delay)
+	_preview_delay.timeout.connect(_preview_highlight)
+	_sky_picker.item_selected.connect(_queue_highlight)
+	_sky_picker.focus_entered.connect(func():
+		var selected := _sky_picker.get_selected_items()
+		if not selected.is_empty(): _queue_highlight(selected[0]))
 	_sky_picker.item_activated.connect(_view_weather)
 	_view_stop = Button.new()
 	_view_stop.text = "View selected phenomenon"
@@ -177,12 +213,50 @@ void fragment() {
 	_view_stop.pressed.connect(_view_selected_weather)
 	var actions := HBoxContainer.new()
 	box.add_child(actions)
-	_add_button(actions, "Return to rooftop", _roof_menu.bind(false))
+	_add_button(actions, "Return to rooftop", _return_to_roof)
 	var gap := Control.new()
 	gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	actions.add_child(gap)
 	_add_button(actions, "Quit showcase", Callable(self, "confirm_quit"))
 	_roof_panel.hide()
+	get_viewport().size_changed.connect(_fit_roof_menu)
+	_fit_roof_menu.call_deferred()
+
+func _fit_roof_menu() -> void:
+	var visible_size := get_viewport().get_visible_rect().size
+	var narrow := get_window().size.x < 850 or visible_size.x < 940.
+	_menu_columns.columns = 1 if narrow else 2
+	var zoom := clampf(940.0 / maxf(1.0, get_window().size.x), 1.0, 1.5) if narrow else 1.0
+	var margin := 14.0 if narrow else 28.0
+	var extent := (visible_size - Vector2.ONE * margin * 2.) / zoom
+	_roof_panel.scale = Vector2.ONE * zoom
+	var wanted := _menu_content.get_combined_minimum_size() + Vector2(60., 36.)
+	_roof_panel.size = Vector2(minf(extent.x, wanted.x), minf(extent.y, wanted.y))
+	_roof_panel.position = Vector2(margin, maxf(margin, (visible_size.y - _roof_panel.size.y * zoom) * .5))
+
+func _queue_highlight(index: int) -> void:
+	if _roof_panel.visible:
+		_highlight = index
+		_preview_delay.start()
+
+func _preview_highlight() -> void:
+	if not _roof_panel.visible or _highlight < 0 or _highlight == _applied_highlight:
+		return
+	_restore_viewpoint()
+	_applied_highlight = _highlight
+	_visit_stop(_highlight, true)
+
+func _restore_viewpoint() -> void:
+	player.global_transform = _prior_sky.body
+	player.camera.transform = _prior_sky.eye
+	_ground_home = _prior_sky.ground
+	player.reset_physics_interpolation()
+
+func _return_to_roof() -> void:
+	var chosen_speed := _sky_speed
+	_roof_menu(false)
+	_sky_speed = chosen_speed
+	_speed_picker.select(SPEEDS.find(chosen_speed))
 
 func _add_button(box: Control, caption: String, action: Callable) -> Button:
 	var button := Button.new()
@@ -214,8 +288,11 @@ func _view_selected_weather() -> void:
 func _view_weather(index: int) -> void:
 	if index >= 0 and index < _stops.size():
 		_touring = false
-		_visit_stop(index, true)
-		_roof_menu(false)
+		if index != _applied_highlight:
+			if not _prior_sky.is_empty():
+				_restore_viewpoint()
+			_visit_stop(index, true)
+		_roof_menu(false, true)
 
 func _collect_stops() -> void:
 	# Use the dated native calendar for precipitation and the authored optimum
@@ -340,8 +417,10 @@ func _apply_date() -> void:
 	manager.forced_phenomena.clear()
 	preview_clock.seek(pos + hour * 60 + minute)
 	_published_position = INF
+	if _applied_highlight >= 0:
+		_restore_viewpoint()
 	refresh_weather()
-	_roof_menu(false)
+	_roof_menu(false, true)
 
 func _visit_stop(index: int, hold_phenomenon := false) -> void:
 	_sky_index = index
@@ -383,7 +462,7 @@ func _begin_tour() -> void:
 	_sky_speed = 12.0
 	_speed_picker.select(SPEEDS.find(12.0))
 	_visit_stop(0, true)
-	_roof_menu(false)
+	_roof_menu(false, true)
 
 func _end_tour() -> void:
 	_touring = false
@@ -429,13 +508,21 @@ func _aimed_instrument() -> Node3D:
 		return null
 	return _scope if scope_score > bot_score else _bot
 
-func _roof_menu(open: bool) -> void:
+func _roof_menu(open: bool, commit := false) -> void:
+	if open and _roof_panel.visible:
+		return
 	if is_instance_valid(_bot_carrier) and is_instance_valid(_bot_carrier.rig):
 		_bot_carrier.rig.display.set_expression("listening" if open else "grinning")
 	if open:
 		if _touring:
 			_end_tour()
+		_prior_sky = {"clock": preview_clock.position_minutes, "speed": _sky_speed, "index": _sky_index,
+			"forced": manager.forced_phenomena.duplicate(true), "body": player.global_transform,
+			"eye": player.camera.transform, "ground": _ground_home, "flash": _sky_flash_left}
+		_highlight = -1
+		_applied_highlight = -1
 		_roof_panel.show()
+		_fit_roof_menu.call_deferred()
 		var d := preview_clock.local_datetime()
 		var index := (int(d.year) - 1928) * 12 + int(d.month) - 11
 		_month_picker.select(index)
@@ -446,33 +533,53 @@ func _roof_menu(open: bool) -> void:
 		_period.select(0 if int(d.hour) < 12 else 1)
 		_tour_button.grab_focus()
 	else:
+		_preview_delay.stop()
+		if not commit and not _prior_sky.is_empty():
+			_sky_speed = _prior_sky.speed
+			_speed_picker.select(SPEEDS.find(_sky_speed))
+			if _applied_highlight >= 0:
+				_restore_viewpoint()
+				_sky_index = _prior_sky.index
+				_sky_flash_left = _prior_sky.flash
+				manager.forced_phenomena.assign(_prior_sky.forced)
+				preview_clock.seek(_prior_sky.clock)
+				_published_position = INF
+				refresh_weather()
+			_sky_picker.select(maxi(0, _sky_index))
+			_sky_picker.ensure_current_is_visible()
+		_prior_sky.clear()
+		_applied_highlight = -1
+		_highlight = -1
 		_roof_panel.hide()
 	set_exploration(not open, not open)
 	if _touring:
 		player.set_physics_process(false)
+	update_label()
 	_update_hint()
 
 func update_label() -> void:
 	if is_instance_valid(label):
 		var d := preview_clock.local_datetime()
 		var hour := int(d.hour) % 12
-		label.text = "%s %d, %d   |   %d:%02d %s\n%s" % [CampaignWeather.MONTHS[int(d.month) - 1],
+		var prefix := "Preview  ·  " if _roof_panel.visible and _applied_highlight >= 0 else ""
+		label.text = "%s%s %d, %d   |   %d:%02d %s\n%s" % [prefix, CampaignWeather.MONTHS[int(d.month) - 1],
 			d.day, d.year, 12 if hour == 0 else hour, d.minute, "AM" if int(d.hour) < 12 else "PM",
 			str(manager.atmosphere_state.get("scenario_label", ""))]
 
 func _update_hint() -> void:
+	_pad_hints = preload("res://showcase/input_device.gd").is_pad()
 	var use := "A" if _pad_hints else "E"
 	var back := "B" if _pad_hints else "Esc"
 	if _roof_panel.visible:
 		_roof_hint.text = ""
 	elif _scoping:
-		_roof_hint.text = "Telescope   •   %s   •   %s to leave" % [
+		_roof_hint.text = "Hold steady to identify   •   %s   •   %s to leave" % [
 			"Right stick to aim   •   LB / RB to zoom" if _pad_hints else "Mouse to aim   •   Wheel to zoom", back]
 	elif _touring:
 		_roof_hint.text = "%s   •   %d of %d\n%s previous / next   •   %s leave tour" % [
 			_stops[_sky_index].title, _sky_index + 1, _stops.size(), "LB / RB" if _pad_hints else "← / →", back]
 	elif _aimed_instrument() == _scope:
-		_roof_hint.text = "%s   Look through telescope" % use
+		_roof_hint.text = "%s   Look through telescope with Vantry" % use
 	elif _aimed_instrument() == _bot:
 		_roof_hint.text = "%s   Change the sky with Vantry" % use
 	else:
@@ -488,32 +595,31 @@ func rotate_view(motion: Vector2) -> void:
 func _frame_scope_landmark() -> void:
 	var towers := world.get_node_or_null("CityShells/RooftopTanks")
 	if towers == null: return
+	# The timber barrel is made of separate staves. Aim at their combined
+	# centre so the etched reticle rests on the tank, above its open legs.
+	var barrels := {}
+	for draw: MeshInstance3D in towers.find_children("*tank_staves", "MeshInstance3D", true, false):
+		var site := str(draw.name).get_slice("__", 0)
+		var bounds := draw.global_transform * draw.get_aabb()
+		barrels[site] = bounds if not barrels.has(site) else (barrels[site] as AABB).merge(bounds)
 	var eye := player.camera.global_position
-	var front := -_scope.global_basis.z
 	var best := INF
 	var target := Vector3.INF
-	var tried := {}
-	for draw: MeshInstance3D in towers.find_children("*galvanized_roof", "MeshInstance3D", true, false):
-		var site := str(draw.name).get_slice("__",0)
-		if tried.has(site): continue
-		tried[site] = true
-		var crown := draw.to_global(draw.get_aabb().get_center())
-		var direction := eye.direction_to(crown)
-		var distance := eye.distance_to(crown)
-		if direction.dot(front) < .12 or distance >= best or distance < 16.:
-			continue
-		var ray := PhysicsRayQueryParameters3D.create(eye,crown,1,[player.get_rid()])
+	for site: String in barrels:
+		var centre := (barrels[site] as AABB).get_center()
+		var distance := eye.distance_to(centre)
+		if distance < 16.0 or (site != "site_nw3" and distance >= best): continue
+		var ray := PhysicsRayQueryParameters3D.create(eye, centre, 1, [player.get_rid()])
 		var hit := player.get_world_3d().direct_space_state.intersect_ray(ray)
-		if not hit.is_empty() and not towers.is_ancestor_of(hit.collider):
-			continue
+		if not hit.is_empty() and not towers.is_ancestor_of(hit.collider): continue
 		best = distance
-		target = crown - Vector3.UP * .65
+		target = centre
+		if site == "site_nw3": break
 	if target.is_finite():
 		var direction := eye.direction_to(target)
 		player.global_rotation.y = atan2(-direction.x,-direction.z)
 		player.camera.rotation = Vector3(asin(direction.y),0,0)
 		player.camera.global_position = eye
-		print("SHOWCASE TELESCOPE tower distance ",best)
 
 func _set_scope(active: bool) -> void:
 	_scoping = active
@@ -531,7 +637,14 @@ func _set_scope(active: bool) -> void:
 		player.camera.global_position = _scope.to_global(Vector3(0, 1.50, -.76))
 		player.camera.rotation = Vector3(.008, 0., 0.)
 		_frame_scope_landmark()
+		if _remarks == null:
+			_remarks = preload("res://showcase/scope_commentary.gd").new()
+			add_child(_remarks)
+			_remarks.setup(self)
+		_remarks.start()
 	else:
+		if _remarks != null:
+			_remarks.stop()
 		player.camera.position = _scope_eye_home
 	player.camera.fov = _scope_fov if active else 78.0
 	_update_hint()
@@ -540,6 +653,8 @@ func _finish_roof() -> void:
 	# The preview's native focus-loss handler releases exploration while this
 	# flag is true. The street, venue and their modals now own player movement.
 	ready_for_input = false
+	if _remarks != null:
+		_remarks.stop()
 	roof_active = false
 	_touring = false
 	overlay.hide()
@@ -571,7 +686,8 @@ func _process(delta: float) -> void:
 		_tour_left -= delta
 		if _tour_left <= 0.0:
 			_step_tour(1)
-	preview_clock.seek(preview_clock.position_minutes + _sky_speed * delta / 60.0)
+	if not _roof_panel.visible:
+		preview_clock.seek(preview_clock.position_minutes + _sky_speed * delta / 60.0)
 	tick_left -= delta
 	if tick_left <= 0.0:
 		tick_left = .15
@@ -589,10 +705,10 @@ func _input(event: InputEvent) -> void:
 		return
 	var pad := event as InputEventJoypadButton
 	var pad_down := pad != null and pad.pressed
-	if pad_down or event is InputEventJoypadMotion and absf(event.axis_value) > .35:
-		_pad_hints = true
-	elif event is InputEventKey or event is InputEventMouseButton:
-		_pad_hints = false
+	var device := preload("res://showcase/input_device.gd")
+	if device.observe(event):
+		_pad_hints = device.is_pad()
+		_update_hint()
 	if event is InputEventMouseMotion and mouse_look:
 		rotate_view(event.relative * .002 * (_scope_fov / 78.0 if _scoping else 1.0))
 		get_viewport().set_input_as_handled()
@@ -612,13 +728,18 @@ func _input(event: InputEvent) -> void:
 				picker.get_popup().hide()
 				get_viewport().set_input_as_handled()
 				return
-	if back or pad_down and pad.button_index == JOY_BUTTON_START:
+	# B and Esc back out of the scope, the tour or the menu; Start (and Esc when
+	# nothing is open) opens the menu. B alone never opens anything.
+	var start := device.is_pause(event)
+	if back or start:
 		if _scoping:
 			_set_scope(false)
 		elif _touring:
 			_end_tour()
-		else:
-			_roof_menu(not _roof_panel.visible)
+		elif _roof_panel.visible:
+			_roof_menu(false)
+		elif start or key_down:
+			_roof_menu(true)
 		get_viewport().set_input_as_handled()
 		return
 	if _roof_panel.visible:
