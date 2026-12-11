@@ -70,6 +70,7 @@ func start(world: OrisonV2RuntimeRoot, body: PlayerController) -> void:
 	patch.open_carriageway()
 	_light_street()
 	preload("res://showcase/street_polish.gd").new().install(world, bar)
+	preload("res://showcase/stair_rug_roll.gd").new().install(world, bar)
 	preload("res://showcase/street_work_limits.gd").new().install(world, bar, FRONTAGE)
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	phase = Phase.FALL
