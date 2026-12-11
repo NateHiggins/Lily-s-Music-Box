@@ -15,6 +15,7 @@ var readables: Node3D
 var jukebox: Node3D
 var creatures: Node3D
 var exhibits: Array[Node3D] = []
+var has_opened_exhibit := false
 var floor_rect: Rect2
 var entry: Vector3
 var active := false
@@ -366,6 +367,7 @@ func _target_label(exhibit: Node3D) -> String:
 
 func _refresh_prompt() -> void:
 	if _open_exhibit() != null:
+		has_opened_exhibit = true
 		hud.hide()
 		return
 	hud.show()
@@ -388,6 +390,9 @@ func _refresh_prompt() -> void:
 		return
 	if room.to_local(player.global_position).y > -.45:
 		hint.text = "Harukiya gallery" + ("   ·   Start for the menu" if pad_mode else "   ·   Esc for the menu")
+		return
+	if not has_opened_exhibit:
+		hint.text = "Records · Comics · Tardi · Waking Cell" + (" · Start for the menu" if pad_mode else " · Esc for the menu")
 		return
 	var nearest := 3.2 * 3.2
 	var guide := "Explore Harukiya"
