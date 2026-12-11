@@ -1,11 +1,17 @@
 extends Node3D
-## STREET polish R2 (showcase only). The red door at the stair foot vanished
-## into the red wash. It gets the arcade's own caged pendant bulb over the leaf
-## (warm, short reach, no shadow), a dark casing and a thin line of warm light
-## under the leaf.
+## STREET polish R2 (showcase only). Two fixes from the street review:
+##  1. The Vantry Arcade's stepped limestone gateway beside the Harukiya read as
+##     flat untextured blocks brighter than the bar. It takes the catalogue
+##     limestone finish (triplanar, block joints in the plate) at 70% albedo so
+##     it sits behind the Harukiya front.
+##  2. The red door at the stair foot vanished into the red wash. It gets the
+##     arcade's own caged pendant bulb over the leaf (warm, short reach, no
+##     shadow), a dark casing and a thin line of warm light under the leaf.
 ## Positions are in the Harukiya source frame (the street controller's `bar`).
 
+const GATEWAY := "VantryArcade/gateway"
 const CAGE_SOURCE := "VantryArcade/PassageActors/PASSAGE_AISLE_LT_00"
+const STONE_TINT := Color(0.74, 0.73, 0.70)
 const WARM := Color(1.0, 0.66, 0.38)       # about 2700 K
 ## The red leaf, measured in the running showcase: its face is the bar-local
 ## x = 4.12 plane, it spans z 33.96..34.84 and y -2.80..-0.76, and the stair
@@ -14,10 +20,22 @@ const LEAF_FACE_X := 4.12
 const LEAF_Z := Vector2(33.96, 34.84)
 const LEAF_Y := Vector2(-2.80, -0.76)
 
+var restyled := 0
+
 func install(world: Node, bar: Node3D) -> void:
 	bar.add_child(self)
+	_restyle_gateway(world)
 	_light_red_door(world)
-	print("SHOWCASE STREET POLISH red door lit")
+	print("SHOWCASE STREET POLISH gateway surfaces ", restyled, " red door lit")
+
+func _restyle_gateway(world: Node) -> void:
+	var gateway := world.get_node_or_null(GATEWAY)
+	if gateway == null:
+		return
+	var stone := MatLib.get_mat("limestone", STONE_TINT)
+	for node: Node in gateway.find_children("*limestone*", "MeshInstance3D", true, false):
+		(node as MeshInstance3D).material_override = stone
+		restyled += 1
 
 func _light_red_door(world: Node) -> void:
 	var middle := (LEAF_Z.x + LEAF_Z.y) * .5

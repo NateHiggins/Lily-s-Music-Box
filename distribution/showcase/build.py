@@ -191,17 +191,28 @@ def build(base_dir, destination, film, exhibits):
         originals.pop("res://" + preview + "c")
         with (ROOT / "game" / preview).open("rb") as resource:
             put(preview, resource)
+        stars = "shaders/skywatch_stars.gdshaderinc"
+        with (ROOT / "game" / stars).open("rb") as resource:
+            put(stars, resource)
         for path in sorted((ROOT / "game/showcase").iterdir()):
             if path.suffix in (".gd", ".tscn", ".gdshader", ".json"):
                 with path.open("rb") as resource:
                     put("showcase/" + path.name, resource)
-        lines = json.loads((scene_dir / "scope_lines.json").read_text(encoding="utf-8-sig"))
-        for key in sorted(lines):
-            if not re.fullmatch(r"[a-z0-9_]+", key):
-                raise ValueError(f"Invalid telescope voice id {key!r}")
-            voice = f"scope_voice/{key}.ogg"
-            with (scene_dir / voice).open("rb") as resource:
-                put("showcase/" + voice, resource)
+        scope_lines = json.loads((scene_dir / "scope_lines.json").read_bytes())
+        encounters = json.loads((scene_dir / "patron_vantry_lines.json").read_bytes())
+        recordings = {
+            "scope_voice": list(scope_lines),
+            "bar_voice": [line["id"] for line in encounters["lines"]],
+        }
+        for folder, keys in recordings.items():
+            if len(keys) != len(set(keys)):
+                raise ValueError(f"Duplicate recording in {folder}")
+            for key in sorted(keys):
+                if not re.fullmatch(r"[a-z0-9_]+", key):
+                    raise ValueError(f"Invalid recording id {key!r}")
+                voice = f"{folder}/{key}.ogg"
+                with (scene_dir / voice).open("rb") as resource:
+                    put("showcase/" + voice, resource)
         for path in media:
             with path.open("rb") as resource:
                 put("showcase/exhibits/" + path.relative_to(exhibits).as_posix(), resource)

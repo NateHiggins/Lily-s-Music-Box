@@ -1,0 +1,201 @@
+{
+  "schema": "showcase_patron_vantry_lines/1",
+  "lines": [
+    {
+      "id": "evelyn_1",
+      "speaker": "Evelyn Marsh",
+      "resident": "evelyn_marsh",
+      "event": "line_1",
+      "text": "You're staring. That's allowed in here. Doing it badly is not."
+    },
+    {
+      "id": "evelyn_2",
+      "speaker": "Evelyn Marsh",
+      "resident": "evelyn_marsh",
+      "event": "line_2",
+      "text": "The bass player is excellent. The bassist's posture is a separate conversation, and I intend to have it."
+    },
+    {
+      "id": "evelyn_3",
+      "speaker": "Evelyn Marsh",
+      "resident": "evelyn_marsh",
+      "event": "line_3",
+      "text": "Sit down, or leave with conviction. Hovering is how people end up in my margins."
+    },
+    {
+      "id": "cam_1",
+      "speaker": "Cam Ortiz",
+      "resident": "cam_ortiz",
+      "event": "line_1",
+      "text": "You came down those stairs like you had nowhere else to be. Suspicious."
+    },
+    {
+      "id": "cam_2",
+      "speaker": "Cam Ortiz",
+      "resident": "cam_ortiz",
+      "event": "line_2",
+      "text": "I give this place forty minutes before somebody falls in love. Ninety before they regret it. Bet?"
+    },
+    {
+      "id": "cam_3",
+      "speaker": "Cam Ortiz",
+      "resident": "cam_ortiz",
+      "event": "line_3",
+      "text": "Race you to the door. No? Then you're staying. Good. Bad idea. Good."
+    },
+    {
+      "id": "juno_1",
+      "speaker": "Juno Kells",
+      "resident": "juno_kells",
+      "event": "line_1",
+      "text": "I didn't take anything. This coaster followed me. Coasters are like that."
+    },
+    {
+      "id": "juno_2",
+      "speaker": "Juno Kells",
+      "resident": "juno_kells",
+      "event": "line_2",
+      "text": "That mic is hot by half a turn. I could fix it. I could also make it scream. Dare me."
+    },
+    {
+      "id": "juno_3",
+      "speaker": "Juno Kells",
+      "resident": "juno_kells",
+      "event": "line_3",
+      "text": "You look like somebody who listens to the gaps between songs. Careful. That's where I hide things."
+    },
+    {
+      "id": "lena_1",
+      "speaker": "Lena Ortiz",
+      "resident": "lena_ortiz",
+      "event": "line_1",
+      "text": "Those gloves are very white for a basement. Either you're brave, or nobody loves you enough to warn you."
+    },
+    {
+      "id": "lena_2",
+      "speaker": "Lena Ortiz",
+      "resident": "lena_ortiz",
+      "event": "line_2",
+      "text": "Your sleeves are the longest thing about you. I could take them up. Sit."
+    },
+    {
+      "id": "lena_3",
+      "speaker": "Lena Ortiz",
+      "resident": "lena_ortiz",
+      "event": "line_3",
+      "text": "My cousin won't sit still and you won't sit down. One of you I can't mend."
+    },
+    {
+      "id": "peter_1",
+      "speaker": "Peter Wren",
+      "resident": "peter_wren",
+      "event": "line_1",
+      "text": "Is there a procedure here for asking someone to dance? There should be. I've drafted one."
+    },
+    {
+      "id": "peter_2",
+      "speaker": "Peter Wren",
+      "resident": "peter_wren",
+      "event": "line_2",
+      "text": "Section two requires the other party's consent, pending a second reading. Section three is just: ask."
+    },
+    {
+      "id": "peter_3",
+      "speaker": "Peter Wren",
+      "resident": "peter_wren",
+      "event": "line_3",
+      "text": "Ask."
+    },
+    {
+      "id": "vantry_land",
+      "speaker": "Vantry",
+      "scene": "street",
+      "event": "land",
+      "text": "You fell four storeys and the street gave you back. I am recording that as hospitality."
+    },
+    {
+      "id": "vantry_bounce2",
+      "speaker": "Vantry",
+      "scene": "street",
+      "event": "second_bounce",
+      "text": "Please do not make a habit of testing the pavement's patience."
+    },
+    {
+      "id": "vantry_facade",
+      "speaker": "Vantry",
+      "scene": "street",
+      "event": "look_facade",
+      "text": "Music, below street level. In my experience that is where the honest kind lives."
+    },
+    {
+      "id": "vantry_rain",
+      "speaker": "Vantry",
+      "scene": "street",
+      "event": "linger_rain",
+      "text": "It is raining on you specifically. I would take it less personally than you are."
+    },
+    {
+      "id": "vantry_red_door",
+      "speaker": "Vantry",
+      "scene": "street",
+      "event": "reach_door",
+      "text": "A red door. Every sensible instinct says knock. Every other instinct is already inside."
+    },
+    {
+      "id": "vantry_enter_bar",
+      "speaker": "Vantry",
+      "scene": "bar",
+      "event": "enter",
+      "text": "Warm, loud and slightly illegal. I will keep my lamp low."
+    },
+    {
+      "id": "vantry_stage",
+      "speaker": "Vantry",
+      "scene": "bar",
+      "event": "look_stage_preshow",
+      "text": "Three performers and one stage. The arithmetic suggests something wonderful."
+    },
+    {
+      "id": "vantry_patrons",
+      "speaker": "Vantry",
+      "scene": "bar",
+      "event": "after_patron_third_line",
+      "text": "They are testing you. I believe the correct response is to stay."
+    },
+    {
+      "id": "vantry_jukebox",
+      "speaker": "Vantry",
+      "scene": "bar",
+      "event": "at_jukebox",
+      "text": "Eight records. I have no preferences, which is a preference. Choose for both of us."
+    },
+    {
+      "id": "vantry_tardi",
+      "speaker": "Vantry",
+      "scene": "bar",
+      "event": "look_tardi",
+      "text": "That creature is not on the licence. I have decided not to mention it to the licence."
+    },
+    {
+      "id": "vantry_waking_cell",
+      "speaker": "Vantry",
+      "scene": "bar",
+      "event": "look_waking_cell",
+      "text": "It is alive and it is leaving a trail. I recognise the condition."
+    },
+    {
+      "id": "vantry_readables",
+      "speaker": "Vantry",
+      "scene": "bar",
+      "event": "at_readables",
+      "text": "Newsprint. Please read it to me later. I like to know what the day thought of itself."
+    },
+    {
+      "id": "vantry_after_show",
+      "speaker": "Vantry",
+      "scene": "aftershow",
+      "event": "stayed_whole_song",
+      "text": "You stayed for the whole song. I noticed. I will continue noticing."
+    }
+  ]
+}

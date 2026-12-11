@@ -12,7 +12,6 @@ var loading_caption: Label
 var loading_progress: ProgressBar
 var loading_views: Array[SubViewport] = []
 var last_caption := ""
-var loading_started := 0
 var next_present := 0
 
 
@@ -29,7 +28,6 @@ func _ready() -> void:
 	child_entered_tree.connect(_watch_showcase_world)
 	drop_requested.connect(_start_street, CONNECT_ONE_SHOT)
 	super()
-	loading_started = Time.get_ticks_msec()
 	# Rebuild the preview's temporary full-screen message as the marquee's own
 	# two-line title block. Both labels share the dark backing's local origin.
 	loading.get_child(0).free()
@@ -57,16 +55,22 @@ func _ready() -> void:
 	# Explicit rectangles keep the very first presented frame independent of
 	# the inherited preview message's previous text and deferred layout.
 	lower.add_child(caption)
-	caption.position = Vector2(42, 13)
-	caption.size = Vector2(1170, 86)
+	caption.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	caption.offset_left = 42
+	caption.offset_right = -42
+	caption.offset_top = 13
+	caption.offset_bottom = 99
 	loading_caption = Label.new()
 	loading_caption.name = "MarqueeStatus"
 	loading_caption.add_theme_color_override("font_color", Color("#a5e0d6"))
 	loading_caption.add_theme_font_size_override("font_size", 20)
 	loading_caption.text = "Roof to Harukiya    /    Loading the city"
 	lower.add_child(loading_caption)
-	loading_caption.position = Vector2(44, 96)
-	loading_caption.size = Vector2(1166, 38)
+	loading_caption.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	loading_caption.offset_left = 44
+	loading_caption.offset_right = -44
+	loading_caption.offset_top = 96
+	loading_caption.offset_bottom = 134
 	loading_progress = ProgressBar.new()
 	loading_progress.show_percentage = false
 	loading_progress.max_value = 10
@@ -111,11 +115,10 @@ func _refresh_loading(node: Node) -> void:
 		"exterior_complete": subject = "Calling the residents"
 		"showcase_company_ready": subject = "Tuning the weather"
 		"showcase_weather_ready", "startup_complete": subject = "Preparing the rooftop"
-	if last != "" and last != last_caption:
-		last_caption = last
+	if last != "" and subject != last_caption:
+		last_caption = subject
 		print("SHOWCASE MARQUEE ", marks.size(), " ", subject)
-	var seconds := int((now - loading_started) / 1000.0)
-	loading_caption.text = "Roof to Harukiya    /    %s    %d:%02d" % [subject, int(seconds / 60.0), seconds % 60]
+	loading_caption.text = "Roof to Harukiya    /    " + subject
 	loading_progress.value = marks.size()
 	var held: Array = []
 	for view: SubViewport in loading_views:

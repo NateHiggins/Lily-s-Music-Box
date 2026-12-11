@@ -13,6 +13,8 @@ var _caption := VantrySubtitle.new()
 var _roof: Node
 var _lines: Dictionary
 var _sample_left := 0.0
+var _speaking_about := ""
+var _material: ShaderMaterial
 var _held := ""
 var _dwell := 0.0
 var _quiet := 0.0
@@ -20,6 +22,7 @@ var _heard: Dictionary = {}
 
 func setup(roof: Node) -> void:
 	_roof = roof
+	_material = roof.manager.sky
 	_lines = JSON.parse_string(FileAccess.get_file_as_string("res://showcase/scope_lines.json"))
 	_city.setup(roof.world, roof.player)
 	_voice.bus = &"Dialogue"
@@ -29,10 +32,14 @@ func setup(roof: Node) -> void:
 	stop()
 
 func start() -> void:
+	_material.set_shader_parameter("showcase_eyepiece", true)
 	_sample_left = 0.0
 	set_physics_process(true)
 
 func stop() -> void:
+	if is_instance_valid(_material):
+		_material.set_shader_parameter("showcase_eyepiece", false)
+	_speaking_about = ""
 	set_physics_process(false)
 	_voice.stop()
 	_caption.clear()
@@ -56,13 +63,20 @@ func _physics_process(delta: float) -> void:
 		_dwell = 0.0
 		return
 	_dwell += SAMPLE
-	if not _lines.has(id) or _dwell < DWELL or _voice.playing or _quiet > 0.0:
+	if _dwell < DWELL:
+		return
+	if not _speaking_about.is_empty() and _speaking_about != id:
+		_voice.stop()
+		_caption.clear()
+		_speaking_about = ""
+	if not _lines.has(id) or _voice.playing or _quiet > 0.0:
 		return
 	if _heard.has(id):
 		return
 	# Once per rooftop visit, including when the player leaves and re-enters the scope.
 	_heard[id] = true
 	_quiet = QUIET
+	_speaking_about = id
 	_caption.show_words(str(_lines[id]))
 	var path := "res://showcase/scope_voice/%s.ogg" % id
 	var clip := AudioStreamOggVorbis.load_from_buffer(FileAccess.get_file_as_bytes(path))

@@ -231,6 +231,11 @@ func _physics_process(delta: float) -> void:
 				_begin_film("stage approach blocked by " + walking.blocked_by)
 		Act.DOWNBEAT:
 			elapsed += delta
+			# Close the live shot before the first film frame arrives on its downbeat.
+			if holding_beat and elapsed >= 1.53:
+				frame.hide()
+				background.modulate.a = smoothstep(1.53, 1.75, elapsed)
+				background.show()
 			if holding_beat and elapsed >= 1.75:
 				session._transport._player.play()
 				session._transport.set_process(true)
@@ -421,7 +426,7 @@ func _show_credits(problem := "") -> void:
 			skyline.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 			skyline.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 			skyline.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			skyline.modulate = Color(.58, .56, .65)
+			skyline.modulate = Color(.80, .80, .86)
 			background.add_child(skyline)
 			skyline.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	card = CenterContainer.new()
@@ -435,18 +440,17 @@ func _show_credits(problem := "") -> void:
 	_line(column, "Please Stay on the Line", 50, Color("#ffb9c2"), FilmTitle)
 	_line(column, "A game by Lily Fern Higgins", 28, Color("#a1e6db"))
 	_line(column, "“Pull Up a Chair”", 31, Color("#ffd6db"), FilmTitle)
-	_line(column, "Adela Voss  ·  piano and voice", 20)
-	_line(column, "Lily  ·  bass and voice     /     Stacy  ·  drums", 20)
-	_line(column, "Thank you for spending an evening at the Orison.", 24)
-	_line(column, "Open to Godot development and technical art roles", 21)
-	_line(column, _contact_text(), 20, Color("#a1e6db"))
+	_line(column, "Adela Voss  ·  piano and voice", 26)
+	_line(column, "Lily  ·  bass and voice     /     Stacy  ·  drums", 26)
+	_line(column, "Thank you for spending an evening at the Orison.", 30)
+	_line(column, "Open to Godot development and technical art roles", 26)
+	_line(column, _contact_text(), 26, Color("#a1e6db"))
 	var controls := HBoxContainer.new()
 	controls.alignment = BoxContainer.ALIGNMENT_CENTER
 	controls.add_theme_constant_override("separation", 12)
 	column.add_child(controls)
 	explore_button = Button.new()
 	explore_button.text = "Explore Harukiya"
-	explore_button.custom_minimum_size = Vector2(158, 38)
 	var primary := StyleBoxFlat.new()
 	primary.bg_color = Color("#a1e6db")
 	explore_button.add_theme_stylebox_override("normal", primary)
@@ -457,13 +461,24 @@ func _show_credits(problem := "") -> void:
 	controls.add_child(explore_button)
 	var replay := Button.new()
 	replay.text = "Reload rooftop"
-	replay.tooltip_text = "Rebuild the city and start on the rooftop (about 90 seconds)."
+	replay.tooltip_text = "Return to the rooftop and restart the demo."
 	replay.pressed.connect(func(): replay_requested.emit(), CONNECT_ONE_SHOT)
 	controls.add_child(replay)
 	var exit_button := Button.new()
 	exit_button.text = "Quit"
 	exit_button.pressed.connect(func(): get_parent().confirm_quit())
 	controls.add_child(exit_button)
+	var secondary := StyleBoxFlat.new()
+	secondary.bg_color = Color("#242331")
+	secondary.border_color = Color("#8c8b98")
+	secondary.set_border_width_all(1)
+	for button: Button in [replay, exit_button]:
+		button.add_theme_stylebox_override("normal", secondary)
+	for button: Button in [explore_button, replay, exit_button]:
+		button.add_theme_font_size_override("font_size", 20)
+		button.custom_minimum_size = Vector2(180, 44)
+	card.modulate.a = 0.0
+	create_tween().tween_property(card, "modulate:a", 1.0, .45)
 	if explore_button.disabled:
 		replay.grab_focus()
 	else:

@@ -1,6 +1,7 @@
 // BSC5 points are analytical PSFs, never enlarged pixels from a sky photograph.
 // Fixed celestial cells: camera magnification changes footprint, not identity.
 uniform bool skywatch_stars_enabled = false;
+uniform bool showcase_eyepiece = false;
 uniform bool skywatch_faint_stars = true;
 uniform sampler2D star_headers : filter_nearest, repeat_disable;
 uniform sampler2D star_points : filter_nearest, repeat_disable;
@@ -106,6 +107,19 @@ vec3 stellar_bucket(vec3 query,vec3 ray,float pixel_angle,vec3 observer_up) {
         vec3 north=cross(star,east);
         star=normalize(star+(east*properties.y+north*properties.z)*star_epoch_years*(PI/(180.0*3600.0)));
         float psf=stellar_psf(ray,star,pixel_angle,point.w);
+        // The native BSC5 keys are unique for these named stars at magnitude <= 2.1.
+        // Broaden only their existing seeing disc in the showcase eyepiece.
+        if (showcase_eyepiece && point.w <= 2.1) {
+            int key = int(properties.w);
+            bool named = key==443 || key==278 || key==1244 || key==857 || key==1708
+                || key==1713 || key==895 || key==13 || key==1413 || key==1457
+                || key==960 || key==2038 || key==424;
+            if (named) {
+                vec3 separation = (ray-star) / pixel_angle;
+                float core = exp(-dot(separation,separation)/(2.0*1.45*1.45));
+                psf = max(psf, core*1.20);
+            }
+        }
         if(psf<.00001) continue;
         float altitude=dot(star,observer_up);
         vec3 hue;
