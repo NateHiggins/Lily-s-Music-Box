@@ -48,6 +48,7 @@ var prior_disable_3d := false
 var saved_buses := {}
 var saved_volumes := {}
 var walk_on_title: Control
+var walk_on_details: Label
 var walk_on_time := 0.0
 var has_screen := false
 var saved_world_mode: ProcessMode
@@ -324,6 +325,8 @@ func _fade_walk_on_title(delta: float) -> void:
 	if walk_on_title == null:
 		return
 	if act in [Act.HOUSE, Act.APPROACH]:
+		# The released Theora master runs 183.167 seconds.
+		walk_on_details.text = "Music video   ·   3:03   ·   %s for Intermission" % InputDevice.pick("Esc", "Start")
 		walk_on_time += delta
 		walk_on_title.modulate.a = smoothstep(.6, 1.6, walk_on_time) * (1.0 - smoothstep(8.0, 9.2, walk_on_time))
 	else:
@@ -340,27 +343,30 @@ func _build_walk_on_title() -> void:
 	walk_on_title.offset_top = -180
 	walk_on_title.offset_bottom = -64
 	walk_on_title.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	var lines := [["Harukiya", FilmTitle, 46, Color("#ffd9a8")], ["Tonight:  Pull Up a Chair", BodyFont, 26, Color("#f3e6cf")]]
-	for index in lines.size():
-		var line: Array = lines[index]
-		var label := Label.new()
-		label.text = line[0]
-		label.add_theme_font_override("font", line[1])
-		label.add_theme_font_size_override("font_size", line[2])
-		label.add_theme_color_override("font_color", line[3])
-		label.add_theme_color_override("font_shadow_color", Color(0, 0, 0, .8))
-		label.add_theme_constant_override("shadow_offset_x", 2)
-		label.add_theme_constant_override("shadow_offset_y", 2)
-		label.add_theme_constant_override("shadow_outline_size", 6)
-		walk_on_title.add_child(label)
-		if index == 0:
-			var rule := ColorRect.new()
-			rule.color = Color("#ffd9a8b0")
-			rule.custom_minimum_size = Vector2(260, 2)
-			rule.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-			walk_on_title.add_child(rule)
+	_playbill_line("Harukiya", FilmTitle, 46, Color("#ffd9a8"))
+	var rule := ColorRect.new()
+	rule.color = Color("#ffd9a8b0")
+	rule.custom_minimum_size = Vector2(260, 2)
+	rule.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	walk_on_title.add_child(rule)
+	_playbill_line("Tonight:  Pull Up a Chair", BodyFont, 26, Color("#f3e6cf"))
+	walk_on_details = _playbill_line("", BodyFont, 24, Color("#f3e6cf"))
 	walk_on_title.modulate.a = 0.0
 	walk_on_title.hide()
+
+
+func _playbill_line(words: String, font: Font, size_px: int, tint: Color) -> Label:
+	var label := Label.new()
+	label.text = words
+	label.add_theme_font_override("font", font)
+	label.add_theme_font_size_override("font_size", size_px)
+	label.add_theme_color_override("font_color", tint)
+	label.add_theme_color_override("font_shadow_color", Color(0, 0, 0, .8))
+	label.add_theme_constant_override("shadow_offset_x", 2)
+	label.add_theme_constant_override("shadow_offset_y", 2)
+	label.add_theme_constant_override("shadow_outline_size", 6)
+	walk_on_title.add_child(label)
+	return label
 
 
 func _begin_film(reason := "") -> void:
@@ -435,11 +441,11 @@ func _close_curtain() -> void:
 
 
 func _input(event: InputEvent) -> void:
+	InputDevice.observe(event)
 	if not event.is_pressed() or event.is_echo():
 		return
 	var key := event as InputEventKey
 	var pad := event as InputEventJoypadButton
-	InputDevice.observe(event)
 	credits_pad_input = InputDevice.is_pad()
 	var back: bool = key != null and key.physical_keycode == KEY_ESCAPE or pad != null and pad.button_index == JOY_BUTTON_B
 	var menu: bool = pad != null and pad.button_index == JOY_BUTTON_START

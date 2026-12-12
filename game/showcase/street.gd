@@ -180,7 +180,7 @@ func _walk(delta: float) -> void:
 	pad_hints = InputDevice.is_pad()
 	var near := _near_leaf()
 	if near:
-		hint.text = "HARUKIYA   /   A to enter the red door" if pad_hints else "HARUKIYA   /   E or click to enter the red door"
+		hint.text = "HARUKIYA   /   Pull Up a Chair   ·   %s to enter the red door" % ("A" if pad_hints else "E or click")
 		var forward := -player.global_basis.z
 		var toward := door.global_position - player.global_position
 		if Input.is_action_pressed("move_forward") and toward.length() < 1.20 and forward.dot(toward.normalized()) > 0.25:
