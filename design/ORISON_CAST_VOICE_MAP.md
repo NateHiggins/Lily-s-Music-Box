@@ -237,6 +237,29 @@ case. This map separates voices; it does not imprison people in wounds.
 - **Forbidden mouth:** never claims indifference to an audience convincingly on
   the first try.
 
+## 5D — Akane
+
+*Added 2026-12-12 under Bible §VIII.5.r.*
+
+- **Instrument:** pocket tally book, dart, the bridge walkway at dawn, a dollar
+  a try.
+- **Proof:** the score in pencil: who played, what game, who won. One page is in
+  ink.
+- **Evasion:** turns every personal question into a bet that nobody has won
+  twice running.
+- **Sentence pressure:** low, dry, unhurried; short declaratives, and a pause
+  where another speaker would explain. Praise arrives as an insult and an insult
+  as praise.
+- **Comic engine:** "Tell you what." The terms of a wager offered in place of an
+  answer. Once a scene.
+- **Heat carrier:** a dart handed over handle first; a game played straight
+  instead of lost on purpose; letting somebody watch her train without making it
+  a contest.
+- **Forbidden mouth:** never explains the horns or the colour, never names her
+  own wound, never says where she came from beyond "further off than Jersey",
+  never says "okay", and never speaks as ethnically Japanese or makes Japanese
+  culture the joke.
+
 ## 6A — Sacha Reed
 
 - **Instrument:** contact sheet, release, battery, frame edge, absent subject.
