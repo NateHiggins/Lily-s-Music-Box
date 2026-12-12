@@ -250,7 +250,15 @@ func _notification(what: int) -> void:
 		return
 	if not is_instance_valid(pause_card) or pause_card.visible:
 		return
-	if is_instance_valid(bar_scene) and bar_scene.act in [5, 6]:
-		if bar_scene.act == 5 or bar_scene.post._open_exhibit() != null:
+	if is_instance_valid(bar_scene):
+		if bar_scene.act == 5:
 			return
-	show_pause_menu()
+		if bar_scene.act in [6, 7] and bar_scene.post._open_exhibit() != null:
+			return
+		bar_scene.pause_show()
+	else:
+		show_pause_menu()
+	# The OS can release pointer capture before sending focus-out. Returning
+	# from this intermission must restore the street or venue's mouse look.
+	if pause_card.visible and (not is_instance_valid(bar_scene) or bar_scene.act in [4, 6, 7]):
+		pause_card.previous_mouse = Input.MOUSE_MODE_CAPTURED

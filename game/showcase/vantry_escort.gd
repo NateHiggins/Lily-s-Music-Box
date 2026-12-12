@@ -52,6 +52,8 @@ var _studied_for := 0.0
 var _subject := Vector3.ZERO
 var _voice := AudioStreamPlayer3D.new()
 var _strip: CanvasLayer
+var _idle_game := preload("res://showcase/vantry_idle.gd").new()
+var _curious := false
 var _rig_home := Transform3D.IDENTITY
 
 
@@ -76,6 +78,7 @@ func arrive() -> bool:
 	bot = carrier.motion
 	_rig_home = carrier.rig.transform
 	carrier.rig.transform = Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * SCALE), Vector3.ZERO)
+	_idle_game.bind(carrier.rig)
 	carrier.rig.set_process(true)
 	carrier.rig.process_mode = Node.PROCESS_MODE_ALWAYS
 	_face("neutral")
@@ -93,6 +96,7 @@ func withdraw() -> void:
 	if not present:
 		return
 	present = false
+	_idle_game.rest_face()
 	_speaking = 0.0
 	_strip.call("clear")
 	_voice.stop()
@@ -208,6 +212,7 @@ func _process(delta: float) -> void:
 	_velocity += pull * delta
 	bot.global_position += _velocity * delta
 	_observe(delta)
+	_idle_game.tick(delta, _speaking <= 0.0 and not hold.call() and not narrow)
 	var eye := player.camera.global_position
 	var look := eye if _speaking > 0.0 else (_subject if _studied_for >= DWELL else eye)
 	if look.distance_squared_to(bot.global_position) > .01:
@@ -234,13 +239,16 @@ func _observe(delta: float) -> void:
 	var hit := space.intersect_ray(query)
 	var point: Vector3 = hit.position if not hit.is_empty() else camera.global_position - camera.global_basis.z * 4.0
 	if point.distance_to(_studied) > .6:
+		_curious = false
 		_studied = point
 		_studied_for = 0.0
 		return
 	_studied_for += delta
 	if _studied_for >= DWELL:
 		_subject = point
-		if _speaking <= 0.0:
+		if _speaking <= 0.0 and not _curious:
+			_curious = true
+			_idle_game.rest_face()
 			_face("curious")
 
 
@@ -279,6 +287,7 @@ func _say(id: String, face: String) -> bool:
 	if words.is_empty():
 		return false
 	_heard[id] = true
+	_idle_game.rest_face()
 	_quiet_until = Time.get_ticks_msec() + int(THROTTLE * 1000.0)
 	_strip.call("show_words", words)
 	_speaking = maxf(1.6, words.length() / 14.0 + 1.0)

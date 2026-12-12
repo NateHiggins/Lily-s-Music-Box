@@ -32,10 +32,14 @@ var _stops: Array[Dictionary] = []
 var _roof_panel: PanelContainer
 var _menu_columns: GridContainer
 var _menu_content: VBoxContainer
-var _preview_delay: Timer
-var _highlight := -1
-var _applied_highlight := -1
-var _prior_sky: Dictionary = {}
+const TRAVEL_SECONDS := 2.35
+var _menu_speed := 1.0
+var _travel_age := -1.0
+var _travel_waiting := false
+var _travel_start := 0.0
+var _travel_target := 0.0
+var _travel_stop := -1
+var _vantry := preload("res://showcase/roof_vantry.gd").new()
 var _roof_hint: Label
 var _sky_picker: ItemList
 var _view_stop: Button
@@ -203,7 +207,7 @@ void fragment() {
 	catalogue_label.text = "Weather phenomena"
 	sky.add_child(catalogue_label)
 	var preview_tip := Label.new()
-	preview_tip.text = "Highlight to preview. View to keep."
+	preview_tip.text = "Choose a sky. Press Enter or View to travel."
 	preview_tip.add_theme_font_size_override("font_size", 14)
 	preview_tip.add_theme_color_override("font_color", Color("#adbabc"))
 	sky.add_child(preview_tip)
@@ -212,20 +216,11 @@ void fragment() {
 	_sky_picker.custom_minimum_size = Vector2(246, 158)
 	_sky_picker.focus_mode = Control.FOCUS_ALL
 	_sky_picker.allow_reselect = true
-	_sky_picker.tooltip_text = "Highlight a phenomenon to preview it. View keeps the sky. Esc or B restores the previous sky."
+	_sky_picker.tooltip_text = "Select a phenomenon and travel to its date. Esc or B returns to the roof."
 	for stop: Dictionary in _stops:
 		_sky_picker.add_item(stop.title)
 	sky.add_child(_sky_picker)
 	_sky_picker.select(0)
-	_preview_delay = Timer.new()
-	_preview_delay.wait_time = .32
-	_preview_delay.one_shot = true
-	add_child(_preview_delay)
-	_preview_delay.timeout.connect(_preview_highlight)
-	_sky_picker.item_selected.connect(_queue_highlight)
-	_sky_picker.focus_entered.connect(func():
-		var selected := _sky_picker.get_selected_items()
-		if not selected.is_empty(): _queue_highlight(selected[0]))
 	_sky_picker.item_activated.connect(_view_weather)
 	_view_stop = Button.new()
 	_view_stop.text = "View selected phenomenon"
@@ -276,24 +271,6 @@ func _fit_sky_rows() -> bool:
 	_sky_picker.custom_minimum_size.y = height
 	return true
 
-func _queue_highlight(index: int) -> void:
-	if _roof_panel.visible:
-		_highlight = index
-		_preview_delay.start()
-
-func _preview_highlight() -> void:
-	if not _roof_panel.visible or _highlight < 0 or _highlight == _applied_highlight:
-		return
-	_restore_viewpoint()
-	_applied_highlight = _highlight
-	_visit_stop(_highlight, true)
-
-func _restore_viewpoint() -> void:
-	player.global_transform = _prior_sky.body
-	player.camera.transform = _prior_sky.eye
-	_ground_home = _prior_sky.ground
-	player.reset_physics_interpolation()
-
 func _return_to_roof() -> void:
 	var chosen_speed := _sky_speed
 	_roof_menu(false)
@@ -330,11 +307,55 @@ func _view_selected_weather() -> void:
 func _view_weather(index: int) -> void:
 	if index >= 0 and index < _stops.size():
 		_touring = false
-		if index != _applied_highlight:
-			if not _prior_sky.is_empty():
-				_restore_viewpoint()
-			_visit_stop(index, true)
 		_roof_menu(false, true)
+		_request_travel(float(_stops[index].minute), index, true)
+
+func _request_travel(target: float, stop: int, press: bool) -> void:
+	_travel_stop = stop
+	_travel_target = target
+	_travel_waiting = press
+	_travel_age = -1.0
+	if press:
+		_vantry.press_enter(_depart)
+	else:
+		_vantry.cancel_activation()
+		_depart()
+	_update_hint()
+
+func _cancel_travel() -> void:
+	_vantry.cancel_activation()
+	_travel_waiting = false
+	_travel_age = -1.0
+
+func _depart() -> void:
+	if not roof_active or _closing:
+		return
+	_travel_waiting = false
+	_travel_start = preview_clock.position_minutes
+	_travel_age = 0.0
+	_sky_index = -1
+	manager.forced_phenomena.clear()
+	_update_hint()
+
+func _advance_travel(delta: float) -> void:
+	_travel_age += delta
+	var fraction := clampf(_travel_age / TRAVEL_SECONDS, 0.0, 1.0)
+	if fraction >= 1.0:
+		_travel_age = -1.0
+		if _travel_stop >= 0:
+			_visit_stop(_travel_stop, true)
+		else:
+			preview_clock.seek(_travel_target)
+			refresh_weather()
+		_update_hint()
+		return
+	# Skip whole dates while sweeping the local sun through at most two days.
+	# This keeps a months-long trip readable without flashing hundreds of sunsets.
+	var eased := smoothstep(0.0, 1.0, fraction)
+	var span := _travel_target - _travel_start
+	var solar_span := signf(span) * minf(absf(span), 1440.0 + fmod(absf(span), 1440.0))
+	var skipped_days := roundf((span - solar_span) / 1440.0 * eased)
+	preview_clock.seek(_travel_start + skipped_days * 1440.0 + solar_span * eased)
 
 func _collect_stops() -> void:
 	# Use the dated native calendar for precipitation and the authored optimum
@@ -421,6 +442,7 @@ func _preview_ready() -> void:
 		_bot_carrier.rig.set_process(true)
 		_bot_carrier.rig.process_mode = Node.PROCESS_MODE_ALWAYS
 		_bot_carrier.rig.display.set_expression("grinning")
+		_vantry.bind(_bot_carrier.rig)
 	else:
 		_bot = (load("res://assets/props/service_companion_v2.glb") as PackedScene).instantiate() as Node3D
 		deck.add_child(_bot)
@@ -458,15 +480,9 @@ func _apply_date() -> void:
 	var hour := int(_hour.value) % 12 + 12 * _period.selected
 	var minute := int(_minute.value)
 	_touring = false
-	_sky_index = -1
 	_sky_picker.select(0)
-	manager.forced_phenomena.clear()
-	preview_clock.seek(pos + hour * 60 + minute)
-	_published_position = INF
-	if _applied_highlight >= 0:
-		_restore_viewpoint()
-	refresh_weather()
 	_roof_menu(false, true)
+	_request_travel(pos + hour * 60 + minute, -1, true)
 
 ## The calendar's only fog falls overnight (7-8 January 1929), where a dark
 ## sky hides it. The engine keeps a frame's weather until halfway to the next
@@ -602,10 +618,11 @@ func _begin_tour() -> void:
 	_tour_left = TOUR_SECONDS
 	_sky_speed = 12.0
 	_speed_picker.select(SPEEDS.find(12.0))
-	_visit_stop(0, true)
 	_roof_menu(false, true)
+	_request_travel(float(_stops[0].minute), 0, true)
 
 func _end_tour() -> void:
+	_cancel_travel()
 	_hush_tour()
 	_touring = false
 	_tour_done = false
@@ -617,14 +634,16 @@ func _end_tour() -> void:
 func _step_tour(direction: int) -> void:
 	_tour_left = TOUR_SECONDS
 	var length := _tour_length()
-	var next := _sky_index + direction
+	var current := _travel_stop if _travel_age >= 0.0 or _travel_waiting else _sky_index
+	var next := current + direction
 	if not _tour_all and direction > 0 and next >= length:
 		# The reel ends on its last sky and offers the full calendar.
 		_tour_done = true
 		_update_hint()
 		return
 	_tour_done = false
-	_visit_stop(posmod(next, length), true)
+	var index := posmod(next, length)
+	_request_travel(float(_stops[index].minute), index, false)
 	_update_hint()
 
 func _continue_full_tour() -> void:
@@ -643,6 +662,9 @@ func _move_bot(delta: float) -> void:
 		center = observer + Vector3.UP * 1.7 + world.adapter.root.global_basis.inverse() * player.camera.global_basis.z * 2.8
 	var drift := Vector3(sin(_flight * .52) * .85, sin(_flight * 1.23) * .15, sin(_flight * .82) * .32)
 	var dest: Vector3 = world.adapter.root.to_global(center + drift)
+	if _travel_waiting:
+		var cam := player.camera.global_transform
+		dest = cam.origin - cam.basis.z * 2.0 + cam.basis.x * .44 - cam.basis.y * .22
 	var eye := player.camera.global_position
 	# On a crossing course, drift to one side before the observer reaches the set.
 	var travel := Vector3(player.velocity.x, 0.0, player.velocity.z)
@@ -703,16 +725,15 @@ func _aimed_instrument() -> Node3D:
 func _roof_menu(open: bool, commit := false) -> void:
 	if open and _roof_panel.visible:
 		return
+	if open:
+		_vantry.rest_face()
 	if is_instance_valid(_bot_carrier) and is_instance_valid(_bot_carrier.rig):
 		_bot_carrier.rig.display.set_expression("listening" if open else "grinning")
 	if open:
+		_cancel_travel()
 		if _touring:
 			_end_tour()
-		_prior_sky = {"clock": preview_clock.position_minutes, "speed": _sky_speed, "index": _sky_index,
-			"forced": manager.forced_phenomena.duplicate(true), "body": player.global_transform,
-			"eye": player.camera.transform, "ground": _ground_home, "flash": _sky_flash_left}
-		_highlight = -1
-		_applied_highlight = -1
+		_menu_speed = _sky_speed
 		_roof_panel.show()
 		_fit_roof_menu.call_deferred()
 		var d := preview_clock.local_datetime()
@@ -725,23 +746,11 @@ func _roof_menu(open: bool, commit := false) -> void:
 		_period.select(0 if int(d.hour) < 12 else 1)
 		_tour_button.grab_focus()
 	else:
-		_preview_delay.stop()
-		if not commit and not _prior_sky.is_empty():
-			_sky_speed = _prior_sky.speed
+		if not commit:
+			_sky_speed = _menu_speed
 			_speed_picker.select(SPEEDS.find(_sky_speed))
-			if _applied_highlight >= 0:
-				_restore_viewpoint()
-				_sky_index = _prior_sky.index
-				_sky_flash_left = _prior_sky.flash
-				manager.forced_phenomena.assign(_prior_sky.forced)
-				preview_clock.seek(_prior_sky.clock)
-				_published_position = INF
-				refresh_weather()
 			_sky_picker.select(maxi(0, _sky_index))
 			_sky_picker.ensure_current_is_visible()
-		_prior_sky.clear()
-		_applied_highlight = -1
-		_highlight = -1
 		_roof_panel.hide()
 	set_exploration(not open, not open)
 	if _touring:
@@ -753,12 +762,11 @@ func update_label() -> void:
 	if is_instance_valid(label):
 		var d := preview_clock.local_datetime()
 		var hour := int(d.hour) % 12
-		var prefix := "Preview  ·  " if _roof_panel.visible and _applied_highlight >= 0 else ""
 		# A chosen stop names its sky while that sky is showing; otherwise the
 		# label describes the cloud the calendar has drawn.
 		var sky_name := str(_stops[_sky_index].title) if _stop_holds() \
 			else str(manager.atmosphere_state.get("scenario_label", ""))
-		label.text = "%s%s %d, %d   |   %d:%02d %s\n%s" % [prefix, CampaignWeather.MONTHS[int(d.month) - 1],
+		label.text = "%s %d, %d   |   %d:%02d %s\n%s" % [CampaignWeather.MONTHS[int(d.month) - 1],
 			d.day, d.year, 12 if hour == 0 else hour, d.minute, "AM" if int(d.hour) < 12 else "PM", sky_name]
 
 func _update_hint() -> void:
@@ -767,6 +775,10 @@ func _update_hint() -> void:
 	var back := "B" if _pad_hints else "Esc"
 	if _roof_panel.visible:
 		_roof_hint.text = ""
+	elif _travel_waiting:
+		_roof_hint.text = "Vantry   /   Setting the clock"
+	elif _travel_age >= 0.0:
+		_roof_hint.text = _when_text()
 	elif _scoping:
 		_roof_hint.text = "Hold steady to identify   •   %s   •   %s to leave" % [
 			"Right stick to aim   •   LB / RB to zoom" if _pad_hints else "Mouse to aim   •   Wheel to zoom", back]
@@ -887,6 +899,7 @@ func _finish_roof() -> void:
 	# The preview's native focus-loss handler releases exploration while this
 	# flag is true. The street, venue and their modals now own player movement.
 	ready_for_input = false
+	_vantry.release()
 	if _scoping:
 		_set_scope(false)
 	if _remarks != null:
@@ -909,6 +922,7 @@ func _finish_roof() -> void:
 func _process(delta: float) -> void:
 	if not ready_for_input or not roof_active or _closing:
 		return
+	_vantry.tick(delta, not (_roof_panel.visible or _touring or _scoping or _travel_waiting or _travel_age >= 0.0))
 	_move_bot(delta)
 	var pos: Vector3 = world.adapter.root.to_local(player.global_position)
 	if pos.z < FRONT_Z - .05:
@@ -924,11 +938,13 @@ func _process(delta: float) -> void:
 		rotate_view(look * delta * 2.0 * (_scope_fov / 78.0 if _scoping else 1.0))
 	if _scoping or _solar_level > 0.0:
 		_update_solar_filter(delta)
-	if _touring and not _tour_done:
+	if _touring and not _tour_done and not _travel_waiting and _travel_age < 0.0:
 		_tour_left -= delta
 		if _tour_left <= 0.0:
 			_step_tour(1)
-	if not _roof_panel.visible:
+	if _travel_age >= 0.0:
+		_advance_travel(delta)
+	elif not _roof_panel.visible and not _travel_waiting:
 		preview_clock.seek(preview_clock.position_minutes + _sky_speed * delta / 60.0)
 	if _sky_index >= 0 and _stops[_sky_index].has("hold_until") \
 			and preview_clock.position_minutes > float(_stops[_sky_index].hold_until):
@@ -936,7 +952,7 @@ func _process(delta: float) -> void:
 	_update_fog(delta)
 	tick_left -= delta
 	if tick_left <= 0.0:
-		tick_left = .15
+		tick_left = .04 if _travel_age >= 0.0 else .15
 		refresh_weather()
 		_update_hint()
 	if _sky_index >= 0 and bool(_stops[_sky_index].get("flash", false)):
