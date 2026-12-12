@@ -214,6 +214,32 @@ construct (Bible §I). This knot carries no second thread. Her voice on the
 desk line remains as shipped in the Case Network (Bible §IV, “Mara Chen … has
 no body in the building”), without the “still on hold” reading above.*
 
+### 10. THE INK PAGE — Akane and Cam, with the bar
+
+*Owner-approved 2026-12-12 with the first-draft brief (Bible §VIII.5.r).
+TENTATIVE like every thread here; nothing below may settle the horns, the
+red skin or where she came from.*
+
+**Akane (5D)** challenges the people she likes; a stranger gets left
+alone, a friend gets a bet on who carries the coal up faster. Her pocket
+tally book holds every match she has played, in pencil, except one page
+in ink: the night **Cam (4C)** beat her at darts, the only time anyone has.
+Cam is the one rival who has never asked her a personal question; he
+asked for another game. She will not tell him the page is in ink, because
+he would start sitting down. The thread can change play: the ink page is
+something the player can be refused, and her darts bet is the door to
+every question she will not answer.
+
+At the Harukiya she runs a tab that never quite gets paid, and **Stacy**
+keeps inventing house rules that cancel it; Akane plays the floor bouncer
+once a week without being asked. She never misses one of **Adela's** sets,
+stands at the same spot at the rail, and never claps first; when someone
+heckles Adela she stands up, and that is all she has to do. With **Lily**
+she keeps a running bet on the tempo of the third number, drumming on the
+bar rail while Lily plays bass. These threads are Akane's side only: none
+of them changes how Adela, Stacy or Lily behave. A fifth thread, the quiet
+resident she carries groceries for, waits for Lily to pick one.
+
 ---
 
 ## III. THE ADJACENCY — every resident's threads at a glance
@@ -239,11 +265,14 @@ no body in the building”), without the “still on hold” reading above.*
 | Sacha 6A | Malcolm; Iris | proof of the family love (§II.8) |
 | Jonah 6B | Noel, Leon, Cal | the unfinishable last chapter, and where it's archived (§II.1) |
 | Mae 6C | Nadia; everyone | the Estate's last name on every lease (§II.2) |
+| Akane 5D | Cam; Stacy; Adela; Lily | the ink page; the tab; the spot at the rail; the tempo bet (§II.10) |
 | Mara (line) | the callers | 4B's previous tenant, moved out (§II.9, closed) |
 | Leon (line) | Noel, Jonah | the brother who calls the building he fled (§II.1) |
 
-Harpy and oni: prepped, indexed, purposes unassigned — the web does not
-bind them yet. The lamia is prophesied and has not arrived.
+Harpy: prepped, indexed, purpose unassigned. The web does not bind her
+yet. The lamia is prophesied and has not arrived. The oni is no longer
+unassigned: by Lily's ruling of 2026-12-12 she is **Akane** of 5D (Bible
+§VIII.5.r), bound below in §II.10. Her people's culture stays undeveloped.
 
 ---
 
