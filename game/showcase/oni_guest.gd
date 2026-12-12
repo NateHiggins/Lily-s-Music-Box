@@ -1,5 +1,5 @@
 extends StaticBody3D
-## Silent audience member. No dialogue, interaction or campaign route.
+## Audience member and optional opponent. The bar owns her game dialogue.
 const SPOT := Vector3(.35, -2.798, 32.85)
 const Model := preload("res://showcase/oni_guest.scn")
 var in_sight := false
@@ -102,7 +102,8 @@ func _process(delta: float) -> void:
 	if glance <= 0.0 and time > next_glance:
 		glance = 2.2
 		next_glance = time + 9.0 + 7.0 * fposmod(time * 0.618, 1.0)
-	if glance > 0.0 and bar.player.camera.current:
+	var talking: bool = is_instance_valid(bar.post) and is_instance_valid(bar.post.games) and bar.post.games.held and bar.post.games.talking
+	if (glance > 0.0 or talking) and bar.player.camera.current:
 		target = bar.player.camera.global_position
 	var local := skeleton.global_transform.affine_inverse() * target
 	var head := skeleton.get_bone_global_rest(bones.get("Head", 0)).origin
@@ -113,3 +114,6 @@ func _process(delta: float) -> void:
 	head_yaw = lerpf(head_yaw, want_yaw, ease)
 	head_pitch = lerpf(head_pitch, want_pitch, ease)
 	pose(pulse, head_yaw, head_pitch, 1.2 * sin(time * 1.6))
+	if talking:
+		_turn("RightForeArm", AXIS_X, -35.0 + 4.0*sin(time*2.))
+		_turn("Head", Vector3.FORWARD, 6.)

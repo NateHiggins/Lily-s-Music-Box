@@ -14,3 +14,9 @@ The exhibit directory contains the full newspaper as `speaker/front.webp` and `s
 The installer uses the checked-in scene `game/showcase/oni_guest.scn`. When the approved model changes, run `distribution/showcase/import_guest.gd` through the serial lane with the matching showcase executable. Set `ONI_SOURCE` to the absolute `art/source/held_characters/oni` directory and `ONI_OUTPUT` to the absolute scene path. This imports the standing guest and embeds the mipmapped material. The scene contains no dialogue or schedule.
 
 Rebuild `game/showcase/ink_glove.glb` with `art/blender/scripts/build_showcase_glove.py` using Blender 5.2. Check the open and closed grip, then inspect a draw and a strike in the installed game. During a shot the arms share the table camera and the cue's depth buffer. Elsewhere the fixed-lens overlay keeps the gloves at a consistent scale.
+
+## Akane’s bar games
+
+Talk to Akane before the show or during free exploration. Choose pool or darts with the mouse, number keys or D-pad and A. Pool alternates shots until someone sinks three balls. A scratch voids that shot’s points. Darts counts both players’ answers across three Rainbow Round cards, with extra cards to break a tie. At the result, R or controller X returns to Akane. Esc or B leaves. At the table and cabinet you can still practise alone or play Cam.
+
+Beat Akane at both games during one visit, in either order, to unlock Keep the Change. Drag a penny to an empty circle on the floating apple and release when the balance reads SAFE. On controller aim with the right stick and release A. First splash loses. If all seven stay dry, the last player wins.

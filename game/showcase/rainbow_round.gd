@@ -6,6 +6,10 @@ const Face := preload("res://assets/fonts/limelight/Limelight-Regular.ttf")
 const PAINT := ["ff463e", "ff922d", "ffe845", "50e791", "54c6ff", "8385ff", "e07aff"]
 enum Phase { AIM, FLIGHT, WAIT, ANSWER, REVEAL }
 var trivia := Rules.new()
+var regular: Rules
+var finished := false
+var match_won := false
+var regular_phase := Phase.AIM
 var player: PlayerController
 var cabinet := Node3D.new()
 var ledge := Node3D.new()
@@ -148,7 +152,7 @@ func _rack() -> void:
 
 
 func _score() -> void:
-	score.text = "YOU  %02d     •     CAM  %02d" % [trivia.players[0].score,trivia.players[1].score]
+	score.text = "YOU  %02d     •     %s  %02d" % [trivia.players[0].score,str(trivia.players[1].name).to_upper(),trivia.players[1].score]
 
 
 func aim_target() -> String:
@@ -166,8 +170,22 @@ func aim_target() -> String:
 	return ""
 
 
+func play_akane() -> void:
+	regular = trivia
+	regular_phase = phase
+	trivia = Rules.new()
+	trivia.load_deck()
+	trivia.start([{"name":"You"},{"name":"Akane","npc":true}])
+	phase = Phase.AIM
+	_open()
+
+
 func interact() -> void:
 	if aim_target().is_empty(): return
+	_open()
+
+
+func _open() -> void:
 	eye_home = player.camera.transform
 	eye_fov = player.camera.fov
 	held = true
@@ -206,9 +224,14 @@ func is_open() -> bool:
 func put_down() -> void:
 	if not held: return
 	# Settle a released turn exactly once, even if the exhibit is interrupted.
-	if phase == Phase.FLIGHT: _land(0)
-	if phase == Phase.WAIT: _reply()
-	if phase == Phase.ANSWER: _land(1)
+	if regular == null and phase == Phase.FLIGHT: _land(0)
+	if regular == null and phase == Phase.WAIT: _reply()
+	if regular == null and phase == Phase.ANSWER: _land(1)
+	if regular != null:
+		trivia = regular
+		regular = null
+		phase = regular_phase
+		finished = false
 	holding = false
 	held = false
 	set_process(false)
@@ -225,6 +248,7 @@ func handle_overlay_input(event: InputEvent) -> bool:
 		put_down()
 		if Device.is_pause(event): get_parent().pause_requested.emit()
 		return true
+	if finished: return true
 	if phase == Phase.AIM and event is InputEventMouseMotion:
 		aiming = (aiming + event.screen_relative * Vector2(.52,-.52)).limit_length(213.)
 	var trigger: bool = (event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT) or (event is InputEventJoypadButton and event.button_index==JOY_BUTTON_A)
@@ -321,6 +345,11 @@ func _land(who: int) -> void:
 	tap.pitch_scale = 1.15 if hit.right else .86
 	tap.play()
 	phase = Phase.WAIT if who==0 else Phase.REVEAL
+	if regular != null and who==1 and trivia.round_no>=3:
+		var margin := int(trivia.players[0].score)-int(trivia.players[1].score)
+		finished = margin != 0
+		match_won = margin > 0
+		if match_won: get_parent().games.record_win("darts")
 	elapsed = 0.
 	_score()
 	refresh_input_hint(pad)
@@ -374,6 +403,14 @@ func refresh_input_hint(use_pad: bool) -> void:
 			help.text = "You  %s  +%d      ·      Cam  %s  +%d\n%s   ·   %s" % [_call(result),result.points,_call(other),other.points,"A for next card" if pad else "Click for next card",leave]
 		_:
 			help.text = "Your throw" if phase==Phase.FLIGHT else "Cam’s throw"
+	if regular != null:
+		help.text = help.text.replace("Cam","Akane")
+		if phase == Phase.AIM:
+			help.text = ("Card %d / 3   ·   " % trivia.round_no if trivia.round_no<=3 else "Tie break   ·   ")+help.text
+		if finished:
+			var again := "X" if pad else "R"
+			var line: String = get_parent().games.invitation() if match_won else "Akane   “Again sometime. I’ll still be better.”"
+			help.text = ("You win" if match_won else "Akane wins")+"   ·   "+line+"\n"+again+" for games   ·   "+leave
 
 
 func _call(hit: Dictionary) -> String:

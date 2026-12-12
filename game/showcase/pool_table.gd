@@ -38,6 +38,14 @@ var bridge_point := Vector3.ZERO
 var back_grip := Vector3.ZERO
 var shaft_direction := Vector3.FORWARD
 var count := 0
+var versus := false
+var opponent := false
+var finished := false
+var points := [0,0]
+var turn_time := 0.
+var start_count := 0
+var plan := Vector2.ZERO
+var practice := {}
 var clack := AudioStreamPlayer3D.new()
 
 func setup(world: OrisonV2RuntimeRoot, viewer: PlayerController) -> void:
@@ -148,8 +156,22 @@ func aim_target() -> String:
 		return ""
 	return "Pick up pool cue"
 
+func play_akane() -> void:
+	# Preserve the practice rack across a separate race to three.
+	practice = {"centres":centres.duplicate(),"spin":spin.duplicate(),"drops":drops.duplicate(),"count":count}
+	versus = true
+	points = [0,0]
+	_rack()
+	start_count = 0
+	_open()
+
+
 func interact() -> void:
 	if held or aim_target().is_empty(): return
+	_open()
+
+
+func _open() -> void:
 	if count == 4 and not rolling: _rack()
 	eye_home = player.camera.transform
 	eye_fov = player.camera.fov
@@ -173,6 +195,15 @@ func refresh_input_hint(use_pad: bool) -> void:
 	if count == 4 and not rolling:
 		instruction = "A to rack again   ·   B puts cue down" if pad else "Click to rack again   ·   E or Esc puts cue down"
 	help.text = "%s   ·   %d / 4 pocketed\n%s" % ["Scratch" if drops[0] > 0 else "Pool",count,instruction]
+	if versus:
+		var status := "Your turn" if not opponent else "Akane’s turn"
+		if finished:
+			status = "You win" if points[0]>=3 else "Akane wins"
+			instruction = get_parent().games.invitation() if points[0]>=3 else "Akane   “Again sometime. I’ll still be better.”"
+			instruction += "   ·   X games / B exit" if pad else "   ·   R games / Esc exit"
+		elif opponent:
+			instruction = "Take turns. First to three balls wins. A scratch cancels the shot."
+		help.text = "You  %d     ·     Akane  %d     ·     First to 3     ·     %s\n%s" % [points[0],points[1],status,instruction]
 	if drawing:
 		help.text += "   %d%%" % roundi(power * 100.)
 
@@ -185,6 +216,7 @@ func handle_overlay_input(event: InputEvent) -> bool:
 		put_down()
 		get_parent().pause_requested.emit()
 		return true
+	if opponent or finished: return true
 	if event is InputEventMouseMotion:
 		if drawing:
 			power = clampf(power + event.screen_relative.y * .004,0.06,1.)
@@ -212,6 +244,21 @@ func handle_overlay_input(event: InputEvent) -> bool:
 func put_down() -> void:
 	if not held: return
 	held = false
+	if versus:
+		versus = false
+		opponent = false
+		finished = false
+		rolling = false
+		stroke = 0.
+		centres = practice.centres
+		spin = practice.spin
+		drops = practice.drops
+		count = practice.count
+		for i in balls.size():
+			speeds[i] = Vector2.ZERO
+			balls[i].show()
+			_draw_ball(i)
+		practice.clear()
 	drawing = false
 	power = 0.
 	cue.transform = cue_home
@@ -246,8 +293,64 @@ func _reset_ball(i: int) -> void:
 	balls[i].show()
 	_draw_ball(i)
 
+func _opponent_shot() -> Vector2:
+	# Rank contact lines to the six pockets. A blocked line is still a
+	# legal safety shot when there is no straight pot.
+	var best := INF
+	var shot := Vector2.RIGHT
+	for i in range(1,balls.size()):
+		if drops[i]>0: continue
+		for x in [-1.,0.,1.]:
+			for y in [-1.,1.]:
+				var mouth := Vector2(x*MOUTH.x,y*MOUTH.y)
+				var out := centres[i].direction_to(mouth)
+				var contact := centres[i]-out*RAD*2.
+				var approach := centres[0].direction_to(contact)
+				var alignment := out.dot(approach)
+				var run := centres[0].distance_to(contact)
+				var far := centres[i].distance_to(mouth)
+				var cost := run*.38+far+.8*(1.-alignment)
+				for j in range(1,balls.size()):
+					if j==i or drops[j]>0: continue
+					for line in [[centres[0],contact],[centres[i],mouth]]:
+						if Geometry2D.get_closest_point_to_segment(centres[j],line[0],line[1]).distance_to(centres[j]) < RAD*2.: cost += 3.
+				if cost>=best: continue
+				best = cost
+				var speed := sqrt(2.*ROLL_DECEL*(run+far/maxf(.16,alignment*alignment))+.45)
+				shot = approach.rotated(randf_range(-.009,.009))*minf(2.2,speed)
+	return shot
+
+
+func _settle_turn(scratch: bool) -> void:
+	var who := 1 if opponent else 0
+	if not scratch: points[who] += count-start_count
+	if points[who]>=3:
+		finished = true
+		if who==0: get_parent().games.record_win("pool")
+		return
+	if count==4: _rack()
+	start_count = count
+	opponent = not opponent
+	power = 0.
+	if opponent:
+		plan = _opponent_shot()
+		turn_time = 1.45
+
+
 func _physics_process(delta: float) -> void:
-	if held:
+	if held and opponent and not rolling and not finished:
+		turn_time -= delta
+		bearing = lerp_angle(bearing,plan.angle(),1.-exp(-delta*6.))
+		drawing = true
+		power = smoothstep(.8,.08,turn_time)
+		if turn_time <= 0.:
+			bearing = plan.angle()
+			drawing = false
+			speeds[0] = plan
+			_impact(centres[0],.75,1.)
+			rolling = true
+			stroke = .22
+	elif held and not finished:
 		if drawing and pad:
 			power = minf(1.,power + delta * .85)
 			refresh_input_hint(true)
@@ -263,7 +366,9 @@ func _physics_process(delta: float) -> void:
 			if speeds[i] != Vector2.ZERO or (drops[i] > 0 and drops[i] < 1): rolling = true
 			_draw_ball(i)
 		if not rolling:
-			if drops[0] > 0: _reset_ball(0)
+			var scratch := drops[0] > 0
+			if scratch: _reset_ball(0)
+			if versus: _settle_turn(scratch)
 			shot_origin = centres[0]
 			refresh_input_hint(pad)
 			if not held: set_physics_process(false)

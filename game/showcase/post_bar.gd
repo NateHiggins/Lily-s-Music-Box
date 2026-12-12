@@ -16,6 +16,7 @@ var jukebox: Node3D
 var creatures: Node3D
 var pool: Node3D
 var darts: Node3D
+var games: Node3D
 var before_show := false
 var on_stage := false
 var song_hint := Label.new()
@@ -50,6 +51,7 @@ func setup(runtime: OrisonV2RuntimeRoot, viewer: PlayerController) -> void:
 	player.camera.transform = Transform3D(Basis.IDENTITY, Vector3.UP * PlayerController.STANDING_EYE)
 	player.camera.fov = 74.0
 	player.camera.make_current()
+	games = _exhibit("res://showcase/akane_games.gd")
 	readables = _exhibit(READABLES)
 	creatures = _exhibit(CREATURES)
 	jukebox = _exhibit("res://showcase/jukebox.gd")
@@ -340,6 +342,8 @@ func show_floor() -> void:
 
 func suspend() -> void:
 	active = false
+	if is_instance_valid(games):
+		games.put_down()
 	if is_instance_valid(darts):
 		darts.put_down()
 	if is_instance_valid(pool):
@@ -451,7 +455,7 @@ func _refresh_prompt() -> void:
 			hint.text = movement + ("   ·   Start for the menu" if pad_mode else "   ·   Esc for the menu")
 			return
 	if not has_opened_exhibit:
-		hint.text = "Records · Comics · Darts · Waking Cell" + (" · Start for the menu" if pad_mode else " · Esc for the menu")
+		hint.text = "Talk to Akane for pool or darts · Comics · Waking Cell" + (" · Start for the menu" if pad_mode else " · Esc for the menu")
 		return
 	var nearest := 3.2 * 3.2
 	var guide := "Explore Harukiya"
@@ -476,6 +480,12 @@ func _input(event: InputEvent) -> void:
 		else:
 			_refresh_prompt()
 	if opened != null:
+		if opened in [pool,darts] and opened.finished and event.is_pressed() and not event.is_echo():
+			if (event is InputEventKey and event.physical_keycode == KEY_R) or (event is InputEventJoypadButton and event.button_index == JOY_BUTTON_X):
+				opened.put_down()
+				games.interact()
+				get_viewport().set_input_as_handled()
+				return
 		if opened.handle_overlay_input(event):
 			get_viewport().set_input_as_handled()
 		return
@@ -515,6 +525,8 @@ func _input(event: InputEvent) -> void:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and active:
+		if is_instance_valid(games):
+			games.put_down()
 		if is_instance_valid(darts):
 			darts.put_down()
 		if is_instance_valid(pool):
