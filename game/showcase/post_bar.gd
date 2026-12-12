@@ -19,6 +19,7 @@ var before_show := false
 var on_stage := false
 var song_hint := Label.new()
 var exhibits: Array[Node3D] = []
+var aimed_exhibit: Node3D
 var has_opened_exhibit := false
 var floor_rect: Rect2
 var entry: Vector3
@@ -406,6 +407,7 @@ func _target_label(exhibit: Node3D) -> String:
 
 
 func _refresh_prompt() -> void:
+	aimed_exhibit = null
 	if on_stage:
 		hud.hide()
 		return
@@ -424,6 +426,7 @@ func _refresh_prompt() -> void:
 	for exhibit: Node3D in exhibits:
 		var label := _target_label(exhibit)
 		if not label.is_empty():
+			aimed_exhibit = exhibit
 			hint.text = ("A   ·   " if pad_mode else "E or click   ·   ") + label
 			if is_instance_valid(escort):
 				var quip: String = "vantry_readables" if label.begins_with("Read ") else str(_vantry_quips.get(label, ""))

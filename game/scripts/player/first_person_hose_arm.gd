@@ -105,14 +105,15 @@ var wave_side := 0.0
 var wave_lift := 0.0
 
 
-func bind(owner_player: Node) -> bool:
+func bind(owner_player: Node, model: Node3D = null) -> bool:
 	player = owner_player
 	var camera: Camera3D = player.get("camera")
 	if camera == null:
 		return false
 	camera.cull_mask |= LAYER
 	position = SHOULDER
-	var model := MODEL.instantiate() as Node3D
+	if model == null:
+		model = MODEL.instantiate() as Node3D
 	model.name = "HoseArmModel"
 	add_child(model)
 	var skeletons := model.find_children("*", "Skeleton3D", true, false)

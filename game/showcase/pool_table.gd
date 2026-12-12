@@ -78,11 +78,12 @@ func setup(world: OrisonV2RuntimeRoot, viewer: PlayerController) -> void:
 	panel.layer = 116
 	add_child(panel)
 	panel.add_child(help)
-	help.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-	help.offset_top = -90
-	help.offset_bottom = -18
+	# Keep the grip, cue stroke and score in separate parts of the frame.
+	help.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	help.offset_top = 18
+	help.offset_bottom = 90
 	help.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	help.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	help.vertical_alignment = VERTICAL_ALIGNMENT_TOP
 	help.add_theme_constant_override("outline_size",6)
 	panel.hide()
 	set_physics_process(false)

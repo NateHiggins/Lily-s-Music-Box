@@ -138,7 +138,7 @@ def build(base_dir, destination, exhibits):
         raise FileNotFoundError(", ".join(absent))
     scene_dir = ROOT / "game/showcase"
     required = ("main.tscn", "main.gd", "roof.gd", "street.gd", "rubber_street.gd", "bar.gd",
-                "live_set.gd", "pool_table.gd", "roof_vantry.gd", "vantry_idle.gd",
+                "live_set.gd", "pool_table.gd", "gloves.gd", "ink_glove.glb", "glove_fill.gdshader", "glove_outline.gdshader", "roof_vantry.gd", "vantry_idle.gd",
                 "post_bar.gd", "bar_creatures.gd", "readables.gd", "frontage.gd",
                 "road_markings.gdshader", "roof_finishes.gd", "pause_card.gd", "showcase_world.gd", "jukebox.gd",
                 "patron_banter.gd", "showcase_lines.gd", "vantry_escort.gd", "patron_vantry_lines.json",
@@ -165,7 +165,7 @@ def build(base_dir, destination, exhibits):
         put("project.binary", io.BytesIO(settings))
         # Use the preview's current world factory with the original imported
         # engine resources. The standard inspector still selects the V2 world.
-        for script in ("scripts/building/roof_weather_preview.gd", "scripts/building/orison_v2_bar_gallery.gd"):
+        for script in ("scripts/player/first_person_hose_arm.gd", "scripts/building/roof_weather_preview.gd", "scripts/building/orison_v2_bar_gallery.gd"):
             originals.pop("res://" + script + ".remap")
             originals.pop("res://" + script + "c")
             with (ROOT / "game" / script).open("rb") as resource:
@@ -177,7 +177,7 @@ def build(base_dir, destination, exhibits):
             with (ROOT / "game" / shader).open("rb") as resource:
                 put(shader, resource)
         for path in sorted((ROOT / "game/showcase").iterdir()):
-            if path.suffix in (".gd", ".tscn", ".gdshader", ".json"):
+            if path.name == "ink_glove.glb" or path.suffix in (".gd", ".tscn", ".gdshader", ".json"):
                 with path.open("rb") as resource:
                     put("showcase/" + path.name, resource)
         scope_lines = json.loads((scene_dir / "scope_lines.json").read_bytes())

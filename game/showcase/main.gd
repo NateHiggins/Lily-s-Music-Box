@@ -5,6 +5,8 @@ const Frontage := preload("res://showcase/frontage.gd")
 const Street := preload("res://showcase/street.gd")
 const Bar := preload("res://showcase/bar.gd")
 
+const Gloves := preload("res://showcase/gloves.gd")
+var gloves: Gloves
 var pause_card: PauseCard
 var street_scene: Node
 var bar_scene: Node
@@ -173,6 +175,9 @@ func _preview_ready() -> void:
 	pause_card = PauseCard.new()
 	add_child(pause_card)
 	super()
+	gloves = Gloves.new()
+	add_child(gloves)
+	gloves.setup(self)
 	Frontage.new().install(world.bar_region)
 
 # The playable route stays within 38 m of StreetBoundaries. Change only the

@@ -1,0 +1,391 @@
+extends CanvasLayer
+## The same two cel rigs through every camera cut. Screen-space blocking keeps
+## the telescope's variable lens and the director's cameras out of the IK.
+const Hose := preload("res://scripts/player/first_person_hose_arm.gd")
+const Street := preload("res://showcase/street.gd")
+const Bar := preload("res://showcase/bar.gd")
+var demo: Node
+var camera := Camera3D.new()
+var view := SubViewport.new()
+var arms: Array[Hose] = []
+var time := 0.0
+var stride := 0.0
+var idle := 0.0
+var gesture := ""
+var age := 0.0
+var roll := [0., 0.]
+var point := [0., 0.]
+var greeted := false
+var previous := Vector3.ZERO
+var sway := Vector2.ZERO
+var spring_velocity := Vector2.ZERO
+const TAP_OFFSETS := [0., 3., 5.]
+const SHOCK := [1.32, 1.12, 1.12, .90, 1.04, 1.]
+const IMPACT := [.68, .68, .80, 1.19, 1.08, .94, 1.]
+var prop := Node2D.new()
+var pin := Vector3.INF
+var contact := Vector2.ZERO
+
+
+func setup(route: Node) -> void:
+	demo = route
+	layer = 179 # The reader draws its own split grip around the paper.
+	process_priority = 60
+	view.own_world_3d = true
+	view.transparent_bg = true
+	view.gui_disable_input = true
+	view.msaa_3d = Viewport.MSAA_2X
+	add_child(view)
+	_resize()
+	get_viewport().size_changed.connect(_resize)
+	camera.fov = 76.
+	view.add_child(camera)
+	var overlay := TextureRect.new()
+	overlay.texture = view.get_texture()
+	overlay.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(prop)
+	prop.draw.connect(_draw_prop)
+	add_child(overlay)
+	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	# The base export is frozen. Load the new skin once, sharing its mesh
+	# between the mirrored skeletons without changing the campaign's rig.
+	var document := GLTFDocument.new()
+	var state := GLTFState.new()
+	var bytes := FileAccess.get_file_as_bytes("res://showcase/ink_glove.glb")
+	var model: Node3D
+	if document.append_from_buffer(bytes, "", state) == OK:
+		model = document.generate_scene(state) as Node3D
+	if not model:
+		push_error("Cannot decode showcase ink glove")
+	for side in [-1., 1.]:
+		var mount := Node3D.new()
+		camera.add_child(mount)
+		mount.scale.x = -side
+		var arm := Hose.new()
+		mount.add_child(arm)
+		var skin := model.duplicate() as Node3D if model else null
+		if arm.bind(self, skin):
+			if skin: _paint(skin)
+			arm.set_process(false)
+			arm.visible = true
+			arm.reach = 1.
+			arms.append(arm)
+	if model: model.free()
+	_process(0.)
+
+
+func _paint(skin: Node3D) -> void:
+	for part: MeshInstance3D in skin.find_children("*", "MeshInstance3D", true, false):
+		var fill := ShaderMaterial.new()
+		fill.shader = preload("res://showcase/glove_fill.gdshader")
+		fill.set_shader_parameter("glove", part.name.begins_with("HoseGlove"))
+		var outline := ShaderMaterial.new()
+		outline.shader = preload("res://showcase/glove_outline.gdshader")
+		fill.next_pass = outline
+		part.set_surface_override_material(0, fill)
+
+
+func _resize() -> void:
+	var size := get_viewport().get_visible_rect().size
+	view.size = Vector2i(size * minf(1., 900. / maxf(size.y, 1.)))
+
+
+func _action() -> String:
+	if demo.roof_active:
+		if demo._scoping: return "lens"
+		if demo._roof_panel.visible: return "menu"
+		if demo._travel_waiting or demo._travel_age >= 0.: return "wind"
+		if demo._stop_holds():
+			var title: String = demo._stops[demo._sky_index].title
+			if title in ["Rain", "Thunderstorm", "Hail", "Blood rain", "Frog fall", "Coastal cyclone"]:
+				return "umbrella"
+			if title == "Snow": return "catch"
+		var target: Node3D = demo._aimed_instrument()
+		if target != null and target == demo._bot:
+			return "idle" if greeted else "wave"
+		greeted = false
+		if target != null: return "point"
+	elif is_instance_valid(demo.bar_scene):
+		var bar: Node = demo.bar_scene
+		if bar.act == Bar.Act.LIVE: return "beat" if bar.director.walking else "frame"
+		if bar.act == Bar.Act.CREDITS: return "bravo"
+		if not bar.post or not bar.post.active: return "frame"
+		var item: Node = bar.post._open_exhibit()
+		if item:
+			if item == bar.post.pool: return "cue"
+			if item == bar.post.readables: return "read"
+			if item == bar.post.jukebox: return "menu"
+			return "inspect"
+		if bar.post.aimed_exhibit: return "point"
+		if (bar.post.escort and bar.post.escort.speaking()) or not bar.post.banter.quiet():
+			return "listen"
+	elif is_instance_valid(demo.street_scene):
+		var street: Node = demo.street_scene
+		if street.phase in [Street.Phase.FALL, Street.Phase.REBOUND]: return "fall"
+		if street.zoom: return "inspect"
+		if street._near_leaf(): return "push"
+		if street.escort and street.escort.speaking(): return "listen"
+	return "idle"
+
+
+func _process(delta: float) -> void:
+	if not is_instance_valid(demo.player): return
+	var eye: Camera3D = demo.player.camera
+	var basis := eye.global_basis
+	# Project the previous gaze into this frame. No yaw wrap at north.
+	var offset := basis.inverse() * previous
+	previous = basis.z
+	# Exact underdamped spring over this frame. Use the angle as an impulse,
+	# not a velocity sample, so a long frame cannot blow up the integration.
+	spring_velocity += Vector2(-offset.x, offset.y) * 2.2
+	var decay := exp(-8. * delta)
+	var c := cos(12. * delta)
+	var sn := sin(12. * delta) / 12.
+	var before := sway
+	sway = ((before * (c + 8. * sn) + spring_velocity * sn) * decay).limit_length(.048)
+	spring_velocity = (spring_velocity * (c - 8. * sn) - before * 208. * sn) * decay
+	var next := _action()
+	if next == "idle" and (gesture == "listen" or (gesture == "reply" and age < .65)):
+		next = "reply"
+	if next == "idle" and pin.is_finite() and eye.current and not eye.is_position_behind(pin):
+		contact = eye.unproject_position(pin) / eye.get_viewport().get_visible_rect().size
+		if Rect2(.53, .30, .36, .55).has_point(contact):
+			next = "brace"
+		else:
+			pin = Vector3.INF
+	else:
+		pin = Vector3.INF
+	if gesture != next:
+		gesture = next
+		age = 0.
+	if gesture == "wave" and age >= 2.: greeted = true
+	time += delta
+	age += delta
+	var speed := Vector2(demo.player.velocity.x, demo.player.velocity.z).length()
+	stride += delta * minf(11., speed * 2.6)
+	idle = idle + delta if gesture == "idle" and speed < .15 else 0.
+	for i in arms.size():
+		_animate(i, delta, clampf(speed * .5, 0., 1.))
+	prop.queue_redraw()
+
+
+func _animate(i: int, delta: float, walk: float) -> void:
+	var side := -1. if i == 0 else 1.
+	var swing := side * sin(stride) * walk
+	var pos := Vector2(.15 + .035 * swing, .845 - .055 * swing + .012 * sin(time * 2.6 + i))
+	var grip := .35 + .12 * sin(time * 3. + i)
+	var tilt := .2 * swing
+	var index := 0.
+	var spread := 0.
+	var drum := 0.
+	var drawing := 1.
+	var scale := .76
+	var blend := 1. - exp(-delta * 12.) if time > 0. else 1.
+	match gesture:
+		"idle":
+			# Tap an invisible pane, then offer a palms-up shrug.
+			var t := fmod(idle, 13.)
+			if t > 2. and t < 4.5 and i == 1:
+				pos += Vector2(.10, -.15 + .027 * cos(t * 14.))
+				grip = .92
+				index = 1.
+				tilt = -.65
+			elif t > 5. and t < 7.5:
+				drum = smoothstep(5., 5.3, t) * (1. - smoothstep(7.2, 7.5, t))
+				pos += Vector2(.084, -.08 + .015 * sin(t * 7. + i)) * drum
+				grip = .1
+			elif t > 8. and t < 10.:
+				pos.y -= .12 + .03 * sin(t * 9. + i)
+				spread = .6
+				tilt = 2.6
+				grip = .06
+		"wave", "point", "push":
+			if i == 1:
+				pos = Vector2(.23, .70)
+				if gesture == "wave":
+					var wave := sin(age * 10.) * (1. - smoothstep(1., 2., age))
+					pos.x += .05 * wave
+					tilt = wave
+				index = 1. if gesture == "point" else 0.
+				grip = .92 if index > 0. else .02
+		"brace":
+			if i == 1:
+				pos = Vector2(1. - contact.x, contact.y)
+				grip = 0.
+				blend = 1. if age > .22 else blend
+		"listen":
+			grip = .16
+			pos.y += .02
+		"reply":
+			if i == 1:
+				var nod := sin(minf(age * 2., 1.) * PI)
+				pos.y -= .14 * nod
+				tilt = 1.4
+				grip = .94
+		"catch":
+			tilt = 2.9
+			pos.y -= .12 + .04 * sin(age * 3. + i)
+			grip = .12
+		"umbrella", "inspect":
+			if i == 1:
+				var whip := 1. - smoothstep(.04, .25, age)
+				pos = Vector2(.15 - .05 * whip, .79 + .012 * sin(age * 5.) + .14 * whip)
+				grip = 1.
+				tilt = 1.4
+		"wind":
+			pos += Vector2(.055 * cos(age * 8.), -.10 + .065 * side * sin(age * 8.))
+			grip = .9
+		"lens":
+			pos = Vector2(.12, .70)
+			grip = .7
+			tilt = 1.2
+		"fall":
+			var street: Node = demo.street_scene
+			var fall := minf(street.elapsed / Street.FALL_SECONDS, 1.) if street.phase == Street.Phase.FALL else 1.
+			var beat: float = fall * 9. + street.elapsed * 3.2 + i * 2.2
+			pos = Vector2(.295 - .065 * cos(beat), .61 - .12 * sin(beat) - street.spring * .27)
+			grip = .45 - street.spring * .3
+			scale = 1.
+			# Only the shock drawings tick on twos. Camera, body, IK and
+			# rebound always use their own continuous clocks.
+			var pose: Array = SHOCK if street.phase == Street.Phase.FALL else IMPACT
+			var frame := floori(street.elapsed * 12.)
+			if frame < pose.size():
+				drawing = pose[frame]
+				spread = 1. - smoothstep(2., float(pose.size()), float(frame))
+				grip *= 1. - spread
+				pos.y -= .065 * spread
+				blend = 1. - exp(-delta * 24.)
+		"beat", "frame":
+			var bar: Node = demo.bar_scene
+			var pulse := 0.
+			if bar.act == Bar.Act.LIVE:
+				pulse = bar.session._feel.pulse(bar.session._transport._seconds)
+			if gesture == "frame":
+				scale = .63
+				pos = Vector2(.10, .85 - .025 * pulse)
+				index = 1.
+				grip = 1.
+				tilt = -.75
+			else:
+				pos.y -= .09 * pulse
+				grip = .3 + .6 * pulse
+				index = float(i)
+		"bravo":
+			pos.y -= .14 + .06 * sin(age * 10. + i)
+			grip = .95
+		"menu", "read":
+			pos = Vector2(.075, .84)
+			scale = .58
+		"cue":
+			var pool: Node = demo.bar_scene.post.pool
+			scale = .60
+			if not pool.rolling or pool.stroke > 0.:
+				# The cue runs down the optical centre. Offset by glove width
+				# in height units so the grip meets the shaft on wide displays.
+				var ratio := float(view.size.y) / view.size.x
+				var pull: float = .05 * pool.power - .08 * sin(pool.stroke / .22 * PI)
+				pos = Vector2(.5 - .059 * ratio, .78) if i == 0 else Vector2(.5 - .002 * ratio, .89 + pull)
+				grip = .23 if i == 0 else 1.
+				spread = .48 if i == 0 else 0.
+				tilt = -.7 if i == 0 else 1.4
+	if gesture in ["idle", "point", "wave", "reply", "push"]:
+		pos += Vector2(-side * sway.x, sway.y)
+	var arm := arms[i]
+	var mount := arm.get_parent_node_3d()
+	var size := lerpf(absf(mount.scale.y), scale, blend)
+	mount.scale = Vector3(-side, 1., 1.) * size
+	if i == 1: pos.x = 1. - pos.x
+	arm._target = arm._target.lerp(camera.project_position(Vector2(view.size) * pos, .66), blend)
+	arm.curl = lerpf(arm.curl, grip, blend)
+	arm.clock += delta
+	if (gesture == "brace" and i == 1) or gesture == "cue":
+		# Cancel the rig's rhythmic bob while maintaining the contact mark.
+		arm._target.y -= Hose.GLOVE_BOB * arm.beat() * size * blend
+	arm._drawing_seconds = maxf(delta, .001)
+	arm._pose()
+	roll[i] = lerpf(roll[i], tilt, blend)
+	point[i] = lerpf(point[i], index, blend)
+	var rig := arm.skeleton
+	var palm := rig.get_bone_global_pose(arm._hand)
+	palm.basis *= Basis(Vector3.UP, roll[i])
+	# Quick rubbery squash at contact, a stretch and a damped return.
+	if gesture in ["wave", "bravo", "brace", "push", "fall", "reply", "wind"]:
+		var stretch := drawing if gesture == "fall" else 1. - .21 * sin(age * 26.) * exp(-age * 5.)
+		palm.basis = palm.basis.scaled_local(Vector3(1. / sqrt(stretch), stretch, 1.))
+	rig.set_bone_global_pose(arm._hand, palm)
+	for joint in 2:
+		var bone := arm._fingers[joint]
+		var rest := rig.get_bone_rest(bone).basis.get_rotation_quaternion()
+		rig.set_bone_pose_rotation(bone, rig.get_bone_pose_rotation(bone).slerp(rest, point[i]))
+	if spread > 0. or drum > 0.:
+		# Three beats, two, three. The other hand answers a quaver later.
+		for finger in 3:
+			var digit := arm._fingers[finger * 2]
+			var phase := fposmod(idle * 8. - TAP_OFFSETS[finger] - i, 8.)
+			var tap := drum * sin(PI * minf(1., phase / 2.))
+			var fan := Quaternion(Vector3.BACK, (finger - 1.) * .34 * spread)
+			var bend := Quaternion(Vector3.RIGHT, .22 * spread - .83 * tap)
+			rig.set_bone_pose_rotation(digit, rig.get_bone_pose_rotation(digit) * fan * bend)
+
+
+# Lock to a real surface only in ordinary first-person exploration. Drop
+# contact as soon as the player backs away or turns past the reach limit.
+func _physics_process(_delta: float) -> void:
+	if gesture not in ["idle", "brace"] or not is_instance_valid(demo.player):
+		return
+	var eye: Camera3D = demo.player.camera
+	if not eye.current: return
+	if pin.is_finite():
+		if eye.global_position.distance_to(pin) > 1.2:
+			pin = Vector3.INF
+		return
+	var ray := eye.project_ray_normal(eye.get_viewport().get_visible_rect().size * Vector2(.64, .61))
+	var origin := eye.global_position
+	var query := PhysicsRayQueryParameters3D.create(origin, origin + ray * .92, 1, [demo.player.get_rid()])
+	var surface := eye.get_world_3d().direct_space_state.intersect_ray(query)
+	if not surface.is_empty() and absf(surface.normal.y) < .65:
+		pin = surface.position
+
+
+# Silent sight gags. Draw behind the knuckles using the actual animated palm.
+func _draw_prop() -> void:
+	if gesture not in ["umbrella", "inspect"] or arms.size() != 2: return
+	var screen := get_viewport().get_visible_rect().size
+	var palm := camera.unproject_position(arms[1].palm_position()) * screen / Vector2(view.size)
+	var pop := smoothstep(.04, .26, age) + .14 * sin(18. * age) * exp(-age * 4.)
+	if pop < .01: return
+	var smear := 1. - smoothstep(.05, .24, age)
+	var shape := Vector2(1. - .38 * smear, 1. + .55 * smear)
+	prop.draw_set_transform(palm, .12 * sin(time * 3.) + .42 * smear, shape * screen.y / 720. * pop)
+	var ink := Color.BLACK
+	var gold := Color("#f4c663")
+	if gesture == "inspect":
+		var centre := Vector2(0, -102)
+		prop.draw_line(Vector2.ZERO, Vector2(0, -56), ink, 18., true)
+		prop.draw_line(Vector2.ZERO, Vector2(0, -56), gold, 9., true)
+		prop.draw_arc(centre, 46., 0., TAU, 64, ink, 11., true)
+		prop.draw_arc(centre, 46., 0., TAU, 64, gold, 5., true)
+		prop.draw_circle(centre, 41., Color("#77cfcf68"), true, -1., true)
+		prop.draw_arc(centre, 32., 3.32, 4.48, 24, Color.WHITE, 6., true)
+		prop.draw_circle(centre + Vector2(7,-32), 3., Color.WHITE)
+	else:
+		prop.draw_line(Vector2.ZERO, Vector2(0, -162), ink, 10., true)
+		prop.draw_line(Vector2.ZERO, Vector2(0, -162), gold, 4., true)
+		var top := Vector2(0,-151)
+		for i in 4:
+			var left := Vector2(-81 + 40.5 * i, -94)
+			var right := left + Vector2(40.5, 0)
+			var path := PackedVector2Array()
+			for k in 17:
+				var t := k / 16.
+				path.append(top.bezier_interpolate(top + Vector2(left.x * .7, 0), left + Vector2(0,-38), left, t))
+			for k in range(1,17):
+				var t := k / 16.
+				path.append(left.lerp(right,t) + Vector2.UP * sin(t * PI) * 9.)
+			for k in range(1,17):
+				var t := k / 16.
+				path.append(right.bezier_interpolate(right + Vector2(0,-38), top + Vector2(right.x * .7,0), top, t))
+			prop.draw_colored_polygon(path, Color("#e93762") if i % 2 == 0 else Color("#ffdfab"))
+			prop.draw_polyline(path, ink, 4., true)

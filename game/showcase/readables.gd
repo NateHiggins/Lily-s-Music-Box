@@ -25,6 +25,11 @@ var _tip: Label
 var _previous: Button
 var _next: Button
 var _toolbar: HBoxContainer
+var _palms := Node2D.new()
+var _thumbs := Node2D.new()
+var _lift := 0.
+var _turn := 0.
+var _turn_side := 1.
 var _drag := false
 var _prior_physics := false
 var _prior_cursor: Input.MouseMode
@@ -173,6 +178,8 @@ func interact() -> void:
 	player.velocity = Vector3.ZERO
 	player.set_physics_process(false)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	_lift = 0.
+	_turn = 0.
 	_layer.show()
 	set_process(true)
 	_title.text = "%s   /   %s" % [TITLES[index], DETAILS[index]]
@@ -218,8 +225,12 @@ func _build_reader() -> void:
 	ground.color = Color("#18161a")
 	_layer.add_child(ground)
 	ground.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	ground.add_child(_palms)
 	var margin := MarginContainer.new()
 	ground.add_child(margin)
+	ground.add_child(_thumbs)
+	_palms.draw.connect(_draw_grip.bind(_palms, false))
+	_thumbs.draw.connect(_draw_grip.bind(_thumbs, true))
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	for side in ["left", "right", "top", "bottom"]:
 		margin.add_theme_constant_override("margin_" + side, 12)
@@ -238,7 +249,16 @@ func _build_reader() -> void:
 	_region = Control.new()
 	_region.clip_contents = true
 	_region.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	column.add_child(_region)
+	var rail := MarginContainer.new()
+	rail.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	column.add_child(rail)
+	rail.add_child(_region)
+	var fit_grip := func():
+		var room := roundi(ground.size.y * .092)
+		for edge in ["margin_left", "margin_right"]:
+			rail.add_theme_constant_override(edge, room)
+	ground.resized.connect(fit_grip)
+	fit_grip.call()
 	page_art = TextureRect.new()
 	page_art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	page_art.stretch_mode = TextureRect.STRETCH_SCALE
@@ -264,7 +284,13 @@ func _build_reader() -> void:
 
 
 func _process(delta: float) -> void:
-	if not is_open() or zoom <= 1.0:
+	if not is_open():
+		return
+	if _lift < 1. or _turn > 0.:
+		_lift = minf(1., _lift + delta * 3.8)
+		_turn = maxf(0., _turn - delta * 3.3)
+		_refresh_grip()
+	if zoom <= 1.0:
 		return
 	var axis := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 	if axis.length_squared() > .01:
@@ -282,6 +308,9 @@ func _button(caption: String, action: Callable) -> Button:
 func _show_page(number: int) -> void:
 	if number < 0 or number >= page_count():
 		return
+	if page_art.texture and number != page_index:
+		_turn_side = signf(number - page_index)
+		_turn = 1.
 	page_index = number
 	page_art.texture = _texture(current, page_index)
 	_previous.disabled = page_index == 0
@@ -305,6 +334,7 @@ func _layout_page() -> void:
 	var limit := ((_region.size - page_art.size) * -0.5).max(Vector2.ZERO)
 	_pan = _pan.clamp(-limit, limit)
 	page_art.position = (_region.size - page_art.size) * 0.5 + _pan
+	_refresh_grip()
 
 func _set_zoom(wanted: float, focus: Vector2) -> void:
 	if page_art.texture == null:
@@ -376,3 +406,57 @@ func _close() -> void:
 func _exit_tree() -> void:
 	if is_open() and is_instance_valid(_layer):
 		_close()
+
+
+# Put the paper between two ink passes. The fingers sit behind the leaf,
+# leaving only the tips of the thumbs inside the printed margin.
+const GLOVE_IVORY := Color("#f4efe6")
+const GLOVE_INK := Color("#0b0b0e")
+
+
+func _refresh_grip() -> void:
+	_palms.queue_redraw()
+	_thumbs.queue_redraw()
+
+
+func _draw_grip(ink: Node2D, front: bool) -> void:
+	if not is_open() or not page_art.texture: return
+	var paper := page_art.get_global_rect().intersection(_region.get_global_rect())
+	if not paper.has_area(): return
+	var screen := _region.get_viewport_rect().size
+	var unit := screen.y / 720.
+	for side: float in [-1., 1.]:
+		var edge := paper.position.x if side < 0. else paper.end.x
+		var turn := sin(_turn * PI) if side == _turn_side else 0.
+		var lift := 1. - smoothstep(0., 1., _lift)
+		var hold := Vector2(edge, paper.position.y + paper.size.y * (.71 + .024 * side))
+		hold.y += unit * (52. * lift - 38. * turn)
+		hold.x += side * unit * (14. * lift + 5. * turn)
+		ink.draw_set_transform(hold, 0., Vector2(-side, 1.) * unit)
+		if front:
+			var thumb := Vector2(-3. - 9. * turn - 12. * lift, -16. - 7. * turn)
+			_stroke(ink, Vector2(-21, 9), thumb, 12., GLOVE_INK)
+			_stroke(ink, Vector2(-21, 9), thumb, 9., GLOVE_IVORY)
+			ink.draw_arc(Vector2(-14, 3), 6., 3.6, 5.1, 12, GLOVE_INK, 1.6, true)
+			continue
+		var sleeve := Curve2D.new()
+		sleeve.add_point(Vector2(-29, 32), Vector2.ZERO, Vector2(-35, 90))
+		sleeve.add_point(Vector2(-125, 420), Vector2(65, -225))
+		ink.draw_polyline(sleeve.get_baked_points(), GLOVE_INK, 30., true)
+		for outline: bool in [true, false]:
+			var tone := GLOVE_INK if outline else GLOVE_IVORY
+			var extra := 3. if outline else 0.
+			for finger in 3:
+				var y := -21. + finger * 15.
+				_stroke(ink, Vector2(-22, y + 6.), Vector2(17, y - 5.), 9. + extra, tone)
+			_stroke(ink, Vector2(-18, -8), Vector2(-22, 13), 20. + extra, tone)
+		_stroke(ink, Vector2(-46, 22), Vector2(-9, 36), 11., GLOVE_INK)
+		_stroke(ink, Vector2(-46, 22), Vector2(-9, 36), 8., GLOVE_IVORY)
+		for n in 2:
+			ink.draw_arc(Vector2(-29, -11 + 15 * n), 9., 3.9, 5.4, 12, GLOVE_INK, 2., true)
+
+
+func _stroke(ink: Node2D, start: Vector2, end: Vector2, radius: float, color: Color) -> void:
+	ink.draw_line(start, end, color, radius * 2., true)
+	ink.draw_circle(start, radius, color, true, -1., true)
+	ink.draw_circle(end, radius, color, true, -1., true)

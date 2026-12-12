@@ -5,7 +5,6 @@ signal bar_entered
 
 const InputDevice := preload("res://showcase/input_device.gd")
 
-const Hose := preload("res://scripts/player/first_person_hose_arm.gd")
 const RubberStreet := preload("res://showcase/rubber_street.gd")
 const FRONTAGE := Rect2(-11.5, 13.0, 24.0, 15.32)
 const STAIR := Rect2(4.52, 28.32, 1.15, 6.55)
@@ -27,8 +26,7 @@ var patch: RubberStreet
 var street_yaw := 0.0
 var street_pitch := 0.0
 var eye_home := Vector3.ZERO
-var hands: Array[Node3D] = []
-var hand_mount: Node3D
+var spring := 0.0
 var hud: CanvasLayer
 var hint: Label
 var zoom := false
@@ -63,7 +61,6 @@ func start(world: OrisonV2RuntimeRoot, body: PlayerController) -> void:
 	fall_pitch = player.camera.rotation.x
 	process_physics_priority = 20
 	_make_hud()
-	_build_hands()
 	patch = RubberStreet.new()
 	add_child(patch)
 	patch.global_position = landing
@@ -97,7 +94,7 @@ func _physics_process(delta: float) -> void:
 		player.rotation.y = lerp_angle(fall_yaw, street_yaw, smoothstep(0.0, 0.72, t))
 		player.camera.rotation.x = lerpf(fall_pitch, -0.98, smoothstep(0.0, 0.32, t)) + .30 * smoothstep(.78, 1., t)
 		player.camera.fov = 76.0 + 11.0 * sin(PI * t)
-		_pose_hands(t, 0.0, 1.0)
+		spring = 0.0
 		if t >= 1.0:
 			phase = Phase.REBOUND
 			impact.play()
@@ -146,7 +143,7 @@ func _bounce(_delta: float) -> void:
 	player.camera.fov = 76.0 + 8.0 * dent * fade
 	player.camera.rotation.x = lerpf(-0.66, street_pitch, smoothstep(0.7, 2.3, elapsed))
 	player.camera.rotation.z = oscillation * 0.042
-	_pose_hands(1.0, oscillation, 1.0 - smoothstep(1.4, REBOUND_SECONDS, elapsed))
+	spring = oscillation
 	if elapsed < REBOUND_SECONDS:
 		return
 	player.camera.rotation.z = 0.0
@@ -155,7 +152,6 @@ func _bounce(_delta: float) -> void:
 	player.reset_physics_interpolation()
 	player.velocity = Vector3.ZERO
 	player.set_physics_process(true)
-	hand_mount.queue_free()
 	patch.restore_carriageway()
 	phase = Phase.WALK
 	hint.text = "HARUKIYA   /   Cross to the red lantern"
@@ -364,34 +360,3 @@ func _make_hud() -> void:
 	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	hint.add_theme_constant_override("outline_size", 5)
 	margin.add_child(hint)
-
-func _build_hands() -> void:
-	hand_mount = Node3D.new()
-	player.camera.add_child(hand_mount)
-	for side: int in [-1, 1]:
-		var shoulder := Node3D.new()
-		hand_mount.add_child(shoulder)
-		var arm := Hose.new()
-		shoulder.add_child(arm)
-		if arm.bind(player):
-			arm.set_process(false)
-			arm.visible = true
-			shoulder.scale.x = -float(side)
-			hands.append(arm)
-
-func _pose_hands(fall: float, spring: float, weight: float) -> void:
-	for i in hands.size():
-		var arm = hands[i]
-		var side := -1.0 if i == 0 else 1.0
-		var beat := fall * 9.0 + elapsed * 3.2 + float(i) * 2.20
-		var wrist := Vector3(side * (0.27 + 0.085 * cos(beat)), -0.10 + 0.12 * sin(beat) + spring * 0.30, -0.53 - 0.14 * fall)
-		arm._target = player.camera.to_global(wrist)
-		arm.reach = smoothstep(0.0, 0.35, fall) * weight
-		arm.curl = 0.15 + 0.3 * (1.0 - spring)
-		arm.clock += get_physics_process_delta_time()
-		arm._drawing_seconds = maxf(get_physics_process_delta_time(), 0.001)
-		arm._pose()
-
-func _exit_tree() -> void:
-	if is_instance_valid(hand_mount) and not hand_mount.is_queued_for_deletion():
-		hand_mount.queue_free()

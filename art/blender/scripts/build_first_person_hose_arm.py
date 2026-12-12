@@ -317,4 +317,5 @@ def main():
     print("HOSE ARM: wrote", OUT)
 
 
-main()
+if __name__ == "__main__":
+    main()

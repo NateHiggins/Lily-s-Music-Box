@@ -593,7 +593,7 @@ func _contact_text() -> String:
 		var contact := FileAccess.get_file_as_string(path).strip_edges()
 		if not contact.is_empty():
 			return contact
-	return "Contact details forthcoming"
+	return "https://github.com/NateHiggins"
 
 
 func _line(parent: Control, words: String, size_px: int, tint := Color("#faece5"), font: Font = BodyFont) -> void:
