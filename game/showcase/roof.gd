@@ -4,6 +4,7 @@ signal drop_requested
 
 const DECK_Y := 19.2
 const FRONT_Z := -12.35
+const FRONT_JUMP_ZONE_Z := -10.5
 const SCOPE_AT := Vector3(-1.5, 19.26, -10.2)
 const SPEEDS := [-3600.0, -60.0, 0.0, 1.0, 12.0, 60.0, 3600.0, 86400.0]
 const SPEED_LABELS := ["Reverse: an hour per second", "Reverse: a minute per second", "Paused",
@@ -553,6 +554,12 @@ func _visit_stop(index: int, hold_phenomenon := false) -> void:
 		# two roof bulkheads; the curtains rise from this low northern sector.
 		player.global_position = world.adapter.root.to_global(Vector3(-11., 19.33, 6.))
 		player.velocity = Vector3.ZERO
+	elif stop.get("id", "") == "tornado":
+		# At this rear parapet the Hell Gate funnel clears both the stair hut
+		# and the water tower. Keep the event's own bearing and normal free look.
+		player.global_position = world.adapter.root.to_global(Vector3(-13., DECK_Y + .12, 9.))
+		player.velocity = Vector3.ZERO
+		player.reset_physics_interpolation()
 	_published_position = INF
 	refresh_weather()
 	if stop.has("bearing"):
@@ -775,7 +782,7 @@ func _update_hint() -> void:
 	else:
 		var place: Vector3 = world.adapter.root.to_local(player.global_position)
 		var move := "Y" if _pad_hints else "Space"
-		if place.z < -10.5:
+		if place.z < FRONT_JUMP_ZONE_Z:
 			_roof_hint.text = "%s   Jump to the street" % move
 		elif _stop_holds():
 			# A chosen sky keeps its name on screen; Vantry flies at the player's side.
@@ -990,6 +997,11 @@ func _input(event: InputEvent) -> void:
 					get_viewport().set_input_as_handled()
 					return
 		return
+	if not _touring and not _scoping and event.is_action_pressed("jump") and not event.is_echo():
+		if world.adapter.root.to_local(player.global_position).z < FRONT_JUMP_ZONE_Z:
+			get_viewport().set_input_as_handled()
+			_finish_roof()
+			return
 	var direction := 0
 	if pad_down and pad.button_index in [JOY_BUTTON_LEFT_SHOULDER, JOY_BUTTON_RIGHT_SHOULDER]:
 		direction = -1 if pad.button_index == JOY_BUTTON_LEFT_SHOULDER else 1
