@@ -45,10 +45,11 @@ func setup(world: OrisonV2RuntimeRoot, viewer: PlayerController) -> void:
 	var room := world.bar_region
 	table = room.get_node("RetainedBarGeometry/BarPool")
 	cue = room.destination.get_node("Architecture/F01_retail_bar_destination_Destination_PoolCue_cue")
-	cue_home = cue.transform
 	var original: Dictionary = room.destination.spec.relocations.pool.cue
 	rack_tip = room.destination.to_global(GameBoot.b2g(original.p1))
 	rack_direction = room.destination.to_global(GameBoot.b2g(original.p0)).direction_to(rack_tip)
+	_fit_cue()
+	cue_home = cue.transform
 	balls.resize(5)
 	for draw: MeshInstance3D in table.find_children("*", "MeshInstance3D", true, false):
 		var part := str(draw.get_meta("bar_pool_part", ""))
@@ -90,6 +91,32 @@ func setup(world: OrisonV2RuntimeRoot, viewer: PlayerController) -> void:
 	help.add_theme_constant_override("outline_size",6)
 	panel.hide()
 	set_physics_process(false)
+
+# Replace only the fitted cue's visual. Its authored rack endpoints still
+# own pickup, put-down and the axis used by the stroke.
+func _fit_cue() -> void:
+	var doc := GLTFDocument.new()
+	var state := GLTFState.new()
+	var data := FileAccess.get_file_as_bytes("res://showcase/house_cue.glb")
+	if doc.append_from_buffer(data, "", state) != OK:
+		push_error("Cannot decode house cue")
+		return
+	var model := doc.generate_scene(state)
+	var part := model.find_child("HarukiyaCue", true, false) as MeshInstance3D
+	if not part:
+		model.free()
+		push_error("Missing turned cue mesh")
+		return
+	cue.mesh = part.mesh
+	model.free()
+	var finish := ShaderMaterial.new()
+	finish.shader = preload("res://showcase/house_cue.gdshader")
+	finish.set_shader_parameter("walnut", preload("res://assets/building/textures/T_library_furniture_walnut_albedo.png"))
+	finish.set_shader_parameter("grain_normal", preload("res://assets/building/textures/T_library_furniture_walnut_normal.png"))
+	finish.set_shader_parameter("grain_rough", preload("res://assets/building/textures/T_library_furniture_walnut_rough.png"))
+	cue.material_override = finish
+	cue.global_transform = Transform3D(Basis(Quaternion(Vector3.BACK, rack_direction)), rack_tip)
+
 
 func _point(at: Vector2) -> Vector3:
 	return table.to_global(CENTRE + Vector3(at.x,0,at.y))

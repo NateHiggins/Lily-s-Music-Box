@@ -217,7 +217,7 @@ func _pool_pose(arm: Hose, pool: Node, i: int, delta: float) -> void:
 	var wrist: Vector3
 	if i == 0:
 		frame = Basis(right, ahead, Vector3.UP).rotated(Vector3.UP, .12).rotated(ahead, .13)
-		wrist = pool.bridge_point - right * .052 - ahead * .052 + Vector3.UP * .040
+		wrist = pool.bridge_point - right * .052 - ahead * .052 + Vector3.UP * .0435
 	else:
 		# Cup the shaft from below. The thumb faces the tip, curled digits
 		# pass up the far side, and the heel travels with the butt.
@@ -233,12 +233,12 @@ func _pool_pose(arm: Hose, pool: Node, i: int, delta: float) -> void:
 	rig.set_bone_global_pose(arm._hand, local * pose)
 	if i == 0:
 		var thumb := arm._thumbs[0]
-		# Seat the 12 mm radius shaft on the web. Open the thumb from
+		# Seat the 9 mm radius shaft on the web. Open the thumb from
 		# its base, then curl only the tip up alongside the wood.
 		var tip := arm._thumbs[1]
 		var open := Quaternion(Vector3.UP, .03) * Quaternion(Vector3.BACK, -.46)
 		rig.set_bone_pose_rotation(thumb, open * rig.get_bone_rest(thumb).basis.get_rotation_quaternion())
-		rig.set_bone_pose_rotation(tip, rig.get_bone_rest(tip).basis.get_rotation_quaternion() * Quaternion(Vector3.RIGHT, .936))
+		rig.set_bone_pose_rotation(tip, rig.get_bone_rest(tip).basis.get_rotation_quaternion() * Quaternion(Vector3.RIGHT, .99))
 	else:
 		# Oppose the thumb over the shaft, rather than leaving the
 		# first phalanx buried in the wood on a closed fist.
