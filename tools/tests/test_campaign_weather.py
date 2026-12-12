@@ -56,9 +56,10 @@ class CampaignWeatherTests(unittest.TestCase):
 
     def test_remark_profiles_cover_existing_trees_without_touching_mina(self):
         records=json.loads((ROOT/'game/data/weather/resident_weather.json').read_text(encoding='utf8'))['residents']
-        # The seventeen residents with trees, plus Lily, Stacy and Adela (ruling cast3_homes_20261114).
-        self.assertEqual(len(records),20)
-        self.assertEqual(len({r['resident_id'] for r in records}),20)
+        # The seventeen residents with trees, plus Lily, Stacy and Adela (ruling cast3_homes_20261114),
+        # plus Akane in 5D (ruling akane_flat_and_roster_20261212).
+        self.assertEqual(len(records),21)
+        self.assertEqual(len({r['resident_id'] for r in records}),21)
         for r in records:
             self.assertTrue((ROOT/f"game/data/dialogue/{r['resident_id']}.json").exists()
                             or (ROOT/f"game/data/mystery/{r['resident_id']}.json").exists(), r['resident_id'])

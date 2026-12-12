@@ -833,6 +833,49 @@
         "curtain_open": 0.4,
         "character_note": "Lily's cast-off theatre velour in faded cherry: kept half drawn so she can sleep until eleven and still see the street."
       }
+    },
+    {
+      "unit": "5D",
+      "resident_ids": [
+        "akane"
+      ],
+      "room_conversions": {},
+      "daily_loops": [
+        "sleep",
+        "walk",
+        "warmup",
+        "pace",
+        "tidy",
+        "sit"
+      ],
+      "surface_sets": [
+        "drying_rack",
+        "late_meal",
+        "training_corner",
+        "tally_sill"
+      ],
+      "entry_set": "work_shoes_ready",
+      "bath_set": "single_adult_practical",
+      "kitchen_set": "eats_standing",
+      "sleep_schedule": "split",
+      "cleanliness": 0.85,
+      "maintenance": 0.45,
+      "no_tv": true,
+      "hero_object": "the_burned_wall_scrubbed_to_the_brick_and_never_painted",
+      "contradiction": "a spotless flat around one fire-blackened wall she has scrubbed to the brick and will not let anyone paint; the pull-up bar in the kitchen doorway, sandbags she sewed herself, a dartboard on the bathroom door and the tally books stacked on the sill",
+      "window_treatment": {
+        "style": "plain",
+        "material": "fabric_warm",
+        "tint": [
+          0.24,
+          0.23,
+          0.22
+        ],
+        "raise": 0.7,
+        "tilt_degrees": 15,
+        "curtain_open": 1.0,
+        "character_note": "A grey surplus blanket on a wire, pushed all the way back so the morning reaches the scrubbed wall."
+      }
     }
   ]
 }

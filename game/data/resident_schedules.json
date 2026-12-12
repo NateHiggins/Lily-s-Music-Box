@@ -672,6 +672,36 @@
           {"start_min": 1260, "end_min": 1440, "place": "harukiya_bar", "activity": "work", "outfit": "street", "detail": "an empty room, two players and the dog"}
         ]}
       ]
+    },
+    "akane": {
+      "unit": "5D",
+      "blocks": [
+        {"start_min": 0, "end_min": 330, "place": "unit:bedroom", "activity": "sleeping", "outfit": "late_night", "detail": "on the floor mattress under the window, the tally book under the pillow"},
+        {"start_min": 330, "end_min": 420, "place": "out", "activity": "hobby", "outfit": "street", "detail": "the dawn run: the Queensboro Bridge walkway, out and back before the trucks; in winter the house hears her go down the stairs in the dark"},
+        {"start_min": 420, "end_min": 450, "place": "unit:bathroom", "activity": "shower", "outfit": "towel", "detail": "cold water, on purpose, and a count out loud to sixty"},
+        {"start_min": 450, "end_min": 510, "place": "unit:kitchen", "activity": "eating", "outfit": "late_night", "detail": "hash from the pan at the range, enough for two, standing"},
+        {"start_min": 510, "end_min": 690, "place": "unit", "activity": "hobby", "outfit": "late_night", "detail": "training at home: the pull-up bar in the kitchen doorway, the sandbags she sewed, three hundred darts at the bathroom door, every one in the book"},
+        {"start_min": 690, "end_min": 720, "place": "bodega", "activity": "errand", "outfit": "street", "detail": "the day's groceries, and anyone's on the stairs who has a heavy bag and a bad knee; she calls it training"},
+        {"start_min": 720, "end_min": 960, "place": "unit", "activity": "rest", "outfit": "late_night", "detail": "an hour's sleep on the boards by the burned wall, then the sandbags mended"},
+        {"start_min": 960, "end_min": 1140, "place": "unit", "activity": "hobby", "outfit": "late_night", "detail": "darts at the bathroom door and the tally books brought up to date at the sill, in pencil"},
+        {"start_min": 1140, "end_min": 1440, "place": "harukiya_bar", "activity": "socializing", "outfit": "street", "detail": "darts and pool money at the Harukiya; the tab that never quite gets paid"},
+        {"start_min": 330, "end_min": 420, "place": "unit:bedroom", "activity": "sleeping", "outfit": "late_night", "days": ["sun"], "detail": "Sundays she lets the bridge go without her, and says it's for the bridge's sake"},
+        {"start_min": 1020, "end_min": 1260, "place": "out", "activity": "work", "outfit": "street", "days": ["wed", "thu"], "detail": "a booking: athletic-club cards in the winter, the Bowery at Coney Island in season, billed as the Red Hellrunner"},
+        {"start_min": 780, "end_min": 1080, "place": "out", "activity": "work", "outfit": "street", "days": ["sat"], "detail": "the Saturday card: Coney Island in season, a Brooklyn athletic club out of it; any comer, a dollar a try"},
+        {"start_min": 1140, "end_min": 1440, "place": "harukiya_bar", "activity": "socializing", "outfit": "street", "days": ["fri", "sat"], "detail": "the set: the same spot at the rail by the stage, never the first to clap; she drums the rail while Lily plays bass"},
+        {"start_min": 1140, "end_min": 1440, "place": "unit", "activity": "hobby", "outfit": "late_night", "days": ["mon"], "detail": "Mondays the bar is dark: darts alone, and the old tally books she does not open"},
+        {"start_min": 0, "end_min": 60, "place": "harukiya_bar", "activity": "socializing", "outfit": "street", "days": ["wed", "thu", "fri", "mon"], "detail": "the last game before close; whoever lost it buys the coffee"},
+        {"start_min": 0, "end_min": 150, "place": "harukiya_bar", "activity": "socializing", "outfit": "street", "days": ["sat", "sun"], "detail": "late close: one more game for whoever lost the last one"},
+        {"start_min": 150, "end_min": 180, "place": "out", "activity": "transit", "outfit": "street", "days": ["sat", "sun"], "detail": "the walk back across the road, the long way, at a run"}
+      ],
+      "special_days": [
+        {"doy": 90, "proposed": true, "label": "the footrace (Sun 31 Mar 1929)", "note": "C.C. Pyle's second transcontinental footrace leaves New York on 31 March 1929 (historical; not yet carried in the papers). Women are not admitted. She runs beside the field out of the city, unentered and unbibbed. Whether she turns back at the river or keeps going is Lily's scene; this block's end is a placeholder, not a ruling.", "blocks": [
+          {"start_min": 420, "end_min": 1140, "place": "out", "activity": "ritual", "outfit": "street", "detail": "beside the field, unentered and unbibbed, in the new shoes"}
+        ]},
+        {"doy": 152, "proposed": true, "label": "Coney opens (Sat 1 Jun 1929)", "note": "Steeplechase and Luna Park open the season at noon (Record, 1 June 1929); her first booking of the season on the Bowery.", "blocks": [
+          {"start_min": 660, "end_min": 1140, "place": "out", "activity": "work", "outfit": "street", "detail": "the first day of the season on the Bowery: the tent, the ring, the man with the megaphone"}
+        ]}
+      ]
     }
   },
   "staff": {
