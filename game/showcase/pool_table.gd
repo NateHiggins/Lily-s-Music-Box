@@ -34,6 +34,9 @@ var stroke := 0.0
 var eye_home := Transform3D.IDENTITY
 var eye_fov := 74.
 var shot_origin := Vector2.ZERO
+var bridge_point := Vector3.ZERO
+var back_grip := Vector3.ZERO
+var shaft_direction := Vector3.FORWARD
 var count := 0
 var clack := AudioStreamPlayer3D.new()
 
@@ -308,16 +311,21 @@ func _draw_ball(i: int) -> void:
 func _present() -> void:
 	var forward := table.global_basis * Vector3(cos(bearing),0,sin(bearing))
 	var origin := _point(shot_origin)
-	var viewing := origin - forward * .86 + Vector3.UP * .54
+	var viewing := origin - forward * 1.08 + Vector3.UP * .64
 	var query := PhysicsRayQueryParameters3D.create(origin + Vector3.UP * .10,viewing,1,[player.get_rid()])
 	var hit := get_world_3d().direct_space_state.intersect_ray(query)
 	if not hit.is_empty(): viewing = (hit.position as Vector3) + (hit.normal as Vector3) * .08
 	player.camera.global_position = viewing
-	player.camera.look_at(origin + forward * .27, Vector3.UP)
+	player.camera.look_at(origin + forward * .035, Vector3.UP)
 	player.camera.fov = 63.
-	var tip := origin - forward * (.045 + (power * .38 if drawing else .035))
-	if stroke > 0: tip += forward * sin(stroke / .22 * PI) * .08
+	# The palm stays on the cloth. Slide the shaft through a fixed V between
+	# thumb and forefinger instead of translating its whole line on draw.
 	var aim := (forward - Vector3.UP * .095).normalized()
+	shaft_direction = aim
+	var travel := (.15 * power if drawing else 0.) - sin(stroke / .22 * PI) * .085
+	var tip := origin - aim * (.072 + travel)
+	bridge_point = origin - forward * .285 - Vector3.UP * RAD
+	back_grip = tip - aim * .435
 	var original := cue.get_parent_node_3d().global_transform * cue_home
 	var turn := Basis(Quaternion(rack_direction,aim))
 	cue.global_transform = Transform3D(turn,tip - turn * rack_tip) * original

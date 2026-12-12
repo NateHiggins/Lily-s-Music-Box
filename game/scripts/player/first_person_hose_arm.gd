@@ -275,7 +275,7 @@ func beat() -> float:
 	return swell * swell
 
 
-func _pose() -> void:
+func _pose(fixed_wrist := Vector3.INF) -> void:
 	var camera: Camera3D = player.get("camera")
 	var stowed: Vector3 = camera.to_global(STOWED)
 	var palm: Vector3 = stowed.lerp(_target, _ease(reach))
@@ -295,6 +295,8 @@ func _pose() -> void:
 	var palm_reach := PALM_FROM_WRIST * GLOVE_SCALE
 	var arrival := (forward * length * 0.25 - sag).normalized()
 	var wrist := palm_local - arrival * palm_reach
+	if fixed_wrist.is_finite():
+		wrist = space * fixed_wrist
 	var c1 := shoulder + forward * length * 0.35 + down * length * 0.18 * droop
 	var c2 := wrist - forward * length * 0.25 + sag
 	# Momentum: how the glove is moving across the hose (its own motion and the

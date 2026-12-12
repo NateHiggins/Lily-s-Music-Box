@@ -16,6 +16,9 @@ var age := 0.0
 var roll := [0., 0.]
 var point := [0., 0.]
 var greeted := false
+var wave_after := 0.
+var noticed_guest := false
+var speaker := ""
 var previous := Vector3.ZERO
 var sway := Vector2.ZERO
 var spring_velocity := Vector2.ZERO
@@ -101,6 +104,9 @@ func _action() -> String:
 			if title in ["Rain", "Thunderstorm", "Hail", "Blood rain", "Frog fall", "Coastal cyclone"]:
 				return "umbrella"
 			if title == "Snow": return "catch"
+			match demo._stops[demo._sky_index].get("id", ""):
+				"tornado", "red_sprite": return "shield"
+				"aurora", "rainbow", "halo_22": return "marvel"
 		var target: Node3D = demo._aimed_instrument()
 		if target != null and target == demo._bot:
 			return "idle" if greeted else "wave"
@@ -108,7 +114,7 @@ func _action() -> String:
 		if target != null: return "point"
 	elif is_instance_valid(demo.bar_scene):
 		var bar: Node = demo.bar_scene
-		if bar.act == Bar.Act.LIVE: return "beat" if bar.director.walking else "frame"
+		if bar.act == Bar.Act.LIVE and not bar.director.walking: return "frame"
 		if bar.act == Bar.Act.CREDITS: return "bravo"
 		if not bar.post or not bar.post.active: return "frame"
 		var item: Node = bar.post._open_exhibit()
@@ -117,7 +123,15 @@ func _action() -> String:
 			if item == bar.post.readables: return "read"
 			if item == bar.post.jukebox: return "menu"
 			return "inspect"
+		if not bar.guest.in_sight:
+			noticed_guest = false
+		elif not noticed_guest and time >= wave_after:
+			noticed_guest = true
+			wave_after = time + 12.
+		if noticed_guest and wave_after - time > 10.9: return "greet"
+		if bar.act == Bar.Act.LIVE: return "beat"
 		if bar.post.aimed_exhibit: return "point"
+		if not bar.post.banter.quiet(): speaker = bar.post.banter.speaking
 		if (bar.post.escort and bar.post.escort.speaking()) or not bar.post.banter.quiet():
 			return "listen"
 	elif is_instance_valid(demo.street_scene):
@@ -157,6 +171,7 @@ func _process(delta: float) -> void:
 	else:
 		pin = Vector3.INF
 	if gesture != next:
+		if gesture == "reply": speaker = ""
 		gesture = next
 		age = 0.
 	if gesture == "wave" and age >= 2.: greeted = true
@@ -165,9 +180,78 @@ func _process(delta: float) -> void:
 	var speed := Vector2(demo.player.velocity.x, demo.player.velocity.z).length()
 	stride += delta * minf(11., speed * 2.6)
 	idle = idle + delta if gesture == "idle" and speed < .15 else 0.
+	var pool: Node = demo.bar_scene.post.pool if gesture == "cue" else null
+	var gripping: bool = pool != null and (not pool.rolling or pool.stroke > 0.)
 	for i in arms.size():
-		_animate(i, delta, clampf(speed * .5, 0., 1.))
+		var arm := arms[i]
+		var mount := arm.get_parent_node_3d()
+		var parent := eye if gripping else camera
+		if mount.get_parent() != parent:
+			mount.reparent(parent, false)
+			arm.player = demo.player if gripping else self
+			arm.position = Vector3(-.48, -.20, .12) if gripping else Hose.SHOULDER
+			arm._fresh = true
+			for part: MeshInstance3D in mount.find_children("*","MeshInstance3D",true,false):
+				part.layers = 1 if gripping else Hose.DRAW_LAYERS
+			if not gripping:
+				arm._target = Vector3(-.12 if i == 0 else .12, -.34, -.66)
+		if gripping:
+			_pool_pose(arm, pool, i, delta)
+		else:
+			_animate(i, delta, clampf(speed * .5, 0., 1.))
 	prop.queue_redraw()
+
+
+# During the stroke both gloves share the real cue's depth buffer. The
+# existing mirrored mounts turn the two opposite wrist frames into proper
+# rotations in bone space. Local +Y follows the fingers, +Z is the dorsum.
+func _pool_pose(arm: Hose, pool: Node, i: int, delta: float) -> void:
+	var shaft: Vector3 = pool.shaft_direction
+	var right := shaft.cross(Vector3.UP).normalized()
+	var ahead := Vector3.UP.cross(right)
+	var up := right.cross(shaft)
+	var unit := .60 if i == 0 else .54
+	arm.get_parent_node_3d().scale = Vector3(1. if i == 0 else -1., 1., 1.) * unit
+	var frame: Basis
+	var wrist: Vector3
+	if i == 0:
+		frame = Basis(right, ahead, Vector3.UP).rotated(Vector3.UP, .12)
+		wrist = pool.bridge_point - right * .049 - ahead * .052 + Vector3.UP * .043
+	else:
+		# Cup the shaft from below. The thumb faces the tip, curled digits
+		# pass up the far side, and the heel travels with the butt.
+		frame = Basis(shaft, -right, -up)
+		wrist = pool.back_grip + right * .054 - up * .026
+	arm._target = wrist + frame.y * (Hose.PALM_FROM_WRIST * Hose.GLOVE_SCALE * unit)
+	arm._drawing_seconds = maxf(delta, .001)
+	arm.curl = .16 if i == 0 else .86
+	arm._pose(wrist)
+	var rig := arm.skeleton
+	var local := rig.global_transform.affine_inverse()
+	var pose := Transform3D(frame.scaled(Vector3.ONE * unit * Hose.GLOVE_SCALE), wrist)
+	rig.set_bone_global_pose(arm._hand, local * pose)
+	if i == 0:
+		var thumb := arm._thumbs[0]
+		rig.set_bone_pose_rotation(thumb, Quaternion(Vector3.UP, -.96) * rig.get_bone_rest(thumb).basis.get_rotation_quaternion())
+	else:
+		# Oppose the thumb over the shaft, rather than leaving the
+		# first phalanx buried in the wood on a closed fist.
+		var root := arm._thumbs[0]
+		var tip := arm._thumbs[1]
+		var first := Vector3(.24, .50, -.84).normalized()
+		var second := Vector3(-.28, .89, -.36).normalized()
+		var rest := rig.get_bone_rest(root).basis
+		var orient := Basis(Quaternion(rest.y.normalized(), first)) * rest
+		rig.set_bone_pose_rotation(root, orient.get_rotation_quaternion())
+		var distal := rig.get_bone_rest(tip).basis
+		var end := Quaternion(distal.y.normalized(), orient.inverse() * second)
+		rig.set_bone_pose_rotation(tip, end * distal.get_rotation_quaternion())
+	for joint in 6:
+		var digit := arm._fingers[joint]
+		var bend := (.21 if joint % 2 == 0 else .08) if i == 0 else (1.38 if joint % 2 == 0 else 1.13)
+		var fan := (float(joint / 2) - 1.) * .13 if i == 0 and joint % 2 == 0 else 0.
+		var rest := rig.get_bone_rest(digit).basis.get_rotation_quaternion()
+		rig.set_bone_pose_rotation(digit, rest * Quaternion(Vector3.BACK, fan) * Quaternion(Vector3.RIGHT, -bend))
 
 
 func _animate(i: int, delta: float, walk: float) -> void:
@@ -214,6 +298,25 @@ func _animate(i: int, delta: float, walk: float) -> void:
 				pos = Vector2(1. - contact.x, contact.y)
 				grip = 0.
 				blend = 1. if age > .22 else blend
+		"greet":
+			if i == 1:
+				var lift := sin(PI * minf(1., age / 1.1))
+				pos += Vector2(.04 * sin(age * 14.), -.21) * lift
+				tilt = lift * (.5 + .45 * sin(age * 14.))
+				spread = lift
+				grip = .02
+		"shield":
+			var shock := exp(-age * 2.5)
+			pos += Vector2(.025 * sin(age * 21.) * shock, -.14 - .1 * shock)
+			grip = .55 - .5 * shock
+			tilt = -.9
+			spread = .7
+		"marvel":
+			var rise := smoothstep(.0, .55, age) * (1. - smoothstep(1.6, 3., age))
+			pos += Vector2(.06, -.16) * rise
+			tilt = 2.75 * rise
+			spread = .65 * rise
+			grip = .04
 		"listen":
 			grip = .16
 			pos.y += .02
@@ -221,8 +324,18 @@ func _animate(i: int, delta: float, walk: float) -> void:
 			if i == 1:
 				var nod := sin(minf(age * 2., 1.) * PI)
 				pos.y -= .14 * nod
-				tilt = 1.4
-				grip = .94
+				match speaker:
+					"cam_ortiz", "evelyn_marsh":
+						tilt = 2.7
+						spread = nod
+						grip = .05
+					"lena_ortiz", "juno_kells":
+						index = nod
+						tilt = -.5
+						grip = .88
+					_:
+						tilt = 1.4
+						grip = .94
 		"catch":
 			tilt = 2.9
 			pos.y -= .12 + .04 * sin(age * 3. + i)
@@ -234,7 +347,13 @@ func _animate(i: int, delta: float, walk: float) -> void:
 				grip = 1.
 				tilt = 1.4
 		"wind":
-			pos += Vector2(.055 * cos(age * 8.), -.10 + .065 * side * sin(age * 8.))
+			# The free hand winds furiously while the other holds the watch.
+			if i == 0:
+				pos += Vector2(.055 * cos(age * 8.), -.10 + .065 * sin(age * 8.))
+				index = 1.
+			else:
+				pos = Vector2(.16, .80 + .012 * sin(age * 6.))
+				tilt = 1.45
 			grip = .9
 		"lens":
 			pos = Vector2(.12, .70)
@@ -279,17 +398,7 @@ func _animate(i: int, delta: float, walk: float) -> void:
 			pos = Vector2(.075, .84)
 			scale = .58
 		"cue":
-			var pool: Node = demo.bar_scene.post.pool
 			scale = .60
-			if not pool.rolling or pool.stroke > 0.:
-				# The cue runs down the optical centre. Offset by glove width
-				# in height units so the grip meets the shaft on wide displays.
-				var ratio := float(view.size.y) / view.size.x
-				var pull: float = .05 * pool.power - .08 * sin(pool.stroke / .22 * PI)
-				pos = Vector2(.5 - .059 * ratio, .78) if i == 0 else Vector2(.5 - .002 * ratio, .89 + pull)
-				grip = .23 if i == 0 else 1.
-				spread = .48 if i == 0 else 0.
-				tilt = -.7 if i == 0 else 1.4
 	if gesture in ["idle", "point", "wave", "reply", "push"]:
 		pos += Vector2(-side * sway.x, sway.y)
 	var arm := arms[i]
@@ -299,7 +408,7 @@ func _animate(i: int, delta: float, walk: float) -> void:
 	if i == 1: pos.x = 1. - pos.x
 	arm._target = arm._target.lerp(camera.project_position(Vector2(view.size) * pos, .66), blend)
 	arm.curl = lerpf(arm.curl, grip, blend)
-	arm.clock += delta
+	if gesture != "cue": arm.clock += delta
 	if (gesture == "brace" and i == 1) or gesture == "cue":
 		# Cancel the rig's rhythmic bob while maintaining the contact mark.
 		arm._target.y -= Hose.GLOVE_BOB * arm.beat() * size * blend
@@ -351,7 +460,7 @@ func _physics_process(_delta: float) -> void:
 
 # Silent sight gags. Draw behind the knuckles using the actual animated palm.
 func _draw_prop() -> void:
-	if gesture not in ["umbrella", "inspect"] or arms.size() != 2: return
+	if gesture not in ["umbrella", "inspect", "wind"] or arms.size() != 2: return
 	var screen := get_viewport().get_visible_rect().size
 	var palm := camera.unproject_position(arms[1].palm_position()) * screen / Vector2(view.size)
 	var pop := smoothstep(.04, .26, age) + .14 * sin(18. * age) * exp(-age * 4.)
@@ -361,7 +470,25 @@ func _draw_prop() -> void:
 	prop.draw_set_transform(palm, .12 * sin(time * 3.) + .42 * smear, shape * screen.y / 720. * pop)
 	var ink := Color.BLACK
 	var gold := Color("#f4c663")
-	if gesture == "inspect":
+	if gesture == "wind":
+		var dial := Vector2(0, -70)
+		prop.draw_line(dial, Vector2.ZERO, ink, 14., true)
+		prop.draw_line(dial, Vector2.ZERO, gold, 8., true)
+		prop.draw_circle(dial + Vector2.UP * 54., 8., ink, true, -1., true)
+		prop.draw_circle(dial + Vector2.UP * 54., 5., gold, true, -1., true)
+		for radius: int in [53, 49, 43, 41]:
+			var color := ink
+			if radius == 49: color = gold
+			if radius == 41: color = Color("#f4efe6")
+			prop.draw_circle(dial, radius, color, true, -1., true)
+		for hour in 12:
+			var mark := Vector2.from_angle(hour * TAU / 12.)
+			prop.draw_line(dial + mark * 32., dial + mark * 38., ink, 3., true)
+		var sign_time := -1. if demo._travel_target < demo._travel_start else 1.
+		prop.draw_line(dial, dial + Vector2.UP.rotated(age * 2. * sign_time) * 21., ink, 5., true)
+		prop.draw_line(dial, dial + Vector2.UP.rotated(age * 24. * sign_time) * 31., Color("#c92c54"), 3., true)
+		prop.draw_circle(dial, 4., ink, true, -1., true)
+	elif gesture == "inspect":
 		var centre := Vector2(0, -102)
 		prop.draw_line(Vector2.ZERO, Vector2(0, -56), ink, 18., true)
 		prop.draw_line(Vector2.ZERO, Vector2(0, -56), gold, 9., true)

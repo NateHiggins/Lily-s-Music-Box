@@ -48,6 +48,9 @@ var walk_on_time := 0.0
 var has_screen := false
 var saved_world_mode: ProcessMode
 var post: PostBar
+const Guest := preload("res://showcase/oni_guest.gd")
+var guest: Guest
+var audience_motion: Node
 var explore_button: Button
 
 
@@ -97,6 +100,11 @@ func start(runtime: OrisonV2RuntimeRoot, viewer: PlayerController) -> void:
 	if not _prepare_cast():
 		_stage_fault("venue cast or wardrobe unavailable")
 		return
+	guest = Guest.new()
+	guest.setup(self)
+	audience_motion = preload("res://showcase/audience18.gd").new()
+	add_child(audience_motion)
+	audience_motion.setup(self)
 	_open_floor()
 	post.before_show = true
 	post.show_floor()
@@ -303,7 +311,7 @@ func _play_note(seconds: float) -> void:
 
 
 func _song_ended() -> void:
-	if act == Act.LIVE:
+	if act == Act.LIVE and is_inside_tree() and screen.is_inside_tree():
 		whole_song_heard = true
 		_show_credits()
 
@@ -609,6 +617,11 @@ func _line(parent: Control, words: String, size_px: int, tint := Color("#faece5"
 
 
 func _exit_tree() -> void:
+	# The transport also emits ended on shutdown. Its parent can outlive
+	# the bar, whose credits and audio nodes have already left the tree.
+	if is_instance_valid(session) and is_instance_valid(session._transport):
+		if session._transport.ended.is_connected(_song_ended):
+			session._transport.ended.disconnect(_song_ended)
 	if walking != null:
 		walking.release()
 	for entrance: Walk in house_walks.values():
