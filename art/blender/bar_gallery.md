@@ -19,10 +19,12 @@ approach within the existing three-metre interaction reach.
 
 The original north-facing art quads wound inward. The native generator corrects
 that winding, retaining each original point-to-atlas-UV assignment and the full
-image inside a 14-mm border. The original atlas is reused unchanged; no texture,
-word, logo or new material key is generated. Existing atlas subject repetition
-and the inherited differences between its generic imagery and observation text
-remain a separate art-content task. This fabrication does not rewrite that text.
+image inside a 14-mm border. At runtime the bar fits the 22 print faces to
+**harukiya_prints.webp**. Its first three cells depict the 1913 block, the 1919
+opening-night billiards table and the singer's publicity portrait. The other
+prints cover neighborhood life, instruments and bar ephemera. The print mounts
+account for the physical aspect of each frame. **FRAME_NUMBERS** in
+**orison_v2_bar_gallery.gd** ties each print to its original frame ID.
 
 **scripts/prepare_bar_gallery.py** freezes a successful source-bound fit from
 **OrisonV2BarGalleryFit** Godot/physics tool. It writes the ignored

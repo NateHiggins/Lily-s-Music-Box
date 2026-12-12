@@ -188,11 +188,14 @@ def build(base_dir, destination, film, exhibits):
         put("project.binary", io.BytesIO(settings))
         # Use the preview's current world factory with the original imported
         # engine resources. The standard inspector still selects the V2 world.
-        preview = "scripts/building/roof_weather_preview.gd"
-        originals.pop("res://" + preview + ".remap")
-        originals.pop("res://" + preview + "c")
-        with (ROOT / "game" / preview).open("rb") as resource:
-            put(preview, resource)
+        for script in ("scripts/building/roof_weather_preview.gd", "scripts/building/orison_v2_bar_gallery.gd"):
+            originals.pop("res://" + script + ".remap")
+            originals.pop("res://" + script + "c")
+            with (ROOT / "game" / script).open("rb") as resource:
+                put(script, resource)
+        atlas = "assets/props/harukiya_prints.webp"
+        with (ROOT / "game" / atlas).open("rb") as resource:
+            put(atlas, resource)
         for shader in ("shaders/skywatch_stars.gdshaderinc", "shaders/queens_weather_sky.gdshader"):
             with (ROOT / "game" / shader).open("rb") as resource:
                 put(shader, resource)

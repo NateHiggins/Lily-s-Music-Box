@@ -28,7 +28,12 @@ func _run() -> void:
 		check(material.uv1_scale.is_equal_approx(Vector3.ONE/float(record.tile)),"actual chart scale matches the catalogue: "+name)
 		if str(record.key)=="art":
 			var source:=originals.art.surface_get_material(0) as StandardMaterial3D
-			check(material!=source and material.albedo_texture==source.albedo_texture and material.roughness_texture==source.roughness_texture and material.normal_texture==source.normal_texture,"original atlas and optical inputs reach every original artwork")
+			check(material!=source and material.albedo_texture!=null and material.albedo_texture!=source.albedo_texture and material.roughness_texture==source.roughness_texture and material.normal_texture==source.normal_texture,"curated prints retain the original optical inputs")
+			var charts: Dictionary = {}
+			var arrays := draw.mesh.surface_get_arrays(0)
+			for uv: Vector2 in arrays[Mesh.ARRAY_TEX_UV]:
+				charts[Vector2i((uv * Vector2(4, 6)).floor())] = true
+			check(charts.size()==22,"all 22 framed works have distinct print cells")
 		else:
 			_check_cap_mapping(draw.mesh,true)
 			var source:=originals.wood_dark.surface_get_material(0) as StandardMaterial3D if str(record.key)=="wood_dark" else MatLib.get_mat(str(record.key))

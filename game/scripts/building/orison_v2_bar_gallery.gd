@@ -1,6 +1,58 @@
 extends RefCounted
 ## Source-bound bar context for the building's single picture-placement law.
 const DATA := "res://data/orison_v2/bar_gallery.json"
+const PRINT_ATLAS := "res://assets/props/harukiya_prints.webp"
+# Atlas order is independent of the fitter's placement order. The first
+# three subjects belong to the existing 1913, opening-night and singer zones.
+const FRAME_NUMBERS := [5, 9, 3, 0, 12, 1, 16, 20, 10, 21, 13, 2, 17, 6, 18, 7, 14, 15, 4, 19, 8, 11]
+const COLUMNS := 4
+const ROWS := 6
+
+static func _print_texture() -> Texture2D:
+	# Full exports use the imported resource. The standalone demo ships the
+	# encoded print sheet directly alongside the fitted gallery script.
+	if FileAccess.file_exists(PRINT_ATLAS + ".import"):
+		return load(PRINT_ATLAS) as Texture2D
+	var image := Image.new()
+	if image.load_webp_from_buffer(FileAccess.get_file_as_bytes(PRINT_ATLAS)) != OK:
+		return null
+	image.generate_mipmaps()
+	return ImageTexture.create_from_image(image)
+
+static func _chart_prints(mesh: Mesh, pictures: Dictionary) -> ArrayMesh:
+	var arrays := mesh.surface_get_arrays(0)
+	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var uv: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
+	var assigned := 0
+	for slot in FRAME_NUMBERS.size():
+		var picture: Dictionary = pictures["retail_bar_gal%d_art" % FRAME_NUMBERS[slot]]
+		var centre := GameBoot.b2g(picture.position)
+		var rect: Array = picture.source.rect
+		var half_width := maxf(rect[2] - rect[0], rect[3] - rect[1]) * .5
+		var half_height := float(picture.source.h) * .5
+		var north: bool = picture.wall == "north"
+		var tile := Vector2(slot % COLUMNS, floori(float(slot) / COLUMNS))
+		var corners := 0
+		for i in points.size():
+			var offset := points[i] - centre
+			var depth := offset.z if north else offset.x
+			var right := offset.x if north else -offset.z
+			if absf(depth) > .001 or absf(right) > half_width or absf(offset.y) > half_height:
+				continue
+			# Each print face has only corner vertices. The inset samples
+			# inside its own tile, including at oblique viewing angles.
+			var corner := Vector2(.98 if right > 0 else .02, .02 if offset.y > 0 else .98)
+			uv[i] = (tile + corner) / Vector2(COLUMNS, ROWS)
+			corners += 1
+		if corners < 4:
+			return null
+		assigned += corners
+	if assigned != points.size():
+		return null
+	arrays[Mesh.ARRAY_TEX_UV] = uv
+	var chart := ArrayMesh.new()
+	chart.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	return chart
 
 class Reservations extends RefCounted:
 	# The gallery leases only the bands it added. Freeing its model releases
@@ -60,6 +112,14 @@ static func mount_cell(cell: Node3D, layout: Dictionary) -> bool:
 	for draw: MeshInstance3D in model.find_children("*","MeshInstance3D",true,false):
 		if not parts.has(str(draw.name)) or draw.mesh.get_surface_count()!=1:model.free();return false
 		var part: Dictionary=parts[str(draw.name)];var key:=str(part.key)
+		if key == "art":
+			var chart := _chart_prints(draw.mesh, ids)
+			var texture := _print_texture()
+			if chart == null or texture == null:
+				model.free()
+				return false
+			draw.mesh = chart
+			materials[key].albedo_texture = texture
 		draw.mesh.surface_set_material(0,materials[key]);draw.set_meta("gallery_part",str(draw.name));draw.set_meta("material_key",key)
 		draw.name="F01_retail_bar_gallery_"+str(draw.name)
 		if bool(part.collision):draw.create_trimesh_collision()

@@ -72,6 +72,21 @@ func setup(runtime: OrisonV2RuntimeRoot, viewer: PlayerController) -> void:
 
 
 func _light_gallery() -> void:
+	# Four banks of prints share the north and west walls. Rake each bank
+	# from above once the house lights come up so the paper stays readable.
+	var cell := room.get_node("RetainedBarGeometry") as Node3D
+	for target: Vector3 in [Vector3(-7.0, -.95, 28.75), Vector3(1.9, -.95, 28.75),
+			Vector3(-11.45, -.95, 29.8), Vector3(-11.45, -.95, 35.1)]:
+		var wall_light := SpotLight3D.new()
+		wall_light.light_color = Color("#ffe9cb")
+		wall_light.light_energy = 2.6
+		wall_light.light_specular = .12
+		wall_light.spot_range = 3.7
+		wall_light.spot_angle = 53.0
+		cell.add_child(wall_light)
+		var inward := Vector3.RIGHT if target.x < -11 else Vector3.BACK
+		wall_light.position = target + inward * 1.6 + Vector3.UP * .85
+		wall_light.look_at(cell.to_global(target), Vector3.UP)
 	# After the set, the red counterlight falls off and the front bench picks
 	# up cooler house light. The performance keeps its own lighting cues.
 	if is_instance_valid(world.finale) and is_instance_valid(world.finale.lights):
