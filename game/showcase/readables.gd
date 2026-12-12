@@ -12,6 +12,7 @@ const FACE := preload("res://assets/fonts/eb_garamond/EBGaramond[wght].ttf")
 var player: PlayerController
 var room: Node3D
 var anchors: Array[Node3D] = []
+var placard: Node3D
 var current := -1
 var page_index := 0
 var zoom := 1.0
@@ -34,6 +35,7 @@ func setup(world: OrisonV2RuntimeRoot, viewer: PlayerController) -> void:
 	room = world.bar_region
 	for index in TITLES.size():
 		_place_copy(index)
+	_place_placard()
 	_build_reader()
 
 func _place_copy(index: int) -> void:
@@ -81,6 +83,60 @@ func _place_copy(index: int) -> void:
 	stock.add_child(booklight)
 	booklight.look_at(page.global_position, Vector3.UP)
 	anchors.append(page)
+
+## Counter card illustrated with the actual ink drawing from the house issue.
+func _place_placard() -> void:
+	placard = Node3D.new()
+	placard.name = "ComicsCounterCard"
+	add_child(placard)
+	placard.global_transform = room.global_transform * Transform3D(Basis.IDENTITY, Vector3(.27, -1.71, 29.82))
+
+	var board := BoxMesh.new()
+	board.size = Vector3(1.12, .58, .032)
+	var card := MeshInstance3D.new()
+	card.mesh = board
+	card.position.y = .29
+	card.material_override = MatLib.get_mat("paper", Color("#f4dfaa"))
+	placard.add_child(card)
+
+	var illustration := QuadMesh.new()
+	illustration.size = Vector2(.32, .43)
+	var ink := StandardMaterial3D.new()
+	var cover := anchors[2].get("material_override") as StandardMaterial3D
+	ink.albedo_texture = cover.albedo_texture
+	ink.uv1_offset = Vector3(.09, .265, 0)
+	ink.uv1_scale = Vector3(.68, .53, 1)
+	ink.roughness = 1.0
+	var panel := MeshInstance3D.new()
+	panel.mesh = illustration
+	panel.material_override = ink
+	panel.position = Vector3(-.36, .33, .023)
+	placard.add_child(panel)
+
+	var title := Label3D.new()
+	title.text = "Comics"
+	title.font = preload("res://assets/fonts/abrilfatface/AbrilFatface-Regular.ttf")
+	title.font_size = 96
+	title.pixel_size = .00215
+	title.outline_size = 0
+	title.modulate = Color("#291c2c")
+	title.position = Vector3(.17, .33, .025)
+	placard.add_child(title)
+
+	# The card's reading light leaves the surrounding red wash intact.
+	const SIGN_LAYER := 1 << 13
+	card.layers |= SIGN_LAYER
+	panel.layers |= SIGN_LAYER
+	var light := SpotLight3D.new()
+	light.light_cull_mask = SIGN_LAYER
+	light.light_color = Color("#ffe7c8")
+	light.light_energy = 1.3
+	light.light_specular = 0.0
+	light.spot_range = 1.5
+	light.spot_angle = 45.0
+	light.position = Vector3(0, .64, .80)
+	placard.add_child(light)
+	light.look_at(card.global_position, Vector3.UP)
 
 func _aim_index() -> int:
 	if not is_instance_valid(player) or not is_instance_valid(player.camera):

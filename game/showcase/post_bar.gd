@@ -36,11 +36,11 @@ func setup(runtime: OrisonV2RuntimeRoot, viewer: PlayerController) -> void:
 	world = runtime
 	player = viewer
 	room = world.bar_region
-	var aisle := room.destination.get_node("Navigation/main_aisle_c") as Node3D
+	var aisle := room.destination.get_node("Navigation/main_aisle_e") as Node3D
 	entry = aisle.global_position + Vector3.UP * .05
 	_close_exits()
 	player.global_position = entry
-	player.global_rotation = Vector3(0.0, room.global_rotation.y + deg_to_rad(104.0), 0.0)
+	player.global_rotation = Vector3(0.0, room.global_rotation.y + deg_to_rad(16.0), 0.0)
 	player.camera.transform = Transform3D(Basis.IDENTITY, Vector3.UP * PlayerController.STANDING_EYE)
 	player.camera.fov = 74.0
 	player.camera.make_current()
@@ -52,7 +52,6 @@ func setup(runtime: OrisonV2RuntimeRoot, viewer: PlayerController) -> void:
 	if is_instance_valid(jukebox) and is_instance_valid(jukebox.cabinet):
 		waypoints["Records at the jukebox"] = jukebox.aim_point()
 	if is_instance_valid(creatures):
-		waypoints["Look below the pool-table lamp"] = room.to_global(creatures.TARDI_FLOOR)
 		waypoints["Look along the stage apron"] = room.to_global(creatures.CELL_FLOOR)
 	_light_gallery()
 	_period_counter_lamps()
@@ -406,8 +405,13 @@ func _refresh_prompt() -> void:
 	if room.to_local(player.global_position).y > -.45:
 		hint.text = "Harukiya gallery" + ("   ·   Start for the menu" if pad_mode else "   ·   Esc for the menu")
 		return
+	if is_instance_valid(creatures):
+		var movement: String = creatures.floor_movement_hint()
+		if not movement.is_empty():
+			hint.text = movement + ("   ·   Start for the menu" if pad_mode else "   ·   Esc for the menu")
+			return
 	if not has_opened_exhibit:
-		hint.text = "Records · Comics · Tardi · Waking Cell" + (" · Start for the menu" if pad_mode else " · Esc for the menu")
+		hint.text = "Records · Comics · Waking Cell" + (" · Start for the menu" if pad_mode else " · Esc for the menu")
 		return
 	var nearest := 3.2 * 3.2
 	var guide := "Explore Harukiya"

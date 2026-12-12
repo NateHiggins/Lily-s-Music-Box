@@ -21,6 +21,7 @@ var specimen_floor := Vector3.ZERO
 var age := 0.0
 var walking_seconds := 0.0
 var focused := ""
+var examined_tardi := false
 var eye_home := Transform3D.IDENTITY
 var fov_home := 70.0
 var locomotion_home := true
@@ -196,6 +197,19 @@ func target_position(subject: String) -> Vector3:
 		return cell._waking.global_position + Vector3.UP * .09
 	return Vector3.INF
 
+func floor_movement_hint() -> String:
+	if examined_tardi or specimen.is_empty() or not specimen.moving or is_open():
+		return ""
+	var gap: Vector3 = target_position(TARDI) - player.global_position
+	if absf(gap.y) > .7 or Vector2(gap.x, gap.z).length_squared() > 3.35 * 3.35:
+		return ""
+	var direction := player.global_basis.inverse() * gap
+	if direction.z > absf(direction.x):
+		return "Something is moving across the floor behind you"
+	if absf(direction.x) > absf(direction.z):
+		return "Movement on the floor to your left" if direction.x < 0 else "Movement on the floor to your right"
+	return "Something is moving across the floor ahead"
+
 func aim_target() -> String:
 	if not is_instance_valid(player) or is_open():
 		return ""
@@ -222,6 +236,8 @@ func interact() -> void:
 	var subject := aim_target()
 	if subject.is_empty(): return
 	focused = subject
+	if subject == TARDI:
+		examined_tardi = true
 	inspection_entry_eye = player.camera.global_position
 	eye_home = player.camera.transform
 	fov_home = player.camera.fov
