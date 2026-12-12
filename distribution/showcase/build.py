@@ -237,7 +237,7 @@ def build(base_dir, destination, film, exhibits):
         out.write(HEADER.pack(*header))
     os.replace(temporary, destination_pack)
     shutil.copyfile(base_dir / "PleaseRemainOnTheLine.exe", destination / "Orison.exe")
-    (destination / "employment-contact.txt").write_text("Contact details forthcoming\n", encoding="utf-8")
+    shutil.copyfile(Path(__file__).with_name("employment-contact.txt"), destination / "employment-contact.txt")
     for name in ("orison_hose_math.windows.x86_64.dll", "LICENSE.txt", "THIRD_PARTY_NOTICES.txt"):
         shutil.copyfile(base_dir / name, destination / name)
 
