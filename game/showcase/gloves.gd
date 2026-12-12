@@ -22,6 +22,9 @@ var speaker := ""
 var previous := Vector3.ZERO
 var sway := Vector2.ZERO
 var spring_velocity := Vector2.ZERO
+const DART_PINCH := [-.055, .77, 1.50, .78, 1.65, .88]
+const DART_RELEASE := [.18, .14, .65, .38, .95, .44]
+const DART_FAN := [.07, 0., .08, 0., .17, 0.]
 const TAP_OFFSETS := [0., 3., 5.]
 const SHOCK := [1.32, 1.12, 1.12, .90, 1.04, 1.]
 const IMPACT := [.68, .68, .80, 1.19, 1.08, .94, 1.]
@@ -192,10 +195,14 @@ func _process(delta: float) -> void:
 			mount.reparent(parent, false)
 			arm.player = demo.player if gripping else self
 			arm.position = Vector3(-.48, -.20, .12) if gripping else Hose.SHOULDER
+			if darts:
+				# Let the hose rise from below the pinching hand.
+				arm.position = Vector3(-.55, -.36, .12)
 			arm._fresh = true
 			for part: MeshInstance3D in mount.find_children("*","MeshInstance3D",true,false):
 				part.layers = 1 if gripping else Hose.DRAW_LAYERS
 			if not gripping:
+				arm.skeleton.reset_bone_pose(arm._thumbs[0])
 				arm.skeleton.reset_bone_pose(arm._thumbs[1])
 				arm._target = Vector3(-.12 if i == 0 else .12, -.34, -.66)
 		if gripping:
@@ -213,18 +220,20 @@ func _grip_pose(arm: Hose, item: Node, i: int, delta: float, dart: bool) -> void
 	var right := shaft.cross(Vector3.UP).normalized()
 	var ahead := Vector3.UP.cross(right)
 	var up := right.cross(shaft)
-	var unit := .28 if dart else (.60 if i == 0 else .54)
+	var unit := .32 if dart else (.60 if i == 0 else .54)
 	arm.get_parent_node_3d().scale = Vector3(1. if i == 0 else -1., 1., 1.) * unit
 	var frame: Basis
 	var wrist: Vector3
 	if i == 0:
 		frame = Basis(right, ahead, Vector3.UP).rotated(Vector3.UP, .12).rotated(ahead, .13)
 		wrist = item.bridge_point - right * .052 - ahead * .052 + Vector3.UP * .0435
+	elif dart:
+		# Pinch the barrel at the fingertips with the palm facing in.
+		frame = Basis(-shaft, up, right)
+		wrist = item.back_grip - frame * Vector3(.027, .1051, -.029) * unit * Hose.GLOVE_SCALE
 	else:
-		# Cup the shaft from below. The thumb faces the tip, curled digits
-		# pass up the far side, and the heel travels with the butt.
 		frame = Basis(shaft, -right, -up)
-		wrist = item.back_grip + (right * .054 - up * .026) * (unit / .54)
+		wrist = item.back_grip + right * .054 - up * .026
 	arm._target = wrist + frame.y * (Hose.PALM_FROM_WRIST * Hose.GLOVE_SCALE * unit)
 	arm._drawing_seconds = maxf(delta, .001)
 	arm.curl = .16 if i == 0 else .86
@@ -248,6 +257,12 @@ func _grip_pose(arm: Hose, item: Node, i: int, delta: float, dart: bool) -> void
 		var tip := arm._thumbs[1]
 		var first := Vector3(.24, .50, -.84).normalized()
 		var second := Vector3(-.28, .89, -.36).normalized()
+		if dart:
+			# Oppose the thumb pad across the index, then let it peel away.
+			var opening := 0. if item.phase == item.Phase.AIM else 1.
+			rig.set_bone_pose_position(root, Vector3(.037, .054, -.0288))
+			first = Vector3(-.18, .55, -.81).normalized()
+			second = Vector3(-.29 + .86*opening, .85, -.32).normalized()
 		var rest := rig.get_bone_rest(root).basis
 		var orient := Basis(Quaternion(rest.y.normalized(), first)) * rest
 		rig.set_bone_pose_rotation(root, orient.get_rotation_quaternion())
@@ -257,9 +272,10 @@ func _grip_pose(arm: Hose, item: Node, i: int, delta: float, dart: bool) -> void
 	for joint in 6:
 		var digit := arm._fingers[joint]
 		var bend := (.21 if joint % 2 == 0 else .08) if i == 0 else (1.38 if joint % 2 == 0 else 1.13)
-		if dart and item.phase != item.Phase.AIM:
-			bend *= .19
 		var fan := (float(joint / 2) - 1.) * .13 if i == 0 and joint % 2 == 0 else 0.
+		if dart:
+			bend = DART_PINCH[joint] if item.phase == item.Phase.AIM else DART_RELEASE[joint]
+			fan = DART_FAN[joint]
 		var rest := rig.get_bone_rest(digit).basis.get_rotation_quaternion()
 		rig.set_bone_pose_rotation(digit, rest * Quaternion(Vector3.BACK, fan) * Quaternion(Vector3.RIGHT, -bend))
 

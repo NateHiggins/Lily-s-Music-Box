@@ -287,10 +287,10 @@ func _pose_hand() -> void:
 		wind *= 1.-smoothstep(0.,.12,elapsed) if phase==Phase.FLIGHT else 0.
 	var follow := sin(PI*minf(1.,elapsed/.34)) if phase==Phase.FLIGHT else 0.
 	var drop := 0. if phase==Phase.AIM else (smoothstep(.12,.35,elapsed) if phase==Phase.FLIGHT else 1.)
-	var offset := Vector3(.155+.015*wind-.037*follow,-.066+.035*wind+.031*follow-.035*drop,-1.05+.12*wind-.18*follow)
+	var offset := Vector3(.155+.015*wind-.037*follow,-.041+.035*wind+.031*follow-.035*drop,-1.05+.12*wind-.18*follow)
 	offset += Vector3(mark.x,mark.y,0.)*.00012
 	back_grip = player.camera.to_global(offset)
-	shaft_direction = (player.camera.global_basis * Vector3(-.58,.23,-.79)).normalized()
+	shaft_direction = (player.camera.global_basis * Vector3(-.79,.025,-.61)).normalized()
 
 
 func _world(mm: Vector2) -> Vector3:
