@@ -9,7 +9,7 @@ const PostBar := preload("res://showcase/post_bar.gd")
 const Audience := preload("res://scripts/characters/harukiya_show_audience.gd")
 const FilmTitle := preload("res://assets/fonts/limelight/Limelight-Regular.ttf")
 const BodyFont := preload("res://assets/fonts/oldstandardtt/OldStandard-Regular.ttf")
-const FILM := "res://showcase/pull_up_a_chair.ogv"
+const LiveSet := preload("res://showcase/live_set.gd")
 const SKYLINE := "res://showcase/exhibits/presentation/skyline.jpg"
 const NightBed := preload("res://assets/audio/freesound/processed/beds/ambient_city_night.ogg")
 const CONTACT_FILE := "employment-contact.txt"
@@ -17,14 +17,13 @@ const GUESTS := ["juno_kells", "lena_ortiz", "evelyn_marsh", "cam_ortiz", "peter
 const ORDER := ["adela_voss", "stacy", "lily"]
 const PLACES := {"adela_voss": 6, "stacy": 5, "lily": 12}
 
-enum Act { WAITING, HOUSE, APPROACH, DOWNBEAT, FILM, CREDITS, EXPLORE }
+enum Act { WAITING, HOUSE, APPROACH, DOWNBEAT, LIVE, CREDITS, EXPLORE, BEFORE_SHOW }
 var act := Act.WAITING
 var world: OrisonV2RuntimeRoot
 var player: PlayerController
 var room: OrisonV2BarRegion
 var cast: Node3D
 var session: Session
-## Set only by the film's natural end (VideoStreamPlayer.finished).
 var whole_song_heard := false
 var actors := {}
 var legs := {}
@@ -34,25 +33,20 @@ var answered_cue := false
 var house_gains := {}
 var walking: Walk
 var performer := 0
-var holding_beat := false
+var director: LiveSet
+var visitor_layer := -1
 var elapsed := 0.0
-var paused_film := false
 var credits_bed: AudioStreamPlayer
 var screen: CanvasLayer
 var background: ColorRect
-var frame: AspectRatioContainer
-var film: VideoStreamPlayer
 var card: CenterContainer
-var clock_label: Label
 var prior_disable_3d := false
 var saved_buses := {}
-var saved_volumes := {}
 var walk_on_title: Control
 var walk_on_details: Label
 var walk_on_time := 0.0
 var has_screen := false
 var saved_world_mode: ProcessMode
-var credits_pad_input := false
 var post: PostBar
 var explore_button: Button
 
@@ -63,7 +57,7 @@ func start(runtime: OrisonV2RuntimeRoot, viewer: PlayerController) -> void:
 	world = runtime
 	player = viewer
 	room = world.bar_region
-	act = Act.HOUSE
+	act = Act.BEFORE_SHOW
 	print("SHOWCASE BAR START")
 	player.set_physics_process(false)
 	player.set_process_input(false)
@@ -74,23 +68,80 @@ func start(runtime: OrisonV2RuntimeRoot, viewer: PlayerController) -> void:
 		world.player_avatar.hide()
 	_build_screen()
 	if not is_instance_valid(room) or not is_instance_valid(world.harukiya_counter):
-		_begin_film("venue unavailable")
+		_stage_fault("venue unavailable")
 		return
 	var aisle := room.destination.get_node_or_null("Navigation/main_aisle_c") as Node3D if is_instance_valid(room.destination) else null
 	if aisle == null:
-		_begin_film("venue aisle unavailable")
+		_stage_fault("venue aisle unavailable")
 		return
 	player.global_position = aisle.global_position
 	player.camera.make_current()
 	player.camera.fov = 58.0
 	player.camera.cull_mask |= (1 << 14) | (1 << 15) | (1 << 17)
-	_house_camera(0.0)
+	var stand := room.find_child("MusicStand", true, false) as Node3D
+	if stand != null:
+		stand.queue_free()
+	var mic := room.find_child("CondenserMic", true, false) as Node3D
+	if mic != null:
+		# Keep the upright upstage with the boom over the piano rim.
+		mic.global_position = room.to_global(Vector3(-3.17, -2.58, 37.52))
+		mic.global_rotation.y = room.global_rotation.y + PI
+	director = LiveSet.new()
+	add_child(director)
+	director.setup(room, world, player.camera, screen)
+	director.floor_changed.connect(_floor_changed)
 	if is_instance_valid(world.finale):
 		world.finale._light(room)
 	_seat_guests()
 	cast = world.harukiya_counter.get("cast") as Node3D
 	if not _prepare_cast():
-		_begin_film("venue cast or wardrobe unavailable")
+		_stage_fault("venue cast or wardrobe unavailable")
+		return
+	_open_floor()
+	post.before_show = true
+	post.show_floor()
+
+
+func _open_floor() -> void:
+	post = PostBar.new()
+	post.stage_performer = actors.get("adela_voss")
+	add_child(post)
+	post.setup(world, player)
+	post.pause_requested.connect(pause_show)
+	post.pad_mode = InputDevice.is_pad()
+
+
+func _cue_band() -> void:
+	post.suspend()
+	post.before_show = false
+	post.on_stage = true
+	# A listener can cue the band right beside the piano. Exclude their
+	# stationary capsule only while the ensemble crosses to its marks.
+	visitor_layer = player.collision_layer
+	player.set_collision_layer_value(1, false)
+	var toward := room.to_global(Vector3(-1.53, -1.42, 36.31)) - player.camera.global_position
+	player.global_rotation.y = atan2(-toward.x, -toward.z)
+	player.camera.rotation = Vector3(asin(clampf(toward.normalized().y, -.9, .9)), 0, 0)
+	act = Act.HOUSE
+	director.begin(world.finale.lights if is_instance_valid(world.finale) else null)
+	director.walk_on(0.0)
+	director.make_current()
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+func _restore_listener() -> void:
+	if visitor_layer >= 0:
+		player.collision_layer = visitor_layer
+		visitor_layer = -1
+
+
+func _floor_changed(walking_now: bool) -> void:
+	if walking_now:
+		post.pad_mode = InputDevice.is_pad()
+		post.show_floor()
+	else:
+		post.suspend()
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
 func _seat_guests() -> void:
@@ -164,8 +215,16 @@ func _prepare_cast() -> bool:
 	_mark("lily", actors.stacy.global_position + Vector3.UP * 1.4, "amusement", .36)
 	_mark("stacy", actors.lily.global_position + Vector3.UP * 1.4, "interest", .44)
 	_mark("adela_voss", player.camera.global_position, "recognition", .43)
-	# The movie owns the only audible copy, starting on the live downbeat.
-	session._transport._player.volume_db = -80.0
+	# Carry one mix to the river, on the same clock as the pose and lyrics.
+	var source: AudioStreamPlayer3D = session._transport._player
+	source.attenuation_model = AudioStreamPlayer3D.ATTENUATION_DISABLED
+	source.panning_strength = 0.0
+	source.max_distance = 100000.0
+	source.volume_db = -2.0
+	source.bus = &"Master"
+	director.duration = session._transport.score.duration
+	session._transport.played_at.connect(_play_note)
+	session._transport.ended.connect(_song_ended)
 	print("SHOWCASE BAR CAST READY")
 	return true
 
@@ -178,18 +237,6 @@ func _mark(id: String, target: Vector3, expression: String, strength: float) -> 
 	actor.global_rotation.y = atan2(facing.x, facing.z)
 	actor.attention.ensemble_target = target
 	actor.express(expression, strength)
-
-
-func _house_camera(weight: float) -> void:
-	# Both gallery posts stand at z=32.65. Work from their stage side,
-	# bringing the central aisle straight onto the trio as each takes a place.
-	# The final framing rises 0.70 m so the bass scroll falls below the
-	# HARUKIYA letters instead of cutting them (BAR polish 06).
-	var at := Vector3(-1.65, -.95, 33.12).lerp(Vector3(-1.45, -.38, 33.40), weight)
-	var aim := Vector3(-.04, -1.51, 34.70).lerp(Vector3(-1.53, -1.42, 36.31), weight)
-	player.camera.global_position = room.to_global(at)
-	player.camera.look_at(room.to_global(aim), Vector3.UP)
-	player.camera.fov = lerpf(58.0, 47.0, weight)
 
 
 func _physics_process(delta: float) -> void:
@@ -211,7 +258,7 @@ func _physics_process(delta: float) -> void:
 					entrances.erase(id)
 					var entry_walk := Walk.new()
 					if not entry_walk.begin(actors[id], route):
-						_begin_film("stage approach unavailable for " + id)
+						_stage_fault("stage approach unavailable for " + id)
 						return
 					actors[id].attention.ensemble_target = route[-1] + Vector3.UP * 1.1
 					house_walks[id] = entry_walk
@@ -226,10 +273,10 @@ func _physics_process(delta: float) -> void:
 			if elapsed >= 2.75 and house_walks.is_empty():
 				_next_leg()
 			elif elapsed >= 8.0:
-				_begin_film("the cast did not clear the stage aisle")
+				_stage_fault("the cast did not clear the stage aisle")
 		Act.APPROACH:
 			elapsed += delta
-			_house_camera(smoothstep(0.0, 1.0, (float(performer) + minf(elapsed / 3.0, 1.0)) / 3.0))
+			director.walk_on(smoothstep(0.0, 1.0, (float(performer) + minf(elapsed / 3.0, 1.0)) / 3.0))
 			walking.advance(delta)
 			if walking.arrived:
 				walking.release()
@@ -237,39 +284,34 @@ func _physics_process(delta: float) -> void:
 				performer += 1
 				_next_leg()
 			elif elapsed >= 8.0:
-				_begin_film("stage approach blocked by " + walking.blocked_by)
+				_stage_fault("stage approach blocked by " + walking.blocked_by)
 		Act.DOWNBEAT:
 			elapsed += delta
-			# Close the live shot before the first film frame arrives on its downbeat.
-			# Hush the venue and street under the held beat so the room goes
-			# quiet before the first note, rather than cutting off with it.
-			if holding_beat:
-				_hush_room(smoothstep(0.0, 1.5, elapsed))
-			if holding_beat and elapsed >= 1.53:
-				frame.hide()
-				background.modulate.a = smoothstep(1.53, 1.75, elapsed)
-				background.show()
-			if holding_beat and elapsed >= 1.75:
-				session._transport._player.play()
-				session._transport.set_process(true)
-				_begin_film()
-			elif session._performing and not holding_beat:
-				# A breath with everyone at their instruments before frame zero
-				# of the film. Playback of its master runs from the beginning.
-				session._transport.set_process(false)
-				session._transport._player.stop()
-				session._seek(0.0)
-				holding_beat = true
-				elapsed = 0.0
-				print("SHOWCASE BAR STAGE PORTRAIT")
-			elif elapsed >= 3.0:
-				_begin_film("stage transfer timed out")
+			if elapsed > 3.0:
+				_stage_fault("stage transfer timed out")
+
+
+func _play_note(seconds: float) -> void:
+	if act == Act.DOWNBEAT:
+		act = Act.LIVE
+		_restore_listener()
+		for id: String in ["stacy", "adela_voss"]:
+			actors[id]._show_drapes(true)
+		_quiet_room()
+	if act == Act.LIVE:
+		director.sample(seconds)
+
+
+func _song_ended() -> void:
+	if act == Act.LIVE:
+		whole_song_heard = true
+		_show_credits()
 
 
 func _next_leg() -> void:
 	elapsed = 0.0
 	if performer == ORDER.size():
-		_house_camera(1.0)
+		director.walk_on(1.0)
 		if is_instance_valid(room.hours):
 			for fixture: LightFixtureProp in room.hours._fixtures():
 				var gain: float = fixture._state_gain
@@ -277,7 +319,7 @@ func _next_leg() -> void:
 				create_tween().tween_method(fixture.set_state_gain, gain, gain * .46, 1.1)
 		session.set_listeners(Audience.collect(world))
 		if not session.start():
-			_begin_film("instrument transfer refused")
+			_stage_fault("instrument transfer refused")
 			return
 		act = Act.DOWNBEAT
 		print("SHOWCASE BAR TRIO IN PLACE")
@@ -285,7 +327,7 @@ func _next_leg() -> void:
 	var id: String = ORDER[performer]
 	walking = Walk.new()
 	if not walking.begin(actors[id], legs[id]):
-		_begin_film("stage approach unavailable for " + id)
+		_stage_fault("stage approach unavailable for " + id)
 		return
 	act = Act.APPROACH
 
@@ -299,24 +341,6 @@ func _build_screen() -> void:
 	screen.add_child(background)
 	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	background.hide()
-	frame = AspectRatioContainer.new()
-	frame.ratio = 16.0 / 9.0
-	background.add_child(frame)
-	frame.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	film = VideoStreamPlayer.new()
-	film.expand = true
-	film.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	film.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	frame.add_child(film)
-	film.finished.connect(_film_completed)
-	clock_label = Label.new()
-	clock_label.text = "Paused    ·    Space or A to resume    ·    Esc or Start for the menu"
-	clock_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	clock_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	clock_label.add_theme_constant_override("outline_size", 8)
-	background.add_child(clock_label)
-	clock_label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	clock_label.hide()
 	_build_walk_on_title()
 
 
@@ -325,8 +349,7 @@ func _fade_walk_on_title(delta: float) -> void:
 	if walk_on_title == null:
 		return
 	if act in [Act.HOUSE, Act.APPROACH]:
-		# The released Theora master runs 183.167 seconds.
-		walk_on_details.text = "Music video   ·   3:03   ·   %s for Intermission" % InputDevice.pick("Esc", "Start")
+		walk_on_details.text = "Live set   ·   3:02   ·   Walk between shots   ·   %s for Intermission" % InputDevice.pick("Esc", "Start")
 		walk_on_time += delta
 		walk_on_title.modulate.a = smoothstep(.6, 1.6, walk_on_time) * (1.0 - smoothstep(8.0, 9.2, walk_on_time))
 	else:
@@ -369,65 +392,23 @@ func _playbill_line(words: String, font: Font, size_px: int, tint: Color) -> Lab
 	return label
 
 
-func _begin_film(reason := "") -> void:
-	if not reason.is_empty():
-		push_warning("SHOWCASE BAR live stage handoff: " + reason)
+func _stage_fault(reason: String) -> void:
+	push_error("SHOWCASE BAR: " + reason)
 	if walking != null:
 		walking.release()
 		walking = null
 	for entrance: Walk in house_walks.values():
 		entrance.release()
 	house_walks.clear()
-	act = Act.FILM
-	elapsed = 0.0
-	paused_film = false
-	if not FileAccess.file_exists(FILM):
-		push_error("SHOWCASE BAR missing movie: " + FILM)
-		_show_credits("The projection could not start.")
-		return
-	var reel := VideoStreamTheora.new()
-	reel.file = FILM
-	film.stream = reel
-	film.volume_db = 0.0
-	# Cut on the first note. The film and live master look at the same trio
-	# from different marks; superimposing them doubles the faces and sign.
-	background.modulate.a = 1.0
-	background.show()
-	frame.show()
-	film.play()
-	if not film.is_playing():
-		push_error("SHOWCASE BAR decoder could not open " + FILM)
-		_show_credits("The projection could not start.")
-		return
-	print("SHOWCASE BAR FILM START")
-	_quiet_room()
-
-
-func _hush_room(amount: float) -> void:
-	for index in range(1, AudioServer.bus_count):
-		var bus := AudioServer.get_bus_name(index)
-		if not saved_volumes.has(bus):
-			saved_volumes[bus] = AudioServer.get_bus_volume_db(index)
-		AudioServer.set_bus_volume_db(index, saved_volumes[bus] - 30.0 * amount)
+	_show_credits("The band could not start the set.")
 
 
 func _quiet_room() -> void:
-	# The video's audio is on Master. The venue and the street have their own
-	# mix buses and must not bleed into the film.
 	for index in range(1, AudioServer.bus_count):
 		var bus := AudioServer.get_bus_name(index)
 		if not saved_buses.has(bus):
 			saved_buses[bus] = AudioServer.is_bus_mute(index)
 		AudioServer.set_bus_mute(index, true)
-	# The hush has done its work; muted buses carry their own gains again.
-	_unhush_room()
-
-
-func _process(delta: float) -> void:
-	if act == Act.FILM and not paused_film and not has_screen:
-		elapsed += delta
-		if elapsed >= .15:
-			_close_curtain()
 
 
 func _close_curtain() -> void:
@@ -446,47 +427,28 @@ func _input(event: InputEvent) -> void:
 		return
 	var key := event as InputEventKey
 	var pad := event as InputEventJoypadButton
-	credits_pad_input = InputDevice.is_pad()
-	var back: bool = key != null and key.physical_keycode == KEY_ESCAPE or pad != null and pad.button_index == JOY_BUTTON_B
-	var menu: bool = pad != null and pad.button_index == JOY_BUTTON_START
-	if act in [Act.HOUSE, Act.APPROACH, Act.DOWNBEAT] and (menu or back):
-		get_parent().show_pause_menu()
-	elif act == Act.FILM and (menu or back):
-		# No single press throws the song away: Esc, Start and B open the
-		# intermission, which holds the film (tree pause) with Resume focused and
-		# offers Skip to credits. Resume continues from the same frame.
-		get_parent().show_pause_menu(_skip_film, "Skip to credits")
-	elif act == Act.FILM and (key != null and key.physical_keycode == KEY_SPACE or pad != null and pad.button_index == JOY_BUTTON_A):
-		paused_film = not paused_film
-		film.paused = paused_film
-		clock_label.text = InputDevice.pick("Paused    ·    Space to resume    ·    Esc for the menu",
-				"Paused    ·    A to resume    ·    Start for the menu")
-		clock_label.visible = paused_film
+	if act == Act.BEFORE_SHOW:
+		var cue := key != null and key.physical_keycode == KEY_F or pad != null and pad.button_index == JOY_BUTTON_Y
+		if not cue or not post.can_start_song():
+			return
+		_cue_band()
+	elif act in [Act.HOUSE, Act.APPROACH, Act.DOWNBEAT, Act.LIVE]:
+		if not (InputDevice.is_escape(event) or InputDevice.is_pause(event) or InputDevice.is_pad_back(event)):
+			return
+		pause_show()
 	else:
 		return
 	get_viewport().set_input_as_handled()
 
 
-## The intermission's curtain call: the only way from the aftershow to the credits.
-func _curtain_call() -> void:
-	if act != Act.EXPLORE or post == null:
-		return
-	post.suspend()
-	_show_credits()
-
-
-## The intermission's Skip to credits during the film: a deliberate skip, which
-## never counts as hearing the whole song.
-func _skip_film() -> void:
-	if act == Act.FILM:
-		_show_credits()
-
-
-## Only the master playing to its last frame counts as the whole song; a skip
-## or a projection fault reaches the same credits without it.
-func _film_completed() -> void:
-	whole_song_heard = true
-	_show_credits()
+func pause_show() -> void:
+	match act:
+		Act.LIVE:
+			get_parent().show_pause_menu(_show_credits, "Skip to credits")
+		Act.EXPLORE:
+			get_parent().show_pause_menu(_show_credits)
+		_:
+			get_parent().show_pause_menu()
 
 
 func _show_credits(problem := "") -> void:
@@ -496,9 +458,18 @@ func _show_credits(problem := "") -> void:
 	print("SHOWCASE BAR CREDITS")
 	_close_curtain()
 	_quiet_room()
-	film.stop()
-	frame.hide()
-	clock_label.hide()
+	if is_instance_valid(post):
+		post.suspend()
+		post.on_stage = false
+	if is_instance_valid(director):
+		director.finish()
+	_restore_listener()
+	for id: String in ["stacy", "adela_voss"]:
+		if is_instance_valid(actors.get(id)):
+			actors[id]._show_drapes(false)
+	if is_instance_valid(session):
+		session.stop()
+	walk_on_title.hide()
 	background.modulate.a = 1.0
 	background.color = Color("#120e19")
 	background.show()
@@ -586,19 +557,12 @@ func _explore() -> void:
 	get_viewport().disable_3d = prior_disable_3d
 	has_screen = false
 	background.hide()
+	for fixture: LightFixtureProp in house_gains:
+		fixture.set_state_gain(house_gains[fixture])
+	house_gains.clear()
 	if post == null:
-		for fixture: LightFixtureProp in house_gains:
-			fixture.set_state_gain(house_gains[fixture])
-		if is_instance_valid(session):
-			# Let the musicians stand up at their own instruments and resume
-			# their idle poses; the exhibition has no second song playing.
-			session.stop()
-		post = PostBar.new()
-		post.stage_performer = actors.get("adela_voss")
-		add_child(post)
-		post.setup(world, player)
-		post.credits_requested.connect(_show_credits)
-		post.pause_requested.connect(func(): get_parent().show_pause_menu(_curtain_call))
+		_open_floor()
+	player.camera.make_current()
 	post.pad_mode = InputDevice.is_pad()
 	post.whole_song_heard = whole_song_heard
 	post.show_floor()
@@ -660,12 +624,3 @@ func _restore_buses() -> void:
 		if index >= 0:
 			AudioServer.set_bus_mute(index, saved_buses[bus])
 	saved_buses.clear()
-	_unhush_room()
-
-
-func _unhush_room() -> void:
-	for bus: StringName in saved_volumes:
-		var index := AudioServer.get_bus_index(bus)
-		if index >= 0:
-			AudioServer.set_bus_volume_db(index, saved_volumes[bus])
-	saved_volumes.clear()

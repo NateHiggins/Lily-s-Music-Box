@@ -1,0 +1,182 @@
+extends Camera3D
+## A second eye on the same room. The player camera keeps its transform, so
+## cutting back to a listener never changes their position or gaze.
+signal floor_changed(walking: bool)
+
+# Each mark is in seconds on the performance transport. The negative space
+# between phrases is the visitor's: walk the room and choose an angle.
+const EDIT := [
+	[0.0, "house"], [5.1, "brushes"], [9.4, "floor"],
+	[18.45, "adela"], [25.7, "bass"], [30.6, "floor"],
+	[43.9, "iron"], [48.0, "river"], [53.9, "drums"],
+	[58.2, "floor"], [72.0, "duet"], [77.4, "keys"],
+	[80.5, "floor"], [99.9, "drums"], [105.9, "profile"],
+	[111.65, "lily"], [116.0, "floor"], [127.5, "marquee"],
+	[133.5, "truss"], [139.45, "strings"], [145.0, "floor"],
+	[156.5, "refrain"], [162.0, "reply"], [167.4, "floor"],
+	[175.5, "bow"]
+]
+
+var room: Node3D
+var bridge: Node3D
+var player_eye: Camera3D
+var veil: ColorRect
+var duration: float
+var mark := -1
+var walking := false
+var stage_rims := {}
+var invitation: Label
+
+
+func setup(venue: Node3D, city: Node3D, eye: Camera3D, screen: CanvasLayer) -> void:
+	room = venue
+	bridge = city.find_child("QueensboroBridge", true, false) as Node3D
+	player_eye = eye
+	cull_mask = eye.cull_mask
+	near = .035
+	far = 3200.0
+	veil = ColorRect.new()
+	veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	veil.color = Color("#0d0714")
+	screen.add_child(veil)
+	veil.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	veil.hide()
+
+
+func begin(lights: Node3D) -> void:
+	environment = player_eye.environment
+	invitation = Label.new()
+	invitation.text = "Walk the room  ·  Choose your view"
+	invitation.add_theme_constant_override("outline_size", 5)
+	invitation.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	veil.get_parent().add_child(invitation)
+	invitation.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	invitation.offset_top = 35
+	invitation.hide()
+	if lights != null:
+		for spot: SpotLight3D in lights.get_children():
+			if spot.light_color.r > .8 and spot.light_color.g < .1:
+				stage_rims[spot] = spot.light_energy
+
+
+func finish() -> void:
+	for spot: SpotLight3D in stage_rims:
+		spot.light_energy = stage_rims[spot]
+	if is_instance_valid(invitation):
+		invitation.hide()
+	mark = -1
+	walking = false
+	veil.hide()
+	player_eye.make_current()
+
+
+func walk_on(weight: float) -> void:
+	var at := Vector3(-1.65, -.95, 33.12).lerp(Vector3(-1.45, -.52, 33.40), weight)
+	var aim := Vector3(-.04, -1.51, 34.70).lerp(Vector3(-1.53, -1.42, 36.31), weight)
+	_frame(room, at, aim, lerpf(58.0, 47.0, weight))
+
+
+func sample(seconds: float) -> void:
+	var index := EDIT.size() - 1
+	while index > 0 and seconds < float(EDIT[index][0]):
+		index -= 1
+	var start := float(EDIT[index][0])
+	var end := float(EDIT[index + 1][0]) if index + 1 < EDIT.size() else duration
+	var shot: String = EDIT[index][1]
+	if index != mark:
+		mark = index
+		environment = null if shot in ["iron", "river", "truss", "marquee"] else player_eye.environment
+		if walking != (shot == "floor"):
+			walking = not walking
+			if walking:
+				player_eye.make_current()
+			else:
+				make_current()
+			floor_changed.emit(walking)
+		print("LIVE SET ", shot, " ", seconds)
+	var chorus := smoothstep(25.0, 31.0, seconds) - smoothstep(54.0, 59.0, seconds)
+	chorus += smoothstep(108.0, 115.0, seconds) - smoothstep(173.0, 181.0, seconds)
+	for spot: SpotLight3D in stage_rims:
+		spot.light_energy = stage_rims[spot] * (2.1 + 1.4 * chorus)
+	invitation.visible = index == 2 and seconds < start + 3.8
+	if invitation.visible:
+		invitation.modulate.a = smoothstep(.18, .5, seconds - start) * (1.0 - smoothstep(2.6, 3.8, seconds - start))
+	# Dip briefly at a control handoff, cut on the beat within each phrase.
+	var from_floor: bool = index > 0 and EDIT[index - 1][1] == "floor"
+	var to_floor: bool = index + 1 < EDIT.size() and EDIT[index + 1][1] == "floor"
+	var fade := 1.0 - smoothstep(0.0, .23, seconds - start) if walking or from_floor else 0.0
+	if walking or to_floor or index == EDIT.size() - 1:
+		fade = maxf(fade, smoothstep(end - .19, end, seconds))
+	veil.modulate.a = fade
+	veil.visible = fade > 0.0
+	if walking:
+		return
+	var u := smoothstep(start, end, seconds)
+	match shot:
+		"house", "bow":
+			if shot == "bow":
+				u = 1.0 - u
+			_frame(room, Vector3(-1.45 - .20*u, -.52 - .48*u, 33.40 + .32*u),
+					Vector3(-1.53, -1.42, 36.31), 47.0 - 5.0*u)
+		"adela":
+			_frame(room, Vector3(-2.22 - .30*u, -1.24, 35.13 + .16*u),
+					Vector3(-2.87, -1.39, 36.73), 29.0 - 3.0*u)
+		"profile":
+			_frame(room, Vector3(-2.77 - .33*u, -1.16, 35.28),
+					Vector3(-2.93, -1.39, 36.80), 27.0 + 5.0*u)
+		"refrain":
+			_frame(room, Vector3(-2.17 - .12*u, -1.37, 35.28 + .25*u),
+					Vector3(-2.96, -1.36, 36.82), 26.0 - 3.0*u)
+		"reply":
+			_frame(room, Vector3(-2.08 - .12*u, -1.08, 34.22),
+					Vector3(-1.43, -1.09, 35.99), 24.0 + 4.0*u)
+		"strings":
+			_frame(room, Vector3(-.97 - .16*u, -1.81, 34.57),
+					Vector3(-1.63, -1.64 + .22*u, 35.72), 28.0)
+		"duet":
+			_frame(room, Vector3(-3.73 + .34*u, -1.18, 33.48),
+					Vector3(-2.14, -1.39, 36.37), 32.0)
+		"keys":
+			_frame(room, Vector3(-2.75, -.94, 35.76 + .22*u),
+					Vector3(-3.20, -1.85, 36.72), 32.0)
+		"brushes":
+			_frame(room, Vector3(-.84 + .48*u, -.91, 35.95),
+					Vector3(.08, -1.57, 36.67), 45.0)
+		"drums":
+			_frame(room, Vector3(-.87 + .4*u, -1.19, 35.41),
+					Vector3(.06, -1.46, 36.95), 37.0 - 3.0*u)
+		"lily":
+			_frame(room, Vector3(-2.25 + .35*u, -1.13, 33.99 + .12*u),
+					Vector3(-1.43, -1.18, 35.93), 30.0)
+		"bass":
+			_frame(room, Vector3(-.47 - .26*u, -1.78 + .28*u, 34.62),
+					Vector3(-1.61, -1.69 + .41*u, 35.72), 32.0)
+		"marquee":
+			_frame(room, Vector3(6.6 - 1.8*u, 1.35, 22.0),
+					Vector3(4.5, 1.85, 28.4), 42.0)
+		"iron", "river", "truss":
+			_bridge(shot, u)
+
+
+func _bridge(shot: String, u: float) -> void:
+	if not is_instance_valid(bridge):
+		walk_on(1.0)
+		return
+	match shot:
+		"iron":
+			_frame(bridge, Vector3(458.0 + 17.0*u, 53.0, 35.0),
+					Vector3(492.0, 69.0, 10.0), 39.0, -.06)
+		"river":
+			_frame(bridge, Vector3(595.0 + 39.0*u, 13.0 + 9.0*u, 113.0),
+					Vector3(467.0, 51.0, 0.0), 38.0)
+		"truss":
+			_frame(bridge, Vector3(735.0 - 32.0*u, 67.0, -43.0),
+					Vector3(660.0, 85.0, 3.0), 44.0, .035)
+
+
+func _frame(anchor: Node3D, at: Vector3, aim: Vector3, lens: float, roll := 0.0) -> void:
+	global_position = anchor.to_global(at)
+	look_at(anchor.to_global(aim), Vector3.UP)
+	rotate_object_local(Vector3.BACK, roll)
+	fov = lens
+

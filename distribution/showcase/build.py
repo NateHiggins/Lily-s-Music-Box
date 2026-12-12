@@ -12,7 +12,6 @@ import re
 from pathlib import Path
 import shutil
 import struct
-import subprocess
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
@@ -72,28 +71,6 @@ def append_member(out, name, source):
     return Member("res://" + name, offset, out.tell() - offset, digest.digest())
 
 
-def validate_film(film):
-    metadata = subprocess.check_output([
-        "ffprobe", "-v", "error", "-show_entries",
-        "stream=codec_name,width,height:format=duration", "-of", "json", str(film)
-    ])
-    media = json.loads(metadata)
-    streams = media["streams"]
-    if not any(s["codec_name"] == "theora" and s.get("width") == 1920 and
-               s.get("height") == 1080 for s in streams):
-        raise ValueError("The full HD Theora picture is missing")
-    if not any(s["codec_name"] == "vorbis" for s in streams):
-        raise ValueError("The Vorbis soundtrack is missing")
-    if float(media["format"]["duration"]) < 182:
-        raise ValueError("The film ends before the full song")
-    # Some encoders write valid Ogg headers with corrupt Theora packets.
-    # Check both streams all the way to EOF before creating the installer payload.
-    subprocess.run([
-        "ffmpeg", "-nostdin", "-v", "error", "-xerror", "-i", str(film),
-        "-map", "0:v:0", "-map", "0:a:0", "-f", "null", "-"
-    ], check=True)
-
-
 def copy_showcase_base(src, out, members, base):
     # Imported textures have separate metadata and payloads. Preserve a
     # payload whenever even one retained import points at it.
@@ -144,11 +121,11 @@ def copy_showcase_base(src, out, members, base):
     return directory
 
 
-def build(base_dir, destination, film, exhibits):
+def build(base_dir, destination, exhibits):
     base_dir = base_dir.resolve()
     destination = destination.resolve()
-    if base_dir == destination or not film.is_file():
-        raise ValueError("Provide a separate output directory and the full Ogg Theora film")
+    if base_dir == destination:
+        raise ValueError("Provide a separate output directory")
     if not exhibits.is_dir():
         raise FileNotFoundError("The reading exhibit directory is missing")
     # The supplemental art directory is private. Package only the selected issue,
@@ -159,9 +136,9 @@ def build(base_dir, destination, film, exhibits):
     absent = [str(path) for path in media if not path.is_file()]
     if absent:
         raise FileNotFoundError(", ".join(absent))
-    validate_film(film)
     scene_dir = ROOT / "game/showcase"
     required = ("main.tscn", "main.gd", "roof.gd", "street.gd", "rubber_street.gd", "bar.gd",
+                "live_set.gd", "pool_table.gd", "roof_vantry.gd", "vantry_idle.gd",
                 "post_bar.gd", "bar_creatures.gd", "readables.gd", "frontage.gd",
                 "road_markings.gdshader", "roof_finishes.gd", "pause_card.gd", "showcase_world.gd", "jukebox.gd",
                 "patron_banter.gd", "showcase_lines.gd", "vantry_escort.gd", "patron_vantry_lines.json",
@@ -221,11 +198,6 @@ def build(base_dir, destination, film, exhibits):
         for path in media:
             with path.open("rb") as resource:
                 put("showcase/exhibits/" + path.relative_to(exhibits).as_posix(), resource)
-        with film.open("rb") as resource:
-            if resource.read(4) != b"OggS":
-                raise ValueError("Invalid movie container")
-            resource.seek(0)
-            put("showcase/pull_up_a_chair.ogv", resource)
         out.write(bytes(-out.tell() % 16))
         header[-1] = out.tell()
         out.write(UINT32.pack(len(originals)))
@@ -244,7 +216,7 @@ def build(base_dir, destination, film, exhibits):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    for name in ("base_dir", "destination", "film"):
+    for name in ("base_dir", "destination"):
         parser.add_argument(name, type=Path)
     parser.add_argument("--exhibits", type=Path, required=True)
     build(**vars(parser.parse_args()))
