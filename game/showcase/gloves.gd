@@ -120,6 +120,7 @@ func _action() -> String:
 		var item: Node = bar.post._open_exhibit()
 		if item:
 			if item == bar.post.pool: return "cue"
+			if item == bar.post.darts: return "darts"
 			if item == bar.post.readables: return "read"
 			if item == bar.post.jukebox: return "menu"
 			return "inspect"
@@ -181,10 +182,11 @@ func _process(delta: float) -> void:
 	stride += delta * minf(11., speed * 2.6)
 	idle = idle + delta if gesture == "idle" and speed < .15 else 0.
 	var pool: Node = demo.bar_scene.post.pool if gesture == "cue" else null
-	var gripping: bool = pool != null and (not pool.rolling or pool.stroke > 0.)
+	var darts: Node = demo.bar_scene.post.darts if gesture == "darts" else null
 	for i in arms.size():
 		var arm := arms[i]
 		var mount := arm.get_parent_node_3d()
+		var gripping: bool = (pool != null and (not pool.rolling or pool.stroke > 0.)) or (darts != null and i==1)
 		var parent := eye if gripping else camera
 		if mount.get_parent() != parent:
 			mount.reparent(parent, false)
@@ -197,7 +199,7 @@ func _process(delta: float) -> void:
 				arm.skeleton.reset_bone_pose(arm._thumbs[1])
 				arm._target = Vector3(-.12 if i == 0 else .12, -.34, -.66)
 		if gripping:
-			_pool_pose(arm, pool, i, delta)
+			_grip_pose(arm, darts if darts else pool, i, delta, darts != null)
 		else:
 			_animate(i, delta, clampf(speed * .5, 0., 1.))
 	prop.queue_redraw()
@@ -206,23 +208,23 @@ func _process(delta: float) -> void:
 # During the stroke both gloves share the real cue's depth buffer. The
 # existing mirrored mounts turn the two opposite wrist frames into proper
 # rotations in bone space. Local +Y follows the fingers, +Z is the dorsum.
-func _pool_pose(arm: Hose, pool: Node, i: int, delta: float) -> void:
-	var shaft: Vector3 = pool.shaft_direction
+func _grip_pose(arm: Hose, item: Node, i: int, delta: float, dart: bool) -> void:
+	var shaft: Vector3 = item.shaft_direction
 	var right := shaft.cross(Vector3.UP).normalized()
 	var ahead := Vector3.UP.cross(right)
 	var up := right.cross(shaft)
-	var unit := .60 if i == 0 else .54
+	var unit := .28 if dart else (.60 if i == 0 else .54)
 	arm.get_parent_node_3d().scale = Vector3(1. if i == 0 else -1., 1., 1.) * unit
 	var frame: Basis
 	var wrist: Vector3
 	if i == 0:
 		frame = Basis(right, ahead, Vector3.UP).rotated(Vector3.UP, .12).rotated(ahead, .13)
-		wrist = pool.bridge_point - right * .052 - ahead * .052 + Vector3.UP * .0435
+		wrist = item.bridge_point - right * .052 - ahead * .052 + Vector3.UP * .0435
 	else:
 		# Cup the shaft from below. The thumb faces the tip, curled digits
 		# pass up the far side, and the heel travels with the butt.
 		frame = Basis(shaft, -right, -up)
-		wrist = pool.back_grip + right * .054 - up * .026
+		wrist = item.back_grip + (right * .054 - up * .026) * (unit / .54)
 	arm._target = wrist + frame.y * (Hose.PALM_FROM_WRIST * Hose.GLOVE_SCALE * unit)
 	arm._drawing_seconds = maxf(delta, .001)
 	arm.curl = .16 if i == 0 else .86
@@ -255,6 +257,8 @@ func _pool_pose(arm: Hose, pool: Node, i: int, delta: float) -> void:
 	for joint in 6:
 		var digit := arm._fingers[joint]
 		var bend := (.21 if joint % 2 == 0 else .08) if i == 0 else (1.38 if joint % 2 == 0 else 1.13)
+		if dart and item.phase != item.Phase.AIM:
+			bend *= .19
 		var fan := (float(joint / 2) - 1.) * .13 if i == 0 and joint % 2 == 0 else 0.
 		var rest := rig.get_bone_rest(digit).basis.get_rotation_quaternion()
 		rig.set_bone_pose_rotation(digit, rest * Quaternion(Vector3.BACK, fan) * Quaternion(Vector3.RIGHT, -bend))
@@ -403,6 +407,12 @@ func _animate(i: int, delta: float, walk: float) -> void:
 		"menu", "read":
 			pos = Vector2(.075, .84)
 			scale = .58
+		"darts":
+			pos = Vector2(.16, .785 + .01*sin(time*3.))
+			tilt = -.54
+			grip = .63
+			index = 1.
+			scale = .64
 		"cue":
 			scale = .60
 	if gesture in ["idle", "point", "wave", "reply", "push"]:

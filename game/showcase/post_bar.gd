@@ -15,6 +15,7 @@ var readables: Node3D
 var jukebox: Node3D
 var creatures: Node3D
 var pool: Node3D
+var darts: Node3D
 var before_show := false
 var on_stage := false
 var song_hint := Label.new()
@@ -53,6 +54,9 @@ func setup(runtime: OrisonV2RuntimeRoot, viewer: PlayerController) -> void:
 	creatures = _exhibit(CREATURES)
 	jukebox = _exhibit("res://showcase/jukebox.gd")
 	pool = _exhibit("res://showcase/pool_table.gd")
+	darts = _exhibit("res://showcase/rainbow_round.gd")
+	if is_instance_valid(darts) and darts.equipped:
+		waypoints["Rainbow Round darts by the stairs"] = darts.ledge.global_position
 	if is_instance_valid(readables) and readables.anchors.size() == 3:
 		waypoints["Editions at the counter"] = readables.anchors[1].global_position
 	if is_instance_valid(jukebox) and is_instance_valid(jukebox.cabinet):
@@ -336,6 +340,8 @@ func show_floor() -> void:
 
 func suspend() -> void:
 	active = false
+	if is_instance_valid(darts):
+		darts.put_down()
 	if is_instance_valid(pool):
 		pool.put_down()
 	if before_show and is_instance_valid(jukebox) and (jukebox.current >= 0 or jukebox.pending >= 0):
@@ -445,7 +451,7 @@ func _refresh_prompt() -> void:
 			hint.text = movement + ("   ·   Start for the menu" if pad_mode else "   ·   Esc for the menu")
 			return
 	if not has_opened_exhibit:
-		hint.text = "Records · Comics · Waking Cell" + (" · Start for the menu" if pad_mode else " · Esc for the menu")
+		hint.text = "Records · Comics · Darts · Waking Cell" + (" · Start for the menu" if pad_mode else " · Esc for the menu")
 		return
 	var nearest := 3.2 * 3.2
 	var guide := "Explore Harukiya"
@@ -509,6 +515,8 @@ func _input(event: InputEvent) -> void:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and active:
+		if is_instance_valid(darts):
+			darts.put_down()
 		if is_instance_valid(pool):
 			pool.put_down()
 		player.velocity = Vector3.ZERO

@@ -139,6 +139,7 @@ def build(base_dir, destination, exhibits):
     scene_dir = ROOT / "game/showcase"
     required = ("main.tscn", "main.gd", "roof.gd", "street.gd", "rubber_street.gd", "bar.gd",
                 "oni_guest.gd", "oni_guest.scn", "audience18.gd",
+                "rainbow_round.gd", "rainbow_dart.glb", "rainbow_dart.gdshader",
                 "live_set.gd", "pool_table.gd", "house_cue.glb", "house_cue.gdshader", "gloves.gd", "ink_glove.glb", "glove_fill.gdshader", "glove_outline.gdshader", "roof_vantry.gd", "vantry_idle.gd",
                 "post_bar.gd", "bar_creatures.gd", "readables.gd", "frontage.gd",
                 "road_markings.gdshader", "roof_finishes.gd", "pause_card.gd", "showcase_world.gd", "jukebox.gd",
@@ -178,7 +179,7 @@ def build(base_dir, destination, exhibits):
             with (ROOT / "game" / shader).open("rb") as resource:
                 put(shader, resource)
         for path in sorted((ROOT / "game/showcase").iterdir()):
-            if path.name in ("ink_glove.glb", "house_cue.glb", "oni_guest.scn") or path.suffix in (".gd", ".tscn", ".gdshader", ".json"):
+            if path.name in ("ink_glove.glb", "house_cue.glb", "rainbow_dart.glb", "oni_guest.scn") or path.suffix in (".gd", ".tscn", ".gdshader", ".json"):
                 with path.open("rb") as resource:
                     put("showcase/" + path.name, resource)
         scope_lines = json.loads((scene_dir / "scope_lines.json").read_bytes())
