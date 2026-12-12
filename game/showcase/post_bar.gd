@@ -14,6 +14,10 @@ var room: OrisonV2BarRegion
 var readables: Node3D
 var jukebox: Node3D
 var creatures: Node3D
+var pool: Node3D
+var before_show := false
+var on_stage := false
+var song_hint := Label.new()
 var exhibits: Array[Node3D] = []
 var has_opened_exhibit := false
 var floor_rect: Rect2
@@ -47,6 +51,7 @@ func setup(runtime: OrisonV2RuntimeRoot, viewer: PlayerController) -> void:
 	readables = _exhibit(READABLES)
 	creatures = _exhibit(CREATURES)
 	jukebox = _exhibit("res://showcase/jukebox.gd")
+	pool = _exhibit("res://showcase/pool_table.gd")
 	if is_instance_valid(readables) and readables.anchors.size() == 3:
 		waypoints["Editions at the counter"] = readables.anchors[1].global_position
 	if is_instance_valid(jukebox) and is_instance_valid(jukebox.cabinet):
@@ -296,6 +301,15 @@ func _make_hud() -> void:
 	hint.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
 	hint.offset_top = -46
 	hint.offset_bottom = -12
+	song_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	song_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	song_hint.add_theme_font_size_override("font_size", 23)
+	song_hint.add_theme_constant_override("outline_size", 5)
+	hud.add_child(song_hint)
+	song_hint.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	song_hint.offset_top = -84
+	song_hint.offset_bottom = -50
+	song_hint.hide()
 	hud.hide()
 
 
@@ -308,8 +322,10 @@ func show_floor() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	hud.show()
 	_refresh_prompt()
-	banter.active = true
-	if is_instance_valid(escort):
+	banter.active = not on_stage
+	if on_stage and is_instance_valid(escort):
+		escort.withdraw()
+	elif is_instance_valid(escort):
 		escort.narrow = false
 		escort.reappear()
 		if whole_song_heard:
@@ -319,6 +335,12 @@ func show_floor() -> void:
 
 func suspend() -> void:
 	active = false
+	if is_instance_valid(pool):
+		pool.put_down()
+	if before_show and is_instance_valid(jukebox) and (jukebox.current >= 0 or jukebox.pending >= 0):
+		if jukebox.fade != null:
+			jukebox.fade.kill()
+		jukebox._change_record(-1)
 	if is_instance_valid(banter):
 		banter.stop()
 	if is_instance_valid(escort):
@@ -327,6 +349,10 @@ func suspend() -> void:
 	player.velocity = Vector3.ZERO
 	player.set_physics_process(false)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+
+func can_start_song() -> bool:
+	return active and before_show and not on_stage and _open_exhibit() == null
 
 
 func _physics_process(delta: float) -> void:
@@ -343,7 +369,7 @@ func _physics_process(delta: float) -> void:
 		if not floor_rect.grow(.1).has_point(Vector2(at.x, at.z)) or at.y < -3.65:
 			player.global_position = entry
 			player.velocity = Vector3.ZERO
-	if should_walk and is_instance_valid(stage_performer) and is_instance_valid(escort) and not escort.heard("vantry_stage"):
+	if should_walk and not on_stage and is_instance_valid(stage_performer) and is_instance_valid(escort) and not escort.heard("vantry_stage"):
 		_study_stage(delta)
 	else:
 		_stage_dwell = 0.0
@@ -380,12 +406,17 @@ func _target_label(exhibit: Node3D) -> String:
 
 
 func _refresh_prompt() -> void:
+	if on_stage:
+		hud.hide()
+		return
 	if _open_exhibit() != null:
 		has_opened_exhibit = true
 		hud.hide()
 		return
 	hud.show()
 	pad_mode = InputDevice.is_pad()
+	song_hint.visible = before_show
+	song_hint.text = "Y   ·   Start the song" if pad_mode else "F   ·   Start the song"
 	reticle.visible = pad_mode or Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
 	if not reticle.visible:
 		hint.text = "Click to resume   ·   Esc for the menu"
@@ -454,6 +485,8 @@ func _input(event: InputEvent) -> void:
 	if InputDevice.is_pad_back(event):
 		get_viewport().set_input_as_handled()
 		return
+	if on_stage:
+		return
 	var click: bool = event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT
 	var use: bool = event is InputEventKey and event.physical_keycode == KEY_E
 	if not (use or click or InputDevice.is_use(event)):
@@ -473,6 +506,8 @@ func _input(event: InputEvent) -> void:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and active:
+		if is_instance_valid(pool):
+			pool.put_down()
 		player.velocity = Vector3.ZERO
 		player.set_physics_process(false)
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
