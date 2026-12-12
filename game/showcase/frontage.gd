@@ -11,6 +11,7 @@ func install(venue: OrisonV2BarRegion) -> void:
 	if is_instance_valid(venue.hours):
 		venue.hours.set_process(false)
 		venue.hours._apply(HarukiyaStateDirector.BarState.OPEN)
+	_finish_street_brick(venue)
 	var lettering := _wall_position(Vector2(-2.2, 2.0))
 	_paint("HARUKIYA", lettering, 4.9, MarqueeFont, Color("#f4bb96"))
 	_paint("PULL UP A CHAIR", lettering + Vector3.DOWN * .75, 2.9, BillFont, Color("#f4d898"))
@@ -24,6 +25,12 @@ func install(venue: OrisonV2BarRegion) -> void:
 	bill.shaded = false
 	add_child(bill)
 	_dress_entry(venue)
+
+func _finish_street_brick(venue: OrisonV2BarRegion) -> void:
+	var brick := venue.get_node("RetainedBarGeometry/F01_OWN_SHOP_BAR_retail_bar_common_brick") as MeshInstance3D
+	# This fill has long and short boxes in one draw. Project the catalogue
+	# maps at their physical scale to keep the courses continuous on its face.
+	brick.material_override = MatLib.get_mat("arcade_brick_bond")
 
 func _wall_position(at: Vector2) -> Vector3:
 	var from := to_global(Vector3(at.x, at.y, 27.1))
