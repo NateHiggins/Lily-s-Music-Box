@@ -326,6 +326,9 @@ func _notification(what: int) -> void:
 		if bar_scene.act in [6, 7] and bar_scene.post._open_exhibit() != null:
 			return
 		bar_scene.pause_show()
+		# The arcade has its own restore policy for pointer-driven machines.
+		if bar_scene.post and bar_scene.post.encore != null:
+			return
 	else:
 		show_pause_menu()
 	# The OS can release pointer capture before sending focus-out. Returning

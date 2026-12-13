@@ -6,12 +6,14 @@ const Preferences := preload("res://showcase/preferences.gd")
 const Counter := preload("res://showcase/encore_counter.gd")
 const Walker := preload("res://scripts/characters/orison_v2_resident_presentation.gd")
 const START := Vector3(13.75,.05,56.8)
-const MARKS := [Vector3(11.26,0,51.66),Vector3(16.74,0,51.1),Vector3(16.74,0,40.7),Vector3(11.26,0,47.72)]
-const TITLES := ["Wyrm Stack","Listen to records","Photo booth","Hushbreakers"]
-const FAMILIES := ["Wyrm","Radio","Photo","Hush"]
-const PLATES := [1.573,1.065,1.127,1.633]
-const HEIGHTS := [2.04,1.8,2.11,2.13]
-const TINTS := [Color("#17ab8c"),Color("#dd6719"),Color("#db3541"),Color("#9453d6")]
+const MARKS := [Vector3(11.26,0,51.66),Vector3(16.74,0,51.1),Vector3(16.74,0,40.7),Vector3(11.26,0,47.72),
+	Vector3(16.74,0,45.34),Vector3(16.74,0,55.38),Vector3(11.26,0,55.21)]
+const TITLES := ["Wyrm Stack","Listen to records","Photo booth","Hushbreakers","The Gilded Moth","Run the Car","Postmaster’s Trial"]
+const FAMILIES := ["Wyrm","Radio","Photo","Hush","Moth","Lift","Postman"]
+const PLATES := [1.573,1.065,1.127,1.633,1.661,1.661,1.661]
+const HEIGHTS := [2.04,1.8,2.11,2.13,2.08,2.10,2.07]
+const TINTS := [Color("#17ab8c"),Color("#dd6719"),Color("#db3541"),Color("#9453d6"),
+	Color("#ab4929"),Color("#e69b32"),Color("#178868")]
 var post: Node
 var player: PlayerController
 var home: Transform3D
@@ -54,7 +56,7 @@ func prepare(host: Node) -> bool:
 		box.position = MARKS[i]
 		box.rotation.y = PI*.5 if MARKS[i].x < 14. else -PI*.5
 		post._wall(guards,MARKS[i]+Vector3.UP*HEIGHTS[i]*.5,Vector3(.61,HEIGHTS[i],.85))
-		_label(box,TITLES[i].to_upper(),PLATES[i],.278,Color("#23150f"),.00084)
+		_label(box,TITLES[i].to_upper(),PLATES[i],.278,Color("#23150f"),.00073 if i>=4 else .00084)
 		_light(box,Vector3(0,1.56,.64),Color("#ffdbad"),.58,1.8)
 	for part: MeshInstance3D in station.find_children("*","MeshInstance3D",true,false):
 		var fields := str(part.name).split("_",true,1)
@@ -64,6 +66,8 @@ func prepare(host: Node) -> bool:
 			screens[i] = part
 			part.reparent(boxes[i],false)
 			continue
+		if i>=4 and slot.get_slice("_",0) in ["Car","Head","Stamp","Weight"]:
+			slot = slot.split("_",true,1)[1]
 		var key := slot.trim_prefix("Enamel_").trim_prefix("Glow_")
 		var mat := MatLib.get_mat(key).duplicate() as StandardMaterial3D
 		mat.uv1_triplanar = false
@@ -94,6 +98,7 @@ func prepare(host: Node) -> bool:
 	counter = Counter.new()
 	add_child(counter)
 	counter.setup(post)
+	counter.mount_skills(screens)
 	add_child(attract)
 	attract.setup(counter,screens)
 	return true
@@ -206,7 +211,7 @@ func walk(delta: float) -> void:
 		player.global_position = to_global(START)
 		player.velocity = Vector3.ZERO
 	target = _aim()
-	var hint := "Vantry Arcade   ·   Look for the four brass cabinets"
+	var hint := "Vantry Arcade   ·   Seven machines   ·   A penny on the house"
 	if target >= 0:
 		hint = Device.pick("E or click   ·   ","A   ·   ")+TITLES[target]
 	elif post.creatures.aim_target() == "Tardi":
@@ -223,7 +228,11 @@ func pause() -> void:
 	if get_tree().paused: return
 	var demo = post.get_parent().get_parent()
 	demo.show_pause_menu(leave,"Back to Harukiya")
-	demo.pause_card.previous_mouse = Input.MOUSE_MODE_CAPTURED
+	if counter.mode >= Counter.MOTH:
+		counter.machines[counter.mode-Counter.MOTH].drag = false
+		demo.pause_card.previous_mouse = Input.MOUSE_MODE_VISIBLE
+	else:
+		demo.pause_card.previous_mouse = Input.MOUSE_MODE_CAPTURED
 
 func handle(event: InputEvent) -> bool:
 	Device.observe(event)

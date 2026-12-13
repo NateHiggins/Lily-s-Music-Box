@@ -147,7 +147,7 @@ def build(base_dir, destination, exhibits, hushbreakers):
     scene_dir = ROOT / "game/showcase"
     required = ("main.tscn", "main.gd", "roof.gd", "street.gd", "rubber_street.gd", "bar.gd",
                 "akane_games.gd", "oni_guest.gd", "oni_guest.scn", "audience18.gd",
-                "observatory.gd", "gallery.gd", "cabinet_attract.gd", "cabinet_screen.gdshader", "hushbreakers.gd", "observatory.glb", "gallery.glb", "station.glb", "encore.gd", "encore_counter.gd", "encore_print.gdshader",
+                "observatory.gd", "gallery.gd", "encore_cabinet.gd", "cabinet_attract.gd", "cabinet_screen.gdshader", "hushbreakers.gd", "observatory.glb", "gallery.glb", "station.glb", "encore.gd", "encore_counter.gd", "encore_print.gdshader",
                 "trio.glb", "instrument_action.gd", "piano_notes.json", "rainbow_cards.json",
                 "rainbow_round.gd", "rainbow_dart.glb", "rainbow_dart.gdshader",
                 "live_set.gd", "pool_table.gd", "house_cue.glb", "house_cue.gdshader", "gloves.gd", "ink_glove.glb", "glove_fill.gdshader", "glove_outline.gdshader", "roof_vantry.gd", "vantry_idle.gd",

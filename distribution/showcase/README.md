@@ -41,6 +41,10 @@ Look at a brass cabinet and press **E**, click or use **A**. **Esc / B** leaves 
 - The violet cabinet by Shoe Rebuilding plays Hushbreakers. Enter or A confirms. Use WASD, arrows or the left stick to move. Space swings, J swaps, K uses the tool and L interacts (B, X, Y and A on a controller). Esc or Start opens the game's menu. E or controller Back steps away and holds the match until you return. Quit in the game menu takes you back to the promenade. Leaving the arcade ends the session.
 - At Radio Service, select one of eight records with up/down and play or stop it with Enter or A. The record follows you along the aisle.
 - At Photo Supplies, frame with the mouse or right stick. Left/right selects a print style. Enter or A saves a PNG under **Pictures / Vantry Arcade**.
+- At the Gilded Moth, turn the selector with Q/E, the shoulder buttons or a click. Drag, hold WASD or the arrow keys, or lean the left stick to tilt the labyrinth and picture puzzle. In Memory, click two cards or use the D-pad and A to find eight pairs.
+- At Run the Car, watch for paper passengers. Click their floors, then the destinations shown under Aboard. Alternatively choose a floor with up/down or the wheel and send the cage with Enter or A. Give the doors time to close.
+- At the Postmaster’s Trial, match each envelope to the name on a pigeonhole. Use DEAD for unlisted recipients. Click a box or select one with the arrows or D-pad and confirm with Enter or A. The mechanical clerk stamps each decision.
+- Each penny machine gives you two minutes per credit. Click or press Enter or A to play. Esc or B leaves the machine and resets the round. Only six built-in illustrations appear in the Moth.
 - Watch the floor near the shoe shop. Aim at Tardi and use the same interaction to inspect it.
 
 Press **R / B** on the promenade to return to your place in Harukiya. The pause menu also offers **Back to Harukiya**. The promenade uses the resident passage and its storefronts. The rest of the building and shop transactions stay outside this demo.

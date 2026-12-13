@@ -10,6 +10,10 @@ const WYRM := 0
 const RECORDS := 1
 const PHOTO := 2
 const HUSH := 3
+const MOTH := 4
+const Penny := preload("res://showcase/encore_cabinet.gd")
+var machines: Array[Penny] = []
+var home_fov: float
 var hush := preload("res://showcase/hushbreakers.gd").new()
 var mode := -1
 var board := Board.new()
@@ -61,6 +65,12 @@ func setup(post: Node) -> void:
 	_layout()
 	hide()
 
+func mount_skills(screens: Dictionary) -> void:
+	for i in 3:
+		var machine := Penny.new()
+		machines.append(machine)
+		machine.mount(self,screens[MOTH+i],i)
+
 func _layout() -> void:
 	var size := get_viewport().get_visible_rect().size
 	var scale := minf(size.x/960.,size.y/540.)
@@ -68,18 +78,31 @@ func _layout() -> void:
 		label.size = Vector2(size.x,90*scale)
 		label.add_theme_font_size_override("font_size",roundi(scale*(32 if label == title else 20 if label == detail else 17)))
 	title.position.y = size.y*.11-title.size.y*.5
-	guide.position.y = size.y*(.969 if mode == HUSH else .91)-guide.size.y*.5
+	guide.position.y = size.y*(.956 if mode >= HUSH else .91)-guide.size.y*.5
 	detail.size.y = (300. if mode == RECORDS else 90.)*scale
 	detail.position.y = size.y*(.76 if mode == WYRM else .50)-detail.size.y*.5
 	tiles.size = Vector2(704,264)*scale
 	tiles.position = Vector2(size.x*.5,size.y*.425)-tiles.size*.5
+	if mode>=MOTH:
+		var machine := machines[mode-MOTH]
+		var camera := player.camera
+		camera.fov = 38.
+		var distance := maxf(.32,.394*size.y/size.x)/tan(deg_to_rad(camera.fov*.5))
+		camera.global_transform = machine.box.global_transform * Transform3D(Basis.IDENTITY,Vector3(0,1.277,.295+distance))
 
 func open(which: int) -> void:
 	mode = which
 	player.set_physics_process(false)
 	player.velocity = Vector3.ZERO
 	camera_home = player.camera.transform
+	paper.visible = mode < MOTH
+	title.visible = mode < MOTH
+	detail.visible = mode < MOTH
 	paper.material = null
+	if mode>=MOTH:
+		home_fov = player.camera.fov
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		machines[mode-MOTH].reset(true)
 	tiles.visible = mode == WYRM
 	result = ""
 	if mode == HUSH:
@@ -100,6 +123,10 @@ func open(which: int) -> void:
 
 func close() -> void:
 	if mode < 0: return
+	if mode>=MOTH:
+		machines[mode-MOTH].reset(false)
+		player.camera.fov = home_fov
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	if mode == HUSH:
 		hush.hold()
 		music.stream_paused = false
@@ -157,6 +184,9 @@ func _process(delta: float) -> void:
 	_refresh()
 
 func _refresh() -> void:
+	if mode>=MOTH:
+		guide.text = machines[mode-MOTH].hint()
+		return
 	var back := Device.pick("Esc   Back","B   Back")
 	match mode:
 		HUSH:
@@ -209,6 +239,22 @@ func _print() -> void:
 	printing = false
 
 func handle(event: InputEvent) -> void:
+	if mode>=MOTH:
+		if event.is_pressed() and (Device.is_escape(event) or (event is InputEventJoypadButton and event.button_index==JOY_BUTTON_B)):
+			close()
+			return
+		var machine := machines[mode-MOTH]
+		var pos := Vector2.ZERO
+		if event is InputEventMouse:
+			var cam := player.camera
+			var ray := cam.project_ray_normal(event.position)
+			var normal := machine.box.global_basis.z
+			var hit: Variant = Plane(normal,machine.box.to_global(Vector3(0,1.295,.295))).intersects_ray(cam.global_position,ray)
+			if hit == null: return
+			var local := machine.box.to_local(hit)
+			pos = Vector2(360.+1000.*local.x,1545.-1000.*local.y)
+		machine.handle(event,pos)
+		return
 	if mode == HUSH:
 		hush.handle(event)
 		return
