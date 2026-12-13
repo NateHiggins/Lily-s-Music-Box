@@ -56,7 +56,30 @@ python distribution/showcase/programme.py bundle distribution/showcase/last_tram
 
 Use a new ZIP name each time. The tool checks the bill, cabinet claims, headline, return route and five embedded source hashes against the receipt. It requires the SHA-256 hashes of the player and both packs to match that playthrough and records them alongside the default and selected edition hashes. This is a local consistency check. It cannot authenticate a sender, certify the entire binary or clear distribution rights. The generated archive contains only Vantry.json, build.json and player instructions. Keep private paths, receipts and patron details out of the archive. No player needs Python. Quit, save any current Vantry.json outside the game folder, copy in just the new Vantry.json beside Orison.exe and restart. Reverse that swap to withdraw an update. Never put a bill inside Build 25.
 
-After rollback, use route_probe.gd through the same hidden desktop lane as the hub probe to check the bundled Clockwork release from the roof, through the landing, frontage, Harukiya and arcade return. The probe places the player at the roof jump mark and uses movement input from the landing. For a new bundled edition, update the expected edition assertion. Preserve the output under a fresh QA case.
+### Check the exact supporter download
+
+Use the actual ZIP on a separate QA installation. Save the SHA-256 from the bundler in the release notes and compare it through a trusted channel. **verify** reads the ZIP without extracting anything or changing the player. **install** repeats verification before replacing the bill. The optional digest checks the whole archive, including its instructions. Keep the loose JSON command for development.
+
+~~~powershell
+python distribution/showcase/programme.py verify $newZip $qaDir --sha256 $expectedDigest
+python distribution/showcase/programme.py install $newZip $qaDir --sha256 $expectedDigest
+~~~
+
+For each route use a fresh QA directory. Copy the intended source bill to **expected.json** there before starting **route_probe.gd** through the hidden desktop lane. Omitting this file checks the bundled default. The probe places the player at the roof jump mark and uses movement input from the landing. It checks the whole bill, street advertising, entry into Harukiya and the return from the arcade. Keep this runtime contract separate from the music and cabinet contract.
+
+~~~powershell
+python distribution/showcase/programme.py qualify $qaDir $newZip $hubReceipt $routeReceipt
+python distribution/showcase/programme.py rollback $qaDir
+~~~
+
+Restart after rollback and repeat the route and **qualify** with the restored edition’s ZIP and both matching receipts. The qualification command requires the same executable, packs and bill in both playthroughs and reproduces the archive byte for byte. Retain both receipts for each edition. If a check fails, hold the rollout, restore the last tested edition and verify its route. Do not switch versions in a running player.
+
+### Approval before any Patreon post
+
+- Lily chooses the monthly offer, early access period, public release date and feedback address. Confirm the public name and contact card on a clean installation. Record her acceptance of performance timing, captions and the cabinet feel with a physical controller.
+- Verify redistribution permissions for every included asset and third-party pack, review notices, and decide how to sign the Windows installer. Test a fresh install and an upgrade on a second machine, including a prior override and retention of personal records.
+- Confirm that the creator account, benefits and delivery channel are ready. Use authorized test accounts to check supporter access, public access after the window, revocation and the previous download. Keep moderator contacts and an incident withdrawal procedure available. No account or posting action is part of the local commands.
+- Publish only the approved installer, bill ZIP, matching checksums, changes, known issues and rollback instructions. Keep test captures, contact drafts and QA paths private.
 
 ## Monthly production
 

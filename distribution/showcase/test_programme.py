@@ -6,7 +6,7 @@ import unittest
 import zipfile
 from pathlib import Path
 
-from distribution.showcase.programme import BASE, SHELF, SCENE, change, lights, release_zip, validate
+from distribution.showcase.programme import BASE, SHELF, SCENE, change, lights, release_zip, validate, verified_update, qualify
 
 NEXT = Path(__file__).with_name("last_tram.json")
 
@@ -67,12 +67,74 @@ class ProgrammeTests(unittest.TestCase):
             self.assertEqual(digest, release_zip(folder, BASE, receipt, folder / "retry.zip"))
             with self.assertRaises(FileExistsError):
                 release_zip(folder, BASE, receipt, dest)
+            street = folder / "route.json"
+            route_source = dict(bill=source["bill"], player_sha256=source["player_sha256"],
+                                expected_sha256=hashlib.sha256(BASE.read_bytes()).hexdigest())
+            labels = ["weather catalogue", "Vantry interaction", "jump clears the front parapet",
+                      "rubber landing complete", "walk from landing to east frontage", "street boundary",
+                      "arrive at red leaf on foot", "free walk before show", "complete bill after restart",
+                      "stage agrees with street", "bar to arcade", "arcade to bar before show"]
+            labels.extend("street advertises " + m["title"] for m in source["bill"]["machines"])
+            route = data | dict(suite="VantryRoute", selector="v2", source=route_source,
+                                checks=[dict(claim=c, passed=True) for c in labels])
+            for mismatch in [route | {"checks": route["checks"][:-1]},
+                             route | {"source": route_source | {"player_sha256": {}}},
+                             route | {"source": route_source | {"expected_sha256": "wrong"}},
+                             route | {"source": route_source | {"bill": validate(NEXT.read_bytes())}}]:
+                street.write_text(json.dumps(mismatch))
+                with self.assertRaises(ValueError):
+                    qualify(folder, dest, receipt, street)
+            street.write_text(json.dumps(route))
+            self.assertEqual(qualify(folder, dest, receipt, street), digest)
             (folder / "Orison.exe").write_bytes(b"another build")
             with self.assertRaisesRegex(ValueError, "changed since playtest"):
                 release_zip(folder, BASE, receipt, folder / "other.zip")
             with zipfile.ZipFile(dest) as archive:
                 self.assertEqual(archive.namelist(), ["Vantry.json", "README.txt", "build.json"])
                 self.assertEqual(archive.read("Vantry.json"), BASE.read_bytes())
+
+    def test_zip_install_verify_and_refusal_leave_restore_point_intact(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            fixture_install(folder)
+            active, backup = folder / "Vantry.json", folder / "Vantry.previous"
+            update = folder / "January.zip"
+            bill = validate(NEXT.read_bytes())
+            hashes = {name: hashlib.sha256((folder / name).read_bytes()).hexdigest()
+                      for name in ("Orison.exe", "Orison.pck", "Hushbreakers.pck")}
+            manifest = dict(month=bill["month"], edition=bill["edition"], player_sha256=hashes,
+                            programme_sha256=hashlib.sha256(NEXT.read_bytes()).hexdigest(),
+                            house_sha256=hashlib.sha256(BASE.read_bytes()).hexdigest())
+            items = {"Vantry.json": NEXT.read_bytes(), "README.txt": b"Note",
+                     "build.json": json.dumps(manifest).encode()}
+
+            def pack(entries):
+                with zipfile.ZipFile(update, "w") as z:
+                    for name, data in entries.items():
+                        z.writestr(name, data)
+                return hashlib.sha256(update.read_bytes()).hexdigest()
+
+            digest = pack(items)
+            self.assertEqual(verified_update(folder, update, digest.upper())[0], NEXT.read_bytes())
+            self.assertFalse(active.exists() or backup.exists())
+            change(folder, update, digest)
+            change(folder, update, digest)
+            self.assertEqual(active.read_bytes(), NEXT.read_bytes())
+            self.assertEqual(backup.read_bytes(), BASE.read_bytes())
+            with self.assertRaisesRegex(ValueError, "SHA-256"):
+                change(folder, update, "0" * 64)
+            for bad in (items | {"../unwanted": b"x"}, items | {"Vantry.json": BASE.read_bytes()},
+                        items | {"README.txt": b"x" * 16385}, items | {"build.json": b"{}"},
+                        items | {"build.json": json.dumps(manifest | {"player_sha256": {}}).encode()}):
+                with self.assertRaises(ValueError):
+                    change(folder, update, pack(bad))
+                self.assertEqual(active.read_bytes(), NEXT.read_bytes())
+                self.assertEqual(backup.read_bytes(), BASE.read_bytes())
+            update.write_bytes(b"not an archive")
+            with self.assertRaises(ValueError):
+                change(folder, update)
+            self.assertEqual(change(folder), BASE.read_bytes())
+            self.assertFalse(active.exists())
 
     def test_fallback_comes_from_older_player(self):
         with tempfile.TemporaryDirectory() as tmp:

@@ -202,7 +202,10 @@ func run() -> void:
 	while (not bar.post or not bar.post.can_start_song()) and Time.get_ticks_msec()<end:
 		await process_frame
 	verify(bar.post!=null and bar.post.can_start_song(),"free walk before show")
-	verify(demo.programme.edition==("Last Tram" if "january" in folder else "The Clockwork Midway"),"expected edition after restart")
+	var expected_path := folder.path_join("expected.json")
+	if not FileAccess.file_exists(expected_path): expected_path = "res://showcase/programme.json"
+	var expected: Variant = JSON.parse_string(FileAccess.get_file_as_string(expected_path))
+	verify(expected is Dictionary and expected==demo.programme,"complete bill after restart")
 	verify(bar.selection().to_upper()==announced,"stage agrees with street")
 	await shot("before-show")
 	await key(KEY_Q)
@@ -212,10 +215,15 @@ func run() -> void:
 	await key(KEY_R)
 	await create_timer(.6).timeout
 	verify(bar.post.can_start_song(),"arcade to bar before show")
+	var hashes := {}
+	for filename in ["Orison.exe","Orison.pck","Hushbreakers.pck"]:
+		var digest := FileAccess.get_sha256(OS.get_executable_path().get_base_dir().path_join(filename))
+		verify(digest.length()==64,"read "+filename)
+		hashes[filename] = digest
 	var f:=FileAccess.open(folder+"/runtime_contract.json",FileAccess.WRITE)
 	f.store_string(JSON.stringify({"schema_version":2,"kind":"runtime_contract","selector":"v2",
 		"production_runtime":true,"suite":"VantryRoute","scope":"Packaged V3 bill check. Placement at roof jump mark, walk from landing.",
-		"source":{"bill":demo.programme,"frontage":FileAccess.get_sha256("res://showcase/frontage.gd"),"street":FileAccess.get_sha256("res://showcase/street.gd")},
+		"source":{"bill":demo.programme,"player_sha256":hashes,"expected_sha256":FileAccess.get_sha256(expected_path),"frontage":FileAccess.get_sha256("res://showcase/frontage.gd"),"street":FileAccess.get_sha256("res://showcase/street.gd")},
 		"checks":checks,"status":"PASS" if not failures else "FAIL"},"  "))
 	f.close()
 	quit(failures)

@@ -118,14 +118,57 @@ def installed_bill(directory, candidate):
         return raw
 
 
-def change(directory, source=None):
+def player_hashes(directory):
+    hashes = {}
+    for name in ("Orison.exe", "Orison.pck", "Hushbreakers.pck"):
+        with (directory / name).open("rb") as stream:
+            hashes[name] = hashlib.file_digest(stream, "sha256").hexdigest()
+    return hashes
+
+
+def verified_update(directory, archive, digest=None):
+    """Read the exact data-only format emitted by release_zip, without extracting files."""
+    with archive.open("rb") as stream:
+        blob = stream.read(65537)
+    require(len(blob) <= 65536, "archive size")
+    if digest is not None:
+        require(hashlib.sha256(blob).hexdigest() == digest.lower(), "archive SHA-256")
+    names = {"Vantry.json", "build.json", "README.txt"}
+    try:
+        with zipfile.ZipFile(io.BytesIO(blob)) as bundle:
+            require(len(bundle.infolist()) == len(names) and set(bundle.namelist()) == names,
+                    "archive members")
+            for entry in bundle.infolist():
+                require(entry.compress_type == zipfile.ZIP_STORED and not entry.flag_bits
+                        and 0 < entry.file_size <= 16384 and entry.file_size == entry.compress_size,
+                        "archive format")
+            raw = bundle.read("Vantry.json")
+            manifest = json.loads(bundle.read("build.json").decode("utf-8"))
+            bundle.read("README.txt").decode("utf-8")
+    except (zipfile.BadZipFile, NotImplementedError, RecursionError) as exc:
+        raise ValueError("Unreadable Vantry archive") from exc
+    bill = validate(raw)
+    house = installed_bill(directory, bill)
+    require(isinstance(manifest, dict) and manifest.get("programme_sha256") == hashlib.sha256(raw).hexdigest()
+            and manifest.get("house_sha256") == hashlib.sha256(house).hexdigest()
+            and manifest.get("month") == bill["month"] and manifest.get("edition") == bill["edition"],
+            "archive bill or bundled default")
+    require(manifest.get("player_sha256") == player_hashes(directory), "archive targets another build")
+    return raw, house
+
+
+def change(directory, source=None, digest=None):
     for name in ("Orison.exe", "Orison.pck", "Hushbreakers.pck"):
         if not (directory / name).is_file():
             raise ValueError(f"Missing {directory / name}")
     active = directory / "Vantry.json"
     backup = directory / "Vantry.previous"
-    raw = (source or backup).read_bytes()
-    house = installed_bill(directory, validate(raw))
+    if source and source.suffix.lower() == ".zip":
+        raw, house = verified_update(directory, source, digest)
+    else:
+        require(digest is None, "use --sha256 with an edition ZIP")
+        raw = (source or backup).read_bytes()
+        house = installed_bill(directory, validate(raw))
     if source:
         previous = active.read_bytes() if active.exists() else house
         validate(previous)
@@ -165,10 +208,7 @@ def release_zip(directory, source, receipt, output):
     require(tested.get("performance") == {"pull_up_a_chair": "Pull Up a Chair",
             "waiting_for_the_cloudburst": "Waiting for the Cloudburst"}[bill["performance"]],
             "headline was not tested")
-    files = {}
-    for name in ("Orison.exe", "Orison.pck", "Hushbreakers.pck"):
-        with (directory / name).open("rb") as stream:
-            files[name] = hashlib.file_digest(stream, "sha256").hexdigest()
+    files = player_hashes(directory)
     require(tested.get("player_sha256") == files, "player changed since playtest")
     with (directory / "Orison.pck").open("rb") as stream:
         _, entries = read_directory(stream)
@@ -215,11 +255,49 @@ Please include the edition name, controls and what happened in any report.
     return hashlib.sha256(archive.getvalue()).hexdigest()
 
 
+def check_route(evidence, raw, hashes):
+    require(isinstance(evidence, dict) and evidence.get("kind") == "runtime_contract"
+            and evidence.get("schema_version") == 2 and evidence.get("suite") == "VantryRoute"
+            and evidence.get("production_runtime") is True and evidence.get("status") == "PASS"
+            and evidence.get("selector") == "v2", "route receipt")
+    checks = evidence.get("checks")
+    require(isinstance(checks, list) and all(isinstance(c, dict) and c.get("passed") is True
+            and isinstance(c.get("claim"), str) for c in checks), "route checks")
+    bill = validate(raw)
+    claims = {c["claim"] for c in checks}
+    required = {"weather catalogue", "Vantry interaction", "jump clears the front parapet",
+                "rubber landing complete", "walk from landing to east frontage", "street boundary",
+                "arrive at red leaf on foot", "free walk before show", "complete bill after restart",
+                "stage agrees with street", "bar to arcade", "arcade to bar before show"}
+    required.update("street advertises " + machine["title"] for machine in bill["machines"])
+    require(required <= claims, "incomplete street route")
+    source = evidence.get("source")
+    require(isinstance(source, dict) and source.get("bill") == bill
+            and source.get("player_sha256") == hashes
+            and source.get("expected_sha256") == hashlib.sha256(raw).hexdigest(), "route build or bill")
+
+
+def qualify(directory, update, hub, route):
+    """Match a finished download to the exact player, game session and street run."""
+    digest = hashlib.sha256(update.read_bytes()).hexdigest()
+    raw, _ = verified_update(directory, update, digest)
+    with tempfile.TemporaryDirectory() as temp:
+        source = Path(temp) / "Vantry.json"
+        source.write_bytes(raw)
+        require(release_zip(directory, source, hub, Path(temp) / "repeat.zip") == digest,
+                "ZIP differs from tested release")
+    hashes = json.loads(hub.read_bytes())["source"]["player_sha256"]
+    check_route(json.loads(route.read_bytes()), raw, hashes)
+    return digest
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="action", required=True)
-    for action in ("check", "install", "rollback"):
+    for action in ("check", "verify", "install", "rollback"):
         cmd = commands.add_parser(action)
+        if action in ("verify", "install"):
+            cmd.add_argument("--sha256", help="Expected ZIP digest from the release notes")
         if action != "rollback":
             cmd.add_argument("file", type=Path)
         if action != "check":
@@ -227,12 +305,25 @@ def main():
     bundle = commands.add_parser("bundle", help="Stage an offline bill ZIP for a tested Windows preview")
     for key in ("file", "directory", "receipt", "output"):
         bundle.add_argument(key, type=Path)
+    audit = commands.add_parser("qualify", help="Match a monthly ZIP against the tested player and route")
+    for key in ("directory", "update", "hub", "route"):
+        audit.add_argument(key, type=Path)
     args = parser.parse_args()
     try:
+        if args.action == "qualify":
+            print(qualify(args.directory, args.update, args.hub, args.route), args.update)
+            return
         if args.action == "bundle":
             print(release_zip(args.directory, args.file, args.receipt, args.output), args.output)
             return
-        raw = args.file.read_bytes() if args.action == "check" else change(args.directory, getattr(args, "file", None))
+        if args.action == "verify":
+            raw, _ = verified_update(args.directory, args.file, args.sha256)
+        elif args.action == "check":
+            raw = args.file.read_bytes()
+        elif args.action == "install":
+            raw = change(args.directory, args.file, args.sha256)
+        else:
+            raw = change(args.directory)
         bill = validate(raw)
         print(bill["month"], bill["edition"], hashlib.sha256(raw).hexdigest())
     except (ValueError, OSError) as error:
