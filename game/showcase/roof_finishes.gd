@@ -56,7 +56,9 @@ static func _mount(stock: Node3D, deck: Node3D, point: Vector3) -> bool:
 	mount.add_child(light)
 	light.position = bulb + Vector3(0., 0., -.04)
 	light.light_color = Color(1., .75, .47)
-	light.light_energy = .95
+	light.light_energy = .48
+	light.omni_attenuation = .65
+	light.light_specular = .12
 	light.omni_range = 2.5
 	light.shadow_enabled = false
 	return true
@@ -106,8 +108,8 @@ static func _front_practicals(stock: Node3D, deck: Node3D) -> void:
 		head.add_child(lamp)
 		lamp.position = bulb + Vector3.DOWN * .07
 		lamp.light_color = Color(1., .77, .53)
-		lamp.light_energy = 1.15
+		lamp.light_energy = .68
 		lamp.omni_range = 3.4
 		lamp.omni_attenuation = .65
-		lamp.light_specular = .45
+		lamp.light_specular = .14
 		lamp.shadow_enabled = false

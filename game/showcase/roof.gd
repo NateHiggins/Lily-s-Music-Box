@@ -5,7 +5,7 @@ signal drop_requested
 const DECK_Y := 19.2
 const FRONT_Z := -12.35
 const FRONT_JUMP_ZONE_Z := -10.5
-const SCOPE_AT := Vector3(-1.5, 19.26, -10.2)
+const SCOPE_AT := Vector3(-1.5, 19.355, -10.2)
 const SPEEDS := [-3600.0, -60.0, 0.0, 1.0, 12.0, 60.0, 3600.0, 86400.0]
 const SPEED_LABELS := ["Reverse: an hour per second", "Reverse: a minute per second", "Paused",
 	"Real time", "12 seconds per second", "A minute per second", "An hour per second", "A day per second"]
@@ -437,6 +437,10 @@ func _preview_ready() -> void:
 	_scope = (load("res://assets/props/skywatch_telescope.glb") as PackedScene).instantiate() as Node3D
 	deck.add_child(_scope)
 	_scope.position = SCOPE_AT
+	var station := preload("res://showcase/observatory.gd").new()
+	station.name = "Observatory"
+	deck.add_child(station)
+	station.install(manager.sky, world.get_node_or_null("CityShells/QueensboroBridge") as Node3D)
 	_bot_carrier = world.service_set_carrier
 	if _bot_carrier.acquire_story_absence(self) and _bot_carrier.begin_story_world(self):
 		_bot_carrier.set_capture_hidden(false)

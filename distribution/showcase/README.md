@@ -11,6 +11,12 @@ For the encore branch, supply the private approved Hushbreakers showcase/playtes
 
 The exhibit directory contains the full newspaper as `speaker/front.webp` and `speaker/back.webp`, the nine pages of the first comic book as `lilith_01/page_01.jpg` through `page_09.jpg`, the loading still as `presentation/curtain.jpg`, and the credits backdrop as `presentation/skyline.jpg`. The standalone daily strip already ships in the base export. Keep the supplemental artwork outside the public repository. The live stage uses the base export’s song, score and performance rigs. The showcase cameras run from that song clock. Use absolute paths and an empty payload directory. The packer copies the approved hiring contact from `distribution/showcase/employment-contact.txt`. Installed copies read it beside `Orison.exe`. Upgrades replace the stock placeholder or an empty file and preserve a customized contact.
 
+## Roof and skyline
+
+Run `blender -b -P art/blender/scripts/build_showcase_roof.py -- <external_review_directory>` with Blender 5.2. The script reads the roof layout, city elevations and street frame, writes review stills and the native scene outside the checkout, and exports `game/showcase/observatory.glb`. Keep the sign centres and rotor pivot in `observatory.gd` aligned when changing their mounts.
+
+On the roof, the cup rotor follows the sky's cloud wind speed. The parapet lights and distant signs respond to solar elevation, including during time travel. Check the initial telescope target, the two rear weather stations and the jump before promoting a new portable build.
+
 ## Character assets
 
 The installer uses the checked-in scene `game/showcase/oni_guest.scn`. When the approved model changes, run `distribution/showcase/import_guest.gd` through the serial lane with the matching showcase executable. Set `ONI_SOURCE` to the absolute `art/source/held_characters/oni` directory and `ONI_OUTPUT` to the absolute scene path. This imports the standing guest and embeds the mipmapped material. The scene contains no dialogue or schedule.
