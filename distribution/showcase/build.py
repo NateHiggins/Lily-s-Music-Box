@@ -121,7 +121,15 @@ def copy_showcase_base(src, out, members, base):
     return directory
 
 
-def build(base_dir, destination, exhibits):
+def build(base_dir, destination, exhibits, hushbreakers):
+    # Ship only the approved showcase/playtest payload, outside the public tree.
+    files = {
+        "Hushbreakers.pck": "60447dc2cdd97fa989056ea472b980fb0c2f7aa4dcb7e9eff82449fc53f6b0b4",
+        "NOTICES.txt": "743a19d86fb186fd9eaee148c6c15d8e2163380bef587221cc02f689043e5e19",
+    }
+    for name, expected in files.items():
+        if hashlib.sha256((hushbreakers / name).read_bytes()).hexdigest() != expected:
+            raise ValueError(f"Incorrect Hushbreakers showcase file: {name}")
     base_dir = base_dir.resolve()
     destination = destination.resolve()
     if base_dir == destination:
@@ -139,7 +147,7 @@ def build(base_dir, destination, exhibits):
     scene_dir = ROOT / "game/showcase"
     required = ("main.tscn", "main.gd", "roof.gd", "street.gd", "rubber_street.gd", "bar.gd",
                 "akane_games.gd", "oni_guest.gd", "oni_guest.scn", "audience18.gd",
-                "station.glb", "encore.gd", "encore_counter.gd", "encore_print.gdshader",
+                "hushbreakers.gd", "station.glb", "encore.gd", "encore_counter.gd", "encore_print.gdshader",
                 "trio.glb", "instrument_action.gd", "piano_notes.json", "rainbow_cards.json",
                 "rainbow_round.gd", "rainbow_dart.glb", "rainbow_dart.gdshader",
                 "live_set.gd", "pool_table.gd", "house_cue.glb", "house_cue.gdshader", "gloves.gd", "ink_glove.glb", "glove_fill.gdshader", "glove_outline.gdshader", "roof_vantry.gd", "vantry_idle.gd",
@@ -212,6 +220,8 @@ def build(base_dir, destination, exhibits):
             out.write(ENTRY.pack(member.offset - base, member.size, member.checksum, 0))
         out.seek(0)
         out.write(HEADER.pack(*header))
+    for name in files:
+        shutil.copyfile(hushbreakers / name, destination / name)
     os.replace(temporary, destination_pack)
     shutil.copyfile(base_dir / "PleaseRemainOnTheLine.exe", destination / "Orison.exe")
     shutil.copyfile(Path(__file__).with_name("employment-contact.txt"), destination / "employment-contact.txt")
@@ -224,4 +234,5 @@ if __name__ == "__main__":
     for name in ("base_dir", "destination"):
         parser.add_argument(name, type=Path)
     parser.add_argument("--exhibits", type=Path, required=True)
+    parser.add_argument("--hushbreakers", type=Path, required=True)
     build(**vars(parser.parse_args()))

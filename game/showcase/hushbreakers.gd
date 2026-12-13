@@ -1,0 +1,90 @@
+extends TextureRect
+## Only the showcase ships this separate, versioned game pack. Keep its shell
+## alive for one promenade so stepping away can hold a match.
+signal returned
+
+const CANVAS := Vector2i(768,448)
+const SHA256 := "60447dc2cdd97fa989056ea472b980fb0c2f7aa4dcb7e9eff82449fc53f6b0b4"
+const SETTINGS := "user://hushbreakers/settings.cfg"
+static var mounted := false
+var view: SubViewport
+var shell: Node
+var controls: Node
+var generation := 0
+
+func _ready() -> void:
+	expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	anchor_bottom = .942
+	hide()
+
+func _boot() -> bool:
+	if not mounted:
+		var path := OS.get_executable_path().get_base_dir().path_join("Hushbreakers.pck")
+		if not FileAccess.file_exists(path) or FileAccess.get_sha256(path) != SHA256:
+			return false
+		mounted = ProjectSettings.load_resource_pack(path,false)
+		if not mounted: return false
+	var input := load("res://input/controls.gd") as GDScript
+	var scene := load("res://shell.tscn") as PackedScene
+	if not input or not scene or get_tree().root.has_node("Controls"): return false
+	# The game's API requires /root/Controls. Feed it explicitly only while
+	# seated, so bar input cannot queue an action for the next visit.
+	controls = input.new()
+	controls.name = "Controls"
+	get_tree().root.add_child(controls)
+	controls.set_process_unhandled_input(false)
+	view = SubViewport.new()
+	view.size = CANVAS
+	view.disable_3d = true
+	view.canvas_item_default_texture_filter = Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_NEAREST
+	view.snap_2d_transforms_to_pixel = true
+	view.snap_2d_vertices_to_pixel = true
+	add_child(view)
+	texture = view.get_texture()
+	DirAccess.make_dir_recursive_absolute(SETTINGS.get_base_dir())
+	shell = scene.instantiate()
+	shell.standalone = false
+	shell.settings_path = SETTINGS
+	shell.process_mode = Node.PROCESS_MODE_DISABLED
+	shell.returned.connect(func(): returned.emit())
+	view.add_child(shell)
+	return true
+
+func play() -> bool:
+	if shell == null and not _boot(): return false
+	generation += 1
+	view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	show()
+	_wake(generation)
+	return true
+
+func _wake(ticket: int) -> void:
+	# The cabinet's A press must not also accept the flashing warning.
+	await get_tree().process_frame
+	await get_tree().process_frame
+	if ticket == generation:
+		shell.process_mode = Node.PROCESS_MODE_INHERIT
+
+func hold() -> void:
+	generation += 1
+	hide()
+	if not shell: return
+	shell.pause()
+	shell.process_mode = Node.PROCESS_MODE_DISABLED
+	view.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	controls.take_buttons()
+
+func handle(event: InputEvent) -> void:
+	if event.is_pressed() and not event.is_echo():
+		if (event is InputEventKey and event.physical_keycode == KEY_E) or (event is InputEventJoypadButton and event.button_index == JOY_BUTTON_BACK):
+			returned.emit()
+			return
+	if shell and shell.process_mode != Node.PROCESS_MODE_DISABLED:
+		controls.feed(event)
+
+func _exit_tree() -> void:
+	if is_instance_valid(controls): controls.queue_free()

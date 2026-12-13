@@ -3,9 +3,11 @@
 Build from this repository root. The base directory is the extracted **full Windows x64** release from production pair 05 (revision `bb656bbdc`), including its matching runtime, PCK, native hose extension and notices.
 
 ```powershell
-python distribution/showcase/build.py $baseDir $payloadDir --exhibits $exhibitDir
+python distribution/showcase/build.py $baseDir $payloadDir --exhibits $exhibitDir --hushbreakers $hushbreakersDir
 ISCC "/DPayload=$payloadDir" "/DOutput=$releaseDir" distribution/showcase/windows.iss
 ```
+
+For the encore branch, supply the private approved Hushbreakers showcase/playtest directory (revision f01885c2). The packer verifies both files and copies `Hushbreakers.pck` and its license notices in `NOTICES.txt` alongside the executable. Keep these files together and outside source control. Leave Build 25 in its own directory.
 
 The exhibit directory contains the full newspaper as `speaker/front.webp` and `speaker/back.webp`, the nine pages of the first comic book as `lilith_01/page_01.jpg` through `page_09.jpg`, the loading still as `presentation/curtain.jpg`, and the credits backdrop as `presentation/skyline.jpg`. The standalone daily strip already ships in the base export. Keep the supplemental artwork outside the public repository. The live stage uses the base export’s song, score and performance rigs. The showcase cameras run from that song clock. Use absolute paths and an empty payload directory. The packer copies the approved hiring contact from `distribution/showcase/employment-contact.txt`. Installed copies read it beside `Orison.exe`. Upgrades replace the stock placeholder or an empty file and preserve a customized contact.
 
@@ -27,9 +29,10 @@ Build this branch to an empty, separate **portable** payload directory. Run its 
 
 Let **Pull Up a Chair** finish. **Explore Harukiya** keeps focus on the credits card. Choose **Shopping arcade** beside it to walk the covered aisle. Skipping the song leaves the regular bar, replay and quit choices. From the bar, use **Esc / Start → Curtain call** to reopen the credits.
 
-Look at a brass cabinet and press **E**, click or use **A**. **Esc / B** leaves the cabinet.
+Look at a brass cabinet and press **E**, click or use **A**. **Esc / B** leaves the cabinet except at Hushbreakers, which has its own controls.
 
 - Across from Radio Service, steer Wyrm Stack with WASD, arrows or the D-pad. Space or A starts a round and pulses a drifting piece. Eat gold and carve pink tiles to score five.
+- The violet cabinet by Shoe Rebuilding plays Hushbreakers. Enter or A confirms. Use WASD, arrows or the left stick to move. Space swings, J swaps, K uses the tool and L interacts (B, X, Y and A on a controller). Esc or Start opens the game's menu. E or controller Back steps away and holds the match until you return. Quit in the game menu takes you back to the promenade. Leaving the arcade ends the session.
 - At Radio Service, select one of eight records with up/down and play or stop it with Enter or A. The record follows you along the aisle.
 - At Photo Supplies, frame with the mouse or right stick. Left/right selects a print style. Enter or A saves a PNG under **Pictures / Vantry Arcade**.
 - Watch the floor near the shoe shop. Aim at Tardi and use the same interaction to inspect it.

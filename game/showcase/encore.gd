@@ -6,9 +6,9 @@ const Preferences := preload("res://showcase/preferences.gd")
 const Counter := preload("res://showcase/encore_counter.gd")
 const Walker := preload("res://scripts/characters/orison_v2_resident_presentation.gd")
 const START := Vector3(13.75,.05,56.8)
-const MARKS := [Vector3(11.26,0,51.66),Vector3(16.74,0,51.1),Vector3(16.74,0,40.7)]
-const TITLES := ["Wyrm Stack","Listen to records","Photo booth"]
-const TINTS := [Color("#74ead2"),Color("#ffb563"),Color("#ff879f")]
+const MARKS := [Vector3(11.26,0,51.66),Vector3(16.74,0,51.1),Vector3(16.74,0,40.7),Vector3(11.26,0,47.72)]
+const TITLES := ["Wyrm Stack","Listen to records","Photo booth","Hushbreakers"]
+const TINTS := [Color("#74ead2"),Color("#ffb563"),Color("#ff879f"),Color("#b798ff")]
 var post: Node
 var player: PlayerController
 var home: Transform3D
@@ -58,10 +58,10 @@ func prepare(host: Node) -> bool:
 		var box := station.duplicate() as Node3D
 		add_child(box)
 		box.position = MARKS[i]
-		box.rotation.y = PI*.5 if i==0 else -PI*.5
+		box.rotation.y = PI*.5 if MARKS[i].x < 14. else -PI*.5
 		post._wall(guards,MARKS[i]+Vector3.UP*.92,Vector3(.61,1.84,.85))
 		_label(box,TITLES[i].to_upper(),1.604,.269,Color("#2a1419"),.00084)
-		signs.append(_label(box,["◆  ◆  ◆","♫   78   ♫","◎"][i],1.32,.304,TINTS[i],.0021))
+		signs.append(_label(box,["◆  ◆  ◆","♫   78   ♫","◎","♪  ♫  ♪"][i],1.32,.304,TINTS[i],.0021))
 		_light(box,Vector3(0,1.56,.64),TINTS[i],.75,1.8)
 	station.free()
 	for i in 5:
@@ -182,7 +182,7 @@ func walk(delta: float) -> void:
 		player.global_position = to_global(START)
 		player.velocity = Vector3.ZERO
 	target = _aim()
-	var hint := "Vantry Arcade   ·   Look for the three brass cabinets"
+	var hint := "Vantry Arcade   ·   Look for the four brass cabinets"
 	if target >= 0:
 		hint = Device.pick("E or click   ·   ","A   ·   ")+TITLES[target]
 	elif post.creatures.aim_target() == "Tardi":
@@ -203,6 +203,9 @@ func pause() -> void:
 
 func handle(event: InputEvent) -> bool:
 	Device.observe(event)
+	if counter.mode == Counter.HUSH:
+		counter.handle(event)
+		return true
 	if Device.is_pause(event):
 		pause()
 		return true

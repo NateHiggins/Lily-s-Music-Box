@@ -9,6 +9,8 @@ const PRINTS := ["Cel", "Sunday comic", "Midnight noir"]
 const WYRM := 0
 const RECORDS := 1
 const PHOTO := 2
+const HUSH := 3
+var hush := preload("res://showcase/hushbreakers.gd").new()
 var mode := -1
 var board := Board.new()
 var running := false
@@ -40,6 +42,8 @@ func setup(post: Node) -> void:
 	music.volume_db = -13
 	music.finished.connect(func(): current = -1)
 	add_child(paper)
+	add_child(hush)
+	hush.returned.connect(close)
 	paper.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	paper.color = Color("#120f1ff5")
 	for label: Label in [title,detail,guide]:
@@ -64,7 +68,7 @@ func _layout() -> void:
 		label.size = Vector2(size.x,90*scale)
 		label.add_theme_font_size_override("font_size",roundi(scale*(32 if label == title else 20 if label == detail else 17)))
 	title.position.y = size.y*.11-title.size.y*.5
-	guide.position.y = size.y*.91-guide.size.y*.5
+	guide.position.y = size.y*(.969 if mode == HUSH else .91)-guide.size.y*.5
 	detail.size.y = (300. if mode == RECORDS else 90.)*scale
 	detail.position.y = size.y*(.76 if mode == WYRM else .50)-detail.size.y*.5
 	tiles.size = Vector2(704,264)*scale
@@ -78,7 +82,10 @@ func open(which: int) -> void:
 	paper.material = null
 	tiles.visible = mode == WYRM
 	result = ""
-	if mode == PHOTO:
+	if mode == HUSH:
+		music.stream_paused = music.playing
+		if not hush.play(): result = "Hushbreakers unavailable   ·   Check the game pack"
+	elif mode == PHOTO:
 		var mat := ShaderMaterial.new()
 		mat.shader = preload("res://showcase/encore_print.gdshader")
 		paper.material = mat
@@ -93,6 +100,9 @@ func open(which: int) -> void:
 
 func close() -> void:
 	if mode < 0: return
+	if mode == HUSH:
+		hush.hold()
+		music.stream_paused = false
 	layer = 180
 	mode = -1
 	player.camera.transform = camera_home
@@ -146,6 +156,10 @@ func _process(delta: float) -> void:
 func _refresh() -> void:
 	var back := Device.pick("Esc   Back","B   Back")
 	match mode:
+		HUSH:
+			title.text = ""
+			detail.text = result
+			guide.text = Device.pick("Esc   Game menu      E   Leave cabinet","Start   Game menu      Back   Leave cabinet")
 		WYRM:
 			title.text = "WYRM STACK     •     %d    /    5" % score
 			detail.text = "Vantry bets you can’t get five. Eat gold and carve pink tiles."
@@ -192,6 +206,9 @@ func _print() -> void:
 	printing = false
 
 func handle(event: InputEvent) -> void:
+	if mode == HUSH:
+		hush.handle(event)
+		return
 	if printing: return
 	if mode == PHOTO and event is InputEventMouseMotion:
 		_pan(event.screen_relative*.002*preload("res://showcase/preferences.gd").gain())
