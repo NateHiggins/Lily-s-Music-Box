@@ -33,20 +33,10 @@ func _ready() -> void:
 			if lead>.41 and lead<=.42: course.jump()
 		course.step()
 	check(seen.size()==3 and course.speed==420. and course.cleared>120 and course.notes>=course.cleared and course.tickets==1,"full-speed route")
-	var doc := GLTFDocument.new()
-	var state := GLTFState.new()
-	if doc.append_from_buffer(FileAccess.get_file_as_bytes("res://showcase/station.glb"),"",state)!=OK:
-		get_tree().quit(1)
-		return
-	var station := doc.generate_scene(state)
 	var box := Node3D.new()
 	add_child(box)
-	var glass: MeshInstance3D
-	for part in station.find_children("Moth_*","MeshInstance3D",true,false):
-		part.owner = null
-		part.reparent(box,false)
-		if str(part.name).begins_with("Moth_Screen_"): glass = part
-	station.free()
+	var glass := MeshInstance3D.new()
+	box.add_child(glass)
 	var camera := Camera3D.new()
 	add_child(camera)
 	camera.fov = 38.
@@ -58,7 +48,11 @@ func _ready() -> void:
 	if folder.is_empty(): folder = "user://"
 	board.record_path = folder.path_join("midway-%d.cfg"%Time.get_ticks_usec())
 	board.install(self,glass,bill.machines[0])
-	check(board.art.size()==18 and board.bell.stream!=null and board.pedal.stream!=null,"cast and sound")
+	var works := preload("res://showcase/arcade_works.gd").new()
+	add_child(works)
+	check(works.load_stock(),"load brassware")
+	works.attach(board,"lily",bill.machines[0].title)
+	check(works.library.has("Doll") and board.bell.stream!=null and board.pedal.stream!=null,"cast and sound")
 	for frame in 45: board.exhibit(1./12.)
 	check(board.track.notes>0 and not board.bell.playing and not FileAccess.file_exists(board.record_path),"silent exhibition")
 	for fps in [24,30,60,90,120,144]:
@@ -77,12 +71,14 @@ func _ready() -> void:
 	board.handle(key,Vector2.ZERO)
 	for tick in 50: board._process(Midway.Track.STEP)
 	check(board.track.height>135. and board.track.notes==1,"jump and collect")
+	var theatre = box.get_child(box.get_child_count()-1)
+	theatre._process(.1)
+	check(absf(theatre.pieces.doll.position.y-1.216-board.track.height*.001)<.0001,"puppet follows jumping cam")
+	check(theatre.pieces.slat0.position.distance_to(theatre.pieces.slat59.position)<.025,"belt closes")
 	var directory := OS.get_environment("SHOT_DIR")
 	if directory!="":
 		DirAccess.make_dir_recursive_absolute(directory)
-		board.view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 		for i in 5: await RenderingServer.frame_post_draw
-		check(board.view.get_texture().get_image().save_png(directory.path_join("plate.png"))==OK,"plate")
 		check(get_viewport().get_texture().get_image().save_png(directory.path_join("glass.png"))==OK,"glass")
 	check(board.bell.playing or board.chime>0.,"chime")
 	for tick in 1400: board._process(Midway.Track.STEP)

@@ -93,7 +93,7 @@ class ProgrammeTests(unittest.TestCase):
         out = io.BytesIO()
         index = []
         pack_cabinet_media(SCENE, lambda path, stream: index.append(append_member(out, path, stream)))
-        self.assertEqual(len(set(m.path for m in index)), 26)
+        self.assertEqual(len(set(m.path for m in index)), 7)
         for member in index:
             source = SCENE / member.path.removeprefix("res://showcase/")
             out.seek(member.offset)
@@ -111,17 +111,18 @@ class ProgrammeTests(unittest.TestCase):
             entry["rounds"] = invalid
             with self.assertRaises(ValueError):
                 validate(json.dumps(bill).encode())
-        for pose in ("jump_f_1", "fall_f_1", *(f"walk_f_{i}" for i in range(6))):
-            header = (SCENE / "midway" / f"lily_{pose}.png").read_bytes()[:24]
-            self.assertEqual(header[:8], b"\x89PNG\r\n\x1a\n")
-            self.assertEqual(int.from_bytes(header[20:24], "big"), 48)
+        blob = (SCENE / "arcade_works.glb").read_bytes()
+        self.assertEqual(blob[:4], b"glTF")
+        length = int.from_bytes(blob[12:16], "little")
+        names = {n["name"].split("_")[0] for n in json.loads(blob[20:20+length])["nodes"]}
+        self.assertTrue({"Deck", "Stapler", "Cam", "Doll", "Slat", "Tram", "Blind", "Passenger", "Valve"} <= names)
         self.assertEqual((SCENE / "midway/bell.wav").read_bytes()[8:12], b"WAVE")
 
     def test_paper_jam(self):
         bill = validate(BASE.read_bytes())
         table = next(m for m in bill["machines"] if m["game"] == "pinball")
         self.assertEqual((table["bay"], table["rounds"]), ("west", [3]))
-        for name in ("nwc_cast.png", "nwc_click.ogg", "paper_jam.gd", "nwc/waltz.ogg",
+        for name in ("arcade_works.glb", "nwc_click.ogg", "paper_jam.gd", "nwc/waltz.ogg",
                      "nwc/key.ogg", "nwc/card.ogg", "nwc/paper.ogg", "nwc/spring.ogg"):
             self.assertGreater((SCENE / name).stat().st_size, 1024)
         table["rounds"] = [5]

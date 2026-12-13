@@ -14,6 +14,11 @@ const MOTH := 4
 const Penny := preload("res://showcase/encore_cabinet.gd")
 var machines: Array[Penny] = []
 var home_fov: float
+var organ_key := -1
+var organ_strike := 0.
+var signal_boxes: Array
+var hush_panel: MeshInstance3D
+var idle_picture: Texture2D
 var hush := preload("res://showcase/hushbreakers.gd").new()
 var mode := -1
 var board := Board.new()
@@ -33,7 +38,6 @@ var paper := ColorRect.new()
 var title := Label.new()
 var detail := Label.new()
 var guide := Label.new()
-var tiles := TextureRect.new()
 var dots := Image.create(32,12,false,Image.FORMAT_RGB8)
 var catalog: Dictionary
 var player: PlayerController
@@ -58,10 +62,6 @@ func setup(post: Node) -> void:
 		label.add_theme_constant_override("outline_size",5)
 		label.add_theme_color_override("font_color", Color("#ffe3b3") if label == title else Color("#b5f5ed"))
 	title.add_theme_font_override("font",Face)
-	add_child(tiles)
-	tiles.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	tiles.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	tiles.texture = ImageTexture.create_from_image(dots)
 	get_viewport().size_changed.connect(_layout)
 	_layout()
 	hide()
@@ -78,37 +78,55 @@ func _layout() -> void:
 	for label: Label in [title,detail,guide]:
 		label.size = Vector2(size.x,90*scale)
 		label.add_theme_font_size_override("font_size",roundi(scale*(32 if label == title else 20 if label == detail else 17)))
-	title.position.y = size.y*.11-title.size.y*.5
-	guide.position.y = size.y*(.956 if mode >= HUSH else .91)-guide.size.y*.5
+	title.position.y = size.y*(.17 if mode==WYRM else .11)-title.size.y*.5
+	guide.position.y = size.y*.956-guide.size.y*.5
 	detail.size.y = (300. if mode == RECORDS else 90.)*scale
-	detail.position.y = size.y*(.76 if mode == WYRM else .50)-detail.size.y*.5
-	tiles.size = Vector2(704,264)*scale
-	tiles.position = Vector2(size.x*.5,size.y*.425)-tiles.size*.5
+	detail.position.y = size.y*(.83 if mode == WYRM else .50)-detail.size.y*.5
 	if mode>=MOTH:
 		var machine := machines[mode-MOTH]
 		var camera := player.camera
 		camera.fov = 38.
 		var distance := maxf(.32,.394*size.y/size.x)/tan(deg_to_rad(camera.fov*.5))
+		if machine.deck:
+			camera.fov = 60.
+			var angle := Basis(Vector3.RIGHT,-.855)
+			var aim := Vector3(0,1.146,.075)
+			var reach := maxf(.745,.46*size.y/size.x)/tan(deg_to_rad(camera.fov*.5))
+			camera.global_transform = machine.box.global_transform * Transform3D(angle,aim+angle.z*reach)
+			return
 		camera.global_transform = machine.box.global_transform * Transform3D(Basis.IDENTITY,Vector3(0,1.277,.295+distance))
+
+	elif mode==RECORDS and signal_boxes.size()>mode:
+		var eye := player.camera
+		eye.fov = 37.
+		var dz := maxf(.453,.365*size.y/size.x)/tan(deg_to_rad(eye.fov*.5))
+		eye.global_transform = signal_boxes[mode].global_transform * Transform3D(Basis.IDENTITY,Vector3(0,.845,.319+dz))
+	elif mode in [WYRM,HUSH] and signal_boxes.size()>mode:
+		var eye := player.camera
+		eye.fov = 36.
+		var dz := maxf(.325,.407*size.y/size.x)/tan(deg_to_rad(eye.fov*.5))
+		eye.global_transform = signal_boxes[mode].global_transform * Transform3D(Basis.IDENTITY,Vector3(0,1.25 if mode==WYRM else 1.295,.295+dz))
 
 func open(which: int) -> void:
 	mode = which
 	player.set_physics_process(false)
 	player.velocity = Vector3.ZERO
 	camera_home = player.camera.transform
-	paper.visible = mode < MOTH
-	title.visible = mode < MOTH
-	detail.visible = mode < MOTH
+	home_fov = player.camera.fov
+	paper.visible = mode==PHOTO
+	title.visible = mode==PHOTO
+	detail.visible = mode < MOTH and mode!=RECORDS
 	paper.material = null
 	if mode>=MOTH:
-		home_fov = player.camera.fov
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 		machines[mode-MOTH].reset(true)
-	tiles.visible = mode == WYRM
 	result = ""
 	if mode == HUSH:
 		music.stream_paused = music.playing
 		if not hush.play(): result = "Hushbreakers unavailable   ·   Check the game pack"
+		elif hush_panel and idle_picture:
+			hush.hide()
+			hush_panel.material_override.set_shader_parameter("picture",hush.view.get_texture())
 	elif mode == PHOTO:
 		var mat := ShaderMaterial.new()
 		mat.shader = preload("res://showcase/encore_print.gdshader")
@@ -126,13 +144,14 @@ func close() -> void:
 	if mode < 0: return
 	if mode>=MOTH:
 		machines[mode-MOTH].reset(false)
-		player.camera.fov = home_fov
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	if mode == HUSH:
+		if hush_panel and idle_picture: hush_panel.material_override.set_shader_parameter("picture",idle_picture)
 		hush.hold()
 		music.stream_paused = false
 	layer = 180
 	mode = -1
+	player.camera.fov = home_fov
 	player.camera.transform = camera_home
 	player.set_physics_process(true)
 	hide()
@@ -147,7 +166,6 @@ func _reset() -> void:
 
 func _paint() -> void:
 	paint_board(board,dots)
-	tiles.texture.update(dots)
 
 static func paint_board(game: RefCounted, image: Image) -> void:
 	image.fill(Color("#332636"))
@@ -195,18 +213,13 @@ func _refresh() -> void:
 			detail.text = result
 			guide.text = Device.pick("Esc   Game menu      E   Leave cabinet","Start   Game menu      Back   Leave cabinet")
 		WYRM:
-			title.text = "WYRM STACK     •     %d    /    5" % score
+			title.text = ""
 			detail.text = "Vantry bets you can’t get five. Eat gold and carve pink tiles."
 			if running: detail.text = "Eat gold  ·  Pulse pink blocks left to clear columns  ·  Best %d" % best
 			if not board.over.is_empty(): detail.text = ("You beat Vantry!" if score >= 5 else "The house wins") + "    ·    Best %d" % best
+			detail.text = "%d / 5    •    "%score+detail.text
 			guide.text = Device.pick("Arrows or WASD   Steer     Space   ","D-pad   Steer     A   ") + ("Pulse" if running else "Play") + "       " + back
 		RECORDS:
-			title.text = "Radio Service    •    Listening room"
-			var lines := PackedStringArray()
-			for i in tracks.size():
-				var track: Dictionary = catalog[tracks[i]]
-				lines.append(("%02d    " % (i+1)) + str(track.title) + ("    ♪" if i == current else "") if i != pick else "›    "+str(track.title)+("    ♪" if current == i else "")+"    ‹")
-			detail.text = "\n".join(lines)
 			guide.text = Device.pick("↑ ↓   Select      Enter   Play or stop","D-pad   Select      A   Play or stop")+"       "+back
 		PHOTO:
 			title.text = "Vantry Arcade    •    " + PRINTS[negative]
@@ -247,16 +260,14 @@ func handle(event: InputEvent) -> void:
 		var machine := machines[mode-MOTH]
 		var pos := Vector2.ZERO
 		if event is InputEventMouse:
-			var cam := player.camera
-			var ray := cam.project_ray_normal(event.position)
-			var normal := machine.box.global_basis.z
-			var hit: Variant = Plane(normal,machine.box.to_global(Vector3(0,1.295,.295))).intersects_ray(cam.global_position,ray)
-			if hit == null: return
-			var local := machine.box.to_local(hit)
-			pos = Vector2(360.+1000.*local.x,1545.-1000.*local.y)
+			pos = machine.pointer(player.camera,event.position)
 		machine.handle(event,pos)
 		return
 	if mode == HUSH:
+		if event.is_pressed() and not event.is_echo():
+			if event is InputEventKey: organ_key = posmod(event.physical_keycode,13)
+			elif event is InputEventJoypadButton: organ_key = posmod(event.button_index,13)
+			organ_strike = 1.
 		hush.handle(event)
 		return
 	if printing: return

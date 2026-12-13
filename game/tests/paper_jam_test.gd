@@ -30,10 +30,31 @@ func _ready() -> void:
 	table.install(self,glass,bill.machines[1])
 	for sound in table.tracks.values(): check(sound.stream!=null,"loaded "+sound.name)
 	check(table.waltz.stream!=null,"waltz")
-	check(table.cast!=null and table.click.stream!=null,"media")
+	var works := preload("res://showcase/arcade_works.gd").new()
+	add_child(works)
+	check(works.load_stock(),"load brassware")
+	works.attach(table,"pinball",bill.machines[1].title)
+	var camera := Camera3D.new()
+	add_child(camera)
+	camera.fov = 60.
+	camera.rotation.x = -.855
+	camera.position = Vector3(0,1.146,.075)+camera.basis.z*1.29
+	var light := DirectionalLight3D.new()
+	add_child(light)
+	light.rotation_degrees = Vector3(-30,-10,0)
+	check(table.deck!=null and table.click.stream!=null,"media")
+	var assembly = table.deck.get_parent()
+	for point in [Vector2(499,390),Vector2(499,455),Vector2(250,397),Vector2(337,228)]:
+		var screen := camera.unproject_position(table.target_point(point))
+		check(camera.get_viewport().get_visible_rect().has_point(screen),"playfield in frame "+str(point))
+		check(table.pointer(camera,screen).distance_to(point)<.1,"pointer on tilted deck "+str(point))
+
 	table.reset(true)
 	key(KEY_SPACE,true)
 	for tick in 75: table._step()
+	assembly._process(.1)
+	check(assembly.pieces.coil.scale.y<.8,"compress return spring")
+	check(assembly.pieces.ball.position.distance_to(assembly._p(table.ball,16)*.001)<.0001,"seat ball")
 	key(KEY_SPACE,false)
 	check(not table.waiting and table.speed.y<-900,"plunger")
 	var entered := false
@@ -41,6 +62,11 @@ func _ready() -> void:
 		table._step()
 		if table.ball.x<465: entered = true
 	check(entered,"ball left shooter lane")
+	assembly._process(.1)
+	for i in 2:
+		var flipper:Node3D = assembly.pieces["flip%d"%i]
+		var end := flipper.position+flipper.basis.x*.1314
+		check(end.distance_to(assembly._p(table._tip(i),1)*.001)<.0001,"flipper contact "+str(i))
 	for power in 101:
 		table.reset(true)
 		key(KEY_SPACE,true)
@@ -105,7 +131,7 @@ func _ready() -> void:
 	check(not table.is_processing(),"idle")
 	if DisplayServer.get_name()!="headless":
 		await RenderingServer.frame_post_draw
-		var img := table.view.get_texture().get_image()
+		var img := get_viewport().get_texture().get_image()
 		check(img.save_png(folder.path_join("glass.png"))==OK,"capture")
 	var f := FileAccess.open(folder.path_join("runtime_contract.json"),FileAccess.WRITE)
 	f.store_string(JSON.stringify({"kind":"runtime_contract","schema_version":2,"selector":"v2","suite":"PaperJam","production_runtime":true,"checks":checks,"status":"PASS" if failures==0 else "FAIL","sha256":FileAccess.get_sha256("res://showcase/paper_jam.gd")},"  "))

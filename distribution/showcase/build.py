@@ -121,14 +121,10 @@ def copy_showcase_base(src, out, members, base):
     return directory
 
 
-STATIONERY = ("nwc_cast.png", "nwc_click.ogg", "nwc/waltz.ogg", "nwc/card.ogg",
+STATIONERY = ("nwc_click.ogg", "nwc/waltz.ogg", "nwc/card.ogg",
               "nwc/paper.ogg", "nwc/key.ogg", "nwc/spring.ogg")
-MIDWAY = ("midway/bell.wav", *(f"midway/{image}.png" for image in (
-    "bg_gallery", "platform_gallery", "floor_guardian", "lily_jump_f_1",
-    "lily_fall_f_1", *(f"lily_walk_f_{i}" for i in range(6)),
-    *(f"lily_{pose}_f_{i}" for pose in ("jump", "fall") for i in (0, 2)),
-    *(f"lily_bow_f_{i}" for i in range(3)))))
-CABINET_FILES = (*STATIONERY, *MIDWAY, "paper_jam.gd", "lily_midway.gd", "midway_track.gd",
+MIDWAY = ("midway/bell.wav",)
+CABINET_FILES = ("mutoscope_print.gdshader", "arcade_works.glb", "arcade_works.gd", *STATIONERY, *MIDWAY, "paper_jam.gd", "lily_midway.gd", "midway_track.gd",
                  "guest_cabinet.gd", "encore.gd", "encore_counter.gd", "encore_cabinet.gd",
                  "programme.gd", "programme.json", "cabinet_screen.gdshader")
 
@@ -231,7 +227,7 @@ def build(base_dir, destination, exhibits, hushbreakers):
             with (ROOT / "game" / shader).open("rb") as resource:
                 put(shader, resource)
         for path in sorted((ROOT / "game/showcase").iterdir()):
-            if path.name in ("ink_glove.glb", "house_cue.glb", "rainbow_dart.glb", "observatory.glb", "gallery.glb", "station.glb", "trio.glb", "oni_guest.scn") or path.suffix in (".gd", ".tscn", ".gdshader", ".json"):
+            if path.name in ("arcade_works.glb", "ink_glove.glb", "house_cue.glb", "rainbow_dart.glb", "observatory.glb", "gallery.glb", "station.glb", "trio.glb", "oni_guest.scn") or path.suffix in (".gd", ".tscn", ".gdshader", ".json"):
                 with path.open("rb") as resource:
                     put("showcase/" + path.name, resource)
         pack_cabinet_media(scene_dir, put)

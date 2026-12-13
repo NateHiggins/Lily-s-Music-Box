@@ -94,8 +94,9 @@ func prepare(host: Node) -> bool:
 				rail.position = Vector3(10.96+slot_no*1.52,0,z)
 	station.free()
 	bill = post.world.programme
-	# Extra bays borrow the Moth chassis before its glass is connected.
-	# Mesh resources are shared, but each cabinet gets its own paint and input.
+	var works := preload("res://showcase/arcade_works.gd").new()
+	add_child(works)
+	if not works.load_stock(): return false
 	for entry in bill.machines:
 		var at: Vector3 = preload("res://showcase/programme.gd").BAYS[entry.bay]
 		var machine := Node3D.new()
@@ -103,24 +104,14 @@ func prepare(host: Node) -> bool:
 		add_child(machine)
 		machine.position = at
 		machine.rotation.y = PI*.5 if at.x<14. else -PI*.5
-		var tint := Color("#bc334e") if entry.game=="tram" else Color("#46359a")
-		if entry.game=="pinball": tint = Color("#a32c2c")
-		if entry.game=="lily": tint = Color("#0e796e")
-		for original in boxes[Counter.MOTH].get_children():
-			if not original is MeshInstance3D: continue
-			var part := original.duplicate() as MeshInstance3D
-			machine.add_child(part)
-			if original==screens[Counter.MOTH]:
-				screens[MARKS.size()] = part
-			elif entry.game in ["lily","pinball"] and "Glow_" in part.name:
-				part.material_override = original.material_override.duplicate()
-				part.material_override.emission = Color("#92ffde") if entry.game=="lily" else Color("#ffc47b")
-			elif "Enamel_" in part.name or "wood_dark" in part.name:
-				part.material_override = original.material_override.duplicate()
-				part.material_override.albedo_color = Color("#164746") if entry.game=="pinball" and "wood_dark" in part.name else tint
-		_label(machine,entry.title.to_upper(),1.661,.278,Color("#23150f"),.00074)
+		var pivot := MeshInstance3D.new()
+		machine.add_child(pivot)
+		screens[MARKS.size()] = pivot
 		_light(machine,Vector3(0,1.56,.64),Color("#ffdbad"),.58,1.8)
-		post._wall(guards,at+Vector3.UP*1.04,Vector3(.61,2.08,.85))
+		if entry.game=="pinball":
+			post._wall(guards,at+machine.basis*Vector3(0,.9,.1),Vector3(1.10,1.8,.84))
+		else:
+			post._wall(guards,at+Vector3.UP*1.04,Vector3(.64,2.08,.88))
 		MARKS.append(at)
 		TITLES.append(entry.title)
 	for i in 5:
@@ -131,6 +122,7 @@ func prepare(host: Node) -> bool:
 	add_child(counter)
 	counter.setup(post)
 	counter.mount_skills(screens)
+	for machine in counter.machines: works.attach(machine,"penny","")
 	for i in bill.machines.size():
 		var guest
 		if bill.machines[i].game=="lily":
@@ -142,8 +134,10 @@ func prepare(host: Node) -> bool:
 			guest = preload("res://showcase/guest_cabinet.gd").new()
 		counter.machines.append(guest)
 		guest.install(counter,screens[FAMILIES.size()+i],bill.machines[i])
+		works.attach(guest,bill.machines[i].game,bill.machines[i].title)
 	add_child(attract)
 	attract.setup(counter,screens)
+	works.signals(counter,screens,boxes,attract)
 	return true
 
 func _label(box: Node3D, words: String, y: float, z: float, tint: Color, pixel: float) -> Label3D:
@@ -213,6 +207,14 @@ func _passers(delta: float) -> void:
 		var gap := absf(viewer.z-z)
 		if gap < 1.75 and absf(viewer.x-actor.position.x) < .58:
 			actor.position.x -= side*.78*(1.-smoothstep(.6,1.75,gap))
+		# The seated eye can be further out than the standing player.
+		# Bend this aisle's path around the whole viewing cone, even if
+		# the visitor pressed E from the middle of the gallery.
+		if counter.mode>=0 and counter.mode!=Counter.PHOTO:
+			var bay:Vector3 = MARKS[counter.mode]
+			if (bay.x-14.)*side>0.:
+				var clearance := 1.-smoothstep(1.05,2.35,absf(z-bay.z))
+				actor.position.x = lerpf(actor.position.x,14.+.26*side,clearance)
 		actor.rotation.y = lerp_angle(yaw,side*PI*.5,smoothstep(11.65,12.5,t))
 		actor.rotation.y = lerp_angle(actor.rotation.y,yaw+PI,smoothstep(13.25,14.,t))
 		actor.set_route_motion(t<12.,0.,.95)

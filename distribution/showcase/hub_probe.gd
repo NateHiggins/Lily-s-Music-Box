@@ -72,7 +72,7 @@ func run() -> void:
 	await create_timer(.8).timeout
 	verify(c.current==0 and c.music.playing,"counter wraps")
 	# Reenter the original cabinets after the guest plates are installed.
-	for i in [0,4,5,6]:
+	for i in [0,1,3,4,5,6]:
 		var mark=arc.MARKS[i]
 		p.global_position=arc.to_global(Vector3(14,.02,mark.z))
 		p.global_basis=arc.global_basis*Basis(Vector3.UP,PI*.5 if mark.x<14 else -PI*.5)
@@ -80,10 +80,47 @@ func run() -> void:
 		await create_timer(.2).timeout
 		await key(KEY_E)
 		verify(c.mode==i,"original cabinet "+str(i))
+		if i==3:
+			await create_timer(.5).timeout
+			verify(c.hush.shell!=null and c.hush_panel.material_override.get_shader_parameter("picture")==c.hush.view.get_texture(),"organ glass shows interactive match")
+			var sightline_ok = not arc.walkers.is_empty()
+			var start_age = arc.age
+			var closest = INF
+			for step_idx in 280:
+				arc._passers(.1)
+				for passer in arc.walkers:
+					var relative = arc.counter.signal_boxes[i].to_local(passer.global_position)
+					if absf(relative.x)<.85 and relative.z<1.95:
+						sightline_ok=false
+					if absf(relative.x)<closest:
+						closest=absf(relative.x)
+			verify(sightline_ok and closest<.1,"organ sightline through full 28 second promenade")
+			arc.age=start_age
+			arc._passers(0.)
+			await shot("organ")
+			await key(KEY_E)
+			verify(c.mode<0 and c.hush_panel.material_override.get_shader_parameter("picture")==c.idle_picture,"organ resumes attract")
+			continue
+		if i==1:
+			await key(KEY_DOWN)
+			await create_timer(.15).timeout
+			verify(c.pick==1,"advance radiogram selector")
+			await shot("radiogram")
+			await key(KEY_ESCAPE)
+			continue
 		await key(KEY_ENTER)
 		await key(KEY_UP)
 		if i==0: verify(c.running,"Wyrm Stack starts")
 		else: verify(c.machines[i-4].phase==c.machines[i-4].PLAY,"penny machine starts "+str(i))
+		await create_timer(.2).timeout
+		await shot("house"+str(i))
+		if i==4:
+			for reel in 2:
+				await key(KEY_E)
+				await key(KEY_ENTER)
+				await create_timer(.25).timeout
+				verify(c.machines[0].choice==reel+1 and c.machines[0].phase==c.machines[0].PLAY,"Moth reel "+str(reel+1))
+				await shot("moth"+str(reel))
 		await key(KEY_ESCAPE)
 		verify(c.mode<0,"return to promenade "+str(i))
 	for i in range(7,arc.MARKS.size()):
@@ -105,10 +142,10 @@ func run() -> void:
 			m.record_path=folder+"/table.cfg"
 			m.best=0
 			await shot("guest"+str(i))
-			var pos=p.camera.unproject_position(m.box.to_global(Vector3(.139,1.155,.295)))
+			var pos=p.camera.unproject_position(m.target_point(Vector2(499,390)))
 			await click(true,pos)
 			var motion=InputEventMouseMotion.new()
-			motion.position=p.camera.unproject_position(m.box.to_global(Vector3(.139,1.11,.295)))*Vector2(root.size)/root.get_visible_rect().size
+			motion.position=p.camera.unproject_position(m.target_point(Vector2(499,435)))*Vector2(root.size)/root.get_visible_rect().size
 			Input.parse_input_event(motion)
 			await process_frame
 			await process_frame
@@ -302,7 +339,7 @@ func pad(code):
 		Input.parse_input_event(e)
 		await process_frame
 func tap_plate(p,m,at):
-	var pos=p.camera.unproject_position(m.box.to_global(Vector3((at.x-360.)*.001,1.545-at.y*.001,.295)))
+	var pos=p.camera.unproject_position(m.target_point(at))
 	await click(true,pos)
 	await click(false,pos)
 

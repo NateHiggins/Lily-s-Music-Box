@@ -1,10 +1,14 @@
 # Vantry Arcade • monthly editions
 
-The default Clockwork Midway edition features **Paper Jam** in the west bay. Hold and release Space or gamepad A to launch. Use A/D, the arrow keys or the shoulder buttons for the flippers. Drag down on the glass to tension the spring. Release in the gold band for an extra 500 if you hit N first. After launch press either half of the glass to flip. Stamp different letters within 1.6 seconds to build a chain up to ×4. File N, W and C for 1,000 and ten seconds of double pay. Refile during overtime for 3,000 and one extra ball on the first surplus per credit. The table gets a little steeper each filing, up to four increases. A pinball entry uses one ball count in `rounds`, either `[3]` or `[5]`. Each count has its own record. The Last Tram edition replaces Paper Jam in that bay.
+The default Clockwork Midway edition features **Paper Jam** in the west bay. Hold and release Space or gamepad A to launch. Use A/D, the arrow keys or the shoulder buttons for the flippers. Drag down on the table to tension the spring. Release when the launch marker turns green for an extra 500 if you hit N first. After launch press either half of the glass to flip. Stamp different letters within 1.6 seconds to build a chain up to ×4. File N, W and C for 1,000 and ten seconds of double pay. Refile during overtime for 3,000 and one extra ball on the first surplus per credit. The table gets a little steeper each filing, up to four increases. A pinball entry uses one ball count in `rounds`, either `[3]` or `[5]`. Each count has its own record. The Last Tram edition replaces Paper Jam in that bay.
 
-Paper Jam uses the first frame of Mina and Noelle’s working cutout sheets and a short sample of `red_stapler_mechanism_work.ogg` from Normal Working Conditions. The original Red Stapler Waltz plays only when the listening counter is quiet. The calculator, cardstock, spring slide and page sounds also come from that project. The filing bell comes from the game’s mechanical sound library. Review rights before sharing.
+Paper Jam uses a short sample of `red_stapler_mechanism_work.ogg` from Normal Working Conditions. The original Red Stapler Waltz plays only when the listening counter is quiet. The calculator, cardstock, spring slide and page sounds also come from that project. The filing bell comes from the game’s mechanical sound library. Review rights before sharing.
 
 The Windows preview runs offline. The city calendar can visit 1928 or 1929 without changing the published edition. An edition changes only when the player updates the build or installs a new bill and restarts. No account or network is required.
+
+## Mechanical cabinets
+
+The house build loads the moving stock from **arcade_works.glb**. Rebuild it with Blender using **art/blender/scripts/build_arcade_works.py** and a private review directory after the double dash. Review the assembly and run the windowed Paper Jam and Lily tests before packaging. Each bay uses its own mechanism. A change of bill can select the puppet theatre, pinball desk, shuttered tenement or tram depot without changing the pack. Wyrm Stack uses a bed of rising keys. Hushbreakers keeps its native game running on the organ screen. The penny machines retain printed artwork and instructions beneath the moving hardware.
 
 ## What a visitor can do
 
@@ -20,9 +24,9 @@ and restart. Use the rollback command below to restore the previous edition.
 
 Press Space, Enter, Up, gamepad A or click the glass to start, then press again
 to jump. Clear a drum or spring target for 10 points, catch a note for 50 and
-earn one point per 12 pixels of travel. Each hit costs a ticket. Esc or B leaves.
+earn one point per 12 mm of belt travel. Each hit costs a ticket. Esc or B leaves.
 Use `"game": "lily"` with `"rounds": [3]` or `[1]` for separate record tables.
-The gallery, brass tiles and animation frames come from Lily's Music Box.
+A jointed puppet runs above a continuous tread. The cams, drum pairs and rising jacks follow the same course as the collision checks.
 The five pitches use its spectral_queen bell, rendered at A4 by the original
 Python synthesizer. The cabinet needs no Python runtime.
 

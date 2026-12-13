@@ -31,7 +31,23 @@ var tilt := Vector2.ZERO
 var view: SubViewport
 
 var box: Node3D
+var deck: Node3D
 var plate: MeshInstance3D
+
+func target_point(at:Vector2) -> Vector3:
+	if deck: return deck.to_global(Vector3((at.x-354.)*.0018,(255.-at.y)*.0018,0))
+	return box.to_global(Vector3((at.x-360.)*.001,1.55-at.y*.001,.295))
+
+func pointer(cam:Camera3D, at:Vector2) -> Vector2:
+	var normal := deck.global_basis.z if deck else box.global_basis.z
+	var hit = Plane(normal,target_point(Vector2(354,255))).intersects_ray(cam.global_position,cam.project_ray_normal(at))
+	if hit==null: return Vector2(-100,-100)
+	if deck:
+		var pos := deck.to_local(hit)
+		return Vector2(354.+pos.x/.0018,255.-pos.y/.0018)
+	var local := box.to_local(hit)
+	return Vector2(360.+1000.*local.x,1550.-1000.*local.y)
+
 var linkage := {}
 var stroke := 0.
 var correct := false
@@ -63,6 +79,11 @@ func mount(parent: Node, glass: MeshInstance3D, index: int) -> void:
 			var key := str(part.name).get_slice("_",1)
 			if not linkage.has(key): linkage[key] = []
 			linkage[key].append(part)
+	if not glass.mesh:
+		parent.add_child(self)
+		hide()
+		set_process(false)
+		return
 	view = SubViewport.new()
 	view.disable_3d = true
 	view.size = Vector2i(720,510)
@@ -89,7 +110,7 @@ func reset(active: bool) -> void:
 	stroke = 0.
 	_drive(0.)
 	set_process(false)
-	view.render_target_update_mode = SubViewport.UPDATE_ONCE
+	if plate.mesh: view.render_target_update_mode = SubViewport.UPDATE_ONCE
 	queue_redraw()
 
 func _print_art(id: String) -> Texture2D:
@@ -277,15 +298,8 @@ func _draw() -> void:
 func _lift() -> void:
 	for i in 8:
 		var y := 73.+(7-i)*51.
-		var cutout := Color("#bd4932") if i==dial else Color("#ffad71")
 		draw_rect(Rect2(44,y,291,47),GOLD if i==dial else Color("#3a2535"))
 		_line(game.label_of(i),y+33,25,INK if i==dial else CREAM,50,80)
-		for j in game.waiting.size():
-			if int(game.waiting[j]["from"])!=i: continue
-			var x := 133.+float(j)*19.
-			draw_circle(Vector2(x,y+14),6,cutout)
-			draw_rect(Rect2(x-8,y+11,16,2),cutout)
-			draw_colored_polygon(PackedVector2Array([Vector2(x-4,y+19),Vector2(x+4,y+19),Vector2(x+8,y+35),Vector2(x-8,y+35)]),cutout)
 	draw_rect(Rect2(255,67,106,417),Color("#32202e"))
 	_line("•   PICK UP",119,24,Color("#ef805d"),358,320)
 	_line("ABOARD",200,23,GOLD,358,320)
