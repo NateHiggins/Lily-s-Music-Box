@@ -39,4 +39,15 @@ Look at a brass cabinet and press **E**, click or use **A**. **Esc / B** leaves 
 
 Press **R / B** on the promenade to return to your place in Harukiya. The pause menu also offers **Back to Harukiya**. The promenade uses the resident passage and its storefronts. The rest of the building and shop transactions stay outside this demo.
 
-Rebuild the cabinet and cordon with Blender 5.2 using `-b -P art/blender/scripts/build_showcase_station.py -- <external_review_directory>`. The GLB carries metre UVs. Godot binds the four catalogue finishes and supplies titles and display symbols as Label3D nodes.
+The jade Wyrm Stack tower and violet Hushbreakers organ play silent exhibition games between customers. These games have their own state and leave your scores alone. Look for the amber gramophone at Radio Service and the cherry bellows camera at Photo Supplies.
+
+### Rebuilding the arcade
+
+Use Blender 5.2 with a separate external review directory for each script.
+
+```
+blender -b -P art/blender/scripts/build_showcase_station.py -- <station_review_directory>
+blender -b -P art/blender/scripts/build_showcase_gallery.py -- <gallery_review_directory>
+```
+
+Review the native scenes and stills before packaging. The station script exports the machines and ropes. The gallery script reads the plaza roof plan and exports the inner vault, shop trim, clock surround, floor inlays and two fixture patterns. Godot binds catalogue materials to metre UVs, mounts the shades at the switched bulbs and restores the borrowed surfaces on departure. The daylight roof shell and public clock remain part of the resident passage.

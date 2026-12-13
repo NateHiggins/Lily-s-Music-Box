@@ -29,6 +29,10 @@ func prepare(host: Node) -> bool:
 	var passage: Node3D = post.world.passage_region
 	if not is_instance_valid(passage) or not passage.cell_nodes.has("passage"): return false
 	global_transform = passage.global_transform
+	var gallery := preload("res://showcase/gallery.gd").new()
+	gallery.name = "Gallery"
+	add_child(gallery)
+	if not gallery.install(passage): return false
 	var guards := StaticBody3D.new()
 	add_child(guards)
 	# Only the two cross passages lead out of the show. Keep the shop
@@ -111,6 +115,7 @@ func _light(parent: Node3D, at: Vector3, tint: Color, energy: float, reach: floa
 	parent.add_child(lamp)
 	lamp.position = at
 	lamp.light_color = tint
+	lamp.light_specular = .06
 	lamp.light_energy = energy
 	lamp.omni_range = reach
 
@@ -118,7 +123,7 @@ func enter() -> void:
 	home = player.global_transform
 	eye = player.camera.transform
 	player.global_transform = Transform3D(global_basis,to_global(START))
-	player.camera.transform = Transform3D(Basis.IDENTITY,Vector3.UP*PlayerController.STANDING_EYE)
+	player.camera.transform = Transform3D(Basis(Vector3.RIGHT,.18),Vector3.UP*PlayerController.STANDING_EYE)
 	player.mouse_released = false
 	player.velocity = Vector3.ZERO
 	player.set_physics_process(true)
