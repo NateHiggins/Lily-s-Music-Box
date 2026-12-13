@@ -71,7 +71,7 @@ func handle(event: InputEvent, pos: Vector2) -> void:
 	if not event.is_pressed() or event.is_echo(): return
 	var key: int = event.physical_keycode if event is InputEventKey else 0
 	var pad: int = event.button_index if event is InputEventJoypadButton else -1
-	var click := event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT
+	var click: bool = event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT
 	var accept := key in [KEY_ENTER,KEY_SPACE] or pad==JOY_BUTTON_A
 	if click and not Rect2(0,0,720,510).has_point(pos): return
 	if phase!=PLAY:
