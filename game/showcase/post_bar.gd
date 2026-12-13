@@ -36,6 +36,7 @@ var banter: Node
 var whole_song_heard := false
 var escort: Node
 var stage_performer: Node3D
+var stacy_bar: Node3D
 var _stage_dwell := 0.0
 var _vantry_quips := {"Harukiya nickel phonograph": "vantry_jukebox", "Tardi": "vantry_tardi", "Waking cell": "vantry_waking_cell"}
 
@@ -58,6 +59,7 @@ func setup(runtime: OrisonV2RuntimeRoot, viewer: PlayerController) -> void:
 	jukebox = _exhibit("res://showcase/jukebox.gd")
 	pool = _exhibit("res://showcase/pool_table.gd")
 	darts = _exhibit("res://showcase/rainbow_round.gd")
+	stacy_bar = _exhibit("res://showcase/stacy_bar.gd")
 	if is_instance_valid(darts) and darts.equipped:
 		waypoints["Rainbow Round darts by the stairs"] = darts.ledge.global_position
 	if is_instance_valid(readables) and readables.anchors.size() == 3:

@@ -668,6 +668,9 @@ func _explore(to_arcade := false) -> void:
 	act = Act.EXPLORE
 	if is_instance_valid(credits_bed):
 		credits_bed.stop()
+	# Behind the curtain: Stacy goes from the kit to the counter in her bar clothes.
+	if is_instance_valid(post) and is_instance_valid(post.stacy_bar):
+		post.stacy_bar.change_for_the_bar(actors.get("stacy"), cast, session)
 	_restore_buses()
 	world.process_mode = saved_world_mode
 	get_viewport().disable_3d = prior_disable_3d

@@ -175,6 +175,10 @@ def build(base_dir, destination, exhibits, hushbreakers):
     # newspaper and loading still, even if extra production proofs sit beside them.
     exhibit_names = ["presentation/curtain.jpg", "presentation/skyline.jpg", "speaker/front.webp", "speaker/back.webp"]
     exhibit_names.extend(f"lilith_01/page_{number:02}.jpg" for number in range(1, 10))
+    # Ashcan No. 1, dropped under the far bar stool: the face plus however many
+    # pages are drawn so far (readables.gd counts page_01 upward).
+    exhibit_names.append("no_charge/face.webp")
+    exhibit_names.extend(sorted(path.relative_to(exhibits).as_posix() for path in (exhibits / "no_charge").glob("page_[0-9][0-9].webp")))
     media = [exhibits / name for name in exhibit_names]
     absent = [str(path) for path in media if not path.is_file()]
     if absent:
@@ -189,7 +193,7 @@ def build(base_dir, destination, exhibits, hushbreakers):
                 "rainbow_round.gd", "rainbow_dart.glb", "rainbow_dart.gdshader",
                 "live_set.gd", "pool_table.gd", "house_cue.glb", "house_cue.gdshader", "gloves.gd", "ink_glove.glb", "glove_fill.gdshader", "glove_outline.gdshader", "roof_vantry.gd", "vantry_idle.gd",
                 "post_bar.gd", "preferences.gd", "bar_creatures.gd", "readables.gd", "frontage.gd",
-                "road_markings.gdshader", "roof_finishes.gd", "pause_card.gd", "showcase_world.gd", "jukebox.gd",
+                "road_markings.gdshader", "roof_finishes.gd", "pause_card.gd", "showcase_world.gd", "jukebox.gd", "stacy_bar.gd",
                 "patron_banter.gd", "showcase_lines.gd", "vantry_escort.gd", "patron_vantry_lines.json",
                 "scope_commentary.gd", "scope_city_sights.gd", "scope_sky_sights.gd", "scope_lines.json")
     missing = [name for name in required if not (scene_dir / name).is_file()]
