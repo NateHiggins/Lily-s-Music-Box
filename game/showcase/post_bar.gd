@@ -25,6 +25,7 @@ var aimed_exhibit: Node3D
 var has_opened_exhibit := false
 var floor_rect: Rect2
 var entry: Vector3
+var threshold: Vector3
 var active := false
 var encore: Node3D
 var pad_mode := false
@@ -46,6 +47,7 @@ func setup(runtime: OrisonV2RuntimeRoot, viewer: PlayerController) -> void:
 	player = viewer
 	room = world.bar_region
 	var aisle := room.destination.get_node("Navigation/main_aisle_e") as Node3D
+	threshold = room.to_local(room.destination.get_node("Navigation/entry_threshold").global_position)
 	entry = aisle.global_position + Vector3.UP * .05
 	_close_exits()
 	player.global_position = entry
@@ -323,16 +325,16 @@ func _make_hud() -> void:
 	hud.hide()
 
 
-func visit_arcade() -> void:
+func visit_arcade(from_street := false) -> void:
 	if not active or on_stage or encore != null or _open_exhibit()!=null: return
 	var hall := preload("res://showcase/encore.gd").new()
 	add_child(hall)
-	if not hall.prepare(self):
+	if not hall.prepare(self,from_street):
 		hall.queue_free()
 		return
 	suspend()
 	encore = hall
-	hall.enter()
+	hall.enter(from_street)
 
 func show_floor() -> void:
 	active = true
@@ -394,6 +396,10 @@ func _physics_process(delta: float) -> void:
 	if should_walk:
 		player.apply_look_rate(Input.get_vector("look_left", "look_right", "look_up", "look_down"), delta * preload("res://showcase/preferences.gd").gain())
 		var at := room.to_local(player.global_position)
+		if not on_stage and _at_exit(at) and Input.is_action_pressed("move_forward"):
+			room.doors["F01_BAR_RED_DOOR"].request_passage(player)
+			get_parent().get_parent().return_to_street(true)
+			return
 		if not floor_rect.grow(.1).has_point(Vector2(at.x, at.z)) or at.y < -3.65:
 			player.global_position = entry
 			player.velocity = Vector3.ZERO
@@ -433,6 +439,12 @@ func _target_label(exhibit: Node3D) -> String:
 	return result if result is String else ""
 
 
+func _at_exit(at: Vector3) -> bool:
+	return is_instance_valid(get_parent().get_parent().street_scene) and absf(at.y-threshold.y) < .5 \
+		and absf(at.z-threshold.z) < .84 and at.x > threshold.x-1.15 \
+		and (-player.global_basis.z).dot(room.global_basis.x) > .65
+
+
 func _refresh_prompt() -> void:
 	aimed_exhibit = null
 	if on_stage:
@@ -451,6 +463,10 @@ func _refresh_prompt() -> void:
 	reticle.visible = pad_mode or Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
 	if not reticle.visible:
 		hint.text = "Click to resume   ·   Esc for the menu"
+		return
+	if _at_exit(room.to_local(player.global_position)):
+		song_hint.hide()
+		hint.text = "Street   •   Up the steps to Vantry Arcade"
 		return
 	for exhibit: Node3D in exhibits:
 		var label := _target_label(exhibit)

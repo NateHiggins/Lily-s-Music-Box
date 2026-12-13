@@ -30,7 +30,7 @@ var house_bill := Label.new()
 var rain_layer := false
 var arrivals := PackedStringArray()
 
-func prepare(host: Node) -> bool:
+func prepare(host: Node, from_street := false) -> bool:
 	post = host
 	player = post.player
 	var passage: Node3D = post.world.passage_region
@@ -92,6 +92,8 @@ func prepare(host: Node) -> bool:
 		if not is_post: mat.albedo_color = Color("#9d1e37")
 		for z in [38.8,57.55]:
 			for slot_no in (5 if is_post else 4):
+				# Leave the two centre spans clear between the end posts.
+				if slot_no == 2 or (not is_post and slot_no == 1): continue
 				var rail := part.duplicate() as MeshInstance3D
 				add_child(rail)
 				rail.position = Vector3(10.96+slot_no*1.52,0,z)
@@ -115,7 +117,7 @@ func prepare(host: Node) -> bool:
 			post._wall(guards,at+machine.basis*Vector3(0,.9,.1),Vector3(1.10,1.8,.84))
 		else:
 			post._wall(guards,at+Vector3.UP*1.04,Vector3(.64,2.08,.88))
-		var side := "On your right" if at.x>14. else "On your left"
+		var side := "On your right" if (at.x>14.) != from_street else "On your left"
 		arrivals.append("%s   %s"%[side,entry.title])
 		var plate := _label(machine,"•   VISITING   •",2.14,.30,Color("#ffdb78"),.0017)
 		plate.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
@@ -173,7 +175,15 @@ func _light(parent: Node3D, at: Vector3, tint: Color, energy: float, reach: floa
 	lamp.light_energy = energy
 	lamp.omni_range = reach
 
-func enter() -> void:
+func enter(from_street := false) -> void:
+	for front in [true,false]:
+		var road: bool = front and _street_open()
+		var sign := _label(self, "STREET" if road else "HARUKIYA", 2.45, 38.95 if front else 57.4,
+				Color("#82ffea") if road else Color("#ffbc86"), .005)
+		sign.position.x = 14.
+		sign.font = preload("res://assets/fonts/limelight/Limelight-Regular.ttf")
+		sign.outline_size = 10
+		if not front: sign.rotation.y = PI
 	# The glass canopy shelters the promenade. The camera owns the near-field
 	# particle layer, so keep the active sky and restore its visibility on exit.
 	rain_layer = player.camera.get_cull_mask_value(19)
@@ -195,7 +205,10 @@ func enter() -> void:
 	house_bill.text = "%s    •    Visiting machines ahead\n%s\nHarukiya tonight    /    %s"%[bill.edition,"        •        ".join(arrivals),song]
 	home = player.global_transform
 	eye = player.camera.transform
-	player.global_transform = Transform3D(global_basis,to_global(START))
+	if from_street:
+		player.global_transform = Transform3D(global_basis.rotated(Vector3.UP,PI),to_global(Vector3(14.,.05,40.25)))
+	else:
+		player.global_transform = Transform3D(global_basis,to_global(START))
 	player.camera.transform = Transform3D(Basis(Vector3.RIGHT,.18),Vector3.UP*PlayerController.STANDING_EYE)
 	player.mouse_released = false
 	player.velocity = Vector3.ZERO
@@ -307,9 +320,15 @@ func walk(delta: float) -> void:
 	if at.y < -1 or at.x < 10.6 or at.x > 17.4 or at.z < 38.6 or at.z > 57.8:
 		player.global_position = to_global(START)
 		player.velocity = Vector3.ZERO
+	var heading := (-player.global_basis.z).dot(global_basis.z)
+	var front_exit := at.z < 39.65 and heading < -.6
+	var rear_exit := at.z > 56.95 and heading > .6
+	if age > .35 and absf(at.x-14.) < 1.38 and (front_exit or rear_exit) and Input.is_action_pressed("move_forward"):
+		leave(front_exit and _street_open())
+		return
 	target = _aim()
 	house_bill.modulate.a = 1.-smoothstep(5.5,7.,age)
-	house_bill.visible = not arrivals.is_empty() and at.z>53.8 and target<0 and age<7.
+	house_bill.visible = not arrivals.is_empty() and (at.z>53.8 or at.z<42.) and target<0 and age<7.
 	var hint := "Vantry Arcade   ·   %s   ·   %d machines" % [bill.edition, MARKS.size()]
 	if target >= 0:
 		hint = Device.pick("E or click   ·   ","A   ·   ")+TITLES[target]
@@ -317,8 +336,8 @@ func walk(delta: float) -> void:
 		hint = Device.pick("E or click","A")+"   ·   Tardi"
 	elif not post.creatures.floor_movement_hint().is_empty():
 		hint = post.creatures.floor_movement_hint()
-	elif at.z < 39.7 or at.z > 57.:
-		hint = "End of the promenade"
+	elif (at.z < 41. and heading < -.5) or (at.z > 55. and heading > .5):
+		hint = "Street" if at.z < 41. and _street_open() else "Harukiya"
 	elif counter.current >= 0:
 		hint = str(counter.catalog[counter.tracks[counter.current]].title)
 	elif not arrivals.is_empty() and not house_bill.visible:
@@ -327,9 +346,7 @@ func walk(delta: float) -> void:
 			if at.distance_to(MARKS[slot])<at.distance_to(MARKS[nearby]): nearby = slot
 		var toward: Vector3 = player.camera.to_local(to_global(MARKS[nearby]+Vector3.UP*1.31))
 		hint = "Visiting   •   "+TITLES[nearby]+"    "+("behind you" if toward.z>0 else ("to your left" if toward.x<0 else "to your right"))
-	if _street_open():
-		hint += Device.pick("     Q   Street","     Y   Street")
-	post.hint.text = hint + Device.pick("    R  Bar    Esc  Menu","    B  Bar    Start  Menu")
+	post.hint.text = hint
 
 func pause() -> void:
 	if get_tree().paused: return

@@ -31,6 +31,21 @@ func key(code: Key) -> void:
 	Input.parse_input_event(e)
 	await process_frame
 
+func through(body: Node3D, direction: Vector3, arrived: Callable, label: String) -> bool:
+	body.global_rotation.y = atan2(-direction.x, -direction.z)
+	Input.action_press("move_forward")
+	var limit := Time.get_ticks_msec()+14000
+	while not arrived.call() and Time.get_ticks_msec()<limit:
+		await physics_frame
+	Input.action_release("move_forward")
+	await create_timer(.45).timeout
+	var ok: bool = arrived.call()
+	verify(ok, label)
+	print("SHOWCASE THROUGH ", label, " ", ok, " ", current_scene.world.bar_region.to_local(body.global_position))
+	if not ok: await shot("failed-"+label)
+	return ok
+
+
 func walk_mark(street, mark: Vector2, tolerance := .32) -> bool:
 	var stop_at := Time.get_ticks_msec() + 12000
 	var body = street.player
@@ -84,21 +99,25 @@ func run() -> void:
 	if demo._roof_panel.visible: await key(KEY_ESCAPE)
 	verify(not demo._roof_panel.visible,"return to roof")
 	var deck = demo.world.adapter.root
-	demo.player.global_position = deck.to_global(Vector3(3,19.43,-11.38))
+	var walking_bill := not FileAccess.file_exists(folder.path_join("expected.json"))
+	if not walking_bill:
+		demo.player.global_position = deck.to_global(Vector3(3,19.43,-11.38))
 	demo.player.global_basis = deck.global_basis.orthonormalized()
 	demo.player.velocity = Vector3.ZERO
 	demo.player.camera.rotation = Vector3.ZERO
 	await create_timer(.7).timeout
 	Input.action_press("move_forward")
-	Input.action_press("jump")
-	await physics_frame
-	await physics_frame
-	Input.action_release("jump")
+	if not walking_bill:
+		Input.action_press("jump")
+		await physics_frame
+		await physics_frame
+		Input.action_release("jump")
 	var leap_deadline := Time.get_ticks_msec() + 4000
 	while demo.street_scene == null and Time.get_ticks_msec() < leap_deadline:
 		await process_frame
 	Input.action_release("move_forward")
 	verify(demo.street_scene != null, "jump clears the front parapet")
+	if walking_bill: verify(demo.street_scene != null, "walk from spawn over front parapet")
 	if demo.street_scene == null:
 		print("SHOWCASE CHECK blocked at ", deck.to_local(demo.player.global_position))
 		quit(3)
@@ -201,7 +220,10 @@ func run() -> void:
 		if trip == 0: venue = demo.bar_scene
 		verify(venue == demo.bar_scene and venue.post.before_show, "street opens same arcade before show "+str(trip))
 		await shot("from-street"+str(trip))
-		await key(KEY_Q)
+		if trip == 0:
+			await through(street.player,-venue.post.encore.global_basis.z,func(): return street.phase==3,"walk-out-of-arcade")
+		else:
+			await key(KEY_Q)
 		await create_timer(.6).timeout
 		verify(street.phase==3 and demo.bar_scene==null and street.player.is_physics_processing() and street.player.camera.cull_mask==prior_mask and not venue.post.active,"return to street "+str(trip))
 		await shot("outside"+str(trip))
@@ -221,7 +243,7 @@ func run() -> void:
 		if not street._near_leaf():
 			quit(3)
 			return
-	await key(KEY_E)
+	await through(street.player, -street.bar.global_basis.x, func(): return street.phase != 3, "walk-into-bar")
 	demo = current_scene
 	if not demo.bar_scene:
 		print("SHOWCASE CHECK bar failed at ", street.player.global_position, " door ",street.door.global_position)
@@ -243,12 +265,22 @@ func run() -> void:
 	verify(expected is Dictionary and expected==demo.programme,"complete bill after restart")
 	verify(bar.selection().to_upper()==announced,"stage agrees with street")
 	await shot("before-show")
-	await key(KEY_Q)
-	await create_timer(.9).timeout
-	verify(bar.post.encore!=null,"bar to arcade")
+	var exit_vector: Vector3 = street.bar.to_global(bar.post.threshold) - street.player.global_position
+	if not await through(street.player, exit_vector, func(): return street.phase == 3, "walk-out-of-bar"):
+		quit(3)
+		return
+	await shot("stairs-out")
+	for point in [Vector2(5.14,26.5),Vector2(5.14,22.),Vector2(arch.x,22.)]:
+		if not await walk_mark(street,point):
+			await shot("failed-stairs")
+			quit(3)
+			return
+	if not await through(street.player, street.bar.global_basis.z, func(): return street.phase != 3, "walk-into-arcade"):
+		quit(3)
+		return
+	verify(bar.post.encore!=null and demo.bar_scene==bar,"bar to arcade")
 	await shot("arcade")
-	await key(KEY_R)
-	await create_timer(.6).timeout
+	await through(street.player,bar.post.encore.global_basis.z,func(): return bar.post.encore==null,"walk-through-hall-to-bar")
 	verify(bar.post.can_start_song(),"arcade to bar before show")
 	var hashes := {}
 	for filename in ["Orison.exe","Orison.pck","Hushbreakers.pck"]:
@@ -257,7 +289,7 @@ func run() -> void:
 		hashes[filename] = digest
 	var f:=FileAccess.open(folder+"/runtime_contract.json",FileAccess.WRITE)
 	f.store_string(JSON.stringify({"schema_version":2,"kind":"runtime_contract","selector":"v2",
-		"production_runtime":true,"suite":"VantryRoute","scope":"Packaged V3 bill check. Placement at roof jump mark, walk from landing.",
+		"production_runtime":true,"suite":"VantryRoute","scope":"Packaged V3. Base bill walks from spawn, alternate bill jumps at the rail. Walking exits and return trips below.",
 		"source":{"bill":demo.programme,"player_sha256":hashes,"expected_sha256":FileAccess.get_sha256(expected_path),"frontage":FileAccess.get_sha256("res://showcase/frontage.gd"),"street":FileAccess.get_sha256("res://showcase/street.gd")},
 		"checks":checks,"status":"PASS" if not failures else "FAIL"},"  "))
 	f.close()

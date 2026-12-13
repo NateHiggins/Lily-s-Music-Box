@@ -67,6 +67,7 @@ var _travel_target := 0.0
 var _travel_stop := -1
 var _vantry := preload("res://showcase/roof_vantry.gd").new()
 var _roof_hint: Label
+var _edge_intent := 0.0
 var _jump_beacon := Label.new()
 var _sky_picker: ItemList
 var preview_tip := Label.new()
@@ -958,7 +959,7 @@ func _update_hint() -> void:
 		if _hint_target==_scope: action += "    •    %s   Telescope"%use
 		elif _hint_target==_bot: action = "%s / %s   Change sky with Vantry"%[use,sky]
 		elif _stop_holds(): action = str(_stops[_sky_index].title)+"    •    "+action
-		_roof_hint.text = action + ("    •    %s   Jump to the street"%move if place.z<FRONT_JUMP_ZONE_Z else "    •    Follow STREET to jump")
+		_roof_hint.text = action + ("    •    Walk forward or %s to jump"%move if place.z<FRONT_JUMP_ZONE_Z else "    •    Follow STREET to jump")
 
 func _guide_jump(pos: Vector3) -> void:
 	_jump_beacon.hide()
@@ -1125,7 +1126,15 @@ func _process(delta: float) -> void:
 	_move_bot(delta)
 	var pos: Vector3 = world.adapter.root.to_local(player.global_position)
 	_guide_jump(pos)
-	if pos.z < FRONT_Z - .05:
+	# A sustained walk into the front rail commits to the same leap as Jump.
+	# Looking through the scope, strafing and backing up never commit.
+	var facing := (-player.global_basis.z).dot(-world.adapter.root.global_basis.z)
+	if pos.z < FRONT_Z + .98 and facing > .8 and Input.is_action_pressed("move_forward") \
+			and not (pointer or _touring or _scoping or _roof_panel.visible or _travel_waiting or _travel_age >= 0.):
+		_edge_intent += minf(delta,.08)
+	else:
+		_edge_intent = 0.
+	if pos.z < FRONT_Z - .05 or _edge_intent >= .42:
 		_finish_roof()
 		return
 	if pos.y < DECK_Y - .3 or absf(pos.x) > 15.7 or pos.z > 11.7:

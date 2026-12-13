@@ -61,6 +61,24 @@ def project_settings(original):
     return b"ECFG" + UINT32.pack(len(values)) + b"".join(field(k) + field(v) for k, v in values.items())
 
 
+def gateway_resources(game):
+    # The qualified base export predates the stone gateway. Mounting checks
+    # the source GLB hash and loads its imported scene. Ship both.
+    yield "data/orison_v2/passage_gateway_ashlar_arch.json"
+    yield "data/runtime_material_sets.json"
+    arch = "assets/props/passage_gateway_ashlar_arch.glb"
+    yield arch
+    sources = [arch] + ["assets/building/textures/T_ai_materials_cast_stone_ashlar_" + kind + ".png"
+                        for kind in ("albedo", "normal", "rough")]
+    for source in sources:
+        meta = source + ".import"
+        yield meta
+        paths = re.findall(r'^path(?:\.bptc)?="res://([^"]+)"', (game / meta).read_text(), re.M)
+        if len(paths) != 1 or not paths[0].startswith(".godot/imported/"):
+            raise ValueError("Missing Windows gateway import for " + source)
+        yield paths[0]
+
+
 def append_member(out, name, source):
     out.write(bytes(-out.tell() % 16))
     offset = out.tell()
@@ -218,7 +236,12 @@ def build(base_dir, destination, exhibits, hushbreakers):
         put("project.binary", io.BytesIO(settings))
         # Use the preview's current world factory with the original imported
         # engine resources. The standard inspector still selects the V2 world.
-        for script in ("scripts/player/first_person_hose_arm.gd", "scripts/building/roof_weather_preview.gd", "scripts/building/orison_v2_bar_gallery.gd",
+        for path in gateway_resources(ROOT / "game"):
+            with (ROOT / "game" / path).open("rb") as resource:
+                put(path, resource)
+        for script in ("scripts/building/orison_v2_gateway_ashlar_arch.gd",
+                       "scripts/building/orison_v2_passage_region.gd", "scripts/generated/material_sets.gd",
+                       "scripts/player/first_person_hose_arm.gd", "scripts/building/roof_weather_preview.gd", "scripts/building/orison_v2_bar_gallery.gd",
                        "scripts/characters/harukiya_show_contacts.gd",
                        # The pause card's Controls screen lists only the showcase's actions (FR-04).
                        "scripts/ui/controls_remap_panel.gd"):

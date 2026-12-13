@@ -197,10 +197,10 @@ func _walk(delta: float) -> void:
 		if local.z > gateway.z - 1.05 and Input.is_action_pressed("move_forward") and (-player.global_basis.z).dot(bar.global_basis.z) > .5:
 			_enter()
 	elif near:
-		hint.text = "HARUKIYA   /   Live tonight   •   %s to enter and explore before the show" % ("A" if pad_hints else "E or click")
+		hint.text = "HARUKIYA   /   Walk in or press %s" % ("A" if pad_hints else "E or click")
 		var forward := -player.global_basis.z
 		var toward := door.global_position - player.global_position
-		if Input.is_action_pressed("move_forward") and toward.length() < 1.20 and forward.dot(toward.normalized()) > 0.25:
+		if Input.is_action_pressed("move_forward") and forward.dot(toward.normalized()) > .6 and forward.dot(-bar.global_basis.x) > .5:
 			_enter()
 	elif local.z >= 27.8:
 		hint.text = "HARUKIYA   /   Down the neon stair. Turn right at the red door."
@@ -300,9 +300,14 @@ func _near_arcade() -> bool:
 func _at_entrance() -> bool:
 	return _near_arcade() or _near_leaf()
 
-func resume_at_arch() -> void:
-	player.global_position = bar.to_global(gateway + Vector3(0,.2,-2.65))
-	player.global_rotation = Vector3(0, bar.global_rotation.y + .65, 0)
+func resume_outside(from_bar: bool) -> void:
+	var landing_point := gateway + Vector3(0,.2,-2.65)
+	if from_bar:
+		landing_point = bar.to_local(bar.destination.get_node("Navigation/entry_descent_foot").global_position)
+		landing_point.x = STAIR.get_center().x
+		landing_point.y += .08
+	player.global_position = bar.to_global(landing_point)
+	player.global_rotation = Vector3(0, bar.global_rotation.y + (0. if from_bar else .65), 0)
 	player.camera.transform = Transform3D(Basis.IDENTITY,eye_home)
 	player.camera.cull_mask = street_mask
 	player.camera.fov = 76.

@@ -188,6 +188,10 @@ func _process(delta: float) -> void:
 	var next := _action()
 	# The stage director cuts away from the player during the live song.
 	visible = not (next=="frame" and is_instance_valid(demo.bar_scene) and demo.bar_scene.act in [Bar.Act.HOUSE,Bar.Act.APPROACH,Bar.Act.DOWNBEAT,Bar.Act.LIVE])
+	if is_instance_valid(demo.bar_scene) and is_instance_valid(demo.bar_scene.post):
+		var shift = demo.bar_scene.post.stacy_bar
+		if is_instance_valid(shift) and shift.is_open():
+			visible = false
 	if next == "idle" and (gesture == "listen" or (gesture == "reply" and age < .65)):
 		next = "reply"
 	if next == "idle" and pin.is_finite() and eye.current and not eye.is_position_behind(pin):

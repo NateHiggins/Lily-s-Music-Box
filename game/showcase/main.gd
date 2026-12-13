@@ -307,11 +307,11 @@ func _start_bar(arcade := false) -> void:
 		bar_scene.replay_requested.connect(_replay, CONNECT_ONE_SHOT)
 		bar_scene.start(world, player)
 	if arcade and is_instance_valid(bar_scene.post):
-		bar_scene.post.visit_arcade()
+		bar_scene.post.visit_arcade(is_instance_valid(street_scene))
 	player.reset_physics_interpolation()
 
 # Keep a single venue and all its game state while the visitor is outside.
-func return_to_street() -> void:
+func return_to_street(from_bar := false) -> void:
 	bar_pose = player.global_transform
 	bar_eye = player.camera.transform
 	bar_mask = player.camera.cull_mask
@@ -320,7 +320,11 @@ func return_to_street() -> void:
 	parked_bar = bar_scene
 	bar_scene = null
 	parked_bar.process_mode = Node.PROCESS_MODE_DISABLED
-	street_scene.resume_at_arch()
+	if from_bar:
+		# The next visit starts just inside the leaf, facing into the room.
+		bar_pose = Transform3D(Basis(Vector3.UP, world.bar_region.global_rotation.y + PI * .5), parked_bar.post.entry)
+		bar_eye = Transform3D(Basis.IDENTITY, Vector3.UP * PlayerController.STANDING_EYE)
+	street_scene.resume_outside(from_bar)
 
 func _replay() -> void:
 	if _closing:
