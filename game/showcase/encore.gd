@@ -24,6 +24,7 @@ var target := -1
 var walkers: Array[AnimatedResident] = []
 var attract := preload("res://showcase/cabinet_attract.gd").new()
 var age := 0.
+var theatres: Array[Control] = []
 var bill: Dictionary
 
 func prepare(host: Node) -> bool:
@@ -103,15 +104,20 @@ func prepare(host: Node) -> bool:
 		machine.position = at
 		machine.rotation.y = PI*.5 if at.x<14. else -PI*.5
 		var tint := Color("#bc334e") if entry.game=="tram" else Color("#46359a")
+		if entry.game=="pinball": tint = Color("#a32c2c")
+		if entry.game=="lily": tint = Color("#0e796e")
 		for original in boxes[Counter.MOTH].get_children():
 			if not original is MeshInstance3D: continue
 			var part := original.duplicate() as MeshInstance3D
 			machine.add_child(part)
 			if original==screens[Counter.MOTH]:
 				screens[MARKS.size()] = part
+			elif entry.game in ["lily","pinball"] and "Glow_" in part.name:
+				part.material_override = original.material_override.duplicate()
+				part.material_override.emission = Color("#92ffde") if entry.game=="lily" else Color("#ffc47b")
 			elif "Enamel_" in part.name or "wood_dark" in part.name:
 				part.material_override = original.material_override.duplicate()
-				part.material_override.albedo_color = tint
+				part.material_override.albedo_color = Color("#164746") if entry.game=="pinball" and "wood_dark" in part.name else tint
 		_label(machine,entry.title.to_upper(),1.661,.278,Color("#23150f"),.00074)
 		_light(machine,Vector3(0,1.56,.64),Color("#ffdbad"),.58,1.8)
 		post._wall(guards,at+Vector3.UP*1.04,Vector3(.61,2.08,.85))
@@ -126,7 +132,14 @@ func prepare(host: Node) -> bool:
 	counter.setup(post)
 	counter.mount_skills(screens)
 	for i in bill.machines.size():
-		var guest := preload("res://showcase/guest_cabinet.gd").new()
+		var guest
+		if bill.machines[i].game=="lily":
+			guest = preload("res://showcase/lily_midway.gd").new()
+			theatres.append(guest)
+		elif bill.machines[i].game=="pinball":
+			guest = preload("res://showcase/paper_jam.gd").new()
+		else:
+			guest = preload("res://showcase/guest_cabinet.gd").new()
 		counter.machines.append(guest)
 		guest.install(counter,screens[FAMILIES.size()+i],bill.machines[i])
 	add_child(attract)
@@ -235,6 +248,10 @@ func walk(delta: float) -> void:
 		post.hud.hide()
 		return
 	post.hud.show()
+	for theatre in theatres:
+		var glass: MeshInstance3D = theatre.get("plate")
+		if player.camera.is_position_in_frustum(glass.to_global(Vector3(0,1.295,.295))):
+			theatre.call("exhibit",delta)
 	player.apply_look_rate(Input.get_vector("look_left","look_right","look_up","look_down"),delta*Preferences.gain())
 	var at := to_local(player.global_position)
 	if at.y < -1 or at.x < 10.6 or at.x > 17.4 or at.z < 38.6 or at.z > 57.8:

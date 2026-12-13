@@ -1,5 +1,9 @@
 # Vantry Arcade • monthly editions
 
+The default Clockwork Midway edition features **Paper Jam** in the west bay. Hold and release Space or gamepad A to launch. Use A/D, the arrow keys or the shoulder buttons for the flippers. Drag down on the glass to tension the spring. Release in the gold band for an extra 500 if you hit N first. After launch press either half of the glass to flip. Stamp different letters within 1.6 seconds to build a chain up to ×4. File N, W and C for 1,000 and ten seconds of double pay. Refile during overtime for 3,000 and one extra ball on the first surplus per credit. The table gets a little steeper each filing, up to four increases. A pinball entry uses one ball count in `rounds`, either `[3]` or `[5]`. Each count has its own record. The Last Tram edition replaces Paper Jam in that bay.
+
+Paper Jam uses the first frame of Mina and Noelle’s working cutout sheets and a short sample of `red_stapler_mechanism_work.ogg` from Normal Working Conditions. The original Red Stapler Waltz plays only when the listening counter is quiet. The calculator, cardstock, spring slide and page sounds also come from that project. The filing bell comes from the game’s mechanical sound library. Review rights before sharing.
+
 The Windows preview runs offline. The city calendar can visit 1928 or 1929 without changing the published edition. An edition changes only when the player updates the build or installs a new bill and restarts. No account or network is required.
 
 ## What a visitor can do
@@ -9,6 +13,18 @@ Use Vantry’s observatory menu to visit the arcade directly, or jump down and w
 Each listening station uses the same eight sides in order. Start at any number. The next side plays automatically, wrapping from eight to one. Stop on the phonograph or select the currently playing record at the listening counter. Music ends on departure or when the band takes over.
 
 ## Prepare an edition
+
+The Clockwork Midway puts Lily’s Midway in the east bay and Paper Jam in the west. Opening Night restores Last Light in the east via **opening_night.json**. On an upgraded preview a prior custom bill still takes precedence. To select the new pair, run
+`python distribution/showcase/programme.py install distribution/showcase/lily_midway.json $payloadDir`
+and restart. Use the rollback command below to restore the previous edition.
+
+Press Space, Enter, Up, gamepad A or click the glass to start, then press again
+to jump. Clear a drum or spring target for 10 points, catch a note for 50 and
+earn one point per 12 pixels of travel. Each hit costs a ticket. Esc or B leaves.
+Use `"game": "lily"` with `"rounds": [3]` or `[1]` for separate record tables.
+The gallery, brass tiles and animation frames come from Lily's Music Box.
+The five pitches use its spectral_queen bell, rendered at A4 by the original
+Python synthesizer. The cabinet needs no Python runtime.
 
 Build from the repository root following [the showcase instructions](README.md). Keep a fresh private payload directory. Build the independent preview installer with the Hub define so testing never replaces the original showcase.
 

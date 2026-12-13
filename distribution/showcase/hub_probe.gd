@@ -71,6 +71,21 @@ func run() -> void:
 	c.music.seek(c.music.stream.get_length()-.25)
 	await create_timer(.8).timeout
 	verify(c.current==0 and c.music.playing,"counter wraps")
+	# Reenter the original cabinets after the guest plates are installed.
+	for i in [0,4,5,6]:
+		var mark=arc.MARKS[i]
+		p.global_position=arc.to_global(Vector3(14,.02,mark.z))
+		p.global_basis=arc.global_basis*Basis(Vector3.UP,PI*.5 if mark.x<14 else -PI*.5)
+		p.camera.rotation.x=-.11
+		await create_timer(.2).timeout
+		await key(KEY_E)
+		verify(c.mode==i,"original cabinet "+str(i))
+		await key(KEY_ENTER)
+		await key(KEY_UP)
+		if i==0: verify(c.running,"Wyrm Stack starts")
+		else: verify(c.machines[i-4].phase==c.machines[i-4].PLAY,"penny machine starts "+str(i))
+		await key(KEY_ESCAPE)
+		verify(c.mode<0,"return to promenade "+str(i))
 	for i in range(7,arc.MARKS.size()):
 		var mark=arc.MARKS[i]
 		p.global_position=arc.to_global(Vector3(14,.02,mark.z))
@@ -78,15 +93,89 @@ func run() -> void:
 		p.camera.rotation.x=-.11
 		await create_timer(.5).timeout
 		await shot("floor"+str(i))
+		if i==7:
+			await create_timer(1.35).timeout
+			await shot("promenade")
 		await key(KEY_E)
 		await create_timer(.35).timeout
 		verify(c.mode==i,"cabinet "+str(i))
-		await key(KEY_ENTER)
 		var m=c.machines[i-4]
-		await shot("guest"+str(i))
-		if not m.track: await tap_plate(p,m,Vector2(323,212))
-		else: await key(KEY_ENTER)
-		verify(m.moves==1,"play "+str(i))
+		var kind=demo.programme.machines[i-7].game
+		if kind=="pinball":
+			m.record_path=folder+"/table.cfg"
+			m.best=0
+			await shot("guest"+str(i))
+			var pos=p.camera.unproject_position(m.box.to_global(Vector3(.139,1.155,.295)))
+			await click(true,pos)
+			var motion=InputEventMouseMotion.new()
+			motion.position=p.camera.unproject_position(m.box.to_global(Vector3(.139,1.11,.295)))*Vector2(root.size)/root.get_visible_rect().size
+			Input.parse_input_event(motion)
+			await process_frame
+			await process_frame
+			verify(m.manual and m.charge>.5 and m.charge<.9,"draw spring on glass")
+			await shot("spring")
+			await click(false,pos)
+			await create_timer(.19).timeout
+			verify(not m.waiting and not m.waltz.playing and c.music.playing,"launch under counter record")
+			await pad(JOY_BUTTON_START)
+			var frozen=m.ball
+			await process_frame
+			verify(paused and m.ball==frozen,"pause ball")
+			if paused: await key(KEY_ESCAPE)
+			verify(not paused and c.mode==i,"resume")
+			await key(KEY_A)
+			await pad(JOY_BUTTON_RIGHT_SHOULDER)
+			await shot("inplay")
+			await until(func()->bool:return m.points>0 or m.waiting,6.)
+			await shot("first-stamp")
+			var score=m.best
+			await key(KEY_ESCAPE)
+			verify(c.mode<0 and not m.is_processing() and not m.waltz.playing,"leave table")
+			c.music.stop()
+			await key(KEY_E)
+			m.best=0
+			m.read_record()
+			verify(score>0 and score==m.best and m.points==0 and m.balls==3,"reopen with record")
+			await pad(JOY_BUTTON_A)
+			verify(m.waltz.playing and not m.waiting,"controller serve and waltz")
+			await shot("replay")
+		else:
+			if kind=="lily" and m.has_method("exhibit"):
+				m.record_path=folder+"/table.cfg"
+				m.best=0
+				await shot("playbill")
+			await key(KEY_ENTER)
+			await shot("guest"+str(i))
+			if kind=="lily":
+				verify(m.phase==m.PLAY,"play midway")
+				await until(func()->bool:return m.track.distance>=360.,3.)
+				await key(KEY_SPACE)
+				await create_timer(.37).timeout
+				await shot("leap")
+				verify(m.track.notes==1,"keyboard jump earns a note")
+				if m.has_method("exhibit"):
+					await until(func()->bool:return m.phase==m.BELL,12.)
+					await create_timer(.6).timeout
+					await shot("bow")
+					verify(m.phase==m.BELL and not m.is_processing(),"last ticket bows and stops")
+					var total=m.track.score()
+					await pad(JOY_BUTTON_A)
+					verify(m.phase==m.PLAY and m.track.score()<total,"gamepad replay")
+					await pad(JOY_BUTTON_A)
+					verify(m.track.airtime>0.,"gamepad jump")
+					await pad(JOY_BUTTON_B)
+					verify(c.mode<0 and not m.is_processing(),"release midway")
+					await key(KEY_E)
+					m.best=0
+					m.read_record()
+					verify(m.best==total and m.phase==m.READY,"midway record reload")
+					await tap_plate(p,m,Vector2(360,220))
+					await tap_plate(p,m,Vector2(350,200))
+					verify(m.track.airtime>0.,"mouse replay and jump")
+			else:
+				if not m.track: await tap_plate(p,m,Vector2(323,212))
+				else: await key(KEY_ENTER)
+				verify(m.moves==1,"play "+str(i))
 		await key(KEY_ESCAPE)
 	await key(KEY_R)
 	await create_timer(.6).timeout
@@ -188,7 +277,7 @@ func run() -> void:
 		await key(KEY_R)
 		verify(bar.post.active and not bar.post.before_show,"post-show floor")
 	var receipt=FileAccess.open(folder+"/runtime_contract.json",FileAccess.WRITE)
-	receipt.store_string(JSON.stringify({"schema_version":2,"kind":"runtime_contract","selector":"v2","production_runtime":true,"suite":"VantryHub","scope":"Packaged route with accelerated placement and audio seeks","checks":checks,"status":"PASS" if not failures else "FAIL","shots":history,"source":{"bill":demo.programme,"performance":bar.selection(),"edit":FileAccess.get_sha256("res://showcase/live_set.gd"),"score":FileAccess.get_sha256("res://showcase/cloudburst.json"),"scripts":FileAccess.get_sha256("res://showcase/jukebox.gd")}},"  "))
+	receipt.store_string(JSON.stringify({"schema_version":2,"kind":"runtime_contract","selector":"v2","production_runtime":true,"suite":"VantryHub","scope":"Packaged route with accelerated placement and audio seeks","checks":checks,"status":"PASS" if not failures else "FAIL","shots":history,"source":{"bill":demo.programme,"performance":bar.selection(),"table":FileAccess.get_sha256("res://showcase/paper_jam.gd"),"midway":FileAccess.get_sha256("res://showcase/lily_midway.gd"),"edit":FileAccess.get_sha256("res://showcase/live_set.gd"),"score":FileAccess.get_sha256("res://showcase/cloudburst.json"),"scripts":FileAccess.get_sha256("res://showcase/jukebox.gd")}},"  "))
 	receipt.close()
 	if not alternate and DirAccess.dir_exists_absolute(folder+"/alternate"):
 		alternate=true

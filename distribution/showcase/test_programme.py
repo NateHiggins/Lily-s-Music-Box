@@ -1,4 +1,5 @@
 import hashlib
+import io
 import json
 import tempfile
 import unittest
@@ -10,6 +11,50 @@ NEXT = Path(__file__).with_name("last_tram.json")
 
 
 class ProgrammeTests(unittest.TestCase):
+    def test_cabinet_pack(self):
+        from distribution.showcase.build import append_member, pack_cabinet_media
+
+        out = io.BytesIO()
+        index = []
+        pack_cabinet_media(SCENE, lambda path, stream: index.append(append_member(out, path, stream)))
+        self.assertEqual(len(set(m.path for m in index)), 26)
+        for member in index:
+            source = SCENE / member.path.removeprefix("res://showcase/")
+            out.seek(member.offset)
+            self.assertEqual(out.read(member.size), source.read_bytes())
+
+    def test_lily_midway(self):
+        self.assertEqual(validate(BASE.read_bytes()), validate(Path(__file__).with_name("lily_midway.json").read_bytes()))
+        sample = Path(__file__).with_name("lily_midway.json")
+        bill = validate(sample.read_bytes())
+        entry = next(m for m in bill["machines"] if m["game"] == "lily")
+        self.assertEqual((entry["bay"], entry["rounds"]), ("east", [3]))
+        entry["rounds"] = [1]
+        validate(json.dumps(bill).encode())
+        for invalid in ([], [True], [2], [3, 3], [1.0], None):
+            entry["rounds"] = invalid
+            with self.assertRaises(ValueError):
+                validate(json.dumps(bill).encode())
+        for pose in ("jump_f_1", "fall_f_1", *(f"walk_f_{i}" for i in range(6))):
+            header = (SCENE / "midway" / f"lily_{pose}.png").read_bytes()[:24]
+            self.assertEqual(header[:8], b"\x89PNG\r\n\x1a\n")
+            self.assertEqual(int.from_bytes(header[20:24], "big"), 48)
+        self.assertEqual((SCENE / "midway/bell.wav").read_bytes()[8:12], b"WAVE")
+
+    def test_paper_jam(self):
+        bill = validate(BASE.read_bytes())
+        table = next(m for m in bill["machines"] if m["game"] == "pinball")
+        self.assertEqual((table["bay"], table["rounds"]), ("west", [3]))
+        for name in ("nwc_cast.png", "nwc_click.ogg", "paper_jam.gd", "nwc/waltz.ogg",
+                     "nwc/key.ogg", "nwc/card.ogg", "nwc/paper.ogg", "nwc/spring.ogg"):
+            self.assertGreater((SCENE / name).stat().st_size, 1024)
+        table["rounds"] = [5]
+        validate(json.dumps(bill).encode())
+        for invalid in ([4], [3, 3], [], [True]):
+            table["rounds"] = invalid
+            with self.assertRaises(ValueError):
+                validate(json.dumps(bill).encode())
+
     def test_editions(self):
         opening, tram = (validate(p.read_bytes()) for p in (BASE, NEXT))
         self.assertFalse(set(opening["records"]) & set(tram["records"]))
@@ -49,7 +94,8 @@ class ProgrammeTests(unittest.TestCase):
     def test_switches(self):
         self.assertEqual(lights(1), 19)
         self.assertEqual(lights(8), 140)
-        for board in validate(BASE.read_bytes())["machines"][0]["rounds"]:
+        opening = validate(Path(__file__).with_name("opening_night.json").read_bytes())
+        for board in opening["machines"][0]["rounds"]:
             state = lights(board)
             for n in range(16):
                 if board & (1 << n):
@@ -67,6 +113,26 @@ class ProgrammeTests(unittest.TestCase):
                     {"machines": [machine | {"id": "../outside"}]}):
             with self.subTest(bad=bad), self.assertRaises(ValueError):
                 validate(json.dumps(bill | bad).encode())
+
+    def test_midway_rollback_and_invalid_backup(self):
+        midway = Path(__file__).with_name("lily_midway.json")
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            for name in ("Orison.exe", "Orison.pck", "Hushbreakers.pck"):
+                (folder / name).touch()
+            active = folder / "Vantry.json"
+            backup = folder / "Vantry.previous"
+            change(folder, NEXT)
+            change(folder, midway)
+            change(folder, midway)
+            self.assertEqual(active.read_bytes(), midway.read_bytes())
+            self.assertEqual(backup.read_bytes(), NEXT.read_bytes())
+            change(folder)
+            self.assertEqual(active.read_bytes(), NEXT.read_bytes())
+            backup.write_bytes(b"{")
+            with self.assertRaises(ValueError):
+                change(folder)
+            self.assertEqual(active.read_bytes(), NEXT.read_bytes())
 
     def test_install_restore(self):
         with tempfile.TemporaryDirectory() as tmp:

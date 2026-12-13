@@ -121,6 +121,45 @@ def copy_showcase_base(src, out, members, base):
     return directory
 
 
+STATIONERY = ("nwc_cast.png", "nwc_click.ogg", "nwc/waltz.ogg", "nwc/card.ogg",
+              "nwc/paper.ogg", "nwc/key.ogg", "nwc/spring.ogg")
+MIDWAY = ("midway/bell.wav", *(f"midway/{image}.png" for image in (
+    "bg_gallery", "platform_gallery", "floor_guardian", "lily_jump_f_1",
+    "lily_fall_f_1", *(f"lily_walk_f_{i}" for i in range(6)),
+    *(f"lily_{pose}_f_{i}" for pose in ("jump", "fall") for i in (0, 2)),
+    *(f"lily_bow_f_{i}" for i in range(3)))))
+CABINET_FILES = (*STATIONERY, *MIDWAY, "paper_jam.gd", "lily_midway.gd", "midway_track.gd",
+                 "guest_cabinet.gd", "encore.gd", "encore_counter.gd", "encore_cabinet.gd",
+                 "programme.gd", "programme.json", "cabinet_screen.gdshader")
+
+
+def pack_cabinet_media(scene_dir, put):
+    # Runtime reads these by path, bypassing the editor import cache.
+    for name in (*STATIONERY, *MIDWAY):
+        with (scene_dir / name).open("rb") as resource:
+            put("showcase/" + name, resource)
+
+
+def verify_cabinets(pack, scene_dir):
+    """Read back the actual pack index before replacing a working installation."""
+    with pack.open("rb") as stream:
+        _, entries = read_directory(stream)
+        pending = {"res://showcase/" + key: scene_dir / key for key in CABINET_FILES}
+        seen = set()
+        for member in entries:
+            if member.path not in pending:
+                continue
+            source = pending[member.path]
+            if member.path in seen or member.size != source.stat().st_size:
+                raise ValueError(f"Duplicate or wrong size for {member.path}")
+            stream.seek(member.offset)
+            if read_exact(stream, member.size) != source.read_bytes():
+                raise ValueError(f"Stale cabinet file {member.path}")
+            seen.add(member.path)
+        if pending.keys() - seen:
+            raise ValueError(f"Missing cabinet files {sorted(pending.keys() - seen)}")
+
+
 def build(base_dir, destination, exhibits, hushbreakers):
     # Ship only the approved showcase/playtest payload, outside the public tree.
     files = {
@@ -145,10 +184,11 @@ def build(base_dir, destination, exhibits, hushbreakers):
     if absent:
         raise FileNotFoundError(", ".join(absent))
     scene_dir = ROOT / "game/showcase"
-    required = ("cloudburst.gd", "cloudburst.json", "programme.json", "programme.gd", "record_shelf.json", "guest_cabinet.gd",
+    required = (*CABINET_FILES,
+                "cloudburst.gd", "cloudburst.json", "record_shelf.json",
                 "main.tscn", "main.gd", "roof.gd", "street.gd", "rubber_street.gd", "bar.gd",
                 "akane_games.gd", "oni_guest.gd", "oni_guest.scn", "audience18.gd",
-                "observatory.gd", "gallery.gd", "encore_cabinet.gd", "cabinet_attract.gd", "cabinet_screen.gdshader", "hushbreakers.gd", "observatory.glb", "gallery.glb", "station.glb", "encore.gd", "encore_counter.gd", "encore_print.gdshader",
+                "observatory.gd", "gallery.gd", "cabinet_attract.gd", "hushbreakers.gd", "observatory.glb", "gallery.glb", "station.glb", "encore_print.gdshader",
                 "trio.glb", "instrument_action.gd", "piano_notes.json", "rainbow_cards.json",
                 "rainbow_round.gd", "rainbow_dart.glb", "rainbow_dart.gdshader",
                 "live_set.gd", "pool_table.gd", "house_cue.glb", "house_cue.gdshader", "gloves.gd", "ink_glove.glb", "glove_fill.gdshader", "glove_outline.gdshader", "roof_vantry.gd", "vantry_idle.gd",
@@ -194,6 +234,7 @@ def build(base_dir, destination, exhibits, hushbreakers):
             if path.name in ("ink_glove.glb", "house_cue.glb", "rainbow_dart.glb", "observatory.glb", "gallery.glb", "station.glb", "trio.glb", "oni_guest.scn") or path.suffix in (".gd", ".tscn", ".gdshader", ".json"):
                 with path.open("rb") as resource:
                     put("showcase/" + path.name, resource)
+        pack_cabinet_media(scene_dir, put)
         scope_lines = json.loads((scene_dir / "scope_lines.json").read_bytes())
         encounters = json.loads((scene_dir / "patron_vantry_lines.json").read_bytes())
         recordings = {
@@ -221,6 +262,7 @@ def build(base_dir, destination, exhibits, hushbreakers):
             out.write(ENTRY.pack(member.offset - base, member.size, member.checksum, 0))
         out.seek(0)
         out.write(HEADER.pack(*header))
+    verify_cabinets(temporary, scene_dir)
     for name in files:
         shutil.copyfile(hushbreakers / name, destination / name)
     os.replace(temporary, destination_pack)

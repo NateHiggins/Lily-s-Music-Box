@@ -15,6 +15,11 @@ static func _text(value: Variant, limit: int) -> bool:
 	return true
 
 static func _rounds(game: String, rounds: Variant) -> bool:
+	# JSON.parse_string returns floats, while Array.has compares Variant types.
+	if game in ["lily","pinball"]:
+		if not rounds is Array or rounds.size()!=1: return false
+		if not (rounds[0] is int or rounds[0] is float): return false
+		return rounds[0]==3 or rounds[0]==(1 if game=="lily" else 5)
 	if not rounds is Array or rounds.is_empty() or rounds.size()>12: return false
 	for value in rounds:
 		if not (value is int or value is float): return false
@@ -59,7 +64,7 @@ static func valid(bill: Variant) -> bool:
 	for entry in bill.machines:
 		if not entry is Dictionary or entry.size()!=5: return false
 		if not _text(entry.get("id"),24) or not entry.id.is_valid_ascii_identifier(): return false
-		if not _text(entry.get("title"),16) or not entry.get("game") in ["windows","tram"]: return false
+		if not _text(entry.get("title"),16) or not entry.get("game") in ["windows","tram","pinball","lily"]: return false
 		if not entry.get("bay") is String or not BAYS.has(entry.bay): return false
 		if ids.has(entry.id) or slots.has(entry.bay) or not _rounds(entry.game,entry.get("rounds")): return false
 		ids.append(entry.id)

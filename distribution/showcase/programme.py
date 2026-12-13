@@ -55,8 +55,12 @@ def validate(raw):
         require(bay in ("east", "west") and bay not in bays, "bay")
         ids.add(name)
         bays.add(bay)
-        require(game in ("windows", "tram"), "game")
+        require(game in ("windows", "tram", "pinball", "lily"), "game")
         rounds = entry["rounds"]
+        if game == "lily":
+            require(rounds in ([1], [3]) and type(rounds[0]) is int, "tickets")
+        if game == "pinball":
+            require(rounds in ([3], [5]) and type(rounds[0]) is int, "balls")
         require(isinstance(rounds, list) and 1 <= len(rounds) <= 12 and all(
             type(n) is int and 1 <= n <= 65535 and (lights(n) if game == "windows" else n <= 9)
             for n in rounds), "rounds")

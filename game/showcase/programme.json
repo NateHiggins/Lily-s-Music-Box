@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "edition": "Opening Night",
+  "edition": "The Clockwork Midway",
   "month": "2026-12",
   "performance": "pull_up_a_chair",
   "challenge": "pool",
@@ -13,16 +13,21 @@
   ],
   "machines": [
     {
-      "id": "last_light",
-      "title": "Last Light",
-      "game": "windows",
+      "id": "lily_midway",
+      "title": "Lily's Midway",
+      "game": "lily",
       "bay": "east",
       "rounds": [
-        32,
-        1025,
-        10272,
-        18465,
-        4950
+        3
+      ]
+    },
+    {
+      "id": "paper_jam",
+      "title": "Paper Jam",
+      "game": "pinball",
+      "bay": "west",
+      "rounds": [
+        3
       ]
     }
   ],
