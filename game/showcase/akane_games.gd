@@ -453,4 +453,4 @@ func _draw() -> void:
 	if phase == Phase.OVER:
 		tip = ("Akane   “Keep the change.”" if winner else "Akane   “Another round?”") + ("     A to replay" if pad else "     Click to replay")
 	elif phase == Phase.THINK: tip = "Akane is choosing where to put her penny."
-	_text(Vector2(640,680),tip + ("     ·     B to leave" if pad else "     ·     Esc to leave"),24,CREAM,Body)
+	_text(Vector2(640,680),tip + ("   ·   Start pauses   ·   B exits" if pad else "   ·   P pauses   ·   Esc exits"),24,CREAM,Body)

@@ -32,6 +32,7 @@ func _ready() -> void:
 	GameBoot.settings.quality = 1
 	get_viewport().msaa_3d = Viewport.MSAA_2X
 	GameBoot.apply_render_profile()
+	preload("res://showcase/preferences.gd").restore()
 	child_entered_tree.connect(_watch_showcase_world)
 	drop_requested.connect(_start_street, CONNECT_ONE_SHOT)
 	super()
@@ -128,7 +129,7 @@ func _refresh_loading(node: Node) -> void:
 	var last := "" if marks.is_empty() else str(marks.back().stage)
 	var subject := "Building the Orison"
 	match last:
-		"layout_ready": subject = "Fitting the roof"
+		"layout_ready": subject = "Fitting the roof (this can take a moment)"
 		"showcase_roof_ready", "exterior_begin": subject = "Opening the street"
 		"street_arcade_bar_and_receiving_ready": subject = "Raising the skyline"
 		"city_shells_roof_equipment_transport_and_streets_ready", "city_horizon_ready": subject = "Lighting the windows"
@@ -230,12 +231,21 @@ func _process(delta: float) -> void:
 	if _closing or (not ready_for_input and not is_instance_valid(street_scene)) or is_instance_valid(bar_scene):
 		return
 	var road = world.period_traffic
-	if not is_instance_valid(road) or not is_instance_valid(road.rail):
-		return
-	for car: Dictionary in road.rail.live_cars():
+	if not is_instance_valid(road): return
+	var bar: Node3D = world.bar_region
+	var a: Vector3 = road.to_local(bar.to_global(Vector3(Street.FRONTAGE.position.x, 0., 19.35)))
+	var b: Vector3 = road.to_local(bar.to_global(Vector3(Street.FRONTAGE.end.x, 0., 19.35)))
+	var bouncing: bool = is_instance_valid(street_scene) and street_scene.phase in [Street.Phase.FALL, Street.Phase.REBOUND]
+	for car: Dictionary in road._live:
+		var kind: Dictionary = road._kinds[car.kind]
+		# Hold road traffic during the landing. The longer tram overhang
+		# needs the full crossing until the visitor steps into the bar.
+		if not bouncing and (not is_instance_valid(road.rail) or int(car.kind) != road.rail.kind_index):
+			_release_vehicle(car)
+			continue
 		if car.phase != "street": continue
-		var front := float(car.p) + float(road._kinds[car.kind].extent[1])
-		var edge := Street.FRONTAGE.position.x if car.dir > 0 else -Street.FRONTAGE.end.x
+		var front := float(car.p) + float(kind.extent[1])
+		var edge := minf(a.x,b.x) if car.dir > 0 else -maxf(a.x,b.x)
 		var gap := edge - 2.0 - front
 		if gap > 30.0 or gap < -1.0: continue
 		if not car.has("showcase_cruise"): car.showcase_cruise = car.cruise
@@ -243,6 +253,11 @@ func _process(delta: float) -> void:
 		car.cruise = minf(car.showcase_cruise, sqrt(3.0 * maxf(0.0, gap)))
 		car.speed = minf(car.speed, maxf(0.0, gap) / maxf(delta, .10))
 
+
+func _release_vehicle(car: Dictionary) -> void:
+	if car.has("showcase_cruise"):
+		car.cruise = car.showcase_cruise
+		car.erase("showcase_cruise")
 
 func _start_street() -> void:
 	street_scene = Street.new()
@@ -264,11 +279,9 @@ func _escort() -> Node:
 
 func _start_bar() -> void:
 	var road = world.period_traffic
-	if is_instance_valid(road) and is_instance_valid(road.rail):
-		for car: Dictionary in road.rail.live_cars():
-			if car.has("showcase_cruise"):
-				car.cruise = car.showcase_cruise
-				car.erase("showcase_cruise")
+	if is_instance_valid(road):
+		for car: Dictionary in road._live:
+			_release_vehicle(car)
 	_escort()
 	street_scene.queue_free()
 	bar_scene = Bar.new()
@@ -292,6 +305,10 @@ func _replay() -> void:
 func show_pause_menu(curtain_call := Callable(), curtain_label := "Curtain call") -> void:
 	if is_instance_valid(pause_card) and not _closing:
 		pause_card.present(false, curtain_call, curtain_label)
+
+func show_controls() -> void:
+	pause_card.present()
+	pause_card.open_controls(true)
 
 func confirm_quit() -> void:
 	if is_instance_valid(pause_card):

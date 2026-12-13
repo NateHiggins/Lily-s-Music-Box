@@ -142,7 +142,7 @@ def build(base_dir, destination, exhibits):
                 "trio.glb", "instrument_action.gd", "piano_notes.json", "rainbow_cards.json",
                 "rainbow_round.gd", "rainbow_dart.glb", "rainbow_dart.gdshader",
                 "live_set.gd", "pool_table.gd", "house_cue.glb", "house_cue.gdshader", "gloves.gd", "ink_glove.glb", "glove_fill.gdshader", "glove_outline.gdshader", "roof_vantry.gd", "vantry_idle.gd",
-                "post_bar.gd", "bar_creatures.gd", "readables.gd", "frontage.gd",
+                "post_bar.gd", "preferences.gd", "bar_creatures.gd", "readables.gd", "frontage.gd",
                 "road_markings.gdshader", "roof_finishes.gd", "pause_card.gd", "showcase_world.gd", "jukebox.gd",
                 "patron_banter.gd", "showcase_lines.gd", "vantry_escort.gd", "patron_vantry_lines.json",
                 "scope_commentary.gd", "scope_city_sights.gd", "scope_sky_sights.gd", "scope_lines.json")

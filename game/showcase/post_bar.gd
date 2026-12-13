@@ -36,7 +36,7 @@ var whole_song_heard := false
 var escort: Node
 var stage_performer: Node3D
 var _stage_dwell := 0.0
-var _vantry_quips := {"Harukiya jukebox": "vantry_jukebox", "Tardi": "vantry_tardi", "Waking cell": "vantry_waking_cell"}
+var _vantry_quips := {"Harukiya nickel phonograph": "vantry_jukebox", "Tardi": "vantry_tardi", "Waking cell": "vantry_waking_cell"}
 
 
 func setup(runtime: OrisonV2RuntimeRoot, viewer: PlayerController) -> void:
@@ -62,7 +62,7 @@ func setup(runtime: OrisonV2RuntimeRoot, viewer: PlayerController) -> void:
 	if is_instance_valid(readables) and readables.anchors.size() == 3:
 		waypoints["Editions at the counter"] = readables.anchors[1].global_position
 	if is_instance_valid(jukebox) and is_instance_valid(jukebox.cabinet):
-		waypoints["Records at the jukebox"] = jukebox.aim_point()
+		waypoints["Records at the nickel phonograph"] = jukebox.aim_point()
 	if is_instance_valid(creatures):
 		waypoints["Look along the stage apron"] = room.to_global(creatures.CELL_FLOOR)
 	_light_gallery()
@@ -375,7 +375,7 @@ func _physics_process(delta: float) -> void:
 		player.velocity = Vector3.ZERO
 		player.set_physics_process(should_walk)
 	if should_walk:
-		player.apply_look_rate(Input.get_vector("look_left", "look_right", "look_up", "look_down"), delta)
+		player.apply_look_rate(Input.get_vector("look_left", "look_right", "look_up", "look_down"), delta * preload("res://showcase/preferences.gd").gain())
 		var at := room.to_local(player.global_position)
 		if not floor_rect.grow(.1).has_point(Vector2(at.x, at.z)) or at.y < -3.65:
 			player.global_position = entry
@@ -504,7 +504,8 @@ func _input(event: InputEvent) -> void:
 		else:
 			_refresh_prompt()
 	if opened != null:
-		if InputDevice.is_pause(event) and _pause_challenge(opened):
+		var pause_key: bool = event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_P
+		if (pause_key or InputDevice.is_pause(event)) and _pause_challenge(opened):
 			get_viewport().set_input_as_handled()
 			return
 		if opened in [pool,darts] and opened.finished and event.is_pressed() and not event.is_echo():
@@ -517,7 +518,7 @@ func _input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 		return
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		player.apply_look(event.screen_relative)
+		player.apply_look(event.screen_relative * preload("res://showcase/preferences.gd").gain())
 		get_viewport().set_input_as_handled()
 		return
 	if not event.is_pressed() or event.is_echo():

@@ -233,6 +233,7 @@ void fragment() {
 	var gap := Control.new()
 	gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	actions.add_child(gap)
+	_add_button(actions, "Settings", Callable(self, "show_controls"))
 	_add_button(actions, "Quit showcase", Callable(self, "confirm_quit"))
 	_roof_panel.hide()
 	get_viewport().size_changed.connect(_fit_roof_menu)
@@ -394,7 +395,8 @@ func _collect_stops() -> void:
 			continue
 		seen[id] = true
 		var fact: Dictionary = manager.schedule.phenomena[id]
-		_stops.append({"id": id, "title": str(fact.label).capitalize(),
+		var caption := str(fact.label)
+		_stops.append({"id": id, "title": caption.left(1).to_upper() + caption.substr(1),
 			"minute": (float(entry.start) + float(entry.end)) * .5 - preview_clock.epoch_minutes,
 			"bearing": float(entry.bearing), "slot": int(fact.slot), "flash": bool(fact.get("flash", false))})
 
@@ -808,7 +810,7 @@ func _update_hint() -> void:
 			_roof_hint.text = "Turn to Vantry to change the sky   •   Front parapet: jump to the street"
 
 func rotate_view(motion: Vector2) -> void:
-	super(motion)
+	super(motion * preload("res://showcase/preferences.gd").gain())
 	if _scoping:
 		player.camera.global_position = _scope.to_global(Vector3(0, 1.50, -.76))
 

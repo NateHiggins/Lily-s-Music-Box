@@ -63,7 +63,7 @@ func aim_target() -> String:
 	var query := PhysicsRayQueryParameters3D.create(eye, point, 1, [listener.get_rid(), cabinet.get_rid()])
 	if not listener.get_world_3d().direct_space_state.intersect_ray(query).is_empty():
 		return ""
-	return "Harukiya jukebox"
+	return "Harukiya nickel phonograph"
 
 
 func _build_selector() -> void:
@@ -86,7 +86,7 @@ func _build_selector() -> void:
 	column.add_theme_constant_override("separation", 10)
 	panel.add_child(column)
 	var title := Label.new()
-	title.text = "Harukiya Jukebox"
+	title.text = "Harukiya Nickel Phonograph"
 	title.add_theme_font_override("font", FACE)
 	title.add_theme_font_size_override("font_size", 30)
 	title.modulate = Color("#ffced5")

@@ -398,6 +398,7 @@ func refresh_input_hint(use_pad: bool) -> void:
 	pad = use_pad
 	question.text = str(trivia.card.q)
 	var leave := "B to leave" if pad else "E or Esc to leave"
+	if regular != null: leave = "Start pauses · B exits" if pad else "P pauses · Esc exits"
 	match phase:
 		Phase.AIM:
 			var controls := "Stick to aim   ·   Hold A to steady" if pad else "Mouse to aim   ·   Hold click to steady"

@@ -47,7 +47,6 @@ func setup(venue: Node3D, city: Node3D, eye: Camera3D, screen: CanvasLayer) -> v
 func begin(lights: Node3D) -> void:
 	environment = player_eye.environment
 	invitation = Label.new()
-	invitation.text = "Walk the room  ·  Choose your view"
 	invitation.add_theme_constant_override("outline_size", 5)
 	invitation.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	veil.get_parent().add_child(invitation)
@@ -99,8 +98,12 @@ func sample(seconds: float) -> void:
 	chorus += smoothstep(108.0, 115.0, seconds) - smoothstep(173.0, 181.0, seconds)
 	for spot: SpotLight3D in stage_rims:
 		spot.light_energy = stage_rims[spot] * (2.1 + 1.4 * chorus)
-	invitation.visible = index == 2 and seconds < start + 3.8
+	# Remind the visitor at the first handoff and once after the bridge.
+	# Leave all directed shots free of control prompts.
+	invitation.visible = index in [2, 9] and seconds < start + 3.8
 	if invitation.visible:
+		var menu := "Start" if preload("res://showcase/input_device.gd").is_pad() else "Esc"
+		invitation.text = "Walk the room   ·   %s for intermission" % menu
 		invitation.modulate.a = smoothstep(.18, .5, seconds - start) * (1.0 - smoothstep(2.6, 3.8, seconds - start))
 	# Dip briefly at a control handoff, cut on the beat within each phrase.
 	var from_floor: bool = index > 0 and EDIT[index - 1][1] == "floor"

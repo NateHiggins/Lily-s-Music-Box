@@ -12,6 +12,13 @@ var previous_mouse: Input.MouseMode
 var confirming := false
 var quit_only := false
 var veil := ColorRect.new()
+const Prefs := preload("res://showcase/preferences.gd")
+var settings_button: Button
+var controls := VBoxContainer.new()
+var volume: HSlider
+var sensitivity: HSlider
+var from_roof := false
+var controls_changed := false
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -34,10 +41,52 @@ func _ready() -> void:
 	resume_button = _button(stack, "Resume", _back)
 	curtain_button = _button(stack, "Curtain call", _curtain_call)
 	curtain_button.tooltip_text = "Leave the bar for the credits."
+	settings_button = _button(stack, "Settings", open_controls.bind(false))
+	stack.add_child(controls)
+	controls.add_theme_constant_override("separation", 10)
+	volume = _slider("Master volume", 0, 100, Prefs.volume)
+	sensitivity = _slider("Look speed", 25, 200, Prefs.sensitivity)
+	_button(controls, "Restore defaults", _defaults)
+	_button(controls, "Back", _back)
+	controls.hide()
 	roof_button = _button(stack, "Reload rooftop", _return_roof)
 	roof_button.tooltip_text = "Rebuild the city and return to the rooftop."
 	quit_button = _button(stack, "Quit showcase", _quit_or_confirm)
 	hide()
+
+func _slider(caption: String, low: int, high: int, initial: int) -> HSlider:
+	var label := Label.new()
+	label.text = "%s    %d%%" % [caption, initial]
+	controls.add_child(label)
+	var slider := HSlider.new()
+	slider.min_value = low
+	slider.max_value = high
+	slider.step = 5
+	slider.value = initial
+	slider.custom_minimum_size.y = 30
+	controls.add_child(slider)
+	slider.value_changed.connect(func(value: float):
+		label.text = "%s    %d%%" % [caption, int(value)]
+		controls_changed = true
+		if slider == volume:
+			Prefs.volume = int(value)
+			Prefs.apply_volume()
+		else:
+			Prefs.sensitivity = int(value))
+	return slider
+
+func _defaults() -> void:
+	volume.value = 100
+	sensitivity.value = 100
+
+func open_controls(roof: bool) -> void:
+	from_roof = roof
+	veil.color = Color("#110e19")
+	title.text = "Settings"
+	for button in [resume_button, curtain_button, settings_button, roof_button, quit_button]:
+		button.hide()
+	controls.show()
+	volume.grab_focus()
 
 func _button(stack: Control, words: String, action: Callable) -> Button:
 	var button := Button.new()
@@ -62,6 +111,10 @@ func present(only_quit := false, credits := Callable(), credits_label := "Curtai
 
 func _layout(ask: bool) -> void:
 	veil.color = Color("#110e19") if ask else Color("#110e19ed")
+	controls.hide()
+	settings_button.visible = not ask
+	resume_button.show()
+	quit_button.show()
 	confirming = ask
 	title.text = "Leave the Orison?" if ask else "Intermission"
 	resume_button.text = "Stay here" if ask else "Resume"
@@ -73,7 +126,16 @@ func _layout(ask: bool) -> void:
 	resume_button.grab_focus()
 
 func _back() -> void:
-	if confirming and not quit_only:
+	if controls.visible:
+		if controls_changed:
+			Prefs.save()
+			controls_changed = false
+		if from_roof:
+			dismiss()
+		else:
+			_layout(false)
+			settings_button.grab_focus()
+	elif confirming and not quit_only:
 		_layout(false)
 	else:
 		dismiss()
@@ -109,6 +171,11 @@ func _input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel") or (pad and pad.button_index in [JOY_BUTTON_B, JOY_BUTTON_START]):
 		_back()
 		get_viewport().set_input_as_handled()
+	elif controls.visible and pad and pad.button_index in [JOY_BUTTON_DPAD_LEFT, JOY_BUTTON_DPAD_RIGHT]:
+		var slider := get_viewport().gui_get_focus_owner() as HSlider
+		if slider:
+			slider.value += slider.step * (-1. if pad.button_index == JOY_BUTTON_DPAD_LEFT else 1.)
+			get_viewport().set_input_as_handled()
 	elif pad and pad.button_index == JOY_BUTTON_A:
 		var control := get_viewport().gui_get_focus_owner() as Button
 		if is_instance_valid(control):

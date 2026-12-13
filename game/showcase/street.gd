@@ -139,7 +139,8 @@ func _bounce(_delta: float) -> void:
 	player.global_position = landing + Vector3.UP * (0.04 + feet_y * fade)
 	# The body stretches into the depression while the head leans back:
 	# keep the lip, the sloping paint and the gloves together in frame.
-	player.camera.position = eye_home + Vector3(0.0, 0.93, 1.22) * dent * fade
+	# Leave clearance to a wide bus already passing in the west lane.
+	player.camera.position = eye_home + Vector3(0.0, 0.93, .62) * dent * fade
 	player.camera.fov = 76.0 + 8.0 * dent * fade
 	player.camera.rotation.x = lerpf(-0.66, street_pitch, smoothstep(0.7, 2.3, elapsed))
 	player.camera.rotation.z = oscillation * 0.042
@@ -171,7 +172,7 @@ func _walk(delta: float) -> void:
 	if local != before:
 		player.global_position = bar.to_global(local)
 	if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		player.apply_look_rate(Input.get_vector("look_left","look_right","look_up","look_down"), delta)
+		player.apply_look_rate(Input.get_vector("look_left","look_right","look_up","look_down"), delta * preload("res://showcase/preferences.gd").gain())
 	player.camera.fov = lerpf(player.camera.fov, 35.0 if zoom else 76.0, 1.0 - exp(-12.0 * delta))
 	pad_hints = InputDevice.is_pad()
 	var near := _near_leaf()
@@ -250,7 +251,7 @@ func _input(event: InputEvent) -> void:
 			zoom = event.axis_value > .35
 		return
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		player.apply_look(event.screen_relative)
+		player.apply_look(event.screen_relative * preload("res://showcase/preferences.gd").gain())
 		get_viewport().set_input_as_handled()
 	elif event is InputEventKey and event.pressed and not event.echo:
 		if event.physical_keycode == KEY_E and _near_leaf():

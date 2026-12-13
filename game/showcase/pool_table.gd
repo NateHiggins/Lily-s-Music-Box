@@ -203,6 +203,7 @@ func refresh_input_hint(use_pad: bool) -> void:
 			instruction += "   ·   X games / B exit" if pad else "   ·   R games / Esc exit"
 		elif opponent:
 			instruction = "Take turns. First to three balls wins. A scratch cancels the shot."
+		if not finished: instruction += "   ·   Start pauses" if pad else "   ·   P pauses"
 		help.text = "You  %d     ·     Akane  %d     ·     First to 3     ·     %s\n%s" % [points[0],points[1],status,instruction]
 	if drawing:
 		help.text += "   %d%%" % roundi(power * 100.)
