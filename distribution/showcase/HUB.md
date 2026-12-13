@@ -36,11 +36,23 @@ python distribution/showcase/programme.py install distribution/showcase/last_tra
 python distribution/showcase/programme.py rollback $payloadDir
 ~~~
 
-The bundled bill is [Opening Night](../../game/showcase/programme.json). The [Last Tram](last_tram.json) example changes all eight sides, headline act, visiting players and Akane’s opening offer, and adds a tram to the west bay. The first patron hosts Rainbow Round. Cam, Lena, Peter, Evelyn and Juno each have a trivia probability and throwing dispersion. Use three to five different residents. Akane’s tournament progress is separate.
+The bundled bill is [The Clockwork Midway](../../game/showcase/programme.json). [Opening Night](opening_night.json) restores the earlier east-bay puzzle. The [Last Tram](last_tram.json) example changes all eight sides, headline act, visiting players and Akane’s opening offer, and adds a tram to the west bay. The first patron hosts Rainbow Round. Cam, Lena, Peter, Evelyn and Juno each have a trivia probability and throwing dispersion. Use three to five different residents. Akane’s tournament progress is separate.
 
 Change the date, title and game rounds in a copy. Select eight unique IDs from [the local shelf](../../game/showcase/record_shelf.json). The first is the house pick. There are two guest positions, east and west. Use a stable ASCII identifier per game. Each windows round is the 16-bit pattern of switches that solves it, read from upper left across rows. Empty puzzles are rejected. Tram rounds are stop numbers 1–9. A changed board sequence gets its own personal best. A blank machines list leaves the seven permanent stations.
 
-The distributor can ship the validated UTF-8 file as Vantry.json for players to place beside Orison.exe. Only use this with the corresponding preview. The installer deliberately leaves the optional bill alone. The operator tool saves the previous valid bill as Vantry.previous before replacement. On a fresh install the first backup is this checkout’s bundled bill, so use the matching release checkout. To recover from a malformed file, move Vantry.json aside and restart. The executable falls back to its own bundled selection. Preserve the previous full installer and bill together for version rollback.
+### Test and stage a monthly change
+
+Use Python 3.11 or newer on the operator’s machine. Close the player before changing its bill. Use a QA installation for the commands above. Install and rollback read the installed pack’s fallback, check the target shelf and cabinet scripts and refuse invalid updates before replacing the bill. The first change backs up the actual player default. A later change backs up the previous override. Repeating an install preserves the backup. Restoring the bundled edition removes the override so a later full installer can update the default. Move a damaged override aside before installing. Keep each release’s full installer and matching bill if a full version rollback is needed.
+
+To stage a change, run the new bill through the installed hub probe first. Pass its headline runtime contract and the exact tested player folder to the bundler.
+
+~~~powershell
+python distribution/showcase/programme.py bundle distribution/showcase/last_tram.json $payloadDir $receipt $newZip
+~~~
+
+Use a new ZIP name each time. The tool checks the bill, cabinet claims, headline, return route and five embedded source hashes against the receipt. It requires the SHA-256 hashes of the player and both packs to match that playthrough and records them alongside the default and selected edition hashes. This is a local consistency check. It cannot authenticate a sender, certify the entire binary or clear distribution rights. The generated archive contains only Vantry.json, build.json and player instructions. Keep private paths, receipts and patron details out of the archive. No player needs Python. Quit, save any current Vantry.json outside the game folder, copy in just the new Vantry.json beside Orison.exe and restart. Reverse that swap to withdraw an update. Never put a bill inside Build 25.
+
+After rollback, use route_probe.gd through the same hidden desktop lane as the hub probe to check the bundled Clockwork release from the roof, through the landing, frontage, Harukiya and arcade return. The probe places the player at the roof jump mark and uses movement input from the landing. For a new bundled edition, update the expected edition assertion. Preserve the output under a fresh QA case.
 
 ## Monthly production
 

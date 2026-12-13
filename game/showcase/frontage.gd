@@ -2,11 +2,14 @@ extends Node3D
 ## The existing basement venue has street masonry above it. Mount the house bill
 ## on that elevation, clear of its only stair, in the detached showcase world.
 
+const StormCover := preload("res://assets/audio/music/covers/waiting_for_the_cloudburst.webp")
 const Cover := preload("res://assets/ui/title/pull_up_a_chair_cover_v1.png")
 const MarqueeFont := preload("res://assets/fonts/limelight/Limelight-Regular.ttf")
 const BillFont := preload("res://assets/fonts/oldstandardtt/OldStandard-Regular.ttf")
 
-func install(venue: OrisonV2BarRegion) -> void:
+func install(venue: OrisonV2BarRegion, programme: Dictionary) -> void:
+	var storm: bool = programme.performance=="waiting_for_the_cloudburst"
+	var cover: Texture2D = StormCover if storm else Cover
 	venue.add_child(self)
 	if is_instance_valid(venue.hours):
 		venue.hours.set_process(false)
@@ -14,17 +17,24 @@ func install(venue: OrisonV2BarRegion) -> void:
 	_finish_street_brick(venue)
 	var lettering := _wall_position(Vector2(-2.2, 2.0))
 	_paint("HARUKIYA", lettering, 4.9, MarqueeFont, Color("#f4bb96"))
-	_paint("PULL UP A CHAIR", lettering + Vector3.DOWN * .75, 2.9, BillFont, Color("#f4d898"))
+	var title := "WAITING FOR THE CLOUDBURST" if storm else "PULL UP A CHAIR"
+	_paint(title, lettering+Vector3.DOWN*.75, 4.6 if storm else 2.9, BillFont,
+		Color("#b4e9ee") if storm else Color("#f4d898")).name = "Tonight"
+	var games := PackedStringArray()
+	for machine in programme.machines: games.append(str(machine.title).to_upper())
+	if not games.is_empty():
+		_paint("VANTRY   •   "+"   /   ".join(games), lettering+Vector3.DOWN*1.20,
+			4.5, BillFont, Color("#f4d898")).name = "ArcadeBill"
 	var bill := Sprite3D.new()
 	bill.name = "StreetShowbill"
-	bill.texture = Cover
-	bill.pixel_size = 1.62 / Cover.get_height()
+	bill.texture = cover
+	bill.pixel_size = 1.62 / cover.get_height()
 	bill.rotation.y = PI
 	bill.position = _wall_position(Vector2(1.62, 1.65))
 	bill.modulate = Color("#f0d8ae")
 	bill.shaded = false
 	add_child(bill)
-	_dress_entry(venue)
+	_dress_entry(venue,cover)
 
 func _finish_street_brick(venue: OrisonV2BarRegion) -> void:
 	var brick := venue.get_node("RetainedBarGeometry/F01_OWN_SHOP_BAR_retail_bar_common_brick") as MeshInstance3D
@@ -42,7 +52,7 @@ func _wall_position(at: Vector2) -> Vector3:
 	print("SHOWCASE FRONTAGE mounted ", at, " at ", face)
 	return face + Vector3.FORWARD * .035
 
-func _paint(words: String, at: Vector3, width: float, face: Font, ink: Color) -> void:
+func _paint(words: String, at: Vector3, width: float, face: Font, ink: Color) -> Label3D:
 	var sign := Label3D.new()
 	sign.text = words
 	sign.font = face
@@ -54,10 +64,11 @@ func _paint(words: String, at: Vector3, width: float, face: Font, ink: Color) ->
 	sign.rotation.y = PI
 	sign.position = at
 	add_child(sign)
+	return sign
 
 # The original entry stock includes three blank overlapping bills, a flat
 # newspaper bundle and delivery crates. Dress their actual measured faces.
-func _dress_entry(venue: OrisonV2BarRegion) -> void:
+func _dress_entry(venue: OrisonV2BarRegion, cover: Texture2D) -> void:
 	var ink := Image.new()
 	if ink.load_webp_from_buffer(FileAccess.get_file_as_bytes("res://showcase/exhibits/speaker/front.webp")) != OK:
 		return
@@ -78,7 +89,7 @@ func _dress_entry(venue: OrisonV2BarRegion) -> void:
 			var centre := low + size * .5
 			if id.begins_with("retail_bar_acc_bill"):
 				# The existing stepped silhouette is pasted news and a house bill.
-				var texture: Texture2D = Cover if id.ends_with("2") else paper
+				var texture: Texture2D = cover if id.ends_with("2") else paper
 				_sheet(texture, Vector2(size.z, size.y), Vector3(low.x-.002, centre.y, centre.z), Vector3(0,-PI*.5,0))
 			elif id == "retail_bar_acc_news1":
 				_sheet(paper, Vector2(size.z, size.x), Vector3(centre.x,low.y+size.y+.001,centre.z),Vector3(-PI*.5,PI*.5,0))

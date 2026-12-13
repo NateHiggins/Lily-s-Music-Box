@@ -1,11 +1,17 @@
 """Check or atomically change the next launch's local Vantry programme."""
 import argparse
 import hashlib
+import io
 import json
 import os
 import re
+import sys
 import tempfile
+import zipfile
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
+from windows_release_pck import read_directory, read_exact
 
 SCENE = Path(__file__).resolve().parents[2] / "game" / "showcase"
 BASE = SCENE / "programme.json"
@@ -84,6 +90,34 @@ def write_atomic(dest, raw):
         tmp.unlink(missing_ok=True)
 
 
+def installed_bill(directory, candidate):
+    """Read the installed fallback and check bill dependencies before any writes."""
+    with (directory / "Orison.pck").open("rb") as stream:
+        _, entries = read_directory(stream)
+        members = {m.path: m for m in entries if m.path.startswith("res://showcase/")}
+        require(len(members) == sum(m.path.startswith("res://showcase/") for m in entries),
+                "duplicate showcase pack entries")
+
+        def read(name):
+            member = members.get("res://showcase/" + name)
+            require(member and 0 < member.size <= 16384, name)
+            stream.seek(member.offset)
+            data = read_exact(stream, member.size)
+            require(hashlib.md5(data, usedforsecurity=False).digest() == member.checksum, name)
+            return data
+
+        raw = read("programme.json")
+        validate(raw)
+        shelf = json.loads(read("record_shelf.json").decode("utf-8"))
+        require(isinstance(shelf, list) and all(r in shelf for r in candidate["records"]),
+                "record unavailable in target build")
+        scripts = {"lily": ("lily_midway.gd", "midway_track.gd"), "pinball": ("paper_jam.gd",)}
+        for machine in candidate["machines"]:
+            for script in scripts.get(machine["game"], ("guest_cabinet.gd",)):
+                require("res://showcase/" + script in members, "game unavailable in target build")
+        return raw
+
+
 def change(directory, source=None):
     for name in ("Orison.exe", "Orison.pck", "Hushbreakers.pck"):
         if not (directory / name).is_file():
@@ -91,14 +125,94 @@ def change(directory, source=None):
     active = directory / "Vantry.json"
     backup = directory / "Vantry.previous"
     raw = (source or backup).read_bytes()
-    validate(raw)
+    house = installed_bill(directory, validate(raw))
     if source:
-        previous = (active if active.exists() else BASE).read_bytes()
+        previous = active.read_bytes() if active.exists() else house
         validate(previous)
         if previous != raw:
             write_atomic(backup, previous)
-    write_atomic(active, raw)
+    if raw == house:
+        # Remove the override so a future installer can update its own default.
+        active.unlink(missing_ok=True)
+    else:
+        write_atomic(active, raw)
     return raw
+
+
+def release_zip(directory, source, receipt, output):
+    """Prepare a data-only update from a tested bill. No upload or publication."""
+    raw = source.read_bytes()
+    bill = validate(raw)
+    house = installed_bill(directory, bill)
+    evidence = json.loads(receipt.read_bytes())
+    require(isinstance(evidence, dict) and evidence.get("kind") == "runtime_contract"
+            and evidence.get("schema_version") == 2 and evidence.get("suite") == "VantryHub"
+            and evidence.get("production_runtime") is True and evidence.get("status") == "PASS",
+            "hub runtime receipt")
+    checks = evidence.get("checks")
+    require(isinstance(checks, list) and checks and all(
+        isinstance(c, dict) and c.get("passed") is True for c in checks), "runtime checks")
+    tested = evidence.get("source")
+    require(isinstance(tested, dict) and tested.get("bill") == bill,
+            "receipt does not match edition")
+    claims = {c["claim"] for c in checks if isinstance(c.get("claim"), str)}
+    require({"shared edition " + bill["edition"], "back to arcade", "post-show floor",
+             "saw all shots", "headline selection"} <= claims, "incomplete hub route")
+    for i, machine in enumerate(bill["machines"], 7):
+        play = {"pinball": "draw spring on glass", "lily": "keyboard jump earns a note"}.get(
+            machine["game"], f"play {i}")
+        require({f"cabinet {i}", play} <= claims, "untested cabinet")
+    require(tested.get("performance") == {"pull_up_a_chair": "Pull Up a Chair",
+            "waiting_for_the_cloudburst": "Waiting for the Cloudburst"}[bill["performance"]],
+            "headline was not tested")
+    files = {}
+    for name in ("Orison.exe", "Orison.pck", "Hushbreakers.pck"):
+        with (directory / name).open("rb") as stream:
+            files[name] = hashlib.file_digest(stream, "sha256").hexdigest()
+    require(tested.get("player_sha256") == files, "player changed since playtest")
+    with (directory / "Orison.pck").open("rb") as stream:
+        _, entries = read_directory(stream)
+        members = {m.path: m for m in entries}
+        for key, name in {"table": "paper_jam.gd", "midway": "lily_midway.gd",
+                          "scripts": "jukebox.gd", "edit": "live_set.gd",
+                          "score": "cloudburst.json"}.items():
+            member = members.get("res://showcase/" + name)
+            require(member and member.size < 2_000_000, name)
+            stream.seek(member.offset)
+            require(hashlib.sha256(read_exact(stream, member.size)).hexdigest() == tested.get(key),
+                    "untested revision of " + name)
+    manifest = dict(month=bill["month"], edition=bill["edition"], player_sha256=files,
+                    programme_sha256=hashlib.sha256(raw).hexdigest(),
+                    house_sha256=hashlib.sha256(house).hexdigest())
+    machines = "\n".join(f'{m["bay"].title()} bay   {m["title"]}' for m in bill["machines"])
+    instructions = f"""Vantry Arcade   •   {bill["month"]}   •   {bill["edition"]}
+
+{machines}
+Live at Harukiya   {tested["performance"]}
+Opening challenge   {bill["challenge"].title()}
+
+This update requires the matching Windows preview. It contains no executable.
+Exit the game. In the folder containing Orison.exe, move any existing Vantry.json
+somewhere safe. Copy just Vantry.json from this archive into that folder.
+Start the game and choose Visit Vantry Arcade from the roof menu.
+Check the edition name on the promenade. Your personal records stay on this PC.
+
+To undo, close the game, move this Vantry.json out of the game folder and
+restore your saved copy if you had one. Without a file the original lineup returns.
+If the edition is missing, check the build with the person who supplied it.
+Please include the edition name, controls and what happened in any report.
+"""
+    items = {"Vantry.json": raw, "README.txt": instructions.encode("utf-8"),
+             "build.json": json.dumps(manifest, sort_keys=True, indent=2).encode("utf-8")}
+    archive = io.BytesIO()
+    with zipfile.ZipFile(archive, "w") as bundle:
+        for name, data in items.items():
+            bundle.writestr(zipfile.ZipInfo(name), data)
+    with zipfile.ZipFile(archive) as bundle:
+        require(all(bundle.read(k) == v for k, v in items.items()), "archive readback")
+    with output.open("xb") as dest:
+        dest.write(archive.getvalue())
+    return hashlib.sha256(archive.getvalue()).hexdigest()
 
 
 def main():
@@ -110,8 +224,14 @@ def main():
             cmd.add_argument("file", type=Path)
         if action != "check":
             cmd.add_argument("directory", type=Path)
+    bundle = commands.add_parser("bundle", help="Stage an offline bill ZIP for a tested Windows preview")
+    for key in ("file", "directory", "receipt", "output"):
+        bundle.add_argument(key, type=Path)
     args = parser.parse_args()
     try:
+        if args.action == "bundle":
+            print(release_zip(args.directory, args.file, args.receipt, args.output), args.output)
+            return
         raw = args.file.read_bytes() if args.action == "check" else change(args.directory, getattr(args, "file", None))
         bill = validate(raw)
         print(bill["month"], bill["edition"], hashlib.sha256(raw).hexdigest())

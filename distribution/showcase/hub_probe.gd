@@ -276,8 +276,13 @@ func run() -> void:
 		verify(bar.post.encore!=null,"back to arcade")
 		await key(KEY_R)
 		verify(bar.post.active and not bar.post.before_show,"post-show floor")
+	var player_files := {}
+	for filename in ["Orison.exe","Orison.pck","Hushbreakers.pck"]:
+		var digest := FileAccess.get_sha256(OS.get_executable_path().get_base_dir().path_join(filename))
+		verify(digest.length()==64,"read "+filename)
+		player_files[filename]=digest
 	var receipt=FileAccess.open(folder+"/runtime_contract.json",FileAccess.WRITE)
-	receipt.store_string(JSON.stringify({"schema_version":2,"kind":"runtime_contract","selector":"v2","production_runtime":true,"suite":"VantryHub","scope":"Packaged route with accelerated placement and audio seeks","checks":checks,"status":"PASS" if not failures else "FAIL","shots":history,"source":{"bill":demo.programme,"performance":bar.selection(),"table":FileAccess.get_sha256("res://showcase/paper_jam.gd"),"midway":FileAccess.get_sha256("res://showcase/lily_midway.gd"),"edit":FileAccess.get_sha256("res://showcase/live_set.gd"),"score":FileAccess.get_sha256("res://showcase/cloudburst.json"),"scripts":FileAccess.get_sha256("res://showcase/jukebox.gd")}},"  "))
+	receipt.store_string(JSON.stringify({"schema_version":2,"kind":"runtime_contract","selector":"v2","production_runtime":true,"suite":"VantryHub","scope":"Packaged route with accelerated placement and audio seeks","checks":checks,"status":"PASS" if not failures else "FAIL","shots":history,"source":{"player_sha256":player_files,"bill":demo.programme,"performance":bar.selection(),"table":FileAccess.get_sha256("res://showcase/paper_jam.gd"),"midway":FileAccess.get_sha256("res://showcase/lily_midway.gd"),"edit":FileAccess.get_sha256("res://showcase/live_set.gd"),"score":FileAccess.get_sha256("res://showcase/cloudburst.json"),"scripts":FileAccess.get_sha256("res://showcase/jukebox.gd")}},"  "))
 	receipt.close()
 	if not alternate and DirAccess.dir_exists_absolute(folder+"/alternate"):
 		alternate=true

@@ -181,7 +181,7 @@ func _preview_ready() -> void:
 	gloves = Gloves.new()
 	add_child(gloves)
 	gloves.setup(self)
-	Frontage.new().install(world.bar_region)
+	Frontage.new().install(world.bar_region,programme)
 	# Keep the marquee over the first live frames while sky buffers settle.
 	# The preview has already queued its original loading layer for deletion.
 	if DisplayServer.get_name() != "headless":
