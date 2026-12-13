@@ -2,11 +2,15 @@ extends Node
 ## Showcase-only controller. All authored positions are relative to the Harukiya
 ## source frame, which follows the registered front-door threshold.
 signal bar_entered
+signal arcade_entered
+
+var gateway: Vector3
+var street_mask: int
 
 const InputDevice := preload("res://showcase/input_device.gd")
 
 const RubberStreet := preload("res://showcase/rubber_street.gd")
-const FRONTAGE := Rect2(-11.5, 13.0, 24.0, 15.32)
+const FRONTAGE := Rect2(-11.5, 13.0, 29.0, 15.32)
 const STAIR := Rect2(4.52, 28.32, 1.15, 6.55)
 const FALL_SECONDS := 1.56
 const REBOUND_SECONDS := 2.70
@@ -45,6 +49,18 @@ func start(world: OrisonV2RuntimeRoot, body: PlayerController) -> void:
 	impact = _foley(preload("res://assets/audio/freesound/processed/objects/book_tap.ogg"), .66, -7.)
 	release = _foley(preload("res://assets/audio/freesound/processed/objects/toaster_pop.ogg"), .78, -14.)
 	bar = world.bar_region
+	street_mask = player.camera.cull_mask
+	gateway = bar.to_local(world.passage_region.to_global(Vector3(14.,0.,28.38)))
+	var sign := Label3D.new()
+	sign.text = "VANTRY ARCADE"
+	sign.font = preload("res://assets/fonts/limelight/Limelight-Regular.ttf")
+	sign.font_size = 100
+	sign.pixel_size = .0056
+	sign.modulate = Color("#82ffea")
+	sign.outline_size = 12
+	sign.rotation.y = PI
+	bar.add_child(sign)
+	sign.position = gateway + Vector3(0,3.53,-.55)
 	door = world.bar_region.doors["F01_BAR_RED_DOOR"]
 	player.set_physics_process(false)
 	player.velocity = Vector3.ZERO
@@ -155,7 +171,7 @@ func _bounce(_delta: float) -> void:
 	player.set_physics_process(true)
 	patch.restore_carriageway()
 	phase = Phase.WALK
-	hint.text = "HARUKIYA   /   Cross to the red lantern"
+	hint.text = "VANTRY ARCADE   /   Teal arch      •      HARUKIYA   /   Red lantern"
 
 func _walk(delta: float) -> void:
 	var local := bar.to_local(player.global_position)
@@ -176,7 +192,11 @@ func _walk(delta: float) -> void:
 	player.camera.fov = lerpf(player.camera.fov, 35.0 if zoom else 76.0, 1.0 - exp(-12.0 * delta))
 	pad_hints = InputDevice.is_pad()
 	var near := _near_leaf()
-	if near:
+	if _near_arcade():
+		hint.text = "VANTRY ARCADE    •    Walk in or press " + InputDevice.pick("E", "A")
+		if local.z > gateway.z - 1.05 and Input.is_action_pressed("move_forward") and (-player.global_basis.z).dot(bar.global_basis.z) > .5:
+			_enter()
+	elif near:
 		hint.text = "HARUKIYA   /   Live tonight   •   %s to enter and explore before the show" % ("A" if pad_hints else "E or click")
 		var forward := -player.global_basis.z
 		var toward := door.global_position - player.global_position
@@ -186,7 +206,7 @@ func _walk(delta: float) -> void:
 		hint.text = "HARUKIYA   /   Down the neon stair. Turn right at the red door."
 	else:
 		var controls := "Sticks move and look     •     Hold RT to look closer" if pad_hints else "WASD move     •     Hold right mouse to look closer"
-		hint.text = "HARUKIYA   /   Cross to the red lantern     •     " + controls
+		hint.text = "Arcade under the arch    •    Bar at the red lantern    •    " + controls
 	if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 		hint.text = InputDevice.pick("Click to resume   /   Esc opens the menu", "A to resume   /   Start opens the menu")
 
@@ -244,7 +264,7 @@ func _input(event: InputEvent) -> void:
 		elif InputDevice.is_use(event) and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 			get_viewport().set_input_as_handled()
-		elif InputDevice.is_use(event) and _near_leaf():
+		elif InputDevice.is_use(event) and _at_entrance():
 			_enter()
 			get_viewport().set_input_as_handled()
 		if event is InputEventJoypadMotion and event.axis == JOY_AXIS_TRIGGER_RIGHT:
@@ -254,7 +274,7 @@ func _input(event: InputEvent) -> void:
 		player.apply_look(event.screen_relative * preload("res://showcase/preferences.gd").gain())
 		get_viewport().set_input_as_handled()
 	elif event is InputEventKey and event.pressed and not event.echo:
-		if event.physical_keycode == KEY_E and _near_leaf():
+		if event.physical_keycode == KEY_E and _at_entrance():
 			_enter()
 			get_viewport().set_input_as_handled()
 	elif event is InputEventMouseButton:
@@ -263,7 +283,7 @@ func _input(event: InputEvent) -> void:
 		elif event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
 			if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 				Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-			elif _near_leaf():
+			elif _at_entrance():
 				_enter()
 		get_viewport().set_input_as_handled()
 
@@ -272,6 +292,31 @@ func _notification(what: int) -> void:
 		zoom = false
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and is_inside_tree() and not get_tree().paused and phase == Phase.WALK:
 		get_parent().call_deferred("show_pause_menu")
+
+func _near_arcade() -> bool:
+	var local := bar.to_local(player.global_position)
+	return absf(local.x - gateway.x) < 2.52 and absf(local.z - gateway.z) < 2.25 and absf(local.y - gateway.y) < 1.4
+
+func _at_entrance() -> bool:
+	return _near_arcade() or _near_leaf()
+
+func resume_at_arch() -> void:
+	player.global_position = bar.to_global(gateway + Vector3(0,.2,-2.65))
+	player.global_rotation = Vector3(0, bar.global_rotation.y + .65, 0)
+	player.camera.transform = Transform3D(Basis.IDENTITY,eye_home)
+	player.camera.cull_mask = street_mask
+	player.camera.fov = 76.
+	player.velocity = Vector3.ZERO
+	player.reset_physics_interpolation()
+	player.set_physics_process(true)
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	zoom = false
+	phase = Phase.WALK
+	hud.show()
+	if is_instance_valid(escort):
+		escort.narrow = false
+		escort.hold = func() -> bool: return get_tree().paused
+		escort.reappear()
 
 func _near_leaf() -> bool:
 	return player.global_position.distance_to(door.global_position) < 1.55 and bar.to_local(player.global_position).y < -1.9
@@ -283,11 +328,13 @@ func _enter() -> void:
 	player.set_physics_process(false)
 	player.velocity = Vector3.ZERO
 	player.camera.fov = 68.0
-	door.request_passage(player)
+	var arcade := _near_arcade()
+	if not arcade: door.request_passage(player)
 	hud.hide()
 	if is_instance_valid(escort):
 		escort.withdraw()
-	bar_entered.emit()
+	if arcade: arcade_entered.emit()
+	else: bar_entered.emit()
 
 func _light_street() -> void:
 	# An oblique ambient bounce along the front pavement ties the warm stair

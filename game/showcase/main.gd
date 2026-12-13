@@ -10,6 +10,11 @@ var gloves: Gloves
 var pause_card: PauseCard
 var street_scene: Node
 var bar_scene: Node
+var parked_bar: Node
+var bar_pose: Transform3D
+var bar_eye: Transform3D
+var bar_mask: int
+var bar_hold: Callable
 var loading_caption: Label
 var loading_progress: ProgressBar
 var loading_views: Array[SubViewport] = []
@@ -264,7 +269,8 @@ func _release_vehicle(car: Dictionary) -> void:
 func _start_street() -> void:
 	street_scene = Street.new()
 	add_child(street_scene)
-	street_scene.bar_entered.connect(_start_bar, CONNECT_ONE_SHOT)
+	street_scene.bar_entered.connect(_start_bar)
+	street_scene.arcade_entered.connect(_start_bar.bind(true))
 	street_scene.start(world, player)
 	street_scene.escort = _escort()
 
@@ -285,12 +291,36 @@ func _start_bar(arcade := false) -> void:
 		for car: Dictionary in road._live:
 			_release_vehicle(car)
 	_escort()
-	if is_instance_valid(street_scene): street_scene.queue_free()
-	bar_scene = Bar.new()
-	add_child(bar_scene)
-	bar_scene.replay_requested.connect(_replay, CONNECT_ONE_SHOT)
-	bar_scene.start(world, player)
-	if arcade and is_instance_valid(bar_scene.post): bar_scene.post.visit_arcade()
+	if is_instance_valid(parked_bar):
+		bar_scene = parked_bar
+		parked_bar = null
+		bar_scene.process_mode = Node.PROCESS_MODE_INHERIT
+		player.global_transform = bar_pose
+		player.camera.transform = bar_eye
+		player.camera.cull_mask = bar_mask
+		player.camera.fov = 74.
+		bar_scene.post.escort.hold = bar_hold
+		bar_scene.post.show_floor()
+	else:
+		bar_scene = Bar.new()
+		add_child(bar_scene)
+		bar_scene.replay_requested.connect(_replay, CONNECT_ONE_SHOT)
+		bar_scene.start(world, player)
+	if arcade and is_instance_valid(bar_scene.post):
+		bar_scene.post.visit_arcade()
+	player.reset_physics_interpolation()
+
+# Keep a single venue and all its game state while the visitor is outside.
+func return_to_street() -> void:
+	bar_pose = player.global_transform
+	bar_eye = player.camera.transform
+	bar_mask = player.camera.cull_mask
+	bar_hold = bar_scene.post.escort.hold
+	bar_scene.post.suspend()
+	parked_bar = bar_scene
+	bar_scene = null
+	parked_bar.process_mode = Node.PROCESS_MODE_DISABLED
+	street_scene.resume_at_arch()
 
 func _replay() -> void:
 	if _closing:

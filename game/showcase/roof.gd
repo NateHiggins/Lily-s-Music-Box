@@ -67,6 +67,7 @@ var _travel_target := 0.0
 var _travel_stop := -1
 var _vantry := preload("res://showcase/roof_vantry.gd").new()
 var _roof_hint: Label
+var _jump_beacon := Label.new()
 var _sky_picker: ItemList
 var preview_tip := Label.new()
 var _scope_near_home := .035
@@ -98,6 +99,7 @@ var _tour_caption: VantrySubtitle
 var _tour_lines: Dictionary = {}
 var _remarks: Node
 var _scoping := false
+var _hint_target: Node3D
 var _scope_fov := 12.0
 var _scope_eye_home := Vector3.ZERO
 var _ground_home := ROOF_STANCE
@@ -117,6 +119,7 @@ func _build_overlay() -> void:
 	_scope_mask.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var optic := Shader.new()
 	optic.code = """shader_type canvas_item;
+uniform sampler2D city_view : hint_screen_texture, filter_linear, repeat_disable;
 void fragment() {
 	vec2 p = (SCREEN_UV - vec2(0.5)) * vec2(SCREEN_PIXEL_SIZE.y / SCREEN_PIXEL_SIZE.x, 1.0);
 	float r = length(p);
@@ -127,8 +130,12 @@ void fragment() {
 	float tick = (1.0 - smoothstep(0.0007, 0.0017, min(a.x, a.y)))
 			* smoothstep(0.005, 0.007, r) * (1.0 - smoothstep(0.012, 0.014, r));
 	vec3 brass = vec3(0.66, 0.55, 0.36);
-	COLOR = vec4(mix(mix(vec3(0.012,0.014,0.018), vec3(0.32,0.23,0.13), rim), brass, tick),
-			max(edge, tick * 0.64));
+	// Lift shadow detail only inside the optic. Leave highlights intact.
+	vec3 scene = texture(city_view, SCREEN_UV).rgb;
+	vec3 lifted = pow(max(scene,vec3(0.0)),vec3(.65,.57,.54));
+	vec3 image = mix(scene,lifted,1.0-smoothstep(.13,.72,max(scene.r,max(scene.g,scene.b))));
+	vec3 housing = mix(vec3(0.012,0.014,0.018), vec3(0.32,0.23,0.13), rim);
+	COLOR = vec4(mix(mix(image,housing,edge),brass,tick*.64),1.0);
 }"""
 	var eyepiece := ShaderMaterial.new()
 	eyepiece.shader = optic
@@ -143,6 +150,12 @@ void fragment() {
 	_roof_hint.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 	_roof_hint.add_theme_constant_override("outline_size", 6)
 	_roof_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	overlay.add_child(_jump_beacon)
+	_jump_beacon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_jump_beacon.add_theme_font_size_override("font_size",22)
+	_jump_beacon.add_theme_color_override("font_color",Color("#ffe094"))
+	_jump_beacon.add_theme_constant_override("outline_size",7)
+	_jump_beacon.hide()
 	overlay.add_child(_tour_title)
 	_tour_title.position = Vector2(28,22)
 	_tour_title.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -212,6 +225,8 @@ void fragment() {
 	colon.text = ":"
 	clock_row.add_child(colon)
 	_minute = _number(clock_row, 0, 59, "Minute")
+	_minute.value_changed.connect(func(_value): _pad_minute.call_deferred())
+	_minute.get_line_edit().focus_exited.connect(_pad_minute.call_deferred)
 	_period = OptionButton.new()
 	_period.add_item("AM")
 	_period.add_item("PM")
@@ -320,6 +335,10 @@ func _add_button(box: Control, caption: String, action: Callable) -> Button:
 	box.add_child(button)
 	button.pressed.connect(action)
 	return button
+
+func _pad_minute() -> void:
+	var edit := _minute.get_line_edit()
+	if not edit.has_focus(): edit.text = "%02d"%int(_minute.value)
 
 func _number(parent: Control, low: int, high: int, hint: String) -> SpinBox:
 	var spin := SpinBox.new()
@@ -592,7 +611,7 @@ func _speak_tour_stop() -> void:
 		add_child(_tour_voice)
 		_tour_caption = VantrySubtitle.new()
 		add_child(_tour_caption)
-		_tour_caption.layer = overlay.layer + 1
+		_tour_caption.layer = 181
 		_tour_lines = JSON.parse_string(FileAccess.get_file_as_string("res://showcase/scope_lines.json"))
 	var path := "res://showcase/scope_voice/%s.ogg" % id
 	if id.is_empty() or not _tour_lines.has(id) or not FileAccess.file_exists(path):
@@ -601,6 +620,14 @@ func _speak_tour_stop() -> void:
 	if clip == null:
 		return
 	_tour_caption.show_words(str(_tour_lines[id]))
+	# show_words applies the shared accessibility settings first.
+	for row in [_tour_caption._speaker,_tour_caption._line]:
+		row.add_theme_constant_override("outline_size",7)
+		row.add_theme_color_override("font_color",Color("#fff4d9"))
+		if not row.has_theme_stylebox_override("normal"):
+			var backing := StyleBoxFlat.new()
+			backing.bg_color = Color("#150e209f")
+			row.add_theme_stylebox_override("normal",backing)
 	_tour_voice.stream = clip
 	_tour_voice.play()
 
@@ -841,6 +868,9 @@ func _aim_score(node: Node3D, height: float, distance: float) -> float:
 func _aimed_instrument() -> Node3D:
 	var scope_score := _aim_score(_scope, 1.1, 2.8)
 	var bot_score := _aim_score(_bot, 0., 4.5)
+	# A passing bot must not steal the telescope while the crosshair
+	# is held on its eyepiece.
+	if scope_score > .96: return _scope
 	if maxf(scope_score, bot_score) <= .78:
 		return null
 	return _scope if scope_score > bot_score else _bot
@@ -867,6 +897,7 @@ func _roof_menu(open: bool, commit := false) -> void:
 		_day.value = d.day
 		_hour.value = 12 if int(d.hour) % 12 == 0 else int(d.hour) % 12
 		_minute.value = d.minute
+		_pad_minute.call_deferred()
 		_period.select(0 if int(d.hour) < 12 else 1)
 		_tour_button.grab_focus()
 	else:
@@ -901,7 +932,7 @@ func _update_hint() -> void:
 	if _tour_title.visible:
 		_tour_title.text = "%02d / %02d     %s\n%s" % [_sky_index+1,_tour_length(),_stops[_sky_index].title,_stop_when]
 		var elapsed := _tour_duration-_tour_left
-		_tour_title.modulate.a = smoothstep(0.,.42,elapsed)*(1.-smoothstep(3.6,4.5,elapsed))
+		_tour_title.modulate.a = 1.-smoothstep(5.2,6.1,elapsed)
 	preview_tip.text = "Choose a sky. Press A to travel." if _pad_hints else "Choose a sky. Press Enter or View to travel."
 	if _roof_panel.visible:
 		_roof_hint.text = ""
@@ -918,20 +949,46 @@ func _update_hint() -> void:
 		_roof_hint.text = "Tour complete\n%s   See all %d skies   •   %s back to the roof" % [use, _stops.size(), back]
 	elif _touring:
 		_roof_hint.text = "%s previous / next   •   %s leave tour" % ["LB / RB" if _pad_hints else "← / →",back] if _tour_duration-_tour_left<4.5 else ""
-	elif _aimed_instrument() == _scope:
-		_roof_hint.text = "%s   Look through telescope with Vantry" % use
-	elif _aimed_instrument() == _bot:
-		_roof_hint.text = "%s   Change the sky with Vantry" % use
 	else:
 		var place: Vector3 = world.adapter.root.to_local(player.global_position)
+		var sky := "Start" if _pad_hints else "Esc"
 		var move := "Y" if _pad_hints else "Space"
-		if place.z < FRONT_JUMP_ZONE_Z:
-			_roof_hint.text = "%s   Jump to the street" % move
-		elif _stop_holds():
-			# A chosen sky keeps its name on screen; Vantry flies at the player's side.
-			_roof_hint.text = "%s   •   turn to Vantry to change it   •   Front parapet: jump to the street" % _stops[_sky_index].title
-		else:
-			_roof_hint.text = "Turn to Vantry to change the sky   •   Front parapet: jump to the street"
+		var action := "%s   Vantry sky menu"%sky
+		_hint_target = _aimed_instrument()
+		if _hint_target==_scope: action += "    •    %s   Telescope"%use
+		elif _hint_target==_bot: action = "%s / %s   Change sky with Vantry"%[use,sky]
+		elif _stop_holds(): action = str(_stops[_sky_index].title)+"    •    "+action
+		_roof_hint.text = action + ("    •    %s   Jump to the street"%move if place.z<FRONT_JUMP_ZONE_Z else "    •    Follow STREET to jump")
+
+func _guide_jump(pos: Vector3) -> void:
+	_jump_beacon.hide()
+	if _roof_panel.visible or _touring or _scoping or _travel_waiting or _travel_age>=0. or pos.z<FRONT_JUMP_ZONE_Z: return
+	var eye := player.camera
+	var goal: Vector3 = world.adapter.root.to_global(Vector3(pos.x,DECK_Y+.86,FRONT_Z))
+	# A nearby support can hide the jump rail. Point toward a clear
+	# side of that support until the straight line opens up.
+	var ray := PhysicsRayQueryParameters3D.create(eye.global_position,goal,1,[player.get_rid()])
+	var hit := eye.get_world_3d().direct_space_state.intersect_ray(ray)
+	var detour: bool = not hit.is_empty() and hit.position.distance_to(goal)>1.5
+	if detour:
+		var offset := -2.6 if pos.x>0. else 2.6
+		goal = world.adapter.root.to_global(Vector3(pos.x+offset,DECK_Y+1.,pos.z-.8))
+	var local: Vector3 = world.adapter.root.global_basis.inverse()*eye.global_basis.z
+	var screen := get_viewport().get_visible_rect().size
+	var anchor := Vector2(screen.x*.5,screen.y*.56)
+	var words := "▼  STREET"
+	if eye.is_position_behind(goal):
+		words = "STREET  ›" if local.x>0 else "‹  STREET"
+		anchor.x = screen.x if local.x>0 else 0.
+	else:
+		anchor = eye.unproject_position(goal)
+		if anchor.x<60: words = "‹  STREET"
+		elif anchor.x>screen.x-60: words = "STREET  ›"
+	_jump_beacon.text = words.replace("STREET","AROUND") if detour else words
+	_jump_beacon.reset_size()
+	var margin := _jump_beacon.size*.5+Vector2(22,65)
+	_jump_beacon.position = anchor.clamp(margin,screen-margin)-_jump_beacon.size*.5
+	_jump_beacon.show()
 
 func rotate_view(motion: Vector2) -> void:
 	if _touring and motion.length_squared() > .0000001: _tour_free = true
@@ -1067,6 +1124,7 @@ func _process(delta: float) -> void:
 	_vantry.tick(delta, not (_roof_panel.visible or _touring or _scoping or _travel_waiting or _travel_age >= 0.0))
 	_move_bot(delta)
 	var pos: Vector3 = world.adapter.root.to_local(player.global_position)
+	_guide_jump(pos)
 	if pos.z < FRONT_Z - .05:
 		_finish_roof()
 		return
@@ -1100,9 +1158,11 @@ func _process(delta: float) -> void:
 		preview_clock.seek(_stops[_sky_index].hold_until)
 	_update_fog(delta)
 	tick_left -= delta
-	if tick_left <= 0.0:
+	var refresh := tick_left <= 0.0
+	if refresh:
 		tick_left = .04 if _travel_age >= 0.0 else .15
 		refresh_weather()
+	if refresh or (not _roof_panel.visible and not _scoping and not _touring and _aimed_instrument()!=_hint_target):
 		_update_hint()
 	if _sky_index >= 0 and bool(_stops[_sky_index].get("flash", false)):
 		_sky_flash_left -= delta
@@ -1191,9 +1251,9 @@ func _input(event: InputEvent) -> void:
 			else: _continue_full_tour()
 		elif _touring:
 			pass # Only the advertised Back action exits an active tour.
-		elif _aimed_instrument() == _scope:
+		elif _hint_target == _scope:
 			_set_scope(true)
-		elif _aimed_instrument() == _bot:
+		elif _hint_target == _bot or not event is InputEventMouseButton:
 			_roof_menu(true)
 		get_viewport().set_input_as_handled()
 

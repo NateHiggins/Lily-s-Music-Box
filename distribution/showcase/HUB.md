@@ -12,7 +12,7 @@ The house build loads the moving stock from **arcade_works.glb**. Rebuild it wit
 
 ## What a visitor can do
 
-Use Vantry’s observatory menu to visit the arcade directly, or jump down and walk to Harukiya as usual. R or B returns from the arcade. In the bar Q or LB visits the arcade again. Before the show, T or D-pad right changes the song. F or Y cues the band. During the walkable shots the player keeps control of the listener camera. Esc or Start opens intermission. The credits offer a return to the room.
+On the roof, Esc or Start opens Vantry’s sky menu. Follow the STREET marker to the front rail and press Space or Y to jump. Walk to Harukiya or use Visit Vantry Arcade from the roof menu. The arcade entrance lists the two visiting machines by side and the featured song. R or B returns from the arcade. In the bar Q or LB visits the arcade again. Before the show, T or D-pad right changes the song. F or Y cues the band. During the walkable shots the player keeps control of the listener camera. Esc or Start opens intermission. Choose Back to the bar to leave the set immediately or Skip to credits to see the closing card. Only finishing the song counts as hearing the full set.
 
 Each listening station uses the same eight sides in order. Start at any number. The next side plays automatically, wrapping from eight to one. Stop on the phonograph or select the currently playing record at the listening counter. Music ends on departure or when the band takes over.
 
@@ -93,6 +93,12 @@ The private exhibit set, Hushbreakers playtest pack, music, voices, fonts, artwo
 ## Later shared rooms
 
 Keep stable place, machine and rules IDs across editions. Start with opt-in friends sharing a room, using an authoritative service for occupancy, machine reservations and the concert start timestamp. Let every client keep its own camera, captions, controls and comfort settings. Match on build and programme hash before sharing a game. Keep local scores separate from competitive results. Restore offline play if disconnected. Establish consent, blocking, reporting, moderation and data retention before public lobbies or chat. Keep billing identity outside the gameplay service.
+
+## Visitor regression checks
+
+Run **visitor_probe.gd** with the same isolated profile, hidden desktop lane and fresh **ORISON_SHOWCASE_QA** directory as the packaged route checks. Run once with the house bill and once with the visiting bill. Keep the capture directories separate from the route and music tests.
+
+The probe checks roof wayfinding, a Twister visit to the sheltered arcade, both guest bays, postal trays scoring seven, eight and zero, picture rewards, the Akane sightline, dart release and leaving the live show. It positions the player at each machine and sets the first two Moth games to their won state to check the reveal. It completes Memory by matching the shuffled deck. Inspect the resulting pictures for layout, contrast and occlusion. These checks do not measure how easily a new player finds a machine.
 
 ## Interactive music review
 

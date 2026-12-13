@@ -171,6 +171,41 @@ func run() -> void:
 	var edge_at: Vector3 = street.bar.to_local(street.player.global_position)
 	print("SHOWCASE EAST EDGE local=",edge_at," body enabled=",street.player.is_physics_processing())
 	verify(edge_at.x >= street.FRONTAGE.end.x-.40 and edge_at.x <= street.FRONTAGE.end.x+.02,"street boundary")
+	# Approach the arch on foot twice. Check that returning to the pavement
+	# preserves the same floor, its pre-show state and the stair entrance.
+	var arch: Vector3 = street.gateway
+	print("SHOWCASE GATEWAY ",arch)
+	var prior_mask: int = street.player.camera.cull_mask
+	var venue: Node
+	for trip in 2:
+		if trip == 0:
+			verify(await walk_mark(street,Vector2(arch.x,22.)), "walk to arcade frontage")
+		street.player.camera.rotation = Vector3.ZERO
+		street.player.global_rotation.y = street.bar.global_rotation.y + PI
+		await shot("arch"+str(trip))
+		if trip == 0:
+			Input.action_press("move_forward")
+			var limit := Time.get_ticks_msec()+5000
+			while street.phase == 3 and Time.get_ticks_msec()<limit:
+				await physics_frame
+			Input.action_release("move_forward")
+		else:
+			verify(await walk_mark(street,Vector2(arch.x,arch.z-1.65)), "approach arch again")
+			await key(KEY_E)
+		await create_timer(.6).timeout
+		if not is_instance_valid(demo.bar_scene) or demo.bar_scene.post.encore == null:
+			print("SHOWCASE GATE FAILED ",street.bar.to_local(street.player.global_position))
+			await shot("gate-failed")
+			quit(3)
+			return
+		if trip == 0: venue = demo.bar_scene
+		verify(venue == demo.bar_scene and venue.post.before_show, "street opens same arcade before show "+str(trip))
+		await shot("from-street"+str(trip))
+		await key(KEY_Q)
+		await create_timer(.6).timeout
+		verify(street.phase==3 and demo.bar_scene==null and street.player.is_physics_processing() and street.player.camera.cull_mask==prior_mask and not venue.post.active,"return to street "+str(trip))
+		await shot("outside"+str(trip))
+	verify(await walk_mark(street,Vector2(arch.x,21.)), "leave arcade frontage")
 	var marks := [Vector2(5.14, 21.0), Vector2(5.14, 28.08), Vector2(5.14, 30.7), Vector2(5.14, 33.8)]
 	for mark: Vector2 in marks:
 		if not await walk_mark(street, mark):

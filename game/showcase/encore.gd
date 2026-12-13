@@ -26,6 +26,9 @@ var attract := preload("res://showcase/cabinet_attract.gd").new()
 var age := 0.
 var theatres: Array[Control] = []
 var bill: Dictionary
+var house_bill := Label.new()
+var rain_layer := false
+var arrivals := PackedStringArray()
 
 func prepare(host: Node) -> bool:
 	post = host
@@ -112,6 +115,13 @@ func prepare(host: Node) -> bool:
 			post._wall(guards,at+machine.basis*Vector3(0,.9,.1),Vector3(1.10,1.8,.84))
 		else:
 			post._wall(guards,at+Vector3.UP*1.04,Vector3(.64,2.08,.88))
+		var side := "On your right" if at.x>14. else "On your left"
+		arrivals.append("%s   %s"%[side,entry.title])
+		var plate := _label(machine,"•   VISITING   •",2.14,.30,Color("#ffdb78"),.0017)
+		plate.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
+		plate.outline_size = 14
+		plate.no_depth_test = false
+		_light(machine,Vector3(0,2.12,.24),Color("#ffd074"),1.25,1.2)
 		MARKS.append(at)
 		TITLES.append(entry.title)
 	for i in 5:
@@ -138,6 +148,8 @@ func prepare(host: Node) -> bool:
 	add_child(attract)
 	attract.setup(counter,screens)
 	works.signals(counter,screens,boxes,attract)
+	add_child(counter.controls)
+	counter.controls.install(counter,works)
 	return true
 
 func _label(box: Node3D, words: String, y: float, z: float, tint: Color, pixel: float) -> Label3D:
@@ -162,6 +174,25 @@ func _light(parent: Node3D, at: Vector3, tint: Color, energy: float, reach: floa
 	lamp.omni_range = reach
 
 func enter() -> void:
+	# The glass canopy shelters the promenade. The camera owns the near-field
+	# particle layer, so keep the active sky and restore its visibility on exit.
+	rain_layer = player.camera.get_cull_mask_value(19)
+	player.camera.set_cull_mask_value(19,false)
+	post.hud.add_child(house_bill)
+	house_bill.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	house_bill.offset_top = 18
+	house_bill.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	house_bill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	house_bill.add_theme_font_size_override("font_size",19)
+	house_bill.add_theme_color_override("font_color",Color("#ffedbf"))
+	house_bill.add_theme_constant_override("outline_size",5)
+	var panel := StyleBoxFlat.new()
+	panel.bg_color = Color("#140d20df")
+	panel.content_margin_top = 7
+	panel.content_margin_bottom = 7
+	house_bill.add_theme_stylebox_override("normal",panel)
+	var song := "Pull Up a Chair" if bill.performance=="pull_up_a_chair" else "Waiting for the Cloudburst"
+	house_bill.text = "%s    •    Visiting machines ahead\n%s\nHarukiya tonight    /    %s"%[bill.edition,"        •        ".join(arrivals),song]
 	home = player.global_transform
 	eye = player.camera.transform
 	player.global_transform = Transform3D(global_basis,to_global(START))
@@ -202,11 +233,20 @@ func _passers(delta: float) -> void:
 		var yaw := 0. if cycle<14. else PI
 		if cycle>=14.: z = 95.-z
 		var side := -1. if i==0 else 1.
-		actor.position = Vector3(14.+1.96*side,0,z)
+		var base := 14.+1.96*side
 		var viewer := to_local(player.global_position)
 		var gap := absf(viewer.z-z)
-		if gap < 1.75 and absf(viewer.x-actor.position.x) < .58:
-			actor.position.x -= side*.78*(1.-smoothstep(.6,1.75,gap))
+		var toward := global_basis.inverse()*-player.camera.global_basis.z
+		# Yield before entering the player's view of the cabinet, including
+		# when the visitor stops to read the marquee without taking a seat.
+		var pass_by := 1.-smoothstep(1.05,1.65,absf(viewer.x-base))
+		var looking := smoothstep(.42,.88,toward.x*side)*smoothstep(-.95,-.4,(viewer.x-14.)*side)
+		var avoid := maxf(pass_by,looking)*(1.-smoothstep(1.15,2.65,gap))
+		var lane := clampf(viewer.x-side*1.55,12.45,15.55)
+		var target_x := lerpf(base,lane,avoid)
+		var x := move_toward(actor.position.x,target_x,delta*3.5) if delta>0. else target_x
+		actor.position = Vector3(x,0,z)
+		actor.visible = Vector2(viewer.x-x,viewer.z-z).length() > .88
 		# The seated eye can be further out than the standing player.
 		# Bend this aisle's path around the whole viewing cone, even if
 		# the visitor pressed E from the middle of the gallery.
@@ -219,19 +259,27 @@ func _passers(delta: float) -> void:
 		actor.rotation.y = lerp_angle(actor.rotation.y,yaw+PI,smoothstep(13.25,14.,t))
 		actor.set_route_motion(t<12.,0.,.95)
 
-func leave() -> void:
+func _street_open() -> bool:
+	return is_instance_valid(post.get_parent().get_parent().street_scene)
+
+func leave(to_street := false) -> void:
 	counter.close()
+	player.camera.set_cull_mask_value(19,rain_layer)
+	house_bill.queue_free()
 	if post.creatures.is_open(): post.creatures._close()
 	post.creatures.specimen_floor = tardi_home
 	if post.escort: post.escort.withdraw()
 	player.global_transform = home
 	player.camera.transform = eye
 	post.encore = null
-	post.show_floor()
+	if to_street and _street_open():
+		post.get_parent().get_parent().return_to_street()
+	else:
+		post.show_floor()
 	queue_free()
 
 func gesture() -> String:
-	if counter.mode >= 0: return "menu"
+	if counter.mode >= 0: return "cabinet" if counter.controls.visible else "menu"
 	if post.creatures.is_open(): return "inspect"
 	return "point" if target >= 0 else "idle"
 
@@ -260,6 +308,8 @@ func walk(delta: float) -> void:
 		player.global_position = to_global(START)
 		player.velocity = Vector3.ZERO
 	target = _aim()
+	house_bill.modulate.a = 1.-smoothstep(5.5,7.,age)
+	house_bill.visible = not arrivals.is_empty() and at.z>53.8 and target<0 and age<7.
 	var hint := "Vantry Arcade   ·   %s   ·   %d machines" % [bill.edition, MARKS.size()]
 	if target >= 0:
 		hint = Device.pick("E or click   ·   ","A   ·   ")+TITLES[target]
@@ -271,7 +321,15 @@ func walk(delta: float) -> void:
 		hint = "End of the promenade"
 	elif counter.current >= 0:
 		hint = str(counter.catalog[counter.tracks[counter.current]].title)
-	post.hint.text = hint + Device.pick("     R   Harukiya     Esc   Menu","     B   Harukiya     Start   Menu")
+	elif not arrivals.is_empty() and not house_bill.visible:
+		var nearby := 7
+		for slot in range(8,MARKS.size()):
+			if at.distance_to(MARKS[slot])<at.distance_to(MARKS[nearby]): nearby = slot
+		var toward: Vector3 = player.camera.to_local(to_global(MARKS[nearby]+Vector3.UP*1.31))
+		hint = "Visiting   •   "+TITLES[nearby]+"    "+("behind you" if toward.z>0 else ("to your left" if toward.x<0 else "to your right"))
+	if _street_open():
+		hint += Device.pick("     Q   Street","     Y   Street")
+	post.hint.text = hint + Device.pick("    R  Bar    Esc  Menu","    B  Bar    Start  Menu")
 
 func pause() -> void:
 	if get_tree().paused: return
@@ -301,6 +359,8 @@ func handle(event: InputEvent) -> bool:
 	if not event.is_pressed() or event.is_echo(): return false
 	if Device.is_escape(event):
 		pause()
+	elif _street_open() and (event is InputEventKey and event.physical_keycode == KEY_Q or event is InputEventJoypadButton and event.button_index == JOY_BUTTON_Y):
+		leave(true)
 	elif Device.is_pad_back(event) or event is InputEventKey and event.physical_keycode == KEY_R:
 		leave()
 	elif Device.is_use(event) or event is InputEventKey and event.physical_keycode == KEY_E or event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:

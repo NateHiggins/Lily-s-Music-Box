@@ -22,6 +22,7 @@ var bonus := 0.
 var timer := 0.
 var waiting := true
 var pulling := false
+var plunger_knob := Vector3.ZERO
 var charge := 0.
 var mouse_side := -1
 var key_id := ""
@@ -165,6 +166,8 @@ func _notification(what: int) -> void:
 
 func hint() -> String:
 	if phase==BELL: return Device.pick("Space / click   Reapply     Esc   Leave","A   Reapply     B   Leave")
+	if bonus > 0.: return stamp + "   ·   %d balls"%balls
+	if waiting: return "Light all 3 bumpers twice in overtime for a bonus ball   ·   "+Device.pick("Hold Space to launch","Hold A to launch")
 	return Device.pick("A / D or click sides   Flip     Space or drag down   Launch     Esc   Leave",
 		"LB / RB   Flippers     Hold & release A   Launch     B   Leave")
 

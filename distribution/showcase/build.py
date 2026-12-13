@@ -124,7 +124,7 @@ def copy_showcase_base(src, out, members, base):
 STATIONERY = ("nwc_click.ogg", "nwc/waltz.ogg", "nwc/card.ogg",
               "nwc/paper.ogg", "nwc/key.ogg", "nwc/spring.ogg")
 MIDWAY = ("midway/bell.wav",)
-CABINET_FILES = ("mutoscope_print.gdshader", "arcade_works.glb", "arcade_works.gd", *STATIONERY, *MIDWAY, "paper_jam.gd", "lily_midway.gd", "midway_track.gd",
+CABINET_FILES = ("mutoscope_print.gdshader", "arcade_works.glb", "arcade_works.gd", "arcade_hands.gd", "gloves.gd", *STATIONERY, *MIDWAY, "paper_jam.gd", "lily_midway.gd", "midway_track.gd",
                  "guest_cabinet.gd", "encore.gd", "encore_counter.gd", "encore_cabinet.gd",
                  "programme.gd", "programme.json", "cabinet_screen.gdshader")
 

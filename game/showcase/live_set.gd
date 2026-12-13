@@ -50,6 +50,7 @@ func setup(venue: Node3D, city: Node3D, eye: Camera3D, screen: CanvasLayer) -> v
 
 func begin(lights: Node3D) -> void:
 	environment = player_eye.environment
+	if is_instance_valid(invitation): invitation.queue_free()
 	invitation = Label.new()
 	invitation.add_theme_constant_override("outline_size", 5)
 	invitation.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

@@ -472,7 +472,7 @@ func _refresh_prompt() -> void:
 			hint.text = movement + ("   ·   Start for the menu" if pad_mode else "   ·   Esc for the menu")
 			return
 	if not has_opened_exhibit:
-		hint.text = "Ask Akane to play pool or darts" + (" · Start for the menu" if pad_mode else " · Esc for the menu")
+		hint.text = ("Face Akane by the jukebox   ·   A to ask for a game" if pad_mode else "Face Akane by the jukebox   ·   E to ask for a game") + (" · Start for the menu" if pad_mode else " · Esc for the menu")
 		return
 	var nearest := 3.2 * 3.2
 	var guide := "Explore Harukiya"

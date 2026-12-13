@@ -232,7 +232,10 @@ func run() -> void:
 	await key(KEY_E)
 	verify(j.is_open(),"aim at phonograph")
 	if not j.is_open():
-		j.layer.show()
+		# A forced panel can overlap another modal and leave the transport
+		# waiting forever for a record that never received its input.
+		quit(6)
+		return
 	await key(KEY_8)
 	await create_timer(.4).timeout
 	await shot("records")

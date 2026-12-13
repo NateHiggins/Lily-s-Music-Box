@@ -20,6 +20,7 @@ var signal_boxes: Array
 var hush_panel: MeshInstance3D
 var idle_picture: Texture2D
 var hush := preload("res://showcase/hushbreakers.gd").new()
+var controls := preload("res://showcase/arcade_hands.gd").new()
 var mode := -1
 var board := Board.new()
 var running := false
@@ -79,19 +80,19 @@ func _layout() -> void:
 		label.size = Vector2(size.x,90*scale)
 		label.add_theme_font_size_override("font_size",roundi(scale*(32 if label == title else 20 if label == detail else 17)))
 	title.position.y = size.y*(.17 if mode==WYRM else .11)-title.size.y*.5
-	guide.position.y = size.y*.956-guide.size.y*.5
+	guide.position.y = size.y*(.935 if mode==HUSH else .956)-guide.size.y*.5
 	detail.size.y = (300. if mode == RECORDS else 90.)*scale
-	detail.position.y = size.y*(.83 if mode == WYRM else .50)-detail.size.y*.5
+	detail.position.y = size.y*(.795 if mode == WYRM else .50)-detail.size.y*.5
 	if mode>=MOTH:
 		var machine := machines[mode-MOTH]
 		var camera := player.camera
 		camera.fov = 38.
-		var distance := maxf(.32,.394*size.y/size.x)/tan(deg_to_rad(camera.fov*.5))
+		var distance := maxf(.344,.506*size.y/size.x)/tan(deg_to_rad(camera.fov*.5))
 		if machine.deck:
 			camera.fov = 60.
 			var angle := Basis(Vector3.RIGHT,-.855)
-			var aim := Vector3(0,1.146,.075)
-			var reach := maxf(.745,.46*size.y/size.x)/tan(deg_to_rad(camera.fov*.5))
+			var aim := Vector3(0,1.044,.190)
+			var reach := maxf(.837,.49*size.y/size.x)/tan(deg_to_rad(camera.fov*.5))
 			camera.global_transform = machine.box.global_transform * Transform3D(angle,aim+angle.z*reach)
 			return
 		camera.global_transform = machine.box.global_transform * Transform3D(Basis.IDENTITY,Vector3(0,1.277,.295+distance))
@@ -104,8 +105,8 @@ func _layout() -> void:
 	elif mode in [WYRM,HUSH] and signal_boxes.size()>mode:
 		var eye := player.camera
 		eye.fov = 36.
-		var dz := maxf(.325,.407*size.y/size.x)/tan(deg_to_rad(eye.fov*.5))
-		eye.global_transform = signal_boxes[mode].global_transform * Transform3D(Basis.IDENTITY,Vector3(0,1.25 if mode==WYRM else 1.295,.295+dz))
+		var dz := maxf(.35,.514*size.y/size.x)/tan(deg_to_rad(eye.fov*.5))
+		eye.global_transform = signal_boxes[mode].global_transform * Transform3D(Basis.IDENTITY,Vector3(0,1.25,.295+dz))
 
 func open(which: int) -> void:
 	mode = which
@@ -138,6 +139,7 @@ func open(which: int) -> void:
 		_reset()
 	_refresh()
 	_layout()
+	controls.engage()
 	show()
 
 func close() -> void:
@@ -149,6 +151,8 @@ func close() -> void:
 		if hush_panel and idle_picture: hush_panel.material_override.set_shader_parameter("picture",idle_picture)
 		hush.hold()
 		music.stream_paused = false
+	organ_key = -1
+	controls.reset()
 	layer = 180
 	mode = -1
 	player.camera.fov = home_fov
@@ -211,14 +215,14 @@ func _refresh() -> void:
 		HUSH:
 			title.text = ""
 			detail.text = result
-			guide.text = Device.pick("Esc   Game menu      E   Leave cabinet","Start   Game menu      Back   Leave cabinet")
+			guide.text = Device.pick("Enter  Play    •    Arrows / WASD  Move    •    Space  Swing    •    J  Swap    K  Tool    L  Use\nFind your character by moving   ·   Esc  Menu    E  Leave","A  Play / Use    •    Stick  Move    B  Swing    X  Swap    Y  Tool\nStart  Menu    Back  Leave")
 		WYRM:
 			title.text = ""
-			detail.text = "Vantry bets you can’t get five. Eat gold and carve pink tiles."
-			if running: detail.text = "Eat gold  ·  Pulse pink blocks left to clear columns  ·  Best %d" % best
+			detail.text = "Beat Vantry at 5\nEat gold +1   ·   Carve pink +1   ·   Clear +3"
+			if running: detail.text = "Best %d\nEat gold or carve +1  ·  Clear column +3" % best
 			if not board.over.is_empty(): detail.text = ("You beat Vantry!" if score >= 5 else "The house wins") + "    ·    Best %d" % best
 			detail.text = "%d / 5    •    "%score+detail.text
-			guide.text = Device.pick("Arrows or WASD   Steer     Space   ","D-pad   Steer     A   ") + ("Pulse" if running else "Play") + "       " + back
+			guide.text = Device.pick("Arrows or WASD   Steer     Space   ","D-pad   Steer     A   ") + ("Pulse pink left" if running else "Play") + "       " + back
 		RECORDS:
 			guide.text = Device.pick("↑ ↓   Select      Enter   Play or stop","D-pad   Select      A   Play or stop")+"       "+back
 		PHOTO:
@@ -233,6 +237,7 @@ func _pan(turn: Vector2) -> void:
 
 func _print() -> void:
 	printing = true
+	# Hide the camera-mounted keys and hands for the exposure itself.
 	layer = 180
 	title.hide()
 	guide.hide()
@@ -249,7 +254,8 @@ func _print() -> void:
 	title.show()
 	guide.show()
 	detail.show()
-	if mode == PHOTO: layer = 178
+	if mode == PHOTO:
+		layer = 178
 	printing = false
 
 func handle(event: InputEvent) -> void:
@@ -261,6 +267,21 @@ func handle(event: InputEvent) -> void:
 		var pos := Vector2.ZERO
 		if event is InputEventMouse:
 			pos = machine.pointer(player.camera,event.position)
+		if event.is_pressed() and not event.is_echo() and not machine.deck:
+			var k: int = event.physical_keycode if event is InputEventKey else 0
+			var b: int = event.button_index if event is InputEventJoypadButton else -1
+			var m: int = event.button_index if event is InputEventMouseButton else -1
+			var dir := Vector2.ZERO
+			if k in [KEY_LEFT,KEY_A,KEY_Q] or b in [JOY_BUTTON_DPAD_LEFT,JOY_BUTTON_LEFT_SHOULDER]: dir.x = -1
+			if k in [KEY_RIGHT,KEY_D,KEY_E] or b in [JOY_BUTTON_DPAD_RIGHT,JOY_BUTTON_RIGHT_SHOULDER]: dir.x = 1
+			if k in [KEY_UP,KEY_W] or b==JOY_BUTTON_DPAD_UP or m==MOUSE_BUTTON_WHEEL_UP: dir.y = -1
+			if k in [KEY_DOWN,KEY_S] or b==JOY_BUTTON_DPAD_DOWN or m==MOUSE_BUTTON_WHEEL_DOWN: dir.y = 1
+			if m==MOUSE_BUTTON_LEFT and Rect2(0,0,720,510).has_point(pos):
+				controls.tap()
+				dir = pos-Vector2(360,255)
+			if k in [KEY_ENTER,KEY_SPACE] or b==JOY_BUTTON_A or (k==KEY_UP and machine.get_script()==preload("res://showcase/lily_midway.gd")):
+				controls.tap()
+			controls.steer(dir)
 		machine.handle(event,pos)
 		return
 	if mode == HUSH:
@@ -286,6 +307,8 @@ func handle(event: InputEvent) -> void:
 	if code in [KEY_A,KEY_LEFT] or pad == JOY_BUTTON_DPAD_LEFT: direction = Vector2i.LEFT
 	if code in [KEY_D,KEY_RIGHT] or pad == JOY_BUTTON_DPAD_RIGHT: direction = Vector2i.RIGHT
 	var accept := code in [KEY_ENTER,KEY_SPACE,KEY_E] or pad == JOY_BUTTON_A
+	controls.steer(direction)
+	if accept: controls.tap()
 	match mode:
 		WYRM:
 			if running:

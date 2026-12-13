@@ -5,6 +5,8 @@ var resume_button: Button
 var roof_button: Button
 var quit_button: Button
 var curtain_button: Button
+var skip_button: Button
+var skip_action := Callable()
 var curtain_call := Callable()
 var curtain_label := "Curtain call"
 var previous_focus: Control
@@ -41,6 +43,10 @@ func _ready() -> void:
 	resume_button = _button(stack, "Resume", _back)
 	curtain_button = _button(stack, "Curtain call", _curtain_call)
 	curtain_button.tooltip_text = "Leave the bar for the credits."
+	skip_button = _button(stack,"Skip to credits",func():
+		var action := skip_action
+		dismiss()
+		if action.is_valid(): action.call())
 	settings_button = _button(stack, "Settings", open_controls.bind(false))
 	stack.add_child(controls)
 	controls.add_theme_constant_override("separation", 10)
@@ -49,8 +55,8 @@ func _ready() -> void:
 	_button(controls, "Restore defaults", _defaults)
 	_button(controls, "Back", _back)
 	controls.hide()
-	roof_button = _button(stack, "Reload rooftop", _return_roof)
-	roof_button.tooltip_text = "Rebuild the city and return to the rooftop."
+	roof_button = _button(stack, "Restart on roof", _return_roof)
+	roof_button.tooltip_text = "Start a new visit. Current matches and session scores reset."
 	quit_button = _button(stack, "Quit showcase", _quit_or_confirm)
 	hide()
 
@@ -83,7 +89,7 @@ func open_controls(roof: bool) -> void:
 	from_roof = roof
 	veil.color = Color("#110e19")
 	title.text = "Settings"
-	for button in [resume_button, curtain_button, settings_button, roof_button, quit_button]:
+	for button in [resume_button, curtain_button, skip_button, settings_button, roof_button, quit_button]:
 		button.hide()
 	controls.show()
 	volume.grab_focus()
@@ -99,6 +105,7 @@ func _button(stack: Control, words: String, action: Callable) -> Button:
 func present(only_quit := false, credits := Callable(), credits_label := "Curtain call") -> void:
 	if visible:
 		return
+	skip_action = Callable()
 	curtain_call = credits
 	curtain_label = credits_label
 	previous_focus = get_viewport().gui_get_focus_owner()
@@ -108,6 +115,10 @@ func present(only_quit := false, credits := Callable(), credits_label := "Curtai
 	quit_only = only_quit
 	show()
 	_layout(only_quit)
+
+func offer_credits(action: Callable) -> void:
+	skip_action = action
+	skip_button.show()
 
 func _layout(ask: bool) -> void:
 	veil.color = Color("#110e19") if ask else Color("#110e19ed")
@@ -119,6 +130,7 @@ func _layout(ask: bool) -> void:
 	title.text = "Leave the Orison?" if ask else "Intermission"
 	resume_button.text = "Stay here" if ask else "Resume"
 	roof_button.visible = not ask
+	skip_button.visible = not ask and skip_action.is_valid()
 	curtain_button.visible = not ask and curtain_call.is_valid()
 	curtain_button.text = curtain_label
 	curtain_button.tooltip_text = "Leave the performance for the credits." if curtain_label == "Skip to credits" else curtain_label

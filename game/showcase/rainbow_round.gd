@@ -409,7 +409,7 @@ func refresh_input_hint(use_pad: bool) -> void:
 	match phase:
 		Phase.AIM:
 			var controls := "Stick to aim   ·   Hold A to steady" if pad else "Mouse to aim   ·   Hold click to steady"
-			help.text = "Aim at the answer’s colour   ·   Bull is wild   ·   Outer ring ×2   ·   Inner ring ×3\n%s   ·   Release to throw   ·   %s" % [controls,leave]
+			help.text = "Correct colour 2   ·   Bull wild   ·   Outer ×2   ·   Inner ×3   ·   Clue +%d\n%s   ·   Release to throw   ·   %s" % [trivia.bonus_for(str(trivia.card.get("kind","plain"))),controls,leave]
 		Phase.REVEAL:
 			var result: Dictionary = trivia.thrown[0]
 			var other: Dictionary = trivia.thrown[1]
@@ -423,7 +423,7 @@ func refresh_input_hint(use_pad: bool) -> void:
 		if finished:
 			var again := "X" if pad else "R"
 			var line: String = get_parent().games.invitation() if match_won else "Akane   “Again sometime. I’ll still be better.”"
-			help.text = ("You win" if match_won else "Akane wins")+"   ·   "+line+"\n"+again+" for games   ·   "+leave
+			help.text = ("You win" if match_won else "Akane wins")+"   ·   "+line+"\nYou +%d   ·   Akane +%d   ·   "%[trivia.thrown[0].points,trivia.thrown[1].points]+again+" for games   ·   "+leave
 
 
 func _call(hit: Dictionary) -> String:
@@ -440,7 +440,13 @@ func _draw_mark() -> void:
 	hud.draw_rect(Rect2(0,size.y*.125,size.x,2),brass)
 	hud.draw_rect(Rect2(0,size.y*.875,size.x,size.y*.125),dark)
 	hud.draw_rect(Rect2(0,size.y*.875,size.x,2),brass)
-	if phase != Phase.AIM: return
+	# Keep the exact player release point visible through flight and scoring.
+	if phase == Phase.ANSWER: return
+	if phase != Phase.AIM:
+		var hit := player.camera.unproject_position(_world(mark))
+		hud.draw_arc(hit,8.,0.,TAU,32,Color("#201524"),5.,true)
+		hud.draw_arc(hit,8.,0.,TAU,32,Color("#8fffe6"),2.,true)
+		return
 	var p := player.camera.unproject_position(_world(mark))
 	var radius := lerpf(19.,9.,_steady())*hud.size.y/900.
 	hud.draw_arc(p,radius,0.,TAU,44,Color("181020"),5.,true)

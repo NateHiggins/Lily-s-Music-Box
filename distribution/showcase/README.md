@@ -29,7 +29,7 @@ Rebuild `game/showcase/ink_glove.glb` with `art/blender/scripts/build_showcase_g
 
 ## Akane’s bar games
 
-Talk to Akane before the show or during free exploration. Choose pool or darts with the mouse, number keys or D-pad and A. Pool alternates shots until someone sinks three balls. A scratch voids that shot’s points. Darts counts both players’ answers across three Rainbow Round cards, with extra cards to break a tie. At the result, R or controller X returns to Akane. Esc or B leaves. At the table and cabinet you can still practise alone or play Cam.
+Talk to Akane before the show or during free exploration. Choose pool or darts with the mouse, number keys or D-pad and A. Pool alternates shots until someone sinks three balls. Hold the mouse button or controller A to charge, then release. Drag the mouse back to take manual control of power. A scratch voids that shot’s points. A correct dart earns two points times the ring multiplier, plus the clue bonus. Darts counts both players’ answers across three Rainbow Round cards, with extra cards to break a tie. At the result, R or controller X returns to Akane. Esc or B leaves. At the table and cabinet you can still practise alone or play Cam.
 
 Beat Akane at both games during one visit, in either order, to unlock Keep the Change. Drag a penny to an empty circle on the floating apple and release when the balance reads SAFE. On controller aim with the right stick and release A. First splash loses. If all seven stay dry, the last player wins.
 
@@ -37,7 +37,9 @@ Beat Akane at both games during one visit, in either order, to unlock Keep the C
 
 Build this branch to an empty, separate **portable** payload directory. Run its own `Orison.exe` with the adjacent pack, extension and notices. The standard installer targets the release candidate's installation. Keep Build 25 and its installer separate.
 
-Let **Pull Up a Chair** finish. **Explore Harukiya** keeps focus on the credits card. Choose **Shopping arcade** beside it to walk the covered aisle. Skipping the song leaves the regular bar, replay and quit choices. From the bar, use **Esc / Start → Curtain call** to reopen the credits.
+After the rooftop jump, walk through the teal **Vantry Arcade** arch or press **E**, click or use **A** at the arch. The red lantern marks the stairs to Harukiya. On the promenade **Q / Y** returns to the pavement if you came down from the roof. You can enter again without repeating the jump.
+
+In Harukiya, **Q / LB** opens the arcade before or after the set. **F / Y** cues the band and **T / D-pad right** switches songs before the set. During the walk-on or performance choose **Back to the bar** to stop and cue the band again. **Skip to credits** goes to the closing card. Finishing the whole song also opens the shopping arcade choice there.
 
 Look at a brass cabinet and press **E**, click or use **A**. **Esc / B** leaves the cabinet except at Hushbreakers, which has its own controls.
 

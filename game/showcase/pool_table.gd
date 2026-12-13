@@ -40,6 +40,7 @@ var shaft_direction := Vector3.FORWARD
 var count := 0
 var versus := false
 var opponent := false
+var manual_pull := false
 var finished := false
 var points := [0,0]
 var turn_time := 0.
@@ -191,7 +192,7 @@ func is_open() -> bool:
 
 func refresh_input_hint(use_pad: bool) -> void:
 	pad = use_pad
-	var instruction := "Stick aims   ·   Hold A for power, release to strike   ·   B puts cue down" if pad else "Mouse aims   ·   Hold click, pull back and release to strike   ·   E or Esc puts cue down"
+	var instruction := "Stick aims   ·   Hold A for power, release to strike   ·   B puts cue down" if pad else "Mouse aims   ·   Hold for power or drag back   ·   Release to strike   ·   E or Esc puts cue down"
 	if count == 4 and not rolling:
 		instruction = "A to rack again   ·   B puts cue down" if pad else "Click to rack again   ·   E or Esc puts cue down"
 	help.text = "%s   ·   %d / 4 pocketed\n%s" % ["Scratch" if drops[0] > 0 else "Pool",count,instruction]
@@ -220,7 +221,8 @@ func handle_overlay_input(event: InputEvent) -> bool:
 	if opponent or finished: return true
 	if event is InputEventMouseMotion:
 		if drawing:
-			power = clampf(power + event.screen_relative.y * .004,0.06,1.)
+			if absf(event.screen_relative.y) >= 2.: manual_pull = true
+			if manual_pull: power = clampf(power + event.screen_relative.y * .004,0.06,1.)
 			refresh_input_hint(false)
 		else:
 			bearing += event.screen_relative.x * .0035
@@ -233,6 +235,7 @@ func handle_overlay_input(event: InputEvent) -> bool:
 			else:
 				drawing = true
 				power = .12
+				manual_pull = false
 		elif not event.is_pressed() and drawing:
 			drawing = false
 			speeds[0] = Vector2.from_angle(bearing) * lerpf(.22,2.25,power)
@@ -318,7 +321,9 @@ func _opponent_shot() -> Vector2:
 				if cost>=best: continue
 				best = cost
 				var speed := sqrt(2.*ROLL_DECEL*(run+far/maxf(.16,alignment*alignment))+.45)
-				shot = approach.rotated(randf_range(-.009,.009))*minf(2.2,speed)
+				# Give the opening break more scatter and ease off when ahead.
+				var spread := .048 if points[1] == 0 or points[1] > points[0] else .024
+				shot = approach.rotated(randf_range(-spread,spread))*minf(2.2,speed)
 	return shot
 
 
@@ -352,9 +357,9 @@ func _physics_process(delta: float) -> void:
 			rolling = true
 			stroke = .22
 	elif held and not finished:
-		if drawing and pad:
+		if drawing and (pad or not manual_pull):
 			power = minf(1.,power + delta * .85)
-			refresh_input_hint(true)
+			refresh_input_hint(pad)
 		elif not drawing:
 			bearing += Input.get_axis("look_left","look_right") * delta * 1.9
 	if rolling:
@@ -465,4 +470,4 @@ func _present() -> void:
 	var original := cue.get_parent_node_3d().global_transform * cue_home
 	var turn := Basis(Quaternion(rack_direction,aim))
 	cue.global_transform = Transform3D(turn,tip - turn * rack_tip) * original
-	cue.visible = not rolling or stroke > 0
+	cue.visible = not finished and (not rolling or stroke > 0)

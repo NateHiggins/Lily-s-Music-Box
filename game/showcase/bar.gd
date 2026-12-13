@@ -45,6 +45,7 @@ var prior_disable_3d := false
 var saved_buses := {}
 var storm_set := false
 var song_title: Label
+var intermission_hint := Label.new()
 var walk_on_title: Control
 var walk_on_details: Label
 var walk_on_time := 0.0
@@ -218,6 +219,10 @@ func _prepare_cast() -> bool:
 			if not actor.wear(clothes) or not actor.set_makeup("stage"):
 				push_warning("SHOWCASE BAR stage look refused for %s: %s" % [id, actor.last_refusal])
 				return false
+	return _prepare_set()
+
+
+func _prepare_set() -> bool:
 	session = Session.new()
 	cast.add_child(session)
 	if not session.prepare(room, actors):
@@ -271,6 +276,8 @@ func _mark(id: String, target: Vector3, expression: String, strength: float) -> 
 
 func _physics_process(delta: float) -> void:
 	_fade_walk_on_title(delta)
+	intermission_hint.visible = act==Act.LIVE and not get_tree().paused
+	if intermission_hint.visible: intermission_hint.text = InputDevice.pick("Esc","Start")+"   ·   Intermission"
 	match act:
 		Act.HOUSE:
 			elapsed += delta
@@ -365,6 +372,14 @@ func _next_leg() -> void:
 func _build_screen() -> void:
 	screen = CanvasLayer.new()
 	screen.layer = 120
+	screen.add_child(intermission_hint)
+	intermission_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	intermission_hint.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	intermission_hint.offset_left = -240
+	intermission_hint.offset_top = 20
+	intermission_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	intermission_hint.add_theme_constant_override("outline_size",5)
+	intermission_hint.hide()
 	add_child(screen)
 	background = ColorRect.new()
 	background.color = Color.BLACK
@@ -482,18 +497,27 @@ func pause_show() -> void:
 		post.encore.pause()
 		return
 	match act:
-		Act.LIVE:
-			get_parent().show_pause_menu(_show_credits, "Skip to credits")
+		Act.HOUSE, Act.APPROACH, Act.DOWNBEAT, Act.LIVE:
+			get_parent().show_pause_menu(_back_to_bar, "Back to the bar")
+			get_parent().pause_card.offer_credits(_show_credits)
 		Act.EXPLORE:
 			get_parent().show_pause_menu(_show_credits)
 		_:
 			get_parent().show_pause_menu()
 
 
-func _show_credits(problem := "") -> void:
+func _back_to_bar() -> void:
+	_show_credits("",true)
+
+func _show_credits(problem := "", return_to_floor := false) -> void:
 	if act == Act.CREDITS:
 		return
 	act = Act.CREDITS
+	if walking != null:
+		walking.release()
+		walking = null
+	for entrance: Walk in house_walks.values(): entrance.release()
+	house_walks.clear()
 	print("SHOWCASE BAR CREDITS")
 	_close_curtain()
 	_quiet_room()
@@ -510,6 +534,27 @@ func _show_credits(problem := "") -> void:
 	if is_instance_valid(session):
 		session.stop()
 	walk_on_title.hide()
+	intermission_hint.hide()
+	if return_to_floor:
+		_explore()
+		# Stopping the transport retires its contact rig. Rebind the set
+		# without duplicating guests, exhibits, the camera or the bar.
+		instruments.clear()
+		session.reset()
+		session.queue_free()
+		director.cuts = LiveSet.EDIT
+		director.storm = false
+		performer = 0
+		elapsed = 0.
+		walk_on_time = 0.
+		answered_cue = false
+		if _prepare_set():
+			post.before_show = true
+			act = Act.BEFORE_SHOW
+			post._refresh_prompt()
+		else:
+			push_error("Could not reset the band after intermission")
+		return
 	background.modulate.a = 1.0
 	background.color = Color("#120e19")
 	background.show()
@@ -566,7 +611,7 @@ func _show_credits(problem := "") -> void:
 		encore_button.pressed.connect(_visit_arcade)
 		controls.add_child(encore_button)
 	var replay := Button.new()
-	replay.text = "Reload rooftop"
+	replay.text = "Restart on roof"
 	replay.tooltip_text = "Return to the rooftop and restart the demo."
 	replay.pressed.connect(func(): replay_requested.emit(), CONNECT_ONE_SHOT)
 	controls.add_child(replay)

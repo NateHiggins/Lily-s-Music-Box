@@ -144,8 +144,10 @@ func _face(x:float,y:float,z:float) -> Vector3:
 func _desk() -> void:
 	_part("ball","Marble",table,_p(m.ball,16)).visible = m.balls>0
 	_tile("needle",table,_p(Vector2(499,194+m.charge*180),5),Vector3(46,8,6),"mint" if m.charge>=.55 and m.charge<=.72 else "red").visible = m.waiting
-	var head := _p(Vector2(499,434+m.charge*20),16)
-	_part("plunger","Plunger",table,head)
+	var head := _p(Vector2(499,434+m.charge*38),16)
+	var rod := _part("plunger","Plunger",table,head)
+	rod.scale.y = 1.88
+	m.plunger_knob = rod.to_global(Vector3(0,-.125,0))
 	_part("coil","Spring",table,head).scale.y = 1.-m.charge*.52
 	_tile("gate",table,_p(Vector2(499,109),16),Vector3(54,6,21),"red").visible = not m.gate_open
 	for i in 2:

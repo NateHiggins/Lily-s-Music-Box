@@ -24,6 +24,12 @@ var game
 var dial := 0
 var left := LIMIT
 var notice := ""
+var last_print := ""
+var best_seconds := INF
+var memory_best := INF
+var corrections := PackedStringArray()
+const DIRECTORY := {"1D":"Mrs Teresa Vale","3B":"Omar Bell · Union","6A":"Sacha Reed · Parent","2B":"Lena Ortiz · Sewing"}
+const EMBLEMS := ["SUN","MOON","STAR","EYE","DIAMOND","WAVE","CROSS","RING"]
 var bins := []
 var drag := false
 var mouse_tilt := Vector2.ZERO
@@ -115,6 +121,7 @@ func reset(active: bool) -> void:
 
 func _print_art(id: String) -> Texture2D:
 	if not id in PRINTS: return null
+	last_print = id
 	return load("res://assets/ui/newspaper/pictures/f_"+id+".webp") as Texture2D
 
 func begin() -> void:
@@ -122,8 +129,11 @@ func begin() -> void:
 	left = LIMIT
 	dial = 0
 	game = Games[choice].new()
+	corrections.clear()
 	if choice < 3:
-		game.start(PRINTS,_print_art)
+		var available := PRINTS.duplicate()
+		available.erase(last_print)
+		game.start(available,_print_art)
 		if choice != 2: game.layout(FRAME)
 	elif choice == 3:
 		if not game.load_data(): return
@@ -167,8 +177,13 @@ func _process(delta: float) -> void:
 		set_process(stroke>0.)
 		view.render_target_update_mode = SubViewport.UPDATE_ONCE
 		notice = (["Door reached","Picture complete","Eight pairs"][choice] if done and choice<3 else "Time")
+		if choice == 2 and done:
+			memory_best = minf(memory_best,LIMIT-left)
+			notice = "%d moves   ·   %.1fs   ·   Best %.1fs"%[game.moves,LIMIT-left,memory_best]
 		if choice == 3: notice = "%d delivered   ·   %d missed" % [game.delivered,game.gave_up]
-		if choice == 4: notice = "%d of %d letters filed" % [game.filed,game.tray.size()]
+		if choice == 4:
+			notice = "%d correct   ·   %d misfiled   ·   %d processed" % [game.filed,game.missed,game.at]
+			if game.filed==game.tray.size(): best_seconds = minf(best_seconds,LIMIT-left)
 	queue_redraw()
 
 func handle(event: InputEvent, pos: Vector2) -> void:
@@ -229,10 +244,12 @@ func handle(event: InputEvent, pos: Vector2) -> void:
 			dial = int((pos.y-165)/54)*5+int((pos.x-20)/136)
 			accept = true
 		if accept and not game.done():
+			var label := str(game.face_of(game.current())[0])
 			var result: Dictionary = game.file_into(bins[dial])
+			if not result.right: corrections.append(label+"  →  "+str(result.belonged).to_upper())
 			stroke = .44
 			correct = result.right
-			notice = "Filed" if result.right else "Belonged in "+str(result.belonged).to_upper()
+			notice = "Correct" if result.right else "Missed · belongs in "+str(result.belonged).to_upper()
 			if game.done(): _process(0.)
 
 func hint() -> String:
@@ -282,12 +299,44 @@ func _draw() -> void:
 				draw_rect(Rect2(x-26,253,52,62),GOLD if i==3 else JADE,false,3.)
 				draw_polyline(PackedVector2Array([Vector2(x-25,268),Vector2(x,289),Vector2(x+25,268)]),GOLD,3.)
 		_line(RULES[choice],377,23)
-		_line("PENNY ON THE HOUSE" if phase==CARD else "PLAY   •   TWO MINUTES",450,28,JADE,0,720,true)
+		var footer := "PENNY ON THE HOUSE" if phase==CARD else "PLAY   •   TWO MINUTES"
+		if choice==4 and is_finite(best_seconds): footer = "PERFECT TRAY   ·   BEST %.1f s"%best_seconds
+		if choice==2 and is_finite(memory_best): footer = "EIGHT PAIRS   ·   BEST %.1f s"%memory_best
+		_line(footer,450,28,JADE,0,720,true)
+		return
+	if phase==BELL and choice==4:
+		var perfect: bool = game.filed==game.tray.size()
+		_line("PERFECT DELIVERY" if perfect else ("TRAY COMPLETE" if game.done() else "TIME UP"),196,37,GOLD,30,650,true)
+		_line(notice,265,26,CREAM,30,660)
+		if perfect:
+			_line("Time %.1f s    ·    Session best %.1f s" % [LIMIT-left,best_seconds],328,24,JADE)
+		elif corrections.is_empty():
+			_line("Finish all eight before the bell.",328,23,JADE)
+		else:
+			_line("CORRECTIONS",309,21,JADE)
+			for i in corrections.size():
+				_line(corrections[i],348+34*(i/2),21,CREAM,30+(i%2)*330,316)
+		return
+	if phase==BELL and choice<3:
+		_line(TITLES[choice]+"    ·    "+notice,44,24,GOLD,22,676,true)
+		# The clock stops on victory, so the maze cannot finish fading on its own.
+		if game.state==game.State.WON:
+			var art: Texture2D = game.reveal_tex if choice==2 else game.art_tex
+			if art:
+				var ratio := minf(FRAME.size.x/art.get_width(),FRAME.size.y/art.get_height())
+				var size_px := art.get_size()*ratio
+				draw_texture_rect(art,Rect2(FRAME.get_center()-size_px*.5,size_px),false)
+				return
+		game.draw(self,FRAME,ThemeDB.fallback_font)
 		return
 	_line(TITLES[choice],45,22,GOLD,24,217 if choice==3 else 322 if choice==4 else 507,true)
 	_line("%d:%02d" % [int(ceil(left))/60,int(ceil(left))%60],46,25,JADE,354 if choice==4 else 555,130)
 	if choice<3:
 		game.draw(self,FRAME,ThemeDB.fallback_font)
+		if choice==2:
+			for i in 16:
+				if game.facing[i] and not game.revealed[i]:
+					_emblem(Vector2(117+162*(i%4),114+108*(i/4)),game.deck[i])
 	elif choice==3: _lift()
 	else: _mail()
 	if phase==BELL:
@@ -295,19 +344,52 @@ func _draw() -> void:
 		_line("THE BELL",243,32,GOLD,373 if choice==3 else 0,322 if choice==3 else 720,true)
 		_line(notice,287,19,CREAM,373 if choice==3 else 0,322 if choice==3 else 720)
 
+# The metal shutters uncover a high-contrast pictogram on the glass.
+func _emblem(c: Vector2, id: int) -> void:
+	draw_rect(Rect2(c-Vector2(73,47),Vector2(146,94)),INK)
+	var tone := JADE if id%2 else GOLD
+	var a := c-Vector2(0,9)
+	match id:
+		0,1,7:
+			draw_circle(a,24,tone)
+			if id==1: draw_circle(a+Vector2(11,-7),20,INK)
+			if id==7: draw_circle(a,14,INK)
+			if id==0:
+				for n in 8:
+					var ray := Vector2.from_angle(n*PI/4.)
+					draw_line(a+ray*26.,a+ray*32.,tone,4.)
+		2,4:
+			var polygon := PackedVector2Array()
+			for n in (10 if id==2 else 4):
+				polygon.append(a+Vector2.UP.rotated(n*TAU/(10. if id==2 else 4.))*(14. if id==2 and n%2 else 32.))
+			draw_colored_polygon(polygon,tone)
+		3:
+			draw_colored_polygon(PackedVector2Array([a+Vector2(-40,0),a+Vector2(0,-22),a+Vector2(40,0),a+Vector2(0,22)]),tone)
+			draw_circle(a,13,INK)
+			draw_circle(a,6,CREAM)
+		5:
+			for j in 3:
+				var wave := PackedVector2Array()
+				for x in range(-36,37): wave.append(a+Vector2(x,(j-1)*15+sin(x*.13)*6))
+				draw_polyline(wave,tone,5.)
+		6:
+			draw_line(a-Vector2(25,0),a+Vector2(25,0),tone,15.)
+			draw_line(a-Vector2(0,25),a+Vector2(0,25),tone,15.)
+	_line(EMBLEMS[id],c.y+39,16,CREAM,c.x-70,140)
+
 func _lift() -> void:
 	for i in 8:
 		var y := 73.+(7-i)*51.
 		draw_rect(Rect2(44,y,291,47),GOLD if i==dial else Color("#3a2535"))
 		_line(game.label_of(i),y+33,25,INK if i==dial else CREAM,50,80)
 	draw_rect(Rect2(255,67,106,417),Color("#32202e"))
-	_line("•   PICK UP",119,24,Color("#ef805d"),358,320)
-	_line("ABOARD",200,23,GOLD,358,320)
+	_line("Waiting   %d" % game.waiting.size(),119,24,Color("#ef805d"),358,320)
+	_line("Rider destinations",200,23,GOLD,358,320)
 	var stops := PackedStringArray()
 	for rider in game.aboard: stops.append(game.label_of(int(rider.to)))
 	_line("   ".join(stops) if stops.size() else "—",255,32,JADE,358,320)
 	_line("Delivered   %d" % game.delivered,308,24,CREAM,358,320)
-	_line("Bound for   "+game.label_of(game.target),358,24,GOLD,358,320)
+	_line("Car target   "+game.label_of(game.target),358,24,GOLD,358,320)
 
 func _mail() -> void:
 	if not game.done():
@@ -316,9 +398,11 @@ func _mail() -> void:
 		draw_rect(Rect2(30,57,439,81),Color("#ab4f42"),false,2.)
 		var face: Array = game.face_of(game.current())
 		var clues := face.slice(2)
-		_line(str(face[0])+"     "+str(face[1]),79,21,INK,34,424)
+		var address := str(face[0])
+		if not address.ends_with(" "+str(face[1])): address += "     "+str(face[1])
+		_line(address,76,20,INK,34,424)
 		for row in clues.size():
-			_line(str(clues[row]),107+(row-(clues.size()-1)*.5)*17,15,INK,34,424)
+			_line(str(clues[row]),115+(row-(clues.size()-1)*.5)*17,15,INK,34,424)
 	for i in bins.size():
 		var x := 20.+(i%5)*136
 		var y := 165.+(i/5)*54
@@ -327,6 +411,8 @@ func _mail() -> void:
 		var ink := INK if i==dial else CREAM
 		_line(unit.to_upper(),y+21,19,ink,x,136)
 		var names: Array = game.names_at(unit)
-		_line(" / ".join(names) if names.size() else "Unlisted",y+43,13 if names.size()>1 else 16,ink,x,136)
+		var nameplate: String = DIRECTORY.get(unit," / ".join(names) if names.size() else "Unlisted")
+		_line(nameplate,y+43,19,ink,x,136)
 	if phase==BELL: return
-	_line("%s     •     %d / %d filed" % [notice,game.filed,game.tray.size()],473,24,GOLD)
+	var response := notice+"    ·    " if notice!="" else ""
+	_line(response+"%d / %d processed    ·    %d correct"%[game.at,game.tray.size(),game.filed],473,22,JADE if correct else GOLD,24,672)

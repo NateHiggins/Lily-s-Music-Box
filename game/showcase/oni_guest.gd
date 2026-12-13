@@ -1,8 +1,11 @@
 extends StaticBody3D
 ## Audience member and optional opponent. The bar owns her game dialogue.
-const SPOT := Vector3(.35, -2.798, 32.85)
+const SPOT := Vector3(.96, -2.798, 32.85)
 const Model := preload("res://showcase/oni_guest.scn")
-var in_sight := false
+# Input can arrive after a mouse turn and before the next physics tick.
+# Resolve the same current ray for the prompt and the interaction.
+var in_sight: bool:
+	get: return _aimed_now()
 var nod_strength := 0.
 const AXIS_X := Vector3.RIGHT
 var skeleton: Skeleton3D
@@ -22,6 +25,13 @@ func setup(host: Node) -> void:
 	room = bar.room
 	room.add_child(self)
 	position = SPOT
+	var bounce := OmniLight3D.new()
+	bounce.light_color = Color("#ffc394")
+	bounce.light_energy = 1.55
+	bounce.omni_range = 2.1
+	bounce.light_specular = .15
+	bounce.position = Vector3(0,1.71,.82)
+	add_child(bounce)
 	rotation.y = atan2(-1.5 - SPOT.x, 36.2 - SPOT.z)
 	var body := CollisionShape3D.new()
 	var capsule := CapsuleShape3D.new()
@@ -38,17 +48,16 @@ func setup(host: Node) -> void:
 	pose(0., 0., 0., 0.)
 
 
-func _physics_process(_delta: float) -> void:
-	in_sight = false
+func _aimed_now() -> bool:
 	if not is_instance_valid(bar) or not is_instance_valid(bar.post) or not bar.post.active:
-		return
+		return false
 	var eye: Camera3D = bar.player.camera
 	var target := global_position + Vector3.UP * 1.42
 	var gap := target - eye.global_position
-	if not eye.current or gap.length_squared() > 14.44 or gap.normalized().dot(-eye.global_basis.z) < .977:
-		return
+	if not eye.current or gap.length_squared() > 14.44 or gap.normalized().dot(-eye.global_basis.z) < .955:
+		return false
 	var ray := PhysicsRayQueryParameters3D.create(eye.global_position, target, 1, [bar.player.get_rid()])
-	in_sight = get_world_3d().direct_space_state.intersect_ray(ray).get("collider") == self
+	return get_world_3d().direct_space_state.intersect_ray(ray).get("collider") == self
 
 
 func _turn(bone_name: String, axis: Vector3, degrees: float) -> void:
