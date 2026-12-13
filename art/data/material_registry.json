@@ -338,7 +338,8 @@
    "guide_bell_membrane",
    "guide_bell_tissue",
    "tentacle_gang_residue",
-   "awning_canvas_stripe"
+   "awning_canvas_stripe",
+   "cast_stone_ashlar"
   ],
   "about": "Key order of catalog_mapping.json, kept only so the generated file stays byte-identical while fixtures pin it. Removed at the renewal pass."
  },
@@ -17588,6 +17589,23 @@
    "source_set": null,
    "in_game_catalog": true,
    "texture_status": "no_maps",
+   "import_tier": "surface"
+  },
+  {
+   "id": "cast_stone_ashlar",
+   "catalog": {
+    "base_color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "roughness": 1.0,
+    "metallic": 0.0
+   },
+   "source_set": "procedural/cast_stone_ashlar",
+   "in_game_catalog": false,
+   "texture_status": "live",
    "import_tier": "surface"
   }
  ]

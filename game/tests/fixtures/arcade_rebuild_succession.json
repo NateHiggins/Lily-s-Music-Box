@@ -192,7 +192,7 @@
   },
   "game/data/runtime_material_sets.json": {
    "kind": "lf",
-   "sha256": "37faebc085f2de20c8856bbffc463e3ef5b014e7894fb5f12d4f03748c0e0e22"
+   "sha256": "73b51f96f21928ba6c94651b5fbe86bb1e99a31af112ae9bf0612ba91eba9d45"
   },
   "game/scripts/building/orison_v2_arcade_darkroom_curtain.gd": {
    "kind": "lf",
@@ -224,11 +224,11 @@
   },
   "game/tests/fixtures/arcade_all_native_projection.json": {
    "kind": "lf",
-   "sha256": "f59cad1dc9ebf527723a1055c74b8f2dd4d9c49f3db29cfdd1fbeb3e186279bd"
+   "sha256": "ef28d21c77dbe3450f1a84c97b6d7fa2dcf775e9609d6d92c9829e6093761bee"
   },
   "game/tests/fixtures/arcade_darkroom_curtain_native.json": {
    "kind": "lf",
-   "sha256": "819dcdffee3d9860210d78d8a3e68c87252c9474b6233b88ababc7ae26465859"
+   "sha256": "2bef70721a835115418743aa01f549ec0a037bd2577c51cfc37b30b4e25a71e1"
   },
   "game/tests/fixtures/arcade_door_frames.json": {
    "kind": "lf",
@@ -110103,7 +110103,7 @@
    "path": "game/data/runtime_material_sets.json",
    "kind": "lf",
    "original_proof_sha256": "4af84dc2f77728b46b16aa912b43586eb5e3e9f0a0d41d814be95fd66ab1cb06",
-   "actual_sha256": "37faebc085f2de20c8856bbffc463e3ef5b014e7894fb5f12d4f03748c0e0e22",
+   "actual_sha256": "73b51f96f21928ba6c94651b5fbe86bb1e99a31af112ae9bf0612ba91eba9d45",
    "scope": "Original broad native proof remains drifted; role mapping only, no repin or renewed material/native acceptance."
   }
  ],
