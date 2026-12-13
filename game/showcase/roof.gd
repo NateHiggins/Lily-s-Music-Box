@@ -11,10 +11,29 @@ const SPEED_LABELS := ["Reverse: an hour per second", "Reverse: a minute per sec
 	"Real time", "12 seconds per second", "A minute per second", "An hour per second", "A day per second"]
 const TOUR_SECONDS := 9.0
 const OPENING_MINUTE := 18 * 60 + 10
-const FIRST_SIGHTS := ["aurora", "mammatus", "rainbow", "tornado", "red_sprite"]
-# The guided tour is a short reel: the first sights plus three gentler ones.
-# Every other dated stop stays one press away once the reel completes.
-const REEL_EXTRA := ["halo_22", "crepuscular_rays", "noctilucent"]
+# The guided programme mixes actual calendar weather, optics and astronomy.
+# The rest of the catalogue follows once, without replaying the opening.
+const REEL := ["aurora", "nacreous", "halo_22", "pileus", "mammatus",
+	"tornado", "spider_lightning", "rainbow", "Snow", "volcanic_lightning",
+	"moon", "lunar", "emergence", "star_god", "crepuscular_rays"]
+# Vertical field, camera elevation in degrees. A high cloud and a distant
+# funnel occupy very different parts of the dome. Unlisted formations use
+# an open landscape composition.
+const FRAMES := {
+	"aurora": Vector2(74,23), "steve": Vector2(62,64),
+	"mammatus": Vector2(74,43), "asperitas": Vector2(73,39),
+	"fallstreak_hole": Vector2(66,42), "virga": Vector2(57,23),
+	"red_sprite": Vector2(27,9), "blue_jet": Vector2(26,9),
+	"gigantic_jet": Vector2(30,10), "elves": Vector2(38,12),
+	"tornado": Vector2(41,9), "waterspout": Vector2(38,8),
+	"noctilucent": Vector2(45,13), "nacreous": Vector2(44,13),
+	"light_pillars": Vector2(52,10), "green_flash": Vector2(19,3),
+	"fata_morgana": Vector2(27,4), "Fog": Vector2(45,3),
+	"Snow": Vector2(54,4), "Rain": Vector2(48,5), "Hail": Vector2(56,5),
+	"Frog fall": Vector2(67,15), "Blood rain": Vector2(59,10),
+	"Thunderstorm": Vector2(60,12), "Coastal cyclone": Vector2(57,9),
+	"star_god": Vector2(54,21), "emergence": Vector2(35,28)
+}
 const SKY_ROWS_HEIGHT := 158.0
 const SUN_RADIUS := 0.004653 # 0.2666 degrees in radians
 # A calendar weather stop keeps its title on screen only while that weather is
@@ -26,6 +45,11 @@ const FOG_LOOK := Vector3(-.9994, .035, -.0349) # the opening's Manhattan bearin
 var roof_active := true
 var _touring := false
 var _tour_left := 0.0
+var _tour_title := Label.new()
+var _tour_duration := TOUR_SECONDS
+var _tour_field := 78.
+var _tour_free := false
+var _tour_rate := 12.
 var _sky_speed := 1.0
 var _sky_index := -1
 var _stops: Array[Dictionary] = []
@@ -117,6 +141,13 @@ void fragment() {
 	_roof_hint.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 	_roof_hint.add_theme_constant_override("outline_size", 6)
 	_roof_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	overlay.add_child(_tour_title)
+	_tour_title.position = Vector2(28,22)
+	_tour_title.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_tour_title.add_theme_font_size_override("font_size",19)
+	_tour_title.add_theme_color_override("font_color",Color("#ffedc7"))
+	_tour_title.add_theme_constant_override("outline_size",5)
+	_tour_title.hide()
 	_roof_panel = PanelContainer.new()
 	overlay.add_child(_roof_panel)
 	_roof_panel.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
@@ -195,7 +226,7 @@ void fragment() {
 	travel.add_child(_speed_picker)
 	_speed_picker.item_selected.connect(func(i: int): _sky_speed = SPEEDS[i])
 	_tour_button = _add_button(travel, "Take the guided sky tour", _begin_tour)
-	_tour_button.tooltip_text = "An eight-stop sampler, then the option to see every sky."
+	_tour_button.tooltip_text = "Fifteen sights in about three minutes, then the rest of the calendar."
 	var tour_skin := StyleBoxFlat.new()
 	tour_skin.bg_color = Color("#acdcd4")
 	tour_skin.content_margin_top = 5
@@ -206,7 +237,7 @@ void fragment() {
 	var sky := VBoxContainer.new()
 	columns.add_child(sky)
 	var catalogue_label := Label.new()
-	catalogue_label.text = "Weather phenomena"
+	catalogue_label.text = "Weather and astronomy"
 	sky.add_child(catalogue_label)
 	preview_tip.text = "Choose a sky. Press Enter or View to travel."
 	preview_tip.add_theme_font_size_override("font_size", 14)
@@ -314,7 +345,7 @@ func _view_weather(index: int) -> void:
 
 func _request_travel(target: float, stop: int, press: bool) -> void:
 	_travel_stop = stop
-	_travel_target = target
+	_travel_target = _arrival(_stops[stop]) if stop >= 0 else target
 	_travel_waiting = press
 	_travel_age = -1.0
 	if press:
@@ -333,6 +364,7 @@ func _depart() -> void:
 	if not roof_active or _closing:
 		return
 	_travel_waiting = false
+	_hush_tour()
 	_travel_start = preview_clock.position_minutes
 	_travel_age = 0.0
 	_sky_index = -1
@@ -351,13 +383,15 @@ func _advance_travel(delta: float) -> void:
 			refresh_weather()
 		_update_hint()
 		return
-	# Skip whole dates while sweeping the local sun through at most two days.
-	# This keeps a months-long trip readable without flashing hundreds of sunsets.
-	var eased := smoothstep(0.0, 1.0, fraction)
+	# Compress the trip to one continuous solar arc. Change the calendar date
+	# once, at peak speed, instead of sampling a different storm every frame.
+	var eased := smoothstep(0.,1.,fraction)
 	var span := _travel_target - _travel_start
-	var solar_span := signf(span) * minf(absf(span), 1440.0 + fmod(absf(span), 1440.0))
-	var skipped_days := roundf((span - solar_span) / 1440.0 * eased)
-	preview_clock.seek(_travel_start + skipped_days * 1440.0 + solar_span * eased)
+	var arc := fposmod(span + 720.,1440.) - 720.
+	if not _touring:
+		arc = signf(span)*minf(absf(span),fmod(absf(span),1440.)+1440.)
+	var days := span - arc if fraction>=.5 else 0.
+	preview_clock.seek(_travel_start + days + arc*eased)
 
 func _collect_stops() -> void:
 	# Use the dated native calendar for precipitation and the authored optimum
@@ -368,13 +402,15 @@ func _collect_stops() -> void:
 		var day: Dictionary = CampaignWeather._days[date_key]
 		for frame: Dictionary in day.frames:
 			var minute := int(frame.minute)
-			if minute < 420 or minute > 1100:
-				continue
 			var choices := {"Rain": float(frame.rain_mm), "Snow": float(frame.snowfall_cm),
 				"Hail": float(frame.hail), "Coastal cyclone": float(frame.cyclone),
 				"Fog": 1.0 if int(frame.weather_code) in [45, 48] else 0.0,
 				"Thunderstorm": 1.0 if int(frame.weather_code) >= 95 else 0.0}
 			for title: String in choices:
+				# Snow reads against the night lights. Keep the daylight window
+				# for the other precipitation and visibility records.
+				if title != "Snow" and (minute < 420 or minute > 1100):
+					continue
 				if float(choices[title]) > float(best.get(title, {}).get("strength", 0.0)):
 					best[title] = {"title": title, "strength": choices[title],
 						"minute": manager.schedule.ordinal_of(date_key) * 1440.0 + minute - preview_clock.epoch_minutes}
@@ -400,12 +436,16 @@ func _collect_stops() -> void:
 			"minute": (float(entry.start) + float(entry.end)) * .5 - preview_clock.epoch_minutes,
 			"bearing": float(entry.bearing), "slot": int(fact.slot), "flash": bool(fact.get("flash", false))})
 
-	# Open the tour on instantly recognisable daylight/night contrasts. Every
-	# other dated stop remains available in the same repeatable cycle.
+	# Two dates on the existing Queens ephemeris. No synthetic Moon or phase.
+	_stops.append({"title":"October moon","subject":"moon",
+		"minute":manager.schedule.ordinal_of("1929-10-19")*1440.+1220.-preview_clock.epoch_minutes})
+	_stops.append({"title":"Lunar eclipse","subject":"lunar",
+		"minute":manager.schedule.ordinal_of("1928-11-27")*1440.+240.-preview_clock.epoch_minutes})
 	var opening: Array[Dictionary] = []
-	for id: String in FIRST_SIGHTS + REEL_EXTRA:
+	for key in REEL:
 		for i in _stops.size():
-			if _stops[i].get("id", "") == id:
+			var stop := _stops[i]
+			if stop.get("id",stop.get("subject",stop.title))==key:
 				opening.append(_stops.pop_at(i))
 				break
 	_reel_size = opening.size()
@@ -541,7 +581,7 @@ func _speak_tour_stop() -> void:
 	_hush_tour()
 	if not _touring or _sky_index < 0:
 		return
-	var id := str(_stops[_sky_index].get("id", ""))
+	var id := str(_stops[_sky_index].get("id",_stops[_sky_index].get("subject","")))
 	if _tour_voice == null:
 		_tour_voice = AudioStreamPlayer.new()
 		_tour_voice.bus = &"Dialogue"
@@ -565,48 +605,91 @@ func _hush_tour() -> void:
 		_tour_voice.stop()
 		_tour_caption.clear()
 
+func _arrival(stop: Dictionary) -> float:
+	# Start just before totality so the native emergence and exit play through.
+	return float(stop.minute) - (9. if _touring and stop.get("id","")=="star_god" else 0.)
+
 func _visit_stop(index: int, hold_phenomenon := false) -> void:
 	_sky_index = index
 	var stop := _stops[index]
 	manager.forced_phenomena.clear()
-	preview_clock.seek(stop.minute)
+	preview_clock.seek(_arrival(stop))
 	# A chosen sky event holds while the user explores. Emergence follows its
 	# dated animation progress, which the calendar occurrence supplies.
 	if hold_phenomenon and stop.has("id") and stop.id != "emergence":
 		manager.force_phenomenon(stop.id, 1.0, rad_to_deg(float(stop.bearing)))
-	if stop.get("id", "") == "aurora":
-		# The surveyed northern sky station faces the open horizon beyond the
-		# two roof bulkheads; the curtains rise from this low northern sector.
-		player.global_position = world.adapter.root.to_global(Vector3(-11., 19.33, 6.))
-		player.velocity = Vector3.ZERO
-	elif stop.get("id", "") == "tornado":
-		# At this rear parapet the Hell Gate funnel clears both the stair hut
-		# and the water tower. Keep the event's own bearing and normal free look.
-		player.global_position = world.adapter.root.to_global(Vector3(-13., DECK_Y + .12, 9.))
-		player.velocity = Vector3.ZERO
-		player.reset_physics_interpolation()
 	_published_position = INF
 	refresh_weather()
-	if stop.has("bearing"):
-		var a := float(stop.bearing)
-		var aim := Vector3(sin(a), 0.0, -cos(a))
-		if stop.id in ["halo_22", "sun_dogs", "circumhorizontal_arc", "circumzenithal_arc", "green_flash", "crepuscular_rays", "anticrepuscular_rays", "rainbow", "glory"]:
-			var solar: Variant = manager.sky.get_shader_parameter("sun_direction")
-			if solar is Vector3 and solar.length_squared() > .01:
-				aim = solar.normalized()
-				if stop.id in ["anticrepuscular_rays", "rainbow", "glory"]:
-					aim = -aim
-		player.global_rotation.y = atan2(-aim.x, -aim.z)
-		player.camera.rotation = Vector3(clampf(asin(aim.y) + (.30 if stop.id == "aurora" else .16), -.08, 1.25), 0., 0.)
-	elif stop.has("look"):
-		var look: Vector3 = stop.look
-		player.global_rotation.y = atan2(-look.x, -look.z)
-		player.camera.rotation = Vector3(asin(look.y), 0., 0.)
+	_frame_sky(stop)
 	_sky_flash_left = 0.0
 	_stop_when = _when_text()
 	_speak_tour_stop()
 	_sky_picker.select(index)
 	_sky_picker.ensure_current_is_visible()
+
+func refresh_weather() -> void:
+	super()
+	# The cyclone grade also desaturates the optical display after the
+	# storm. Let the native colour through without changing storm lighting.
+	if _touring and _sky_index>=0 and _stops[_sky_index].get("id","")=="rainbow":
+		player.camera.get_world_3d().environment.adjustment_saturation = 1.
+
+func _frame_sky(stop: Dictionary) -> void:
+	var key := str(stop.get("id",stop.get("subject",stop.title)))
+	var bearing := float(stop.get("bearing",deg_to_rad(272.)))
+	var aim := Vector3(sin(bearing),0.,-cos(bearing))
+	var framing: Vector2 = FRAMES.get(key, Vector2(61,16))
+	var pitch := deg_to_rad(framing.y)
+	var sun: Vector3 = manager.sky.get_shader_parameter("sun_direction")
+	var moon: Vector3 = manager.sky.get_shader_parameter("moon_direction")
+	match key:
+		"moon", "lunar":
+			aim = moon.normalized()
+			pitch = asin(clampf(aim.y,-1.,1.))
+			framing.x = 40. if key=="moon" else 5.
+		"star_god", "green_flash", "nacreous", "noctilucent":
+			aim = sun
+		"emergence":
+			# Native event at half progress, as in sky_spectacle.
+			var az := deg_to_rad(lerpf(190.,105.,smoothstep(.05,.9,.5)))
+			aim = Vector3(sin(az),0.,-cos(az))
+		"halo_22","sun_dogs","circumhorizontal_arc","circumzenithal_arc","crepuscular_rays","iridescence":
+			aim = sun
+			pitch = clampf(asin(sun.y)+.048,.16,1.35)
+			if key=="circumzenithal_arc": pitch = 1.16
+			if key=="circumhorizontal_arc": pitch = .45
+		"rainbow","glory","anticrepuscular_rays":
+			aim = -sun
+			pitch = .32 if key=="rainbow" else .15
+			framing.x = 73.
+		"Snow","Hail","Rain","Blood rain","Frog fall":
+			# Keep the observatory and a dark skyline behind near particles.
+			aim = FOG_LOOK
+	var deck: Node3D = world.adapter.root
+	var local := deck.global_basis.inverse()*aim
+	# The north-west service hut fills the inner corner. Stand beyond
+	# its outer wall, never at the mirrored south-west station.
+	var at := Vector3(10. if local.x>0. else -11., DECK_Y+.12, 8. if local.z>0. else -8.)
+	if local.x>0. and local.z>0.: at = Vector3(14.35,19.35,10.6)
+	if key in ["red_sprite","blue_jet"]: at = Vector3(-11.,19.32,-8.)
+	if key=="crepuscular_rays": at = Vector3(-3.,19.29,-9.45)
+	if key=="aurora": at = Vector3(-11.,19.33,6.)
+	if key in ["tornado","steve","morning_glory","green_flash"]: at = Vector3(-13.,DECK_Y+.12,9.)
+	if key in ["Snow","Hail","Rain","Blood rain","Frog fall"]: at = Vector3(-3.,19.29,-9.45)
+	player.global_position = deck.to_global(at)
+	player.velocity = Vector3.ZERO
+	player.global_rotation.y = atan2(-aim.x,-aim.z)
+	player.camera.rotation = Vector3(pitch,0.,0.)
+	player.reset_physics_interpolation()
+	if _touring:
+		_tour_field = framing.x
+		_tour_left = TOUR_SECONDS
+		if key=="star_god": _tour_left = 13.
+		if key in ["Rain","Hail","Snow","Fog","Thunderstorm"]: _tour_left = 7.
+		_tour_duration = _tour_left
+		_tour_rate = 60. if key=="star_god" else 12.
+		_tour_free = false
+		_move_bot(0.)
 
 func _when_text() -> String:
 	var d := preview_clock.local_datetime()
@@ -635,6 +718,9 @@ func _end_tour() -> void:
 	_hush_tour()
 	_touring = false
 	_tour_done = false
+	player.camera.fov = 78.
+	_published_position = INF
+	refresh_weather()
 	_sky_speed = _speed_before_tour
 	_speed_picker.select(SPEEDS.find(_sky_speed))
 	player.set_physics_process(true)
@@ -645,8 +731,9 @@ func _step_tour(direction: int) -> void:
 	var length := _tour_length()
 	var current := _travel_stop if _travel_age >= 0.0 or _travel_waiting else _sky_index
 	var next := current + direction
-	if not _tour_all and direction > 0 and next >= length:
-		# The reel ends on its last sky and offers the full calendar.
+	if direction > 0 and next >= length:
+		_cancel_travel()
+		if _sky_index != current: _visit_stop(current,true)
 		_tour_done = true
 		_update_hint()
 		return
@@ -783,21 +870,27 @@ func _update_hint() -> void:
 	_pad_hints = preload("res://showcase/input_device.gd").is_pad()
 	var use := "A" if _pad_hints else "E"
 	var back := "B" if _pad_hints else "Esc"
+	_tour_title.visible = _touring and not _tour_done and _sky_index>=0 and not _travel_waiting
+	if _tour_title.visible:
+		_tour_title.text = "%02d / %02d     %s\n%s" % [_sky_index+1,_tour_length(),_stops[_sky_index].title,_stop_when]
+		var elapsed := _tour_duration-_tour_left
+		_tour_title.modulate.a = smoothstep(0.,.42,elapsed)*(1.-smoothstep(3.6,4.5,elapsed))
 	preview_tip.text = "Choose a sky. Press A to travel." if _pad_hints else "Choose a sky. Press Enter or View to travel."
 	if _roof_panel.visible:
 		_roof_hint.text = ""
 	elif _travel_waiting:
 		_roof_hint.text = "Vantry   /   Setting the clock"
 	elif _travel_age >= 0.0:
-		_roof_hint.text = _when_text()
+		_roof_hint.text = _stops[_travel_stop].title if _touring and _travel_stop>=0 else _when_text()
 	elif _scoping:
 		_roof_hint.text = "Hold steady to identify   •   %s   •   %s to leave" % [
 			"Right stick to aim   •   LB / RB to zoom" if _pad_hints else "Mouse to aim   •   Wheel to zoom", back]
+	elif _touring and _tour_done and _tour_all:
+		_roof_hint.text = "All %d skies   •   %s return to the roof" % [_stops.size(), back]
 	elif _touring and _tour_done:
 		_roof_hint.text = "Tour complete\n%s   See all %d skies   •   %s back to the roof" % [use, _stops.size(), back]
 	elif _touring:
-		_roof_hint.text = "%s   •   %s   •   %d of %d\n%s previous / next   •   %s leave tour" % [
-			_stops[_sky_index].title, _stop_when, _sky_index + 1, _tour_length(), "LB / RB" if _pad_hints else "← / →", back]
+		_roof_hint.text = "%s previous / next   •   %s leave tour" % ["LB / RB" if _pad_hints else "← / →",back] if _tour_duration-_tour_left<4.5 else ""
 	elif _aimed_instrument() == _scope:
 		_roof_hint.text = "%s   Look through telescope with Vantry" % use
 	elif _aimed_instrument() == _bot:
@@ -814,6 +907,7 @@ func _update_hint() -> void:
 			_roof_hint.text = "Turn to Vantry to change the sky   •   Front parapet: jump to the street"
 
 func rotate_view(motion: Vector2) -> void:
+	if _touring and motion.length_squared() > .0000001: _tour_free = true
 	super(motion * preload("res://showcase/preferences.gd").gain())
 	if _scoping:
 		player.camera.global_position = _scope.to_global(Vector3(0, 1.50, -.76))
@@ -950,17 +1044,24 @@ func _process(delta: float) -> void:
 		_ground_home = pos
 	if not pointer:
 		var look := Input.get_vector("look_left", "look_right", "look_up", "look_down")
-		rotate_view(look * delta * 2.0 * (_scope_fov / 78.0 if _scoping else 1.0))
+		rotate_view(look * delta * 2.0 * (player.camera.fov / 78. if _scoping or _touring else 1.))
 	if _scoping or _solar_level > 0.0:
 		_update_solar_filter(delta)
 	if _touring and not _tour_done and not _travel_waiting and _travel_age < 0.0:
+		# Ease the lens into the frame, then settle. Looking around always wins.
+		var progress := 1.-_tour_left/_tour_duration
+		if not _tour_free or progress<.12:
+			var field := _tour_field*(1.-.06*smoothstep(.12,.95,progress))
+			player.camera.fov = lerpf(player.camera.fov,field,1.-exp(-delta*4.5))
 		_tour_left -= delta
 		if _tour_left <= 0.0:
 			_step_tour(1)
 	if _travel_age >= 0.0:
+		if _touring: player.camera.fov = lerpf(player.camera.fov,78.,1.-exp(-delta*3.))
 		_advance_travel(delta)
 	elif not _roof_panel.visible and not _travel_waiting:
-		preview_clock.seek(preview_clock.position_minutes + _sky_speed * delta / 60.0)
+		var speed := (0. if _tour_done else _tour_rate) if _touring else _sky_speed
+		preview_clock.seek(preview_clock.position_minutes + speed * delta / 60.0)
 	if _sky_index >= 0 and _stops[_sky_index].has("hold_until") \
 			and _touring and preview_clock.position_minutes > float(_stops[_sky_index].hold_until):
 		preview_clock.seek(_stops[_sky_index].hold_until)
@@ -987,7 +1088,7 @@ func _input(event: InputEvent) -> void:
 		_pad_hints = device.is_pad()
 		_update_hint()
 	if event is InputEventMouseMotion and mouse_look:
-		rotate_view(event.relative * .002 * (_scope_fov / 78.0 if _scoping else 1.0))
+		rotate_view(event.relative * .002 * (player.camera.fov / 78. if _scoping or _touring else 1.))
 		get_viewport().set_input_as_handled()
 		return
 	if event is InputEventMouseButton and _scoping and event.pressed:
@@ -1053,7 +1154,8 @@ func _input(event: InputEvent) -> void:
 		if _scoping:
 			_set_scope(false)
 		elif _touring and _tour_done:
-			_continue_full_tour()
+			if _tour_all: _end_tour()
+			else: _continue_full_tour()
 		elif _touring:
 			pass # Only the advertised Back action exits an active tour.
 		elif _aimed_instrument() == _scope:

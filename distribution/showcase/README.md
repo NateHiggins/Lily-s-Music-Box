@@ -13,6 +13,10 @@ The exhibit directory contains the full newspaper as `speaker/front.webp` and `s
 
 ## Roof and skyline
 
+Ask Vantry for **Take the guided sky tour**. The 15 highlights run for about three minutes. Use the mouse or right stick to look around, Left/Right or LB/RB to change sights, and Esc or B to return to the roof. At the finale, E or A continues through the rest of the 53 views. The full tour stops at the last view. Weather and astronomy also offers each sight individually.
+
+The tour uses the detached preview calendar. Its lunar eclipse and October Moon follow the Queens ephemeris. The November eclipse starts two minutes before totality and advances one game minute per second. The tour lets the double rainbow keep its color during the cyclone. Returning to exploration restores the normal lens, clock speed and weather treatment.
+
 Run `blender -b -P art/blender/scripts/build_showcase_roof.py -- <external_review_directory>` with Blender 5.2. The script reads the roof layout, city elevations and street frame, writes review stills and the native scene outside the checkout, and exports `game/showcase/observatory.glb`. Keep the sign centres and rotor pivot in `observatory.gd` aligned when changing their mounts.
 
 On the roof, the cup rotor follows the sky's cloud wind speed. The parapet lights and distant signs respond to solar elevation, including during time travel. Check the initial telescope target, the two rear weather stations and the jump before promoting a new portable build.
