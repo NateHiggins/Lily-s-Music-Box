@@ -13,7 +13,8 @@ const KEY := "cast_stone_ashlar"
 
 static func mount(gateway: Node3D) -> bool:
 	var spec: Variant = JSON.parse_string(FileAccess.get_file_as_string(DATA))
-	if spec is not Dictionary or spec.get("schema") != "orison.v2.passage-gateway-ashlar-arch.v1":
+	if spec is not Dictionary or spec.get("schema") != "orison.v2.passage-gateway-ashlar-arch.v1" \
+		or spec.get("catalog_key") != KEY:
 		return false
 	if FileAccess.get_sha256(ASSET) != spec.get("asset_sha256", ""):
 		return false

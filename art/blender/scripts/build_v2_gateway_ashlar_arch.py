@@ -81,14 +81,23 @@ def arch():
             outline = inner + top
             uv = [(k / ARC_STEPS, 0) for k in range(ARC_STEPS + 1)] + [(1, 1), (0, 1)]
             outline_z = KEY_Z
+            # Every piece touches the level top, so no triangle lies along the
+            # intrados alone (that would collapse its UVs onto v = 0).
+            t_hi, t_lo = ARC_STEPS + 1, ARC_STEPS + 2
+            pieces = [(k, k + 1, t_lo) for k in range(ARC_STEPS - 1)] + \
+                     [(ARC_STEPS - 1, t_hi, t_lo), (ARC_STEPS - 1, ARC_STEPS, t_hi)]
         else:
             outer = [(cx + R_OUT * math.cos(a), cy + R_OUT * math.sin(a)) for a in reversed(angles)]
             outline = inner + outer
             uv = [(k / ARC_STEPS, 0) for k in range(ARC_STEPS + 1)] + \
                  [(1 - k / ARC_STEPS, 1) for k in range(ARC_STEPS + 1)]
             outline_z = ARCH_Z
+            # One quad per arc step, intrados to extrados, so every triangle
+            # spans the stone's depth in UV as well as in space.
+            last = 2 * ARC_STEPS + 1
+            pieces = [(k, k + 1, last - k - 1, last - k) for k in range(ARC_STEPS)]
         # The polygon runs counter-clockwise seen from the street (-z).
-        out.append({"outline": outline, "z": outline_z, "uv": uv})
+        out.append({"outline": outline, "z": outline_z, "uv": uv, "pieces": pieces})
     return out
 
 
@@ -118,10 +127,12 @@ def add_stone(bm, uv_layer, stone):
     front = [bm.verts.new(to_blender(x, y, zf)) for x, y in outline]
     back = [bm.verts.new(to_blender(x, y, zb)) for x, y in outline]
     faces = []
-    face = bm.faces.new(front)                       # street face
-    faces.append((face, [uv[i] for i in range(n)]))
-    face = bm.faces.new(list(reversed(back)))        # wall face
-    faces.append((face, [(1 - uv[i][0], uv[i][1]) for i in reversed(range(n))]))
+    # Curved stones list explicit front pieces; plain blocks are one polygon.
+    for piece in stone.get("pieces", [tuple(range(n))]):
+        face = bm.faces.new([front[i] for i in piece])              # street face
+        faces.append((face, [uv[i] for i in piece]))
+        face = bm.faces.new([back[i] for i in reversed(piece)])     # wall face
+        faces.append((face, [(1 - uv[i][0], uv[i][1]) for i in reversed(piece)]))
     for i in range(n):
         j = (i + 1) % n
         face = bm.faces.new([front[j], front[i], back[i], back[j]])
