@@ -140,6 +140,10 @@ def build(base_dir, destination, exhibits, hushbreakers):
     # newspaper and loading still, even if extra production proofs sit beside them.
     exhibit_names = ["presentation/curtain.jpg", "presentation/skyline.jpg", "speaker/front.webp", "speaker/back.webp"]
     exhibit_names.extend(f"lilith_01/page_{number:02}.jpg" for number in range(1, 10))
+    # Ashcan No. 1, dropped under the far bar stool: the face plus however many
+    # pages are drawn so far (readables.gd counts page_01 upward).
+    exhibit_names.append("no_charge/face.webp")
+    exhibit_names.extend(sorted(path.relative_to(exhibits).as_posix() for path in (exhibits / "no_charge").glob("page_[0-9][0-9].webp")))
     media = [exhibits / name for name in exhibit_names]
     absent = [str(path) for path in media if not path.is_file()]
     if absent:
