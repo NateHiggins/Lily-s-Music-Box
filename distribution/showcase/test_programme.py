@@ -36,6 +36,34 @@ def fixture_install(folder, default=BASE, lily=True):
 
 
 class ProgrammeTests(unittest.TestCase):
+    def test_calendar_and_poster_stock(self):
+        from distribution.showcase.programme import calendar_bill, SEASON
+        base = validate(BASE.read_bytes())
+        alternate = validate(NEXT.read_bytes())
+        art = set()
+        for i, (song, row) in enumerate(SEASON.items(), 1):
+            month = f"2027-{i:02d}"
+            bill = calendar_bill(base, month)
+            self.assertEqual(song, bill["performance"])
+            self.assertEqual(bill, validate(json.dumps(bill).encode()))
+            self.assertEqual(bill["records"], calendar_bill(alternate, month)["records"])
+            self.assertNotIn(song, bill["records"])
+            data = (SCENE / "posters" / f"{song}.webp").read_bytes()
+            self.assertEqual(data[8:12], b"WEBP")
+            art.add(hashlib.sha256(data).digest())
+            if song in {"pull_up_a_chair", "waiting_for_the_cloudburst"}:
+                continue
+            recording = (SCENE.parent / "assets/audio/music/library" / f"{song}.ogg").read_bytes()
+            self.assertEqual(hashlib.sha256(recording).hexdigest(), row["sha256"])
+            marks = [at for at, _ in row["cuts"]]
+            self.assertEqual(marks[0], 0)
+            self.assertEqual(marks, sorted(set(marks)))
+            self.assertLess(marks[-1], row["duration"])
+            self.assertIn("floor", [shot for _, shot in row["cuts"]])
+        self.assertEqual(len(art), 12)
+        self.assertEqual(calendar_bill(base, "2026-12")["performance"], "pull_up_a_chair")
+        self.assertEqual(calendar_bill(base, "2027-01")["performance"], "glass_orchard")
+
     def test_release_requires_tested_pair(self):
         with tempfile.TemporaryDirectory() as tmp:
             folder = Path(tmp)

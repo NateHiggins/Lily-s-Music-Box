@@ -15,7 +15,20 @@ from windows_release_pck import read_directory, read_exact
 
 SCENE = Path(__file__).resolve().parents[2] / "game" / "showcase"
 BASE = SCENE / "programme.json"
-SHELF = set(json.loads((SCENE / "record_shelf.json").read_bytes()))
+RECORDS = json.loads((SCENE / "record_shelf.json").read_bytes())
+SHELF = set(RECORDS)
+SEASON = json.loads((SCENE / "season.json").read_bytes())
+MONTHS = "January February March April May June July August September October November December".split()
+
+
+def calendar_bill(base, month):
+    """Apply the same launch calendar as the player without changing the update file."""
+    require(isinstance(month, str) and re.fullmatch(r"[0-9]{4}-(0[1-9]|1[0-2])", month), "calendar month")
+    slot = int(month[-2:])-1
+    song = list(SEASON)[slot]
+    shelf = [r for r in RECORDS if r != song]
+    return dict(base, month=month, edition=MONTHS[slot]+" at the Orison", performance=song,
+                records=[shelf[(3*slot+i) % len(shelf)] for i in range(8)])
 REGULARS = {"cam_ortiz", "juno_kells", "lena_ortiz", "evelyn_marsh", "peter_wren"}
 
 
@@ -40,7 +53,7 @@ def validate(raw):
         "schema", "performance", "month", "edition", "records", "patrons", "challenge", "machines"
     }, "keys")
     require(type(bill["schema"]) is int and bill["schema"] == 1, "schema")
-    require(bill["performance"] in ("pull_up_a_chair", "waiting_for_the_cloudburst"), "performance")
+    require(bill["performance"] in SEASON, "performance")
     require(label(bill["edition"], 28), "edition")
     month = bill["month"]
     require(isinstance(month, str) and re.fullmatch(r"[0-9]{4}-(0[1-9]|1[0-2])", month)
@@ -196,17 +209,20 @@ def release_zip(directory, source, receipt, output):
     require(isinstance(checks, list) and checks and all(
         isinstance(c, dict) and c.get("passed") is True for c in checks), "runtime checks")
     tested = evidence.get("source")
-    require(isinstance(tested, dict) and tested.get("bill") == bill,
+    require(isinstance(tested, dict), "missing source")
+    with (directory / "Orison.pck").open("rb") as pack:
+        seasonal = any(m.path == "res://showcase/season.json" for m in read_directory(pack)[1])
+    active = calendar_bill(bill, tested.get("calendar")) if seasonal else bill
+    require(tested.get("bill") == active,
             "receipt does not match edition")
     claims = {c["claim"] for c in checks if isinstance(c.get("claim"), str)}
-    require({"shared edition " + bill["edition"], "back to arcade", "post-show floor",
+    require({"shared edition " + active["edition"], "back to arcade", "post-show floor",
              "saw all shots", "headline selection"} <= claims, "incomplete hub route")
     for i, machine in enumerate(bill["machines"], 7):
         play = {"pinball": "draw spring on glass", "lily": "keyboard jump earns a note"}.get(
             machine["game"], f"play {i}")
         require({f"cabinet {i}", play} <= claims, "untested cabinet")
-    require(tested.get("performance") == {"pull_up_a_chair": "Pull Up a Chair",
-            "waiting_for_the_cloudburst": "Waiting for the Cloudburst"}[bill["performance"]],
+    require(tested.get("performance") == SEASON[active["performance"]]["title"],
             "headline was not tested")
     files = player_hashes(directory)
     require(tested.get("player_sha256") == files, "player changed since playtest")
@@ -228,14 +244,14 @@ def release_zip(directory, source, receipt, output):
     instructions = f"""Vantry Arcade   •   {bill["month"]}   •   {bill["edition"]}
 
 {machines}
-Live at Harukiya   {tested["performance"]}
+Rehearsed at Harukiya   {tested["performance"]}
 Opening challenge   {bill["challenge"].title()}
 
 This update requires the matching Windows preview. It contains no executable.
 Exit the game. In the folder containing Orison.exe, move any existing Vantry.json
 somewhere safe. Copy just Vantry.json from this archive into that folder.
 Start the game and choose Visit Vantry Arcade from the roof menu.
-Check the edition name on the promenade. Your personal records stay on this PC.
+Check the visiting machines on the promenade. The show follows the local month. Your personal records stay on this PC.
 
 To undo, close the game, move this Vantry.json out of the game folder and
 restore your saved copy if you had one. Without a file the original lineup returns.
@@ -272,6 +288,8 @@ def check_route(evidence, raw, hashes):
     required.update("street advertises " + machine["title"] for machine in bill["machines"])
     require(required <= claims, "incomplete street route")
     source = evidence.get("source")
+    if isinstance(source, dict) and "calendar" in source:
+        bill = calendar_bill(bill, source["calendar"])
     require(isinstance(source, dict) and source.get("bill") == bill
             and source.get("player_sha256") == hashes
             and source.get("expected_sha256") == hashlib.sha256(raw).hexdigest(), "route build or bill")

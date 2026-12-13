@@ -43,7 +43,10 @@ var background: ColorRect
 var card: CenterContainer
 var prior_disable_3d := false
 var saved_buses := {}
-var storm_set := false
+const Calendar := preload("res://showcase/programme.gd")
+var show_id := "pull_up_a_chair"
+var storm_set: bool:
+	get: return show_id == "waiting_for_the_cloudburst"
 var song_title: Label
 var intermission_hint := Label.new()
 var walk_on_title: Control
@@ -63,7 +66,7 @@ func start(runtime: OrisonV2RuntimeRoot, viewer: PlayerController) -> void:
 	if act != Act.WAITING:
 		return
 	world = runtime
-	storm_set = world.programme.performance=="waiting_for_the_cloudburst"
+	show_id = world.programme.performance
 	player = viewer
 	room = world.bar_region
 	act = Act.BEFORE_SHOW
@@ -126,16 +129,16 @@ func _open_floor() -> void:
 
 
 func selection() -> String:
-	return "Waiting for the Cloudburst" if storm_set else "Pull Up a Chair"
+	return Calendar.arrangement(show_id).title
 
 
 func _cue_band() -> void:
 	post.suspend()
-	if storm_set:
-		if not preload("res://showcase/cloudburst.gd").arrange(session,director):
-			_stage_fault("Cloudburst score and recording disagree")
+	if show_id != "pull_up_a_chair":
+		if not preload("res://showcase/cloudburst.gd").arrange(session,director,show_id):
+			_stage_fault("Score and recording disagree for " + selection())
 			return
-		get_parent().borrow_storm()
+		if storm_set: get_parent().borrow_storm()
 	post.before_show = false
 	post.on_stage = true
 	# A listener can cue the band right beside the piano. Exclude their
@@ -236,6 +239,9 @@ func _prepare_set() -> bool:
 	session._contacts.action = action
 	instruments = action
 	director.upright = session._contacts.bass
+	director.key_frame = action.keyboard
+	director.kit = session._contacts.kit
+	instruments.registers(Calendar.arrangement(show_id))
 	for id: String in ORDER:
 		var path := session.route(id).slice(int(PLACES[id]) - 1)
 		if path.size() < 3:
@@ -336,6 +342,7 @@ func _play_note(seconds: float) -> void:
 			actors[id]._show_drapes(true)
 		_quiet_room()
 	if act == Act.LIVE:
+		instruments.accompany(seconds)
 		director.sample(seconds)
 
 
@@ -394,7 +401,7 @@ func _fade_walk_on_title(delta: float) -> void:
 	if walk_on_title == null:
 		return
 	if act in [Act.HOUSE, Act.APPROACH]:
-		walk_on_details.text = "Live set   ·   %s   ·   Walk between shots   ·   %s for Intermission" % ["0:31" if storm_set else "3:02", InputDevice.pick("Esc", "Start")]
+		walk_on_details.text = "Live set   ·   %s   ·   Walk between shots   ·   %s for Intermission" % ["%d:%02d" % [floori(director.duration/60.),roundi(director.duration)%60], InputDevice.pick("Esc", "Start")]
 		walk_on_time += delta
 		walk_on_title.modulate.a = smoothstep(.6, 1.6, walk_on_time) * (1.0 - smoothstep(8.0, 9.2, walk_on_time))
 	else:
@@ -474,9 +481,11 @@ func _input(event: InputEvent) -> void:
 	var pad := event as InputEventJoypadButton
 	if act == Act.BEFORE_SHOW:
 		var cue := key != null and key.physical_keycode == KEY_F or pad != null and pad.button_index == JOY_BUTTON_Y
-		var change := key != null and key.physical_keycode == KEY_T or pad != null and pad.button_index == JOY_BUTTON_DPAD_RIGHT
+		var change := key != null and key.physical_keycode == KEY_T or pad != null and pad.button_index in [JOY_BUTTON_DPAD_RIGHT,JOY_BUTTON_DPAD_LEFT]
 		if change and post.can_start_song():
-			storm_set = not storm_set
+			var step := -1 if (key and key.shift_pressed) or (pad and pad.button_index == JOY_BUTTON_DPAD_LEFT) else 1
+			show_id = Calendar.ORDER[posmod(Calendar.ORDER.find(show_id)+step,12)]
+			instruments.registers(Calendar.arrangement(show_id))
 			song_title.text = "Tonight   ·   "+selection()
 			get_viewport().set_input_as_handled()
 			return
@@ -544,6 +553,7 @@ func _show_credits(problem := "", return_to_floor := false) -> void:
 		session.queue_free()
 		director.cuts = LiveSet.EDIT
 		director.storm = false
+		director.seasonal = false
 		performer = 0
 		elapsed = 0.
 		walk_on_time = 0.
@@ -587,7 +597,7 @@ func _show_credits(problem := "", return_to_floor := false) -> void:
 	_line(column, "A game by Lily Fern Higgins", 28, Color("#a1e6db"))
 	_line(column, "“"+selection()+"”", 31, Color("#ffd6db"), FilmTitle)
 	_line(column, "Adela Voss  ·  piano and voice", 26)
-	_line(column, ("Lily  ·  bass" if storm_set else "Lily  ·  bass and voice")+"     /     Stacy  ·  drums", 26)
+	_line(column, ("Lily  ·  bass" if show_id != "pull_up_a_chair" else "Lily  ·  bass and voice")+"     /     Stacy  ·  drums", 26)
 	_line(column, "Thank you for spending an evening at the Orison.", 30)
 	_line(column, "Open to Godot development and technical art roles", 26)
 	_line(column, _contact_text().trim_prefix("Lily Fern Higgins  ·  "), 26, Color("#a1e6db"))

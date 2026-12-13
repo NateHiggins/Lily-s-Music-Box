@@ -203,7 +203,7 @@ def build(base_dir, destination, exhibits, hushbreakers):
         raise FileNotFoundError(", ".join(absent))
     scene_dir = ROOT / "game/showcase"
     required = (*CABINET_FILES,
-                "cloudburst.gd", "cloudburst.json", "record_shelf.json",
+                "cloudburst.gd", "cloudburst.json", "season.json", "record_shelf.json",
                 "main.tscn", "main.gd", "roof.gd", "street.gd", "rubber_street.gd", "bar.gd",
                 "akane_games.gd", "oni_guest.gd", "oni_guest.scn", "audience18.gd",
                 "observatory.gd", "gallery.gd", "cabinet_attract.gd", "hushbreakers.gd", "observatory.glb", "gallery.glb", "station.glb", "encore_print.gdshader",
@@ -249,6 +249,12 @@ def build(base_dir, destination, exhibits, hushbreakers):
             originals.pop("res://" + script + "c")
             with (ROOT / "game" / script).open("rb") as resource:
                 put(script, resource)
+        calendar = json.loads((scene_dir / "season.json").read_text(encoding="utf-8"))
+        if len(calendar) != 12:
+            raise ValueError("Incomplete performance calendar")
+        for song in calendar:
+            with (scene_dir / "posters" / (song + ".webp")).open("rb") as resource:
+                put("showcase/posters/" + song + ".webp", resource)
         atlas = "assets/props/harukiya_prints.webp"
         with (ROOT / "game" / atlas).open("rb") as resource:
             put(atlas, resource)

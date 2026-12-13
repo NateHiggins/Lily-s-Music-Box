@@ -306,6 +306,7 @@ func _drums(driver: Node) -> void:
 
 	var kick := float(_event("kick", "right").press)
 	var hat := maxf(float(_event("hihat", "left").press), _two_and_four())
+	if action != null and action.has_method("pedal"): action.pedal(hat)
 	_move_group("BassPedal",-9.0*kick); _move_group("BassBeater",-12.0*kick); _move_group("HiHatPedal",-9.0*hat)
 	for side: String in ["Left", "Right"]:
 		var group := "HiHatPedal" if side == "Left" else "BassPedal"

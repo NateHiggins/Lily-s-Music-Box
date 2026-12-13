@@ -201,7 +201,7 @@ func enter(from_street := false) -> void:
 	panel.content_margin_top = 7
 	panel.content_margin_bottom = 7
 	house_bill.add_theme_stylebox_override("normal",panel)
-	var song := "Pull Up a Chair" if bill.performance=="pull_up_a_chair" else "Waiting for the Cloudburst"
+	var song: String = post.get_parent().selection()
 	house_bill.text = "%s    •    Visiting machines ahead\n%s\nHarukiya tonight    /    %s"%[bill.edition,"        •        ".join(arrivals),song]
 	home = player.global_transform
 	eye = player.camera.transform

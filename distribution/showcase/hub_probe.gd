@@ -220,7 +220,7 @@ func run() -> void:
 	var chosen=bar.selection()
 	await key(KEY_T)
 	verify(chosen!=bar.selection(),"choose alternate show")
-	await pad(JOY_BUTTON_DPAD_RIGHT)
+	await pad(JOY_BUTTON_DPAD_LEFT)
 	verify(chosen==bar.selection(),"restore default show")
 	if alternate: await key(KEY_T)
 	var saved=p.global_transform
@@ -257,7 +257,7 @@ func run() -> void:
 	var show=bar.director
 	var t=bar.session._transport
 	var storm=bar.storm_set
-	verify(storm==show.storm and storm==((demo.programme.performance=="waiting_for_the_cloudburst")!=alternate),"headline selection")
+	verify(storm==show.storm and storm==(bar.show_id=="waiting_for_the_cloudburst"),"headline selection")
 	verify(is_equal_approx(show.duration,t._player.stream.get_length()) or abs(show.duration-t._player.stream.get_length())<.02,"track duration")
 	verify(not storm or not demo.borrowed_sky.is_empty(),"borrow storm")
 	var history=[]
@@ -322,7 +322,7 @@ func run() -> void:
 		verify(digest.length()==64,"read "+filename)
 		player_files[filename]=digest
 	var receipt=FileAccess.open(folder+"/runtime_contract.json",FileAccess.WRITE)
-	receipt.store_string(JSON.stringify({"schema_version":2,"kind":"runtime_contract","selector":"v2","production_runtime":true,"suite":"VantryHub","scope":"Packaged route with accelerated placement and audio seeks","checks":checks,"status":"PASS" if not failures else "FAIL","shots":history,"source":{"player_sha256":player_files,"bill":demo.programme,"performance":bar.selection(),"table":FileAccess.get_sha256("res://showcase/paper_jam.gd"),"midway":FileAccess.get_sha256("res://showcase/lily_midway.gd"),"edit":FileAccess.get_sha256("res://showcase/live_set.gd"),"score":FileAccess.get_sha256("res://showcase/cloudburst.json"),"scripts":FileAccess.get_sha256("res://showcase/jukebox.gd")}},"  "))
+	receipt.store_string(JSON.stringify({"schema_version":2,"kind":"runtime_contract","selector":"v2","production_runtime":true,"suite":"VantryHub","scope":"Packaged route with accelerated placement and audio seeks","checks":checks,"status":"PASS" if not failures else "FAIL","shots":history,"source":{"calendar":demo.programme.month,"player_sha256":player_files,"bill":demo.programme,"performance":bar.selection(),"table":FileAccess.get_sha256("res://showcase/paper_jam.gd"),"midway":FileAccess.get_sha256("res://showcase/lily_midway.gd"),"edit":FileAccess.get_sha256("res://showcase/live_set.gd"),"score":FileAccess.get_sha256("res://showcase/cloudburst.json"),"scripts":FileAccess.get_sha256("res://showcase/jukebox.gd")}},"  "))
 	receipt.close()
 	if not alternate and DirAccess.dir_exists_absolute(folder+"/alternate"):
 		alternate=true

@@ -20,6 +20,10 @@ const EDIT := [
 
 var cuts: Array = EDIT
 var storm := false
+var seasonal := false
+var tint := Color.WHITE
+var key_frame: Node3D
+var kit: Node3D
 var rim_colors := {}
 var room: Node3D
 var bridge: Node3D
@@ -110,9 +114,13 @@ func sample(seconds: float) -> void:
 	if storm:
 		blue = smoothstep(2., 10., seconds) - smoothstep(23.9, 29., seconds)
 		chorus = smoothstep(16.94, 21.4, seconds) - smoothstep(23.9, 27.32, seconds)
+	if seasonal:
+		var phase := seconds / duration
+		blue = smoothstep(0.,.23,phase) - smoothstep(.79,.97,phase)
+		chorus = smoothstep(.47,.63,phase) - smoothstep(.79,.93,phase)
 	for spot: SpotLight3D in stage_rims:
 		var warm: Color = rim_colors[spot]
-		spot.light_color = warm.lerp(Color("#54cce9"),blue * (.95 if storm else .62))
+		spot.light_color = warm.lerp(tint if seasonal else Color("#54cce9"),blue * (.95 if storm or seasonal else .62))
 		spot.light_energy = stage_rims[spot] * (2.1 + 1.4 * chorus)
 	# Remind the visitor at the first handoff and once after the bridge.
 	# Leave all directed shots free of control prompts.
@@ -158,6 +166,10 @@ func sample(seconds: float) -> void:
 		"duet":
 			_frame(room, Vector3(-3.73 + .34*u, -1.18, 33.48),
 					Vector3(-2.14, -1.39, 36.37), 32.0)
+		"bells", "reeds":
+			_frame(key_frame, Vector3(.22-.45*u,1.09,-.97),Vector3(.08-.16*u,.93,-.32),38.)
+		"jingle":
+			_frame(kit, Vector3(-1.26,1.38,-.17+.17*u),Vector3(-.66,1.01,.15),31.)
 		"keys":
 			_frame(room, Vector3(-2.90, -1.23, 36.10 + .34*u),
 					Vector3(-3.28, -1.88, 36.66), 33.0)

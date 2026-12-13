@@ -176,6 +176,35 @@ for i in range(24):
     q=Vector((math.cos(i*math.tau/24),math.sin(i*math.tau/24),0))
     a=Vector((.18,.335,-.407))
     rod('Kit_Gold',a+q*.121,a+q*(.224 if i%2==0 else .18),.0024)
+# Removable actions mounted to the fallboard and the kit's hi-hat rod.
+for spec in ("Celesta","Reed"):
+    block(spec+"_Black",0,.958,-.314,.824,.282,.019,.005)
+    for y in (.821,1.095):
+        block(spec+"_Gold",0,y,-.331,.828,.012,.018,.002)
+    for side in (-1,1):
+        block(spec+"_Gold",side*.407,.958,-.331,.01,.27,.018,.002)
+    for index in range(13):
+        x=(6-index)*.059
+        if spec=="Celesta":
+            height=.214-index*.007
+            block(f"Bell_{index}_Nickel",x,.958,-.342,.046,height,.014,.003)
+            for y in (.958-height*.28,.958+height*.28):
+                rod("Celesta_Gold",(x,y,-.323),(x,y,-.354),.0045,12)
+        else:
+            height=.225-abs(index-6)*.018
+            for s in (-1,1):
+                rod("Reed_Gold",(x+s*.012,.841,-.343),(x+s*.012,.841+height,-.343),.010,16)
+                block("Reed_Black",x+s*.012,.872,-.353,.014,.009,.003)
+rod("Jingle_Black",(-.66,1.025,.15),(-.66,1.056,.15),.016,20)
+for y in (1.02,1.061):
+    rim("Jingle_Gold",(-.66,y,.15),(0,1,0),.119,.007,.013)
+for i in range(10):
+    a=i*math.tau/10
+    x,z=-.66+.112*math.cos(a),.15+.112*math.sin(a)
+    rod("Jingle_Gold",(x,1.018,z),(x,1.065,z),.0025)
+    for s in (-1,1):
+        section("Jingle_Nickel",(x,1.04+s*.002,z),(0,s,0),
+                [(0,.022),(.0015,.022),(.006,.008),(.006,.003),(.0045,.003),(.0045,.008)],20)
 for name,objects in bins.items():
     k=name.split('_')[-1]
     partition(finished,name,objects,finishes[k],mats[k],Matrix.Identity(4),catalog)

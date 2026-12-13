@@ -6,6 +6,28 @@ const FILE := "Vantry.json"
 const BAYS := {"east":Vector3(16.74,0,48.18),"west":Vector3(11.26,0,42.65)}
 const REGULARS := ["juno_kells","lena_ortiz","evelyn_marsh","cam_ortiz","peter_wren"]
 const SHELF := "res://showcase/record_shelf.json"
+const MONTHS := ["January","February","March","April","May","June","July","August","September","October","November","December"]
+const ORDER := ["glass_orchard","stripes_of_velvet","bloom_in_the_quiet","waiting_for_the_cloudburst","under_the_canopy","golden_hour_blinds","a_threat_in_the_blue","amber_rivers","the_third_thread","the_discipline_of_shadows","kindness_for_the_unseen","pull_up_a_chair"]
+static var shows: Dictionary = {}
+
+static func arrangement(id: String) -> Dictionary:
+	if shows.is_empty():
+		shows = JSON.parse_string(FileAccess.get_file_as_string("res://showcase/season.json"))
+	return shows[id]
+
+static func calendar(base: Dictionary, date: Dictionary) -> Dictionary:
+	var bill := base.duplicate(true)
+	var slot := int(date.month)-1
+	bill.month = "%04d-%02d" % [int(date.year),slot+1]
+	bill.edition = MONTHS[slot] + " at the Orison"
+	bill.performance = ORDER[slot]
+	# Eight records rotate with the month. Keep the live headliner off the turntable.
+	var shelf: Array = JSON.parse_string(FileAccess.get_file_as_string(SHELF))
+	shelf.erase(bill.performance)
+	bill.records = []
+	for i in 8: bill.records.append(shelf[(slot*3+i)%shelf.size()])
+	return bill
+
 const MAX_BYTES := 16384
 
 static func _text(value: Variant, limit: int) -> bool:
@@ -43,7 +65,7 @@ static func lights(presses: int) -> int:
 static func valid(bill: Variant) -> bool:
 	if not bill is Dictionary or bill.size()!=8: return false
 	if not (bill.get("schema") is int or bill.get("schema") is float) or bill.schema!=1: return false
-	if not bill.get("performance") is String or bill.performance not in ["pull_up_a_chair","waiting_for_the_cloudburst"]: return false
+	if not bill.get("performance") is String or bill.performance not in ORDER: return false
 	if not _text(bill.get("edition"),28) or not _text(bill.get("month"),7): return false
 	var date: String = bill.month
 	if date.length()!=7 or date[4]!="-": return false
@@ -72,11 +94,12 @@ static func valid(bill: Variant) -> bool:
 	return true
 
 static func current() -> Dictionary:
+	var today := Time.get_date_dict_from_system()
 	var path := OS.get_executable_path().get_base_dir().path_join(FILE)
 	if FileAccess.file_exists(path):
 		var file := FileAccess.open(path,FileAccess.READ)
 		if file and file.get_length()<=MAX_BYTES:
 			var candidate: Variant = JSON.parse_string(file.get_as_text())
-			if valid(candidate): return candidate
+			if valid(candidate): return calendar(candidate,today)
 		push_warning("Vantry programme rejected. Using the house bill.")
-	return JSON.parse_string(FileAccess.get_file_as_string(BASE))
+	return calendar(JSON.parse_string(FileAccess.get_file_as_string(BASE)),today)

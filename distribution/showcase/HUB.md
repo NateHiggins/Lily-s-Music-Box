@@ -1,10 +1,10 @@
-# Vantry Arcade • monthly editions
+# Vantry Arcade • seasonal programme
 
-The default Clockwork Midway edition features **Paper Jam** in the west bay. Hold and release Space or gamepad A to launch. Use A/D, the arrow keys or the shoulder buttons for the flippers. Drag down on the table to tension the spring. Release when the launch marker turns green for an extra 500 if you hit N first. After launch press either half of the glass to flip. Stamp different letters within 1.6 seconds to build a chain up to ×4. File N, W and C for 1,000 and ten seconds of double pay. Refile during overtime for 3,000 and one extra ball on the first surplus per credit. The table gets a little steeper each filing, up to four increases. A pinball entry uses one ball count in `rounds`, either `[3]` or `[5]`. Each count has its own record. The Last Tram edition replaces Paper Jam in that bay.
+The default cabinet lineup features **Paper Jam** in the west bay. Hold and release Space or gamepad A to launch. Use A/D, the arrow keys or the shoulder buttons for the flippers. Drag down on the table to tension the spring. Release when the launch marker turns green for an extra 500 if you hit N first. After launch press either half of the glass to flip. Stamp different letters within 1.6 seconds to build a chain up to ×4. File N, W and C for 1,000 and ten seconds of double pay. Refile during overtime for 3,000 and one extra ball on the first surplus per credit. The table gets a little steeper each filing, up to four increases. A pinball entry uses one ball count in `rounds`, either `[3]` or `[5]`. Each count has its own record. The Last Tram edition replaces Paper Jam in that bay.
 
 Paper Jam uses a short sample of `red_stapler_mechanism_work.ogg` from Normal Working Conditions. The original Red Stapler Waltz plays only when the listening counter is quiet. The calculator, cardstock, spring slide and page sounds also come from that project. The filing bell comes from the game’s mechanical sound library. Review rights before sharing.
 
-The Windows preview runs offline. The city calendar can visit 1928 or 1929 without changing the published edition. An edition changes only when the player updates the build or installs a new bill and restarts. No account or network is required.
+The [performance calendar](SEASON.md) chooses the show, posters and eight records from the local month at launch. The rooftop clock is independent. Optional older Vantry bills can still supply machines, patrons and the opening challenge. Their edition name, song and record fields are superseded by the calendar.
 
 ## Mechanical cabinets
 
@@ -12,11 +12,11 @@ The house build loads the moving stock from **arcade_works.glb**. Rebuild it wit
 
 ## What a visitor can do
 
-On the roof, Esc or Start opens Vantry’s sky menu. Follow the STREET marker to the front rail and press Space or Y to jump. Walk to Harukiya or use Visit Vantry Arcade from the roof menu. The arcade entrance lists the two visiting machines by side and the featured song. R or B returns from the arcade. In the bar Q or LB visits the arcade again. Before the show, T or D-pad right changes the song. F or Y cues the band. During the walkable shots the player keeps control of the listener camera. Esc or Start opens intermission. Choose Back to the bar to leave the set immediately or Skip to credits to see the closing card. Only finishing the song counts as hearing the full set.
+On the roof, Esc or Start opens Vantry’s sky menu. Walk forward into the STREET rail to leap, or press Space or Y. Walk to Harukiya or use Visit Vantry Arcade from the roof menu. The arcade entrance lists the two visiting machines by side and the featured song. The centre openings at the promenade ends lead to Harukiya and the street after the jump. The red door in the bar leads back outside. R or B and Q or LB remain travel shortcuts. Before the show, T and Shift+T or D-pad right and left move between months. F or Y cues the band. During the walkable shots the player keeps control of the listener camera. Esc or Start opens intermission. Choose Back to the bar to leave the set immediately or Skip to credits to see the closing card. Only finishing the song counts as hearing the full set.
 
 Each listening station uses the same eight sides in order. Start at any number. The next side plays automatically, wrapping from eight to one. Stop on the phonograph or select the currently playing record at the listening counter. Music ends on departure or when the band takes over.
 
-## Prepare an edition
+## Optional cabinet updates
 
 The Clockwork Midway puts Lily’s Midway in the east bay and Paper Jam in the west. Opening Night restores Last Light in the east via **opening_night.json**. On an upgraded preview a prior custom bill still takes precedence. To select the new pair, run
 `python distribution/showcase/programme.py install distribution/showcase/lily_midway.json $payloadDir`

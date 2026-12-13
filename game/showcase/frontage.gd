@@ -2,14 +2,14 @@ extends Node3D
 ## The existing basement venue has street masonry above it. Mount the house bill
 ## on that elevation, clear of its only stair, in the detached showcase world.
 
-const StormCover := preload("res://assets/audio/music/covers/waiting_for_the_cloudburst.webp")
+const Calendar := preload("res://showcase/programme.gd")
+var prints := {}
 const Cover := preload("res://assets/ui/title/pull_up_a_chair_cover_v1.png")
 const MarqueeFont := preload("res://assets/fonts/limelight/Limelight-Regular.ttf")
 const BillFont := preload("res://assets/fonts/oldstandardtt/OldStandard-Regular.ttf")
 
 func install(venue: OrisonV2BarRegion, programme: Dictionary) -> void:
 	var storm: bool = programme.performance=="waiting_for_the_cloudburst"
-	var cover: Texture2D = StormCover if storm else Cover
 	venue.add_child(self)
 	if is_instance_valid(venue.hours):
 		venue.hours.set_process(false)
@@ -17,24 +17,73 @@ func install(venue: OrisonV2BarRegion, programme: Dictionary) -> void:
 	_finish_street_brick(venue)
 	var lettering := _wall_position(Vector2(-2.2, 2.0))
 	_paint("HARUKIYA", lettering, 4.9, MarqueeFont, Color("#f4bb96"))
-	var title := "WAITING FOR THE CLOUDBURST" if storm else "PULL UP A CHAIR"
-	_paint(title, lettering+Vector3.DOWN*.75, 4.6 if storm else 2.9, BillFont,
+	var title: String = preload("res://showcase/programme.gd").arrangement(programme.performance).title.to_upper()
+	_paint(title, lettering+Vector3.DOWN*.75, clampf(title.length()*.18,2.9,4.6), BillFont,
 		Color("#b4e9ee") if storm else Color("#f4d898")).name = "Tonight"
 	var games := PackedStringArray()
 	for machine in programme.machines: games.append(str(machine.title).to_upper())
 	if not games.is_empty():
 		_paint("VANTRY   •   "+"   /   ".join(games), lettering+Vector3.DOWN*1.20,
 			4.5, BillFont, Color("#f4d898")).name = "ArcadeBill"
-	var bill := Sprite3D.new()
-	bill.name = "StreetShowbill"
-	bill.texture = cover
-	bill.pixel_size = 1.62 / cover.get_height()
-	bill.rotation.y = PI
-	bill.position = _wall_position(Vector2(1.62, 1.65))
-	bill.modulate = Color("#f0d8ae")
-	bill.shaded = false
-	add_child(bill)
-	_dress_entry(venue,cover)
+	# Same chromolithographs are pasted afresh at the entrance. The walk
+	# downstairs is the preceding ten months in reverse chronological order.
+	var month := Calendar.ORDER.find(programme.performance)
+	var current := _poster(month,0,_wall_position(Vector2(1.31,1.56)),PI,1.92)
+	current.name = "StreetShowbill"
+	_poster(month,1,_wall_position(Vector2(2.66,1.53)),PI,1.56)
+	_dress_entry(venue,current.texture)
+	_poster(month,0,Vector3(4.319,1.57,28.98),PI*.5,.86)
+	_poster(month,1,Vector3(4.319,1.57,29.65),PI*.5,.86)
+	for i in 10:
+		var right := i%2 == 0
+		var z := 30.34 + floorf(i*.5)*.76 + (0. if right else .21)
+		var y := 1.72-(z-30.)*.645
+		_poster(month,-1-i,Vector3(4.322 if right else 5.845,y,z),PI*.5 if right else -PI*.5,.79)
+
+func _poster(month: int, offset: int, at: Vector3, yaw: float, height: float) -> Sprite3D:
+	var slot := posmod(month+offset,12)
+	var id: String = Calendar.ORDER[slot]
+	var month_name: String = Calendar.MONTHS[slot].to_upper()
+	var heading := month_name
+	if offset == 0: heading = "NOW SHOWING   /   "+month_name
+	if offset == 1: heading = "NEXT MONTH   /   "+month_name
+	var age := clampf(-offset*.094,0.,1.)
+	var face := Sprite3D.new()
+	face.name = "Playbill_"+id
+	face.set_meta("performance",id)
+	face.set_meta("offset",offset)
+	add_child(face)
+	if not prints.has(id):
+		var image := Image.new()
+		var bytes := FileAccess.get_file_as_bytes("res://showcase/posters/"+id+".webp")
+		if image.load_webp_from_buffer(bytes) == OK:
+			image.generate_mipmaps()
+			prints[id] = ImageTexture.create_from_image(image)
+		else:
+			push_error("Missing playbill "+id)
+			prints[id] = Cover
+	face.texture = prints[id]
+	face.pixel_size = height/face.texture.get_height()
+	face.position = at
+	face.rotation.y = yaw
+	face.rotate_object_local(Vector3.BACK,age*.069*sin(slot*11.))
+	var material := ShaderMaterial.new()
+	material.shader = preload("res://showcase/playbill.gdshader")
+	material.set_shader_parameter("lithograph",face.texture)
+	material.set_shader_parameter("age",age)
+	material.set_shader_parameter("seed",float(slot+1))
+	face.material_override = material
+	var width := height*float(face.texture.get_width())/face.texture.get_height()
+	for top in [true,false]:
+		var words: String = heading if top else Calendar.arrangement(id).title.to_upper()
+		var font := MarqueeFont if top else BillFont
+		var span := minf(width*.85,font.get_string_size(words,HORIZONTAL_ALIGNMENT_LEFT,-1,112).x*height*.000405)
+		var ink := Color("#ffda92") if top else Color("#fff2cb")
+		var label := _paint(words, Vector3.ZERO,span,font,ink.darkened(age*.29))
+		label.reparent(face,false)
+		label.rotation = Vector3.ZERO
+		label.position = Vector3(0,height*(.451 if top else -.451),.003)
+	return face
 
 func _finish_street_brick(venue: OrisonV2BarRegion) -> void:
 	var brick := venue.get_node("RetainedBarGeometry/F01_OWN_SHOP_BAR_retail_bar_common_brick") as MeshInstance3D

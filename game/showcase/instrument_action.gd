@@ -14,7 +14,70 @@ var channels := {}
 var active := {}
 
 var kit_trim: Node3D
+var registers_by_type := {}
+var bell_keys := {}
 var wire_mesh: Mesh
+
+# The recording remains intact. Quiet stage doubles follow its contact clock.
+var voice: AudioStreamPlayer
+var shaker: AudioStreamPlayer
+var next_note := 0
+var next_hat := 0
+var hat_cues: Array = []
+
+func _tone(kind: String) -> AudioStreamPlayer:
+	var wav := AudioStreamWAV.new()
+	wav.format = AudioStreamWAV.FORMAT_16_BITS
+	wav.mix_rate = 22050
+	var pcm := PackedByteArray()
+	pcm.resize(22050)
+	for i in 11025:
+		var t := i / 22050.
+		var p := TAU * 523.251 * t
+		var value := sin(p) + .32*sin(2.76*p) + .15*sin(5.4*p)
+		var gain := exp(-9.*t)
+		if kind == "Reed":
+			value = sin(p)+.34*sin(2.*p)+.21*sin(3.*p)+.12*sin(5.*p)
+			gain = smoothstep(0.,.042,t)*(1.-smoothstep(.11,.34,t))
+		elif kind == "Jingle":
+			value = sin(8.31*p)+sin(9.17*p)+sin(11.12*p)+sin(13.03*p)
+			gain = exp(-32.*t)
+		pcm.encode_s16(2*i,int(7800.*value*gain*minf(1.,t*900.)*(1.-smoothstep(.41,.5,t))))
+	wav.data = pcm
+	var channel := AudioStreamPlayer.new()
+	keyboard.add_child(channel)
+	channel.stream = wav
+	channel.volume_db = -25. if kind == "Jingle" else -21.
+	return channel
+
+func score_stops(row: Dictionary, attacks: Array) -> void:
+	if not row.action.is_empty(): voice = _tone(row.action)
+	if row.jingle:
+		shaker = _tone("Jingle")
+		hat_cues = attacks
+
+func accompany(seconds: float) -> void:
+	if voice:
+		while next_note < channels.right.size() and channels.right[next_note].at <= seconds:
+			var note: Dictionary = channels.right[next_note]
+			next_note += 1
+			if seconds - note.at < .12:
+				voice.pitch_scale = pow(2.,(note.midi-72.)/12.)
+				voice.play()
+	if shaker:
+		while next_hat < hat_cues.size() and hat_cues[next_hat].time <= seconds:
+			if seconds - hat_cues[next_hat].time < .12: shaker.play()
+			next_hat += 1
+
+func registers(row: Dictionary) -> void:
+	for group: String in registers_by_type:
+		for part in registers_by_type[group]:
+			part.visible = row.jingle if group == "Jingle" else row.action == group
+
+func pedal(amount: float) -> void:
+	for part in registers_by_type.get("Jingle",[]):
+		part.position.y = -.021*amount
+
 const FINISH := {"Nickel":"nickel_plated","Pearl":"porcelain","Black":"bakelite_black","Gold":"brass"}
 
 func fit(c: RefCounted) -> bool:
@@ -50,8 +113,16 @@ func fit(c: RefCounted) -> bool:
 		if parts[0]=="Wire":
 			wire_mesh = part.mesh
 			continue
-		var parent: Node3D = c.bass if parts[0]=="Bass" else kit_trim if parts[0]=="Kit" else keyboard
+		var parent: Node3D = c.bass if parts[0]=="Bass" else kit_trim if parts[0] in ["Kit","Jingle"] else keyboard
 		part.reparent(parent,false)
+		if parts[0] in ["Bell","Jingle","Reed","Celesta"]:
+			var group := str(parts[0])
+			if group == "Bell":
+				bell_keys[int(parts[1])] = part
+				group = "Celesta"
+			if not registers_by_type.has(group): registers_by_type[group] = []
+			registers_by_type[group].append(part)
+			part.hide()
 		if parts[0]!="Key": continue
 		var midi := int(parts[1])
 		var black := parts[-1]=="Black"
@@ -108,6 +179,9 @@ func piano(side: String, seconds: float) -> Dictionary:
 	var key: Dictionary = keys[hit.midi]
 	active[side] = hit.midi
 	var depth := smoothstep(.65,1.,press)
+	if side == "right" and not bell_keys.is_empty():
+		for bar in bell_keys.values(): bar.position.z = 0.
+		bell_keys[int(hit.midi)%13].position.z = -.007*depth
 	key.draw.position = Vector3.DOWN*float(key.travel)*depth
 	var result := {"point":frame*target,"press":press,"depth":depth,"midi":hit.midi}
 	hands[side] = result

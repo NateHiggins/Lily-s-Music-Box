@@ -145,15 +145,22 @@ func run() -> void:
 	var headline=street.bar.find_child("Tonight",true,false)
 	var games=street.bar.find_child("ArcadeBill",true,false)
 	var art=street.bar.find_child("StreetShowbill",true,false)
-	var storm=demo.programme.performance=="waiting_for_the_cloudburst"
-	verify(headline!=null and headline.text==("WAITING FOR THE CLOUDBURST" if storm else "PULL UP A CHAIR"),"street headline")
-	verify(art!=null and ("waiting_for_the_cloudburst" if storm else "pull_up_a_chair") in art.texture.resource_path,"cover art")
+	var calendar = load("res://showcase/programme.gd")
+	var id = demo.programme.performance
+	verify(headline!=null and headline.text==calendar.arrangement(id).title.to_upper(),"street headline")
+	verify(art!=null and art.get_meta("performance")==id and art.texture!=null,"cover art")
+	var posters = art.get_parent().prints
+	verify(posters.size()==12 and not posters.values().has(art.get_parent().Cover),"twelve original posters")
+	var coming = calendar.ORDER[(calendar.ORDER.find(id)+1)%12]
+	verify(art.get_parent().get_node("Playbill_"+coming).get_meta("offset")==1,"next month beside headliner")
 	for machine in demo.programme.machines:
 		verify(games!=null and machine.title.to_upper() in games.text,"street advertises "+machine.title)
 	var announced: String = headline.text if headline else ""
 	var home: Transform3D = street.player.camera.transform
 	street.player.camera.look_at(street.bar.to_global(Vector3(-.4,1.65,28.32)))
 	await shot("showbill")
+	street.player.camera.look_at(art.global_position,Vector3.UP)
+	await shot("playbills")
 	street.player.camera.transform = home
 	await key(KEY_ESCAPE)
 	verify(demo.pause_card.visible and paused, "street intermission")
@@ -237,6 +244,8 @@ func run() -> void:
 			var aim := Vector3(5.78,.7,29.55) if is_equal_approx(mark.y, 28.08) else Vector3(5.45,-2.4,34.95)
 			demo.player.camera.look_at(street.bar.to_global(aim),Vector3.UP)
 			await shot("printed-bills" if is_equal_approx(mark.y, 28.08) else "delivery-crates")
+			demo.player.camera.look_at(street.bar.to_global(Vector3(4.32,1.05,31.16)),Vector3.UP)
+			await shot("stair-bills" if is_equal_approx(mark.y,28.08) else "stair-past")
 			demo.player.camera.rotation = Vector3.ZERO
 	if is_instance_valid(street):
 		verify(street._near_leaf(), "arrive at red leaf on foot")
@@ -262,7 +271,7 @@ func run() -> void:
 	var expected_path := folder.path_join("expected.json")
 	if not FileAccess.file_exists(expected_path): expected_path = "res://showcase/programme.json"
 	var expected: Variant = JSON.parse_string(FileAccess.get_file_as_string(expected_path))
-	verify(expected is Dictionary and expected==demo.programme,"complete bill after restart")
+	verify(expected is Dictionary and calendar.calendar(expected,Time.get_date_dict_from_system())==demo.programme,"complete bill after restart")
 	verify(bar.selection().to_upper()==announced,"stage agrees with street")
 	await shot("before-show")
 	var exit_vector: Vector3 = street.bar.to_global(bar.post.threshold) - street.player.global_position
@@ -290,7 +299,7 @@ func run() -> void:
 	var f:=FileAccess.open(folder+"/runtime_contract.json",FileAccess.WRITE)
 	f.store_string(JSON.stringify({"schema_version":2,"kind":"runtime_contract","selector":"v2",
 		"production_runtime":true,"suite":"VantryRoute","scope":"Packaged V3. Base bill walks from spawn, alternate bill jumps at the rail. Walking exits and return trips below.",
-		"source":{"bill":demo.programme,"player_sha256":hashes,"expected_sha256":FileAccess.get_sha256(expected_path),"frontage":FileAccess.get_sha256("res://showcase/frontage.gd"),"street":FileAccess.get_sha256("res://showcase/street.gd")},
+		"source":{"calendar":demo.programme.month,"bill":demo.programme,"player_sha256":hashes,"expected_sha256":FileAccess.get_sha256(expected_path),"frontage":FileAccess.get_sha256("res://showcase/frontage.gd"),"street":FileAccess.get_sha256("res://showcase/street.gd")},
 		"checks":checks,"status":"PASS" if not failures else "FAIL"},"  "))
 	f.close()
 	quit(failures)

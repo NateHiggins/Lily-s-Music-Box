@@ -39,7 +39,7 @@ Build this branch to an empty, separate **portable** payload directory. Run its 
 
 Walk straight into the front rail marked **STREET** and keep moving to leap, or use **Space / Y** near the edge. After the bounce, follow the red lantern down the stairs and turn right through the red door. To leave Harukiya, walk back through that door, climb the steps and follow the teal **Vantry Arcade** sign. Walk under the arch to enter. The centre openings at the ends of the promenade lead to the street and Harukiya. **Q / Y** is a shortcut back to the street after the jump.
 
-In Harukiya, **Q / LB** opens the arcade before or after the set. **F / Y** cues the band and **T / D-pad right** switches songs before the set. During the walk-on or performance choose **Back to the bar** to stop and cue the band again. **Skip to credits** goes to the closing card. Finishing the whole song also opens the shopping arcade choice there.
+In Harukiya, **Q / LB** opens the arcade before or after the set. **F / Y** cues the band and **T / Shift+T** or **D-pad right / left** previews the next or previous month before the set. The [performance calendar](SEASON.md) follows local time at launch. During the walk-on or performance choose **Back to the bar** to stop and cue the band again. **Skip to credits** goes to the closing card. Finishing the whole song also opens the shopping arcade choice there.
 
 Look at a brass cabinet and press **E**, click or use **A**. **Esc / B** leaves the cabinet except at Hushbreakers, which has its own controls.
 
