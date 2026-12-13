@@ -157,7 +157,7 @@ func interact() -> void:
 	var talk: ResidentConversations = world.conversations
 	if talk == null or talk.dialogue == null or talk.dialogue.attention_active() or not talk.trees.has("stacy"):
 		return
-	var tree: Dictionary = talk.trees.stacy
+	var tree: Dictionary = _demo_tree(talk.trees.stacy)
 	var entry := str(tree.get("entries", {}).get("first_stable", ""))
 	if not tree.get("nodes", {}).has(entry):
 		return
@@ -209,3 +209,19 @@ func _ended() -> void:
 		stacy.stop_speaking()
 		stacy.express("neutral", 0.0)
 		stacy.attention.ensemble_target = null
+
+
+## Lily's ruling stacy_demo_line_20261213: in the demo her opening keeps only
+## its first sentence and the near-beer/tea part; the player is not the night
+## man. The cut is taken from her authored line, so the words stay hers, and
+## the campaign tree itself is never changed.
+func _demo_tree(source: Dictionary) -> Dictionary:
+	var tree: Dictionary = source.duplicate(true)
+	var entry := str(tree.get("entries", {}).get("first_stable", ""))
+	var node: Dictionary = tree.get("nodes", {}).get(entry, {})
+	var words := str(node.get("line", ""))
+	var cut := words.find(" You're the night man")
+	var resume := words.find("Near beer's on the board.")
+	if cut > 0 and resume > cut:
+		node["line"] = words.substr(0, cut) + " " + words.substr(resume)
+	return tree
