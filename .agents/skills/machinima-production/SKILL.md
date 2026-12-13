@@ -50,6 +50,10 @@ gain in a separate mix. An audio-caption window is not phoneme alignment.
 Read [music-video production](references/music-video-production.md) for singing,
 backing vocals, instrument contacts and their combined proof before full capture.
 
+For music-led episodes and interactive performances, use
+[music-video direction](references/music-video-direction.md) to plan the camera,
+light and cutting rhythm around each emotional beat.
+
 ## Prepare the production
 
 - Recover the authored script, line IDs, shot budgets, cast references and latest
