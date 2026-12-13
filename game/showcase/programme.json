@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "edition": "The Clockwork Midway",
+  "month": "2026-12",
+  "performance": "pull_up_a_chair",
+  "challenge": "pool",
+  "patrons": [
+    "cam_ortiz",
+    "juno_kells",
+    "lena_ortiz",
+    "evelyn_marsh",
+    "peter_wren"
+  ],
+  "machines": [
+    {
+      "id": "lily_midway",
+      "title": "Lily's Midway",
+      "game": "lily",
+      "bay": "east",
+      "rounds": [
+        3
+      ]
+    },
+    {
+      "id": "paper_jam",
+      "title": "Paper Jam",
+      "game": "pinball",
+      "bay": "west",
+      "rounds": [
+        3
+      ]
+    }
+  ],
+  "records": [
+    "wishes_in_the_glass",
+    "stripes_of_velvet",
+    "that_was_selection",
+    "golden_hour_blinds",
+    "velvet_firelight",
+    "desk_lamp_confessions",
+    "after_the_last_elevator",
+    "a_threat_in_the_blue"
+  ]
+}

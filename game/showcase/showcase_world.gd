@@ -1,9 +1,16 @@
 extends OrisonV2RuntimeRoot
 ## A detached composition for the three reachable showcase spaces. Native V2
 ## owners still supply the room, weather, street, collision, actors and optics.
-const PATRONS := preload("res://showcase/bar.gd").GUESTS
+var programme: Dictionary
+var visiting_patrons: Array:
+	get: return programme.patrons
 const PhotoFixture := preload("res://scripts/props/photo_darkroom_light.gd")
 var _load_window_closed := false
+# Composition adds nodes all through its long stages. As one arrives, at most
+# every 250 ms of wall time, answer the window, so Windows does not mark the
+# build Not Responding. No process or physics tick runs.
+const LOAD_ANSWER_USEC := 250000
+var _load_answered_usec := 0
 
 # The player never meets these five residents at home. Give their existing route
 # owner its actual venue graph and bind the same actor, visit, seating, collision
@@ -55,6 +62,8 @@ class StreetMoths extends "res://scripts/building/orison_v2_commensals.gd":
 
 func _ready() -> void:
 	get_tree().root.close_requested.connect(_on_load_window_closed, CONNECT_ONE_SHOT)
+	if DisplayServer.get_name() != "headless":
+		get_tree().node_added.connect(_answer_while_loading)
 	if not _contact_precision.bind(get_world_3d()):
 		startup_failed=true;startup_failure_reason="V2 native contact precision unavailable";return
 	# Refuse the source boundary before creating campaign services, imported
@@ -196,6 +205,25 @@ func _ready() -> void:
 	_record_startup_milestone("startup_complete")
 	get_tree().root.close_requested.disconnect(_on_load_window_closed)
 	print("[ORISON V2 RUNTIME] ready startup_ms=%.3f" % startup_ms)
+
+func _answer_while_loading(_node: Node) -> void:
+	if not is_inside_tree():
+		return
+	if startup_ms > 0.0:
+		get_tree().node_added.disconnect(_answer_while_loading)
+		return
+	var now := Time.get_ticks_usec()
+	if now - _load_answered_usec < LOAD_ANSWER_USEC:
+		return
+	_load_answered_usec = now
+	DisplayServer.process_events()
+
+
+func _exit_tree() -> void:
+	if get_tree().node_added.is_connected(_answer_while_loading):
+		get_tree().node_added.disconnect(_answer_while_loading)
+	super()
+
 
 func _on_load_window_closed() -> void:
 	_load_window_closed = true
@@ -358,7 +386,7 @@ func _mount_guests() -> bool:
 		_refuse("Harukiya seat registry")
 		return false
 	_seat_juno_in_lounge()
-	for guest: String in PATRONS:
+	for guest: String in visiting_patrons:
 		var route := VenueGuest.new()
 		route.name = guest.to_pascal_case() + "Routine"
 		route.resident = guest
@@ -395,7 +423,7 @@ func _mount_guests() -> bool:
 func _seat_juno_in_lounge() -> void:
 	var registry: Node = bar_region.get("resident_places")
 	var places: Dictionary = registry.get("places") if registry != null else {}
-	if not places.has("juno_kells") or not places.has("nadia_quell") or "nadia_quell" in PATRONS:
+	if not places.has("juno_kells") or not places.has("nadia_quell") or "nadia_quell" in visiting_patrons:
 		push_warning("SHOWCASE WORLD: Juno keeps her counter seat")
 		return
 	var counter: Dictionary = places.juno_kells
@@ -405,6 +433,6 @@ func _seat_juno_in_lounge() -> void:
 
 
 func resident_whereabouts(npc: String) -> Dictionary:
-	if npc in PATRONS or npc in ["stacy","lily","adela_voss"]:
-		return {"place":"harukiya_bar","activity":"work" if npc not in PATRONS else "visit"}
+	if npc in visiting_patrons or npc in ["stacy","lily","adela_voss"]:
+		return {"place":"harukiya_bar","activity":"work" if npc not in visiting_patrons else "visit"}
 	return {}

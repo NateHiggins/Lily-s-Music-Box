@@ -1,6 +1,8 @@
 extends "res://scripts/building/roof_weather_preview.gd"
 ## Standalone showcase only. The preview owns the detached year and the camera.
 signal drop_requested
+signal arcade_requested
+var programme: Dictionary = preload("res://showcase/programme.gd").current()
 
 const DECK_Y := 19.2
 const FRONT_Z := -12.35
@@ -226,6 +228,8 @@ void fragment() {
 	travel.add_child(_speed_picker)
 	_speed_picker.item_selected.connect(func(i: int): _sky_speed = SPEEDS[i])
 	_tour_button = _add_button(travel, "Take the guided sky tour", _begin_tour)
+	var hub := _add_button(travel, "Visit Vantry Arcade", _visit_hub)
+	hub.tooltip_text = programme.edition+"   ·   Harukiya and the arcade"
 	_tour_button.tooltip_text = "Fifteen sights in about three minutes, then the rest of the calendar."
 	var tour_skin := StyleBoxFlat.new()
 	tour_skin.bg_color = Color("#acdcd4")
@@ -627,6 +631,29 @@ func _visit_stop(index: int, hold_phenomenon := false) -> void:
 	_sky_picker.select(index)
 	_sky_picker.ensure_current_is_visible()
 
+# Borrow the same dated storm as the telescope tour without moving a
+# listener's camera. Restore their own date and optical event at curtain.
+var borrowed_sky := {}
+
+func borrow_storm() -> void:
+	for stop in _stops:
+		if stop.title != "Thunderstorm": continue
+		borrowed_sky = {"at":preview_clock.position_minutes, "effects":manager.forced_phenomena.duplicate(true)}
+		manager.forced_phenomena.clear()
+		preview_clock.seek(float(stop.minute))
+		_published_position = INF
+		refresh_weather()
+		return
+
+func restore_weather() -> void:
+	if borrowed_sky.is_empty(): return
+	manager.forced_phenomena.clear()
+	manager.forced_phenomena.merge(borrowed_sky.effects)
+	preview_clock.seek(float(borrowed_sky.at))
+	borrowed_sky.clear()
+	_published_position = INF
+	refresh_weather()
+
 func refresh_weather() -> void:
 	super()
 	# The cyclone grade also desaturates the optical display after the
@@ -1004,7 +1031,12 @@ func _update_solar_filter(delta: float) -> void:
 		sky.set_shader_parameter("scope_solar_detail", _solar_level)
 
 
-func _finish_roof() -> void:
+func _visit_hub() -> void:
+	if not roof_active or not _roof_panel.visible: return
+	_roof_menu(false)
+	_finish_roof(true)
+
+func _finish_roof(arcade := false) -> void:
 	# The preview's native focus-loss handler releases exploration while this
 	# flag is true. The street, venue and their modals now own player movement.
 	ready_for_input = false
@@ -1026,7 +1058,8 @@ func _finish_roof() -> void:
 		_bot_carrier.release_story_absence(self)
 	if is_instance_valid(_bot) and _bot.get_parent() == world.adapter.root:
 		_bot.hide()
-	drop_requested.emit()
+	if arcade: arcade_requested.emit()
+	else: drop_requested.emit()
 
 func _process(delta: float) -> void:
 	if not ready_for_input or not roof_active or _closing:

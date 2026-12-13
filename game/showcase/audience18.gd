@@ -220,7 +220,8 @@ func _bind() -> bool:
 	if routes is not Dictionary:
 		return false
 	var found: int = 0
-	for id: String in PATRONS:
+	var guests: Array = world.visiting_patrons
+	for id: String in guests:
 		if rows.has(id) and is_instance_valid(rows[id].actor):
 			found += 1
 			continue
@@ -255,7 +256,7 @@ func _bind() -> bool:
 			"clap_from": -1.0, "clap_until": -1.0, "clap_rate": float(habit.rate) * random.randf_range(.93, 1.07),
 		}
 		found += 1
-	return found == PATRONS.size()
+	return found == guests.size()
 
 
 func _process(delta: float) -> void:

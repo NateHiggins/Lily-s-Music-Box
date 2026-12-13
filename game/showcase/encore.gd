@@ -6,9 +6,9 @@ const Preferences := preload("res://showcase/preferences.gd")
 const Counter := preload("res://showcase/encore_counter.gd")
 const Walker := preload("res://scripts/characters/orison_v2_resident_presentation.gd")
 const START := Vector3(13.75,.05,56.8)
-const MARKS := [Vector3(11.26,0,51.66),Vector3(16.74,0,51.1),Vector3(16.74,0,40.7),Vector3(11.26,0,47.72),
+var MARKS := [Vector3(11.26,0,51.66),Vector3(16.74,0,51.1),Vector3(16.74,0,40.7),Vector3(11.26,0,47.72),
 	Vector3(16.74,0,45.34),Vector3(16.74,0,55.38),Vector3(11.26,0,55.21)]
-const TITLES := ["Wyrm Stack","Listen to records","Photo booth","Hushbreakers","The Gilded Moth","Run the Car","Postmaster’s Trial"]
+var TITLES := ["Wyrm Stack","Listen to records","Photo booth","Hushbreakers","The Gilded Moth","Run the Car","Postmaster’s Trial"]
 const FAMILIES := ["Wyrm","Radio","Photo","Hush","Moth","Lift","Postman"]
 const PLATES := [1.573,1.065,1.127,1.633,1.661,1.661,1.661]
 const HEIGHTS := [2.04,1.8,2.11,2.13,2.08,2.10,2.07]
@@ -24,6 +24,8 @@ var target := -1
 var walkers: Array[AnimatedResident] = []
 var attract := preload("res://showcase/cabinet_attract.gd").new()
 var age := 0.
+var theatres: Array[Control] = []
+var bill: Dictionary
 
 func prepare(host: Node) -> bool:
 	post = host
@@ -91,6 +93,27 @@ func prepare(host: Node) -> bool:
 				add_child(rail)
 				rail.position = Vector3(10.96+slot_no*1.52,0,z)
 	station.free()
+	bill = post.world.programme
+	var works := preload("res://showcase/arcade_works.gd").new()
+	add_child(works)
+	if not works.load_stock(): return false
+	for entry in bill.machines:
+		var at: Vector3 = preload("res://showcase/programme.gd").BAYS[entry.bay]
+		var machine := Node3D.new()
+		machine.name = "Guest_"+entry.id
+		add_child(machine)
+		machine.position = at
+		machine.rotation.y = PI*.5 if at.x<14. else -PI*.5
+		var pivot := MeshInstance3D.new()
+		machine.add_child(pivot)
+		screens[MARKS.size()] = pivot
+		_light(machine,Vector3(0,1.56,.64),Color("#ffdbad"),.58,1.8)
+		if entry.game=="pinball":
+			post._wall(guards,at+machine.basis*Vector3(0,.9,.1),Vector3(1.10,1.8,.84))
+		else:
+			post._wall(guards,at+Vector3.UP*1.04,Vector3(.64,2.08,.88))
+		MARKS.append(at)
+		TITLES.append(entry.title)
 	for i in 5:
 		for side in [-1,1]:
 			var tone := Color("#ffcc8a") if side < 0 else Color("#ffdeba")
@@ -99,8 +122,22 @@ func prepare(host: Node) -> bool:
 	add_child(counter)
 	counter.setup(post)
 	counter.mount_skills(screens)
+	for machine in counter.machines: works.attach(machine,"penny","")
+	for i in bill.machines.size():
+		var guest
+		if bill.machines[i].game=="lily":
+			guest = preload("res://showcase/lily_midway.gd").new()
+			theatres.append(guest)
+		elif bill.machines[i].game=="pinball":
+			guest = preload("res://showcase/paper_jam.gd").new()
+		else:
+			guest = preload("res://showcase/guest_cabinet.gd").new()
+		counter.machines.append(guest)
+		guest.install(counter,screens[FAMILIES.size()+i],bill.machines[i])
+		works.attach(guest,bill.machines[i].game,bill.machines[i].title)
 	add_child(attract)
 	attract.setup(counter,screens)
+	works.signals(counter,screens,boxes,attract)
 	return true
 
 func _label(box: Node3D, words: String, y: float, z: float, tint: Color, pixel: float) -> Label3D:
@@ -170,6 +207,14 @@ func _passers(delta: float) -> void:
 		var gap := absf(viewer.z-z)
 		if gap < 1.75 and absf(viewer.x-actor.position.x) < .58:
 			actor.position.x -= side*.78*(1.-smoothstep(.6,1.75,gap))
+		# The seated eye can be further out than the standing player.
+		# Bend this aisle's path around the whole viewing cone, even if
+		# the visitor pressed E from the middle of the gallery.
+		if counter.mode>=0 and counter.mode!=Counter.PHOTO:
+			var bay:Vector3 = MARKS[counter.mode]
+			if (bay.x-14.)*side>0.:
+				var clearance := 1.-smoothstep(1.05,2.35,absf(z-bay.z))
+				actor.position.x = lerpf(actor.position.x,14.+.26*side,clearance)
 		actor.rotation.y = lerp_angle(yaw,side*PI*.5,smoothstep(11.65,12.5,t))
 		actor.rotation.y = lerp_angle(actor.rotation.y,yaw+PI,smoothstep(13.25,14.,t))
 		actor.set_route_motion(t<12.,0.,.95)
@@ -205,13 +250,17 @@ func walk(delta: float) -> void:
 		post.hud.hide()
 		return
 	post.hud.show()
+	for theatre in theatres:
+		var glass: MeshInstance3D = theatre.get("plate")
+		if player.camera.is_position_in_frustum(glass.to_global(Vector3(0,1.295,.295))):
+			theatre.call("exhibit",delta)
 	player.apply_look_rate(Input.get_vector("look_left","look_right","look_up","look_down"),delta*Preferences.gain())
 	var at := to_local(player.global_position)
 	if at.y < -1 or at.x < 10.6 or at.x > 17.4 or at.z < 38.6 or at.z > 57.8:
 		player.global_position = to_global(START)
 		player.velocity = Vector3.ZERO
 	target = _aim()
-	var hint := "Vantry Arcade   ·   Seven machines   ·   A penny on the house"
+	var hint := "Vantry Arcade   ·   %s   ·   %d machines" % [bill.edition, MARKS.size()]
 	if target >= 0:
 		hint = Device.pick("E or click   ·   ","A   ·   ")+TITLES[target]
 	elif post.creatures.aim_target() == "Tardi":
@@ -221,7 +270,7 @@ func walk(delta: float) -> void:
 	elif at.z < 39.7 or at.z > 57.:
 		hint = "End of the promenade"
 	elif counter.current >= 0:
-		hint = str(counter.catalog[counter.Tracks[counter.current]].title)
+		hint = str(counter.catalog[counter.tracks[counter.current]].title)
 	post.hint.text = hint + Device.pick("     R   Harukiya     Esc   Menu","     B   Harukiya     Start   Menu")
 
 func pause() -> void:

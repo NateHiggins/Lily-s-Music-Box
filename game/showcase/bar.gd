@@ -43,6 +43,8 @@ var background: ColorRect
 var card: CenterContainer
 var prior_disable_3d := false
 var saved_buses := {}
+var storm_set := false
+var song_title: Label
 var walk_on_title: Control
 var walk_on_details: Label
 var walk_on_time := 0.0
@@ -60,6 +62,7 @@ func start(runtime: OrisonV2RuntimeRoot, viewer: PlayerController) -> void:
 	if act != Act.WAITING:
 		return
 	world = runtime
+	storm_set = world.programme.performance=="waiting_for_the_cloudburst"
 	player = viewer
 	room = world.bar_region
 	act = Act.BEFORE_SHOW
@@ -121,8 +124,17 @@ func _open_floor() -> void:
 	post.pad_mode = InputDevice.is_pad()
 
 
+func selection() -> String:
+	return "Waiting for the Cloudburst" if storm_set else "Pull Up a Chair"
+
+
 func _cue_band() -> void:
 	post.suspend()
+	if storm_set:
+		if not preload("res://showcase/cloudburst.gd").arrange(session,director):
+			_stage_fault("Cloudburst score and recording disagree")
+			return
+		get_parent().borrow_storm()
 	post.before_show = false
 	post.on_stage = true
 	# A listener can cue the band right beside the piano. Exclude their
@@ -156,7 +168,7 @@ func _floor_changed(walking_now: bool) -> void:
 
 func _seat_guests() -> void:
 	var guests := 0
-	for id: String in GUESTS:
+	for id: String in world.visiting_patrons:
 		var owner: Node3D = world.resident_routes.get(id)
 		if not is_instance_valid(owner) or not is_instance_valid(owner.get("actor")):
 			continue
@@ -367,7 +379,7 @@ func _fade_walk_on_title(delta: float) -> void:
 	if walk_on_title == null:
 		return
 	if act in [Act.HOUSE, Act.APPROACH]:
-		walk_on_details.text = "Live set   ·   3:02   ·   Walk between shots   ·   %s for Intermission" % InputDevice.pick("Esc", "Start")
+		walk_on_details.text = "Live set   ·   %s   ·   Walk between shots   ·   %s for Intermission" % ["0:31" if storm_set else "3:02", InputDevice.pick("Esc", "Start")]
 		walk_on_time += delta
 		walk_on_title.modulate.a = smoothstep(.6, 1.6, walk_on_time) * (1.0 - smoothstep(8.0, 9.2, walk_on_time))
 	else:
@@ -390,7 +402,7 @@ func _build_walk_on_title() -> void:
 	rule.custom_minimum_size = Vector2(260, 2)
 	rule.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	walk_on_title.add_child(rule)
-	_playbill_line("Tonight:  Pull Up a Chair", BodyFont, 26, Color("#f3e6cf"))
+	song_title = _playbill_line("Tonight   ·   "+selection(), BodyFont, 26, Color("#f3e6cf"))
 	walk_on_details = _playbill_line("", BodyFont, 24, Color("#f3e6cf"))
 	walk_on_title.modulate.a = 0.0
 	walk_on_title.hide()
@@ -447,6 +459,12 @@ func _input(event: InputEvent) -> void:
 	var pad := event as InputEventJoypadButton
 	if act == Act.BEFORE_SHOW:
 		var cue := key != null and key.physical_keycode == KEY_F or pad != null and pad.button_index == JOY_BUTTON_Y
+		var change := key != null and key.physical_keycode == KEY_T or pad != null and pad.button_index == JOY_BUTTON_DPAD_RIGHT
+		if change and post.can_start_song():
+			storm_set = not storm_set
+			song_title.text = "Tonight   ·   "+selection()
+			get_viewport().set_input_as_handled()
+			return
 		if not cue or not post.can_start_song():
 			return
 		_cue_band()
@@ -484,6 +502,7 @@ func _show_credits(problem := "") -> void:
 		post.on_stage = false
 	if is_instance_valid(director):
 		director.finish()
+	if storm_set: get_parent().restore_weather()
 	_restore_listener()
 	for id: String in ["stacy", "adela_voss"]:
 		if is_instance_valid(actors.get(id)):
@@ -521,9 +540,9 @@ func _show_credits(problem := "") -> void:
 		_line(column, problem, 18, Color("#ffadae"))
 	_line(column, "Please Stay on the Line", 50, Color("#ffb9c2"), FilmTitle)
 	_line(column, "A game by Lily Fern Higgins", 28, Color("#a1e6db"))
-	_line(column, "“Pull Up a Chair”", 31, Color("#ffd6db"), FilmTitle)
+	_line(column, "“"+selection()+"”", 31, Color("#ffd6db"), FilmTitle)
 	_line(column, "Adela Voss  ·  piano and voice", 26)
-	_line(column, "Lily  ·  bass and voice     /     Stacy  ·  drums", 26)
+	_line(column, ("Lily  ·  bass" if storm_set else "Lily  ·  bass and voice")+"     /     Stacy  ·  drums", 26)
 	_line(column, "Thank you for spending an evening at the Orison.", 30)
 	_line(column, "Open to Godot development and technical art roles", 26)
 	_line(column, _contact_text().trim_prefix("Lily Fern Higgins  ·  "), 26, Color("#a1e6db"))

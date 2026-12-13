@@ -22,6 +22,7 @@ var marquee_bed: AudioStreamPlayer
 
 func _create_world() -> OrisonV2RuntimeRoot:
 	var venue_world := preload("res://showcase/showcase_world.gd").new()
+	venue_world.programme = programme
 	venue_world.name = "OrisonV2Runtime"
 	return venue_world
 
@@ -35,6 +36,7 @@ func _ready() -> void:
 	preload("res://showcase/preferences.gd").restore()
 	child_entered_tree.connect(_watch_showcase_world)
 	drop_requested.connect(_start_street, CONNECT_ONE_SHOT)
+	arcade_requested.connect(_start_bar.bind(true), CONNECT_ONE_SHOT)
 	super()
 	# Rebuild the preview's temporary full-screen message as the marquee's own
 	# two-line title block. Both labels share the dark backing's local origin.
@@ -179,7 +181,7 @@ func _preview_ready() -> void:
 	gloves = Gloves.new()
 	add_child(gloves)
 	gloves.setup(self)
-	Frontage.new().install(world.bar_region)
+	Frontage.new().install(world.bar_region,programme)
 	# Keep the marquee over the first live frames while sky buffers settle.
 	# The preview has already queued its original loading layer for deletion.
 	if DisplayServer.get_name() != "headless":
@@ -277,17 +279,18 @@ func _escort() -> Node:
 	world.set_meta("showcase_escort", escort)
 	return escort
 
-func _start_bar() -> void:
+func _start_bar(arcade := false) -> void:
 	var road = world.period_traffic
 	if is_instance_valid(road):
 		for car: Dictionary in road._live:
 			_release_vehicle(car)
 	_escort()
-	street_scene.queue_free()
+	if is_instance_valid(street_scene): street_scene.queue_free()
 	bar_scene = Bar.new()
 	add_child(bar_scene)
 	bar_scene.replay_requested.connect(_replay, CONNECT_ONE_SHOT)
 	bar_scene.start(world, player)
+	if arcade and is_instance_valid(bar_scene.post): bar_scene.post.visit_arcade()
 
 func _replay() -> void:
 	if _closing:
