@@ -1,4 +1,4 @@
-"""Vantry Arcade • interchangeable optical, music and flip-tile cabinets.
+"""Vantry Arcade • four dedicated arcade cabinets.
 Blender 5.2 -b -P this_file -- external_review_directory
 Front is Godot +Z. Physical lettering and the tile display are runtime parts.
 """
@@ -40,7 +40,7 @@ def finish(key, bevel):
     bm.to_mesh(obj.data)
     bm.free()
     obj.data.update()
-    stock.setdefault(key, []).append(obj)
+    stock.setdefault(family+key, []).append(obj)
 
 def box(key, x, h, front, width, height, depth, edge=.004):
     bpy.ops.mesh.primitive_cube_add(size=1,location=(x,-front,h))
@@ -53,33 +53,127 @@ def disk(key,x,h,front,r,d):
     finish(key,.002)
 
 gold,opal,wood,ink = colors
-box(wood,0,.89,0,.78,1.76,.5,.034)
-for h in [.06,.86,1.72]:
-    box(ink,0,h,0,.84,.1,.56,.018)
-    box(gold,0,h,0,.85,.023,.565)
-box(wood,0,1.79,0,.61,.105,.45,.02)
-box(gold,0,1.845,0,.5,.02,.42)
-box(ink,0,1.315,.25,.72,.46,.06,.02)
-box(gold,0,1.32,.282,.67,.285,.02,.009)
-box(ink,0,1.32,.294,.646,.267,.014)
-box(opal,0,1.603,.253,.64,.101,.024,.009)
+# Split the four instruments into material batches. Each local origin is
+# the centre of the footprint, with the control rail facing the aisle.
+enamel = 'Enamel_porcelain'
+light = 'Glow_porcelain'
+glass = 'Screen_bakelite_black'
+tints = [(0.025,.51,.39,1),(.9,.33,.025,1),(.76,.095,.13,1),(.36,.11,.64,1)]
+def beam(key, a, b, front, width, depth):
+    dx,dy=b[0]-a[0],b[1]-a[1]
+    bpy.ops.mesh.primitive_cube_add(size=1, location=((a[0]+b[0])/2,-front,(a[1]+b[1])/2))
+    obj=bpy.context.object
+    obj.scale=(width,depth,math.hypot(dx,dy))
+    obj.rotation_euler.y=math.atan2(dx,dy)
+    finish(key,.002)
+
+def plinth(key,w,h):
+    box(ink,0,.06,0,w+.04,.12,.55,.014)
+    box(gold,0,.1,0,w+.05,.017,.559)
+    box(key,0,(h+.1)/2,0,w,h-.1,.49,.019)
+    box(gold,0,h-.025,0,w+.02,.025,.506)
+    for x in [-.22,.22]:
+        disk(gold,x,.91,.252,.041,.031)
+        disk(light,x,.91,.274,.029,.021)
+    box(gold,0,.91,.253,.133,.067,.025)
+    box(ink,0,.91,.267,.078,.008,.006,.001)
+
+def title(y):
+    box(gold,0,y,.25,.665,.116,.031,.012)
+    box(opal,0,y,.269,.64,.095,.014)
+
+def display(y,h):
+    box(gold,0,y,.246,.772,h+.082,.048,.014)
+    box(ink,0,y,.273,.749,h+.057,.029,.012)
+    box(glass,0,y,.29,.72,h,.009,.001)
+
+# Jade stair-step tower, square lamps and a pixel wyrm climbing the door.
+family='Wyrm_'
+plinth(ink,.714,1.05)
+box(enamel,0,1.36,0,.82,.706,.509,.027)
+display(1.295,.27)
+title(1.573)
+for j,w in enumerate([.89,.71,.53,.35,.17]):
+    box(gold,0,1.71+j*.066,0,w,.022,.53)
+    box(enamel,0,1.741+j*.066,0,w-.038,.056,.495)
+    box(light,0,1.741+j*.066,.25,w-.09,.014,.008,.001)
 for side in [-1,1]:
-    for x in [.335,.366]:
-        box(gold,side*x,.48,.25,.009,.64,.01)
-    for i in range(3):
-        box(gold,side*(.343+i*.016),1.344,.26,.009,.54-i*.1,.02)
-    for i in range(5):
-        box(gold,side*.39,.53+i*.063,0,.012,.024,.32-i*.034)
-    disk(gold,side*.25,.994,.26,.048,.041)
-    disk(opal,side*.25,.994,.286,.032,.022)
-for i in range(-5,6):
-    box(ink,i*.046,.47,.251,.025,.45-.012*i*i,.014,.006)
-disk(gold,0,.47,.262,.12,.021)
-disk(ink,0,.47,.28,.102,.027)
-disk(gold,0,.47,.294,.071,.009)
-disk(opal,0,.47,.3,.05,.012)
-box(gold,0,.995,.252,.14,.065,.029)
-box(ink,0,.996,.268,.074,.008,.006,.001)
+    box(enamel,side*.33,.48,0,.047,.69,.53)
+    for j in range(5):
+        box(light,side*.4,1.15+j*.092,.26,.024,.04,.019)
+for i,(x,y) in enumerate([(0,0),(1,0),(2,0),(3,0),(4,0),(4,1),(4,2),(3,2),(2,2),(1,2),(0,2),(0,3),(0,4),(1,4),(2,4),(3,4)]):
+    box(light if i in [0,15] else enamel,(x-2)*.093,.298+y*.093,.251,.086,.086,.02)
+box(gold,.11,.69,.265,.024,.024,.013)
+
+# Amber radiogram with an arched moulding, vinyl record and sunburst grille.
+family='Radio_'
+plinth(wood,.77,1.43)
+for r,f,key in [(.39,0,wood),(.374,.251,gold),(.348,.265,light),(.309,.277,ink),
+                (.274,.285,gold),(.257,.292,ink),(.105,.301,enamel),(.035,.31,gold)]:
+    disk(key,0,1.404,f,r,.49 if f==0 else .014)
+for s in [-1,1]:
+    box(light,.357*s,.78,.248,.04,1.29,.029)
+    box(gold,.319*s,.79,.248,.012,1.302,.024)
+    for i in range(4):
+        box(gold,s*.388,.79+i*.055,0,.018,.022,.398)
+for j in range(11):
+    a=(j-5)*.185
+    beam(gold,(.123*math.sin(a),.22+.12*math.cos(a)),(.354*math.sin(a),.22+.567*math.cos(a)),.258,.017,.019)
+disk(gold,0,.237,.26,.139,.023)
+disk(enamel,0,.237,.274,.11,.017)
+beam(opal,(.231,1.54),(.112,1.27),.319,.023,.021)
+disk(gold,.231,1.54,.32,.041,.028)
+title(1.065)
+
+# Cherry portrait camera, pleated bellows, viewfinder, flash reflector,
+# low print slot and a pair of sample frames.
+family='Photo_'
+plinth(wood,.652,1.04)
+box(enamel,0,1.357,0,.813,.692,.49,.044)
+box(ink,0,1.728,0,.536,.087,.375,.016)
+box(opal,0,1.732,.193,.195,.047,.029)
+for j in range(5):
+    box(ink if j%2==0 else gold,0,1.42,.245+j*.015,.49-j*.034,.36-j*.019,.023,.009)
+for k,(key,r) in enumerate([(gold,.149),(ink,.132),(gold,.119),(ink,.11),(enamel,.078),(ink,.059)]):
+    disk(key,0,1.42,.321+k*.009,r,.018)
+disk(opal,-.029,1.457,.378,.018,.007)
+box(gold,.29,1.79,0,.03,.36,.048)
+for key,r,f in [(gold,.145,.02),(opal,.13,.046),(light,.057,.073)]:
+    disk(key,.29,1.959,f,r,.047)
+title(1.127)
+box(ink,0,.68,.25,.46,.113,.032)
+box(opal,0,.653,.274,.27,.071,.013)
+for x in [-.124,.124]:
+    box(opal,x,.393,.251,.196,.256,.018)
+    box(ink,x,.41,.264,.163,.177,.014)
+    disk(enamel,x,.436,.275,.05,.011)
+    box(enamel,x,.35,.275,.125,.052,.012)
+
+# Violet organ case with a resonator, ivory keyboard and staggered pipes.
+family='Hush_'
+plinth(enamel,.803,1.74)
+display(1.295,.42)
+title(1.633)
+for j in range(-6,7):
+    h=.13+.043*(6-abs(j))
+    box(gold,j*.062,1.73+h/2,0,.05,h,.246)
+    box(light,j*.062,1.73+h*.58,.124,.019,h*.63,.009,.002)
+    box(ink,j*.062,1.73+h,0,.057,.022,.262)
+for s in [-1,1]:
+    box(gold,s*.382,.466,.239,.025,.669,.031)
+    for j in range(3):
+        box(gold,s*.408,1.256,(-1+j)*.11,.027,.695-j*.061,.044)
+for j in range(13):
+    box(opal,(j-6)*.049,.717,.253,.045,.155,.028)
+    if j%7 not in (2,6) and j<12:
+        box(ink,(j-5.5)*.049,.749,.276,.025,.09,.021)
+for r,f,key in [(.185,.246,gold),(.165,.261,ink),(.134,.272,gold),(.122,.28,ink),(.064,.288,light)]:
+    disk(key,0,.387,f,r,.018)
+for s in [-1,1]:
+    for j in range(3):
+        box(gold,s*(.217+j*.046),.387,.25,.021,.298-j*.063,.018)
+
+family=''
 # A 1.52 m interval of the gallery cordon. Posts are separate so that
 # adjacent sections share only the one finial at each join.
 for h,r,d in [(.022,.124,.044),(.054,.087,.024),(.088,.044,.055),
@@ -109,23 +203,29 @@ cord=bpy.data.objects.new("Rope",mesh)
 scene.collection.objects.link(cord)
 stock['Cord_bakelite_black']=[cord]
 for name, objects in stock.items():
-    key=name.removeprefix('Cord_').removeprefix('Post_')
+    group,slot=name.split('_',1)
+    key=slot.removeprefix('Glow_').removeprefix('Screen_').removeprefix('Enamel_')
     spec = dict(catalog_key=key,normal=.12,pigment=.8,roughness=.44,tint=[1.,1.,1.,1.])
     part = partition(parts,name,objects,spec,material(root,key,spec,catalog),Matrix.Identity(4),catalog)
     part.color = colors[key]
-    if name != key: part.hide_render = True
+    if group in ['Post','Cord']:
+        part.hide_render = True
+    else:
+        index=['Wyrm','Radio','Photo','Hush'].index(group)
+        if slot.startswith(('Enamel','Glow')): part.color=tints[index]
+        part.location.x=(index-1.5)*1.12
     for obj in objects:
         bpy.data.objects.remove(obj,do_unlink=True)
-bpy.ops.object.camera_add(location=(2,-4,1.94))
+bpy.ops.object.camera_add(location=(1.3,-6,2.26))
 cam = bpy.context.object
 cam.rotation_euler = (Vector((0,0,.93))-cam.location).to_track_quat('-Z','Y').to_euler()
 cam.data.type = 'ORTHO'
-cam.data.ortho_scale = 2.22
+cam.data.ortho_scale = 4.95
 scene.camera = cam
 scene.render.engine = 'BLENDER_WORKBENCH'
 scene.display.shading.color_type = 'OBJECT'
 scene.display.shading.show_cavity = True
-scene.render.resolution_x,scene.render.resolution_y = 540,720
+scene.render.resolution_x,scene.render.resolution_y = 1250,640
 scene.render.filepath = str(out/'station.jpg')
 scene.render.image_settings.file_format='JPEG'
 bpy.ops.wm.save_as_mainfile(filepath=str(out/'station.blend'))
@@ -138,9 +238,10 @@ scene.render.filepath = str(out/'cord.jpg')
 bpy.ops.render.render(write_still=True)
 for part in parts.objects:
     part.hide_render = False
+    part.location.x = 0
+bpy.context.view_layer.update()
 with tempfile.TemporaryDirectory(dir=root) as folder:
     stage=Path(folder)
     (stage/'game/assets/props').mkdir(parents=True)
     export(stage,'station',parts,material_names_only=True,save_native=False)
     shutil.copyfile(stage/'game/assets/props/station.glb',root/'game/showcase/station.glb')
-

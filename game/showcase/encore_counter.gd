@@ -118,17 +118,20 @@ func _reset() -> void:
 	_paint()
 
 func _paint() -> void:
-	dots.fill(Color("#332636"))
+	paint_board(board,dots)
+	tiles.texture.update(dots)
+
+static func paint_board(game: RefCounted, image: Image) -> void:
+	image.fill(Color("#332636"))
 	for y in Board.ROWS:
 		for x in Board.COLS:
 			var cell := Vector2i(x,y)
-			if x <= Board.WELL_LAST: dots.set_pixelv(cell,Color("#4b3843"))
-			if board.solid(cell): dots.set_pixelv(cell, Color("#fccc90"))
-	for v in board.piece: dots.set_pixelv(v,Color("#ec8497"))
-	for v in board.wyrm: dots.set_pixelv(v,Color("#60dfc9"))
-	dots.set_pixelv(board.wyrm[0],Color.WHITE)
-	if board.inside(board.pellet): dots.set_pixelv(board.pellet,Color("#ffe053"))
-	tiles.texture.update(dots)
+			if x <= Board.WELL_LAST: image.set_pixelv(cell,Color("#4b3843"))
+			if game.solid(cell): image.set_pixelv(cell, Color("#fccc90"))
+	for v in game.piece: image.set_pixelv(v,Color("#ec8497"))
+	for v in game.wyrm: image.set_pixelv(v,Color("#60dfc9"))
+	image.set_pixelv(game.wyrm[0],Color.WHITE)
+	if game.inside(game.pellet): image.set_pixelv(game.pellet,Color("#ffe053"))
 
 func _process(delta: float) -> void:
 	if mode < 0: return

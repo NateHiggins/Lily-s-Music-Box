@@ -8,7 +8,10 @@ const Walker := preload("res://scripts/characters/orison_v2_resident_presentatio
 const START := Vector3(13.75,.05,56.8)
 const MARKS := [Vector3(11.26,0,51.66),Vector3(16.74,0,51.1),Vector3(16.74,0,40.7),Vector3(11.26,0,47.72)]
 const TITLES := ["Wyrm Stack","Listen to records","Photo booth","Hushbreakers"]
-const TINTS := [Color("#74ead2"),Color("#ffb563"),Color("#ff879f"),Color("#b798ff")]
+const FAMILIES := ["Wyrm","Radio","Photo","Hush"]
+const PLATES := [1.573,1.065,1.127,1.633]
+const HEIGHTS := [2.04,1.8,2.11,2.13]
+const TINTS := [Color("#17ab8c"),Color("#dd6719"),Color("#db3541"),Color("#9453d6")]
 var post: Node
 var player: PlayerController
 var home: Transform3D
@@ -17,7 +20,7 @@ var tardi_home: Vector3
 var counter: Counter
 var target := -1
 var walkers: Array[AnimatedResident] = []
-var signs: Array[Label3D] = []
+var attract := preload("res://showcase/cabinet_attract.gd").new()
 var age := 0.
 
 func prepare(host: Node) -> bool:
@@ -37,32 +40,48 @@ func prepare(host: Node) -> bool:
 	if doc.append_from_buffer(FileAccess.get_file_as_bytes("res://showcase/station.glb"),"",state) != OK: return false
 	var station := doc.generate_scene(state) as Node3D
 	if not station: return false
+	var boxes: Array[Node3D] = []
+	var screens := {}
+	for i in MARKS.size():
+		var box := Node3D.new()
+		box.name = FAMILIES[i]
+		add_child(box)
+		boxes.append(box)
+		box.position = MARKS[i]
+		box.rotation.y = PI*.5 if MARKS[i].x < 14. else -PI*.5
+		post._wall(guards,MARKS[i]+Vector3.UP*HEIGHTS[i]*.5,Vector3(.61,HEIGHTS[i],.85))
+		_label(box,TITLES[i].to_upper(),PLATES[i],.278,Color("#23150f"),.00084)
+		_light(box,Vector3(0,1.56,.64),Color("#ffdbad"),.58,1.8)
 	for part: MeshInstance3D in station.find_children("*","MeshInstance3D",true,false):
-		var key := str(part.name).trim_prefix("Post_").trim_prefix("Cord_")
+		var fields := str(part.name).split("_",true,1)
+		var i := FAMILIES.find(fields[0])
+		var slot := fields[1]
+		if slot.begins_with("Screen_"):
+			screens[i] = part
+			part.reparent(boxes[i],false)
+			continue
+		var key := slot.trim_prefix("Enamel_").trim_prefix("Glow_")
 		var mat := MatLib.get_mat(key).duplicate() as StandardMaterial3D
 		mat.uv1_triplanar = false
 		mat.uv1_scale = Vector3.ONE / float(MatLib.SETS[key][3])
 		mat.normal_scale = .12
 		mat.roughness = .44
 		part.material_override = mat
-		var is_post := part.name == &"Post_brass"
-		if is_post or part.name == &"Cord_bakelite_black":
-			if not is_post: mat.albedo_color = Color("#9d1e37")
-			for z in [38.8,57.55]:
-				for slot in (5 if is_post else 4):
-					var rail := part.duplicate() as MeshInstance3D
-					add_child(rail)
-					rail.position = Vector3(10.96+slot*1.52,0,z)
-			part.free()
-	for i in MARKS.size():
-		var box := station.duplicate() as Node3D
-		add_child(box)
-		box.position = MARKS[i]
-		box.rotation.y = PI*.5 if MARKS[i].x < 14. else -PI*.5
-		post._wall(guards,MARKS[i]+Vector3.UP*.92,Vector3(.61,1.84,.85))
-		_label(box,TITLES[i].to_upper(),1.604,.269,Color("#2a1419"),.00084)
-		signs.append(_label(box,["◆  ◆  ◆","♫   78   ♫","◎","♪  ♫  ♪"][i],1.32,.304,TINTS[i],.0021))
-		_light(box,Vector3(0,1.56,.64),TINTS[i],.75,1.8)
+		if i >= 0:
+			if slot.begins_with("Enamel_"): mat.albedo_color = TINTS[i]
+			if slot.begins_with("Glow_"):
+				mat.emission_enabled = true
+				mat.emission = Color("#ffda9e")
+				mat.emission_energy_multiplier = .7
+			part.reparent(boxes[i],false)
+			continue
+		var is_post := fields[0] == "Post"
+		if not is_post: mat.albedo_color = Color("#9d1e37")
+		for z in [38.8,57.55]:
+			for slot_no in (5 if is_post else 4):
+				var rail := part.duplicate() as MeshInstance3D
+				add_child(rail)
+				rail.position = Vector3(10.96+slot_no*1.52,0,z)
 	station.free()
 	for i in 5:
 		for side in [-1,1]:
@@ -71,6 +90,8 @@ func prepare(host: Node) -> bool:
 	counter = Counter.new()
 	add_child(counter)
 	counter.setup(post)
+	add_child(attract)
+	attract.setup(counter,screens)
 	return true
 
 func _label(box: Node3D, words: String, y: float, z: float, tint: Color, pixel: float) -> Label3D:
@@ -108,7 +129,7 @@ func enter() -> void:
 	post.song_hint.hide()
 	tardi_home = post.creatures.specimen_floor
 	post.creatures.specimen_floor = to_global(Vector3(11.45,0,45.4))
-	_light(self,Vector3(11.8,.65,45.4),Color("#89edff"),.8,1.55)
+	_light(self,Vector3(11.8,.65,45.4),Color("#ffe3bc"),.8,1.55)
 	if post.escort:
 		post.escort.narrow = true
 		post.escort.reappear()
@@ -142,8 +163,6 @@ func _passers(delta: float) -> void:
 		actor.rotation.y = lerp_angle(yaw,side*PI*.5,smoothstep(11.65,12.5,t))
 		actor.rotation.y = lerp_angle(actor.rotation.y,yaw+PI,smoothstep(13.25,14.,t))
 		actor.set_route_motion(t<12.,0.,.95)
-	for i in signs.size():
-		signs[i].modulate = TINTS[i]*(1.+.3*sin(age*3.+i))
 
 func leave() -> void:
 	counter.close()

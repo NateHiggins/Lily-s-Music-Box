@@ -34,6 +34,11 @@ func tick(delta: float, idle: bool) -> void:
 		return
 	wait = 0.0
 	playing = true
+	advance_board()
+	rig.display.set_levels(board.levels(beat % 2 == 0))
+
+# Cabinet and face each have a private board and clock.
+func advance_board() -> void:
 	beat += 1
 	if not board.over.is_empty():
 		board.reset(1929 + beat)
@@ -57,4 +62,3 @@ func tick(delta: float, idle: bool) -> void:
 	elif beat % 2 == 0:
 		board.drift()
 	board.events.clear()
-	rig.display.set_levels(board.levels(beat % 2 == 0))

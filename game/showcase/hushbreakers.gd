@@ -21,13 +21,25 @@ func _ready() -> void:
 	anchor_bottom = .942
 	hide()
 
-func _boot() -> bool:
+static func mount() -> bool:
 	if not mounted:
 		var path := OS.get_executable_path().get_base_dir().path_join("Hushbreakers.pck")
 		if not FileAccess.file_exists(path) or FileAccess.get_sha256(path) != SHA256:
 			return false
 		mounted = ProjectSettings.load_resource_pack(path,false)
-		if not mounted: return false
+	return mounted
+
+static func make_view() -> SubViewport:
+	var canvas := SubViewport.new()
+	canvas.size = CANVAS
+	canvas.disable_3d = true
+	canvas.canvas_item_default_texture_filter = Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_NEAREST
+	canvas.snap_2d_transforms_to_pixel = true
+	canvas.snap_2d_vertices_to_pixel = true
+	return canvas
+
+func _boot() -> bool:
+	if not mount(): return false
 	var input := load("res://input/controls.gd") as GDScript
 	var scene := load("res://shell.tscn") as PackedScene
 	if not input or not scene or get_tree().root.has_node("Controls"): return false
@@ -37,12 +49,7 @@ func _boot() -> bool:
 	controls.name = "Controls"
 	get_tree().root.add_child(controls)
 	controls.set_process_unhandled_input(false)
-	view = SubViewport.new()
-	view.size = CANVAS
-	view.disable_3d = true
-	view.canvas_item_default_texture_filter = Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_NEAREST
-	view.snap_2d_transforms_to_pixel = true
-	view.snap_2d_vertices_to_pixel = true
+	view = make_view()
 	add_child(view)
 	texture = view.get_texture()
 	DirAccess.make_dir_recursive_absolute(SETTINGS.get_base_dir())
