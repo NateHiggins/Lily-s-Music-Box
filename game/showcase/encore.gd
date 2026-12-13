@@ -1,0 +1,227 @@
+extends Node3D
+## The post-set promenade borrows the already resident Vantry Arcade. All
+## fixtures and the two passing figures belong to this visit alone.
+const Device := preload("res://showcase/input_device.gd")
+const Preferences := preload("res://showcase/preferences.gd")
+const Counter := preload("res://showcase/encore_counter.gd")
+const Walker := preload("res://scripts/characters/orison_v2_resident_presentation.gd")
+const START := Vector3(13.75,.05,56.8)
+const MARKS := [Vector3(11.26,0,51.66),Vector3(16.74,0,51.1),Vector3(16.74,0,40.7)]
+const TITLES := ["Wyrm Stack","Listen to records","Photo booth"]
+const TINTS := [Color("#74ead2"),Color("#ffb563"),Color("#ff879f")]
+var post: Node
+var player: PlayerController
+var home: Transform3D
+var eye: Transform3D
+var tardi_home: Vector3
+var counter: Counter
+var target := -1
+var walkers: Array[AnimatedResident] = []
+var signs: Array[Label3D] = []
+var age := 0.
+
+func prepare(host: Node) -> bool:
+	post = host
+	player = post.player
+	var passage: Node3D = post.world.passage_region
+	if not is_instance_valid(passage) or not passage.cell_nodes.has("passage"): return false
+	global_transform = passage.global_transform
+	var guards := StaticBody3D.new()
+	add_child(guards)
+	# Only the two cross passages lead out of the show. Keep the shop
+	# leaves and window collision in their original frames.
+	for z in [38.8,57.55]:
+		post._wall(guards,Vector3(14,1.5,z),Vector3(7,4,.1))
+	var doc := GLTFDocument.new()
+	var state := GLTFState.new()
+	if doc.append_from_buffer(FileAccess.get_file_as_bytes("res://showcase/station.glb"),"",state) != OK: return false
+	var station := doc.generate_scene(state) as Node3D
+	if not station: return false
+	for part: MeshInstance3D in station.find_children("*","MeshInstance3D",true,false):
+		var key := str(part.name).trim_prefix("Post_").trim_prefix("Cord_")
+		var mat := MatLib.get_mat(key).duplicate() as StandardMaterial3D
+		mat.uv1_triplanar = false
+		mat.uv1_scale = Vector3.ONE / float(MatLib.SETS[key][3])
+		mat.normal_scale = .12
+		mat.roughness = .44
+		part.material_override = mat
+		var is_post := part.name == &"Post_brass"
+		if is_post or part.name == &"Cord_bakelite_black":
+			if not is_post: mat.albedo_color = Color("#9d1e37")
+			for z in [38.8,57.55]:
+				for slot in (5 if is_post else 4):
+					var rail := part.duplicate() as MeshInstance3D
+					add_child(rail)
+					rail.position = Vector3(10.96+slot*1.52,0,z)
+			part.free()
+	for i in MARKS.size():
+		var box := station.duplicate() as Node3D
+		add_child(box)
+		box.position = MARKS[i]
+		box.rotation.y = PI*.5 if i==0 else -PI*.5
+		post._wall(guards,MARKS[i]+Vector3.UP*.92,Vector3(.61,1.84,.85))
+		_label(box,TITLES[i].to_upper(),1.604,.269,Color("#2a1419"),.00084)
+		signs.append(_label(box,["◆  ◆  ◆","♫   78   ♫","◎"][i],1.32,.304,TINTS[i],.0021))
+		_light(box,Vector3(0,1.56,.64),TINTS[i],.75,1.8)
+	station.free()
+	for i in 5:
+		for side in [-1,1]:
+			var tone := Color("#ffcc8a") if side < 0 else Color("#ffdeba")
+			_light(self,Vector3(14+side*2.1,2.7,40.7+3.75*i),tone,.85,4.)
+	counter = Counter.new()
+	add_child(counter)
+	counter.setup(post)
+	return true
+
+func _label(box: Node3D, words: String, y: float, z: float, tint: Color, pixel: float) -> Label3D:
+	var label := Label3D.new()
+	box.add_child(label)
+	label.position = Vector3(0,y,z)
+	label.pixel_size = pixel
+	label.text = words
+	label.font_size = 54
+	label.modulate = tint
+	label.outline_size = 0
+	label.double_sided = false
+	return label
+
+func _light(parent: Node3D, at: Vector3, tint: Color, energy: float, reach: float) -> void:
+	var lamp := OmniLight3D.new()
+	parent.add_child(lamp)
+	lamp.position = at
+	lamp.light_color = tint
+	lamp.light_energy = energy
+	lamp.omni_range = reach
+
+func enter() -> void:
+	home = player.global_transform
+	eye = player.camera.transform
+	player.global_transform = Transform3D(global_basis,to_global(START))
+	player.camera.transform = Transform3D(Basis.IDENTITY,Vector3.UP*PlayerController.STANDING_EYE)
+	player.mouse_released = false
+	player.velocity = Vector3.ZERO
+	player.set_physics_process(true)
+	get_viewport().gui_release_focus()
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	post.hud.show()
+	post.reticle.show()
+	post.song_hint.hide()
+	tardi_home = post.creatures.specimen_floor
+	post.creatures.specimen_floor = to_global(Vector3(11.45,0,45.4))
+	_light(self,Vector3(11.8,.65,45.4),Color("#89edff"),.8,1.55)
+	if post.escort:
+		post.escort.narrow = true
+		post.escort.reappear()
+	for id: String in ["peter_wren","evelyn_marsh"]:
+		var actor := Walker.new()
+		actor.owns_resident_interaction = false
+		actor.externally_driven = true
+		actor.setup(id.capitalize(),id,"",CastBodies.model_for(id))
+		add_child(actor)
+		if actor.cast_body == null or not actor.cast_body.wear(post.world.VenueGuest.EVENING_CLOTHES[id]):
+			actor.queue_free()
+			continue
+		walkers.append(actor)
+	_passers(0.)
+
+func _passers(delta: float) -> void:
+	age += delta
+	for i in walkers.size():
+		var actor := walkers[i]
+		var cycle := fmod(age+3.+i*14.,28.)
+		var t := fmod(cycle,14.)
+		var z := lerpf(41.8,53.2,minf(t/12.,1.))
+		var yaw := 0. if cycle<14. else PI
+		if cycle>=14.: z = 95.-z
+		var side := -1. if i==0 else 1.
+		actor.position = Vector3(14.+1.96*side,0,z)
+		var viewer := to_local(player.global_position)
+		var gap := absf(viewer.z-z)
+		if gap < 1.75 and absf(viewer.x-actor.position.x) < .58:
+			actor.position.x -= side*.78*(1.-smoothstep(.6,1.75,gap))
+		actor.rotation.y = lerp_angle(yaw,side*PI*.5,smoothstep(11.65,12.5,t))
+		actor.rotation.y = lerp_angle(actor.rotation.y,yaw+PI,smoothstep(13.25,14.,t))
+		actor.set_route_motion(t<12.,0.,.95)
+	for i in signs.size():
+		signs[i].modulate = TINTS[i]*(1.+.3*sin(age*3.+i))
+
+func leave() -> void:
+	counter.close()
+	if post.creatures.is_open(): post.creatures._close()
+	post.creatures.specimen_floor = tardi_home
+	if post.escort: post.escort.withdraw()
+	player.global_transform = home
+	player.camera.transform = eye
+	post.encore = null
+	post.show_floor()
+	queue_free()
+
+func gesture() -> String:
+	if counter.mode >= 0: return "menu"
+	if post.creatures.is_open(): return "inspect"
+	return "point" if target >= 0 else "idle"
+
+func _aim() -> int:
+	var camera := player.camera
+	var forward := -camera.global_basis.z
+	for i in MARKS.size():
+		var to := to_global(MARKS[i]+Vector3.UP*1.31) - camera.global_position
+		var depth := forward.dot(to)
+		if depth > 0. and depth < 3.3 and (to-forward*depth).length() < .62: return i
+	return -1
+
+func walk(delta: float) -> void:
+	_passers(delta)
+	if counter.mode >= 0 or post.creatures.is_open():
+		post.hud.hide()
+		return
+	post.hud.show()
+	player.apply_look_rate(Input.get_vector("look_left","look_right","look_up","look_down"),delta*Preferences.gain())
+	var at := to_local(player.global_position)
+	if at.y < -1 or at.x < 10.6 or at.x > 17.4 or at.z < 38.6 or at.z > 57.8:
+		player.global_position = to_global(START)
+		player.velocity = Vector3.ZERO
+	target = _aim()
+	var hint := "Vantry Arcade   ·   Look for the three brass cabinets"
+	if target >= 0:
+		hint = Device.pick("E or click   ·   ","A   ·   ")+TITLES[target]
+	elif post.creatures.aim_target() == "Tardi":
+		hint = Device.pick("E or click","A")+"   ·   Tardi"
+	elif not post.creatures.floor_movement_hint().is_empty():
+		hint = post.creatures.floor_movement_hint()
+	elif at.z < 39.7 or at.z > 57.:
+		hint = "End of the promenade"
+	elif counter.current >= 0:
+		hint = str(counter.catalog[counter.Tracks[counter.current]].title)
+	post.hint.text = hint + Device.pick("     R   Harukiya     Esc   Menu","     B   Harukiya     Start   Menu")
+
+func pause() -> void:
+	if get_tree().paused: return
+	var demo = post.get_parent().get_parent()
+	demo.show_pause_menu(leave,"Back to Harukiya")
+	demo.pause_card.previous_mouse = Input.MOUSE_MODE_CAPTURED
+
+func handle(event: InputEvent) -> bool:
+	Device.observe(event)
+	if Device.is_pause(event):
+		pause()
+		return true
+	if counter.mode >= 0:
+		counter.handle(event)
+		return true
+	if post.creatures.is_open(): return post.creatures.handle_overlay_input(event)
+	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		player.apply_look(event.screen_relative*Preferences.gain())
+		return true
+	if not event.is_pressed() or event.is_echo(): return false
+	if Device.is_escape(event):
+		pause()
+	elif Device.is_pad_back(event) or event is InputEventKey and event.physical_keycode == KEY_R:
+		leave()
+	elif Device.is_use(event) or event is InputEventKey and event.physical_keycode == KEY_E or event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		target = _aim()
+		if target >= 0: counter.open(target)
+		elif post.creatures.aim_target() == "Tardi": post.creatures.interact()
+	else: return false
+	return true
+

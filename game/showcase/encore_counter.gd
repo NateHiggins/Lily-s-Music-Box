@@ -1,0 +1,233 @@
+extends CanvasLayer
+## A flip-tile challenge, listening counter and photographic viewfinder.
+const Device := preload("res://showcase/input_device.gd")
+const Board := preload("res://scripts/device/wyrm_stack_board.gd")
+const Timing := preload("res://scripts/device/wyrm_stack_play.gd")
+const Tracks := preload("res://showcase/jukebox.gd").TRACKS
+const Face := preload("res://assets/fonts/limelight/Limelight-Regular.ttf")
+const PRINTS := ["Cel", "Sunday comic", "Midnight noir"]
+const WYRM := 0
+const RECORDS := 1
+const PHOTO := 2
+var mode := -1
+var board := Board.new()
+var running := false
+var step := 0.
+var drift := 0.
+var score := 0
+var best := 0
+var pick := 0
+var current := -1
+var negative := 0
+var camera_home: Transform3D
+var printing := false
+var result := ""
+var music := AudioStreamPlayer.new()
+var paper := ColorRect.new()
+var title := Label.new()
+var detail := Label.new()
+var guide := Label.new()
+var tiles := TextureRect.new()
+var dots := Image.create(32,12,false,Image.FORMAT_RGB8)
+var catalog: Dictionary
+var player: PlayerController
+
+func setup(post: Node) -> void:
+	layer = 180
+	player = post.player
+	catalog = post.jukebox.cabinet._jukebox_catalog
+	add_child(music)
+	music.volume_db = -13
+	music.finished.connect(func(): current = -1)
+	add_child(paper)
+	paper.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	paper.color = Color("#120f1ff5")
+	for label: Label in [title,detail,guide]:
+		add_child(label)
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		label.add_theme_constant_override("outline_size",5)
+		label.add_theme_color_override("font_color", Color("#ffe3b3") if label == title else Color("#b5f5ed"))
+	title.add_theme_font_override("font",Face)
+	add_child(tiles)
+	tiles.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	tiles.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	tiles.texture = ImageTexture.create_from_image(dots)
+	get_viewport().size_changed.connect(_layout)
+	_layout()
+	hide()
+
+func _layout() -> void:
+	var size := get_viewport().get_visible_rect().size
+	var scale := minf(size.x/960.,size.y/540.)
+	for label: Label in [title,detail,guide]:
+		label.size = Vector2(size.x,90*scale)
+		label.add_theme_font_size_override("font_size",roundi(scale*(32 if label == title else 20 if label == detail else 17)))
+	title.position.y = size.y*.11-title.size.y*.5
+	guide.position.y = size.y*.91-guide.size.y*.5
+	detail.size.y = (300. if mode == RECORDS else 90.)*scale
+	detail.position.y = size.y*(.76 if mode == WYRM else .50)-detail.size.y*.5
+	tiles.size = Vector2(704,264)*scale
+	tiles.position = Vector2(size.x*.5,size.y*.425)-tiles.size*.5
+
+func open(which: int) -> void:
+	mode = which
+	player.set_physics_process(false)
+	player.velocity = Vector3.ZERO
+	camera_home = player.camera.transform
+	paper.material = null
+	tiles.visible = mode == WYRM
+	result = ""
+	if mode == PHOTO:
+		var mat := ShaderMaterial.new()
+		mat.shader = preload("res://showcase/encore_print.gdshader")
+		paper.material = mat
+		layer = 178
+		# Look back down the nave from the photo counter.
+		player.camera.look_at(get_parent().to_global(Vector3(14,2.5,54)),Vector3.UP)
+	elif mode == WYRM:
+		_reset()
+	_refresh()
+	_layout()
+	show()
+
+func close() -> void:
+	if mode < 0: return
+	layer = 180
+	mode = -1
+	player.camera.transform = camera_home
+	player.set_physics_process(true)
+	hide()
+
+func _reset() -> void:
+	board.reset(1929)
+	step = 0.
+	drift = 0.
+	score = 0
+	running = false
+	_paint()
+
+func _paint() -> void:
+	dots.fill(Color("#332636"))
+	for y in Board.ROWS:
+		for x in Board.COLS:
+			var cell := Vector2i(x,y)
+			if x <= Board.WELL_LAST: dots.set_pixelv(cell,Color("#4b3843"))
+			if board.solid(cell): dots.set_pixelv(cell, Color("#fccc90"))
+	for v in board.piece: dots.set_pixelv(v,Color("#ec8497"))
+	for v in board.wyrm: dots.set_pixelv(v,Color("#60dfc9"))
+	dots.set_pixelv(board.wyrm[0],Color.WHITE)
+	if board.inside(board.pellet): dots.set_pixelv(board.pellet,Color("#ffe053"))
+	tiles.texture.update(dots)
+
+func _process(delta: float) -> void:
+	if mode < 0: return
+	if mode == PHOTO:
+		var turn := Input.get_vector("look_left","look_right","look_up","look_down")
+		_pan(turn*delta*1.5)
+	if mode == WYRM and running:
+		step += delta
+		drift += delta
+		if step >= Timing.STEP or drift >= Timing.DRIFT or not board.events.is_empty():
+			if step >= Timing.STEP:
+				step = fmod(step,Timing.STEP)
+				board.step()
+			if drift >= Timing.DRIFT:
+				drift = fmod(drift,Timing.DRIFT)
+				board.drift()
+			for action in board.events:
+				if action in ["eat","carve","clear"]: score += 3 if action == "clear" else 1
+			best = maxi(score,best)
+			board.events.clear()
+			if not board.over.is_empty(): running = false
+			_paint()
+	_refresh()
+
+func _refresh() -> void:
+	var back := Device.pick("Esc   Back","B   Back")
+	match mode:
+		WYRM:
+			title.text = "WYRM STACK     •     %d    /    5" % score
+			detail.text = "Vantry bets you can’t get five. Eat gold and carve pink tiles."
+			if running: detail.text = "Eat gold  ·  Pulse pink blocks left to clear columns  ·  Best %d" % best
+			if not board.over.is_empty(): detail.text = ("You beat Vantry!" if score >= 5 else "The house wins") + "    ·    Best %d" % best
+			guide.text = Device.pick("Arrows or WASD   Steer     Space   ","D-pad   Steer     A   ") + ("Pulse" if running else "Play") + "       " + back
+		RECORDS:
+			title.text = "Radio Service    •    Listening room"
+			var lines := PackedStringArray()
+			for i in Tracks.size():
+				var track: Dictionary = catalog[Tracks[i]]
+				lines.append(("%02d    " % (i+1)) + str(track.title) + ("    ♪" if i == current else "") if i != pick else "›    "+str(track.title)+("    ♪" if current == i else "")+"    ‹")
+			detail.text = "\n".join(lines)
+			guide.text = Device.pick("↑ ↓   Select      Enter   Play or stop","D-pad   Select      A   Play or stop")+"       "+back
+		PHOTO:
+			title.text = "Vantry Arcade    •    " + PRINTS[negative]
+			detail.text = result
+			guide.text = Device.pick("Mouse   Frame     ← →   Filter     Enter   Save postcard","Right stick   Frame     D-pad   Filter     A   Save postcard")+"       "+back
+
+func _pan(turn: Vector2) -> void:
+	var camera := player.camera
+	camera.rotation.y -= turn.x
+	camera.rotation.x = clampf(camera.rotation.x-turn.y,-1.2,1.2)
+
+func _print() -> void:
+	printing = true
+	layer = 180
+	title.hide()
+	guide.hide()
+	detail.hide()
+	await RenderingServer.frame_post_draw
+	if is_inside_tree() and mode == PHOTO and not get_tree().paused:
+		var image := get_viewport().get_texture().get_image()
+		var folder := OS.get_system_dir(OS.SYSTEM_DIR_PICTURES).path_join("Vantry Arcade")
+		var path := folder.path_join("Postcard-%d.png" % int(Time.get_unix_time_from_system()*1000))
+		if DirAccess.make_dir_recursive_absolute(folder) == OK and image.save_png(path) == OK:
+			result = "Saved to Pictures / Vantry Arcade"
+		else:
+			result = "Couldn’t save to Pictures / Vantry Arcade"
+	title.show()
+	guide.show()
+	detail.show()
+	if mode == PHOTO: layer = 178
+	printing = false
+
+func handle(event: InputEvent) -> void:
+	if printing: return
+	if mode == PHOTO and event is InputEventMouseMotion:
+		_pan(event.screen_relative*.002*preload("res://showcase/preferences.gd").gain())
+		return
+	if not event.is_pressed() or event.is_echo(): return
+	if Device.is_escape(event) or Device.is_pad_back(event):
+		close()
+		return
+	var code: int = event.physical_keycode if event is InputEventKey else 0
+	var pad: int = event.button_index if event is InputEventJoypadButton else -1
+	var direction := Vector2i.ZERO
+	if code in [KEY_W,KEY_UP] or pad == JOY_BUTTON_DPAD_UP: direction = Vector2i.UP
+	if code in [KEY_S,KEY_DOWN] or pad == JOY_BUTTON_DPAD_DOWN: direction = Vector2i.DOWN
+	if code in [KEY_A,KEY_LEFT] or pad == JOY_BUTTON_DPAD_LEFT: direction = Vector2i.LEFT
+	if code in [KEY_D,KEY_RIGHT] or pad == JOY_BUTTON_DPAD_RIGHT: direction = Vector2i.RIGHT
+	var accept := code in [KEY_ENTER,KEY_SPACE,KEY_E] or pad == JOY_BUTTON_A
+	match mode:
+		WYRM:
+			if running:
+				board.steer(direction)
+				if accept: board.pulse()
+			elif accept:
+				_reset()
+				running = true
+		RECORDS:
+			pick = posmod(pick+direction.y,Tracks.size())
+			if accept:
+				music.stop()
+				current = pick if pick != current else -1
+				if current >= 0:
+					music.stream = load(str(catalog[Tracks[current]].path))
+					music.play()
+		PHOTO:
+			if direction.x != 0:
+				result = ""
+				negative = posmod(negative+direction.x,PRINTS.size())
+				paper.material.set_shader_parameter("style",negative)
+			if accept: _print()
+

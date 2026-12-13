@@ -121,7 +121,7 @@ func _layout(ask: bool) -> void:
 	roof_button.visible = not ask
 	curtain_button.visible = not ask and curtain_call.is_valid()
 	curtain_button.text = curtain_label
-	curtain_button.tooltip_text = "Leave the performance for the credits." if curtain_label != "Curtain call" else "Leave the bar for the credits."
+	curtain_button.tooltip_text = "Leave the performance for the credits." if curtain_label == "Skip to credits" else curtain_label
 	quit_button.text = "Quit to desktop" if ask else "Quit showcase"
 	resume_button.grab_focus()
 

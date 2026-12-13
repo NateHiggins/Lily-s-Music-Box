@@ -53,6 +53,7 @@ const Guest := preload("res://showcase/oni_guest.gd")
 var guest: Guest
 var audience_motion: Node
 var explore_button: Button
+var encore_button: Button
 
 
 func start(runtime: OrisonV2RuntimeRoot, viewer: PlayerController) -> void:
@@ -459,6 +460,9 @@ func _input(event: InputEvent) -> void:
 
 
 func pause_show() -> void:
+	if post and post.encore != null:
+		post.encore.pause()
+		return
 	match act:
 		Act.LIVE:
 			get_parent().show_pause_menu(_show_credits, "Skip to credits")
@@ -537,6 +541,11 @@ func _show_credits(problem := "") -> void:
 	explore_button.disabled = not is_instance_valid(room) or not is_instance_valid(room.destination)
 	explore_button.pressed.connect(_explore)
 	controls.add_child(explore_button)
+	if whole_song_heard and not explore_button.disabled:
+		encore_button = Button.new()
+		encore_button.text = "Shopping arcade"
+		encore_button.pressed.connect(_visit_arcade)
+		controls.add_child(encore_button)
 	var replay := Button.new()
 	replay.text = "Reload rooftop"
 	replay.tooltip_text = "Return to the rooftop and restart the demo."
@@ -550,9 +559,10 @@ func _show_credits(problem := "") -> void:
 	secondary.bg_color = Color("#242331")
 	secondary.border_color = Color("#8c8b98")
 	secondary.set_border_width_all(1)
-	for button: Button in [replay, exit_button]:
+	for button: Button in controls.get_children():
+		if button == explore_button: continue
 		button.add_theme_stylebox_override("normal", secondary)
-	for button: Button in [explore_button, replay, exit_button]:
+	for button: Button in controls.get_children():
 		button.add_theme_font_size_override("font_size", 20)
 		button.custom_minimum_size = Vector2(180, 44)
 	card.modulate.a = 0.0
@@ -563,7 +573,32 @@ func _show_credits(problem := "") -> void:
 		explore_button.grab_focus()
 
 
-func _explore() -> void:
+func _visit_arcade() -> void:
+	if act != Act.CREDITS or not whole_song_heard or encore_button.disabled:
+		return
+	var row := encore_button.get_parent()
+	for button in row.get_children():
+		button.disabled = true
+	encore_button.text = "Opening…"
+	await RenderingServer.frame_post_draw
+	var gallery := preload("res://showcase/encore.gd").new()
+	post.add_child(gallery)
+	if not gallery.prepare(post):
+		gallery.queue_free()
+		encore_button.text = "Closed tonight"
+		for button in row.get_children():
+			button.disabled = button == encore_button
+		explore_button.grab_focus()
+		return
+	for button in row.get_children():
+		button.disabled = false
+	encore_button.text = "Shopping arcade"
+	_explore(true)
+	post.encore = gallery
+	gallery.enter()
+
+
+func _explore(to_arcade := false) -> void:
 	if act != Act.CREDITS:
 		return
 	act = Act.EXPLORE
@@ -582,7 +617,8 @@ func _explore() -> void:
 	player.camera.make_current()
 	post.pad_mode = InputDevice.is_pad()
 	post.whole_song_heard = whole_song_heard
-	post.show_floor()
+	if not to_arcade:
+		post.show_floor()
 
 
 func _play_city_tail() -> void:

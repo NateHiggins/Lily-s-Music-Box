@@ -20,3 +20,20 @@ Rebuild `game/showcase/ink_glove.glb` with `art/blender/scripts/build_showcase_g
 Talk to Akane before the show or during free exploration. Choose pool or darts with the mouse, number keys or D-pad and A. Pool alternates shots until someone sinks three balls. A scratch voids that shot’s points. Darts counts both players’ answers across three Rainbow Round cards, with extra cards to break a tie. At the result, R or controller X returns to Akane. Esc or B leaves. At the table and cabinet you can still practise alone or play Cam.
 
 Beat Akane at both games during one visit, in either order, to unlock Keep the Change. Drag a penny to an empty circle on the floating apple and release when the balance reads SAFE. On controller aim with the right stick and release A. First splash loses. If all seven stay dry, the last player wins.
+
+## Optional shopping arcade preview
+
+Build this branch to an empty, separate **portable** payload directory. Run its own `Orison.exe` with the adjacent pack, extension and notices. The standard installer targets the release candidate's installation. Keep Build 25 and its installer separate.
+
+Let **Pull Up a Chair** finish. **Explore Harukiya** keeps focus on the credits card. Choose **Shopping arcade** beside it to walk the covered aisle. Skipping the song leaves the regular bar, replay and quit choices. From the bar, use **Esc / Start → Curtain call** to reopen the credits.
+
+Look at a brass cabinet and press **E**, click or use **A**. **Esc / B** leaves the cabinet.
+
+- Across from Radio Service, steer Wyrm Stack with WASD, arrows or the D-pad. Space or A starts a round and pulses a drifting piece. Eat gold and carve pink tiles to score five.
+- At Radio Service, select one of eight records with up/down and play or stop it with Enter or A. The record follows you along the aisle.
+- At Photo Supplies, frame with the mouse or right stick. Left/right selects a print style. Enter or A saves a PNG under **Pictures / Vantry Arcade**.
+- Watch the floor near the shoe shop. Aim at Tardi and use the same interaction to inspect it.
+
+Press **R / B** on the promenade to return to your place in Harukiya. The pause menu also offers **Back to Harukiya**. The promenade uses the resident passage and its storefronts. The rest of the building and shop transactions stay outside this demo.
+
+Rebuild the cabinet and cordon with Blender 5.2 using `-b -P art/blender/scripts/build_showcase_station.py -- <external_review_directory>`. The GLB carries metre UVs. Godot binds the four catalogue finishes and supplies titles and display symbols as Label3D nodes.

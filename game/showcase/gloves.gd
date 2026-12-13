@@ -119,6 +119,7 @@ func _action() -> String:
 		var bar: Node = demo.bar_scene
 		if bar.act == Bar.Act.LIVE and not bar.director.walking: return "frame"
 		if bar.act == Bar.Act.CREDITS: return "bravo"
+		if bar.post and bar.post.encore != null: return bar.post.encore.gesture()
 		if not bar.post or not bar.post.active: return "frame"
 		var item: Node = bar.post._open_exhibit()
 		if item:
@@ -419,7 +420,8 @@ func _animate(i: int, delta: float, walk: float) -> void:
 				grip = .3 + .6 * pulse
 				index = float(i)
 		"bravo":
-			pos.y -= .14 + .06 * sin(age * 10. + i)
+			pos = Vector2(.062, .854 + .043 * sin(age * 10. + i))
+			scale = .57
 			grip = .95
 		"menu", "read":
 			pos = Vector2(.075, .84)

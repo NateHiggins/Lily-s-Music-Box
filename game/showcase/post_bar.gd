@@ -26,6 +26,7 @@ var has_opened_exhibit := false
 var floor_rect: Rect2
 var entry: Vector3
 var active := false
+var encore: Node3D
 var pad_mode := false
 var hud: CanvasLayer
 var hint: Label
@@ -76,7 +77,7 @@ func setup(runtime: OrisonV2RuntimeRoot, viewer: PlayerController) -> void:
 	banter.setup(world, player, self)
 	escort = world.get_meta("showcase_escort") if world.has_meta("showcase_escort") else null
 	if is_instance_valid(escort):
-		escort.hold = func() -> bool: return not active or _open_exhibit() != null or not banter.quiet() or get_tree().paused
+		escort.hold = func() -> bool: return (not active and encore == null) or (encore != null and encore.counter.mode >= 0) or _open_exhibit() != null or not banter.quiet() or get_tree().paused
 		banter.busy = func() -> bool: return escort.speaking()
 		escort.avoid = func() -> Variant: return banter.speaker_head() if is_instance_valid(banter) else null
 		banter.third_line_heard.connect(func(_who: String) -> void: escort.comment("vantry_patrons", "amused"))
@@ -367,6 +368,9 @@ func can_start_song() -> bool:
 
 
 func _physics_process(delta: float) -> void:
+	if encore != null:
+		encore.walk(delta)
+		return
 	if not active:
 		return
 	var reading := _open_exhibit() != null
@@ -492,6 +496,9 @@ func _pause_challenge(opened: Node3D) -> bool:
 
 
 func _input(event: InputEvent) -> void:
+	if encore != null:
+		if encore.handle(event): get_viewport().set_input_as_handled()
+		return
 	if not active:
 		return
 	var previous := pad_mode
@@ -552,7 +559,9 @@ func _input(event: InputEvent) -> void:
 
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and active:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and encore != null:
+		encore.pause()
+	elif what == NOTIFICATION_APPLICATION_FOCUS_OUT and active:
 		if _pause_challenge(_open_exhibit()): return
 		if is_instance_valid(games):
 			games.put_down()
