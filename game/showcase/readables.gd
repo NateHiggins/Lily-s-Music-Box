@@ -3,16 +3,32 @@ extends Node3D
 ## campaign's purchases, pocket or current newspaper publication date.
 const ART := "res://showcase/exhibits/"
 const STRIP := "res://assets/ui/comics/strips/1929-11-09.webp"
-const TITLES := ["The Loud Speaker", "Left the Light On", "Lilith, the Silk Widow"]
-const DETAILS := ["Evening edition · April 1, 1929", "Lily’s daily strip · November 9, 1929", "No. 1 · The Alderman’s Soup"]
+const TITLES := ["The Loud Speaker", "Left the Light On", "Lilith, the Silk Widow", "No Charge"]
+const DETAILS := ["Evening edition · April 1, 1929", "Lily’s daily strip · November 9, 1929", "No. 1 · The Alderman’s Soup", "An ashcan by Lily, drums, Harukiya · February 1929"]
 const COUNTER_X := [-2.75, -1.50, -.25]
-const PAPER_SIZE := [Vector2(0.42, 0.58), Vector2(0.64, 0.25), Vector2(0.33, 0.51)]
+const PAPER_SIZE := [Vector2(0.42, 0.58), Vector2(0.64, 0.25), Vector2(0.33, 0.51), Vector2(0.14, 0.21)]
+## Ashcan No. 1, a dropped copy: not on the counter, and nothing points at it.
+## Its pages are a numbered run, page_01 (the cover) upward, so the issue
+## grows from the cover alone to the drawn book without a code change.
+const ASHCAN := 3
+const ASHCAN_DIR := "no_charge/"
+const ASHCAN_FACE := "no_charge/face.webp"
+const ASHCAN_MAX_PAGES := 99
+## Bar source metres (x, y, z): on the floor at the west (far) end stool,
+## counter_01 (seat centre x -3.8, y -30.85), half under its seat and the
+## brass foot rail (retail_bar_footrail, y -30.55, 0.38 m up). Measured from
+## the composed bar.
+const ASHCAN_AT := [-3.90, -30.60, -2.80]
+const ASHCAN_YAW := 17.0
+const ASHCAN_OPEN := 9.0
 const FACE := preload("res://assets/fonts/eb_garamond/EBGaramond[wght].ttf")
 
 var player: PlayerController
 var room: Node3D
 var anchors: Array[Node3D] = []
 var placard: Node3D
+var dropped: Node3D
+var ashcan_pages := 0
 var current := -1
 var page_index := 0
 var zoom := 1.0
@@ -38,9 +54,10 @@ var _pan := Vector2.ZERO
 func setup(world: OrisonV2RuntimeRoot, viewer: PlayerController) -> void:
 	player = viewer
 	room = world.bar_region
-	for index in TITLES.size():
+	for index in COUNTER_X.size():
 		_place_copy(index)
 	_place_placard()
+	_place_ashcan()
 	_build_reader()
 
 func _place_copy(index: int) -> void:
@@ -143,6 +160,84 @@ func _place_placard() -> void:
 	placard.add_child(light)
 	light.look_at(card.global_position, Vector3.UP)
 
+## A thin folded-and-stapled manila booklet dropped under the far-end stool.
+## No light, card or prompt marks it; it is found by looking down.
+func _place_ashcan() -> void:
+	ashcan_pages = count_ashcan_pages()
+	var art: Texture2D = null
+	if FileAccess.file_exists(ART + ASHCAN_FACE):
+		art = _decode(ART + ASHCAN_FACE, true)
+	if ashcan_pages == 0 or art == null:
+		push_warning("SHOWCASE READABLES: the dropped ashcan is absent from the exhibits")
+		return
+	var size: Vector2 = PAPER_SIZE[ASHCAN]
+	var booklet := Node3D.new()
+	booklet.name = "DroppedAshcan"
+	add_child(booklet)
+	booklet.global_transform = room.global_transform * Transform3D(Basis(Vector3.UP, deg_to_rad(ASHCAN_YAW)), GameBoot.b2g(ASHCAN_AT))
+	var manila := MatLib.get_mat("paper", Color("#d8b77a"))
+	# The back leaf and its inner sheets lie flat on the boards.
+	var block := MeshInstance3D.new()
+	var stock := BoxMesh.new()
+	stock.size = Vector3(size.x, .0024, size.y)
+	block.mesh = stock
+	block.position = Vector3(size.x * .5, .0012, 0)
+	block.material_override = manila
+	booklet.add_child(block)
+	# The cover leaf hinges at the stapled spine and rests a little open.
+	var hinge := Node3D.new()
+	hinge.position.y = .0026
+	hinge.rotation.z = deg_to_rad(ASHCAN_OPEN)
+	booklet.add_child(hinge)
+	var leaf := MeshInstance3D.new()
+	var board := BoxMesh.new()
+	board.size = Vector3(size.x, .0007, size.y)
+	leaf.mesh = board
+	leaf.position = Vector3(size.x * .5, .00035, 0)
+	leaf.material_override = manila
+	hinge.add_child(leaf)
+	var face := MeshInstance3D.new()
+	var sheet := QuadMesh.new()
+	sheet.size = size
+	face.mesh = sheet
+	face.rotation.x = -PI * .5
+	face.position = Vector3(size.x * .5, .00075, 0)
+	var printed := StandardMaterial3D.new()
+	printed.albedo_texture = art
+	printed.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	printed.roughness = .93
+	printed.metallic_specular = .08
+	face.material_override = printed
+	hinge.add_child(face)
+	var masthead := Label3D.new()
+	masthead.name = "Masthead"
+	masthead.text = "NO CHARGE"
+	var heavy := FontVariation.new()
+	heavy.base_font = preload("res://assets/fonts/jost/Jost[wght].ttf")
+	heavy.variation_opentype = {TextServerManager.get_primary_interface().name_to_tag("wght"): 800}
+	masthead.font = heavy
+	masthead.font_size = 64
+	masthead.pixel_size = .0003
+	masthead.outline_size = 0
+	masthead.modulate = Color("#16120f")
+	masthead.shaded = true
+	masthead.double_sided = false
+	masthead.position = Vector3(0, .065, .0004)
+	face.add_child(masthead)
+	var wire_finish := StandardMaterial3D.new()
+	wire_finish.albedo_color = Color("#8d8a84")
+	wire_finish.metallic = .8
+	wire_finish.roughness = .45
+	for along: float in [-.05, .05]:
+		var staple := MeshInstance3D.new()
+		var wire := BoxMesh.new()
+		wire.size = Vector3(.003, .0009, .018)
+		staple.mesh = wire
+		staple.position = Vector3(.004, .0012, along)
+		staple.material_override = wire_finish
+		hinge.add_child(staple)
+	dropped = face
+
 func _aim_index() -> int:
 	if not is_instance_valid(player) or not is_instance_valid(player.camera):
 		return -1
@@ -150,22 +245,39 @@ func _aim_index() -> int:
 	var ray := -player.camera.global_basis.z
 	var nearest := 2.4
 	var picked := -1
-	for i in anchors.size():
-		var page := anchors[i]
+	var targets: Array[Node3D] = []
+	targets.assign(anchors)
+	if is_instance_valid(dropped):
+		targets.append(dropped)
+	for i in targets.size():
+		var page := targets[i]
 		var local_eye := page.to_local(eye)
 		var heading := page.global_basis.inverse() * ray
 		if heading.z >= -0.001 or local_eye.z <= 0.0:
 			continue
 		var distance := -local_eye.z / heading.z
 		var hit := local_eye + heading * distance
-		var half_extent: Vector2 = PAPER_SIZE[i] * 0.5 + Vector2(0.10, 0.10)
+		# The dropped copy is small and low: a tighter margin, and only when
+		# the stool or the rail is not in the way of the look.
+		var margin := Vector2(0.05, 0.05) if i == ASHCAN else Vector2(0.10, 0.10)
+		var half_extent: Vector2 = PAPER_SIZE[i] * 0.5 + margin
 		if distance < nearest and absf(hit.x) <= half_extent.x and absf(hit.y) <= half_extent.y:
+			if i == ASHCAN and not _clear_sight(eye, page.global_transform * hit):
+				continue
 			picked = i
 			nearest = distance
 	return picked
 
+func _clear_sight(eye: Vector3, target: Vector3) -> bool:
+	var query := PhysicsRayQueryParameters3D.create(eye, target)
+	query.exclude = [player.get_rid()]
+	var hit := get_world_3d().direct_space_state.intersect_ray(query)
+	return hit.is_empty() or (hit.position as Vector3).distance_to(target) < .04
+
 func aim_target() -> String:
 	var index := _aim_index()
+	if index == ASHCAN:
+		return "Pick up " + str(TITLES[index])
 	return "Read " + str(TITLES[index]) if index >= 0 else ""
 
 func interact() -> void:
@@ -197,18 +309,33 @@ func is_open() -> bool:
 	return current >= 0
 
 func page_count() -> int:
-	return [2, 1, 9][current] if is_open() else 0
+	return [2, 1, 9, ashcan_pages][current] if is_open() else 0
 
 func _texture(index: int, number: int, small := false) -> Texture2D:
 	if index == 1:
 		return load(STRIP) as Texture2D
 	var path := ART + ("speaker/%s.webp" % ["front" if number == 0 else "back"] if index == 0 else "lilith_01/page_%02d.jpg" % (number + 1))
+	if index == ASHCAN:
+		path = _ashcan_page(number)
+	return _decode(path, small)
+
+static func _ashcan_page(number: int) -> String:
+	return ART + ASHCAN_DIR + "page_%02d.webp" % (number + 1)
+
+## Pages present in the ashcan's folder, counted from page_01 until the first gap.
+static func count_ashcan_pages() -> int:
+	var pages := 0
+	while pages < ASHCAN_MAX_PAGES and FileAccess.file_exists(_ashcan_page(pages)):
+		pages += 1
+	return pages
+
+func _decode(path: String, small: bool) -> Texture2D:
 	if not FileAccess.file_exists(path):
 		push_error("Missing showcase publication page: " + path)
 		return null
 	var bytes := FileAccess.get_file_as_bytes(path)
 	var im := Image.new()
-	var err := im.load_webp_from_buffer(bytes) if index == 0 else im.load_jpg_from_buffer(bytes)
+	var err := im.load_webp_from_buffer(bytes) if path.ends_with(".webp") else im.load_jpg_from_buffer(bytes)
 	if err != OK:
 		push_error("Publication page decode failed: " + path)
 		return null
@@ -318,6 +445,8 @@ func _show_page(number: int) -> void:
 	var side := "%d / %d" % [page_index + 1, page_count()]
 	if current == 0:
 		side = "Front" if page_index == 0 else "Reverse"
+	elif current == ASHCAN and page_index == 0:
+		side = "Cover"
 	_folio.text = side if page_art.texture != null else "Page unavailable"
 	_pan = Vector2.ZERO
 	_layout_page()
