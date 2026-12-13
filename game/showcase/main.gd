@@ -179,6 +179,26 @@ func _preview_ready() -> void:
 	add_child(gloves)
 	gloves.setup(self)
 	Frontage.new().install(world.bar_region)
+	# Keep the marquee over the first live frames while sky buffers settle.
+	# The preview has already queued its original loading layer for deletion.
+	if DisplayServer.get_name() != "headless":
+		var curtain := CanvasLayer.new()
+		curtain.layer = 220
+		add_child(curtain)
+		for control in loading.get_children():
+			control.reparent(curtain, false)
+		ready_for_input = false
+		player.set_physics_process(false)
+		_reveal_roof(curtain)
+
+func _reveal_roof(curtain: CanvasLayer) -> void:
+	for frame in 3:
+		await RenderingServer.frame_post_draw
+		if _closing or not is_inside_tree():
+			return
+	curtain.queue_free()
+	ready_for_input = true
+	player.set_physics_process(true)
 
 # The playable route stays within 38 m of StreetBoundaries. Change only the
 # existing horizon collision owner's reach before it builds its native shapes.
@@ -202,6 +222,28 @@ func _limit_horizon_collision(node: Node) -> void:
 	node.get_parent().child_entered_tree.disconnect(_limit_horizon_collision)
 	node.set("reach_radius_m", 38.0)
 
+# Reserve the demonstration crossing before a visitor can leave the roof.
+# A tram takes 13 metres to clear the landing. Waiting until the player hits
+# the road is too late for the normal pedestrian detector to stop it.
+func _process(delta: float) -> void:
+	super(delta)
+	if _closing or (not ready_for_input and not is_instance_valid(street_scene)) or is_instance_valid(bar_scene):
+		return
+	var road = world.period_traffic
+	if not is_instance_valid(road) or not is_instance_valid(road.rail):
+		return
+	for car: Dictionary in road.rail.live_cars():
+		if car.phase != "street": continue
+		var front := float(car.p) + float(road._kinds[car.kind].extent[1])
+		var edge := Street.FRONTAGE.position.x if car.dir > 0 else -Street.FRONTAGE.end.x
+		var gap := edge - 2.0 - front
+		if gap > 30.0 or gap < -1.0: continue
+		if not car.has("showcase_cruise"): car.showcase_cruise = car.cruise
+		# Ease down to the boundary even on the last frame before braking.
+		car.cruise = minf(car.showcase_cruise, sqrt(3.0 * maxf(0.0, gap)))
+		car.speed = minf(car.speed, maxf(0.0, gap) / maxf(delta, .10))
+
+
 func _start_street() -> void:
 	street_scene = Street.new()
 	add_child(street_scene)
@@ -221,6 +263,12 @@ func _escort() -> Node:
 	return escort
 
 func _start_bar() -> void:
+	var road = world.period_traffic
+	if is_instance_valid(road) and is_instance_valid(road.rail):
+		for car: Dictionary in road.rail.live_cars():
+			if car.has("showcase_cruise"):
+				car.cruise = car.showcase_cruise
+				car.erase("showcase_cruise")
 	_escort()
 	street_scene.queue_free()
 	bar_scene = Bar.new()

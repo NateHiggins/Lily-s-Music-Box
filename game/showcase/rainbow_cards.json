@@ -1,0 +1,192 @@
+{
+  "title": "The Rainbow Round",
+  "colours": [
+    "red",
+    "orange",
+    "yellow",
+    "green",
+    "blue",
+    "indigo",
+    "violet"
+  ],
+  "scoring": {
+    "hit": 2,
+    "double": 2,
+    "treble": 3,
+    "bull_is_wild": true,
+    "wrong_colour": 0,
+    "off_board": 0
+  },
+  "kinds": {
+    "plain": {
+      "bonus": 0,
+      "blurb": "it just is that colour"
+    },
+    "named": {
+      "bonus": 1,
+      "blurb": "the colour is in the name"
+    },
+    "pun": {
+      "bonus": 2,
+      "blurb": "you have to go sideways for it"
+    }
+  },
+  "deck": [
+    {
+      "q": "A ripe banana.",
+      "a": "yellow",
+      "kind": "plain",
+      "why": "It just is."
+    },
+    {
+      "q": "The inside of a lime.",
+      "a": "green",
+      "kind": "plain",
+      "why": "Skin and all."
+    },
+    {
+      "q": "A New York fire engine.",
+      "a": "red",
+      "kind": "plain",
+      "why": "Every company in the five boroughs."
+    },
+    {
+      "q": "Hearst and Pulitzer sold papers with this kind of journalism.",
+      "a": "yellow",
+      "kind": "named",
+      "why": "Yellow journalism, after the Yellow Kid."
+    },
+    {
+      "q": "The Baron who flew the Fokker triplane.",
+      "a": "red",
+      "kind": "named",
+      "why": "The Red Baron."
+    },
+    {
+      "q": "Dorothy follows a road of this brick.",
+      "a": "yellow",
+      "kind": "named",
+      "why": "Follow it, apparently."
+    },
+    {
+      "q": "Beethoven never wrote one, but Gershwin did — a Rhapsody in what?",
+      "a": "blue",
+      "kind": "named",
+      "why": "Rhapsody in Blue, 1924."
+    },
+    {
+      "q": "The I in the rainbow, between blue and violet.",
+      "a": "indigo",
+      "kind": "plain",
+      "why": "Indigo sits between blue and violet."
+    },
+    {
+      "q": "What a jealous person is said to be with envy.",
+      "a": "green",
+      "kind": "named",
+      "why": "Green with envy."
+    },
+    {
+      "q": "The last visible band before ultraviolet.",
+      "a": "violet",
+      "kind": "plain",
+      "why": "Then it goes yellow, and you have missed."
+    },
+    {
+      "q": "The field the stars sit on in Old Glory.",
+      "a": "blue",
+      "kind": "plain",
+      "why": "Forty-eight of them, on blue."
+    },
+    {
+      "q": "The traditional dye for denim, named for India.",
+      "a": "indigo",
+      "kind": "plain",
+      "why": "Indigo gives denim its blue."
+    },
+    {
+      "q": "A coward's streak.",
+      "a": "yellow",
+      "kind": "named",
+      "why": "A yellow streak."
+    },
+    {
+      "q": "Robin Hood's forest and his tights.",
+      "a": "green",
+      "kind": "named",
+      "why": "Lincoln green, in fact."
+    },
+    {
+      "q": "The sixth band of the rainbow, counting from red.",
+      "a": "indigo",
+      "kind": "plain",
+      "why": "Straight up is darker than the horizon. Look sometime."
+    },
+    {
+      "q": "The peel on a tangerine.",
+      "a": "orange",
+      "kind": "plain",
+      "why": "Amber, if you are being formal."
+    },
+    {
+      "q": "A bashful person, in the garden.",
+      "a": "violet",
+      "kind": "named",
+      "why": "A shrinking violet."
+    },
+    {
+      "q": "The I in Roy G. Biv.",
+      "a": "indigo",
+      "kind": "named",
+      "why": "Red, orange, yellow, green, blue, indigo, violet."
+    },
+    {
+      "q": "The colour you go when you hold your breath too long.",
+      "a": "blue",
+      "kind": "named",
+      "why": "Blue in the face."
+    },
+    {
+      "q": "The stripes on Old Glory that match the fire engine.",
+      "a": "red",
+      "kind": "plain",
+      "why": "Red stripes alternate with white."
+    },
+    {
+      "q": "The sea, according to every crayon ever handed to a child.",
+      "a": "blue",
+      "kind": "plain",
+      "why": "It is grey. Say blue anyway."
+    },
+    {
+      "q": "Where your account is when the bank writes to you about it.",
+      "a": "red",
+      "kind": "named",
+      "why": "In the red. The ink tells you before the letter does."
+    },
+    {
+      "q": "William of what, who took the English throne in 1688?",
+      "a": "orange",
+      "kind": "named",
+      "why": "William of Orange. No fruit involved."
+    },
+    {
+      "q": "Mustard on a Coney Island frankfurter.",
+      "a": "yellow",
+      "kind": "plain",
+      "why": "Nathan's, a nickel."
+    },
+    {
+      "q": "Cinderella's coach, at five past midnight.",
+      "a": "orange",
+      "kind": "pun",
+      "why": "A pumpkin again. Not a colour, strictly, but you got there."
+    },
+    {
+      "q": "The light that tells the traffic to go.",
+      "a": "green",
+      "kind": "plain",
+      "why": "It has been repainted four times and it is still green underneath."
+    }
+  ]
+}

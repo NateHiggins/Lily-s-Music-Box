@@ -427,7 +427,7 @@ func _refresh_prompt() -> void:
 		return
 	hud.show()
 	pad_mode = InputDevice.is_pad()
-	song_hint.visible = before_show
+	song_hint.visible = before_show and banter.quiet() and (not escort or not escort.speaking())
 	song_hint.text = "Y   ·   Start the song" if pad_mode else "F   ·   Start the song"
 	reticle.visible = pad_mode or Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
 	if not reticle.visible:
@@ -455,7 +455,7 @@ func _refresh_prompt() -> void:
 			hint.text = movement + ("   ·   Start for the menu" if pad_mode else "   ·   Esc for the menu")
 			return
 	if not has_opened_exhibit:
-		hint.text = "Talk to Akane for pool or darts · Comics · Waking Cell" + (" · Start for the menu" if pad_mode else " · Esc for the menu")
+		hint.text = "Ask Akane to play pool or darts" + (" · Start for the menu" if pad_mode else " · Esc for the menu")
 		return
 	var nearest := 3.2 * 3.2
 	var guide := "Explore Harukiya"
@@ -465,6 +465,30 @@ func _refresh_prompt() -> void:
 			nearest = distance
 			guide = name
 	hint.text = guide + ("   ·   Start for the menu" if pad_mode else "   ·   Esc for the menu")
+
+
+# A challenge has its own temporary board. Exit restores practice, but
+# intermission must leave the board and its active turn intact.
+func _pause_challenge(opened: Node3D) -> bool:
+	if opened == null: return false
+	var mouse := Input.MOUSE_MODE_CAPTURED
+	if opened == games:
+		games.carried = false
+		mouse = Input.MOUSE_MODE_VISIBLE
+	elif opened == pool and pool.versus:
+		if not pool.opponent and pool.drawing:
+			pool.drawing = false
+			pool.power = 0.
+			pool.refresh_input_hint(pad_mode)
+	elif opened == darts and darts.regular != null:
+		darts.holding = false
+		darts.hold_time = 0.
+	else:
+		return false
+	var route = get_parent().get_parent()
+	route.show_pause_menu()
+	route.pause_card.previous_mouse = mouse
+	return true
 
 
 func _input(event: InputEvent) -> void:
@@ -480,6 +504,9 @@ func _input(event: InputEvent) -> void:
 		else:
 			_refresh_prompt()
 	if opened != null:
+		if InputDevice.is_pause(event) and _pause_challenge(opened):
+			get_viewport().set_input_as_handled()
+			return
 		if opened in [pool,darts] and opened.finished and event.is_pressed() and not event.is_echo():
 			if (event is InputEventKey and event.physical_keycode == KEY_R) or (event is InputEventJoypadButton and event.button_index == JOY_BUTTON_X):
 				opened.put_down()
@@ -525,6 +552,7 @@ func _input(event: InputEvent) -> void:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and active:
+		if _pause_challenge(_open_exhibit()): return
 		if is_instance_valid(games):
 			games.put_down()
 		if is_instance_valid(darts):

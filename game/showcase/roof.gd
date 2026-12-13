@@ -42,6 +42,8 @@ var _travel_stop := -1
 var _vantry := preload("res://showcase/roof_vantry.gd").new()
 var _roof_hint: Label
 var _sky_picker: ItemList
+var preview_tip := Label.new()
+var _scope_near_home := .035
 var _view_stop: Button
 var _speed_picker: OptionButton
 var _month_picker: OptionButton
@@ -193,7 +195,7 @@ void fragment() {
 	travel.add_child(_speed_picker)
 	_speed_picker.item_selected.connect(func(i: int): _sky_speed = SPEEDS[i])
 	_tour_button = _add_button(travel, "Take the guided sky tour", _begin_tour)
-	_tour_button.tooltip_text = "One cycle visits every listed phenomenon. Skip forwards or backwards at any time."
+	_tour_button.tooltip_text = "An eight-stop sampler, then the option to see every sky."
 	var tour_skin := StyleBoxFlat.new()
 	tour_skin.bg_color = Color("#acdcd4")
 	tour_skin.content_margin_top = 5
@@ -206,14 +208,13 @@ void fragment() {
 	var catalogue_label := Label.new()
 	catalogue_label.text = "Weather phenomena"
 	sky.add_child(catalogue_label)
-	var preview_tip := Label.new()
 	preview_tip.text = "Choose a sky. Press Enter or View to travel."
 	preview_tip.add_theme_font_size_override("font_size", 14)
 	preview_tip.add_theme_color_override("font_color", Color("#adbabc"))
 	sky.add_child(preview_tip)
 	_collect_stops()
 	_sky_picker = ItemList.new()
-	_sky_picker.custom_minimum_size = Vector2(246, 158)
+	_sky_picker.custom_minimum_size = Vector2(302, 158)
 	_sky_picker.focus_mode = Control.FOCUS_ALL
 	_sky_picker.allow_reselect = true
 	_sky_picker.tooltip_text = "Select a phenomenon and travel to its date. Esc or B returns to the roof."
@@ -442,6 +443,8 @@ func _preview_ready() -> void:
 		_bot_carrier.rig.set_process(true)
 		_bot_carrier.rig.process_mode = Node.PROCESS_MODE_ALWAYS
 		_bot_carrier.rig.display.set_expression("grinning")
+		_bot_carrier.rig.temporal_register.campaign_clock = preview_clock
+		_bot_carrier.rig.temporal_register.refresh_campaign_date(0., true)
 		_vantry.bind(_bot_carrier.rig)
 	else:
 		_bot = (load("res://assets/props/service_companion_v2.glb") as PackedScene).instantiate() as Node3D
@@ -487,7 +490,7 @@ func _apply_date() -> void:
 ## The calendar's only fog falls overnight (7-8 January 1929), where a dark
 ## sky hides it. The engine keeps a frame's weather until halfway to the next
 ## frame, so the same episode is shown at its lightest truthful minute, and the
-## stop holds the clock inside that window while it is the chosen sky.
+## guided tour holds inside that window. Manual viewing follows the selected speed.
 func _daylight_fog() -> Dictionary:
 	var timeline: Array[Vector2] = []
 	for date_key: String in CampaignWeather._dates:
@@ -734,6 +737,7 @@ func _roof_menu(open: bool, commit := false) -> void:
 		if _touring:
 			_end_tour()
 		_menu_speed = _sky_speed
+		overlay.layer = 182
 		_roof_panel.show()
 		_fit_roof_menu.call_deferred()
 		var d := preview_clock.local_datetime()
@@ -751,6 +755,7 @@ func _roof_menu(open: bool, commit := false) -> void:
 			_speed_picker.select(SPEEDS.find(_sky_speed))
 			_sky_picker.select(maxi(0, _sky_index))
 			_sky_picker.ensure_current_is_visible()
+		overlay.layer = 90
 		_roof_panel.hide()
 	set_exploration(not open, not open)
 	if _touring:
@@ -759,20 +764,20 @@ func _roof_menu(open: bool, commit := false) -> void:
 	_update_hint()
 
 func update_label() -> void:
+	if is_instance_valid(_bot_carrier) and is_instance_valid(_bot_carrier.rig):
+		_bot_carrier.rig.temporal_register.refresh_campaign_date(0., true)
 	if is_instance_valid(label):
-		var d := preview_clock.local_datetime()
-		var hour := int(d.hour) % 12
 		# A chosen stop names its sky while that sky is showing; otherwise the
 		# label describes the cloud the calendar has drawn.
 		var sky_name := str(_stops[_sky_index].title) if _stop_holds() \
 			else str(manager.atmosphere_state.get("scenario_label", ""))
-		label.text = "%s %d, %d   |   %d:%02d %s\n%s" % [CampaignWeather.MONTHS[int(d.month) - 1],
-			d.day, d.year, 12 if hour == 0 else hour, d.minute, "AM" if int(d.hour) < 12 else "PM", sky_name]
+		label.text = _when_text() + "\n" + sky_name
 
 func _update_hint() -> void:
 	_pad_hints = preload("res://showcase/input_device.gd").is_pad()
 	var use := "A" if _pad_hints else "E"
 	var back := "B" if _pad_hints else "Esc"
+	preview_tip.text = "Choose a sky. Press A to travel." if _pad_hints else "Choose a sky. Press Enter or View to travel."
 	if _roof_panel.visible:
 		_roof_hint.text = ""
 	elif _travel_waiting:
@@ -848,6 +853,9 @@ func _set_scope(active: bool) -> void:
 	if active:
 		_hush_tour()
 		_scope_eye_home = player.camera.position
+		# Focus past the near roof furniture while looking through the objective.
+		_scope_near_home = player.camera.near
+		player.camera.near = 8.0
 		# Place the optical centre just outside the objective glass.
 		player.global_rotation.y = _scope.global_rotation.y
 		player.camera.global_position = _scope.to_global(Vector3(0, 1.50, -.76))
@@ -861,6 +869,7 @@ func _set_scope(active: bool) -> void:
 	else:
 		if _remarks != null:
 			_remarks.stop()
+		player.camera.near = _scope_near_home
 		player.camera.position = _scope_eye_home
 		_solar_level = 0.0
 		if manager.sky != null:
@@ -947,7 +956,7 @@ func _process(delta: float) -> void:
 	elif not _roof_panel.visible and not _travel_waiting:
 		preview_clock.seek(preview_clock.position_minutes + _sky_speed * delta / 60.0)
 	if _sky_index >= 0 and _stops[_sky_index].has("hold_until") \
-			and preview_clock.position_minutes > float(_stops[_sky_index].hold_until):
+			and _touring and preview_clock.position_minutes > float(_stops[_sky_index].hold_until):
 		preview_clock.seek(_stops[_sky_index].hold_until)
 	_update_fog(delta)
 	tick_left -= delta
@@ -999,7 +1008,7 @@ func _input(event: InputEvent) -> void:
 		elif _touring:
 			_end_tour()
 		elif _roof_panel.visible:
-			_roof_menu(false)
+			_return_to_roof()
 		elif start or key_down:
 			_roof_menu(true)
 		get_viewport().set_input_as_handled()
@@ -1031,7 +1040,7 @@ func _input(event: InputEvent) -> void:
 			player.camera.fov = _scope_fov
 		get_viewport().set_input_as_handled()
 		return
-	var interact := key_down and key.physical_keycode == KEY_E or event.is_action_pressed("interact")
+	var interact := key_down and key.physical_keycode == KEY_E or event.is_action_pressed("interact") or device.is_use(event)
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		interact = true
 	if interact:
@@ -1040,7 +1049,7 @@ func _input(event: InputEvent) -> void:
 		elif _touring and _tour_done:
 			_continue_full_tour()
 		elif _touring:
-			_end_tour()
+			pass # Only the advertised Back action exits an active tour.
 		elif _aimed_instrument() == _scope:
 			_set_scope(true)
 		elif _aimed_instrument() == _bot:

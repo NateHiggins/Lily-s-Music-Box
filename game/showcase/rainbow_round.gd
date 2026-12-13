@@ -45,8 +45,13 @@ func setup(world: OrisonV2RuntimeRoot, viewer: PlayerController) -> void:
 	player = viewer
 	set_process(false)
 	if not trivia.load_deck(): return
+	# Keep the campaign scoring and colour order. The showcase has its own questions.
+	trivia.deck = JSON.parse_string(FileAccess.get_file_as_string("res://showcase/rainbow_cards.json")).deck
 	trivia.start([{"name":"You"}, {"name":"Cam", "npc":true}])
 	var room := world.bar_region.destination
+	var pendant := world.bar_region.actors.get_node_or_null("F01_BAR_LT_TAB0") as Node3D
+	if pendant:
+		pendant.global_position -= room.global_basis.x.normalized() * .48
 	add_child(cabinet)
 	add_child(ledge)
 	var center := GameBoot.b2g(room.spec.relocations.darts.at)
@@ -175,6 +180,7 @@ func play_akane() -> void:
 	regular_phase = phase
 	trivia = Rules.new()
 	trivia.load_deck()
+	trivia.deck = regular.deck
 	trivia.start([{"name":"You"},{"name":"Akane","npc":true}])
 	phase = Phase.AIM
 	_open()

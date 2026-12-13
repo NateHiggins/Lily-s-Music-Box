@@ -176,7 +176,7 @@ func _walk(delta: float) -> void:
 	pad_hints = InputDevice.is_pad()
 	var near := _near_leaf()
 	if near:
-		hint.text = "HARUKIYA   /   Pull Up a Chair   ·   %s to enter and explore before the show" % ("A" if pad_hints else "E or click")
+		hint.text = "HARUKIYA   /   Pull Up a Chair   •   %s to enter and explore before the show" % ("A" if pad_hints else "E or click")
 		var forward := -player.global_basis.z
 		var toward := door.global_position - player.global_position
 		if Input.is_action_pressed("move_forward") and toward.length() < 1.20 and forward.dot(toward.normalized()) > 0.25:
@@ -184,7 +184,7 @@ func _walk(delta: float) -> void:
 	elif local.z >= 27.8:
 		hint.text = "HARUKIYA   /   Down the neon stair. Turn right at the red door."
 	else:
-		var controls := "Sticks move and look     •     Hold LT to look closer" if pad_hints else "WASD move     •     Hold right mouse to look closer"
+		var controls := "Sticks move and look     •     Hold RT to look closer" if pad_hints else "WASD move     •     Hold right mouse to look closer"
 		hint.text = "HARUKIYA   /   Cross to the red lantern     •     " + controls
 	if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 		hint.text = InputDevice.pick("Click to resume   /   Esc opens the menu", "A to resume   /   Start opens the menu")
@@ -233,6 +233,7 @@ func _input(event: InputEvent) -> void:
 	pad_hints = InputDevice.is_pad()
 	# Start or Esc pauses. B is "back" and there is nothing to back out of here.
 	if InputDevice.is_escape(event) or InputDevice.is_pause(event):
+		zoom = false
 		get_viewport().set_input_as_handled()
 		get_parent().show_pause_menu()
 		return
@@ -245,7 +246,7 @@ func _input(event: InputEvent) -> void:
 		elif InputDevice.is_use(event) and _near_leaf():
 			_enter()
 			get_viewport().set_input_as_handled()
-		if event is InputEventJoypadMotion and event.axis == JOY_AXIS_TRIGGER_LEFT:
+		if event is InputEventJoypadMotion and event.axis == JOY_AXIS_TRIGGER_RIGHT:
 			zoom = event.axis_value > .35
 		return
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
@@ -266,6 +267,8 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		zoom = false
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and is_inside_tree() and not get_tree().paused and phase == Phase.WALK:
 		get_parent().call_deferred("show_pause_menu")
 
@@ -346,7 +349,7 @@ func _light_pool(id: String, at: Vector3, target: Vector3, tint: Color, energy: 
 
 func _make_hud() -> void:
 	hud = CanvasLayer.new()
-	hud.layer = 60
+	hud.layer = 182
 	add_child(hud)
 	var margin := MarginContainer.new()
 	hud.add_child(margin)

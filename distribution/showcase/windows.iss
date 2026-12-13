@@ -39,7 +39,8 @@ begin
     if Copy(Existing, 1, 3) = #$EF#$BB#$BF then
       Delete(Existing, 1, 3);
     Result := (Trim(String(Existing)) = '') or
-              (Trim(String(Existing)) = 'Contact details forthcoming');
+              (Trim(String(Existing)) = 'Contact details forthcoming') or
+              (Trim(String(Existing)) = 'https://github.com/NateHiggins');
   end;
 end;
 

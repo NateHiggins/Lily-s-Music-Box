@@ -123,7 +123,7 @@ func _action() -> String:
 		var item: Node = bar.post._open_exhibit()
 		if item:
 			if item == bar.post.games: return "listen"
-			if item == bar.post.pool: return "menu" if item.opponent or item.finished else "cue"
+			if item == bar.post.pool: return "menu" if item.finished else "cue"
 			if item == bar.post.darts: return "darts"
 			if item == bar.post.readables: return "read"
 			if item == bar.post.jukebox: return "menu"

@@ -139,6 +139,7 @@ def build(base_dir, destination, exhibits):
     scene_dir = ROOT / "game/showcase"
     required = ("main.tscn", "main.gd", "roof.gd", "street.gd", "rubber_street.gd", "bar.gd",
                 "akane_games.gd", "oni_guest.gd", "oni_guest.scn", "audience18.gd",
+                "trio.glb", "instrument_action.gd", "piano_notes.json", "rainbow_cards.json",
                 "rainbow_round.gd", "rainbow_dart.glb", "rainbow_dart.gdshader",
                 "live_set.gd", "pool_table.gd", "house_cue.glb", "house_cue.gdshader", "gloves.gd", "ink_glove.glb", "glove_fill.gdshader", "glove_outline.gdshader", "roof_vantry.gd", "vantry_idle.gd",
                 "post_bar.gd", "bar_creatures.gd", "readables.gd", "frontage.gd",
@@ -167,7 +168,8 @@ def build(base_dir, destination, exhibits):
         put("project.binary", io.BytesIO(settings))
         # Use the preview's current world factory with the original imported
         # engine resources. The standard inspector still selects the V2 world.
-        for script in ("scripts/player/first_person_hose_arm.gd", "scripts/building/roof_weather_preview.gd", "scripts/building/orison_v2_bar_gallery.gd"):
+        for script in ("scripts/player/first_person_hose_arm.gd", "scripts/building/roof_weather_preview.gd", "scripts/building/orison_v2_bar_gallery.gd",
+                       "scripts/characters/harukiya_show_contacts.gd"):
             originals.pop("res://" + script + ".remap")
             originals.pop("res://" + script + "c")
             with (ROOT / "game" / script).open("rb") as resource:
@@ -179,7 +181,7 @@ def build(base_dir, destination, exhibits):
             with (ROOT / "game" / shader).open("rb") as resource:
                 put(shader, resource)
         for path in sorted((ROOT / "game/showcase").iterdir()):
-            if path.name in ("ink_glove.glb", "house_cue.glb", "rainbow_dart.glb", "oni_guest.scn") or path.suffix in (".gd", ".tscn", ".gdshader", ".json"):
+            if path.name in ("ink_glove.glb", "house_cue.glb", "rainbow_dart.glb", "trio.glb", "oni_guest.scn") or path.suffix in (".gd", ".tscn", ".gdshader", ".json"):
                 with path.open("rb") as resource:
                     put("showcase/" + path.name, resource)
         scope_lines = json.loads((scene_dir / "scope_lines.json").read_bytes())

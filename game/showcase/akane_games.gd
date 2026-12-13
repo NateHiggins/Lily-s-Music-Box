@@ -316,10 +316,15 @@ func _choose(i: int) -> void:
 
 func _menu_input(event: InputEvent) -> void:
 	var count := 3 if unlocked() else 2
+	# Keep the last valid row lit for controller and keyboard handoff.
 	if event is InputEventMouse:
-		selected = -1
 		for i in count:
-			if _row(i).has_point(pointer): selected = i
+			if not _row(i).has_point(pointer): continue
+			selected = i
+			if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+				_choose(i)
+			break
+		return
 	if not event.is_pressed() or event.is_echo(): return
 	if event is InputEventKey:
 		match event.physical_keycode:
@@ -334,8 +339,6 @@ func _menu_input(event: InputEvent) -> void:
 			JOY_BUTTON_DPAD_DOWN: selected = posmod(selected+1,count)
 			JOY_BUTTON_A:
 				if selected >= 0: _choose(selected)
-	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and selected>=0:
-		_choose(selected)
 
 
 func _row(i: int) -> Rect2:
@@ -364,7 +367,7 @@ func _draw_menu() -> void:
 			caption = str(i+1)+"     "+caption
 			if (i==0 and wins.has("pool")) or (i==1 and wins.has("darts")): caption += "    ·    WON"
 		_text(rect.get_center()+Vector2(0,8),caption,21,INK if active else Color("bc9b9f") if muted else CREAM)
-	_text(Vector2(640,654),"D-pad to choose    ·    A to play    ·    B to leave" if pad else "Click to play    ·    Esc to leave",21,MINT,Body)
+	_text(Vector2(640,654),"D-pad to choose    ·    A to play    ·    B to leave" if pad else "Click or press 1–3 to play    ·    Esc to leave",21,MINT,Body)
 
 func _draw() -> void:
 	if not talking: hud.draw_rect(Rect2(Vector2.ZERO,hud.size),INK)
@@ -435,7 +438,7 @@ func _draw() -> void:
 	if phase==Phase.SETTLE: status = "SPLASH!" if spill else "STEADY…"
 	if phase==Phase.OVER: status = "YOU WIN" if winner else "AKANE WINS"
 	_text(Vector2(196,234),status,28,GOLD if (winner if phase==Phase.OVER else player_turn) else MINT)
-	_coin(Vector2(196,314),player_turn)
+	_coin(Vector2(196,314),winner if phase==Phase.OVER else player_turn)
 	_text(Vector2(196,398),"%d / 7 placed" % board.size(),23,CREAM)
 	_text(Vector2(196,451),"Last dry penny wins.",24,CREAM,Body)
 	_text(Vector2(1080,234),"BALANCE",27,GOLD)

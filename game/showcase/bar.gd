@@ -24,6 +24,7 @@ var player: PlayerController
 var room: OrisonV2BarRegion
 var cast: Node3D
 var session: Session
+var instruments: RefCounted
 var whole_song_heard := false
 var actors := {}
 var legs := {}
@@ -209,6 +210,14 @@ func _prepare_cast() -> bool:
 	if not session.prepare(room, actors):
 		push_warning("SHOWCASE BAR native session could not bind the trio and their instruments")
 		return false
+	session._contacts.face_snare()
+	var action := preload("res://showcase/instrument_action.gd").new()
+	if not action.fit(session._contacts):
+		action.clear()
+		return false
+	session._contacts.action = action
+	instruments = action
+	director.upright = session._contacts.bass
 	for id: String in ORDER:
 		var path := session.route(id).slice(int(PLACES[id]) - 1)
 		if path.size() < 3:
@@ -513,7 +522,7 @@ func _show_credits(problem := "") -> void:
 	_line(column, "Lily  ·  bass and voice     /     Stacy  ·  drums", 26)
 	_line(column, "Thank you for spending an evening at the Orison.", 30)
 	_line(column, "Open to Godot development and technical art roles", 26)
-	_line(column, _contact_text(), 26, Color("#a1e6db"))
+	_line(column, _contact_text().trim_prefix("Lily Fern Higgins  ·  "), 26, Color("#a1e6db"))
 	var controls := HBoxContainer.new()
 	controls.alignment = BoxContainer.ALIGNMENT_CENTER
 	controls.add_theme_constant_override("separation", 12)
@@ -601,7 +610,7 @@ func _contact_text() -> String:
 		var contact := FileAccess.get_file_as_string(path).strip_edges()
 		if not contact.is_empty():
 			return contact
-	return "https://github.com/NateHiggins"
+	return "Lily Fern Higgins  ·  natehiggins78@gmail.com"
 
 
 func _line(parent: Control, words: String, size_px: int, tint := Color("#faece5"), font: Font = BodyFont) -> void:
@@ -617,6 +626,9 @@ func _line(parent: Control, words: String, size_px: int, tint := Color("#faece5"
 
 
 func _exit_tree() -> void:
+	if instruments:
+		instruments.clear()
+		instruments = null
 	# The transport also emits ended on shutdown. Its parent can outlive
 	# the bar, whose credits and audio nodes have already left the tree.
 	if is_instance_valid(session) and is_instance_valid(session._transport):

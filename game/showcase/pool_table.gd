@@ -444,11 +444,14 @@ func _present() -> void:
 	var forward := table.global_basis * Vector3(cos(bearing),0,sin(bearing))
 	var origin := _point(shot_origin)
 	var viewing := origin - forward * 1.08 + Vector3.UP * .64
+	# Watch the reply from the rail, with the same physical grip on the shaft.
+	if opponent:
+		viewing += forward.cross(Vector3.UP)*-.47 + Vector3.UP*.16
 	var query := PhysicsRayQueryParameters3D.create(origin + Vector3.UP * .10,viewing,1,[player.get_rid()])
 	var hit := get_world_3d().direct_space_state.intersect_ray(query)
 	if not hit.is_empty(): viewing = (hit.position as Vector3) + (hit.normal as Vector3) * .08
 	player.camera.global_position = viewing
-	player.camera.look_at(origin + forward * .035, Vector3.UP)
+	player.camera.look_at(origin + forward * (-.11 if opponent else .035), Vector3.UP)
 	player.camera.fov = 63.
 	# The palm stays on the cloth. Slide the shaft through a fixed V between
 	# thumb and forefinger instead of translating its whole line on draw.

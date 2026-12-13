@@ -20,6 +20,7 @@ const EDIT := [
 var room: Node3D
 var bridge: Node3D
 var player_eye: Camera3D
+var upright: Node3D
 var veil: ColorRect
 var duration: float
 var mark := -1
@@ -120,31 +121,33 @@ func sample(seconds: float) -> void:
 					Vector3(-1.53, -1.42, 36.31), 47.0 - 5.0*u)
 		"adela":
 			_frame(room, Vector3(-2.22 - .30*u, -1.24, 35.13 + .16*u),
-					Vector3(-2.87, -1.39, 36.73), 29.0 - 3.0*u)
+					Vector3(-2.90, -1.51, 36.73), 29.0 - 3.0*u)
 		"profile":
 			_frame(room, Vector3(-2.77 - .33*u, -1.16, 35.28),
 					Vector3(-2.93, -1.39, 36.80), 27.0 + 5.0*u)
 		"refrain":
 			_frame(room, Vector3(-2.17 - .12*u, -1.37, 35.28 + .25*u),
-					Vector3(-2.96, -1.36, 36.82), 26.0 - 3.0*u)
+					Vector3(-2.96, -1.47, 36.82), 26.0 - 3.0*u)
 		"reply":
 			_frame(room, Vector3(-2.08 - .12*u, -1.08, 34.22),
 					Vector3(-1.43, -1.09, 35.99), 24.0 + 4.0*u)
 		"strings":
-			_frame(room, Vector3(-.97 - .16*u, -1.81, 34.57),
-					Vector3(-1.63, -1.64 + .22*u, 35.72), 28.0)
+			# Slide up the speaking length, from the pluck to the stopped note.
+			var climb := smoothstep(.22, .75, u)
+			_frame(upright, Vector3(.24 - .1*u, .98 + .40*climb, .98),
+					Vector3(.0, .94 + .50*climb, .19), 44.)
 		"duet":
 			_frame(room, Vector3(-3.73 + .34*u, -1.18, 33.48),
 					Vector3(-2.14, -1.39, 36.37), 32.0)
 		"keys":
-			_frame(room, Vector3(-2.75, -.94, 35.76 + .22*u),
-					Vector3(-3.20, -1.85, 36.72), 32.0)
+			_frame(room, Vector3(-2.90, -1.23, 36.10 + .34*u),
+					Vector3(-3.28, -1.88, 36.66), 33.0)
 		"brushes":
-			_frame(room, Vector3(-.84 + .48*u, -.91, 35.95),
-					Vector3(.08, -1.57, 36.67), 45.0)
+			_frame(room, Vector3(-.12 + .10*u, -.54, 37.04),
+					Vector3(-.14, -1.78, 36.80), 30.0)
 		"drums":
-			_frame(room, Vector3(-.87 + .4*u, -1.19, 35.41),
-					Vector3(.06, -1.46, 36.95), 37.0 - 3.0*u)
+			_frame(room, Vector3(.48 - .21*u, -.53, 36.18),
+					Vector3(-.08, -1.61, 36.86), 42.0 - 3.0*u)
 		"lily":
 			_frame(room, Vector3(-2.25 + .35*u, -1.13, 33.99 + .12*u),
 					Vector3(-1.43, -1.18, 35.93), 30.0)

@@ -13,6 +13,7 @@ var cabinet: Cabinet
 var listener: PlayerController
 var pickup: AudioStreamPlayer3D
 var layer: CanvasLayer
+var controls := Label.new()
 var status: Label
 var choices: Array[Button] = []
 var current := -1
@@ -115,6 +116,7 @@ func _build_selector() -> void:
 	back.text = "Back to the bar"
 	back.pressed.connect(_close)
 	actions.add_child(back)
+	column.add_child(controls)
 	layer.hide()
 	_refresh()
 
@@ -142,9 +144,14 @@ func is_open() -> bool:
 	return layer != null and layer.visible
 
 
+func refresh_input_hint(pad: bool) -> void:
+	controls.text = "D-pad to choose   ·   A to play   ·   B to leave" if pad else "Click or press 1–8 to play   ·   Esc to leave"
+
+
 func interact() -> void:
 	if is_open() or aim_target().is_empty():
 		return
+	refresh_input_hint(preload("res://showcase/input_device.gd").is_pad())
 	old_mouse = Input.mouse_mode
 	old_physics = listener.is_physics_processing()
 	listener.set_physics_process(false)

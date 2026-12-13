@@ -49,6 +49,23 @@ var player_frame := Transform3D.IDENTITY
 var audience_eyeline := Vector3.ZERO
 var feel: RefCounted
 var brushes := {}
+var _snare_yaw := 0.0
+var _traditional := false
+var action: RefCounted
+const UNDERHAND := {"Thumb":[16.,24.,18.], "Index":[31.,50.,25.], "Middle":[38.,52.,28.],
+	"Ring":[40.,61.,34.], "Pinky":[50.,64.,35.]}
+const OVERHAND := {"Thumb":[12.,23.,17.], "Index":[45.,64.,34.], "Middle":[56.,71.,39.],
+	"Ring":[61.,72.,40.], "Pinky":[63.,70.,39.]}
+
+# The snare sits left of the bass drum. Aim the whole seated pose and
+# brush handles together, leaving both pedal targets and the score intact.
+func face_snare() -> void:
+	_traditional = true
+	var support := _contact("seat") + kit.global_basis * Vector3(-.09, 0., -.017)
+	var toward := _contact("Snare") - support
+	toward.y = 0.
+	_snare_yaw = (kit.global_basis * Vector3.FORWARD).signed_angle_to(toward.normalized(), Vector3.UP)
+	_place_seated("stacy", support, toward.normalized())
 
 
 func prepare(room: OrisonV2BarRegion, performers: Dictionary, score: RefCounted) -> bool:
@@ -199,6 +216,10 @@ func apply(driver: Node) -> void:
 	var hips := body.find_bone("Hips")
 	var pose := body.get_bone_global_pose(hips)
 	pose.origin = body.to_local(seated[id].world_support + Vector3.UP * float(seated[id].hips_above_support))
+	# Hinge forward at the seated pelvis before solving the shoulders. The
+	# score's breathing and spine motion stay layered above this inclination.
+	if action:
+		pose.basis = Basis(Vector3.RIGHT, .265 if id=="adela_voss" else .066) * pose.basis
 	driver.pipeline._write(hips, pose, "contact")
 	if id == "stacy":
 		_drums(driver)
@@ -207,6 +228,9 @@ func apply(driver: Node) -> void:
 
 
 func release() -> void:
+	if action:
+		action.rest()
+		action = null
 	for draw: MeshInstance3D in rest_props:
 		if is_instance_valid(draw):
 			draw.transform = rest_props[draw]
@@ -230,6 +254,10 @@ func _piano(driver: Node) -> void:
 		# 2 cm nearer on the same .386..505 m white-key front keeps the
 		# longest sampled left reach within this actual arm's .451 m length.
 		var target := piano_frame * Vector3(x, .670 + .020*(1.0-press), -.470)
+		if action:
+			var strike: Dictionary = action.piano(side.to_lower(),seconds)
+			target = strike.point
+			press = strike.press
 		var basis := _hand_basis(body, side, piano_frame.basis*Vector3.BACK)
 		var finger_map := _finger_map(body, side, basis, 12.0 + press*5.0)
 		var index_bone := body.find_bone(side+"HandIndex3")
@@ -303,7 +331,8 @@ func _brush_stroke(side: String) -> Dictionary:
 	var level: float = feel.level(seconds) if feel != null else .5
 	if side == "Left":
 		var turn := -TAU * at / 2.0
-		return {"at": SWEEP_CENTRE + Vector3(cos(turn), 0.0, sin(turn)) * SWEEP_RADIUS, "lift": 0.0, "turn": turn}
+		var radius := .042 if _traditional else SWEEP_RADIUS
+		return {"at": SWEEP_CENTRE + Vector3(cos(turn), 0.0, sin(turn)) * radius, "lift": 0.0, "turn": turn}
 	var u := fposmod(at, 2.0)
 	var peak := .035 + .045 * level
 	if u < .5:
@@ -321,9 +350,12 @@ func _brush_stroke(side: String) -> Dictionary:
 ## the fan's contact point on the stroke's place on the head.
 func _brush_frame(side: String, stroke: Dictionary) -> Transform3D:
 	var kb := kit.global_basis
-	var axis := (kb * (BRUSH_LEAN[side] as Vector3)).normalized()
+	var lean: Vector3 = BRUSH_LEAN[side]
+	if _traditional:
+		lean = Vector3(.61 if side == "Left" else -.59, -.38, -.66)
+	var axis := (kb * lean).normalized()
 	# The wrist turns the fan a little through the circle.
-	axis = axis.rotated(Vector3.UP, .22 * sin(float(stroke.turn))).normalized()
+	axis = axis.rotated(Vector3.UP, _snare_yaw + .22 * sin(float(stroke.turn))).normalized()
 	var lift := float(stroke.lift)
 	if lift > 0.0:
 		# The wrist cocks the fan up as it leaves the head.
@@ -341,6 +373,13 @@ func _brush_frame(side: String, stroke: Dictionary) -> Transform3D:
 func _brush_hand_basis(body: Skeleton3D, side: String, handle: Vector3) -> Basis:
 	var splay := deg_to_rad(GRIP_SPLAY_DEG) * (-1.0 if side == "Left" else 1.0)
 	var up := (body.global_basis.inverse() * Vector3.UP).normalized()
+	if _traditional:
+		# A thumb-up cradle on the left, the right fingers over the shaft.
+		# Keep the wrist flatter than the handle as it dips toward the head.
+		var forward := handle.slide(up).normalized().rotated(up, deg_to_rad(36. if side=="Left" else -29.))
+		forward = (forward - up * (.12 if side=="Left" else .31)).normalized()
+		var roll := deg_to_rad(154. if side=="Left" else 10.)
+		return Basis(forward, roll) * _hand_basis(body, side, body.global_basis * forward)
 	return _hand_basis(body, side, body.global_basis * handle.rotated(up, splay).normalized())
 
 
@@ -357,6 +396,9 @@ func _brush_grip_local(body: Skeleton3D, side: String) -> Vector3:
 	# comes out of this cross product reversed (seen in the close-up probes).
 	var palm := -forward.cross(across).normalized() * (-1.0 if side == "Left" else 1.0)
 	var at := hand.origin.lerp(index.lerp(middle, .5), .72) + palm * GRIP_DEPTH_M
+	if _traditional:
+		var pad := hand.origin.lerp(middle, .75)
+		at = pad + forward.cross(across).normalized() * (.019 if side=="Left" else .026)
 	return hand.affine_inverse() * at
 
 
@@ -372,10 +414,12 @@ func _grip_fingers(body: Skeleton3D, side: String, hand_basis: Basis) -> Diction
 	var knuckles := (to_posed * (index - pinky)).normalized()
 	var forward := (to_posed * (middle - rest_hand.origin)).normalized()
 	var palm := -forward.cross(knuckles * (1.0 if side == "Left" else -1.0)).normalized()
+	if _traditional: palm = -palm
 	# Bend so a fingertip travels toward the palm side.
 	var bend := knuckles if forward.rotated(knuckles, .1).dot(palm) > 0.0 else -knuckles
 	for finger: String in ["Thumb","Index","Middle","Ring","Pinky"]:
 		var angles: Array = BRUSH_GRIP[finger]
+		if _traditional: angles = UNDERHAND[finger] if side=="Left" else OVERHAND[finger]
 		for number in range(1, 4):
 			var bone := body.find_bone(side+"Hand"+finger+str(number))
 			if bone < 0:
@@ -385,7 +429,7 @@ func _grip_fingers(body: Skeleton3D, side: String, hand_basis: Basis) -> Diction
 			var pose := parent_pose * body.get_bone_rest(bone)
 			if finger == "Thumb" and number == 1:
 				# The thumb lies along the handle, folded in toward the index side.
-				pose.basis = Basis(palm, deg_to_rad(18.0) * (1.0 if side == "Left" else -1.0)) * pose.basis
+				pose.basis = Basis(palm, deg_to_rad(-42.0 if _traditional else 18.0) * (1.0 if side == "Left" else -1.0)) * pose.basis
 			pose.basis = Basis(bend, deg_to_rad(float(angles[number - 1]))) * pose.basis
 			result[bone] = pose
 	result.erase(hand)
@@ -418,7 +462,10 @@ func _limb(driver: Node, first: String, middle: String, end: String, world_targe
 	var body: Skeleton3D = driver.skeleton
 	var pipe: SkeletonModifier3D = driver.pipeline
 	if label.begins_with("drum_"):
-		world_pole = body.global_position + body.global_basis * Vector3(.34 if first.begins_with("Left") else -.34, .75, .25)
+		var lateral := .34 if first.begins_with("Left") else -.34
+		# Drop the elbows beside the ribs, behind the wrists.
+		var bend := Vector3(lateral, .62, -.035) if _traditional else Vector3(lateral, .75, .25)
+		world_pole = body.to_global(bend)
 	var a := body.find_bone(first); var b := body.find_bone(middle); var c := body.find_bone(end)
 	var pa := body.get_bone_global_pose(a); var pb := body.get_bone_global_pose(b); var pc := body.get_bone_global_pose(c)
 	var upper := pa.origin.distance_to(pb.origin); var lower := pb.origin.distance_to(pc.origin)
@@ -485,6 +532,8 @@ func _finger_map(body: Skeleton3D, side: String, hand_basis: Basis, curl_degrees
 			var parent_pose: Transform3D = result.get(parent,Transform3D(hand_basis,Vector3.ZERO))
 			var pose := parent_pose*body.get_bone_rest(bone)
 			var amount := curl_degrees*(.35 if finger=="Thumb" else 1.0)
+			if action and finger!="Index":
+				amount = 4. if finger=="Thumb" else 9.
 			pose.basis = Basis(across.normalized(),deg_to_rad(amount))*pose.basis
 			result[bone] = pose
 	result.erase(hand); return result
@@ -663,6 +712,9 @@ func _bass_fingers(body: Skeleton3D,side: String,basis: Basis,world_forward: Vec
 func _play_bass(driver: Node) -> void:
 	var body: Skeleton3D=driver.skeleton
 	var note:=_note_at(seconds)
+	if action:
+		note.right_target += bass.global_basis * action.sound(note, seconds)
+		if note.semitones>0: note.left_target -= bass.global_basis.z*.003
 	var pull:=float(note.pull)
 	for side: String in ["Left","Right"]:
 		var target: Vector3
@@ -674,7 +726,7 @@ func _play_bass(driver: Node) -> void:
 		else:
 			target=note.right_target
 			forward=bass.global_basis*Vector3(.8,-.6,-.05).normalized()
-			curl=18.0+pull*16.0*(.75+.25*float(note.motion_strength))
+			curl=18.0+pull*(13.0 if action else 16.0)*(.75+.25*float(note.motion_strength))
 		var normal:=bass.global_basis*Vector3(0,0,-1)
 		var basis:=_bass_hand_basis(body,side,forward,normal)
 		var finger_map:=_bass_fingers(body,side,basis,forward,normal,curl)
