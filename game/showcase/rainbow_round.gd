@@ -5,6 +5,10 @@ const Rules := preload("res://scripts/minigames/trivia_darts.gd")
 const Face := preload("res://assets/fonts/limelight/Limelight-Regular.ttf")
 const PAINT := ["ff463e", "ff922d", "ffe845", "50e791", "54c6ff", "8385ff", "e07aff"]
 enum Phase { AIM, FLIGHT, WAIT, ANSWER, REVEAL }
+# First guest on this month's bill hosts the board. Akane's match is independent.
+const STYLE := {"cam_ortiz": Vector2(.62,26), "lena_ortiz": Vector2(.73,34),
+	"juno_kells": Vector2(.54,17), "peter_wren": Vector2(.68,24), "evelyn_marsh": Vector2(.77,39)}
+var host_style: Vector2
 var trivia := Rules.new()
 var regular: Rules
 var finished := false
@@ -47,7 +51,9 @@ func setup(world: OrisonV2RuntimeRoot, viewer: PlayerController) -> void:
 	if not trivia.load_deck(): return
 	# Keep the campaign scoring and colour order. The showcase has its own questions.
 	trivia.deck = JSON.parse_string(FileAccess.get_file_as_string("res://showcase/rainbow_cards.json")).deck
-	trivia.start([{"name":"You"}, {"name":"Cam", "npc":true}])
+	var host: String = world.visiting_patrons[0]
+	host_style = STYLE[host]
+	trivia.start([{"name":"You"}, {"name":host.get_slice("_",0).capitalize(), "npc":true}])
 	var room := world.bar_region.destination
 	var pendant := world.bar_region.actors.get_node_or_null("F01_BAR_LT_TAB0") as Node3D
 	if pendant:
@@ -171,7 +177,7 @@ func aim_target() -> String:
 		var query := PhysicsRayQueryParameters3D.create(eye,at,1,[player.get_rid()])
 		var hit := get_world_3d().direct_space_state.intersect_ray(query)
 		if hit.is_empty() or eye.distance_to(hit.position) > gap.length()-.19:
-			return "Play Rainbow Round darts"
+			return "Play Rainbow Round darts with " + str(trivia.players[1].name)
 	return ""
 
 
@@ -343,8 +349,9 @@ func _reply() -> void:
 func _land(who: int) -> void:
 	landing = darts[who].global_basis
 	if who==0:
-		var pick: Vector2 = trivia.aim_point(trivia.npc_pick(),132.)
-		reply_mark = (pick + Vector2(randfn(0.,26.),randfn(0.,26.))).limit_length(216.)
+		var style := host_style if regular == null else Vector2(.62,26)
+		var pick: Vector2 = trivia.aim_point(trivia.npc_pick(style.x),132.)
+		reply_mark = (pick + Vector2(randfn(0.,style.y),randfn(0.,style.y))).limit_length(216.)
 		spread = -1. if reply_mark.x < target.x else 1.
 	var hit: Dictionary = trivia.throw_for(who,target.x,target.y)
 	tap.position = cabinet.to_local(_world(target))
@@ -407,11 +414,10 @@ func refresh_input_hint(use_pad: bool) -> void:
 			var result: Dictionary = trivia.thrown[0]
 			var other: Dictionary = trivia.thrown[1]
 			question.text = "%s   ·   %s" % [str(result.wanted).to_upper(),result.why]
-			help.text = "You  %s  +%d      ·      Cam  %s  +%d\n%s   ·   %s" % [_call(result),result.points,_call(other),other.points,"A for next card" if pad else "Click for next card",leave]
+			help.text = "You  %s  +%d      ·      %s  %s  +%d\n%s   ·   %s" % [_call(result),result.points,trivia.players[1].name,_call(other),other.points,"A for next card" if pad else "Click for next card",leave]
 		_:
-			help.text = "Your throw" if phase==Phase.FLIGHT else "Cam’s throw"
+			help.text = "Your throw" if phase==Phase.FLIGHT else str(trivia.players[1].name)+"’s throw"
 	if regular != null:
-		help.text = help.text.replace("Cam","Akane")
 		if phase == Phase.AIM:
 			help.text = ("Card %d / 3   ·   " % trivia.round_no if trivia.round_no<=3 else "Tie break   ·   ")+help.text
 		if finished:

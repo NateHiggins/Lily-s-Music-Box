@@ -3,7 +3,7 @@ extends CanvasLayer
 const Device := preload("res://showcase/input_device.gd")
 const Board := preload("res://scripts/device/wyrm_stack_board.gd")
 const Timing := preload("res://scripts/device/wyrm_stack_play.gd")
-const Tracks := preload("res://showcase/jukebox.gd").TRACKS
+var tracks: Array
 const Face := preload("res://assets/fonts/limelight/Limelight-Regular.ttf")
 const PRINTS := ["Cel", "Sunday comic", "Midnight noir"]
 const WYRM := 0
@@ -41,10 +41,11 @@ var player: PlayerController
 func setup(post: Node) -> void:
 	layer = 180
 	player = post.player
+	tracks = post.jukebox.tracks
 	catalog = post.jukebox.cabinet._jukebox_catalog
 	add_child(music)
 	music.volume_db = -13
-	music.finished.connect(func(): current = -1)
+	music.finished.connect(_advance_record)
 	add_child(paper)
 	add_child(hush)
 	hush.returned.connect(close)
@@ -202,8 +203,8 @@ func _refresh() -> void:
 		RECORDS:
 			title.text = "Radio Service    •    Listening room"
 			var lines := PackedStringArray()
-			for i in Tracks.size():
-				var track: Dictionary = catalog[Tracks[i]]
+			for i in tracks.size():
+				var track: Dictionary = catalog[tracks[i]]
 				lines.append(("%02d    " % (i+1)) + str(track.title) + ("    ♪" if i == current else "") if i != pick else "›    "+str(track.title)+("    ♪" if current == i else "")+"    ‹")
 			detail.text = "\n".join(lines)
 			guide.text = Device.pick("↑ ↓   Select      Enter   Play or stop","D-pad   Select      A   Play or stop")+"       "+back
@@ -283,13 +284,9 @@ func handle(event: InputEvent) -> void:
 				_reset()
 				running = true
 		RECORDS:
-			pick = posmod(pick+direction.y,Tracks.size())
+			pick = posmod(pick+direction.y,tracks.size())
 			if accept:
-				music.stop()
-				current = pick if pick != current else -1
-				if current >= 0:
-					music.stream = load(str(catalog[Tracks[current]].path))
-					music.play()
+				_play_record(pick if pick != current else -1)
 		PHOTO:
 			if direction.x != 0:
 				result = ""
@@ -297,3 +294,18 @@ func handle(event: InputEvent) -> void:
 				paper.material.set_shader_parameter("style",negative)
 			if accept: _print()
 
+
+func _advance_record() -> void:
+	if current >= 0:
+		_play_record((current + 1) % tracks.size())
+		if mode == RECORDS: _refresh()
+
+func _play_record(index: int) -> void:
+	music.stop()
+	current = index
+	if index >= 0:
+		music.stream = load(str(catalog[tracks[index]].path))
+		if music.stream == null:
+			current = -1
+			return
+		music.play()

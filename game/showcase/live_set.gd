@@ -6,17 +6,21 @@ signal floor_changed(walking: bool)
 # Each mark is in seconds on the performance transport. The negative space
 # between phrases is the visitor's: walk the room and choose an angle.
 const EDIT := [
-	[0.0, "house"], [5.1, "brushes"], [9.4, "floor"],
-	[18.45, "adela"], [25.7, "bass"], [30.6, "floor"],
+	# Trace the invitation from the room to the first piano run and brushes.
+	[0.0, "house"], [2.14, "keys"], [5.86, "brushes"], [9.4, "floor"],
+	[18.27, "adela"], [22.59, "profile"], [26.91, "bass"], [31.48, "floor"],
 	[43.9, "iron"], [48.0, "river"], [53.9, "drums"],
-	[58.2, "floor"], [72.0, "duet"], [77.4, "keys"],
-	[80.5, "floor"], [99.9, "drums"], [105.9, "profile"],
-	[111.65, "lily"], [116.0, "floor"], [127.5, "marquee"],
+	[58.2, "floor"], [72.43, "duet"], [74.94, "keys"],
+	[80.5, "floor"], [101.69, "drums"], [107.72, "profile"],
+	[113.29, "lily"], [116.47, "floor"], [127.5, "marquee"],
 	[133.5, "truss"], [139.45, "strings"], [145.0, "floor"],
-	[156.5, "refrain"], [162.0, "reply"], [167.4, "floor"],
+	[154.1, "refrain"], [160.43, "reply"], [164.8, "floor"],
 	[175.5, "bow"]
 ]
 
+var cuts: Array = EDIT
+var storm := false
+var rim_colors := {}
 var room: Node3D
 var bridge: Node3D
 var player_eye: Camera3D
@@ -57,11 +61,13 @@ func begin(lights: Node3D) -> void:
 		for spot: SpotLight3D in lights.get_children():
 			if spot.light_color.r > .8 and spot.light_color.g < .1:
 				stage_rims[spot] = spot.light_energy
+				rim_colors[spot] = spot.light_color
 
 
 func finish() -> void:
 	for spot: SpotLight3D in stage_rims:
 		spot.light_energy = stage_rims[spot]
+		spot.light_color = rim_colors[spot]
 	if is_instance_valid(invitation):
 		invitation.hide()
 	mark = -1
@@ -77,12 +83,12 @@ func walk_on(weight: float) -> void:
 
 
 func sample(seconds: float) -> void:
-	var index := EDIT.size() - 1
-	while index > 0 and seconds < float(EDIT[index][0]):
+	var index := cuts.size() - 1
+	while index > 0 and seconds < float(cuts[index][0]):
 		index -= 1
-	var start := float(EDIT[index][0])
-	var end := float(EDIT[index + 1][0]) if index + 1 < EDIT.size() else duration
-	var shot: String = EDIT[index][1]
+	var start := float(cuts[index][0])
+	var end := float(cuts[index + 1][0]) if index + 1 < cuts.size() else duration
+	var shot: String = cuts[index][1]
 	if index != mark:
 		mark = index
 		environment = null if shot in ["iron", "river", "truss", "marquee"] else player_eye.environment
@@ -96,20 +102,29 @@ func sample(seconds: float) -> void:
 		print("LIVE SET ", shot, " ", seconds)
 	var chorus := smoothstep(25.0, 31.0, seconds) - smoothstep(54.0, 59.0, seconds)
 	chorus += smoothstep(108.0, 115.0, seconds) - smoothstep(173.0, 181.0, seconds)
+	# Let the blue from the ironwork arrive in the room before the next cut.
+	# Long washes keep the changes readable without strobing the player.
+	var blue := smoothstep(43.9, 52., seconds) - smoothstep(54., 58.2, seconds)
+	blue += smoothstep(133.5, 139.45, seconds) - smoothstep(141.,145.,seconds)
+	if storm:
+		blue = smoothstep(2., 10., seconds) - smoothstep(23.9, 29., seconds)
+		chorus = smoothstep(16.94, 21.4, seconds) - smoothstep(23.9, 27.32, seconds)
 	for spot: SpotLight3D in stage_rims:
+		var warm: Color = rim_colors[spot]
+		spot.light_color = warm.lerp(Color("#54cce9"),blue * (.95 if storm else .62))
 		spot.light_energy = stage_rims[spot] * (2.1 + 1.4 * chorus)
 	# Remind the visitor at the first handoff and once after the bridge.
 	# Leave all directed shots free of control prompts.
-	invitation.visible = index in [2, 9] and seconds < start + 3.8
+	invitation.visible = walking and (start<10. or is_equal_approx(start,58.2)) and seconds < start + 3.8
 	if invitation.visible:
 		var menu := "Start" if preload("res://showcase/input_device.gd").is_pad() else "Esc"
 		invitation.text = "Walk the room   ·   %s for intermission" % menu
 		invitation.modulate.a = smoothstep(.18, .5, seconds - start) * (1.0 - smoothstep(2.6, 3.8, seconds - start))
 	# Dip briefly at a control handoff, cut on the beat within each phrase.
-	var from_floor: bool = index > 0 and EDIT[index - 1][1] == "floor"
-	var to_floor: bool = index + 1 < EDIT.size() and EDIT[index + 1][1] == "floor"
+	var from_floor: bool = index > 0 and cuts[index - 1][1] == "floor"
+	var to_floor: bool = index + 1 < cuts.size() and cuts[index + 1][1] == "floor"
 	var fade := 1.0 - smoothstep(0.0, .23, seconds - start) if walking or from_floor else 0.0
-	if walking or to_floor or index == EDIT.size() - 1:
+	if walking or to_floor or index == cuts.size() - 1:
 		fade = maxf(fade, smoothstep(end - .19, end, seconds))
 	veil.modulate.a = fade
 	veil.visible = fade > 0.0
@@ -138,7 +153,7 @@ func sample(seconds: float) -> void:
 			# Slide up the speaking length, from the pluck to the stopped note.
 			var climb := smoothstep(.22, .75, u)
 			_frame(upright, Vector3(.24 - .1*u, .98 + .40*climb, .98),
-					Vector3(.0, .94 + .50*climb, .19), 44.)
+					Vector3(.0, .94 + .50*climb, .19), 44., .035*(1.-u))
 		"duet":
 			_frame(room, Vector3(-3.73 + .34*u, -1.18, 33.48),
 					Vector3(-2.14, -1.39, 36.37), 32.0)

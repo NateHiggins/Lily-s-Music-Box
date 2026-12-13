@@ -6,9 +6,9 @@ const Preferences := preload("res://showcase/preferences.gd")
 const Counter := preload("res://showcase/encore_counter.gd")
 const Walker := preload("res://scripts/characters/orison_v2_resident_presentation.gd")
 const START := Vector3(13.75,.05,56.8)
-const MARKS := [Vector3(11.26,0,51.66),Vector3(16.74,0,51.1),Vector3(16.74,0,40.7),Vector3(11.26,0,47.72),
+var MARKS := [Vector3(11.26,0,51.66),Vector3(16.74,0,51.1),Vector3(16.74,0,40.7),Vector3(11.26,0,47.72),
 	Vector3(16.74,0,45.34),Vector3(16.74,0,55.38),Vector3(11.26,0,55.21)]
-const TITLES := ["Wyrm Stack","Listen to records","Photo booth","Hushbreakers","The Gilded Moth","Run the Car","Postmaster’s Trial"]
+var TITLES := ["Wyrm Stack","Listen to records","Photo booth","Hushbreakers","The Gilded Moth","Run the Car","Postmaster’s Trial"]
 const FAMILIES := ["Wyrm","Radio","Photo","Hush","Moth","Lift","Postman"]
 const PLATES := [1.573,1.065,1.127,1.633,1.661,1.661,1.661]
 const HEIGHTS := [2.04,1.8,2.11,2.13,2.08,2.10,2.07]
@@ -24,6 +24,7 @@ var target := -1
 var walkers: Array[AnimatedResident] = []
 var attract := preload("res://showcase/cabinet_attract.gd").new()
 var age := 0.
+var bill: Dictionary
 
 func prepare(host: Node) -> bool:
 	post = host
@@ -91,6 +92,31 @@ func prepare(host: Node) -> bool:
 				add_child(rail)
 				rail.position = Vector3(10.96+slot_no*1.52,0,z)
 	station.free()
+	bill = post.world.programme
+	# Extra bays borrow the Moth chassis before its glass is connected.
+	# Mesh resources are shared, but each cabinet gets its own paint and input.
+	for entry in bill.machines:
+		var at: Vector3 = preload("res://showcase/programme.gd").BAYS[entry.bay]
+		var machine := Node3D.new()
+		machine.name = "Guest_"+entry.id
+		add_child(machine)
+		machine.position = at
+		machine.rotation.y = PI*.5 if at.x<14. else -PI*.5
+		var tint := Color("#bc334e") if entry.game=="tram" else Color("#46359a")
+		for original in boxes[Counter.MOTH].get_children():
+			if not original is MeshInstance3D: continue
+			var part := original.duplicate() as MeshInstance3D
+			machine.add_child(part)
+			if original==screens[Counter.MOTH]:
+				screens[MARKS.size()] = part
+			elif "Enamel_" in part.name or "wood_dark" in part.name:
+				part.material_override = original.material_override.duplicate()
+				part.material_override.albedo_color = tint
+		_label(machine,entry.title.to_upper(),1.661,.278,Color("#23150f"),.00074)
+		_light(machine,Vector3(0,1.56,.64),Color("#ffdbad"),.58,1.8)
+		post._wall(guards,at+Vector3.UP*1.04,Vector3(.61,2.08,.85))
+		MARKS.append(at)
+		TITLES.append(entry.title)
 	for i in 5:
 		for side in [-1,1]:
 			var tone := Color("#ffcc8a") if side < 0 else Color("#ffdeba")
@@ -99,6 +125,10 @@ func prepare(host: Node) -> bool:
 	add_child(counter)
 	counter.setup(post)
 	counter.mount_skills(screens)
+	for i in bill.machines.size():
+		var guest := preload("res://showcase/guest_cabinet.gd").new()
+		counter.machines.append(guest)
+		guest.install(counter,screens[FAMILIES.size()+i],bill.machines[i])
 	add_child(attract)
 	attract.setup(counter,screens)
 	return true
@@ -211,7 +241,7 @@ func walk(delta: float) -> void:
 		player.global_position = to_global(START)
 		player.velocity = Vector3.ZERO
 	target = _aim()
-	var hint := "Vantry Arcade   ·   Seven machines   ·   A penny on the house"
+	var hint := "Vantry Arcade   ·   %s   ·   %d machines" % [bill.edition, MARKS.size()]
 	if target >= 0:
 		hint = Device.pick("E or click   ·   ","A   ·   ")+TITLES[target]
 	elif post.creatures.aim_target() == "Tardi":
@@ -221,7 +251,7 @@ func walk(delta: float) -> void:
 	elif at.z < 39.7 or at.z > 57.:
 		hint = "End of the promenade"
 	elif counter.current >= 0:
-		hint = str(counter.catalog[counter.Tracks[counter.current]].title)
+		hint = str(counter.catalog[counter.tracks[counter.current]].title)
 	post.hint.text = hint + Device.pick("     R   Harukiya     Esc   Menu","     B   Harukiya     Start   Menu")
 
 func pause() -> void:

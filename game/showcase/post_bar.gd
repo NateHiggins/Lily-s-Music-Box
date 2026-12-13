@@ -321,6 +321,17 @@ func _make_hud() -> void:
 	hud.hide()
 
 
+func visit_arcade() -> void:
+	if not active or on_stage or encore != null or _open_exhibit()!=null: return
+	var hall := preload("res://showcase/encore.gd").new()
+	add_child(hall)
+	if not hall.prepare(self):
+		hall.queue_free()
+		return
+	suspend()
+	encore = hall
+	hall.enter()
+
 func show_floor() -> void:
 	active = true
 	player.velocity = Vector3.ZERO
@@ -349,7 +360,7 @@ func suspend() -> void:
 		darts.put_down()
 	if is_instance_valid(pool):
 		pool.put_down()
-	if before_show and is_instance_valid(jukebox) and (jukebox.current >= 0 or jukebox.pending >= 0):
+	if is_instance_valid(jukebox) and (jukebox.current >= 0 or jukebox.pending >= 0):
 		if jukebox.fade != null:
 			jukebox.fade.kill()
 		jukebox._change_record(-1)
@@ -431,8 +442,10 @@ func _refresh_prompt() -> void:
 		return
 	hud.show()
 	pad_mode = InputDevice.is_pad()
-	song_hint.visible = before_show and banter.quiet() and (not escort or not escort.speaking())
-	song_hint.text = "Y   ·   Start the song" if pad_mode else "F   ·   Start the song"
+	song_hint.visible = not on_stage and banter.quiet() and (not escort or not escort.speaking())
+	song_hint.text = "LB   Arcade" if pad_mode else "Q   Arcade"
+	if before_show:
+		song_hint.text = ("Y   " if pad_mode else "F   ")+str(get_parent().selection())+("    •    →   Switch    •    " if pad_mode else "    •    T   Switch    •    ")+song_hint.text
 	reticle.visible = pad_mode or Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
 	if not reticle.visible:
 		hint.text = "Click to resume   ·   Esc for the menu"
@@ -540,6 +553,10 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		return
 	if on_stage:
+		return
+	if (event is InputEventKey and event.physical_keycode==KEY_Q) or (event is InputEventJoypadButton and event.button_index==JOY_BUTTON_LEFT_SHOULDER):
+		get_viewport().set_input_as_handled()
+		visit_arcade()
 		return
 	var click: bool = event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT
 	var use: bool = event is InputEventKey and event.physical_keycode == KEY_E

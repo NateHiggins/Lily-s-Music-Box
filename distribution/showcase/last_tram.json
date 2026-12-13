@@ -1,0 +1,51 @@
+{
+  "schema": 1,
+  "edition": "Last Tram",
+  "month": "2027-01",
+  "performance": "waiting_for_the_cloudburst",
+  "challenge": "darts",
+  "patrons": [
+    "lena_ortiz",
+    "cam_ortiz",
+    "juno_kells"
+  ],
+  "machines": [
+    {
+      "id": "last_light",
+      "title": "Last Light",
+      "game": "windows",
+      "bay": "east",
+      "rounds": [
+        32,
+        1025,
+        10272,
+        18465,
+        4950
+      ]
+    },
+    {
+      "id": "last_tram",
+      "title": "Last Tram",
+      "game": "tram",
+      "bay": "west",
+      "rounds": [
+        3,
+        7,
+        4,
+        9,
+        6,
+        2
+      ]
+    }
+  ],
+  "records": [
+    "waiting_for_the_cloudburst",
+    "amber_rivers",
+    "porcelain_blooms",
+    "glass_orchard",
+    "linen_and_salt",
+    "paper_sleep",
+    "living_with_the_motor",
+    "slow_stirring_morning"
+  ]
+}

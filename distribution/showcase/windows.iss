@@ -1,15 +1,26 @@
 ﻿[Setup]
+#ifdef Hub
+AppId=VantryArcadePreview
+AppName=Vantry Arcade Preview
+AppVersion=3.0
+DefaultDirName={localappdata}\Programs\VantryArcadePreview
+DefaultGroupName=Vantry Arcade Preview
+OutputBaseFilename=Vantry-Arcade-Preview-Setup
+#define Shortcut "Vantry Arcade Preview"
+#else
 AppId=OrisonRoofToHarukiya
 AppName=Orison — Roof to Harukiya
 AppVersion=1.0
-AppPublisher=Lily Fern Higgins
 DefaultDirName={localappdata}\Programs\OrisonShowcase
 DefaultGroupName=Orison
+OutputBaseFilename=Orison-Showcase-Setup
+#define Shortcut "Roof to Harukiya"
+#endif
+AppPublisher=Lily Fern Higgins
 PrivilegesRequired=lowest
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 OutputDir={#Output}
-OutputBaseFilename=Orison-Showcase-Setup
 Compression=lzma2/fast
 SolidCompression=no
 WizardStyle=modern
@@ -17,14 +28,14 @@ UninstallDisplayIcon={app}\Orison.exe
 DisableProgramGroupPage=yes
 
 [Files]
-Source: "{#Payload}\*"; Excludes: "employment-contact.txt"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#Payload}\*"; Excludes: "employment-contact.txt,Vantry.previous,Vantry.json,*.building"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#Payload}\employment-contact.txt"; DestDir: "{app}"; Flags: ignoreversion; Check: ShouldInstallContact
 
 [Icons]
-Name: "{group}\Roof to Harukiya"; Filename: "{app}\Orison.exe"; WorkingDir: "{app}"
+Name: "{group}\{#Shortcut}"; Filename: "{app}\Orison.exe"; WorkingDir: "{app}"
 
 [Run]
-Filename: "{app}\Orison.exe"; Description: "Play Roof to Harukiya"; Flags: postinstall nowait skipifsilent unchecked
+Filename: "{app}\Orison.exe"; Description: "Play {#Shortcut}"; Flags: postinstall nowait skipifsilent unchecked
 
 [Code]
 function ShouldInstallContact(): Boolean;

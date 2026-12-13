@@ -3,9 +3,7 @@ extends Node3D
 ## stays on its own three-dimensional pickup when visitors leave the selector.
 const Cabinet := preload("res://scripts/props/harukiya_jukebox.gd")
 const FACE := preload("res://assets/fonts/limelight/Limelight-Regular.ttf")
-const TRACKS := ["wishes_in_the_glass", "stripes_of_velvet", "that_was_selection",
-	"golden_hour_blinds", "velvet_firelight", "desk_lamp_confessions",
-	"after_the_last_elevator", "a_threat_in_the_blue"]
+var tracks: Array
 const HOUSE_DB := -11.0
 ## Amber for the record now on the turntable.
 const PLAYING := Color("#ffc46b")
@@ -17,6 +15,7 @@ var controls := Label.new()
 var status: Label
 var choices: Array[Button] = []
 var current := -1
+var changing := false
 var pending := -1
 var fade: Tween
 var old_mouse: Input.MouseMode
@@ -44,6 +43,7 @@ func setup(world: OrisonV2RuntimeRoot, player: PlayerController) -> void:
 	cabinet.add_child(spill)
 	spill.position = Vector3(0, 1.35, .75)
 	_idle_sign()
+	tracks = world.programme.records
 	_build_selector()
 
 
@@ -96,8 +96,8 @@ func _build_selector() -> void:
 	var grid := GridContainer.new()
 	grid.columns = 2
 	column.add_child(grid)
-	for index in TRACKS.size():
-		var record: Dictionary = cabinet._jukebox_catalog[TRACKS[index]]
+	for index in tracks.size():
+		var record: Dictionary = cabinet._jukebox_catalog[tracks[index]]
 		var button := Button.new()
 		button.text = "%02d   %s" % [index + 1, record.title]
 		button.tooltip_text = str(record.artist)
@@ -124,13 +124,13 @@ func _build_selector() -> void:
 func _refresh() -> void:
 	var selected := pending if pending >= 0 else current
 	if selected >= 0:
-		var row: Dictionary = cabinet._jukebox_catalog[TRACKS[selected]]
-		status.text = "%s  ·  %s" % [row.title, row.artist]
+		var row: Dictionary = cabinet._jukebox_catalog[tracks[selected]]
+		status.text = "%s  ·  Up next   %s" % [row.title, cabinet._jukebox_catalog[tracks[(selected+1)%tracks.size()]].title]
 	else:
-		status.text = "Choose a record"
+		status.text = "House pick   ·   "+str(cabinet._jukebox_catalog[tracks[0]].title)
 	# The record on the turntable is marked in the list, apart from focus.
 	for index in choices.size():
-		var record: Dictionary = cabinet._jukebox_catalog[TRACKS[index]]
+		var record: Dictionary = cabinet._jukebox_catalog[tracks[index]]
 		var on := index == selected
 		choices[index].text = ("%02d   %s   · playing" if on else "%02d   %s") % [index + 1, record.title]
 		for state: String in ["font_color", "font_focus_color", "font_hover_color", "font_pressed_color"]:
@@ -158,7 +158,7 @@ func interact() -> void:
 	listener.velocity = Vector3.ZERO
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	layer.show()
-	choices[maxi(current, 0)].grab_focus()
+	choices[current if current>=0 else 0].grab_focus()
 
 
 func _close() -> void:
@@ -187,6 +187,7 @@ func handle_overlay_input(event: InputEvent) -> bool:
 func _request(index: int) -> void:
 	if fade != null:
 		fade.kill()
+	changing = true
 	pending = index
 	if pickup.playing:
 		fade = create_tween()
@@ -198,6 +199,7 @@ func _request(index: int) -> void:
 
 
 func _change_record(index: int) -> void:
+	changing = false
 	pickup.stop()
 	current = -1
 	pending = -1
@@ -206,7 +208,7 @@ func _change_record(index: int) -> void:
 		_idle_sign()
 		_refresh()
 		return
-	var record: Dictionary = cabinet._jukebox_catalog[TRACKS[index]]
+	var record: Dictionary = cabinet._jukebox_catalog[tracks[index]]
 	var stream := load(str(record.path)) as AudioStream
 	if stream == null:
 		push_error("Harukiya could not load " + str(record.path))
@@ -228,6 +230,11 @@ func _change_record(index: int) -> void:
 
 
 func _finished() -> void:
+	# An explicit stop or selection during the fade always wins.
+	if changing: return
+	if current >= 0:
+		_change_record((current + 1) % tracks.size())
+		return
 	current = -1
 	_idle_sign()
 	_refresh()

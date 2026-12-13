@@ -119,6 +119,12 @@ func prepare(room: OrisonV2BarRegion, performers: Dictionary, score: RefCounted)
 	bass.global_transform = bar.global_transform * Transform3D(
 		(Basis(Vector3.FORWARD, .10) * yaw * Basis(Vector3.RIGHT, -.32)).scaled(Vector3.ONE * BASS_SCALE), bass_at)
 	bass.visible = false
+	return bind_notes(score)
+
+
+func bind_notes(score: RefCounted) -> bool:
+	attacks.clear()
+	notes.clear()
 	for index in score.attacks.size():
 		var row: Dictionary = score.attacks[index]
 		var key := str(row.instrument) + str(row.get("side", "") if row.instrument == "piano" else "")

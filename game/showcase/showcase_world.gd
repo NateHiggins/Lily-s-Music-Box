@@ -1,7 +1,9 @@
 extends OrisonV2RuntimeRoot
 ## A detached composition for the three reachable showcase spaces. Native V2
 ## owners still supply the room, weather, street, collision, actors and optics.
-const PATRONS := preload("res://showcase/bar.gd").GUESTS
+var programme: Dictionary
+var visiting_patrons: Array:
+	get: return programme.patrons
 const PhotoFixture := preload("res://scripts/props/photo_darkroom_light.gd")
 var _load_window_closed := false
 
@@ -358,7 +360,7 @@ func _mount_guests() -> bool:
 		_refuse("Harukiya seat registry")
 		return false
 	_seat_juno_in_lounge()
-	for guest: String in PATRONS:
+	for guest: String in visiting_patrons:
 		var route := VenueGuest.new()
 		route.name = guest.to_pascal_case() + "Routine"
 		route.resident = guest
@@ -395,7 +397,7 @@ func _mount_guests() -> bool:
 func _seat_juno_in_lounge() -> void:
 	var registry: Node = bar_region.get("resident_places")
 	var places: Dictionary = registry.get("places") if registry != null else {}
-	if not places.has("juno_kells") or not places.has("nadia_quell") or "nadia_quell" in PATRONS:
+	if not places.has("juno_kells") or not places.has("nadia_quell") or "nadia_quell" in visiting_patrons:
 		push_warning("SHOWCASE WORLD: Juno keeps her counter seat")
 		return
 	var counter: Dictionary = places.juno_kells
@@ -405,6 +407,6 @@ func _seat_juno_in_lounge() -> void:
 
 
 func resident_whereabouts(npc: String) -> Dictionary:
-	if npc in PATRONS or npc in ["stacy","lily","adela_voss"]:
-		return {"place":"harukiya_bar","activity":"work" if npc not in PATRONS else "visit"}
+	if npc in visiting_patrons or npc in ["stacy","lily","adela_voss"]:
+		return {"place":"harukiya_bar","activity":"work" if npc not in visiting_patrons else "visit"}
 	return {}

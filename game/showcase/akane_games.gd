@@ -107,7 +107,7 @@ func interact() -> void:
 	set_process(true)
 	pad = Device.is_pad()
 	talking = true
-	selected = 2 if unlocked() else 0
+	selected = 2 if unlocked() else int(get_parent().world.programme.challenge=="darts")
 	hud.queue_redraw()
 
 

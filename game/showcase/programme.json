@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "edition": "Opening Night",
+  "month": "2026-12",
+  "performance": "pull_up_a_chair",
+  "challenge": "pool",
+  "patrons": [
+    "cam_ortiz",
+    "juno_kells",
+    "lena_ortiz",
+    "evelyn_marsh",
+    "peter_wren"
+  ],
+  "machines": [
+    {
+      "id": "last_light",
+      "title": "Last Light",
+      "game": "windows",
+      "bay": "east",
+      "rounds": [
+        32,
+        1025,
+        10272,
+        18465,
+        4950
+      ]
+    }
+  ],
+  "records": [
+    "wishes_in_the_glass",
+    "stripes_of_velvet",
+    "that_was_selection",
+    "golden_hour_blinds",
+    "velvet_firelight",
+    "desk_lamp_confessions",
+    "after_the_last_elevator",
+    "a_threat_in_the_blue"
+  ]
+}

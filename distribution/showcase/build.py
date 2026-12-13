@@ -145,7 +145,8 @@ def build(base_dir, destination, exhibits, hushbreakers):
     if absent:
         raise FileNotFoundError(", ".join(absent))
     scene_dir = ROOT / "game/showcase"
-    required = ("main.tscn", "main.gd", "roof.gd", "street.gd", "rubber_street.gd", "bar.gd",
+    required = ("cloudburst.gd", "cloudburst.json", "programme.json", "programme.gd", "record_shelf.json", "guest_cabinet.gd",
+                "main.tscn", "main.gd", "roof.gd", "street.gd", "rubber_street.gd", "bar.gd",
                 "akane_games.gd", "oni_guest.gd", "oni_guest.scn", "audience18.gd",
                 "observatory.gd", "gallery.gd", "encore_cabinet.gd", "cabinet_attract.gd", "cabinet_screen.gdshader", "hushbreakers.gd", "observatory.glb", "gallery.glb", "station.glb", "encore.gd", "encore_counter.gd", "encore_print.gdshader",
                 "trio.glb", "instrument_action.gd", "piano_notes.json", "rainbow_cards.json",
