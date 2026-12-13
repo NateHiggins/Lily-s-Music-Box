@@ -178,7 +178,9 @@ def build(base_dir, destination, exhibits, hushbreakers):
         # Use the preview's current world factory with the original imported
         # engine resources. The standard inspector still selects the V2 world.
         for script in ("scripts/player/first_person_hose_arm.gd", "scripts/building/roof_weather_preview.gd", "scripts/building/orison_v2_bar_gallery.gd",
-                       "scripts/characters/harukiya_show_contacts.gd"):
+                       "scripts/characters/harukiya_show_contacts.gd",
+                       # The pause card's Controls screen lists only the showcase's actions (FR-04).
+                       "scripts/ui/controls_remap_panel.gd"):
             originals.pop("res://" + script + ".remap")
             originals.pop("res://" + script + "c")
             with (ROOT / "game" / script).open("rb") as resource:

@@ -244,7 +244,7 @@ func _input(event: InputEvent) -> void:
 		elif InputDevice.is_use(event) and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 			get_viewport().set_input_as_handled()
-		elif InputDevice.is_use(event) and _near_leaf():
+		elif (InputDevice.is_use(event) or event.is_action_pressed("interact")) and _near_leaf():
 			_enter()
 			get_viewport().set_input_as_handled()
 		if event is InputEventJoypadMotion and event.axis == JOY_AXIS_TRIGGER_RIGHT:
@@ -254,7 +254,7 @@ func _input(event: InputEvent) -> void:
 		player.apply_look(event.screen_relative * preload("res://showcase/preferences.gd").gain())
 		get_viewport().set_input_as_handled()
 	elif event is InputEventKey and event.pressed and not event.echo:
-		if event.physical_keycode == KEY_E and _near_leaf():
+		if (event.physical_keycode == KEY_E or event.is_action_pressed("interact")) and _near_leaf():
 			_enter()
 			get_viewport().set_input_as_handled()
 	elif event is InputEventMouseButton:

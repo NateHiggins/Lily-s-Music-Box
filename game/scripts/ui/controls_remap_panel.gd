@@ -31,6 +31,24 @@ var rows: Dictionary = {}
 var _root: Control
 var _list: VBoxContainer
 var _mouse_before := Input.MOUSE_MODE_VISIBLE
+var _footer: HBoxContainer
+## The heading, so a host can set it in its own house style.
+var title_label: Label
+## A host that runs only some of the game (the showcase) names the actions it
+## reads; set before the panel enters the tree. Empty lists every player
+## action, as the campaign does. Conflicts then count only between listed
+## actions, and RESET ALL resets only them.
+var scope: Array = []
+## Bindings the host reads literally, beside InputMap, as
+## {"binding", "label", "allow": [action ids that may share it]}. A listed
+## action on one of them is a conflict the screen names and SAVE refuses.
+var reserved: Array = []
+## Unlisted actions that are still live under a scope (the showcase's carried
+## lamp and radio switches): their conflicts with listed actions count.
+var also_live: Array = []
+## The sheet's width at text size 100%; a host with few rows may widen it so
+## the DEFAULT column and conflict notes need no sideways scroll.
+var sheet_width := 860.0
 
 
 func _init(file_path := Bindings.DEFAULT_PATH) -> void:
@@ -49,6 +67,8 @@ func open() -> void:
 	_mouse_before = Input.mouse_mode
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	is_open = true
+	# A refusal from an earlier visit is not news on this one.
+	status_label.text = ""
 	_fit()
 	_root.show()
 	refresh()
@@ -68,7 +88,10 @@ func close(saved := false) -> void:
 
 
 func save() -> bool:
-	var made := store.new_conflicts()
+	var made: Array[Dictionary] = []
+	for conflict: Dictionary in live_conflicts():
+		if not conflict.known:
+			made.append(conflict)
 	if not made.is_empty():
 		status_label.text = "NOT SAVED: %s." % _conflict_words(made[0])
 		status_label.add_theme_color_override("font_color", WARN)
@@ -138,9 +161,59 @@ func _end_capture() -> void:
 	refresh()
 
 
+## The conflicts this screen judges: every one in the campaign; with a scope,
+## those between listed actions and those on a host's reserved bindings.
+func live_conflicts() -> Array[Dictionary]:
+	if scope.is_empty() and reserved.is_empty():
+		return store.conflicts()
+	var found: Array[Dictionary] = []
+	var live := scope + also_live
+	for conflict: Dictionary in store.conflicts():
+		if scope.is_empty() or (conflict.actions[0] in live and conflict.actions[1] in live
+				and (conflict.actions[0] in scope or conflict.actions[1] in scope)):
+			found.append(conflict)
+	for hold: Dictionary in reserved:
+		var binding := str(hold.binding)
+		for action: String in rows:
+			if action in hold.get("allow", []):
+				continue
+			for family: String in Actions.FAMILIES:
+				if binding in store.effective(action, family):
+					found.append({"key": "%s|reserved@%s" % [action, binding], "binding": binding,
+							"actions": [action, ""], "label": str(hold.label), "known": false})
+	return found
+
+
+func _in_scope(action: String) -> bool:
+	return scope.is_empty() or action in scope
+
+
+func reset_all() -> void:
+	if scope.is_empty():
+		store.reset_all()
+	else:
+		for action: String in scope:
+			store.reset_action(action)
+	refresh()
+
+
+## A further footer button for a host (the showcase's QUIT).
+func add_footer_button(copy: String, callback: Callable) -> Button:
+	var button := _button(_footer, copy, callback)
+	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	return button
+
+
+func _other_words(conflict: Dictionary, action: String) -> String:
+	if conflict.has("label"):
+		return str(conflict.label).to_upper()
+	var other: String = conflict.actions[1] if conflict.actions[0] == action else conflict.actions[0]
+	return str(Actions.row(other).label).to_upper()
+
+
 func refresh() -> void:
 	var notes := {}
-	for conflict: Dictionary in store.conflicts():
+	for conflict: Dictionary in live_conflicts():
 		for action: String in conflict.actions:
 			if not notes.has(action):
 				notes[action] = conflict
@@ -160,8 +233,7 @@ func refresh() -> void:
 		var note: Label = row.note
 		if notes.has(action):
 			var conflict: Dictionary = notes[action]
-			var other: String = conflict.actions[1] if conflict.actions[0] == action else conflict.actions[0]
-			note.text = "ALSO %s (%s)%s" % [str(Actions.row(other).label).to_upper(),
+			note.text = "ALSO %s (%s)%s" % [_other_words(conflict, action),
 					Bindings.words(conflict.binding), "" if not conflict.known else ", AS SHIPPED"]
 			note.add_theme_color_override("font_color", QUIET if conflict.known else WARN)
 		elif _fully_fixed(action):
@@ -182,7 +254,7 @@ func _fully_fixed(action: String) -> bool:
 
 func _conflict_words(conflict: Dictionary) -> String:
 	return "%s and %s both use %s" % [str(Actions.row(conflict.actions[0]).label).to_upper(),
-			str(Actions.row(conflict.actions[1]).label).to_upper(), Bindings.words(conflict.binding)]
+			_other_words(conflict, conflict.actions[0]), Bindings.words(conflict.binding)]
 
 
 func _first_slot() -> Button:
@@ -199,7 +271,7 @@ func _fit() -> void:
 	var panel := _root.get_child(0) as Control
 	# Wider with TEXT SIZE, up to the canvas, so the second controller slot
 	# is on the sheet at large sizes rather than only behind a sideways scroll.
-	panel.custom_minimum_size = Vector2(minf(860.0 * TextScale.factor(), available.x),
+	panel.custom_minimum_size = Vector2(minf(sheet_width * TextScale.factor(), available.x),
 			minf(680.0, available.y))
 
 
@@ -223,7 +295,9 @@ func _build() -> void:
 	var sheet := VBoxContainer.new()
 	sheet.add_theme_constant_override("separation", 10)
 	panel.add_child(sheet)
-	sheet.add_child(_label("CONTROLS", 20, INK))
+	title_label = _label("CONTROLS", 20, INK)
+	title_label.name = "ControlsTitle"
+	sheet.add_child(title_label)
 	var scroll := ScrollContainer.new()
 	scroll.name = "ControlsScroll"
 	# At large text sizes a row is wider than the sheet: it scrolls sideways
@@ -249,20 +323,25 @@ func _build() -> void:
 		head.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		heads.add_child(_cell(head, 258))
 	for layer_id: String in Actions.LAYERS:
-		_list.add_child(_label(str(Actions.LAYER_TITLES[layer_id]), 12, HEAD))
+		var entries: Array[Dictionary] = []
 		for entry: Dictionary in Actions.ACTIONS:
-			if entry.layer == layer_id and not bool(entry.get("dev", false)):
-				_add_row(entry)
+			if entry.layer == layer_id and not bool(entry.get("dev", false)) and _in_scope(entry.id):
+				entries.append(entry)
+		if entries.is_empty():
+			continue
+		_list.add_child(_label(str(Actions.LAYER_TITLES[layer_id]), 12, HEAD))
+		for entry: Dictionary in entries:
+			_add_row(entry)
 	status_label = _label("", 14, QUIET)
 	status_label.name = "ControlsStatus"
 	status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	sheet.add_child(status_label)
 	var footer := HBoxContainer.new()
+	footer.name = "ControlsFooter"
 	footer.add_theme_constant_override("separation", 8)
 	sheet.add_child(footer)
-	reset_all_button = _button(footer, "RESET ALL", func():
-		store.reset_all()
-		refresh())
+	_footer = footer
+	reset_all_button = _button(footer, "RESET ALL", reset_all)
 	reset_all_button.name = "ResetAllControls"
 	save_button = _button(footer, "SAVE", func(): save())
 	save_button.name = "SaveControls"

@@ -13,12 +13,43 @@ var confirming := false
 var quit_only := false
 var veil := ColorRect.new()
 const Prefs := preload("res://showcase/preferences.gd")
+const RemapPanel := preload("res://scripts/ui/controls_remap_panel.gd")
 var settings_button: Button
 var controls := VBoxContainer.new()
 var volume: HSlider
 var sensitivity: HSlider
 var from_roof := false
 var controls_changed := false
+var stack: VBoxContainer
+var controls_button: Button
+## The campaign's remap screen, cut to what the showcase reads (FR-04).
+var remap: RemapPanel
+## Where the remap is kept: the store's own user://input_bindings.json, which
+## GameBoot reads at boot. The showcase build has its own user folder.
+var bindings_path: String = preload("res://scripts/input/input_bindings.gd").DEFAULT_PATH
+## The InputMap actions the showcase's own scripts and its PlayerController
+## read while walking. Everything else in the campaign registry is inert here.
+const SHOWCASE_ACTIONS := ["move_forward", "move_back", "move_left", "move_right",
+	"look_left", "look_right", "look_up", "look_down", "run", "crouch", "jump", "interact"]
+## The carried service set's switches stay live in the showcase (its
+## PlayerController polls them), though the screen does not list them.
+const ALSO_LIVE := ["lamp_toggle", "radio_toggle"]
+## Keys and buttons the showcase reads literally while walking. A rebound
+## action may not take one over; "allow" names the action that shares its meaning.
+const RESERVED := [
+	{"binding": "key:E", "label": "Use", "allow": ["interact"]},
+	{"binding": "mouse:left", "label": "Use", "allow": ["interact"]},
+	{"binding": "pad:a", "label": "Use", "allow": ["interact"]},
+	{"binding": "pad:x", "label": "Use", "allow": ["interact"]},
+	{"binding": "key:Escape", "label": "Menu", "allow": []},
+	{"binding": "pad:start", "label": "Menu", "allow": []},
+	{"binding": "pad:b", "label": "Back", "allow": []},
+	{"binding": "key:F", "label": "Cue the band", "allow": []},
+	{"binding": "pad:y", "label": "Cue the band", "allow": ["jump"]},
+	{"binding": "key:R", "label": "Back to Harukiya", "allow": []},
+	{"binding": "mouse:right", "label": "Look closer", "allow": []},
+	{"binding": "pad_axis:trigger_right+", "label": "Look closer", "allow": []},
+]
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -28,7 +59,7 @@ func _ready() -> void:
 	var center := CenterContainer.new()
 	veil.add_child(center)
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var stack := VBoxContainer.new()
+	stack = VBoxContainer.new()
 	center.add_child(stack)
 	stack.add_theme_constant_override("separation", 12)
 	stack.custom_minimum_size.x = 340
@@ -46,6 +77,8 @@ func _ready() -> void:
 	controls.add_theme_constant_override("separation", 10)
 	volume = _slider("Master volume", 0, 100, Prefs.volume)
 	sensitivity = _slider("Look speed", 25, 200, Prefs.sensitivity)
+	controls_button = _button(controls, "Controls", open_remap)
+	controls_button.tooltip_text = "Change the keys and buttons."
 	_button(controls, "Restore defaults", _defaults)
 	_button(controls, "Back", _back)
 	controls.hide()
@@ -88,13 +121,60 @@ func open_controls(roof: bool) -> void:
 	controls.show()
 	volume.grab_focus()
 
-func _button(stack: Control, words: String, action: Callable) -> Button:
+func _button(parent: Control, words: String, action: Callable) -> Button:
 	var button := Button.new()
 	button.text = words
 	button.custom_minimum_size.y = 40
 	button.pressed.connect(action)
-	stack.add_child(button)
+	parent.add_child(button)
 	return button
+
+## Opens the remap screen over the settings; BACK or SAVE returns here.
+func open_remap() -> void:
+	if not is_instance_valid(remap):
+		remap = RemapPanel.new(bindings_path)
+		remap.name = "ShowcaseControls"
+		remap.scope = SHOWCASE_ACTIONS
+		remap.reserved = RESERVED
+		remap.also_live = ALSO_LIVE
+		# Twelve rows fit the height; widen so every column and note shows.
+		remap.sheet_width = 1240.0
+		add_child(remap)
+		remap.layer = layer + 1
+		_house_style(remap)
+		remap.add_footer_button("QUIT", _quit_from_remap).name = "QuitFromControls"
+		remap.closed.connect(_remap_closed)
+	stack.hide()
+	remap.open()
+
+func remap_open() -> bool:
+	return is_instance_valid(remap) and remap.is_open
+
+func _remap_closed(_saved: bool) -> void:
+	stack.show()
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	if controls.visible:
+		controls_button.grab_focus()
+
+func _quit_from_remap() -> void:
+	remap.close(false)
+	_layout(true)
+
+## The intermission's own dress: its night veil, the Limelight heading and
+## its pink, so the sheet reads as part of this card.
+func _house_style(panel: RemapPanel) -> void:
+	var heading := panel.title_label
+	heading.text = "Controls"
+	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	heading.add_theme_font_override("font", preload("res://assets/fonts/limelight/Limelight-Regular.ttf"))
+	heading.add_theme_font_size_override("font_size", 38)
+	heading.remove_from_group("text_scaled")
+	heading.add_theme_color_override("font_color", Color("#ffced2"))
+	var sheet := panel.find_child("ControlsSheet", true, false) as PanelContainer
+	var style := (sheet.get_theme_stylebox("panel") as StyleBoxFlat).duplicate() as StyleBoxFlat
+	style.bg_color = Color("#110e19")
+	style.border_color = Color("#ffced2", .35)
+	sheet.add_theme_stylebox_override("panel", style)
 
 func present(only_quit := false, credits := Callable(), credits_label := "Curtain call") -> void:
 	if visible:
@@ -165,7 +245,8 @@ func _quit_or_confirm() -> void:
 		_layout(true)
 
 func _input(event: InputEvent) -> void:
-	if not visible or not event.is_pressed() or event.is_echo():
+	# The remap screen answers for itself: Esc or B there is its BACK.
+	if not visible or remap_open() or not event.is_pressed() or event.is_echo():
 		return
 	var pad := event as InputEventJoypadButton
 	if event.is_action_pressed("ui_cancel") or (pad and pad.button_index in [JOY_BUTTON_B, JOY_BUTTON_START]):
