@@ -561,7 +561,10 @@ func _input(event: InputEvent) -> void:
 		visit_arcade()
 		return
 	var click: bool = event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT
-	var use: bool = event is InputEventKey and event.physical_keycode == KEY_E
+	# E, a click and A or X always use; a rebound interact (the pause card's
+	# Controls screen) uses too.
+	var use: bool = event is InputEventKey and event.physical_keycode == KEY_E \
+			or not click and event.is_action_pressed("interact")
 	if not (use or click or InputDevice.is_use(event)):
 		return
 	if click and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
