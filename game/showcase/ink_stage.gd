@@ -1,5 +1,8 @@
 extends Node3D
 ## Castings live in local metres. Each act owns its callbacks and dies with its set.
+var dt := 0.
+var last_track := ""
+var phase_offset := 0.
 var conductor
 var cues := []
 var lead: Node3D
@@ -53,7 +56,8 @@ func face(parent,x,y,z,size:=1.) -> Node3D:
 	var pair=cast(parent,"Eyes",Vector3(x,y,z),size)
 	var offset=cues.size()*.67
 	cues.append(func():
-		pair.scale.y=size*(.12 if fposmod(age+offset,4.3)<.13 else 1.+.17*snap))
+		var lid=smoothstep(.012,.102,absf(fposmod(age+offset,4.3)-.12))
+		pair.scale.y=size*lerpf(.12,1.+.12*snap,lid))
 	return pair
 
 func bar(parent, a: Vector3, end: Vector3, width: float, shade:="Black"):
@@ -66,17 +70,31 @@ func connect_ends(stick,a: Vector3,end: Vector3,width: float):
 	stick.position=a
 	stick.basis=Basis(Quaternion(Vector3.UP,dir.normalized()))*Basis.from_scale(Vector3(width,maxf(.001,dir.length()),width))
 
-func arm(parent, origin: Vector3, side: int, size:=1.) -> Node3D:
-	var glove=cast(parent,"Mitt",origin+Vector3(side*.5,0,0)*size,size,PI if side<0 else 0.)
-	var rods=[]
-	for i in 5: rods.append(cast(parent,"StemNickel",origin))
+func arm(parent, origin: Vector3, side: int, size:=1.,silver:=false) -> Node3D:
+	var glove=cast(parent,"Mitt",origin+Vector3(side*.5,0,0)*size,size)
+	# Turn the casting inside its pivot so both inked backs face the audience.
+	if side<0:
+		for draw in glove.get_children(): draw.scale.x=-1.
+	# Solve after the hand puppeteer's cue, in the parent's local frame.
+	var hose=MeshInstance3D.new()
+	parent.add_child(hose)
+	hose.mesh=conductor.sleeve
+	if silver:hose.material_override=conductor.parts.StemGold[0].surface_get_material(0)
+	hose.extra_cull_margin=.32*size
 	cues.append(func():
-		var prev=origin
-		for i in 5:
-			var u=(i+1)*.2
-			var end=origin.lerp(glove.position,u)+Vector3.DOWN*(u*(1.-u)*.73*size)
-			connect_ends(rods[i],prev,end.lerp(prev,-.06),size*.082)
-			prev=end)
+		hose.visible=glove.visible
+		if not glove.visible:return
+		var wrist=glove.transform*Vector3(-side*.116,0,0)
+		var span=wrist-origin
+		var reach=span.length()
+		if reach<.001:
+			hose.visible=false
+			return
+		var width=size*.104*clampf(sqrt(.53*size/reach),.8,1.23)
+		var frame=Basis(Quaternion(Vector3.UP,span/reach))
+		var bow=frame.transposed()*Vector3(side*.065,-.164,.041)*minf(size,reach*2.)
+		hose.transform=Transform3D(frame*Basis.from_scale(Vector3(width,reach,width)),origin.lerp(wrist,.5))
+		hose.set_instance_shader_parameter("arc",Vector2(bow.x,bow.z)/width))
 	return glove
 
 func notes(parent,at,size:=1.,ring:=false):
@@ -112,7 +130,7 @@ func instrument(at: Vector3,yaw: float,size: float,kind: String):
 					var feather=cast(case,"Pipe",Vector3(side*(.61+j*.058),1.01,-.04),Vector3(.69,1.31-j*.226,.69))
 					feather.rotation.z=-side*(.13+j*.116)
 			var turbine=cast(case,"Wheel",Vector3(0,1.73,.07),.51)
-			cues.append(func():turbine.rotation.z=age*(1.+wind*5.))
+			cues.append(func():turbine.rotation.z+=dt*(1.+wind*5.))
 		"Carillon":
 			head.visible=false
 			var crown=cast(case,"Clock",Vector3(0,1.92,.16),.77)
@@ -131,36 +149,51 @@ func instrument(at: Vector3,yaw: float,size: float,kind: String):
 				cast(drum,"Wheel",Vector3(0,0,.08),.89)
 				var mallet=bar(case,Vector3(.72*side,.28,.44),Vector3(.45*side,.53,.44),.047,"Nickel")
 				ball(mallet,0,1.,0,2.7,.39,2.7)
-				cues.append(func():mallet.rotation.x=-.32+.47*(pulse if side<0 else snap))
+				cues.append(func():mallet.rotation.z=side*(.86-.58*(pulse if side<0 else snap)+.18*lift))
 			var cymbal=cast(case,"Parasol",Vector3(0,1.536,.172),.64)
 			cues.append(func():cymbal.rotation.z=.16*snap)
 		"Orpheon":
-			var crank=cast(case,"Wheel",Vector3(0,.54,.339),.57)
+			var crank=cast(case,"Wheel",Vector3(0,.57,.363),.51)
 			bar(crank,Vector3(.31,0,0),Vector3(.31,0,.25),.084,"Pearl")
 			cues.append(func():crank.rotation.z=-b*1.571)
-	ball(case,0,1.275,.15,.51,.52,.46,"Black")
-	face(case,0,1.334,.346,2.7)
-	var mouth=ball(case,0,1.164,.37,.134,.07,.04)
+	var singer=cast(case,"Singer",Vector3(0,1.275,.15))
+	ball(singer,0,0,0,.51,.52,.46,"Black")
+	face(singer,0,.059,.196,2.7)
+	var mouth=ball(singer,0,-.111,.22,.134,.07,.04)
 	cues.append(func():
-		head.rotation.z=.15*sin(PI*b)
+		var lean=.097*sin(PI*b-.32)
+		singer.rotation.z=lean
+		singer.rotation.y=.11*sin(b*PI*.5)
+		singer.position.y=1.275+.023*snap-.018*pulse
+		head.rotation.z=lean*1.46
 		head.position.y=1.48+.08*snap
 		mouth.scale.y=.025+.115*phrase
 		case.scale.y=1.-.048*pulse+.042*snap)
+	box(case,0,.915,.373,1.31,.19,.25)
 	for j in 13:
 		var x=(j-6)*.095
-		var key=box(case,x,.88,.38,.09,.068,.225,"Pearl")
-		if j%7 in [0,1,3,4,5] and j<12: box(case,x+.045,.931,.326,.042,.048,.14)
+		var key=box(case,x,.88,.452,.083,.097,.231,"Gold")
+		if j%7 in [0,1,3,4,5] and j<12: box(case,x+.045,.949,.444,.042,.054,.149)
 		var pipe=cast(case,"Pipe",Vector3(x,1.045,-.185))
 		var height=.55+absf(x)*1.07
 		cues.append(func():
 			var strike=conductor.keys[j]
-			key.position.y=.88-.053*strike
+			key.position.y=.88-.074*strike
 			pipe.scale=Vector3(.61,height+.24*strike,.61))
 	for s in [-1,1]:
-		var hand=arm(case,Vector3(.22*s,1.23,.22),-s,.54)
+		var hand=arm(case,Vector3(.32*s,1.18,.18),-s,.54)
+		hand.position=Vector3(.41*s,1.062,.426)
 		cues.append(func():
 			var h=conductor.hands[0 if s<0 else 1]
-			hand.position=Vector3((h-6)*.095+s*.13,1.087-.105*conductor.keys[h],.426))
+			var aim=(h-6)*.095+s*.161
+			var glide=1.-exp(-dt*24.)
+			var dx=aim-hand.position.x
+			hand.position.x+=dx*glide
+			var strike=conductor.keys[h]
+			var accent=maxf(0.,s*lift)
+			hand.position.y=1.021-.079*strike+minf(.038,absf(dx)*.26)+.034*accent
+			hand.position.z=.546
+			hand.rotation.z=s*(.06+.21*strike-.19*accent)-.25*dx)
 		notes(case,Vector3(s*.56,2.17,-.17),.8)
 
 func guard(at: Vector3,extent: Vector3):
@@ -173,8 +206,15 @@ func guard(at: Vector3,extent: Vector3):
 	solid.position=at+Vector3.UP*extent.y*.5
 
 func tick(delta: float):
+	dt=delta
 	age+=delta
-	b=conductor.beat
+	# Keep cyclic gestures continuous through record changes and re-lock on the downbeat.
+	if conductor.track!=last_track:
+		phase_offset=b-conductor.beat if last_track!="" else 0.
+		last_track=conductor.track
+	var cycles=roundf(phase_offset/8.)*8.
+	phase_offset=move_toward(phase_offset,cycles,delta*.78)
+	b=conductor.beat+phase_offset
 	pulse=conductor.kick
 	snap=conductor.snare
 	phrase=conductor.voice

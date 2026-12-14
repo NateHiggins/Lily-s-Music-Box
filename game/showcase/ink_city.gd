@@ -10,6 +10,7 @@ const TRACKS = [
 var sides := [0,0,0,0]
 var demo
 var parts := {}
+var sleeve := CylinderMesh.new()
 var deck
 var road
 var horizon
@@ -30,6 +31,9 @@ var wind := 0.
 var speed := 1.
 var busy := false
 var room := -1
+# The audio thread can clear playing a frame before the finished signal.
+# Only that signal or an explicit stop may release the current record.
+var record_active := false
 var return_to := {}
 
 func setup(host):
@@ -37,6 +41,12 @@ func setup(host):
 	if not preload("res://showcase/ink_band.gd").load_castings("res://showcase/ink_city.glb",parts):
 		set_process(false)
 		return
+	sleeve.height=1.
+	sleeve.top_radius=.5
+	sleeve.bottom_radius=.5
+	sleeve.radial_segments=16
+	sleeve.rings=31
+	sleeve.material=parts.StemBlack[0].surface_get_material(0)
 	keys.resize(13)
 	deck=install(preload("res://showcase/ink_roof.gd"),demo.world.adapter.root)
 	road=install(preload("res://showcase/ink_street.gd"),demo.world.bar_region)
@@ -48,6 +58,7 @@ func setup(host):
 	add_child(player)
 	player.volume_db=-65.
 	player.finished.connect(func():
+		record_active=false
 		if room>=0:
 			return_to.erase(room)
 			sides[room]=(sides[room]+1)%TRACKS[room].size())
@@ -81,26 +92,31 @@ func arrange(id,session=null):
 func hit(key,t,rate):
 	var times=stamps[key]
 	var i=times.bsearch(t,false)-1
-	return exp(-rate*(t-times[i])) if i>=0 else 0.
+	var decay=exp(-rate*(t-times[i])) if i>=0 else 0.
+	var attack=smoothstep(0.,.07,t-times[i+1]+.07) if i+1<times.size() else 0.
+	return maxf(decay,attack)
 
 func sample(t: float):
 	var times=stamps.beats
 	var i=times.bsearch(t,false)-1
-	beat=t*score.bpm/60.
+	beat=(t-times[0])*score.bpm/60. if times.size()>0 else t*score.bpm/60.
 	if i>=0:
 		beat=i+(t-times[i])/(times[i+1]-times[i] if i+1<times.size() else 60./score.bpm)
-	kick=maxf(hit("kick",t,11.),.44*exp(-8.*fposmod(beat,2.)))
-	snare=maxf(hit("snare",t,14.),.42*exp(-9.*fposmod(beat+1.,2.)))
+	kick=maxf(hit("kick",t,11.),.44*exp(-6.*absf(wrapf(beat,-1.,1.))))
+	snare=maxf(hit("snare",t,14.),.42*exp(-7.*absf(wrapf(beat+1.,-1.,1.))))
 	voice=hit("voice",t,5.)
 	keys.fill(0.)
-	var j=stamps.piano.bsearch(t,false)-1
+	var selected=[false,false]
+	var j=stamps.piano.bsearch(t+.108,false)-1
 	while j>=0 and t-stamps.piano[j]<.42:
 		var key=posmod(pitches[j]-48,13)
-		var amount=exp(-9.*(t-stamps.piano[j]))
-		if amount>keys[key]:
-			keys[key]=amount
-			var side=0 if key<6 else 1
-			if amount>=keys[hands[side]]: hands[side]=key
+		var elapsed=t-stamps.piano[j]
+		var amount=smoothstep(-.066,0.,elapsed)*exp(-9.*maxf(0.,elapsed))
+		var side=0 if key<6 else 1
+		if not selected[side]:
+			hands[side]=key
+			selected[side]=true
+		keys[key]=maxf(keys[key],amount)
 		j-=1
 
 func _process(delta):
@@ -130,12 +146,13 @@ func _process(delta):
 	if deck.visible and demo.ready_for_input: next=2 if demo._scoping else 0
 	elif road.visible: next=1
 	elif is_instance_valid(gallery) and not busy: next=3
-	if room!=next and player.playing:
+	if room!=next and record_active:
 		player.volume_db=move_toward(player.volume_db,-62.,delta*155.)
 		if player.volume_db<=-61. or next<0:
 			return_to[room]=player.get_playback_position()
 			player.stop()
-	if not player.playing:
+			record_active=false
+	if not record_active:
 		room=next
 		if room>=0:
 			arrange(TRACKS[room][sides[room]])
@@ -144,6 +161,7 @@ func _process(delta):
 			player.stream=record
 			player.volume_db=-60.
 			player.play(return_to.get(room,0.))
+			record_active=true
 	if player.playing:
 		var stage=[deck,road,horizon,hall][room]
 		if is_instance_valid(stage):

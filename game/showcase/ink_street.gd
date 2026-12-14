@@ -77,16 +77,16 @@ func _block():
 	drain.rotation.x=-PI*.5
 	face(drain,0,.18,.061,1.77)
 	var leaf=ball(drain,0,0,0,.217,.08,.034)
-	var vent=act("DiscBlack",Vector3(7.79,-.052,24.39))
+	var vent=act("DiscBlack",Vector3(7.26,-.052,25.48))
 	vent.rotation.x=-PI*.5
-	var gentleman=act("Hat",Vector3(7.79,-.045,24.39),.96,PI)
+	var gentleman=act("Hat",Vector3(7.26,-.045,25.48),.96,PI)
 	face(gentleman,0,-.11,.24,2.43)
 	notes(gentleman,Vector3.UP*.46,.64)
 	var steam=cast(gentleman,"Steam",Vector3.UP*.42)
 	face(steam,0,.16,0,1.47)
 	cues.append(func():
 		var u=fposmod(b*.39,1.)
-		steam.position.y=.36+u*.89
+		steam.position=Vector3(.32*sin(PI*u),.48+u*1.22,0.)
 		steam.scale=Vector3.ONE*(.11+sin(u*PI)))
 	var puddle=act("DiscNickel",Vector3(9.23,-.025,24.8),Vector3(1.52,.83,.088))
 	puddle.rotation.x=-PI*.5
@@ -120,6 +120,8 @@ func _block():
 			cues.append(func():page.rotation.y=s*.68*sin(b*PI*2.+i))
 		cues.append(func():
 			var flight=fposmod(age*.19+i*.32,1.)
+			paper.rotation.z=.39*sin(flight*PI)*sin(12.*age+i)
+			paper.position.x=.416*(i-1)+.53*wind*sin(flight*PI*2.)
 			paper.position.y=1.07+1.95*wind*sin(PI*flight)
 			paper.position.z=.32+wind*sin(PI*flight))
 	var plane=cast(kiosk,"AirMail",Vector3.ZERO)
@@ -127,7 +129,7 @@ func _block():
 	var marquee=act("Chase",Vector3(14,3.16,27.76),1.,PI)
 	for i in 17:
 		var bulb=ball(marquee,(i-8)*.207,.14*cos((i-8)*.21),0,.08,.08,.08)
-		cues.append(func():bulb.visible=posmod(i-int(4.*b),5)<3)
+		cues.append(func():bulb.scale=Vector3.ONE*(.02+.064*smoothstep(-.64,.48,cos((i-4.*b)*TAU/5.))))
 	var phone=act("Operator",Vector3(15.95,1.48,27.93),1.,PI)
 	box(phone,0,0,0,.54,.82,.29)
 	cast(phone,"Wheel",Vector3(0,-.088,.17),.38)
@@ -135,7 +137,7 @@ func _block():
 	face(receiver,0,.052,.037,2.1)
 	var coils=[]
 	for j in 13:coils.append(cast(phone,"Hoop",Vector3.ZERO,.097))
-	var pail=act("Pipe",Vector3(-3.57,.13,27.48),Vector3(2.87,.36,2.87),PI)
+	var pail=act("Pipe",Vector3(-2.63,.13,27.48),Vector3(2.87,.36,2.87),PI)
 	var mop=bar(pail,Vector3(0,.76,0),Vector3(0,5.,-.133),.05,"Pearl")
 	cast(mop,"Grille",Vector3.UP,Vector3(3.8,.136,1.))
 	var meter=act("Standard",Vector3(16.6,.11,25.87),.72,PI)

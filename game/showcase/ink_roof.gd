@@ -22,7 +22,7 @@ func build():
 	var beak=box(bird,.377,.378,0,.14,.052,.084,"Gold")
 	cues.append(func():
 		iris.visible=telescope.visible
-		var blink=.07 if fposmod(age,3.6)<.16 else 1.
+		var blink=lerpf(.07,1.,smoothstep(.01,.115,absf(fposmod(age,3.6)-.13)))
 		white.scale.y=.229*blink
 		pupil.scale.y=.128*blink
 		pupil.position.x=clampf(iris.to_local(get_viewport().get_camera_3d().global_position).x*.02,-.04,.04)
@@ -43,11 +43,15 @@ func _weather_cast():
 		var spoke=cast(dance,"Axis",Vector3.UP*.84,1.,TAU*i/3.)
 		bar(spoke,Vector3.ZERO,Vector3.RIGHT*.53,.035)
 		ball(spoke,.54,0,0,.175,.169,.21)
-	var gauge=cast(lead,"Clock",Vector3(0,.54,.338),.415)
+	var gauge=cast(lead.get_node("Organ"),"Clock",Vector3(0,.568,.374),.416)
 	for side in [-1,1]:
 		var pointer=bar(gauge,Vector3(0,0,.094*side+.18),Vector3(0,.406,.094*side+.18),.038)
 		cues.append(func():pointer.rotation.z=side*(.49+.68*sin(b*PI*.5+side)+wind))
 	var catcher=cast(lead,"Pipe",Vector3(.91,.326,0),Vector3(1.4,.85,1.4))
+	var gong=cast(lead,"DiscGold",Vector3(1.13,.56,.008),.326)
+	bar(lead,Vector3(1.13,.13,0),Vector3(1.13,.56,0),.026)
+	var hammer=bar(lead,Vector3(.91,.326,0),Vector3(.91,.663,0),.025)
+	ball(hammer,0,1.,0,2.82,.21,2.82)
 	var straw=bar(catcher,Vector3(0,.88,0),Vector3(.14,1.23,0),.026,"Black")
 	var drop=ball(catcher,.15,1.42,0,.071,.093,.071)
 	var bolt=act("Lightning",Vector3(4.,19.355,-9.))
@@ -109,7 +113,7 @@ func _weather_cast():
 	for j in 6:ball(tailor,j*.45,.18*sin(j),0,.93,.74,.56)
 	var needle=arm(tailor,Vector3(.05,0,0),1,.8)
 	bar(needle,Vector3(.19,-.38,0),Vector3(.19,.63,0),.033)
-	var shadow=act("Tomorrow",Vector3(-3.,19.39,-8.1),1.)
+	var shadow=act("Tomorrow",Vector3(-2.14,19.39,-7.3),1.)
 	face(shadow,0,.053,.37,2.45).rotation.x=-PI*.5
 	ball(shadow,0,0,0,.57,.015,1.43,"Black")
 	var wave=arm(shadow,Vector3.ZERO,1,.61)
@@ -125,6 +129,11 @@ func _weather_cast():
 		drop.visible=rain or "snow" in weather or speed<0
 		drop.position.y=1.23+.49*fposmod(age*-signf(speed)*1.5,1.)
 		straw.rotation.z=.19*lift
+		var pour=fposmod(b,4.)
+		var tip=(smoothstep(3.25,3.92,pour) if pour>2. else 1.-smoothstep(.09,.82,pour)) if rain else 0.
+		catcher.rotation.z=-.71*tip
+		hammer.rotation.z=-.74*tip
+		gong.rotation.y=sin(23.*pour)*exp(-4.*pour)*.53 if rain else 0.
 		smoke.visible="lightning" in weather or "storm" in weather
 		bolt.rotation.z=.19*float(smoke.visible)*sin(7.*age)
 		ladder.scale.y=1.+.61*float("moon" in weather or "lunar" in weather)*(.5+.5*lift)

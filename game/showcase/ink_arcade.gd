@@ -46,9 +46,15 @@ func build():
 			var hand=arm(sleeves,Vector3(.375*side,-.31,0),side,.54)
 			cues.append(func():
 				var distance=eye.distance_to(cap.position)
-				hand.get_parent().visible=not busy and distance>1.32
+				var greeting=1.-smoothstep(3.35,5.1,distance)
+				if revue:greeting=maxf(greeting,smoothstep(.33,.83,sin(b*PI*.5+i)))
+				var open=greeting*smoothstep(.94,1.62,distance) if not busy else 0.
+				var reach=lerpf(hand.scale.x/.54,open,1.-exp(-dt*14.))
+				hand.visible=reach>.055
+				hand.scale=Vector3.ONE*.54*maxf(.01,reach)
 				var steal=1. if room.target>=0 and room.target!=i else 0.
-				hand.position=Vector3(side*(.636+.101*lift),-.205+.148*sin(b*PI+i)+.16*steal,.23+.15*steal)
+				var invite=Vector3(side*(.672+.088*lift),-.174+.128*sin(b*PI+i)+.16*steal,.23+.15*steal)
+				hand.position=Vector3(side*.375,-.31,0).lerp(invite,reach)
 				hand.rotation.z=side*(.65+.63*lift))
 	_midway()
 	cues.append(func():revue=not busy and fposmod(age,160.)<10.)
@@ -133,6 +139,10 @@ func _midway():
 	var fuse=act("Grille",Vector3(11.14,1.76,49.43),.69,PI*.5)
 	face(fuse,0,.25,.069,2.65)
 	var sweat=ball(fuse,.306,.28,.121,.064,.103,.052)
+	var hanger=act("Hanger",fuse.position,1.,fuse.rotation.y)
+	box(hanger,0,.21,-.06,.07,.64,.052)
+	cast(hanger,"DiscGold",Vector3(0,0,.076),.105)
+	box(hanger,0,-.226,0,.76,.043,.168,"Gold")
 	for j in get_parent().bill.machines.size():
 		if get_parent().bill.machines[j].game!="pinball":continue
 		var game=counter.machines[3+j]
@@ -143,12 +153,20 @@ func _midway():
 		bar(broom,Vector3(.15,-.85,0),Vector3(.15,.47,0),.065,"Pearl")
 		cast(broom,"Grille",Vector3(.15,-.85,0),.51)
 		var state=[game.balls,-10.]
+		var roll=cast(mourner,"Receipt",Vector3(-.39,-.22,.13))
+		box(roll,0,-.29,0,.15,.58,.014,"Pearl")
+		for i in 5:box(roll,0,-.093*i-.065,.01,.102,.021,.012)
+		bar(roll,Vector3(-.077,-.58,.026),Vector3(.077,-.58,.026),.064,"Pearl")
 		var drum=cast(mourner,"DiscPearl",Vector3(0,-.166,.052),.31)
 		cast(drum,"Wheel",Vector3(0,0,.085),.88)
 		cues.append(func():
 			if state[0]>game.balls:state[1]=age
 			state[0]=game.balls
 			var grief=1.-smoothstep(.73,2.42,age-state[1])
+			var time=age-state[1]
+			roll.scale.y=.01+smoothstep(0.,.38,time)*(1.-smoothstep(.89,2.26,time))*(1.+.084*sin(11.*time))
+			roll.visible=roll.scale.y>.025
+			roll.rotation.x=-.21+.21*sin(6.*time)
 			hat.rotation.x=grief*.75
 			hat.position.y=.116+.13*grief
 			drum.visible=revue
@@ -158,7 +176,9 @@ func _midway():
 		digits.text="%06d"%maxi(counter.score,counter.best)
 		scoreboard.rotation.z=.054*sin(age*23.) if counter.score>.8*counter.best and counter.running else 0.
 		wyrm.position.x=.14*counter.board.heading.x if counter.running else .18*lift
-		wyrm.position.y=-.056+.05*counter.board.heading.y
+		var close=1.-smoothstep(.82,2.,eye.distance_to(watch.position))
+		wyrm.position.y=-.056+.05*counter.board.heading.y-.157*close
+		wyrm.position.z=.29+.067*close
 		hush.position=Vector3(-.136,-.39+.073*lift,.32)
 		hush.rotation.z=1.31
 		moth.rotation.y=.54+.29*lift
@@ -172,5 +192,9 @@ func _midway():
 		acrobat.rotation.x=b*PI*.5
 		runner.visible=revue
 		light.visible=revue
-		fuse.rotation.z=.96 if revue and fposmod(age,160.)>8. else .046*lift
-		sweat.position.y=.32-fposmod(age*1.42,.63))
+		var t=fposmod(age,160.)
+		var dip=-.14*smoothstep(7.48,7.91,t)+1.08*smoothstep(7.91,8.48,t)-1.06*smoothstep(8.85,9.54,t)+.12*smoothstep(9.54,9.98,t)
+		fuse.rotation.z=lerpf(fuse.rotation.z,.046*lift+(dip if revue else 0.),1.-exp(-dt*16.))
+		var drip=fposmod(age*1.14,1.)
+		sweat.position.y=.22-.50*drip*drip
+		sweat.scale=Vector3(.079,.118,.067)*(.03+smoothstep(0.,.25,drip)*(1.-smoothstep(.82,1.,drip))))

@@ -151,6 +151,8 @@ func sample(seconds: float) -> void:
 		"house", "bow":
 			if shot == "bow":
 				u = 1.0 - u
+				_frame(room,Vector3(-.79-.24*u,-.66-.23*u,33.19),Vector3(-1.53,-1.42,36.31),47.)
+				return
 			_frame(room, Vector3(-1.45 - .20*u, -.52 - .48*u, 33.40 + .32*u),
 					Vector3(-1.53, -1.42, 36.31), 47.0 - 5.0*u)
 		"till":
@@ -244,14 +246,14 @@ func _bridge(shot: String, u: float) -> void:
 		return
 	match shot:
 		"iron":
-			_frame(bridge, Vector3(458.0 + 17.0*u, 53.0, 35.0),
-					Vector3(492.0, 69.0, 10.0), 39.0, -.06)
+			_frame(bridge, Vector3(477.0 + 9.0*u, 63.0, 49.0),
+					Vector3(496.0, 73.0, 13.0), 49.0, -.06)
 		"river":
 			_frame(bridge, Vector3(595.0 + 39.0*u, 13.0 + 9.0*u, 113.0),
 					Vector3(467.0, 51.0, 0.0), 38.0)
 		"truss":
-			_frame(bridge, Vector3(735.0 - 32.0*u, 67.0, -43.0),
-					Vector3(660.0, 85.0, 3.0), 44.0, .035)
+			_frame(bridge, Vector3(683.0 - 9.0*u, 72.0, -46.0),
+					Vector3(663.0, 73.0, -13.0), 50.0, .035)
 
 
 func _frame(anchor: Node3D, at: Vector3, aim: Vector3, lens: float, roll := 0.0) -> void:

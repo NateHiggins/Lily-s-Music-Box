@@ -76,7 +76,14 @@ for name,profile in [('Coupe',[(0,.061),(.009,.064),(.015,.02),(.03,.009),(.114,
         a=i*math.tau/10
         rod(name+'_Pearl',*((math.cos(a)*b,y,math.sin(a)*b) for y,b in profile[-3:-1]),.002)
 for x in (-.022,.019):
-    block('Ice_Pearl',x,.214,x*.7,.038,.036,.034,.005)
+    tag='Ice' if x<0 else 'IceEcho'
+    block(tag+'_Gold',x,.216,x*.7,.038,.036,.034,.005)
+    block(tag+'_Pearl',x,.232,x*.7,.032,.007,.029,.003)
+rim('Ripple_Black',(0,0,0),Y,.05,.002,.002)
+sphere('Cherry_Pearl',(.064,.203,.016),.0048)
+for i in range(6):
+    block('Slip'+str(i)+'_Pearl',0,-.012,0,.082,.025,.004,.001)
+    block('Slip'+str(i)+'_Black',0,-.012,.0024,.052,.003,.001,0.)
 sphere('Cherry_Black',(.07,.196,0),.019)
 tube('Cherry_Gold',[(.07,.2,0),(.064,.23,0),(.08,.246,0)],.002)
 

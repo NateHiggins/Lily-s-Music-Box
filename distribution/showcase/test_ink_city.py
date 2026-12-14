@@ -50,3 +50,21 @@ class InkCityTest(unittest.TestCase):
             source = (SHOW / filename).read_text(encoding="utf-8")
             if part not in ("city", "stage"):
                 self.assertEqual(len(re.findall(r"^\s+instrument\(", source, re.M)), 1)
+
+    def test_ink_follows_the_deformed_surface(self):
+        def deformation(part):
+            shader = (SHOW / f"ink_{part}.gdshader").read_text()
+            body = shader.split("void vertex()", 1)[1].split("}", 1)[0]
+            return [line.strip() for line in body.splitlines()
+                    if line.strip().startswith(("VERTEX.", "NORMAL.", "float u ="))]
+
+        paint = deformation("band")
+        self.assertTrue(any("arc" in line for line in paint))
+        self.assertEqual(paint, deformation("line"))
+
+    def test_counter_castings_have_independent_pivots(self):
+        raw = (SHOW / "ink_band.glb").read_bytes()
+        model = json.loads(raw[20:20 + struct.unpack_from("<I", raw, 12)[0]])
+        groups = {node["name"].split("_")[0] for node in model["nodes"]}
+        self.assertLessEqual({"Ice", "IceEcho", "Cherry", "Ripple", "Drawer"}, groups)
+        self.assertLessEqual({f"Slip{i}" for i in range(6)}, groups)

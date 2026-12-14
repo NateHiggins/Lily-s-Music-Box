@@ -123,6 +123,9 @@ func _counter() -> void:
 	var tall := _piece("Tall",self,Vector3(-3.79,DESK,30.09))
 	var coupe := _piece("Coupe",self,Vector3(-3.553,DESK,30.09))
 	_piece("Ice",tall)
+	_piece("IceEcho",tall)
+	_piece("Ripple",tall)
+	for i in 6:_piece("Slip"+str(i),groups.Drawer)
 	_piece("Cherry",coupe)
 	_face(tall,Vector3(0,.121,.058),.71)
 	_face(coupe,Vector3(0,.154,.08),.63)
@@ -253,7 +256,9 @@ func begin(session: Node) -> void:
 func _hit(key: String,t: float,decay: float) -> float:
 	var list: PackedFloat64Array = scores[key]
 	var idx := list.bsearch(t,false)-1
-	return exp(-decay*(t-list[idx])) if idx>=0 else 0.
+	var release := exp(-decay*(t-list[idx])) if idx>=0 else 0.
+	var attack := smoothstep(-.065,0.,t-list[idx+1]) if idx+1<list.size() else 0.
+	return maxf(release,attack)
 
 func sample(t: float, shot: String) -> void:
 	if not live:return
@@ -323,9 +328,9 @@ func _bend(part: Node3D, curve: float) -> void:
 		if draw is MeshInstance3D:draw.set_instance_shader_parameter("curl",curve)
 
 func _pose(t: float,beat: float,kick: float,snare: float,hat: float,bass: float,piano: float,vocal: float,gain: float,shot: String) -> void:
-	var step := floorf(t*12.)/12.
-	var foot := exp(-5.*fposmod(beat,1.))
-	var down := posmod(floori(beat),2)==0
+	var step := t
+	var foot := exp(-6.*absf(wrapf(beat,-.5,.5)))
+	var down := posmod(roundi(beat),2)==0
 	var pulse := (.15 if not down else -.18)*foot
 	var wave := sin(PI*beat)
 	var turn := fposmod(beat,8.)
@@ -336,6 +341,15 @@ func _pose(t: float,beat: float,kick: float,snare: float,hat: float,bass: float,
 	var g := groups
 	_spring(g.Till,drums*clampf(pulse-.10*kick+.085*snare,-.18,.15))
 	g.Drawer.position.z=drums*.105*maxf(snare,foot if not down else 0.)
+	var paper_tip=Vector3(.087,.102,.198)
+	var feed=drums*smoothstep(.015,.095,g.Drawer.position.z)
+	for j in 6:
+		var slip: Node3D=g["Slip"+str(j)]
+		slip.visible=feed>.035
+		slip.position=paper_tip
+		slip.rotation.x=-1.48+.36*j+.15*wave
+		slip.scale.y=maxf(.01,feed)
+		paper_tip+=slip.basis*Vector3(0,-.024,0)
 	for i in 3:
 		g["Keys"+str(i)].position.y=drums*(.019*hat+.009*foot)*sin(step*28.+i*2.)
 	var flag := smoothstep(6.86,7.12,turn)*(1.-smoothstep(7.64,7.98,turn))
@@ -357,7 +371,14 @@ func _pose(t: float,beat: float,kick: float,snare: float,hat: float,bass: float,
 		_bend(g[key],bend)
 		_spring(g[key],tune*(pulse+.06*signum*wave))
 		var bob: Node3D = g.Ice if signum>0 else g.Cherry
-		bob.position=Vector3(.039*bend,.048*clink,0.)
+		var flight=pow(maxf(0.,sin(TAU*beat)),2.)
+		bob.position=Vector3(.039*bend,.038*tune*flight,0.)
+		if signum>0:
+			g.IceEcho.position=Vector3(.039*bend,.029*tune*pow(maxf(0.,sin(TAU*beat-1.08)),2.),0.)
+			var ripple=fposmod(beat+.5,1.)
+			g.Ripple.position=Vector3(.039*bend,.215,0.)
+			g.Ripple.scale=Vector3.ONE*(.14+.91*ripple)
+			g.Ripple.visible=tune>.2 and ripple<.88
 		var face: Node3D = eyes[1 if signum>0 else 2][0]
 		face.position.x=bend*face.position.y*face.position.y
 	var puff := maxf(vocal,piano)
@@ -394,9 +415,9 @@ func _pose(t: float,beat: float,kick: float,snare: float,hat: float,bass: float,
 		g["Lamp"+str(side)].rotation.z=side*gain*(.14+.112*wave+.13*vocal)
 	for i in eyes.size():
 		var pair: Node3D=eyes[i][0]
-		var blink := fposmod(step+.71*i,3.75)<.145
+		var lid := smoothstep(.015,.11,absf(fposmod(step+.71*i,3.75)-.135))
 		pair.visible=gain>.045
-		pair.scale=Vector3(1.,.09 if blink else 1.,1.)*eyes[i][1]*maxf(.01,gain)
+		pair.scale=Vector3(1.,lerpf(.09,1.,lid),1.)*eyes[i][1]*maxf(.01,gain)
 	for stain in shadows:stain.modulate.a=.64+gain*.36*foot
 	var free := []
 	for stool in stools:

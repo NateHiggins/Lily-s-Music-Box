@@ -828,6 +828,15 @@ func _move_bot(delta: float) -> void:
 		if along > -0.5 and along < 3.4 and absf(across) < 1.65:
 			var direction := -1.0 if across < -0.15 else 1.0
 			dest += side * (direction * 1.65 - across)
+	# Leave the keyboard visible while the listener is watching the organ.
+	var organ: Vector3 = world.adapter.root.to_global(Vector3(-5.24,20.65,-6.7))
+	var sight := eye.direction_to(organ)
+	if not _travel_waiting and not _scoping and not _touring and sight.dot(-player.camera.global_basis.z)>.82:
+		var lateral := sight.cross(Vector3.UP).normalized()
+		var gap := (dest-eye).dot(lateral)
+		var along := (dest-eye).dot(sight)
+		if along>0. and along<eye.distance_to(organ)+.6:
+			dest+=lateral*maxf(0.,1.3-gap)*smoothstep(.82,.96,sight.dot(-player.camera.global_basis.z))
 	var next := dest if delta == 0.0 else _bot.global_position.lerp(dest, 1.0 - exp(-delta * 2.1))
 	# Reserve room for the scaled case as well as the movement origin.
 	var offset := Vector3(next.x - eye.x, 0.0, next.z - eye.z)

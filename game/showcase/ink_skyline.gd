@@ -71,17 +71,23 @@ func build():
 	for x in [493.,666.]:
 		var tower=cast(bridge,"Cantor",Vector3(x,63.,0),1.,PI if x>600. else 0.)
 		var head=cast(tower,"Hat",Vector3(0,18.,12.),14.)
+		cast(tower,"Hoop",Vector3(0,11.,12.26),10.9)
+		ball(tower,0,11.,12.,10.5,10.5,1.44,"Black")
 		face(tower,0,13.,13.,69.)
-		var smile=cast(tower,"Lip",Vector3(0,7.9,13.),9.)
-		var stick=arm(tower,Vector3(0,2.,11.),1,10.)
+		var smile=cast(tower,"Smile",Vector3(0,8.26,13.12))
+		for j in 8:
+			var a=(j-4)*.55
+			var c=a+.55
+			bar(smile,Vector3(a,a*a*.18,0),Vector3(c,c*c*.18,0),.26,"Pearl")
+		var stick=arm(tower,Vector3(0,6.6,12.),1,10.,true)
 		bar(stick,Vector3(.13,-.34,0),Vector3(.78,1.34,0),.052,"Pearl")
 		cues.append(func():
 			tower.rotation.z=.039*lift
-			head.position.y=18.+1.15*snap
+			head.position.y=15.71+.67*snap
 			head.rotation.x=.42*bow
-			smile.scale.y=5.+phrase*8.
-			stick.rotation.z=.51*lift
-			stick.position=Vector3(7.+4.*lift,-5.+9.*snap,12.))
+			smile.scale.y=.71+phrase*.72
+			stick.rotation.z=.56*lift
+			stick.position=Vector3(6.1+2.84*lift,2.4+5.*snap,14.))
 	_river()
 	cues.append(func():
 		var scene=conductor.demo.bar_scene

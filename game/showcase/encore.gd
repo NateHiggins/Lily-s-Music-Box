@@ -327,8 +327,8 @@ func walk(delta: float) -> void:
 		leave(front_exit and _street_open())
 		return
 	target = _aim()
-	house_bill.modulate.a = 1.-smoothstep(5.5,7.,age)
-	house_bill.visible = not arrivals.is_empty() and (at.z>53.8 or at.z<42.) and target<0 and age<7.
+	house_bill.modulate.a = 1.-smoothstep(3.8,5.3,age)
+	house_bill.visible = not arrivals.is_empty() and (at.z>53.8 or at.z<42.) and target<0 and age<5.3
 	var hint := "Vantry Arcade   ·   %s   ·   %d machines" % [bill.edition, MARKS.size()]
 	if target >= 0:
 		hint = Device.pick("E or click   ·   ","A   ·   ")+TITLES[target]

@@ -44,10 +44,15 @@ func run() -> void:
 	print("TOWN ",music.horizon.sites.slice(0,8),music.room,music.player.playing)
 	shot("spawn")
 	verify(music.room==0 and music.player.playing,"roof")
-	var first=music.track
-	music.player.seek(music.player.stream.get_length()-.22)
-	await create_timer(1.1).timeout
-	verify(music.player.playing and music.track!=first,"next record")
+	# Cross the wrap point twice. The audio and presentation threads can
+	# observe the end of a record in different frames.
+	for change in 6:
+		var first=music.track
+		var expected=music.TRACKS[0][(music.sides[0]+1)%music.TRACKS[0].size()]
+		music.player.seek(music.player.stream.get_length()-.22)
+		var advanced=await until(func():return music.player.playing and music.track!=first,3.)
+		verify(advanced and music.track==expected,"next record %d %s"%[change,expected])
+		await create_timer(.36).timeout
 	for stop in demo._stops.size():
 		if demo._stops[stop].title=="Rain":
 			demo._visit_stop(stop,true)
