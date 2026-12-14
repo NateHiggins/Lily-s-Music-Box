@@ -41,6 +41,7 @@ func setup(owner_bar: Node) -> void:
 	_counter()
 	_sunrise()
 	_seating()
+	_rehome_cups()
 	if "juno_kells" in bar.world.visiting_patrons:
 		var tray := preload("res://showcase/ink_coaster.gd").new()
 		tray.name="RunawayCoaster"
@@ -237,6 +238,40 @@ func _seating() -> void:
 				piece.global_transform=target.global_transform
 				piece.mesh=mesh
 				piece.layers=target.layers
+
+# Both old banquette tops were retired by the destination layout.
+# The two porcelain mugs remained in a shared batch at the old height.
+# Translate only those two islands in a local copy, retaining UVs and
+# material overrides. Keep the dance route empty.
+func _rehome_cups() -> void:
+	var target := bar.room.get_node_or_null("RetainedBarGeometry/F01_OWN_SHOP_BAR_furnish_porcelain") as MeshInstance3D
+	if not target or target.mesh.get_surface_count()!=1:return
+	var arrays := target.mesh.surface_get_arrays(0)
+	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var relative := global_transform.affine_inverse()*target.global_transform
+	var inverse := relative.affine_inverse()
+	var centers := [Vector3(2.45,-2.19,32.1),Vector3(2.45,-2.19,33.2)]
+	var islands := [[],[]]
+	for i in vertices.size():
+		var point := relative*vertices[i]
+		for j in 2:
+			if AABB(centers[j]-Vector3(.045,.001,.041),Vector3(.116,.103,.082)).has_point(point):
+				islands[j].append(i)
+	if islands[0].is_empty() or islands[1].is_empty():return
+	var tray := preload("res://showcase/ink_coaster.gd").new()
+	tray.name="LoungeService"
+	add_child(tray)
+	tray.install(bar,true)
+	for j in 2:
+		var anchor := tray.transform*Vector3(0,.006,-.078 if j==0 else .078)
+		for index in islands[j]:
+			vertices[index]=inverse*(relative*vertices[index]-centers[j]+anchor)
+	arrays[Mesh.ARRAY_VERTEX]=vertices
+	var fixed := ArrayMesh.new()
+	fixed.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
+	fixed.surface_set_material(0,target.get_active_material(0))
+	room_meshes.append([target,target.mesh])
+	target.mesh=fixed
 
 func _vacant(hinge: Node3D) -> bool:
 	var at := hinge.global_position

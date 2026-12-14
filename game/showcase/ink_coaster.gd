@@ -1,7 +1,7 @@
 extends "res://showcase/ink_stage.gd"
 ## A runaway drinks mat on a brass chair tray. It only takes a bow for
 ## Juno's first remark. No change to the resident rig or seat reservations.
-var mat := Node3D.new()
+var mat: Node3D
 var feet := []
 var mitt: Node3D
 var voice
@@ -10,19 +10,27 @@ var clock := -1.
 var squaring := false
 var scuff: AudioStreamPlayer3D
 
-func install(host) -> void:
+func install(host, service := false) -> void:
 	voice=host.post.banter
 	conductor=host.get_parent().orchestra
-	position=Vector3(3.32,-1.828,31.658)
+	position=Vector3(3.32,-1.828,32.224 if service else 31.658)
 	rotation.y=-PI*.5
 	# Tray axes run along the row and out into the aisle.
+	var bracket := .068 if service else -.068
 	for z in [-.106,.106]:
-		_fitting(self,Vector3(-.068,-.106,z),Vector3(.072,.174,.027),Color("795133"),.58)
-		_fitting(self,Vector3(-.068,-.171,z),Vector3(.093,.023,.047),Color("cf9747"),.66)
+		_fitting(self,Vector3(bracket,-.106,z),Vector3(.072,.174,.027),Color("795133"),.58)
+		_fitting(self,Vector3(bracket,-.171,z),Vector3(.093,.023,.047),Color("cf9747"),.66)
 	_fitting(self,Vector3(0,-.019,0),Vector3(.288,.034,.351),Color("bc8843"),.66)
 	_fitting(self,Vector3(0,-.006,0),Vector3(.274,.012,.336),Color("4c2220"),.04)
 	for side in [-1.,1.]:
 		_fitting(self,Vector3(0,.002,side*.155),Vector3(.262,.003,.004),Color("f1c577"),.4)
+	if service:
+		set_process(false)
+		for z in [-.078,.078]:
+			_fitting(self,Vector3(0,.002,z),Vector3(.127,.004,.124),Color("a17e52"),.07)
+			_fitting(self,Vector3(0,.005,z),Vector3(.114,.002,.111),Color("ead6a6"),.0)
+		return
+	mat=Node3D.new()
 	add_child(mat)
 	_fitting(mat,Vector3.ZERO,Vector3(.14,.009,.14),Color("ead6a6"),.0)
 	_fitting(mat,Vector3(0,.005,0),Vector3(.128,.002,.128),Color("701831"),.0)
