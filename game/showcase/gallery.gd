@@ -126,6 +126,7 @@ func install(passage: Node3D) -> bool:
 		sign.outline_size = 0
 		sign.modulate = Color("#ffdb93")
 		sign.text = "V A N T R Y   •   MCMXXVI" if north else "W O R S   •   1610"
+	_photo_walk()
 	for z in [41.,46.,52.27,57.]:
 		var light := OmniLight3D.new()
 		add_child(light)
@@ -135,6 +136,74 @@ func install(passage: Node3D) -> bool:
 		light.light_specular = .18
 		light.omni_range = 5.6
 	return true
+
+# Two little exhibitions, one on each return wall. The same press
+# negatives turn up as puzzles on the Mutoscope further along the aisle.
+func _photo_walk() -> void:
+	var prints := ["cat_alone","cat_tins","frost","graf","lightning","pack_ice"]
+	var titles := ["The night editor","Accounts received","Cold storage","Passengers of the air","Last tram home","No passage"]
+	var brass := _finish("brass")
+	var iron := _finish("cast_iron")
+	var mat := _finish("milk_glass")
+	mat.emission_energy_multiplier = .45
+	var velvet := StandardMaterial3D.new()
+	velvet.albedo_color = Color("#321521")
+	velvet.roughness = .89
+	for side in [-1,1]:
+		var wall := Node3D.new()
+		add_child(wall)
+		wall.position = Vector3(14.+side*3.12,0,32.95)
+		wall.rotation.y = -side*PI*.5
+		_trim(wall,Vector3(0,1.56,-.13),Vector3(8.24,3.12,.22),iron)
+		for y in [.14,.52,2.57,3.12]:
+			_trim(wall,Vector3(0,y,.015),Vector3(8.25,.045,.087),brass)
+		_caption(wall,"VANTRY   •   PRESS   PHOTOGRAPHS" if side<0 else "VANTRY   •   THE   WORLD   IN   PICTURES",Vector3(0,2.85,.05),.0037)
+		for i in 3:
+			var index := i+(3 if side>0 else 0)
+			var x := (i-1)*2.69
+			_trim(wall,Vector3(x,1.54,0),Vector3(2.55,1.94,.04),velvet)
+			_trim(wall,Vector3(x,1.65,.038),Vector3(2.05,1.49,.055),brass)
+			_trim(wall,Vector3(x,1.65,.068),Vector3(2.,1.44,.02),iron)
+			var plate := Sprite3D.new()
+			wall.add_child(plate)
+			plate.texture = load("res://assets/ui/newspaper/pictures/f_"+prints[index]+".webp")
+			plate.position = Vector3(x,1.65,.085)
+			plate.pixel_size = minf(1.91/plate.texture.get_width(),1.35/plate.texture.get_height())
+			plate.modulate = Color("#f5dfbe")
+			plate.double_sided = false
+			plate.transparent = false
+			_caption(wall,titles[index].to_upper(),Vector3(x,.75,.072),.00171)
+			_trim(wall,Vector3(x,2.45,.12),Vector3(.84,.062,.21),brass)
+			_trim(wall,Vector3(x,2.414,.16),Vector3(.77,.02,.095),mat)
+	for z in [31.,36.]:
+		var lamp := OmniLight3D.new()
+		add_child(lamp)
+		lamp.position = Vector3(14,3.1,z)
+		lamp.light_color = Color("#ffbf7e")
+		lamp.light_energy = 1.4
+		lamp.light_specular = .04
+		lamp.omni_range = 6.
+
+func _trim(parent: Node3D, at: Vector3, dimensions: Vector3, material: Material) -> void:
+	var piece := MeshInstance3D.new()
+	var box := BoxMesh.new()
+	box.size = dimensions
+	piece.mesh = box
+	piece.material_override = material
+	parent.add_child(piece)
+	piece.position = at
+
+func _caption(parent: Node3D, words: String, at: Vector3, scale_px: float) -> void:
+	var lettering := Label3D.new()
+	parent.add_child(lettering)
+	lettering.text = words
+	lettering.font = preload("res://assets/fonts/limelight/Limelight-Regular.ttf")
+	lettering.font_size = 58
+	lettering.pixel_size = scale_px
+	lettering.double_sided = false
+	lettering.outline_size = 0
+	lettering.modulate = Color("#ffdf9e")
+	lettering.position = at
 
 func _process(_delta: float) -> void:
 	for mat in shades:

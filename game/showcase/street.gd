@@ -84,7 +84,15 @@ func start(world: OrisonV2RuntimeRoot, body: PlayerController) -> void:
 	_light_street()
 	preload("res://showcase/street_polish.gd").new().install(world, bar)
 	preload("res://showcase/stair_rug_roll.gd").new().install(world, bar)
-	preload("res://showcase/passage_glass.gd").new().install(world, bar)
+	# The gateway now opens onto a walkable passage. Its distant proxy
+	# pane would otherwise cover the actual glass doors with a white glint.
+	var screen := world.get_node_or_null("VantryArcade/gateway/F01_OWN_STREET_retail_passage_proxy_glassish") as GeometryInstance3D
+	if screen: screen.hide()
+	var gallery := preload("res://showcase/gallery.gd").new()
+	gallery.name = "StreetGallery"
+	world.passage_region.add_child(gallery)
+	if not gallery.install(world.passage_region):
+		gallery.queue_free()
 	preload("res://showcase/street_work_limits.gd").new().install(world, bar, FRONTAGE)
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	phase = Phase.FALL
@@ -175,6 +183,16 @@ func _bounce(_delta: float) -> void:
 
 func _walk(delta: float) -> void:
 	var local := bar.to_local(player.global_position)
+	# At the narrow iron jamb a shallow approach can catch the front
+	# edge of the rail. Slide inward only while walking into the opening.
+	if local.z>27.75 and local.z<28.54 and absf(local.x-STAIR.get_center().x)<.52:
+		var approach := bar.global_basis.inverse()*-player.global_basis.z
+		var offset := STAIR.get_center().x-local.x
+		if approach.z>.8 and approach.x*offset>=-.015 and Input.is_action_pressed("move_forward") and absf(offset)>.16:
+			var correction := move_toward(local.x,STAIR.get_center().x,delta*.94)-local.x
+			player.move_and_collide(bar.global_basis.x*correction)
+			local = bar.to_local(player.global_position)
+	_update_stair_cover(local)
 	_accompany(delta, local)
 	var before := local
 	if local.z > STAIR.position.y and local.x >= STAIR.position.x - 0.10 and local.x <= STAIR.end.x + 0.10:
@@ -197,8 +215,8 @@ func _walk(delta: float) -> void:
 		hint.text = "STREET   /   Up the steps and right to Vantry Arcade"
 	elif _near_arcade():
 		hint.text = "VANTRY ARCADE    •    Walk in or press " + InputDevice.pick("E", "A")
-		if local.z > gateway.z - 1.05 and Input.is_action_pressed("move_forward") and (-player.global_basis.z).dot(bar.global_basis.z) > .5:
-			_enter()
+		if absf(local.x-gateway.x)<1.45 and local.z > gateway.z - .45 and Input.is_action_pressed("move_forward") and (-player.global_basis.z).dot(bar.global_basis.z) > .5:
+			_enter(true)
 	elif near:
 		hint.text = "HARUKIYA   /   Walk in or press %s" % ("A" if pad_hints else "E or click")
 		var forward := -player.global_basis.z
@@ -212,6 +230,14 @@ func _walk(delta: float) -> void:
 		hint.text = "Arcade under the arch    •    Bar at the red lantern    •    " + controls
 	if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 		hint.text = InputDevice.pick("Click to resume   /   Esc opens the menu", "A to resume   /   Start opens the menu")
+
+# Layer 19 carries camera-relative precipitation. Keep the outside
+# world visible through the stair mouth while sheltering the visitor.
+func _update_stair_cover(local: Vector3) -> void:
+	var inside := local.z > STAIR.position.y and absf(local.x - STAIR.get_center().x) < .68
+	var show_rain := not inside and (street_mask & (1 << 18)) != 0
+	if player.camera.get_cull_mask_value(19) != show_rain:
+		player.camera.set_cull_mask_value(19, show_rain)
 
 func _accompany(delta: float, local: Vector3) -> void:
 	if not is_instance_valid(escort):
@@ -313,6 +339,7 @@ func resume_outside(from_bar: bool) -> void:
 	player.global_rotation = Vector3(0, bar.global_rotation.y + (0. if from_bar else .65), 0)
 	player.camera.transform = Transform3D(Basis.IDENTITY,eye_home)
 	player.camera.cull_mask = street_mask
+	_update_stair_cover(landing_point)
 	player.camera.fov = 76.
 	player.velocity = Vector3.ZERO
 	player.reset_physics_interpolation()
@@ -329,9 +356,14 @@ func resume_outside(from_bar: bool) -> void:
 func _near_leaf() -> bool:
 	return player.global_position.distance_to(door.global_position) < 1.55 and bar.to_local(player.global_position).y < -1.9
 
-func _enter() -> void:
+func _enter(on_foot := false) -> void:
 	if phase != Phase.WALK:
 		return
+	# Scene setup also records a return point in the bar. A walker keeps
+	# their actual street transform after that synchronous handoff.
+	var feet := player.global_transform
+	var gaze := player.camera.transform
+	var momentum := player.velocity
 	phase = Phase.ENTERED
 	player.set_physics_process(false)
 	player.velocity = Vector3.ZERO
@@ -343,6 +375,12 @@ func _enter() -> void:
 		escort.withdraw()
 	if arcade: arcade_entered.emit()
 	else: bar_entered.emit()
+	if arcade and on_foot:
+		player.global_transform = feet
+		player.camera.transform = gaze
+		player.camera.fov = 76.
+		player.velocity = momentum
+		player.reset_physics_interpolation()
 
 func _light_street() -> void:
 	# An oblique ambient bounce along the front pavement ties the warm stair

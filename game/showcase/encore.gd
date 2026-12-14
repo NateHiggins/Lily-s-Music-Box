@@ -37,15 +37,26 @@ func prepare(host: Node, from_street := false) -> bool:
 	var passage: Node3D = post.world.passage_region
 	if not is_instance_valid(passage) or not passage.cell_nodes.has("passage"): return false
 	global_transform = passage.global_transform
-	var gallery := preload("res://showcase/gallery.gd").new()
-	gallery.name = "Gallery"
-	add_child(gallery)
-	if not gallery.install(passage): return false
+	if not passage.has_node("StreetGallery"):
+		var gallery := preload("res://showcase/gallery.gd").new()
+		gallery.name = "Gallery"
+		add_child(gallery)
+		if not gallery.install(passage): return false
 	var guards := StaticBody3D.new()
 	add_child(guards)
 	# Only the two cross passages lead out of the show. Keep the shop
 	# leaves and window collision in their original frames.
-	for z in [38.8,57.55]:
+	# The gateway and the gallery share the same floor. Keep the side
+	# passages closed but allow the player to walk the full vestibule.
+	var connected := _street_open()
+	if connected:
+		for x in [10.86,17.14]:
+			post._wall(guards,Vector3(x,1.5,33.5),Vector3(.12,4.,10.9))
+		for x in [11.72,16.28]:
+			post._wall(guards,Vector3(x,.48,38.8),Vector3(1.60,1.,.10))
+		for x in [11.38,16.62]:
+			post._wall(guards,Vector3(x,1.5,27.55),Vector3(2.12,4.,.1))
+	for z in ([57.55] if connected else [38.8,57.55]):
 		post._wall(guards,Vector3(14,1.5,z),Vector3(7,4,.1))
 	var doc := GLTFDocument.new()
 	var state := GLTFState.new()
@@ -325,18 +336,29 @@ func walk(delta: float) -> void:
 			theatre.call("exhibit",delta)
 	player.apply_look_rate(Input.get_vector("look_left","look_right","look_up","look_down"),delta*Preferences.gain())
 	var at := to_local(player.global_position)
-	if at.y < -1 or at.x < 10.6 or at.x > 17.4 or at.z < 38.6 or at.z > 57.8:
+	var linked := _street_open()
+	if linked and at.z<27.72 and absf(at.x-14.)<1.85:
+		var feet := player.global_transform
+		var gaze := player.camera.transform
+		var momentum := player.velocity
+		leave(true)
+		player.global_transform = feet
+		player.camera.transform = gaze
+		player.velocity = momentum
+		player.reset_physics_interpolation()
+		return
+	if at.y < -1 or at.x < 10.6 or at.x > 17.4 or at.z < (27.3 if linked else 38.6) or at.z > 57.8:
 		player.global_position = to_global(START)
 		player.velocity = Vector3.ZERO
 	var heading := (-player.global_basis.z).dot(global_basis.z)
-	var front_exit := at.z < 39.65 and heading < -.6
+	var front_exit := not linked and at.z < 39.65 and heading < -.6
 	var rear_exit := at.z > 56.95 and heading > .6
 	if age > .35 and absf(at.x-14.) < 1.38 and (front_exit or rear_exit) and Input.is_action_pressed("move_forward"):
 		leave(front_exit and _street_open())
 		return
 	target = _aim()
 	house_bill.modulate.a = 1.-smoothstep(3.8,5.3,age)
-	house_bill.visible = not arrivals.is_empty() and (at.z>53.8 or at.z<42.) and target<0 and age<5.3
+	house_bill.visible = not arrivals.is_empty() and (at.z>53.8 or (at.z>37. and at.z<42.)) and target<0 and age<5.3
 	var hint := "Vantry Arcade   ·   %s   ·   %d machines" % [bill.edition, MARKS.size()]
 	if target >= 0:
 		hint = Device.pick("E or click   ·   ","A   ·   ")+TITLES[target]

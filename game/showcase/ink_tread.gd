@@ -57,9 +57,10 @@ func step(at,carrier,_strength,_direction,_radius,surface):
 	left=not left
 	var side=-1. if left else 1.
 	var sole=at+body.global_basis.x*.105*side
-	var outdoors=city.road.visible or city.deck.visible
+	var on_street=city.road.visible and not is_instance_valid(city.demo.bar_scene)
+	var outdoors=on_street or city.deck.visible
 	# The ivory key faces are raised above the street collision plane.
-	if city.road.visible:
+	if on_street:
 		city.road.tread(sole)
 		if city.road.strike(sole):sole.y+=.17
 	var wet=outdoors and city.raining and not _sheltered(body,sole)

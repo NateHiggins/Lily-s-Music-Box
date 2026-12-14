@@ -73,13 +73,19 @@ func _ticket_taker():
 	ball(usher,0,.29,0,.39,.32,.36)
 	face(usher,0,.3,.17,1.6)
 	var cap=cast(usher,"Hat",Vector3(0,.44,0),.52)
-	title(usher,"PLAY",Vector3(0,0,.16),.84)
+	title(usher,"PLAY",Vector3(0,0,.16),.84).double_sided=false
+	var back=title(usher,"STREET",Vector3(0,0,-.16),.83)
+	back.rotation.y=PI
+	back.double_sided=false
+	bar(usher,Vector3(0,-1.61,0),Vector3(0,-.13,0),.036,"Gold")
+	box(usher,0,-1.59,0,.53,.08,.39)
+	guard(Vector3(11.53,0.,30.08),Vector3(.92,2.12,.42))
 	var wave=arm(usher,Vector3(-.45,.03,0),-1,.72)
 	cues.append(func():
 		var scene=conductor.demo.street_scene
 		if not is_instance_valid(scene):return
 		usher.visible=true
-		usher.position=scene.gateway+Vector3(-1.65,1.65,1.7)
+		usher.position=scene.gateway+Vector3(-2.47,1.65,1.7)
 		var greet=1.-smoothstep(2.,7.,eye.distance_to(usher.position))
 		var hop=1.-smoothstep(.03,.51,age-last_answer)
 		cap.position.y=.44+.23*hop+.09*greet
