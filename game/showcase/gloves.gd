@@ -176,6 +176,9 @@ func _action() -> String:
 		if street.phase in [Street.Phase.FALL, Street.Phase.REBOUND]: return "fall"
 		if street.house.reel.visible:return "listen"
 		if street.house.travel>=0.:return "push"
+		if street.house.exterior.calls.room:
+			var calls=street.house.exterior.calls
+			return "push" if calls.gesture>0. else ("point" if calls.focus>=0 else "idle")
 		if street.house.active:return "idle"
 		var shop=street.grocery
 		if shop.inside:

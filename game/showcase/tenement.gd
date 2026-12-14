@@ -68,6 +68,7 @@ func install(host, world):
 	wall.set_meta("radius_m", 255.)
 	gate = threshold.global_position
 	exterior.install(threshold, player)
+	exterior.calls.install(self)
 	light_entry()
 	add_child(chime_player)
 	chime_player.stream = preload("res://assets/audio/freesound/processed/objects/book_tap.ogg")
@@ -628,17 +629,26 @@ func update(delta):
 		reel.advance(delta)
 		return true
 	if not active:
+		if exterior.calls.room:
+			exterior.calls.update(delta)
+			return true
 		exterior.advance()
+		exterior.calls.update(delta)
 		var local = player.global_position - gate
 		var radius = Vector2(local.x, local.z).length()
 		edge._clock_s += delta
-		edge._mist = smoothstep(195., 250., radius)
+		# The foreground veil used to turn the final block opaque, including
+		# the door at arm's length. Keep a legible apron until the last step.
+		edge._mist = .27 * smoothstep(195., 245., radius) + .73 * smoothstep(248., 250., radius)
+		if exterior.calls.nearby:
+			edge._mist = minf(.16, edge._mist)
 		edge._apply_presentation()
 		if radius >= 250.:
 			enter(true)
 			return true
 		if (
 			clock >= next_practice
+			and not exterior.calls.nearby
 			and radius > 39.
 			and radius < 185.
 			and open_case < 6
@@ -745,6 +755,8 @@ func update(delta):
 
 
 func handle(e):
+	if not active and not reel.visible and exterior.calls.handle(e):
+		return true
 	if reel.visible:
 		reel.handle(e)
 		return true

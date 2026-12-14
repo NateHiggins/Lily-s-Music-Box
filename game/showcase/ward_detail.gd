@@ -1,7 +1,16 @@
 extends Node3D
 ## Stream near-field details onto the native sloping city, never onto an assumed flat plane.
-const STOCK = ["cast_iron", "brass", "wood_dark", "concrete", "porcelain", "porcelain", "porcelain"]
-const COLORS = ["392f32", "ab7546", "5a3827", "75675e", "f9a950", "cebb94", "284741"]
+const STOCK = [
+	"cast_iron",
+	"brass",
+	"wood_dark",
+	"concrete",
+	"porcelain",
+	"porcelain",
+	"porcelain",
+	"porcelain"
+]
+const COLORS = ["392f32", "ab7546", "5a3827", "75675e", "f9a950", "cebb94", "284741", "53efd2"]
 const TRADE = [
 	"DYE WORKS",
 	"COAL & ICE",
@@ -31,6 +40,9 @@ var tile
 var todo = 0
 var lamps = []
 var sockets = []
+var calls = preload("res://showcase/ward_calls.gd").new()
+var preserved = []
+var sidewalk = Marshalls.base64_to_raw(preload("res://showcase/ward_paths.gd").GRID)
 var last_pool = Vector3(900, 0, 0)
 
 
@@ -38,10 +50,15 @@ func install(entrance, body):
 	frame = entrance
 	viewer = body
 	frame.add_child(self)
+	add_child(calls)
+	for native in frame.get_parent().get_children():
+		if native.name == "CityFronts":
+			for sign in native.data.signs:
+				preserved.append(to_local(Vector3(sign.at[0], sign.at[1], sign.at[2])))
 	for i in 9:
 		var pool = OmniLight3D.new()
 		pool.light_color = Color("ffbe79")
-		pool.omni_range = 8.25
+		pool.omni_range = 10.5
 		pool.light_specular = .33
 		pool.hide()
 		add_child(pool)
@@ -55,11 +72,14 @@ func install(entrance, body):
 		m.emission_enabled = true
 		m.emission = m.albedo_color
 		m.emission_energy_multiplier = .13
-		if i == 4:
+		if i in [4, 7]:
 			m.emission_enabled = true
 			m.emission = m.albedo_color
 			m.emission_energy_multiplier = 2.6
 		materials.append(m)
+	service_run()
+	courts()
+	relight_corners()
 
 
 func trace(a, b):
@@ -104,12 +124,17 @@ func pavement(base, seed_id):
 
 func frontage(at, normal, ident):
 	var base = Transform3D(Basis(Vector3.UP, atan2(normal.x, normal.z)), at)
+	if not on_route(at, normal):
+		return
 	for x in [-1.46, 1.46]:
 		for y in [.21, 3.5]:
 			var check = base * Vector3(x, y, 0)
 			var other = trace(check + normal * .45, check - normal * .23)
 			if other.is_empty() or other.position.distance_to(check) > .1:
 				return
+	for sign in preserved:
+		if Vector2(at.x - sign.x, at.z - sign.z).length() < 3.45:
+			return
 	var tag = Vector2i(roundi(at.x / 4.), roundi(at.z / 4.))
 	if fitted.has(tag):
 		return
@@ -117,7 +142,8 @@ func frontage(at, normal, ident):
 	windows += 1
 	sockets.append(at + normal * 1.15 + Vector3.UP * 2.68)
 	# Enamel address, cast lintel and sill, amber transom and steel flutes.
-	var kind = ident % 3
+	var site = calls.offer(self, base, ident)
+	var kind = 1 if site else (0 if ident % 2 == 0 else 2)
 	mark(base, 0, 1.45, .075, 2.63, 2.86, .145, 0)
 	for side in [-1, 1]:
 		mark(base, 1.33 * side, 1.55, .144, .19, 3.1, .24, 3)
@@ -144,7 +170,11 @@ func frontage(at, normal, ident):
 		mark(base, 0, y, .26, 2.92, .021, .03, 1)
 	mark(base, 0, 3.5, .175, 3.24, .178, .43, 3)
 	var label = Label3D.new()
-	label.text = TRADE[ident % TRADE.size()] if kind != 2 else "№  " + str(ident % 498 + 11)
+	label.text = (
+		site.title
+		if site
+		else (TRADE[ident % TRADE.size()] if kind == 0 else "№  " + str(ident % 498 + 11))
+	)
 	label.font = preload("res://assets/fonts/limelight/Limelight-Regular.ttf")
 	label.modulate = Color("ffdc95")
 	label.font_size = 56
@@ -154,6 +184,47 @@ func frontage(at, normal, ident):
 	label.visibility_range_end = 40.
 	add_child(label)
 	labels.append(label)
+	if site:
+		for side in [-1, 1]:
+			mark(base, side * 1.17, 1.28, .249, .037, 2.36, .056, 7)
+		mark(base, 0, 2.55, .232, 2.19, .42, .071, 0)
+		var plate = label.duplicate()
+		plate.text = "OPEN   •   " + site.address
+		plate.transform = base * Transform3D(Basis.IDENTITY, Vector3(0, 2.55, .284))
+		plate.modulate = Color("76ffdf")
+		plate.pixel_size = .0038
+		add_child(plate)
+		site.sign = plate
+		var paint = [
+			"DYES",
+			"ICE",
+			"BOOKS",
+			"CAFE",
+			"POST",
+			"SUITS",
+			"CLOCKS",
+			"STEAM",
+			"FILES",
+			"PRINT",
+			"MUSIC",
+			"BAGS"
+		][site.kind]
+		var emblem = label.duplicate()
+		emblem.text = paint
+		emblem.transform = base * Transform3D(Basis.IDENTITY, Vector3(-.57, 1.59, .238))
+		emblem.modulate = Color("ffcd71")
+		emblem.pixel_size = .00293
+		emblem.visibility_range_end = 15.
+		add_child(emblem)
+		for s in [-1, 1]:
+			for h in [1.31, 1.84]:
+				mark(base, s * .57, h, .234, .7, .013, .012, 1)
+			mark(base, s * .57, .56, .22, .73, .39, .078, 2 if site.kind % 2 == 0 else 0)
+			mark(base, s * .57, .56, .266, .59, .27, .025, 6)
+		for f in 5:
+			var rise = .18 * sin((f + 1) * (site.kind + 1) * .67)
+			mark(base, .57 + .113 * (f - 2), 1.56, .234, .057, .32 + rise, .016, 1)
+	trim(base, ident, site != null)
 
 
 func sample_tile(t, j):
@@ -167,7 +238,10 @@ func sample_tile(t, j):
 	if hit.is_empty() or hit.normal.y < .95 or hit.position.y > 4.8 or hit.position.y < -5.6:
 		return
 	var pt = hit.position
-	if str(hit.collider.name) in ["GroundCollision", "SourceCollision", "MidgroundCollision"]:
+	if (
+		str(hit.collider.name)
+		in ["GroundCollision", "SourceCollision", "MidgroundCollision", "MidgroundGround"]
+	):
 		pavement(Transform3D(Basis(Quaternion(Vector3.UP, hit.normal)), pt), seed_id)
 	for dir in [Vector3.LEFT, Vector3.RIGHT, Vector3.BACK, Vector3.FORWARD]:
 		var start = pt + Vector3.UP * 1.42
@@ -249,4 +323,304 @@ func light_block(p):
 		l.visible = i < candidates.size()
 		if l.visible:
 			l.position = candidates[i]
-			l.light_energy = 2.54 * (1. - smoothstep(13., 24., p.distance_to(l.position)))
+			l.light_energy = 3.35 * (1. - smoothstep(13., 24., p.distance_to(l.position)))
+
+
+# The old cross streets carry their own telegraph sets. Extend the service
+# down 41st without doubling the existing crooks or bridging empty ground.
+func service_run():
+	var last = Vector3.INF
+	var shaft = StaticBody3D.new()
+	add_child(shaft)
+	shaft.name = "AvenueLine"
+	for x in [-235, -202, -168, -125, -93, -52, -19, 17, 52, 92, 123, 167, 200, 234]:
+		var at = Vector3(x, 0, 4.05)
+		var hit = trace(at + Vector3.UP * 3., at - Vector3.UP * 5.)
+		if hit.is_empty() or hit.normal.y < .97:
+			continue
+		at = hit.position
+		if not trace(at + Vector3.UP * .05, at + Vector3.UP * 9.1).is_empty():
+			continue
+		var base = Transform3D(Basis.IDENTITY, at)
+		mark(base, 0, 4.4, 0, .184, 8.8, .184, 2)
+		for height in [.22, .67, 2.7, 6.6, 7.66, 8.52]:
+			mark(base, 0, height, 0, .205, .083, .205, 0)
+		for y in [7.63, 8.39]:
+			mark(base, 0, y, 0, .154, .14, 2.11, 2)
+			for z in [-.88, -.46, .46, .88]:
+				mark(base, 0, y + .14, z, .076, .21, .076, 5)
+				mark(base, 0, y + .18, z, .138, .06, .138, 6)
+		var shape = CollisionShape3D.new()
+		shape.shape = BoxShape3D.new()
+		shape.shape.size = Vector3(.19, 8.8, .19)
+		shape.position = at + Vector3.UP * 4.4
+		shaft.add_child(shape)
+		if last.is_finite() and last.distance_to(at) < 48.:
+			for z in [-.88, -.46, .46, .88]:
+				var y = 8.62 if absf(z) > .6 else 7.86
+				var start = last + Vector3(0, y, z)
+				var finish = at + Vector3(0, y, z)
+				if not trace(start, finish).is_empty():
+					continue
+				var prev = start
+				for i in range(1, 13):
+					var u = i / 12.
+					var p = start.lerp(finish, u) - Vector3.UP * (3.8 + z * .62) * u * (1. - u)
+					var xf = Transform3D(
+						Basis(Quaternion(Vector3.RIGHT, prev.direction_to(p))), prev.lerp(p, .5)
+					)
+					mark(xf, 0, 0, 0, prev.distance_to(p) + .012, .027, .027, 0)
+					prev = p
+		last = at
+		if x in [-202, -93, -19, 17, 92, 200]:
+			mark(base, .67, 3.28, 0, 1.42, .34, .066, 6)
+			mark(base, .67, 3.46, 0, 1.44, .024, .079, 5)
+			mark(base, .67, 3.10, 0, 1.44, .024, .079, 5)
+			for s in [-1, 1]:
+				var blade = Label3D.new()
+				blade.text = "41ST AVE"
+				blade.position = at + Vector3(.67, 3.28, s * .041)
+				blade.rotation.y = 0. if s == 1 else PI
+				blade.font = preload("res://assets/fonts/limelight/Limelight-Regular.ttf")
+				blade.font_size = 56
+				blade.pixel_size = .0039
+				blade.visibility_range_end = 41.
+				add_child(blade)
+		if abs(x) > 150:
+			mark(base, 0, 4.28, .53, .092, .096, 1.24, 0)
+			mark(base, 0, 4.08, 1.07, .48, .115, .48, 0)
+			mark(base, 0, 3.862, 1.07, .274, .338, .274, 4)
+			mark(base, 0, 3.66, 1.07, .338, .092, .338, 0)
+			sockets.append(at + Vector3(0, 3.59, 1.07))
+		flush()
+	print("WARD avenue poles ", shaft.get_child_count())
+
+
+# Ground collision also exists within sealed blocks. A fitted entrance
+# needs a reachable sample on its public side and an unobstructed approach.
+func on_route(at, normal, check_body = false):
+	var landing = at + normal * 1.45
+	if check_body:
+		var pose = Transform3D(Basis.IDENTITY, to_global(landing + Vector3.UP * .15))
+		if viewer.test_move(pose, Vector3.UP * .05):
+			return false
+	var x = roundi(landing.x * .5)
+	var z = roundi(landing.z * .5)
+	for dx in [0, 1, -1]:
+		for dz in [0, 1, -1]:
+			var index = (z + dz + 128) * 256 + x + dx + 128
+			if (sidewalk[index >> 3] & (1 << (index & 7))) == 0:
+				continue
+			var point = Vector3(2 * (x + dx), at.y, 2 * (z + dz))
+			if normal.dot(point - at) < .42 or point.distance_squared_to(landing) > 7.:
+				continue
+			if not (
+				trace(point + Vector3.UP * 1.16, at + normal * .38 + Vector3.UP * 1.16).is_empty()
+			):
+				continue
+			if check_body:
+				var ground = trace(
+					point + Vector3.UP * (10. - point.y), point - Vector3.UP * (9. + point.y)
+				)
+				if ground.is_empty() or absf(ground.position.y - at.y) > .35:
+					continue
+				var start = Transform3D(
+					Basis.IDENTITY, to_global(ground.position + Vector3.UP * .08)
+				)
+				if viewer.test_move(start, global_basis * (landing - ground.position)):
+					continue
+			return true
+	return false
+
+
+func trim(base, ident, opened):
+	# Canvas valances, pressed metal surrounds, conduit and basement vents.
+	var stock = ident % 5
+	if opened or stock == 1:
+		var top = base * Transform3D(Basis(Vector3.RIGHT, .24), Vector3(0, 2.88, .72))
+		for i in 13:
+			var c = 5 if i % 2 else (6 if stock % 2 else 2)
+			mark(top, (i - 6) * .23, 0, 0, .229, .043, 1.13, c)
+			mark(base, (i - 6) * .23, 2.677, 1.26, .229, .147, .034, c)
+		for s in [-1, 1]:
+			mark(base, s * 1.38, 2.71, .74, .035, .052, 1.13, 1)
+	elif stock in [2, 4]:
+		mark(base, 1.59, 1.71, .162, .082, 3.46, .078, 0)
+		for k in 4:
+			mark(base, 1.59, .44 + k * .92, .17, .146, .059, .115, 1)
+		mark(base, -1.02, .18, .277, .49, .26, .069, 0)
+		for k in 4:
+			mark(base, -1.02, .089 + k * .062, .311, .43, .018, .027, 1)
+	else:
+		for k in 9:
+			mark(base, (k - 4) * .33, 3.413, .328, .147, .097, .122, 1)
+
+
+# Surveyed breaks between the 41st Avenue blocks. Keep clear of crossroads,
+# tracks and the main entrances. Skip the court if its grade has changed.
+const COURTS = [
+	[-106, -138],
+	[114, -122],
+	[-82, -26],
+	[162, 60],
+	[-204, -34],
+	[120, 30],
+	[-98, -200],
+	[232, 52],
+	[-92, 154],
+	[168, -102],
+	[56, 172],
+	[192, -32],
+	[-134, -30],
+	[128, -186],
+	[38, 58],
+	[196, 20],
+	[-200, 124],
+	[-202, 24],
+	[104, 164],
+	[40, -156],
+	[-176, -120],
+	[44, -104],
+	[90, -22],
+	[48, -206],
+	[-54, -154],
+	[180, 154],
+	[-40, 180],
+	[-88, 62],
+	[-48, -210],
+	[-46, 56],
+	[40, 222],
+	[88, 214],
+	[-172, 156],
+	[-174, 56],
+	[28, -54],
+	[98, -216],
+	[104, -64],
+	[236, -18],
+	[120, 120],
+	[-154, -166],
+	[-230, 56],
+	[82, -156],
+	[-38, -42],
+	[176, -146],
+	[-130, 54],
+	[202, 116],
+	[92, 62],
+	[230, -60]
+]
+
+
+func courts():
+	var owner_body = StaticBody3D.new()
+	owner_body.name = "WardCourts"
+	add_child(owner_body)
+	for j in COURTS.size():
+		var pt = Vector3(COURTS[j][0], 0, COURTS[j][1])
+		var hit = trace(pt + Vector3.UP * 25., pt - Vector3.UP * 6.)
+		if hit.is_empty() or str(hit.collider.name) != "GroundCollision":
+			continue
+		pt = hit.position
+		var turn = 0. if pt.z < 0 else PI
+		var base = Transform3D(Basis(Vector3.UP, turn), pt)
+		var mode = j % 3
+		var clear = true
+		for x in [-1.6, 1.6]:
+			var side = base * Vector3(x, 0, 0)
+			var curb = trace(side + Vector3.UP * 5., side - Vector3.UP * .19)
+			if curb.is_empty() or absf(curb.position.y - pt.y) > .13:
+				clear = false
+		if not clear:
+			continue
+		var foot = CollisionShape3D.new()
+		foot.shape = BoxShape3D.new()
+		foot.shape.size = Vector3(3.23, 2.9, 1.06)
+		foot.position = pt + Vector3.UP * 1.45
+		owner_body.add_child(foot)
+		mark(base, 0, .025, 0, 3.28, .22, 1.18, 3)
+		for s in [-1, 1]:
+			mark(base, s * 1.49, 1.48, 0, .104, 2.96, .13, 0)
+			for y in [.24, 2.5, 2.76]:
+				mark(base, s * 1.49, y, 0, .22, .16, .22, 1)
+			mark(base, s * 1.49, 2.66, .29, .24, .36, .23, 4)
+		sockets.append(base * Vector3(0, 2.49, 1.04))
+		mark(base, 0, 2.96, 0, 3.64, .14, 1.65, 6)
+		mark(base, 0, 3.056, 0, 3.38, .077, 1.48, 0)
+		mark(base, 0, 2.7, 0, 2.86, .39, .11, 0)
+		if mode == 0:
+			# Timber waiting bench with windbreak and timetable.
+			for k in 9:
+				mark(base, 0, .65 + k * .115, -.424, 2.84, .088, .094, 2)
+			for k in 6:
+				mark(base, 0, .58, k * .133 - .29, 2.84, .081, .108, 2)
+			for s in [-1, 1]:
+				mark(base, 1.23 * s, .38, 0, .161, .51, .75, 0)
+			mark(base, 0, 1.97, -.35, 1.85, .74, .096, 6)
+			for k in 6:
+				mark(base, 0, 1.72 + k * .096, -.286, 1.62, .017, .018, 5)
+		elif mode == 1:
+			# After-hours paper kiosk, stacked papers and broadsheet display.
+			mark(base, 0, .55, 0, 2.9, 1., 1., 6)
+			mark(base, 0, 1.06, 0, 3.09, .084, 1.17, 1)
+			mark(base, 0, 1.73, -.39, 2.88, 1.42, .095, 2)
+			for k in 5:
+				var x = (k - 2) * .535
+				mark(base, x, 1.94, -.309, .474, .826, .041, 5)
+				for r in 7:
+					mark(base, x, 2.21 - r * .085, -.279, .38 if r % 3 else .29, .035, .016, 0)
+				for r in 3 + k % 3:
+					mark(base, x, 1.15 + r * .051, .19, .469, .046, .51, 5)
+		else:
+			# Twin glazed telephone booths with fluted spandrel and coin boxes.
+			mark(base, 0, 1.36, 0, 2.94, 2.52, .96, 6)
+			for s in [-1, 1]:
+				for x in 3:
+					for k in 4:
+						mark(
+							base,
+							s * (.31 + x * .408),
+							1.03 + k * .394,
+							.498,
+							.35,
+							.334,
+							.035,
+							4 if k == 3 else 2
+						)
+				mark(base, s * .153, 1.18, .55, .055, .43, .071, 1)
+		for s in [-1, 1]:
+			var blade = Label3D.new()
+			blade.text = ["NIGHT BUS", "EVENING STAR", "TELEPHONE"][mode]
+			blade.font = preload("res://assets/fonts/limelight/Limelight-Regular.ttf")
+			blade.font_size = 56
+			blade.pixel_size = .0044
+			blade.modulate = Color("ffe5aa")
+			blade.visibility_range_end = 35.
+			blade.transform = (
+				base
+				* Transform3D(Basis(Vector3.UP, 0. if s == 1 else PI), Vector3(0, 2.7, s * .081))
+			)
+			add_child(blade)
+		flush()
+	print("WARD courts ", owner_body.get_child_count())
+
+
+func relight_corners():
+	# The elevated line shades the enamel even when the gas lamp is on.
+	# Reuse the nine nearest local light pools for sign and pavement fill.
+	for child in frame.get_parent().get_children():
+		if child.name not in ["CityNearFurniture", "Midground"]:
+			continue
+		for sign_data in child.data.get("signs", []):
+			var pt = to_local(Vector3(sign_data.x, sign_data.y, sign_data.z))
+			if pt.length() > 251.:
+				continue
+			sockets.append(pt + Vector3(.81, 3.62, .71))
+			var base = Transform3D(Basis.IDENTITY, pt)
+			mark(base, 0, 3.47, 0, .161, .095, .161, 1)
+			mark(base, 0, 3.56, 0, .113, .112, .113, 4)
+		for label in child.find_children("*", "Label3D", true, false):
+			if label.global_position.y > 4.6 or label.pixel_size > .0022:
+				continue
+			if label.text.contains(" AVE") or label.text.ends_with(" ST"):
+				label.outline_size = 4
+				label.modulate = Color("fff1c1")
+	flush()

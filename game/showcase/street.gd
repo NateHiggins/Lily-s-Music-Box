@@ -257,7 +257,12 @@ func _walk(delta: float) -> void:
 				passage_age=-1.
 			return
 	var outward := player.global_basis.z.dot(bar.global_basis.z) > .55
-	if house.door:
+	var calls=house.exterior.calls
+	if calls.nearby:
+		hint.text=InputDevice.pick("E / click","A")+"   Enter "+calls.nearby.title+("   •   Paid" if calls.paid.has(calls.nearby.key) else "   •   Help wanted   2¢")
+	elif not calls.trail.is_empty() and player.global_position.distance_to(house.gate)>30. and not shopping:
+		hint.text=calls.trail
+	elif house.door:
 		hint.text = InputDevice.pick("E / click","A")+"   Enter the Orison    •    Night desk"
 	elif shopping or grocery.close_by:
 		hint.text = grocery.prompt()
@@ -404,6 +409,12 @@ func _input(event: InputEvent) -> void:
 	pad_hints = InputDevice.is_pad()
 	if house.handle(event):
 		get_viewport().set_input_as_handled()
+		return
+	if house.exterior.calls.room and not InputDevice.is_escape(event) and not InputDevice.is_pause(event):
+		if event is InputEventMouseMotion and Input.mouse_mode==Input.MOUSE_MODE_CAPTURED:
+			player.apply_look(event.screen_relative*preload("res://showcase/preferences.gd").gain())
+		elif event is InputEventMouseButton and event.pressed:
+			Input.mouse_mode=Input.MOUSE_MODE_CAPTURED
 		return
 	if house.active and event.is_pressed() and not event.is_echo():
 		get_parent().gloves.try_touch(event)

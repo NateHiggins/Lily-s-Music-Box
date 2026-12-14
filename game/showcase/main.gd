@@ -314,8 +314,11 @@ func _limit_horizon_collision(node: Node) -> void:
 # Reserve the demonstration crossing before a visitor can leave the roof.
 # A tram takes 13 metres to clear the landing. Waiting until the player hits
 # the road is too late for the normal pedestrian detector to stop it.
+var _lamp_minute=-1
 func _process(delta: float) -> void:
 	super(delta)
+	if not _closing and is_instance_valid(world) and (ready_for_input or is_instance_valid(street_scene)):
+		_sync_street_lamps()
 	if _closing or (not ready_for_input and not is_instance_valid(street_scene)) or is_instance_valid(bar_scene):
 		return
 	var road = world.period_traffic
@@ -485,3 +488,23 @@ func _notification(what: int) -> void:
 	# from this intermission must restore the street or venue's mouse look.
 	if pause_card.visible and (not is_instance_valid(bar_scene) or bar_scene.act in [4, 6, 7]):
 		pause_card.previous_mouse = Input.MOUSE_MODE_CAPTURED
+
+# PreviewClock, unlike the campaign clock, can cross a season in one frame.
+# Light the deep avenues during the last two hours of low sun.
+func _sync_street_lamps():
+	var stamp=floori(preview_clock.position_minutes)
+	if stamp==_lamp_minute:return
+	_lamp_minute=stamp
+	var month=int(preview_clock.local_datetime().month)
+	var minute=preview_clock.minute_of_day()
+	for clock in get_tree().get_nodes_in_group("v2_street_lamp_clocks"):
+		if not clock.has_meta("ward_lamps"):
+			clock.set_meta("ward_lamps",true)
+			clock.dusk=clock.dusk.duplicate()
+			clock.dawn=clock.dawn.duplicate()
+			for i in clock.dusk.size():
+				clock.dusk[i]=minf(1080.,float(clock.dusk[i])-65.)
+				clock.dawn[i]=float(clock.dawn[i])+56.
+			clock.energy*=1.85
+		clock.clock_override={"valid":true,"month":month,"minute_of_day":minute}
+		clock.refresh()

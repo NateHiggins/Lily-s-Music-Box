@@ -215,7 +215,7 @@ func area():
 			return 3
 	elif is_instance_valid(demo.street_scene):
 		var road = demo.street_scene
-		if road.house.active or road.house.reel.visible:return -1
+		if road.house.active or road.house.exterior.calls.room or road.house.reel.visible:return -1
 		if (
 			road.phase == road.Phase.WALK
 			and road.grocery.mode == road.grocery.Mode.ROAM
