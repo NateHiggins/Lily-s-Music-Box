@@ -6,6 +6,8 @@ extends Node3D
 ## All coordinates are the shop's own local metres; add this node at the
 ## shop origin with an identity transform. The right wall is taken as
 ## x = 2.08. Everything stays inside x >= 1.55 and z -3.04..-1.18.
+## The pieces are modelled as small parts and then baked into one mesh per
+## finish (six draw calls), coloured by vertex.
 ## Static dressing: no collision, no sound, no process and no files beyond
 ## this script. Call setup() once after add_child().
 
@@ -46,6 +48,7 @@ func setup() -> void:
 	_sacks()
 	_crates()
 	_candy_case()
+	_bake()
 
 
 # ---------------------------------------------------------------- finishes
@@ -64,43 +67,158 @@ func _relief(frequency: float, strength: float) -> Texture2D:
 	return relief
 
 
+# The makers below only label a part with a colour and a finish kind. The
+# real materials are the six made in _bake().
 func _flat(color: Color, rough := .7) -> StandardMaterial3D:
 	var finish := StandardMaterial3D.new()
 	finish.albedo_color = color
-	finish.roughness = rough
+	finish.set_meta("kind", "gloss" if rough < .45 else "matte")
 	return finish
 
 
 func _metal(color: Color, rough := .36) -> StandardMaterial3D:
 	var finish := _flat(color, rough)
-	finish.metallic = .85
+	finish.set_meta("kind", "metal")
 	return finish
 
 
 func _wood(color: Color) -> StandardMaterial3D:
-	var finish := _flat(color, .58)
-	finish.normal_enabled = true
-	finish.normal_texture = _grain
-	finish.normal_scale = .5
-	finish.uv1_scale = Vector3(1., 7., 1.)
+	var finish := _flat(color)
+	finish.set_meta("kind", "wood")
 	return finish
 
 
 func _cloth(color: Color) -> StandardMaterial3D:
-	var finish := _flat(color, .95)
-	finish.normal_enabled = true
-	finish.normal_texture = _weave
-	finish.normal_scale = .9
-	finish.uv1_scale = Vector3(7., 5., 1.)
+	var finish := _flat(color)
+	finish.set_meta("kind", "cloth")
 	return finish
 
 
 func _glass() -> StandardMaterial3D:
-	var finish := _flat(Color(.82, .90, .88, .16), .04)
-	finish.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	finish.cull_mode = BaseMaterial3D.CULL_DISABLED
-	finish.metallic_specular = .9
+	var finish := _flat(Color(.82, .90, .88, .16))
+	finish.set_meta("kind", "glass")
 	return finish
+
+
+func _shared(kind: String) -> StandardMaterial3D:
+	var finish := StandardMaterial3D.new()
+	finish.vertex_color_use_as_albedo = true
+	finish.vertex_color_is_srgb = true
+	match kind:
+		"gloss":
+			finish.roughness = .3
+		"metal":
+			finish.roughness = .4
+			finish.metallic = .6
+		"wood":
+			finish.roughness = .58
+			finish.normal_enabled = true
+			finish.normal_texture = _grain
+			finish.normal_scale = .5
+			finish.uv1_scale = Vector3(1., 7., 1.)
+		"cloth":
+			finish.roughness = .95
+			finish.normal_enabled = true
+			finish.normal_texture = _weave
+			finish.normal_scale = .9
+			finish.uv1_scale = Vector3(7., 5., 1.)
+		"glass":
+			finish.roughness = .04
+			finish.metallic_specular = .9
+			finish.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			finish.cull_mode = BaseMaterial3D.CULL_DISABLED
+		_:
+			finish.roughness = .82
+	return finish
+
+
+# ------------------------------------------------------------------- baking
+
+class Batch:
+	var points := PackedVector3Array()
+	var normals := PackedVector3Array()
+	var tangents := PackedFloat32Array()
+	var colors := PackedColorArray()
+	var uvs := PackedVector2Array()
+	var indices := PackedInt32Array()
+
+
+func _gather(node: Node, found: Array[MeshInstance3D]) -> void:
+	for child in node.get_children():
+		if child is MeshInstance3D:
+			found.append(child)
+		_gather(child, found)
+
+
+# Fold every part into one mesh per finish kind, in this node's own space,
+# and free the parts.
+func _bake() -> void:
+	var parts: Array[MeshInstance3D] = []
+	_gather(self, parts)
+	var batches := {}
+	for part in parts:
+		var finish := part.material_override as StandardMaterial3D
+		if finish == null or part.mesh == null:
+			continue
+		var kind: String = finish.get_meta("kind", "matte")
+		if not batches.has(kind):
+			batches[kind] = Batch.new()
+		var batch: Batch = batches[kind]
+		var place := part.transform
+		var up := part.get_parent()
+		while up != self and up is Node3D:
+			place = (up as Node3D).transform * place
+			up = up.get_parent()
+		var surface := part.mesh.surface_get_arrays(0)
+		var points: PackedVector3Array = surface[Mesh.ARRAY_VERTEX]
+		var normals: PackedVector3Array = surface[Mesh.ARRAY_NORMAL]
+		var uvs: PackedVector2Array = surface[Mesh.ARRAY_TEX_UV]
+		var indices: PackedInt32Array = surface[Mesh.ARRAY_INDEX]
+		var tangents := PackedFloat32Array()
+		if surface[Mesh.ARRAY_TANGENT] != null:
+			tangents = surface[Mesh.ARRAY_TANGENT]
+		var base := batch.points.size()
+		var turn := place.basis
+		var slope := turn.inverse().transposed()
+		var count := points.size()
+		for i in count:
+			batch.points.append(place * points[i])
+			batch.normals.append((slope * normals[i]).normalized())
+			batch.colors.append(finish.albedo_color)
+			batch.uvs.append(uvs[i] if i < uvs.size() else Vector2.ZERO)
+			if tangents.size() >= (i + 1) * 4:
+				var along := (turn * Vector3(tangents[i * 4], tangents[i * 4 + 1], tangents[i * 4 + 2])).normalized()
+				batch.tangents.append_array(PackedFloat32Array([along.x, along.y, along.z, tangents[i * 4 + 3]]))
+			else:
+				batch.tangents.append_array(PackedFloat32Array([1., 0., 0., 1.]))
+		if indices.is_empty():
+			for i in count:
+				batch.indices.append(base + i)
+		else:
+			for index in indices:
+				batch.indices.append(base + index)
+	for child in get_children():
+		remove_child(child)
+		child.free()
+	for kind: String in batches:
+		var batch: Batch = batches[kind]
+		var surface := []
+		surface.resize(Mesh.ARRAY_MAX)
+		surface[Mesh.ARRAY_VERTEX] = batch.points
+		surface[Mesh.ARRAY_NORMAL] = batch.normals
+		surface[Mesh.ARRAY_TANGENT] = batch.tangents
+		surface[Mesh.ARRAY_COLOR] = batch.colors
+		surface[Mesh.ARRAY_TEX_UV] = batch.uvs
+		surface[Mesh.ARRAY_INDEX] = batch.indices
+		var mesh := ArrayMesh.new()
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, surface)
+		var baked := MeshInstance3D.new()
+		baked.name = "Provisions_" + kind
+		baked.mesh = mesh
+		baked.material_override = _shared(kind)
+		if kind == "glass":
+			baked.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(baked)
 
 
 # ------------------------------------------------------------------ makers
