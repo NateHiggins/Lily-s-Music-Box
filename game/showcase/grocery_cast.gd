@@ -281,10 +281,10 @@ func _sweepers() -> void:
 			fleck.visible=sweeping>.06
 			fleck.position=whiskers.position.lerp(Vector3(eye.x,.03,eye.z),t)
 			fleck.position+=Vector3(.07*cos(i),.15*sin(t*PI),.1*sin(i)))
-	clatter=joint(self,Vector3(-1.005,.14,-3.925),1.36)
+	clatter=joint(self,Vector3(-.875,.14,-3.925),1.36)
 	form(clatter,Vector3.ZERO,Vector3(.379,.064,.342),STEEL)
 	form(clatter,Vector3(0,.131,-.135),Vector3(.351,.258,.043),INK)
-	var face=mug(clatter,Vector3(0,.202,-.087),.139)
+	var face=mug(clatter,Vector3(0,.217,-.087),.163,false,false,true)
 	face.rotation.x=-.61
 	for side in [-1,1]:
 		form(clatter,Vector3(side*.177,.112,.01),Vector3(.02,.152,.32),STEEL).rotation.x=.28
@@ -292,9 +292,12 @@ func _sweepers() -> void:
 	oval(clatter,.196,.465,-.125,.037,.054,.017,INK)
 	jaw=joint(clatter,Vector3(0,.073,-.125))
 	form(jaw,Vector3(0,0,.154),Vector3(.38,.035,.316),STEEL)
-	form(jaw,Vector3(0,.014,.293),Vector3(.292,.05,.043),MILK)
-	for i in 7:
-		form(jaw,Vector3((i-3)*.04,.014,.316),Vector3(.004,.046,.008),INK)
+	# Face the grin up the tray so it reads from a standing eye line.
+	oval(jaw,0,.026,.164,.345,.033,.228,INK)
+	oval(jaw,0,.041,.232,.155,.012,.058,STEEL)
+	for i in range(-4,5):
+		var tooth=form(jaw,Vector3(.034*i,.049,.146-.004*i*i),Vector3(.032,.031,.063),MILK)
+		tooth.rotation.y=.18*i
 	bar(clatter,Vector3(.055,.224,-.15),Vector3(.19,.454,-.15),.044,"Black")
 	for s in [-1,1]:
 		bar(clatter,Vector3(s*.097,0,0),Vector3(s*.12,-.091,0),.022)
@@ -304,7 +307,7 @@ func _sweepers() -> void:
 		clatter.position.y=.14+.08*sweeping*absf(sin(cel*7.))
 		clatter.rotation.x=-.26-.25*sweeping
 		clatter.rotation.y=1.36+.31*sweeping*sin(cel*7.)
-		jaw.rotation.x=-.53*absf(sin(cel*15.))*sweeping)
+		jaw.rotation.x=-.05-.29*absf(sin(cel*15.))*sweeping)
 
 func _choir() -> void:
 	for i in 4:
