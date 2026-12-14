@@ -78,6 +78,7 @@ func run() -> void:
 	await shot("sentinel")
 	await key(KEY_E)
 	await create_timer(.36).timeout
+	await shot("crank")
 	verify(g.firing>0. and g.gum.visible,"Gus clue")
 	await place(shop,Vector3(.32,.07,-2.25),g.till.position)
 	verify(g.inside and g.action=="counter","counter targeted")
@@ -136,6 +137,9 @@ func run() -> void:
 	await create_timer(.34).timeout
 	await shot("whiskers")
 	verify(g.sweeping>0.,"duet")
+	aim(shop,g.clatter.position)
+	await shot("pan")
+	verify(g.jaw.get_parent()==g.clatter and g.clatter.rotation.x<-.26,"pan tips toward player")
 	await key(KEY_Q)
 	await create_timer(.6).timeout
 	verify(g.brush.visible and not g.carrying,"duster drop")

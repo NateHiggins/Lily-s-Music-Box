@@ -82,14 +82,15 @@ func tin(parent,at,r: float,h: float,col: Color,ratio:=1.) -> MeshInstance3D:
 func oval(parent,x,y,z,w,h,d,col) -> MeshInstance3D:
 	return form(parent,Vector3(x,y,z),Vector3(w,h,d),col,"orb")
 
-func mug(parent: Node3D, at: Vector3, size: float, frown:=false) -> Node3D:
+func mug(parent: Node3D, at: Vector3, size: float, frown:=false, sidelong:=false) -> Node3D:
 	var visage := joint(parent,at)
 	visage.scale=Vector3.ONE*size
 	for s in [-1.,1.]:
 		oval(visage,s*.255,.084,0,.495,.821,.197,INK)
 		oval(visage,s*.255,.08,.035,.442,.747,.192,MILK)
-		oval(visage,s*.212,.015,.119,.259,.502,.082,INK)
-		oval(visage,s*.212-.047,.156,.164,.092,.121,.023,MILK)
+		var pupil=s*.212+(.081 if sidelong else 0.)
+		oval(visage,pupil,.015,.119,.259,.502,.082,INK)
+		oval(visage,pupil-.047,.156,.164,.092,.121,.023,MILK)
 		form(visage,Vector3(s*.295,.54,.08),Vector3(.55,.088,.095),INK).rotation.z=s*(-.57 if frown else .33)
 	oval(visage,0,-.284,.13,.24,.166,.224,INK)
 	return visage
@@ -123,9 +124,14 @@ func bottle(parent: Node3D, at: Vector3, actor: bool) -> Node3D:
 			var tear := oval(jar,s*.039,.15,.065,.012,.024,.013,MILK)
 			var hand=arm(jar,Vector3(s*.06,.124,0),s,.113)
 			cues.append(func():
-				tear.position.y=.16-.052*fposmod(cel*1.42+id*.23,1.)
+				# Tears fly clear of the cheeks in short staggered arcs.
+				var t=fposmod(cel*1.42+id*.23+.16*s,1.)
+				tear.position=Vector3(s*(.034+.053*t),.158+.059*t-.114*t*t,.076+.014*t)
+				tear.rotation.z=-s*(1.87-1.52*t)
+				tear.scale.y=.013+.025*t
 				tear.visible=fallen>.1 or fear>.02 or id==0
-				hand.position=Vector3(s*(.014+.084*fear),.078+.008*sin(cel*7.+id)+.128*fear,.088+s*.009)
+				var whisper=gossip if (id%2==0)==(s>0) else 0.
+				hand.position=Vector3(s*(.014+.084*fear+.036*whisper),.078+.008*sin(cel*7.+id)+.128*fear+.055*whisper,.088+s*.009)
 				hand.rotation.z=s*(.67+fear))
 			bar(jar,Vector3(s*.029,.004,0),Vector3(s*.043,-.039,.01),.014)
 			oval(jar,s*.043,-.039,.022,.059,.034,.082,INK)
@@ -137,7 +143,10 @@ func bottle(parent: Node3D, at: Vector3, actor: bool) -> Node3D:
 			fluid.position.y=.01+level*.5
 			meniscus.position.y=level+.01
 			meniscus.rotation.z=.16*sin(cel*4.+id)
-			eyes.scale=Vector3.ONE*.082*(1.+.64*rise)
+			eyes.scale=Vector3.ONE*.082*(1.+.47*rise)
+			var blink=fposmod(cel+.31*id,3.75)
+			eyes.scale.y*=.16 if blink<.12 and rise<.05 else 1.
+			eyes.rotation.z=.085*sin(cel*2.+id)
 			lips.scale.y=.012+.046*rise+.023*gossip*absf(sin(cel*13.+id))
 			jar.rotation.z=.076*sin(cel*3.+id)+(.15 if id%2 else -.15)*gossip
 			jar.position=at+Vector3(-.25*duck+.188*fallen,.034+.084*fear+.016*abs(sin(cel*6.+id)),-.062*gossip*signf(id-1.5))
@@ -153,26 +162,47 @@ func _sentinel() -> void:
 	tin(gus,Vector3.UP*.405,.384,.033,STEEL)
 	form(gus,Vector3(0,.184,.121),Vector3(.143,.073,.035),INK)
 	form(gus,Vector3(0,.195,.147),Vector3(.088,.012,.017),MILK)
-	oval(gus,0,.61,0,.534,.527,.534,Color(.91,.92,.92,.28))
+	# Gus turns to face the visitor. A convex silver backing inside
+	# the globe keeps its outline against the white glazed tiles.
+	oval(gus,0,.61,-.018,.546,.54,.174,INK)
+	oval(gus,0,.61,.002,.515,.507,.18,Color("998e7c"))
+	oval(gus,0,.61,0,.534,.527,.534,Color(.91,.92,.92,.25))
+	oval(gus,-.18,.732,.163,.038,.13,.025,MILK).rotation.z=-.56
+	oval(gus,-.125,.794,.161,.049,.021,.02,MILK).rotation.z=-.46
+	oval(gus,.202,.622,.178,.021,.075,.015,MILK).rotation.z=.12
+	tin(gus,Vector3.UP*.834,.371,.016,MILK)
+	tin(gus,Vector3.UP*.813,.39,.022,INK)
+	var crank=joint(gus,Vector3(0,.243,.139))
+	oval(crank,0,0,0,.106,.106,.037,STEEL)
+	oval(crank,0,0,.018,.083,.083,.034,INK)
+	form(crank,Vector3(0,0,.042),Vector3(.128,.024,.024),BRASS)
+	oval(crank,.055,0,.052,.034,.034,.024,MILK)
+	form(gus,Vector3(0,.101,.151),Vector3(.117,.077,.028),STEEL)
+	form(gus,Vector3(0,.099,.168),Vector3(.095,.057,.012),INK)
+	form(gus,Vector3(0,.064,.181),Vector3(.128,.018,.076),BRASS)
 	for i in 28:
 		var ring := .098 if i<9 else .175
 		var a := TAU*i/(9. if i<9 else 19.)
-		var marble := oval(gus,sin(a)*ring,.445+.061*(i%2),cos(a)*ring,.071,.072,.071,PEEL if i%5==2 else STEEL)
+		var marble := oval(gus,sin(a)*ring,.445+.061*(i%2),cos(a)*ring,.071,.072,.071,[STEEL,PEEL,BRASS,INK,PEEL][i%5])
 		cues.append(func(): marble.position.y=.445+.061*(i%2)+.058*(firing+fear)*absf(sin(cel*12.+i)))
 	tin(gus,Vector3.UP*.835,.333,.042,INK)
 	oval(gus,0,.855,0,.301,.105,.301,STEEL)
 	tin(gus,Vector3.UP*.92,.066,.055,INK)
-	var stare := mug(gus,Vector3(0,.653,.258),.219)
-	for side in [-1.,1.]:
-		oval(gus,side*.065,.703,.286,.122,.034,.026,INK).rotation.z=side*.27
-	oval(gus,.046,.555,.264,.102,.022,.018,INK).rotation.z=.15
+	var stare := mug(gus,Vector3(0,.664,.258),.164,false,true)
+	stare.scale.y=.117
+	stare.rotation.z=.06
+	var smile=joint(gus,Vector3(.012,.584,.269))
+	for i in 8:
+		var t := float(i)/8.
+		oval(smile,.136*t-.067,.042*t*t-.017*t,0,.032,.012,.014,INK).rotation.z=.58*t-.12
+	oval(smile,.061,.022,0,.011,.033,.012,INK).rotation.z=.58
 	gum=oval(self,1.38,.77,-1.42,.079,.079,.079,PEEL)
 	gum.visible=false
 	for s in [-1,1]:
 		var mitt=arm(gus,Vector3(.134*s,.313,0),s,.285)
 		cues.append(func():
 			var tap=maxf(0.,sin(cel*2.2)) if s>0 else 0.
-			mitt.position=Vector3(-s*.062+.198*tap,.277+.255*tap,.192+.036*s)
+			mitt.position=Vector3(-s*.064+.198*tap,.33+.211*tap,.221+.042*s)
 			mitt.rotation.z=s*.51-tap*.83)
 	cues.append(func():
 		var visit=fallen if eye.z> -4.6 else 0.
@@ -181,7 +211,10 @@ func _sentinel() -> void:
 		var target=eye-gus.position
 		gus.rotation.y=atan2(target.x,target.z)
 		gus.rotation.x=.72*visit
-		stare.position.x=-clampf(target.x*.016,-.043,.043)
+		stare.position.x=-clampf(target.x*.012,-.023,.023)
+		crank.rotation.z=-TAU*smoothstep(0.,.55,1.-firing)
+		smile.scale.y=1.+.54*firing
+		stare.scale.y=.117+.05*firing-.042*maxf(0.,sin(cel*2.2))
 		if firing>0.:
 			var t=1.-firing
 			gum.visible=true
@@ -204,6 +237,11 @@ func _sweepers() -> void:
 	whiskers=joint(self,Vector3(-1.155,.021,-4.33),1.32)
 	tin(whiskers,Vector3.UP*.841,.044,1.56,STRAW).rotation.z=-.09
 	tin(whiskers,Vector3.UP*.335,.392,.63,STRAW,.385)
+	# Loose tips fan out beyond the binding, with alternating straw tones.
+	for i in 16:
+		var a := TAU*i/16.
+		var tuft=oval(whiskers,.144*cos(a),.207+.018*sin(7.*a),.144*sin(a),.087,.408,.074,STRAW if i%3 else BRASS)
+		tuft.rotation=Vector3(-.29*sin(a),0,.29*cos(a))
 	for j in 20:
 		var a := TAU*j/20.
 		bar(whiskers,Vector3(.19*cos(a),.045,.19*sin(a)),Vector3(.077*cos(a),.61,.077*sin(a)),.008,"Black")
@@ -226,10 +264,15 @@ func _sweepers() -> void:
 			fleck.visible=sweeping>.06
 			fleck.position=whiskers.position.lerp(Vector3(eye.x,.03,eye.z),t)
 			fleck.position+=Vector3(.07*cos(i),.15*sin(t*PI),.1*sin(i)))
-	clatter=joint(self,Vector3(-.74,.14,-3.916),1.12)
+	clatter=joint(self,Vector3(-1.005,.14,-3.925),1.36)
 	form(clatter,Vector3.ZERO,Vector3(.379,.064,.342),STEEL)
 	form(clatter,Vector3(0,.131,-.135),Vector3(.351,.258,.043),INK)
-	mug(clatter,Vector3(0,.202,-.087),.139,true)
+	var face=mug(clatter,Vector3(0,.202,-.087),.139)
+	face.rotation.x=-.61
+	for side in [-1,1]:
+		form(clatter,Vector3(side*.177,.112,.01),Vector3(.02,.152,.32),STEEL).rotation.x=.28
+	oval(clatter,.196,.465,-.15,.081,.107,.044,STEEL)
+	oval(clatter,.196,.465,-.125,.037,.054,.017,INK)
 	jaw=joint(clatter,Vector3(0,.073,-.125))
 	form(jaw,Vector3(0,0,.154),Vector3(.38,.035,.316),STEEL)
 	form(jaw,Vector3(0,-.029,.27),Vector3(.292,.034,.043),MILK)
@@ -241,7 +284,9 @@ func _sweepers() -> void:
 		oval(clatter,s*.118,-.094,.035,.102,.052,.137,INK)
 	cues.append(func():
 		whiskers.rotation.z=.078*sin(cel*4.)+.287*sweeping*sin(cel*11.)-.71*dream
-		clatter.position.y=.14+.05*sweeping*absf(sin(cel*7.))
+		clatter.position.y=.14+.08*sweeping*absf(sin(cel*7.))
+		clatter.rotation.x=-.26-.25*sweeping
+		clatter.rotation.y=1.36+.31*sweeping*sin(cel*7.)
 		jaw.rotation.x=-.53*absf(sin(cel*15.))*sweeping)
 
 func _choir() -> void:
