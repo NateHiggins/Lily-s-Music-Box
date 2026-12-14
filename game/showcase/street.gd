@@ -207,6 +207,7 @@ func _bounce(_delta: float) -> void:
 func _walk(delta: float) -> void:
 	if subway.update(delta):return
 	if house.update(delta):return
+	_retry_level_step(delta)
 	var local := bar.to_local(player.global_position)
 	# At the narrow iron jamb a shallow approach can catch the front
 	# edge of the rail. Slide inward only while walking into the opening.
@@ -262,9 +263,12 @@ func _walk(delta: float) -> void:
 	var outward := player.global_basis.z.dot(bar.global_basis.z) > .55
 	var calls=house.exterior.calls
 	if calls.nearby:
-		hint.text=InputDevice.pick("E / click","A")+"   Enter "+calls.nearby.title+("   •   Paid" if calls.paid.has(calls.nearby.key) else "   •   Help wanted   2¢")
+		var offer := "Help wanted   2¢"
+		if calls.paid.has(calls.nearby.key):
+			offer = "Encore" if calls.nearby.kind == 10 else "Paid"
+		hint.text = InputDevice.pick("E / click","A")+"   Enter "+calls.nearby.title+"   •   "+offer
 	elif not calls.trail.is_empty() and player.global_position.distance_to(house.gate)>30. and not shopping:
-		hint.text=calls.trail
+		hint.text=calls.trail+"    /    "+_home_bearing(local)
 	elif house.door:
 		hint.text = InputDevice.pick("E / click","A")+"   Enter the Orison    •    Night desk"
 	elif shopping or grocery.close_by:
@@ -321,6 +325,17 @@ func _bill_press(event: InputEvent) -> bool:
 	get_parent().select_performance(Shows.ORDER[posmod(index+step,Shows.ORDER.size())])
 	return true
 
+func _home_bearing(local: Vector3) -> String:
+	var look := bar.global_basis.inverse() * -player.global_basis.z
+	var facing := Vector2(look.x,look.z).normalized()
+	var home := bar.to_local(house.gate)
+	var offset := Vector2(home.x-local.x,home.z-local.z)
+	var alignment := facing.dot(offset.normalized())
+	var arrow := "Left" if facing.cross(offset)<0. else "Right"
+	if alignment>.82: arrow="Ahead"
+	elif alignment<-.82: arrow="Behind"
+	return "THE ORISON    •    "+arrow+"   "+str(roundi(offset.length()))+" m"
+
 func _landmark(local: Vector3) -> String:
 	var look := bar.global_basis.inverse() * -player.global_basis.z
 	var facing := Vector2(look.x, look.z).normalized()
@@ -329,9 +344,12 @@ func _landmark(local: Vector3) -> String:
 	var clue := "Sticks move and look" if pad_hints else "WASD to walk"
 	var home=bar.to_local(house.gate)
 	if origin_2d.distance_to(Vector2(home.x,home.z))>30.:
-		var bearing=origin_2d.direction_to(Vector2(home.x,home.z))
-		var arrow="Ahead" if facing.dot(bearing)>.82 else ("Left" if facing.cross(bearing)<0. else "Right")
-		return "THE ORISON    •    "+arrow+"   "+str(roundi(origin_2d.distance_to(Vector2(home.x,home.z))))+" m"
+		return _home_bearing(local)
+	var kiosk: Vector3 = subway.entrance.to_local(player.global_position)
+	if kiosk.z>.45 and kiosk.z<12. and absf(kiosk.x)<6.:
+		var to_stairs := player.global_position.direction_to(subway.entrance.global_position)
+		if -player.global_basis.z.dot(to_stairs)>.94:
+			return "TOON TOWN SUBWAY   •   Walk down to the viewing platform"
 	var places := [Vector2(home.x,home.z),Vector2(gateway.x, gateway.z), Vector2(STAIR.get_center().x, STAIR.position.y),
 		Vector2(grocery.front.x, grocery.front.z)]
 	var signs := ["The Orison   •   Night desk and residents","Vantry Arcade   ·   Through the arch", "Harukiya   ·   Down the red lantern steps",
@@ -645,3 +663,38 @@ func _make_hud() -> void:
 	hint.add_theme_stylebox_override("normal",counter_strip)
 	margin.add_child(hint)
 	preload("res://showcase/world_prompt.gd").mount(hint)
+
+
+# At the join between the landing slab and the rest of 41st, the
+# character can exhaust every slide on repeated, straight-up contacts.
+# Retry just the untravelled step with a little floor clearance. Sweep
+# the capsule clear of the snag and let normal floor snapping settle it.
+func _retry_level_step(delta: float) -> void:
+	if not player.is_on_floor() or player.get_slide_collision_count() < player.max_slides:
+		return
+	var motion := player.velocity.slide(Vector3.UP)*delta
+	if motion.length_squared()<.000001 or player.get_position_delta().length_squared()>.000001:
+		return
+	for i in player.get_slide_collision_count():
+		if player.get_slide_collision(i).get_normal().y < .999:
+			return
+	var lift := Vector3.UP*.06
+	var start := player.global_transform
+	var raised := start.translated(lift)
+	# The same floor contact can also reject an upward sweep at time
+	# zero. Verify the raised capsule is clear, including initial overlaps.
+	var overhead := KinematicCollision3D.new()
+	if player.test_move(start,lift,overhead) and overhead.get_normal().y < .999:
+		return
+	if player.test_move(raised,motion,null,.001,true):
+		return
+	# A downward capsule cast can miss the same seam. Check the road
+	# directly beneath the foot and let the next physics tick settle it.
+	var foot := raised.origin + motion
+	var ray := PhysicsRayQueryParameters3D.create(
+		foot, foot - lift * 2., player.collision_mask, [player.get_rid()]
+	)
+	var ground := player.get_world_3d().direct_space_state.intersect_ray(ray)
+	if ground.is_empty() or ground.normal.y < .99 or absf(ground.position.y-start.origin.y)>.025:
+		return
+	player.global_position = foot

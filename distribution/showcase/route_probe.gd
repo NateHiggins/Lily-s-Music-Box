@@ -125,6 +125,8 @@ func run() -> void:
 		var fan = demo.world.adapter.resolve("ROOF_VENT_FAN_"+id)
 		verify(fan != null and fan.has_node("PlantCollision") and fan._duct_emitters.is_empty(), "roof fan retains plant and omits interior emitters "+id)
 	print("SHOWCASE FIRST INPUT engine_seconds=", Time.get_ticks_msec() / 1000.0)
+	var weather_env = demo.player.get_world_3d().environment
+	verify(demo.player.camera.environment==null and weather_env.sky!=null and weather_env.sky.sky_material==demo.manager.sky,"roof keeps calendar sky during venue prep")
 	await shot("roof")
 	if OS.get_environment("ORISON_TEST_TREAD")=="1":
 		for stop in demo._stops.size():
@@ -242,18 +244,17 @@ func run() -> void:
 	verify(paused and demo.pause_card.visible,"focus-in awaits player resume")
 	if demo.pause_card.visible: await key(KEY_ESCAPE)
 	verify(not paused and not demo.pause_card.visible and street.player.is_physics_processing(),"focus-out then focus-in then Esc restores street movement")
-	# Walk to the boundary from the actual landing and deliberately push against
-	# it. A position set outside the street cannot exercise the player's route.
+	# The old demo boundary is now an ordinary stretch of walkable street.
 	var edge := Vector2(street.FRONTAGE.end.x-.15,21.)
 	verify(await walk_mark(street,edge),"walk from landing to east frontage")
 	var east: Vector3 = street.bar.global_basis.x
 	street.player.global_rotation.y = atan2(-east.x,-east.z)
 	Input.action_press("move_forward")
-	for step in 18: await physics_frame
+	for step in 36: await physics_frame
 	Input.action_release("move_forward")
 	var edge_at: Vector3 = street.bar.to_local(street.player.global_position)
 	print("SHOWCASE EAST EDGE local=",edge_at," body enabled=",street.player.is_physics_processing())
-	verify(edge_at.x >= street.FRONTAGE.end.x-.40 and edge_at.x <= street.FRONTAGE.end.x+.02,"street boundary")
+	verify(edge_at.x > street.FRONTAGE.end.x+.9 and street.player.is_on_floor(),"walk past former street boundary")
 	if OS.get_environment("ORISON_TEST_TREAD")=="1":
 		var music=demo.orchestra
 		var trail=music.tread
@@ -306,6 +307,7 @@ func run() -> void:
 			quit(3)
 			return
 		if trip == 0: venue = demo.bar_scene
+		verify(street.player.camera.environment==null,"arcade skylight "+str(trip))
 		verify(venue == demo.bar_scene and venue.post.before_show, "street opens same arcade before show "+str(trip))
 		await shot("from-street"+str(trip))
 		palms("from-street"+str(trip),false)
@@ -368,6 +370,7 @@ func run() -> void:
 		return
 	var bar = demo.bar_scene
 	verify(not street.player.camera.get_cull_mask_value(19),"sheltered on bar entry")
+	verify(bar.club_air!=null and street.player.camera.environment==bar.club_air,"indoor lighting on bar entry")
 	await shot("bar")
 	demo.propagate_notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
 	await process_frame

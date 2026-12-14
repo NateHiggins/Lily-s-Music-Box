@@ -282,7 +282,7 @@ def check_route(evidence, raw, hashes):
     bill = validate(raw)
     claims = {c["claim"] for c in checks}
     required = {"weather catalogue", "Vantry interaction", "jump clears the front parapet",
-                "rubber landing complete", "walk from landing to east frontage", "street boundary",
+                "rubber landing complete", "walk from landing to east frontage", "walk past former street boundary",
                 "arrive at red leaf on foot", "free walk before show", "complete bill after restart",
                 "stage agrees with street", "bar to arcade", "arcade to bar before show"}
     required.update("street advertises " + machine["title"] for machine in bill["machines"])

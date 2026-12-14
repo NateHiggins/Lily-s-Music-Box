@@ -99,7 +99,7 @@ class ProgrammeTests(unittest.TestCase):
             route_source = dict(bill=source["bill"], player_sha256=source["player_sha256"],
                                 expected_sha256=hashlib.sha256(BASE.read_bytes()).hexdigest())
             labels = ["weather catalogue", "Vantry interaction", "jump clears the front parapet",
-                      "rubber landing complete", "walk from landing to east frontage", "street boundary",
+                      "rubber landing complete", "walk from landing to east frontage", "walk past former street boundary",
                       "arrive at red leaf on foot", "free walk before show", "complete bill after restart",
                       "stage agrees with street", "bar to arcade", "arcade to bar before show"]
             labels.extend("street advertises " + m["title"] for m in source["bill"]["machines"])
