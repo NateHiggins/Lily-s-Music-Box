@@ -130,8 +130,6 @@ func _apply_mouth() -> void:
 		var targets: Dictionary = data.mouth_shapes.get(str(cue.value), {})
 		for shape: String in targets:
 			mouth[shape] = float(mouth.get(shape, 0.0)) + float(targets[shape]) * tap.y * float(cue.strength)
-	face.set("_mouth", mouth)
-	face.set("_talk", 0.0 if mouth.is_empty() else 1.0)
 	if _state.get("expression") is Array:
 		var feeling: Array = _state.expression
 		if face.expression() != str(feeling[0]) or not is_equal_approx(float(face.get("_intensity")), float(feeling[1])):
@@ -139,7 +137,7 @@ func _apply_mouth() -> void:
 	# Song time drives the face too, so blinks and feelings ease at the music's pace.
 	var elapsed := 0.0 if _face_sample < 0.0 else clampf(_sample - _face_sample, 0.0, .1)
 	_face_sample = _sample
-	face.step(elapsed)
+	face.step(elapsed, mouth)
 
 
 ## The eyes arrive at a new look before the head does.

@@ -58,6 +58,8 @@ func run() -> void:
 	var calendar=load("res://showcase/programme.gd")
 	var report := {}
 	var steps := 0
+	verify(bar.ink_band.enabled and bar.ink_band.room_meshes.size()==2, "ink band and retained seats")
+	verify(not bar.ink_band.live and not bar.ink_band.groups.Eyes.visible,"dormant before show")
 	for id in calendar.ORDER:
 		var row: Dictionary = calendar.arrangement(id)
 		if not row.has("cuts"): continue
@@ -96,6 +98,8 @@ func run() -> void:
 		var missed := {"adela_voss":0,"lily":0}
 		var peak := 0.
 		var buffered := {}
+		var counter_frames := {}
+		var next_counter := 0.
 		var next_sample: float = SAMPLES[id] if OS.get_environment("ORISON_SAMPLE_VOCALS")=="1" else INF
 		while t._running and Time.get_ticks_msec()<stop:
 			await RenderingServer.frame_post_draw
@@ -160,9 +164,15 @@ func run() -> void:
 				walk_at=-1.
 				steps+=1
 			var index: int=d.mark
+			var insert: bool = row.cuts[index][1] in ["till","toast","smoke","fizz","permit","dance","fan"]
+			if insert and at>=next_counter and OS.get_environment("ORISON_SAMPLE_VOCALS")=="1":
+				counter_frames[roundi(at*1000.)]=root.get_texture().get_image()
+				next_counter=at+.038
 			if index not in seen and at-row.cuts[index][0]>.54:
 				seen.append(index)
 				var shot_id: String=row.cuts[index][1]
+				if insert:
+					verify(bar.ink_band.live and bar.ink_band.groups.Eyes.visible and absf(bar.ink_band.last-at)<.025,id+" counter on clock")
 				history.append([shot_id,at,pose._face_sample,singing,backing])
 				verify(root.get_camera_3d()==(bar.player.camera if d.walking else d),id+" "+str(index)+" "+shot_id)
 				shot("%s-%02d-%s"%[id,index,shot_id])
@@ -174,6 +184,9 @@ func run() -> void:
 		for stamp in buffered:
 			buffered[stamp].save_jpg(folder+"/sample-%s-%05d.jpg"%[id,stamp],.92)
 		buffered.clear()
+		for stamp in counter_frames:
+			counter_frames[stamp].save_jpg(folder+"/counter-%s-%05d.jpg"%[id,stamp],.92)
+		counter_frames.clear()
 		verify(peak>row.duration-.65 and not t._running,id+" full playback")
 		verify(lead>0 and rests>0 and slips==0,id+" lead and rests")
 		verify((harmony>0)==(not row.voices.lily.is_empty()),id+" backing assignment")
@@ -194,6 +207,7 @@ func run() -> void:
 		else:
 			bar._back_to_bar()
 			await create_timer(.6).timeout
+		verify(not bar.ink_band.live and not bar.ink_band.groups.Eyes.visible,id+" counter settles")
 	var receipt=FileAccess.open(folder+"/runtime_contract.json",FileAccess.WRITE)
 	receipt.store_string(JSON.stringify({"schema_version":2,"kind":"runtime_contract","selector":"v2","production_runtime":true,"suite":"SeasonLive","scope":"Ten full performances, direct venue placement, first nine credit rolls intercepted","report":report,"source":{"bill":demo.programme,"pack":FileAccess.get_sha256(OS.get_executable_path().get_base_dir()+"/Orison.pck")},"checks":checks,"status":"PASS" if not failures else "FAIL"},"  "))
 	receipt.close()

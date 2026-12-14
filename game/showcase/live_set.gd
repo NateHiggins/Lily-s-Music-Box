@@ -7,13 +7,13 @@ signal floor_changed(walking: bool)
 # between phrases is the visitor's: walk the room and choose an angle.
 const EDIT := [
 	# Trace the invitation from the room to the first piano run and brushes.
-	[0.0, "house"], [2.14, "keys"], [5.86, "brushes"], [9.4, "floor"],
+	[0.0, "house"], [2.14, "keys"], [4.1, "till"], [5.86, "brushes"], [9.4, "floor"],
 	[18.27, "adela"], [22.59, "profile"], [26.91, "bass"], [31.48, "floor"],
-	[43.9, "iron"], [48.0, "river"], [53.9, "drums"],
+	[43.9, "iron"], [48.0, "river"], [51.73, "toast"], [53.9, "drums"],
 	[58.2, "floor"], [72.43, "duet"], [74.94, "keys"],
-	[80.5, "floor"], [101.69, "drums"], [107.72, "profile"],
+	[80.5, "floor"], [101.69, "drums"], [105.36, "dance"], [107.72, "profile"],
 	[113.29, "lily"], [116.47, "floor"], [127.5, "marquee"],
-	[133.5, "truss"], [139.45, "strings"], [145.0, "floor"],
+	[133.5, "truss"], [137.55, "permit"], [139.45, "strings"], [145.0, "floor"],
 	[154.1, "refrain"], [160.43, "reply"], [164.8, "floor"],
 	[175.5, "bow"]
 ]
@@ -152,6 +152,20 @@ func sample(seconds: float) -> void:
 				u = 1.0 - u
 			_frame(room, Vector3(-1.45 - .20*u, -.52 - .48*u, 33.40 + .32*u),
 					Vector3(-1.53, -1.42, 36.31), 47.0 - 5.0*u)
+		"till":
+			_frame(room,Vector3(-4.37-.18*u,-1.36,30.98),Vector3(-4.58,-1.527,30.025),36.-3.*u)
+		"toast":
+			_frame(room,Vector3(-3.81+.2*u,-1.385,30.74),Vector3(-3.68,-1.60,30.09),33.-2.*u)
+		"fizz":
+			_frame(room,Vector3(-2.35+.22*u,-1.255,30.98),Vector3(-2.16,-1.425+.016*u,30.01),40.-1.*u)
+		"smoke":
+			_frame(room,Vector3(-.65-.19*u,-1.40,30.82),Vector3(-.85,-1.53+.013*u,30.04),35.-2.*u)
+		"permit":
+			_frame(room,Vector3(.69+.25*u,-1.36,30.77),Vector3(.927,-1.515,30.),36.-2.*u)
+		"fan":
+			_frame(room,Vector3(-1.8+.65*u,-1.92,30.92),Vector3(-1.51,-1.17,29.97),35.,.06*(1.-2.*u))
+		"dance":
+			_frame(room,Vector3(-3.83+.72*u,-2.48,32.27),Vector3(-3.26,-2.35,30.85),46.,-.075*(1.-u))
 		"tilt":
 			# Keep the lead centred as the room slips out of level.
 			_frame(room,Vector3(-2.28-.2*u,-1.30,35.05+.24*u),Vector3(-2.93,-1.46,36.78),31.-5.*u,-.12*u)

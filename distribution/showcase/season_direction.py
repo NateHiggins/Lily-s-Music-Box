@@ -74,16 +74,16 @@ PHRASES = {
 # Shot entry in master seconds. Each wash follows a different dramatic rise:
 # first pickup, full colour, musical crest, release.
 EDITS = {
- "glass_orchard": ("0:truss 2.64:bells 4.04:floor 7.82:profile 11.31:refrain 14.12:keys 16.23:river 19.66:adela 22.05:floor 26.08:duet 28.32:bow", [4,11.3,15.9,27.4]),
- "stripes_of_velvet": ("0:lily 2.56:strings 5.14:profile 7.6:adela 10.02:floor 15.48:reeds 17.4:profile 20.32:refrain 25.45:reply 28.56:duet", [0,7.6,23.9,29.8]),
- "bloom_in_the_quiet": ("0:keys 2.74:bells 5.3:adela 8.57:floor 13.92:profile 17.02:brushes 19.68:river 22.28:refrain 25.79:bow", [5.5,14.3,24,28.4]),
- "under_the_canopy": ("0:marquee 2.49:reeds 4.28:adela 8.22:duet 11.88:floor 17.87:profile 21.68:refrain 24.92:jingle 26.71:truss 28.76:bow", [3,8,21,27.8]),
- "golden_hour_blinds": ("0:house 1.74:keys 3.08:adela 6.35:profile 9.55:floor 15.97:duet 18.99:reply 22.68:jingle 24.94:iron 27.71:bow", [1,6,17.9,25]),
- "a_threat_in_the_blue": ("0:iron 2.78:duet 5.78:adela 8.63:floor 13.41:profile 17.39:duet 20.32:tilt 23.18:truss 26.06:threat 28.91:drums", [11.72,17.6,26.3,30.6]),
- "amber_rivers": ("0:adela 3.32:river 6.1:profile 9.49:reeds 11.98:floor 18.36:adela 22.67:refrain 24.79:reply 27.08:duet", [0,7.9,24.9,30.7]),
- "the_third_thread": ("0:strings 1.91:bells 3.14:jingle 4.31:profile 7.9:refrain 11.59:brushes 13.23:adela 16.9:duet 20.1:floor 26.37:strings 28.78:bow", [4.5,9.1,18.32,26]),
- "the_discipline_of_shadows": ("0:marquee 2.37:brushes 4.25:silhouette 6.62:profile 10.48:floor 15.92:tilt 18.68:threat 21.6:iron 23.57:reeds 25.78:bass 28.66:bow", [4,10,19.75,29]),
- "kindness_for_the_unseen": ("0:profile 3.22:adela 6.68:floor 11.3:refrain 13.65:lily 16.7:river 18.74:bells 20.26:adela 23.78:reply 27.1:bow", [3,10.5,23.88,29.4]),
+ "glass_orchard": ("0:truss 1.45:toast 2.64:bells 4.04:floor 7.82:profile 11.31:refrain 14.12:keys 16.23:river 19.66:adela 22.05:floor 26.08:duet 28.32:bow", [4,11.3,15.9,27.4]),
+ "stripes_of_velvet": ("0:lily 2.56:smoke 5.14:profile 7.6:adela 10.02:floor 15.48:reeds 17.4:profile 20.32:refrain 25.45:reply 28.56:duet", [0,7.6,23.9,29.8]),
+ "bloom_in_the_quiet": ("0:keys 1.46:fizz 2.74:bells 5.3:adela 8.57:floor 13.92:profile 17.02:brushes 19.68:river 22.28:refrain 25.79:bow", [5.5,14.3,24,28.4]),
+ "under_the_canopy": ("0:fan 2.49:reeds 4.28:adela 8.22:duet 11.88:floor 17.87:profile 21.68:refrain 24.92:jingle 26.71:truss 28.76:bow", [3,8,21,27.8]),
+ "golden_hour_blinds": ("0:house 1.74:keys 3.08:adela 6.35:profile 9.55:floor 15.97:duet 18.99:reply 22.68:till 24.94:iron 27.71:bow", [1,6,17.9,25]),
+ "a_threat_in_the_blue": ("0:iron 1.53:permit 2.78:duet 5.78:adela 8.63:floor 13.41:profile 17.39:duet 20.32:tilt 23.18:truss 26.06:threat 28.91:drums", [11.72,17.6,26.3,30.6]),
+ "amber_rivers": ("0:adela 3.32:river 6.1:profile 9.49:toast 11.98:floor 18.36:adela 22.67:refrain 24.79:reply 27.08:duet", [0,7.9,24.9,30.7]),
+ "the_third_thread": ("0:strings 1.91:bells 3.14:jingle 4.31:profile 7.9:refrain 11.59:brushes 13.23:adela 16.9:duet 20.1:floor 26.37:dance 28.78:bow", [4.5,9.1,18.32,26]),
+ "the_discipline_of_shadows": ("0:marquee 2.37:brushes 4.25:silhouette 6.62:profile 10.48:floor 15.92:tilt 18.68:threat 21.6:iron 23.57:smoke 25.78:bass 28.66:bow", [4,10,19.75,29]),
+ "kindness_for_the_unseen": ("0:profile 3.22:adela 6.68:floor 11.3:refrain 13.65:lily 16.7:river 18.74:permit 20.26:adela 23.78:reply 27.1:bow", [3,10.5,23.88,29.4]),
 }
 
 # These are staged harmony passages in a combined vocal stem. Lily joins only

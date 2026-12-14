@@ -35,6 +35,7 @@ var house_gains := {}
 var walking: Walk
 var performer := 0
 var director: LiveSet
+var ink_band := preload("res://showcase/ink_band.gd").new()
 var visitor_layer := -1
 var elapsed := 0.0
 var credits_bed: AudioStreamPlayer
@@ -115,6 +116,8 @@ func start(runtime: OrisonV2RuntimeRoot, viewer: PlayerController) -> void:
 	add_child(audience_motion)
 	audience_motion.setup(self)
 	_open_floor()
+	add_child(ink_band)
+	ink_band.setup(self)
 	post.before_show = true
 	post.show_floor()
 
@@ -337,6 +340,7 @@ func _physics_process(delta: float) -> void:
 func _play_note(seconds: float) -> void:
 	if act == Act.DOWNBEAT:
 		act = Act.LIVE
+		ink_band.begin(session)
 		_restore_listener()
 		for id: String in ["stacy", "adela_voss"]:
 			actors[id]._show_drapes(true)
@@ -344,6 +348,7 @@ func _play_note(seconds: float) -> void:
 	if act == Act.LIVE:
 		instruments.accompany(seconds)
 		director.sample(seconds)
+		ink_band.sample(seconds,director.cuts[director.mark][1])
 
 
 func _song_ended() -> void:
@@ -522,6 +527,7 @@ func _show_credits(problem := "", return_to_floor := false) -> void:
 	if act == Act.CREDITS:
 		return
 	act = Act.CREDITS
+	ink_band.rest()
 	if walking != null:
 		walking.release()
 		walking = null

@@ -6,7 +6,7 @@ const MASTER := preload("res://assets/audio/music/library/waiting_for_the_cloudb
 const SCORE := "res://showcase/cloudburst.json"
 const CUTS := [
 	[0., "river"], [2.54, "adela"], [5.71, "floor"],
-	[9.73, "iron"], [13.33, "profile"], [16.75, "brushes"],
+	[9.73, "iron"], [11.54, "fizz"], [13.33, "profile"], [16.75, "brushes"],
 	[18.30, "strings"], [20.30, "refrain"], [24.10, "duet"],
 	[27.32, "keys"], [29.06, "bow"]
 ]

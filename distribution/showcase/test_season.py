@@ -71,6 +71,19 @@ class SeasonTests(unittest.TestCase):
                 self.assertTrue(all(28<=n["midi"]<=55 for n in row["bass_notes"]))
         self.assertEqual(len(unique),10)
 
+    def test_counter_inserts(self):
+        prop_shots = {"till", "toast", "smoke", "fizz", "permit", "dance", "fan"}
+        staged = set()
+        for song in FEATURES:
+            shots = [shot for _, shot in SONGS[song]["cuts"]]
+            self.assertTrue(prop_shots.intersection(shots), song)
+            staged.update(prop_shots.intersection(shots))
+        self.assertEqual(staged, prop_shots)
+        pack = (ROOT/"distribution/showcase/build.py").read_text(encoding="utf8")
+        for stock in ["ink_band.glb","ink_band.gd","ink_band.gdshader","ink_line.gdshader"]:
+            self.assertIn('"'+stock+'"',pack)
+            self.assertTrue((ROOT/"game/showcase"/stock).is_file())
+
     def test_pickups_and_overlap(self):
         def active(song, who, t):
             return any(c["start"] <= t < c["end"] for c in SONGS[song]["voices"][who])

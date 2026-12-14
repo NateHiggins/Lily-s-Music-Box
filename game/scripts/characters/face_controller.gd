@@ -314,7 +314,7 @@ func _add(frame: Dictionary, shape: String, amount: float) -> void:
 	frame[shape] = clampf(float(frame.get(shape, 0.0)) + amount, 0.0, 1.0)
 
 
-func step(delta: float) -> void:
+func step(delta: float, sung: Variant = null) -> void:
 	if not bound:
 		return
 	_clock += delta
@@ -407,7 +407,13 @@ func step(delta: float) -> void:
 		_speech_clock += delta
 		if _speech_clock >= _speech_ends:
 			stop_speaking()
-	if is_speaking():
+	# A show already sampled the sung visemes at the recording clock.
+	# Easing these toward the idle speech target would erase them on a slow frame.
+	if sung is Dictionary:
+		mouth_goal = sung
+		sampled_audio = true
+		_talk = 0.0 if mouth_goal.is_empty() else 1.0
+	elif is_speaking():
 		if _fallback:
 			var jaw: Dictionary = _data.fallback_jaw
 			var beat := _speech_clock * float(jaw.syllables_per_second) * TAU
@@ -426,7 +432,8 @@ func step(delta: float) -> void:
 				if at >= float(cue.get("start", 0.0)) and at < float(cue.get("end", 0.0)):
 					mouth_goal = (_data.mouth_shapes as Dictionary).get(str(cue.get("value", "X")), {})
 					break
-	_talk = _toward(_talk, 1.0 if is_speaking() else 0.0, delta, 0.12)
+	if sung == null:
+		_talk = _toward(_talk, 1.0 if is_speaking() else 0.0, delta, 0.12)
 	var mouth_names: Dictionary = {}
 	for shape: String in mouth_goal:
 		mouth_names[shape] = true
