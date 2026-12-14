@@ -252,13 +252,13 @@ func _heater() -> void:
 		_puffs.append(puff)
 
 
-# The telephone hangs at x -2, y 1.42, z -7.42 and faces +X.
+# The telephone hangs at x -1.62, y 1.42, z -7.45 and faces +X.
 func _telephone() -> void:
 	var oak := _flat(OAK, .5)
 	var rail := _flat(OAK_DARK, .5)
 	var brass := _metal(BRASS)
 	var black := _flat(INK, .35)
-	var wall := _mount(Vector3(-2., 1.42, -7.42), PI * .5)
+	var wall := _mount(Vector3(-1.62, 1.42, -7.45), PI * .5)
 	wall.add_child(_phone)
 	_phone.position = Vector3(0, 0, .01)
 	_box(_phone, Vector3(0, 0, .0), Vector3(.26, .52, .02), rail)

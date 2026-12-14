@@ -286,7 +286,7 @@ func _screen() -> void:
 	slat.size = Vector3(SCREEN.x / COLUMNS - .006, SCREEN.y / ROWS - .007, .005)
 	var paint := StandardMaterial3D.new()
 	paint.vertex_color_use_as_albedo = true
-	paint.roughness = .38
+	paint.roughness = .62
 	paint.metallic = .05
 	slat.material = paint
 	_vanes.transform_format = MultiMesh.TRANSFORM_3D

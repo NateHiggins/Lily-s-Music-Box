@@ -166,6 +166,14 @@ func _action() -> String:
 	elif is_instance_valid(demo.street_scene):
 		var street: Node = demo.street_scene
 		if street.phase in [Street.Phase.FALL, Street.Phase.REBOUND]: return "fall"
+		var shop=street.grocery
+		if shop.inside:
+			if shop.mode==shop.Mode.BUCKLE: return "buckled"
+			if shop.awake>0.: return "self_wake"
+			if shop.mode!=shop.Mode.ROAM: return "receipt"
+			if shop.carrying: return "quart"
+			if shop.pressed>0.: return "push"
+			if shop.sleep>.75: return "wilt"
 		if street.zoom: return "inspect"
 		if street._near_leaf():
 			var leaf := street.door.get_node_or_null("HingedLeaf") as Node3D
@@ -278,6 +286,14 @@ func _process(delta: float) -> void:
 			_grip_pose(arm, darts if darts else pool, i, delta, darts != null)
 		else:
 			_animate(i, delta, walking)
+	if is_instance_valid(demo.street_scene):
+		var shop=demo.street_scene.grocery
+		if shop.carrying and is_instance_valid(shop.carried):
+			shop.carried.visible=gesture=="quart"
+			var dusting: bool=shop.loose==shop.brush
+			var sweep: float=shop.sweeping*sin(shop.cel*11.) if dusting else 0.
+			shop.carried.rotation.z=.04*sin(stride)+.43*sweep
+			shop.carried.position=camera.to_local(arms[1].palm_position())+Vector3(-.026 if dusting else -.061,-.096,-.024).rotated(Vector3.BACK,shop.carried.rotation.z)
 	prop.queue_redraw()
 
 
@@ -396,6 +412,34 @@ func _animate(i: int, delta: float, walk: float) -> void:
 	var scale := .76
 	var blend := 1. - exp(-delta * 12.) if time > 0. else 1.
 	match gesture:
+		"quart":
+			if i==1:
+				pos=Vector2(.239,.719+.014*trail)
+				grip=.89
+				tilt=-.94
+				scale=.88
+		"buckled":
+			var flop: float=demo.street_scene.grocery.fallen
+			pos=Vector2(.214,.802+.015*flop)
+			droop=.98*flop
+			tilt=side*.64*flop
+			grip=.04
+			scale=.84-.17*flop
+			spread=.32
+		"self_wake":
+			var slap := sin(PI*clampf(age/.49,0.,1.))
+			pos=Vector2(.14+.135*slap,.834-.303*slap)
+			grip=.025
+			tilt=1.17*slap
+			spread=.57
+			scale=.74+.74*slap
+		"receipt":
+			var press: float=demo.street_scene.grocery.pressed
+			pos=Vector2(.106+.47*press,.892-.61*press)
+			index=.94
+			grip=.78
+			scale=.65
+			tilt=-.3
 		"idle":
 			# Tap an invisible pane, then offer a palms-up shrug.
 			var t := fmod(idle, 13.)

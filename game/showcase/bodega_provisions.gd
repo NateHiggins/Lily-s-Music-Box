@@ -95,7 +95,7 @@ func _cloth(color: Color) -> StandardMaterial3D:
 
 
 func _glass() -> StandardMaterial3D:
-	var finish := _flat(Color(.82, .90, .88, .16))
+	var finish := _flat(Color(.82, .90, .88, .055))
 	finish.set_meta("kind", "glass")
 	return finish
 
@@ -124,7 +124,7 @@ func _shared(kind: String) -> StandardMaterial3D:
 			finish.uv1_scale = Vector3(7., 5., 1.)
 		"glass":
 			finish.roughness = .04
-			finish.metallic_specular = .9
+			finish.metallic_specular = .26
 			finish.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 			finish.cull_mode = BaseMaterial3D.CULL_DISABLED
 		_:

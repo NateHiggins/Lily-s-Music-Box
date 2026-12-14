@@ -204,7 +204,7 @@ def build(base_dir, destination, exhibits, hushbreakers):
     scene_dir = ROOT / "game/showcase"
     required = (*CABINET_FILES,
                 "cloudburst.gd", "cloudburst.json", "season.json", "record_shelf.json",
-                "main.tscn", "main.gd", "roof.gd", "street.gd", "bodega.gd", "rubber_street.gd", "bar.gd",
+                "main.tscn", "main.gd", "roof.gd", "street.gd", "bodega.gd", "bodega_provisions.gd", "grocery_lids.gdshader", "bodega_rear.gd", "grocery_cast.gd", "barnaby.gd", "grocery_stock.gd", "grocery_finish.gdshader", "rubber_street.gd", "bar.gd",
                 "akane_games.gd", "oni_guest.gd", "oni_guest.scn", "audience18.gd", "supper_club.gd", "supper_club.gdshader",
                 "observatory.gd", "gallery.gd", "arcade_foundry.gd", "arcade_glass.gdshader", "arcade_wax.gdshader", "signwriting.gd", "shop_enamel.gdshader", "printers_cat.gdshader", "cabinet_attract.gd", "hushbreakers.gd", "observatory.glb", "gallery.glb", "station.glb", "encore_print.gdshader",
                 "ink_city.gd", "ink_tread.gd", "ink_stage.gd", "ink_street.gd", "ink_roof.gd", "ink_skyline.gd", "ink_arcade.gd", "ink_city.glb",

@@ -195,6 +195,10 @@ func _walk(delta: float) -> void:
 			player.move_and_collide(bar.global_basis.x*correction)
 			local = bar.to_local(player.global_position)
 	var shopping: bool = grocery.approach(local)
+	grocery.advance(delta)
+	if grocery.mode!=grocery.Mode.ROAM:
+		hint.text = grocery.prompt()
+		return
 	_update_stair_cover(local)
 	if not shopping: _accompany(delta, local)
 	var before := local
@@ -209,7 +213,8 @@ func _walk(delta: float) -> void:
 		player.global_position = bar.to_global(local)
 	if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		player.apply_look_rate(Input.get_vector("look_left","look_right","look_up","look_down"), delta * preload("res://showcase/preferences.gd").gain())
-	player.camera.fov = lerpf(player.camera.fov, 35.0 if zoom else 76.0, 1.0 - exp(-12.0 * delta))
+	var focus_till: bool = shopping and grocery.action=="counter" and grocery.watching.dot((grocery.till.position-grocery.eye).normalized())>.94
+	player.camera.fov = lerpf(player.camera.fov, 35.0 if zoom else (68. if focus_till else 76.), 1.0 - exp(-8.0 * delta))
 	pad_hints = InputDevice.is_pad()
 	var near := _near_leaf()
 	var outward := player.global_basis.z.dot(bar.global_basis.z) > .55
@@ -285,6 +290,9 @@ func _input(event: InputEvent) -> void:
 		return
 	InputDevice.observe(event)
 	pad_hints = InputDevice.is_pad()
+	if Input.mouse_mode==Input.MOUSE_MODE_CAPTURED and grocery.handle(event):
+		get_viewport().set_input_as_handled()
+		return
 	# Start or Esc pauses. B is "back" and there is nothing to back out of here.
 	if InputDevice.is_escape(event) or InputDevice.is_pause(event):
 		zoom = false
