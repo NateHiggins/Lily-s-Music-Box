@@ -235,7 +235,7 @@ func strike(world_point) -> bool:
 	if index<0 or index>=17 or absf(local.z-25.62)>.32 or absf(local.y)>.26:return false
 	# Four keys in a row the same way, each within 1.2 s, send the
 	# marquee once along the block at the walker's own tempo.
-	var way=signi(index-struck) if struck>=0 and age-struck_at<=1.2 else 0
+	var way=signi(index-struck) if run_count>0 and struck>=0 and age-struck_at<=1.2 else 0
 	if way!=0 and way==run_dir:
 		run_count+=1
 		run_gap+=age-struck_at
@@ -269,6 +269,7 @@ func _sidewalk():
 			calls.clear()
 			run_dir=0
 			run_count=0
+			chase_at=-99.
 			reply_key=-1
 			last_answer=-10.
 			struck=-1)
