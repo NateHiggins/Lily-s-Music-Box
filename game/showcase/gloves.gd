@@ -302,6 +302,8 @@ func _process(delta: float) -> void:
 		arm.visible = not (controls and controls.counter.printing) and not (gesture=="rap" and i==0)
 		if controls:
 			_cabinet_pose(arm, controls, i, delta)
+		elif gesture=="quart" and i==1:
+			_carry(arm,demo.street_scene.grocery,delta)
 		elif gesture=="bravo":
 			_applaud(arm,i,delta)
 		elif gripping:
@@ -312,15 +314,34 @@ func _process(delta: float) -> void:
 		var shop=demo.street_scene.grocery
 		if shop.carrying and is_instance_valid(shop.carried):
 			shop.carried.visible=gesture=="quart"
-			var dusting: bool=shop.loose==shop.brush
-			var sweep: float=shop.sweeping*sin(shop.cel*11.) if dusting else 0.
-			shop.carried.rotation.z=.04*sin(stride)+.43*sweep
-			shop.carried.position=camera.to_local(arms[1].palm_position())+Vector3(-.026 if dusting else -.061,-.096,-.024).rotated(Vector3.BACK,shop.carried.rotation.z)
 	if not prop_action.is_empty() and arms.size()==2:
 		_place_prop()
 	if demo.roof_active and is_instance_valid(demo.orchestra) and is_instance_valid(demo.orchestra.deck):
 		demo.orchestra.deck.runoff(eye,prop_transform,gesture=="umbrella" and prop_smear<.01)
 	prop.queue_redraw()
+
+
+# A vertical handle uses the same closed grip as the cue. The wide
+# bottle gets a more open wrap. Rotate the whole assembly about the grip.
+func _carry(arm: Hose, shop: Node, delta: float) -> void:
+	var brush: bool=shop.loose==shop.brush
+	var sweep: float=shop.sweeping*sin(shop.cel*11.) if brush else 0.
+	var angle := .04*sin(stride)+.43*sweep
+	var centre := camera.project_position(Vector2(view.size)*Vector2(.746,.69+.014*sin(stride)),.66)
+	var prop: Node3D=shop.carried
+	prop.rotation.z=angle
+	prop.global_position=centre-prop.global_basis.y*(.123 if brush else .113)
+	var frame := prop.global_basis*Basis(Vector3.UP,Vector3.LEFT,Vector3.FORWARD).rotated(Vector3.UP,-1.14 if brush else -1.94)
+	var unit := .8325 if brush else .88
+	arm.get_parent_node_3d().scale=Vector3(-1.,1.,1.)*unit
+	var wrist := centre+frame*Vector3(0.,-.06433,.02732)*(unit/.54)
+	if not brush:wrist=centre+frame*Vector3(0.,-.10895,.09762)
+	arm._target=centre
+	arm._drawing_seconds=maxf(delta,.001)
+	arm._pose(wrist)
+	var pose := Transform3D(frame.scaled(Vector3.ONE*unit*Hose.GLOVE_SCALE),wrist)
+	arm.skeleton.set_bone_global_pose(arm._hand,arm.skeleton.global_transform.affine_inverse()*pose)
+	_wrap_digits(arm,1,false,null,not brush)
 
 
 # During the stroke both gloves share the real cue's depth buffer. The
@@ -355,6 +376,11 @@ func _grip_pose(arm: Hose, item: Node, i: int, delta: float, dart: bool) -> void
 	var local := rig.global_transform.affine_inverse()
 	var pose := Transform3D(frame.scaled(Vector3.ONE * unit * Hose.GLOVE_SCALE), wrist)
 	rig.set_bone_global_pose(arm._hand, local * pose)
+	_wrap_digits(arm,i,dart,item)
+
+
+func _wrap_digits(arm: Hose, i: int, dart: bool, item: Node, bottle := false) -> void:
+	var rig := arm.skeleton
 	if i == 0:
 		var thumb := arm._thumbs[0]
 		# Seat the 9 mm radius shaft on the web. Open the thumb from
@@ -368,8 +394,12 @@ func _grip_pose(arm: Hose, item: Node, i: int, delta: float, dart: bool) -> void
 		# first phalanx buried in the wood on a closed fist.
 		var root := arm._thumbs[0]
 		var tip := arm._thumbs[1]
+		rig.set_bone_pose_position(root,rig.get_bone_rest(root).origin)
 		var first := Vector3(-.13434, .08791, -.84).normalized()
 		var second := Vector3(-.52838, .53435, -.6917).normalized()
+		if bottle:
+			first=Vector3(.11,-.595,-.69).normalized()
+			second=Vector3(-.27,.198,-.96).normalized()
 		if dart:
 			# Oppose the thumb pad across the index, then let it peel away.
 			var opening := 0. if item.phase == item.Phase.AIM else 1.
@@ -386,6 +416,7 @@ func _grip_pose(arm: Hose, item: Node, i: int, delta: float, dart: bool) -> void
 		var digit := arm._fingers[joint]
 		var bend := (.21 if joint % 2 == 0 else .08) if i == 0 else (.70536 if joint % 2 == 0 else .73614)
 		var fan := (float(joint / 2) - 1.) * .13 if i == 0 and joint % 2 == 0 else 0.
+		if bottle:bend=.34 if joint%2==0 else .45
 		if dart:
 			bend = DART_PINCH[joint] if item.phase == item.Phase.AIM else DART_RELEASE[joint]
 			fan = DART_FAN[joint]
@@ -503,12 +534,6 @@ func _animate(i: int, delta: float, walk: float) -> void:
 				tilt=lerpf(tilt,-.36,accent)
 				spread=.58*accent
 				grip=lerpf(grip,.14,accent)
-		"quart":
-			if i==1:
-				pos=Vector2(.239,.719+.014*trail)
-				grip=.89
-				tilt=-.94
-				scale=.88
 		"buckled":
 			var flop: float=demo.street_scene.grocery.fallen
 			pos=Vector2(.214,.802+.015*flop)

@@ -121,12 +121,17 @@ func bottle(parent: Node3D, at: Vector3, actor: bool) -> Node3D:
 		jar.rotation.y=PI*.5
 		var id := quartet.size()
 		var eyes := mug(jar,Vector3(0,.177,.065),.082,true)
-		var lips := oval(jar,0,.123,.067,.062,.031,.015,INK)
+		# A high arch with drooping corners keeps the plea legible at aisle distance.
+		var lips := oval(jar,0,.123,.067,.067,.031,.015,INK)
+		var teeth := oval(jar,0,.131,.075,.041,.008,.006,MILK)
 		var tongue := oval(jar,0,.115,.075,.036,.011,.007,MILK)
 		for s in [-1,1]:
+			var corner := oval(jar,s*.025,.112,.068,.016,.029,.012,INK)
+			corner.rotation.z=s*.57
 			var tear := oval(jar,s*.039,.15,.065,.012,.024,.013,MILK)
 			var hand=arm(jar,Vector3(s*.06,.124,0),s,.113)
 			cues.append(func():
+				corner.position.y=.123-.38*lips.scale.y
 				# Tears fly clear of the cheeks in short staggered arcs.
 				var t=fposmod(cel*1.42+id*.23+.16*s,1.)
 				tear.position=Vector3(s*(.034+.053*t),.158+.059*t-.114*t*t,.076+.014*t)
@@ -146,11 +151,13 @@ func bottle(parent: Node3D, at: Vector3, actor: bool) -> Node3D:
 			fluid.position.y=.01+level*.5
 			meniscus.position.y=level+.01
 			meniscus.rotation.z=.16*sin(cel*4.+id)
-			eyes.scale=Vector3.ONE*.082*(1.+.47*rise)
+			eyes.scale=Vector3.ONE*.086*(1.+.29*rise)
+			eyes.position.y=.179+.013*rise
 			var blink=fposmod(cel+.31*id,3.75)
 			eyes.scale.y*=.16 if blink<.12 and rise<.05 else 1.
 			eyes.rotation.z=.085*sin(cel*2.+id)
-			lips.scale.y=.027+.032*rise+.018*gossip*absf(sin(cel*13.+id))
+			lips.scale.y=.034+.024*rise+.016*gossip*absf(sin(cel*13.+id))
+			teeth.position.y=.123+.26*lips.scale.y
 			tongue.position.y=.123-.26*lips.scale.y
 			tongue.scale.y=.23*lips.scale.y
 			jar.rotation.z=.076*sin(cel*3.+id)+(.15 if id%2 else -.15)*gossip
@@ -256,7 +263,7 @@ func _sweepers() -> void:
 		bar(whiskers,Vector3(.19*cos(a),.045,.19*sin(a)),Vector3(.077*cos(a),.61,.077*sin(a)),.008,"Black")
 	for y in [.45,.49,.61]: tin(whiskers,Vector3.UP*y,.409-y*.384,.026,INK)
 	oval(whiskers,0,.84,0,.206,.34,.194,STRAW)
-	mug(whiskers,Vector3(0,.885,.102),.143,false,false,true)
+	var brow := mug(whiskers,Vector3(0,.885,.102),.143,false,false,true)
 	# Comb the straw out past the dark roots into two swept tufts.
 	for side in [-1,1]:
 		for i in 7:
@@ -303,11 +310,17 @@ func _sweepers() -> void:
 		bar(clatter,Vector3(s*.097,0,0),Vector3(s*.12,-.091,0),.022)
 		oval(clatter,s*.118,-.094,.035,.102,.052,.137,INK)
 	cues.append(func():
-		whiskers.rotation.z=.078*sin(cel*4.)+.287*sweeping*sin(cel*11.)-.71*dream
-		clatter.position.y=.14+.08*sweeping*absf(sin(cel*7.))
+		# Follow the stroke, glance down at Clatter, then get an answering hop.
+		var stroke := sin(cel*11.)
+		var answer := maxf(0.,sin(cel*11.-1.42))*sweeping
+		brow.rotation.z=-.15*stroke*sweeping
+		brow.rotation.x=.41*answer
+		face.rotation.z=-.22*answer
+		whiskers.rotation.z=.078*sin(cel*4.)+.287*sweeping*stroke-.71*dream
+		clatter.position.y=.14+.105*answer
 		clatter.rotation.x=-.26-.25*sweeping
 		clatter.rotation.y=1.36+.31*sweeping*sin(cel*7.)
-		jaw.rotation.x=-.05-.29*absf(sin(cel*15.))*sweeping)
+		jaw.rotation.x=-.05-.37*answer)
 
 func _choir() -> void:
 	for i in 4:

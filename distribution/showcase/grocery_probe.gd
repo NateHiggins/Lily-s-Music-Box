@@ -52,6 +52,10 @@ func run() -> void:
 	demo = current_scene
 	if demo.get_script()==null:quit(3);return
 	if not await until(func()->bool: return demo.get("ready_for_input")==true,300): quit(3); return
+	if "window" in folder:
+		await key(KEY_F11)
+		await create_timer(.8).timeout
+		verify(DisplayServer.window_get_mode()==DisplayServer.WINDOW_MODE_WINDOWED,"windowed")
 	if "wet" in folder:
 		for idx in demo._stops.size():
 			if demo._stops[idx].title=="Rain":
@@ -115,6 +119,7 @@ func run() -> void:
 	await key(KEY_E)
 	await create_timer(.74).timeout
 	await shot("carry")
+	measure(g,"carry")
 	verify(g.carrying,"milk pickup")
 	await place(shop,Vector3(.48,.05,-2.35),g.till.position)
 	g.refractory=0.
@@ -131,14 +136,21 @@ func run() -> void:
 	await key(KEY_E)
 	await create_timer(.48).timeout
 	await shot("duster")
+	measure(g,"duster")
 	verify(g.carrying and g.loose==g.brush,"feather duster pickup")
 	await place(shop,Vector3(-.06,.06,-3.81),Vector3(-1.155,.85,-4.33))
 	await key(KEY_E)
 	await create_timer(.34).timeout
 	await shot("whiskers")
+	measure(g,"whiskers")
 	verify(g.sweeping>0.,"duet")
+	for idx in 8:
+		await create_timer(.09).timeout
+		await RenderingServer.frame_post_draw
+		measure(g,"sweep"+str(idx))
 	aim(shop,g.clatter.position)
 	await shot("pan")
+	measure(g,"pan")
 	verify(g.jaw.get_parent()==g.clatter and g.clatter.rotation.x<-.26,"pan tips toward player")
 	await key(KEY_Q)
 	await create_timer(.6).timeout
@@ -237,3 +249,68 @@ func move(action,seconds):
 	await create_timer(seconds).timeout
 	Input.action_release(action)
 	await physics_frame
+
+var patches={}
+func patch(arm):
+	var rig=arm.skeleton
+	if patches.has(rig): return patches[rig]
+	for part in arm.find_children("*","MeshInstance3D",true,false):
+		if not "HoseGlove" in str(part.name):continue
+		var a=part.mesh.surface_get_arrays(0)
+		var skin=part.skin
+		var bones=[]
+		for i in skin.get_bind_count():
+			var id=skin.get_bind_bone(i)
+			if id<0:id=rig.find_bone(skin.get_bind_name(i))
+			bones.append(id)
+		patches[rig]=[a,skin,bones]
+		return patches[rig]
+	return []
+
+# Check the rendered skin in prop coordinates, including the raised label.
+func measure(g,label):
+	if not g.carrying or not g.carried.visible:
+		verify(false,label+" visible")
+		return
+	var arm=demo.gloves.arms[1]
+	var rig=arm.skeleton
+	var data=patch(arm)
+	if data.is_empty():
+		verify(false,"missing glove mesh")
+		return
+	var a=data[0]
+	var bones=data[2]
+	var matrices=[]
+	var local=g.carried.global_transform.affine_inverse()*rig.global_transform
+	for b in bones.size():
+		matrices.append(local*rig.get_bone_global_pose(bones[b])*data[1].get_bind_pose(b))
+	var gaps=[INF,INF,INF,INF,INF]
+	for n in a[Mesh.ARRAY_VERTEX].size():
+		var pos=a[Mesh.ARRAY_VERTEX][n]
+		var v=Vector3.ZERO
+		var id=-1
+		var top=0.
+		for j in 4:
+			var k=4*n+j
+			var w=a[Mesh.ARRAY_WEIGHTS][k]
+			if w<=0.:continue
+			var b=a[Mesh.ARRAY_BONES][k]
+			v+=w*(matrices[b]*pos)
+			if w>top:
+				top=w
+				id=bones[b]
+		var digit=0
+		if id in arm._thumbs:digit=1
+		elif id in arm._fingers:digit=2+(arm._fingers.find(id)>>1)
+		elif id!=arm._hand:continue
+		v*=1000.
+		var r=Vector2(v.x,v.z).length()
+		var gap=maxf(r-68.5,absf(v.y-109.)-109.)
+		gap=minf(gap,maxf(r-70.,absf(v.y-113.)-31.5))
+		if g.loose==g.brush:
+			gap=maxf(r-18.5,absf(v.y-134.)-134.)
+			gap=minf(gap,maxf(r-27.5,absf(v.y-241.)-26.))
+			gap=minf(gap,Vector3(v.x,(v.y-24.)*28.5/24.,v.z*28.5/28.).length()-28.5)
+		gaps[digit]=minf(gaps[digit],gap)
+	print("GRIP mm ",label," palm, thumb, fingers ",gaps)
+	verify(gaps.min()>=0. and gaps.max()<1.,label+" contact")
