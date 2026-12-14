@@ -114,6 +114,7 @@ func interact() -> void:
 func put_down() -> void:
 	if not held: return
 	held = false
+	carried = false
 	panel.hide()
 	set_process(false)
 	key_light.hide()
@@ -277,6 +278,46 @@ func _ring(at: Vector2, r: float, color: Color, line := 2.) -> void:
 	hud.draw_arc(at,r,0.,TAU,96,color,line,true)
 
 
+# The opaque tabletop is above the 3D gloves. Draw the far finger behind
+# the rim, then the thumb over it in the same design coordinates as the coin.
+func _penny_grip(at: Vector2, opening: float) -> void:
+	var wrist := at + Vector2(81.,92.) + Vector2(11.,20.)*opening
+	var palm := wrist - Vector2(24.,34.)
+	var paper := Color("fff6df")
+	var shade := Color("c6b9bb")
+	var elbow := Vector2(wrist.x+107.,maxf(745.,wrist.y+145.))
+	var hose := Curve2D.new()
+	hose.add_point(wrist,Vector2.ZERO,Vector2(92.,74.))
+	hose.add_point(elbow,Vector2(36.,-102.))
+	hud.draw_polyline(hose.get_baked_points(),Color("544051"),36.,true)
+	hud.draw_polyline(hose.get_baked_points(),Color("0d0915"),31.,true)
+	var cuff := wrist + Vector2(5.,5.)
+	_glove_stroke(cuff+Vector2(-16,12),cuff+Vector2(16,-12),13.,shade)
+	var finger := at + Vector2(32.,-3.) + Vector2(33.,9.)*opening
+	_glove_stroke(palm+Vector2(11,-7),finger,13.,paper)
+	if carried: _coin(at,true)
+	_circle(palm,35.,INK)
+	_circle(palm,32.,paper)
+	for k in 2:
+		var knuckle := palm + Vector2(22.+k*8.,-22.+k*17.)
+		_glove_stroke(knuckle,knuckle+Vector2(-13.,-13.),10.,shade)
+	# The thumb pad obscures only the near edge of the coin.
+	var thumb := at + Vector2(-4.,34.) + Vector2(-7.,29.)*opening
+	_glove_stroke(palm+Vector2(-11.,7.),thumb,14.,paper)
+	for i in 3:
+		var dart := palm + Vector2(-6.+i*7.,4.-i*4.)
+		hud.draw_line(dart,dart+Vector2(-7.,-12.),INK,2.6,true)
+
+
+func _glove_stroke(a: Vector2, b: Vector2, radius: float, tint: Color) -> void:
+	for edge in [true,false]:
+		var r := radius + (2.6 if edge else 0.)
+		var paint := INK if edge else tint
+		hud.draw_line(a,b,paint,2.*r,true)
+		_circle(a,r,paint)
+		_circle(b,r,paint)
+
+
 func _coin(at: Vector2, human: bool) -> void:
 	var face := GOLD if human else MINT
 	var rim := Color("955020") if human else Color("176264")
@@ -430,8 +471,6 @@ func _draw() -> void:
 				_ring(at,38.,CREAM,3.)
 				if phase==Phase.THINK:
 					_coin(at.lerp(Vector2(1055,324),1.-smoothstep(.08,1.3,age)),false)
-	if carried and player_turn and phase==Phase.PLAYER:
-		_coin(_spot(choice) if pad and choice>=0 else pointer,true)
 	var preview := (phase==Phase.PLAYER or phase==Phase.THINK) and choice>=0 and not board.has(choice)
 	var load_now := _load(choice) if preview else last_load
 	var status := "YOUR TURN" if player_turn else "AKANE’S TURN"
@@ -453,4 +492,10 @@ func _draw() -> void:
 	if phase == Phase.OVER:
 		tip = ("Akane   “Keep the change.”" if winner else "Akane   “Another round?”") + ("     A to replay" if pad else "     Click to replay")
 	elif phase == Phase.THINK: tip = "Akane is choosing where to put her penny."
+	if player_turn and phase==Phase.PLAYER and carried:
+		var grab := (_spot(choice) if choice>=0 else Vector2(196,314)) if pad else pointer
+		_penny_grip(grab,0.)
+	elif player_turn and phase==Phase.SETTLE and age<.23:
+		var release := smoothstep(0.,.23,age)
+		_penny_grip(_spot(last)+Vector2(61.,386.)*release,release)
 	_text(Vector2(640,680),tip + ("   ·   Start pauses   ·   B exits" if pad else "   ·   P pauses   ·   Esc exits"),24,CREAM,Body)
