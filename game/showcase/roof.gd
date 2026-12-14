@@ -660,24 +660,52 @@ func _visit_stop(index: int, hold_phenomenon := false) -> void:
 	_sky_picker.select(index)
 	_sky_picker.ensure_current_is_visible()
 
-# Borrow the same dated storm as the telescope tour without moving a
-# listener's camera. Restore their own date and optical event at curtain.
+# Poster trips persist on the street. A set called directly in the bar
+# borrows its date for the music and gives the visitor their own sky back.
 var borrowed_sky := {}
+var booked_show := ""
+var bill_elapsed := -1.
+var bill_start := 0.
+var bill_target := 0.
+const BILL_SECONDS := 1.45
 
-func borrow_storm() -> void:
-	for stop in _stops:
-		if stop.title != "Thunderstorm": continue
-		borrowed_sky = {"at":preview_clock.position_minutes, "effects":manager.forced_phenomena.duplicate(true)}
-		manager.forced_phenomena.clear()
-		preview_clock.seek(float(stop.minute))
-		_published_position = INF
-		refresh_weather()
-		return
+func concert_minute(id: String) -> float:
+	var night: Array = preload("res://showcase/programme.gd").NIGHTS[id]
+	var hm := str(night[1]).split(":")
+	return manager.schedule.ordinal_of(night[0])*1440. + int(hm[0])*60 + int(hm[1]) - preview_clock.epoch_minutes
+
+func book_show(id: String) -> void:
+	booked_show = id
+	bill_start = preview_clock.position_minutes
+	bill_target = concert_minute(id)
+	bill_elapsed = 0.
+	_sky_index = -1
+	manager.forced_phenomena.clear()
+	_published_position = INF
+
+func _advance_bill(delta: float) -> void:
+	bill_elapsed += delta
+	var t := smoothstep(0., BILL_SECONDS, bill_elapsed)
+	var arc := wrapf(bill_target-bill_start, -720., 720.)
+	var origin := bill_start if t<.5 else bill_target-arc
+	preview_clock.seek(origin+arc*t if t<1. else bill_target)
+	if t>=1.: bill_elapsed = -1.
+	refresh_weather()
+
+func concert_sky(id: String) -> void:
+	if bill_elapsed>=0.: _advance_bill(BILL_SECONDS)
+	borrowed_sky = {"at":preview_clock.position_minutes, "effects":manager.forced_phenomena.duplicate(true), "index":_sky_index}
+	manager.forced_phenomena.clear()
+	_sky_index = -1
+	preview_clock.seek(concert_minute(id))
+	_published_position = INF
+	refresh_weather()
 
 func restore_weather() -> void:
 	if borrowed_sky.is_empty(): return
 	manager.forced_phenomena.clear()
 	manager.forced_phenomena.merge(borrowed_sky.effects)
+	_sky_index = borrowed_sky.index
 	preview_clock.seek(float(borrowed_sky.at))
 	borrowed_sky.clear()
 	_published_position = INF
@@ -1148,6 +1176,7 @@ func _finish_roof(arcade := false) -> void:
 	else: drop_requested.emit()
 
 func _process(delta: float) -> void:
+	if bill_elapsed>=0. and not _closing: _advance_bill(delta)
 	if not ready_for_input or not roof_active or _closing:
 		return
 	_vantry.tick(delta, not (_roof_panel.visible or _touring or _scoping or _travel_waiting or _travel_age >= 0.0))

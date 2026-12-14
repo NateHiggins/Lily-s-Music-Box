@@ -4,6 +4,9 @@ extends Node3D
 
 const Calendar := preload("res://showcase/programme.gd")
 var prints := {}
+var posted := ""
+var sheets: Array[Sprite3D] = []
+var pasted: Sprite3D
 const Cover := preload("res://assets/ui/title/pull_up_a_chair_cover_v1.png")
 const MarqueeFont := preload("res://assets/fonts/limelight/Limelight-Regular.ttf")
 const BillFont := preload("res://assets/fonts/oldstandardtt/OldStandard-Regular.ttf")
@@ -27,7 +30,8 @@ func install(venue: OrisonV2BarRegion, programme: Dictionary) -> void:
 			4.5, BillFont, Color("#f4d898")).name = "ArcadeBill"
 	# Same chromolithographs are pasted afresh at the entrance. The walk
 	# downstairs is the preceding ten months in reverse chronological order.
-	var month := Calendar.ORDER.find(programme.performance)
+	posted = programme.performance
+	var month := Calendar.ORDER.find(posted)
 	var current := _poster(month,0,_wall_position(Vector2(1.31,1.56)),PI,1.92)
 	current.name = "StreetShowbill"
 	_poster(month,1,_wall_position(Vector2(2.66,1.53)),PI,1.56)
@@ -39,6 +43,44 @@ func install(venue: OrisonV2BarRegion, programme: Dictionary) -> void:
 		var z := 30.34 + floorf(i*.5)*.76 + (0. if right else .21)
 		var y := 1.72-(z-30.)*.645
 		_poster(month,-1-i,Vector3(4.322 if right else 5.845,y,z),PI*.5 if right else -PI*.5,.79)
+
+func reprint(id: String) -> void:
+	if posted == id: return
+	posted = id
+	var month := Calendar.ORDER.find(id)
+	var title: String = Calendar.arrangement(id).title.to_upper()
+	var sign := get_node("Tonight") as Label3D
+	sign.text = title
+	sign.pixel_size = clampf(title.length()*.18,2.9,4.6)/BillFont.get_string_size(title,HORIZONTAL_ALIGNMENT_LEFT,-1,112).x
+	sign.modulate = Color(Calendar.arrangement(id).tint)
+	# Free the old names first, so cycling across December keeps stable paths.
+	for i in sheets.size():
+		if i>0: sheets[i].name = "PasteSlot_"+str(i)
+	for i in sheets.size():
+		var face := sheets[i]
+		var offset := int(face.get_meta("offset"))
+		var slot := posmod(month+offset,12)
+		var key: String = Calendar.ORDER[slot]
+		if i>0: face.name = "Playbill_"+key if i!=3 else "StairNext"
+		var height := face.texture.get_height()*face.pixel_size
+		face.set_meta("performance",key)
+		face.texture = prints[key]
+		face.pixel_size = height/face.texture.get_height()
+		var ink := face.material_override as ShaderMaterial
+		ink.set_shader_parameter("lithograph",face.texture)
+		ink.set_shader_parameter("seed",float(slot+1))
+		var heading: String = Calendar.MONTHS[slot].to_upper()
+		if offset == 0: heading = "NOW SHOWING   /   "+heading
+		if offset == 1: heading = "NEXT MONTH   /   "+heading
+		for line: Label3D in face.get_children():
+			line.text = heading if line.position.y>0 else Calendar.arrangement(key).title.to_upper()
+			var pixels := line.font.get_string_size(line.text,HORIZONTAL_ALIGNMENT_LEFT,-1,112).x
+			line.pixel_size = minf(face.texture.get_width()*face.pixel_size*.85/pixels,height*.000405)
+	if is_instance_valid(pasted):
+		var size := pasted.texture.get_size()*pasted.pixel_size
+		pasted.texture = prints[id]
+		pasted.scale.x *= size.x*pasted.texture.get_height()/pasted.texture.get_width()
+		pasted.pixel_size = 1./pasted.texture.get_height()
 
 func _poster(month: int, offset: int, at: Vector3, yaw: float, height: float) -> Sprite3D:
 	var slot := posmod(month+offset,12)
@@ -52,6 +94,7 @@ func _poster(month: int, offset: int, at: Vector3, yaw: float, height: float) ->
 	face.name = "Playbill_"+id
 	face.set_meta("performance",id)
 	face.set_meta("offset",offset)
+	sheets.append(face)
 	add_child(face)
 	if not prints.has(id):
 		var image := Image.new()
@@ -139,7 +182,8 @@ func _dress_entry(venue: OrisonV2BarRegion, cover: Texture2D) -> void:
 			if id.begins_with("retail_bar_acc_bill"):
 				# The existing stepped silhouette is pasted news and a house bill.
 				var texture: Texture2D = cover if id.ends_with("2") else paper
-				_sheet(texture, Vector2(size.z, size.y), Vector3(low.x-.002, centre.y, centre.z), Vector3(0,-PI*.5,0))
+				var sheet := _sheet(texture, Vector2(size.z, size.y), Vector3(low.x-.002, centre.y, centre.z), Vector3(0,-PI*.5,0))
+				if id.ends_with("2"): pasted = sheet
 			elif id == "retail_bar_acc_news1":
 				_sheet(paper, Vector2(size.z, size.x), Vector3(centre.x,low.y+size.y+.001,centre.z),Vector3(-PI*.5,PI*.5,0))
 			else:
@@ -151,7 +195,7 @@ func _dress_entry(venue: OrisonV2BarRegion, cover: Texture2D) -> void:
 					_batten(Vector3(low.x-.006,y,centre.z),Vector3(.016,.085,size.z),oak)
 		break
 
-func _sheet(art: Texture2D, dimension: Vector2, at: Vector3, angles: Vector3) -> void:
+func _sheet(art: Texture2D, dimension: Vector2, at: Vector3, angles: Vector3) -> Sprite3D:
 	var face := Sprite3D.new()
 	face.texture = art
 	face.shaded = true
@@ -162,6 +206,7 @@ func _sheet(art: Texture2D, dimension: Vector2, at: Vector3, angles: Vector3) ->
 	face.position = at
 	face.rotation = angles
 	add_child(face)
+	return face
 
 func _batten(at: Vector3, dimension: Vector3, finish: Material) -> void:
 	var piece := MeshInstance3D.new()

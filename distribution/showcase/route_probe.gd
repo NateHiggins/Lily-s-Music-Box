@@ -483,7 +483,7 @@ func play_and_return(bar,street,prior_mask,arch):
 			print("LIGHT ",show.cuts[idx][1]," ",show.stage_rims.size()," ",demo.manager.current.get("thunderstorm"))
 		if idx!=last:
 			var shot_name=show.cuts[idx][1]
-			var outside=shot_name in ["iron","river","truss","carillon","marquee"]
+			var outside=show.is_outside(idx)
 			verify(root.get_camera_3d().get_cull_mask_value(19)==(outside and (prior_mask & (1<<18))!=0),"shelter "+shot_name)
 			if show.walking:
 				verify(p.camera.current and bar.post.active,"listener "+str(idx))

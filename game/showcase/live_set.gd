@@ -19,6 +19,26 @@ const EDIT := [
 ]
 
 var cuts: Array = EDIT
+var exterior_frames := {}
+var skyline: Node3D
+const ROOF_ACTS := {
+	# Relative to the scaled actor pivot. Keep the camera above the roof.
+	"Tank":[.19,2.36], "Chorus":[.67,2.23], "Clock":[0.,2.16],
+	"Insomniac":[.82,3.05], "Playbill":[.62,3.35], "Tug":[.78,4.12]
+}
+
+func is_outside(i: int) -> bool:
+	return exterior_frames.has(i) or cuts[i][1] in ["iron", "river", "truss", "carillon", "marquee"]
+
+
+func score_exteriors(id: String) -> void:
+	# Copy only the cut records. Never mutate the shared seasonal score.
+	exterior_frames = preload("res://showcase/programme.gd").NIGHTS[id][3]
+	cuts = cuts.duplicate()
+	for i: int in exterior_frames:
+		assert(cuts[i][1] != "floor")
+		cuts[i] = [cuts[i][0], exterior_frames[i][0]]
+
 var storm := false
 var seasonal := false
 var wash: Array = []
@@ -43,6 +63,7 @@ var invitation: Label
 
 func setup(venue: Node3D, city: Node3D, eye: Camera3D, screen: CanvasLayer) -> void:
 	room = venue
+	skyline = city.adapter.root
 	bridge = city.find_child("QueensboroBridge", true, false) as Node3D
 	player_eye = eye
 	cull_mask = eye.cull_mask
@@ -108,7 +129,7 @@ func sample(seconds: float) -> void:
 	var shot: String = cuts[index][1]
 	if index != mark:
 		mark = index
-		var outside := shot in ["iron", "river", "truss", "carillon", "marquee"]
+		var outside := is_outside(index)
 		environment = null if outside else player_eye.environment
 		set_cull_mask_value(19,outside and outdoor_precipitation)
 		if walking != (shot == "floor"):
@@ -153,6 +174,30 @@ func sample(seconds: float) -> void:
 	if walking:
 		return
 	var u := smoothstep(start, end, seconds)
+	if exterior_frames.has(index):
+		var frame: Array = exterior_frames[index]
+		var travel := u if int(frame[3]) > 0 else 1. - u
+		if shot == "skyline" and is_instance_valid(skyline):
+			_frame(skyline,Vector3(-8.,23.+3.*travel,-9.+6.*travel),Vector3(-250.,33.,-17.),45.)
+		elif ROOF_ACTS.has(shot) and is_instance_valid(carillon):
+			var path := "QueensboroOrchestra/Tug" if shot=="Tug" else shot
+			var actor := carillon.get_parent().get_node_or_null(path) as Node3D
+			if is_instance_valid(actor):
+				var framing: Array = ROOF_ACTS[shot]
+				var height := float(framing[0])
+				_frame(actor,Vector3(-.73+1.46*travel,height+.18,float(framing[1])),
+					Vector3(0,height,0),40.)
+			else: _bridge("river",travel)
+		elif shot == "marquee":
+			# Cross the lithograph and the pool of red light over the stair.
+			_frame(room, Vector3(3.65-2.4*travel,1.12+.65*travel,23.34),
+				Vector3(2.82-1.55*travel,1.76,28.32),42.)
+		elif shot == "carillon" and is_instance_valid(carillon):
+			_frame(carillon,Vector3(-1.22+travel*1.53,1.57,4.3-travel*.32),Vector3(0,1.35,0),41.)
+		else:
+			_bridge("river" if shot=="carillon" else shot,travel,float(frame[4]))
+		fov = lerpf(float(frame[1]),float(frame[2]),u)
+		return
 	match shot:
 		"house", "bow":
 			if shot == "bow":
@@ -250,20 +295,20 @@ func sample(seconds: float) -> void:
 			_bridge(shot, u)
 
 
-func _bridge(shot: String, u: float) -> void:
+func _bridge(shot: String, u: float, lift := 0.) -> void:
 	if not is_instance_valid(bridge):
 		walk_on(1.0)
 		return
 	match shot:
 		"iron":
 			_frame(bridge, Vector3(477.0 + 9.0*u, 63.0, 49.0),
-					Vector3(496.0, 73.0, 13.0), 49.0, -.06)
+					Vector3(496.0, 73.0+lift, 13.0), 49.0, -.06)
 		"river":
 			_frame(bridge, Vector3(595.0 + 39.0*u, 13.0 + 9.0*u, 113.0),
-					Vector3(467.0, 51.0, 0.0), 38.0)
+					Vector3(467.0, 51.0+lift, 0.0), 38.0)
 		"truss":
 			_frame(bridge, Vector3(683.0 - 9.0*u, 72.0, -46.0),
-					Vector3(663.0, 73.0, -13.0), 50.0, .035)
+					Vector3(663.0, 73.0+lift, -13.0), 50.0, .035)
 
 
 func _frame(anchor: Node3D, at: Vector3, aim: Vector3, lens: float, roll := 0.0) -> void:

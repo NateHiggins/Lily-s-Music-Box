@@ -5,6 +5,8 @@ signal bar_entered
 signal arcade_entered
 
 var counter_strip := StyleBoxFlat.new()
+const Shows := preload("res://showcase/programme.gd")
+var poster: Sprite3D
 var gateway: Vector3
 var street_mask: int
 
@@ -56,6 +58,7 @@ func start(world: OrisonV2RuntimeRoot, body: PlayerController) -> void:
 	impact = _foley(preload("res://assets/audio/freesound/processed/objects/book_tap.ogg"), .66, -7.)
 	release = _foley(preload("res://assets/audio/freesound/processed/objects/toaster_pop.ogg"), .78, -14.)
 	bar = world.bar_region
+	poster = bar.find_child("StreetShowbill",true,false) as Sprite3D
 	street_mask = player.camera.cull_mask
 	gateway = bar.to_local(world.passage_region.to_global(Vector3(14.,0.,28.38)))
 	var sign := Label3D.new()
@@ -251,6 +254,12 @@ func _walk(delta: float) -> void:
 	var outward := player.global_basis.z.dot(bar.global_basis.z) > .55
 	if shopping or grocery.close_by:
 		hint.text = grocery.prompt()
+	elif _reading_bill():
+		var id := str(poster.get_meta("performance"))
+		var first: bool = get_parent().booked_show == ""
+		var controls := InputDevice.pick("E / click   "+("Visit" if first else "Next")+"    •    Wheel / ← →   Cycle",
+			"A   "+("Visit" if first else "Next")+"    •    D-pad   Cycle")
+		hint.text = Shows.billing(id)+"\n"+controls
 	elif outward and local.z >= 27.8 and local.x >= STAIR.position.x and local.x <= STAIR.end.x:
 		hint.text = "STREET   /   Up the steps and right to Vantry Arcade"
 	elif _near_arcade():
@@ -269,6 +278,32 @@ func _walk(delta: float) -> void:
 		hint.text = _landmark(local)
 	if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 		hint.text = InputDevice.pick("Click to resume   /   Esc opens the menu", "A to resume   /   Start opens the menu")
+
+func _reading_bill() -> bool:
+	if not is_instance_valid(poster) or Input.mouse_mode != Input.MOUSE_MODE_CAPTURED: return false
+	var venue = get_parent().parked_bar
+	if not is_instance_valid(venue) or venue.act != venue.Act.BEFORE_SHOW: return false
+	var eye := poster.to_local(player.camera.global_position)
+	var gaze := poster.global_basis.inverse() * -player.camera.global_basis.z
+	if eye.z<=0. or eye.length()>5.5 or gaze.z>=-.25: return false
+	var hit := eye-gaze*(eye.z/gaze.z)
+	return absf(hit.x)<poster.texture.get_width()*poster.pixel_size*.5+.13 and absf(hit.y)<1.08
+
+func _bill_press(event: InputEvent) -> bool:
+	if not event.is_pressed() or event.is_echo() or not _reading_bill(): return false
+	var key: int = event.physical_keycode if event is InputEventKey else 0
+	var pad: int = event.button_index if event is InputEventJoypadButton else -1
+	var mouse: int = event.button_index if event is InputEventMouseButton else -1
+	var step := 1
+	if key==KEY_LEFT or pad==JOY_BUTTON_DPAD_LEFT or mouse==MOUSE_BUTTON_WHEEL_UP:
+		step = -1
+	elif key==KEY_E or InputDevice.is_use(event) or mouse==MOUSE_BUTTON_LEFT:
+		if get_parent().booked_show=="": step = 0
+	elif key!=KEY_RIGHT and pad!=JOY_BUTTON_DPAD_RIGHT and mouse!=MOUSE_BUTTON_WHEEL_DOWN:
+		return false
+	var index := Shows.ORDER.find(poster.get_meta("performance"))
+	get_parent().select_performance(Shows.ORDER[posmod(index+step,Shows.ORDER.size())])
+	return true
 
 func _landmark(local: Vector3) -> String:
 	var look := bar.global_basis.inverse() * -player.global_basis.z
@@ -350,6 +385,9 @@ func _input(event: InputEvent) -> void:
 		return
 	InputDevice.observe(event)
 	pad_hints = InputDevice.is_pad()
+	if _bill_press(event):
+		get_viewport().set_input_as_handled()
+		return
 	if Input.mouse_mode==Input.MOUSE_MODE_CAPTURED and grocery.handle(event):
 		if grocery.mode != grocery.Mode.ROAM:
 			zoom = false

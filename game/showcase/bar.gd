@@ -45,6 +45,7 @@ var card: CenterContainer
 var prior_disable_3d := false
 var saved_buses := {}
 const Calendar := preload("res://showcase/programme.gd")
+var trim = preload("res://showcase/season_dress.gd").new()
 var show_id := "pull_up_a_chair"
 var storm_set: bool:
 	get: return show_id == "waiting_for_the_cloudburst"
@@ -122,6 +123,8 @@ func start(runtime: OrisonV2RuntimeRoot, viewer: PlayerController, backstage := 
 	_open_floor()
 	add_child(ink_band)
 	ink_band.setup(self)
+	room.add_child(trim)
+	trim.install(self)
 	post.before_show = true
 	if not backstage: admit()
 
@@ -148,6 +151,13 @@ func _open_floor() -> void:
 	post.pad_mode = InputDevice.is_pad()
 
 
+func choose_show(id: String) -> void:
+	if act != Act.BEFORE_SHOW: return
+	show_id = id
+	trim.hang(id)
+	instruments.registers(Calendar.arrangement(id))
+	song_title.text = "Tonight   ·   "+selection()
+
 func selection() -> String:
 	return Calendar.arrangement(show_id).title
 
@@ -158,7 +168,8 @@ func _cue_band() -> void:
 		if not preload("res://showcase/cloudburst.gd").arrange(session,director,show_id):
 			_stage_fault("Score and recording disagree for " + selection())
 			return
-		if storm_set: get_parent().borrow_storm()
+	director.score_exteriors(show_id)
+	get_parent().concert_sky(show_id)
 	post.before_show = false
 	post.on_stage = true
 	# A listener can cue the band right beside the piano. Exclude their
@@ -506,9 +517,7 @@ func _input(event: InputEvent) -> void:
 		var change := key != null and key.physical_keycode == KEY_T or pad != null and pad.button_index in [JOY_BUTTON_DPAD_RIGHT,JOY_BUTTON_DPAD_LEFT]
 		if change and post.can_start_song():
 			var step := -1 if (key and key.shift_pressed) or (pad and pad.button_index == JOY_BUTTON_DPAD_LEFT) else 1
-			show_id = Calendar.ORDER[posmod(Calendar.ORDER.find(show_id)+step,12)]
-			instruments.registers(Calendar.arrangement(show_id))
-			song_title.text = "Tonight   ·   "+selection()
+			get_parent().select_performance(Calendar.ORDER[posmod(Calendar.ORDER.find(show_id)+step,12)])
 			get_viewport().set_input_as_handled()
 			return
 		if not cue or not post.can_start_song():
@@ -558,7 +567,7 @@ func _show_credits(problem := "", return_to_floor := false) -> void:
 		post.on_stage = false
 	if is_instance_valid(director):
 		director.finish()
-	if storm_set: get_parent().restore_weather()
+	get_parent().restore_weather()
 	_restore_listener()
 	for id: String in ["stacy", "adela_voss"]:
 		if is_instance_valid(actors.get(id)):
@@ -575,6 +584,7 @@ func _show_credits(problem := "", return_to_floor := false) -> void:
 		session.reset()
 		session.queue_free()
 		director.cuts = LiveSet.EDIT
+		director.exterior_frames = {}
 		director.storm = false
 		director.seasonal = false
 		performer = 0

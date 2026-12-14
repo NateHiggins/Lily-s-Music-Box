@@ -170,17 +170,17 @@ func run() -> void:
 				walk_at=-1.
 				steps+=1
 			var index: int=d.mark
-			var insert: bool = row.cuts[index][1] in ["till","toast","smoke","fizz","permit","dance","fan"]
+			var insert: bool = d.cuts[index][1] in ["till","toast","smoke","fizz","permit","dance","fan"]
 			if insert and at>=next_counter and OS.get_environment("ORISON_SAMPLE_VOCALS")=="1":
 				counter_frames[roundi(at*1000.)]=root.get_texture().get_image()
 				next_counter=at+.038
-			if index not in seen and at-row.cuts[index][0]>.54:
+			if index not in seen and at-d.cuts[index][0]>.54:
 				seen.append(index)
-				var shot_id: String=row.cuts[index][1]
+				var shot_id: String=d.cuts[index][1]
 				if insert:
 					verify(bar.ink_band.live and bar.ink_band.groups.Eyes.visible and absf(bar.ink_band.last-at)<.025,id+" counter on clock")
 				history.append([shot_id,at,pose._face_sample,singing,backing])
-				var outside=shot_id in ["iron","river","truss","carillon","marquee"]
+				var outside=d.is_outside(index)
 				verify(root.get_camera_3d().get_cull_mask_value(19)==(outside and d.outdoor_precipitation),id+" weather "+str(index))
 				verify(root.get_camera_3d()==(bar.player.camera if d.walking else d),id+" "+str(index)+" "+shot_id)
 				shot("%s-%02d-%s"%[id,index,shot_id])

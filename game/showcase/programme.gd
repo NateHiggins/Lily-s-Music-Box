@@ -8,6 +8,41 @@ const REGULARS := ["juno_kells","lena_ortiz","evelyn_marsh","cam_ortiz","peter_w
 const SHELF := "res://showcase/record_shelf.json"
 const MONTHS := ["January","February","March","April","May","June","July","August","September","October","November","December"]
 const ORDER := ["glass_orchard","stripes_of_velvet","bloom_in_the_quiet","waiting_for_the_cloudburst","under_the_canopy","golden_hour_blinds","a_threat_in_the_blue","amber_rivers","the_third_thread","the_discipline_of_shadows","kindness_for_the_unseen","pull_up_a_chair"]
+# Showcase dates on the authored November 1928 – November 1929 weather reel.
+# Cut numbers refer to existing musical phrase starts. Preserve every floor handoff.
+# Each frame gives subject, opening and closing vertical lens, travel, horizon lift.
+const NIGHTS := {
+	"glass_orchard": ["1929-01-18", "07:12", "Snow at first light",
+		{0:["Clock",38,27,-1,0], 7:["river",48,34,1,19]}],
+	"stripes_of_velvet": ["1929-02-14", "17:32", "Rose twilight",
+		{1:["iron",24,31,-1,0], 6:["Chorus",41,34,1,0]}],
+	"bloom_in_the_quiet": ["1929-03-21", "06:08", "Spring dawn",
+		{1:["Tank",37,43,1,0], 7:["river",29,50,-1,26]}],
+	"waiting_for_the_cloudburst": ["1929-04-16", "17:42", "Driving spring rain",
+		{0:["river",53,41,1,22], 3:["iron",43,28,1,6]}],
+	"under_the_canopy": ["1929-05-20", "11:24", "Rain under the awning",
+		{0:["Chorus",33,44,-1,0], 8:["truss",44,33,1,6]}],
+	"golden_hour_blinds": ["1929-06-21", "19:03", "Low summer sun",
+		{0:["skyline",45,29,1,0], 8:["iron",30,45,-1,4]}],
+	"a_threat_in_the_blue": ["1929-07-11", "21:52", "Electrical storm",
+		{0:["iron",57,43,1,10], 8:["truss",34,58,-1,9]}],
+	"amber_rivers": ["1929-08-15", "18:44", "Copper sunset",
+		{1:["river",52,32,-1,-9], 3:["Tug",46,35,1,0]}],
+	"the_third_thread": ["1929-09-22", "05:36", "Indigo before sunrise",
+		{1:["truss",27,36,1,0], 5:["Chorus",45,30,-1,0]}],
+	"the_discipline_of_shadows": ["1929-10-29", "19:16", "Rain after dark",
+		{0:["marquee",44,30,1,0], 7:["Insomniac",44,31,-1,0]}],
+	"kindness_for_the_unseen": ["1928-11-13", "18:08", "Rainy Tuesday",
+		{5:["Playbill",36,47,1,0], 6:["marquee",30,42,-1,0]}],
+	"pull_up_a_chair": ["1928-12-24", "20:15", "Christmas Eve snow",
+		{9:["iron",44,35,1,2], 10:["river",34,51,1,14], 23:["marquee",48,34,1,0],
+		24:["truss",42,52,-1,4], 31:["carillon",46,35,1,0]}]
+}
+
+static func billing(id: String) -> String:
+	var night: Array = NIGHTS[id]
+	return "%s   ·   %s %s   ·   %s" % [arrangement(id).title, night[0], night[1], night[2]]
+
 static var shows: Dictionary = {}
 
 static func arrangement(id: String) -> Dictionary:

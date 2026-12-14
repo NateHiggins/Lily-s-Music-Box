@@ -537,7 +537,14 @@ func _beat(id: String, row: Dictionary, seconds: float, speaking: bool, delta: f
 	if _tap_beat(id, beat + 1, full):
 		shape = smoothstep(0.0, .3, frac) * (1.0 - smoothstep(.78, 1.0, frac))
 	var strength: float = (.75 + .55 * smoothstep(.45, .8, level)) * float(row.live)
-	layer.tap = shape * strength
+	# Keep each regular's own gesture, but change the room's response by set.
+	# The accent travels down the benches, with a lighter answer on the offbeat.
+	var season: int = bar.trim.month
+	var seat := PATRONS.keys().find(id)
+	var accents := [0, 2, 1, 3, 0, 2, 3, 1, 2, 3, 1, 0]
+	var response := [0.68, 0.84, 0.62, 1.08, 0.86, 0.78, 1.14, 0.92, 1.02, 0.72, 0.61, 1.0]
+	var answer := posmod(beat + 1 - seat - int(accents[season]), 4) == 0
+	layer.tap = shape * strength * minf(1.18, float(response[season]) + (.14 if answer else 0.))
 # --- Applause after a natural end -----------------------------------------
 
 func _applause(id: String, row: Dictionary, busy: bool, delta: float) -> void:

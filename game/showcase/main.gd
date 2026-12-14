@@ -310,6 +310,14 @@ func _release_vehicle(car: Dictionary) -> void:
 		car.cruise = car.showcase_cruise
 		car.erase("showcase_cruise")
 
+func select_performance(id: String) -> void:
+	var venue = bar_scene if is_instance_valid(bar_scene) else parked_bar
+	if not is_instance_valid(venue) or venue.act != venue.Act.BEFORE_SHOW: return
+	venue.choose_show(id)
+	var poster := world.bar_region.find_child("StreetShowbill",true,false)
+	if poster: poster.get_parent().reprint(id)
+	book_show(id)
+
 func _start_street() -> void:
 	street_scene = Street.new()
 	add_child(street_scene)
