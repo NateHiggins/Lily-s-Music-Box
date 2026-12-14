@@ -2,7 +2,7 @@ class_name ResidentConversations
 extends Node
 ## Threshold conversations with the people of the building.
 ##
-## The eighteen authored trees in res://data/dialogue/ (see
+## The authored trees in res://data/dialogue/ (see
 ## design/ORISON_DIALOGUE_DRAFTS_2026-10-22.md) share one CaseDialoguePanel.
 ## This node picks the entry for a resident from what the player has earned,
 ## runs the tree, and files what the conversation produced:
@@ -32,6 +32,7 @@ signal conversation_ended(resident_id: String)
 ## each field read belongs to.
 const TREE_PATHS: Array[String] = [
 	"res://data/dialogue/adela_voss.json",
+	"res://data/dialogue/akane.json",
 	"res://data/dialogue/cal_dwyer.json",
 	"res://data/dialogue/cam_ortiz.json",
 	"res://data/dialogue/evelyn_marsh.json",
@@ -64,6 +65,7 @@ const NOTE_PREFIX := "note:"
 ## thinks of the news while it is news. Literal paths for the reader gate.
 const OPINION_PATHS: Array[String] = [
 	"res://data/opinions/adela_voss.json",
+	"res://data/opinions/akane.json",
 	"res://data/opinions/cal_dwyer.json",
 	"res://data/opinions/cam_ortiz.json",
 	"res://data/opinions/evelyn_marsh.json",

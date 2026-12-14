@@ -1,0 +1,344 @@
+{
+ "resident_id": "akane",
+ "hook": "Seen the paper?",
+ "hook_line": "Which page. I read the back first. Sport, then fires.",
+ "opinions": [
+  {
+   "id": "ak_op_plaza_walk",
+   "from": "1928-11-19",
+   "until": "1928-12-08",
+   "topic": "The train that stood on the curve.",
+   "line": "Forty-eight minutes on the curve at Queensboro Plaza. Twenty-eight degrees. Eleven hundred people in a stopped train, waiting to be told they could walk. Then the guards walked them along the structure, two abreast. I was on the bridge that morning. I heard the bells. Forty-eight minutes. I'd have been to the Garden and back and had breakfast twice. Eleven hundred people with legs, and not one of them asked.",
+   "choices": [
+    {
+     "label": "They couldn't get off. Ice on the third rail.",
+     "reply": "Fair. The rail wins. I don't wrestle anything that can't sweat. Still. Forty-eight minutes, and nobody even sang. You'd think one of them would have sung."
+    },
+    {
+     "label": "You'd have climbed out and run.",
+     "trust": 1,
+     "flag": "ak_would_have_run",
+     "reply": "Down the girders and along the avenue. The guards would have written me up and I'd have framed it. 'Woman leaves train on foot, arrives.' Good headline. Nobody prints the good ones."
+    },
+    {
+     "label": "Two abreast in the cold. Very orderly.",
+     "reply": "Orderly. That's one word for eleven hundred people doing exactly what they're told on a frozen rail. I like a crowd. I like it louder than that."
+    }
+   ]
+  },
+  {
+   "id": "ak_op_foul_record",
+   "from": "1928-12-10",
+   "until": "1928-12-31",
+   "topic": "The foul they played back.",
+   "line": "The Athletic Club lost to Bayonne by two, and somebody disputed a foul in the last minute, so they played the armory record at the scorer's table. A whole house waiting on a machine. The referee's call stood. Of course it stood. He was there. The record was only listening. I was in a ring once with a man who swore I bit him. I hadn't. I'd have liked a record that night. I'd have liked him to hear it.",
+   "choices": [
+    {
+     "label": "So you're for the records.",
+     "reply": "For the ones that agree with me. That's everybody's position. They just put a hat on it. The referee had the better seat. I'd still have played it, loud, twice."
+    },
+    {
+     "label": "Did you bite him?",
+     "trust": 1,
+     "flag": "ak_the_bite",
+     "reply": "Tell you what. Beat me at darts and I'll tell you. You won't. So you'll never know, and I keep a very good story. That's the best bet in this building."
+    },
+    {
+     "label": "Two points isn't much of a loss.",
+     "trust": -1,
+     "reply": "Two points is everything. Nobody who loses by twenty remembers the score. The two-point ones keep you up. Ask any man in Bayonne's dressing room. Ask him at three in the morning."
+    }
+   ]
+  },
+  {
+   "id": "ak_op_kissena_mile",
+   "from": "1929-01-14",
+   "until": "1929-02-05",
+   "topic": "A mile on Kissena Lake.",
+   "line": "Mr. Otto Brehm of Flushing skated the mile on Kissena Lake in three minutes twenty-one, on five inches of new ice, before fourteen hundred. And Miss Clara Dunn won the ladies' quarter. A quarter. Somebody decided a lady skates a quarter of a mile and then stops for a sit-down. I'd like to see that rule. I'd like to see the man who wrote it skate the other three quarters behind her.",
+   "choices": [
+    {
+     "label": "Maybe she'd have won the mile too.",
+     "trust": 1,
+     "flag": "ak_clara_dunn",
+     "reply": "Maybe. That's the trouble. Nobody will ever know, and the not knowing is what they wanted. Good for her, winning the bit they let her have. Next year she should skate it four times."
+    },
+    {
+     "label": "Three twenty-one is quick.",
+     "reply": "Quick for a man on blades. On foot I'd want five and change. I'm not bragging. I've timed it on the bridge, and the bridge doesn't cheer."
+    }
+   ]
+  },
+  {
+   "id": "ak_op_new_seventh",
+   "from": "1929-02-06",
+   "until": "1929-02-22",
+   "topic": "A new seventh round.",
+   "line": "Kid Sorrentino and Harry Lusk again, the twenty-third, at Ridgewood Grove. Lusk's manager wanted the record of the seventh round from January. Now he's dropped it, 'in favor of a new seventh.' Best sentence in the paper this year. You don't argue about the old round. You go and have a better one. I've got two dollars on Sorrentino and a soft spot for Lusk, and a woman can carry both.",
+   "choices": [
+    {
+     "label": "Who'll win?",
+     "reply": "Sorrentino, on points. He's lighter and quicker, and he lives in Astoria, which is an unfair advantage in any fight. Lusk will still be standing at the seventh bell. That's what I'm paying to see."
+    },
+    {
+     "label": "A new seventh. You like a second chance.",
+     "trust": 1,
+     "flag": "ak_new_seventh",
+     "reply": "I like a rematch. A second chance is something somebody gives you. A rematch you go and get. Different animal. You only say thank you for one of them."
+    }
+   ]
+  },
+  {
+   "id": "ak_op_corrigan",
+   "from": "1929-02-15",
+   "until": "1929-03-08",
+   "topic": "Mrs. Corrigan, dancing alone.",
+   "line": "Mrs. Corrigan's partner went to hospital on the Monday and she kept dancing. Alone. Two hundred hours on the Jamaica floor, and the judges sat down and ruled that a single dancer 'is not a couple' but may remain. May remain. As if they could have moved her. I'd pay to watch that woman do anything. I'd pay double to watch her do it while a judge explains why it doesn't count.",
+   "choices": [
+    {
+     "label": "Rules are rules. It's a marathon for couples.",
+     "trust": -1,
+     "reply": "It is. And she's on the floor and the rule's in a drawer. One of them will still be there in the morning. I know which one I'd put money on."
+    },
+    {
+     "label": "She should have won something.",
+     "trust": 1,
+     "flag": "ak_corrigan",
+     "reply": "She won the floor. Prize money's what they give you so you'll leave it. Mrs. Corrigan didn't want to leave it. That's the only kind of winning I trust."
+    }
+   ]
+  },
+  {
+   "id": "ak_op_ash_fire",
+   "from": "1929-03-06",
+   "until": "1929-03-22",
+   "topic": "A fire 'in the ash, not on it.'",
+   "line": "Eight days the Flushing ash dumps burned, twelve feet down. 'In the ash, not on it,' the chief says. Corona's house systems took down a crackling like frying, all night. And every man on this staircase read that, and looked at my door, and then at me, and then at my door. Forty times this month. The forty-first gets a challenge. Go on. I can see it in your mouth.",
+   "choices": [
+    {
+     "label": "I wasn't going to say anything.",
+     "trust": 1,
+     "reply": "No, you weren't. That's why I told you the number. You keep a straight face, night man. I could teach you darts. You've already got the hard part."
+    },
+    {
+     "label": "Red woman, burned flat. It's a little funny.",
+     "trust": -1,
+     "flag": "ak_forty_first",
+     "reply": "Forty-one. Darts, Friday, at the Harukiya. Three games. You lose, you carry coal to the fifth floor for a week. You win, you can tell it again. You won't win."
+    },
+    {
+     "label": "The fire was here before you were.",
+     "reply": "It was. I'm the one who stayed with it. The landlord took four dollars off the rent for that wall. Best four dollars I ever saved, and I'm not giving them back with a coat of paint."
+    }
+   ]
+  },
+  {
+   "id": "ak_op_by_hand",
+   "from": "1929-03-16",
+   "until": "1929-04-05",
+   "topic": "Ice and coal, carried by hand.",
+   "line": "The carters stopped the horses under the elevated, so the ice and the coal went down Roosevelt Avenue by hand. Thirteen hundred and twelve doors. Forty-one hand-carts and about three hundred buckets. Two ice men to St. John's for strains. I carried for the Corona men on the Friday after my run, and I'll tell you what I told them. You don't strain on the lift. You strain on the stairs, thinking about the lift.",
+   "choices": [
+    {
+     "label": "You carried ice for the carters?",
+     "trust": 1,
+     "flag": "ak_carried_for_the_carters",
+     "reply": "For nothing. They tried to pay me in coal. I've got a range that eats like I do, so I let them. Call it a draw. It's the only kind of draw I'll take."
+    },
+    {
+     "label": "Two men hurt. That's not training.",
+     "reply": "No. That's a Saturday. Training's when you choose it. They didn't choose anything except the horses, and the horses were right."
+    }
+   ]
+  },
+  {
+   "id": "ak_op_dead_heat",
+   "from": "1929-04-28",
+   "until": "1929-05-16",
+   "topic": "Both couples down 'together.'",
+   "line": "Four hundred and thirteen hours, and Mrs. Corrigan and the Novaks went down together. They played the record of the last minute to two thousand people, and the judges said it held 'one sound, not two.' A dead heat. I hate a dead heat. Nobody gets to lose, and losing is half the reason to start. If I'd been on that floor I'd have stayed up one more step out of spite, and then fallen on a judge.",
+   "choices": [
+    {
+     "label": "They split the prize. That's fair.",
+     "reply": "Fair is what you call it when nobody gets what they came for. Five hundred a couple, and four hundred hours of feet. Mrs. Corrigan should have had the lot. Mrs. Novak would agree, if you asked her alone."
+    },
+    {
+     "label": "You'd never let it end in a tie.",
+     "trust": 1,
+     "reply": "Never. A tie is a bet nobody collects. I'd sooner lose by an inch and know whose inch it was. That's why I keep a book."
+    }
+   ]
+  },
+  {
+   "id": "ak_op_heavy_track",
+   "from": "1929-05-19",
+   "until": "1929-06-06",
+   "topic": "A small horse in the mud.",
+   "line": "Clyde Van Dusen won the Kentucky Derby on a heavy track. A small gelding, named for his trainer, which is sentimental, and I approve. The wire had the crowd rising for two minutes and ten seconds. I had a dollar on the favourite because a man at the bar told me to, and I'll be having a word with him. Small horses win in mud. Everybody knows it. Nobody bets it.",
+   "choices": [
+    {
+     "label": "Why do small horses win in mud?",
+     "reply": "Less to carry and nothing to prove. The big ones take the mud as an insult. The small ones knew it was coming. I'm a big horse. I'm working on it."
+    },
+    {
+     "label": "Who told you to bet the favourite?",
+     "trust": 1,
+     "reply": "A man who says 'certainty' with his hat on. He owes me a dollar and an apology. He'll pay the dollar."
+    }
+   ]
+  },
+  {
+   "id": "ak_op_season",
+   "from": "1929-06-01",
+   "until": "1929-06-22",
+   "topic": "Coney opens at noon.",
+   "line": "Steeplechase and Luna Park open the season at noon. The Cyclone, the Thunderbolt and thirty-one band stands. And on the Bowery, a canvas tent with a ring in it and a man with a megaphone telling the crowd the Red Hellrunner will throw any comer for a dollar. I throw most of them for free. The dollar's for getting up again. Come on a Saturday. Stand at the back. Don't come up.",
+   "choices": [
+    {
+     "label": "Has anyone ever thrown you?",
+     "trust": 1,
+     "reply": "Tell you what. Beat me at darts and I'll tell you. Nobody's beaten me twice running, so you'll have to believe the poster. The poster lies about everything except the ring."
+    },
+    {
+     "label": "Throwing strangers for a dollar sounds rough.",
+     "reply": "Rough is the subway home with sand in your shoes. The ring's polite. They pay, they come up, they go down, everybody claps. You'll never get manners like that on Jackson Avenue."
+    },
+    {
+     "label": "I'll come up.",
+     "trust": 1,
+     "flag": "ak_coney_challenge",
+     "reply": "Brave. Stupid, but brave. I'll go easy on you, and I won't tell you how easy. Bring a dollar and a clean shirt for after, and don't eat first."
+    }
+   ]
+  },
+  {
+   "id": "ak_op_ninety_two",
+   "from": "1929-06-23",
+   "until": "1929-07-12",
+   "topic": "Ninety-two under canvas.",
+   "line": "Ninety-two at ten to three, the hottest day of the year, and six hundred thousand at Rockaway and Coney. I did nine bouts under canvas. The tent was hotter than the beach and the beach was hotter than anything, and every man who came up mentioned hell, as if I'd have the address. I wouldn't. Nobody's ever given it to me. I asked.",
+   "choices": [
+    {
+     "label": "Nine bouts in that heat? You're mad.",
+     "trust": 1,
+     "reply": "Mad and paid. Those go together more than people let on. I drank a bucket after and slept on the roof. Woke up with the gulls looking at me as if I owed them money."
+    },
+    {
+     "label": "Two people were overcome in Queens.",
+     "reply": "I know. I read the bottom of the story too. I gave my water to an old man on the Bowery at four. He tried to pay me. I let him lose a bet instead."
+    }
+   ]
+  },
+  {
+   "id": "ak_op_fireworks",
+   "from": "1929-07-05",
+   "until": "1929-07-13",
+   "topic": "Queens, loudest of the five.",
+   "line": "The Fourth, recorded in two hundred and twelve buildings, and Queens the loudest borough from ten past nine to twenty to eleven. First thing this borough's won all year that I didn't win for it. Forty-three burned, two badly, and the police took a hundred and eighty pounds of fireworks off Corona. A hundred and eighty pounds. That's a good weight. That's a whole man.",
+   "choices": [
+    {
+     "label": "Did you set any off?",
+     "trust": 1,
+     "flag": "ak_one_on_the_roof",
+     "reply": "One. On the roof, by myself, at midnight, when the borough had gone quiet. Nobody recorded it. That's the only kind of noise I make for nothing."
+    },
+    {
+     "label": "Burns aren't funny.",
+     "reply": "No. Weight is. I said the funny part and left the rest alone. Two badly. I read it twice. I'm not made of stone, whatever the third floor says."
+    }
+   ]
+  },
+  {
+   "id": "ak_op_five_hundred",
+   "from": "1929-08-12",
+   "until": "1929-09-08",
+   "topic": "Five hundred home runs.",
+   "line": "Mr. Ruth hit his five hundredth at Cleveland, over the right-field wall, and they played the wire's record of it in the Record's window on Jackson Avenue to fifteen hundred people. I was one. It's a short noise, a home run. Crack, then everybody. The man who caught the ball gave it back for twenty dollars. Twenty. For five hundred. He should have asked a dollar a run and a handshake.",
+   "choices": [
+    {
+     "label": "Five hundred is a lot to keep count of.",
+     "trust": 1,
+     "reply": "He doesn't keep count. Somebody does it for him. I keep my own. Every match, every game, who won, in pencil. It's very good for the character. Mostly other people's."
+    },
+    {
+     "label": "The Yankees lost the game.",
+     "reply": "Six to five. Nobody in the window cared. That's the trick. Do one thing well enough and nobody reads the score. I'm still working on it. I read every score."
+    }
+   ]
+  },
+  {
+   "id": "ak_op_cradle_song",
+   "from": "1929-08-16",
+   "until": "1929-09-06",
+   "topic": "A girl of nine and her grandmother.",
+   "line": "Seven thousand one hundred and twelve entries in the children's recording contest, and the girl from Ridgewood won it with one minute of her grandmother singing a cradle song. Nine years old. She didn't sing it. She knew to put her grandmother on. That's the whole trick of winning, and she has it at nine. They've sealed it in a vault for 1978. Somebody in 1978 is going to cry at their desk.",
+   "choices": [
+    {
+     "label": "Grandmothers are good for that.",
+     "trust": 1,
+     "flag": "ak_grandmother",
+     "reply": "They are. One fed me once, and named me while she was at it, and I didn't argue. You don't argue with a woman holding the rice pot. Good for the girl. Good for the old lady."
+    },
+    {
+     "label": "You'd have entered something.",
+     "reply": "I'd have entered and lost to the girl, on purpose, badly enough that she knew. Children should know when they're being let win. It teaches them what grown people are for."
+    }
+   ]
+  },
+  {
+   "id": "ak_op_eighteen_games",
+   "from": "1929-10-09",
+   "until": "1929-10-22",
+   "topic": "Eighteen games ahead.",
+   "line": "The Athletics finished the season eighteen games ahead of the Yankees. Eighteen. That's not a pennant race, that's a walk with a band behind it. Mr. Ruth hit forty-six and it didn't matter. I'd have stopped watching in June. I like a race where somebody might still be caught on the stairs. Give me two games and a rainout. Give me a manager in the gallery asking for the record.",
+   "choices": [
+    {
+     "label": "You'd sooner they'd lost?",
+     "reply": "I'd sooner they'd been chased. Winning's no good unless somebody's breathing on your neck. Ask any runner. The ones out front alone get slow."
+    },
+    {
+     "label": "Who are you for in the Series?",
+     "trust": 1,
+     "reply": "Philadelphia, in five, because they've a man who strikes out thirteen and doesn't look pleased about it. I like that in a pitcher. I like it in a person."
+    }
+   ]
+  },
+  {
+   "id": "ak_op_persons",
+   "from": "1929-10-19",
+   "until": "1929-11-05",
+   "topic": "Women are 'persons.'",
+   "line": "The Privy Council sat in London and ruled that women are 'persons.' Read in fourteen minutes and cabled to Ottawa in full. Fourteen minutes. I'd have liked them faster. I've stood at the start of a footrace and been told by a man in spats that I wasn't an entrant. He was right. I wasn't. I ran anyway. I ran with them as far as I ran. Nobody cabled that.",
+   "choices": [
+    {
+     "label": "How far did you run?",
+     "trust": 1,
+     "flag": "ak_how_far",
+     "reply": "Tell you what. Beat me at darts and I'll tell you. That one's worth a lot of games, night man. Start practising. Start tonight."
+    },
+    {
+     "label": "Fourteen minutes is quick for a court.",
+     "reply": "For a court it's a sprint. For the women waiting it's three thousand miles. Depends which end of the cable you're standing on."
+    }
+   ]
+  },
+  {
+   "id": "ak_op_last_price",
+   "from": "1929-10-29",
+   "until": "1929-11-09",
+   "topic": "The ticker's last price at 6:47.",
+   "line": "Nine million shares, and the ticker reading its last price at a quarter to seven at night. The tone book says 'broken.' Half the Harukiya spent the week waiting on a broker's call and the other half pretended it wasn't. I've never bet on anything that couldn't sweat. Horses, men, me. Paper doesn't sweat. It just goes quiet, and then somebody else's name is on it.",
+   "choices": [
+    {
+     "label": "Did you lose anything?",
+     "reply": "A dollar on the favourite at Louisville. Not a cent in stocks. I keep my money in a sock in a sandbag. The sandbag's never had a bad day."
+    },
+    {
+     "label": "The whole city's frightened.",
+     "trust": 1,
+     "reply": "It is. Frightened is just tired that hasn't sat down yet. I carried a woman's bag up four flights tonight and she cried the whole way, and it wasn't the stairs. I didn't ask. I counted the steps out loud."
+    }
+   ]
+  }
+ ]
+}

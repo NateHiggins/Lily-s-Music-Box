@@ -19,6 +19,7 @@ import intake
 # resident_conversations.gd renewed 2026-11-14 (opinions): two OPINION_PATHS rows (lily.json, adela_voss.json); no provider change.
 # resident_conversations.gd renewed 2026-11-22: start_mystery(resident, spoken_only) and has_spoken_thread filter to threads marked "spoken" (S15); no line text or provider join changed.
 # resident_conversations.gd renewed 2026-11-22 (S14): active_threads skips a thread whose "present" witnesses have not actually arrived (LoopPerformances.witness_present); no line text or provider join changed.
+# resident_conversations.gd renewed 2026-12-12 (akane_flat_and_roster_20261212): one TREE_PATHS and one OPINION_PATHS row (akane.json) and a header comment; no provider change.
 # Dated Adela encounters select an existing topic by id after the normal availability checks.
 # Reviewed 2026-11-15: bar contexts select existing authored nodes and decorators;
 # no new spoken text, provider join or finite dynamic component is introduced.
@@ -43,7 +44,7 @@ PROVIDERS = {
     # OY08 selects an explicit guest presenter. The three dynamic providers
     # and their 1,265 spoken rows and 36 component recipes are unchanged.
     # The 6C presenter handoff keeps the three dynamic provider functions byte-identical.
-    'game/scripts/game/resident_conversations.gd': '9455e9be3a5efd0de4c895c72e360531ec7a564a0d3f6048b3e6ebff560b36dc',
+    'game/scripts/game/resident_conversations.gd': '1eaf1aa7f7de232cd916f0c80349ce34bc0aadcb871afeceb61a0e4bb4454225',
     'game/scripts/game/resident_weather.gd': 'b35addd59a5b87a8a020a3be2fdd910586338c5fdc7620e79c147122855f3f9f',
     'game/scripts/game/resident_errands.gd': 'c06d32cab10c208a297f102c984fa7fb10236572b6e3589d27cdd38919b97c26',
     'game/scripts/game/parcel_errands.gd': 'fa41fe4a2fb270db882454c167c9e7b758f073a0f590c52894a3b73bf957b356',

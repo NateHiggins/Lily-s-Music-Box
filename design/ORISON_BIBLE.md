@@ -316,6 +316,7 @@ face, and wound. Faces are the four cast boards in
 | 5A ○ | **Nadia Quell** | architect; signs the player's welcome letter "Management" | was silenced about violations once; *name the violation* |
 | 5B ● | **Cal Dwyer** | radio collector, mustard cardigan, hearing aid | perfect tuning preserves moments by preventing them ending; *presence is not preservation* |
 | 5C | **Iris Bell** | painter, headscarf, paint-ruined coveralls | imagined audiences hold every brush; *creation need not perform* |
+| 5D | **Akane** | wrestler and dawn runner billed as the Red Hellrunner; red to the hairline, horns bare, a pencil tally book | *case-less, and never named:* ask her and it becomes a bet (§VIII.5.r) |
 | 6A | **Sacha Reed** | photographer-documentarian (they/them), camera and adapter tangle | the recording displaced the experience; *experience can precede proof* |
 | 6B | **Jonah Price** | insomniac writer, navy robe, annotated notebook | endings avoided until they bite; *endings do not erase continuation* |
 | 6C ● | **Mae Kessler** | antiques appraiser, bottle-green coat, white gloves | certainty is not memory; *contradiction is survivable* |
@@ -434,6 +435,10 @@ Their existing rigged originals are held outside game packaging under
 do not invent those facts or silently insert them into today's eighteen-resident
 roster. Vet new breadth as gameplay uses appear (§VIII.5.o). The previously
 requested lamia has not arrived; this is not an automatic new commission.
+*Amended 2026-12-12 at the owner's direction (§VIII.5.r):* the oni is now
+**Akane**, the resident of 5D, by Lily's ruling, and not by insertion. Her
+people and their culture stay undeveloped; do not invent them in passing. The
+harpy stays held under the direction above.
 
 **Mara Chen** (Case 01's caller, rust cardigan) exists in the art bible
 and the desk fiction; she has no body in the building.
@@ -1248,6 +1253,8 @@ music sharing, phrase duels, the House Rig audition, additional service breadth
 and new ecological families are deferred. Keep installed creatures and accepted
 work; vet further breadth as gameplay uses appear. The harpy and succubus/oni
 are planned characters with cultures, not unused assets to discard.
+*Amended 2026-12-12:* the oni is now Akane of 5D by Lily's ruling (§VIII.5.r);
+the harpy stays held, and Akane's people's culture stays undeveloped.
 
 The next release is **desktop-only**; retained mobile source/export presets are
 not a delivery or performance claim. Funding, fundability and marketing projects
@@ -1456,6 +1463,51 @@ settings. Preserve campaign/save clocks, sky/weather authorities, authored story
 cast identities and physical surface requirements. Adoption is canon; actual
 implementation and artistic acceptance still require rendered review. The shared
 **machinima-production** skill applies the ruling; it is not a second authority.
+
+**VIII.5.r — AKANE LIVES IN 5D, AND NOBODY EXPLAINS HER.**
+*(Owner rulings, 2026-12-12, 17:25 UTC.)*
+
+Lily answered three rulings on the first-draft brief for Akane, the red, horned
+athlete whose original was held since 2026-10-27 as the oni.
+
+1. **akane_canon_reading_20261212**, "Both true: never settled." The horns and
+   the red skin are never explained. Half the building reads greasepaint too
+   proud to come off and a prop fixed like a strongman's moustache; the other
+   half has stopped mentioning that it never comes off. No line, scene, prop or
+   record settles it, and she never shows a seam (§I).
+2. **akane_flat_and_roster_20261212**, "19th resident, in 5D." She took the
+   fire-damaged flat on five at a reduced rent, as is. She is case-less: a
+   tenant with a door, a key, a schedule and a place in the web, and no chapter
+   (§IV.1). The burned wall she has scrubbed to the brick and will not paint over
+   is her flat's hero object.
+3. **akane_heritage_20261212**, "Not Japanese; the name is a gift." She is not
+   ethnically Japanese. The Harukiya's grandmother named her in the autumn of
+   1926, the wet night she came in out of the rain; Akane means deep red, and she
+   kept it because it was the first name anyone gave her that she liked.
+   Japanese culture is never her joke.
+
+Approving the draft approved its other parts with it: the footrace arc, her
+threads to Cam, Stacy, Adela and Lily, and the period look. C.C. Pyle's second
+transcontinental footrace leaves New York on 31 March 1929 and admits no women;
+she trains on the Queensboro Bridge at dawn all winter and runs beside the field,
+unentered and unbibbed. For the campaign she wears a sleeveless knit wrestling
+jersey and wool trousers to train, a man's overcoat too big in the shoulders
+anywhere else, and the horns bare, never under a hat. The showcase keeps its own
+look.
+
+She is not a toon (§VIII.5.q), not Dream fauna or an organelle of the Dream's
+being (§IV), and not the Tenant. She has no tie to the hum or to Adela's case:
+no clue, no case flag, nothing about 19 July. She is present, unexplained, and
+never evidence.
+
+**Left open on purpose:** her people and their culture, which Lily's
+held-characters direction may develop later; where she came from beyond "further
+off than Jersey"; her own wound; whether she turns back at the river on 31 March;
+and which quiet resident she carries groceries for. The count is open too. Lily's
+words make Akane the nineteenth against the eighteen of §IV, while the timetable
+already holds Lily's own tenancy in 3C (ruling **cast3_homes_20261114**), so the
+data now lists twenty residents. This entry does not settle that count. The
+working record is **design/ORISON_AKANE_RESIDENT_2026-12-12.md**.
 
 ### VIII.6 What this does not license
 

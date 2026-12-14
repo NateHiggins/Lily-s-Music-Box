@@ -1,0 +1,401 @@
+{
+  "meta": {
+    "case_id": "",
+    "resident_id": "akane",
+    "speaker_default": "AKANE",
+    "voice_prefix": "ak_x01_",
+    "voice_status": "draft_unvoiced",
+    "notes": "FIRST DRAFT, for Lily to read (rulings akane_canon_reading_20261212, akane_flat_and_roster_20261212, akane_heritage_20261212). Akane, the nineteenth resident of the house's eighteen, in 5D; carnival-circuit wrestler billed as the Red Hellrunner, darts and pool at the Harukiya. Both true: the horns and the red skin are never explained, never shown to have a seam, and never settled by any line here. She is not a toon, not Dream fauna, and has no tie to the Tenant, the hum or Adela's case: no m_ flag, nothing about 19 July. Not Japanese: the Harukiya's grandmother named her in the autumn of 1926, and she kept it. She never says where she came from beyond 'further off than Jersey', never names her own wound, and turns personal questions into bets. Low, dry, teasing, short sentences; never 'okay'. Undated tree: it never names Adela, so it reads the same before and after July. The quiet resident she carries groceries for is not named until Lily picks one."
+  },
+  "entries": {
+    "first_stable": "ak_open",
+    "real_talk": "ak_rt_open",
+    "integration": "ak_int_open",
+    "resolved": "ak_res_open",
+    "fallback": "ak_fb_open"
+  },
+  "nodes": {
+    "ak_open": {
+      "line": "(The door opens on the second knock. She fills most of it: red to the hairline, the horns bare, a towel round her neck.) You knocked twice. Most people knock once and hope I'm out. You're the night man. Come about the wall? Everybody comes about the wall.",
+      "choices": [
+        {
+          "label": "What happened to the wall?",
+          "goto": "ak_wall"
+        },
+        {
+          "label": "I came about you, not the wall.",
+          "goto": "ak_you",
+          "trust": 1
+        },
+        {
+          "label": "Are those real?",
+          "goto": "ak_horns",
+          "trust": -1
+        }
+      ],
+      "silence_goto": "ak_quiet"
+    },
+    "ak_quiet": {
+      "line": "You can stand there. I've been stared at by better. (She doesn't shut the door.) No. You're not staring. You're waiting. That's rarer. Come in, then. Mind the sandbags. I sewed them myself and they hold a grudge.",
+      "choices": [
+        {
+          "label": "What do you do?",
+          "goto": "ak_work",
+          "trust": 1
+        },
+        {
+          "label": "What happened to the wall?",
+          "goto": "ak_wall"
+        }
+      ],
+      "silence_goto": "ak_work"
+    },
+    "ak_wall": {
+      "line": "A fire. Before my time. I scrubbed it to the brick, and the landlord wants it painted, and I don't. That's the whole story. The rent's four dollars less because of it, and the four dollars is the only part he cares about.",
+      "choices": [
+        {
+          "label": "Why not paint it?",
+          "goto": "ak_bet"
+        },
+        {
+          "label": "Four dollars is four dollars.",
+          "goto": "ak_work",
+          "trust": 1
+        }
+      ],
+      "silence_goto": "ak_work"
+    },
+    "ak_you": {
+      "line": "Me. That's new. Most people come about the colour, or the wall, or the colour and the wall, as if one did the other. I've heard that joke forty times this month. The forty-first gets a challenge. You've been warned, so you're safe.",
+      "choices": [
+        {
+          "label": "What do you do?",
+          "goto": "ak_work",
+          "trust": 1
+        },
+        {
+          "label": "What's the joke?",
+          "goto": "ak_joke",
+          "trust": -1
+        }
+      ],
+      "silence_goto": "ak_work"
+    },
+    "ak_joke": {
+      "line": "No. You're quick, I'll give you that. Quick to the wrong door. (She leans on the frame and waits.) Ask me something worth losing a bet over.",
+      "choices": [
+        {
+          "label": "What do you do?",
+          "goto": "ak_work",
+          "trust": 1
+        }
+      ],
+      "silence_goto": "ak_work"
+    },
+    "ak_horns": {
+      "line": "Real what? (She waits. She has all night.) Tell you what. Beat me at darts and I'll answer. You won't. Nobody's beaten me twice running, so nobody's had an answer. It's very restful.",
+      "flag": "ak_bet_offered",
+      "choices": [
+        {
+          "label": "[Throw.]",
+          "goto": "ak_throw"
+        },
+        {
+          "label": "I'll take your word for it.",
+          "goto": "ak_work",
+          "trust": 1
+        }
+      ],
+      "silence_goto": "ak_work"
+    },
+    "ak_bet": {
+      "line": "Tell you what. Beat me at darts and I'll tell you. (The board hangs on the bathroom door, and the door is more holes than door.) Nobody has. One man did, once. He didn't ask about the wall. He asked for another game.",
+      "flag": "ak_bet_offered",
+      "choices": [
+        {
+          "label": "[Throw.]",
+          "goto": "ak_throw"
+        },
+        {
+          "label": "Who beat you?",
+          "goto": "ak_cam",
+          "trust": 1
+        },
+        {
+          "label": "Another night."
+        }
+      ],
+      "silence_goto": "ak_cam"
+    },
+    "ak_throw": {
+      "line": "(You throw three. One finds the board. She throws three without seeming to look, and the board is all she hits.) That's a no, then. Your elbow's honest. It's the rest of you that wanders. Come back when it's settled.",
+      "choices": [
+        {
+          "label": "[Laugh.]",
+          "goto": "ak_work",
+          "trust": 1
+        },
+        {
+          "label": "Again.",
+          "goto": "ak_again"
+        }
+      ],
+      "silence_goto": "ak_work"
+    },
+    "ak_again": {
+      "line": "No. Losing twice in a night is a habit. Once is an education. I'll write you down. (Pencil, a small book from her back pocket.) Night man, darts, lost. You're in the book now. People have paid more to get in.",
+      "choices": [
+        {
+          "label": "What do you do, when you're not winning?",
+          "goto": "ak_work",
+          "trust": 1
+        }
+      ],
+      "silence_goto": "ak_work"
+    },
+    "ak_cam": {
+      "line": "Cam. Fourth floor, never sits down. Beat me once, the night of the first snow, three darts and the double to finish. I wrote it in ink. Everything else in my book is in pencil. Don't tell him it's in ink. He'll start sitting down.",
+      "flag": "ak_the_ink_page",
+      "choices": [
+        {
+          "label": "What do you do?",
+          "goto": "ak_work",
+          "trust": 1
+        }
+      ],
+      "silence_goto": "ak_work"
+    },
+    "ak_work": {
+      "line": "I wrestle. Athletic-club cards in the winter, the Bowery at Coney in the summer. They bill me the Red Hellrunner and paint the rest of the poster. The rest of the time I take money off men at the Harukiya who think darts is a game of chance. It's a game of standing still. Nobody stands still any more.",
+      "choices": [
+        {
+          "label": "The Harukiya?",
+          "goto": "ak_harukiya",
+          "trust": 1
+        },
+        {
+          "label": "Hellrunner?",
+          "goto": "ak_run",
+          "trust": 1
+        },
+        {
+          "label": "I'll let you get back to it."
+        }
+      ],
+      "silence_goto": "ak_harukiya"
+    },
+    "ak_harukiya": {
+      "line": "Across the road and down. The grandmother there gave me my name. A wet night in the autumn of '26. I came in out of the rain with nothing in me, and she fed me rice until I stopped shaking and then told me what I was called. I kept it. It was the first name anybody gave me that I liked.",
+      "flag": "ak_the_name",
+      "choices": [
+        {
+          "label": "What does it mean?",
+          "goto": "ak_red",
+          "trust": 1
+        },
+        {
+          "label": "What were you called before that?",
+          "goto": "ak_jersey"
+        }
+      ],
+      "silence_goto": "ak_red"
+    },
+    "ak_red": {
+      "line": "Deep red. She thought that was very funny. So did I, after the third bowl. That's the only joke about me I've ever liked. You can tell it. Get it right.",
+      "choices": [
+        {
+          "label": "I'll get it right.",
+          "trust": 1
+        }
+      ]
+    },
+    "ak_jersey": {
+      "line": "(She smiles slowly, with a good many teeth.) I came from further off than Jersey. That's all you get for nothing. The rest is a bet, and you've seen my board.",
+      "choices": [
+        {
+          "label": "Fair.",
+          "trust": 1
+        }
+      ]
+    },
+    "ak_run": {
+      "line": "I run. Every morning, the bridge, out and back before the trucks. I watched Pyle's footrace come in at the Garden: three thousand miles on their feet, and they finished looking the way I feel on a Tuesday. Women not admitted. I read the rules twice to be sure. Then I bought new shoes.",
+      "flag": "ak_the_footrace",
+      "choices": [
+        {
+          "label": "So you'll run anyway.",
+          "goto": "ak_shoes",
+          "trust": 1
+        },
+        {
+          "label": "That's a long way to go to prove a point.",
+          "goto": "ak_point"
+        }
+      ],
+      "silence_goto": "ak_shoes"
+    },
+    "ak_shoes": {
+      "line": "I said I bought shoes. I didn't say anything else. (She rolls a dart across her knuckles.) You'd make a poor bookmaker. You give the odds away with your face.",
+      "choices": [
+        {
+          "label": "[Say nothing.]",
+          "trust": 1
+        }
+      ]
+    },
+    "ak_point": {
+      "line": "Every distance is a long way to go to prove a point. That's what makes it a point. The short ones are only walks.",
+      "choices": [
+        {
+          "label": "Goodnight, then."
+        }
+      ]
+    },
+    "ak_rt_open": {
+      "line": "You again. Good. (She's in the kitchen doorway, hanging from the bar by her fingers, and she doesn't come down.) Talk. I'm on thirty. If you make me laugh I lose count and start again, so be dull.",
+      "choices": [
+        {
+          "label": "How many do you do?",
+          "goto": "ak_rt_count",
+          "trust": 1
+        },
+        {
+          "label": "Who do you carry the groceries for?",
+          "goto": "ak_rt_groceries",
+          "trust": 1
+        },
+        {
+          "label": "Who do you sit with at the Harukiya?",
+          "goto": "ak_rt_bar",
+          "trust": 1
+        }
+      ],
+      "silence_goto": "ak_rt_count"
+    },
+    "ak_rt_count": {
+      "line": "(She drops.) As many as the morning has. Forty, if the bridge was kind. Twelve, if the wind off the river won. I write them down. I write everything down. A tally book keeps you honest. People don't.",
+      "choices": [
+        {
+          "label": "Can I see the book?",
+          "goto": "ak_rt_book",
+          "trust": 1
+        },
+        {
+          "label": "Do you ever lose?",
+          "goto": "ak_rt_lose",
+          "trust": 1,
+          "requires": [
+            "ak_the_ink_page"
+          ]
+        }
+      ],
+      "silence_goto": "ak_rt_book"
+    },
+    "ak_rt_book": {
+      "line": "This one. (Pencil: names, games, a mark for who won.) Not those. (A stack on the sill she doesn't touch.) Those are the old ones. You're in here, see. Night man, darts, lost. Twice. Your handwriting's better than your elbow.",
+      "choices": [
+        {
+          "label": "Who do you carry the groceries for?",
+          "goto": "ak_rt_groceries",
+          "trust": 1
+        },
+        {
+          "label": "Goodnight, Akane."
+        }
+      ]
+    },
+    "ak_rt_lose": {
+      "line": "Once. You know who. (She looks at the board, not at you.) It was a good game. I've lost games since, on purpose, to children, badly enough that they know. That's different. That's a present. His wasn't a present. I keep that one.",
+      "choices": [
+        {
+          "label": "[Say nothing.]",
+          "trust": 1
+        }
+      ]
+    },
+    "ak_rt_groceries": {
+      "line": "Anyone on the stairs with a heavy bag and a bad knee. I tell them it's training. It is training. It's also the stairs, and the stairs don't care what I tell them.",
+      "choices": [
+        {
+          "label": "Who do you sit with at the Harukiya?",
+          "goto": "ak_rt_bar",
+          "trust": 1
+        },
+        {
+          "label": "Goodnight, Akane."
+        }
+      ]
+    },
+    "ak_rt_bar": {
+      "line": "Nobody sits. I stand at the rail by the stage on set nights, same spot, and I never clap first. Somebody heckled the singer once. I stood up. That was all it took. Stacy says I owe the house eleven dollars, and then she makes up a rule that cancels it. Lily and I have a bet on the tempo of the third number. Neither of us will ever pay.",
+      "choices": [
+        {
+          "label": "Why never clap first?",
+          "goto": "ak_rt_clap",
+          "trust": 1
+        },
+        {
+          "label": "Goodnight, Akane."
+        }
+      ],
+      "silence_goto": "ak_rt_clap"
+    },
+    "ak_rt_clap": {
+      "line": "Because then it's mine and not the room's. You let the room go first. Then you can be the last one still going. Being last is better. Nobody remembers who clapped first.",
+      "choices": [
+        {
+          "label": "[Say nothing.]",
+          "trust": 1
+        }
+      ]
+    },
+    "ak_int_open": {
+      "line": "(The door's propped open with a sandbag. There's a chalk line on the floor that wasn't there before, at the proper distance from the bathroom door.) Three darts each. I'm not losing to you on purpose. You'd know, and I'd know, and the book would know.",
+      "choices": [
+        {
+          "label": "[Toe the line.]",
+          "goto": "ak_int_beat"
+        }
+      ],
+      "silence_goto": "ak_int_beat"
+    },
+    "ak_int_beat": {
+      "delivery": "silent",
+      "action": "quiet_beat",
+      "line": "(You throw. She throws. It's closer than it should be, and she doesn't make it closer. You lose by a single point. She writes it down, in pencil, and looks at it for a while.)",
+      "choices": [
+        {
+          "label": "[Wait.]",
+          "goto": "ak_int_close"
+        }
+      ],
+      "silence_goto": "ak_int_close"
+    },
+    "ak_int_close": {
+      "line": "There. That's a real game. Nobody's given me one of those in a long while without wanting something for it. You still don't get to ask me anything. You get to come back. That's better. Don't tell anyone I said so.",
+      "flag": "akane:integration",
+      "choices": [
+        {
+          "label": "Same time tomorrow."
+        }
+      ]
+    },
+    "ak_res_open": {
+      "line": "Night man. (She tosses you a dart, handle first.) Same bet as always. You lose, you carry something up for somebody. You win, I'll answer anything. You haven't won. Don't look so pleased about it. It isn't a compliment. All right. It's a small one.",
+      "choices": [
+        {
+          "label": "[Throw.]",
+          "trust": 1
+        }
+      ]
+    },
+    "ak_fb_open": {
+      "line": "Not tonight. I'm on the floor with the sandbags and a temper. Come down to the Harukiya and lose to me there. It's warmer, and Stacy keeps the score honest.",
+      "choices": [
+        {
+          "label": "Another night."
+        }
+      ]
+    }
+  }
+}

@@ -1,5 +1,5 @@
 {
-  "comment": "Authoring originals held outside game packaging. Owner direction 2026-10-27: the harpy and succubus/oni are future characters with in-world cultures; they are not discarded monsters. These 2026-08-02 exports retain the Meshy 24-joint biped rig and separate move libraries. Paths below are relative to this index, not Godot resources. Retained .import sidecars are historical provenance, not current import configuration. A reviewed integration must establish their runtime, culture, role and presentation before adding them to the installed resident roster. The lamia was requested but absent from the dump.",
+  "comment": "Authoring originals held outside game packaging. Owner direction 2026-10-27: the harpy and succubus/oni are future characters with in-world cultures; they are not discarded monsters. These 2026-08-02 exports retain the Meshy 24-joint biped rig and separate move libraries. Paths below are relative to this index, not Godot resources. Retained .import sidecars are historical provenance, not current import configuration. A reviewed integration must establish their runtime, culture, role and presentation before adding them to the installed resident roster. The lamia was requested but absent from the dump. Owner ruling 2026-12-12 (akane_flat_and_roster_20261212) assigns the oni as Akane of 5D; the harpy stays unassigned.",
   "creatures": {
     "harpy": {
       "model": "harpy/harpy.gltf",
@@ -13,7 +13,8 @@
       "moves": "oni/oni_moves.glb",
       "clips": ["walk"],
       "skeleton": "meshy_biped_24",
-      "notes": "Horned, red-skinned, athletic build."
+      "notes": "Horned, red-skinned, athletic build. Assigned by owner ruling akane_flat_and_roster_20261212: this original is Akane, resident of 5D (Bible VIII.5.r). Her people's culture stays undeveloped; the horns and skin are never explained.",
+      "resident_id": "akane"
     }
   },
   "missing": ["lamia"]
