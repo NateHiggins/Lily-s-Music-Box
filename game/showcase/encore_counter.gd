@@ -16,6 +16,9 @@ var machines: Array[Penny] = []
 var home_fov: float
 var organ_key := -1
 var organ_strike := 0.
+var organ_action := &""
+const HUSH_VALVES := {&"hb_move_left":1, &"hb_move_down":2, &"hb_move_up":3, &"hb_move_right":4,
+	&"hb_swing":7, &"hb_swap":8, &"hb_tool":9, &"hb_interact":10, &"hb_accept":11}
 var signal_boxes: Array
 var hush_panel: MeshInstance3D
 var idle_picture: Texture2D
@@ -152,6 +155,7 @@ func close() -> void:
 		hush.hold()
 		music.stream_paused = false
 	organ_key = -1
+	organ_action = &""
 	controls.reset()
 	layer = 180
 	mode = -1
@@ -185,6 +189,9 @@ static func paint_board(game: RefCounted, image: Image) -> void:
 
 func _process(delta: float) -> void:
 	if mode < 0: return
+	if mode == HUSH and organ_action != &"" and InputMap.has_action(organ_action) and Input.is_action_pressed(organ_action):
+		# A held direction keeps its valve down for as long as the game moves.
+		organ_strike = maxf(organ_strike,.62)
 	if mode == PHOTO:
 		var turn := Input.get_vector("look_left","look_right","look_up","look_down")
 		_pan(turn*delta*1.5)
@@ -286,9 +293,14 @@ func handle(event: InputEvent) -> void:
 		return
 	if mode == HUSH:
 		if event.is_pressed() and not event.is_echo():
-			if event is InputEventKey: organ_key = posmod(event.physical_keycode,13)
-			elif event is InputEventJoypadButton: organ_key = posmod(event.button_index,13)
-			organ_strike = 1.
+			# One valve per control the game reads: the left hand walks
+			# the four moves, the right takes the buttons in H J K L order.
+			for action: StringName in HUSH_VALVES:
+				if InputMap.has_action(action) and event.is_action_pressed(action):
+					organ_key = HUSH_VALVES[action]
+					organ_action = action
+					organ_strike = 1.
+					break
 		hush.handle(event)
 		return
 	if printing: return
