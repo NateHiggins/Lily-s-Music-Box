@@ -10,7 +10,8 @@ var street_mask: int
 const InputDevice := preload("res://showcase/input_device.gd")
 
 const RubberStreet := preload("res://showcase/rubber_street.gd")
-const FRONTAGE := Rect2(-11.5, 13.0, 29.0, 15.32)
+const FRONTAGE := Rect2(-11.5, 13.0, 32.1, 15.32)
+var grocery = preload("res://showcase/bodega.gd").new()
 const STAIR := Rect2(4.52, 28.32, 1.15, 6.55)
 const FALL_SECONDS := 1.56
 const REBOUND_SECONDS := 2.70
@@ -93,6 +94,7 @@ func start(world: OrisonV2RuntimeRoot, body: PlayerController) -> void:
 	world.passage_region.add_child(gallery)
 	if not gallery.install(world.passage_region):
 		gallery.queue_free()
+	grocery.install(self,world)
 	preload("res://showcase/street_work_limits.gd").new().install(world, bar, FRONTAGE)
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	phase = Phase.FALL
@@ -192,15 +194,15 @@ func _walk(delta: float) -> void:
 			var correction := move_toward(local.x,STAIR.get_center().x,delta*.94)-local.x
 			player.move_and_collide(bar.global_basis.x*correction)
 			local = bar.to_local(player.global_position)
+	var shopping: bool = grocery.approach(local)
 	_update_stair_cover(local)
-	_accompany(delta, local)
+	if not shopping: _accompany(delta, local)
 	var before := local
 	if local.z > STAIR.position.y and local.x >= STAIR.position.x - 0.10 and local.x <= STAIR.end.x + 0.10:
 		local.x = clampf(local.x, STAIR.position.x, STAIR.end.x)
 		local.z = minf(local.z, STAIR.end.y)
 	else:
-		local.x = clampf(local.x, FRONTAGE.position.x, FRONTAGE.end.x)
-		local.z = clampf(local.z, FRONTAGE.position.y, FRONTAGE.end.y)
+		local = grocery.confine(local)
 	if local.y < -3.55:
 		local = Vector3(5.1, 0.15, 27.9)
 	if local != before:
@@ -211,7 +213,9 @@ func _walk(delta: float) -> void:
 	pad_hints = InputDevice.is_pad()
 	var near := _near_leaf()
 	var outward := player.global_basis.z.dot(bar.global_basis.z) > .55
-	if outward and local.z >= 27.8 and local.x >= STAIR.position.x and local.x <= STAIR.end.x:
+	if shopping or grocery.close_by:
+		hint.text = grocery.prompt()
+	elif outward and local.z >= 27.8 and local.x >= STAIR.position.x and local.x <= STAIR.end.x:
 		hint.text = "STREET   /   Up the steps and right to Vantry Arcade"
 	elif _near_arcade():
 		hint.text = "VANTRY ARCADE    •    Walk in or press " + InputDevice.pick("E", "A")
@@ -227,7 +231,7 @@ func _walk(delta: float) -> void:
 		hint.text = "HARUKIYA   /   Down the neon stair. Turn right at the red door."
 	else:
 		var controls := "Sticks move and look     •     Hold RT to look closer" if pad_hints else "WASD move     •     Hold right mouse to look closer"
-		hint.text = "Arcade under the arch    •    Bar at the red lantern    •    " + controls
+		hint.text = "Arcade under the arch    •    Bar at the red lantern    •    Grocery across the street    •    " + controls
 	if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 		hint.text = InputDevice.pick("Click to resume   /   Esc opens the menu", "A to resume   /   Start opens the menu")
 
@@ -235,7 +239,7 @@ func _walk(delta: float) -> void:
 # world visible through the stair mouth while sheltering the visitor.
 func _update_stair_cover(local: Vector3) -> void:
 	var inside := local.z > STAIR.position.y and absf(local.x - STAIR.get_center().x) < .68
-	var show_rain := not inside and (street_mask & (1 << 18)) != 0
+	var show_rain: bool = not inside and not grocery.inside and (street_mask & (1 << 18)) != 0
 	if player.camera.get_cull_mask_value(19) != show_rain:
 		player.camera.set_cull_mask_value(19, show_rain)
 
