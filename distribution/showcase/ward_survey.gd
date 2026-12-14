@@ -215,7 +215,7 @@ func run() -> void:
 	var inbound = [0]
 	var dirs = [Vector2i(2, 0), Vector2i(0, 2), Vector2i(-2, 0), Vector2i(0, -2)]
 	var travel = 0.
-	var resets = 0
+	var resets = []
 	var blocked = 0
 	var checks_run = 0
 	p.set_physics_process(false)
@@ -255,13 +255,15 @@ func run() -> void:
 		else:
 			path.append(dest)
 			inbound.append(0)
+		var origin = p.global_transform
 		if not hit:
-			var actual = p.move_and_collide(direction)
-			travel += direction.length()
-			if actual:
-				resets += 1
-		else:
-			resets += 1
+			hit = p.move_and_collide(direction)
+			travel += p.global_position.distance_to(origin.origin)
+		if hit:
+			var body = hit.get_collider()
+			var obstacle = str(body.get_path()) if body is Node else str(body)
+			print("RESET ", pos, " to ", dest, " on ", obstacle, " normal ", hit.get_normal())
+			resets.append([origin, direction, pos, dest])
 			p.global_position = target
 		checks_run += 1
 		if checks_run % 440 == 0:
@@ -296,10 +298,15 @@ func run() -> void:
 		" blocked ",
 		blocked,
 		" resets ",
-		resets,
+		resets.size(),
 		" sectors ",
 		visited_sector.size()
 	)
+	# A tram can sweep through a previously open edge. Recheck from the
+	# same transform after the circuit, and record persistent obstructions.
+	for edge in resets:
+		var still_blocked = p.test_move(edge[0], edge[1])
+		print("RECHECK ", edge[2], " to ", edge[3], " blocked ", still_blocked)
 	var linked = 0
 	var floor_doors = 0
 	for site in c.sites:
