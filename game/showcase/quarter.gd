@@ -141,6 +141,7 @@ instance uniform vec2 arc : instance_index(2);
 instance uniform float response : instance_index(3);
 instance uniform float manner : instance_index(4);
 instance uniform float variation : instance_index(6);
+instance uniform float speech : instance_index(8);
 instance uniform float stride : instance_index(7);
 instance uniform float cadence : instance_index(5);
 
@@ -175,7 +176,7 @@ const MOTION = """
         }
         VERTEX.y+=.043*sin(clocking*1.72)*smoothstep(.15,1.16,VERTEX.y);
         float neck=smoothstep(.94,2.32,VERTEX.y);
-        VERTEX.y += smoothstep(.4,1.3,VERTEX.y)*.018*swing-neck*.48*take;
+        VERTEX.y += smoothstep(.4,1.3,VERTEX.y)*.018*swing-neck*(.48*take+.032*speech);
         VERTEX.x += neck*.22*take;
         VERTEX.y += smoothstep(1.,2.4,-VERTEX.x)*(.072*sin(clocking*2.+VERTEX.x)+.28*nod);
     } else if(manner<11.) {
@@ -198,7 +199,7 @@ const MOTION = """
             } else if(b>.5 && b<.9) {
                 float hinge=(b-.52)/.18+rise;
                 float open= manner==1. ? .84+.33*beat+.55*take : 1.+.32*take;
-                VERTEX.y=hinge+(y-hinge)*open;
+                VERTEX.y=hinge+(y-hinge)*(open+.85*speech);
                 VERTEX.x*=manner==0. ? 1.-.69*take : 1.+.09*take;
                 if(manner==0.) VERTEX.z+=.027*take;
             } else if(b>.92) {
@@ -323,7 +324,7 @@ const MOTION = """
                 VERTEX.x+=.011*sign(sin(clocking+phase))+.012*nod;
             } else if(b>.46){
                 float lip=(b-.52)/.18-rim;
-                VERTEX.y=lip+(y-lip)*(1.+.61*take+.16*beat);
+                VERTEX.y=lip+(y-lip)*(1.+.61*take+.16*beat+.85*speech);
                 VERTEX.x*=1.+.18*take;
             }
         }
@@ -421,9 +422,11 @@ var demo
 var clock_time = 0.
 var route_time = 0.
 var outer
+var sound = preload("res://showcase/quarter_sound.gd").new()
 
 
 func setup(music):
+	add_child(sound)
 	conductor = music
 	demo = music.demo
 	var doc = GLTFDocument.new()
@@ -541,11 +544,12 @@ func populate(zone, parent):
 		var mark = Node3D.new()
 		node.add_child(mark)
 		mark.set_meta("quarter_socket", true)
+		mark.set_meta("seat", i)
 		var hand = (
 			.601 if k in [11, 13, 20, 25, 26] else .395 if k in [2, 7, 9, 14, 18, 19, 27] else .476
 		)
 		mark.position = (
-			Vector3(-.45, .45, .24)
+			Vector3(.83, .31, .35)
 			if k == 6
 			else Vector3(hand, .9 if k < 21 else .8, .205 if k < 21 else .052)
 		)
@@ -597,6 +601,12 @@ func call_on(i):
 	actor.time = 0.
 	if i == 8 and actors.has(7):
 		actors[7].time = 0.
+
+
+func greet(mark):
+	var i = mark.get_meta("seat")
+	call_on(i)
+	sound.answer(i, actors[i], demo.errands)
 
 
 func delivery(t):
@@ -665,9 +675,12 @@ func _process(delta):
 		)
 		if not n.visible or not n.is_visible_in_tree():
 			continue
-		if a.mark.has_meta("visit_tap"):
-			a.mark.remove_meta("visit_tap")
-			call_on(i)
+		if sound.index == i:
+			var frame = int(sound.voice.get_playback_position() * 12.)
+			var jaw = 0.
+			if sound.voice.playing and frame >= 0 and frame < sound.envelope.length():
+				jaw = sound.envelope.substr(frame, 1).hex_to_int() / 15.
+			a.draw.set_instance_shader_parameter("speech", jaw)
 		if a.time >= 0.:
 			a.time += elapsed
 			if a.time > 1.45:

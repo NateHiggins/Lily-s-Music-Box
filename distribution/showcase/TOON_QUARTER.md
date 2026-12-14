@@ -1,7 +1,13 @@
 # A day inside the quarter
+Evidence class: **INERT**
+
 Placements approved by Lily · 14 December 2026 · V3
 
 The whole walkable world is home. The same people who shake out a quilt above a shop at breakfast should be recognizable by their gait on the pavement after dark. No separate settlement at the perimeter. Nothing explains the line.
+
+## Sound revision · 14 December 2026
+
+Lily requested “spoken dialogue and sound effects for all our cartoon cast”. This supersedes the silent performance direction. The 45 resident parts in quarter_lines.json are review takes. No one speaks about the boundary. Use original performances, never performer imitations. No automatic chorus from a crowd.
 
 ## Eleven places to meet someone
 
@@ -23,7 +29,7 @@ These IDs and coordinates are for production only. Each last column starts with 
 
 ## Ten more places to meet someone
 
-These ten bring the proposal to 21 featured residents and 24 supporting neighbours. The source notes below are internal design references only. They do not establish legal clearance. Preserve the same grayscale palette, silent performances, bare hands and shared boundary.
+These ten bring the proposal to 21 featured residents and 24 supporting neighbours. The source notes below are internal design references only. They do not establish legal clearance. Preserve the same grayscale palette, bare hands and shared boundary.
 
 | Resident | Home | Shift and workplace | Touch and response |
 |---|---|---|---|
@@ -66,7 +72,7 @@ Clip the proposed walking segment to the stop circle before moving, including lo
 
 ## Review before release
 
-- Placements only. Lily approved the 21 featured names on 14 December 2026. Relationships, history and rights remain open. No change to Vantry, Akane, Stacy, Adela or Lily. No caricatures, excluded boy, lettering, dialogue, voice, imported songs or later designs. Bare four-finger hands, grayscale only. The player's gloves stay unique.
+- Placements only. Lily approved the 21 featured names on 14 December 2026. Relationships, history and rights remain open. No change to Vantry, Akane, Stacy, Adela or Lily. No caricatures, excluded boy, lettering, imported songs or later designs. Bare four-finger hands, grayscale only. The player's gloves stay unique.
 - Use original business and record per-asset provenance against Lily's dated source list. No tracing, projected stills or committed reference frames. Keep the cast out of marketing pending rights review.
 - Review scripted Blender silhouettes in one batch, then capture the combined route. Reuse the ink library, shared beat and 12 drawings per second. Prefer one mesh and material each, shader idles, wall and distance culling, and one nearby touch responder. Use deterministic schedules.
 - Budget the street first. Capture matching before and after views of the roof, street, arcade, shop interiors and bar, including a return walk. Record frame times and draw calls per view. Require at least 30 fps across the matrix and 21 successful featured touch responses. The exterior collision sweep does not establish this performance target.

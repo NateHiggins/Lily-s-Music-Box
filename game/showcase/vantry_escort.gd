@@ -227,7 +227,7 @@ func _process(delta: float) -> void:
 	if rescuing:
 		return
 	_clock += delta
-	if not _owed.is_empty() and _speaking <= 0.0 and not hold.call():
+	if not get_tree().has_group("quarter_conversation") and not _owed.is_empty() and _speaking <= 0.0 and not hold.call():
 		var id := _owed
 		_owed = ""
 		_say(id, _owed_face)
@@ -250,7 +250,7 @@ func _process(delta: float) -> void:
 		_speaking -= delta
 		# A reader, an inspection or a menu takes the room: cut the cue
 		# outright. A cut line is spent; it never resumes later.
-		if hold.call():
+		if hold.call() or get_tree().has_group("quarter_conversation"):
 			_speaking = 0.0
 			_strip.call("clear")
 			_voice.stop()
@@ -319,7 +319,7 @@ func owe(id: String, face := "amused") -> void:
 
 
 func _say(id: String, face: String) -> bool:
-	if not present or _heard.has(id):
+	if not present or _heard.has(id) or get_tree().has_group("quarter_conversation"):
 		return false
 	var words := Lines.text(id)
 	if words.is_empty():

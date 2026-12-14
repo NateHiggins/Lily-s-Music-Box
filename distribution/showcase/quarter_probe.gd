@@ -7,7 +7,8 @@ var failures := 0
 
 ## Scripted V3 quarter_cast regression. Use the isolated QA player with
 ## ORISON_SHOWCASE_QA pointing to a writable evidence directory.
-## Stage one genuine E press per featured resident and record matched views.
+## --company includes all 45. --compare records matched views. Run twice with
+## one NEW isolated user data folder to check recognition and one-time payouts.
 func _initialize() -> void:
 	run.call_deferred()
 
@@ -69,6 +70,13 @@ func run() -> void:
 	await create_timer(.65).timeout
 	verify(demo.player.flashlight.visible and demo.player.flashlight.light_energy > .1, "roof beam")
 	var q = demo.orchestra.neighbours
+	var sound = q.sound
+	var recorder = AudioEffectRecord.new()
+	AudioServer.add_bus_effect(0, recorder)
+	var repeat = demo.errands.memory.greetings.has("Kip Washer")
+	if repeat:
+		verify(demo.errands.memory.greetings.size() == 45, "remember all")
+		verify(demo.errands.memory.helped.has("Kip Washer") and demo.errands.pennies == 4 and demo.errands.owned.has(3), "purse and favour")
 	var p = demo.player
 
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
@@ -112,6 +120,10 @@ func run() -> void:
 			]
 			+ range(28, 40)
 		)
+	if repeat:
+		route = [0, 21]
+	if "--framing" in OS.get_cmdline_user_args():
+		route = [0, 3, 6]
 	for i in route:
 		if i == 3:
 			demo._finish_roof(false)
@@ -123,12 +135,19 @@ func run() -> void:
 		if i == 5:
 			demo.bar_scene.post.visit_arcade(true)
 			await create_timer(.8).timeout
+		if i == 25:
+			# Meet the walker during the planted pause. Never extend reach to force a pass.
+			if int(demo.preview_clock.local_datetime().hour) >= 17:
+				await until(func(): return absf(fposmod(q.route_time, 34.) - 15.) < 1., 45.)
 		var a = q.actors[i]
 		var n = a.node
 		var base = n.get_parent()
 		p.set_physics_process(false)
 		var dir = Vector3(sin(a.yaw), 0, cos(a.yaw))
 		var gap = 1.55
+		if i == 6:
+			dir = Vector3(4.48, 0., 2.31)
+			gap = 1.
 		if i in [10, 11, 9]:
 			dir = Vector3(.6 if i == 9 else -.6, 0, .8)
 		if i == 11:
@@ -156,7 +175,7 @@ func run() -> void:
 		stage(base, n.position + dir * gap, n.position + Vector3.UP * (3.5 if i == 6 else .94))
 		await create_timer(.68).timeout
 		aim(base, base.to_local(a.mark.global_position))
-		if i in [0, 3, 9, 1, 5, 12, 15, 16, 19, 20]:
+		if "--compare" in OS.get_cmdline_user_args() and i in [0, 3, 9, 1, 5, 12, 15, 16, 19, 20]:
 			for mode in [false, true]:
 				for resident in q.actors.values():
 					resident.draw.visible = mode
@@ -191,16 +210,49 @@ func run() -> void:
 			" ",
 			base.to_local(p.global_position)
 		)
+		recorder.set_recording_active(true)
 		await key(KEY_E)
-		await create_timer(.48).timeout
+		await create_timer(.56).timeout
 		var tapped = a.time >= 0.
 		verify(tapped, "glove " + str(i))
 		print("GLOVE ", i, " ", tapped)
 
 		verify(a.time >= 0. and n.is_visible_in_tree(), "response " + str(i))
+		verify(sound.index == i and sound.voice.playing and sound.effect.stream != null, "voice " + str(i))
+		verify(sound.strip.offset.y < -50, "caption clearance " + str(i))
+		verify(sound.strip.visible and sound.strip.shown_text() == sound.rows[i].lines[sound.take], "subtitle " + str(i))
 		if i == 6:
-			stage(base, n.position + dir * 11., n.position + Vector3.UP * 3.5)
+			await shot("close6")
+			stage(base, n.position + Vector3.BACK * 11., n.position + Vector3.UP * 3.5)
+			await create_timer(.24).timeout
+			verify(sound.index == 6 and sound.voice.playing, "Nell wide")
+
 		await shot("actor" + str(i))
+		await create_timer(2.9 if i in [0, 1, 3, 6, 9, 25, 31, 40] else .29).timeout
+		recorder.set_recording_active(false)
+		var mixed = recorder.get_recording()
+		if mixed:
+			mixed.save_to_wav(OS.get_environment("ORISON_SHOWCASE_QA") + "/mix" + str(i) + ".wav")
+		if i == 0:
+			verify(sound.duck.is_empty(), "mix restored")
+			demo.errands.owned[3] = true
+			demo.errands.selected = 3
+			aim(base, base.to_local(a.mark.global_position))
+			await key(KEY_E)
+			await create_timer(.62).timeout
+			verify(sound.index == 0 and sound.take == 2 and sound.voice.playing, "show paper")
+			verify(demo.errands.pennies == 4, "reward once")
+			await shot("favour")
+			demo.errands.selected = -1
+			await create_timer(2.).timeout
+	if not repeat:
+		demo.errands.client = "Peter Wren"
+		demo.errands.address = 0
+		demo.errands.order = 11
+		demo.errands.fetched = true
+		demo.errands.memory.checkpoint(demo.errands)
+	else:
+		verify(demo.errands.client == "Peter Wren" and demo.errands.has_good(11), "parcel restored")
 	for cycle in [0., 34.]:
 		for j in range(341):
 			var point = q.delivery(cycle + j * .1)

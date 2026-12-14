@@ -122,7 +122,7 @@ func quiet() -> bool:
 
 
 func _blocked() -> bool:
-	return not active or not is_instance_valid(post) or not post.active or post._open_exhibit() != null or get_tree().paused
+	return get_tree().has_group("quarter_conversation") or not active or not is_instance_valid(post) or not post.active or post._open_exhibit() != null or get_tree().paused
 
 
 func _process(delta: float) -> void:

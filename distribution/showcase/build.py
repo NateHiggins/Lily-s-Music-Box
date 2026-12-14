@@ -348,7 +348,10 @@ def build(base_dir, destination, exhibits, hushbreakers, wardrobe_project=None):
         pack_cabinet_media(scene_dir, put)
         scope_lines = json.loads((scene_dir / "scope_lines.json").read_bytes())
         encounters = json.loads((scene_dir / "patron_vantry_lines.json").read_bytes())
+        residents = json.loads((scene_dir / "quarter_lines.json").read_bytes())
         recordings = {
+            "quarter_voice": [f"{i}_{take}" for i, row in enumerate(residents)
+                              for take in [*range(len(row["lines"])), "cue"]],
             "scope_voice": list(scope_lines),
             "bar_voice": [line["id"] for line in encounters["lines"]],
         }

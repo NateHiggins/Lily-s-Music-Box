@@ -1,5 +1,8 @@
 extends Node3D
-## A visitor's purse lives only for this showcase session. No campaign writes.
+## The neighbourhood has its own purse. No campaign writes.
+var memory = preload("res://showcase/neighbourhood.gd").new()
+var focus_time = 0.
+var neighbour
 const Bag = preload("res://showcase/carpetbag.gd")
 const Device = preload("res://showcase/input_device.gd")
 const Trades = preload("res://showcase/shop_row.gd")
@@ -71,6 +74,7 @@ func hold(action, eye):
 
 func install(main):
 	demo = main
+	memory.restore(self)
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	add_child(bag)
 	bag.sew(self)
@@ -374,7 +378,13 @@ func find_target():
 		nearby = ""
 
 
+func _exit_tree():
+	if demo != null:
+		memory.checkpoint(self)
+
+
 func _process(delta):
+	memory.tick(self, delta)
 	if bag.visible:
 		bag.pose(delta)
 		if bag.visible:
@@ -422,6 +432,22 @@ func _process(delta):
 		)
 	elif selected >= 0:
 		prompt = "In hand   ·   " + Bag.NAMES[selected]
+	focus_time -= delta
+	if focus_time <= 0.:
+		focus_time = .13
+		neighbour = demo.gloves.aimed_neighbour()
+	if is_instance_valid(neighbour) and neighbour.is_visible_in_tree():
+		var seat = neighbour.get_meta("seat")
+		var part = demo.orchestra.neighbours.sound.rows[seat]
+		var action = "Greet "
+		if selected >= 0:
+			action = "Show " + Bag.NAMES[selected] + " to "
+		elif memory.greetings.has(part.name):
+			action = "Talk to "
+			if not memory.helped.has(part.name) and int(memory.greetings[part.name]) % 2 == 1:
+				action = "Ask for a clue   ·   "
+		prompt = Device.pick("E", "A") + "   " + action + part.name
+		todo = ""
 	var line = "%d¢    %s   Carpetbag" % [pennies, Device.pick("I", "R3")]
 	if remaining > 0.:
 		line += "\n" + toast
@@ -441,11 +467,19 @@ func display_bag():
 		"Arrows / mouse   ·   Enter to take   ·   R stow   ·   I close",
 		"D-pad   ·   A to take   ·   Y stow   ·   B close"
 	)
+	var requests = PackedStringArray()
+	for part in demo.orchestra.neighbours.sound.rows:
+		if (int(part.item) == bag.focus and memory.greetings.has(part.name)
+			and not memory.helped.has(part.name)):
+			requests.append(part.name)
+	if not requests.is_empty():
+		nameplate += "   ·   Show to " + ", ".join(requests.slice(0, 2))
 	caption.text = nameplate + "\n" + how
 	caption.reset_size()
 	var extent=get_viewport().get_visible_rect().size
 	caption.position=Vector2((extent.x-caption.size.x)*.5,extent.y-caption.size.y-24.)
 	strip.text = "%d¢   ·   %d / 12 keepsakes" % [pennies, owned.size()]
+	strip.text += "   ·   %d / 45 favours" % memory.helped.size()
 	var goal = objective()
 	strip.text += (
 		"\n"

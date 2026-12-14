@@ -253,7 +253,7 @@ func _process(delta: float) -> void:
 		next = "reply"
 	if tap_age>=0.:
 		var neighbour:=is_instance_valid(tap_actor) and tap_actor.has_meta("quarter_socket")
-		if (next in ["idle","reply"] or (neighbour and next in ["point","listen","wave","greet","push"])) and _advance_tap(delta,eye):
+		if (next in ["idle","reply"] or (neighbour and next in ["point","listen","wave","greet","push","keepsake"])) and _advance_tap(delta,eye):
 			next="tap"
 		else:
 			tap_age=-1.
@@ -1160,9 +1160,19 @@ func _unhandled_input(event:InputEvent):
 # Aimed resident sockets get priority over proximity-only shop actions.
 func touch_neighbour() -> bool:
 	if tap_age >= 0. or Input.mouse_mode != Input.MOUSE_MODE_CAPTURED: return false
-	if _action() not in ["idle","reply","point","greet","listen","wave","brace","push"]: return false
+	if _action() not in ["idle","reply","point","greet","listen","wave","brace","push","keepsake"]: return false
+	var picked = aimed_neighbour()
+	if picked==null:return false
+	tap_actor=picked
+	tap_surface=null
+	tap_age=0.
+	tap_release=0.
+	return true
+
+
+func aimed_neighbour() -> Node3D:
 	var eye:Camera3D=demo.player.camera
-	if not eye.current:return false
+	if not eye.current:return null
 	var best:=.97
 	var picked:Node3D
 	for actor in demo.orchestra.neighbours.actors.values():
@@ -1177,12 +1187,7 @@ func touch_neighbour() -> bool:
 		if not hit.is_empty() and hit.position.distance_to(mark.global_position)>.08:continue
 		best=score
 		picked=mark
-	if picked==null:return false
-	tap_actor=picked
-	tap_surface=null
-	tap_age=0.
-	tap_release=0.
-	return true
+	return picked
 
 func try_touch(event:InputEvent):
 	if not event.is_pressed() or event.is_echo():return
@@ -1241,6 +1246,9 @@ func _advance_tap(dt:float,eye:Camera3D)->bool:
 	tap_age+=dt
 	if before<.23 and tap_age>=.23:
 		if not tap_sound.is_inside_tree():add_child(tap_sound)
+		if is_instance_valid(tap_actor) and tap_actor.has_meta("quarter_socket"):
+			demo.orchestra.neighbours.greet(tap_actor)
+			return true
 		if is_instance_valid(tap_actor):
 			tap_actor.set_meta("visit_tap",Time.get_ticks_msec())
 			tap_sound.stream=preload("res://assets/audio/freesound/processed/objects/toaster_pop.ogg")
