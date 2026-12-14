@@ -229,9 +229,59 @@ var cover := 0.
 var canopy := Vector2.ZERO
 var release_at := -10.
 
+# The exposed lip spits one bead at the puddle every other beat.
+# A covered gauge drains along the ribs instead, leaving the eyes open.
+func _puddle(rack: Node3D) -> void:
+	var pool := Node3D.new()
+	pool.name="BlinkPool"
+	rack.add_child(pool)
+	pool.position=Vector3(2.07,.016,.274)
+	var edge=ball(pool,.006,-.004,0,.49,.009,.29)
+	var body=ball(pool,0,0,0,.46,.014,.264,"Black")
+	ball(pool,-.153,0,.057,.235,.012,.172,"Black")
+	ball(pool,.221,0,-.042,.067,.01,.055,"Black")
+	ball(pool,.129,.009,.059,.078,.006,.013)
+	ball(pool,.184,.009,.024,.032,.006,.012)
+	var lids := Node3D.new()
+	lids.name="Lids"
+	pool.add_child(lids)
+	lids.position=Vector3(-.035,.011,0)
+	for side in [-1.,1.]:
+		ball(lids,side*.049,0,0,.091,.016,.137)
+		ball(lids,side*.049-.012,.01,-.017,.047,.011,.082,"Black")
+		ball(lids,side*.049-.016,.017,-.041,.018,.009,.024)
+	var bead=ball(pool,0,.38,0,.034,.073,.034)
+	bead.name="Drip"
+	var wake=cast(pool,"Hoop",Vector3(.043,.019,0))
+	wake.rotation.x=-PI*.5
+	pool.hide()
+	cues.append(func():
+		if not rain:
+			if pool.visible:pool.hide()
+			return
+		pool.show()
+		var phase=fposmod(b+.18,2.)
+		var pulse_left=1.-smoothstep(.4,.9,cover)
+		var hit=smoothstep(.46,.57,phase)*(1.-smoothstep(.66,.95,phase))*pulse_left
+		var travel=minf(phase/.57,1.)
+		bead.visible=phase<.57 and cover<.6
+		if bead.visible:
+			bead.position=Vector3(-.32,.63,-.16).lerp(Vector3(.043,.025,0),travel)
+			bead.position.y+=.56*travel*(1.-travel)
+			bead.scale.y=.041+.061*travel
+		lids.scale=Vector3(1.21,1.,1.21-1.16*hit)
+		body.scale.x=.46+.044*hit
+		edge.scale.x=body.scale.x+.03
+		wake.visible=phase>.55 and phase<1.16 and cover<.9
+		if wake.visible:
+			var wave=(phase-.55)/.61
+			wake.scale=Vector3(.04+.316*wave,.034+.18*wave,.078*(1.-wave)+.004))
+
+
 func _cascade():
 	# First gauge overturns on beat four. Each downstream cup answers later.
 	var rack=cast(lead,"Cascade",Vector3.ZERO)
+	_puddle(rack)
 	contact(lead,Vector3(1.74,0,0),1.48,.53)
 	bar(rack,Vector3(.54,.12,0),Vector3(2.05,.12,0),.041,"Nickel")
 	for i in 3:
@@ -295,7 +345,7 @@ func _cascade():
 			answer.play()
 		for j in runoff.size():
 			var drop=runoff[j]
-			drop.visible=cover>.56
+			drop.visible=ready and cover>.56
 			if drop.visible:
 				var f=fposmod(age*2.7+j/6.,1.)
 				drop.position=Vector3(1.705+(-1. if j%2 else 1.)*(.184+.133*f),.79-.63*f*f,.19+.18*f))

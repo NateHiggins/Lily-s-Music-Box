@@ -407,6 +407,7 @@ func _animate(i: int, delta: float, walk: float) -> void:
 	var drum := 0.
 	var drawing := 1.
 	var droop := 0.
+	var shelter := 0.
 	var lead := i == (0 if alternate else 1)
 	var cel := floorf(age * 12.) / 12.
 	var scale := .76
@@ -595,20 +596,22 @@ func _animate(i: int, delta: float, walk: float) -> void:
 				pos = Vector2(.15 - .05 * whip, .79 + .012 * sin(age * 5.) + .14 * whip)
 				if gesture=="umbrella" and is_instance_valid(demo.orchestra) and is_instance_valid(demo.orchestra.deck):
 					var deck=demo.orchestra.deck
-					pos=pos.lerp(Vector2(1.-deck.canopy.x,deck.canopy.y+.036),deck.cover)
+					shelter=deck.cover
+					pos=pos.lerp(Vector2(1.-deck.canopy.x,deck.canopy.y+.050),shelter)
+					blend=lerpf(blend,1.,smoothstep(.0,1.,shelter))
 				grip = 1.
 				tilt = PALM_IN
 		"wind":
-			# The free hand winds furiously while the other holds the watch.
+			# Tug the watch fob in short ratchet strokes. Leave the dial clear.
+			var pull := .5-.5*cos(maxf(0.,age-.23)*(10. if alternate else 8.))
 			if i == 0:
-				var orbit := cel * (10. if alternate else 8.)
-				pos += Vector2(.055*cos(orbit),-.10+.065*sin(orbit))
-				index = .84+.16*sin(orbit)
-				tilt = -.35+.42*cos(orbit)
+				var span := (.265+.223*pull)*float(view.size.y)/view.size.x
+				pos = Vector2(.77-span,.704+.055*pull)
+				tilt = PALM_IN+.19-.32*pull
 			else:
-				pos = Vector2(.16, .80 + .012 * sin(age * 6.))
+				pos = Vector2(.23+.016*pull, .80-.025*pull)
 				tilt = PALM_IN + .05
-			grip = .9
+			grip = .96
 		"lens":
 			# Brace the lower rim in screen space, independent of optical FOV.
 			var turn := focus_turn if i == 1 else 0.
@@ -710,6 +713,8 @@ func _animate(i: int, delta: float, walk: float) -> void:
 	if (gesture in ["brace","door","rap"] and i == 1) or gesture in ["cue","lens"]:
 		# Cancel the rig's rhythmic bob while maintaining the contact mark.
 		arm._target.y -= Hose.GLOVE_BOB * arm.beat() * size * blend
+	elif shelter>0.:
+		arm._target.y -= Hose.GLOVE_BOB * arm.beat() * size * blend * shelter
 	arm._drawing_seconds = maxf(delta, .001)
 	arm._pose()
 	roll[i] = lerp_angle(roll[i], tilt, blend)
@@ -726,9 +731,10 @@ func _animate(i: int, delta: float, walk: float) -> void:
 		var bone := arm._fingers[joint]
 		var rest := rig.get_bone_rest(bone).basis.get_rotation_quaternion()
 		rig.set_bone_pose_rotation(bone, rig.get_bone_pose_rotation(bone).slerp(rest, point[i]))
-	if i==1 and gesture!="inspect":
+	var pinch_prop := gesture=="wind" or (i==1 and gesture in ["inspect","umbrella"])
+	if not pinch_prop:
 		rig.set_bone_pose_rotation(arm._thumbs[1],rig.get_bone_rest(arm._thumbs[1]).basis.get_rotation_quaternion())
-	if gesture=="inspect" and i==1:
+	if pinch_prop:
 		# Keep the three tips closed over the shaft, with the thumb
 		# opposed to the index. Ease out with the normal palm roll.
 		var pinch := smoothstep(.05,.23,age)
@@ -790,17 +796,25 @@ func _draw_prop() -> void:
 	var palm := prop_anchor + Vector2(.08*dismiss,.68*smear)*screen.y
 	var pop := 1. + .14 * sin(18.*prop_age)*exp(-prop_age*4.)
 	var shape := Vector2(1. - .38 * smear, 1. + .55 * smear)
-	prop.draw_set_transform(palm, .12 * sin(time * 3.) + .42 * smear, shape * screen.y / 720. * pop)
+	var angle := .12 * sin(time * 3.) + .42 * smear
+	var zoom := shape * screen.y / 720. * pop
+	prop.draw_set_transform(palm, angle, zoom)
 	var ink := Color.BLACK
 	var gold := Color("#f4c663")
 	if prop_action == "wind":
 		var dial := Vector2(0, -84)
-		# The chain lags the winding hand. Draw it behind the cuff.
+		# Convert the moving fist into the dial's local drawing space.
+		var fist := camera.unproject_position(arms[0].palm_position()) * screen / Vector2(view.size)
+		var end := ((fist-palm).rotated(-angle)/zoom).lerp(Vector2(-36,32),smear)
+		var bow := Vector2(0,-138)
+		var slack := 1.-smoothstep(175.,342.,bow.distance_to(end))
+		var curve := Vector2(end.x*.52,-145.+145.*slack)
 		var chain := PackedVector2Array()
 		for link in 19:
 			var u := link / 18.
-			var drift := sin(prop_age*5.-u*2.)*13.*sin(PI*u)
-			chain.append(Vector2(0,-138).bezier_interpolate(Vector2(113,-172),Vector2(98,96),Vector2(2,32),u)+Vector2(drift,0))
+			chain.append(bow.bezier_interpolate(Vector2(-93,-159),curve,end,u))
+		prop.draw_circle(end,15.,ink)
+		prop.draw_circle(end,11.,gold)
 		prop.draw_polyline(chain,ink,5.,true)
 		prop.draw_polyline(chain,gold,2.,true)
 		for link in range(1,18,2):
