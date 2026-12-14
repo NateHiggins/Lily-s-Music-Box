@@ -258,7 +258,7 @@ func _walk(delta: float) -> void:
 			return
 	var outward := player.global_basis.z.dot(bar.global_basis.z) > .55
 	if house.door:
-		hint.text = InputDevice.pick("E","A")+"   The Orison    •    Night desk and residents"
+		hint.text = InputDevice.pick("E / click","A")+"   Enter the Orison    •    Night desk"
 	elif shopping or grocery.close_by:
 		hint.text = grocery.prompt()
 	elif _reading_bill():
@@ -333,6 +333,10 @@ func _landmark(local: Vector3) -> String:
 		if alignment > best:
 			best = alignment
 			clue = signs[i]
+	if not house.has_visited and not zoom and local.distance_to(bar.to_local(landing))<4.5 and _walk_time<13.:
+		var bearing=origin_2d.direction_to(places[0])
+		var direction="straight ahead" if facing.dot(bearing)>.78 else ("behind you" if facing.dot(bearing)<-.78 else ("to your left" if facing.cross(bearing)<0. else "to your right"))
+		return "Call for the night desk    •    Orison entrance "+direction+"    /    2A   Mina Vale"
 	# A first visitor faces the bar on landing. Give the off-axis shop a bearing.
 	if not grocery_found and not zoom and local.distance_to(bar.to_local(landing)) < 3.5 and clue != signs[3]:
 		var toward := origin_2d.direction_to(places[3])

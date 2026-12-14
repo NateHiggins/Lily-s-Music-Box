@@ -49,7 +49,7 @@ const RULES = [
 	"Hold to tune up. Release to tune down. Stay in gold.",
 	"Stop the record inside the gold arc.",
 	"Move the tray under three falling fragments.",
-	"Match the arrows on both photographs."
+	"Follow each gold arrow, from left to right."
 ]
 const PAPER = Color("f8e6be")
 const GOLD = Color("ffb951")
@@ -61,6 +61,7 @@ var age = 0.
 var time = 0.
 var score = 0
 var choice = 0
+var reconsider = false
 var jump = 0.
 var held = false
 var dial = 0.
@@ -92,6 +93,7 @@ func begin(which, preview = false):
 	practice = preview
 	result = false
 	choice = 0
+	reconsider = false
 	held = false
 	stage = "listen"
 	age = 0.
@@ -149,7 +151,11 @@ func handle(e):
 		held = e.is_pressed()
 	if not e.is_pressed():
 		return
-	if key == KEY_ESCAPE or pad == JOY_BUTTON_B:
+	if (
+		key == KEY_ESCAPE
+		or pad == JOY_BUTTON_B
+		or (e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_RIGHT)
+	):
 		leave()
 		return
 	var side = (
@@ -166,6 +172,7 @@ func handle(e):
 	elif stage == "reply":
 		if side:
 			choice = 1 - choice
+			reconsider = false
 		if act and age > .25:
 			if choice == YES[id]:
 				result = true
@@ -175,6 +182,7 @@ func handle(e):
 				age = 0.
 			else:
 				stage = "reply"
+				reconsider = true
 				age = 0.
 				sound(-4)
 	elif stage == "play":
@@ -292,8 +300,8 @@ func _draw():
 	words("THE ORISON     /     " + UNIT[id] + "     •     " + PEOPLE[id].to_upper(), 58, 22, GOLD)
 	words(TITLES[id] if stage != "end" else "ON THE LINE", 132, 48)
 	var pad = preload("res://showcase/input_device.gd").is_pad()
-	var action = "A" if pad else "Space"
-	var move = "D-pad" if pad else "← → or wheel"
+	var action = "A" if pad else "Click / Space"
+	var move = "D-pad" if pad else "← →   /   Wheel up = left, down = right"
 	if stage == "listen":
 		words(VOICE[id], 224, 22)
 		words(RULES[id], 312, 25, JADE)
@@ -310,10 +318,17 @@ func _draw():
 		_glove(sample)
 		words(action + "   Begin", 429, 24)
 	elif stage == "reply":
-		words(PROMPT[id], 226, 29)
+		words(PROMPT[id], 212, 29)
+		if reconsider:
+			words("The line is still open. Try the other reply.", 254, 20, JADE)
 		for j in 2:
 			words(OPTIONS[id][j], 310 + j * 48, 23, GOLD if j == choice else PAPER)
-		words(move + "   Choose        " + action + "   Answer", 428, 21, JADE)
+		words(
+			("D-pad" if pad else "↑ ↓ wheel / ← →") + "   Choose        " + action + "   Answer",
+			428,
+			21,
+			JADE
+		)
 	elif stage == "end":
 		words(response, 283, 26, JADE)
 	else:
@@ -326,7 +341,7 @@ func _draw():
 				action + "   Hold to tune",
 				action + "   Stop",
 				move + "   Move tray",
-				move + "   Match   " + str(score) + "/4"
+				move + "   Follow   " + str(score) + "/4"
 			][id],
 			418,
 			23
@@ -334,7 +349,13 @@ func _draw():
 		match id:
 			0:
 				for j in 4:
-					tile(194 + j * 150, 242, 120, 104, PAPER)
+					var left = 194 + j * 150
+					tile(left, 242, 120, 104, PAPER)
+					for row in 5:
+						tile(left + 5, 259 + row * 17, 110, 1, Color("b9a88b"))
+					tile(left + 14, 242, 1, 104, Color("b77469"))
+					if j < score:
+						words("✓", 316, 48, Color("15685a"), left, 120)
 					if j < 3 and j >= score and time > .25 + j * .84:
 						words("?", 318, 64, INK, 194 + j * 150, 120)
 			1:
@@ -348,6 +369,8 @@ func _draw():
 				draw_circle(Vector2(260, y), 23, JADE)
 				draw_circle(Vector2(270, y - 5), 6, INK)
 			2:
+				tile(368, 250, 224, 101, Color("684624"))
+				words("Release  ←                      →  Hold", 232, 18, GOLD)
 				for i in 156:
 					tile(170 + 4 * i, 302 + sin(i * .32 + time * 9.) * 32, 3, 6, PAPER)
 				tile(368, 351, 224, 10, GOLD)
@@ -378,5 +401,5 @@ func _draw():
 					tile(
 						x + 4, 239, 132, 109, JADE if j < score else (GOLD if j == score else PAPER)
 					)
-					words(["←", "→", "→", "←"][j], 316, 59, INK, x + 4, 132)
-	words(("B" if pad else "Esc") + "   Wake", 502, 18, GOLD)
+					words("✓" if j < score else ["←", "→", "→", "←"][j], 316, 59, INK, x + 4, 132)
+	words(("B" if pad else "Right click / Esc") + "   Wake", 502, 18, GOLD)

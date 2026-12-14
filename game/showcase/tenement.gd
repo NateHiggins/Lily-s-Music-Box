@@ -25,6 +25,8 @@ var shop
 var reel = Dream.new()
 var rehearsal = 0
 var open_case = 0
+var has_visited = false
+var call_lights = []
 var active = false
 var stops = 0
 var travel = -1.
@@ -156,7 +158,7 @@ func build():
 				if n == 0:
 					block(s, 1.93, -1.6, 4.91, 1.15, .11, 0)
 					script(
-						"THE  ORISON" if s < 0 else "LIFT   →    •    ←   STAIR",
+						"THE  ORISON" if s < 0 else "←   STAIR      LIFT   →",
 						Vector3(s + .68 if s < 0 else s, 2.13, -1.526),
 						3.16
 					)
@@ -201,20 +203,32 @@ func build():
 		var ring = MeshInstance3D.new()
 		ring.mesh = TorusMesh.new()
 		ring.mesh.inner_radius = .69 + i * .105
-		ring.mesh.outer_radius = .715 + i * .105
+		ring.mesh.outer_radius = .707 + i * .105
 		var m = StandardMaterial3D.new()
 		m.emission_enabled = true
 		m.emission = Color.from_hsv(fposmod(.43 + i * .13, 1.), .68, 1.)
-		m.emission_energy_multiplier = 2.3
+		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		m.albedo_color = m.emission.darkened(.46)
+		m.emission_energy_multiplier = .44
 		ring.material_override = m
 		cell.add_child(ring)
 		rings.append(ring)
 		for t in 3 + i:
 			var spore = ball(ring, 0, 0, 0, .045, .055, .045, "Pearl")
 			spore.position = Vector3.RIGHT.rotated(Vector3.UP, t * TAU / (3 + i)) * (.35 + i * .052)
-	var core = ball(cell, 0, 0, 0, .54, .54, .54, "Pearl")
-	face(core, 0, .04, .44, 1.97)
-	light(cell.position + Vector3.UP * .55, "50f3d4", 1.75, 3.)
+	var core = MeshInstance3D.new()
+	core.mesh = SphereMesh.new()
+	core.scale = Vector3.ONE * .55
+	var moon = StandardMaterial3D.new()
+	moon.albedo_color = Color("729798")
+	moon.emission_enabled = true
+	moon.emission = Color("305c60")
+	moon.roughness = .72
+	core.material_override = moon
+	cell.add_child(core)
+	face(cell, 0, .023, .273, 1.7)
+	cast(cell, "Lip", Vector3(0, -.076, .266), .17)
+	light(cell.position + Vector3(.46, .76, -.65), "50f3d4", .63, 2.1)
 	bake()
 	refresh()
 
@@ -335,6 +349,11 @@ func flat(i, x, y):
 		Vector3(x, y + 2.75, -1.618),
 		2.19
 	)
+	var signal_lamp = script(
+		"◆   HOME" if i == 6 else "◆   CALL", Vector3(x + .014, y + 2.49, -1.607), .86
+	)
+	signal_lamp.modulate = Color("76ffe4")
+	call_lights.append([i, signal_lamp])
 	block(x, y - .09, -4.7, 6., .18, 6.1, 1, true)
 	block(x, y + 3.24, -4.7, 6., .18, 6.1, 8, true)
 	block(x, y + 1.61, -7.66, 6., 3.22, .16, 12 + i, true)
@@ -486,6 +505,8 @@ func refresh():
 		if open_case < 6
 		else "SIX LINES   •   AT REST"
 	)
+	for pair in call_lights:
+		pair[1].visible = pair[0] == open_case
 	for k in 7:
 		rings[k].visible = k <= open_case
 	for item in props:
@@ -505,6 +526,7 @@ func enter(home = false):
 		build()
 		prepare_car()
 	active = true
+	has_visited = true
 	show()
 	fade = 1.
 	shop.zoom = false
@@ -536,17 +558,23 @@ func dream(practice):
 	shop.zoom = false
 	reel.begin(open_case, practice)
 	shop.hint.text = ""
+	shop.hint.hide()
 
 
 func _answered(won):
+	shop.hint.show()
 	player.set_physics_process(true)
 	if not won:
 		return
 	open_case += 1
+	stops = FLATS[open_case][0]
 	rehearsal = mini(5, open_case)
 	shop.get_parent().errands.pennies += 3
 	hold = 4.
-	message = "+3¢    •    4B    /    " + memories[open_case]
+	message = (
+		"+3¢   •   Purse  %d¢    /    Waking cell    •    %s"
+		% [shop.get_parent().errands.pennies, memories[open_case]]
+	)
 	refresh()
 
 
@@ -578,7 +606,11 @@ func advance_trip(delta):
 		travel = -1.
 		cabin.hide()
 		player.set_physics_process(true)
-		place(to_global(end_at), 0.)
+		var destination = FLATS[open_case]
+		var yaw = (
+			atan2(end_at.x - destination[1], end_at.z + 1.75) if stops == destination[0] else .92
+		)
+		place(to_global(end_at), yaw)
 		shop.escort.through_door(true)
 		fade = 1.
 		near_lift = false
@@ -633,16 +665,18 @@ func update(delta):
 	for l in light_nodes:
 		l.visible = absf(here.y - l.position.y) < 5.3
 	for k in open_case + 1:
-		rings[k].rotation = Vector3(clock * (.49 + k * .13), clock * (.36 + k * .05), k * .76)
+		rings[k].rotation = Vector3(
+			1.13 + .23 * sin(clock * .55 + k), .24 * cos(clock * .6 + k), k * .76 + clock * .12
+		)
 	cell.position.y = H * 3 + 1.46 + .1 * sin(clock * 2.)
 	cell.scale = Vector3.ONE * (.8 + .055 * open_case + .04 * pulse)
-	near_lift = here.x > 2.68 and here.z > -.44 and here.z < 1.81
+	near_lift = here.x > 2.68 and here.z > -.44 and here.z < 1.81 and player.global_basis.z.z < -.18
 	door = n == 0 and absf(here.x + .3) < 1.18 and here.z > .1 and player.global_basis.z.z < -.15
 	address = -1
 	for i in FLATS.size():
 		if FLATS[i][0] == n and absf(here.x - FLATS[i][1]) < 2.65 and here.z < -2.1:
 			address = i
-	var use = "A" if shop.pad_hints else "E"
+	var use = "A" if shop.pad_hints else "E / click"
 	var task = (
 		"Next   •   " + Dream.UNIT[open_case] + "   " + Dream.PEOPLE[open_case]
 		if open_case < 6
@@ -652,16 +686,31 @@ func update(delta):
 			else "All six lines answered    •    Return to 4B"
 		)
 	)
-	var line = task + "     /     Lift and stairs opposite the flats"
+	var dest = FLATS[open_case]
+	var spot = Vector3(dest[1], here.y, -1.8) if n == dest[0] else Vector3(4.16, here.y, 1.6)
+	var relative = player.global_basis.inverse() * (spot - here)
+	var direction = (
+		"ahead"
+		if -relative.z > absf(relative.x) * 1.8
+		else (
+			"behind you"
+			if relative.z > absf(relative.x) * 1.8
+			else ("to your left" if relative.x < 0. else "to your right")
+		)
+	)
+	var route = ("Door " if n == dest[0] else "Lift ") + direction
+	if n == dest[0] and absf(here.x - dest[1]) > 3.1:
+		route = "Far door " + direction
+	var line = "Floor %d    •    %s    /    %s" % [n + 1, task, route]
 	if near_lift:
 		line = (
 			"Lift    "
-			+ ("D-pad" if shop.pad_hints else "← →")
-			+ "   Floor "
+			+ ("D-pad" if shop.pad_hints else "← → / wheel")
+			+ "   To floor "
 			+ str(stops + 1)
 			+ "     "
 			+ use
-			+ "   Ride     •     "
+			+ ("   Ride     •     " if stops != n else "   Already here     •     ")
 			+ task
 		)
 	elif door:
@@ -671,23 +720,27 @@ func update(delta):
 			"4B    •    "
 			+ memories[open_case]
 			+ "    /    "
-			+ ("D-pad" if shop.pad_hints else "← →")
+			+ task
+			+ "\nReplay    •    "
+			+ ("D-pad" if shop.pad_hints else "← → / wheel")
 			+ "   "
 			+ Dream.PEOPLE[rehearsal]
 			+ "     "
 			+ use
-			+ "   Rehearse\n"
-			+ task
+			+ "   Practice"
 		)
 	elif address >= 0:
 		line = Dream.PEOPLE[address] + "   /   "
 		if address == open_case:
-			line += use + "   Listen at the desk"
+			line += use + "   Answer the call"
 		elif address < open_case:
-			line += Dream.AFTER[address]
+			var next_stop = "Lift to floor %d   •   %s" % [dest[0] + 1, task]
+			line = next_stop if hold > 0. else Dream.AFTER[address] + "    /    " + next_stop
 		else:
 			line += "Line quiet   •   " + task
-	shop.hint.text = line + ("\n" + message if hold > 0 and address != 6 else "")
+	shop.hint.text = (
+		line + ("\n" + message if hold > 0 and address != 6 and not line.contains("\n") else "")
+	)
 	return true
 
 
@@ -701,7 +754,17 @@ func handle(e):
 		return false
 	var pad = e.button_index if e is InputEventJoypadButton else -1
 	var key = e.physical_keycode if e is InputEventKey else -1
-	var use = e.is_action_pressed("interact") or key == KEY_E or pad == JOY_BUTTON_A
+	var click = (
+		e is InputEventMouseButton
+		and e.button_index == MOUSE_BUTTON_LEFT
+		and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
+	)
+	if e is InputEventMouseButton and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		if e.button_index == MOUSE_BUTTON_WHEEL_UP:
+			key = KEY_LEFT
+		if e.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+			key = KEY_RIGHT
+	var use = click or e.is_action_pressed("interact") or key == KEY_E or pad == JOY_BUTTON_A
 	if not active:
 		if door and use:
 			enter()
@@ -718,6 +781,7 @@ func handle(e):
 		if use:
 			player.velocity = Vector3.ZERO
 			player.set_physics_process(false)
+			shop.hint.hide()
 			reel.begin(rehearsal, true)
 			return true
 	if near_lift:

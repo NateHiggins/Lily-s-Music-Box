@@ -183,8 +183,9 @@ func run() -> void:
 	await place(
 		bar, bar.to_local(h.gate) + Vector3(0, .15, 2.1), bar.to_local(h.gate) + Vector3.UP * 1.5
 	)
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	await shot("entry")
-	await key(KEY_E)
+	await mouse_button(MOUSE_BUTTON_LEFT)
 	await create_timer(.66).timeout
 	verify(h.active, "threshold")
 	if not h.active:
@@ -238,12 +239,132 @@ func run() -> void:
 	verify(glove.tap_age > 0. and not glove.tap_actor, "hall wall tap")
 	await shot("tap")
 	await create_timer(.45).timeout
-	await place(h, Vector3(4.1, .05, .11), Vector3(4.1, 1.6, 1.8))
+	await walk_to(h, Vector2(4.13, .28))
+	aim(h, Vector3(4.13, 1.61, 1.82))
+	await create_timer(.3).timeout
+	verify(h.near_lift and h.stops == 1, "lift default 2")
+	await mouse_button(MOUSE_BUTTON_WHEEL_DOWN)
+	verify(h.stops == 2, "mouse wheel selects 3")
+	await mouse_button(MOUSE_BUTTON_WHEEL_UP)
 	await shot("lift")
-	await key(KEY_E)
+	await mouse_button(MOUSE_BUTTON_LEFT)
 	await create_timer(2.5).timeout
 	verify(absf(h.to_local(p.global_position).y - 3.4) < .15, "ride")
 	await shot("floor2")
+	verify("2A" in road.hint.text and not h.near_lift, "arrival points to 2A")
+	await walk_to(h, Vector2(-3., .25))
+	aim(h, Vector3(-3, 5.35, -1.77))
+	await create_timer(.27).timeout
+	await shot("door2a")
+	await walk_to(h, Vector2(-3., -3.15))
+	verify(h.address == 0, "walked into Mina's room")
+	for i in 7:
+		var x = h.FLATS[i][1]
+		var y = h.FLATS[i][0] * 3.4
+		if i > 0:
+			var prior = h.FLATS[i - 1][1]
+			await walk_to(h, Vector2(prior, .2))
+			await walk_to(h, Vector2(4.13, .28))
+			aim(h, Vector3(4.13, p.global_position.y - h.global_position.y + 1.6, 1.8))
+			await create_timer(.26).timeout
+			verify(h.near_lift and h.stops == h.FLATS[i][0], "correct lift preset " + str(i))
+			await mouse_button(MOUSE_BUTTON_LEFT)
+			await create_timer(2.95).timeout
+			verify(absf(h.to_local(p.global_position).y - y) < .15, "ride to " + str(i))
+			if absf(h.to_local(p.global_position).y - y) > .3:
+				break
+			await walk_to(h, Vector2(x, .25))
+			await walk_to(h, Vector2(x, -3.15))
+		aim(h, Vector3(x, y + 1.38, -6.))
+		await create_timer(.32).timeout
+		verify(h.address == i and p.is_on_floor(), "flat " + str(i))
+		await shot("room" + str(i))
+		if i == 6:
+			await key(KEY_LEFT)
+			await key(KEY_E)
+			await create_timer(.41).timeout
+			verify(h.reel.visible and h.reel.practice and h.reel.id == 4, "4B rehearsal")
+			await key(KEY_ESCAPE)
+			await create_timer(.26).timeout
+			verify(p.is_physics_processing() and h.open_case == 6, "cancel practice")
+			break
+		if i == 0:
+			await mouse_button(MOUSE_BUTTON_LEFT)
+			await create_timer(.37).timeout
+			await mouse_button(MOUSE_BUTTON_RIGHT)
+			await create_timer(.25).timeout
+			verify(
+				(
+					not h.reel.visible
+					and p.is_physics_processing()
+					and h.open_case == 0
+					and road.hint.visible
+				),
+				"wake without cost"
+			)
+		await mouse_button(MOUSE_BUTTON_LEFT)
+		await create_timer(.44).timeout
+		if not h.reel.visible:
+			verify(false, "missing reel " + str(i))
+			break
+		await shot("listen" + str(i))
+		await mouse_button(MOUSE_BUTTON_LEFT)
+		await create_timer(.45).timeout
+		await shot("dream" + str(i))
+		var started = Time.get_ticks_msec()
+		while h.reel.stage == "play" and Time.get_ticks_msec() - started < 8500:
+			var g = h.reel
+			if i == 0 and g.time > .32 + g.score * .84:
+				await mouse_button(MOUSE_BUTTON_LEFT)
+			elif i == 1 and g.jump <= 0 and g.time > [1.24, 3.12, 8.][g.score]:
+				await mouse_button(MOUSE_BUTTON_LEFT)
+			elif i == 2:
+				if (g.dial < .5) != g.held:
+					var e = InputEventMouseButton.new()
+					e.button_index = MOUSE_BUTTON_LEFT
+					e.pressed = not g.held
+					Input.parse_input_event(e)
+			elif i == 3 and g.dial > .4:
+				await mouse_button(MOUSE_BUTTON_LEFT)
+			elif i == 4:
+				var target = [0, 2, 1][mini(2, int(g.time / 1.42))]
+				if target != g.tray:
+					await mouse_button(
+						MOUSE_BUTTON_WHEEL_DOWN if target > g.tray else MOUSE_BUTTON_WHEEL_UP
+					)
+			elif i == 5:
+				await mouse_button(
+					MOUSE_BUTTON_WHEEL_UP if g.score in [0, 3] else MOUSE_BUTTON_WHEEL_DOWN
+				)
+			await process_frame
+		verify(h.reel.stage == "reply", "dream " + str(i))
+		await create_timer(.4).timeout
+		if i == 0:
+			await mouse_button(MOUSE_BUTTON_WHEEL_DOWN)
+			await mouse_button(MOUSE_BUTTON_LEFT)
+			await create_timer(.38).timeout
+			await shot("retry")
+			verify(
+				h.reel.reconsider and h.open_case == 0 and demo.errands.pennies == 3,
+				"unhelpful reply stays open"
+			)
+			await mouse_button(MOUSE_BUTTON_WHEEL_UP)
+		if h.reel.YES[i]:
+			await mouse_button(MOUSE_BUTTON_WHEEL_DOWN)
+		await mouse_button(MOUSE_BUTTON_LEFT)
+		await create_timer(2.1).timeout
+		verify(h.open_case == i + 1, "response " + str(i))
+		if i == 0:
+			await shot("reward")
+			verify(
+				(
+					h.stops == 3
+					and "4A" in road.hint.text
+					and "+3" in road.hint.text
+					and demo.errands.pennies == 6
+				),
+				"paid and next lift preset"
+			)
 	await place(h, Vector3(-5.1, .05, .84), Vector3(-5.1, 2.6, 5.2))
 	await shot("stair")
 	for mark in [Vector2(-5.1, 5.83), Vector2(-3.42, 5.83), Vector2(-3.42, .6)]:
@@ -265,58 +386,6 @@ func run() -> void:
 			break
 	verify(absf(h.to_local(p.global_position).y - h.H) < .18, "walked upstairs")
 	await shot("top")
-	for i in 7:
-		var x = h.FLATS[i][1]
-		var y = h.FLATS[i][0] * 3.4
-		await place(h, Vector3(x, y + .06, -2.84), Vector3(x, y + 1.38, -6.))
-		verify(h.address == i and p.is_on_floor(), "flat " + str(i))
-		await shot("room" + str(i))
-		if i == 6:
-			await key(KEY_LEFT)
-			await key(KEY_E)
-			await create_timer(.41).timeout
-			verify(h.reel.visible and h.reel.practice and h.reel.id == 4, "4B rehearsal")
-			await key(KEY_ESCAPE)
-			await create_timer(.26).timeout
-			verify(p.is_physics_processing() and h.open_case == 6, "cancel practice")
-			break
-		await key(KEY_E)
-		await create_timer(.44).timeout
-		if not h.reel.visible:
-			break
-		await shot("listen" + str(i))
-		await key(KEY_SPACE)
-		await create_timer(.45).timeout
-		await shot("dream" + str(i))
-		var started = Time.get_ticks_msec()
-		while h.reel.stage == "play" and Time.get_ticks_msec() - started < 8500:
-			var g = h.reel
-			if i == 0 and g.time > .32 + g.score * .84:
-				await key(KEY_SPACE)
-			elif i == 1 and g.jump <= 0 and g.time > [1.24, 3.12, 8.][g.score]:
-				await key(KEY_SPACE)
-			elif i == 2:
-				if (g.dial < .5) != g.held:
-					var e = InputEventKey.new()
-					e.physical_keycode = KEY_SPACE
-					e.pressed = not g.held
-					Input.parse_input_event(e)
-			elif i == 3 and g.dial > .4:
-				await key(KEY_SPACE)
-			elif i == 4:
-				var target = [0, 2, 1][mini(2, int(g.time / 1.42))]
-				if target != g.tray:
-					await key(KEY_RIGHT if target > g.tray else KEY_LEFT)
-			elif i == 5:
-				await key([KEY_LEFT, KEY_RIGHT, KEY_RIGHT, KEY_LEFT][g.score])
-			await process_frame
-		verify(h.reel.stage == "reply", "dream " + str(i))
-		await create_timer(.4).timeout
-		if h.reel.YES[i]:
-			await key(KEY_RIGHT)
-		await key(KEY_SPACE)
-		await create_timer(2.1).timeout
-		verify(h.open_case == i + 1, "response " + str(i))
 	await place(h, Vector3(-.28, .06, .55), Vector3(-.28, 1.5, 1.5))
 	await key(KEY_E)
 	await create_timer(.55).timeout
@@ -403,3 +472,20 @@ func aim(parent, target):
 	var dir = parent.to_global(target) - body.camera.global_position
 	body.global_rotation.y = atan2(-dir.x, -dir.z)
 	body.camera.rotation = Vector3(atan2(dir.y, Vector2(dir.x, dir.z).length()), 0, 0)
+
+
+func walk_to(h, mark):
+	var deadline = Time.get_ticks_msec() + 6000
+	var p = demo.player
+	while Time.get_ticks_msec() < deadline:
+		var at = h.to_local(p.global_position)
+		var diff = mark - Vector2(at.x, at.z)
+		if diff.length() < .17:
+			break
+		p.global_rotation.y = atan2(-diff.x, -diff.y)
+		Input.action_press("move_forward")
+		await physics_frame
+	Input.action_release("move_forward")
+	await create_timer(.25).timeout
+	var pos = h.to_local(p.global_position)
+	verify(mark.distance_to(Vector2(pos.x, pos.z)) < .5, "walked to " + str(mark))
