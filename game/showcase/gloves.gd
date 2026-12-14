@@ -44,6 +44,7 @@ const SHOCK := [1.32, 1.12, 1.12, .90, 1.04, 1.]
 const IMPACT := [.68, .68, .80, 1.19, 1.08, .94, 1.]
 var prop := Node2D.new()
 var pin := Vector3.INF
+var coping_contact := false
 var contact := Vector2.ZERO
 var push_hand := 1
 
@@ -839,14 +840,28 @@ func _physics_process(_delta: float) -> void:
 	var eye: Camera3D = demo.player.camera
 	if not eye.current: return
 	if pin.is_finite():
-		if eye.global_position.distance_to(pin) > 1.2:
+		if eye.global_position.distance_to(pin) > (1.96 if coping_contact else 1.2):
 			pin = Vector3.INF
 		return
-	var ray := eye.project_ray_normal(eye.get_viewport().get_visible_rect().size * Vector2(.64, .61))
+	coping_contact=false
+	var screen := eye.get_viewport().get_visible_rect().size
+	var ray := eye.project_ray_normal(screen * Vector2(.64, .61))
 	var origin := eye.global_position
 	var query := PhysicsRayQueryParameters3D.create(origin, origin + ray * .92, 1, [demo.player.get_rid()])
 	var surface := eye.get_world_3d().direct_space_state.intersect_ray(query)
-	if surface.is_empty() or absf(surface.normal.y)>=.65: return
+	if surface.is_empty() or absf(surface.normal.y)>=.65:
+		# When looking over the lowered rail, let the elastic arm reach
+		# down to its cap. Never extend wall reach or catch the roof floor.
+		if not demo.roof_active or -eye.global_basis.z.y>-.65: return
+		var reach := eye.project_ray_normal(screen*Vector2(.64,.49))
+		query.to=origin+reach*1.86
+		var top := eye.get_world_3d().direct_space_state.intersect_ray(query)
+		if top.is_empty() or top.normal.y<.95: return
+		var cap: Node=top.collider.get_parent()
+		if cap and String(cap.name).begins_with("ROOF_COPING_"):
+			pin=top.position
+			coping_contact=true
+		return
 	# A character can own a static collision capsule (Akane). The first
 	# hit occludes the wall behind her but is never a brace surface.
 	var owner_node := surface.collider as Node
