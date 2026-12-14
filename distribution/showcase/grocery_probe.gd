@@ -145,6 +145,12 @@ func run() -> void:
 	verify(g.brush.visible and not g.carrying,"duster drop")
 	await place(shop,Vector3(.04,.06,-3.11),Vector3(-.52,1.17,-3.12))
 	await shot("milk")
+	await place(shop,Vector3(.17,.04,-3.04),Vector3(-.52,1.28,-3.12))
+	await shot("quartet")
+	await place(shop,Vector3(-.06,.06,-3.81),Vector3(-1.155,.85,-4.33))
+	for i in 3:
+		await create_timer(.31).timeout
+		await shot("salute"+str(i))
 	g.elapsed_inside=42.6
 	await place(shop,Vector3(.43,.06,-2.36),Vector3(-.52,.95,-2.8))
 	await shot("train")
