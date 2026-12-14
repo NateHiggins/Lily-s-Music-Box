@@ -71,6 +71,7 @@ var _edge_intent := 0.0
 var _jump_beacon := Label.new()
 var _sky_picker: ItemList
 var preview_tip := Label.new()
+var _scope_rain_home := false
 var _scope_near_home := .035
 var _view_stop: Button
 var _speed_picker: OptionButton
@@ -960,7 +961,8 @@ func _update_hint() -> void:
 	elif _travel_age >= 0.0:
 		_roof_hint.text = _stops[_travel_stop].title if _touring and _travel_stop>=0 else _when_text()
 	elif _scoping:
-		_roof_hint.text = "Hold steady to identify   •   %s   •   %s to leave" % [
+		var lead := "" if _remarks != null and _remarks.identified() else "Hold steady to identify   •   "
+		_roof_hint.text = lead + "%s   •   %s to leave" % [
 			"Right stick to aim   •   LB / RB to zoom" if _pad_hints else "Mouse to aim   •   Wheel to zoom", back]
 	elif _touring and _tour_done and _tour_all:
 		_roof_hint.text = "All %d skies   •   %s return to the roof" % [_stops.size(), back]
@@ -1045,6 +1047,7 @@ func _frame_scope_landmark() -> void:
 		player.camera.global_position = eye
 
 func _set_scope(active: bool) -> void:
+	if _scoping == active: return
 	_scoping = active
 	_scope_mask.visible = active
 	# The physical tube has no collision proxy for its glass. When the head
@@ -1058,6 +1061,9 @@ func _set_scope(active: bool) -> void:
 		_scope_eye_home = player.camera.position
 		# Focus past the near roof furniture while looking through the objective.
 		_scope_near_home = player.camera.near
+		# Keep distant weather, exclude the camera-mounted rain from the optics.
+		_scope_rain_home = player.camera.get_cull_mask_value(19)
+		player.camera.set_cull_mask_value(19, false)
 		player.camera.near = 8.0
 		# Place the optical centre just outside the objective glass.
 		player.global_rotation.y = _scope.global_rotation.y
@@ -1073,6 +1079,7 @@ func _set_scope(active: bool) -> void:
 		if _remarks != null:
 			_remarks.stop()
 		player.camera.near = _scope_near_home
+		player.camera.set_cull_mask_value(19, _scope_rain_home)
 		player.camera.position = _scope_eye_home
 		_solar_level = 0.0
 		if manager.sky != null:

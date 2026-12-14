@@ -239,7 +239,8 @@ func _process(delta: float) -> void:
 func _fit_guide() -> void:
 	var size := get_viewport().get_visible_rect().size
 	guide.reset_size()
-	guide.position=Vector2((size.x-guide.size.x)*.5,size.y*.988-guide.size.y).round()
+	var top := size.y*.012 if mode==HUSH else size.y*.988-guide.size.y
+	guide.position=Vector2((size.x-guide.size.x)*.5,top).round()
 
 func _refresh() -> void:
 	var old := guide.text
@@ -255,7 +256,17 @@ func _refresh_text() -> void:
 		HUSH:
 			title.text = ""
 			detail.text = result
-			guide.text = Device.pick("Enter  Play    •    Arrows / WASD  Move    •    Space  Swing    •    J  Swap    K  Tool    L  Use\nFind your character by moving   ·   Esc  Menu    E  Leave","A  Play / Use    •    Stick  Move    B  Swing    X  Swap    Y  Tool\nStart  Menu    Back  Leave")
+			# The cabinet pack owns its warning, title menu and in-game pause.
+			# Only advertise moves after the visitor has made those choices.
+			var state := str(hush.shell.get("state")) if is_instance_valid(hush.shell) else ""
+			var leave := Device.pick("E  Leave","Back  Leave")
+			if state == "notice":
+				guide.text = Device.pick("Enter  Continue","A  Continue") + "     •     " + leave
+			elif state == "title" or state == "pause" or state == "":
+				guide.text = Device.pick("↑ ↓  Choose    Enter  Select","D-pad  Choose    A  Select") + "     •     " + leave
+			else:
+				guide.text = Device.pick("WASD  Move   Space  Swing   J  Swap   K  Tool   L  Use   Esc  Menu",
+					"Stick  Move   B  Swing   X  Swap   Y  Tool   A  Use   Start  Menu") + "   •   " + leave
 		WYRM:
 			title.text = ""
 			detail.text = "Beat Vantry at 5\nEat gold +1   ·   Carve pink +1   ·   Clear +3"

@@ -125,6 +125,20 @@ const TRADES = [
 		"Griddle pop"
 	]
 ]
+const WINDOW_LINES = [
+	"The mantel clock stopped at a quarter past two.",
+	"A left shoe. Someone bought the other half.",
+	"One bright key. One empty hook.",
+	"A pawn ticket clipped to the morning edition.",
+	"Hold still. The camera blinked first.",
+	"Two keys on the ring. Neither looks worn.",
+	"The dial hums between stations.",
+	"Six watches agree to the minute.",
+	"Fresh starch. Fresh mud.",
+	"The night porter left a little yellow behind.",
+	"Count the cups. Then count the rings."
+]
+var windows
 var hall
 var hours
 var doors := []
@@ -147,6 +161,7 @@ var home_roll := 0.
 var kneel := false
 var last_room := -1
 var prints := []
+var pending := false
 var trail_age := -1.
 var twelfth := false
 
@@ -154,7 +169,7 @@ var twelfth := false
 func install(passage):
 	hall = get_parent()
 	hours = passage.finish.hours_director
-	var windows = preload("res://showcase/shop_windows.gd").new()
+	windows = preload("res://showcase/shop_windows.gd").new()
 	windows.name = "NightWindows"
 	add_child(windows)
 	windows.install(passage)
@@ -186,12 +201,13 @@ func install(passage):
 		var id = "shop_" + TRADES[i][0].to_lower().replace("___", "_")
 		var cell = passage.cell_nodes[id]
 		marks.append(_counter(cell, i))
+	hall._light(self, marks[0].origin + Vector3(.45, .91, 0), Color("ffe4bf"), .74, 1.7)
 	# Make the return to the bar an identifiable path, leaving two clear bypasses.
 	var mat = MeshInstance3D.new()
 	add_child(mat)
 	mat.mesh = BoxMesh.new()
-	mat.mesh.size = Vector3(1.1, .009, 2.44)
-	mat.position = Vector3(14, .017, 56.4)
+	mat.mesh.size = Vector3(.92, .009, 1.8)
+	mat.position = Vector3(hall.START.x, .017, 56.8)
 	var wool = StandardMaterial3D.new()
 	wool.albedo_color = Color("702533")
 	wool.roughness = .94
@@ -200,12 +216,12 @@ func install(passage):
 		var trim = mat.duplicate()
 		add_child(trim)
 		trim.scale.x = .028
-		trim.position.x += side * .494
+		trim.position.x += side * .404
 		var gold = wool.duplicate()
 		gold.albedo_color = Color("f8ce79")
 		trim.material_override = gold
-	var arrow = hall._label(self, "HARUKIYA", .024, 56.52, Color("ffdc93"), .0026)
-	arrow.position.x = 14.
+	var arrow = hall._label(self, "HARUKIYA", .024, 56.65, Color("ffdc93"), .0022)
+	arrow.position.x = hall.START.x
 	arrow.rotation = Vector3(-PI * .5, PI, 0)
 	arrow.font = preload("res://assets/fonts/limelight/Limelight-Regular.ttf")
 
@@ -219,8 +235,7 @@ func _footsteps():
 		Vector3(10.8, 0, 49.1),
 		Vector3(13.34, 0, 49.1),
 		Vector3(13.32, 0, 42.76),
-		Vector3(10.83, 0, 42.76),
-		Vector3(8.73, 0, 42.76)
+		Vector3(10.83, 0, 42.76)
 	]
 	var points = []
 	for j in path.size() - 1:
@@ -242,6 +257,21 @@ func _footsteps():
 		prints.append(foot)
 
 
+func _stamp(i: int):
+	notes[i] = true
+	if i == 1:
+		_footsteps()
+		trail_age = 0.
+	if notes.size() == TRADES.size():
+		pending = true
+		twelfth = true
+		trail_age = -1.
+		for foot in prints:
+			foot.rotate_y(PI)
+			foot.size.x = .19
+			foot.visible = false
+
+
 func _track(delta: float):
 	if trail_age < 0.:
 		return
@@ -251,7 +281,8 @@ func _track(delta: float):
 		var t = trail_age - (prints.size() - 1 - j if twelfth else j) * .309
 		foot.visible = t >= 0.
 		if foot.visible:
-			foot.modulate = Color(1., .79, .56, lerpf(.89, .47, smoothstep(.21, 2., t)))
+			foot.modulate = Color(1., .79, .56, lerpf(.97, .65, smoothstep(.21, 2., t)))
+			foot.size.z = .315 + .085 * (1. - smoothstep(0., .31, t))
 	if trail_age > prints.size() * .309 + 2.:
 		trail_age = -1.
 
@@ -370,18 +401,11 @@ func use() -> bool:
 		return true
 	reading = i
 	elapsed = 0.
-	notes[i] = true
-	if i == 1 and not twelfth:
-		if prints.is_empty():
-			_footsteps()
-		trail_age = 0.
-	if notes.size() == 11 and not twelfth:
-		twelfth = true
-		for foot in prints:
-			foot.rotate_y(PI)
-			foot.size.x = .175
-			foot.visible = false
-		trail_age = 0.
+	if notes.has(i):
+		elapsed = 1.35
+		if twelfth and i == 0:
+			pending = true
+		return true
 	if ready_again <= 0.:
 		ready_again = 14.
 		kneel = true
@@ -411,12 +435,14 @@ func walk(at: Vector3, delta: float):
 	for i in doors.size():
 		var door = doors[i]
 		var offset = door.to_local(hall.player.global_position) - Vector3.RIGHT
+		if here < 0 and offset.z > 0. and offset.z < 3.65:
+			var gaze = door.global_basis.inverse() * -hall.player.camera.global_basis.z
+			if gaze.z < -.72 and absf(offset.x - offset.z * gaze.x / gaze.z) < .97:
+				hint = TRADES[i][1] + ("   ·   Ledger read" if notes.has(i) else "   ·   Open")
 		if offset.length() < 3.2:
 			door.hold_passage(self)
 			if not door.open:
 				door.request_passage(hall.player)
-			if here < 0 and absf(offset.x) < .93 and offset.z < 1.85:
-				hint = TRADES[i][1] + "   ·   Open"
 		if i < castings.size():
 			var part = castings[i]
 			part.visible = at.distance_to(marks[i].origin) < 10. or here == i
@@ -431,15 +457,36 @@ func walk(at: Vector3, delta: float):
 		if hall._aim() >= 0:
 			hint = ""
 			return
-		if at.z > 57.7 and hint == "":
+		# A glance into the glass recalls a collected slip without replaying the scare.
+		var camera = hall.player.camera
+		for i in windows.displays.size():
+			var view = camera.to_local(to_global(windows.displays[i]))
+			if view.z < 0. and view.z > -2.25 and Vector2(view.x, view.y).length() < .48:
+				hint = TRADES[i][1] + "   ·   " + (TRADES[i][5] if notes.has(i) else WINDOW_LINES[i])
+				return
+		if pending:
+			var sight = hall.player.camera.to_local(to_global(Vector3(11.12, .04, 42.76)))
+			if sight.length() < 5. and sight.z < -1. and absf(sight.x) < -sight.z * .74 and absf(sight.y) < -sight.z * .48:
+				pending = false
+				trail_age = 0.
+			elif hint == "":
+				hint = "Eleven ledgers   ·   Look down outside the Funeral Parlour"
+		if hint == "" and twelfth and trail_age >= 0. and not pending and at.z < 51.:
+			hint = "The other shoe walks back to the cobbler."
+		if hint != "":
+			return
+		if at.z > 57.7:
 			hint = "Model Laundry     ·     Hardware & Paint     ·     Luncheonette"
-		elif at.z > 53.7 and absf(at.x - 14.) < 1.1 and hall.player.global_basis.z.dot(global_basis.z) < -.6:
-			hint = "Harukiya on the red runner   ·   Pass either side for more shops"
+		elif at.z > 53.7 and absf(at.x - 14.) < 1.55 and hall.player.global_basis.z.dot(global_basis.z) < -.6:
+			hint = "Straight to Hardware   ·   Red runner to Harukiya"
 		return
 	hint = TRADES[here][1] + "   ·   Night ledgers   %d / 11" % notes.size()
 	if focus >= 0:
 		pose = "point"
-		hint = Device.pick("E or click", "A") + "   ·   " + TRADES[here][4] + "   /   Read ledger"
+		var action = TRADES[here][4] + "   /   Read ledger"
+		if notes.has(here):
+			action = "Read again" + ("   /   Replay footsteps" if twelfth and here == 0 else "")
+		hint = Device.pick("E or click", "A") + "   ·   " + action
 	if reading < 0:
 		return
 	var before = elapsed
@@ -465,8 +512,10 @@ func walk(at: Vector3, delta: float):
 	if elapsed < 1.35:
 		hint = TRADES[here][8]
 	elif elapsed < 9.:
+		if not notes.has(here):
+			_stamp(here)
 		hint = "Ledger %02d   ·   %s" % [here + 1, TRADES[here][5]]
 		if notes.size() == 11 and elapsed > 6.:
-			hint = "All eleven ledgers   ·   The other shoe just walked out of the chapel."
+			hint = "Eleven ledgers   ·   Look down outside the Funeral Parlour"
 	else:
 		reading = -1

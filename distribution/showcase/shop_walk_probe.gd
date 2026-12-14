@@ -94,7 +94,7 @@ func run() -> void:
 		)
 		await create_timer(.48).timeout
 		await shot("front" + str(i))
-		var coordinate = [40.6, 46.6, 51.3, 54.8, 40.3, 45.7, 50.86, 55.72, 3.77, 15.4, 24.52][i]
+		var coordinate = [40.6, 46.6, 51.3, 54.92, 40.3, 46.11, 50.86, 55.72, 3.77, 15.4, 24.52][i]
 		var display = center - out * .44 + Vector3.UP * 1.09
 		if i >= 8:
 			display.x = coordinate
@@ -196,7 +196,12 @@ func run() -> void:
 		if shops.room(at) != -1:
 			await shot("stuck" + str(i))
 	verify(shops.notes.size() == 11, "all mystery slips")
-	await create_timer(5.).timeout
+	verify(shops.pending, "return waits for witness")
+	stage(hall, Vector3(13.34, .05, 44.03), Vector3(11.12, .04, 42.76))
+	await create_timer(.6).timeout
+	await shot("firstsole")
+	verify(not shops.pending and shops.trail_age >= 0., "witnessed return")
+	await create_timer(7.).timeout
 	verify(
 		shops.twelfth and shops.prints.size() > 10 and shops.prints.all(func(f): return f.visible),
 		"missing sole answers"
@@ -209,7 +214,7 @@ func run() -> void:
 		stage(hall, Vector3(14, .06, mark.z), mark + Vector3.UP * 1.31)
 		await create_timer(.2).timeout
 		verify(hall.target == slot, "cabinet " + str(slot))
-	stage(hall, Vector3(14, .06, 54.05), Vector3(14, 1.55, 59.1))
+	stage(hall, Vector3(15.02, .06, 56.18), Vector3(15.02, 1.55, 59.1))
 	await create_timer(.25).timeout
 	await shot("runner")
 	await move("move_forward", 1.32)

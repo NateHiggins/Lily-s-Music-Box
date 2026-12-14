@@ -47,6 +47,9 @@ func stop() -> void:
 	_dwell = 0.0
 	_quiet = 0.0
 
+func identified() -> bool:
+	return not _held.is_empty() and _held == _speaking_about
+
 func _physics_process(delta: float) -> void:
 	_quiet = maxf(0.0, _quiet - delta)
 	_sample_left -= delta

@@ -58,20 +58,42 @@ func run() -> void:
 		await shot("ready"+str(slot))
 		verify(demo.gloves.gesture=="cabinet","hands at slot "+str(slot))
 		if slot==3:
+			verify(c.guide.get_rect().end.y<root.get_visible_rect().size.y*.16,"organ guide clears hands")
+			if c.hush.shell.state=="notice":
+				verify("Continue" in c.guide.text,"notice instruction")
+				await key(KEY_ENTER)
+				await create_timer(.44).timeout
+			await shot("title")
+			verify(c.hush.shell.state=="title" and "Select" in c.guide.text,"title instruction")
+			await key(KEY_ENTER)
+			await create_timer(.67).timeout
+			print("ORGAN STATE ",c.hush.shell.state)
+			await shot("playing")
+			verify(c.hush.shell.state not in ["notice","title"],"play selected")
 			for pair in [[KEY_A,1],[KEY_S,2],[KEY_W,3],[KEY_D,4],[KEY_H,7],[KEY_J,8],[KEY_K,9],[KEY_L,10],[KEY_ENTER,11]]:
 				button(c,pair[0],true)
 				await shot("pipe"+str(pair[1]))
 				verify(c.organ_key==pair[1],"valve "+str(pair[1]))
 				button(c,pair[0],false)
+			await create_timer(.6).timeout
+			verify(c.organ_strike==0.,"organ releases after keyboard")
 			for pair in [[JOY_BUTTON_DPAD_LEFT,1],[JOY_BUTTON_X,8],[JOY_BUTTON_Y,9],[JOY_BUTTON_A,10],[JOY_BUTTON_B,7]]:
 				var pad=InputEventJoypadButton.new()
 				pad.button_index=pair[0]
 				pad.pressed=true
-				c.handle(pad)
+				Input.parse_input_event(pad)
+				await process_frame
+				await process_frame
+				verify("Back" in c.guide.text and "WASD" not in c.guide.text,"pad guide "+str(pair[1]))
 				await shot("pad"+str(pair[1]))
 				verify(c.organ_key==pair[1],"pad valve "+str(pair[1]))
+				pad=pad.duplicate()
 				pad.pressed=false
-				c.handle(pad)
+				Input.parse_input_event(pad)
+				await process_frame
+			await create_timer(.62).timeout
+			await shot("valvesUp")
+			verify(c.organ_strike==0.,"organ releases after pad")
 		elif slot==4:
 			var m=c.machines[0]
 			for variant in 3:

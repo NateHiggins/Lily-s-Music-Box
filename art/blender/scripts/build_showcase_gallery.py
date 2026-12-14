@@ -249,7 +249,7 @@ for x,z0,z1 in [(10.86,38.81,41.68),(10.86,44.38,48.16),(10.86,50.5,52.09),
         for y in (.757,2.01):
             disc(brass,(x,y,z),X,.074,.025,4)
 # Oversize warded key and the odd stock of the shoe rebuilder.
-for j in range(3):
+for j in (0,2):
     z=50.83+.574*j
     y=1.74-.13*(j%2)
     bar(metal,(10.61,2.22,z),(10.61,y+.16,z),.009)

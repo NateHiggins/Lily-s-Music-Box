@@ -370,6 +370,8 @@ func _signal_room(dt:float) -> void:
 	if not counter: return
 	clock += dt
 	if clock<.067: return
+	# Let go over roughly five mechanical ticks, independent of display rate.
+	counter.organ_strike = maxf(0.,counter.organ_strike-clock*3.15)
 	clock = 0.
 	var active:bool = counter.mode==0
 	var image:Image = counter.dots if active else pilot.pixels
@@ -383,7 +385,6 @@ func _signal_room(dt:float) -> void:
 			dots.set_instance_transform(i,Transform3D(Basis.from_scale(Vector3(2.08,2.08,1.6)),Vector3((x-15.5)*.0225,(5.5-y)*.0225,z)))
 			dots.set_instance_color(i,color.srgb_to_linear())
 		last_tiles = data
-	counter.organ_strike = maxf(0.,counter.organ_strike-.21)
 	for i in 13:
 		var y := 1018.+sin(age*4.+i)*12.
 		if counter.organ_key==i: y -= 18.*counter.organ_strike

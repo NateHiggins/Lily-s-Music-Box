@@ -4,6 +4,7 @@ extends Node
 signal bar_entered
 signal arcade_entered
 
+var counter_strip := StyleBoxFlat.new()
 var gateway: Vector3
 var street_mask: int
 
@@ -199,6 +200,12 @@ func _walk(delta: float) -> void:
 			local = bar.to_local(player.global_position)
 	var shopping: bool = grocery.approach(local)
 	grocery.advance(delta)
+	var at_till: bool = grocery.mode in [grocery.Mode.TALK, grocery.Mode.SORT, grocery.Mode.PLAY, grocery.Mode.RESULT]
+	if at_till != hint.has_theme_stylebox_override("normal"):
+		if at_till:
+			hint.add_theme_stylebox_override("normal", counter_strip)
+		else:
+			hint.remove_theme_stylebox_override("normal")
 	if grocery.mode!=grocery.Mode.ROAM:
 		hint.text = grocery.prompt()
 		return
@@ -255,10 +262,26 @@ func _walk(delta: float) -> void:
 	elif local.z >= 27.8:
 		hint.text = "HARUKIYA   /   Down the neon stair. Turn right at the red door."
 	else:
-		var controls := "Sticks move and look     •     Hold RT to look closer" if pad_hints else "WASD move     •     Hold right mouse to look closer"
-		hint.text = "Arcade under the arch    •    Bar at the red lantern    •    Grocery across the street    •    " + controls
+		hint.text = _landmark(local)
 	if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 		hint.text = InputDevice.pick("Click to resume   /   Esc opens the menu", "A to resume   /   Start opens the menu")
+
+func _landmark(local: Vector3) -> String:
+	var look := bar.global_basis.inverse() * -player.global_basis.z
+	var facing := Vector2(look.x, look.z).normalized()
+	var origin_2d := Vector2(local.x, local.z)
+	var best := .80
+	var clue := "Sticks move and look" if pad_hints else "WASD to walk"
+	var places := [Vector2(gateway.x, gateway.z), Vector2(STAIR.get_center().x, STAIR.position.y),
+		Vector2(grocery.front.x, grocery.front.z)]
+	var signs := ["Vantry Arcade   ·   Through the arch", "Harukiya   ·   Down the red lantern steps",
+		"Half Baked Grocery   ·   Look for the green OPEN sign" if origin_2d.distance_to(places[2])>6. else "Half Baked Grocery   ·   Through the glass doors"]
+	for i in places.size():
+		var alignment := facing.dot(origin_2d.direction_to(places[i]))
+		if alignment > best:
+			best = alignment
+			clue = signs[i]
+	return clue + ("    •    Hold RT to look closer" if pad_hints else "    •    Hold right mouse to look closer")
 
 # Layer 19 carries camera-relative precipitation. Keep the outside
 # world visible through the stair mouth while sheltering the visitor.
@@ -510,4 +533,9 @@ func _make_hud() -> void:
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	hint.add_theme_constant_override("outline_size", 5)
+	counter_strip.bg_color = Color("100f19cb")
+	counter_strip.set_corner_radius_all(6)
+	counter_strip.content_margin_top = 4.
+	counter_strip.content_margin_bottom = 4.
+	hint.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	margin.add_child(hint)

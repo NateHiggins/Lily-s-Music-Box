@@ -75,10 +75,14 @@ func run() -> void:
 	await pad(JOY_BUTTON_B)
 	await create_timer(.46).timeout
 	verify(clear() and not demo._touring and p.is_physics_processing() and absf(p.camera.fov-78.)<.1,"tour backs out")
+	var before_lens=p.camera.cull_mask
+	p.camera.set_cull_mask_value(19,false)
 	demo._set_scope(true)
 	await create_timer(.24).timeout
 	demo._notification(NOTIFICATION_APPLICATION_FOCUS_OUT)
 	await create_timer(.24).timeout
+	verify(not p.camera.get_cull_mask_value(19),"focus loss preserves dry lens layer")
+	p.camera.cull_mask=before_lens
 	verify(demo._roof_panel.visible and not demo._scoping,"focus loss closes scope")
 	await key(KEY_ESCAPE)
 	verify(p.is_physics_processing() and not demo._roof_panel.visible,"walk again")

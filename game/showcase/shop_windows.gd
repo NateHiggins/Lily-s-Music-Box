@@ -29,6 +29,7 @@ const AMBER := Color(.80, .56, .12)
 var _built := false
 var _tags := []
 var lamps := []
+var displays: Array[Vector3] = []
 
 
 func install(_passage: Node3D) -> void:
@@ -39,11 +40,11 @@ func install(_passage: Node3D) -> void:
 	_cobbler(_stand(Vector3(WEST, 0, 46.54), PI * .5))
 	_locksmith(_stand(Vector3(WEST, 0, 51.25), PI * .5))
 	# The news front has only .8 m of glass beside its doors, so this one is
-	# a narrow stand with the display at two-thirds size.
-	_news(_stand(Vector3(WEST, 0, 54.8), PI * .5, .64))
+	# a narrow stand with the display at reduced scale.
+	_news(_stand(Vector3(WEST, 0, 54.92), PI * .5, .58))
 	_photo(_stand(Vector3(EAST, 0, 40.3), -PI * .5))
-	var pharmacy=_stand(Vector3(17.355,0,45.73),-PI*.5)
-	pharmacy.get_parent().scale.z=.54
+	var pharmacy=_stand(Vector3(17.355,0,46.11),-PI*.5)
+	pharmacy.get_parent().scale.z=.28
 	_druggist(pharmacy)
 	_radio(_stand(Vector3(EAST, 0, 50.83), -PI * .5))
 	_pawn(_stand(Vector3(EAST, 0, 55.72), -PI * .5))
@@ -54,6 +55,7 @@ func install(_passage: Node3D) -> void:
 	_letter()
 	# Shallow pools of warm light behind the plate glass. Keep them
 	# local so the promenade and the upstairs windows stay in shadow.
+	lamps.append_array([Vector3(2.32,1.71,59.91), Vector3(25.68,1.71,59.91)])
 	for point in lamps:
 		var bulb=OmniLight3D.new()
 		add_child(bulb)
@@ -239,6 +241,7 @@ func _ring(parent: Node3D, at: Vector3, radius: float, thick: float, finish: Mat
 # origin is the centre of its top, with +Z toward the promenade.
 func _stand(at: Vector3, yaw: float, narrow := 1.) -> Node3D:
 	var mount := Node3D.new()
+	displays.append(at + Vector3.UP * 1.09)
 	mount.position = at
 	mount.rotation.y = yaw
 	lamps.append(at+Vector3(0,1.64,.234).rotated(Vector3.UP,yaw))
@@ -390,7 +393,7 @@ func _locksmith(top: Node3D) -> void:
 	_bead(top, Vector3(-.1, .05, .08), .016, brass)
 	_box(top, Vector3(.17, .05, .11), Vector3(.05, .008, .055), brass)
 	_box(top, Vector3(.155, .05, .125), Vector3(.012, .009, .03), _tone(INK))
-	_ticket(top, Vector3(.33, .09, .1), -.12)
+	_ticket(top, Vector3(.02, .23, -.052), -.12)
 
 
 # West. Rotogravure sheets pegged on a line above a tied bundle.
@@ -419,7 +422,12 @@ func _news(top: Node3D) -> void:
 	_box(top, Vector3(.26, .1, 0), Vector3(.2, .12, .008), _tone(AMBER)).rotation.x = -.2
 	for cigar in 6:
 		_drum(top, Vector3(.185 + cigar * .03, .066, .06), .012, .11, _tone(CHARCOAL)).rotation.x = PI * .5
-	_ticket(top, Vector3(.26, .11, .008), .0)
+	# A large pawn ticket clipped to the line, clear of the heavy right mullion.
+	var tab := Node3D.new()
+	top.add_child(tab)
+	tab.position = Vector3(-.08, .56, .035)
+	tab.scale = Vector3.ONE * 2.2
+	_ticket(tab, Vector3.ZERO, -.085)
 
 
 # East. Two bellows cameras and a strip of negatives with one frame tagged.

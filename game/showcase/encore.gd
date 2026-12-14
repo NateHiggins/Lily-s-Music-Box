@@ -5,7 +5,7 @@ const Device := preload("res://showcase/input_device.gd")
 const Preferences := preload("res://showcase/preferences.gd")
 const Counter := preload("res://showcase/encore_counter.gd")
 const Walker := preload("res://scripts/characters/orison_v2_resident_presentation.gd")
-const START := Vector3(13.75,.05,56.8)
+const START := Vector3(15.02,.05,56.8)
 var MARKS := [Vector3(12.38,0,51.48),Vector3(15.62,0,50.84),Vector3(15.62,0,39.88),Vector3(12.38,0,47.53),
 	Vector3(15.62,0,45.34),Vector3(15.62,0,55.38),Vector3(12.38,0,41.12)]
 var TITLES := ["Wyrm Stack","Listen to records","Photo booth","Hushbreakers","The Gilded Moth","Run the Car","Postmaster’s Trial"]
@@ -32,6 +32,7 @@ var attract := preload("res://showcase/cabinet_attract.gd").new()
 var age := 0.
 var theatres: Array[Control] = []
 var bill: Dictionary
+var bill_time := 0.
 var house_bill := Label.new()
 var rain_layer := false
 var arrivals := PackedStringArray()
@@ -236,21 +237,11 @@ func _lamp_pool() -> void:
 	lamp.look_at(pool.global_position,Vector3.UP)
 
 func furnish() -> void:
-	for front in [true,false]:
-		var road: bool = front and connected_front
-		var sign := _label(self, "STREET" if road else "HARUKIYA", 2.45, 38.95 if front else 57.4,
-				Color("#82ffea") if road else Color("#ffbc86"), .005)
-		sign.position.x = 14.
-		sign.font = preload("res://assets/fonts/limelight/Limelight-Regular.ttf")
-		sign.outline_size = 10
-		if front:
-			front_label=sign
-		else:
-			sign.rotation.y = PI
-			sign.text = "HARUKIYA   •   CENTRE RUNNER"
-			sign.position = Vector3(14.,2.86,57.36)
-			sign.pixel_size = .00365
-			sign.outline_size = 2
+	front_label = _label(self, "STREET" if connected_front else "HARUKIYA", 2.45, 38.95,
+			Color("#82ffea") if connected_front else Color("#ffbc86"), .005)
+	front_label.position.x = 14.
+	front_label.font = preload("res://assets/fonts/limelight/Limelight-Regular.ttf")
+	front_label.outline_size = 10
 	post.hud.add_child(house_bill)
 	house_bill.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
 	house_bill.offset_top = 18
@@ -302,6 +293,7 @@ func enter(from_street := false) -> void:
 	# particle layer, so keep the active sky and restore its visibility on exit.
 	rain_layer = player.camera.get_cull_mask_value(19)
 	player.camera.set_cull_mask_value(19,false)
+	bill_time = 0.
 	arrivals.clear()
 	for entry in bill.machines:
 		var at: Vector3 = preload("res://showcase/programme.gd").BAYS[entry.bay]
@@ -406,12 +398,22 @@ func _aim() -> int:
 	if shops.inside(to_local(player.global_position)): return -1
 	var camera := player.camera
 	var forward := -camera.global_basis.z
+	var best := -1
+	var error := INF
+	var nearest := INF
 	for i in MARKS.size():
 		var to := to_global(MARKS[i]+Vector3.UP*1.31) - camera.global_position
 		var depth := forward.dot(to)
 		if (MARKS[i].x-14.)*(to_local(camera.global_position).x-MARKS[i].x)>.0: continue
-		if depth > 0. and depth < 3.3 and (to-forward*depth).length() < .56: return i
-	return -1
+		if depth <= 0. or depth >= 3.3: continue
+		var miss := (to-forward*depth).length()
+		if miss >= .56: continue
+		var angle := miss / depth
+		if angle < error or (is_equal_approx(angle,error) and depth < nearest):
+			best = i
+			error = angle
+			nearest = depth
+	return best
 
 func walk(delta: float) -> void:
 	_passers(delta)
@@ -440,17 +442,19 @@ func walk(delta: float) -> void:
 		player.global_position = to_global(START)
 		player.velocity = Vector3.ZERO
 	var heading := (-player.global_basis.z).dot(global_basis.z)
-	var front_exit := not linked and at.z < 39.65 and heading < -.6
-	var rear_exit := at.z > 56.95 and at.z < 57.62 and absf(at.x-14.) < .55 and heading > .6
-	if age > .35 and absf(at.x-14.) < 1.38 and (front_exit or rear_exit) and Input.is_action_pressed("move_forward"):
+	var front_exit := not linked and absf(at.x-14.) < 1.38 and at.z < 39.65 and heading < -.6
+	var rear_exit := at.z > 56.95 and at.z < 57.62 and absf(at.x-START.x) < .46 and heading > .6
+	if age > .35 and (front_exit or rear_exit) and Input.is_action_pressed("move_forward"):
 		leave(front_exit and _street_open())
 		return
 	shops.walk(at,delta)
 	target = _aim()
 	frontage.read_until=maxf(0.,frontage.read_until-delta)
 	sign_index=frontage.sightline(player.camera) if target<0 else -1
-	house_bill.modulate.a = 1.-smoothstep(3.8,5.3,age)
-	house_bill.visible = not arrivals.is_empty() and (at.z>53.8 or (at.z>37. and at.z<42.)) and target<0 and age<5.3
+	house_bill.visible = not arrivals.is_empty() and at.z>37. and at.z<42. and heading>.5 and target<0 and sign_index<0 and shops.hint=="" and bill_time<5.3
+	if house_bill.visible:
+		bill_time += delta
+		house_bill.modulate.a = 1.-smoothstep(3.8,5.3,bill_time)
 	var hint := "Vantry Arcade   ·   %s   ·   %d machines" % [bill.edition, MARKS.size()]
 	if target >= 0:
 		hint = Device.pick("E or click   ·   ","A   ·   ")+TITLES[target]
@@ -462,11 +466,11 @@ func walk(delta: float) -> void:
 		hint=frontage.sign_hint(sign_index,post.world.passage_region.finish.hours_director,Device.pick("E or click","A"))
 	elif not post.creatures.floor_movement_hint().is_empty():
 		hint = post.creatures.floor_movement_hint()
-	elif (at.z < 41. and heading < -.5) or (at.z > 55. and heading > .5):
+	elif (at.z < 41. and heading < -.5) or (at.z > 55. and at.z < 57.62 and absf(at.x-START.x)<.46 and heading > .5):
 		hint = "Street" if at.z < 41. and _street_open() else "Harukiya"
 	elif counter.current >= 0:
 		hint = str(counter.catalog[counter.tracks[counter.current]].title)
-	elif not arrivals.is_empty() and not house_bill.visible:
+	elif not arrivals.is_empty() and not house_bill.visible and at.z>37. and at.z<55. and player.camera.global_basis.z.y<.45:
 		var nearby := 7
 		for slot in range(8,MARKS.size()):
 			if at.distance_to(MARKS[slot])<at.distance_to(MARKS[nearby]): nearby = slot

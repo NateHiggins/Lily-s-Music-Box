@@ -184,6 +184,16 @@ func run() -> void:
 	await create_timer(.42).timeout
 	await shot("street")
 	palms("street",false)
+	var yaw_home=street.player.global_rotation.y
+	var pitch_home=street.player.camera.rotation.x
+	for place in [[street.gateway,"Vantry Arcade"],[street.grocery.front,"Half Baked Grocery"],[Vector3(5.095,0,28.32),"Harukiya"]]:
+		var ray=street.bar.to_global(place[0])-street.player.global_position
+		street.player.global_rotation.y=atan2(-ray.x,-ray.z)
+		await create_timer(.26).timeout
+		verify(place[1] in street.hint.text,"facing "+place[1])
+		await shot("face-"+place[1].split(" ")[0])
+	street.player.global_rotation.y=yaw_home
+	street.player.camera.rotation.x=pitch_home
 	var headline=street.bar.find_child("Tonight",true,false)
 	var games=street.bar.find_child("ArcadeBill",true,false)
 	var art=street.bar.find_child("StreetShowbill",true,false)
@@ -387,9 +397,18 @@ func run() -> void:
 		return
 	verify(bar.post.encore!=null and demo.bar_scene==bar,"bar to arcade")
 	await shot("arcade")
-	await through(street.player,bar.post.encore.global_basis.z,func(): return bar.post.encore==null,"walk-through-hall-to-bar")
+	# The clear centre aisle leads to Hardware. Turn onto the striped runner to return.
+	var hall=bar.post.encore
+	for waypoint in [Vector3(14,0,56.14),Vector3(15.02,0,56.14)]:
+		var point_local=street.bar.to_local(hall.to_global(waypoint))
+		verify(await walk_mark(street,Vector2(point_local.x,point_local.z),.15),"walk to runner "+str(waypoint.x))
+	await shot("red-runner")
+	await through(street.player,hall.global_basis.z,func(): return bar.post.encore==null,"walk-through-hall-to-bar")
 	verify(bar.post.can_start_song(),"arcade to bar before show")
 	verify(not street.player.camera.get_cull_mask_value(19),"sheltered from hall into bar")
+	# Optional full concert, credits and post-show round trip (adds ~4 minutes).
+	if OS.get_environment("ORISON_TEST_CONCERT")=="1":
+		await play_and_return(bar,street,prior_mask,arch)
 	var hashes := {}
 	for filename in ["Orison.exe","Orison.pck","Hushbreakers.pck"]:
 		var digest := FileAccess.get_sha256(OS.get_executable_path().get_base_dir().path_join(filename))
@@ -402,3 +421,189 @@ func run() -> void:
 		"checks":checks,"status":"PASS" if not failures else "FAIL"},"  "))
 	f.close()
 	quit(failures)
+
+func play_and_return(bar,street,prior_mask,arch):
+	var id="waiting_for_the_cloudburst" if "april" in folder else "pull_up_a_chair"
+	var p=demo.player
+	for step in 12:
+		if bar.show_id==id: break
+		await key(KEY_T)
+	verify(bar.show_id==id and bar.post.can_start_song(),"selected "+id)
+	if bar.show_id!=id:quit(5);return
+	var audience=bar.audience_motion
+	var homes={}
+	for who in demo.world.visiting_patrons:
+		homes[who]=demo.world.resident_routes[who].actor.global_transform
+	verify(homes.size()==5,"all five seated at start")
+	await key(KEY_F)
+	if not await until(func():return bar.act==bar.Act.LIVE,65):quit(6);return
+	var show=bar.director
+	var t=bar.session._transport
+	var storm=bar.storm_set
+	verify(storm==show.storm and storm==(bar.show_id=="waiting_for_the_cloudburst"),"headline selection")
+	verify(is_equal_approx(show.duration,t._player.stream.get_length()) or abs(show.duration-t._player.stream.get_length())<.02,"track duration")
+	verify(not storm or not demo.borrowed_sky.is_empty(),"borrow storm")
+	var history=[]
+	var awake=[]
+	var last=-1
+	var lock=p.camera.global_transform
+	var deadline=Time.get_ticks_msec()+255000
+	var moved=false
+	var lead=false
+	var hits=false
+	var had_control=false
+	var steps=0
+	var reminders=[]
+	var clear_cuts=true
+	while is_instance_valid(t) and not bar.whole_song_heard and Time.get_ticks_msec()<deadline:
+		await process_frame
+		if not is_instance_valid(t) or bar.act==bar.Act.CREDITS: break
+		if bar.act!=bar.Act.LIVE or show.mark<0: continue
+		if bar.ink_band.live:
+			for stool in bar.ink_band.stools:
+				if stool[1][0].visible and absf(stool[0].rotation.z)>.005:
+					steps+=1
+					break
+		var idx=show.mark
+		var time=t._seconds
+		var offset=time-float(show.cuts[idx][0])
+		if offset>.45 and offset<2.6:
+			if not show.walking and (bar.intermission_hint.visible or show.invitation.visible): clear_cuts=false
+			if show.invitation.visible and idx not in reminders:
+				reminders.append(idx)
+				verify(not bar.intermission_hint.visible,"one floor cue "+str(idx))
+				await shot("invitation"+str(idx))
+				if reminders.size()==1:
+					await key(KEY_ESCAPE)
+					verify(paused,"pause live floor")
+					if paused:await key(KEY_ESCAPE)
+					verify(not paused,"resume live floor")
+		if not awake.has(idx) and time-float(show.cuts[idx][0])>.32:
+			awake.append(idx)
+			print("LIGHT ",show.cuts[idx][1]," ",show.stage_rims.size()," ",demo.manager.current.get("thunderstorm"))
+		if idx!=last:
+			var shot_name=show.cuts[idx][1]
+			var outside=shot_name in ["iron","river","truss","carillon","marquee"]
+			verify(root.get_camera_3d().get_cull_mask_value(19)==(outside and (prior_mask & (1<<18))!=0),"shelter "+shot_name)
+			if show.walking:
+				verify(p.camera.current and bar.post.active,"listener "+str(idx))
+				if last>=0:
+					verify(p.camera.global_position.distance_to(lock.origin)<.08 and p.camera.global_basis.z.dot(lock.basis.z)>.999,"eye preserved "+str(idx))
+				had_control=true
+			else:
+				verify(show.current and not bar.post.active,"directed "+shot_name)
+				lock=p.camera.global_transform
+			history.append({"i":idx,"shot":shot_name,"time":time,"camera":str(root.get_camera_3d().global_transform),"vfov":root.get_camera_3d().fov})
+			last=idx
+			if shot_name=="floor" and not moved:
+				await shot("first-floor")
+				var before=p.global_position
+				Input.action_press("move_left")
+				await create_timer(.27).timeout
+				Input.action_release("move_left")
+				moved=p.global_position.distance_to(before)>.03
+				await shot("left-step")
+				Input.action_press("move_right")
+				await create_timer(.55).timeout
+				Input.action_release("move_right")
+				await shot("right-step")
+			await create_timer(.49).timeout
+			await shot("live-%02d-%s" % [idx,shot_name])
+		if not bar.actors.adela_voss.face.get("_mouth").is_empty(): lead=true
+		for hand in bar.instruments.hands.values():
+			if hand.depth>.3: hits=true
+	print("DANCING FRAMES ",steps)
+	verify(clear_cuts and reminders.size()>=1,"clean film cuts and guided floor")
+	verify(steps>5,"vacant seats follow song")
+	verify(had_control and moved,"floor travel")
+	verify(lead,"lead mouth active")
+	verify(hits,"piano keys moved")
+	verify(history.size()==show.cuts.size(),"saw all shots")
+	verify(bar.whole_song_heard and demo.borrowed_sky.is_empty(),"end and sky restoration")
+	if bar.whole_song_heard:
+		await until(func():return demo.gloves.gesture=="bravo",1.)
+		var near=9.
+		var far=0.
+		var closed=false
+		var opened=false
+		var cycles=0
+		var margin=2.
+		var gloves=demo.gloves
+		var stop=Time.get_ticks_msec()+5200
+		while gloves.gesture=="bravo" and gloves.age<2.7 and Time.get_ticks_msec()<stop:
+			await RenderingServer.frame_post_draw
+			var left=midpalm(gloves.arms[0])
+			var q=midpalm(gloves.arms[1])
+			var gap=left.distance_to(q)
+			if gloves.age>.32 and gloves.age<1.99:
+				near=minf(near,gap)
+				far=maxf(far,gap)
+				if gap<.065 and not closed:
+					closed=true
+					cycles+=1
+					if cycles==1:capture("contact")
+				elif gap>.18:
+					closed=false
+					if not opened:
+						opened=true
+						capture("open")
+			var bottom=bar.explore_button.get_global_rect().end.y/root.get_visible_rect().size.y
+			for arm in gloves.arms:
+				var rig=arm.skeleton
+				for bone in [arm._fingers[1],arm._fingers[3],arm._fingers[5]]:
+					var tip=rig.global_transform*rig.get_bone_global_pose(bone)*Vector3(0,.041,0)
+					margin=minf(margin,gloves.camera.unproject_position(tip).y/gloves.view.size.y-bottom)
+		print("APPLAUSE ",near," ",far," contacts ",cycles," clearance ",margin)
+		verify(near<.065 and near>.043 and far>.18 and cycles>=3,"palms close and reopen")
+		verify(margin>0.,"clear of buttons")
+		await shot("applause")
+		var hall=bar.post.prepare_arcade()
+		verify(is_instance_valid(bar.encore_button) and bar.encore_button.visible and not bar.encore_button.disabled,"arcade offered")
+		bar.encore_button.pressed.emit()
+		await create_timer(1.).timeout
+		verify(bar.post.encore==hall and hall.visible and p.camera.current and p.is_physics_processing(),"credits enter retained arcade")
+		await shot("encore")
+		await key(KEY_ESCAPE)
+		await create_timer(.2).timeout
+		verify(paused,"pause gallery")
+		await key(KEY_ESCAPE)
+		await create_timer(.2).timeout
+		verify(not paused,"resume gallery")
+		await key(KEY_Q)
+		await create_timer(.72).timeout
+		verify(street.phase==3 and demo.bar_scene==null and p.camera.cull_mask==prior_mask,"street exit after concert")
+		await shot("after-pavement")
+		verify(await walk_mark(street,Vector2(arch.x,arch.z-1.65)), "approach arch after concert")
+		await key(KEY_E)
+		await create_timer(.74).timeout
+		verify(demo.bar_scene==bar and bar.post.encore==hall and not bar.post.before_show,"gallery re-entry retains concert")
+		await key(KEY_R)
+		await create_timer(.5).timeout
+		verify(bar.post.encore==null and not hall.visible and p.camera.current and p.is_physics_processing(),"gallery to bar")
+		await shot("return")
+		await create_timer(2.4).timeout
+		for who in homes:
+			if not audience.rows.has(who):
+				verify(false,who+" present")
+				continue
+			var guest=audience.rows[who]
+			verify(not guest.has("home") and guest.layer.rise==0. and guest.actor._loop_seated() and guest.actor.global_position.distance_to(homes[who].origin)<.03,who+" seated after complete show")
+		verify(not bar.post.can_start_song() and bar.post.whole_song_heard and bar.post.active,"retained aftershow")
+		verify(not demo.orchestra.raining or not p.camera.get_cull_mask_value(19),"sheltered after return")
+		await shot("endfloor")
+		palms("endfloor",false)
+func until(test: Callable, seconds: float) -> bool:
+	var end := Time.get_ticks_msec() + int(seconds * 1000.)
+	while not test.call() and Time.get_ticks_msec() < end:
+		await process_frame
+	return bool(test.call())
+
+func capture(label: String) -> void:
+	var frame := root.get_texture().get_image()
+	if frame.get_width() > 1920:
+		frame.resize(1920, roundi(1920.0 * frame.get_height() / frame.get_width()))
+	frame.save_jpg(folder + "/" + label + ".jpg", .9)
+
+func midpalm(arm) -> Vector3:
+	var rig=arm.skeleton
+	return rig.global_transform*rig.get_bone_global_pose(arm._hand)*(Vector3.UP*arm.PALM_FROM_WRIST)

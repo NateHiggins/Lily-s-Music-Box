@@ -302,7 +302,7 @@ func _mark(id: String, target: Vector3, expression: String, strength: float) -> 
 
 func _physics_process(delta: float) -> void:
 	_fade_walk_on_title(delta)
-	intermission_hint.visible = act==Act.LIVE and not director.seasonal and not get_tree().paused
+	intermission_hint.visible = act==Act.LIVE and director.walking and not director.seasonal and not director.invitation.visible and not get_tree().paused
 	if intermission_hint.visible: intermission_hint.text = InputDevice.pick("Esc","Start")+"   ·   Intermission"
 	match act:
 		Act.HOUSE:

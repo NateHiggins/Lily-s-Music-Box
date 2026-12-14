@@ -34,6 +34,17 @@ func key(code: Key) -> void:
 	Input.parse_input_event(e)
 	await process_frame
 
+func mouse_button(btn):
+	var event=InputEventMouseButton.new()
+	event.button_index=btn
+	event.pressed=true
+	Input.parse_input_event(event)
+	await process_frame
+	event=event.duplicate()
+	event.pressed=false
+	Input.parse_input_event(event)
+	await process_frame
+
 func pad(btn):
 	var event=InputEventJoypadButton.new()
 	event.button_index=btn
@@ -86,20 +97,28 @@ func run() -> void:
 	verify(g.firing>0. and g.gum.visible,"Gus clue")
 	await place(shop,Vector3(.32,.07,-2.25),g.till.position)
 	verify(g.inside and g.action=="counter","counter targeted")
-	await key(KEY_E)
+	await mouse_button(MOUSE_BUTTON_LEFT)
 	await create_timer(.75).timeout
 	await shot("dialogue")
 	verify(g.mode==g.Mode.TALK and not paused,"talk in world")
-	await key(KEY_E)
+	await mouse_button(MOUSE_BUTTON_WHEEL_DOWN)
+	verify(g.menu_slot==1 and g.mode==g.Mode.TALK,"wheel selects drawer")
+	await shot("drawer")
+	await mouse_button(MOUSE_BUTTON_WHEEL_UP)
+	verify(g.menu_slot==0,"wheel returns to slips")
+	await mouse_button(MOUSE_BUTTON_LEFT)
 	verify(g.mode==g.Mode.SORT,"sort started")
 	if g.mode==g.Mode.SORT:
+		var first=g.menu_slot
+		await mouse_button(MOUSE_BUTTON_WHEEL_UP)
+		verify(g.menu_slot==posmod(first-1,3),"wheel wraps stock")
 		for i in 3:
 			for j in 3:
 				if g.menu_slot==g.order[i]:break
-				await key(KEY_D)
+				await mouse_button(MOUSE_BUTTON_WHEEL_DOWN)
 			await create_timer(.35).timeout
 			await shot("slip"+str(i))
-			await key(KEY_E)
+			await mouse_button(MOUSE_BUTTON_LEFT)
 	await create_timer(.35).timeout
 	verify(g.mode==g.Mode.PLAY,"ledger to board")
 	await key(KEY_W)

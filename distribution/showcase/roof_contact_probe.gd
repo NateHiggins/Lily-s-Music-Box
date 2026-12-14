@@ -186,7 +186,9 @@ func run() -> void:
 				await shot(id.replace(" ","-"))
 				verify(gloves.gesture==("shield" if id=="tornado" else "umbrella"),id+" reaction")
 				break
+	var weather_mask=player.camera.cull_mask
 	demo._set_scope(true)
+	verify(not player.camera.get_cull_mask_value(19),"no camera rain in optics")
 	await create_timer(.67).timeout
 	await shot("lens")
 	for i in 7:await key(KEY_RIGHT)
@@ -200,6 +202,7 @@ func run() -> void:
 	await pad(JOY_BUTTON_B)
 	await create_timer(.54).timeout
 	await shot("returned")
+	verify(player.camera.cull_mask==weather_mask,"scope restores precipitation")
 	verify(not demo._scoping and gloves.gesture=="umbrella","cannot strand lens")
 	var file=FileAccess.open(folder+"/roof.json",FileAccess.WRITE)
 	file.store_string(JSON.stringify(checks,"  "))

@@ -36,6 +36,40 @@ func install(host,world) -> void:
 	add_child(rear)
 	rear.setup()
 	_dress()
+	_blade()
+
+func _blade() -> void:
+	# The fascia faces the opposite pavement. The blade reads down the block.
+	var brass := Color("a67938")
+	var mint := Color("43ffc0")
+	var bracket := joint(self,Vector3(-1.38,3.19,0),-PI*.5)
+	form(bracket,Vector3(.94,.53,0),Vector3(2.02,.06,.07),brass)
+	form(bracket,Vector3(.02,.42,0),Vector3(.12,.48,.18),brass)
+	var blade := joint(bracket,Vector3(1.16,0,0))
+	form(blade,Vector3.ZERO,Vector3(1.44,.75,.11),Color("103327"))
+	for side in [-1.,1.]:
+		form(blade,Vector3(side*.49,.45,0),Vector3(.035,.17,.035),brass)
+		var stripe = form(blade,Vector3(0,side*.34,0),Vector3(1.38,.029,.122),mint)
+		stripe.material_override.emission_energy_multiplier=2.6
+		form(blade,Vector3(side*.68,0,0),Vector3(.028,.68,.122),mint)
+		var letters := Label3D.new()
+		blade.add_child(letters)
+		letters.font=preload("res://assets/fonts/limelight/Limelight-Regular.ttf")
+		letters.text="OPEN"
+		letters.font_size=96
+		letters.pixel_size=.0045
+		letters.outline_size=0
+		letters.modulate=Color("ffdb80")
+		letters.double_sided=false
+		letters.rotation.y=PI if side<0. else 0.
+		letters.position.z=side*.066
+	var spill := OmniLight3D.new()
+	add_child(spill)
+	spill.position=Vector3(-1.05,2.48,1.54)
+	spill.light_color=Color("83ffd5")
+	spill.light_energy=2.1
+	spill.omni_range=4.3
+	spill.light_specular=.35
 
 func approach(local: Vector3) -> bool:
 	var spot := local-front
@@ -416,6 +450,9 @@ func handle(event: InputEvent) -> bool:
 		_accept()
 		return true
 	var dir := Vector2i.ZERO
+	if mode in [Mode.TALK,Mode.SORT] and event is InputEventMouseButton and event.pressed:
+		if event.button_index == MOUSE_BUTTON_WHEEL_UP: dir = Vector2i.UP
+		if event.button_index == MOUSE_BUTTON_WHEEL_DOWN: dir = Vector2i.DOWN
 	if key in [KEY_A,KEY_LEFT] or pad==JOY_BUTTON_DPAD_LEFT: dir=Vector2i.LEFT
 	if key in [KEY_D,KEY_RIGHT] or pad==JOY_BUTTON_DPAD_RIGHT: dir=Vector2i.RIGHT
 	if key in [KEY_W,KEY_UP] or pad==JOY_BUTTON_DPAD_UP: dir=Vector2i.UP
@@ -650,7 +687,7 @@ func prompt() -> String:
 	var wake := Device.pick("F","Y")
 	if not inside: return "HALF BAKED GROCERY    /    Walk in"
 	match mode:
-		Mode.TALK,Mode.SORT: return Device.pick("A / D","D-pad")+"   Choose     •     "+use+"   Confirm     •     "+back+"   Step away"
+		Mode.TALK,Mode.SORT: return Device.pick("A / D or wheel","D-pad")+"   Choose     •     "+Device.pick("E or click","A")+"   Confirm     •     "+back+"   Step away"
 		Mode.PLAY: return Device.pick("WASD","D-pad")+"   Steer     •     "+use+"   Pulse     •     "+back+"   Leave"
 		Mode.RESULT: return use+"   Play again     •     "+back+"   Leave"
 		Mode.BUCKLE: return thought
