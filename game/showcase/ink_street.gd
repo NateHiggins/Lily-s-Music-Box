@@ -181,7 +181,13 @@ func _block():
 	var marquee=act("Chase",Vector3(14,3.16,27.76),1.,PI)
 	for i in 17:
 		var bulb=ball(marquee,(i-8)*.207,.14*cos((i-8)*.21),0,.08,.08,.08)
-		cues.append(func():bulb.scale=Vector3.ONE*(.02+.064*smoothstep(-.64,.48,cos((i-4.*b)*TAU/5.))))
+		cues.append(func():
+			bulb.scale=Vector3.ONE*(.02+.064*smoothstep(-.64,.48,cos((i-4.*b)*TAU/5.)))
+			# The sign faces the street, so its bulbs count against the keys.
+			var head=(age-chase_at)/(chase_step*.25)-1.5
+			var place=float(16-i) if chase_dir>0 else float(i)
+			var glow=maxf(0.,1.-absf(place-head)/1.5) if head<18. else 0.
+			bulb.scale+=Vector3.ONE*.09*glow)
 	var phone=act("Operator",Vector3(15.95,1.48,27.93),1.,PI)
 	box(phone,0,0,0,.54,.82,.29)
 	cast(phone,"Wheel",Vector3(0,-.088,.17),.38)
@@ -215,11 +221,38 @@ var pavement_bell
 var answers := 0
 var calls := []
 var last_answer := -10.
+# A walked run along the keys: direction, strikes so far and their total gap.
+var run_dir := 0
+var run_count := 0
+var run_gap := 0.
+var chase_at := -99.
+var chase_dir := 1
+var chase_step := .4
 
 func strike(world_point) -> bool:
 	var local=to_local(world_point)
 	var index=roundi((local.x-5.68)/.5)
 	if index<0 or index>=17 or absf(local.z-25.62)>.32 or absf(local.y)>.26:return false
+	# Four keys in a row the same way, each within 1.2 s, send the
+	# marquee once along the block at the walker's own tempo.
+	var way=signi(index-struck) if struck>=0 and age-struck_at<=1.2 else 0
+	if way!=0 and way==run_dir:
+		run_count+=1
+		run_gap+=age-struck_at
+	elif way!=0:
+		run_dir=way
+		run_count=2
+		run_gap=age-struck_at
+	else:
+		run_dir=0
+		run_count=1
+		run_gap=0.
+	if run_count>=4:
+		chase_at=age
+		chase_dir=run_dir
+		chase_step=clampf(run_gap/3.,.15,1.2)
+		run_dir=0
+		run_count=0
 	struck=index
 	struck_at=age
 	pavement_bell.position=Vector3(5.68+index*.5,.15,25.62)
@@ -234,6 +267,8 @@ func _sidewalk():
 	visibility_changed.connect(func():
 		if not visible:
 			calls.clear()
+			run_dir=0
+			run_count=0
 			reply_key=-1
 			last_answer=-10.
 			struck=-1)
