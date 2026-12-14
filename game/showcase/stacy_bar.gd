@@ -30,6 +30,7 @@ var session: Node
 var at_counter := false
 ## Whether the last rap reached the audio policy (a test reads it).
 var last_rap_sounded := false
+var rap_age := 1.
 var _pending := false
 var _talking := false
 ## The showcase world starts with its own canvas layers hidden (the roof
@@ -96,7 +97,8 @@ func change_for_the_bar(actor: Node3D, venue_cast: Node3D, show_session: Node) -
 	_try_settle()
 
 
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
+	rap_age = minf(1., rap_age + delta)
 	if _pending:
 		_try_settle()
 
@@ -150,6 +152,7 @@ func aim_target() -> String:
 func interact() -> void:
 	if aim_target().is_empty():
 		return
+	rap_age = 0.
 	last_rap_sounded = AudioPolicy.present_3d(CUE, rap_point(), 1.0, &"BAR_COUNTER_RAP")
 	print("SHOWCASE STACY RAP behind ", behind_counter())
 	if not behind_counter():

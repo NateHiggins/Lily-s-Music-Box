@@ -14,6 +14,23 @@ var layer: CanvasLayer
 var controls := Label.new()
 var status: Label
 var choices: Array[Button] = []
+var stop_button: Button
+var pressed_at := -1
+var pressed_key: Button
+
+# Use the actual laid-out edge so the glove can tap beside the lettering
+# even when the title or the viewport changes the width of the selector.
+func finger_target() -> Button:
+	if tap_age()<.32 and pressed_key: return pressed_key
+	for button in choices:
+		if button.is_hovered(): return button
+	if stop_button.is_hovered(): return stop_button
+	var focus := get_viewport().gui_get_focus_owner()
+	if focus==stop_button or focus in choices: return focus as Button
+	return null
+
+func tap_age() -> float:
+	return (Time.get_ticks_msec()-pressed_at)*.001 if pressed_at>=0 else 1.
 var current := -1
 var changing := false
 var pending := -1
@@ -109,6 +126,7 @@ func _build_selector() -> void:
 	var actions := HBoxContainer.new()
 	column.add_child(actions)
 	var stop := Button.new()
+	stop_button = stop
 	stop.text = "Stop record"
 	stop.pressed.connect(_request.bind(-1))
 	actions.add_child(stop)
@@ -157,6 +175,7 @@ func interact() -> void:
 	listener.set_physics_process(false)
 	listener.velocity = Vector3.ZERO
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	pressed_at = -1
 	layer.show()
 	choices[current if current>=0 else 0].grab_focus()
 
@@ -185,6 +204,10 @@ func handle_overlay_input(event: InputEvent) -> bool:
 
 
 func _request(index: int) -> void:
+	if is_open():
+		pressed_at = Time.get_ticks_msec()
+		pressed_key = choices[index] if index>=0 else stop_button
+		pressed_key.grab_focus()
 	if fade != null:
 		fade.kill()
 	changing = true

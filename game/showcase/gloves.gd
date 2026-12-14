@@ -150,7 +150,7 @@ func _action() -> String:
 				if item.finished: return "victory" if item.match_won else "wilt"
 				return "darts"
 			if item == bar.post.readables: return "read"
-			if item == bar.post.jukebox: return "menu"
+			if item == bar.post.jukebox: return "record"
 			return "inspect"
 		if not bar.guest.in_sight:
 			noticed_guest = false
@@ -167,7 +167,17 @@ func _action() -> String:
 		var street: Node = demo.street_scene
 		if street.phase in [Street.Phase.FALL, Street.Phase.REBOUND]: return "fall"
 		if street.zoom: return "inspect"
-		if street._at_entrance(): return "push"
+		if street._near_leaf():
+			var leaf := street.door.get_node_or_null("HingedLeaf") as Node3D
+			var eye: Camera3D = demo.player.camera
+			if leaf and eye.current:
+				# Follow the lock stile above the knob while approaching the door.
+				var face := signf(leaf.to_local(eye.global_position).z)
+				var mark := leaf.to_global(Vector3(street.door.lock_x()-.10,1.19,face*.034))
+				if eye.global_position.distance_to(mark)<1.65 and not eye.is_position_behind(mark):
+					contact = eye.unproject_position(mark)/eye.get_viewport().get_visible_rect().size
+					if Rect2(.1,.18,.8,.74).has_point(contact): return "door"
+		elif street._near_arcade(): return "push"
 		if street.escort and street.escort.speaking(): return "listen"
 	return "idle"
 
@@ -193,8 +203,11 @@ func _process(delta: float) -> void:
 	visible = not (next=="frame" and is_instance_valid(demo.bar_scene) and demo.bar_scene.act in [Bar.Act.HOUSE,Bar.Act.APPROACH,Bar.Act.DOWNBEAT,Bar.Act.LIVE])
 	if is_instance_valid(demo.bar_scene) and is_instance_valid(demo.bar_scene.post):
 		var shift = demo.bar_scene.post.stacy_bar
-		if is_instance_valid(shift) and shift.is_open():
-			visible = false
+		if is_instance_valid(shift):
+			if shift.rap_age < .36 and (shift.is_open() or demo.bar_scene.post.active):
+				next = "rap"
+			elif shift.is_open():
+				visible = false
 	if next == "idle" and (gesture == "listen" or (gesture == "reply" and age < .65)):
 		next = "reply"
 	if next == "idle" and pin.is_finite() and eye.current and not eye.is_position_behind(pin):
@@ -247,10 +260,7 @@ func _process(delta: float) -> void:
 		if mount.get_parent() != parent:
 			mount.reparent(parent, false)
 			arm.player = demo.player if gripping else self
-			arm.position = Vector3(-.48, -.20, .12) if gripping else Hose.SHOULDER
-			if darts:
-				# Let the hose rise from below the pinching hand.
-				arm.position = Vector3(-.55, -.36, .12)
+			if not gripping: arm.position = Hose.SHOULDER
 			arm._fresh = true
 			for part: MeshInstance3D in mount.find_children("*","MeshInstance3D",true,false):
 				part.layers = 1 if gripping else Hose.DRAW_LAYERS
@@ -258,7 +268,10 @@ func _process(delta: float) -> void:
 				arm.skeleton.reset_bone_pose(arm._thumbs[0])
 				arm.skeleton.reset_bone_pose(arm._thumbs[1])
 				arm._target = Vector3(-.12 if i == 0 else .12, -.34, -.66)
-		arm.visible = not (controls and controls.counter.printing)
+		# Switching between two grips can retain the same camera parent.
+		if gripping:
+			arm.position = Vector3(-.55, -.36, .12) if darts else Vector3(-.48, -.20, .12)
+		arm.visible = not (controls and controls.counter.printing) and not (gesture=="rap" and i==0)
 		if controls:
 			_cabinet_pose(arm, controls, i, delta)
 		elif gripping:
@@ -421,6 +434,27 @@ func _animate(i: int, delta: float, walk: float) -> void:
 					tilt = -.34
 				index = 1. if gesture == "point" else 0.
 				grip = .92 if index > 0. else .02
+		"door":
+			if i == 1:
+				pos = Vector2(1.-contact.x,contact.y+.032)
+				grip = .08
+				spread = .54
+				tilt = -.29
+				blend = 1. if age>.18 else blend
+		"rap":
+			if i == 1:
+				var tap = demo.bar_scene.post.stacy_bar
+				var eye: Camera3D = demo.player.camera
+				if not eye.is_position_behind(tap.rap_point()):
+					var at := eye.unproject_position(tap.rap_point())/eye.get_viewport().get_visible_rect().size
+					var t: float = tap.rap_age
+					var reach := 1.-smoothstep(.21,.36,t)
+					var rise := .07*sin(PI*clampf(t/.19,0.,1.))
+					pos = pos.lerp(Vector2(1.-at.x-.018,at.y+.012-rise),reach)
+					grip = .98
+					tilt = -.52
+					blend = .88
+					scale = .67
 		"brace":
 			if i == 1:
 				pos = Vector2(1. - contact.x, contact.y)
@@ -577,6 +611,23 @@ func _animate(i: int, delta: float, walk: float) -> void:
 			pos = Vector2(.075, .854 + .055 * sin(cel * 10. + i))
 			scale = .57
 			grip = .95
+		"record":
+			scale = .53
+			var selector = demo.bar_scene.post.jukebox
+			var button: Button = selector.finger_target()
+			if button:
+				var rect := button.get_global_rect()
+				var screen := get_viewport().get_visible_rect().size
+				var hand := int(rect.get_center().x>screen.x*.5)
+				if i==hand:
+					var edge := rect.position.x if i==0 else screen.x-rect.end.x
+					var tap_time: float = selector.tap_age()
+					var press := smoothstep(.045,.155,tap_time)*(1.-smoothstep(.19,.31,tap_time))
+					pos = Vector2(edge/screen.x-(.072-.022*press)*screen.y/screen.x,rect.get_center().y/screen.y+.055)
+					grip = .9
+					index = 1.
+					tilt = -.78
+					blend = 1.-exp(-delta*24.)
 		"menu", "read":
 			pos = Vector2(.075, .84)
 			scale = .58
@@ -612,7 +663,7 @@ func _animate(i: int, delta: float, walk: float) -> void:
 	arm._target = arm._target.lerp(camera.project_position(Vector2(view.size) * pos, .66), blend)
 	arm.curl = lerpf(arm.curl, grip, blend)
 	if gesture not in ["cue","lens","brace"]: arm.clock += delta
-	if (gesture == "brace" and i == 1) or gesture in ["cue","lens"]:
+	if (gesture in ["brace","door","rap"] and i == 1) or gesture in ["cue","lens"]:
 		# Cancel the rig's rhythmic bob while maintaining the contact mark.
 		arm._target.y -= Hose.GLOVE_BOB * arm.beat() * size * blend
 	arm._drawing_seconds = maxf(delta, .001)
