@@ -218,7 +218,8 @@ func _sentinel() -> void:
 		var mitt=arm(gus,Vector3(.134*s,.313,0),s,.285)
 		cues.append(func():
 			var tap=maxf(0.,sin(cel*2.2)) if s>0 else 0.
-			mitt.position=Vector3(-s*.064+.198*tap,.33+.211*tap,.221+.042*s)
+			var reveal=smoothstep(.16,.43,firing)
+			mitt.position=Vector3(-s*.064+.198*tap,.33+.211*tap,.221+.042*s).lerp(Vector3(s*.249,.34+s*.044,.169),reveal)
 			mitt.rotation.z=s*.51-tap*.83)
 	cues.append(func():
 		var visit=fallen if eye.z> -4.6 else 0.

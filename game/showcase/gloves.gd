@@ -176,6 +176,7 @@ func _action() -> String:
 			if shop.mode==shop.Mode.BUCKLE: return "buckled"
 			if shop.awake>0.: return "self_wake"
 			if shop.mode!=shop.Mode.ROAM: return "receipt"
+			if shop.reach_time>0.: return "errand"
 			if shop.carrying: return "quart"
 			if shop.pressed>0.: return "push"
 			if shop.sleep>.75: return "wilt"
@@ -287,7 +288,7 @@ func _process(delta: float) -> void:
 	if is_instance_valid(demo.street_scene):
 		var shop=demo.street_scene.grocery
 		if shop.carrying and is_instance_valid(shop.carried):
-			shop.carried.visible=gesture in ["quart","receipt","self_wake"]
+			shop.carried.visible=gesture in ["quart","receipt","self_wake","errand"]
 			if shop.carried.visible: held=shop
 	counter_lower=move_toward(counter_lower,1. if held and held.mode!=held.Mode.ROAM else 0.,delta*4.)
 	for i in arms.size():
@@ -525,6 +526,7 @@ func _animate(i: int, delta: float, walk: float) -> void:
 	var drawing := 1.
 	var droop := 0.
 	var shelter := 0.
+	var touch := 0.
 	var lead := i == (0 if alternate else 1)
 	var cel := floorf(age * 12.) / 12.
 	var scale := .76
@@ -551,6 +553,35 @@ func _animate(i: int, delta: float, walk: float) -> void:
 			grip=.04
 			scale=.84-.17*flop
 			spread=.32
+		"errand":
+			var shop=demo.street_scene.grocery
+			var t: float=.61-shop.reach_time
+			var weight:=smoothstep(0.,.18,t)*(1.-smoothstep(.34,.61,t))
+			if i==0:
+				match shop.reach:
+					"phone":
+						pos=pos.lerp(Vector2(.075,.52+.024*sin(cel*18.)),weight)
+						tilt=1.1*weight
+						grip=.44
+						spread=.4
+					"gus":
+						pos=pos.lerp(Vector2(.347,.72+.046*sin(t*13.)),weight)
+						grip=.1
+						tilt=1.68*weight
+						spread=.61
+					_:
+						var eye: Camera3D=demo.player.camera
+						var mark: Vector3=shop.reach_mark()
+						if not eye.is_position_behind(mark):
+							var at:=eye.unproject_position(mark)/eye.get_viewport().get_visible_rect().size
+							if Rect2(.08,.08,.83,.79).has_point(at):
+								pos=pos.lerp(at+Vector2(-.08,.105),weight)
+								scale=lerpf(.76,.52,weight)
+								grip=.9
+								index=1.
+								blend=1.
+								contact=at
+								touch=weight
 		"self_wake":
 			var slap := sin(PI*clampf(age/.49,0.,1.))
 			pos=Vector2(.14+.135*slap,.834-.303*slap)
@@ -881,6 +912,23 @@ func _animate(i: int, delta: float, walk: float) -> void:
 			var fan := Quaternion(Vector3.BACK, (finger - 1.) * .34 * spread)
 			var bend := Quaternion(Vector3.RIGHT, .22 * spread - .83 * tap)
 			rig.set_bone_pose_rotation(digit, rig.get_bone_pose_rotation(digit) * fan * bend)
+
+	if touch>0.:
+		# Match the moving mark in the world camera to the fingertip in
+		# the separate glove viewport. Preserve the wrist depth.
+		var tip: Vector3=rig.global_transform*rig.get_bone_global_pose(arm._fingers[1])*Vector3(0,.041,0)
+		var target:=camera.project_position(contact*Vector2(view.size),-camera.to_local(tip).z)
+		palm.origin+=rig.global_basis.inverse()*(target-tip)*touch
+		# Solve the hose to the adjusted wrist as well. Preserve the
+		# extended index and only advance momentum once per drawing.
+		var base:=rig.get_bone_pose_rotation(arm._fingers[0])
+		var end:=rig.get_bone_pose_rotation(arm._fingers[1])
+		var momentum:=arm._momentum
+		arm._pose(rig.global_transform*palm.origin)
+		arm._momentum=momentum
+		rig.set_bone_global_pose(arm._hand,palm)
+		rig.set_bone_pose_rotation(arm._fingers[0],base)
+		rig.set_bone_pose_rotation(arm._fingers[1],end)
 
 
 # Lock to a real surface only in ordinary first-person exploration. Drop

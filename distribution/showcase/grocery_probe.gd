@@ -218,6 +218,38 @@ func run() -> void:
 	await create_timer(3.1).timeout
 	await place(shop,Vector3(.2,.06,-6.25),Vector3(.23,1.5,-9.8))
 	await shot("delivery")
+	for task in ["radiator","ice"]:
+		var mark=shop.to_local(g.rear.pipe_mark() if task=="radiator" else g.rear.slip_mark())
+		await place(shop,Vector3(.02,.06,-8.02),mark)
+		verify(g.action==task,task+" targeted")
+		if task=="ice":await pad(JOY_BUTTON_A)
+		else:await key(KEY_E)
+		var samples=0
+		var peak=0.
+		var seam=0.
+		while g.reach_time>.27:
+			await RenderingServer.frame_post_draw
+			if g.reach_time<.42 and g.reach_time>.275:
+				var gloves=demo.gloves
+				var arm=gloves.arms[0]
+				var rig=arm.skeleton
+				var tip=rig.global_transform*rig.get_bone_global_pose(arm._fingers[1])*Vector3(0,.041,0)
+				var segment=rig.get_bone_global_pose(arm._arm_bones.back())
+				var wrist=rig.get_bone_global_pose(arm._hand).origin
+				var end=segment*Vector3(0,arm._rest_length/arm._arm_bones.size(),0)
+				seam=maxf(seam,1000.*(rig.global_basis*(wrist-end)).length())
+				var where=gloves.camera.unproject_position(tip)/Vector2(gloves.view.size)
+				var spot=player.camera.unproject_position(g.reach_mark())/root.get_visible_rect().size
+				peak=maxf(peak,where.distance_to(spot))
+				samples+=1
+				if samples==1:await shot(task)
+		print("ERRAND ",task," ",samples," ",peak," seam mm ",seam)
+		verify(samples>=2 and seam<.5,task+" cuff")
+		verify(samples>=2 and peak<.01,task+" fingertip")
+		verify(g.steam>.7 if task=="radiator" else g.rear.flutter>.6,task+" responds")
+		await create_timer(.68).timeout
+		await shot(task+"rest")
+		verify(demo.gloves.gesture!="errand",task+" released")
 	await place(shop,Vector3(.05,.06,-1.45),Vector3(0,1.4,3.))
 	await move("move_forward",1.8)
 	verify(not g.inside and not g.overlay.visible,"street regained")

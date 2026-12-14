@@ -33,6 +33,15 @@ var _pleats: Array[Node3D] = []
 var _radiator := Node3D.new()
 var _vent := Node3D.new()
 var _puffs: Array[MeshInstance3D] = []
+var slip := Node3D.new()
+var flutter := 0.
+
+func pipe_mark() -> Vector3:
+	return _radiator.to_global(Vector3(0,.76,.075))
+
+func slip_mark() -> Vector3:
+	return slip.to_global(Vector3(-.105,-.258,.005))
+
 var _phone := Node3D.new()
 var _receiver := Node3D.new()
 var _bells: Array[Node3D] = []
@@ -58,6 +67,7 @@ func sample(t: float, steam: float, ring: float) -> void:
 	steam = clampf(steam, 0., 1.)
 	ring = clampf(ring, 0., 1.)
 	var cel := floorf(t * ACTING_FPS) / ACTING_FPS
+	slip.rotation.x=-.055-.36*flutter*absf(sin(PI*flutter*2.))
 	# The curtain breathes with the door's draught.
 	for i in _pleats.size():
 		_pleats[i].rotation.z = .018 * sin(t * 1.1 + i * .55)
@@ -179,6 +189,25 @@ func _icebox() -> void:
 			_box(latch, Vector3(-column * .04, 0, 0), Vector3(.13, .035, .016), brass)
 			_drum(latch, Vector3.ZERO, .028, .02, brass).rotation.x = PI * .5
 			_latches.append(latch)
+	# The night clerk pencils a warning on the delivery ticket.
+	front.add_child(slip)
+	slip.position=Vector3(.39,1.692,.066)
+	slip.rotation.z=-.055
+	_box(slip,Vector3(0,-.134,0),Vector3(.292,.31,.003),_flat(Color("eadbb2")))
+	var blue := _flat(Color("263949"))
+	for y in [-.061,-.145,-.27]:
+		_box(slip,Vector3(0,y,.002),Vector3(.27,.003,.001),blue)
+	_bead(slip,Vector3.ZERO,.011,brass)
+	for row in [["ORISON ICE CO.",-.036,46],["25 LB    /    NIGHT RUN",-.089,34],["RECEIVED     B.  4B",-.121,30],["Sort the ledger.",-.18,42],["Mind the drawer.",-.228,42]]:
+		var line:=Label3D.new()
+		slip.add_child(line)
+		line.font=preload("res://assets/fonts/oldstandardtt/OldStandard-Bold.ttf")
+		line.text=row[0]
+		line.font_size=row[2]
+		line.outline_size=0
+		line.pixel_size=.00069
+		line.position=Vector3(0,row[1],.003)
+		line.modulate=Color("7e2621") if row[1]<-.15 else Color("162734")
 	# Plinth, cornice, lid and the end that faces the shop.
 	_box(front, Vector3(0, .05, .03), Vector3(1.66, .1, .06), rail)
 	_box(front, Vector3(0, 1.915, -.33), Vector3(1.68, .05, .78), rail)

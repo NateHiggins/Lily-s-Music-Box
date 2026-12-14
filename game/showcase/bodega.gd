@@ -81,6 +81,15 @@ var steam := 0.
 var ring := 0.
 var drawer_time := -1.
 var pressed := 0.
+var reach := ""
+var reach_time := 0.
+
+func _reach(item: String) -> void:
+	reach=item
+	reach_time=.61
+
+func reach_mark() -> Vector3:
+	return rear.slip_mark() if reach=="ice" else rear.pipe_mark()
 var counter_age := 0.
 var mode_time := 0.
 var start_pose := Transform3D.IDENTITY
@@ -246,6 +255,7 @@ func _free() -> void:
 	pressed=0.
 
 func _talk() -> void:
+	reach_time=0.
 	_freeze(Mode.TALK)
 	menu_slot=0
 	ledger.show()
@@ -329,13 +339,12 @@ func _accept() -> void:
 						sounds.glass.play()
 						_remark("A quart of milk. Try not to wake the others.")
 				"phone":
+					_reach(action)
 					ring=1.
 					sounds.ring.play()
 					_remark("A whisper on the wire. Try the ledger at the counter.",4.)
 				"radiator":
-					steam=1.
-					sounds.hiss.play()
-					_startle()
+					_reach(action)
 				"broom":
 					sweeping=1.
 					_remark("CLATTER    /    Union rules. No amateurs." if carrying and loose==brush else "CLATTER    /    You missed a spot. It moved.")
@@ -343,9 +352,11 @@ func _accept() -> void:
 					gossip=1.
 					_remark("MILK    /    Shh. She's still awake.")
 				"gus":
+					_reach(action)
 					firing=1.
 					_remark("Gus bets a gumball the telephone knows.")
 				"ice":
+					_reach(action)
 					_remark("On the ice slip, in pencil    /    Sort the ledger. Mind the drawer.",5.)
 				"drop": _drop()
 
@@ -367,6 +378,7 @@ func _startle() -> void:
 	pending_spike+=1.
 
 func _tumble() -> void:
+	reach_time=0.
 	_drop()
 	_freeze(Mode.BUCKLE)
 	refractory=13.
@@ -429,7 +441,7 @@ func _targets() -> void:
 		"broom":[Vector3(-1.155,.85,-4.33),2.28,.84],
 		"gus":[Vector3(1.38,1.42,-1.42),2.37,.77],
 		"milk":[Vector3(-.52,1.17,-3.12),1.94,.87],
-		"ice":[Vector3(1.17,1.34,-8.12),2.,.79]}
+		"ice":[to_local(rear.slip.global_position)-Vector3.UP*.14,2.,.79]}
 	if not carrying and drop_time<0.:
 		offers.quart=[milk.position+Vector3.UP*.13,2.08,.78]
 		offers.brush=[brush.position+Vector3.UP*.24,2.08,.84]
@@ -549,6 +561,8 @@ func advance(delta: float) -> void:
 			brush.position=Vector3(-1.43,1.105,-5.31)
 			milk.rotation=Vector3.ZERO
 			brush.rotation=Vector3.ZERO
+			reach_time=0.
+			rear.flutter=0.
 			gum.hide()
 			firing=0.
 			for note in octave: note.stop()
@@ -587,6 +601,16 @@ func advance(delta: float) -> void:
 	gossip=maxf(0.,gossip-delta*.83)
 	firing=maxf(0.,firing-delta)
 	sweeping=maxf(0.,sweeping-delta*.53)
+	rear.flutter=maxf(0.,rear.flutter-delta*1.7)
+	if reach_time>0.:
+		var before:=reach_time
+		reach_time=maxf(0.,reach_time-delta)
+		if before>.36 and reach_time<=.36:
+			if reach=="ice": rear.flutter=1.
+			elif reach=="radiator":
+				steam=1.
+				sounds.hiss.play()
+				_startle()
 	rear.sample(age,steam,ring)
 	var train := smoothstep(40.,43.,fmod(elapsed_inside,45.))*(1.-smoothstep(44.,45.,fmod(elapsed_inside,45.)))
 	stock.sample(age,dream,train)
