@@ -460,6 +460,12 @@ func _focus(delta: float) -> void:
 	var progress := smoothstep(.0,.52,counter_age)
 	body.camera.transform=start_pose.interpolate_with(target,progress)
 	body.camera.fov=lerpf(start_fov,51. if mode==Mode.PLAY else 52.,progress)
+	# Reserve a margin for the occupied glove beside the foreground slip.
+	if ledger.visible:
+		var size := get_viewport().get_visible_rect().size
+		var fraction := .50 if carrying else .66
+		var width := 2.*.6825*tan(deg_to_rad(26.))*size.x/maxf(size.y,1.)
+		ledger.scale=Vector3.ONE*minf(1.,fraction*width/.69)
 	if mode!=Mode.PLAY: return
 	move_age+=delta
 	drift_age+=delta

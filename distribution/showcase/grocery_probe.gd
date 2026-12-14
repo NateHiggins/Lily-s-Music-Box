@@ -121,9 +121,23 @@ func run() -> void:
 	await shot("carry")
 	measure(g,"carry")
 	verify(g.carrying,"milk pickup")
+	await key(KEY_F)
+	await create_timer(.18).timeout
+	await shot("onehand")
+	verify(g.awake>0. and demo.gloves.gesture=="self_wake","wake with quart")
+	measure(g,"onehand")
+	await create_timer(.45).timeout
+	measure(g,"awake")
+	# Isolate the drawer from the separate gossip startle tested below.
+	g.refractory=5.
 	await place(shop,Vector3(.48,.05,-2.35),g.till.position)
 	g.refractory=0.
 	await key(KEY_E)
+	await create_timer(.7).timeout
+	await shot("order")
+	verify(g.mode==g.Mode.TALK,"ordered while holding milk")
+	measure(g,"order")
+	check_margin(g,"quart")
 	await key(KEY_D)
 	await key(KEY_E)
 	await create_timer(1.53).timeout
@@ -138,6 +152,22 @@ func run() -> void:
 	await shot("duster")
 	measure(g,"duster")
 	verify(g.carrying and g.loose==g.brush,"feather duster pickup")
+	await pad(JOY_BUTTON_Y)
+	await create_timer(.19).timeout
+	await shot("dustwake")
+	verify(g.awake>0. and demo.gloves.gesture=="self_wake","pad wake with brush")
+	measure(g,"dustwake")
+	await create_timer(.42).timeout
+	g.refractory=5.
+	await place(shop,Vector3(.48,.05,-2.35),g.till.position)
+	await key(KEY_E)
+	await create_timer(.72).timeout
+	await shot("brushorder")
+	verify(g.mode==g.Mode.TALK,"ordered while holding brush")
+	measure(g,"brushorder")
+	check_margin(g,"brush")
+	await key(KEY_Q)
+	await create_timer(.37).timeout
 	await place(shop,Vector3(-.06,.06,-3.81),Vector3(-1.155,.85,-4.33))
 	await key(KEY_E)
 	await create_timer(.34).timeout
@@ -314,3 +344,19 @@ func measure(g,label):
 		gaps[digit]=minf(gaps[digit],gap)
 	print("GRIP mm ",label," palm, thumb, fingers ",gaps)
 	verify(gaps.min()>=0. and gaps.max()<1.,label+" contact")
+
+# Compare both cameras in normalized screen space. Include the raised cap
+# and flared tips. Count only vertices within the receipt's vertical band.
+func check_margin(g,label):
+	var camera=demo.player.camera
+	var size=root.get_visible_rect().size
+	var top=camera.unproject_position(g.ledger.to_global(Vector3(.345,.066,.0075)))/size
+	var bottom=camera.unproject_position(g.ledger.to_global(Vector3(.345,-.066,.0075)))/size
+	var gloves=demo.gloves
+	var left=1.
+	for mesh in g.carried.find_children("*","MeshInstance3D",true,false):
+		for v in mesh.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+			var uv=gloves.camera.unproject_position(mesh.to_global(v))/Vector2(gloves.view.size)
+			if uv.y>=top.y-.01 and uv.y<=bottom.y+.01:left=minf(left,uv.x)
+	print("MARGIN ",label," ",left-top.x," right ",top.x)
+	verify(g.ledger.is_visible_in_tree() and left-top.x>.01,label+" clears receipt")

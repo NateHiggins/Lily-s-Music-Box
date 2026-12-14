@@ -10,6 +10,7 @@ var view := SubViewport.new()
 var arms: Array[Hose] = []
 var time := 0.0
 var stride := 0.0
+var counter_lower := 0.0
 var last_step := Vector3.INF
 var walking := 0.
 var idle := 0.0
@@ -280,6 +281,15 @@ func _process(delta: float) -> void:
 	idle = idle + delta if gesture == "idle" and speed < .15 else 0.
 	var pool: Node = demo.bar_scene.post.pool if gesture == "cue" else null
 	var darts: Node = demo.bar_scene.post.darts if gesture == "darts" else null
+	# Self-waking and choosing a receipt use the free hand. Keep the
+	# right hand on the prop until the shop actually releases it.
+	var held: Node = null
+	if is_instance_valid(demo.street_scene):
+		var shop=demo.street_scene.grocery
+		if shop.carrying and is_instance_valid(shop.carried):
+			shop.carried.visible=gesture in ["quart","receipt","self_wake"]
+			if shop.carried.visible: held=shop
+	counter_lower=move_toward(counter_lower,1. if held and held.mode!=held.Mode.ROAM else 0.,delta*4.)
 	for i in arms.size():
 		var arm := arms[i]
 		var mount := arm.get_parent_node_3d()
@@ -302,18 +312,14 @@ func _process(delta: float) -> void:
 		arm.visible = not (controls and controls.counter.printing) and not (gesture=="rap" and i==0)
 		if controls:
 			_cabinet_pose(arm, controls, i, delta)
-		elif gesture=="quart" and i==1:
-			_carry(arm,demo.street_scene.grocery,delta)
+		elif held and i==1:
+			_carry(arm,held,delta)
 		elif gesture=="bravo":
 			_applaud(arm,i,delta)
 		elif gripping:
 			_grip_pose(arm, darts if darts else pool, i, delta, darts != null)
 		else:
 			_animate(i, delta, walking)
-	if is_instance_valid(demo.street_scene):
-		var shop=demo.street_scene.grocery
-		if shop.carrying and is_instance_valid(shop.carried):
-			shop.carried.visible=gesture=="quart"
 	if not prop_action.is_empty() and arms.size()==2:
 		_place_prop()
 	if demo.roof_active and is_instance_valid(demo.orchestra) and is_instance_valid(demo.orchestra.deck):
@@ -327,7 +333,10 @@ func _carry(arm: Hose, shop: Node, delta: float) -> void:
 	var brush: bool=shop.loose==shop.brush
 	var sweep: float=shop.sweeping*sin(shop.cel*11.) if brush else 0.
 	var angle := .04*sin(stride)+.43*sweep
-	var centre := camera.project_position(Vector2(view.size)*Vector2(.746,.69+.014*sin(stride)),.66)
+	var grip := Vector2(.746,.69+.014*sin(stride))
+	var margin := clampf(.21*float(view.size.y)/view.size.x,.074,.17)
+	grip += Vector2(margin*(1. if brush else .76),.165)*smoothstep(0.,1.,counter_lower)
+	var centre := camera.project_position(Vector2(view.size)*grip,.66)
 	var prop: Node3D=shop.carried
 	prop.rotation.z=angle
 	prop.global_position=centre-prop.global_basis.y*(.123 if brush else .113)
