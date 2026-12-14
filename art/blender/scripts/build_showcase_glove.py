@@ -89,19 +89,38 @@ def glove(bm):
     across = Vector((-thumb.y, thumb.x, 0)).normalized()
     digit(socket[-2::-1] + socket[-1:], "Thumb", Vector((.046,Y+.037,-.003)), thumb, across, (.026,.024), .015)
 
-    # Hollow double-return roll. Two small pinches on the far side.
-    roll = []
-    for i in range(48):
-        a = TAU*i/48
-        notch = sum(math.exp(-((a-math.pi+d)/.075)**2) for d in (-.265,.265))
-        ring = []
-        for j in range(14):
-            b = TAU*j/14
-            radius = .031 + (.014-.0035*notch)*math.cos(b)
-            ring.append(vertex((radius*math.cos(a), Y-.002+.013*math.sin(b), radius*.92*math.sin(a))))
-        roll.append(ring)
-    for i, ring in enumerate(roll):
-        join(bm, roll[i-1], ring)
+    # Maid cuff (Lily, 2026-12-14): a plain wristband with a fluted frill
+    # standing off it up the arm, so her own gloves read apart from any
+    # resident's. Two closed shells; each flute is a real fold that the ink
+    # line can catch from the side.
+    def shell(around, profile):
+        loops = []
+        for i in range(around):
+            a = TAU*i/around
+            ring = []
+            for j in range(profile):
+                radius, y = yield_point(a, TAU*j/profile)
+                ring.append(vertex((radius*math.cos(a), Y+y, radius*.92*math.sin(a))))
+            loops.append(ring)
+        for i, ring in enumerate(loops):
+            join(bm, loops[i-1], ring)
+
+    def band(a, b):
+        return .0335 + .0050*math.cos(b), .0015 + .0085*math.sin(b)
+    yield_point = band
+    shell(48, 10)
+
+    FLUTES = 9
+    def frill(a, b):
+        # A flattened loop leaning back along the arm. `out` is 0 at the
+        # band and 1 at the rim; the wave grows with it.
+        out = .5 - .5*math.cos(b)
+        wave = math.sin(FLUTES*a)
+        radius = .0345 + .0235*out + .0022*math.sin(b) + .0045*out*out*wave
+        y = -.0075 - .0150*out - .0030*math.sin(b)*(1.-.6*out) + .0085*out*out*math.cos(FLUTES*a)
+        return radius, y
+    yield_point = frill
+    shell(108, 12)
     assert all(e.is_manifold for e in bm.edges)
     bmesh.ops.recalc_face_normals(bm, faces=list(bm.faces))
     return weights
