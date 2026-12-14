@@ -29,7 +29,10 @@ func run():
 			draw.mesh.surface_set_material(0, music.parts.toon_mouse[0].surface_get_material(0))
 			music.parts[str(draw.name)] = [draw.mesh]
 		lib.free()
-	await lineup(q)
+	if "--motion" in OS.get_cmdline_user_args():
+		await motion(q)
+	else:
+		await lineup(q)
 	music.neighbours.free()
 	music.tread.free()
 	music.player.free()
@@ -74,17 +77,55 @@ func lineup(q):
 			if studies and j < 3:
 				study_pose(mesh, i, j)
 			if j == 3:
-				var paint = StandardMaterial3D.new()
-				paint.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-				paint.albedo_color = Color.BLACK
-				mesh.material_override = paint
+				blackout(mesh)
 			if i == 6:
 				mannequin.position.y = .42
 		await RenderingServer.frame_post_draw
 		await RenderingServer.frame_post_draw
 		stage_view.get_texture().get_image().save_png(folder + "/study" + str(i) + ".png")
+		if studies:
+			for j in 3:
+				blackout(lineup_root.get_child(j).get_child(0))
+			await RenderingServer.frame_post_draw
+			await RenderingServer.frame_post_draw
+			stage_view.get_texture().get_image().save_png(folder + "/shape" + str(i) + ".png")
 		lineup_root.free()
+	if studies:
+		await street_scale(q, stage_view, cam)
 	stage_view.queue_free()
+
+
+func blackout(mesh):
+	var ink = mesh.get_active_material(0)
+	var paint = ink.duplicate()
+	paint.shader = Shader.new()
+	paint.shader.code = ink.shader.code.replace("ALBEDO=vec3(value);", "ALBEDO=vec3(0.);")
+	mesh.material_override = paint
+
+
+func street_scale(q, stage_view, cam):
+	stage_view.size = Vector2i(896, 768)
+	cam.projection = Camera3D.PROJECTION_PERSPECTIVE
+	cam.fov = 67.
+	var group = Node3D.new()
+	stage_view.add_child(group)
+	for i in 11:
+		var model = q.cast(
+			group, "toon_" + q.TYPES[i], Vector3.ZERO, q.resident_scale(i), .28 if i != 6 else 0.
+		)
+		model.get_child(0).set_instance_shader_parameter("manner", float(i))
+		for metres in [2, 6]:
+			cam.position = Vector3(0, 1.58, metres)
+			if i == 6:
+				cam.position += Vector3(2.85, 0, 1.81)
+			cam.look_at(
+				Vector3(2.85, 3.85, 0.) if i == 6 else Vector3.UP * .96 * q.resident_scale(i)
+			)
+			cam.reset_physics_interpolation()
+			await RenderingServer.frame_post_draw
+			await RenderingServer.frame_post_draw
+			stage_view.get_texture().get_image().save_png(folder + "/eye%d_%d.png" % [i, metres])
+		model.free()
 
 
 # Only the review camera uses these gestures. No film imagery is sampled by the mesh.
@@ -127,6 +168,80 @@ func study_pose(mesh, i, j):
 	)
 	for mat in [custom, custom.next_pass]:
 		var code = mat.shader.code.replace("float step_time", patch + "float step_time")
+		# Freeze the identical drawing when comparing positive and negative space.
+		code = code.replace("floor(TIME*12.)/12.", "0.33")
 		mat.shader = Shader.new()
 		mat.shader.code = code
 	mesh.material_override = custom
+
+
+# Render each gesture twice, once from the front and once at an angle.
+# Keep the shipping vertex program, advancing TIME one drawing per frame.
+func motion(q):
+	var view = SubViewport.new()
+	view.size = Vector2i(1440, 810)
+	view.world_3d = World3D.new()
+	view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	view.msaa_3d = Viewport.MSAA_4X
+	root.add_child(view)
+	var cam = Camera3D.new()
+	view.add_child(cam)
+	cam.projection = Camera3D.PROJECTION_ORTHOGONAL
+	cam.position = Vector3(0, 1.08, 8)
+	cam.environment = Environment.new()
+	cam.environment.background_mode = Environment.BG_COLOR
+	cam.environment.background_color = Color(.82, .79, .73)
+	cam.current = true
+	var frame = 0
+	for cast_list in [[0, 1, 2], [3, 4, 5], [6], [8, 7], [9, 10]]:
+		var group = Node3D.new()
+		view.add_child(group)
+		cam.size = 2.85 if cast_list.size() == 1 else 2.94
+		var shots = []
+		for j in cast_list.size():
+			var i = cast_list[j]
+			var pos = Vector3((j - (cast_list.size() - 1) * .5) * 1.575, 0., 0.)
+			var size = 1.
+			if i == 6:
+				pos = Vector3(.18, -.11, 0.)
+				size = .938
+			if i in [8, 7]:
+				pos.x = -1. if i == 8 else 1.
+				size = q.resident_scale(i) / .70
+			if i == 10:
+				size = q.resident_scale(i)
+			var model = q.cast(group, "toon_" + q.TYPES[i], pos, size)
+			var draw = model.get_child(0)
+			draw.set_instance_shader_parameter("manner", float(i))
+			var ink = draw.get_active_material(0).duplicate()
+			ink.next_pass = ink.next_pass.duplicate()
+			for mat in [ink, ink.next_pass]:
+				var code = (
+					mat
+					. shader
+					. code
+					. replace("void vertex(){", "uniform float drawing; void vertex(){")
+					. replace("floor(TIME*12.)", "drawing")
+				)
+				mat.shader = Shader.new()
+				mat.shader.code = code
+			draw.material_override = ink
+			shots.append(draw)
+		for f in 60:
+			for j in shots.size():
+				var draw = shots[j]
+				var model = draw.get_parent()
+				if cast_list[j] not in [7, 8]:
+					model.rotation.y = .68 * smoothstep(23., 34., float(f))
+					model.reset_physics_interpolation()
+				var t = clampf((f % 30 - 5) / 17., 0., 1.)
+				draw.set_instance_shader_parameter("response", 0. if t >= 1. else t)
+				draw.set_instance_shader_parameter("cadence", f / 6.)
+				for mat in [draw.material_override, draw.material_override.next_pass]:
+					mat.set_shader_parameter("drawing", float(f))
+			await RenderingServer.frame_post_draw
+			await RenderingServer.frame_post_draw
+			view.get_texture().get_image().save_png(folder + "/f%03d.png" % frame)
+			frame += 1
+		group.free()
+	view.free()

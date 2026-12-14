@@ -147,9 +147,9 @@ const MOTION = """
     float g = COLOR.g;
     // Ear discs use the camera axes around two labelled centres.
     if(manner==0. && ((g>.60 && g<.66)||(g>.84 && g<.88))) {
-        vec3 centre=vec3(g<.66 ? -.268 : .268,1.464,0.);
+        vec3 centre=vec3(g<.66 ? -.268 : .268,1.584,0.);
         mat3 basis=mat3(normalize(MODELVIEW_MATRIX[0].xyz),normalize(MODELVIEW_MATRIX[1].xyz),normalize(MODELVIEW_MATRIX[2].xyz));
-        VERTEX=centre+transpose(basis)*(VERTEX-centre);
+        VERTEX=vec3(0.,centre.y,0.)+transpose(basis)*(VERTEX-vec3(0.,centre.y,0.));
         NORMAL=transpose(basis)*NORMAL;
     }
     float step_time = floor(TIME*12.)/12.;
@@ -157,8 +157,127 @@ const MOTION = """
     float t = response;
     float nod = sin(t*3.14159);
     float flick = sin(t*6.28318);
+    float b = COLOR.b;
+    // A two-drawing wind-up, quick accent, readable hold and smaller rebound.
+    float take = -.23*smoothstep(0.,.12,t)+1.38*smoothstep(.12,.29,t)
+        -.15*smoothstep(.29,.39,t)-1.09*smoothstep(.62,.86,t)+.09*smoothstep(.86,1.,t);
+    float clocking = step_time + manner*.71;
+    float blink = 1.-smoothstep(.012,.135,abs(mod(clocking,3.83)-1.9));
     if (manner == 6.) {
-        VERTEX.y += smoothstep(.4,1.3,VERTEX.y)*(.025*swing+.14*nod);
+        if(b>.30) VERTEX.y=mix(VERTEX.y,2.42,blink*.95);
+        float weight_shift=smoothstep(.0,.25,t)-smoothstep(.64,.96,t);
+        VERTEX.x-=.122*weight_shift*smoothstep(.09,.67,VERTEX.y);
+        if(b>.09 && b<.16) {
+            float paw=(1.-smoothstep(.12,.65,VERTEX.y))*max(0.,take);
+            VERTEX.xy+=vec2(.119,.126)*paw;
+        }
+        VERTEX.y+=.043*sin(clocking*1.72)*smoothstep(.15,1.16,VERTEX.y);
+        float neck=smoothstep(.94,2.32,VERTEX.y);
+        VERTEX.y += smoothstep(.4,1.3,VERTEX.y)*.018*swing-neck*.48*take;
+        VERTEX.x += neck*.22*take;
+        VERTEX.y += smoothstep(1.,2.4,-VERTEX.x)*(.072*sin(clocking*2.+VERTEX.x)+.28*nod);
+    } else if(manner<11.) {
+        bool head=g>.60 && g<.89;
+        bool limb=g>.18 && g<.57;
+        float side=g<.36 ? -1. : 1.;
+        float beat=sin(cadence*3.14159 + manner);
+        float sway=.013*beat+.011*swing;
+        if(manner==0.) sway+=.043*swing;
+        if(manner==1.) sway+=.041*sin(clocking*1.75);
+        if(manner==7.) sway-=.06;
+        float y=VERTEX.y;
+        if (head) {
+            float rise=manner==1. ? .169 : (manner<4. || manner==5. ? .12 : 0.);
+            if(b>.06 && b<.49) {
+                bool pupil=b>.29;
+                float centre=(b-(pupil ? .30 : .08))*10.+rise;
+                if(pupil) VERTEX.x+=.012*sign(sin(clocking*1.45))+.017*take;
+                VERTEX.y=mix(y,centre,.95*blink);
+            } else if(b>.5 && b<.9) {
+                float hinge=(b-.52)/.18+rise;
+                float open= manner==1. ? .84+.33*beat+.55*take : 1.+.32*take;
+                VERTEX.y=hinge+(y-hinge)*open;
+                VERTEX.x*=manner==0. ? 1.-.69*take : 1.+.09*take;
+                if(manner==0.) VERTEX.z+=.027*take;
+            } else if(b>.92) {
+                float flap=manner==3. ? smoothstep(1.53,2.11,y) : 1.-smoothstep(.88+rise,1.24+rise,y);
+                if(manner==3.) VERTEX.z-=flap*(.19*take+.19*flick);
+                if(manner==1.) VERTEX.z-=flap*.12*flick;
+                VERTEX.x+=flap*(.028*swing+.14*flick);
+                VERTEX.y+=flap*abs(flick)*.073;
+            }
+            // Delayed head tilt around the neck, including all facial marks.
+            float tilt=.03*swing+take*(manner==2. ? .28 : manner==7. ? -.38 : -.105);
+            float pivot=manner==9. ? 1.52 : .99;
+            VERTEX.xy=mat2(vec2(cos(tilt),sin(tilt)),vec2(-sin(tilt),cos(tilt)))*(VERTEX.xy-vec2(0.,pivot))+vec2(0.,pivot);
+        } else if(limb && b<.12) {
+            float sole=1.-smoothstep(.16,.49,y);
+            float step_cycle=sin(25.13274*t)*side;
+            if(manner==4. || manner==10.) {
+                VERTEX.z+=sole*.183*step_cycle;
+                VERTEX.y+=sole*.128*max(0.,-side*cos(25.13274*t))*smoothstep(0.,.15,nod);
+            } else if(manner==3. || manner==1.) {
+                VERTEX.y+=sole*.071*max(0.,beat*side)*abs(nod);
+            }
+        } else if(limb || g>.9) {
+            float hand=limb ? clamp((b-.2)*1.25,0.,1.) : 1.;
+            float bend_weight=hand*(1.-hand)*4.;
+            VERTEX.x+=side*bend_weight*(.023*swing+.085*take);
+            if(side>0.) {
+                if(manner==5.) {
+                    VERTEX.x+=hand*hand*(.115*swing+.21*sin(t*18.85)*nod);
+                    VERTEX.y+=hand*.114*take;
+                } else if(manner==8.) {
+                    float wind=smoothstep(0.,.17,t)-smoothstep(.17,.31,t);
+                    vec3 reach=vec3(-.12*wind+.136*take,.465*wind+.22*take,-.319*wind+.171*take);
+                    VERTEX+=hand*reach;
+                    if(g>.9) {
+                        // Launch from the palm. The pair are facing -Z, 1.4 m apart.
+                        float fly=clamp((t-.27)/.44,0.,1.);
+                        float roll=smoothstep(.82,1.,t);
+                        vec3 grip=vec3(.312,.936,.144);
+                        vec3 seat=vec3(4.98,4.64,.0);
+                        vec3 offset=VERTEX-grip-reach;
+                        VERTEX=mix(VERTEX,seat+offset,fly);
+                        VERTEX.y+=5.2*fly*(1.-fly);
+                        VERTEX+=roll*vec3(.53,-.47,0.)-roll*offset;
+                    }
+                } else if(manner!=0. && manner!=4. && manner!=9.) {
+                    VERTEX.y+=hand*(.019*swing+(manner==1. ? -.048 : .17)*take);
+                    VERTEX.x+=hand*.071*flick;
+                }
+            } else if(manner==1. || manner==10.) {
+                VERTEX.x-=hand*.188*take;
+                VERTEX.y+=hand*.209*take;
+            }
+        } else if(b>.9) {
+            VERTEX.y+=smoothstep(.18,.68,-VERTEX.x)*(.079*swing+.19*flick);
+        }
+        VERTEX.x+=y*(sway+.045*flick);
+        VERTEX.y+=smoothstep(.16,.81,y)*(.019*beat+.013*swing);
+        if(manner==2.) VERTEX.y*=1.+.135*take;
+        if(manner==10.) VERTEX.x+=.067*sin(t*25.13)*nod*y;
+        if(manner==0. && limb && b<.12 && side<0.) VERTEX.y+=max(0.,swing)*.094*(1.-smoothstep(.16,.54,y));
+        if(manner==0.) VERTEX.y+=smoothstep(.17,.95,y)*.078*take;
+        if(manner==1.) VERTEX.z+=.203*take*y;
+        if(manner==3.) VERTEX.z+=.185*take*y;
+        if(manner==7.) VERTEX.y-=smoothstep(.65,1.35,y)*.11*sin(3.14159*clamp((t-.69)/.31,0.,1.));
+        if(manner==3. || manner==5.) VERTEX.y+=max(0.,take-.98)*1.52;
+        if(manner==9.) {
+            float shrug=smoothstep(.05,.22,t)-smoothstep(.28,.49,t);
+            float knee=max(0.,1.-abs(y-.41)*2.72);
+            VERTEX.x+=sign(VERTEX.x)*knee*.086*shrug;
+            VERTEX.z+=.162*knee*shrug;
+            VERTEX.y-=smoothstep(.1,.72,y)*.149*shrug;
+            if(limb && b>.12){
+                float reach=clamp((b-.2)*1.25,0.,1.);
+                VERTEX.x+=side*.369*reach*shrug;
+                VERTEX.y+=.542*reach*shrug;
+            }
+            float bow=smoothstep(.64,1.7,y);
+            VERTEX.z+=bow*.71*take;
+            VERTEX.y-=bow*.369*take;
+        }
     } else {
         float pulse = .025*sin(cadence*3.14159 + manner) + .015*swing;
         VERTEX.x += VERTEX.y*(pulse+.11*flick);
@@ -170,18 +289,17 @@ const MOTION = """
         }
         if (g>.88) {
             VERTEX.y += (.07+.04*mod(manner,4.))*abs(flick);
-            if (manner==8.) { VERTEX.x-=1.62*t; VERTEX.y+=1.55*nod+.68*t; }
             if (manner==16.) VERTEX.x+=.23*flick;
             if (manner==19.) VERTEX.x-=.38*nod;
             if (manner==18.) VERTEX.y+=.57*nod;
         }
-        if (manner==9. || manner==18.) {
-            VERTEX.y *= 1.-(manner==9. ? .95 : .32)*nod;
+        if (manner==18.) {
+            VERTEX.y *= 1.- .32*nod;
             VERTEX.x *= 1.+.31*nod;
         }
-        if(manner==5. || manner==12.) VERTEX.y+=abs(flick)*(manner==5. ? .13 : .47);
+        if(manner==12.) VERTEX.y+=abs(flick)*.47;
         if(manner==11.) VERTEX.y*=1.+.14*nod;
-        if(manner==1. || manner==13.) VERTEX.z+=nod*.13*VERTEX.y*VERTEX.y;
+        if(manner==13.) VERTEX.z+=nod*.13*VERTEX.y*VERTEX.y;
         if(manner==14.) VERTEX.x+=.12*sin(7.*VERTEX.y+t*6.28)*nod;
         if(manner==17.) VERTEX.x+=.045*floor(nod*3.)*VERTEX.y;
         if(manner==15. && g>.15 && g<.35) VERTEX.y+=.14*nod;
@@ -232,7 +350,9 @@ func setup(music):
 		INK.replace("unshaded;", "unshaded,cull_front,shadows_disabled;")
 		+ "void vertex(){"
 		+ MOTION
-		+ source.substr(source.find("vec4 p ="))
+		+ source.substr(source.find("vec4 p =")).replace(
+			"p.xy +=", "if(manner==8.) width*=1.32; p.xy +="
+		)
 	)
 	mat.next_pass = line
 	for draw in lib.find_children("*", "MeshInstance3D", true, false):
@@ -240,6 +360,23 @@ func setup(music):
 		conductor.parts[str(draw.name)] = [draw.mesh]
 	lib.free()
 	populate(0, conductor.deck)
+
+
+func resident_scale(k: int) -> float:
+	match k:
+		6:
+			return 3.55
+		8:
+			return .26
+		10:
+			return .39
+		21, 30:
+			return .51
+		0, 4, 5, 7, 11, 12, 22:
+			return .67
+		1, 2, 3:
+			return .78
+	return 1.
 
 
 func populate(zone, parent):
@@ -254,19 +391,7 @@ func populate(zone, parent):
 			if hit.is_empty():
 				continue
 			at = hit.position
-		var size = (
-			3.55
-			if k == 6
-			else (
-				.365
-				if k == 8
-				else (
-					.51
-					if k in [10, 21, 30]
-					else .67 if k in [0, 4, 5, 7, 11, 12, 22] else .78 if k in [1, 2, 3] else 1.
-				)
-			)
-		)
+		var size = resident_scale(k)
 		var node = cast(parent, "toon_" + TYPES[k], at, size)
 		if i == 26:
 			node.scale *= Vector3(1.26, .9, 1.14)
@@ -276,7 +401,7 @@ func populate(zone, parent):
 		var draw = node.get_child(0)
 		draw.visibility_range_end = 233. if k == 6 else 32. if zone == 1 else 18.
 		draw.visibility_range_end_margin = 1.
-		draw.extra_cull_margin = 1.
+		draw.extra_cull_margin = 2. if k == 8 else 1.
 		draw.set_instance_shader_parameter("manner", float(k))
 		var mark = Node3D.new()
 		node.add_child(mark)
@@ -289,8 +414,10 @@ func populate(zone, parent):
 			if k == 6
 			else Vector3(hand, .9 if k < 21 else .8, .205 if k < 21 else .052)
 		)
-		if k in [0, 4, 5, 9, 14] or i >= 21:
+		if k in [0, 4, 5, 7, 9, 14] or i >= 21:
 			mark.position = Vector3(0., 1. if k == 9 else .73, .24)
+		if k in [1, 2, 3]:
+			mark.position.y += .169 if k == 1 else .12
 		var yaw = PI if zone == 1 else 0.
 		if zone == 4:
 			yaw = PI * .5 if i != 2 else -PI * .5

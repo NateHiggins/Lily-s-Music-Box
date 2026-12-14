@@ -88,6 +88,46 @@ def egg(x, y, z, a, b, c, tone=K, r=0, taper=0, n=16):
             )
 
 
+# Ink B is local motion data. Its meaning depends on the part in G.
+def weight(start, value):
+    for index in range(start, len(v)):
+        colors[index] = (*colors[index][:2], value, 1)
+
+
+def smile(y, z, width, gap, rise, slant=0):
+    # Cut an asymmetric crescent and inset a small tongue. Both deform
+    # around the same hinge on the upper lip.
+    start = len(v)
+    egg(0, y, z, width, gap, 0.034, K, n=24)
+    if gap > 0.045:
+        egg(0.012, y - gap * 0.54, z + 0.027, width * 0.43, gap * 0.32, 0.013, W)
+    for j in range(start, len(v)):
+        x, d, h = v[j]
+        u = x / width
+        v[j] = (x, d + 0.042 * u * u, h + u * u * rise + slant * u)
+    weight(start, 0.52 + y * 0.18)
+
+
+def sweep(points, tone=W):
+    # Connected cross sections keep the neck and tail clear of scalloped seams.
+    start = len(v)
+    for j, (x, y, r) in enumerate(points):
+        a, b, _ = points[max(0, j - 1)]
+        c, d, _ = points[min(len(points) - 1, j + 1)]
+        angle = math.atan2(d - b, c - a) + pi / 2
+        for segment in range(16):
+            t = pi * segment / 8
+            v.append(
+                (x + r * cos(t) * cos(angle), r * sin(t), y + r * cos(t) * sin(angle))
+            )
+            colors.append((tone, group, 0, 1))
+            if j:
+                m = start + j * 16 + segment
+                n = start + j * 16 + (segment + 1) % 16
+                f.append((m, n, n - 16, m - 16))
+    f.extend([tuple(range(start, start + 16)), tuple(range(len(v) - 16, len(v)))])
+
+
 def rod(x, y, X, Y, w, t=K, z=0):
     egg(
         (x + X) / 2,
@@ -195,9 +235,9 @@ poses = [
         [(0.15, 0.65, 0.26), (0.13, 0.69, 0.19)],
     ],
     [
-        [(0.17, 0.53, 0.14), (0.21, 0.56, 0.08)],
-        [(0.14, 0.89, 0.33), (0.17, 0.93, 0.42)],
-        [(0.22, 0.84, 0.27), (0.21, 0.87, 0.32)],
+        [(0.17, 0.53, 0.14), (0.34, 1.253, -0.19)],
+        [(0.14, 0.89, 0.33), (0.28, 1.386, 0.314)],
+        [(0.22, 0.84, 0.27), (0.462, 1.202, 0.572)],
     ],
     [
         [(0.16, 1.29, 0.48), (0.23, 1.23, 0.46)],
@@ -232,9 +272,9 @@ for ordinal in range(33 if study else len(types)):
         mouse=0.36,
         poodle=0.39,
         dog=0.281,
-        cat=0.415,
+        cat=0.361,
         strip_cat=0.262,
-        brick_mouse=0.307,
+        brick_mouse=0.222,
         clown=0.158,
         clown_dog=0.342,
         frog=0.409,
@@ -245,7 +285,7 @@ for ordinal in range(33 if study else len(types)):
     if k == "clown":
         y = 1.66
     if k == "cat":
-        y = 1.091
+        y = 1.196
     if k == "dog":
         y = 1.38
     if k == "poodle":
@@ -255,11 +295,12 @@ for ordinal in range(33 if study else len(types)):
         doctor=0.40,
         sleuth=0.12,
         strip_cat=0.121,
-        brick_mouse=0.129,
+        brick_mouse=0.071,
+        poodle=0.125,
         dog=0.141,
         clown=0.202,
         mime=0.178,
-        cat=0.206,
+        cat=0.158,
         captain=0.418,
     ).get(k, body)
     coat = (
@@ -271,7 +312,32 @@ for ordinal in range(33 if study else len(types)):
         egg(0, 0.73, 0, 1.06, 0.55, 0.51, W)
         for j in range(4):
             x = (-0.76, -0.49, 0.45, 0.75)[j]
-            egg(x, 0.39, 0.23 * (-1) ** j, 0.199, 0.39, 0.176, S if j % 2 else W)
+            leg = len(v)
+            depth = 0.23 * (-1) ** j
+            tone = S if j % 2 else W
+            egg(x, 0.394, depth, 0.185, 0.39, 0.172, tone)
+            egg(x + 0.02, 0.095, depth, 0.185, 0.095, 0.172, tone)
+            for toe in range(3):
+                egg(x - 0.07 + 0.09 * toe, 0.051, depth + 0.146, 0.041, 0.039, 0.025, W)
+            weight(leg, 0.12 if j == 2 else 0.06)
+        for j in range(13):
+            u = j / 13
+            x = 0.61 + 0.71 * u + 0.19 * sin(pi * u)
+            h = 0.83 + 1.53 * u
+            r = 0.309 - 0.176 * u
+            for sign in (-1, 1):
+                rod(x - 0.026, h, x + 0.008, h + 0.063, 0.007, K, sign * (r - 0.002))
+                tx = -0.86 - 1.41 * u
+                ty = 0.73 - 0.42 * sin((0.14 + 1.41 * u) / 1.64 * 2.53)
+                rod(
+                    tx,
+                    ty,
+                    tx + 0.026,
+                    ty + 0.046,
+                    0.006,
+                    K,
+                    sign * (0.32 * (1 - (0.14 + 1.41 * u) / 1.64) ** 1.23 + 0.009),
+                )
         for j in range(11):
             x = -0.79 + j * 0.143
             top = 0.73 + 0.55 * math.sqrt(1 - (x / 1.06) ** 2)
@@ -287,63 +353,107 @@ for ordinal in range(33 if study else len(types)):
                     K,
                     (0.485 - 0.012 * j) * s,
                 )
-        for j in range(16):
-            u = j / 15
-            m = 0.285 - 0.166 * u
-            egg(
-                0.66 + 0.64 * u + 0.19 * sin(pi * u),
-                0.85 + 1.51 * u,
-                0,
-                m,
-                m * 1.24,
-                m,
-                W,
-            )
-            egg(
-                -0.72 - 1.61 * u,
-                0.73 - 0.42 * sin(u * 2.35),
-                0,
-                0.34 - 0.29 * u,
-                0.32 - 0.29 * u,
-                0.3 - 0.26 * u,
-                W,
-            )
+        sweep(
+            [
+                (
+                    0.61 + 0.71 * u + 0.19 * sin(pi * u),
+                    0.83 + 1.53 * u,
+                    0.309 - 0.176 * u,
+                )
+                for u in (j / 30 for j in range(31))
+            ]
+        )
+        sweep(
+            [
+                (
+                    -0.72 - 1.64 * u,
+                    0.73 - 0.42 * sin(u * 2.53),
+                    0.32 * (1 - u) ** 1.23 + 0.009,
+                )
+                for u in (j / 30 for j in range(31))
+            ]
+        )
         egg(1.47, 2.36, 0, 0.395, 0.188, 0.216, W)
         egg(1.51, 2.175, 0, 0.188, 0.084, 0.156, W, -0.37)
         for s in [-1, 1]:
             rod(1.43, 2.254, 1.68, 2.218, 0.011, K, 0.146 * s)
             rod(1.417, 2.515, 1.495, 2.483, 0.012, K, 0.15 * s)
         for s in [-1, 1]:
+            weight_start = len(v)
             egg(1.44, 2.42, s * 0.208, 0.047, 0.07, 0.025)
+            weight(weight_start, 0.325)
             egg(1.75, 2.38, s * 0.114, 0.018, 0.021, 0.016)
     else:
         for s in [-1, 1]:
             group = 0.25 if s == -1 else 0.5
             x = s * (0.126 if not lanky else 0.09)
-            light = is_a("poodle dancer dresser silver_shoes brick_mouse bones")
+            light = is_a(
+                "poodle dancer dresser silver_shoes brick_mouse bones clown_dog"
+            )
             tone = W if light else G if k == "tin" else K
             stride = 0.098 * sin(i * 2.1) + (0.12 if k == "frog" else 0)
             foot = 1.4 * x + stride * s
             lift = 0.148 if k == "frog" and s < 0 else 0
             if k == "bath":
                 continue
+            if k == "cat":
+                foot = s * 0.242
+            if k == "clown":
+                foot = s * 0.253
+                x = s * 0.2
+            if k == "brick_mouse":
+                foot = s * 0.114
+            if k == "poodle":
+                foot = s * 0.149
+            if k == "dog":
+                foot = s * 0.179
+            leg_start = len(v)
             hose(
                 (x, 0.5),
-                (x + sin(i) * 0.11, 0.28),
+                (
+                    (
+                        s * 0.087
+                        if k == "poodle"
+                        else x if k == "clown" else x + sin(i) * 0.11
+                    ),
+                    0.28,
+                ),
                 (foot, 0.1 + lift),
-                0.085 if heavy else 0.037 if k == "strip_cat" else 0.061,
+                (
+                    0.085
+                    if heavy
+                    else (
+                        0.035
+                        if is_a("strip_cat brick_mouse")
+                        else 0.052 if k == "mouse" else 0.061
+                    )
+                ),
                 tone,
             )
             egg(
                 foot + s * 0.03,
                 0.08 + lift,
                 0.055,
-                0.196 if k == "mouse" else 0.136,
+                (
+                    0.196
+                    if k in ["mouse", "clown", "frog"]
+                    else 0.072 if k == "brick_mouse" else 0.136
+                ),
                 0.08,
-                0.241 if k == "mouse" else 0.171,
+                0.241 if k == "mouse" else 0.092 if k == "brick_mouse" else 0.171,
                 (
                     W
-                    if k in ["silver_shoes", "mouse", "frog", "rabbit", "clown", "dog"]
+                    if k
+                    in [
+                        "silver_shoes",
+                        "mouse",
+                        "frog",
+                        "rabbit",
+                        "clown",
+                        "dog",
+                        "clown_dog",
+                        "brick_mouse",
+                    ]
                     else K
                 ),
                 s * 0.08,
@@ -361,7 +471,7 @@ for ordinal in range(33 if study else len(types)):
             if k == "frog":
                 X, h = (0.604, 1.32) if s > 0 else (-0.219, 0.583)
             if k == "poodle":
-                X, h = (0.449, 0.786) if s > 0 else (-0.203, 0.67)
+                X, h = (0.501, 0.714) if s > 0 else (-0.203, 0.67)
             if k == "dresser":
                 X, h = 0.039 * s, 0.394
             if k == "sleuth" and s < 0:
@@ -372,7 +482,7 @@ for ordinal in range(33 if study else len(types)):
             if k == "poodle":
                 egg(x, 0.35, 0.008, 0.083, 0.029, 0.081, K)
                 rod(foot, 0.024, foot, 0.14, 0.03, K, -0.083)
-            w = 0.076 if heavy else 0.032 if k == "strip_cat" else 0.054
+            w = 0.076 if heavy else 0.032 if is_a("strip_cat brick_mouse") else 0.054
             elbow = (s * (dx + 0.17), 0.40 + 0.23 * sin(i + s))
             if k in ["mouse", "clown", "cat"]:
                 elbow = (s * (dx + 0.29), 0.80 if k != "clown" else 1.16)
@@ -382,6 +492,32 @@ for ordinal in range(33 if study else len(types)):
                 continue
             if obj:
                 X = s * 0.62
+            if k == "poodle":
+                egg(0.118 * s, 0.21, 0.004, 0.067, 0.11, 0.066, W, -0.39 * s)
+            weight(leg_start, 0.06)
+            if k == "frog" and s < 0:
+                elbow = (-0.699, 0.795)
+            if k == "cat":
+                elbow = (s * 0.774, 0.595)
+            if k == "rabbit" and s > 0:
+                X = 0.562
+            if k == "dog" and s > 0:
+                X = 0.47
+            if k == "clown_dog" and s > 0:
+                X = 0.503
+            if k == "dog":
+                elbow = (-0.48, 0.49) if s < 0 else (0.417, 0.52)
+            if k == "rabbit" and s < 0:
+                X, h, elbow = -0.21, 0.54, (-0.86, 0.714)
+            if k == "strip_cat":
+                X, h, elbow = s * 0.22, 0.537 + s * 0.08, (s * 0.403, 0.953)
+            if k == "clown_dog" and s < 0:
+                X, h, elbow = -0.33, 0.335, (-0.57, 0.72)
+            if k == "clown":
+                w = 0.072
+                elbow = (s * 0.829, 1.089)
+            if k == "frog" and s > 0:
+                elbow = (0.52, 0.835)
             arm_start = len(v)
             if study:
                 radius, h, reach = poses[i][drawing][int(s > 0)]
@@ -399,25 +535,39 @@ for ordinal in range(33 if study else len(types)):
                 elbow,
                 (X, h),
                 w,
-                tone,
+                K if is_a("dog frog") else tone,
                 -0.19 if k == "cat" else 0,
             )
-            if k == "clown" and not study:
-                egg(s * 0.313, 1.108, 0, 0.091, 0.166, 0.11, K, s * 0.69)
             if k == "sailor":
                 egg(X - 0.03 * s, h - 0.076, 0.01, 0.105, 0.14, 0.112, S)
-            egg(X, h, -0.235 if k == "cat" else 0.052, 0.084, 0.086, 0.077, tone)
+            palm = -0.223 if k == "cat" else 0.045
+            if is_a("clown dog frog"):
+                tone = W
+            spread = (k == "frog" and s > 0) or (study and k == "clown")
+            size = 0.72 if k == "brick_mouse" else 1.15 if spread else 1.0
+            egg(X, h, palm, 0.091 * size, 0.085 * size, 0.079 * size, tone)
             for j in range(4):
-                u = s * (j - 1.5)
+                u = j - 1.5
+                angle = s * u * (0.87 if spread else 0.71 if i < 11 else 0.52)
+                direction = 1 if spread or s > 0 else -1
+                length = (0.137 if spread else 0.092 if i < 11 else 0.076) * size
                 egg(
-                    X + u * 0.038,
-                    h + s * (0.064 - 0.014 * abs(u)),
-                    -0.245 if k == "cat" else 0.104,
-                    0.032,
-                    0.059,
-                    0.039,
+                    X + length * sin(angle),
+                    h + direction * length * cos(angle),
+                    palm + 0.03,
+                    0.039 * size,
+                    (0.083 if spread else 0.053) * size,
+                    0.043 * size,
                     tone,
-                    -u * 0.23,
+                    -direction * angle,
+                )
+            for index in range(arm_start, len(v)):
+                fraction = min(1.0, (index - arm_start) // 8 / 12.0)
+                colors[index] = (
+                    colors[index][0],
+                    group,
+                    0.2 + 0.8 * fraction,
+                    1,
                 )
             if study:
                 for index in range(arm_start, len(v)):
@@ -461,21 +611,25 @@ for ordinal in range(33 if study else len(types)):
         else:
             egg(
                 0,
-                (y + 0.28) / 2,
+                (y + (0.644 if k == "clown" else 0.28)) / 2,
                 0,
                 0.042 if k == "bones" else body,
-                (y - 0.32) / 2,
-                0.205,
+                (y - (0.684 if k == "clown" else 0.32)) / 2,
+                0.092 if k == "brick_mouse" else 0.205,
                 coat,
                 0,
                 0.28 if not heavy else 0.11,
             )
-            if is_a("dancer poodle dresser silver_shoes"):
+            if k == "poodle":
+                egg(0, 0.865, 0, 0.231, 0.137, 0.186, W)
+                egg(0, 0.794, 0.028, 0.21, 0.134, 0.202, K)
+                egg(0.056, 0.519, 0, 0.225, 0.111, 0.243, K, 0.08, 0.65)
+            if is_a("dancer dresser silver_shoes"):
                 egg(0, 0.53, 0, 0.28, 0.164, 0.255, G, 0, 0.63)
             if k == "bones":
                 for j in range(5):
                     egg(0, 0.55 + j * 0.09, 0.16, 0.22 - j * 0.012, 0.025, 0.099, W)
-            if k in ["mouse", "rabbit", "dog"]:
+            if k in ["mouse", "rabbit"]:
                 egg(0, 0.496, 0, 0.26, 0.169, 0.231, W, 0, 0.19)
                 for s in [-1, 1]:
                     egg(s * 0.087, 0.51, 0.218, 0.036, 0.059, 0.018, K)
@@ -485,22 +639,23 @@ for ordinal in range(33 if study else len(types)):
                 egg(0, 0.531, -0.24, 0.121, 0.115, 0.112, W)
             if k == "clown":
                 for s in [-1, 1]:
-                    egg(0.134 * s, 0.452, 0, 0.151, 0.371, 0.159, K, s * 0.12)
-                    egg(0.134 * s, 0.848, 0, 0.154, 0.297, 0.159, K, -s * 0.18)
+                    egg(0.216 * s, 0.445, 0, 0.147, 0.367, 0.151, K, s * 0.23, -0.38)
+                    egg(0.145 * s, 0.778, 0, 0.173, 0.202, 0.178, K, -s * 0.18, 0.4)
                 for j in range(3):
-                    egg(0, 0.54 + 0.19 * j, 0.21, 0.065, 0.065, 0.065, W)
+                    egg(0, 0.803 + 0.196 * j, 0.193, 0.049, 0.049, 0.049, W)
                 for j in range(9):
                     egg(
                         (j - 4) * 0.063,
-                        1.407,
-                        0.05,
-                        0.068,
-                        0.11,
-                        0.14,
+                        1.417,
+                        0.0,
+                        0.066,
+                        0.087,
+                        0.101,
                         W,
                         0.21 * (4 - j),
                     )
-            if is_a("cat strip_cat tiger mouse"):
+            if is_a("cat strip_cat tiger mouse brick_mouse"):
+                tail = len(v)
                 if k == "cat":
                     hose(
                         (-0.09, 0.48), (-0.85, 0.217), (-0.601, 0.737), 0.059, K, -0.092
@@ -522,10 +677,15 @@ for ordinal in range(33 if study else len(types)):
                         (-0.09, 0.48),
                         (-0.794, 0.121),
                         (-0.733, 0.876),
-                        0.027 if k == "strip_cat" else 0.016,
+                        (
+                            0.039
+                            if k == "strip_cat"
+                            else 0.011 if k == "brick_mouse" else 0.016
+                        ),
                         K,
                         -0.093,
                     )
+                weight(tail, 0.93)
         group = 0.75
         z = 0.35 if obj and k not in ["clock", "plate"] else 0
         for s in [-1, 1]:
@@ -533,8 +693,8 @@ for ordinal in range(33 if study else len(types)):
                 group = 0.63 if s < 0 else 0.867
             if is_a("bear mouse brick_mouse tiger"):
                 egg(
-                    s * 0.268,
-                    y + 0.284,
+                    s * (0.197 if k == "brick_mouse" else 0.268),
+                    y + (0.159 if k == "brick_mouse" else 0.284),
                     0,
                     0.192 if k == "mouse" else 0.108,
                     0.192 if k == "mouse" else 0.104,
@@ -543,40 +703,44 @@ for ordinal in range(33 if study else len(types)):
                 )
             group = 0.75
             if k == "rabbit":
+                ear = len(v)
                 hose(
                     (s * 0.11, y + 0.22),
-                    (s * 0.239, y + 0.972),
-                    (s * 0.287, y + 0.709),
-                    0.088,
+                    (s * 0.327, y + 1.03),
+                    (s * 0.408, y + 0.589),
+                    0.081,
                     K,
                 )
-                egg(s * 0.287, y + 0.709, 0.002, 0.09, 0.109, 0.091)
+                egg(s * 0.408, y + 0.589, 0.002, 0.09, 0.109, 0.091)
+                weight(ear, 0.96)
             if is_a("cat strip_cat goat"):
                 egg(
                     s * 0.225,
                     y + 0.235,
                     0,
                     0.125,
-                    0.288 if k == "strip_cat" else 0.184,
+                    0.202 if k == "strip_cat" else 0.184,
                     0.111,
                     K,
                     -s * 0.369,
                     0.75,
                 )
             if is_a("clown_dog poodle dog"):
+                ear = len(v)
                 egg(
                     s * (0.253 if k == "dog" else 0.348),
                     y - 0.052,
-                    0,
-                    0.105,
-                    0.291 if k == "dog" else 0.282,
+                    -0.086 if k == "poodle" else 0,
+                    0.061 if k == "poodle" else 0.105,
+                    0.25 if k == "dog" else 0.188 if k == "clown_dog" else 0.282,
                     0.117,
-                    W if k == "dog" else K,
-                    s * 0.232,
+                    W if k in ["dog", "poodle"] else K,
+                    s * (0.73 if k == "clown_dog" else 0.232),
                     -0.29,
                 )
                 if k == "poodle":
-                    egg(s * 0.305, y - 0.246, 0.032, 0.136, 0.142, 0.143, K)
+                    egg(s * 0.321, y - 0.237, -0.061, 0.069, 0.105, 0.079, W)
+                weight(ear, 0.96)
         egg(
             0,
             y,
@@ -586,14 +750,20 @@ for ordinal in range(33 if study else len(types)):
             a * 0.91,
             K if is_a("cat mouse rabbit") else S if is_a("tiger bear straw") else W,
         )
+        if k == "mouse":
+            egg(0, y - 0.017, 0.229, 0.259, 0.282, 0.099, W)
         if k == "frog":
             egg(0, 0.711, 0.166, 0.201, 0.312, 0.089, W)
             for s in [-1, 1]:
                 egg(s * 0.056, 0.802, 0.253, 0.061, 0.037, 0.024, K, s * 0.28)
             for j in range(2):
                 egg(0, 0.536 + j * 0.128, 0.253, 0.027, 0.027, 0.017, K)
-            egg(0, y - 0.104, 0.29, 0.297, 0.176, 0.116, K)
-            egg(0, y - 0.178, 0.39, 0.126, 0.061, 0.031, W)
+            egg(0, y - 0.072, 0.28, 0.345, 0.166, 0.117, W)
+            lip = len(v)
+            smile(y - 0.097, 0.397, 0.294, 0.112, 0.107)
+            for j in range(lip, len(v)):
+                xx, dd, hh = v[j]
+                v[j] = (xx, dd + 0.055 * ((hh - y + 0.072) / 0.166) ** 2, hh)
         if k == "bath":
             for s in [-1, 1]:
                 hose((s * 0.44, 0.58), (s * 0.56, 0.09), (s * 0.396, 0.072), 0.074, G)
@@ -624,6 +794,102 @@ for ordinal in range(33 if study else len(types)):
                         s * 0.32,
                     )
             Y = y + b * (0.89 if k == "frog" else 0.19)
+            if i < 11:
+                eye = len(v)
+                spacing, wide, tall = {
+                    "cat": (0.13, 0.142, 0.171),
+                    "mouse": (0.099, 0.105, 0.179),
+                    "poodle": (0.124, 0.11, 0.107),
+                    "dog": (0.071, 0.079, 0.142),
+                    "rabbit": (0.083, 0.099, 0.156),
+                    "frog": (0.147, 0.139, 0.155),
+                    "strip_cat": (0.09, 0.047, 0.057),
+                    "brick_mouse": (0.074, 0.049, 0.092),
+                    "clown": (0.044, 0.039, 0.062),
+                    "clown_dog": (0.102, 0.105, 0.145),
+                }[k]
+                depth = a * 0.842
+                if k == "frog":
+                    egg(s * spacing, Y - 0.028, 0.205, wide, 0.17, 0.162, W)
+                    eye = len(v)
+                egg(s * spacing, Y, depth, wide, tall, 0.061, W)
+                weight(eye, 0.08 + Y * 0.1)
+                pupil = len(v)
+                pw, ph = {
+                    "cat": (0.055, 0.111),
+                    "mouse": (0.041, 0.106),
+                    "dog": (0.024, 0.086),
+                    "strip_cat": (0.016, 0.026),
+                    "brick_mouse": (0.018, 0.058),
+                    "clown": (0.015, 0.037),
+                    "frog": (0.053, 0.092),
+                    "poodle": (0.063, 0.071),
+                    "rabbit": (0.029, 0.082),
+                }.get(k, (0.05, 0.085))
+                px = s * spacing + (0.027 if k in ["frog", "cat"] else 0.007)
+                egg(px, Y, depth + 0.059, pw, ph, 0.021)
+                if k in ["poodle", "clown_dog", "dog"]:
+                    egg(
+                        px + pw * 0.46,
+                        Y + ph * 0.42,
+                        depth + 0.077,
+                        pw * 0.38,
+                        ph * 0.23,
+                        0.009,
+                        W,
+                    )
+                weight(pupil, 0.30 + Y * 0.1)
+                if k == "poodle":
+                    lid = len(v)
+                    egg(
+                        s * spacing,
+                        Y + 0.075,
+                        depth + 0.078,
+                        0.107,
+                        0.066,
+                        0.021,
+                        W,
+                        s * 0.088,
+                    )
+                    hose(
+                        (s * spacing - 0.106, Y + 0.023),
+                        (s * spacing, Y - 0.007),
+                        (s * spacing + 0.106, Y + 0.026),
+                        0.012,
+                        K,
+                        depth + 0.103,
+                    )
+                    for j in range(4):
+                        xx = s * (spacing + 0.022 * j + 0.022)
+                        rod(
+                            xx,
+                            Y + 0.014,
+                            xx + s * 0.027,
+                            Y + 0.056 + 0.006 * j,
+                            0.009,
+                            K,
+                            depth + 0.104,
+                        )
+                    weight(lid, 0.08 + Y * 0.1)
+                if k in ["clown", "dog", "poodle", "clown_dog"]:
+                    brow = Y + tall + 0.016
+                    hose(
+                        (s * spacing - wide * 0.8, brow),
+                        (s * spacing, brow + 0.058),
+                        (s * spacing + wide * 0.8, brow + 0.016 * s),
+                        0.009,
+                        K,
+                        depth + 0.014,
+                    )
+                # Wrap eye paint around the front of the head in profile.
+                for j in range(eye, len(v)):
+                    xx, dd, hh = v[j]
+                    v[j] = (
+                        xx,
+                        dd + (0.094 if k == "cat" else 0.046) * (xx / a) ** 2,
+                        hh,
+                    )
+                continue
             egg(
                 s * a * 0.305,
                 Y,
@@ -641,7 +907,54 @@ for ordinal in range(33 if study else len(types)):
                 b * (0.11 if k == "strip_cat" else 0.28),
                 0.021,
             )
-        if animal and k not in ["frog", "bird", "poodle"]:
+        if is_a("cat mouse dog rabbit brick_mouse strip_cat clown_dog"):
+            width, depth, nose, grin, gap, lift = {
+                "cat": (0.297, 0.091, 0.044, 0.221, 0.078, 0.102),
+                "mouse": (0.219, 0.212, 0.062, 0.137, 0.056, 0.063),
+                "dog": (0.189, 0.278, 0.101, 0.128, 0.056, 0.059),
+                "rabbit": (0.228, 0.157, 0.051, 0.163, 0.066, 0.074),
+                "brick_mouse": (0.096, 0.28, 0.035, 0.082, 0.014, 0.029),
+                "strip_cat": (0.207, 0.117, 0.058, 0.104, 0.021, 0.049),
+                "clown_dog": (0.232, 0.171, 0.076, 0.133, 0.076, 0.05),
+            }[k]
+            end = a * 0.796 + depth
+            snout = len(v)
+            egg(0, y - 0.128, a * 0.796, width, 0.14, depth, W)
+            if k == "brick_mouse":
+                for j in range(snout, len(v)):
+                    xx, dd, hh = v[j]
+                    reach = max(0, (-dd - 0.796 * a) / depth)
+                    v[j] = (xx * (1 - 0.65 * reach), dd, hh + 0.057 * reach)
+            egg(
+                0,
+                y - (0.038 if k == "mouse" else 0.061),
+                end,
+                nose,
+                nose * 0.78,
+                nose,
+                K,
+            )
+            lip = len(v)
+            smile(
+                y - 0.188, end - 0.009, grin, gap, lift, 0.024 if k == "cat" else 0.009
+            )
+            # Project the drawing onto the muzzle instead of floating a flat
+            # decal past the nose. Keep a shallow relief for the ink pass.
+            for j in range(lip, len(v)):
+                xx, dd, hh = v[j]
+                u = (xx / width) ** 2 + ((hh - y + 0.128) / 0.14) ** 2
+                surface = a * 0.796 + depth * math.sqrt(max(0.03, 1 - u))
+                v[j] = (
+                    xx,
+                    -surface
+                    - 0.006
+                    + (dd + end - 0.009 - 0.042 * (xx / grin) ** 2) * 0.54,
+                    hh,
+                )
+        elif k == "clown":
+            egg(0, y - 0.028, 0.164, 0.043, 0.039, 0.051, W)
+            smile(y - 0.091, 0.143, 0.079, 0.038, 0.037)
+        elif animal and k not in ["frog", "bird", "poodle"]:
             depth = 0.181 if is_a("mouse rabbit dog") else 0.112
             egg(
                 0, y - 0.093, a * 0.817, 0.244 if k == "cat" else 0.192, 0.128, depth, W
@@ -655,26 +968,15 @@ for ordinal in range(33 if study else len(types)):
                 0.062,
                 K,
             )
-            if is_a("cat mouse rabbit dog"):
-                egg(0, y - 0.155, a * 0.817 + depth * 0.8, 0.141, 0.064, 0.036, K)
-                egg(
-                    0.022,
-                    y - 0.182,
-                    a * 0.817 + depth * 0.8 + 0.031,
-                    0.068,
-                    0.024,
-                    0.014,
-                    W,
-                )
         elif k == "poodle":
             egg(0, y - 0.06, 0.38, 0.049, 0.03, 0.03, K)
-            egg(0, y - 0.151, 0.331, 0.057, 0.042, 0.029, K)
+            smile(y - 0.151, 0.34, 0.085, 0.044, 0.032, 0.014)
         elif not obj and k != "frog":
             egg(0, y - 0.025, a * 0.924, 0.045, 0.046, 0.095, G if k != "clown" else K)
         if is_a("doctor constable captain"):
             for s in [-1, 1]:
                 egg(s * 0.076, y - 0.087, 0.24, 0.091, 0.039, 0.047, K, -s * 0.24)
-        if not is_a("bones piano poodle frog mouse dog rabbit cat"):
+        if i >= 11 and not is_a("bones piano"):
             stroke(
                 [
                     (-a * 0.32, y - b * 0.39),
@@ -691,7 +993,17 @@ for ordinal in range(33 if study else len(types)):
                 egg(s * 0.211, y - 0.02, 0, 0.069, 0.194, 0.13, K)
             if k == "dresser":
                 egg(-0.166, y + 0.292, 0, 0.114, 0.109, 0.106)
-        if is_a("captain doctor sleuth tin straw sailor mime constable clown"):
+        if k == "clown":
+            egg(0, y + 0.143, 0, 0.178, 0.036, 0.165, K)
+            sweep(
+                [
+                    (-0.048 * u * u, y + 0.14 + 0.34 * u, 0.159 * (1.0 - u) + 0.006)
+                    for u in (j / 12 for j in range(13))
+                ],
+                K,
+            )
+            egg(-0.048, y + 0.48, 0, 0.043, 0.043, 0.043, W)
+        if is_a("captain doctor sleuth tin straw sailor mime constable"):
             tone = W if k == "sailor" else G if k in ["tin", "straw", "sleuth"] else K
             egg(0, y + 0.204, 0, 0.314, 0.041, 0.291, tone)
             egg(
@@ -699,11 +1011,11 @@ for ordinal in range(33 if study else len(types)):
                 y + 0.297,
                 0,
                 0.214,
-                0.31 if k == "clown" else 0.131,
+                0.131,
                 0.209,
                 tone,
                 0.19 if k == "mime" else 0,
-                0.8 if k in ["tin", "clown"] else 0,
+                0.8 if k == "tin" else 0,
             )
             if k == "tin":
                 rod(0, y + 0.35, 0, y + 0.55, 0.043, G)
@@ -714,23 +1026,25 @@ for ordinal in range(33 if study else len(types)):
                 egg(-0.106 + j * 0.064, y + 0.324, 0, 0.047, 0.11, 0.069, K, j * 0.34)
             egg(0, 0.75, 0, 0.244, 0.397, 0.208, W)
             egg(-0.11, 0.74, 0.174, 0.081, 0.105, 0.043, K)
+            egg(0.103, 0.545, 0.172, 0.052, 0.06, 0.032, K)
+            egg(0.168, y + 0.185, 0.197, 0.089, 0.096, 0.061, K)
         if k == "poodle":
-            egg(0, y + 0.206, -0.066, 0.452, 0.254, 0.337, K)
+            egg(0, y + 0.206, -0.066, 0.398, 0.218, 0.337, K)
+            for j in range(11):
+                t = (j - 5) * 0.308
+                egg(
+                    0.365 * sin(t),
+                    y + 0.109 + 0.294 * cos(t),
+                    0.134,
+                    0.084,
+                    0.081,
+                    0.119,
+                    K,
+                )
             for s in [-1, 1]:
                 egg(0.178 * s, y - 0.127, 0.201, 0.145, 0.107, 0.099, W)
             for j in range(3):
-                egg(-0.17 + j * 0.154, y + 0.235, 0.218, 0.086, 0.091, 0.071, K)
-            for s in [-1, 1]:
-                for j in range(6):
-                    rod(
-                        s * (0.062 + j * 0.034),
-                        y + 0.192,
-                        s * (0.078 + j * 0.038),
-                        y + 0.247,
-                        0.01,
-                        K,
-                        0.335,
-                    )
+                egg(-0.17 + j * 0.154, y + 0.265, 0.258, 0.086, 0.091, 0.071, K)
         if k == "strip_cat":
             for s in [-1, 1]:
                 for j in range(3):
@@ -811,8 +1125,9 @@ for ordinal in range(33 if study else len(types)):
             egg(0, y + 0.15, 0, 0.251, 0.148, 0.234, G)
             egg(-0.213, y + 0.235, 0, 0.057, 0.216, 0.041, K, 0.454)
         if k == "strip_cat":
-            for j in range(10):
-                rod(-0.112, 0.486 + j * 0.062, 0.083, 0.586 + j * 0.062, 0.006, W, 0.20)
+            for j in range(9):
+                u = 0.55 + j * 0.055
+                rod(-0.069, u, 0.065, u + 0.085, 0.005, W, 0.191 + 0.011 * sin(j))
         if k == "straw":
             for j in range(7):
                 rod(0.21, 0.958 + j * 0.024, 0.395, 0.883 + 0.047 * j, 0.015, S)
@@ -824,20 +1139,45 @@ for ordinal in range(33 if study else len(types)):
     def oval(h, a, b, t=W):
         egg(x, h, 0.16, a, b, min(a, b) * 0.68, t)
 
-    if study or k in ["mouse", "cat", "clown", "frog", "dresser"]:
+    if k == "brick_mouse":
+        if study:
+            x, h, d = poses[i][drawing][1]
+            h += 0.103
+            d += 0.083
+        else:
+            h, d = 0.936, 0.144
+        block(x, h, d, 0.124, 0.081, 0.079, G)
+        for j in range(4):
+            rod(
+                x - 0.06 + 0.032 * j,
+                h - 0.068,
+                x - 0.033 + 0.032 * j,
+                h - 0.029,
+                0.006,
+                K,
+                d + 0.081,
+            )
+    elif study or k in [
+        "mouse",
+        "cat",
+        "clown",
+        "frog",
+        "dresser",
+        "strip_cat",
+        "dinosaur",
+    ]:
         pass
-    elif k == "dinosaur":
-        x = -0.45
-        rod(x, 1.23, x, 0.45, 0.021, K, 0.17)
-        oval(0.45, 0.114, 0.114, G)
-    elif is_a("mouse poodle dog cat doctor plate"):
-        for j in range(3 if k == "dog" else 1):
-            oval(0.868 + j * 0.046, 0.167, 0.041)
+    elif is_a("poodle dog doctor plate"):
         if k == "poodle":
-            rod(x, 0.91, x, 1.08, 0.018, W, 0.16)
-            oval(1.09, 0.089, 0.052)
-        if k == "cat":
-            rod(x, 0.91, x, 1.31, 0.019, K, 0.16)
+            x = 0.505
+            oval(0.87, 0.096, 0.016, G)
+            rod(x, 0.88, x, 0.989, 0.014, G, 0.16)
+            egg(x, 1.033, 0.16, 0.077, 0.058, 0.077, S, 0, -0.64)
+            oval(1.081, 0.089, 0.012, K)
+        else:
+            for j in range(3 if k == "dog" else 1):
+                oval(0.884 + j * 0.042, 0.181, 0.023, G)
+                oval(0.897 + j * 0.042, 0.174, 0.014, W)
         if k == "doctor":
             stroke(
                 [(x, 0.92), (x + 0.1, 0.65), (x - 0.06, 0.35), (0, 1.26)],
@@ -845,29 +1185,35 @@ for ordinal in range(33 if study else len(types)):
                 K,
                 0.18,
             )
-    elif is_a("rabbit sailor clown_dog straw frog"):
+    elif k == "rabbit":
+        x = 0.553
+        block(x, 0.83, 0.122, 0.097, 0.125, 0.011, W)
+        for j in range(3):
+            egg(x - 0.064 + j * 0.061, 0.921, 0.136, 0.012, 0.012, 0.004, K)
+        for sign in (-1, 1):
+            rod(x - 0.131, 0.835 + sign * 0.036, x + 0.073, 0.838, 0.022, G, 0.155)
+        egg(x + 0.052, 0.838, 0.173, 0.026, 0.026, 0.009, W)
+    elif k == "clown_dog":
+        rod(x - 0.085, 0.764, x + 0.121, 0.928, 0.032, G, 0.134)
+        for j in range(6):
+            rod(
+                x + 0.068 + 0.022 * j,
+                0.894 - 0.019 * j,
+                x + 0.145 + 0.022 * j,
+                0.996 - 0.019 * j,
+                0.016,
+                K,
+                0.134,
+            )
+    elif is_a("sailor straw"):
         block(x, 0.86, 0.16, 0.14, 0.037, 0.052, W)
-        if k == "rabbit":
-            rod(x - 0.125, 0.9, x + 0.12, 0.98, 0.024, K, 0.16)
-        if k == "clown_dog":
-            for j in range(5):
-                rod(
-                    x + 0.1 + 0.019 * j,
-                    0.89,
-                    x + 0.103 + 0.024 * j,
-                    0.983,
-                    0.012,
-                    G,
-                    0.16,
-                )
         if k == "straw":
             for j in range(3):
                 block(x + 0.04 * j, 0.91 + j * 0.037, 0.16, 0.13, 0.013, 0.062, W)
-    elif is_a("strip_cat brick_mouse clown bear tiger mime tin"):
+    elif is_a("bear tiger mime tin"):
         block(x, 0.96, 0.16, 0.161, 0.112, 0.092, S)
-        if is_a("bear mime tin tiger clown"):
-            oval(1.079, 0.181, 0.036, K)
-            oval(0.846, 0.177, 0.032, K)
+        oval(1.079, 0.181, 0.036, K)
+        oval(0.846, 0.177, 0.032, K)
         if k == "tin":
             rod(x + 0.11, 1.01, x + 0.28, 1.21, 0.025, G, 0.16)
         if k == "bear":
@@ -882,6 +1228,11 @@ for ordinal in range(33 if study else len(types)):
         rod(x, 0.8, x, 1.06, 0.028, G, 0.16)
         oval(1.16, 0.173, 0.173, K)
         egg(x, 1.16, 0.255, 0.142, 0.142, 0.034, W)
+    if is_a("mouse rabbit dog frog poodle"):
+        # Lengthen the shins below the costume without scaling the shoes.
+        for j, (xx, dd, hh) in enumerate(v):
+            amount = 0.169 if k == "poodle" else 0.12
+            v[j] = (xx, dd, hh + amount * max(0, min(1, (hh - 0.15) / 0.23)))
     if study:
         k += str(drawing)
     mesh = bpy.data.meshes.new(k)
