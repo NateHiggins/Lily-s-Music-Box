@@ -98,7 +98,10 @@ func _process(dt: float) -> void:
 		for mesh in cap.get_children():
 			if mesh.material_override in [works.finishes.lamp, works.finishes.mint, works.finishes.rose]:
 				mesh.material_override = works.finishes.lamp if pressure[i]<.25 else (works.finishes.mint if i==0 else works.finishes.rose)
-		points[i] = cap.to_global(Vector3(0,0,.016))
+		# The sloping pinball deck meets the pad farther back from the tip.
+		var pad := .016
+		if desk: pad += .005+.0025*pressure[i]
+		points[i] = cap.to_global(Vector3(0,0,pad))
 		if i==1 and grip>0.:
 			var t := smoothstep(0.,1.,grip)
 			points[i] = points[i].lerp(machine.plunger_knob,t) + global_basis.z*.08*sin(t*PI)

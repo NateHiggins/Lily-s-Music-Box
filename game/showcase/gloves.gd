@@ -373,11 +373,15 @@ func _cabinet_pose(arm: Hose, controls: Node3D, i: int, delta: float) -> void:
 	arm.get_parent_node_3d().scale = Vector3(side,1.,1.) * unit
 	arm.position = Vector3(-1.16,-.84,.06)
 	var forward := Vector3(.34*side,.64,-.70).normalized()
-	forward = forward.lerp(Vector3(-.91,.24,-.34),pull).normalized()
 	forward = forward.rotated(Vector3.RIGHT,.19*controls.pressure[i])
 	var across := forward.cross(Vector3.BACK).normalized()*side
+	if pull>0.:
+		# Lay the palm under the red cylinder, with the index and middle
+		# finger around its lip. Keep a rigid basis throughout the reach.
+		forward=forward.lerp(Vector3(-.95874,-.02746,-.28295),pull).normalized()
+		across=across.lerp(Vector3(-.15612,-.78093,.60479),pull).slide(forward).normalized()
 	var frame := controls.global_basis * Basis(across,forward,across.cross(forward)*side)
-	var offset := Vector3(.041,.141,-.004).lerp(Vector3(.018,.085,-.039),pull)
+	var offset := Vector3(.041,.141,-.004).lerp(Vector3(.00795,.07981,-.04989),pull)
 	var wrist: Vector3 = controls.points[i] - frame * offset * unit * Hose.GLOVE_SCALE
 	arm._target = wrist + frame.y * Hose.PALM_FROM_WRIST * unit * Hose.GLOVE_SCALE
 	arm._drawing_seconds = maxf(delta,.001)
@@ -389,10 +393,18 @@ func _cabinet_pose(arm: Hose, controls: Node3D, i: int, delta: float) -> void:
 	var rig := arm.skeleton
 	var pose := Transform3D(frame.scaled(Vector3.ONE*unit*Hose.GLOVE_SCALE),wrist)
 	rig.set_bone_global_pose(arm._hand,rig.global_transform.affine_inverse()*pose)
-	for j in 2:
+	for j in arm._fingers.size():
 		var digit := arm._fingers[j]
 		var rest := rig.get_bone_rest(digit).basis.get_rotation_quaternion()
-		rig.set_bone_pose_rotation(digit,rest.slerp(rig.get_bone_pose_rotation(digit),pull))
+		var start := rest if j<2 else rig.get_bone_pose_rotation(digit)
+		var bend := -.5224 if j%2==0 else -.5936
+		rig.set_bone_pose_rotation(digit,start.slerp(rest*Quaternion(Vector3.RIGHT,bend),pull))
+	if i==1:
+		var thumb := arm._thumbs[0]
+		var tip := arm._thumbs[1]
+		var opposed := rig.get_bone_rest(thumb).basis.get_rotation_quaternion()*Quaternion(Vector3.RIGHT,-.785)*Quaternion(Vector3.BACK,.399)
+		rig.set_bone_pose_rotation(thumb,rig.get_bone_pose_rotation(thumb).slerp(opposed,pull))
+		rig.set_bone_pose_rotation(tip,rig.get_bone_rest(tip).basis.get_rotation_quaternion()*Quaternion(Vector3.RIGHT,-.634*pull))
 
 
 func _animate(i: int, delta: float, walk: float) -> void:

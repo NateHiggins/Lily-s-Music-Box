@@ -36,6 +36,8 @@ var current := -1
 var negative := 0
 var camera_home: Transform3D
 var printing := false
+var shutter := 0.
+var postcard_folder := OS.get_system_dir(OS.SYSTEM_DIR_PICTURES).path_join("Vantry Arcade")
 var result := ""
 var music := AudioStreamPlayer.new()
 var paper := ColorRect.new()
@@ -155,6 +157,8 @@ func close() -> void:
 		hush.hold()
 		music.stream_paused = false
 	organ_key = -1
+	organ_strike = 0.
+	shutter = 0.
 	organ_action = &""
 	controls.reset()
 	layer = 180
@@ -193,6 +197,11 @@ func _process(delta: float) -> void:
 		# A held direction keeps its valve down for as long as the game moves.
 		organ_strike = maxf(organ_strike,.62)
 	if mode == PHOTO:
+		# Give the shutter a visible downstroke before hiding the keys
+		# and gloves for the single clean exposure.
+		if shutter>0.:
+			shutter=maxf(0.,shutter-minf(delta,.05))
+			if shutter==0.: _print()
 		var turn := Input.get_vector("look_left","look_right","look_up","look_down")
 		_pan(turn*delta*1.5)
 	if mode == WYRM and running:
@@ -252,7 +261,7 @@ func _print() -> void:
 	await RenderingServer.frame_post_draw
 	if is_inside_tree() and mode == PHOTO and not get_tree().paused:
 		var image := get_viewport().get_texture().get_image()
-		var folder := OS.get_system_dir(OS.SYSTEM_DIR_PICTURES).path_join("Vantry Arcade")
+		var folder := postcard_folder
 		var path := folder.path_join("Postcard-%d.png" % int(Time.get_unix_time_from_system()*1000))
 		if DirAccess.make_dir_recursive_absolute(folder) == OK and image.save_png(path) == OK:
 			result = "Saved to Pictures / Vantry Arcade"
@@ -338,7 +347,7 @@ func handle(event: InputEvent) -> void:
 				result = ""
 				negative = posmod(negative+direction.x,PRINTS.size())
 				paper.material.set_shader_parameter("style",negative)
-			if accept: _print()
+			if accept and shutter==0.: shutter=.10
 
 
 func _advance_record() -> void:
