@@ -62,7 +62,7 @@ func step(at,carrier,_strength,_direction,_radius,surface):
 	if city.road.visible:
 		city.road.tread(sole)
 		if city.road.strike(sole):sole.y+=.17
-	var wet=outdoors and city.raining
+	var wet=outdoors and city.raining and not _sheltered(body,sole)
 	if wet:
 		damp=DRY_STEPS
 		wet_until=elapsed+12.
@@ -79,6 +79,12 @@ func step(at,carrier,_strength,_direction,_radius,surface):
 	item[4]=wet
 	if not wet:damp-=1
 	_draw_step(item)
+
+# Rain stops at the arch. Under a roof the soles only carry what they
+# brought in, so the trail dries out over the next few strides.
+func _sheltered(body,sole) -> bool:
+	var query=PhysicsRayQueryParameters3D.create(sole+Vector3.UP*2.1,sole+Vector3.UP*9.,1,[body.get_rid()])
+	return not body.get_world_3d().direct_space_state.intersect_ray(query).is_empty()
 
 func _draw_step(item):
 	var age=elapsed-item[2]
