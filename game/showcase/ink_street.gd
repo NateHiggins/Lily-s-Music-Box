@@ -53,6 +53,9 @@ func build():
 		hat.rotation.z=.54*bow
 		welcome.position=Vector3(.48+.11*bow,.24+lift*.068-.29*bow,.14))
 	_block()
+	_sidewalk()
+	_newsboat()
+	_knocker()
 
 
 func _block():
@@ -156,3 +159,102 @@ func _block():
 			coils[j].position=Vector3(-.218,.02,.22).lerp(receiver.position+receiver.basis.x*-.224,j/12.)+Vector3(-.21,-.19,.2)*sin(PI*j/12.)
 		mop.rotation.z=.143*sin(b*PI*.5)
 		hand.rotation.z=1.42*sin(age*4.)+.29*lift)
+
+func _sidewalk():
+	# Keep the walking surface flat. The painted tops bend on a travelling wave.
+	for i in 17:
+		var tile=act("Paver",Vector3(5.68+i*.5,.145,25.62))
+		var hinge=tile.position
+		var pip=cast(tile,"DiscPearl",Vector3(0,.035,0),.101)
+		pip.rotation.x=-PI*.5
+		var stripe=box(tile,.09,.035,0,.084,.008,.023,"Pearl")
+		cues.append(func():
+			var t=conductor.fall_age-i*.108
+			var ring=sin(TAU*clampf(t/.81,0.,1.))*exp(-2.*maxf(0.,t))
+			var foot=1.-smoothstep(.1,.72,Vector2(eye.x-hinge.x,eye.z-hinge.z).length())
+			tile.position.y=hinge.y+maxf(0.,ring)*.226-.014*foot
+			tile.rotation.z=ring*.55+.044*foot*lift
+			tile.scale.y=1.+.24*ring
+			pip.scale=Vector3.ONE*(.061+.127*maxf(0.,ring)+.043*foot)
+			stripe.rotation.y=.47*ring)
+	var signboard=get_node("Chase")
+	var home=signboard.position
+	cues.append(func():
+		var arrival=clampf((conductor.fall_age-1.72)/.64,0.,1.)
+		signboard.position.y=home.y+.174*sin(PI*arrival))
+
+func _newsboat():
+	var stand=act("Stand",Vector3(-6.34,.126,27.06),1.,PI)
+	guard(stand.position,Vector3(.4,.81,.4))
+	contact(stand,Vector3.ZERO,.8,.63)
+	for i in 2:
+		var hoop=cast(stand,"Hoop",Vector3.UP*(.11+.47*i),.396)
+		hoop.rotation.x=PI*.5
+	for s in [-1,1]:
+		bar(stand,Vector3(s*.167,0,0),Vector3(s*.167,.59,0),.034)
+		bar(stand,Vector3(0,.06,0),Vector3(s*.178,.93,0),.041,"Gold")
+		cast(stand,"Parasol",Vector3(.162*s,.51,0),Vector3(.215,1.15,.215))
+	var mask=ball(stand,0,.735,.062,.396,.304,.281,"Black")
+	face(stand,0,.769,.203,2.04)
+	var mitt=arm(stand,Vector3(.138,.59,.18),1,.53)
+	var paper=cast(stand,"Gazette",Vector3.ZERO)
+	var boat=cast(stand,"Skiff",Vector3.ZERO)
+	var sail=cast(boat,"Sail",Vector3.ZERO)
+	for s in [-1,1]:
+		var bow=cast(boat,"Hull",Vector3(0,0,s*.023))
+		bow.rotation.x=s*.46
+	var wake=cast(stand,"Hoop",Vector3.ZERO,Vector3(1.1,.43,.21))
+	wake.rotation.x=-PI*.5
+	cues.append(func():
+		var t=fposmod(b,16.)
+		var gust=rain or wind>.5 or fposmod(b,48.)<16.
+		var handoff=get_node("News").position+Vector3(0,1.07,-.32)
+		var fly=smoothstep(0.,3.,t)
+		var crease=smoothstep(3.,4.16,t)
+		var launch=smoothstep(4.2,6.4,t)
+		var sail_out=smoothstep(6.,13.,t)
+		var grab=Vector3(.46,.94,.331)
+		paper.visible=gust and t<4.17
+		paper.position=stand.transform.affine_inverse()*handoff
+		paper.position=paper.position.lerp(grab,fly)+Vector3(0,1.21*sin(PI*fly),.15*sin(PI*fly))
+		paper.rotation.z=.37*sin(fly*TAU*2.)
+		paper.scale=Vector3(.84,.84*(1.-.98*crease),1.)
+		mask.rotation.z=-.12*lift
+		mitt.position=Vector3(.295,.87,.28)+Vector3(.014,.28*sin(PI*fly)-.134*crease,.06*crease) if gust else Vector3(.294,.52+.041*lift,.08)
+		mitt.rotation.z=.67*sin(PI*crease)+.131*lift
+		boat.visible=gust and t>3. and t<13.
+		boat.position=grab.lerp(Vector3(.24,.058,1.192),launch)+Vector3(-2.82*sail_out,.32*sin(PI*launch)+.02*lift,.09*sail_out)
+		boat.rotation.z=.137*lift
+		boat.scale=Vector3.ONE*(.012+.8*crease*(1.-smoothstep(12.,13.,t)))
+		sail.rotation.x=1.45*(1.-crease)
+		wake.visible=boat.visible and launch>.99
+		wake.position=Vector3(boat.position.x,.043,boat.position.z)
+		wake.scale.x=.7+.23*pulse)
+
+func _knocker():
+	var door=act("Escutcheon",Vector3(4.027,1.74,28.033),.91,PI)
+	box(door,0,0,0,.34,.492,.085)
+	cast(door,"DiscGold",Vector3(0,.06,.058),.314)
+	face(door,0,.104,.089,2.16)
+	var hoop=cast(door,"Hoop",Vector3(0,-.114,.14),.246)
+	var horn=cast(door,"Cornet",Vector3(0,-.026,.121))
+	var puff=cast(door,"Chorus",Vector3.ZERO)
+	notes(puff,Vector3.ZERO,.58)
+	for side in [-1,1]:
+		var cheek=ball(door,.102*side,-.006,.103,.059,.06,.058)
+		cues.append(func():cheek.scale=Vector3.ONE*(.061+.065*horn.scale.z))
+	var memory=[false,-99.]
+	cues.append(func():
+		var visitor=eye.distance_to(door.position)<2.63
+		if visitor and not memory[0]:memory[1]=age
+		memory[0]=visitor
+		var t=age-memory[1]
+		var blow=smoothstep(.43,.69,t)*(1.-smoothstep(1.4,1.98,t))
+		var song=smoothstep(.18,.68,phrase)*.58 if visitor else 0.
+		var amount=maxf(blow,song)
+		hoop.rotation.x=.94*sin(PI*clampf(t/.72,0.,1.))+.19*lift
+		horn.scale=Vector3.ONE*(.067+amount*.92)
+		horn.rotation.x=-.37*amount
+		horn.rotation.y=.47*amount
+		puff.position=horn.transform*Vector3(0,0,.484)
+		puff.visible=amount>.32)

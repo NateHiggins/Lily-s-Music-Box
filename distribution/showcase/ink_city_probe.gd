@@ -72,6 +72,11 @@ func run() -> void:
 	camera.make_current()
 	camera.fov=65
 	await view(camera,music.deck,"deck",Vector3(-2,21,-10),Vector3(-5,20,-7))
+	await view(camera,music.deck,"keys",Vector3(-3.99,20.85,-8.38),Vector3(-5.24,20.67,-6.7))
+	await view(camera,music.deck,"cups",music.deck.lead.transform*Vector3(1.38,1.16,1.84),music.deck.lead.transform*Vector3(1.4,.69,0))
+	await until(func():return fposmod(music.deck.b,4.)<.21,5.)
+	shot("pour")
+	verify(music.deck.lead.get_node("Cascade").get_child_count()>=20,"rain cup assembly")
 	await view(camera,music.horizon,"sky",music.horizon.sites[0]+Vector3.UP*8.+music.horizon.lead.basis.z.normalized()*17.,music.horizon.sites[0]+Vector3.UP*7.)
 	await view(camera,music.horizon.bridge,"iron",Vector3(473,53,35),Vector3(492,69,10))
 	await view(camera,music.horizon.bridge,"river",Vector3(601,16,113),Vector3(467,51,0))
@@ -88,6 +93,14 @@ func run() -> void:
 	camera.make_current()
 	await view(camera,music.road,"block",Vector3(7,1.9,22),Vector3(8.4,1.7,28))
 	await view(camera,music.road,"street",Vector3(2,4,14),Vector3(4,1.9,28))
+	await view(camera,music.road,"entryway",Vector3(4.14,1.76,26.71),Vector3(4.,1.74,28.1))
+	await create_timer(.49).timeout
+	shot("horn")
+	verify(music.road.get_node("Escutcheon/Cornet").scale.x>.31,"door greeting")
+	await view(camera,music.road,"paper",Vector3(-6.83,1.57,23.61),Vector3(-6.66,.91,27))
+	await until(func():return fposmod(music.road.b,16.)>6.48 and fposmod(music.road.b,16.)<7.11,14.)
+	shot("boat")
+	verify(music.road.get_node("Stand/Skiff").visible,"paper boat afloat")
 	await view(camera,music.road,"left",Vector3(-3,1.9,21),Vector3(-4,1.3,27))
 	demo.player.camera.make_current()
 	demo.player.global_position=demo.street_scene.bar.to_global(demo.street_scene.gateway+Vector3(0,.19,-.41))
@@ -101,14 +114,35 @@ func run() -> void:
 	await view(camera,music.hall,"bank",Vector3(14,1.5,44.6),Vector3(11,1.2,44.8))
 	await view(camera,music.hall,"band",Vector3(14,1.55,54),Vector3(17,1.3,53.86))
 	await view(camera,music.hall,"aisle",Vector3(14,1.6,41),Vector3(14,2,52))
+	await view(camera,music.hall,"rack",Vector3(13.02,1.85,50.56),Vector3(11.14,2.25,50.49))
+	await view(camera,music.hall,"chair",Vector3(13.56,1.48,45.63),Vector3(11.74,.645,46.34))
+	await create_timer(2.7).timeout
+	shot("invite")
+	print("CHAIR ",music.hall.get_node("FoldingChair").position)
+	verify(music.hall.get_node("KeyRack").position.x<12.,"keys at locksmith")
+	for i in range(4,music.hall.anchors.size()):
+		music.hall.counter.open(i)
+		await process_frame
+		await process_frame
+		verify(not music.hall.pending,"no false jackpot "+str(i))
+		music.hall.counter.close()
+		await process_frame
 	await view(camera,music.hall,"wyrm",Vector3(14,2,51.5),Vector3(11,1.7,51.6))
 	music.hall.counter.open(0)
 	await process_frame
 	await process_frame
 	verify(not music.player.playing,"cabinet priority")
+	# Inject a known outcome in the isolated profile to exercise the win response.
+	music.hall.counter.score=5
+	await process_frame
+	await process_frame
+	verify(music.hall.pending,"win held during play")
 	music.hall.counter.close()
+	await view(camera,music.hall,"salute",Vector3(14,1.73,53.63),Vector3(14,3.1,46.63))
+	verify(music.hall.celebration>=0.,"jackpot after return")
 	await create_timer(.8).timeout
 	verify(music.player.playing,"resume")
+	shot("ripple")
 	demo.player.camera.make_current()
 	music.hall.get_parent().leave()
 	await create_timer(.92).timeout
@@ -125,10 +159,16 @@ func run() -> void:
 		return
 	await create_timer(.8).timeout
 	verify(music.track=="live/pull_up_a_chair" and not music.player.playing,"live sync")
+	verify(is_instance_valid(bar.ink_band.crest),"stage sign")
+	verify(bar.instruments.cymbals.size()>0,"hi-hat bound")
+	verify(bar.ink_band.wave_cues.size()>0,"fills scheduled")
 	var t=bar.session._transport
-	for seconds in [44.1,48.45,134.,173.,176.]:
+	for seconds in [4.2,44.1,48.45,51.8,101.76,134.,173.,176.]:
 		t._player.seek(seconds)
-		await create_timer(.81).timeout
+		await create_timer(.43 if seconds==101.76 else .81).timeout
+		if seconds==101.76:
+			verify(bar.ink_band.spray.any(func(bead):return bead.visible),"foam on downbeat")
+			verify(bar.director.cuts[bar.director.mark][1]=="breaker","wave on camera")
 		shot("show"+str(int(seconds)))
 		print("TOWN song ",bar.ink_band.last," ",music.beat," ",music.horizon.bow)
 	verify(music.beat>120.,"show seek")
@@ -137,11 +177,14 @@ func run() -> void:
 		if not catalog.arrangement(id).has("beats"):continue
 		music.arrange(id)
 		var strikes=0
+		var sung=0
 		for sec in range(0,int(music.score.duration*12)):
 			music.sample(sec/12.)
+			if music.lips.y>.02 or music.harmony.y>.02:sung+=1
 			for amount in music.keys:
 				if amount>.1:strikes+=1
 		verify(strikes>0 and music.beat>20.,id+" instrument timing")
+		verify(sung>0,id+" sung shapes")
 	var file=FileAccess.open(folder+"/ink_city.json",FileAccess.WRITE)
 	file.store_string(JSON.stringify(checks,"  "))
 	file.close()

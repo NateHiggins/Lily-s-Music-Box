@@ -55,9 +55,14 @@ func title(parent, words, at, width):
 func face(parent,x,y,z,size:=1.) -> Node3D:
 	var pair=cast(parent,"Eyes",Vector3(x,y,z),size)
 	var offset=cues.size()*.67
+	var home=pair.position
 	cues.append(func():
 		var lid=smoothstep(.012,.102,absf(fposmod(age+offset,4.3)-.12))
-		pair.scale.y=size*lerpf(.12,1.+.12*snap,lid))
+		pair.scale.y=size*lerpf(.12,1.+.12*snap,lid)
+		var look=parent.to_local(global_transform*eye)-home
+		var attention=(1.-smoothstep(1.,4.,look.length()))*smoothstep(.1,.6,look.z)
+		var glance=lerpf(.55*sin(.81*age+offset),clampf(look.x,-1.,1.),attention)
+		pair.position.x=home.x+glance*.006*size)
 	return pair
 
 func bar(parent, a: Vector3, end: Vector3, width: float, shade:="Black"):
@@ -109,6 +114,7 @@ func notes(parent,at,size:=1.,ring:=false):
 
 func instrument(at: Vector3,yaw: float,size: float,kind: String):
 	lead=act(kind,at,size,yaw)
+	contact(lead,Vector3.ZERO,2.1,1.13)
 	var case=cast(lead,"Organ",Vector3(0,.23,0))
 	title(case,kind.to_upper(),Vector3(0,.125,.344),.92)
 	for side in [-1,1]:
@@ -167,7 +173,9 @@ func instrument(at: Vector3,yaw: float,size: float,kind: String):
 		singer.position.y=1.275+.023*snap-.018*pulse
 		head.rotation.z=lean*1.46
 		head.position.y=1.48+.08*snap
-		mouth.scale.y=.025+.115*phrase
+		var vowel=conductor.harmony if conductor.harmony.y>conductor.lips.y else conductor.lips
+		mouth.scale.x=lerpf(mouth.scale.x,.152*vowel.x,1.-exp(-32.*dt))
+		mouth.scale.y=lerpf(mouth.scale.y,.018+.11*vowel.y+.012*pulse,1.-exp(-34.*dt))
 		case.scale.y=1.-.048*pulse+.042*snap)
 	box(case,0,.915,.373,1.31,.19,.25)
 	for j in 13:
@@ -195,6 +203,24 @@ func instrument(at: Vector3,yaw: float,size: float,kind: String):
 			hand.position.z=.546
 			hand.rotation.z=s*(.06+.21*strike-.19*accent)-.25*dx)
 		notes(case,Vector3(s*.56,2.17,-.17),.8)
+
+func contact(parent,at,width,depth):
+	# Soft footprint for ink silhouettes. It never participates in picking.
+	var spot=Decal.new()
+	var ramp=Gradient.new()
+	ramp.colors=PackedColorArray([Color(0,0,0,.66),Color.TRANSPARENT])
+	var falloff=GradientTexture2D.new()
+	falloff.gradient=ramp
+	falloff.fill=GradientTexture2D.FILL_RADIAL
+	falloff.fill_from=Vector2(.5,.5)
+	falloff.fill_to=Vector2(1.,.5)
+	falloff.width=48
+	falloff.height=48
+	spot.texture_albedo=falloff
+	spot.size=Vector3(width,.21,depth)
+	parent.add_child(spot)
+	spot.position=at
+	return spot
 
 func guard(at: Vector3,extent: Vector3):
 	var solid=StaticBody3D.new()
@@ -227,3 +253,11 @@ func tick(delta: float):
 	eye=to_local(cam.global_position)
 	watching=global_basis.inverse()*(-cam.global_basis.z)
 	for i in range(cues.size()-1,-1,-1): cues[i].call()
+
+func chime(parent,hz):
+	var bell=preload("res://showcase/ink_band.gd").make_bell(parent,hz)
+	bell.volume_db=-27.
+	bell.max_distance=8.
+	bell.unit_size=1.9
+	if AudioServer.get_bus_index("Music")>=0:bell.bus="Music"
+	return bell

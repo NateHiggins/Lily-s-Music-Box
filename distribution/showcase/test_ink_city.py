@@ -41,7 +41,9 @@ class InkCityTest(unittest.TestCase):
             for prim in model["meshes"][node["mesh"]]["primitives"]:
                 self.assertLessEqual({"POSITION", "NORMAL", "TANGENT", "TEXCOORD_0"}, set(prim["attributes"]))
         self.assertLessEqual({"Hat", "Organ", "Eyes", "Clock", "Mitt", "Parasol", "Tank",
-                              "Lantern", "Pipe", "Whiskers", "Quaver", "Bellows", "Wheel"}, parts)
+                              "Lantern", "Pipe", "Whiskers", "Quaver", "Bellows", "Wheel",
+                              "Paver", "Cup", "Pendant", "Passkey", "Cornet", "Slats",
+                              "Seat", "Scissor", "Gazette", "Hull", "Sail"}, parts)
         build = Path(__file__).with_name("build.py").read_text()
         self.assertIn('"ink_city.glb"', build)
         for part in ("city", "stage", "roof", "skyline", "arcade", "street"):

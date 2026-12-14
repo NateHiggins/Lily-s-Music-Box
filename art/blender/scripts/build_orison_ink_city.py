@@ -133,4 +133,62 @@ rod('Receiver_Black',(-.25,0,0),(.25,0,0),.038)
 block('Grille_Black',0,0,0,1,.42,.074,.019)
 for i in range(11):
     block('Grille_Nickel',(i-5)*.086,0,.043,.038,.37,.024,.005)
+
+# Riveted sidewalk and chased hardware. One draw per finish per moving part.
+block('Paver_Nickel',0,0,0,.488,.039,.39,.008)
+block('Paver_Black',0,.019,0,.422,.009,.322,.003)
+block('Paver_Gold',0,.024,0,.394,.007,.294,.002)
+for side in [-1,1]:
+    for z in [-.159,.159]:
+        sphere('Paver_Pearl',(side*.219,.019,z),.011,.6)
+rim('Passkey_Gold',O,Z,.072,.029,.021)
+rod('Passkey_Nickel',(0,-.066,0),(0,-.311,0),.017)
+for h in [-.099,-.202,-.237]:
+    rim('Passkey_Pearl',(0,h,0),Y,.026,.012,.012)
+for h,w in [(-.251,.069),(-.279,.052),(-.303,.074)]:
+    block('Passkey_Gold',w*.5,h,0,w,.019,.022,.003)
+# Chair pivots at the front rail. Frames cross at the central rivets.
+for sign in [-1,1]:
+    x=.205*sign
+    for part in ['Seat','Scissor']:
+        rod(part+'_Black',(x,0,0),(x,-.476,0),.028)
+        sphere(part+'_Pearl',(x,-.467,0),.041,.79)
+        dial(part+'_Gold',x,-.236,.022,.022)
+    rod('Seat_Black',(x,0,0),(x,.437,0),.026)
+    sphere('Seat_Gold',(x,.438,0),.033)
+for part in ['Seat','Scissor']:
+    rod(part+'_Nickel',(-.21,-.355,0),(.21,-.355,0),.017)
+block('Seat_Black',0,.345,0,.45,.178,.071,.018)
+block('Seat_Nickel',0,.345,.035,.395,.135,.014,.005)
+for i in range(6):
+    block('Slats_'+('Gold' if i%2 else 'Pearl'),0,0,(i+.5)*.059,.448,.037,.056,.007)
+# Turned party horn, rain cups and scalloped pendant shades.
+section('Cornet_Gold',O,Z,[(0,.032),(.14,.038),(.31,.055),(.38,.081),(.43,.136),
+    (.454,.154),(.454,.138),(.411,.098),(.33,.05),(.25,.032),(0,.018)],24)
+for z,r in [(.06,.045),(.266,.055),(.449,.161)]:
+    rim('Cornet_Pearl',(0,0,z),Z,r,.018,.012)
+dial('Cornet_Black',0,0,.313,.047)
+section('Cup_Nickel',O,Y,[(0,.083),(.21,.115),(.23,.125),(.23,.109),(.024,.072),(.024,.03),(0,.03)],24)
+rim('Cup_Pearl',(0,.226,0),Y,.127,.016,.018)
+for i in range(5):
+    block('Cup_Black',0,.045+i*.031,.092+i*.005,.063 if i%2==0 else .034,.009,.014)
+section('Pendant_Gold',O,Y,[(0,.042),(.052,.094),(.071,.071),(.19,.047),(.22,.018)],16,False)
+sphere('Pendant_Pearl',(0,-.082,0),.094,1.24)
+rim('Pendant_Black',(0,.026,0),Y,.099,.026,.024)
+# Flat printed sheet creases to form the two sides and pointed sail.
+def fold(tag, outline, thickness):
+    n=len(outline)
+    stock(tag,[(x,y,z) for z in (-thickness,thickness) for x,y in outline],
+          [tuple(range(n)),tuple(reversed(range(n,2*n)))]+
+          [(j,(j+1)%n,(j+1)%n+n,j+n) for j in range(n)])
+fold('Hull_Pearl',[(-.31,.136),(-.17,0),(.17,0),(.31,.136),(0,.063)],.005)
+fold('Sail_Gold',[(-.162,.018),(.162,.018),(0,.251)],.006)
+for i in range(4):
+    block('Sail_Black',0,.061+i*.038,.006,.183-.037*i,.009,.004)
+block('Gazette_Pearl',0,0,0,.483,.324,.009,.003)
+block('Gazette_Black',0,.109,.006,.433,.043,.006)
+for i in range(6):
+    for x in [-.111,.111]:
+        block('Gazette_Black',x,.054-.034*i,.006,.188,.009,.005)
+
 finish("ink_city")

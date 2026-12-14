@@ -31,7 +31,9 @@ func build():
 			tank.rotation.z=.085*sin(b*PI*.5+i)
 			tank.rotation.x=.23*bow
 			tank.scale.y=4.+note*.46
-			mouth.scale.y=.037+maxf(note,phrase)*(.1+.033*i))
+			var solo=conductor.lips if i%2==0 else conductor.harmony
+			mouth.scale.x=.112+.125*solo.x
+			mouth.scale.y=.028+maxf(note,solo.y)*(.1+.033*i))
 	var clock=act("Clock",sites[5]+Vector3.UP*4.,7.,bearing(5))
 	box(clock,0,-.32,-.14,.82,.65,.25,"Nickel")
 	var minute=bar(clock,Vector3(0,0,.091),Vector3(0,.415,.091),.028)
@@ -89,6 +91,7 @@ func build():
 			stick.rotation.z=.56*lift
 			stick.position=Vector3(6.1+2.84*lift,2.4+5.*snap,14.))
 	_river()
+	_rivets()
 	cues.append(func():
 		var scene=conductor.demo.bar_scene
 		if is_instance_valid(scene) and scene.ink_band.live:
@@ -166,8 +169,35 @@ func _river():
 		shadow.visible=time.hour in [16,17,18,19]
 		shadow.rotation.z=.23*lift
 		yawn.scale.y=.039+.29*maxf(0.,sin(age*.67))
-		train.position=Vector3(435.+fposmod(age*12.,284.),35.6,9.)
+		var travel=fposmod(age*12.,284.)
+		train.position=Vector3(435.+travel,35.6,9.)
+		train.scale=Vector3.ONE*(.01+.99*smoothstep(0.,13.,travel)*(1.-smoothstep(271.,284.,travel)))
 		boat.position.x=565.+48.*sin(age*.091)
 		boat.rotation.z=.09*lift
 		repair.position=Vector3(1.57,.42+.33*sin(b*.53),.14)
 		tool.rotation.z=lift*.34)
+
+func _rivets():
+	for side in [-1,1]:
+		var base=cast(bridge,"Gusset",Vector3(493 if side>0 else 666,61.,side*12.4),1.,0. if side>0 else PI)
+		box(base,0,0,0,36.,1.18,.36,"Nickel")
+		for x in [-16.,-8.,0.,8.,16.]:
+			bar(base,Vector3(x,0,0),Vector3(x,0,-7.),.41,"Nickel")
+			bar(base,Vector3(x,0,0),Vector3(x,-4.,-5.),.24)
+			box(base,x,-.04,0,.47,1.67,.42)
+		for j in 19:
+			var cap=cast(base,"DiscPearl",Vector3(1.84*(j-9),0,.21),.72)
+			box(cap,0,0,.059,.61,.123,.033)
+			cues.append(func():
+				var t=conductor.fall_age
+				var scene=conductor.demo.bar_scene
+				if is_instance_valid(scene) and scene.ink_band.live:
+					var director=scene.director
+					if director.mark>=0 and director.cuts[director.mark][1] in ["iron","truss"]:
+						t=scene.ink_band.last-director.cuts[director.mark][0]
+				elif conductor.demo._scoping:t=fposmod(b*.56,8.)
+				var out=smoothstep(.047*j,.047*j+.29,t)
+				var back=smoothstep(2.17-.047*j,2.67-.047*j,t)
+				cap.position.y=(out-back)*(.725+.285*sin(j*.54))
+				cap.position.z=.212+.72*(out-back)
+				cap.rotation.z=out*1.73-back*TAU*2.)

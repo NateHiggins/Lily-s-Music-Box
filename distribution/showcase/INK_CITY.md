@@ -8,6 +8,15 @@
 * **Arcade** — Look up as you enter. The Nickel Revue opens with a ten-second turn and repeats every 160 seconds of arcade time. Check the trapeze, fuse box, change banker, ticket train and little runaway. The cabinets withdraw their arms as you approach. Watch Wyrm Stack's spectator and record wheels, the Hushbreakers usher, the moth, the camera and the prize bear. The undertaker appears on bills with Paper Jam. The playing cabinet or records take priority over the house music.
 * **Harukiya** — The bar keeps its own stage and jukebox. In Pull Up a Chair, look for the bridge shots at 0:44, 0:48 and 2:13 and the carillon at 2:52.6. The band takes the final bow.
 
+## Cues to look for
+
+* On a rainy roof, follow the water from the large gauge on the right of the Aeolian player. The brass hammer meets its gong at the turn of the measure. Three smaller cups tip one after another. The pigeons answer the vocal parts. On a cloud stop the tailor leaves stitches behind the needle.
+* Watch the stretch of pavement between the lantern and the arcade during the rebound. The last paver sends a bounce through the marquee. Step up to the ring beside the red doorway to hear the street song get a visual answer from its horn. Follow a loose sheet from the EXTRA stand during a gust. The umbrella stand catches the sheet and folds it into a boat.
+* Watch the key ring beside the locksmith when facing a machine. The keys fan out and the long key points toward the selected machine. The gallery is already open, so no unlock or payment is required. Linger a few steps back between the change machine and Hushbreakers. The chair only comes forward when the aisle is clear, and it folds when you move. It is a character, not a seating interaction.
+* The gallery holds a celebration while a game is in progress. Return to the aisle after scoring five in Wyrm Stack, clearing a puzzle, delivering a perfect round, winning a Paper Jam bonus or clearing twelve obstacles in Lily's Midway. Each light takes its cue from its distance to the winning machine. The cabinet games keep their own rules. Each lost pinball also has an undertaker's paper receipt.
+* At the bar, the register curls its slip around a coin. The real upper cymbal rocks as the pedal is released. The ceiling fan and sign answer fills in the live score. During Pull Up a Chair the camera finds the breaking wave at 1:41.69. The bridge rivets pop in order and screw themselves back into place. The register, glasses, fan and sign also listen to the jukebox.
+* The music players mouth the two voice parts using the recorded vowel and consonant cues. The silver tanks trade the parts across the skyline. No dialogue is synthesized.
+
 ## Maintenance
 
 The four playlists live in game/showcase/ink_city.gd. Each source resumes its own record when revisited. The automata use the original performance masters and cue sheets. They have no separately recorded mechanical arrangements. The skyline switches to the band's live transport during the show.

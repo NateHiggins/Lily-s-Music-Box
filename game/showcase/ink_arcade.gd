@@ -3,6 +3,12 @@ extends "res://showcase/ink_stage.gd"
 var revue := false
 var counter
 var anchors := []
+var celebration := -1.
+var winner := -1
+var pending := false
+var last_game := -1
+var pointed := -1
+var open_amount := 0.
 func build():
 	var room=get_parent()
 	counter=room.counter
@@ -47,16 +53,25 @@ func build():
 			cues.append(func():
 				var distance=eye.distance_to(cap.position)
 				var greeting=1.-smoothstep(3.35,5.1,distance)
+				for guest in room.walkers:
+					if not is_instance_valid(guest):continue
+					var dist=guest.global_position.distance_to(cap.global_position-Vector3.UP*1.72)
+					if dist<1.95 and distance>3.:greeting=maxf(greeting,.63*smoothstep(.79,1.41,dist))
 				if revue:greeting=maxf(greeting,smoothstep(.33,.83,sin(b*PI*.5+i)))
 				var open=greeting*smoothstep(.94,1.62,distance) if not busy else 0.
 				var reach=lerpf(hand.scale.x/.54,open,1.-exp(-dt*14.))
 				hand.visible=reach>.055
 				hand.scale=Vector3.ONE*.54*maxf(.01,reach)
 				var steal=1. if room.target>=0 and room.target!=i else 0.
+				if celebration>=0. and i==winner:steal=1.3
 				var invite=Vector3(side*(.672+.088*lift),-.174+.128*sin(b*PI+i)+.16*steal,.23+.15*steal)
 				hand.position=Vector3(side*.375,-.31,0).lerp(invite,reach)
 				hand.rotation.z=side*(.65+.63*lift))
 	_midway()
+	_keys()
+	_lights()
+	_chair()
+	cues.append(_events)
 	cues.append(func():revue=not busy and fposmod(age,160.)<10.)
 
 
@@ -198,3 +213,133 @@ func _midway():
 		var drip=fposmod(age*1.14,1.)
 		sweat.position.y=.22-.50*drip*drip
 		sweat.scale=Vector3(.079,.118,.067)*(.03+smoothstep(0.,.25,drip)*(1.-smoothstep(.82,1.,drip))))
+
+# Listen to native outcomes. Never assign points or write to a save.
+func _won(i):
+	if i==counter.WYRM:return counter.score>=5
+	if i<counter.MOTH:return false
+	var game=counter.machines[i-counter.MOTH]
+	if i<7:
+		if game.phase!=game.BELL or game.game==null:return false
+		match game.choice:
+			3:return game.game.delivered>0 and game.game.gave_up==0
+			4:return game.game.filed>0 and game.game.missed==0
+			_:return game.game.state==game.game.State.WON
+	match get_parent().bill.machines[i-7].game:
+		"pinball":return game.bonus>0. and game.points>0
+		"lily":return game.phase==game.PLAY and game.track!=null and game.track.cleared>=12
+		"windows","tram":return game.phase==game.BELL
+	return false
+
+func _events():
+	var mode=counter.mode
+	if mode>=0:
+		if mode!=last_game:pending=false
+		if _won(mode):
+			winner=mode
+			pending=true
+	elif pending:
+		pending=false
+		celebration=0.
+	if celebration>=0.:
+		celebration+=dt
+		if celebration>4.8:celebration=-1.
+	last_game=mode
+	var pick=get_parent().target
+	if pick>=0:pointed=pick
+	if celebration>=0.:pointed=winner
+	open_amount=move_toward(open_amount,float((pick>=0 and mode<0) or celebration>=0.),dt*2.45)
+
+func _keys():
+	var lock=act("KeyRack",Vector3(11.14,2.35,50.49),1.,PI*.5)
+	contact(get_node("Banker"),Vector3.ZERO,1.17,.96)
+	box(lock,0,.204,0,.67,.245,.107)
+	for s in [-1,1]:
+		bar(lock,Vector3(.256*s,.259,0),Vector3(.256*s,.39,-.434),.021,"Gold")
+	title(lock,"KEYS CUT",Vector3(0,.176,.063),.56)
+	cast(lock,"Hoop",Vector3(0,0,.09),.276)
+	face(lock,0,.002,.136,1.32)
+	for j in 5:
+		var key=cast(lock,"Passkey",Vector3(.034*(j-2),-.13,.113+j*.019),1.13)
+		cues.append(func():
+			var spread=smoothstep(.03,.91,open_amount)
+			key.rotation.z=(j-2)*(.14+.38*spread)+.074*sin(b*PI+j*.25)
+			key.rotation.y=.18*sin(age*3.+j*.54))
+	var leader=cast(lock,"Passkey",Vector3(0,-.133,.242),1.44)
+	cues.append(func():
+		var aim=Vector3.DOWN
+		if pointed>=0 and pointed<anchors.size():
+			aim=(lock.to_local(anchors[pointed].global_position)-leader.position).normalized()
+		var direction=Vector3.DOWN.slerp(aim,smoothstep(.48,1.,open_amount))
+		leader.quaternion=leader.quaternion.slerp(Quaternion(Vector3.DOWN,direction),1.-exp(-dt*14.))
+		leader.position.z=.242+.26*open_amount)
+
+func _lights():
+	# The wave propagates from the winning machine down both sides of the gallery.
+	for i in 5:
+		var at=Vector3(14.,3.46,41.55+i*3.45)
+		var chandelier=act("Crown",at)
+		var stem=bar(chandelier,Vector3.UP*1.6,Vector3.ZERO,.037)
+		var ring=cast(chandelier,"Hoop",Vector3.ZERO,.81)
+		ring.rotation.x=PI*.5
+		var bulbs=[]
+		for j in 6:
+			var offset=Vector3(.402,0,0).rotated(Vector3.UP,TAU*j/6.)
+			bar(chandelier,Vector3.UP*.41,offset,.024,"Gold")
+			bulbs.append(cast(chandelier,"Pendant",offset))
+		var response=chime(chandelier,[523.25,659.25,783.99,1046.5,1318.51][i])
+		var light=OmniLight3D.new()
+		chandelier.add_child(light)
+		light.omni_range=4.4
+		light.light_color=Color("ffdfa0")
+		light.light_energy=0.
+		light.position.y=-.21
+		cues.append(func():
+			var delay=absf(at.z-anchors[winner].position.z)*.117 if winner>=0 else 0.
+			var t=celebration-delay
+			if t>=.43 and t-dt<.43:response.play()
+			var inhale=smoothstep(0.,.38,t)-smoothstep(.38,.61,t)
+			var shine=smoothstep(.35,.59,t)-smoothstep(.59,1.91,t)
+			var salute=.2*maxf(0.,cos(age*2.4-i)) if revue else 0.
+			chandelier.position.y=at.y+.31*inhale-.112*shine
+			chandelier.rotation.y=.28*shine+.062*lift
+			stem.scale.y=1.6+at.y-chandelier.position.y
+			light.visible=shine+salute>.01
+			light.light_energy=2.36*shine+salute
+			for j in bulbs.size():
+				bulbs[j].scale.y=1.-.35*inhale+.32*shine+.066*sin(b*PI+j))
+
+func _chair():
+	# Wait in a window recess. The chair retreats from the visitor and the cast.
+	var home=Vector3(11.39,0,46.34)
+	var chair=act("FoldingChair",home,1.,PI*.5)
+	var seat=cast(chair,"Seat",Vector3.ZERO)
+	var scissors=cast(chair,"Scissor",Vector3.ZERO)
+	var slats=cast(chair,"Slats",Vector3.ZERO)
+	face(seat,0,.361,.053,2.17)
+	cast(seat,"Lip",Vector3(0,.303,.056),.21)
+	var shade=contact(chair,Vector3.ZERO,1.08,.87)
+	var state=[0.,0.,Vector3.ZERO]
+	cues.append(func():
+		var gap=Vector2(eye.x-home.x,eye.z-home.z).length()
+		var still=state[2].distance_to(eye)<.49*dt
+		state[2]=eye
+		var safe=not busy and still and gap>1.58 and gap<4.46 and absf(eye.z-home.z)<2.36
+		for walker in get_parent().walkers:
+			if is_instance_valid(walker) and walker.global_position.distance_to(to_global(home+Vector3.RIGHT*.58))<1.35:safe=false
+		state[0]=minf(3.,state[0]+dt) if safe else 0.
+		state[1]=move_toward(state[1],float(state[0]>1.37),dt*(.84 if safe else 1.61))
+		var u=state[1]
+		var run=sin(PI*u)
+		chair.position.x=home.x+.77*smoothstep(0.,.86,u)
+		chair.rotation.z=run*.117*sin(age*21.)
+		var fold=smoothstep(.53,1.,u)
+		var angle=.071+.315*fold
+		var hip=.476*cos(angle)+.048+absf(sin(age*19.))*.046*run
+		seat.position.y=hip
+		seat.rotation.x=-angle
+		scissors.position=Vector3(0,hip,.952*sin(angle))
+		scissors.rotation.x=angle
+		slats.position.y=hip
+		slats.rotation.x=-1.42*(1.-fold)
+		shade.modulate.a=.78-.26*run)

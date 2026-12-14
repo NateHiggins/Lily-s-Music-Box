@@ -23,6 +23,11 @@ var voice: AudioStreamPlayer
 var shaker: AudioStreamPlayer
 var next_note := 0
 var next_hat := 0
+var cymbals := {}
+var hat_travel := .021
+var press_last := 0.
+var playhead := 0.
+var recoil_start := -1.
 var hat_cues: Array = []
 
 func _tone(kind: String) -> AudioStreamPlayer:
@@ -57,6 +62,7 @@ func score_stops(row: Dictionary, attacks: Array) -> void:
 		hat_cues = attacks
 
 func accompany(seconds: float) -> void:
+	playhead=seconds
 	if voice:
 		while next_note < channels.right.size() and channels.right[next_note].at <= seconds:
 			var note: Dictionary = channels.right[next_note]
@@ -75,6 +81,16 @@ func registers(row: Dictionary) -> void:
 			part.visible = row.jingle if group == "Jingle" else row.action == group
 
 func pedal(amount: float) -> void:
+	# Only the upper plate moves. As the pedal releases the bronze rocks
+	# about its felt washer, with the amplitude bounded by the open gap.
+	if press_last>=.82 and amount<.82: recoil_start=playhead
+	press_last=amount
+	var age=maxf(0.,playhead-recoil_start)
+	var tilt=.061*(1.-amount)*exp(-age*9.)*sin(57.*age)
+	for plate in cymbals:
+		if not is_instance_valid(plate):continue
+		var base: Transform3D=cymbals[plate]
+		plate.transform=Transform3D(Basis(Vector3.RIGHT,tilt)*base.basis,base.origin+Vector3.DOWN*hat_travel*amount)
 	for part in registers_by_type.get("Jingle",[]):
 		part.position.y = -.021*amount
 
@@ -93,6 +109,10 @@ func fit(c: RefCounted) -> bool:
 	keyboard.global_transform = frame
 	kit_trim = Node3D.new()
 	c.kit.add_child(kit_trim)
+	hat_travel=float(c.kit_data.pivots.get("HiHatUpper",{}).get("travel_m",.021))
+	for plate in c.kit.find_children("*","MeshInstance3D",true,false):
+		if str(plate.get_meta("harukiya_drum_part","")).begins_with("DrumKit_HiHatUpper_"):
+			cymbals[plate]=plate.transform
 	var finishes := {}
 	for slot: String in FINISH:
 		var mat := MatLib.get_mat(FINISH[slot]).duplicate() as StandardMaterial3D
@@ -188,11 +208,16 @@ func piano(side: String, seconds: float) -> Dictionary:
 	return result
 
 func rest() -> void:
+	press_last=0.
+	recoil_start=-1.
+	for plate in cymbals:
+		if is_instance_valid(plate):plate.transform=cymbals[plate]
 	for midi in active.values():
 		if is_instance_valid(keys[midi].draw): keys[midi].draw.position = Vector3.ZERO
 	active.clear()
 
 func clear() -> void:
+	rest()
 	for draw in original:
 		if is_instance_valid(draw): draw.show()
 	if is_instance_valid(keyboard): keyboard.queue_free()

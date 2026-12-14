@@ -27,12 +27,19 @@ var stools := []
 var room_meshes := []
 var previous := -1
 var enabled := false
+var crest: Node3D
+var foam: Node3D
+var spray := []
+var wave_cues := PackedFloat64Array()
+var wave_gain := 0.
+var coin := MeshInstance3D.new()
 
 func setup(owner_bar: Node) -> void:
 	bar = owner_bar
 	global_transform = bar.room.global_transform
 	if not load_castings("res://showcase/ink_band.glb",parts): return
 	_counter()
+	_sunrise()
 	_seating()
 	source = bar.post.jukebox.pickup
 	enabled = true
@@ -157,6 +164,9 @@ func _counter() -> void:
 	for hz in [784.,987.77,1174.66]: _chime(coupe,hz)
 
 func _chime(parent: Node3D, hz: float) -> void:
+	sounds.append(make_bell(parent,hz))
+
+static func make_bell(parent: Node3D, hz: float) -> AudioStreamPlayer3D:
 	var audio := AudioStreamPlayer3D.new()
 	var wav := AudioStreamWAV.new()
 	wav.format=AudioStreamWAV.FORMAT_16_BITS
@@ -174,7 +184,7 @@ func _chime(parent: Node3D, hz: float) -> void:
 	audio.max_distance=6.
 	audio.unit_size=1.4
 	parent.add_child(audio)
-	sounds.append(audio)
+	return audio
 
 # Split only the visible seat and post triangles from the retained batches.
 # All five collision supports, seating reservations and paths stay with the room.
@@ -252,6 +262,15 @@ func begin(session: Node) -> void:
 			if cue.start-end>.19: scores.voice.append(cue.start)
 			end=cue.end
 	scores.voice.sort()
+	# Choose actual downbeats after fills, including quieter acoustic arrangements.
+	wave_cues.clear()
+	for i in range(4,beats.size(),4):
+		var at=beats[i]
+		var count=0
+		for drum in ["snare","hihat"]:
+			count+=scores[drum].bsearch(at+.03)-scores[drum].bsearch(at-.85)
+		if count>=3 or i%16==0:
+			if wave_cues.is_empty() or at-wave_cues[-1]>3.8:wave_cues.append(at)
 
 func _hit(key: String,t: float,decay: float) -> float:
 	var list: PackedFloat64Array = scores[key]
@@ -339,17 +358,25 @@ func _pose(t: float,beat: float,kick: float,snare: float,hat: float,bass: float,
 	var low := gain*(1. if shot in ["smoke","dance"] or focus==1 else .42)
 	var tune := gain*(1. if shot in ["toast","fizz","permit"] or focus==2 else .36)
 	var g := groups
+	_surf(t,beat,gain,hat)
 	_spring(g.Till,drums*clampf(pulse-.10*kick+.085*snare,-.18,.15))
 	g.Drawer.position.z=drums*.105*maxf(snare,foot if not down else 0.)
 	var paper_tip=Vector3(.087,.102,.198)
-	var feed=drums*smoothstep(.015,.095,g.Drawer.position.z)
+	var spool=fposmod(beat+.32,2.)
+	var feed=drums*maxf(smoothstep(.015,.095,g.Drawer.position.z),smoothstep(.03,.39,spool)-smoothstep(1.11,1.7,spool))
+	var wrap=smoothstep(.41,.91,spool)-smoothstep(1.22,1.69,spool)
 	for j in 6:
 		var slip: Node3D=g["Slip"+str(j)]
 		slip.visible=feed>.035
 		slip.position=paper_tip
-		slip.rotation.x=-1.48+.36*j+.15*wave
+		slip.rotation.x=-1.48+(.32+.69*wrap)*j+.12*wave
 		slip.scale.y=maxf(.01,feed)
 		paper_tip+=slip.basis*Vector3(0,-.024,0)
+		if j==2:
+			coin.position=paper_tip+Vector3(.118*(1.-wrap),.009,.009)
+			coin.rotation.x=TAU*spool
+			coin.visible=feed>.19
+			coin.scale=Vector3.ONE*clampf(feed*2.,.01,1.)
 	for i in 3:
 		g["Keys"+str(i)].position.y=drums*(.019*hat+.009*foot)*sin(step*28.+i*2.)
 	var flag := smoothstep(6.86,7.12,turn)*(1.-smoothstep(7.64,7.98,turn))
@@ -408,7 +435,7 @@ func _pose(t: float,beat: float,kick: float,snare: float,hat: float,bass: float,
 	g.Maestro.position.x=.05*entrance
 	g.Baton.rotation.z=tune*(-.35+1.04*sin(6.*step)+.44*foot)
 	g.Motor.position.y=-.17+gain*.018*wave
-	g.Blades.rotation.y=beat*(2.4 if tempo>95. else 1.35)
+	g.Blades.rotation.y=beat*(2.4 if tempo>95. else 1.35)+wave_gain*.72
 	for blade in g.Blades.get_children():
 		blade.set_instance_shader_parameter("droop",gain*(.15 if tempo>95. else .42)*(.8+.2*wave))
 	for side in [-1,1]:
@@ -434,3 +461,62 @@ func _pose(t: float,beat: float,kick: float,snare: float,hat: float,bass: float,
 			shoe.visible=free[i]
 			shoe.position.y=low*.046*maxf(0.,wave*(1. if j else -1.))
 			shoe.rotation.x=low*(-.24*absf(wave))
+
+func _sunrise():
+	var brass=CylinderMesh.new()
+	brass.top_radius=.018
+	brass.bottom_radius=.018
+	brass.height=.006
+	brass.radial_segments=24
+	brass.material=parts.Drawer[-1].surface_get_material(0)
+	coin.mesh=brass
+	groups.Drawer.add_child(coin)
+	coin.visible=false
+	for tube in bar.world.find_children("EmblemWave","MeshInstance3D",true,false):
+		var mount=tube.get_parent()
+		if not mount.has_node("NameBand") or not mount.has_node("EmblemFoam"):continue
+		crest=tube
+		foam=mount.get_node("EmblemFoam")
+		var glass=StandardMaterial3D.new()
+		glass.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
+		glass.albedo_color=Color("98eaff")
+		glass.emission_enabled=true
+		glass.emission=Color("478fff")
+		glass.emission_energy_multiplier=1.45
+		var bubble=SphereMesh.new()
+		bubble.radius=.014
+		bubble.height=.028
+		bubble.radial_segments=12
+		bubble.rings=6
+		bubble.material=glass
+		for i in 16:
+			var bead=MeshInstance3D.new()
+			bead.mesh=bubble
+			bead.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			add_child(bead)
+			spray.append(bead)
+		break
+
+func _surf(t,beat,gain,hat):
+	if not is_instance_valid(crest):return
+	var phase=fposmod(beat*.5+1.,8.)-1.
+	if live:
+		var index=wave_cues.bsearch(t+.74,false)-1
+		phase=t-wave_cues[index] if index>=0 else -1.
+	var surge=smoothstep(-.74,0.,phase)-smoothstep(0.,.81,phase)
+	wave_gain=gain*surge
+	if live and is_instance_valid(bar.director):bar.director.crest=crest.get_parent()
+	var shear=Basis(Vector3.RIGHT,Vector3(.117*wave_gain,1.+.085*wave_gain,.032*wave_gain),Vector3.BACK)
+	crest.basis=shear
+	foam.basis=shear
+	var mount=crest.get_parent()
+	var r=mount.get_parent().radius
+	for j in spray.size():
+		var bead=spray[j]
+		var u=(phase-.021*j)/.89
+		bead.visible=gain>.1 and u>0. and u<1.
+		if not bead.visible:continue
+		var arc=sin(PI*u)
+		var local=Vector3(-.24+.63*u+.08*sin(j*1.82),.81-.41*u+arc*(.13+.09*cos(j)),.083+.29*arc)
+		bead.global_position=mount.to_global(local*r)
+		bead.scale=Vector3.ONE*(.13+arc*(.61+.24*hat+.15*sin(j*3.)))

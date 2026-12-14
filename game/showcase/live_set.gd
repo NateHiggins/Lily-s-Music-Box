@@ -11,7 +11,7 @@ const EDIT := [
 	[18.27, "adela"], [22.59, "profile"], [26.91, "bass"], [31.48, "floor"],
 	[43.9, "iron"], [48.0, "river"], [51.73, "toast"], [53.9, "drums"],
 	[58.2, "floor"], [72.43, "duet"], [74.94, "keys"],
-	[80.5, "floor"], [101.69, "drums"], [105.36, "dance"], [107.72, "profile"],
+	[80.5, "floor"], [101.69, "breaker"], [103.08, "drums"], [105.36, "dance"], [107.72, "profile"],
 	[113.29, "lily"], [116.47, "floor"], [127.5, "marquee"],
 	[133.5, "truss"], [137.55, "permit"], [139.45, "strings"], [145.0, "floor"],
 	[154.1, "refrain"], [160.43, "reply"], [164.8, "floor"],
@@ -29,6 +29,7 @@ var rim_colors := {}
 var room: Node3D
 var bridge: Node3D
 var carillon: Node3D
+var crest: Node3D
 var player_eye: Camera3D
 var upright: Node3D
 var veil: ColorRect
@@ -220,6 +221,10 @@ func sample(seconds: float) -> void:
 		"brushes":
 			_frame(room, Vector3(-.12 + .10*u, -.54, 37.04),
 					Vector3(-.14, -1.78, 36.80), 30.0)
+		"breaker":
+			if is_instance_valid(crest):
+				_frame(crest,Vector3(-.68+.71*u,.15,1.91+.64*u),Vector3(-.16,.197,0),38.+6.*u,-.041*(1.-u))
+			else:walk_on(1.)
 		"drums":
 			_frame(room, Vector3(.48 - .21*u, -.53, 36.18),
 					Vector3(-.08, -1.61, 36.86), 42.0 - 3.0*u)

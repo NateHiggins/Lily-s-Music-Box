@@ -30,6 +30,7 @@ func build():
 		bird.rotation.z=.32*wind*sin(age*11.)
 		beak.rotation.z=-.51*phrase)
 	_weather_cast()
+	_cascade()
 
 
 func _weather_cast():
@@ -50,6 +51,8 @@ func _weather_cast():
 	var catcher=cast(lead,"Pipe",Vector3(.91,.326,0),Vector3(1.4,.85,1.4))
 	var gong=cast(lead,"DiscGold",Vector3(1.13,.56,.008),.326)
 	bar(lead,Vector3(1.13,.13,0),Vector3(1.13,.56,0),.026)
+	var bell=chime(gong,1046.50)
+	var last_pour=[-1.]
 	var hammer=bar(lead,Vector3(.91,.326,0),Vector3(.91,.663,0),.025)
 	ball(hammer,0,1.,0,2.82,.21,2.82)
 	var straw=bar(catcher,Vector3(0,.88,0),Vector3(.14,1.23,0),.026,"Black")
@@ -93,13 +96,17 @@ func _weather_cast():
 		var cap=cast(pigeon,"Hat",Vector3(0,.742,.207),.43)
 		var wing=ball(pigeon,.18,.29,0,.135,.28,.65)
 		var home=pigeon.position
+		var sing=ball(pigeon,0,.471,.489,.096,.027,.053,"Black")
 		cues.append(func():
 			var alarm=0.
 			if is_instance_valid(host._bot):alarm=1.-smoothstep(1.,3.7,to_local(host._bot.global_position).distance_to(home))
 			pigeon.position=home+Vector3((i-2)*.49,2.+.19*sin(13.*age+i),-1.4)*alarm
 			pigeon.rotation.x=.12*sin(b*PI+i)-.43*float("meteor" in weather)
 			cap.position.y=.742+.14*pulse
-			wing.rotation.z=alarm*sin(age*16.)*1.47)
+			var answer=conductor.harmony.y if i%2 else conductor.lips.y
+			sing.scale.y=.011+answer*.109
+			pigeon.rotation.z=.19*answer*sin(i+PI*b)
+			wing.rotation.z=alarm*sin(age*16.)*1.47+.31*answer)
 	var snow=cast(lead,"Parasol",Vector3(0,2.61,0),1.72)
 	var aurora=cast(lead,"Ribbon",Vector3(0,2.3,-.42))
 	for j in 14:
@@ -113,6 +120,10 @@ func _weather_cast():
 	for j in 6:ball(tailor,j*.45,.18*sin(j),0,.93,.74,.56)
 	var needle=arm(tailor,Vector3(.05,0,0),1,.8)
 	bar(needle,Vector3(.19,-.38,0),Vector3(.19,.63,0),.033)
+	for i in 10:
+		var stitch=bar(tailor,Vector3(i*.217,-.12,.3),Vector3(.094+i*.217,.105,.3),.034)
+		cues.append(func():
+			stitch.visible=fposmod(b*.23,2.3)>i*.217)
 	var shadow=act("Tomorrow",Vector3(-2.14,19.39,-7.3),1.)
 	face(shadow,0,.053,.37,2.45).rotation.x=-PI*.5
 	ball(shadow,0,0,0,.57,.015,1.43,"Black")
@@ -131,6 +142,8 @@ func _weather_cast():
 		straw.rotation.z=.19*lift
 		var pour=fposmod(b,4.)
 		var tip=(smoothstep(3.25,3.92,pour) if pour>2. else 1.-smoothstep(.09,.82,pour)) if rain else 0.
+		if rain and pour<last_pour[0] and last_pour[0]>3.5 and not host._scoping and not host._touring:bell.play()
+		last_pour[0]=pour
 		catcher.rotation.z=-.71*tip
 		hammer.rotation.z=-.74*tip
 		gong.rotation.y=sin(23.*pour)*exp(-4.*pour)*.53 if rain else 0.
@@ -149,3 +162,34 @@ func _weather_cast():
 			moon.position=eye+direction*42.
 			if moon.visible:moon.look_at(global_transform*eye,Vector3.UP,true)
 			wipe.position=Vector3(.11+.177*lift,-.066,.053))
+
+func _cascade():
+	# First gauge overturns on beat four. Each downstream cup answers later.
+	var rack=cast(lead,"Cascade",Vector3.ZERO)
+	contact(lead,Vector3(1.74,0,0),1.48,.53)
+	bar(rack,Vector3(.54,.12,0),Vector3(2.05,.12,0),.041,"Nickel")
+	for i in 3:
+		var pivot=Vector3(1.425+.28*i,.677-.242*i,0)
+		var cup=cast(rack,"Cup",pivot)
+		var water=cast(cup,"DiscPearl",Vector3.UP*.14,.197)
+		water.rotation.x=-PI*.5
+		bar(rack,Vector3(pivot.x,0,0),pivot,.048,"Gold")
+		bar(rack,Vector3(pivot.x-.17,.12,0),pivot,.022,"Nickel")
+		cast(rack,"DiscBlack",Vector3(pivot.x,.012,0),.189).rotation.x=PI*.5
+		cast(rack,"DiscGold",pivot+Vector3.BACK*.09,.085)
+		var lip=Vector3(1.456,1.,0.) if i==0 else pivot+Vector3(-.09,.384,0)
+		var drops=[]
+		for j in 5:drops.append(ball(rack,0,0,0,.036,.087,.038))
+		cues.append(func():
+			var t=fposmod(b+.13-.37*i,4.)
+			var tip=smoothstep(.24,.44,t)*(1.-smoothstep(.55,.96,t))
+			cup.rotation.z=-.99*tip if rain else .047*sin(.9*b+i)
+			water.visible=rain
+			water.position.y=.045+.162*(smoothstep(.015,.32,t)-smoothstep(.36,.59,t))
+			for j in drops.size():
+				var f=(t-.036*j)/.26
+				var bead=drops[j]
+				bead.visible=rain and f>0. and f<1.
+				if bead.visible:
+					bead.position=lip.lerp(pivot+Vector3.UP*.19,f*f)+Vector3(.039*sin(PI*f),.023*sin(PI*f),0.)
+					bead.scale.y=.032+.054*f)

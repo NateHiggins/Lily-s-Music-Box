@@ -26,6 +26,14 @@ var beat := 0.
 var kick := 0.
 var snare := 0.
 var voice := 0.
+var lips := Vector2.ZERO
+var harmony := Vector2.ZERO
+var fall_age := -1.
+var last_phase := 0
+# The score uses the same mouth alphabet as the people on stage.
+const SHAPES = {"A":Vector2(.73,.07),"B":Vector2(1.,.25),"C":Vector2(1.,.58),
+	"D":Vector2(.92,1.),"E":Vector2(.69,.67),"F":Vector2(.46,.45),
+	"G":Vector2(.85,.22),"H":Vector2(.87,.4),"X":Vector2(.75,0.)}
 var weather := ""
 var wind := 0.
 var speed := 1.
@@ -85,7 +93,12 @@ func arrange(id,session=null):
 		if stamps.has(cue.instrument):
 			stamps[cue.instrument].append(cue.time)
 			if cue.instrument=="piano": pitches.append(int(cue.get("midi",60)))
-	for cue in score.voices.adela_voss: stamps.voice.append(cue.start)
+	for who in ["adela_voss","lily"]:
+		stamps[who]=PackedFloat64Array()
+		for cue in score.voices.get(who,[]):
+			stamps[who].append(cue.start)
+			stamps.voice.append(cue.start)
+	stamps.voice.sort()
 	stamps.beats=PackedFloat64Array(score.beats)
 	hands=[3,9]
 
@@ -96,7 +109,19 @@ func hit(key,t,rate):
 	var attack=smoothstep(0.,.07,t-times[i+1]+.07) if i+1<times.size() else 0.
 	return maxf(decay,attack)
 
+func mouth(who,t):
+	var index=stamps[who].bsearch(t,false)-1
+	var rest=Vector2(.72,0.)
+	if index<0:return rest
+	var cue=score.voices[who][index]
+	if t>=cue.end:return rest
+	var shape=SHAPES.get(cue.value,rest)
+	var weight=smoothstep(0.,.036,minf(t-cue.start,cue.end-t))
+	return rest.lerp(shape,weight*float(cue.get("strength",1.)))
+
 func sample(t: float):
+	lips=mouth("adela_voss",t)
+	harmony=mouth("lily",t)
 	var times=stamps.beats
 	var i=times.bsearch(t,false)-1
 	beat=(t-times[0])*score.bpm/60. if times.size()>0 else t*score.bpm/60.
@@ -124,6 +149,10 @@ func _process(delta):
 	var bar=demo.bar_scene
 	var street=demo.street_scene
 	var gallery=bar.post.encore if is_instance_valid(bar) and is_instance_valid(bar.post) else null
+	if is_instance_valid(street):
+		if street.phase==2 and last_phase==1:fall_age=0.
+		last_phase=street.phase
+	if fall_age>=0.:fall_age+=delta
 	var playing=is_instance_valid(bar) and bar.ink_band.live
 	var outside=not is_instance_valid(bar)
 	if is_instance_valid(gallery) and (not is_instance_valid(hall) or hall.get_parent()!=gallery):
@@ -177,6 +206,8 @@ func _process(delta):
 		kick=0.
 		snare=0.
 		voice=0.
+		lips=Vector2(.72,0.)
+		harmony=lips
 		keys.fill(0.)
 	for stage in [deck,road,horizon,hall]:
 		if is_instance_valid(stage) and stage.visible: stage.tick(delta)
