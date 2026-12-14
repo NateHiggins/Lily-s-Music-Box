@@ -63,7 +63,7 @@ var explore_button: Button
 var encore_button: Button
 
 
-func start(runtime: OrisonV2RuntimeRoot, viewer: PlayerController) -> void:
+func start(runtime: OrisonV2RuntimeRoot, viewer: PlayerController, backstage := false) -> void:
 	if act != Act.WAITING:
 		return
 	world = runtime
@@ -72,13 +72,6 @@ func start(runtime: OrisonV2RuntimeRoot, viewer: PlayerController) -> void:
 	room = world.bar_region
 	act = Act.BEFORE_SHOW
 	print("SHOWCASE BAR START")
-	player.set_physics_process(false)
-	player.set_process_input(false)
-	player.set_process_unhandled_input(false)
-	player.velocity = Vector3.ZERO
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	if is_instance_valid(world.player_avatar):
-		world.player_avatar.hide()
 	_build_screen()
 	if not is_instance_valid(room) or not is_instance_valid(world.harukiya_counter):
 		_stage_fault("venue unavailable")
@@ -87,10 +80,6 @@ func start(runtime: OrisonV2RuntimeRoot, viewer: PlayerController) -> void:
 	if aisle == null:
 		_stage_fault("venue aisle unavailable")
 		return
-	player.global_position = aisle.global_position
-	player.camera.make_current()
-	player.camera.fov = 58.0
-	player.camera.cull_mask |= (1 << 14) | (1 << 15) | (1 << 17)
 	var stand := room.find_child("MusicStand", true, false) as Node3D
 	if stand != null:
 		stand.queue_free()
@@ -134,6 +123,19 @@ func start(runtime: OrisonV2RuntimeRoot, viewer: PlayerController) -> void:
 	add_child(ink_band)
 	ink_band.setup(self)
 	post.before_show = true
+	if not backstage: admit()
+
+# Building the room must leave the rooftop camera and controls alone.
+func admit() -> void:
+	player.set_physics_process(false)
+	player.set_process_input(false)
+	player.set_process_unhandled_input(false)
+	player.velocity = Vector3.ZERO
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	if is_instance_valid(world.player_avatar):
+		world.player_avatar.hide()
+	player.camera.cull_mask |= (1 << 14) | (1 << 15) | (1 << 17)
+	post.place_visitor()
 	post.show_floor()
 
 
@@ -676,10 +678,8 @@ func _visit_arcade() -> void:
 		button.disabled = true
 	encore_button.text = "Opening…"
 	await RenderingServer.frame_post_draw
-	var gallery := preload("res://showcase/encore.gd").new()
-	post.add_child(gallery)
-	if not gallery.prepare(post):
-		gallery.queue_free()
+	var gallery = post.prepare_arcade()
+	if not is_instance_valid(gallery):
 		encore_button.text = "Closed tonight"
 		for button in row.get_children():
 			button.disabled = button == encore_button

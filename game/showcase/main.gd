@@ -201,13 +201,53 @@ func _preview_ready() -> void:
 			control.reparent(curtain, false)
 		ready_for_input = false
 		player.set_physics_process(false)
+		_prepare_venue()
 		_reveal_roof(curtain)
+
+# Construct expensive cast and cabinet meshes while the marquee is up.
+# Admission, visitor input and Vantry still belong to the first crossing.
+var first_visit := false
+
+func _prepare_venue() -> void:
+	var since := Time.get_ticks_msec()
+	_escort()
+	var gallery := preload("res://showcase/gallery.gd").new()
+	gallery.name = "StreetGallery"
+	world.passage_region.add_child(gallery)
+	if not gallery.install(world.passage_region):
+		gallery.free()
+		return
+	parked_bar = Bar.new()
+	add_child(parked_bar)
+	parked_bar.replay_requested.connect(_replay, CONNECT_ONE_SHOT)
+	parked_bar.start(world,player,true)
+	if not is_instance_valid(parked_bar.post):
+		parked_bar.queue_free()
+		parked_bar=null
+		return
+	if is_instance_valid(orchestra.horizon) and is_instance_valid(parked_bar.director):
+		parked_bar.director.carillon=orchestra.horizon.lead
+	bar_hold=parked_bar.post.escort.hold
+	parked_bar.post.escort.hold=func():return get_tree().paused
+	var hall=parked_bar.post.prepare_arcade(true)
+	if is_instance_valid(hall) and is_instance_valid(orchestra.deck):
+		orchestra.hall=orchestra.install(preload("res://showcase/ink_arcade.gd"),hall)
+	# Give the cast and attract screens their first frame under cover.
+	if is_instance_valid(hall):
+		hall.process_mode=Node.PROCESS_MODE_INHERIT
+		hall.show()
+	first_visit=true
+	print("VENUE READY ms ",Time.get_ticks_msec()-since)
 
 func _reveal_roof(curtain: CanvasLayer) -> void:
 	for frame in 3:
 		await RenderingServer.frame_post_draw
 		if _closing or not is_inside_tree():
 			return
+	if is_instance_valid(parked_bar):
+		var hall=parked_bar.post.resident_hall
+		if is_instance_valid(hall):hall.park()
+		parked_bar.process_mode=Node.PROCESS_MODE_DISABLED
 	curtain.queue_free()
 	ready_for_input = true
 	player.set_physics_process(true)
@@ -299,12 +339,16 @@ func _start_bar(arcade := false) -> void:
 		bar_scene = parked_bar
 		parked_bar = null
 		bar_scene.process_mode = Node.PROCESS_MODE_INHERIT
-		player.global_transform = bar_pose
-		player.camera.transform = bar_eye
-		player.camera.cull_mask = bar_mask
-		player.camera.fov = 74.
 		bar_scene.post.escort.hold = bar_hold
-		bar_scene.post.show_floor()
+		if first_visit:
+			first_visit=false
+			bar_scene.admit()
+		else:
+			player.global_transform = bar_pose
+			player.camera.transform = bar_eye
+			player.camera.cull_mask = bar_mask
+			player.camera.fov = 74.
+			bar_scene.post.show_floor()
 	else:
 		bar_scene = Bar.new()
 		add_child(bar_scene)

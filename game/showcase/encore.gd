@@ -23,6 +23,9 @@ var ink_hall: Node
 var target := -1
 var sign_index := -1
 var frontage
+var connected_front := false
+var front_label: Label3D
+var front_guard: StaticBody3D
 var walkers: Array[AnimatedResident] = []
 var attract := preload("res://showcase/cabinet_attract.gd").new()
 var age := 0.
@@ -51,7 +54,8 @@ func prepare(host: Node, from_street := false) -> bool:
 	# leaves and window collision in their original frames.
 	# The gateway and the gallery share the same floor. Keep the side
 	# passages closed but allow the player to walk the full vestibule.
-	var connected := _street_open()
+	var connected := from_street or _street_open()
+	connected_front = connected
 	if connected:
 		for x in [10.86,17.14]:
 			post._wall(guards,Vector3(x,1.5,33.5),Vector3(.12,4.,10.9))
@@ -132,8 +136,6 @@ func prepare(host: Node, from_street := false) -> bool:
 			post._wall(guards,at+machine.basis*Vector3(0,.9,.1),Vector3(1.10,1.8,.84))
 		else:
 			post._wall(guards,at+Vector3.UP*1.04,Vector3(.64,2.08,.88))
-		var side := "On your right" if (at.x>14.) != from_street else "On your left"
-		arrivals.append("%s   %s"%[side,entry.title])
 		var plate := _label(machine,"•   VISITING   •",2.14,.30,Color("#ffdb78"),.0017)
 		plate.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
 		plate.outline_size = 14
@@ -233,23 +235,21 @@ func _lamp_pool() -> void:
 	lamp.position=Vector3(-.57,.56,.41)
 	lamp.look_at(pool.global_position,Vector3.UP)
 
-func enter(from_street := false) -> void:
+func furnish() -> void:
 	for front in [true,false]:
-		var road: bool = front and _street_open()
+		var road: bool = front and connected_front
 		var sign := _label(self, "STREET" if road else "HARUKIYA", 2.45, 38.95 if front else 57.4,
 				Color("#82ffea") if road else Color("#ffbc86"), .005)
 		sign.position.x = 14.
 		sign.font = preload("res://assets/fonts/limelight/Limelight-Regular.ttf")
 		sign.outline_size = 10
-		if not front:
+		if front:
+			front_label=sign
+		else:
 			sign.rotation.y = PI
 			sign.position = Vector3(14.,3.676,58.816)
 			sign.pixel_size = .00365
 			sign.outline_size = 2
-	# The glass canopy shelters the promenade. The camera owns the near-field
-	# particle layer, so keep the active sky and restore its visibility on exit.
-	rain_layer = player.camera.get_cull_mask_value(19)
-	player.camera.set_cull_mask_value(19,false)
 	post.hud.add_child(house_bill)
 	house_bill.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
 	house_bill.offset_top = 18
@@ -263,6 +263,48 @@ func enter(from_street := false) -> void:
 	panel.content_margin_top = 7
 	panel.content_margin_bottom = 7
 	house_bill.add_theme_stylebox_override("normal",panel)
+	_lamp_pool()
+	for id: String in ["peter_wren","evelyn_marsh"]:
+		var actor := Walker.new()
+		actor.owns_resident_interaction = false
+		actor.externally_driven = true
+		actor.setup(id.capitalize(),id,"",CastBodies.model_for(id))
+		add_child(actor)
+		if actor.cast_body == null or not actor.cast_body.wear(post.world.VenueGuest.EVENING_CLOTHES[id]):
+			actor.queue_free()
+			continue
+		preload("res://showcase/supper_club.gd").dress(actor.cast_body)
+		walkers.append(actor)
+
+func park() -> void:
+	house_bill.hide()
+	hide()
+	process_mode = Node.PROCESS_MODE_DISABLED
+
+func enter(from_street := false) -> void:
+	process_mode = Node.PROCESS_MODE_INHERIT
+	show()
+	age = 0.
+	target = -1
+	sign_index = -1
+	frontage.read_until = 0.
+	# Direct arcade launches never create the street. Resolve this only
+	# when admitting the visitor, after the roof has chosen its route.
+	if connected_front and not _street_open() and not front_guard:
+		front_guard=StaticBody3D.new()
+		add_child(front_guard)
+		post._wall(front_guard,Vector3(14,1.5,38.8),Vector3(7,4,.1))
+		front_label.text="HARUKIYA"
+		front_label.modulate=Color("#ffbc86")
+	# The glass canopy shelters the promenade. The camera owns the near-field
+	# particle layer, so keep the active sky and restore its visibility on exit.
+	rain_layer = player.camera.get_cull_mask_value(19)
+	player.camera.set_cull_mask_value(19,false)
+	arrivals.clear()
+	for entry in bill.machines:
+		var at: Vector3 = preload("res://showcase/programme.gd").BAYS[entry.bay]
+		var side := "On your right" if (at.x>14.) != from_street else "On your left"
+		arrivals.append("%s   %s"%[side,entry.title])
 	var song: String = post.get_parent().selection()
 	house_bill.text = "%s    •    Visiting machines ahead\n%s\nHarukiya tonight    /    %s"%[bill.edition,"        •        ".join(arrivals),song]
 	home = player.global_transform
@@ -281,21 +323,9 @@ func enter(from_street := false) -> void:
 	post.reticle.show()
 	post.song_hint.hide()
 	post.creatures.arcade_floor = to_global(TARDI_MARK+Vector3.UP*.0075)
-	_lamp_pool()
 	if post.escort:
 		post.escort.narrow = true
 		post.escort.reappear()
-	for id: String in ["peter_wren","evelyn_marsh"]:
-		var actor := Walker.new()
-		actor.owns_resident_interaction = false
-		actor.externally_driven = true
-		actor.setup(id.capitalize(),id,"",CastBodies.model_for(id))
-		add_child(actor)
-		if actor.cast_body == null or not actor.cast_body.wear(post.world.VenueGuest.EVENING_CLOTHES[id]):
-			actor.queue_free()
-			continue
-		preload("res://showcase/supper_club.gd").dress(actor.cast_body)
-		walkers.append(actor)
 	_passers(0.)
 
 func _passers(delta: float) -> void:
@@ -346,7 +376,9 @@ func _street_open() -> bool:
 func leave(to_street := false) -> void:
 	counter.close()
 	player.camera.set_cull_mask_value(19,rain_layer)
-	house_bill.queue_free()
+	counter.music.stop()
+	counter.current = -1
+	park()
 	if post.creatures.is_open(): post.creatures._close()
 	post.creatures.arcade_floor = Vector3.INF
 	if post.escort: post.escort.withdraw()
@@ -357,7 +389,6 @@ func leave(to_street := false) -> void:
 		post.get_parent().get_parent().return_to_street()
 	else:
 		post.show_floor()
-	queue_free()
 
 func gesture() -> String:
 	if counter.mode >= 0: return "cabinet" if counter.controls.visible else "menu"

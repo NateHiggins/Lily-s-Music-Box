@@ -91,11 +91,12 @@ func start(world: OrisonV2RuntimeRoot, body: PlayerController) -> void:
 	# pane would otherwise cover the actual glass doors with a white glint.
 	var screen := world.get_node_or_null("VantryArcade/gateway/F01_OWN_STREET_retail_passage_proxy_glassish") as GeometryInstance3D
 	if screen: screen.hide()
-	var gallery := preload("res://showcase/gallery.gd").new()
-	gallery.name = "StreetGallery"
-	world.passage_region.add_child(gallery)
-	if not gallery.install(world.passage_region):
-		gallery.queue_free()
+	if not world.passage_region.has_node("StreetGallery"):
+		var gallery := preload("res://showcase/gallery.gd").new()
+		gallery.name = "StreetGallery"
+		world.passage_region.add_child(gallery)
+		if not gallery.install(world.passage_region):
+			gallery.queue_free()
 	grocery.install(self,world)
 	preload("res://showcase/street_work_limits.gd").new().install(world, bar, FRONTAGE)
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED

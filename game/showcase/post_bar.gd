@@ -50,11 +50,6 @@ func setup(runtime: OrisonV2RuntimeRoot, viewer: PlayerController) -> void:
 	threshold = room.to_local(room.destination.get_node("Navigation/entry_threshold").global_position)
 	entry = aisle.global_position + Vector3.UP * .05
 	_close_exits()
-	player.global_position = entry
-	player.global_rotation = Vector3(0.0, room.global_rotation.y + deg_to_rad(16.0), 0.0)
-	player.camera.transform = Transform3D(Basis.IDENTITY, Vector3.UP * PlayerController.STANDING_EYE)
-	player.camera.fov = 74.0
-	player.camera.make_current()
 	games = _exhibit("res://showcase/akane_games.gd")
 	readables = _exhibit(READABLES)
 	creatures = _exhibit(CREATURES)
@@ -75,6 +70,7 @@ func setup(runtime: OrisonV2RuntimeRoot, viewer: PlayerController) -> void:
 	_stair_sconce()
 	_open_gallery_occluder()
 	_make_hud()
+	hud.hide()
 	banter = preload("res://showcase/patron_banter.gd").new()
 	banter.name = "PatronBanter"
 	add_child(banter)
@@ -325,13 +321,31 @@ func _make_hud() -> void:
 	hud.hide()
 
 
-func visit_arcade(from_street := false) -> void:
-	if not active or on_stage or encore != null or _open_exhibit()!=null: return
+func place_visitor() -> void:
+	player.global_position = entry
+	player.global_rotation = Vector3(0.0, room.global_rotation.y + deg_to_rad(16.0), 0.0)
+	player.camera.transform = Transform3D(Basis.IDENTITY, Vector3.UP * PlayerController.STANDING_EYE)
+	player.camera.fov = 74.0
+	player.camera.make_current()
+
+var resident_hall: Node3D
+
+func prepare_arcade(from_street := false) -> Node3D:
+	if is_instance_valid(resident_hall): return resident_hall
 	var hall := preload("res://showcase/encore.gd").new()
 	add_child(hall)
 	if not hall.prepare(self,from_street):
 		hall.queue_free()
-		return
+		return null
+	resident_hall = hall
+	hall.furnish()
+	hall.park()
+	return hall
+
+func visit_arcade(from_street := false) -> void:
+	if not active or on_stage or encore != null or _open_exhibit()!=null: return
+	var hall = prepare_arcade(from_street)
+	if not is_instance_valid(hall): return
 	suspend()
 	encore = hall
 	hall.enter(from_street)
