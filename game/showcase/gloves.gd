@@ -766,8 +766,16 @@ func _physics_process(_delta: float) -> void:
 	var origin := eye.global_position
 	var query := PhysicsRayQueryParameters3D.create(origin, origin + ray * .92, 1, [demo.player.get_rid()])
 	var surface := eye.get_world_3d().direct_space_state.intersect_ray(query)
-	if not surface.is_empty() and absf(surface.normal.y) < .65:
-		pin = surface.position
+	if surface.is_empty() or absf(surface.normal.y)>=.65: return
+	# A character can own a static collision capsule (Akane). The first
+	# hit occludes the wall behind her but is never a brace surface.
+	var owner_node := surface.collider as Node
+	if not owner_node is StaticBody3D: return
+	while owner_node:
+		if owner_node is AnimatedResident or owner_node is DoorProp: return
+		if is_instance_valid(demo.bar_scene) and owner_node==demo.bar_scene.guest: return
+		owner_node=owner_node.get_parent()
+	pin=surface.position
 
 
 # Silent sight gags. Draw behind the knuckles using the actual animated palm.
