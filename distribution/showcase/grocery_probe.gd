@@ -56,6 +56,14 @@ func pad(btn):
 	Input.parse_input_event(event)
 	await process_frame
 
+func trigger(value: float):
+	var e=InputEventJoypadMotion.new()
+	e.axis=JOY_AXIS_TRIGGER_RIGHT
+	e.axis_value=value
+	Input.parse_input_event(e)
+	await process_frame
+	await physics_frame
+
 func run() -> void:
 	if not current_scene:
 		change_scene_to_file(ProjectSettings.get_setting("application/run/main_scene"))
@@ -79,6 +87,19 @@ func run() -> void:
 	var player=demo.player
 	var shop=demo.world.exterior_cell.instance_node("SHOP_BODEGA")
 	var g=street.grocery
+	print("PHYSICAL PADS ",Input.get_connected_joypads())
+	await shot("landing")
+	var lateral=player.global_basis.x.dot(street.bar.to_global(g.front)-player.global_position)
+	verify(("Turn left" if lateral<0 else "Turn right") in street.hint.text,"correct bearing at landing")
+	await trigger(.81)
+	verify(street.zoom and street.pad_hints,"trigger zoom")
+	await trigger(.31)
+	verify(street.zoom,"trigger hysteresis")
+	await trigger(.12)
+	verify(not street.zoom,"trigger release")
+	await trigger(.86)
+	street._pad_changed(street.zoom_pad,false)
+	verify(not street.zoom,"disconnect releases zoom")
 	var blocked := 0
 	for mesh in shop.find_children("*","MeshInstance3D",true,false):
 		if mesh.visible and str(mesh.get_meta("authored_record_id","")).begins_with("counter_scale_"):
@@ -97,10 +118,13 @@ func run() -> void:
 	verify(g.firing>0. and g.gum.visible,"Gus clue")
 	await place(shop,Vector3(.32,.07,-2.25),g.till.position)
 	verify(g.inside and g.action=="counter","counter targeted")
+	await trigger(.9)
 	await mouse_button(MOUSE_BUTTON_LEFT)
 	await create_timer(.75).timeout
 	await shot("dialogue")
 	verify(g.mode==g.Mode.TALK and not paused,"talk in world")
+	verify(not street.zoom,"counter cancels held zoom")
+	await trigger(0.)
 	await mouse_button(MOUSE_BUTTON_WHEEL_DOWN)
 	verify(g.menu_slot==1 and g.mode==g.Mode.TALK,"wheel selects drawer")
 	await shot("drawer")

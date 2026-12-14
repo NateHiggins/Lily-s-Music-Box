@@ -44,6 +44,7 @@ var paper := ColorRect.new()
 var title := Label.new()
 var detail := Label.new()
 var guide := Label.new()
+var notice := Label.new()
 var dots := Image.create(32,12,false,Image.FORMAT_RGB8)
 var catalog: Dictionary
 var player: PlayerController
@@ -81,6 +82,19 @@ func setup(post: Node) -> void:
 	guide.add_theme_stylebox_override("normal",strip)
 	guide.add_theme_constant_override("outline_size",0)
 	guide.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	# Reflow the pinned pack's first-run warning at viewport resolution.
+	# The shell still owns acknowledgement and accessibility settings.
+	add_child(notice)
+	notice.hide()
+	notice.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	notice.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	notice.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	notice.text = "Before you play\n\nThis game has moving and flashing images.\nReduce flashing is on. Change it in Settings.\nNothing is sent anywhere."
+	var card := strip.duplicate() as StyleBoxFlat
+	card.bg_color = Color("211a28")
+	card.set_border_width_all(2)
+	notice.add_theme_stylebox_override("normal",card)
+	notice.add_theme_color_override("font_color",Color("fff2cf"))
 	title.add_theme_font_override("font",Face)
 	get_viewport().size_changed.connect(_layout)
 	_layout()
@@ -98,6 +112,10 @@ func _layout() -> void:
 	for label: Label in [title,detail,guide]:
 		label.size = Vector2(size.x,90*scale)
 		label.add_theme_font_size_override("font_size",roundi(scale*(32 if label == title else 20 if label == detail else 17)))
+	if mode == HUSH:
+		notice.add_theme_font_size_override("font_size", roundi(22.*scale))
+		notice.size = Vector2(548.,212.)*scale
+		notice.position = (size*Vector2(.5,.54)-notice.size*.5).round()
 	title.position.y = size.y*(.17 if mode==WYRM else .11)-title.size.y*.5
 	_fit_guide()
 	detail.size.y = (300. if mode == RECORDS else 90.)*scale
@@ -248,6 +266,7 @@ func _refresh() -> void:
 	if old!=guide.text:_fit_guide()
 
 func _refresh_text() -> void:
+	if mode != HUSH: notice.hide()
 	if mode>=MOTH:
 		guide.text = machines[mode-MOTH].hint()
 		return
@@ -260,7 +279,8 @@ func _refresh_text() -> void:
 			# Only advertise moves after the visitor has made those choices.
 			var state := str(hush.shell.get("state")) if is_instance_valid(hush.shell) else ""
 			var leave := Device.pick("E  Leave","Back  Leave")
-			if state == "notice":
+			notice.visible = state == "notice"
+			if notice.visible:
 				guide.text = Device.pick("Enter  Continue","A  Continue") + "     •     " + leave
 			elif state == "title" or state == "pause" or state == "":
 				guide.text = Device.pick("↑ ↓  Choose    Enter  Select","D-pad  Choose    A  Select") + "     •     " + leave

@@ -61,10 +61,12 @@ func run() -> void:
 			verify(c.guide.get_rect().end.y<root.get_visible_rect().size.y*.16,"organ guide clears hands")
 			if c.hush.shell.state=="notice":
 				verify("Continue" in c.guide.text,"notice instruction")
+				verify(c.notice.visible and root.get_visible_rect().encloses(c.notice.get_rect()),"warning fits")
+				verify(c.notice.get_theme_font_size("font_size")>=root.get_visible_rect().size.y*.038,"warning size")
 				await key(KEY_ENTER)
 				await create_timer(.44).timeout
 			await shot("title")
-			verify(c.hush.shell.state=="title" and "Select" in c.guide.text,"title instruction")
+			verify(not c.notice.visible and c.hush.shell.state=="title" and "Select" in c.guide.text,"title instruction")
 			await key(KEY_ENTER)
 			await create_timer(.67).timeout
 			print("ORGAN STATE ",c.hush.shell.state)

@@ -38,6 +38,8 @@ var spring := 0.0
 var hud: CanvasLayer
 var hint: Label
 var zoom := false
+var zoom_pad := -1
+var grocery_found := false
 var pad_hints := false
 var release_sound := false
 var impact: AudioStreamPlayer
@@ -49,6 +51,7 @@ var _facade_for := 0.0
 
 func start(world: OrisonV2RuntimeRoot, body: PlayerController) -> void:
 	player = body
+	Input.joy_connection_changed.connect(_pad_changed)
 	pad_hints = InputDevice.is_pad()
 	impact = _foley(preload("res://assets/audio/freesound/processed/objects/book_tap.ogg"), .66, -7.)
 	release = _foley(preload("res://assets/audio/freesound/processed/objects/toaster_pop.ogg"), .78, -14.)
@@ -199,6 +202,7 @@ func _walk(delta: float) -> void:
 			player.move_and_collide(bar.global_basis.x*correction)
 			local = bar.to_local(player.global_position)
 	var shopping: bool = grocery.approach(local)
+	if shopping: grocery_found = true
 	grocery.advance(delta)
 	var at_till: bool = grocery.mode in [grocery.Mode.TALK, grocery.Mode.SORT, grocery.Mode.PLAY, grocery.Mode.RESULT]
 	if at_till != hint.has_theme_stylebox_override("normal"):
@@ -281,6 +285,11 @@ func _landmark(local: Vector3) -> String:
 		if alignment > best:
 			best = alignment
 			clue = signs[i]
+	# A first visitor faces the bar on landing. Give the off-axis shop a bearing.
+	if not grocery_found and not zoom and local.distance_to(bar.to_local(landing)) < 3.5 and clue != signs[2]:
+		var toward := origin_2d.direction_to(places[2])
+		var turn := "left" if facing.cross(toward) < 0. else "right"
+		return clue + "    •    Turn " + turn + " for Half Baked’s green OPEN sign"
 	return clue + ("    •    Hold RT to look closer" if pad_hints else "    •    Hold right mouse to look closer")
 
 # Layer 19 carries camera-relative precipitation. Keep the outside
@@ -328,12 +337,23 @@ func _accompany(delta: float, local: Vector3) -> void:
 	else:
 		_facade_for = 0.0
 
+func _pad_changed(device: int, connected: bool) -> void:
+	if connected: return
+	if device == zoom_pad:
+		zoom = false
+		zoom_pad = -1
+	if Input.get_connected_joypads().is_empty() and InputDevice.is_pad():
+		GameBoot.input_context.set("family", InputDevice.KBM)
+
 func _input(event: InputEvent) -> void:
 	if get_tree().paused or phase != Phase.WALK:
 		return
 	InputDevice.observe(event)
 	pad_hints = InputDevice.is_pad()
 	if Input.mouse_mode==Input.MOUSE_MODE_CAPTURED and grocery.handle(event):
+		if grocery.mode != grocery.Mode.ROAM:
+			zoom = false
+			zoom_pad = -1
 		get_viewport().set_input_as_handled()
 		return
 	# Start or Esc pauses. B is "back" and there is nothing to back out of here.
@@ -352,7 +372,12 @@ func _input(event: InputEvent) -> void:
 			_request_entry()
 			get_viewport().set_input_as_handled()
 		if event is InputEventJoypadMotion and event.axis == JOY_AXIS_TRIGGER_RIGHT:
-			zoom = event.axis_value > .35
+			if event.axis_value > .35:
+				zoom_pad = event.device
+				zoom = true
+			elif zoom_pad == event.device and event.axis_value < .23:
+				zoom_pad = -1
+				zoom = false
 		return
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		player.apply_look(event.screen_relative * preload("res://showcase/preferences.gd").gain())
@@ -363,6 +388,7 @@ func _input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 	elif event is InputEventMouseButton:
 		if event.button_index == MOUSE_BUTTON_RIGHT:
+			zoom_pad = -1
 			zoom = event.pressed and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
 		elif event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
 			if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
