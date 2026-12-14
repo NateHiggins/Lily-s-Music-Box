@@ -177,6 +177,7 @@ func install(passage):
 	var walls = preload("res://showcase/shop_backdrops.gd").new()
 	add_child(walls)
 	walls.install(passage)
+	_shelter_shop_views(passage)
 	# Park the delivery carts in the two dead ends of the cross aisle.
 	# Keep the news cart in its own recess beside the back of the kiosk.
 	for cart in passage.finish.pushcarts:
@@ -225,6 +226,32 @@ func install(passage):
 	arrow.position.x = hall.START.x
 	arrow.rotation = Vector3(-PI * .5, PI, 0)
 	arrow.font = preload("res://assets/fonts/limelight/Limelight-Regular.ttf")
+
+
+# Reuse the opaque building triangles. A bounding box over the partitions
+# would close real doorways. Leave the glass, window frames and canopy out.
+func _shelter_shop_views(passage: Node3D) -> void:
+	var count := 0
+	for shape in passage.find_children("*", "CollisionShape3D", true, false):
+		var key := str(shape.get_parent().name)
+		if not key.begins_with("ArcadePlaza_shop_"):
+			continue
+		if not (key.ends_with("_wall_col") or key.ends_with("_roof_ceiling_col")):
+			continue
+		if not shape.shape is ConcavePolygonShape3D:
+			continue
+		var vertices: PackedVector3Array = shape.shape.get_faces()
+		if vertices.is_empty():
+			continue
+		var indices := PackedInt32Array(range(vertices.size()))
+		var shell := ArrayOccluder3D.new()
+		shell.set_arrays(vertices, indices)
+		var screen := OccluderInstance3D.new()
+		screen.occluder = shell
+		add_child(screen)
+		screen.global_transform = shape.global_transform
+		count += 1
+	print("SHOP OCCLUSION ", count)
 
 
 func _footsteps():
