@@ -221,20 +221,22 @@ func _compose() -> void:
 					_dots([Vector2i(x - 2, 2), Vector2i(x - 1, 2), Vector2i(x, 1), Vector2i(x + 1, 1)], 3)
 			"worried":
 				if blink:
-					_block(x - 2, 4, 4, 1, 3)
+					_block(x - 2, 4, 5, 1, 3)
 				else:
-					_block(x - 2, 3, 4, 3, 4)
-					_block(x - 1 + _glance, 4, 2, 2, 0)
+					_block(x - 2, 3, 5, 3, 4)
+					_block(x + _glance, 4, 1, 2, 0)
 				# Inner ends of the brows climb.
 				var inner := 1 if side < 0 else -1
 				_dots([Vector2i(x - inner * 2, 1), Vector2i(x - inner, 1), Vector2i(x, 0), Vector2i(x + inner, 0)], 3)
 			_:
 				if blink:
-					_block(x - 2, 4, 4, 1, 3)
+					_block(x - 2, 4, 5, 1, 3)
 				else:
-					_block(x - 2, 2, 4, 4, 4)
-					_dots([Vector2i(x - 2, 2), Vector2i(x + 1, 2), Vector2i(x - 2, 5), Vector2i(x + 1, 5)], 2)
-					_block(x - 1 + _glance, 3, 2, 2, 0)
+					# Five wide, so the pupil keeps a lit rim on both sides and
+					# a sideways glance never opens the eye into a letter C.
+					_block(x - 2, 2, 5, 4, 4)
+					_dots([Vector2i(x - 2, 2), Vector2i(x + 2, 2), Vector2i(x - 2, 5), Vector2i(x + 2, 5)], 2)
+					_block(x + _glance, 3, 1, 2, 0)
 	# A salesman's waxed moustache. It jumps with the eyebrows.
 	var whisker := 6 if mood == "shocked" else 7
 	if mood != "hearts":
