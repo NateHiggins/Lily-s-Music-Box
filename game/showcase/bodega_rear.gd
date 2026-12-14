@@ -95,7 +95,8 @@ func sample(t: float, steam: float, ring: float) -> void:
 func _metal(color: Color, rough := .34) -> StandardMaterial3D:
 	var finish := StandardMaterial3D.new()
 	finish.albedo_color = color
-	finish.metallic = .85
+	# Kept low: with little to reflect indoors, full metal turns brass orange.
+	finish.metallic = .5
 	finish.roughness = rough
 	return finish
 
