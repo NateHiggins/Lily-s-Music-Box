@@ -326,7 +326,9 @@ func _grip_pose(arm: Hose, item: Node, i: int, delta: float, dart: bool) -> void
 		wrist = item.back_grip - frame * Vector3(.027, .1051, -.029) * unit * Hose.GLOVE_SCALE
 	else:
 		frame = Basis(shaft, -right, -up)
-		wrist = item.back_grip + right * .054 - up * .026
+		# The shaft widens to a 24 mm grip here. Leave the
+		# centreline clear between the thumb pad and curled fingers.
+		wrist = item.back_grip + right * .06433 - up * .02732
 	arm._target = wrist + frame.y * (Hose.PALM_FROM_WRIST * Hose.GLOVE_SCALE * unit)
 	arm._drawing_seconds = maxf(delta, .001)
 	arm.curl = .16 if i == 0 else .86
@@ -348,8 +350,8 @@ func _grip_pose(arm: Hose, item: Node, i: int, delta: float, dart: bool) -> void
 		# first phalanx buried in the wood on a closed fist.
 		var root := arm._thumbs[0]
 		var tip := arm._thumbs[1]
-		var first := Vector3(.24, .50, -.84).normalized()
-		var second := Vector3(-.28, .89, -.36).normalized()
+		var first := Vector3(-.13434, .08791, -.84).normalized()
+		var second := Vector3(-.52838, .53435, -.6917).normalized()
 		if dart:
 			# Oppose the thumb pad across the index, then let it peel away.
 			var opening := 0. if item.phase == item.Phase.AIM else 1.
@@ -364,7 +366,7 @@ func _grip_pose(arm: Hose, item: Node, i: int, delta: float, dart: bool) -> void
 		rig.set_bone_pose_rotation(tip, end * distal.get_rotation_quaternion())
 	for joint in 6:
 		var digit := arm._fingers[joint]
-		var bend := (.21 if joint % 2 == 0 else .08) if i == 0 else (1.38 if joint % 2 == 0 else 1.13)
+		var bend := (.21 if joint % 2 == 0 else .08) if i == 0 else (.70536 if joint % 2 == 0 else .73614)
 		var fan := (float(joint / 2) - 1.) * .13 if i == 0 and joint % 2 == 0 else 0.
 		if dart:
 			bend = DART_PINCH[joint] if item.phase == item.Phase.AIM else DART_RELEASE[joint]
