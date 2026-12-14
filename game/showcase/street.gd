@@ -22,6 +22,8 @@ var phase := Phase.IDLE
 var player: PlayerController
 var bar: Node3D
 var door: DoorProp
+var passage_age := -1.
+var passage_walk := false
 var origin: Vector3
 var landing: Vector3
 var fall_pitch: float
@@ -217,6 +219,23 @@ func _walk(delta: float) -> void:
 	player.camera.fov = lerpf(player.camera.fov, 35.0 if zoom else (68. if focus_till else 76.), 1.0 - exp(-8.0 * delta))
 	pad_hints = InputDevice.is_pad()
 	var near := _near_leaf()
+	if passage_age>=0.:
+		if not near or Input.is_action_pressed("move_back"):
+			passage_age=-1.
+		else:
+			passage_age+=delta
+			# Early turns leave the visitor on the last tread facing the jamb.
+			# Finish the lateral step under collision before handing off.
+			if passage_walk:
+				var middle := door.to_global(Vector3(door.width*.5,0.,0.))
+				var along := bar.global_basis.z
+				var advance := along.dot(middle-player.global_position)
+				player.move_and_collide(along*clampf(advance,-delta*2.65,delta*2.65))
+			if door.is_ready_for_passage():
+				_enter(passage_walk)
+			elif passage_age>1.5:
+				passage_age=-1.
+			return
 	var outward := player.global_basis.z.dot(bar.global_basis.z) > .55
 	if shopping or grocery.close_by:
 		hint.text = grocery.prompt()
@@ -231,7 +250,7 @@ func _walk(delta: float) -> void:
 		var forward := -player.global_basis.z
 		var toward := door.global_position - player.global_position
 		if Input.is_action_pressed("move_forward") and forward.dot(toward.normalized()) > .6 and forward.dot(-bar.global_basis.x) > .5:
-			_enter()
+			_request_entry(true)
 	elif local.z >= 27.8:
 		hint.text = "HARUKIYA   /   Down the neon stair. Turn right at the red door."
 	else:
@@ -306,7 +325,7 @@ func _input(event: InputEvent) -> void:
 			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 			get_viewport().set_input_as_handled()
 		elif (InputDevice.is_use(event) or event.is_action_pressed("interact")) and _at_entrance():
-			_enter()
+			_request_entry()
 			get_viewport().set_input_as_handled()
 		if event is InputEventJoypadMotion and event.axis == JOY_AXIS_TRIGGER_RIGHT:
 			zoom = event.axis_value > .35
@@ -316,7 +335,7 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 	elif event is InputEventKey and event.pressed and not event.echo:
 		if (event.physical_keycode == KEY_E or event.is_action_pressed("interact")) and _at_entrance():
-			_enter()
+			_request_entry()
 			get_viewport().set_input_as_handled()
 	elif event is InputEventMouseButton:
 		if event.button_index == MOUSE_BUTTON_RIGHT:
@@ -325,7 +344,7 @@ func _input(event: InputEvent) -> void:
 			if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 				Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 			elif _at_entrance():
-				_enter()
+				_request_entry()
 		get_viewport().set_input_as_handled()
 
 func _notification(what: int) -> void:
@@ -368,11 +387,23 @@ func resume_outside(from_bar: bool) -> void:
 func _near_leaf() -> bool:
 	return player.global_position.distance_to(door.global_position) < 1.55 and bar.to_local(player.global_position).y < -1.9
 
+# Leave the first half-second of the swing on the street camera. Backing
+# away cancels the crossing, and an already open door needs no extra wait.
+func _request_entry(walk := false) -> void:
+	if passage_age>=0.: return
+	if _near_arcade() or door.is_ready_for_passage():
+		_enter(walk)
+		return
+	if not door.request_passage(player): return
+	passage_walk=walk
+	passage_age=0.
+
 func _enter(on_foot := false) -> void:
 	if phase != Phase.WALK:
 		return
 	# Scene setup also records a return point in the bar. A walker keeps
 	# their actual street transform after that synchronous handoff.
+	passage_age=-1.
 	var feet := player.global_transform
 	var gaze := player.camera.transform
 	var momentum := player.velocity
@@ -387,7 +418,16 @@ func _enter(on_foot := false) -> void:
 		escort.withdraw()
 	if arcade: arcade_entered.emit()
 	else: bar_entered.emit()
-	if arcade and on_foot:
+	if on_foot and not arcade:
+		# The stair and venue have separate walking bounds. Land just
+		# beyond the jamb, maintaining the look and heading of the step.
+		var sill: Node3D=bar.destination.get_node("Navigation/entry_threshold")
+		feet.origin=sill.global_position-bar.global_basis.x*.48+Vector3.UP*.04
+		player.global_transform=feet
+		player.camera.transform=gaze
+		player.velocity=momentum.slide(Vector3.UP)
+		player.reset_physics_interpolation()
+	elif arcade and on_foot:
 		player.global_transform = feet
 		player.camera.transform = gaze
 		player.camera.fov = 76.

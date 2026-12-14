@@ -34,9 +34,22 @@ func key(code: Key) -> void:
 func through(body: Node3D, direction: Vector3, arrived: Callable, label: String) -> bool:
 	body.global_rotation.y = atan2(-direction.x, -direction.z)
 	Input.action_press("move_forward")
-	var limit := Time.get_ticks_msec()+14000
+	var begin := Time.get_ticks_msec()
+	var limit := begin+38000
+	var checkpoint := body.global_position
+	var moved := begin
+	var frames := 0
 	while not arrived.call() and Time.get_ticks_msec()<limit:
 		await physics_frame
+		frames+=1
+		if body.global_position.distance_to(checkpoint)>.35:
+			checkpoint=body.global_position
+			moved=Time.get_ticks_msec()
+		elif Time.get_ticks_msec()-moved>3500:
+			for i in body.get_slide_collision_count():
+				print("OBSTRUCTION ",body.get_slide_collision(i).get_collider().get_path())
+			break
+	print("CROSSING ", label," ms ",Time.get_ticks_msec()-begin," physics ticks ",frames)
 	Input.action_release("move_forward")
 	await create_timer(.45).timeout
 	var ok: bool = arrived.call()

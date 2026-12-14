@@ -45,6 +45,7 @@ const IMPACT := [.68, .68, .80, 1.19, 1.08, .94, 1.]
 var prop := Node2D.new()
 var pin := Vector3.INF
 var contact := Vector2.ZERO
+var push_hand := 1
 
 
 func setup(route: Node) -> void:
@@ -175,16 +176,21 @@ func _action() -> String:
 			if shop.pressed>0.: return "push"
 			if shop.sleep>.75: return "wilt"
 		if street.zoom: return "inspect"
-		if street._near_leaf():
+		if street._near_leaf() and street.passage_age>=0.:
 			var leaf := street.door.get_node_or_null("HingedLeaf") as Node3D
 			var eye: Camera3D = demo.player.camera
-			if leaf and eye.current:
+			if leaf and eye.current and absf(leaf.rotation.y)<1.1 and not street.door.is_ready_for_passage():
 				# Follow the lock stile above the knob while approaching the door.
-				var face := signf(leaf.to_local(eye.global_position).z)
-				var mark := leaf.to_global(Vector3(street.door.lock_x()-.10,1.19,face*.034))
-				if eye.global_position.distance_to(mark)<1.65 and not eye.is_position_behind(mark):
+				var shell: AABB=street.door.closed_leaf_bounds()
+				var face := signf(leaf.to_local(eye.global_position).z-street.door._hinge_offset)
+				var depth: float=street.door._hinge_offset+face*shell.size.z*.5
+				var mark := leaf.to_global(Vector3(street.door.lock_x()-.10,1.19,depth))
+				if eye.global_position.distance_to(mark)<1.93 and not eye.is_position_behind(mark):
 					contact = eye.unproject_position(mark)/eye.get_viewport().get_visible_rect().size
-					if Rect2(.1,.18,.8,.74).has_point(contact): return "door"
+					if Rect2(.1,.18,.8,.74).has_point(contact):
+						# Pick the nearer glove once, never swap in mid-push.
+						if gesture!="door": push_hand=int(contact.x>.55)
+						return "door"
 		elif street._near_arcade(): return "push"
 		if street.escort and street.escort.speaking(): return "listen"
 	return "idle"
@@ -529,12 +535,14 @@ func _animate(i: int, delta: float, walk: float) -> void:
 				index = 1. if gesture == "point" else 0.
 				grip = .92 if index > 0. else .02
 		"door":
-			if i == 1:
-				pos = Vector2(1.-contact.x,contact.y+.032)
+			if i == push_hand:
+				pos = Vector2(contact.x if i==0 else 1.-contact.x,contact.y+.032)
 				grip = .08
 				spread = .54
 				tilt = -.29
 				blend = 1. if age>.18 else blend
+			else:
+				pos = Vector2(.095,.88)
 		"rap":
 			if i == 1:
 				var tap = demo.bar_scene.post.stacy_bar
@@ -755,7 +763,7 @@ func _animate(i: int, delta: float, walk: float) -> void:
 	arm._target = arm._target.lerp(camera.project_position(Vector2(view.size) * pos, .66), blend)
 	arm.curl = lerpf(arm.curl, grip, blend)
 	if gesture not in ["cue","lens","brace"]: arm.clock += delta
-	if (gesture in ["brace","door","rap"] and i == 1) or gesture in ["cue","lens"]:
+	if (gesture in ["brace","rap"] and i==1) or (gesture=="door" and i==push_hand) or gesture in ["cue","lens"]:
 		# Cancel the rig's rhythmic bob while maintaining the contact mark.
 		arm._target.y -= Hose.GLOVE_BOB * arm.beat() * size * blend
 	elif shelter>0.:
