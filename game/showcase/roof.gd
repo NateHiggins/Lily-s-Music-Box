@@ -1116,6 +1116,9 @@ func _finish_roof(arcade := false) -> void:
 	# The preview's native focus-loss handler releases exploration while this
 	# flag is true. The street, venue and their modals now own player movement.
 	ready_for_input = false
+	# A jump can beat the Enter stroke or interrupt the solar arc.
+	# The street inherits the sky already on screen, never a pending trip.
+	_cancel_travel()
 	_vantry.release()
 	if _scoping:
 		_set_scope(false)
