@@ -25,10 +25,9 @@ const PEOPLE := {
 	"evelyn_marsh": {"key": "evelyn", "name": "Evelyn Marsh", "faces": ["interest", "amusement", "frustration"]},
 	"cam_ortiz": {"key": "cam", "name": "Cam Ortiz", "faces": ["interest", "amusement", "surprise"]},
 	# Juno sits side-on at the counter; 45° is as far as she turns (accepted).
-	"juno_kells": {"key": "juno", "name": "Juno Kells", "faces": ["neutral", "amusement", "interest"], "turn_pass": 45.0, "fill": true},
-	# Lena sits with the gallery sconce behind her; a small warm fill on her
-	# face, only while she speaks, keeps the speaker readable.
-	"lena_ortiz": {"key": "lena", "name": "Lena Ortiz", "faces": ["interest", "amusement", "concern"], "fill": true, "turn_pass": 50.0},
+	"juno_kells": {"key": "juno", "name": "Juno Kells", "faces": ["neutral", "amusement", "interest"], "turn_pass": 45.0, "fill": true, "accent": .36},
+	# The gallery already has bounce light. Keep the speaking accent subtle.
+	"lena_ortiz": {"key": "lena", "name": "Lena Ortiz", "faces": ["interest", "amusement", "concern"], "fill": true, "accent": .24, "turn_pass": 50.0},
 	"peter_wren": {"key": "peter", "name": "Peter Wren", "faces": ["concern", "interest", "recognition"]},
 }
 
@@ -328,7 +327,7 @@ func _fill_on(actor: Node3D) -> void:
 	_fill.global_position = head + (player.camera.global_position - head).normalized() * .65 + Vector3.UP * .12
 	_fill.light_energy = 0.0
 	_fill.visible = true
-	create_tween().tween_property(_fill, "light_energy", 1.1, .35)
+	create_tween().tween_property(_fill, "light_energy", PEOPLE[speaking].get("accent", 1.1), .35)
 
 
 func _fill_off() -> void:

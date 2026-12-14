@@ -112,6 +112,15 @@ func start(runtime: OrisonV2RuntimeRoot, viewer: PlayerController) -> void:
 	bounce.light_color=Color("ffdab4")
 	bounce.light_energy=1.23
 	bounce.omni_range=3.12
+	# Soft return from the balcony rail. The wall lamp is behind Lena.
+	var gallery := OmniLight3D.new()
+	gallery.name="GalleryBounce"
+	add_child(gallery)
+	gallery.global_position=room.to_global(Vector3(-3.81,1.46,33.18))
+	gallery.light_color=Color("ffdbbb")
+	gallery.light_energy=.48
+	gallery.omni_range=1.55
+	gallery.shadow_enabled=false
 	cast = world.harukiya_counter.get("cast") as Node3D
 	if not _prepare_cast():
 		_stage_fault("venue cast or wardrobe unavailable")
