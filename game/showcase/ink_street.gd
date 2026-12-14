@@ -151,7 +151,7 @@ func _block():
 		# Step in the puddle and the reflection slaps the sole from below.
 		var slap=(age-stride_at)/.6
 		var met=sin(PI*slap) if slap<1. and Vector2(stride.x-puddle.position.x,stride.z-puddle.position.z).length()<.7 else 0.
-		mirror.position.z=.161+.27*met
+		mirror.position.z=.161+.27*met/puddle.scale.z
 		mirror.scale=Vector3(.51,.8,.52)*(1.+.3*met)
 		puddle.scale=Vector3(1.52*(1.+.22*met),.83*(1.+.22*met),.088)
 		puddle.visible=rain or eye.distance_to(puddle.position)<4.)
@@ -345,7 +345,7 @@ func _newsboat():
 		# A step at the kerb sends one cross wave under the paper hull.
 		var since=age-stride_at
 		var hull=stand.transform*boat.position
-		if boat.visible and since<1.2 and Vector2(stride.x-hull.x,stride.z-hull.z).length()<1.4:
+		if wake.visible and since<1.2 and Vector2(stride.x-hull.x,stride.z-hull.z).length()<1.4:
 			var rock=exp(-since*3.)*sin(since*14.)
 			boat.rotation.z+=.55*rock
 			boat.position.y+=.05*absf(rock)

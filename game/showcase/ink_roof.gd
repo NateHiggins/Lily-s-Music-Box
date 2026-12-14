@@ -85,9 +85,9 @@ func _weather_cast():
 		cues.append(func():
 			var demo=conductor.demo
 			var cam=get_viewport().get_camera_3d()
-			var own=cam==demo.player.camera and not demo._scoping and not demo._roof_panel.visible
+			var own=demo.ready_for_input and cam==demo.player.camera and not demo._scoping and not demo._roof_panel.visible and not (is_instance_valid(demo.pause_card) and demo.pause_card.visible)
 			var facing=watching.dot(eye.direction_to(gargoyle.position+Vector3.UP*.2))
-			if not own or facing>.15:
+			if not own or facing>.15 or cam.is_position_in_frustum(gargoyle.global_position):
 				# Seen, or a cut, scope or panel is up. Hold still and re-arm
 				# only on a clear look from the player's own eye.
 				vigil[0]=-1.
@@ -97,7 +97,7 @@ func _weather_cast():
 				if age-vigil[0]>3.:
 					var to=eye-gargoyle.position
 					gargoyle.rotation.y=atan2(to.x,to.z)
-					gargoyle.rotation.z=.24*side*(1. if gargoyle.rotation.z==0. else 0.)
+					gargoyle.rotation.z=.24*side*(1. if is_zero_approx(gargoyle.rotation.z) else 0.)
 					vigil[1]=false
 			glove.position=Vector3(side*(.54+.17*lift),1.85+.24*sin(b*PI+side)+.29*snap,.09)
 			glove.rotation.z=side*(.38*lift-.3)-.83*cover+.68*sin((age-release_at)*16.)*exp(-4.*(age-release_at))
