@@ -229,10 +229,75 @@ var chase_at := -99.
 var chase_dir := 1
 var chase_step := .4
 
-func strike(world_point) -> bool:
+# The pressed edge throws one short fan. Three slots cover overlapping
+# strides. The dormant row has no visible instances or per-key clocks.
+const SPRAY_SLOTS := 3
+const SPRAY_BEADS := 7
+var seam_water := MultiMeshInstance3D.new()
+var sprays := PackedVector3Array()
+var next_spray := 0
+
+func _water_setup():
+	var batch := MultiMesh.new()
+	batch.transform_format=MultiMesh.TRANSFORM_3D
+	batch.mesh=conductor.parts.BallPearl[0]
+	batch.instance_count=SPRAY_SLOTS*SPRAY_BEADS
+	batch.visible_instance_count=0
+	seam_water.name="SeamWater"
+	seam_water.multimesh=batch
+	var finish:=ShaderMaterial.new()
+	finish.shader=preload("res://showcase/seam_water.gdshader")
+	seam_water.material_override=finish
+	seam_water.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	seam_water.hide()
+	add_child(seam_water)
+	cues.append(_water_tick)
+
+func _water_clear():
+	sprays.clear()
+	next_spray=0
+	seam_water.multimesh.visible_instance_count=0
+	seam_water.hide()
+
+func _water_tick():
+	if sprays.is_empty():return
+	if not rain:
+		_water_clear()
+		return
+	var count:=0
+	for splash in sprays:
+		var elapsed:=age-splash.y
+		if elapsed<0. or elapsed>.43:continue
+		for j in SPRAY_BEADS:
+			var span:=.32+.034*(j%4)
+			var t:float=(elapsed-.009*(j%3))/span
+			if t<0. or t>=1.:continue
+			var side:float=(j-3)*.333
+			var height:=.146+.052*((j+1)%3)
+			var spot:=Vector3(splash.x+splash.z*(.235+.31*t),.171+height*4.*t*(1.-t),25.62+side*(.133+.26*t))
+			var velocity:=Vector3(.31*splash.z,4.*height*(1.-2.*t),.26*side)
+			var width:float=(.032+.007*(j%3))*(1.-smoothstep(.72,1.,t))
+			var scale_v:=Vector3(width,width*(1.1+1.45*absf(2.*t-1.)),width)
+			var tilt:=Basis(Quaternion(Vector3.UP,velocity.normalized()))
+			seam_water.multimesh.set_instance_transform(count,Transform3D(tilt.scaled_local(scale_v),spot))
+			count+=1
+	if count==0:
+		_water_clear()
+		return
+	seam_water.multimesh.visible_instance_count=count
+	seam_water.show()
+
+func strike(world_point, wet:=false, velocity:=Vector3.ZERO) -> bool:
 	var local=to_local(world_point)
 	var index=roundi((local.x-5.68)/.5)
 	if index<0 or index>=17 or absf(local.z-25.62)>.32 or absf(local.y)>.26:return false
+	if wet:
+		var across:float=(global_basis.inverse()*velocity).x
+		var direction:=signf(across) if absf(across)>.1 else (1. if index%2==0 else -1.)
+		var pulse_at:=Vector3(5.68+index*.5,age,direction)
+		if sprays.size()<SPRAY_SLOTS:sprays.append(pulse_at)
+		else:sprays[next_spray]=pulse_at
+		next_spray=(next_spray+1)%SPRAY_SLOTS
 	# Four keys in a row the same way, each within 1.2 s, send the
 	# marquee once along the block at the walker's own tempo.
 	var way=signi(index-struck) if run_count>0 and struck>=0 and age-struck_at<=1.2 else 0
@@ -263,9 +328,11 @@ func strike(world_point) -> bool:
 	return true
 
 func _sidewalk():
+	_water_setup()
 	pavement_bell=chime(self,261.63)
 	visibility_changed.connect(func():
 		if not visible:
+			_water_clear()
 			calls.clear()
 			run_dir=0
 			run_count=0
