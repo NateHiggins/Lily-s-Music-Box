@@ -195,6 +195,7 @@ func refresh_input_hint(use_pad: bool) -> void:
 	var instruction := "Stick aims   ·   Hold A for power, release to strike   ·   B puts cue down" if pad else "Mouse aims   ·   Hold for power or drag back   ·   Release to strike   ·   E or Esc puts cue down"
 	if count == 4 and not rolling:
 		instruction = "A to rack again   ·   B puts cue down" if pad else "Click to rack again   ·   E or Esc puts cue down"
+	if not versus: instruction += "   ·   Start pauses" if pad else "   ·   P pauses"
 	help.text = "%s   ·   %d / 4 pocketed\n%s" % ["Scratch" if drops[0] > 0 else "Pool",count,instruction]
 	if versus:
 		var status := "Your turn" if not opponent else "Akane’s turn"

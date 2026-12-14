@@ -515,12 +515,12 @@ func _pause_challenge(opened: Node3D) -> bool:
 	if opened == games:
 		games.carried = false
 		mouse = Input.MOUSE_MODE_VISIBLE
-	elif opened == pool and pool.versus:
+	elif opened == pool:
 		if not pool.opponent and pool.drawing:
 			pool.drawing = false
 			pool.power = 0.
 			pool.refresh_input_hint(pad_mode)
-	elif opened == darts and darts.regular != null:
+	elif opened == darts:
 		darts.holding = false
 		darts.hold_time = 0.
 	else:
