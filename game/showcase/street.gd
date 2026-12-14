@@ -354,6 +354,7 @@ func _light_street() -> void:
 	_lamp_bounce("MarqueeSpill", landing + Vector3(-3.5, 2.25, 1.8), Color(.28, .90, 1.), 4.8)
 	_lamp_bounce("StreetLampRake", landing + Vector3(3.4, 3.1, -2.4), Color(1., .61, .30), 3.4)
 	_sidewalk_joints()
+	_lamp_bounce("ArcadeAmber", bar.to_global(gateway + Vector3(0, 2.62, 2.4)), Color(1., .57, .28), 4.2)
 	_light_pool("HarukiyaStairSpill", bar.to_global(Vector3(5.8, 3.6, 31.9)),
 			bar.to_global(Vector3(5.1, -0.4, 27.4)), Color(1.0, 0.43, 0.27), 4.0, 14.0, 57.0)
 

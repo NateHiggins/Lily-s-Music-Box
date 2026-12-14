@@ -3,7 +3,7 @@ extends "res://showcase/ink_stage.gd"
 var shock := 0.
 func build():
 	instrument(Vector3(8.85,.1,27.2),-2.82,1.03,"Orpheon")
-	guard(lead.position,Vector3(1.63,1.7,.81))
+	guard(lead.position+lead.basis.z*.14,Vector3(1.94,2.17,1.33),lead.rotation.y)
 	guard(Vector3(-7.62,.1,27.5),Vector3(1.31,1.5,.54))
 	for x in [-5.34,-1.49,10.,11.28,16.6]:
 		guard(Vector3(x,.1,26.96 if x>9. and x<12. else 25.96),Vector3(.32,1.05,.32))
@@ -56,6 +56,28 @@ func build():
 	_sidewalk()
 	_newsboat()
 	_knocker()
+	_ticket_taker()
+
+# The attendant answers the pavement keys and waves walkers into the passage.
+func _ticket_taker():
+	var usher=act("TicketTaker",Vector3.ZERO,1.,PI)
+	usher.visible=false
+	box(usher,0,0,0,.88,.3,.3)
+	ball(usher,0,.29,0,.39,.32,.36)
+	face(usher,0,.3,.17,1.6)
+	var cap=cast(usher,"Hat",Vector3(0,.44,0),.52)
+	title(usher,"PLAY",Vector3(0,0,.16),.84)
+	var wave=arm(usher,Vector3(-.45,.03,0),-1,.72)
+	cues.append(func():
+		var scene=conductor.demo.street_scene
+		if not is_instance_valid(scene):return
+		usher.visible=true
+		usher.position=scene.gateway+Vector3(-1.65,1.65,1.7)
+		var greet=1.-smoothstep(2.,7.,eye.distance_to(usher.position))
+		var hop=1.-smoothstep(.03,.51,age-last_answer)
+		cap.position.y=.44+.23*hop+.09*greet
+		wave.position=Vector3(-.73-.13*greet,.13+.26*greet*sin(PI*b),.14)
+		wave.rotation.z=.35+.48*greet*cos(PI*b))
 
 
 func _block():

@@ -2,7 +2,11 @@ extends "res://showcase/ink_stage.gd"
 
 func build():
 	instrument(Vector3(-5.24,19.355,-6.7),2.46,1.04,"Aeolian")
-	guard(lead.position,Vector3(1.42,1.63,1.04))
+	# Include the sweeping gloves, horns and the rain stand, in organ space.
+	var shell=guard(lead.position+lead.basis.z*.14,Vector3(2.31,2.48,1.51),lead.rotation.y)
+	conductor.demo.organ_case=shell
+	guard(lead.transform*Vector3(1.65,0,0),Vector3(1.13,.81,.43),lead.rotation.y)
+	contact(lead,Vector3(0,0,.175),2.45,1.64)
 	var telescope=conductor.demo._scope
 	var iris=act("Objective",Vector3.ZERO)
 	iris.global_transform=telescope.global_transform

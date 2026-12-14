@@ -159,6 +159,9 @@ class BeatLayer extends SkeletonModifier3D:
 				"juno_kells":goal+=front*.04+up*(.04+energy*(.18+.12*off*s))+out*.046*energy
 				"cam_ortiz":goal+=up*(.021+energy*.093*accent)+out*.013
 				"peter_wren":goal+=up*(.024+energy*.08*accent)+front*.025
+			if standing<.001 and dancer in ["peter_wren","lena_ortiz","evelyn_marsh"]:
+				var fold=side==("left" if dancer=="peter_wren" else "right")
+				goal+=(-out*.148+up*.022-front*.047 if fold else -up*.039+front*.023)*(1.-energy)
 			if standing>.001:
 				var travel=.074*step*s
 				var height=(-.19+.174*off*s+.034*bounce) if cam else (-.245+.21*accent+.048*off)

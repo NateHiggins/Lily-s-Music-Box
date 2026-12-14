@@ -225,7 +225,7 @@ func contact(parent,at,width,depth):
 	spot.position=at
 	return spot
 
-func guard(at: Vector3,extent: Vector3):
+func guard(at: Vector3,extent: Vector3,yaw:=0.):
 	var solid=StaticBody3D.new()
 	add_child(solid)
 	var shape=CollisionShape3D.new()
@@ -233,6 +233,8 @@ func guard(at: Vector3,extent: Vector3):
 	shape.shape.size=extent
 	solid.add_child(shape)
 	solid.position=at+Vector3.UP*extent.y*.5
+	solid.rotation.y=yaw
+	return solid
 
 func tick(delta: float):
 	dt=delta

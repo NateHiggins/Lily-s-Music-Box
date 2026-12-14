@@ -867,13 +867,22 @@ func _move_bot(delta: float) -> void:
 	if eye.distance_squared_to(_bot.global_position) > .01:
 		_bot.look_at(eye, Vector3.UP, true)
 
+var organ_case: StaticBody3D
+
 func _aim_score(node: Node3D, height: float, distance: float) -> float:
 	if not is_instance_valid(node):
 		return -1.
 	var offset := node.global_position + Vector3.UP * height - player.camera.global_position
 	if offset.length() > distance or offset.length_squared() < .0001:
 		return -1.
-	return (-player.camera.global_basis.z).dot(offset.normalized())
+	var score:=(-player.camera.global_basis.z).dot(offset.normalized())
+	if score>.78 and is_instance_valid(organ_case):
+		var shape=organ_case.get_child(0).shape as BoxShape3D
+		var box=AABB(-.5*shape.size,shape.size)
+		var eye=player.camera.global_position
+		if box.intersects_segment(organ_case.to_local(eye),organ_case.to_local(eye+offset))!=null:
+			return -1.
+	return score
 
 func _aimed_instrument() -> Node3D:
 	var scope_score := _aim_score(_scope, 1.1, 2.8)

@@ -16,6 +16,7 @@ var quit_only := false
 var veil := ColorRect.new()
 const Prefs := preload("res://showcase/preferences.gd")
 const RemapPanel := preload("res://scripts/ui/controls_remap_panel.gd")
+var display_button: Button
 var settings_button: Button
 var controls := VBoxContainer.new()
 var volume: HSlider
@@ -39,6 +40,7 @@ const ALSO_LIVE := ["lamp_toggle", "radio_toggle"]
 ## Keys and buttons the showcase reads literally while walking. A rebound
 ## action may not take one over; "allow" names the action that shares its meaning.
 const RESERVED := [
+	{"binding": "key:F11", "label": "Fullscreen", "allow": []},
 	{"binding": "key:E", "label": "Use", "allow": ["interact"]},
 	{"binding": "mouse:left", "label": "Use", "allow": ["interact"]},
 	{"binding": "pad:a", "label": "Use", "allow": ["interact"]},
@@ -83,6 +85,8 @@ func _ready() -> void:
 	controls.add_theme_constant_override("separation", 10)
 	volume = _slider("Master volume", 0, 100, Prefs.volume)
 	sensitivity = _slider("Look speed", 25, 200, Prefs.sensitivity)
+	display_button = _button(controls, "", _toggle_display)
+	_display_label()
 	controls_button = _button(controls, "Controls", open_remap)
 	controls_button.tooltip_text = "Change the keys and buttons."
 	_button(controls, "Restore defaults", _defaults)
@@ -114,9 +118,18 @@ func _slider(caption: String, low: int, high: int, initial: int) -> HSlider:
 			Prefs.sensitivity = int(value))
 	return slider
 
+func _display_label() -> void:
+	display_button.text = "Switch to windowed   ·   F11" if Prefs.fullscreen else "Switch to fullscreen   ·   F11"
+
+func _toggle_display() -> void:
+	Prefs.apply_display(not Prefs.fullscreen)
+	_display_label()
+	Prefs.save()
+
 func _defaults() -> void:
 	volume.value = 100
 	sensitivity.value = 100
+	if not Prefs.fullscreen: _toggle_display()
 
 func open_controls(roof: bool) -> void:
 	from_roof = roof
@@ -257,6 +270,10 @@ func _quit_or_confirm() -> void:
 		_layout(true)
 
 func _input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and not remap_open() and (event.keycode == KEY_F11 or event.physical_keycode == KEY_F11):
+		_toggle_display()
+		get_viewport().set_input_as_handled()
+		return
 	# The remap screen answers for itself: Esc or B there is its BACK.
 	if not visible or remap_open() or not event.is_pressed() or event.is_echo():
 		return

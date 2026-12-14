@@ -4,7 +4,7 @@ var folder := OS.get_environment("ORISON_SHOWCASE_QA")
 var checks := []
 var failures := 0
 
-# Run against the full five-guest showcase bill in an isolated profile.
+# Run against the full five-guest showcase bill in a fresh profile without display flags.
 # Stage each hold for visual review, then sample the live show's beat map.
 func _initialize() -> void:
 	run.call_deferred()
@@ -40,6 +40,34 @@ func run() -> void:
 	demo = current_scene
 	if demo.get_script()==null:quit(3);return
 	if not await until(func()->bool: return demo.get("ready_for_input")==true,300): quit(3); return
+	verify(DisplayServer.window_get_mode()==DisplayServer.WINDOW_MODE_FULLSCREEN,"full screen by default")
+	demo.pause_card.present()
+	demo.pause_card.open_controls(false)
+	await create_timer(.4).timeout
+	await shot("settings")
+	demo.pause_card.display_button.pressed.emit()
+	await create_timer(.55).timeout
+	verify(DisplayServer.window_get_mode()==DisplayServer.WINDOW_MODE_WINDOWED,"windowed from settings")
+	var saved=ConfigFile.new()
+	verify(saved.load("user://showcase_controls.cfg")==OK and not saved.get_value("display","fullscreen",true),"window preference saved")
+	await key(KEY_F11)
+	await create_timer(.5).timeout
+	verify(DisplayServer.window_get_mode()==DisplayServer.WINDOW_MODE_FULLSCREEN,"F11 returns to full screen")
+	demo.pause_card._back()
+	demo.pause_card.dismiss()
+	var home=demo.player.global_transform
+	var home_eye=demo.player.camera.transform
+	var instrument=demo.orchestra.deck.lead
+	stage(instrument,Vector3(0,.04,2.2),Vector3(0,1.25,0))
+	await create_timer(.44).timeout
+	await move("move_forward",1.15)
+	print("CLEARANCE ",instrument.to_local(demo.player.global_position))
+	verify(instrument.to_local(demo.player.global_position).z>.91,"keyboard clearance")
+	await shot("at-keys")
+	demo.player.global_transform=home
+	demo.player.camera.transform=home_eye
+	demo.player.velocity=Vector3.ZERO
+	demo.player.reset_physics_interpolation()
 	for stop in demo._stops.size():
 		if demo._stops[stop].title=="Rain":
 			demo._visit_stop(stop,true)
@@ -47,6 +75,17 @@ func run() -> void:
 	await create_timer(3.).timeout
 	await shot("umbrella")
 	check_grip("umbrella")
+	stage(instrument,Vector3(1.705,.04,2.1),Vector3(1.705,.54,0))
+	await create_timer(.45).timeout
+	await move("move_forward",.36)
+	aim(instrument,Vector3(1.705,.54,0))
+	await create_timer(1.).timeout
+	await shot("cups")
+	verify(demo.orchestra.deck.cover>.9,"cup rack within reach")
+	demo.player.global_transform=home
+	demo.player.camera.transform=home_eye
+	demo.player.velocity=Vector3.ZERO
+	demo.player.reset_physics_interpolation()
 	demo._set_scope(true)
 	await create_timer(.72).timeout
 	await shot("lens")
@@ -63,6 +102,10 @@ func run() -> void:
 	await shot("inspect")
 	check_grip("inspect")
 	demo.street_scene.zoom=false
+	var street=demo.street_scene
+	stage(street.bar,street.gateway+Vector3(0,.19,-2.),street.gateway+Vector3(0,1.72,3.))
+	await create_timer(.62).timeout
+	await shot("threshold")
 	demo.player.global_position=demo.street_scene.bar.to_global(demo.street_scene.gateway+Vector3(0,.19,-.41))
 	demo.street_scene._enter()
 	await create_timer(.8).timeout
@@ -171,3 +214,21 @@ func check_grip(expected: String) -> void:
 	var gloves=demo.gloves
 	var error=absf(angle_difference(gloves.roll[1],1.4-PI))
 	verify(gloves.gesture==expected and error<.13,expected+" turns palm toward upright handle")
+
+func stage(parent,at,target):
+	demo.player.global_position=parent.to_global(at)
+	demo.player.velocity=Vector3.ZERO
+	demo.player.reset_physics_interpolation()
+	aim(parent,target)
+
+func aim(parent,target):
+	var body=demo.player
+	var dir=parent.to_global(target)-body.camera.global_position
+	body.global_rotation.y=atan2(-dir.x,-dir.z)
+	body.camera.rotation=Vector3(atan2(dir.y,Vector2(dir.x,dir.z).length()),0,0)
+
+func move(action,seconds):
+	Input.action_press(action)
+	await create_timer(seconds).timeout
+	Input.action_release(action)
+	await physics_frame

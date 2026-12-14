@@ -460,7 +460,7 @@ func _refresh_prompt() -> void:
 	song_hint.visible = not on_stage and banter.quiet() and (not escort or not escort.speaking())
 	song_hint.text = "LB   Arcade" if pad_mode else "Q   Arcade"
 	if before_show:
-		song_hint.text = ("Y   " if pad_mode else "F   ")+str(get_parent().selection())+("    •    ←/→   Month    •    " if pad_mode else "    •    T / Shift+T   Month    •    ")+song_hint.text
+		song_hint.text = ("Y   " if pad_mode else "F   ")+"Start live set   ·   "+str(get_parent().selection())+("    •    ←/→   Month    •    " if pad_mode else "    •    T / Shift+T   Month    •    ")+song_hint.text
 	reticle.visible = pad_mode or Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
 	if not reticle.visible:
 		hint.text = "Click to resume   ·   Esc for the menu"
@@ -479,6 +479,9 @@ func _refresh_prompt() -> void:
 				var quip: String = "vantry_readables" if label.begins_with("Read ") else str(_vantry_quips.get(label, ""))
 				escort.comment(quip, "curious")
 			return
+	if not banter.quiet() or (escort and escort.speaking()):
+		hint.text = ""
+		return
 	var listener: String = banter.aimed_name() if is_instance_valid(banter) else ""
 	if not listener.is_empty():
 		hint.text = listener + ("   ·   Start for the menu" if pad_mode else "   ·   Esc for the menu")
