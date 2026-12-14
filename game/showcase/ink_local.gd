@@ -17,13 +17,11 @@ var dies = {}
 var doors = []
 var faces = []
 var rods = []
-var riders = []
-var street_rider
+const Commute = preload("res://showcase/ink_commute.gd")
 var signal_lamp
 var mask = 0
 var last_click = -1
 var wheels = []
-var hands = []
 var liveries = [[],[]]
 var moustache = []
 var last_run = -1
@@ -147,29 +145,12 @@ func kiosk():
 	signboard(p,"LOCAL    •    5¢",0,1.49,-.78,.16)
 	for s in [-1,1]:
 		pipe(p,Vector3(s*.94,1.1,.83),Vector3(s*.66,.68,-.74),.061,3)
-	street_rider = porter(p)
-
-func porter(p):
-	# A walking ticket, with a punched corner and accordion legs.
-	var body = pivot(p)
-	for i in 2:
-		box(body,0,.68,0,.56-i*.045,.69-i*.045,.14+i*.01,4*i)
-	for s in [-1,1]:
-		egg(body,s*.083,.75,.084,.094,.19,.055,0)
-		egg(body,s*.078,.79,.112,.026,.044,.015,4)
-		pipe(body,Vector3(s*.24,.62,0),Vector3(s*.405,.45,.065),.052)
-		egg(body,s*.405,.45,.065,.16,.16,.16,4)
-		var foot = pivot(body,Vector3(s*.13,.36,0))
-		pipe(foot,Vector3.ZERO,Vector3(0,-.27,0),.075)
-		egg(foot,0,-.28,.038,.205,.15,.3,0)
-		hands.append([foot,s,body])
-	for j in 8:
-		egg(body,-.21+.06*j,.54,.076,.029,.029,.014,0)
-	egg(body,.207,.94,.077,.085,.085,.02,0)
-	egg(body,0,.645,.092,.13,.073,.11,0)
-	box(body,0,1.04,0,.58,.075,.3,0)
-	egg(body,0,1.093,-.035,.45,.17,.28,1)
-	return body
+	# Ink drains link the pavements without sending commuters into traffic.
+	for at in [Vector3(-2.44,.014,14.36),Vector3(2.52,.014,24.85)]:
+		var center = at-Commute.ENTRANCE
+		egg(p,center.x,.008,center.z,1.42,.022,.85,0)
+		egg(p,center.x,.014,center.z,1.27,.023,.72,2)
+		egg(p,center.x,.02,center.z,1.17,.023,.64,0)
 
 func platform():
 	var p = station
@@ -305,9 +286,6 @@ func platform():
 	dial = pivot(p,Vector3(-3,3.,1.36))
 	box(dial,0,.135,0,.035,.34,.03,0)
 	box(p,-3.1,3.,1.35,.26,.054,.02,0)
-	for s in [-1,1]:
-		var porter_body = porter(p)
-		riders.append(porter_body)
 
 func coach(index):
 	var p = pivot(train,Vector3(-9.85*index,0,0))
@@ -495,12 +473,12 @@ func service(delta):
 		flag.position.y = .77+.34*up
 		flag.rotation.z = sin(refused*33.)*.11*up
 
-	var run = floori(age/28.)%2
+	var run = floori(age/Commute.HEADWAY)%2
 	if run!=last_run:
 		for i in 2:
 			for part in liveries[i]:part.visible = i==run
 		last_run = run
-	var t = fposmod(age,28.)
+	var t = fposmod(age,Commute.HEADWAY)
 	for i in moustache.size():
 		moustache[i].rotation.z = (.11*sin(4.*t)+.27*open_turn(t))*(2*i-1)
 	# Brake to a stop, exchange passengers, double-bell, accelerate away.
@@ -536,17 +514,10 @@ func service(delta):
 		last_click = beat
 		sound(CLICK,Vector3(clampf(x,-8.,8.),0,-4.),.56 if beat%2 else .8,-7.)
 	for i in 2:
-		var u = clampf((t-8.24-i*.84)/7.74,0.,1.)
-		if i==1: u = 1.-u
-		var body = riders[i]
-		body.visible = u>.001 and u<.999
-		var s = 1.-2.*i
-		body.position = Vector3(s*.78+(1.-smoothstep(.069,.22,u))*(1.31+s*2.98),.08*absf(sin(age*9.)),lerpf(-4.1,5.,minf(1.,u*2.02)))
-		if u>.495:
-			body.position.z = 5.+(u-.495)*18.
-			body.position.y += minf(4.2,(body.position.z-5.)*.525)
-		body.rotation.y = PI*i
-		rods[1-i].rotation.x = s*TAU/3.*smoothstep(.177,.319,u)
+		var step = Commute.ALIGHT+Commute.GATE if i==1 else Commute.BOARD-Commute.GATE
+		rods[i].rotation.x = (2.*i-1.)*TAU/3.*smoothstep(step-.41,step+.41,t)
+		# Telescope the bars into their housings for the authorised rider only.
+		rods[i].scale.x = .055+.945*smoothstep(.52,.91,absf(t-step))
 
 # Older packaged imports still carry the rotated stair in the arcade meshes.
 # Newer imports have already retired it. Never edit the shared mesh or V1 cell.
@@ -593,7 +564,7 @@ func install(host):
 	name = "InkLocal"
 	host.add_child(self)
 	add_child(entrance)
-	entrance.global_transform = host.bar.global_transform*Transform3D(Basis.IDENTITY,Vector3(-6.5,.005,12.04))
+	entrance.global_transform = host.bar.global_transform*Transform3D(Basis.IDENTITY,Commute.ENTRANCE)
 	kiosk()
 	print_plates()
 
@@ -609,17 +580,10 @@ func build():
 
 func _process(delta):
 	if not road or road.phase!=3: return
-	age += delta
-	var t = fposmod(age,28.)
-	var u = clampf((t-12.12)*.27,0.,1.)
-	var a = smoothstep(0.,.44,u)
-	street_rider.position = Vector3(lerpf(.74,-2.56,smoothstep(.36,1.,u)),.079*absf(sin(age*9.)),lerpf(-.59,1.83,a))
-	street_rider.rotation.y = -PI*.5*smoothstep(.27,.64,u)
-	street_rider.visible = u>0. and u<1.
-	street_rider.scale = Vector3.ONE*maxf(.001,1.-smoothstep(.85,1.,u))
-	for pair in hands:
-		if pair[2].is_visible_in_tree():pair[0].rotation.x = .69*pair[1]*sin(age*9.)
-	if inside: service(delta)
+	var previous = age
+	age = Commute.seconds(road.get_parent())
+	# A held clock must not retrigger a bell or whistle every frame.
+	if inside and previous!=age:service(clampf(age-previous,0.,maxf(.2,delta)))
 
 func enter():
 	if not is_instance_valid(station):build()
@@ -633,7 +597,7 @@ func enter():
 	station.show()
 	inside = true
 	exit_ready = false
-	age = floorf(age/28.)*28.
+	age = Commute.seconds(road.get_parent())
 	service(0.)
 
 func leave():

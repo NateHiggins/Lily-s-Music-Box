@@ -148,6 +148,13 @@ instance uniform float cadence : instance_index(5);
 """
 const MOTION = """
     float g = COLOR.g;
+    if (stride!=0. && manner!=25. && manner!=6.) {
+        float leg_side=g<.36 ? -1. : 1.;
+        float step_weight=1.-smoothstep(.09,.54,VERTEX.y);
+        VERTEX.z+=step_weight*leg_side*.15*stride;
+        VERTEX.y+=step_weight*.118*max(0.,leg_side*stride);
+        VERTEX.x+=.023*stride*smoothstep(.18,1.,VERTEX.y);
+    }
     // Ear discs use the camera axes around two labelled centres.
     if(manner==0. && ((g>.60 && g<.66)||(g>.84 && g<.88))) {
         vec3 centre=vec3(g<.66 ? -.268 : .268,1.584,0.);
@@ -416,6 +423,8 @@ const MOTION = """
         if(arm) VERTEX.x+=side*hand*(1.-hand)*.242*take;
     }
 """
+const Commute = preload("res://showcase/ink_commute.gd")
+var trips = Commute.new()
 var actors = {}
 var pose_timer = 0.
 var demo
@@ -577,6 +586,7 @@ func populate(zone, parent):
 		node.rotation.y = yaw
 		actors[i] = {
 			"node": node,
+			"home": parent, "size": node.scale, "travelling": false, "waiting": false,
 			"draw": draw,
 			"mark": mark,
 			"base": at,
@@ -617,6 +627,36 @@ func delivery(t):
 	return Vector2(sqrt(x * x - 64.), PI * .5 + PI * smoothstep(16., 18., u))
 
 
+# Keep the floor clear. Neighbours already within speaking distance can
+# turn, trade a pair of silent gestures and return to their own business.
+# Conversation and touch take priority over every ambient action.
+const PARTNERS = [
+	[0,23], [21,22], [3,24], [7,8], [26,27], [9,10], [10,11],
+	[5,28], [15,17], [19,20], [31,32], [33,34], [35,36], [36,37],
+	[38,39], [1,41], [2,42], [13,41], [43,44]
+]
+
+func exchange(i, a, now):
+	for pair in PARTNERS:
+		if i not in pair:continue
+		var phase = fposmod(now+pair[0]*7.31,24.+pair[1]%7)
+		if phase>5.1:continue
+		var other = pair[1] if i==pair[0] else pair[0]
+		if not actors.has(other):continue
+		var friend = actors[other]
+		if friend.travelling or not is_instance_valid(friend.node) or not friend.node.is_visible_in_tree():continue
+		var gap = friend.node.position-a.node.position
+		if gap.length_squared()>26.:continue
+		var beat = phase-(.64 if i==pair[0] else 2.65)
+		if beat>=0. and beat<1.45:
+			a.draw.set_instance_shader_parameter("response",beat/1.45)
+		return atan2(gap.x,gap.z)
+	# Solitary residents go through their own authored bits on the beat.
+	var task = fposmod(now+i*11.7,19.+i%13)
+	if task<1.45:a.draw.set_instance_shader_parameter("response",task/1.45)
+	return a.yaw
+
+
 func _process(delta):
 	if not is_instance_valid(demo.player):
 		return
@@ -634,11 +674,20 @@ func _process(delta):
 	if is_instance_valid(road) and road.house.exterior.is_inside_tree() and not actors.has(3):
 		populate(1, road.house.exterior)
 		populate(2, road.grocery)
+		# The hall is normally built only on the first arcade visit.
+		# Reserve those same actors for trains before the hall opens.
+		if not actors.has(5):populate(3,self)
 	if (
 		is_instance_valid(conductor.hall)
-		and (not actors.has(5) or not is_instance_valid(actors[5].node))
+		and (not actors.has(5) or not is_instance_valid(actors[5].node) or actors[5].home!=conductor.hall.get_parent())
 	):
-		populate(3, conductor.hall.get_parent())
+		var hall = conductor.hall.get_parent()
+		populate(3, hall)
+		for actor in actors.values():
+			if actor.zone!=3:continue
+			actor.home = hall
+			if not actor.travelling and actor.node.get_parent()!=hall:
+				actor.node.reparent(hall,false)
 	if (
 		is_instance_valid(venue)
 		and is_instance_valid(venue.room)
@@ -648,7 +697,9 @@ func _process(delta):
 	var eye = get_viewport().get_camera_3d()
 	if not eye:
 		return
-	var hour = int(demo.preview_clock.local_datetime().hour)
+	var scheduled = is_instance_valid(road) and is_instance_valid(demo.errands)
+	var now = Commute.seconds(demo) if scheduled else 0.
+	var hour = posmod(floori(now/120.),24) if scheduled else int(demo.preview_clock.local_datetime().hour)
 	route_time += elapsed
 	for i in actors:
 		var a = actors[i]
@@ -656,7 +707,12 @@ func _process(delta):
 		if not is_instance_valid(n):
 			continue
 		var duty = shift(i, hour)
-		if i == 25 and not outer.is_empty():
+		var trip = trips.update(self,i,a,road,now) if scheduled else Commute.HOME
+		if trip==Commute.AWAY:continue
+		if trip==Commute.HOME and a.home==self:
+			n.hide()
+			continue
+		if trip==Commute.HOME and i == 25 and not outer.is_empty():
 			var u = fposmod(route_time, 34.)
 			var speed = 1. - smoothstep(6., 12., minf(u, 34. - u))
 			a.draw.set_instance_shader_parameter(
@@ -671,7 +727,7 @@ func _process(delta):
 				n.rotation.y = a.yaw
 		var distance = n.global_position.distance_to(eye.global_position)
 		n.visible = (
-			distance < a.draw.visibility_range_end and (a.zone != 0 or conductor.deck.visible)
+			distance < a.draw.visibility_range_end and (a.travelling or a.zone != 0 or conductor.deck.visible)
 		)
 		if not n.visible or not n.is_visible_in_tree():
 			continue
@@ -690,11 +746,14 @@ func _process(delta):
 		a.draw.set_instance_shader_parameter(
 			"cadence", floor(conductor.beat * 12.) / 12. if duty or i >= 21 else 0.
 		)
+		if a.travelling:continue
 		if i == 25 and hour >= 17:
 			continue
 		var look = n.get_parent().to_local(eye.global_position) - n.position
 		var yaw = a.yaw
-		if distance < 3.8 and i not in [6, 7, 8]:
+		if scheduled and distance>2.8 and a.time<0. and sound.index!=i and i!=6:
+			yaw = exchange(i,a,now)
+		elif distance < 3.8 and i not in [6, 7, 8]:
 			yaw = atan2(look.x, look.z)
 		n.rotation.y = lerp_angle(n.rotation.y, yaw, minf(1., elapsed * 7.))
 		if i == 4:

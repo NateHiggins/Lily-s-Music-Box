@@ -36,7 +36,6 @@ func _ready():
 	add_child(local)
 	local.add_child(local.entrance)
 	local.kiosk()
-	local.street_rider.hide()
 	local.build()
 	await gate_checks()
 	var dummy = Node3D.new()

@@ -39,4 +39,13 @@ The arcade gateway source has already retired the old kiosk. A cached October im
 
 Run `res://tests/InkLocalCheck.tscn` on the windowed hidden lane with a writable shot directory. Inspect the two services, the public side of the gates and the stairs. The test checks public approach clearance, restricted gate spans, door phases and a refused pass. It does not replace a full street walk.
 
-From the Orison door go along the same pavement toward 41st Avenue, opposite the arcade. Walk between the globe lamps and descend the stairs. At the reader try E or the gamepad use button. The player should keep their pennies. Watch a full 56-second cycle from the right-hand viewing bay, test both gate openings, then go up the stairs and check the street camera, weather and escort.
+From the Orison door go along the same pavement toward 41st Avenue, opposite the arcade. Walk between the globe lamps and descend the stairs. At the reader try E or the gamepad use button. The player should keep their pennies. Watch a full 60-second cycle from the right-hand viewing bay, test both gate openings, then go up the stairs and check the street camera, weather and escort.
+
+
+### Following a commuter
+
+The passenger and mail trains share the neighbourhood clock. Each train has one arrival and one departure, at 30-second intervals. The 48-entry manifest in `ink_commute.gd` repeats at noon. Most residents spend eight and a half game hours in the quarter before their booked train home. Three shorter rotations keep both turnstiles busy. The player still has no pass.
+
+Watch the right-hand gate from the foot of the stair, follow its passenger up and look back at the SUBWAY sign. The returning rider uses the other lane. Two pools of ink carry bar and arcade customers across the traffic. The station interior and street are separate spaces. The same actor changes parents on the way to its normal activity, keeping its touch mark and speech identity. Oversized riders fold down to fit. Distant haunts use a transition at the stoop, without simulating a walk through every building.
+
+Run `res://tests/InkCommuteTest.tscn` on the hidden lane with a new shot directory. It samples all 96 services in a day, both travel directions, original duty hours, the kiosk offset and actor identity. The test steps the clock explicitly. Check gameplay separately for live boarding, street presence, a return trip and a refused player pass.
