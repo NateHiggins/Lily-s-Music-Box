@@ -58,7 +58,7 @@ func run() -> void:
 	var calendar=load("res://showcase/programme.gd")
 	var report := {}
 	var steps := 0
-	verify(bar.ink_band.enabled and bar.ink_band.room_meshes.size()==2, "ink band and retained seats")
+	verify(bar.ink_band.enabled and bar.ink_band.seat_ready.size()==5 and not bar.ink_band.seat_ready.has(false), "ink band and retained seats")
 	verify(not bar.ink_band.live and not bar.ink_band.groups.Eyes.visible,"dormant before show")
 	for id in calendar.ORDER:
 		var row: Dictionary = calendar.arrangement(id)
@@ -78,6 +78,7 @@ func run() -> void:
 			verify(false,id+" live")
 			shot("fault-"+id)
 			break
+		var stepped := false
 		var seen := []
 		var history := []
 		var lead := 0
@@ -106,6 +107,11 @@ func run() -> void:
 			if not t._running or d.mark<0: break
 			var at: float = t._seconds
 			peak = maxf(peak,at)
+			if not stepped:
+				for stool in bar.ink_band.stools:
+					if stool[1][0].visible and absf(stool[0].rotation.z)>.005:
+						stepped=true
+						break
 			var pose = bar.session._poses.adela_voss
 			var singing: bool = not bar.actors.adela_voss.face._mouth.is_empty()
 			var backing: bool = not bar.actors.lily.face._mouth.is_empty()
@@ -198,6 +204,7 @@ func run() -> void:
 				verify(voiced[who]>0 and missed[who]==0,id+" "+str(who)+" active cues")
 		verify(backing_slips==0,id+" backing rests")
 		verify(hits>0,id+" keys")
+		verify(stepped,id+" stool dance")
 		report[id]={"voiced":voiced,"missed":missed,"walks":walks,"backing_slips":backing_slips,"history":history,"lead":lead,"backing":harmony,"rests":rests,"slips":slips,"peak":peak}
 		print("REHEARSAL ",id," ",report[id])
 		if last:

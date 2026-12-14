@@ -24,6 +24,9 @@ var send := &""
 var spectrum: AudioEffectSpectrumAnalyzerInstance
 var levels := Vector3.ZERO
 var stools := []
+# room_meshes is an undo list shared by seating and porcelain.
+# Only animate a stool when its post and cushion were both detached.
+var seat_ready: Array[bool] = []
 var room_meshes := []
 var previous := -1
 var enabled := false
@@ -50,7 +53,7 @@ func setup(owner_bar: Node) -> void:
 	source = bar.post.jukebox.pickup
 	enabled = true
 	rest()
-	print("INK BAND ",parts.size()," parts, ",room_meshes.size()," retained seat batches")
+	print("INK BAND ",parts.size()," parts, ",room_meshes.size()," retained room batches")
 
 static func load_castings(path: String, stock: Dictionary) -> bool:
 	var doc := GLTFDocument.new()
@@ -222,8 +225,11 @@ func _seating() -> void:
 						break
 			split[pick].append_array([ids[j],ids[j+1],ids[j+2]])
 		if split[0].is_empty(): continue
-		room_meshes.append([target,target.mesh])
+		room_meshes.append([target,target.mesh,target.visible])
 		var material := target.get_active_material(0)
+		# Vinyl consists entirely of the five cushions. If there is no
+		# stationary remainder, the original batch would draw them twice.
+		if split[5].is_empty(): target.hide()
 		for i in 6:
 			if split[i].is_empty():continue
 			a[Mesh.ARRAY_INDEX]=PackedInt32Array(split[i])
@@ -235,9 +241,12 @@ func _seating() -> void:
 			else:
 				var piece := MeshInstance3D.new()
 				stools[i][0].add_child(piece)
+				piece.name="Seat_"+kind
 				piece.global_transform=target.global_transform
 				piece.mesh=mesh
 				piece.layers=target.layers
+	for stool in stools:
+		seat_ready.append(stool[0].has_node("Seat_chrome") and stool[0].has_node("Seat_vinyl_oxblood"))
 
 # Both old banquette tops were retired by the destination layout.
 # The two porcelain mugs remained in a shared batch at the old height.
@@ -270,7 +279,7 @@ func _rehome_cups() -> void:
 	var fixed := ArrayMesh.new()
 	fixed.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
 	fixed.surface_set_material(0,target.get_active_material(0))
-	room_meshes.append([target,target.mesh])
+	room_meshes.append([target,target.mesh,target.visible])
 	target.mesh=fixed
 
 func _vacant(hinge: Node3D) -> bool:
@@ -375,7 +384,9 @@ func rest() -> void:
 func _exit_tree() -> void:
 	_detach()
 	for saved in room_meshes:
-		if is_instance_valid(saved[0]):saved[0].mesh=saved[1]
+		if is_instance_valid(saved[0]):
+			saved[0].mesh=saved[1]
+			saved[0].visible=saved[2]
 
 func _spring(part: Node3D, amount: float) -> void:
 	var height := 1.+amount
@@ -487,8 +498,8 @@ func _pose(t: float,beat: float,kick: float,snare: float,hat: float,bass: float,
 		pair.scale=Vector3(1.,lerpf(.09,1.,lid),1.)*eyes[i][1]*maxf(.01,gain)
 	for stain in shadows:stain.modulate.a=.64+gain*.36*foot
 	var free := []
-	for stool in stools:
-		free.append(low>.01 and room_meshes.size()==2 and _vacant(stool[0]))
+	for i in stools.size():
+		free.append(low>.01 and seat_ready[i] and _vacant(stools[i][0]))
 	for i in stools.size():
 		var hinge: Node3D=stools[i][0]
 		var side := 1 if i%2==0 else -1

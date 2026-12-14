@@ -122,6 +122,44 @@ func run() -> void:
 	stage(region,Vector3(2.57,-2.56,31.97),Vector3(3.32,-1.829,32.224))
 	await create_timer(.46).timeout
 	await shot("tea")
+	# Exercise occupancy synchronously, without moving visitors out of
+	# their seats for a rendered frame or advancing the audio clock.
+	var band=bar.ink_band
+	for saved in band.room_meshes:
+		var batch=saved[0]
+		if batch==porcelain:continue
+		var kind="chrome" if batch.name.ends_with("chrome") else "vinyl_oxblood"
+		var total=batch.mesh.surface_get_array_index_len(0) if batch.visible else 0
+		for item in band.stools:
+			var piece=item[0].get_node_or_null("Seat_"+kind)
+			if piece and piece.is_visible_in_tree():
+				total+=piece.mesh.surface_get_array_index_len(0)
+		verify(total==saved[1].surface_get_array_index_len(0),"one visible copy of "+kind)
+	var original_player=player.global_transform
+	var test_guest=demo.world.resident_routes["cam_ortiz"].actor
+	var original_test_guest=test_guest.global_transform
+	var first=band.stools[0][0]
+	var second=band.stools[1][0]
+	player.global_position=first.global_position
+	test_guest.global_position=second.global_position
+	band._pose(.5,1.,0.,0.,0.,1.,0.,0.,1.,"dance")
+	for slot in [0,1]:
+		var item=band.stools[slot]
+		verify(not item[1][0].visible and not item[1][1].visible and is_zero_approx(item[0].rotation.z) and is_equal_approx(item[0].position.y,-2.8),"occupied stool still "+str(slot))
+	test_guest.global_transform=original_test_guest
+	player.global_transform=original_player
+	stage(region,Vector3(-1.7,-2.76,32.04),Vector3(-1.7,-2.38,30.85))
+	await create_timer(.27).timeout
+	band._pose(.5,1.,0.,0.,0.,1.,0.,0.,1.,"dance")
+	for slot in band.stools.size():
+		var item=band.stools[slot]
+		verify(item[1][0].visible and item[1][1].visible and item[0].position.y>-2.79,"free stool steps "+str(slot))
+	verify(first.rotation.z<-.4 and second.rotation.z>.4,"partners lean together")
+	await shot("stools")
+	band.rest()
+	for item in band.stools:
+		verify(not item[1][0].visible and is_zero_approx(item[0].rotation.z) and is_equal_approx(item[0].position.y,-2.8),"stool settles")
+	await shot("stools-rest")
 	var spare=region.destination.get_node("Navigation/main_aisle_c")
 	stage(region,region.to_local(spare.global_position)+Vector3.UP*.045,Vector3(-1.7,-1.32,37.5))
 	for pass_id in 2:
