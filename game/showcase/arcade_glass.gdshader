@@ -34,7 +34,7 @@ void fragment() {
 		vec2 d = fract(grid) - vec2(.25+.5*seed,.52);
 		d.x += sin(grid.y*1.7)*.04;
 		d.y *= 1.45;
-		drop = step(.55,seed)*(1.-smoothstep(.04,.145,length(d)));
+		drop = step(.76,seed)*(1.-smoothstep(.04,.145,length(d)));
 		streak += drop*.037;
 	}
 	n = normalize(n + vec3(streak,streak*.6,streak*.4));
@@ -47,17 +47,18 @@ void fragment() {
 	vec2 lamp = vec2(mod(hit.z-41.+2.,4.)-2.,exposed ? hit.x-14. : hit.y-3.22);
 	if (hit.z<38.) lamp.x = min(abs(hit.z-31.2),abs(hit.z-35.));
 	if (hit.z>58.7) lamp.x = hit.z-60.4;
+	if (exposed) lamp *= vec2(.55,1.55);
 	float glow = .078/(.08+dot(lamp,lamp));
 	float seam = abs(fract((place.x-14.)/.875+.5)-.5);
 	float dirt = exposed ? 1.-smoothstep(.02,.12,seam) : 0.;
 	float rail = 1.-smoothstep(.018,.065,abs(hit.y-3.63));
 	float bars = 1.-smoothstep(.01,.06,abs(fract(hit.z*.5)-.5));
 	float sheen = smoothstep(.25,.95,ray.y+.09);
-	vec3 light = vec3(1.,.65,.26)*(glow+.23*rail);
+	vec3 light = vec3(1.,.47,.13)*(glow+.23*rail);
 	light += vec3(.25,.42,.58)*sheen*(1.-.72*bars);
 	vec3 tint = exposed ? vec3(.085,.19,.24) : vec3(.029,.064,.084);
 	if (opal) tint = mix(vec3(.12,.22,.24),vec3(.67,.41,.16),smoothstep(.1,.95,abs(sin(uv.x*1.64))));
-	if (opal) tint *= (.43+.54*smoothstep(4.1,6.5,place.y)) * (.63+.37*smoothstep(0.,.19,abs(fract(uv.x/.31)-.5)));
-	ALBEDO = tint*(1.-.64*dirt) + light + vec3(.48,.61,.69)*(fresnel*.4+drop*.7+streak);
-	ALPHA = min(.72,(opal ? .52 : (exposed ? .135 : .105)) + .35*fresnel + .26*glow + .08*rail + .32*drop + .19*dirt);
+	if (opal) tint *= vec3(.35,.49,.64)* (.43+.54*smoothstep(4.1,6.5,place.y)) * (.63+.37*smoothstep(0.,.19,abs(fract(uv.x/.31)-.5)));
+	ALBEDO = tint*(1.-.64*dirt) + light*(opal ? .12 : 1.)*(1.-.78*dirt) + vec3(.48,.61,.69)*(fresnel*.4+drop*.7+streak);
+	ALPHA = min(.93,(opal ? .84 : (exposed ? .135 : .16)) + .35*fresnel + .26*glow + .08*rail + .32*drop + .19*dirt);
 }

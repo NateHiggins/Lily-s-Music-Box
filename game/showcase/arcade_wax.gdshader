@@ -16,12 +16,12 @@ void fragment() {
 	// Polish is worn along the walking line. Break up the reflection
 	// lengthwise so the pendants do not read as a row of floor lights.
 	float grain = fract(sin(dot(floor(position.xz*140.),vec2(12.9898,78.233)))*43758.5453);
-	vec2 blur = vec2(ceiling.x*.88,dz*.32+grain*.09);
+	vec2 blur = vec2(ceiling.x*.88,dz*.24+grain*.09);
 	float light = .16/(.145+dot(blur,blur));
 	vec2 tile = abs(fract(position.xz/.61+.5)-.5);
 	float joint = smoothstep(.494-fwidth(tile.x),.5,max(tile.x,tile.y));
 	float edge = smoothstep(1.6,2.67,abs(position.x));
-	float shine = light * (.115+.11*(1.+ray.y)) * (.62+.38*grain);
+	float shine = light * (.095+.06*(1.+ray.y))*smoothstep(.06,.48,-ray.y) * (.62+.38*grain);
 	ALBEDO = mix(vec3(.023,.012,.012),vec3(1.,.61,.25),smoothstep(.0,.085,shine));
 	ALPHA = min(.48,.032+.09*joint+.24*edge+shine);
 }
