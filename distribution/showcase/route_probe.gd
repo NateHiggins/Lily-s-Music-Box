@@ -306,6 +306,16 @@ func run() -> void:
 				street.player.camera.rotation.x=-.95
 				await shot("wet-entry")
 				verify(trail.damp<5 and trail.damp>0,"water follows into hall")
+				var sole=trail.prints[(trail.next+trail.prints.size()-1)%trail.prints.size()]
+				print("SHELTER last strength ",sole[3]," remaining ",trail.damp)
+				verify(not sole[4] and not sole[1].visible and sole[3]<=.61,"no new water under arch")
+				Input.action_press("move_back")
+				for frame in 72:
+					await physics_frame
+					if trail.damp==0:break
+				Input.action_release("move_back")
+				verify(trail.damp==0,"shoes dry inside")
+				await shot("last-print")
 				await create_timer(4.2).timeout
 				verify(trail.prints.all(func(item):return not item[0].visible),"prints evaporate")
 				street.player.camera.rotation.x=0.

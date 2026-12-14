@@ -3,6 +3,7 @@ extends Node3D
 ## strides, excluding camera moves, jumps, blocked motion and door teleports.
 const COUNT = 12
 const DRY_STEPS = 5
+const SHELTER_STEPS = 3
 var prints := []
 var next := 0
 var damp := 0
@@ -67,7 +68,12 @@ func step(at,carrier,_strength,_direction,_radius,surface):
 	if wet:
 		damp=DRY_STEPS
 		wet_until=elapsed+12.
-	elif damp<=0 or elapsed>wet_until:return
+	elif damp<=0 or elapsed>wet_until:
+		damp=0
+		return
+	elif city.raining:
+		# Roof cover cuts the water supply even while the street is wet.
+		damp=mini(damp,SHELTER_STEPS)
 	if prints.is_empty():_pool()
 	var item=prints[next]
 	next=(next+1)%COUNT
