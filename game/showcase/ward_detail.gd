@@ -43,6 +43,8 @@ var sockets = []
 var calls = preload("res://showcase/ward_calls.gd").new()
 var preserved = []
 var sidewalk = Marshalls.base64_to_raw(preload("res://showcase/ward_paths.gd").GRID)
+var lots_by_tile = {}
+var inspected_lots = {}
 var last_pool = Vector3(900, 0, 0)
 
 
@@ -52,6 +54,8 @@ func install(entrance, body):
 	frame.add_child(self)
 	add_child(calls)
 	for native in frame.get_parent().get_children():
+		if native.name == "Midground":
+			index_blocks(native)
 		if native.name == "CityFronts":
 			for sign in native.data.signs:
 				preserved.append(to_local(Vector3(sign.at[0], sign.at[1], sign.at[2])))
@@ -122,7 +126,65 @@ func pavement(base, seed_id):
 			mark(base, i * .063, .004, sin(i + seed_id) * .13, .018, .007, .05, 1 if i == 0 else 2)
 
 
-func frontage(at, normal, ident):
+# Stream one public landing per building, even for row houses sharing a
+# trade grid cell. The same wall, clearance and sidewalk tests apply.
+func index_blocks(native):
+	for i in native.data.colliders.size():
+		var box = native.data.colliders[i]
+		if minf(box[3], box[5]) < 4. or box[4] < 5.:
+			continue
+		var center = to_local(native.to_global(Vector3(box[0], box[1], box[2])))
+		var half = Vector3(box[3], 0, box[5]) * .5
+		if (Vector2(absf(center.x), absf(center.z)) - Vector2(half.x, half.z)).max(Vector2.ZERO).length() > 250.:
+			continue
+		# Register on each tile that can see the façade. Otherwise an
+		# adjacent tile can put a shutter across the only viable doorway
+		# before the block's centre tile streams in.
+		var low = (center - half - Vector3(7,0,7)) / 24.
+		var high = (center + half + Vector3(7,0,7)) / 24.
+		for x in range(floori(low.x), floori(high.x)+1):
+			for z in range(floori(low.z), floori(high.z)+1):
+				var key = Vector2i(x,z)
+				if not lots_by_tile.has(key):
+					lots_by_tile[key] = []
+				lots_by_tile[key].append([i, center, half])
+
+
+func open_block(lot):
+	var i = lot[0]
+	if inspected_lots.has(i):
+		return
+	var center = lot[1]
+	var half = lot[2]
+	var axes = [Vector3.BACK, Vector3.RIGHT] if half.z > half.x else [Vector3.RIGHT, Vector3.BACK]
+	for axis in axes:
+		var across = axis.cross(Vector3.UP)
+		var span = absf(across.dot(half)) - 1.72
+		for side in [-1, 1]:
+			var normal = axis * side
+			for offset in [0., .64, -.64, .34, -.34, .97, -.97, .16, -.16, .82, -.82]:
+				var at = center + half * normal + across * span * offset
+				if Vector2(at.x, at.z).length() > 248. or (absf(at.x)<26. and absf(at.z)<32.):
+					continue
+				var step = at + normal * 1.45
+				step.y = 10.
+				var ground = trace(step, step - Vector3.UP * 19.)
+				if ground.is_empty() or ground.normal.y < .94 or ground.position.y > 4.8:
+					continue
+				at.y = ground.position.y
+				var eye = at + Vector3.UP * 1.42
+				var hit = trace(eye + normal * 1.5, eye - normal * .12)
+				if hit.is_empty() or hit.collider.name != "MidgroundCollision" or hit.shape != i:
+					continue
+				if hit.normal.dot(normal) < .99:
+					continue
+				frontage(at, normal, absi(hash(Vector2i(i, 1929))), i)
+				if inspected_lots.has(i):
+					return
+	inspected_lots[i] = false
+
+
+func frontage(at, normal, ident, lot = -1):
 	var base = Transform3D(Basis(Vector3.UP, atan2(normal.x, normal.z)), at)
 	if not on_route(at, normal):
 		return
@@ -138,11 +200,18 @@ func frontage(at, normal, ident):
 	var tag = Vector2i(roundi(at.x / 4.), roundi(at.z / 4.))
 	if fitted.has(tag):
 		return
-	fitted[tag] = true
+	for other in fitted.values():
+		if other.distance_squared_to(at) < 11.56:
+			return
+	var site = calls.offer(self, base, ident, lot)
+	if lot >= 0:
+		if not site:
+			return
+		inspected_lots[lot] = true
+	fitted[tag] = at
 	windows += 1
 	sockets.append(at + normal * 1.15 + Vector3.UP * 2.68)
 	# Enamel address, cast lintel and sill, amber transom and steel flutes.
-	var site = calls.offer(self, base, ident)
 	var kind = 1 if site else (0 if ident % 2 == 0 else 2)
 	mark(base, 0, 1.45, .075, 2.63, 2.86, .145, 0)
 	for side in [-1, 1]:
@@ -228,6 +297,9 @@ func frontage(at, normal, ident):
 
 
 func sample_tile(t, j):
+	if j == 15:
+		for lot in lots_by_tile.get(t, []):
+			open_block(lot)
 	var x = t.x * 24 + (j % 4) * 6 + 3
 	var z = t.y * 24 + floori(j / 4.) * 6 + 3
 	if Vector2(x, z).length() > 254 or (abs(x) < 23 and z > -28 and z < 29):

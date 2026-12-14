@@ -266,8 +266,10 @@ func _walk(delta: float) -> void:
 		var offer := "Help wanted   2¢"
 		if calls.paid.has(calls.nearby.key):
 			offer = "Encore" if calls.nearby.kind == 10 else "Paid"
+		if calls.nearby == calls.letter_to:
+			offer = "Deliver a note   1¢"
 		hint.text = InputDevice.pick("E / click","A")+"   Enter "+calls.nearby.title+"   •   "+offer
-	elif not calls.trail.is_empty() and player.global_position.distance_to(house.gate)>30. and not shopping:
+	elif not calls.letter_to and not calls.trail.is_empty() and player.global_position.distance_to(house.gate)>30. and not shopping:
 		hint.text=calls.trail+"    /    "+_home_bearing(local)
 	elif house.door:
 		hint.text = InputDevice.pick("E / click","A")+"   Enter the Orison    •    Night desk"
@@ -294,7 +296,7 @@ func _walk(delta: float) -> void:
 	elif local.z >= 27.8 and local.z<35.4 and absf(local.x-5.1)<2.1:
 		hint.text = "HARUKIYA   /   Down the neon stair. Turn right at the red door."
 	else:
-		hint.text = _landmark(local)
+		hint.text = calls.post_hint() if calls.letter_to else _landmark(local)
 	if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 		hint.text = InputDevice.pick("Click to resume   /   Esc opens the menu", "A to resume   /   Start opens the menu")
 

@@ -23,6 +23,90 @@ var gesture = 0.
 var trail = ""
 var sound = AudioStreamPlayer.new()
 
+# A hand-to-hand post between streamed addresses. No inventory slot or
+# quest lock. The original shift, encore and street exit remain available.
+var letter_from
+var letter_to
+var offered
+var recent = []
+var delivered = 0
+var receipts = {}
+var discoveries = {}
+const POST = [
+	["A violet fingerprint", "A blue thumbprint joins it. They shake hands."],
+	["A snowflake in wax paper", "The keeper gives it a window seat in the icebox."],
+	["A loose last page", "It fits the book the keeper has had open for years."],
+	["A coffee ring on a napkin", "A cup lands in the circle. A perfect landing."],
+	["A homing feather", "It folds itself into a pigeon and roosts on the till."],
+	["A spare button", "The keeper sews it on. The coat stops whistling."],
+	["A minute on loan", "The clocks hold their breath. The keeper takes a break."],
+	["A folded apology", "A puff of steam takes the crease out of a friendship."],
+	["An unsent postcard", "A drawer opens by itself. The matching half is inside."],
+	["A lowercase g", "The headline finally reads Good Morning."],
+	["A rest for two beats", "The keys go quiet. Somebody upstairs taps twice."],
+	["A miniature brass latch", "The smallest suitcase yawns and goes back to sleep."]
+]
+
+
+func next_address(site):
+	var best_score = INF
+	var best
+	for other in sites:
+		if other.kind == site.kind:
+			continue
+		var d = site.base.origin.distance_to(other.base.origin)
+		if d > 105.:
+			continue
+		# Prefer fresh streets. A sparse first tile can still send a reply.
+		var score = d + (125. if other.key in recent else 0.)
+		if score < best_score:
+			best_score = score
+			best = other
+	return best
+
+
+func post_hint():
+	var at = home.exterior.to_global(letter_to.base * Vector3(0, 0, 1.45))
+	var v = viewer.to_local(at)
+	var bearing = "left" if v.x < 0. else "right"
+	if absf(v.z) > absf(v.x) * 1.45:
+		bearing = "ahead" if v.z < 0. else "behind"
+	return "Post   •   %s  %s   /   %d m %s" % [
+		letter_to.title, letter_to.address, roundi(v.length()), bearing
+	]
+
+
+func pass_letter():
+	if current == letter_to:
+		delivered += 1
+		shop.get_parent().errands.pennies += 1
+		receipts[current.key] = letter_from.address
+		banner = "+1¢   •   " + POST[current.kind][1]
+		current.sign.text = ("ENCORE" if current.kind == 10 and paid.has(current.key)
+			else ("DONE" if paid.has(current.key) else "OPEN")) + "   •   " + current.address
+		letter_to = null
+		letter_from = null
+		room.flourish = 2.3
+		room.stamp_letter(receipts[current.key])
+		sound.pitch_scale = 1.7
+	elif offered and not letter_to:
+		letter_from = current
+		letter_to = offered
+		offered = null
+		recent.append(current.key)
+		if recent.size() > 6:
+			recent.pop_front()
+		letter_to.sign.text = "POST   •   " + letter_to.address
+		banner = "%s   →   %s  %s" % [POST[letter_to.kind][0], letter_to.title, letter_to.address]
+		room.envelope.hide()
+		sound.pitch_scale = 1.28
+	else:
+		return false
+	life = 4.8
+	lock = .38
+	sound.play()
+	return true
+
 
 func install(h):
 	home = h
@@ -33,15 +117,16 @@ func install(h):
 	sound.volume_db = -13.
 
 
-func offer(street, base, seed_id):
+func offer(street, base, seed_id, lot = -1):
 	var at = base.origin
 	if Vector2(at.x, at.z).length() > 248.:
 		return null
 	var grid = Vector2i(floori(at.x / 18.), floori(at.z / 18.))
-	if districts.has(grid):
+	var key = grid if lot < 0 else Vector2i(1000 + lot, 0)
+	if districts.has(key):
 		return null
 	for s in sites:
-		if s.base.origin.distance_squared_to(at) < 100.:
+		if s.base.origin.distance_squared_to(at) < (100. if lot < 0 else 12.25):
 			return null
 	# Keep the entire doorstep on solid ground. Never force the visitor out
 	# onto a parapet, across a gap or through a neighbouring wall.
@@ -66,17 +151,21 @@ func offer(street, base, seed_id):
 			("W" if grid.x < 0 else "E") + ("N" if grid.y < 0 else "S")
 		]
 	)
+	if lot >= 0:
+		address = "B" + str(lot + 1)
+		kind = posmod(grid.x + grid.y * 5 + lot, 12)
 	var site = {
 		"base": base,
 		"kind": kind,
 		"seed": seed_id,
-		"key": grid,
+		"key": key,
+		"lot": lot,
 		"address": address,
 		"title": Room.CARDS[kind][0],
 		"sign": null
 	}
 	sites.append(site)
-	districts[grid] = site
+	districts[key] = site
 	return site
 
 
@@ -139,6 +228,9 @@ func enter(site):
 	add_child(room)
 	room.global_position = Vector3(0, -127, 0)
 	room.build(site)
+	offered = null
+	if receipts.has(site.key):
+		room.stamp_letter(receipts[site.key])
 	home.place(room.to_global(Vector3(0, .06, 3.25)), 0.)
 	viewer.camera.set_cull_mask_value(19, false)
 	shop.escort.through_door(true)
@@ -157,6 +249,10 @@ func enter(site):
 		room.invite_back()
 		life = 3.4
 		banner = "The keeper remembers you.   •   Echo the five bells."
+	if site == letter_to:
+		room.show_letter(letter_from.address)
+		banner = POST[site.kind][0] + "   •   Hand it to the keeper"
+		life = 4.
 	sound.pitch_scale = 1.2
 	sound.play()
 
@@ -206,18 +302,31 @@ func update(delta):
 		if v.length() < 2.48 and dot > best:
 			focus = i
 			best = dot
+	if room.lodging >= 0 and pos.x < -3.8:
+		focus = -1
+		var towards = room.keepsake_at - room.to_local(viewer.camera.global_position)
+		if towards.length() < 2.32 and -viewer.camera.global_basis.z.dot(towards.normalized()) > .81:
+			focus = 5
 	if pos.z > 2.44 and absf(pos.x) < 1.65 and aim.z > .36:
 		focus = 4
 	var step = room.order[progress] if progress < room.order.size() else 3
 	room.perform(delta, step, focus)
 	var use = "A" if shop.pad_hints else "E / click"
 	var line = current.title + "    •    " + room.task(step, progress)
-	if focus == 4:
+	if focus == 5:
+		line = use + "   " + room.FINDS[room.lodging][0]
+	elif room.lodging >= 0 and pos.x < -3.8:
+		line = room.ROOMS[room.lodging] + "   •   " + current.address
+	elif focus == 4:
 		line = use + "   Return to street     /     " + current.address
 	elif focus == 3:
 		var prompt = "Ask the keeper"
 		if step == 3:
 			prompt = "Take a bow" if room.encore else "Finish shift"
+		elif progress == 0 and current == letter_to:
+			prompt = "Deliver from " + letter_from.address + "   •   1¢"
+		elif progress == 0 and offered:
+			prompt = "Carry a note to " + offered.title + "   •   1¢"
 		elif room.encore:
 			prompt = "Hear the remaining bells"
 		line = use + "   " + prompt
@@ -257,10 +366,31 @@ func handle(event):
 		return true
 	gesture = .46
 	life = 2.6
+	if focus == 5:
+		var seen = discoveries.has(current.key)
+		discoveries[current.key] = true
+		banner = room.FINDS[room.lodging][2 if seen else 1]
+		lock = .6
+		life = 4.
+		var prop = room.keepsake
+		var turn = room.create_tween().set_trans(Tween.TRANS_SINE)
+		turn.tween_property(prop, "position:y", room.keepsake_at.y+.24, .18)
+		turn.tween_property(prop, "rotation:y", prop.rotation.y + (PI if room.lodging == 1 else TAU), .22)
+		turn.tween_property(prop, "position:y", room.keepsake_at.y, .16)
+		sound.pitch_scale = .91 if seen else 1.21
+		sound.play()
+		return true
 	var expected = room.order[progress] if progress < room.order.size() else 3
+	if focus == 3 and progress == 0 and pass_letter():
+		return true
 	if focus == 3 and expected == 3:
 		room.celebrate()
 		progress = 0
+		if not letter_to:
+			offered = next_address(current)
+			if offered:
+				room.show_letter(offered.address)
+				lock = .38
 		if not paid.has(current.key):
 			paid[current.key] = true
 			stamps[current.kind] = true

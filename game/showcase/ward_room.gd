@@ -134,6 +134,32 @@ var notes_played = []
 var encore = false
 var bell_queue = []
 var beat_in = 0.
+var envelope
+var postmark
+
+
+func show_letter(address):
+	if not envelope:
+		envelope = Node3D.new()
+		add_child(envelope)
+		box(envelope, 0, 0, 0, .51, .29, .033, "Pearl")
+		for side in [-1, 1]:
+			var flap = box(envelope, side * .124, .069, .021, .274, .009, .008)
+			flap.rotation.z = side * .44
+		ball(envelope, 0, .018, .028, .075, .075, .019, "Gold")
+		title(envelope, address, Vector3(0, -.079, .021), .28)
+	envelope.show()
+
+
+func stamp_letter(address):
+	if envelope:
+		envelope.hide()
+	if not postmark:
+		postmark = title(self, "", Vector3(.86, .49, -2.507), .7)
+		postmark.modulate = Color("79efdc")
+		postmark.rotation.z = .09
+	postmark.text = "FROM " + address
+	postmark.pixel_size = .00133
 
 
 func invite_back():
@@ -228,19 +254,27 @@ func build(site):
 			if kind % 3 == 2:
 				tile = 1 if (x + site.seed) % 4 else 6
 			block((x - 6.5) * .53, -.01, (z - 8.5) * .51, .523, .02, .504, tile)
+	var has_room = site.get("lot",-1) >= 0
+	if has_room:
+		furnish(site)
 	for s in [-1, 1]:
 		block(0, 1.94, s * 4.65, 7.6, 4., .18, 4)
-		block(s * 3.8, 1.94, 0, .18, 4., 9.4, 4)
+		var passage = has_room and s == -1
+		if not passage:
+			block(s * 3.8, 1.94, 0, .18, 4., 9.4, 4)
 		guard(Vector3(0, 0, s * 4.65), Vector3(7.6, 4., .18))
-		guard(Vector3(s * 3.8, 0, 0), Vector3(.18, 4., 9.4))
+		if not passage:
+			guard(Vector3(s * 3.8, 0, 0), Vector3(.18, 4., 9.4))
 		for y in [.13, 1.02, 3.32, 3.78]:
-			block(s * 3.66, y, 0, .12, .089, 9.21, 2)
+			block(s * 3.66, y, -1.15 if passage else 0., .12, .089, 6.91 if passage else 9.21, 2)
 			block(0, y, s * 4.5, 7.46, .089, .13, 2)
 		for j in 12:
-			block(s * 3.68, .54, (j - 5.5) * .75, .08, .84, .69, 1)
+			if not passage or j < 9:
+				block(s * 3.68, .54, (j - 5.5) * .75, .08, .84, .69, 1)
 			block((j - 5.5) * .61, .54, s * 4.52, .57, .84, .08, 1)
 		for j in 4:
-			block(s * 3.62, 1.94, 3. - 2. * j, .15, 3.88, .14, 6)
+			if not passage or j > 0:
+				block(s * 3.62, 1.94, 3. - 2. * j, .15, 3.88, .14, 6)
 		for j in 3:
 			var z = (j - 1) * 2.72
 			block(0, 3.79, z, 7.4, .26, .19, 1)
@@ -523,6 +557,9 @@ func perform(delta, step, focus):
 	if kind == 10 and action > .28:
 		step = clicked
 	flourish = maxf(0., flourish - delta)
+	if envelope and envelope.visible:
+		envelope.position = Vector3(.87, 1.27 + .035 * sin(age * 3.), -2.77)
+		envelope.rotation.z = .08 * sin(age * 2.5)
 	var joy = sin(flourish * PI / 2.3)
 	actor.position.y = 1.42 + .026 * pulse + joy * .24 * absf(sin(age * 9.))
 	actor.rotation.z = .065 * lift + joy * .21 * sin(age * 9.)
@@ -609,3 +646,149 @@ func trade_trim():
 	for i in 21:
 		for s in [-1, 1]:
 			block(s * 1.06, .005, (i - 10) * .346, .073, .006, .28, 2 if i % 3 else 4)
+
+# The side door opens into an inhabited room within the same physics
+# space. Use the workroom's material batches, lighting and collision.
+var lodging = -1
+var keepsake
+var keepsake_at = Vector3(-7.69, 1.16, 3.22)
+const ROOMS = ["The night nurse’s room", "The letterer’s studio", "The supper club"]
+const FINDS = [
+	["Turn the bedside clock", "Six o’clock. The little hand tucks itself back in.", "The alarm is asleep. Best leave it."],
+	["Turn the sketch", "On the reverse, a portrait of the shopkeeper as a child.", "The child has drawn a moustache on the artist."],
+	["Lift the pie cover", "One last slice. The fork has left a little note of thanks.", "The crumbs have arranged themselves into a smile."]
+]
+
+
+func furnish(site):
+	lodging = site.lot % 3
+	# Opening spans z 2.38 to 4.12. The counter aisle stays clear.
+	for span in [[-1.16, 7.08], [4.41, .58]]:
+		block(-3.8, 1.94, span[0], .18, 4., span[1], 4)
+		guard(Vector3(-3.8, 0, span[0]), Vector3(.18, 4., span[1]))
+	for z in [2.36, 4.14]:
+		block(-3.8, 1.32, z, .32, 2.64, .15, 1)
+		block(-3.8, 1.34, z, .35, 2.65, .04, 2)
+	block(-3.8, 3.26, 3.25, .22, 1.39, 1.8, 4)
+	block(-3.8, 2.69, 3.25, .29, .32, 1.91, 0)
+	signboard(ROOMS[lodging], Vector3(-3.64, 2.69, 3.25), 1.65, PI*.5)
+	block(-6.25, -.13, 1.45, 5.04, .24, 6.38, 1)
+	guard(Vector3(-6.25, -.25, 1.45), Vector3(5.04, .25, 6.38))
+	block(-6.25, 3.93, 1.45, 5., .22, 6.4, 6)
+	for z in [-1.69, 4.61]:
+		block(-6.25, 1.94, z, 5., 4., .16, 4)
+		guard(Vector3(-6.25, 0, z), Vector3(5., 4., .16))
+		for y in [.2, .86, 3.52]:
+			block(-6.25, y, z + (.1 if z < 0 else -.1), 5., .07, .09, 2)
+	block(-8.69, 1.94, 1.45, .18, 4., 6.4, 4)
+	guard(Vector3(-8.69, 0, 1.45), Vector3(.18, 4., 6.4))
+	for j in 22:
+		block(-6.25, -.009, -1.46 + .275*j, 4.84, .019, .269, 1 if j%5 else 6)
+	for j in 4:
+		block(-6.1, .005 + j*.003, 1.62, 3.22-j*.16, .01, 3.7-j*.16, [0,2,3,4][j])
+	# Overlooking the elevated line.
+	block(-6.32, 2.16, -1.55, 2.6, 2.51, .1, 0)
+	for i in 5:
+		for j in 3:
+			block(-7.29+i*.485, 1.43+j*.74, -1.48, .435, .68, .04, 5 if (site.seed+i+j)%4 else 6)
+	for i in 2:
+		for j in 6:
+			block(-7.85+2.49*i+.107*j,2.18,-1.34+.047*(j%2),.122,2.8,.12,4 if j%2 else 6)
+	# Sideboard, shade, and a keepsake within reach.
+	block(-7.97, .52, 3.2, 1.02, 1.04, 2.14, 1)
+	guard(Vector3(-7.97, 0, 3.2),Vector3(1.02,1.04,2.14))
+	for j in 3:
+		block(-7.43, .21+.29*j, 3.2, .055,.256,2.,6)
+		for z in [2.69,3.71]:
+			block(-7.37,.21+.29*j,z,.074,.059,.16,2)
+	block(-7.95,1.44,3.97,.05,.82,.05,2)
+	block(-7.95,1.85,3.97,.49,.34,.49,5)
+	light(Vector3(-7.33,1.84,3.84),"ffba74",1.6)
+	light(Vector3(-6.27,2.53,-.75),"cee3ff",1.45)
+	keepsake = Node3D.new()
+	add_child(keepsake)
+	keepsake.position = keepsake_at
+	match lodging:
+		0:
+			for x in [-8.19,-5.98]:
+				for z in [-.83,.46]:
+					block(x,.46,z,.1,.92,.1,2)
+				for j in 9:
+					block(x,.74,-.8+j*.15,.052,.46,.049,2)
+				block(x,.99,-.18,.09,.08,1.4,2)
+			block(-7.08,.48,-.18,2.19,.34,1.35,3)
+			block(-7.85,.73,-.18,.53,.16,.92,3)
+			block(-6.77,.64,-.18,1.52,.15,1.47,6)
+			for j in 5:
+				block(-7.35+.287*j,.72,-.18,.03,.016,1.47,2)
+			guard(Vector3(-7.08,0,-.18),Vector3(2.4,.94,1.53))
+			# The night shift sleeps through daylight. A pair of slippers
+			# and a folded uniform wait at the foot of the bed.
+			for x in [-7.48,-7.21]:
+				ball(self,x,.054,.93,.21,.09,.41)
+				ball(self,x,.115,.85,.19,.104,.24,"Pearl")
+			block(-5.09,2.21,-1.21,.04,.16,.24,2)
+			block(-5.09,1.6,-1.11,.67,1.09,.1,3)
+			for side in [-1,1]:
+				block(-5.09+side*.39,1.82,-1.1,.145,.54,.15,3)
+				block(-5.09+side*.14,1.41,-1.045,.18,.19,.025,6)
+			for j in 4:
+				block(-5.09,1.9-.14*j,-1.04,.048,.044,.02,0)
+			ball(keepsake,0,.085,0,.16,.39,.39)
+			ball(keepsake,.043,.085,0,.11,.32,.32,"Pearl")
+			box(keepsake,.102,.143,0,.012,.118,.019)
+			box(keepsake,.102,.042,0,.013,.091,.028)
+			for side in [-1,1]:
+				ball(keepsake,0,.263,side*.123,.11,.09,.13,"Gold")
+		1:
+			for i in 7:
+				var x = -7.92+i*.51
+				block(x,1.95,-.81,.047,2.35,.047,1)
+				block(x,1.63+sin(i)*.25,-.75,.47,.66,.057,3)
+				for j in 6:
+					block(x-.17+.066*j,1.56+sin(i)*.25,-.71,.059,.18+.17*sin(i+j),.027,0 if j%3 else 4)
+			guard(Vector3(-6.38,0,-.8),Vector3(3.7,1.95,.23))
+			# Ink table with a wet proof, pen tray and jars.
+			block(-6.31,.81,-.43,3.38,.11,.85,1)
+			guard(Vector3(-6.31,0,-.43),Vector3(3.38,.89,.85))
+			for x in [-7.8,-4.82]:
+				for z in [-.68,-.16]:
+					block(x,.42,z,.083,.84,.083,1)
+			for i in 3:
+				block(-6.9+.51*i,.88,-.38,.45,.026,.56,3)
+				for j in 5:
+					block(-6.97+.51*i,.897,-.56+.086*j,.26,.008,.027,0)
+				ball(self,-5.48+.21*i,.96,-.38,.18,.19,.18)
+				box(self,-5.48+.21*i,1.17,-.38,.017,.33,.023,"Pearl").rotation.z = .15*i
+			box(keepsake,0,.177,0,.06,.57,.48)
+			for side in [-1,1]:
+				box(keepsake,side*.035,.177,0,.018,.51,.42,"Pearl")
+				ball(keepsake,side*.055,.21,0,.052,.295,.269,"Black")
+				box(keepsake,side*.067,.035,0,.04,.066,.294,"Black")
+				for j in [-1,1]:
+					ball(keepsake,side*.081,.22,.045*j,.018,.068,.05,"Pearl")
+					if side < 0:
+						ball(keepsake,-.084,.163,.031*j,.016,.029,.071,"Pearl").rotation.x = j*.28
+		2:
+			block(-6.3,.81,-.21,3.15,.12,1.49,1)
+			guard(Vector3(-6.3,0,-.21),Vector3(3.21,.94,1.52))
+			for x in [-7.54,-6.34,-5.14]:
+				for z in [-.75,.28]:
+					block(x,.4,z,.086,.8,.086,2)
+					ball(self,x,.884,z,.44,.046,.44,"Pearl")
+					ball(self,x+.23,.96,z,.14,.19,.14,"Gold")
+				for z in [-1.21,.92]:
+					block(x,.47,z,.55,.09,.48,4)
+					var back = z + (.22 if z>0 else -.22)
+					for dx in [-.21,.21]:
+						block(x+dx,.52,back,.047,1.04,.046,1)
+						block(x+dx,.23,2.*z-back,.047,.46,.046,1)
+					for y in [.78,.96]:
+						block(x,y,back,.47,.106,.048,2)
+					guard(Vector3(x,0,z),Vector3(.55,1.03,.48))
+			ball(self,-7.69,1.08,3.22,.51,.06,.51,"Pearl")
+			for i in 6:
+				block(-7.775+i*.03,1.132,3.22,.033,.06,.24-.036*i,1)
+			ball(self,-7.73,1.184,3.22,.067,.066,.067,"Black")
+			ball(keepsake,0,.025,0,.46,.246,.46,"Gold")
+			ball(keepsake,0,.15,0,.073,.067,.073)

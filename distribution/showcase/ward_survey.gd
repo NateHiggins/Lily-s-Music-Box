@@ -176,6 +176,7 @@ func run() -> void:
 				w.sample_tile(tile, 15 - j)
 			w.flush()
 		await physics_frame
+	print("LOTS ", w.lots_by_tile.size()," examined ",w.inspected_lots.size()," opened ",w.inspected_lots.values().count(true))
 	print("SURVEY shops ", c.sites.size(), " windows ", w.windows)
 	var menus = FileAccess.open(folder + "/shops.tsv", FileAccess.WRITE)
 	var selection = {}
@@ -352,6 +353,42 @@ func run() -> void:
 		var target = foot.position + Vector3(-16 if at.x < 0 else 16, 3., -4.)
 		await place(w, foot.position + Vector3.UP * .08, target)
 		await shot("avenue" + str(int(at.x)))
+	var lodgings = {}
+	for entry in c.sites:
+		if entry.lot >= 0:
+			lodgings[entry.lot%3] = entry
+	verify(lodgings.size()==3,"all side rooms")
+	for n in lodgings:
+		var address=lodgings[n]
+		print("LODGING ",n," ",address.address," ",address.base)
+		await place(w,address.base*Vector3(0,.1,1.72),address.base*Vector3(0,1.52,0))
+		await key(KEY_E)
+		await create_timer(.6).timeout
+		verify(c.room!=null and c.room.lodging==n,"lodging "+str(n))
+		if not c.room:continue
+		aim(c.room, Vector3(-4.,1.5,3.25))
+		await shot("side"+str(n))
+		await walk_to(c.room,Vector2(-5.5,3.25))
+		aim(c.room, Vector3(-6.8,1.,.25))
+		await create_timer(.36).timeout
+		await shot("room"+str(n))
+		await walk_to(c.room,Vector2(-6.45,3.25))
+		aim(c.room,c.room.keepsake_at)
+		await create_timer(.3).timeout
+		verify(c.focus==5,"find "+str(n))
+		await key(KEY_E)
+		verify(c.discoveries.has(address.key) and c.progress==0,"inspect "+str(n))
+		await shot("inspect"+str(n))
+		await create_timer(.74).timeout
+		await key(KEY_E)
+		verify(c.banner==c.room.FINDS[n][2],"repeat "+str(n))
+		await walk_to(c.room,Vector2(0,3.25))
+		aim(c.room,Vector3(0,1.4,4.5))
+		await create_timer(.22).timeout
+		await key(KEY_E)
+		verify(not c.room,"walk out "+str(n))
+		if c.room:c.leave()
+		await create_timer(.41).timeout
 	var visits = selection.keys()
 	if selection.has(10):
 		visits.append(10)
