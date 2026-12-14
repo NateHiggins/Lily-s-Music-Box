@@ -23,6 +23,8 @@ var prop_action := ""
 var prop_age := 0.
 var prop_out := 0.
 var prop_anchor := Vector2.ZERO
+var prop_transform := Transform2D.IDENTITY
+var prop_smear := 0.
 # The wrist axis points down the hose. Upright props sit in the palm,
 # a half turn from the unoccupied hand's dorsal presentation.
 const PALM_IN := 1.4 - PI
@@ -314,6 +316,10 @@ func _process(delta: float) -> void:
 			var sweep: float=shop.sweeping*sin(shop.cel*11.) if dusting else 0.
 			shop.carried.rotation.z=.04*sin(stride)+.43*sweep
 			shop.carried.position=camera.to_local(arms[1].palm_position())+Vector3(-.026 if dusting else -.061,-.096,-.024).rotated(Vector3.BACK,shop.carried.rotation.z)
+	if not prop_action.is_empty() and arms.size()==2:
+		_place_prop()
+	if demo.roof_active and is_instance_valid(demo.orchestra) and is_instance_valid(demo.orchestra.deck):
+		demo.orchestra.deck.runoff(eye,prop_transform,gesture=="umbrella" and prop_smear<.01)
 	prop.queue_redraw()
 
 
@@ -885,8 +891,7 @@ func _physics_process(_delta: float) -> void:
 
 
 # Silent sight gags. Draw behind the knuckles using the actual animated palm.
-func _draw_prop() -> void:
-	if prop_action.is_empty() or arms.size() != 2: return
+func _place_prop() -> void:
 	var screen := get_viewport().get_visible_rect().size
 	if prop_out == 0.:
 		prop_anchor = camera.unproject_position(arms[1].palm_position()) * screen / Vector2(view.size)
@@ -898,14 +903,21 @@ func _draw_prop() -> void:
 	var shape := Vector2(1. - .38 * smear, 1. + .55 * smear)
 	var angle := .12 * sin(time * 3.) + .42 * smear
 	var zoom := shape * screen.y / 720. * pop
-	prop.draw_set_transform(palm, angle, zoom)
+	prop_transform=Transform2D(angle,zoom,0.,palm)
+	prop_smear=smear
+
+
+func _draw_prop() -> void:
+	if prop_action.is_empty() or arms.size()!=2: return
+	prop.draw_set_transform_matrix(prop_transform)
 	var ink := Color.BLACK
 	var gold := Color("#f4c663")
 	if prop_action == "wind":
 		var dial := Vector2(0, -84)
 		# Convert the moving fist into the dial's local drawing space.
+		var screen := get_viewport().get_visible_rect().size
 		var fist := camera.unproject_position(arms[0].palm_position()) * screen / Vector2(view.size)
-		var end := ((fist-palm).rotated(-angle)/zoom).lerp(Vector2(-36,32),smear)
+		var end := (prop_transform.affine_inverse()*fist).lerp(Vector2(-36,32),prop_smear)
 		var bow := Vector2(0,-138)
 		var slack := 1.-smoothstep(175.,342.,bow.distance_to(end))
 		var curve := Vector2(end.x*.52,-145.+145.*slack)

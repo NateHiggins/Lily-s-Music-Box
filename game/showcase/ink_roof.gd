@@ -327,8 +327,19 @@ func _cascade():
 	# upstream gauge in time and let the rain run off the two ribs.
 	var answer=chime(rack,783.99)
 	answer.position=Vector3(1.705,.55,0)
-	var runoff=[]
-	for j in 6:runoff.append(ball(rack,0,0,0,.029,.056,.029))
+	for j in 6:
+		var bead=ball(rack,0,0,0,.034,.065,.034)
+		bead.hide()
+		runoff_beads.append(bead)
+		births.append(-1.)
+		launches.append(Vector3.ZERO)
+	for side in 2:
+		var stain=contact(rack,Vector3.ZERO,.48,.34)
+		stain.hide()
+		wet_marks.append(stain)
+		var glint=ball(rack,0,0,0,.1,.004,.018)
+		glint.hide()
+		glints.append(glint)
 	cues.append(func():
 		var host=conductor.demo
 		var camera=host.player.camera
@@ -342,10 +353,69 @@ func _cascade():
 		cover=move_toward(cover,1. if close else 0.,dt*3.7)
 		if previous>=.5 and cover<.5 and ready:
 			release_at=age
-			answer.play()
-		for j in runoff.size():
-			var drop=runoff[j]
-			drop.visible=ready and cover>.56
-			if drop.visible:
-				var f=fposmod(age*2.7+j/6.,1.)
-				drop.position=Vector3(1.705+(-1. if j%2 else 1.)*(.184+.133*f),.79-.63*f*f,.19+.18*f))
+			answer.play())
+
+
+# Sample the same two outer rib pixels used by the glove overlay. Once
+# launched, each bead belongs to the room and cannot follow a camera pan.
+var runoff_beads: Array[Node3D]=[]
+var wet_marks: Array[Decal]=[]
+var glints: Array[Node3D]=[]
+var wet_at := [-10.,-10.]
+var births := PackedFloat64Array()
+var launches := PackedVector3Array()
+var airborne := 0
+var last_bead := -1
+
+func runoff(camera:Camera3D, canvas:Transform2D, open:bool) -> void:
+	if runoff_beads.is_empty():return
+	var pouring:=open and rain and cover>.9 and camera.current
+	if not pouring and airborne==0 and not wet_marks[0].visible and not wet_marks[1].visible:return
+	var tick:=floori(age*12.)
+	if pouring and tick!=last_bead:
+		last_bead=tick
+		var slot:=tick%runoff_beads.size()
+		var bead:=runoff_beads[slot]
+		var rim:=canvas*Vector2(-81. if slot%2 else 81.,-94.)
+		var centre=lead.to_global(Vector3(1.705,.54,.19))
+		var depth:float=-camera.to_local(centre).z
+		bead.global_position=camera.project_position(rim,depth)
+		births[slot]=age
+		launches[slot]=bead.position
+		bead.show()
+	airborne=0
+	for j in runoff_beads.size():
+		var bead:=runoff_beads[j]
+		if not bead.visible:continue
+		if not rain:
+			bead.hide()
+			continue
+		var t:float=age-births[j]
+		var side:=j%2
+		var start:=launches[j]
+		bead.position=start+Vector3((-.88 if side else .88)*t,-.18*t-4.72*t*t,.19*t)
+		bead.scale.y=.035+.11*t
+		if bead.position.y>-.10:
+			airborne+=1
+			continue
+		bead.hide()
+		var stain:=wet_marks[side]
+		wet_at[side]=age
+		var point:=Vector3(bead.position.x,-.105,bead.position.z)
+		stain.position=stain.position.lerp(point,.28) if stain.visible else point
+		stain.show()
+	for side in 2:
+		var stain:=wet_marks[side]
+		if not stain.visible:continue
+		var since:float=age-wet_at[side]
+		if not rain or since>1.8:
+			stain.hide()
+			glints[side].hide()
+			continue
+		stain.modulate.a=1.-smoothstep(.32,1.8,since)
+		var glint:=glints[side]
+		glint.position=stain.position+Vector3(-.11 if side else .11,.023,-.035)
+		glint.scale.x=(.17-.052*smoothstep(0.,.15,since))*maxf(.001,stain.modulate.a)
+		glint.scale.z=.024*maxf(.001,stain.modulate.a)
+		glint.show()
+		stain.size=Vector3(.47+.1*smoothstep(0.,.15,since),.04,.32)

@@ -113,6 +113,26 @@ func run() -> void:
 		await process_frame
 		covered=covered and pool.visible and lids.scale.z>.99 and not drip.visible
 	verify(covered,"umbrella stops the blink")
+	var runs=[0,0]
+	var error_px=0.
+	var airborne=0
+	var duration=deck.age
+	while deck.age-duration<1.22:
+		await RenderingServer.frame_post_draw
+		for j in deck.runoff_beads.size():
+			var bead=deck.runoff_beads[j]
+			if not bead.visible:continue
+			if deck.births[j]==deck.age:
+				var edge=gloves.prop_transform*Vector2(-81. if j%2 else 81.,-94.)
+				error_px=maxf(error_px,edge.distance_to(player.camera.unproject_position(bead.global_position)))
+				runs[j%2]+=1
+			elif bead.position.y<deck.launches[j].y-.06:airborne+=1
+	print("RIBS ",runs," drift pixels ",error_px," falling ",airborne)
+	verify(runs.min()>=2 and error_px<2. and airborne>3,"both ribs shed world droplets")
+	for patch in deck.wet_marks:
+		print("MARK ",patch.position," alpha ",patch.modulate.a)
+		verify(patch.visible and patch.modulate.a>.8,"water reaches deck")
+	await shot("drain")
 	var worst=0.
 	for step in 18:
 		aim(rack,mark+Vector3(.19*sin(step*.45),.035*cos(step*.45),0))
@@ -131,6 +151,15 @@ func run() -> void:
 	await create_timer(.28).timeout
 	await shot("release")
 	verify(deck.cover<.1 and deck.release_at>before,"runoff on exit")
+	aim(rack,Vector3(1.705,-.1,.34))
+	await create_timer(.36).timeout
+	await shot("patches")
+	verify(deck.glints.all(func(item):return item.visible),"both reflections")
+	verify(deck.airborne==0 and deck.wet_marks.all(func(item):return item.visible),"marks outlast rain off ribs")
+	await create_timer(1.95).timeout
+	await shot("drying")
+	verify(deck.glints.all(func(item):return not item.visible),"reflections clear")
+	verify(deck.wet_marks.all(func(item):return not item.visible),"marks evaporate")
 	aim(rack,mark)
 	await create_timer(.55).timeout
 	verify(deck.cover>.93,"immediate reuse")
@@ -141,6 +170,7 @@ func run() -> void:
 	await create_timer(.78).timeout
 	await shot("snow")
 	verify(not pool.visible,"dry roof clears eyes and drip")
+	verify(deck.airborne==0 and deck.wet_marks.all(func(item):return not item.visible),"no runoff in snow")
 	verify(deck.cover==0. and gloves.gesture=="catch" and gloves.prop_action=="","catch clears umbrella")
 	player.global_transform=pose
 	player.camera.transform=eye
