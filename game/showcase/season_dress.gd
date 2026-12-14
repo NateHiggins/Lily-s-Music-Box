@@ -28,6 +28,54 @@ var tint: Color
 var bar
 var street_side := Node3D.new()
 var stage_side := Node3D.new()
+var garland: MultiMeshInstance3D
+var paper_stock := ShaderMaterial.new()
+
+
+# Keep the lacquered colours readable even on the unlit side of the street.
+func _prepare_stock():
+	var shader := Shader.new()
+	shader.code = """
+shader_type spatial;
+render_mode cull_disabled, specular_disabled;
+void fragment() {
+	ALBEDO = COLOR.rgb * 0.65;
+	EMISSION = COLOR.rgb * 0.84;
+	ROUGHNESS = 0.76;
+}
+"""
+	paper_stock.shader = shader
+
+
+# Christmas lights follow the outer rail on the river side of the railway.
+func _bridge_lights():
+	var span = bar.director.bridge
+	if not is_instance_valid(span):
+		return
+	garland = MultiMeshInstance3D.new()
+	add_child(garland)
+	garland.global_transform = span.global_transform
+	garland.name = "DecemberRail"
+	garland.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var bulb := SphereMesh.new()
+	bulb.radial_segments = 8
+	bulb.rings = 4
+	bulb.radius = .34
+	bulb.height = .68
+	var glow := StandardMaterial3D.new()
+	glow.vertex_color_use_as_albedo = true
+	glow.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	bulb.material = glow
+	var strand := MultiMesh.new()
+	strand.transform_format = MultiMesh.TRANSFORM_3D
+	strand.use_colors = true
+	strand.mesh = bulb
+	strand.instance_count = 201
+	for i in strand.instance_count:
+		var at := Vector3(180. + i * 4., 38.2 - .41 * sin(PI * (i % 5) / 5.), 12.65)
+		strand.set_instance_transform(i, Transform3D(Basis.IDENTITY, at))
+		strand.set_instance_color(i, Color(1., .59, .22) if i % 5 else Color(.39, .84, 1.))
+	garland.multimesh = strand
 
 
 func install(venue):
@@ -37,6 +85,8 @@ func install(venue):
 	add_child(stage_side)
 	street_side.name = "Fascia"
 	stage_side.name = "Footlights"
+	_prepare_stock()
+	_bridge_lights()
 	hang(bar.show_id)
 
 
@@ -45,6 +95,8 @@ func hang(id: String):
 	if index == month:
 		return
 	month = index
+	if is_instance_valid(garland):
+		garland.visible = month == 11
 	age = 0.
 	tint = Color(Calendar.arrangement(id).tint)
 	# Replace the shared die, never accumulate nodes when spinning the wheel.
@@ -105,7 +157,7 @@ func _paper(points: Array, color: Color, angle := 0.):
 	assert(not triangles.is_empty())
 	z += .006
 	for v in triangles:
-		ink.set_color(color)
+		ink.set_color(color.srgb_to_linear())
 		ink.set_normal(Vector3.BACK)
 		ink.add_vertex(Vector3(shape[v].x, shape[v].y, z))
 
@@ -389,16 +441,7 @@ func _cutout() -> ArrayMesh:
 			for side in [-1, 1]:
 				_oval(.33 * side, -.48, .1, .1, Color("ff3359"))
 			_oval(0, .88, .17, .17, GOLD)
-	var stock := StandardMaterial3D.new()
-	stock.vertex_color_use_as_albedo = true
-	stock.vertex_color_is_srgb = true
-	stock.cull_mode = BaseMaterial3D.CULL_DISABLED
-	stock.roughness = .62
-	stock.emission_enabled = true
-	stock.emission = Color.WHITE
-	stock.emission_operator = StandardMaterial3D.EMISSION_OP_MULTIPLY
-	stock.emission_energy_multiplier = .68
-	ink.set_material(stock)
+	ink.set_material(paper_stock)
 	return ink.commit()
 
 

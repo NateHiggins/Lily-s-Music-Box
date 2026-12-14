@@ -32,6 +32,8 @@ var house_walks := {}
 var entrances := {}
 var answered_cue := false
 var house_gains := {}
+var dimmers: Array[Tween] = []
+var preparing_backstage := false
 var walking: Walk
 var performer := 0
 var director: LiveSet
@@ -41,6 +43,7 @@ var elapsed := 0.0
 var credits_bed: AudioStreamPlayer
 var screen: CanvasLayer
 var background: ColorRect
+var credit_song: Label
 var card: CenterContainer
 var prior_disable_3d := false
 var saved_buses := {}
@@ -67,6 +70,7 @@ var encore_button: Button
 func start(runtime: OrisonV2RuntimeRoot, viewer: PlayerController, backstage := false) -> void:
 	if act != Act.WAITING:
 		return
+	preparing_backstage=backstage
 	world = runtime
 	show_id = world.programme.performance
 	player = viewer
@@ -121,11 +125,14 @@ func start(runtime: OrisonV2RuntimeRoot, viewer: PlayerController, backstage := 
 	add_child(audience_motion)
 	audience_motion.setup(self)
 	_open_floor()
+	# The east aisle faces the stage wing at the first free-camera handoff.
+	post.entry = aisle.global_position + Vector3.UP * .05
 	add_child(ink_band)
 	ink_band.setup(self)
 	room.add_child(trim)
 	trim.install(self)
 	post.before_show = true
+	preparing_backstage=false
 	if not backstage: admit()
 
 # Building the room must leave the rooftop camera and controls alone.
@@ -149,6 +156,38 @@ func _open_floor() -> void:
 	post.setup(world, player)
 	post.pause_requested.connect(pause_show)
 	post.pad_mode = InputDevice.is_pad()
+
+
+# The street poster can recall the trio after credits. Ordinary visits
+# leave Stacy behind the counter until the visitor explicitly rebooks.
+func _reset_band() -> bool:
+	if whole_song_heard:
+		var outfit: Array = cast._rules.parts_for("stacy", "occasion", {}, "1929-06-14").parts
+		if not actors.stacy.wear(outfit) or not actors.stacy.set_makeup("stage"):
+			return false
+		post.stacy_bar.at_counter = false
+		post.stacy_bar._pending = false
+		actors.stacy.set_active(true)
+		whole_song_heard = false
+		post.whole_song_heard = false
+	instruments.clear()
+	session.reset()
+	session.queue_free()
+	director.cuts = LiveSet.EDIT
+	director.exterior_frames = {}
+	director.storm = false
+	director.seasonal = false
+	performer = 0
+	elapsed = 0.
+	walk_on_time = 0.
+	answered_cue = false
+	if not _prepare_set():
+		return false
+	post.before_show = true
+	act = Act.BEFORE_SHOW
+	if post.active:
+		post._refresh_prompt()
+	return true
 
 
 func choose_show(id: String) -> void:
@@ -176,6 +215,12 @@ func _cue_band() -> void:
 	# stationary capsule only while the ensemble crosses to its marks.
 	visitor_layer = player.collision_layer
 	player.set_collision_layer_value(1, false)
+	# Starting from the vestibule leaves the solid stage wing between the
+	# visitor and the trio. Admit them to the centre aisle during walk-on.
+	var here := room.to_local(player.global_position)
+	if here.x > 1. and absf(here.z - 34.4) < .96:
+		player.global_position = post.entry
+		player.reset_physics_interpolation()
 	var toward := room.to_global(Vector3(-1.53, -1.42, 36.31)) - player.camera.global_position
 	player.global_rotation.y = atan2(-toward.x, -toward.z)
 	player.camera.rotation = Vector3(asin(clampf(toward.normalized().y, -.9, .9)), 0, 0)
@@ -393,7 +438,9 @@ func _next_leg() -> void:
 			for fixture: LightFixtureProp in room.hours._fixtures():
 				var gain: float = fixture._state_gain
 				house_gains[fixture] = gain
-				create_tween().tween_method(fixture.set_state_gain, gain, gain * .46, 1.1)
+				var fade := create_tween()
+				dimmers.append(fade)
+				fade.tween_method(fixture.set_state_gain, gain, gain * .46, 1.1)
 		session.set_listeners(Audience.collect(world))
 		if not session.start():
 			_stage_fault("instrument transfer refused")
@@ -485,6 +532,8 @@ func _stage_fault(reason: String) -> void:
 	for entrance: Walk in house_walks.values():
 		entrance.release()
 	house_walks.clear()
+	if preparing_backstage: return # Provisional setup must leave the rooftop running.
+	if is_instance_valid(post): post.before_show=false
 	_show_credits("The band could not start the set.")
 
 
@@ -578,24 +627,7 @@ func _show_credits(problem := "", return_to_floor := false) -> void:
 	intermission_hint.hide()
 	if return_to_floor:
 		_explore()
-		# Stopping the transport retires its contact rig. Rebind the set
-		# without duplicating guests, exhibits, the camera or the bar.
-		instruments.clear()
-		session.reset()
-		session.queue_free()
-		director.cuts = LiveSet.EDIT
-		director.exterior_frames = {}
-		director.storm = false
-		director.seasonal = false
-		performer = 0
-		elapsed = 0.
-		walk_on_time = 0.
-		answered_cue = false
-		if _prepare_set():
-			post.before_show = true
-			act = Act.BEFORE_SHOW
-			post._refresh_prompt()
-		else:
+		if not _reset_band():
 			push_error("Could not reset the band after intermission")
 		return
 	background.modulate.a = 1.0
@@ -604,6 +636,7 @@ func _show_credits(problem := "", return_to_floor := false) -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	_play_city_tail()
 	if is_instance_valid(card):
+		credit_song.text = "“"+selection()+"”"
 		card.show()
 		explore_button.grab_focus()
 		return
@@ -628,7 +661,7 @@ func _show_credits(problem := "", return_to_floor := false) -> void:
 		_line(column, problem, 18, Color("#ffadae"))
 	_line(column, "Please Stay on the Line", 50, Color("#ffb9c2"), FilmTitle)
 	_line(column, "A game by Lily Fern Higgins", 28, Color("#a1e6db"))
-	_line(column, "“"+selection()+"”", 31, Color("#ffd6db"), FilmTitle)
+	credit_song = _line(column, "“"+selection()+"”", 31, Color("#ffd6db"), FilmTitle)
 	_line(column, "Adela Voss  ·  piano and voice", 26)
 	_line(column, ("Lily  ·  bass and voice" if show_id == "pull_up_a_chair" or (not storm_set and not Calendar.arrangement(show_id).voices.lily.is_empty()) else "Lily  ·  bass")+"     /     Stacy  ·  drums", 26)
 	_line(column, "Thank you for spending an evening at the Orison.", 30)
@@ -717,6 +750,9 @@ func _explore(to_arcade := false) -> void:
 	get_viewport().disable_3d = prior_disable_3d
 	has_screen = false
 	background.hide()
+	for fade in dimmers:
+		if fade.is_valid(): fade.kill()
+	dimmers.clear()
 	for fixture: LightFixtureProp in house_gains:
 		fixture.set_state_gain(house_gains[fixture])
 	house_gains.clear()
@@ -757,7 +793,7 @@ func _contact_text() -> String:
 	return "Lily Fern Higgins  ·  natehiggins78@gmail.com"
 
 
-func _line(parent: Control, words: String, size_px: int, tint := Color("#faece5"), font: Font = BodyFont) -> void:
+func _line(parent: Control, words: String, size_px: int, tint := Color("#faece5"), font: Font = BodyFont) -> Label:
 	var line := Label.new()
 	line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	line.text = words
@@ -767,6 +803,7 @@ func _line(parent: Control, words: String, size_px: int, tint := Color("#faece5"
 	line.add_theme_color_override("font_outline_color", Color("#160f1a"))
 	line.add_theme_constant_override("outline_size", 3)
 	parent.add_child(line)
+	return line
 
 
 func _exit_tree() -> void:

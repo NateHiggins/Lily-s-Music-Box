@@ -225,7 +225,16 @@ func _process(delta: float) -> void:
 		if pad:
 			var stick := Input.get_vector("look_left","look_right","look_up","look_down")
 			if stick.length() > .45:
-				choice = posmod(roundi(Vector2.UP.angle_to(stick)*COUNT/TAU), COUNT)
+				var requested := posmod(roundi(Vector2.UP.angle_to(stick)*COUNT/TAU), COUNT)
+				choice = requested
+				if board.has(requested):
+					var best := -2.
+					for i in COUNT:
+						if board.has(i):continue
+						var alignment := stick.dot(Vector2.UP.rotated(i*TAU/COUNT))
+						if alignment > best:
+							best=alignment
+							choice=i
 		else:
 			_hover()
 	elif phase == Phase.THINK and age >= 1.36:

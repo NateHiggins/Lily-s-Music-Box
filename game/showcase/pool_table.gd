@@ -226,7 +226,7 @@ func handle_overlay_input(event: InputEvent) -> bool:
 			if manual_pull: power = clampf(power + event.screen_relative.y * .004,0.06,1.)
 			refresh_input_hint(false)
 		else:
-			bearing += event.screen_relative.x * .0035
+			bearing += event.screen_relative.x * .0035 * preload("res://showcase/preferences.gd").gain()
 		return true
 	var trigger: bool = event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT or event is InputEventJoypadButton and event.button_index == JOY_BUTTON_A
 	if trigger:

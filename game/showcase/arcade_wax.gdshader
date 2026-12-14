@@ -12,7 +12,7 @@ void fragment() {
 	vec2 floor_uv=position.xz+origin;
 	vec2 ceiling = floor_uv + ray.xz * (3.22/max(.04,-ray.y));
 	float z = ceiling.y+44.76;
-	float dz = abs(mod(z-41.+2.,4.)-2.);
+	float dz = min(min(abs(z-41.),abs(z-46.)),min(abs(z-52.27),abs(z-57.)));
 	if (z < 38.) dz = min(abs(z-31.2), abs(z-35.));
 	if (z > 58.7) dz = abs(z-60.4);
 	// Polish is worn along the walking line. Break up the reflection

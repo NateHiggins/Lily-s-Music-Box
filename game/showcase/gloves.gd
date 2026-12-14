@@ -117,6 +117,9 @@ func _resize() -> void:
 
 
 func _action() -> String:
+	if demo.get("errands")!=null:
+		if demo.errands.bag.visible:return "carpetbag"
+		if demo.errands.change.reach<.78:return "penny"
 	if demo.roof_active:
 		if demo._scoping: return "lens"
 		if demo._roof_panel.visible: return "menu"
@@ -221,6 +224,9 @@ func _process(delta: float) -> void:
 	sway = ((before * (c + 8. * sn) + spring_velocity * sn) * decay).limit_length(.048)
 	spring_velocity = (spring_velocity * (c - 8. * sn) - before * 208. * sn) * decay
 	var next := _action()
+	if demo.get("errands")!=null:
+		if demo.errands.selected>=0 and demo.errands.location>=0 and next in ["idle","listen","point"]: next="keepsake"
+		demo.errands.hold(next, camera)
 	# The stage director cuts away from the player during the live song.
 	visible = not (next=="frame" and is_instance_valid(demo.bar_scene) and demo.bar_scene.act in [Bar.Act.HOUSE,Bar.Act.APPROACH,Bar.Act.DOWNBEAT,Bar.Act.LIVE])
 	if is_instance_valid(demo.bar_scene) and is_instance_valid(demo.bar_scene.post):
@@ -532,6 +538,29 @@ func _animate(i: int, delta: float, walk: float) -> void:
 	var scale := .76
 	var blend := 1. - exp(-delta * 12.) if time > 0. else 1.
 	match gesture:
+		"penny":
+			if i==1:
+				var penny=demo.errands.change
+				var reach:float=penny.reach
+				var target:Vector2=penny.point+Vector2(.012,.027)
+				pos=pos.lerp(Vector2(1.-target.x,target.y),smoothstep(0.,.33,reach))
+				tilt=-.46
+				grip=.12+.76*smoothstep(.28,.44,reach)
+				scale=.68
+				blend=1.
+		"keepsake":
+			if i==1:
+				pos=Vector2(.24,.79+.014*sin(time*2.7))
+				tilt=-.77
+				grip=.59
+				scale=.81
+		"carpetbag":
+			var mark: Vector3 = demo.errands.bag.palm(i)
+			pos = Vector2(mark.x if i==0 else 1.-mark.x,mark.y)
+			grip = .18 + mark.z*.68
+			tilt = side*(.42-.58*mark.z)
+			scale = .69 + .11*mark.z
+			blend = 1.
 		"duet":
 			# Left taps the walked key, right echoes the organ's actual reply.
 			# Keep the stride at the wrists so the pavement stays legible.

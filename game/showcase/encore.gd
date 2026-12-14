@@ -299,8 +299,7 @@ func enter(from_street := false) -> void:
 		var at: Vector3 = preload("res://showcase/programme.gd").BAYS[entry.bay]
 		var side := "On your right" if (at.x>14.) != from_street else "On your left"
 		arrivals.append("%s   %s"%[side,entry.title])
-	var song: String = post.get_parent().selection()
-	house_bill.text = "%s    •    Visiting machines ahead\n%s\nHarukiya tonight    /    %s"%[bill.edition,"        •        ".join(arrivals),song]
+	house_bill.text = "Visiting machines    ·    "+"     /     ".join(arrivals)
 	home = player.global_transform
 	eye = player.camera.transform
 	if from_street:
@@ -458,6 +457,7 @@ func walk(delta: float) -> void:
 	var hint := "Vantry Arcade   ·   %s   ·   %d machines" % [bill.edition, MARKS.size()]
 	if target >= 0:
 		hint = Device.pick("E or click   ·   ","A   ·   ")+TITLES[target]
+		if target!=Counter.RECORDS and post.get_parent().get_parent().get("errands")!=null: hint+="   ·   1¢"
 	elif post.creatures.aim_target() == "Tardi":
 		hint = Device.pick("E or click","A")+"   ·   Tardi"
 	elif is_instance_valid(ink_hall) and ink_hall.offered():
@@ -470,7 +470,7 @@ func walk(delta: float) -> void:
 		hint = "Street" if at.z < 41. and _street_open() else "Harukiya"
 	elif counter.current >= 0:
 		hint = str(counter.catalog[counter.tracks[counter.current]].title)
-	elif not arrivals.is_empty() and not house_bill.visible and at.z>37. and at.z<55. and player.camera.global_basis.z.y<.45:
+	elif absf(at.x-14.)<1.2 and absf(heading)>.8 and not arrivals.is_empty() and not house_bill.visible and at.z>37. and at.z<55. and player.camera.global_basis.z.y<.45:
 		var nearby := 7
 		for slot in range(8,MARKS.size()):
 			if at.distance_to(MARKS[slot])<at.distance_to(MARKS[nearby]): nearby = slot
@@ -491,6 +491,9 @@ func pause() -> void:
 func handle(event: InputEvent) -> bool:
 	Device.observe(event)
 	if counter.mode == Counter.HUSH:
+		if counter.result!="" and (Device.is_escape(event) or Device.is_pad_back(event) or Device.is_pause(event)):
+			counter.close()
+			return true
 		counter.handle(event)
 		return true
 	if Device.is_pause(event):
@@ -508,12 +511,19 @@ func handle(event: InputEvent) -> bool:
 		pause()
 	elif _street_open() and (event is InputEventKey and event.physical_keycode == KEY_Q or event is InputEventJoypadButton and event.button_index == JOY_BUTTON_Y):
 		leave(true)
-	elif Device.is_pad_back(event) or event is InputEventKey and event.physical_keycode == KEY_R:
+	elif Device.is_pad_back(event):
+		# A second Back after leaving a machine must not leave the hall.
+		return true
+	elif event is InputEventKey and event.physical_keycode == KEY_R or event is InputEventJoypadButton and event.button_index==JOY_BUTTON_LEFT_SHOULDER:
 		leave()
-	elif Device.is_use(event) or event is InputEventKey and event.physical_keycode == KEY_E or event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+	elif Device.is_use(event) or event.is_action_pressed("interact") or event is InputEventKey and event.physical_keycode == KEY_E or event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
 		if shops.use(): return true
 		target = _aim()
-		if target >= 0: counter.open(target)
+		if target >= 0:
+			var purse = post.get_parent().get_parent().get("errands")
+			if purse == null or purse.pay(target):
+				counter.open(target)
+				if purse != null and target==Counter.HUSH and counter.result!="": purse.pennies+=1
 		elif post.creatures.aim_target() == "Tardi": post.creatures.interact()
 		elif is_instance_valid(ink_hall) and ink_hall.offered(): ink_hall.invite()
 		else:

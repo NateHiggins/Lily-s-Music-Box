@@ -44,7 +44,7 @@ void fragment() {
 	float t = clamp(abs(place.x-14.)/max(.12,abs(ray.x)),.2,16.);
 	if (exposed) t = max(0.,place.y-3.22)/max(.13,-ray.y);
 	vec3 hit = place + ray*t;
-	vec2 lamp = vec2(mod(hit.z-41.+2.,4.)-2.,exposed ? hit.x-14. : hit.y-3.22);
+	vec2 lamp = vec2(min(min(abs(hit.z-41.),abs(hit.z-46.)),min(abs(hit.z-52.27),abs(hit.z-57.))),exposed ? hit.x-14. : hit.y-3.22);
 	if (hit.z<38.) lamp.x = min(abs(hit.z-31.2),abs(hit.z-35.));
 	if (hit.z>58.7) lamp.x = hit.z-60.4;
 	if (exposed) lamp *= vec2(.55,1.55);

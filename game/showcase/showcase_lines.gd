@@ -36,4 +36,9 @@ static func subtitle(speaker: String) -> CanvasLayer:
 	var name_label := strip.find_child("Speaker", true, false) as Label
 	if name_label != null:
 		name_label.text = speaker
+	var backing := StyleBoxFlat.new()
+	backing.bg_color = Color("100f19cf")
+	backing.set_corner_radius_all(5)
+	strip._line.add_theme_stylebox_override("normal",backing)
+	strip._speaker.add_theme_stylebox_override("normal",backing)
 	return strip

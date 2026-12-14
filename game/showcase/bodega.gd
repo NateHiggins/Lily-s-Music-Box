@@ -446,7 +446,7 @@ func handle(event: InputEvent) -> bool:
 	if mode==Mode.ROAM and carrying and (key==KEY_Q or pad==JOY_BUTTON_B):
 		_drop()
 		return true
-	if key in [KEY_E,KEY_ENTER] or Device.is_use(event) or (event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT) or (mode!=Mode.ROAM and key==KEY_SPACE):
+	if key in [KEY_E,KEY_ENTER] or event.is_action_pressed("interact") or Device.is_use(event) or (event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT) or (mode!=Mode.ROAM and key==KEY_SPACE):
 		_accept()
 		return true
 	var dir := Vector2i.ZERO

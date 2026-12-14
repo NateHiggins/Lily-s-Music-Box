@@ -3,13 +3,11 @@ extends Node3D
 ## arcade shops. Positions are passage metres; this node shares the
 ## passage's local origin.
 ##
-## Everything is a shallow relief, at most 9 cm proud of the wall and at or
-## above 1.35 m, so it clears counters, doors and windows. Each shop gets a
-## picture rail on both side walls, a trade feature on one and framed trade
-## plates on the other. Warm monochrome with a single yellow note per shop.
-## There is no lettering.
+## Wall reliefs with low fitted worktops. One guard per counter protects
+## the solid footprint, leaving the doorway and middle aisle open.
+## The luncheonette includes the Midnight Coffee tab sign.
 ##
-## Baked into one mesh per finish. No collision, sound, process or files
+## Baked into one mesh per finish. No sound, process or files
 ## beyond this script. Call install(passage) once after add_child().
 
 const INK := Color(.06, .055, .05)
@@ -39,6 +37,7 @@ const ROOMS := [
 ]
 
 var _built := false
+var guards := StaticBody3D.new()
 
 
 func install(_passage: Node3D) -> void:
@@ -58,6 +57,7 @@ func install(_passage: Node3D) -> void:
 		else:
 			near = _wall(Vector3(low, 0, middle), PI * .5)
 			far = _wall(Vector3(high, 0, middle), -PI * .5)
+		_worktop(far, room[0],run)
 		_rail(near, run)
 		_rail(far, run)
 		match room[0]:
@@ -73,6 +73,7 @@ func install(_passage: Node3D) -> void:
 			"hardware": _hardware(near, far, run)
 			"diner": _diner(near, far, run)
 	_bake()
+	add_child(guards)
 	# The counter ledger is missing a payment. Leave a run of twelve chalk
 	# strokes on the board beneath the price list, only eleven crossed out.
 	var sign=Label3D.new()
@@ -411,18 +412,18 @@ func _druggist(near: Node3D, far: Node3D, run: float) -> void:
 	_plates(far, run, _draw_bottle)
 
 
-# Radio: an aerial wire with insulators and wave rings, and a valve chart.
+# Radio: an aerial wire with insulators , and a valve chart.
 func _radio(near: Node3D, far: Node3D, run: float) -> void:
 	_drum(near, Vector3(0, 2.45, .06), .003, run * .94, _tone(AMBER)).rotation.z = PI * .5
 	for i in 5:
 		var across := (i - 2) * run * .22
 		_bead(near, Vector3(across, 2.45, .06), .025, _tone(IVORY, "gloss")).scale = Vector3(1.6, 1., 1.)
 		_drum(near, Vector3(across, 2.45, .03), .008, .06, _tone(INK)).rotation.x = PI * .5
-	for i in 3:
-		var across := (i - 1) * run * .3
-		for wave in 3:
-			_ring(near, Vector3(across, 1.9, .016), .1 + wave * .1, .009, _tone(INK if wave != 2 else SLATE)).rotation.x = PI * .5
-		_bead(near, Vector3(across, 1.9, .03), .03, _tone(YELLOW if i == 1 else INK, "glow" if i == 1 else "gloss"))
+	for j in 7:
+		var x=(j-3)*.22
+		var h=.18+.32*absf(sin(j*.91))
+		_drum(near,Vector3(x,1.65+h*.5,.04),.016,h,_tone(AMBER,"metal"))
+		_bead(near,Vector3(x,1.65+h,.04),.029,_tone(IVORY,"gloss"))
 	var wide := minf(2.6, run * .8)
 	_box(far, Vector3(0, 1.95, .015), Vector3(wide, .8, .03), _tone(IVORY))
 	_box(far, Vector3(0, 1.95, .012), Vector3(wide + .06, .86, .024), _tone(INK))
@@ -563,3 +564,73 @@ func _draw_washboard(face: Node3D, _i: int) -> void:
 		_box(face, Vector3(0, .06 - rib * .04, .014), Vector3(.26, .014, .008), _tone(SLATE, "metal"))
 	for leg: float in [-1., 1.]:
 		_box(face, Vector3(leg * .16, -.05, 0), Vector3(.03, .62, .016), _tone(AMBER))
+
+
+# Built into the low side wall, below the existing trade relief. Keep the
+# hinge end, ledger and central return path clear. Bake before fitting guards.
+func _worktop(wall: Node3D, trade: String, run: float) -> void:
+	var oak = _tone(AMBER)
+	var dark = _tone(CHARCOAL)
+	var edge = _tone(SILVER,"metal")
+	var paper = _tone(IVORY)
+	var light = _tone(YELLOW,"glow")
+	var width = minf(2.28,run*.64)
+	var depth = .39 if trade!="news" else .27
+	var guard=CollisionShape3D.new()
+	guard.shape=BoxShape3D.new()
+	guard.shape.size=Vector3(width,.98,depth)
+	guards.add_child(guard)
+	guard.transform=wall.transform.translated_local(Vector3(0,.49,depth*.5))
+	_box(wall,Vector3(0,.435,depth*.45),Vector3(width-.06,.78,depth*.9),dark)
+	_box(wall,Vector3(0,.831,depth*.5),Vector3(width,.075,depth),oak)
+	_box(wall,Vector3(0,.85,depth),Vector3(width,.013,.01),edge)
+	var count=4 if width>2. else 3
+	for x in count:
+		var u=(x+.5-count*.5)*(width-.08)/count
+		for y in 2:
+			var v=.252+y*.358
+			_box(wall,Vector3(u,v,depth*.92),Vector3((width-.1)/count-.018,.33,.024),oak)
+			_box(wall,Vector3(u,v,depth*.92+.016),Vector3((width-.1)/count-.075,.264,.009),dark)
+			_box(wall,Vector3(u,v+.066,depth*.92+.036),Vector3(.143,.026,.035),edge)
+	for j in 4:
+		var u=(j-1.5)*width*.223
+		var at=Vector3(u,.87,depth*.52)
+		match trade:
+			"funeral":
+				_drum(wall,at+Vector3.UP*.019,.126,.038,edge)
+				var h=.14+.045*(j%3)
+				_drum(wall,at+Vector3.UP*(.038+h*.5),.039,h,paper)
+				_bead(wall,at+Vector3.UP*(h+.087),.029,light).scale=Vector3(.65,1.72,.65)
+			"cobbler":
+				_drum(wall,at+Vector3.UP*.094,.021,.188,edge)
+				var last=_bead(wall,at+Vector3.UP*.207,.085,oak if j%2 else dark)
+				last.scale=Vector3(2.04,.87,1.)
+				last.rotation.z=.18
+				_box(wall,at+Vector3(-.081,.285,0),Vector3(.088,.094,.12),oak)
+			"news","laundry":
+				for k in (4+j%3):
+					var sheet=_box(wall,at+Vector3.UP*(.023+k*.045),Vector3(width*.197,.043,depth*.78),paper if k%2 else _tone(ASH))
+					sheet.rotation.y=sin(j+k)*.057
+				_box(wall,at+Vector3.UP*.14,Vector3(.023,.286,depth*.84),oak)
+			"druggist","diner":
+				var h=.18+j*.029
+				_drum(wall,at+Vector3.UP*h*.5,.095,h,oak if trade=="druggist" else edge,.074)
+				_drum(wall,at+Vector3.UP*h*.55,.097,.074,paper)
+				_drum(wall,at+Vector3.UP*(h+.028),.045,.056,dark)
+				if trade=="diner":
+					_box(wall,at+Vector3(.066,h+.059,0),Vector3(.184,.03,.038),edge)
+					_bead(wall,at+Vector3.UP*(h+.09),.038,light)
+			"hardware":
+				_drum(wall,at+Vector3.UP*.13,.132,.26,_tone([SLATE,AMBER,IVORY,YELLOW][j]))
+				_drum(wall,at+Vector3.UP*.26,.135,.016,edge)
+				_ring(wall,at+Vector3.UP*.155,.134,.008,dark).rotation.x=PI*.5
+			"radio","photo":
+				_box(wall,at+Vector3.UP*.135,Vector3(.366,.27,.202),dark)
+				_drum(wall,at+Vector3(0,.14,.12),.101,.072,edge).rotation.x=PI*.5
+				_drum(wall,at+Vector3(0,.14,.16),.078,.014,_tone(INK)).rotation.x=PI*.5
+				_bead(wall,at+Vector3(.134,.222,.11),.019,light)
+			"pawn","locksmith":
+				_box(wall,at+Vector3.UP*.081,Vector3(.32,.162,.244),dark)
+				_box(wall,at+Vector3.UP*.18,Vector3(.334,.041,.25),oak)
+				_box(wall,at+Vector3(0,.139,.13),Vector3(.074,.091,.019),edge)
+				_ring(wall,at+Vector3(0,.104,.144),.043,.007,light).rotation.x=PI*.5

@@ -331,7 +331,7 @@ func _hit(key: String,t: float,decay: float) -> float:
 func sample(t: float, shot: String) -> void:
 	if not live:return
 	var i := beats.bsearch(t,false)-1
-	var beat := float(i)+(t-beats[i])/(beats[i+1]-beats[i]) if i>=0 and i+1<beats.size() else t*tempo/60.
+	var beat := float(i)+(t-beats[i])/(beats[i+1]-beats[i]) if i>=0 and i+1<beats.size() and beats[i+1]>beats[i] else t*tempo/60.
 	if i>=0 and i+1==beats.size(): beat=i+(t-beats[i])*tempo/60.
 	var gain := smoothstep(0.,.22,t)*(1.-smoothstep(length-.46,length,t))
 	_pose(t,beat,_hit("kick",t,15.),_hit("snare",t,12.),_hit("hihat",t,23.),

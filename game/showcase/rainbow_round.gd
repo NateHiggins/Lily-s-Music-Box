@@ -262,7 +262,7 @@ func handle_overlay_input(event: InputEvent) -> bool:
 		return true
 	if finished: return true
 	if phase == Phase.AIM and event is InputEventMouseMotion:
-		aiming = (aiming + event.screen_relative * Vector2(.52,-.52)).limit_length(213.)
+		aiming = (aiming + event.screen_relative * preload("res://showcase/preferences.gd").gain() * Vector2(.52,-.52)).limit_length(213.)
 	var trigger: bool = (event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT) or (event is InputEventJoypadButton and event.button_index==JOY_BUTTON_A)
 	if trigger:
 		if event.is_pressed():

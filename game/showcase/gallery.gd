@@ -122,7 +122,7 @@ func install(passage: Node3D) -> bool:
 		if not pendant and not id.begins_with("SITE_SHOP_"): continue
 		if actor.has_method("set_state_gain") and not pendant:
 			dimmers[actor] = actor.get("_state_gain")
-			actor.set_state_gain(.065 if id.ends_with("FUNERAL_PARLOUR") else .54)
+			actor.set_state_gain(.28 if id.ends_with("FUNERAL_PARLOUR") else .43)
 		for bulb: OmniLight3D in actor.find_children("*","OmniLight3D",true,false):
 			var point := passage.to_local(bulb.global_position)
 			if point.z < 38.6 or point.z > 59.: continue
@@ -162,15 +162,9 @@ func install(passage: Node3D) -> bool:
 		var id := str(mesh.name)
 		if id == "ArcadePlaza_public_roof_glazing": _borrow(mesh,&"material_override",canopy)
 		elif id.begins_with("ArcadePlaza_shop_") and id.ends_with("_glazing"): _borrow(mesh,&"material_override",pane)
-		elif "_otis___son_carboy" in id and "__fill" in id:
-			# The four stock bottles read as little neon signs at full emission.
-			var syrup:=StandardMaterial3D.new()
-			syrup.albedo_color=Color("9b6329")
-			syrup.roughness=.21
-			syrup.emission_enabled=true
-			syrup.emission=Color("e2ad45")
-			syrup.emission_energy_multiplier=.16
-			_borrow(mesh,&"material_override",syrup)
+		elif "_otis___son_carboy" in id or "_keys_cut_window_plinth" in id:
+			# The gilded windows have their own globes and skeleton key.
+			_borrow(mesh,&"visible",false)
 		elif id.ends_with("clock_fixed__milk_glass"):
 			var dial := _finish("milk_glass")
 			dial.emission_energy_multiplier = .61

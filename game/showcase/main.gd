@@ -7,6 +7,7 @@ const Bar := preload("res://showcase/bar.gd")
 
 const Gloves := preload("res://showcase/gloves.gd")
 var gloves: Gloves
+var errands
 var pause_card: PauseCard
 var orchestra
 var street_scene: Node
@@ -42,7 +43,7 @@ func _ready() -> void:
 	preload("res://showcase/preferences.gd").restore()
 	child_entered_tree.connect(_watch_showcase_world)
 	drop_requested.connect(_start_street, CONNECT_ONE_SHOT)
-	arcade_requested.connect(_start_bar.bind(true), CONNECT_ONE_SHOT)
+	arcade_requested.connect(_direct_arcade, CONNECT_ONE_SHOT)
 	super()
 	# Rebuild the preview's temporary full-screen message as the marquee's own
 	# two-line title block. Both labels share the dark backing's local origin.
@@ -165,6 +166,33 @@ func _refresh_loading(node: Node) -> void:
 		if is_instance_valid(pair[0]):
 			pair[0].render_target_update_mode = pair[1]
 
+var startup_refused := false
+
+func close_preview(exit_code := 0) -> void:
+	if exit_code!=0 and not startup_refused and is_instance_valid(loading_caption) and is_instance_valid(world) and world.startup_failed:
+		startup_refused=true
+		ready_for_input=false
+		Input.mouse_mode=Input.MOUSE_MODE_VISIBLE
+		loading_caption.text="Unable to open Orison. "+str(world.startup_failure_reason)+"   ·   Esc to quit"
+		loading_caption.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+		loading_caption.offset_bottom=188
+		var quit:=Button.new()
+		quit.text="Close"
+		loading.add_child(quit)
+		quit.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+		quit.pressed.connect(close_preview.bind(1))
+		quit.grab_focus()
+		return
+	await super.close_preview(exit_code)
+
+func _input(event: InputEvent) -> void:
+	if roof_active and not ready_for_input and not _closing:
+		if event.is_pressed() and not event.is_echo() and (event.is_action_pressed("ui_cancel") or (event is InputEventKey and event.physical_keycode==KEY_ESCAPE)):
+			close_preview(1 if startup_refused else 0)
+		if not startup_refused:get_viewport().set_input_as_handled()
+		return
+	super(event)
+
 func _preview_ready() -> void:
 	if get_tree().node_added.is_connected(_refresh_loading):
 		get_tree().node_added.disconnect(_refresh_loading)
@@ -201,6 +229,7 @@ func _preview_ready() -> void:
 			control.reparent(curtain, false)
 		ready_for_input = false
 		player.set_physics_process(false)
+		loading_caption.text="Harukiya    /    Dressing the band and opening the shops"
 		_prepare_venue()
 		_reveal_roof(curtain)
 
@@ -249,6 +278,7 @@ func _reveal_roof(curtain: CanvasLayer) -> void:
 		if is_instance_valid(hall):hall.park()
 		parked_bar.process_mode=Node.PROCESS_MODE_DISABLED
 	curtain.queue_free()
+	_setup_errands()
 	ready_for_input = true
 	player.set_physics_process(true)
 
@@ -312,11 +342,21 @@ func _release_vehicle(car: Dictionary) -> void:
 
 func select_performance(id: String) -> void:
 	var venue = bar_scene if is_instance_valid(bar_scene) else parked_bar
-	if not is_instance_valid(venue) or venue.act != venue.Act.BEFORE_SHOW: return
+	if not is_instance_valid(venue): return
+	if venue == parked_bar and venue.act == venue.Act.EXPLORE and venue.whole_song_heard:
+		if not venue._reset_band(): return
+	if venue.act != venue.Act.BEFORE_SHOW: return
 	venue.choose_show(id)
 	var poster := world.bar_region.find_child("StreetShowbill",true,false)
 	if poster: poster.get_parent().reprint(id)
 	book_show(id)
+
+func _direct_arcade() -> void:
+	# Prepare the same return route as a visitor who walked in from the street.
+	_start_street()
+	street_scene.phase=Street.Phase.ENTERED
+	street_scene.hud.hide()
+	_start_bar(true)
 
 func _start_street() -> void:
 	street_scene = Street.new()
@@ -325,6 +365,14 @@ func _start_street() -> void:
 	street_scene.arcade_entered.connect(_start_bar.bind(true))
 	street_scene.start(world, player)
 	street_scene.escort = _escort()
+	_setup_errands()
+	move_child(errands,-1)
+
+func _setup_errands() -> void:
+	if is_instance_valid(errands): return
+	errands = preload("res://showcase/errands.gd").new()
+	add_child(errands)
+	errands.install(self)
 
 ## Vantry leaves the roof with the visitor and floats with them below.
 func _escort() -> Node:
@@ -410,6 +458,7 @@ func confirm_quit() -> void:
 		pause_card.present(true)
 
 func _notification(what: int) -> void:
+	if what==NOTIFICATION_APPLICATION_FOCUS_OUT and is_instance_valid(errands) and errands.bag.visible: return
 	super(what)
 	if what != NOTIFICATION_APPLICATION_FOCUS_OUT or roof_active or _closing:
 		return

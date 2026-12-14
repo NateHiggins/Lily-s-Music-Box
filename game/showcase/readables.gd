@@ -488,7 +488,7 @@ func handle_overlay_input(event: InputEvent) -> bool:
 			_: return false
 		return true
 	if event is InputEventKey and event.pressed:
-		match event.keycode:
+		match event.physical_keycode:
 			KEY_ESCAPE, KEY_E: _close()
 			KEY_RIGHT, KEY_PAGEDOWN: _show_page(page_index + 1)
 			KEY_LEFT, KEY_PAGEUP: _show_page(page_index - 1)

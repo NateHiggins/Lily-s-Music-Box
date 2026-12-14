@@ -40,6 +40,14 @@ const ALSO_LIVE := ["lamp_toggle", "radio_toggle"]
 ## Keys and buttons the showcase reads literally while walking. A rebound
 ## action may not take one over; "allow" names the action that shares its meaning.
 const RESERVED := [
+	{"binding": "key:I", "label": "Carpetbag", "allow": []},
+	{"binding": "key:Tab", "label": "Carpetbag", "allow": []},
+	{"binding": "key:G", "label": "Errands and purchases", "allow": []},
+	{"binding": "pad:right_stick", "label": "Carpetbag", "allow": []},
+	{"binding": "pad:dpad_down", "label": "Errands and purchases", "allow": []},
+	{"binding": "key:Q", "label": "Arcade door", "allow": []},
+	{"binding": "key:T", "label": "Next performance", "allow": []},
+	{"binding": "key:P", "label": "Pause", "allow": []},
 	{"binding": "key:F11", "label": "Fullscreen", "allow": []},
 	{"binding": "key:E", "label": "Use", "allow": ["interact"]},
 	{"binding": "mouse:left", "label": "Use", "allow": ["interact"]},

@@ -7,6 +7,11 @@ extends Node3D
 ## shop origin with an identity transform. No collision, no sound and no
 ## files beyond this script. Call setup() once after add_child().
 ##
+## After building, every rigid group is fused into one mesh (see _fuse), so
+## the vignette draws about 35 meshes and not about 150. Each moving part
+## keeps its own node: the latches, the slip, the pleats, the radiator, the
+## vent, the puffs, the phone, its bells, pupils, dial and receiver.
+##
 ##   sample(t, steam, ring)  pose everything for time t in seconds.
 ##                           steam 0-1 opens the radiator vent and lifts a
 ##                           puff. ring 0-1 hops the receiver and rattles
@@ -58,6 +63,7 @@ func setup() -> void:
 	_curtain()
 	_heater()
 	_telephone()
+	_batch()
 	sample(0., 0., 0.)
 
 
@@ -160,6 +166,112 @@ func _mount(at: Vector3, yaw: float) -> Node3D:
 	frame.rotation.y = yaw
 	add_child(frame)
 	return frame
+
+
+# ----------------------------------------------------------------- batching
+
+const FUSED := "shader_type spatial;\nvoid fragment() {\n\tvec3 c = COLOR.rgb;\n\tALBEDO = mix(pow((c + 0.055) / 1.055, vec3(2.4)), c / 12.92, step(c, vec3(0.04045)));\n\tROUGHNESS = UV2.x;\n\tMETALLIC = UV2.y;\n}\n"
+
+var _fused_finish: ShaderMaterial
+
+
+# Fuses each rigid group into one mesh. Colour rides in the vertex colour,
+# roughness and metallic in UV2, so one material serves every group.
+func _batch() -> void:
+	var shader := Shader.new()
+	shader.code = FUSED
+	_fused_finish = ShaderMaterial.new()
+	_fused_finish.shader = shader
+	var moving: Array = [_radiator, _vent, slip, _phone, _dial, _receiver]
+	moving.append_array(_pleats)
+	moving.append_array(_latches)
+	moving.append_array(_bells)
+	var stops: Array = moving.duplicate()
+	stops.append_array(_puffs)
+	stops.append_array(_pupils)
+	_fuse(self, stops)
+	for group: Node3D in moving:
+		_fuse(group, stops)
+	# A puff and its three lobes become one translucent mesh on the puff.
+	for puff in _puffs:
+		var lobes: Array[MeshInstance3D] = [puff]
+		_gather(puff, stops, lobes)
+		puff.mesh = _weld(puff, lobes)
+		for i in range(lobes.size() - 1, 0, -1):
+			lobes[i].free()
+
+
+func _fuse(root: Node3D, stops: Array) -> void:
+	var parts: Array[MeshInstance3D] = []
+	_gather(root, stops, parts)
+	if parts.is_empty():
+		return
+	var solid := MeshInstance3D.new()
+	solid.name = "Fused"
+	solid.mesh = _weld(root, parts)
+	solid.material_override = _fused_finish
+	# Leaves go first, so a part that only carried other parts goes too. A
+	# part that still carries a moving node stays as an empty holder.
+	for i in range(parts.size() - 1, -1, -1):
+		if parts[i].get_child_count() == 0:
+			parts[i].free()
+		else:
+			parts[i].mesh = null
+			parts[i].material_override = null
+	root.add_child(solid)
+
+
+func _gather(node: Node, stops: Array, parts: Array[MeshInstance3D]) -> void:
+	for child in node.get_children():
+		if stops.has(child):
+			continue
+		var piece := child as MeshInstance3D
+		if piece != null and piece.mesh != null:
+			parts.append(piece)
+		_gather(child, stops, parts)
+
+
+func _weld(root: Node3D, parts: Array[MeshInstance3D]) -> ArrayMesh:
+	var vertices := PackedVector3Array()
+	var normals := PackedVector3Array()
+	var colors := PackedColorArray()
+	var finishes := PackedVector2Array()
+	var indices := PackedInt32Array()
+	for piece in parts:
+		var placed := Transform3D.IDENTITY
+		var holder: Node3D = piece
+		while holder != root:
+			placed = holder.transform * placed
+			holder = holder.get_parent() as Node3D
+		var facing := placed.basis.inverse().transposed()
+		var color := Color.WHITE
+		var finish := Vector2(.7, 0.)
+		var paint := piece.material_override as StandardMaterial3D
+		if paint != null:
+			color = paint.albedo_color
+			finish = Vector2(paint.roughness, paint.metallic)
+		var arrays := piece.mesh.surface_get_arrays(0)
+		var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var faces: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+		var order: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+		var first := vertices.size()
+		for i in points.size():
+			vertices.append(placed * points[i])
+			normals.append((facing * faces[i]).normalized())
+			colors.append(color)
+			finishes.append(finish)
+		for index in order:
+			indices.append(first + index)
+	var arrays_out := []
+	arrays_out.resize(Mesh.ARRAY_MAX)
+	arrays_out[Mesh.ARRAY_VERTEX] = vertices
+	arrays_out[Mesh.ARRAY_NORMAL] = normals
+	arrays_out[Mesh.ARRAY_COLOR] = colors
+	arrays_out[Mesh.ARRAY_TEX_UV2] = finishes
+	arrays_out[Mesh.ARRAY_INDEX] = indices
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays_out)
+	return mesh
 
 
 # ------------------------------------------------------------------ pieces

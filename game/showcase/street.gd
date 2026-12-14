@@ -207,12 +207,6 @@ func _walk(delta: float) -> void:
 	var shopping: bool = grocery.approach(local)
 	if shopping: grocery_found = true
 	grocery.advance(delta)
-	var at_till: bool = grocery.mode in [grocery.Mode.TALK, grocery.Mode.SORT, grocery.Mode.PLAY, grocery.Mode.RESULT]
-	if at_till != hint.has_theme_stylebox_override("normal"):
-		if at_till:
-			hint.add_theme_stylebox_override("normal", counter_strip)
-		else:
-			hint.remove_theme_stylebox_override("normal")
 	if grocery.mode!=grocery.Mode.ROAM:
 		hint.text = grocery.prompt()
 		return
@@ -282,7 +276,8 @@ func _walk(delta: float) -> void:
 func _reading_bill() -> bool:
 	if not is_instance_valid(poster) or Input.mouse_mode != Input.MOUSE_MODE_CAPTURED: return false
 	var venue = get_parent().parked_bar
-	if not is_instance_valid(venue) or venue.act != venue.Act.BEFORE_SHOW: return false
+	if not is_instance_valid(venue): return false
+	if venue.act != venue.Act.BEFORE_SHOW and not (venue.act == venue.Act.EXPLORE and venue.whole_song_heard): return false
 	var eye := poster.to_local(player.camera.global_position)
 	var gaze := poster.global_basis.inverse() * -player.camera.global_basis.z
 	if eye.z<=0. or eye.length()>5.5 or gaze.z>=-.25: return false
@@ -297,7 +292,7 @@ func _bill_press(event: InputEvent) -> bool:
 	var step := 1
 	if key==KEY_LEFT or pad==JOY_BUTTON_DPAD_LEFT or mouse==MOUSE_BUTTON_WHEEL_UP:
 		step = -1
-	elif key==KEY_E or InputDevice.is_use(event) or mouse==MOUSE_BUTTON_LEFT:
+	elif key==KEY_E or event.is_action_pressed("interact") or InputDevice.is_use(event) or mouse==MOUSE_BUTTON_LEFT:
 		if get_parent().booked_show=="": step = 0
 	elif key!=KEY_RIGHT and pad!=JOY_BUTTON_DPAD_RIGHT and mouse!=MOUSE_BUTTON_WHEEL_DOWN:
 		return false
@@ -591,7 +586,7 @@ func _make_hud() -> void:
 	margin.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
 	margin.offset_left = 16
 	margin.offset_right = -16
-	margin.offset_top = -60
+	margin.offset_top = -82
 	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hint = Label.new()
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -601,5 +596,10 @@ func _make_hud() -> void:
 	counter_strip.set_corner_radius_all(6)
 	counter_strip.content_margin_top = 4.
 	counter_strip.content_margin_bottom = 4.
+	hint.add_theme_font_size_override("font_size",20)
 	hint.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	hint.size_flags_horizontal=Control.SIZE_FILL
+	counter_strip.content_margin_left=17
+	counter_strip.content_margin_right=17
+	hint.add_theme_stylebox_override("normal",counter_strip)
 	margin.add_child(hint)

@@ -317,6 +317,15 @@ func _make_hud() -> void:
 	song_hint.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
 	song_hint.offset_top = -84
 	song_hint.offset_bottom = -50
+	hint.add_theme_font_size_override("font_size",20)
+	for caption in [hint,song_hint]:
+		var backing := StyleBoxFlat.new()
+		backing.bg_color=Color("100f19ce")
+		backing.set_corner_radius_all(6)
+		caption.add_theme_stylebox_override("normal",backing)
+		caption.offset_left=22
+		caption.offset_right=-22
+		caption.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
 	song_hint.hide()
 	hud.hide()
 
@@ -477,7 +486,7 @@ func _refresh_prompt() -> void:
 	song_hint.visible = not on_stage and banter.quiet() and (not escort or not escort.speaking())
 	song_hint.text = "LB   Arcade" if pad_mode else "Q   Arcade"
 	if before_show:
-		song_hint.text = ("Y   " if pad_mode else "F   ")+"Start live set   ·   "+str(get_parent().selection())+("    •    ←/→   Month    •    " if pad_mode else "    •    T / Shift+T   Month    •    ")+song_hint.text
+		song_hint.text = ("Y   " if pad_mode else "F   ")+"Start live set   ·   "+str(get_parent().selection())+( "    •    ←/→   Change show    •    " if pad_mode else  "    •    T   Next show    •    ")+song_hint.text
 	reticle.visible = pad_mode or Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
 	if not reticle.visible:
 		hint.text = "Click to resume   ·   Esc for the menu"
@@ -549,6 +558,7 @@ func _pause_challenge(opened: Node3D) -> bool:
 
 
 func _input(event: InputEvent) -> void:
+	if event.is_echo(): return
 	if encore != null:
 		if encore.handle(event): get_viewport().set_input_as_handled()
 		return

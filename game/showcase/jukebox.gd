@@ -194,11 +194,11 @@ func handle_overlay_input(event: InputEvent) -> bool:
 		_close()
 		return true
 	if event is InputEventKey:
-		if event.keycode in [KEY_ESCAPE, KEY_E]:
+		if event.physical_keycode in [KEY_ESCAPE, KEY_E]:
 			_close()
 			return true
-		if event.keycode >= KEY_1 and event.keycode <= KEY_8:
-			_request(event.keycode - KEY_1)
+		if event.physical_keycode >= KEY_1 and event.physical_keycode <= KEY_8:
+			_request(event.physical_keycode - KEY_1)
 			return true
 	return false
 

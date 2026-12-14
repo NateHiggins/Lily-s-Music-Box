@@ -123,6 +123,10 @@ func mouth(who,t):
 	var weight=smoothstep(0.,.036,minf(t-cue.start,cue.end-t))
 	return rest.lerp(shape,weight*float(cue.get("strength",1.)))
 
+var record_cache := {}
+var horizon_step := 0.
+var weather_step := 0.
+
 func sample(t: float):
 	lips=mouth("adela_voss",t)
 	harmony=mouth("lily",t)
@@ -130,7 +134,7 @@ func sample(t: float):
 	var i=times.bsearch(t,false)-1
 	beat=(t-times[0])*score.bpm/60. if times.size()>0 else t*score.bpm/60.
 	if i>=0:
-		beat=i+(t-times[i])/(times[i+1]-times[i] if i+1<times.size() else 60./score.bpm)
+		beat=i+(t-times[i])/(times[i+1]-times[i] if i+1<times.size() and times[i+1]>times[i] else 60./maxf(1.,score.bpm))
 	kick=maxf(hit("kick",t,11.),.44*exp(-6.*absf(wrapf(beat,-1.,1.))))
 	snare=maxf(hit("snare",t,14.),.42*exp(-7.*absf(wrapf(beat+1.,-1.,1.))))
 	voice=hit("voice",t,5.)
@@ -173,15 +177,18 @@ func _process(delta):
 	horizon.visible=outside or playing
 	if is_instance_valid(hall):hall.visible=is_instance_valid(gallery)
 	busy=is_instance_valid(gallery) and (gallery.counter.mode>=0 or gallery.counter.music.playing)
-	weather=""
-	for label in demo.STOP_WEATHER:
-		var value=demo.manager.current.get(demo.STOP_WEATHER[label],false)
-		if (float(value)>.01 if value is float else bool(value)):weather+=label.to_lower()+" "
-	if demo._stop_holds():
-		var stop=demo._stops[demo._sky_index]
-		weather+=(str(stop.title)+" "+str(stop.get("id",""))).to_lower()
-	# A rainbow or a dust storm can be completely dry.
-	raining=wet_weather(weather)
+	weather_step-=delta
+	if weather_step<=0. or demo._travel_age>=0. or demo.bill_elapsed>=0.:
+		weather_step=.1
+		weather=""
+		for label in demo.STOP_WEATHER:
+			var value=demo.manager.current.get(demo.STOP_WEATHER[label],false)
+			if (float(value)>.01 if value is float else bool(value)):weather+=label.to_lower()+" "
+		if demo._stop_holds():
+			var stop=demo._stops[demo._sky_index]
+			weather+=(str(stop.title)+" "+str(stop.get("id",""))).to_lower()
+		# A rainbow or a dust storm can be completely dry.
+		raining=wet_weather(weather)
 	speed=demo._tour_rate if demo._touring else demo._sky_speed
 	wind=1. if demo._travel_age>=0 or "tornado" in weather else .72 if "storm" in weather or "wind" in weather else .15
 	var next=-1
@@ -198,7 +205,9 @@ func _process(delta):
 		room=next
 		if room>=0:
 			arrange(TRACKS[room][sides[room]])
-			var record=load("res://assets/audio/music/library/%s.ogg"%track).duplicate()
+			if not record_cache.has(track):
+				record_cache[track]=load("res://assets/audio/music/library/%s.ogg"%track).duplicate()
+			var record=record_cache[track]
 			record.loop=false
 			player.stream=record
 			player.volume_db=-60.
@@ -228,4 +237,13 @@ func _process(delta):
 		harmony=lips
 		keys.fill(0.)
 	for stage in [deck,road,horizon,hall]:
-		if is_instance_valid(stage) and stage.visible: stage.tick(delta)
+		if not is_instance_valid(stage) or not stage.visible:continue
+		if stage == horizon:
+			# The far skyline reads as held cels from the street. Preserve native
+			# timing in the telescope, for the fall reaction and all live cuts.
+			horizon_step+=delta
+			if road.visible and not playing and (fall_age<0. or fall_age>3.) and horizon_step<1./12.:continue
+			stage.tick(horizon_step)
+			horizon_step=0.
+		else:
+			stage.tick(delta)

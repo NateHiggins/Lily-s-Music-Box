@@ -212,7 +212,7 @@ func handle(event: InputEvent, pos: Vector2) -> void:
 	if key in [KEY_D,KEY_RIGHT] or pad == JOY_BUTTON_DPAD_RIGHT: direction.x = 1
 	var accept := key in [KEY_ENTER,KEY_SPACE] or pad == JOY_BUTTON_A
 	if click and not Rect2(0,0,720,510).has_point(pos): return
-	if choice < 3 and turn:
+	if choice < 3 and turn and phase != PLAY:
 		choice = posmod(choice+turn,3)
 		reset(true)
 		return
@@ -240,7 +240,9 @@ func handle(event: InputEvent, pos: Vector2) -> void:
 		if accept: game.key("ok")
 	elif choice == 3:
 		dial = clampi(dial-direction.y,0,game.top())
-		if click and Rect2(44,73,292,408).has_point(pos): dial = clampi(7-int((pos.y-73.)/51.),0,7)
+		if click:
+			if not Rect2(44,73,292,408).has_point(pos): return
+			dial = clampi(7-int((pos.y-73.)/51.),0,game.top())
 		if accept or click: game.call_to(dial)
 	else:
 		dial = posmod(dial+direction.x+direction.y*5,bins.size())

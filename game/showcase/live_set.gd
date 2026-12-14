@@ -35,6 +35,7 @@ func score_exteriors(id: String) -> void:
 	# Copy only the cut records. Never mutate the shared seasonal score.
 	exterior_frames = preload("res://showcase/programme.gd").NIGHTS[id][3]
 	cuts = cuts.duplicate()
+	if id=="a_threat_in_the_blue" and cuts[6][1]=="duet": cuts[6]=[cuts[6][0],"drums"]
 	for i: int in exterior_frames:
 		assert(cuts[i][1] != "floor")
 		cuts[i] = [cuts[i][0], exterior_frames[i][0]]
@@ -178,7 +179,7 @@ func sample(seconds: float) -> void:
 		var frame: Array = exterior_frames[index]
 		var travel := u if int(frame[3]) > 0 else 1. - u
 		if shot == "skyline" and is_instance_valid(skyline):
-			_frame(skyline,Vector3(-8.,23.+3.*travel,-9.+6.*travel),Vector3(-250.,33.,-17.),45.)
+			_frame(skyline,Vector3(-34.,38.+6.*travel,-9.+9.*travel),Vector3(-250.,24.,-17.),45.)
 		elif ROOF_ACTS.has(shot) and is_instance_valid(carillon):
 			var path := "QueensboroOrchestra/Tug" if shot=="Tug" else shot
 			var actor := carillon.get_parent().get_node_or_null(path) as Node3D
@@ -229,13 +230,13 @@ func sample(seconds: float) -> void:
 			_frame(room,Vector3(-2.26-.45*u,-.77,35.1),Vector3(-2.89,-1.49,36.75),36.-4.*u,-.046)
 		"refrain" when seasonal:
 			_frame(room,Vector3(-2.64+.22*u,-1.38,35.43+.16*u),
-					Vector3(-2.91,-1.52,36.82),22.-2.*u)
+					Vector3(-2.98,-1.51,36.82),24.-1.5*u)
 		"adela":
 			_frame(room, Vector3(-2.22 - .30*u, -1.24, 35.13 + .16*u),
-					Vector3(-2.90, -1.51, 36.73), 29.0 - 3.0*u)
+					Vector3(-2.99, -1.57, 36.73), 30.0 - 3.0*u)
 		"profile":
 			_frame(room, Vector3(-2.77 - .33*u, -1.16, 35.28),
-					Vector3(-2.93, -1.39, 36.80), 27.0 + 5.0*u)
+					Vector3(-2.98, -1.55, 36.80), 27.0 + 4.0*u)
 		"refrain":
 			_frame(room, Vector3(-2.17 - .12*u, -1.37, 35.28 + .25*u),
 					Vector3(-2.96, -1.47, 36.82), 26.0 - 3.0*u)
@@ -243,10 +244,10 @@ func sample(seconds: float) -> void:
 			# Stay on the drummer's side so the bass neck clears Lily's face.
 			var close := shot == "reply"
 			_frame(room,Vector3(-.85-.23*u,-1.14,34.24+.14*u),
-					Vector3(-1.47,-1.24,35.99),22.+2.*u if close else 30.-3.*u)
+					Vector3(-1.47,-1.30,35.99),21.+2.*u if close else 29.-3.*u)
 		"reply":
 			_frame(room, Vector3(-2.08 - .12*u, -1.08, 34.22),
-					Vector3(-1.43, -1.09, 35.99), 24.0 + 4.0*u)
+					Vector3(-1.43, -1.27, 35.99), 25.0 + 3.0*u)
 		"strings":
 			# Slide up the speaking length, from the pluck to the stopped note.
 			var climb := smoothstep(.22, .75, u)
@@ -266,24 +267,24 @@ func sample(seconds: float) -> void:
 		"jingle":
 			_frame(kit, Vector3(-1.26,1.38,-.17+.17*u),Vector3(-.66,1.01,.15),31.)
 		"keys":
-			_frame(room, Vector3(-2.90, -1.23, 36.10 + .34*u),
-					Vector3(-3.28, -1.88, 36.66), 33.0)
+			_frame(room, Vector3(-2.90, -1.32, 36.10 + .29*u),
+					Vector3(-3.30, -1.93, 36.66), 31.0)
 		"brushes":
 			_frame(room, Vector3(-.12 + .10*u, -.54, 37.04),
 					Vector3(-.14, -1.78, 36.80), 30.0)
 		"breaker":
 			if is_instance_valid(crest):
-				_frame(crest,Vector3(-.68+.71*u,.15,1.91+.64*u),Vector3(-.16,.197,0),38.+6.*u,-.041*(1.-u))
+				_frame(crest,Vector3(-.50+.61*u,.34,1.42+.26*u),Vector3(-.08,.24,0),34.+4.*u,-.041*(1.-u))
 			else:walk_on(1.)
 		"drums":
 			_frame(room, Vector3(.48 - .21*u, -.53, 36.18),
 					Vector3(-.08, -1.61, 36.86), 42.0 - 3.0*u)
 		"lily":
 			_frame(room, Vector3(-2.25 + .35*u, -1.13, 33.99 + .12*u),
-					Vector3(-1.43, -1.18, 35.93), 30.0)
+					Vector3(-1.43, -1.33, 35.93), 28.0)
 		"bass":
-			_frame(room, Vector3(-.47 - .26*u, -1.78 + .28*u, 34.62),
-					Vector3(-1.61, -1.69 + .41*u, 35.72), 32.0)
+			_frame(room, Vector3(-.81 - .18*u, -1.58 + .28*u, 34.35),
+					Vector3(-1.52, -1.55 + .31*u, 35.83), 34.0)
 		"marquee":
 			_frame(room, Vector3(6.6 - 1.8*u, 1.35, 22.0),
 					Vector3(4.5, 1.85, 28.4), 42.0)
