@@ -21,6 +21,31 @@ These IDs and coordinates are for production only. Each last column starts with 
 | toon_clown | Above the bodega, corner room | 12–18, window dresser inside the bodega | Rock the empty display pedestal. He steadies it with a weighted lean, sinks into an ink spill and climbs out on the level side. |
 | toon_clown_dog | Under the bodega's inner stair, folded blanket | 09–16, returns loose brushes from the arcade to the bodega | Roll the dry brush. He retrieves it by the handle and sets it exactly parallel to the threshold. |
 
+## Ten more places to meet someone
+
+These ten bring the proposal to 21 featured residents and 24 supporting neighbours. The source notes below are internal design references only. They do not establish legal clearance. Preserve the same grayscale palette, silent performances, bare hands and shared boundary.
+
+| Resident | Home | Shift and workplace | Touch and response |
+|---|---|---|---|
+| toon_bear | Bodega loft, back window over the pantry | 06–10, sorts jars on the low grocery shelf | Turn a honey jar. The last bubble rises and the soft bear slowly stands on tiptoe to keep his button eyes level with it. |
+| toon_tiger | Above Polar Ice (−30, 69), left sash | 08–12, returns empty ice baskets along the inner pavement | Press the basket handle. The striped tiger coils his tail to spring up to the hydrant cap, then catches the handle on the rebound. Land clear of foot traffic. |
+| toon_sailor | Last Cup (51, 93), room over the side entrance | 20–23, mends bar stools at the quiet end of the counter | Rock the short leg. The sailor squints along the seat, rolls a shim down his forearm and nudges it underneath with a toe. The stool stays steady. |
+| toon_dresser | Sunday Best (81, 67), tall dormer | 15–19, hangs evening wear in the arcade window | Tug the loose ribbon. Long arms chase a ripple through the whole rack while enormous flat shoes hold both ends of the hem. |
+| toon_silver_shoes | Above Shoe Rebuilding, rear room with a low sill | 09–11, Saturday visitor at the shoe bench, learning to buff silver | Tilt the polishing mirror. She tips one silver shoe into the light and walks the reflected spot up the wall with alternating toes. |
+| toon_straw | Above Night Edition (−93, 67), loft overlooking the delivery yard | 05–08, collects clean offcuts at News & Cigars | Lift the paperweight. A gust empties one sleeve. He catches the blank scraps in his hat and packs his elbow back into shape. |
+| toon_tin | Hardware & Paint, dry room above the ladder rack | 10–16, tunes door hinges at the repair counter | Squeeze the oilcan. His stiff wrist frees first, then the elbow and shoulder sound two descending notes. On wet days he starts beneath the awning. |
+| toon_mime | Left Luggage (−57, 67), room over the parcel lift | 16–20, street performer on the recessed arcade steps | Slide a hatbox lid. A long-coated mime in a pleated cap and square slippers lifts the invisible weight it contained. The box rises as the mime sinks. |
+| toon_sleuth | Lost Letters (93, 67), top-floor corner bay | 07–10, traces misdirected parcels at the arcade key counter | Turn a blank brass tag. The sleuth extends a lens to follow a tiny circular scratch, then matches it to the rim of a drawer pull. No case solution or dialogue. |
+| toon_doctor | Above Otis & Son, double window facing the gallery | 10–13, repairs carrying cases at the pharmacy worktop, then takes tea on the roof | Tap a case clasp. A stocky doctor listens to it through a stethoscope, adjusts a spring and lets the glove feel the second, much quieter click. |
+
+### Source boundaries for the additions
+
+- Bear and tiger draw on the 1926 and 1928 Milne books and Shepard's ink drawings. Retain the unshirted jointed plush form and loose hatching. No screen adaptation styling.
+- Sailor and dresser use the early Segar strips through 1930. White work shirt and dark trousers for the sailor, high bun and elongated silhouette for the dresser. No later animated costumes, power-ups or tunes.
+- Silver shoes, straw and tin use Baum and Denslow's 1900 book. Preserve the sack head, cylindrical riveted joints and funnel. No film costumes, songs or ruby shoes.
+- The mime is an original street performer. Use timing and implied weight without reproducing a particular performer's likeness, signature costume or routines.
+- Sleuth and doctor draw on Doyle and Paget. Keep their prop puzzles independent of the six tenant cases. No modern screen designs, borrowed plots or caricatures.
+
 ## The other neighbours
 
 Propose 24 supporting residents across shifts. Keep their familiar resting places visible between encounters. Never spawn a second copy during a camera cut.
@@ -44,4 +69,4 @@ Clip the proposed walking segment to the stop circle before moving, including lo
 - Placements only. Names, relationships, history and rights remain open. No change to Vantry, Akane, Stacy, Adela or Lily. No caricatures, excluded boy, lettering, dialogue, voice, imported songs or later designs. Bare four-finger hands, grayscale only. The player's gloves stay unique.
 - Use original business and record per-asset provenance against Lily's dated source list. No tracing, projected stills or committed reference frames. Keep the cast out of marketing pending rights review.
 - After approval, review scripted Blender silhouettes in one batch, then capture the combined route. Reuse the ink library, shared beat and 12 drawings per second. Prefer one mesh and material each, shader idles, wall and distance culling, and one nearby touch responder. Use deterministic schedules.
-- Budget the street first. Capture matching before and after views of the roof, street, arcade, shop interiors and bar, including a return walk. Record frame times and draw calls per view. Require at least 30 fps across the matrix and eleven successful touch responses. The exterior collision sweep does not establish this performance target.
+- Budget the street first. Capture matching before and after views of the roof, street, arcade, shop interiors and bar, including a return walk. Record frame times and draw calls per view. Require at least 30 fps across the matrix and 21 successful featured touch responses. The exterior collision sweep does not establish this performance target.
