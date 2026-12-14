@@ -157,7 +157,7 @@ func install(passage: Node3D) -> bool:
 # Two little exhibitions, one on each return wall. The same press
 # negatives turn up as puzzles on the Mutoscope further along the aisle.
 func _photo_walk() -> void:
-	var prints := ["cat_alone","cat_tins","frost","graf","lightning","pack_ice"]
+	var prints := preload("res://showcase/encore_cabinet.gd").PRINTS
 	var titles := ["The night editor","Accounts received","Cold storage","Passengers of the air","Last tram home","No passage"]
 	var brass := _finish("brass")
 	var iron := _finish("cast_iron")
@@ -185,6 +185,7 @@ func _photo_walk() -> void:
 			_trim(wall,Vector3(x,1.65,.068),Vector3(2.,1.44,.02),iron)
 			var plate := Sprite3D.new()
 			wall.add_child(plate)
+			plates[prints[index]] = plate
 			plate.texture = load("res://assets/ui/newspaper/pictures/f_"+prints[index]+".webp")
 			plate.position = Vector3(x,1.65,.085)
 			plate.pixel_size = minf(1.91/plate.texture.get_width(),1.35/plate.texture.get_height())
@@ -233,6 +234,28 @@ func _process(_delta: float) -> void:
 		if is_instance_valid(bulb):
 			var lit := bulb.is_visible_in_tree() and bulb.light_energy > .01
 			if mat.emission_enabled != lit: mat.emission_enabled = lit
+
+
+# A solved Mutoscope negative gains a printer's mark on the actual mat.
+# The gallery lives on the street, so the mark survives a trip to the bar.
+var plates := {}
+var solved := {}
+
+func stamp(print_id: String) -> void:
+	if solved.has(print_id) or not plates.has(print_id): return
+	var mark := MeshInstance3D.new()
+	mark.name = "PrintersCat"
+	var face := QuadMesh.new()
+	face.size = Vector2(.212,.188)
+	mark.mesh = face
+	var gilt := ShaderMaterial.new()
+	gilt.shader = preload("res://showcase/printers_cat.gdshader")
+	gilt.set_shader_parameter("phase",float(solved.size())*1.37)
+	mark.material_override = gilt
+	mark.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	plates[print_id].add_child(mark)
+	mark.position = Vector3(.974,-.9,.004)
+	solved[print_id] = mark
 
 func _polish() -> void:
 	# A thin wax highlight on the existing terrazzo, below the wet footprints.

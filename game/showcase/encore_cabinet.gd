@@ -6,6 +6,8 @@ const Face := preload("res://assets/fonts/limelight/Limelight-Regular.ttf")
 const Games := [preload("res://scripts/phoneos/cart_maze.gd"),
 	preload("res://scripts/phoneos/cart_shards.gd"),preload("res://scripts/phoneos/cart_pairs.gd"),
 	preload("res://scripts/minigames/otis.gd"),preload("res://scripts/minigames/dead_letters.gd")]
+signal print_solved(print_id: String)
+
 const PRINTS := ["cat_alone","cat_tins","frost","graf","lightning","pack_ice"]
 const TITLES := ["The Velvet Labyrinth","The Mutoscope","Sand-Glass Memory","Run the Car","The Postmaster’s Trial"]
 const RULES := ["Roll the marble to the gilded door.","Tilt the pieces until they settle in the frame.",
@@ -177,6 +179,8 @@ func _process(delta: float) -> void:
 		set_process(stroke>0.)
 		view.render_target_update_mode = SubViewport.UPDATE_ONCE
 		notice = (["Door reached","Picture complete","Eight pairs"][choice] if done and choice<3 else "Time")
+		if choice == 1 and done and last_print in PRINTS:
+			print_solved.emit(last_print)
 		if choice == 2 and done:
 			memory_best = minf(memory_best,LIMIT-left)
 			notice = "%d moves   ·   %.1fs   ·   Best %.1fs"%[game.moves,LIMIT-left,memory_best]

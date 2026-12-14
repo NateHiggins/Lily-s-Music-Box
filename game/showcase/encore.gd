@@ -146,6 +146,10 @@ func prepare(host: Node, from_street := false) -> bool:
 	add_child(counter)
 	counter.setup(post)
 	counter.mount_skills(screens)
+	var exhibition := passage.get_node_or_null("StreetGallery")
+	if not exhibition: exhibition = get_node_or_null("Gallery")
+	if exhibition:
+		counter.machines[0].print_solved.connect(exhibition.stamp)
 	for machine in counter.machines: works.attach(machine,"penny","")
 	for i in bill.machines.size():
 		var guest
