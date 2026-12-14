@@ -70,6 +70,7 @@ func _cut(points: PackedVector2Array,z: float,colour: Color) -> void:
 
 func install(hall: Node3D, passage: Node3D) -> void:
 	brush.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var owners := {}
 	var n := 0
 	for shop in passage.get_node("PassageActors").get_children():
 		if not shop is ShopSignProp or not SHOPS.has(shop.sign_text): continue
@@ -78,12 +79,13 @@ func install(hall: Node3D, passage: Node3D) -> void:
 		leaf = Color(style[1])
 		accent = Color(style[2])
 		frame = hall.global_transform.affine_inverse()*shop.global_transform
+		owners[shop.sign_text] = shop
 		_paint(hall,shop,style[3])
 		n += 1
 	if n==0: return
 	_windows()
 	_marquee()
-	_cross_street(hall)
+	_cross_street(hall,owners)
 	var work := MeshInstance3D.new()
 	work.name = "Signpainters"
 	work.mesh = brush.commit()
@@ -131,6 +133,8 @@ func _paint(hall: Node3D,shop: ShopSignProp,face: String) -> void:
 		hall._borrow(label,&"pixel_size",minf(height/label.font_size,room/maxf(1.,span)))
 		hall._borrow(label,&"modulate",leaf if main or blade else accent)
 		hall._borrow(label,&"outline_size",3 if main else 1)
+		if main:hall.register_face(label,shop,Vector2(w,h+.15))
+		elif blade:hall.register_face(label,shop,Vector2(.99,.75))
 		if not blade:
 			var y := h*(.111 if main else -.258)
 			hall._borrow(label,&"position",Vector3(0,y,.032))
@@ -273,15 +277,18 @@ func _windows() -> void:
 	_stroke(Vector2.ZERO,Vector2(.126,.086),.015,.0006,pale)
 	_stroke(Vector2.ZERO,Vector2(-.079,.072),.022,.0006,pale)
 
-func _cross_street(hall: Node3D) -> void:
+func _cross_street(hall: Node3D,owners: Dictionary) -> void:
 	# The transverse passage beyond the rope is only partly visible.
-	# Repeat its trading names under the existing clock board, left to right.
+	# Keep both names coplanar with the return sign to prevent parallax overlap.
+	frame = Transform3D(Basis(Vector3.UP,PI),Vector3(14,3.676,58.83))
+	_panel(0,0,1.46,.282,.003,Color("a47739"))
+	_panel(0,0,1.43,.255,.006,Color("382321"))
 	for s in [-1.,1.]:
 		var title := "MODEL LAUNDRY" if s<0 else "LUNCHEONETTE"
 		var style: Array = SHOPS[title]
 		var mount := Node3D.new()
 		hall.add_child(mount)
-		mount.position = Vector3(14.+s*.705,3.676,58.94)
+		mount.position = Vector3(14.+s*1.446,3.676,58.83)
 		mount.rotation.y = PI
 		frame = mount.transform
 		for edge in [-1.,1.]:
@@ -298,3 +305,4 @@ func _cross_street(hall: Node3D) -> void:
 		nameplate.pixel_size = 1.22/nameplate.font.get_string_size(title,HORIZONTAL_ALIGNMENT_LEFT,-1,72).x
 		nameplate.position.z = .011
 		nameplate.double_sided = false
+		if owners.has(title):hall.register_face(nameplate,owners[title],Vector2(1.38,.36))

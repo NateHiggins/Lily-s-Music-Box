@@ -21,6 +21,8 @@ var eye: Transform3D
 var counter: Counter
 var ink_hall: Node
 var target := -1
+var sign_index := -1
+var frontage
 var walkers: Array[AnimatedResident] = []
 var attract := preload("res://showcase/cabinet_attract.gd").new()
 var age := 0.
@@ -41,6 +43,8 @@ func prepare(host: Node, from_street := false) -> bool:
 		gallery.name = "Gallery"
 		add_child(gallery)
 		if not gallery.install(passage): return false
+	frontage = passage.get_node_or_null("StreetGallery")
+	if not frontage:frontage=get_node("Gallery")
 	var guards := StaticBody3D.new()
 	add_child(guards)
 	# Only the two cross passages lead out of the show. Keep the shop
@@ -237,7 +241,11 @@ func enter(from_street := false) -> void:
 		sign.position.x = 14.
 		sign.font = preload("res://assets/fonts/limelight/Limelight-Regular.ttf")
 		sign.outline_size = 10
-		if not front: sign.rotation.y = PI
+		if not front:
+			sign.rotation.y = PI
+			sign.position = Vector3(14.,3.676,58.816)
+			sign.pixel_size = .00365
+			sign.outline_size = 2
 	# The glass canopy shelters the promenade. The camera owns the near-field
 	# particle layer, so keep the active sky and restore its visibility on exit.
 	rain_layer = player.camera.get_cull_mask_value(19)
@@ -357,7 +365,7 @@ func gesture() -> String:
 	if is_instance_valid(ink_hall):
 		if ink_hall.pull>.01:return "chair"
 		if ink_hall.offered():return "point"
-	return "point" if target >= 0 else "idle"
+	return "point" if target >= 0 or sign_index>=0 else "idle"
 
 func _aim() -> int:
 	var camera := player.camera
@@ -401,6 +409,8 @@ func walk(delta: float) -> void:
 		leave(front_exit and _street_open())
 		return
 	target = _aim()
+	frontage.read_until=maxf(0.,frontage.read_until-delta)
+	sign_index=frontage.sightline(player.camera) if target<0 else -1
 	house_bill.modulate.a = 1.-smoothstep(3.8,5.3,age)
 	house_bill.visible = not arrivals.is_empty() and (at.z>53.8 or (at.z>37. and at.z<42.)) and target<0 and age<5.3
 	var hint := "Vantry Arcade   ·   %s   ·   %d machines" % [bill.edition, MARKS.size()]
@@ -410,6 +420,8 @@ func walk(delta: float) -> void:
 		hint = Device.pick("E or click","A")+"   ·   Tardi"
 	elif is_instance_valid(ink_hall) and ink_hall.offered():
 		hint = Device.pick("E or click","A")+"   ·   Pull up a chair"
+	elif sign_index>=0:
+		hint=frontage.sign_hint(sign_index,post.world.passage_region.finish.hours_director,Device.pick("E or click","A"))
 	elif not post.creatures.floor_movement_hint().is_empty():
 		hint = post.creatures.floor_movement_hint()
 	elif (at.z < 41. and heading < -.5) or (at.z > 55. and heading > .5):
@@ -460,7 +472,10 @@ func handle(event: InputEvent) -> bool:
 		target = _aim()
 		if target >= 0: counter.open(target)
 		elif post.creatures.aim_target() == "Tardi": post.creatures.interact()
-		elif is_instance_valid(ink_hall): ink_hall.invite()
+		elif is_instance_valid(ink_hall) and ink_hall.offered(): ink_hall.invite()
+		else:
+			sign_index=frontage.sightline(player.camera)
+			if sign_index>=0:frontage.read_sign(sign_index)
 	else: return false
 	return true
 

@@ -2,6 +2,54 @@ extends Node3D
 ## Shared street and arcade dressing. Keep the real clock, switched lamps, glazing
 ## geometry, collision and all of the shopfront actors in their original cells.
 var previous := {}
+var signs := []
+var inspected: Label3D
+var shine: Tween
+var read_until := 0.
+var enamel: Color
+
+# Use the painted faces, including the two wayfinding plates above the rope.
+# No extra collision bodies in the walkable passage.
+func register_face(label: Label3D, owner_sign: ShopSignProp, span: Vector2) -> void:
+	signs.append([label,owner_sign,span*.5])
+
+func sightline(camera: Camera3D) -> int:
+	var best := 6.5
+	var found := -1
+	var forward := -camera.global_basis.z
+	if forward.y < .07:return found
+	for i in signs.size():
+		var label: Label3D = signs[i][0]
+		var dot := -forward.dot(label.global_basis.z)
+		if dot < .18:continue
+		var origin := label.to_local(camera.global_position)
+		var distance := origin.z/dot
+		if distance<=0. or distance>=best:continue
+		var hit := origin+(label.global_basis.inverse()*forward)*distance
+		var half: Vector2 = signs[i][2]
+		if absf(hit.x)>half.x or absf(hit.y)>half.y:continue
+		best=distance
+		found=i
+	return found
+
+func read_sign(i: int) -> void:
+	if shine and shine.is_valid():
+		shine.kill()
+		inspected.modulate=enamel
+	inspected=signs[i][0]
+	enamel=inspected.modulate
+	read_until=2.8
+	shine=create_tween()
+	shine.tween_property(inspected,"modulate",Color.WHITE,.09)
+	shine.tween_property(inspected,"modulate",enamel,.42)
+
+func sign_hint(i: int, hours: PassageHoursDirector, use: String) -> String:
+	var shop: ShopSignProp = signs[i][1]
+	if read_until>0. and inspected==signs[i][0]:
+		var state := hours.sign_status_for_trade(shop.trade)
+		return "%s   ·   %s   ·   %s" % [shop.sign_text,state.hours_state,state.light_state]
+	return use+"   ·   Read "+shop.sign_text
+
 var canopy: ShaderMaterial
 var music: Node
 var wet := false
