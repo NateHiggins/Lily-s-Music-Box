@@ -246,7 +246,7 @@ func tick(delta: float):
 	phrase=conductor.voice
 	lift=sin(b*PI)
 	weather=conductor.weather
-	rain="rain" in weather or "storm" in weather
+	rain=conductor.raining
 	wind=conductor.wind
 	busy=conductor.busy
 	var cam=get_viewport().get_camera_3d()

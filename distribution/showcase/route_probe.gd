@@ -91,6 +91,12 @@ func run() -> void:
 		verify(fan != null and fan.has_node("PlantCollision") and fan._duct_emitters.is_empty(), "roof fan retains plant and omits interior emitters "+id)
 	print("SHOWCASE FIRST INPUT engine_seconds=", Time.get_ticks_msec() / 1000.0)
 	await shot("roof")
+	if OS.get_environment("ORISON_TEST_TREAD")=="1":
+		for stop in demo._stops.size():
+			if demo._stops[stop].title=="Rain":
+				demo._visit_stop(stop,true)
+				break
+		await create_timer(4.5).timeout
 	verify(demo._stops.size() >= 40, "weather catalogue")
 	demo.player.camera.look_at(demo._bot.global_position)
 	await key(KEY_E)
@@ -197,6 +203,30 @@ func run() -> void:
 	var edge_at: Vector3 = street.bar.to_local(street.player.global_position)
 	print("SHOWCASE EAST EDGE local=",edge_at," body enabled=",street.player.is_physics_processing())
 	verify(edge_at.x >= street.FRONTAGE.end.x-.40 and edge_at.x <= street.FRONTAGE.end.x+.02,"street boundary")
+	if OS.get_environment("ORISON_TEST_TREAD")=="1":
+		var music=demo.orchestra
+		var trail=music.tread
+		verify(not music.wet_weather("rainbow dust storm") and music.wet_weather("rainbow rain") and music.wet_weather("thunderstorm"),"sky labels keep dry and wet distinct")
+		verify(music.road.struck==-1,"camera alone leaves keys silent")
+		print("TEST TREAD weather ",music.weather," damp ",trail.damp)
+		verify(await walk_mark(street,Vector2(8.,22.)),"reach street centre")
+		street.player.global_rotation.y+=PI
+		street.player.camera.rotation.x=-.87
+		await shot("road-trail")
+		street.player.camera.rotation.x=0.
+		verify(await walk_mark(street,Vector2(8.,25.62),.14),"mount pavement")
+		verify(await walk_mark(street,Vector2(12.,25.62),.14),"play pavement on foot")
+		verify(music.road.struck>=0,"pavement note")
+		verify(trail.prints.size()==12 and trail.damp==5,"rain collects on shoes")
+		street.player.global_rotation.y+=PI
+		street.player.camera.rotation.x=-.84
+		await shot("tread")
+		await create_timer(.29).timeout
+		var cursor=trail.next
+		await create_timer(.66).timeout
+		verify(cursor==trail.next,"stationary shoes")
+		street.player.camera.rotation.x=0.
+		verify(await walk_mark(street,Vector2(12.,22.)),"leave pavement")
 	# Approach the arch on foot twice. Check that returning to the pavement
 	# preserves the same floor, its pre-show state and the stair entrance.
 	var arch: Vector3 = street.gateway
@@ -228,6 +258,20 @@ func run() -> void:
 		verify(venue == demo.bar_scene and venue.post.before_show, "street opens same arcade before show "+str(trip))
 		await shot("from-street"+str(trip))
 		if trip == 0:
+			if OS.get_environment("ORISON_TEST_TREAD")=="1":
+				var trail=demo.orchestra.tread
+				Input.action_press("move_forward")
+				for frame in 40:
+					await physics_frame
+					if trail.damp<=1:break
+				Input.action_release("move_forward")
+				street.player.global_rotation.y+=PI
+				street.player.camera.rotation.x=-.95
+				await shot("wet-entry")
+				verify(trail.damp<5 and trail.damp>0,"water follows into hall")
+				await create_timer(4.2).timeout
+				verify(trail.prints.all(func(item):return not item[0].visible),"prints evaporate")
+				street.player.camera.rotation.x=0.
 			await through(street.player,-venue.post.encore.global_basis.z,func(): return street.phase==3,"walk-out-of-arcade")
 		else:
 			await key(KEY_Q)
@@ -279,6 +323,8 @@ func run() -> void:
 		quit(3)
 		return
 	await shot("stairs-out")
+	if OS.get_environment("ORISON_TEST_TREAD")=="1":
+		verify("Up the steps" in street.hint.text,"exit points toward street")
 	for point in [Vector2(5.14,26.5),Vector2(5.14,22.),Vector2(arch.x,22.)]:
 		if not await walk_mark(street,point):
 			await shot("failed-stairs")

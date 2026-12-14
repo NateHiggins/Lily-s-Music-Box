@@ -160,7 +160,23 @@ func _block():
 		mop.rotation.z=.143*sin(b*PI*.5)
 		hand.rotation.z=1.42*sin(age*4.)+.29*lift)
 
+var struck := -1
+var struck_at := -5.
+var pavement_bell
+
+func strike(world_point) -> bool:
+	var local=to_local(world_point)
+	var index=roundi((local.x-5.68)/.5)
+	if index<0 or index>=17 or absf(local.z-25.62)>.32 or absf(local.y)>.26:return false
+	struck=index
+	struck_at=age
+	pavement_bell.position=Vector3(5.68+index*.5,.15,25.62)
+	pavement_bell.pitch_scale=pow(2.,[0,2,4,7,9,12,14,16,19][mini(index,16-index)]/12.)
+	pavement_bell.play()
+	return true
+
 func _sidewalk():
+	pavement_bell=chime(self,261.63)
 	# Keep the walking surface flat. The painted tops bend on a travelling wave.
 	for i in 17:
 		var tile=act("Paver",Vector3(5.68+i*.5,.145,25.62))
@@ -171,7 +187,11 @@ func _sidewalk():
 		cues.append(func():
 			var t=conductor.fall_age-i*.108
 			var ring=sin(TAU*clampf(t/.81,0.,1.))*exp(-2.*maxf(0.,t))
-			var foot=1.-smoothstep(.1,.72,Vector2(eye.x-hinge.x,eye.z-hinge.z).length())
+			var since=age-struck_at
+			var foot=(1.-smoothstep(.06,.37,since)) if i==struck else 0.
+			if struck>=0:
+				var echo=since-abs(i-struck)*.072
+				if echo>0. and echo<.36:ring+=.23*sin(PI*echo/.36)*exp(-.42*abs(i-struck))
 			tile.position.y=hinge.y+maxf(0.,ring)*.226-.014*foot
 			tile.rotation.z=ring*.55+.044*foot*lift
 			tile.scale.y=1.+.24*ring

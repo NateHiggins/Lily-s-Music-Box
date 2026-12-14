@@ -192,7 +192,10 @@ func _walk(delta: float) -> void:
 	player.camera.fov = lerpf(player.camera.fov, 35.0 if zoom else 76.0, 1.0 - exp(-12.0 * delta))
 	pad_hints = InputDevice.is_pad()
 	var near := _near_leaf()
-	if _near_arcade():
+	var outward := player.global_basis.z.dot(bar.global_basis.z) > .55
+	if outward and local.z >= 27.8 and local.x >= STAIR.position.x and local.x <= STAIR.end.x:
+		hint.text = "STREET   /   Up the steps and right to Vantry Arcade"
+	elif _near_arcade():
 		hint.text = "VANTRY ARCADE    •    Walk in or press " + InputDevice.pick("E", "A")
 		if local.z > gateway.z - 1.05 and Input.is_action_pressed("move_forward") and (-player.global_basis.z).dot(bar.global_basis.z) > .5:
 			_enter()

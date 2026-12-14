@@ -11,6 +11,7 @@ var sides := [0,0,0,0]
 var demo
 var parts := {}
 var sleeve := CylinderMesh.new()
+var tread=preload("res://showcase/ink_tread.gd").new()
 var deck
 var road
 var horizon
@@ -35,6 +36,7 @@ const SHAPES = {"A":Vector2(.73,.07),"B":Vector2(1.,.25),"C":Vector2(1.,.58),
 	"D":Vector2(.92,1.),"E":Vector2(.69,.67),"F":Vector2(.46,.45),
 	"G":Vector2(.85,.22),"H":Vector2(.87,.4),"X":Vector2(.75,0.)}
 var weather := ""
+var raining := false
 var wind := 0.
 var speed := 1.
 var busy := false
@@ -63,6 +65,8 @@ func setup(host):
 	player.panning_strength=.48
 	player.doppler_tracking=AudioStreamPlayer3D.DOPPLER_TRACKING_DISABLED
 	if AudioServer.get_bus_index("Music")>=0: player.bus="Music"
+	add_child(tread)
+	tread.setup(self)
 	add_child(player)
 	player.volume_db=-65.
 	player.finished.connect(func():
@@ -144,6 +148,10 @@ func sample(t: float):
 		keys[key]=maxf(keys[key],amount)
 		j-=1
 
+static func wet_weather(labels: String) -> bool:
+	var tokens=labels.split(" ",false)
+	return "rain" in tokens or "thunderstorm" in tokens
+
 func _process(delta):
 	if not is_instance_valid(demo.world) or not is_instance_valid(deck) or not get_viewport().get_camera_3d():return
 	var bar=demo.bar_scene
@@ -169,6 +177,8 @@ func _process(delta):
 	if demo._stop_holds():
 		var stop=demo._stops[demo._sky_index]
 		weather+=(str(stop.title)+" "+str(stop.get("id",""))).to_lower()
+	# A rainbow or a dust storm can be completely dry.
+	raining=wet_weather(weather)
 	speed=demo._tour_rate if demo._touring else demo._sky_speed
 	wind=1. if demo._travel_age>=0 or "tornado" in weather else .72 if "storm" in weather or "wind" in weather else .15
 	var next=-1
@@ -197,7 +207,12 @@ func _process(delta):
 			player.global_position=stage.lead.global_position+Vector3.UP
 		var talking=(is_instance_valid(demo._tour_voice) and demo._tour_voice.playing) or (is_instance_valid(demo._remarks) and demo._remarks._voice.playing)
 		if is_instance_valid(street) and is_instance_valid(street.escort): talking=talking or street.escort._voice.playing
-		if room==next:player.volume_db=move_toward(player.volume_db,-30. if talking else -14.,delta*56.)
+		if room==next:
+			# Keep a bed across the block, bringing the physical band forward
+			# over its last few metres. The telescope is a remote listening point.
+			var distance=player.global_position.distance_to(get_viewport().get_camera_3d().global_position)
+			var gain=0. if room==2 else 5.*(1.-smoothstep(1.6,10.,distance))
+			player.volume_db=move_toward(player.volume_db,-30. if talking else -16.+gain,delta*56.)
 		sample(maxf(0.,player.get_playback_position()+AudioServer.get_time_since_last_mix()-AudioServer.get_output_latency()))
 	elif playing:
 		arrange("live/"+bar.show_id,bar.session)

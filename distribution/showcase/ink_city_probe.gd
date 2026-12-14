@@ -113,7 +113,11 @@ func run() -> void:
 	camera.make_current()
 	await view(camera,music.hall,"bank",Vector3(14,1.5,44.6),Vector3(11,1.2,44.8))
 	await view(camera,music.hall,"band",Vector3(14,1.55,54),Vector3(17,1.3,53.86))
+	var at_band=music.player.volume_db
 	await view(camera,music.hall,"aisle",Vector3(14,1.6,41),Vector3(14,2,52))
+	var entry_level=music.player.volume_db
+	print("LISTEN band / entrance ",at_band," ",entry_level)
+	verify(entry_level>=-16.1 and at_band>entry_level+2.5 and at_band<=-10.9,"gallery ambience follows listening distance")
 	await view(camera,music.hall,"rack",Vector3(13.02,1.85,50.56),Vector3(11.14,2.25,50.49))
 	await view(camera,music.hall,"chair",Vector3(13.56,1.48,45.63),Vector3(11.74,.645,46.34))
 	await create_timer(2.7).timeout

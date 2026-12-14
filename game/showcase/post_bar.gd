@@ -315,7 +315,7 @@ func _make_hud() -> void:
 	hint.offset_bottom = -12
 	song_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	song_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	song_hint.add_theme_font_size_override("font_size", 23)
+	song_hint.add_theme_font_size_override("font_size", 19)
 	song_hint.add_theme_constant_override("outline_size", 5)
 	hud.add_child(song_hint)
 	song_hint.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
@@ -456,6 +456,7 @@ func _refresh_prompt() -> void:
 		return
 	hud.show()
 	pad_mode = InputDevice.is_pad()
+	song_hint.modulate.a = 1.0
 	song_hint.visible = not on_stage and banter.quiet() and (not escort or not escort.speaking())
 	song_hint.text = "LB   Arcade" if pad_mode else "Q   Arcade"
 	if before_show:
@@ -471,6 +472,7 @@ func _refresh_prompt() -> void:
 	for exhibit: Node3D in exhibits:
 		var label := _target_label(exhibit)
 		if not label.is_empty():
+			song_hint.modulate.a = .74
 			aimed_exhibit = exhibit
 			hint.text = ("A   ·   " if pad_mode else "E or click   ·   ") + label
 			if is_instance_valid(escort):

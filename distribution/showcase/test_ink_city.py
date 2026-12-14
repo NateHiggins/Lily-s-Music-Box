@@ -53,6 +53,20 @@ class InkCityTest(unittest.TestCase):
             if part not in ("city", "stage"):
                 self.assertEqual(len(re.findall(r"^\s+instrument\(", source, re.M)), 1)
 
+    def test_city_script_dependencies_ship(self):
+        build = Path(__file__).with_name("build.py").read_text()
+        visited = set()
+        pending = ["ink_city.gd"]
+        while pending:
+            name = pending.pop()
+            if name in visited:
+                continue
+            visited.add(name)
+            self.assertIn('"' + name + '"', build)
+            source = (SHOW / name).read_text(encoding="utf-8")
+            pending.extend(re.findall(r'res://showcase/(ink_\w+\.gd)"', source))
+        self.assertIn("ink_tread.gd", visited)
+
     def test_ink_follows_the_deformed_surface(self):
         def deformation(part):
             shader = (SHOW / f"ink_{part}.gdshader").read_text()

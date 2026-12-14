@@ -24,3 +24,23 @@ The four playlists live in game/showcase/ink_city.gd. Each source resumes its ow
 Rebuild the castings with Blender 5.2 in background mode using art/blender/scripts/build_orison_ink_city.py and pass an output directory after -- for the native scene and export report. The generator writes the GLB to game/showcase.
 
 Run the distribution tests and use ink_city_probe.gd as an external SceneTree script against the portable player on the QA desktop. Set ORISON_SHOWCASE_QA to an existing output directory. The probe exercises room changes, a real cabinet open and close, the live transport and sampled cue maps. It uses cuts and seeks to inspect frames, so it complements a walk-through and a real-time listening pass.
+
+## Repeatable immersion walks
+
+Run route_probe.gd once with the normal weather. Repeat with ORISON_TEST_TREAD=1 in a fresh isolated player profile. The second walk selects Rain, walks the length of a section of keyboard, stops, enters the arcade, walks out and visits the bar. It saves road-trail, tread, wet-entry and stairs-out frames alongside the route contract. Leave this flag unset for a release baseline.
+
+For human playtests, give a player one question per trip. Ask where they were, what they did, what they expected, and what the room did in response. Keep the observation column for the reviewer so it doesn't give away the interaction.
+
+| Ask the player | Observe on the return trip |
+| --- | --- |
+| What can you work out without reading the instructions? | Check the sightline from the landing to the red lantern and teal arch. Repeat after the rebound with the camera turned. |
+| What feels solid under your feet? | Walk the ivory row in both directions. Look across it while standing still. A footfall should sound one key and send a short wave down its neighbours. |
+| What changes when you take cover? | Follow ripples into dry shelter. Up to five damp prints should grow fainter, then disappear. A dry rainbow alone should leave none. |
+| Can you locate the music with your eyes closed? | Listen near the band's keys, then at the gallery entrance. Check stereo direction separately from level. Start a cabinet, finish and listen for the record returning. |
+| Where does the room seem to notice you? | Approach the chair, hold still, move again. Try an empty aisle and a crowded one. Check sightlines at standing and crouch height. |
+| What are you looking at when you try to start a conversation? | Face Akane and turn away. Check both input schemes and make sure the nearby action reads before the show shortcuts. |
+| Can you find your way back without a shortcut? | Leave the bar on foot, climb, turn right, enter the arcade. Read the stair hint both ways. |
+| What moves when you think nobody is watching? | Look away during a phrase, then back. Check that music, faces and mechanical actions remain in time. |
+| Where does the spell break? | Pause during a ripple, move against a boundary, leave a cabinet during a celebration and return during the next song. Check for leftover prompts, sounds and movement. |
+
+For a new failure, capture the shortest input sequence that reproduces it. Check the same spot after the fix and repeat in the opposite direction. Automated listening checks inspect player gain and transport state. They cannot judge the final speaker mix.
