@@ -353,7 +353,7 @@ func _choir() -> void:
 				clusters.append(piece)
 				cues.append(func():piece.rotation.z=.38 if j==0 else -.195-.34*dream*(.62+.38*sin(cel*6.+k*.81)))
 
-var till := preload("res://showcase/barnaby.gd").new()
+var till := preload("res://showcase/tally.gd").new()
 var drawer: Node3D
 var drawer_out := 0.
 var weigh := 0.

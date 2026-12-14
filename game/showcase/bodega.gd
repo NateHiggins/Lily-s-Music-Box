@@ -269,7 +269,7 @@ func _read() -> void:
 		weigh=-1. if menu_slot==0 else 1.
 		till.emote("sly" if menu_slot==0 else "worried",9.)
 		story.text="You look like trouble." if menu_slot==0 else "I just had that drawer fixed."
-		slip.text="BARNABY   /   NIGHT CLERK\n"+("> Sort ledger    Ring up a fright" if menu_slot==0 else "  Sort ledger  > Ring up a fright")
+		slip.text="TALLY   /   NIGHT CLERK\n"+("> Sort ledger    Ring up a fright" if menu_slot==0 else "  Sort ledger  > Ring up a fright")
 	elif mode==Mode.SORT:
 		weigh=menu_slot-1.
 		var tabs := PackedStringArray()
@@ -654,7 +654,7 @@ func prompt() -> String:
 		Mode.PLAY: return Device.pick("WASD","D-pad")+"   Steer     •     "+use+"   Pulse     •     "+back+"   Leave"
 		Mode.RESULT: return use+"   Play again     •     "+back+"   Leave"
 		Mode.BUCKLE: return thought
-	var names := {"counter":"Talk to Barnaby","quart":"Take milk","brush":"Take feather duster","drop":"Put down duster" if loose==brush else "Put down milk","ice":"Inspect ice slip","broom":"Bother Whiskers","phone":"Listen","radiator":"Tap pipe","gus":"Ask Gus","milk":"Eavesdrop"}
+	var names := {"counter":"Talk to Tally","quart":"Take milk","brush":"Take feather duster","drop":"Put down duster" if loose==brush else "Put down milk","ice":"Inspect ice slip","broom":"Bother Whiskers","phone":"Listen","radiator":"Tap pipe","gus":"Ask Gus","milk":"Eavesdrop"}
 	var text := "%s    %s"%[use,names[action]] if action in names else "HALF BAKED    /    Ask the register about the night shift"
 	if carrying and action!="drop": text+="    •    "+back+"   Put down"
 	if thought_time>0.: text=thought+"     •     "+text

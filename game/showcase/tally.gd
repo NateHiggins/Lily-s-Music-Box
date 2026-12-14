@@ -1,5 +1,5 @@
 extends Node3D
-## BARNABY: the bodega's mechanical salesman. A brass register-style head
+## TALLY: the bodega's mechanical salesman. A brass register-style head
 ## whose face is a 32 x 12 field of real spinning vanes, black on one side
 ## and signal yellow on the other.
 ##
@@ -92,7 +92,7 @@ func emote(next_mood: String, hold := 2.6) -> void:
 	if not _built:
 		return
 	if next_mood not in MOODS:
-		push_warning("Barnaby has no mood named %s" % next_mood)
+		push_warning("Tally has no mood named %s" % next_mood)
 		next_mood = "neutral"
 	mood = next_mood
 	_hold = hold if mood != "neutral" else 0.
@@ -113,7 +113,7 @@ func display_board(levels: PackedByteArray) -> void:
 		show_face()
 		return
 	if levels.size() != COUNT:
-		push_warning("Barnaby's board needs %d levels, got %d" % [COUNT, levels.size()])
+		push_warning("Tally's board needs %d levels, got %d" % [COUNT, levels.size()])
 		return
 	_board = levels.duplicate()
 	if _over_board <= 0.:
