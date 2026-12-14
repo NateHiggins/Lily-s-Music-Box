@@ -131,7 +131,30 @@ var action = 0.
 var lots = {}
 var mats = []
 var notes_played = []
-var melody = []
+var encore = false
+var bell_queue = []
+var beat_in = 0.
+
+
+func invite_back():
+	encore = true
+	order = [1, 2, 0, 2, 1]
+	bell_queue = order.duplicate()
+	beat_in = .65
+
+
+func celebrate():
+	flourish = 2.3
+	if kind == 10:
+		# Answer the player's arch with a syncopated turnaround.
+		bell_queue = [0, 2, 1, 2, 0, 2, 1] if encore else order.duplicate()
+		beat_in = .16
+
+
+func ring(j):
+	clicked = j
+	action = .53
+	notes_played[j].play()
 
 
 func block(x, y, z, w, h, d, c, angle = 0.):
@@ -304,13 +327,49 @@ func wares(item, j):
 			box(item, 0, .19, 0, .156, .143, .156, "Gold")
 			box(item, 0, .28, 0, .21, .054, .21)
 			ball(item, 0, 0, .19, .22, .19, .057, "Black")
-		1, 4, 8, 11:
+		1:
+			# Cut ice, with the two curved jaws of the ice tongs.
+			for i in j+1:
+				box(item, (i-j*.5)*.19, -.09, 0, .18, .26, .32, "Pearl")
+			for side in [-1,1]:
+				bar(item,Vector3(side*.12,.06,0),Vector3(side*.26,.19,0),.029)
+				bar(item,Vector3(side*.26,.19,0),Vector3(-side*.12,.42,0),.029)
+			ball(item,0,.347,0,.064,.064,.082,"Gold")
+		4, 8:
+			# Wax-sealed mail and bound year files.
+			if kind==8:
+				for i in j+1:
+					box(item,0,-.185+i*.081,0,.66,.074,.38,"Gold")
+			var lift_y = .08*(j+1) if kind==8 else 0.
+			box(item,0,lift_y,0,.61,.419,.103,"Pearl")
+			for side in [-1,1]:
+				bar(item,Vector3(side*.3,lift_y+.19,.06),Vector3(0,lift_y-.04,.06),.016)
+			ball(item,0,lift_y-.04,.074,.114,.114,.058,"Gold")
+			box(item,.217,lift_y+.118,.065,.092,.109,.023)
+		5:
+			if j==0:
+				ball(item,0,-.093,0,.49,.27,.38)
+				for i in [-1,0,1]:
+					var tip=Vector3(i*.2,.21-.04*i*i,0)
+					bar(item,Vector3(i*.06,-.06,0),tip,.012)
+					ball(item,tip.x,tip.y,0,.068,.068,.068,"Gold")
+			elif j==1:
+				for side in [-1,1]:
+					cast(item,"Hoop",Vector3(side*.11,-.106,0),.17)
+					bar(item,Vector3(side*.09,-.041,0),Vector3(-side*.17,.386,0),.043)
+				ball(item,0,.11,.026,.075,.075,.061,"Gold")
+			else:
+				ball(item,0,0,0,.33,.51,.33)
+				for y in [-.195,.195]:
+					box(item,0,y,0,.37,.054,.37,"Gold")
+				for i in 6:
+					box(item,0,-.13+i*.052,.146,.246,.015,.032)
+		11:
 			box(item, 0, .01, 0, .59, .47, .39, "Pearl")
 			box(item, 0, .01, 0, .062, .49, .411, "Gold")
 			box(item, 0, .01, 0, .6, .059, .411, "Gold")
-			if kind == 11:
-				cast(item, "Hoop", Vector3(0, .23, 0), .28)
-		2, 5, 7, 9:
+			cast(item, "Hoop", Vector3(0, .23, 0), .28)
+		2, 7, 9:
 			for layer in 4:
 				var book = box(
 					item,
@@ -445,23 +504,24 @@ func task(step, progress):
 
 
 func operate(j):
-	clicked = j
-	action = .53
 	if kind == 10:
-		notes_played[j].play()
-		melody.append(j)
+		bell_queue.clear()
+		ring(j)
+	else:
+		clicked = j
+		action = .53
 
 
 func perform(delta, step, focus):
 	tick(delta)
 	action = maxf(0., action - delta)
-	if (
-		kind == 10
-		and flourish > 0.
-		and melody.size() > 0
-		and flourish < 2.16 - (3 - melody.size()) * .29
-	):
-		notes_played[melody.pop_front()].play()
+	if not bell_queue.is_empty():
+		beat_in -= delta
+		if beat_in <= 0.:
+			ring(bell_queue.pop_front())
+			beat_in = .32 if bell_queue.size() % 2 else .19
+	if kind == 10 and action > .28:
+		step = clicked
 	flourish = maxf(0., flourish - delta)
 	var joy = sin(flourish * PI / 2.3)
 	actor.position.y = 1.42 + .026 * pulse + joy * .24 * absf(sin(age * 9.))

@@ -345,7 +345,11 @@ func run() -> void:
 		var target = foot.position + Vector3(-16 if at.x < 0 else 16, 3., -4.)
 		await place(w, foot.position + Vector3.UP * .08, target)
 		await shot("avenue" + str(int(at.x)))
-	for k in selection:
+	var visits = selection.keys()
+	if selection.has(10):
+		visits.append(10)
+	for k in visits:
+		var returning = c.paid.has(selection[k].key)
 		var site = selection[k]
 		var base = site.base
 		await place(w, base * Vector3(0, .12, 1.72), base * Vector3(0, 1.5, 0))
@@ -358,17 +362,37 @@ func run() -> void:
 		verify(c.room != null and p.is_on_floor(), "entered " + str(k))
 		if not c.room:
 			continue
-		await shot("trade" + str(k))
+		if k == 10:
+			verify(c.room.encore == returning, "keeper remembers the first shift")
+			verify(c.room.order == ([1, 2, 0, 2, 1] if returning else [0, 2, 1]), "bell order")
+			if returning:
+				await create_timer(2.1).timeout
+				verify(c.room.bell_queue.is_empty() and c.room.clicked == 1, "keeper played the call")
+		await shot(("encore" if returning else "trade") + str(k))
 		var wallet = demo.errands.pennies
 		for goal in c.room.order + [3]:
+			if returning and c.progress == 2:
+				await walk_to(c.room, Vector2(0, -1.45))
+				aim(c.room, c.room.marks[3])
+				await create_timer(.18).timeout
+				await key(KEY_E)
+				verify(c.progress == 2 and not c.room.bell_queue.is_empty(), "keeper echoes remaining notes")
+				await create_timer(1.35).timeout
 			var mark = c.room.marks[goal]
 			var standing = (
 				Vector3(signf(mark.x) * 1.26, .06, mark.z) if goal != 3 else Vector3(0, .06, -1.45)
 			)
-			await place(c.room, standing, mark)
+			await walk_to(c.room, Vector2(standing.x, standing.z))
+			aim(c.room, mark)
+			await create_timer(.13).timeout
 			verify(c.focus == goal, "focus " + str(k) + " " + str(goal))
 			await key(KEY_E)
-		verify(demo.errands.pennies == wallet + 2, "pay " + str(k))
+		verify(demo.errands.pennies == wallet + (0 if returning else 2), "pay " + str(k))
+		if returning:
+			verify(c.room.flourish > 0 and "solo" in c.banner, "keeper takes the solo")
+			await shot("solo")
+			await create_timer(2.4).timeout
+			verify(c.room.bell_queue.is_empty() and c.room.clicked == 1, "turnaround complete")
 		if k % 3 == 1:
 			await shot("keeper" + str(k))
 		if k == 0:
@@ -385,7 +409,9 @@ func run() -> void:
 				)
 				await key(KEY_E)
 			verify(demo.errands.pennies == wallet + 2, "no second payment")
-		await place(c.room, Vector3(0, .05, 3.1), Vector3(0, 1.4, 4.5))
+		await walk_to(c.room, Vector2(0, 3.1))
+		aim(c.room, Vector3(0, 1.4, 4.5))
+		await create_timer(.14).timeout
 		await key(KEY_E)
 		await create_timer(.37).timeout
 		verify(not c.room and p.global_position.distance_to(c.last_place) < .66, "return " + str(k))

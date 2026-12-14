@@ -153,6 +153,10 @@ func enter(site):
 		if paid.has(site.key)
 		else "Night shift   •   2¢   /   " + site.address
 	)
+	if site.kind == 10 and paid.has(site.key):
+		room.invite_back()
+		life = 3.4
+		banner = "The keeper remembers you.   •   Echo the five bells."
 	sound.pitch_scale = 1.2
 	sound.play()
 
@@ -211,7 +215,12 @@ func update(delta):
 	if focus == 4:
 		line = use + "   Return to street     /     " + current.address
 	elif focus == 3:
-		line = use + "   " + ("Finish shift" if step == 3 else "Ask the keeper")
+		var prompt = "Ask the keeper"
+		if step == 3:
+			prompt = "Take a bow" if room.encore else "Finish shift"
+		elif room.encore:
+			prompt = "Hear the remaining bells"
+		line = use + "   " + prompt
 	elif focus >= 0:
 		line = use + "   " + room.items[focus] + "     /     " + room.task(step, progress)
 	shop.hint.text = line + ("\n" + banner if life > 0. else "")
@@ -250,7 +259,7 @@ func handle(event):
 	life = 2.6
 	var expected = room.order[progress] if progress < room.order.size() else 3
 	if focus == 3 and expected == 3:
-		room.flourish = 2.3
+		room.celebrate()
 		progress = 0
 		if not paid.has(current.key):
 			paid[current.key] = true
@@ -258,14 +267,26 @@ func handle(event):
 			shop.get_parent().errands.pennies += 2
 			current.sign.text = "DONE   •   " + current.address
 			banner = "+2¢    /    %d of 12 trades    •    %s" % [stamps.size(), room.card[4]]
+			if room.kind == 10:
+				current.sign.text = "ENCORE   •   " + current.address
+				banner = "+2¢   •   The keeper leaves a light on for your encore."
+		elif room.encore:
+			banner = "The keeper takes the solo. You get the bow."
 		else:
 			banner = room.card[4] + "    •    Already paid"
+	elif focus == 3 and room.encore:
+		room.bell_queue = room.order.slice(progress)
+		room.beat_in = .12
+		banner = room.task(expected, progress)
+		return true
 	elif focus == expected:
 		progress += 1
 		room.operate(focus)
 		banner = room.card[3] if progress == room.order.size() else room.items[focus] + "   ✓"
 	else:
 		banner = room.task(expected, progress)
+	if room.kind == 10 and focus == expected:
+		return true
 	sound.pitch_scale = 1.5 if focus == expected else .68
 	sound.play()
 	return true
