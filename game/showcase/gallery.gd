@@ -1,7 +1,19 @@
 extends Node3D
-## Dressing for the encore only. Keep the real clock, switched lamps, glazing
+## Shared street and arcade dressing. Keep the real clock, switched lamps, glazing
 ## geometry, collision and all of the shopfront actors in their original cells.
 var previous := {}
+var canopy: ShaderMaterial
+var music: Node
+var wet := false
+
+func _glass(exposed := false, opal := false) -> ShaderMaterial:
+	var glass := ShaderMaterial.new()
+	glass.shader = preload("res://showcase/arcade_glass.gdshader")
+	glass.set_shader_parameter("to_hall", Projection(global_transform.affine_inverse()))
+	glass.set_shader_parameter("exposed", exposed)
+	glass.set_shader_parameter("opal", opal)
+	return glass
+
 var shades := {}
 var dimmers := {}
 var fittings: Array[Node3D] = []
@@ -79,6 +91,7 @@ func install(passage: Node3D) -> bool:
 		var fields := str(part.name).split("_",true,1)
 		part.material_override = _finish(fields[1])
 		if fields[0] == "Hall":
+			if fields[1] == "milk_glass": part.material_override.emission_energy_multiplier = .36
 			part.reparent(self,false)
 		else:
 			for mount in sockets[fields[0]]:
@@ -88,21 +101,18 @@ func install(passage: Node3D) -> bool:
 					copy.material_override = part.material_override.duplicate()
 					shades[copy.material_override] = bulbs[mount]
 	stock.free()
-	var roof := _finish("glass_drawn_expressive")
-	roof.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	roof.albedo_color = Color(.65,.78,.91,.51)
-	roof.emission = Color("#435e82")
-	roof.cull_mode = BaseMaterial3D.CULL_DISABLED
-	var pane := roof.duplicate() as StandardMaterial3D
-	pane.emission_enabled = false
-	pane.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	pane.cull_mode = BaseMaterial3D.CULL_BACK
+	canopy = _glass(true)
+	music = get_tree().current_scene.get("orchestra")
+	var pane := _glass()
+	var clerestory := _glass(false, true)
+	for panel in find_children("Hall_glass_drawn_expressive*", "MeshInstance3D", true, false):
+		panel.material_override = clerestory
+	preload("res://showcase/arcade_foundry.gd").new().build(self, clerestory)
 	for leaf in passage.get_node("PassageActors/ArcadeDoors").find_children("*Glass","MeshInstance3D",true,false):
 		_borrow(leaf,&"material_override",pane)
-	pane.albedo_color = Color(.34,.37,.40,.034)
 	for mesh: MeshInstance3D in passage.get_node("ResidentGeometry").find_children("*","MeshInstance3D",true,false):
 		var id := str(mesh.name)
-		if id == "ArcadePlaza_public_roof_glazing": _borrow(mesh,&"material_override",roof)
+		if id == "ArcadePlaza_public_roof_glazing": _borrow(mesh,&"material_override",canopy)
 		elif id.begins_with("ArcadePlaza_shop_") and id.ends_with("_glazing"): _borrow(mesh,&"material_override",pane)
 		elif id.ends_with("clock_fixed__milk_glass"):
 			var dial := _finish("milk_glass")
@@ -126,7 +136,13 @@ func install(passage: Node3D) -> bool:
 		sign.outline_size = 0
 		sign.modulate = Color("#ffdb93")
 		sign.text = "V A N T R Y   •   MCMXXVI" if north else "W O R S   •   1610"
+		var reverse := Node3D.new()
+		add_child(reverse)
+		reverse.position = Vector3(14,4.075,38.62 if north else 59.02)
+		reverse.rotation.y = PI if north else 0.
+		_caption(reverse, "P E N N Y   •   A R C A D E" if north else "V A N T R Y   •   E X I T", Vector3.ZERO, .0027)
 	_photo_walk()
+	_polish()
 	for z in [41.,46.,52.27,57.]:
 		var light := OmniLight3D.new()
 		add_child(light)
@@ -144,6 +160,8 @@ func _photo_walk() -> void:
 	var titles := ["The night editor","Accounts received","Cold storage","Passengers of the air","Last tram home","No passage"]
 	var brass := _finish("brass")
 	var iron := _finish("cast_iron")
+	iron.normal_scale = .06
+	iron.uv1_scale *= 1.8
 	var mat := _finish("milk_glass")
 	mat.emission_energy_multiplier = .45
 	var velvet := StandardMaterial3D.new()
@@ -206,8 +224,24 @@ func _caption(parent: Node3D, words: String, at: Vector3, scale_px: float) -> vo
 	lettering.position = at
 
 func _process(_delta: float) -> void:
+	if is_instance_valid(music) and wet != music.raining:
+		wet = music.raining
+		canopy.set_shader_parameter("wet", wet)
 	for mat in shades:
 		var bulb: OmniLight3D = shades[mat]
 		if is_instance_valid(bulb):
 			var lit := bulb.is_visible_in_tree() and bulb.light_energy > .01
 			if mat.emission_enabled != lit: mat.emission_enabled = lit
+
+func _polish() -> void:
+	# A thin wax highlight on the existing terrazzo, below the wet footprints.
+	var wax := ShaderMaterial.new()
+	wax.shader = preload("res://showcase/arcade_wax.gdshader")
+	var floor_plane := PlaneMesh.new()
+	floor_plane.size = Vector2(5.4,31.94)
+	var layer := MeshInstance3D.new()
+	layer.mesh = floor_plane
+	layer.material_override = wax
+	layer.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(layer)
+	layer.position = Vector3(14,.011,44.76)
