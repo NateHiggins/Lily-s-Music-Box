@@ -55,7 +55,7 @@ func start(world: OrisonV2RuntimeRoot, body: PlayerController) -> void:
 	sign.text = "VANTRY ARCADE"
 	sign.font = preload("res://assets/fonts/limelight/Limelight-Regular.ttf")
 	sign.font_size = 100
-	sign.pixel_size = .0056
+	sign.pixel_size = .00468
 	sign.modulate = Color("#82ffea")
 	sign.outline_size = 12
 	sign.rotation.y = PI

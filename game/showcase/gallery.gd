@@ -141,6 +141,7 @@ func install(passage: Node3D) -> bool:
 		reverse.position = Vector3(14,4.075,38.62 if north else 59.02)
 		reverse.rotation.y = PI if north else 0.
 		_caption(reverse, "P E N N Y   •   A R C A D E" if north else "V A N T R Y   •   E X I T", Vector3.ZERO, .0027)
+	preload("res://showcase/signwriting.gd").new().install(self,passage)
 	_photo_walk()
 	_polish()
 	for z in [41.,46.,52.27,57.]:
