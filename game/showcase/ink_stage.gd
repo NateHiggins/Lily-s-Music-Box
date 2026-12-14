@@ -56,10 +56,14 @@ func title(parent, words, at, width):
 
 func face(parent,x,y,z,size:=1.) -> Node3D:
 	var pair=cast(parent,"Eyes",Vector3(x,y,z),size)
+	pair.add_to_group("orison_ink_faces")
 	var offset=cues.size()*.67
 	var home=pair.position
 	cues.append(func():
 		var lid=smoothstep(.012,.102,absf(fposmod(age+offset,4.3)-.12))
+		var since=(Time.get_ticks_msec()-int(pair.get_meta("visit_tap",-10000)))*.001
+		if since<.62:
+			lid=(.08+1.22*smoothstep(.035,.17,since))-.30*smoothstep(.18,.53,since)
 		pair.scale.y=size*lerpf(.12,1.+.12*snap,lid)
 		var look=parent.to_local(global_transform*eye)-home
 		var attention=(1.-smoothstep(1.,4.,look.length()))*smoothstep(.1,.6,look.z)

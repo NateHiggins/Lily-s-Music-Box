@@ -207,6 +207,8 @@ func _fuse(root: Node3D, stops: Array) -> void:
 	if parts.is_empty():
 		return
 	var solid := MeshInstance3D.new()
+	solid.visibility_range_end = 27.
+	solid.visibility_range_end_margin = 2.
 	solid.name = "Fused"
 	solid.mesh = _weld(root, parts)
 	solid.material_override = _fused_finish

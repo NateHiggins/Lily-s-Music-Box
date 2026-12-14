@@ -264,12 +264,17 @@ func _clocks():
 		_disc(clock, 0, 0, 0, .165, "Gold")
 		_disc(clock, 0, 0, .025, .146)
 		_actor(clock, 0, -.007, .04, .528, j % 2 == 0)
-		var hand = box(clock, 0, .054, .054, .009, .029, .008)
+		var hand = cast(clock, "Minute", Vector3(0,0,.065))
+		var hour = cast(clock, "Hour", Vector3(0,0,.057))
+		box(hand,0,.031,0,.006,.062,.005)
+		box(hour,0,.019,0,.009,.038,.005)
 		cues.append(
 			func():
 				var ring = time - .34 - j * .114
 				clock.rotation.z = .31 * sin(39. * ring) * exp(-7. * ring) if ring > 0. else 0.
-				hand.rotation.z = 0. if time > .34 else j * .66
+				var rest = 1. - smoothstep(-.15,0.,ring) + smoothstep(.44,.86,ring)
+				hand.rotation.z = -PI * .5 * rest
+				hour.rotation.z = -PI * .375 * rest
 		)
 	_mitt(-.24, .28, 0, -1)
 	_mitt(.24, .28, 0, 1)

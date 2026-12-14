@@ -167,6 +167,7 @@ var twelfth := false
 
 
 func install(passage):
+	for n in 11:clips[n]=preload("res://showcase/shop_foley.gd").sound(n)
 	hall = get_parent()
 	hours = passage.finish.hours_director
 	windows = preload("res://showcase/shop_windows.gd").new()

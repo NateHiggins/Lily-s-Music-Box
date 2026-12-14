@@ -184,6 +184,8 @@ func _bake() -> void:
 		var mesh := ArrayMesh.new()
 		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, surface)
 		var baked := MeshInstance3D.new()
+		baked.visibility_range_end = 27.
+		baked.visibility_range_end_margin = 2.
 		baked.name = "Windows_" + kind
 		baked.mesh = mesh
 		baked.material_override = _shared(kind)

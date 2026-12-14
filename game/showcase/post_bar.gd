@@ -323,6 +323,7 @@ func _make_hud() -> void:
 		backing.bg_color=Color("100f19ce")
 		backing.set_corner_radius_all(6)
 		caption.add_theme_stylebox_override("normal",backing)
+		preload("res://showcase/world_prompt.gd").mount(caption)
 		caption.offset_left=22
 		caption.offset_right=-22
 		caption.vertical_alignment=VERTICAL_ALIGNMENT_CENTER

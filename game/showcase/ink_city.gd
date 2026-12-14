@@ -48,6 +48,9 @@ var return_to := {}
 
 func setup(host):
 	demo=host
+	for row in TRACKS:
+		for id in row:
+			record_cache[id]=load("res://assets/audio/music/library/%s.ogg"%id).duplicate()
 	if not preload("res://showcase/ink_band.gd").load_castings("res://showcase/ink_city.glb",parts):
 		set_process(false)
 		return

@@ -89,6 +89,37 @@ def append_member(out, name, source):
     return Member("res://" + name, offset, out.tell() - offset, digest.digest())
 
 
+def put_member(out, directory, name, source):
+    member = append_member(out, name, source)
+    # A refreshed base can redirect a new script or scene to its old export.
+    # Only remove redirects for files we actually replace.
+    if name.endswith((".gd", ".tscn")):
+        directory.pop(member.path + ".remap", None)
+    if name.endswith(".gd"):
+        directory.pop(member.path + "c", None)
+    directory[member.path] = member
+
+
+def verify_remaps(stream, entries, replacements):
+    """Check all redirects, allowing the base's intentional runtime source copies."""
+    paths = {row.path for row in entries}
+    for source in replacements:
+        if source.endswith((".gd", ".tscn")) and source + ".remap" in paths:
+            raise ValueError(f"Stale redirect for {source}")
+        if source.endswith(".gd") and source + "c" in paths:
+            raise ValueError(f"Stale compiled script for {source}")
+    for row in entries:
+        if not row.path.endswith(".remap"):
+            continue
+        stream.seek(row.offset)
+        data = read_exact(stream, row.size).decode("utf-8")
+        targets = re.findall(r'^\s*path\s*=\s*"([^"]+)"\s*$', data, re.M)
+        if len(targets) != 1:
+            raise ValueError(f"Invalid redirect in {row.path}")
+        if targets[0] not in paths:
+            raise ValueError(f"Dangling redirect {row.path} -> {targets[0]}")
+
+
 def copy_showcase_base(src, out, members, base):
     # Imported textures have separate metadata and payloads. Preserve a
     # payload whenever even one retained import points at it.
@@ -160,6 +191,7 @@ def verify_cabinets(pack, scene_dir, required=CABINET_FILES, supplemental=()):
         _, entries = read_directory(stream)
         pending = {"res://showcase/" + key: scene_dir / key for key in required}
         pending.update({"res://" + name: path for name, path in supplemental})
+        verify_remaps(stream, entries, pending)
         seen = set()
         for member in entries:
             if member.path not in pending:
@@ -241,7 +273,7 @@ def build(base_dir, destination, exhibits, hushbreakers, wardrobe_project=None):
     scene_dir = ROOT / "game/showcase"
     outfits = list(wardrobe_resources(ROOT / "game", wardrobe_project or ROOT / "game"))
     required = (*CABINET_FILES,
-                "loose_change.gd", "carpetbag.gd", "errands.gd", "season_dress.gd", "cloudburst.gd", "cloudburst.json", "season.json", "record_shelf.json",
+                "loose_change.gd", "carpetbag.gd", "errands.gd", "visit_log.gd", "world_prompt.gd", "vantry_light.gd", "ward_detail.gd", "tenement.gd", "dream_reel.gd", "season_dress.gd", "cloudburst.gd", "cloudburst.json", "season.json", "record_shelf.json",
                 "main.tscn", "main.gd", "roof.gd", "street.gd", "bodega.gd", "bodega_provisions.gd", "grocery_lids.gdshader", "bodega_rear.gd", "grocery_cast.gd", "tally.gd", "grocery_stock.gd", "grocery_finish.gdshader", "rubber_street.gd", "bar.gd",
                 "akane_games.gd", "oni_guest.gd", "oni_guest.scn", "audience18.gd", "supper_club.gd", "supper_club.gdshader",
                 "observatory.gd", "gallery.gd", "arcade_foundry.gd", "arcade_glass.gdshader", "arcade_wax.gdshader", "signwriting.gd", "shop_enamel.gdshader", "printers_cat.gdshader", "cabinet_attract.gd", "hushbreakers.gd", "observatory.glb", "gallery.glb", "station.glb", "encore_print.gdshader",
@@ -270,9 +302,11 @@ def build(base_dir, destination, exhibits, hushbreakers, wardrobe_project=None):
         src.seek(project.offset)
         settings = project_settings(read_exact(src, project.size))
         originals = copy_showcase_base(src, out, members, base)
+        supplemental = outfits.copy()
         def put(name, resource):
-            member = append_member(out, name, resource)
-            originals[member.path] = member
+            put_member(out, originals, name, resource)
+            if name.endswith((".gd", ".tscn")):
+                supplemental.append((name, ROOT / "game" / name))
         put("project.binary", io.BytesIO(settings))
         # Use the preview's current world factory with the original imported
         # engine resources. The standard inspector still selects the V2 world.
@@ -293,8 +327,6 @@ def build(base_dir, destination, exhibits, hushbreakers, wardrobe_project=None):
                        "scripts/game/resident_conversations.gd",
                        # The pause card's Controls screen lists only the showcase's actions (FR-04).
                        "scripts/ui/controls_remap_panel.gd"):
-            originals.pop("res://" + script + ".remap", None)
-            originals.pop("res://" + script + "c", None)
             with (ROOT / "game" / script).open("rb") as resource:
                 put(script, resource)
         calendar = json.loads((scene_dir / "season.json").read_text(encoding="utf-8"))
@@ -311,9 +343,6 @@ def build(base_dir, destination, exhibits, hushbreakers, wardrobe_project=None):
                 put(shader, resource)
         for path in sorted((ROOT / "game/showcase").iterdir()):
             if path.name in required or path.suffix in (".gd", ".tscn", ".gdshader", ".json"):
-                if path.suffix == ".gd":
-                    originals.pop("res://showcase/" + path.name + ".remap", None)
-                    originals.pop("res://showcase/" + path.name + "c", None)
                 with path.open("rb") as resource:
                     put("showcase/" + path.name, resource)
         pack_cabinet_media(scene_dir, put)
@@ -344,7 +373,7 @@ def build(base_dir, destination, exhibits, hushbreakers, wardrobe_project=None):
             out.write(ENTRY.pack(member.offset - base, member.size, member.checksum, 0))
         out.seek(0)
         out.write(HEADER.pack(*header))
-    verify_cabinets(temporary, scene_dir, required, outfits)
+    verify_cabinets(temporary, scene_dir, required, supplemental)
     for name in files:
         shutil.copyfile(hushbreakers / name, destination / name)
     os.replace(temporary, destination_pack)

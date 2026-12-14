@@ -1,5 +1,6 @@
 """Regression checks for assets that were present in QA alone."""
 import hashlib
+import io
 from pathlib import Path
 import tempfile
 import unittest
@@ -9,6 +10,37 @@ from distribution.showcase import build
 
 
 class PayloadTest(unittest.TestCase):
+    def test_overrides_remove_old_exports_but_keep_unrelated_scripts(self):
+        stream = io.BytesIO()
+        directory = {}
+        for name in ("showcase/main.gd", "scripts/ui/panel.gd", "scripts/base.gd", "showcase/main.tscn"):
+            target = name + "c" if name.endswith(".gd") else ".godot/exported/level.scn"
+            for path, data in ((name, b"original"), (target, b"compiled"),
+                               (name + ".remap", f'[remap]\npath="res://{target}"\n'.encode())):
+                member = build.append_member(stream, path, io.BytesIO(data))
+                directory[member.path] = member
+        replacements = set()
+        for name in ("showcase/main.gd", "scripts/ui/panel.gd", "showcase/main.tscn"):
+            replacements.add("res://" + name)
+            build.put_member(stream, directory, name, io.BytesIO(b"new"))
+        self.assertIn("res://scripts/base.gd.remap", directory)
+        self.assertIn("res://scripts/base.gdc", directory)
+        build.verify_remaps(stream, directory.values(), replacements)
+        with self.assertRaisesRegex(ValueError, "Stale redirect"):
+            build.verify_remaps(stream, directory.values(), {"res://scripts/base.gd"})
+        del directory["res://scripts/base.gdc"]
+        with self.assertRaisesRegex(ValueError, "Dangling redirect.*base.gdc"):
+            build.verify_remaps(stream, directory.values(), replacements)
+
+    def test_reject_malformed_redirect_and_stale_bytecode(self):
+        stream = io.BytesIO()
+        bad = build.append_member(stream, "test.gd.remap", io.BytesIO(b"[remap]\n"))
+        with self.assertRaisesRegex(ValueError, "Invalid redirect"):
+            build.verify_remaps(stream, [bad], set())
+        old = build.append_member(stream, "test.gdc", io.BytesIO(b"compiled"))
+        with self.assertRaisesRegex(ValueError, "Stale compiled script"):
+            build.verify_remaps(stream, [old], {"res://test.gd"})
+
     def test_both_ink_models_are_required_in_the_pack(self):
         with tempfile.TemporaryDirectory() as folder:
             base = Path(folder)

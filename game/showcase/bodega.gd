@@ -73,7 +73,7 @@ func _blade() -> void:
 
 func approach(local: Vector3) -> bool:
 	var spot := local-front
-	var here := absf(spot.x)<2.19 and spot.z<-.01
+	var here := absf(spot.x)<2.19 and spot.z<-.01 and spot.z> -10.
 	close_by = absf(spot.x)<1.46 and absf(spot.z)<2.33
 	if close_by and not held:
 		if door.request_passage(body): held = true
@@ -86,8 +86,7 @@ func approach(local: Vector3) -> bool:
 	if inside != here:
 		inside = here
 		if is_instance_valid(street.escort):
-			if inside: street.escort.withdraw()
-			else: street.escort.reappear()
+			street.escort.narrow = inside
 	return inside
 
 func confine(local: Vector3) -> Vector3:
@@ -96,13 +95,10 @@ func confine(local: Vector3) -> Vector3:
 		spot.x = clampf(spot.x,-1.83,1.83)
 		spot.z = maxf(spot.z,-9.67)
 		return front+spot
-	# Only the shop mouth opens the existing sidewalk boundary.
-	if absf(spot.x)<.94 and spot.z<1.15:
-		return local
-	return Vector3(clampf(local.x,street.FRONTAGE.position.x,street.FRONTAGE.end.x),local.y,clampf(local.z,street.FRONTAGE.position.y,street.FRONTAGE.end.y))
+	return local
 
 
-enum Mode { ROAM, TALK, SORT, PLAY, RESULT, BUCKLE }
+enum Mode { ROAM, TALK, SORT, PLAY, RESULT }
 var mode := Mode.ROAM
 var sleep := .18
 var drowse_time := 0.
@@ -411,15 +407,6 @@ func _startle() -> void:
 	if refractory>0. or mode!=Mode.ROAM: return
 	pending_spike+=1.
 
-func _tumble() -> void:
-	reach_time=0.
-	_drop()
-	_freeze(Mode.BUCKLE)
-	refractory=13.
-	till.emote("shocked")
-	fear=1.
-	_remark("Easy now. Let the floor do the work.",2.75)
-
 func _wake() -> void:
 	sleep=.06
 	awake=.55
@@ -439,7 +426,6 @@ func handle(event: InputEvent) -> bool:
 		_free()
 		return true
 	if Device.is_pause(event) or Device.is_escape(event): return false
-	if mode==Mode.BUCKLE: return true
 	if key==KEY_F or pad==JOY_BUTTON_Y:
 		_wake()
 		return true
@@ -493,17 +479,6 @@ func _targets() -> void:
 
 func _focus(delta: float) -> void:
 	counter_age+=delta
-	if mode==Mode.BUCKLE:
-		fallen=smoothstep(.0,.44,mode_time)*(1.-smoothstep(1.87,2.94,mode_time))
-		var target := start_pose
-		target.origin.y=.214
-		var point := to_global(Vector3(-.56,1.34,-3.05) if eye.z> -4.6 else Vector3(-1.64,1.35,-7.48))
-		var orient := Transform3D(body.global_basis,body.to_global(target.origin)).looking_at(point)
-		target.basis=body.global_basis.inverse()*orient.basis*Basis(Vector3.BACK,deg_to_rad(-20.))
-		body.camera.transform=start_pose.interpolate_with(target,fallen)
-		body.camera.fov=lerpf(start_fov,83.,fallen)
-		if mode_time>=2.95: _free()
-		return
 	var aim := global_transform*Transform3D(Basis(Vector3.UP,PI*.5),Vector3(.31,1.654,-2.097))
 	var target := body.global_transform.affine_inverse()*aim
 	var progress := smoothstep(.0,.52,counter_age)
@@ -570,12 +545,20 @@ func _trip(delta: float) -> void:
 	spike+=pending_spike
 	pending_spike=0.
 	if (spike-previous)/maxf(delta,.016)>6. and refractory<=0.:
-		_tumble()
+		if sleep>.6 and not carrying and street.house.open_case<6:
+			street.house.dream(true)
+			sleep=.12
+			refractory=24.
 		spike=0.
 
 func _sleep(delta: float) -> void:
 	sleep=minf(1.,sleep+delta*(.048 if eye.z< -4. else .021))
 	if awake>0.: return
+	if sleep>=1. and not carrying and street.house.open_case<6:
+		street.house.dream(true)
+		sleep=.12
+		dream=0.
+		return
 	if sleep>.75:
 		if drowse_time<=0.:
 			blink=.4
@@ -690,7 +673,6 @@ func prompt() -> String:
 		Mode.TALK,Mode.SORT: return Device.pick("A / D or wheel","D-pad")+"   Choose     •     "+Device.pick("E or click","A")+"   Confirm     •     "+back+"   Step away"
 		Mode.PLAY: return Device.pick("WASD","D-pad")+"   Steer     •     "+use+"   Pulse     •     "+back+"   Leave"
 		Mode.RESULT: return use+"   Play again     •     "+back+"   Leave"
-		Mode.BUCKLE: return thought
 	var names := {"counter":"Talk to Tally","quart":"Take milk","brush":"Take feather duster","drop":"Put down duster" if loose==brush else "Put down milk","ice":"Inspect ice slip","broom":"Bother Whiskers","phone":"Listen","radiator":"Tap pipe","gus":"Ask Gus","milk":"Eavesdrop"}
 	var text := "%s    %s"%[use,names[action]] if action in names else "HALF BAKED    /    Ask the register about the night shift"
 	if carrying and action!="drop": text+="    •    "+back+"   Put down"

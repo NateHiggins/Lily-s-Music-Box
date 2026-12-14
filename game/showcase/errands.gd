@@ -215,6 +215,7 @@ func area():
 			return 3
 	elif is_instance_valid(demo.street_scene):
 		var road = demo.street_scene
+		if road.house.active or road.house.reel.visible:return -1
 		if (
 			road.phase == road.Phase.WALK
 			and road.grocery.mode == road.grocery.Mode.ROAM
@@ -267,10 +268,10 @@ func _aisle(delta):
 	)
 	var point = Vector3(x, -2.8, 33.9 + side * .44 * avoid)
 	mina.global_position = bar.room.to_global(point)
-	mina.visible = Vector2(x - at.x, point.z - at.z).length() > .7
+	mina.visible = true
 	mina.global_rotation.y = (
 		bar.room.global_rotation.y
-		+ (-1. if cycle < 8. else 1.) * PI * (.5 - smoothstep(6.3, 7.85, leg))
+		+ (1. if cycle < 8. else -1.) * PI * (.5 - smoothstep(6.3, 7.85, leg))
 	)
 	mina.set_route_motion(leg < 6. and not stop, 0., .82)
 
@@ -299,8 +300,16 @@ func _walkers(delta):
 		var shopkeeper = i == 1
 		var node = demo.street_scene.grocery if shopkeeper else demo.street_scene.bar
 		var leg = 5. if shopkeeper else 12.
-		var u = fposmod(route_clock + i * 4., 2. * leg)
-		var t = minf(u, 2. * leg - u) / leg
+		var span = leg + 1.55
+		var elapsed = float(person.get_meta("walk_time",i*4.))
+		var speaking = nearby == PEOPLE[i] and remaining > 0.
+		if not speaking:
+			elapsed += delta
+			person.set_meta("walk_time",elapsed)
+		var u = fposmod(elapsed,2.*span)
+		var phase = fposmod(u,span)
+		var t = minf(phase/leg,1.)
+		if u>=span:t=1.-t
 		var point = (
 			Vector3(.39, .015, -1.53 - 3.25 * t)
 			if shopkeeper
@@ -308,14 +317,17 @@ func _walkers(delta):
 		)
 		var viewer = node.to_local(demo.player.global_position)
 		var dist = Vector2(point.x - viewer.x, point.z - viewer.z).length()
-		if not shopkeeper:
-			point.z -= .79 * (1. - smoothstep(.55, 1.58, dist))
+		var shift = (.63 if shopkeeper else .82) * (1. - smoothstep(.45, 1.85, dist))
+		var lane = move_toward(float(person.get_meta("yield_lane",0.)),shift,delta*1.2)
+		person.set_meta("yield_lane",lane)
+		if shopkeeper:point.x-=lane
+		else:point.z-=lane
 		person.global_position = node.to_global(point)
 		person.global_rotation.y = (
-			node.global_rotation.y + (0. if shopkeeper else -PI * .5) + (PI if u > leg else 0.)
+			node.global_rotation.y + (PI if shopkeeper else PI*.5) + (PI if u >= span else 0.) + PI*smoothstep(leg+.22,span-.18,phase)
 		)
-		person.visible = dist > .56
-		person.set_route_motion(true, 0., .72)
+		person.visible = true
+		person.set_route_motion(phase < leg and not speaking, 0., .65 if shopkeeper else .75)
 
 
 func find_target():

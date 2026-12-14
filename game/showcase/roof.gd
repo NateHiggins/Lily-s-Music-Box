@@ -145,6 +145,7 @@ void fragment() {
 	_scope_mask.hide()
 	_roof_hint = Label.new()
 	overlay.add_child(_roof_hint)
+	preload("res://showcase/world_prompt.gd").mount(_roof_hint)
 	_roof_hint.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
 	_roof_hint.offset_bottom = -18
 	_roof_hint.offset_top = -84

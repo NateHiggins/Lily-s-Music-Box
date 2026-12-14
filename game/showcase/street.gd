@@ -14,10 +14,11 @@ const InputDevice := preload("res://showcase/input_device.gd")
 
 const RubberStreet := preload("res://showcase/rubber_street.gd")
 const FRONTAGE := Rect2(-11.5, 13.0, 32.1, 15.32)
+var house=preload("res://showcase/tenement.gd").new()
 var grocery = preload("res://showcase/bodega.gd").new()
 const STAIR := Rect2(4.52, 28.32, 1.15, 6.55)
 const FALL_SECONDS := 1.56
-const REBOUND_SECONDS := 2.70
+const REBOUND_SECONDS := 3.94
 const COMPRESSION_SECONDS := 0.38
 enum Phase { IDLE, FALL, REBOUND, WALK, ENTERED }
 
@@ -105,7 +106,7 @@ func start(world: OrisonV2RuntimeRoot, body: PlayerController) -> void:
 		if not gallery.install(world.passage_region):
 			gallery.queue_free()
 	grocery.install(self,world)
-	preload("res://showcase/street_work_limits.gd").new().install(world, bar, FRONTAGE)
+	house.install(self,world)
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	phase = Phase.FALL
 	hint.text = ""
@@ -123,12 +124,14 @@ func _physics_process(delta: float) -> void:
 		return
 	elapsed += delta
 	if phase == Phase.FALL:
+		if is_instance_valid(escort) and not escort.rescuing:escort.chase(self)
 		var t := minf(elapsed / FALL_SECONDS, 1.0)
 		var point := origin.lerp(landing, smoothstep(0.0, 0.9, t))
 		point.y = lerpf(origin.y, landing.y + 0.04, t * t) + 1.15 * sin(PI * t)
 		player.global_position = point
 		player.rotation.y = lerp_angle(fall_yaw, street_yaw, smoothstep(0.0, 0.72, t))
 		player.camera.rotation.x = lerpf(fall_pitch, -0.98, smoothstep(0.0, 0.32, t)) + .30 * smoothstep(.78, 1., t)
+		if is_instance_valid(escort):escort.catch_up(self)
 		player.camera.fov = 76.0 + 11.0 * sin(PI * t)
 		spring = 0.0
 		if t >= 1.0:
@@ -180,6 +183,12 @@ func _bounce(_delta: float) -> void:
 	player.camera.fov = 76.0 + 8.0 * dent * fade
 	player.camera.rotation.x = lerpf(-0.66, street_pitch, smoothstep(0.7, 2.3, elapsed))
 	player.camera.rotation.z = oscillation * 0.042
+	# Two hopeful tugs barely move the visitor. The final rise is the player's.
+	var seated=smoothstep(1.,1.86,elapsed)*(1.-smoothstep(3.02,3.84,elapsed))
+	var pull=sin(PI*clampf((elapsed-2.08)/.48,0.,1.))+.63*sin(PI*clampf((elapsed-2.59)/.43,0.,1.))
+	player.camera.position.y+=-.69*seated+.036*pull
+	player.camera.rotation.x+=.11*seated
+	if is_instance_valid(escort):escort.catch_up(self)
 	spring = oscillation
 	if elapsed < REBOUND_SECONDS:
 		return
@@ -194,6 +203,7 @@ func _bounce(_delta: float) -> void:
 	hint.text = "VANTRY ARCADE   /   Teal arch      •      HARUKIYA   /   Red lantern"
 
 func _walk(delta: float) -> void:
+	if house.update(delta):return
 	var local := bar.to_local(player.global_position)
 	# At the narrow iron jamb a shallow approach can catch the front
 	# edge of the rail. Slide inward only while walking into the opening.
@@ -213,13 +223,14 @@ func _walk(delta: float) -> void:
 	_update_stair_cover(local)
 	if not shopping: _accompany(delta, local)
 	var before := local
-	if local.z > STAIR.position.y and local.x >= STAIR.position.x - 0.10 and local.x <= STAIR.end.x + 0.10:
+	if local.z > STAIR.position.y and local.z < 35.4 and local.x >= STAIR.position.x - 0.10 and local.x <= STAIR.end.x + 0.10:
 		local.x = clampf(local.x, STAIR.position.x, STAIR.end.x)
 		local.z = minf(local.z, STAIR.end.y)
 	else:
 		local = grocery.confine(local)
-	if local.y < -3.55:
-		local = Vector3(5.1, 0.15, 27.9)
+	if local.y < -32.:
+		house.enter(true)
+		return
 	if local != before:
 		player.global_position = bar.to_global(local)
 	if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
@@ -246,7 +257,9 @@ func _walk(delta: float) -> void:
 				passage_age=-1.
 			return
 	var outward := player.global_basis.z.dot(bar.global_basis.z) > .55
-	if shopping or grocery.close_by:
+	if house.door:
+		hint.text = InputDevice.pick("E","A")+"   The Orison    •    Night desk and residents"
+	elif shopping or grocery.close_by:
 		hint.text = grocery.prompt()
 	elif _reading_bill():
 		var id := str(poster.get_meta("performance"))
@@ -266,7 +279,7 @@ func _walk(delta: float) -> void:
 		var toward := door.global_position - player.global_position
 		if Input.is_action_pressed("move_forward") and forward.dot(toward.normalized()) > .6 and forward.dot(-bar.global_basis.x) > .5:
 			_request_entry(true)
-	elif local.z >= 27.8:
+	elif local.z >= 27.8 and local.z<35.4 and absf(local.x-5.1)<2.1:
 		hint.text = "HARUKIYA   /   Down the neon stair. Turn right at the red door."
 	else:
 		hint.text = _landmark(local)
@@ -306,18 +319,23 @@ func _landmark(local: Vector3) -> String:
 	var origin_2d := Vector2(local.x, local.z)
 	var best := .80
 	var clue := "Sticks move and look" if pad_hints else "WASD to walk"
-	var places := [Vector2(gateway.x, gateway.z), Vector2(STAIR.get_center().x, STAIR.position.y),
+	var home=bar.to_local(house.gate)
+	if origin_2d.distance_to(Vector2(home.x,home.z))>30.:
+		var bearing=origin_2d.direction_to(Vector2(home.x,home.z))
+		var arrow="Ahead" if facing.dot(bearing)>.82 else ("Left" if facing.cross(bearing)<0. else "Right")
+		return "THE ORISON    •    "+arrow+"   "+str(roundi(origin_2d.distance_to(Vector2(home.x,home.z))))+" m"
+	var places := [Vector2(home.x,home.z),Vector2(gateway.x, gateway.z), Vector2(STAIR.get_center().x, STAIR.position.y),
 		Vector2(grocery.front.x, grocery.front.z)]
-	var signs := ["Vantry Arcade   ·   Through the arch", "Harukiya   ·   Down the red lantern steps",
-		"Half Baked Grocery   ·   Look for the green OPEN sign" if origin_2d.distance_to(places[2])>6. else "Half Baked Grocery   ·   Through the glass doors"]
+	var signs := ["The Orison   •   Night desk and residents","Vantry Arcade   ·   Through the arch", "Harukiya   ·   Down the red lantern steps",
+		"Half Baked Grocery   ·   Look for the green OPEN sign" if origin_2d.distance_to(places[3])>6. else "Half Baked Grocery   ·   Through the glass doors"]
 	for i in places.size():
 		var alignment := facing.dot(origin_2d.direction_to(places[i]))
 		if alignment > best:
 			best = alignment
 			clue = signs[i]
 	# A first visitor faces the bar on landing. Give the off-axis shop a bearing.
-	if not grocery_found and not zoom and local.distance_to(bar.to_local(landing)) < 3.5 and clue != signs[2]:
-		var toward := origin_2d.direction_to(places[2])
+	if not grocery_found and not zoom and local.distance_to(bar.to_local(landing)) < 3.5 and clue != signs[3]:
+		var toward := origin_2d.direction_to(places[3])
 		var turn := "left" if facing.cross(toward) < 0. else "right"
 		return clue + "    •    Turn " + turn + " for Half Baked’s green OPEN sign"
 	return clue + ("    •    Hold RT to look closer" if pad_hints else "    •    Hold right mouse to look closer")
@@ -325,7 +343,7 @@ func _landmark(local: Vector3) -> String:
 # Layer 19 carries camera-relative precipitation. Keep the outside
 # world visible through the stair mouth while sheltering the visitor.
 func _update_stair_cover(local: Vector3) -> void:
-	var inside := local.z > STAIR.position.y and absf(local.x - STAIR.get_center().x) < .68
+	var inside := local.z > STAIR.position.y and local.z<35.4 and absf(local.x - STAIR.get_center().x) < .68
 	var show_rain: bool = not inside and not grocery.inside and (street_mask & (1 << 18)) != 0
 	if player.camera.get_cull_mask_value(19) != show_rain:
 		player.camera.set_cull_mask_value(19, show_rain)
@@ -340,7 +358,7 @@ func _accompany(delta: float, local: Vector3) -> void:
 		escort.hold = func() -> bool: return get_tree().paused or (Input.mouse_mode != Input.MOUSE_MODE_CAPTURED and not InputDevice.is_pad())
 		escort.arrive()
 		return
-	escort.narrow = local.z > STAIR.position.y
+	escort.narrow = STAIR.has_point(Vector2(local.x,local.z))
 	escort.comment("vantry_land", "amused")
 	if Input.is_action_just_pressed("jump") and player.velocity.y > 0.5:
 		var from_landing := player.global_position - landing
@@ -380,10 +398,15 @@ func _input(event: InputEvent) -> void:
 		return
 	InputDevice.observe(event)
 	pad_hints = InputDevice.is_pad()
-	if _bill_press(event):
+	if house.handle(event):
 		get_viewport().set_input_as_handled()
 		return
-	if Input.mouse_mode==Input.MOUSE_MODE_CAPTURED and grocery.handle(event):
+	if house.active and event.is_pressed() and not event.is_echo():
+		get_parent().gloves.try_touch(event)
+	if not house.active and _bill_press(event):
+		get_viewport().set_input_as_handled()
+		return
+	if not house.active and Input.mouse_mode==Input.MOUSE_MODE_CAPTURED and grocery.handle(event):
 		if grocery.mode != grocery.Mode.ROAM:
 			zoom = false
 			zoom_pad = -1
@@ -596,10 +619,11 @@ func _make_hud() -> void:
 	counter_strip.set_corner_radius_all(6)
 	counter_strip.content_margin_top = 4.
 	counter_strip.content_margin_bottom = 4.
-	hint.add_theme_font_size_override("font_size",20)
+	hint.add_theme_font_size_override("font_size",26)
 	hint.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	hint.size_flags_horizontal=Control.SIZE_FILL
 	counter_strip.content_margin_left=17
 	counter_strip.content_margin_right=17
 	hint.add_theme_stylebox_override("normal",counter_strip)
 	margin.add_child(hint)
+	preload("res://showcase/world_prompt.gd").mount(hint)

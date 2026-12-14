@@ -219,6 +219,13 @@ func _preview_ready() -> void:
 	orchestra=preload("res://showcase/ink_city.gd").new()
 	add_child(orchestra)
 	orchestra.setup(self)
+	var optics=preload("res://showcase/vantry_light.gd").new()
+	add_child(optics)
+	optics.bind(self)
+	if OS.get_environment("ORISON_PLAY_LOG")=="1" or "--play-log" in OS.get_cmdline_user_args():
+		var recorder=preload("res://showcase/visit_log.gd").new()
+		recorder.demo=self
+		add_child(recorder)
 	# Keep the marquee over the first live frames while sky buffers settle.
 	# The preview has already queued its original loading layer for deletion.
 	if DisplayServer.get_name() != "headless":
@@ -282,7 +289,7 @@ func _reveal_roof(curtain: CanvasLayer) -> void:
 	ready_for_input = true
 	player.set_physics_process(true)
 
-# The playable route stays within 38 m of StreetBoundaries. Change only the
+# Include every facade reachable inside the new mist ring. Change only the
 # existing horizon collision owner's reach before it builds its native shapes.
 func _watch_showcase_world(node: Node) -> void:
 	if node != world:
@@ -302,7 +309,7 @@ func _limit_horizon_collision(node: Node) -> void:
 	if node.name != &"CityHorizon":
 		return
 	node.get_parent().child_entered_tree.disconnect(_limit_horizon_collision)
-	node.set("reach_radius_m", 38.0)
+	node.set("reach_radius_m", 256.0)
 
 # Reserve the demonstration crossing before a visitor can leave the roof.
 # A tram takes 13 metres to clear the landing. Waiting until the player hits
@@ -319,9 +326,8 @@ func _process(delta: float) -> void:
 	var bouncing: bool = is_instance_valid(street_scene) and street_scene.phase in [Street.Phase.FALL, Street.Phase.REBOUND]
 	for car: Dictionary in road._live:
 		var kind: Dictionary = road._kinds[car.kind]
-		# Hold road traffic during the landing. The longer tram overhang
-		# needs the full crossing until the visitor steps into the bar.
-		if not bouncing and (not is_instance_valid(road.rail) or int(car.kind) != road.rail.kind_index):
+		# Release every lane to the native driver and pedestrian model after landing.
+		if not bouncing:
 			_release_vehicle(car)
 			continue
 		if car.phase != "street": continue

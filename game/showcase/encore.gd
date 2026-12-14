@@ -255,6 +255,7 @@ func furnish() -> void:
 	panel.content_margin_top = 7
 	panel.content_margin_bottom = 7
 	house_bill.add_theme_stylebox_override("normal",panel)
+	preload("res://showcase/world_prompt.gd").mount(house_bill)
 	_lamp_pool()
 	for id: String in ["peter_wren","evelyn_marsh"]:
 		var actor := Walker.new()

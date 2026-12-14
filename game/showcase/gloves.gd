@@ -174,9 +174,11 @@ func _action() -> String:
 	elif is_instance_valid(demo.street_scene):
 		var street: Node = demo.street_scene
 		if street.phase in [Street.Phase.FALL, Street.Phase.REBOUND]: return "fall"
+		if street.house.reel.visible:return "listen"
+		if street.house.travel>=0.:return "push"
+		if street.house.active:return "idle"
 		var shop=street.grocery
 		if shop.inside:
-			if shop.mode==shop.Mode.BUCKLE: return "buckled"
 			if shop.awake>0.: return "self_wake"
 			if shop.mode!=shop.Mode.ROAM: return "receipt"
 			if shop.reach_time>0.: return "errand"
@@ -246,6 +248,11 @@ func _process(delta: float) -> void:
 	prop.self_modulate.a=opacity
 	if next == "idle" and (gesture == "listen" or (gesture == "reply" and age < .65)):
 		next = "reply"
+	if tap_age>=0.:
+		if next in ["idle","reply"] and _advance_tap(delta,eye):
+			next="tap"
+		else:
+			tap_age=-1.
 	if next == "idle" and pin.is_finite() and eye.current and not eye.is_position_behind(pin):
 		contact = eye.unproject_position(pin) / eye.get_viewport().get_visible_rect().size
 		if Rect2(.53, .30, .36, .55).has_point(contact):
@@ -665,6 +672,13 @@ func _animate(i: int, delta: float, walk: float) -> void:
 				tilt = -.4*lift + 1.05*smoothstep(11.5,11.78,t)*lift
 				spread = .65*lift
 				grip *= 1.-lift
+		"tap":
+			if i==1:
+				touch=smoothstep(.045,.23,tap_age)*(1.-smoothstep(.0,.17,tap_release))
+				index=1.
+				grip=.83
+				pos=pos.lerp(Vector2(1.-contact.x-.08,contact.y+.105),touch)
+				scale=lerpf(.76,.48,touch)
 		"wave", "point", "push":
 			if lead:
 				pos = Vector2(.23, .70)
@@ -844,6 +858,22 @@ func _animate(i: int, delta: float, walk: float) -> void:
 				grip *= 1. - spread
 				pos.y -= .065 * spread
 				blend = 1. - exp(-delta * 24.)
+			if street.phase==street.Phase.REBOUND and street.escort and street.escort.rescuing:
+				var offer=smoothstep(1.38,2.04,street.elapsed)*(1.-smoothstep(2.92,3.54,street.elapsed))
+				if i==1:
+					var end:Vector2=street.escort.claw_screen
+					var slip=.032*smoothstep(2.67,2.79,street.elapsed)+.14*smoothstep(2.96,3.23,street.elapsed)
+					var miss=Vector2(clampf(1.-end.x-.037,.22,.59),clampf(end.y+.11+slip,.37,.87))
+					contact=end+Vector2(.006,slip-.017)
+					touch=smoothstep(1.67,2.01,street.elapsed)*(1.-smoothstep(2.9,3.22,street.elapsed))
+					index=touch*(1.-smoothstep(1.89,2.17,street.elapsed))
+					pos=pos.lerp(miss,offer)
+					grip=lerpf(grip,.62+.22*sin(street.elapsed*13.),offer)
+					tilt=lerpf(tilt,PALM_IN,offer)
+					blend=1.-exp(-delta*22.)
+				else:
+					pos=pos.lerp(Vector2(.27,.93),offer)
+					grip*=1.-offer
 		"beat", "frame":
 			var bar: Node = demo.bar_scene
 			var pulse := 0.
@@ -1110,3 +1140,83 @@ func _draw_prop() -> void:
 				path.append(right.bezier_interpolate(right + Vector2(0,-38), top + Vector2(right.x * .7,0), top, t))
 			prop.draw_colored_polygon(path, Color("#e93762") if i % 2 == 0 else Color("#ffdfab"))
 			prop.draw_polyline(path, ink, 4., true)
+
+# Unclaimed use only. Never steal a door, conversation, article or control.
+var tap_age := -1.
+var tap_release := 0.
+var tap_actor:Node3D
+var tap_spot:=Vector3.ZERO
+var tap_surface:Node3D
+var tap_local:=Vector3.ZERO
+var tap_sound:=AudioStreamPlayer.new()
+
+func _unhandled_input(event:InputEvent):
+	try_touch(event)
+
+func try_touch(event:InputEvent):
+	if not event.is_pressed() or event.is_echo():return
+	if not (event.is_action_pressed("interact") or (event is InputEventKey and event.physical_keycode==KEY_E) or (event is InputEventJoypadButton and event.button_index==JOY_BUTTON_A)):return
+	if gesture not in ["idle","brace","reply"] or tap_age>=0. or Input.mouse_mode!=Input.MOUSE_MODE_CAPTURED:return
+	if not is_instance_valid(demo.player):return
+	var eye:Camera3D=demo.player.camera
+	if not eye.current:return
+	var origin:=eye.global_position
+	var ray:=-eye.global_basis.z
+	var query:=PhysicsRayQueryParameters3D.create(origin,origin+ray*2.25,1,[demo.player.get_rid()])
+	var hit:=eye.get_world_3d().direct_space_state.intersect_ray(query)
+	var limit:=2.25
+	if not hit.is_empty():
+		var body:=hit.collider as Node
+		if not body is StaticBody3D:return
+		while body:
+			if body is AnimatedResident or body is DoorProp:return
+			if is_instance_valid(demo.bar_scene) and body==demo.bar_scene.guest:return
+			body=body.get_parent()
+		limit=origin.distance_to(hit.position)+.08
+	tap_actor=null
+	for face:Node3D in get_tree().get_nodes_in_group("orison_ink_faces"):
+		if not face.is_visible_in_tree():continue
+		var v:=face.global_position-origin
+		var depth:=v.dot(ray)
+		if depth<.25 or depth>limit or (v-ray*depth).length()>.17:continue
+		if face.global_basis.z.dot(ray)>-.12:continue
+		tap_actor=face
+		limit=depth
+	if not tap_actor:
+		# Only the night desk and its halls have unoccupied, solid wall sets.
+		if hit.is_empty() or limit>1.55 or not is_instance_valid(demo.street_scene):return
+		var house=demo.street_scene.house
+		if not house.active or house.address!=-1:return
+		tap_surface=hit.collider
+		tap_local=tap_surface.to_local(hit.position)
+	else:
+		tap_surface=null
+	tap_age=0.
+	tap_release=0.
+	get_viewport().set_input_as_handled()
+
+func _advance_tap(dt:float,eye:Camera3D)->bool:
+	if not eye.current or Input.mouse_mode!=Input.MOUSE_MODE_CAPTURED:return false
+	if is_instance_valid(tap_actor):
+		if not tap_actor.is_visible_in_tree():return false
+		tap_spot=tap_actor.global_position
+	elif is_instance_valid(tap_surface):
+		tap_spot=tap_surface.to_global(tap_local)
+	else:return false
+	if eye.is_position_behind(tap_spot) or eye.global_position.distance_to(tap_spot)>2.52:return false
+	contact=eye.unproject_position(tap_spot)/eye.get_viewport().get_visible_rect().size
+	if not Rect2(.19,.18,.65,.61).has_point(contact):return false
+	var before:=tap_age
+	tap_age+=dt
+	if before<.23 and tap_age>=.23:
+		if not tap_sound.is_inside_tree():add_child(tap_sound)
+		if is_instance_valid(tap_actor):
+			tap_actor.set_meta("visit_tap",Time.get_ticks_msec())
+			tap_sound.stream=preload("res://assets/audio/freesound/processed/objects/toaster_pop.ogg")
+		else:
+			tap_sound.stream=preload("res://assets/audio/freesound/processed/objects/book_tap.ogg")
+		tap_sound.volume_db=-14
+		tap_sound.play()
+	if tap_age>.34 and (tap_release>0. or not Input.is_physical_key_pressed(KEY_E) or tap_age>1.7):
+		tap_release+=dt
+	return tap_release<.17
