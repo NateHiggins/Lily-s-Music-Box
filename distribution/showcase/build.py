@@ -154,11 +154,12 @@ def pack_cabinet_media(scene_dir, put):
             put("showcase/" + name, resource)
 
 
-def verify_cabinets(pack, scene_dir):
+def verify_cabinets(pack, scene_dir, required=CABINET_FILES, supplemental=()):
     """Read back the actual pack index before replacing a working installation."""
     with pack.open("rb") as stream:
         _, entries = read_directory(stream)
-        pending = {"res://showcase/" + key: scene_dir / key for key in CABINET_FILES}
+        pending = {"res://showcase/" + key: scene_dir / key for key in required}
+        pending.update({"res://" + name: path for name, path in supplemental})
         seen = set()
         for member in entries:
             if member.path not in pending:
@@ -168,13 +169,49 @@ def verify_cabinets(pack, scene_dir):
                 raise ValueError(f"Duplicate or wrong size for {member.path}")
             stream.seek(member.offset)
             if read_exact(stream, member.size) != source.read_bytes():
-                raise ValueError(f"Stale cabinet file {member.path}")
+                raise ValueError(f"Stale showcase file {member.path}")
             seen.add(member.path)
         if pending.keys() - seen:
-            raise ValueError(f"Missing cabinet files {sorted(pending.keys() - seen)}")
+            raise ValueError(f"Missing showcase files {sorted(pending.keys() - seen)}")
 
 
-def build(base_dir, destination, exhibits, hushbreakers):
+# These resources changed after the qualified full export. Keep the list
+# explicit so a build never sweeps private campaign assets into the demo.
+SHOWCASE_DATA = (
+    "data/characters/harukiya_staff_standing_columns.json",
+    "data/apartment_life_profiles.json", "data/dialogue/akane.json",
+    "data/door_key_policy.json", "data/kitchen/cookbook.json",
+    "data/music_catalog.json", "data/opinions/akane.json",
+    "data/orison_v2/entry_vestibule.json", "data/resident_hero_models.json",
+    "data/resident_motives.json", "data/resident_schedules.json",
+    "data/weather/resident_weather.json",
+)
+
+
+def wardrobe_resources(game, project):
+    """Pair the fitted stage tops with their verified Godot scene imports."""
+    for actor in ("cast/adela_voss", "lily", "stacy"):
+        stem = actor.split("/")[-1] + "__p_top"
+        model = f"assets/characters/{actor}/{stem}.gltf"
+        geometry = model[:-5] + ".bin"
+        original = (project / model).read_bytes()
+        if (json.loads(original) != json.loads((game / model).read_bytes())
+                or (project / geometry).read_bytes() != (game / geometry).read_bytes()):
+            raise ValueError(f"Wardrobe source mismatch for {actor}")
+        scene = f".godot/imported/{stem}.gltf-{hashlib.md5(('res://' + model).encode()).hexdigest()}.scn"
+        if f'path="res://{scene}"' not in (project / (model + ".import")).read_text():
+            raise ValueError(f"Unexpected scene path for {actor}")
+        imported = project / scene
+        hashes = imported.with_suffix(".md5").read_text()
+        for key, payload in (("source", original), ("dest", imported.read_bytes())):
+            if f'{key}_md5="{hashlib.md5(payload).hexdigest()}"' not in hashes:
+                raise ValueError(f"Stale {key} import for {actor}. Reimport the fitted stage tops.")
+        yield model, game / model
+        yield geometry, game / geometry
+        yield scene, imported
+
+
+def build(base_dir, destination, exhibits, hushbreakers, wardrobe_project=None):
     # Ship only the approved showcase/playtest payload, outside the public tree.
     files = {
         "Hushbreakers.pck": "60447dc2cdd97fa989056ea472b980fb0c2f7aa4dcb7e9eff82449fc53f6b0b4",
@@ -202,6 +239,7 @@ def build(base_dir, destination, exhibits, hushbreakers):
     if absent:
         raise FileNotFoundError(", ".join(absent))
     scene_dir = ROOT / "game/showcase"
+    outfits = list(wardrobe_resources(ROOT / "game", wardrobe_project or ROOT / "game"))
     required = (*CABINET_FILES,
                 "cloudburst.gd", "cloudburst.json", "season.json", "record_shelf.json",
                 "main.tscn", "main.gd", "roof.gd", "street.gd", "bodega.gd", "bodega_provisions.gd", "grocery_lids.gdshader", "bodega_rear.gd", "grocery_cast.gd", "barnaby.gd", "grocery_stock.gd", "grocery_finish.gdshader", "rubber_street.gd", "bar.gd",
@@ -238,17 +276,25 @@ def build(base_dir, destination, exhibits, hushbreakers):
         put("project.binary", io.BytesIO(settings))
         # Use the preview's current world factory with the original imported
         # engine resources. The standard inspector still selects the V2 world.
-        for path in gateway_resources(ROOT / "game"):
+        for path, source in outfits:
+            if path.startswith(".godot/") and "res://" + path not in originals:
+                raise ValueError(f"Base export lacks {path}")
+            with source.open("rb") as resource:
+                put(path, resource)
+        for path in (*SHOWCASE_DATA, *gateway_resources(ROOT / "game")):
             with (ROOT / "game" / path).open("rb") as resource:
                 put(path, resource)
         for script in ("scripts/building/orison_v2_gateway_ashlar_arch.gd",
                        "scripts/building/orison_v2_passage_region.gd", "scripts/generated/material_sets.gd",
                        "scripts/player/first_person_hose_arm.gd", "scripts/building/roof_weather_preview.gd", "scripts/building/orison_v2_bar_gallery.gd",
                        "scripts/characters/harukiya_show_contacts.gd",
+                       "scripts/characters/face_controller.gd", "scripts/characters/harukiya_show_pose.gd",
+                       "scripts/characters/harukiya_staff_profile_binding.gd",
+                       "scripts/game/resident_conversations.gd",
                        # The pause card's Controls screen lists only the showcase's actions (FR-04).
                        "scripts/ui/controls_remap_panel.gd"):
-            originals.pop("res://" + script + ".remap")
-            originals.pop("res://" + script + "c")
+            originals.pop("res://" + script + ".remap", None)
+            originals.pop("res://" + script + "c", None)
             with (ROOT / "game" / script).open("rb") as resource:
                 put(script, resource)
         calendar = json.loads((scene_dir / "season.json").read_text(encoding="utf-8"))
@@ -264,7 +310,7 @@ def build(base_dir, destination, exhibits, hushbreakers):
             with (ROOT / "game" / shader).open("rb") as resource:
                 put(shader, resource)
         for path in sorted((ROOT / "game/showcase").iterdir()):
-            if path.name in ("arcade_works.glb", "ink_glove.glb", "house_cue.glb", "rainbow_dart.glb", "observatory.glb", "gallery.glb", "station.glb", "trio.glb", "oni_guest.scn") or path.suffix in (".gd", ".tscn", ".gdshader", ".json"):
+            if path.name in required or path.suffix in (".gd", ".tscn", ".gdshader", ".json"):
                 with path.open("rb") as resource:
                     put("showcase/" + path.name, resource)
         pack_cabinet_media(scene_dir, put)
@@ -295,7 +341,7 @@ def build(base_dir, destination, exhibits, hushbreakers):
             out.write(ENTRY.pack(member.offset - base, member.size, member.checksum, 0))
         out.seek(0)
         out.write(HEADER.pack(*header))
-    verify_cabinets(temporary, scene_dir)
+    verify_cabinets(temporary, scene_dir, required, outfits)
     for name in files:
         shutil.copyfile(hushbreakers / name, destination / name)
     os.replace(temporary, destination_pack)
@@ -311,4 +357,5 @@ if __name__ == "__main__":
         parser.add_argument(name, type=Path)
     parser.add_argument("--exhibits", type=Path, required=True)
     parser.add_argument("--hushbreakers", type=Path, required=True)
+    parser.add_argument("--wardrobe-project", type=Path, help="Godot project containing matching stage top imports")
     build(**vars(parser.parse_args()))

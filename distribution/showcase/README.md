@@ -7,6 +7,8 @@ python distribution/showcase/build.py $baseDir $payloadDir --exhibits $exhibitDi
 ISCC "/DPayload=$payloadDir" "/DOutput=$releaseDir" distribution/showcase/windows.iss
 ```
 
+The builder reads the three fitted performance tops from the Godot import cache in `game`. If those imports are stale, supply `--wardrobe-project $wardrobeProject` pointing to the matching Godot project root. Its glTF documents and binary geometry must match the checkout. The builder checks Godot’s source and scene digests, then reads the finished pack back to verify the required files, including the ink city and band models.
+
 For the encore branch, supply the private approved Hushbreakers showcase/playtest directory (revision f01885c2). The packer verifies both files and copies `Hushbreakers.pck` and its license notices in `NOTICES.txt` alongside the executable. Keep these files together and outside source control. Leave Build 25 in its own directory.
 
 The exhibit directory contains the full newspaper as `speaker/front.webp` and `speaker/back.webp`, the nine pages of the first comic book as `lilith_01/page_01.jpg` through `page_09.jpg`, the loading still as `presentation/curtain.jpg`, and the credits backdrop as `presentation/skyline.jpg`. The standalone daily strip already ships in the base export. Keep the supplemental artwork outside the public repository. The live stage uses the base export’s song, score and performance rigs. The showcase cameras run from that song clock. Use absolute paths and an empty payload directory. The packer copies the approved hiring contact from `distribution/showcase/employment-contact.txt`. Installed copies read it beside `Orison.exe`. Upgrades replace the stock placeholder or an empty file and preserve a customized contact.
