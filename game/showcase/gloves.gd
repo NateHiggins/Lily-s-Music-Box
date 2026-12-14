@@ -389,11 +389,11 @@ func _grip_pose(arm: Hose, item: Node, i: int, delta: float, dart: bool) -> void
 	var wrist: Vector3
 	if i == 0:
 		frame = Basis(right, ahead, Vector3.UP).rotated(Vector3.UP, .12).rotated(ahead, .13)
-		wrist = item.bridge_point - right * .052 - ahead * .052 + Vector3.UP * .0435
+		wrist = item.bridge_point - right * .05772 - ahead * .052 + Vector3.UP * .0435 - up * .00634
 	elif dart:
 		# Pinch the barrel at the fingertips with the palm facing in.
 		frame = Basis(-shaft, up, right)
-		wrist = item.back_grip - frame * Vector3(.027, .1051, -.029) * unit * Hose.GLOVE_SCALE
+		wrist = item.back_grip - frame * Vector3(.027, .1051, -.03173) * unit * Hose.GLOVE_SCALE
 	else:
 		frame = Basis(shaft, -right, -up)
 		# The shaft widens to a 24 mm grip here. Leave the
@@ -434,7 +434,7 @@ func _wrap_digits(arm: Hose, i: int, dart: bool, item: Node, bottle := false) ->
 		if dart:
 			# Oppose the thumb pad across the index, then let it peel away.
 			var opening := 0. if item.phase == item.Phase.AIM else 1.
-			rig.set_bone_pose_position(root, Vector3(.037, .054, -.0288))
+			rig.set_bone_pose_position(root, Vector3(.037, .054, -.03153))
 			first = Vector3(-.18, .55, -.81).normalized()
 			second = Vector3(-.29 + .86*opening, .85, -.32).normalized()
 		var rest := rig.get_bone_rest(root).basis

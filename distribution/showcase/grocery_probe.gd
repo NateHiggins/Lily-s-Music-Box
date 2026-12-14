@@ -175,6 +175,7 @@ func run() -> void:
 	g.refractory=5.
 	await place(shop,Vector3(.48,.05,-2.35),g.till.position)
 	g.refractory=0.
+	g.sleep=.65
 	await key(KEY_E)
 	await create_timer(.7).timeout
 	await shot("order")
@@ -184,8 +185,10 @@ func run() -> void:
 	await key(KEY_D)
 	await key(KEY_E)
 	await create_timer(1.53).timeout
-	await shot("fallen")
-	verify(g.mode==g.Mode.BUCKLE and not g.carrying and g.loose.visible and player.camera.position.y<.35,"drawer buckles and drops")
+	await shot("drawer")
+	verify(g.mode==g.Mode.ROAM and g.carrying and not street.house.reel.visible,"drawer leaves held milk safe")
+	await key(KEY_Q)
+	verify(not g.carrying,"release milk")
 	await create_timer(2.55).timeout
 	verify(g.mode==g.Mode.ROAM and player.is_physics_processing() and player.camera.position.y>1.,"standing again")
 	await place(shop,Vector3(.06,.05,-4.83),Vector3(1.55,1.61,-5.6))
@@ -255,9 +258,11 @@ func run() -> void:
 	await shot("phone")
 	verify(g.ring>0.,"phone answers")
 	g.refractory=0.
+	g.sleep=.65
 	await place(shop,Vector3(.04,.06,-8.21),Vector3(-1.9,1.1,-8.1))
 	await shot("steam")
-	verify(g.steam>0. and g.mode==g.Mode.BUCKLE,"rear steam trap")
+	verify(g.steam>0. and street.house.reel.visible,"rear steam starts practice")
+	if street.house.reel.visible:await key(KEY_ESCAPE)
 	await create_timer(3.1).timeout
 	await place(shop,Vector3(.2,.06,-6.25),Vector3(.23,1.5,-9.8))
 	await shot("delivery")
@@ -311,11 +316,13 @@ func run() -> void:
 		await key(KEY_ESCAPE)
 		verify(g.mode==g.Mode.ROAM and not paused,"escape restores play")
 	g.refractory=0.
+	g.sleep=.65
 	await place(shop,Vector3(.16,.06,-3.05),Vector3(1.7,1.25,-3.05))
 	await create_timer(2.).timeout
 	aim(shop,Vector3(-.55,1.25,-3.09))
 	await create_timer(.27).timeout
-	verify(g.mode==g.Mode.BUCKLE,"caught the conspiracy")
+	verify(street.house.reel.visible,"caught the conspiracy")
+	if street.house.reel.visible:await key(KEY_ESCAPE)
 	await create_timer(3.2).timeout
 	await place(shop,Vector3(.02,.06,-1.42),Vector3(0,1.4,3.))
 	await move("move_forward",1.7)

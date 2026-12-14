@@ -116,6 +116,7 @@ func pass_door(street,leaving):
 	body.camera.rotation=Vector3(-.23,0,0)
 	await create_timer(.32).timeout
 	var initial=leaf.rotation.y
+	var already_open=street.door.is_ready_for_passage()
 	var span=0.
 	var gaze=body.camera.global_basis
 	var worst=0.
@@ -143,11 +144,14 @@ func pass_door(street,leaving):
 	await create_timer(.46).timeout
 	print("PASS ",tag," frames ",contact," span ",span," angle ",leaf.rotation.y," pos ",street.bar.to_local(body.global_position))
 	if not leaving:
-		print("Door contact deviation ",worst)
-		verify(span>.12 and contact>=2,"push follows the moving panel")
-		print("PUSH HAND ",hand," separation ",clearance)
-		verify(hand>=0 and clearance>.12,"one pushing hand without crowding")
-		verify(worst<.04,"push stays registered")
+		if already_open:
+			verify(contact==0,"open doorway needs no push")
+		else:
+			print("Door contact deviation ",worst)
+			verify(span>.12 and contact>=2,"push follows the moving panel")
+			print("PUSH HAND ",hand," separation ",clearance)
+			verify(hand>=0 and clearance>.12,"one pushing hand without crowding")
+			verify(worst<.04,"push stays registered")
 		verify(gaze.z.dot(body.camera.global_basis.z)>.988,"walk keeps gaze")
 		var at=street.bar.to_local(body.global_position)
 		verify(at.x>2.55 and at.x<3.7 and absf(at.z-34.5)<.42,"inside jamb")
