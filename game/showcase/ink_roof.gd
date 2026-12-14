@@ -80,7 +80,25 @@ func _weather_cast():
 		for s in [-1,1]:
 			ball(gargoyle,s*.25,.47,0,.135,.334,.18,"Nickel").rotation.z=-s*.42
 		var feeler=arm(gargoyle,Vector3.ZERO,-side,.74)
+		# [unseen since, may move again]. The pose only changes off screen.
+		var vigil=[-1.,true]
 		cues.append(func():
+			var demo=conductor.demo
+			var cam=get_viewport().get_camera_3d()
+			var own=cam==demo.player.camera and not demo._scoping and not demo._roof_panel.visible
+			var facing=watching.dot(eye.direction_to(gargoyle.position+Vector3.UP*.2))
+			if not own or facing>.15:
+				# Seen, or a cut, scope or panel is up. Hold still and re-arm
+				# only on a clear look from the player's own eye.
+				vigil[0]=-1.
+				if own and facing>.5:vigil[1]=true
+			elif vigil[1]:
+				if vigil[0]<0.:vigil[0]=age
+				if age-vigil[0]>3.:
+					var to=eye-gargoyle.position
+					gargoyle.rotation.y=atan2(to.x,to.z)
+					gargoyle.rotation.z=.24*side*(1. if gargoyle.rotation.z==0. else 0.)
+					vigil[1]=false
 			glove.position=Vector3(side*(.54+.17*lift),1.85+.24*sin(b*PI+side)+.29*snap,.09)
 			glove.rotation.z=side*(.38*lift-.3)-.83*cover+.68*sin((age-release_at)*16.)*exp(-4.*(age-release_at))
 			var edge=smoothstep(9.,12.,-eye.z)
