@@ -378,11 +378,16 @@ func _pose(next_mood: String) -> void:
 
 
 func _act(step: float) -> void:
+	# The springs integrate in steps of a sixtieth at most. A long frame, as
+	# in a capture run, would otherwise throw the brows and hat off the head.
+	var slices := maxi(1, ceili(step * 60.))
+	var slice := step / slices
 	for key: String in _parts:
 		var part: Array = _parts[key]
 		var stiff := 60. if key in ["hat_lift", "flags"] else 90.
-		part[1] += (stiff * (part[2] - part[0]) - 9. * part[1]) * step
-		part[0] += part[1] * step
+		for _pass in slices:
+			part[1] += (stiff * (part[2] - part[0]) - 9. * part[1]) * slice
+			part[0] += part[1] * slice
 	# The crank winds whenever vanes are turning and coasts to a stop.
 	_parts.crank[2] = _parts.crank[0]
 	if _moving > 0:

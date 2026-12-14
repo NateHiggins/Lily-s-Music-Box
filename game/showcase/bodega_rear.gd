@@ -20,7 +20,10 @@ const CLOTH := Color(.36, .07, .08)
 const CLOTH_DARK := Color(.25, .04, .05)
 const IVORY := Color(.95, .93, .86)
 const INK := Color(.03, .03, .035)
-const PUFF := Color(.97, .97, .95)
+const PUFF := Color(.96, .96, .93, .5)
+## Radiators of the period were painted in aluminium bronze. It also keeps
+## this one visible against the dark wainscot.
+const RADIATOR := Color(.66, .64, .58)
 
 ## Hand-acted parts are posed on twos.
 const ACTING_FPS := 12.
@@ -212,7 +215,8 @@ func _curtain() -> void:
 
 # The radiator stands at x -1.95, z -8.3 against the left wall and faces +X.
 func _heater() -> void:
-	var iron := _metal(IRON, .55)
+	var iron := _flat(RADIATOR, .45)
+	iron.metallic = .35
 	var brass := _metal(BRASS)
 	var base := _mount(Vector3(-1.95, 0, -8.3), PI * .5)
 	base.add_child(_radiator)
@@ -233,10 +237,16 @@ func _heater() -> void:
 	_drum(_vent, Vector3.ZERO, .022, .05, brass, .012)
 	var cloud := StandardMaterial3D.new()
 	cloud.albedo_color = PUFF
-	cloud.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	cloud.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	cloud.roughness = 1.
 	for i in 5:
-		var puff := _bead(base, Vector3.ZERO, .09, cloud)
+		var puff := _bead(base, Vector3.ZERO, .075, cloud)
 		puff.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		# Three lobes, so a puff is a small cloud and not a disc.
+		for lobe in 3:
+			var turn := lobe * 2.1 + i
+			var billow := _bead(puff, Vector3(.07 * cos(turn), .035 * sin(turn * 1.7), .06 * sin(turn)), .055, cloud)
+			billow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		puff.position.x = .39
 		puff.visible = false
 		_puffs.append(puff)
