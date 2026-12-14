@@ -83,6 +83,23 @@ func walk_mark(street, mark: Vector2, tolerance := .32) -> bool:
 		" paused=",paused," velocity=",body.velocity," hits=",hits," hint=",street.hint.text)
 	return not is_instance_valid(street)
 
+func palms(label:String, falling:bool) -> Vector2:
+	var g=current_scene.gloves
+	if g.arms.size()!=2:
+		verify(false,"missing glove "+label)
+		return Vector2.ZERO
+	var valid=g.visible and (g.gesture=="fall")==falling
+	var heights=Vector2.ZERO
+	for i in 2:
+		var arm=g.arms[i]
+		var at=g.camera.unproject_position(arm.palm_position())/Vector2(g.view.size)
+		valid=valid and arm.get_parent().get_parent()==g.camera and Rect2(0.,0.,1.,1.).has_point(at)
+		valid=valid and (at.x<.5 if i==0 else at.x>.5)
+		heights[i]=at.y
+	print("PALMS ",label," ",g.gesture," ",heights)
+	verify(valid,"two hands "+label)
+	return heights
+
 func run() -> void:
 	if not current_scene:
 		change_scene_to_file(ProjectSettings.get_setting("application/run/main_scene"))
@@ -143,6 +160,7 @@ func run() -> void:
 		return
 	await create_timer(.85).timeout
 	await shot("fall")
+	var fall_y=palms("fall",true)
 	var street = demo.street_scene
 	var landed := Time.get_ticks_msec()+20000
 	while street.phase < 2 and Time.get_ticks_msec()<landed:
@@ -153,14 +171,19 @@ func run() -> void:
 	while street.phase == 2 and street.elapsed < .34:
 		await process_frame
 	await shot("catch")
+	var catch_y=palms("catch",true)
 	while street.phase == 2 and street.elapsed < .67:
 		await process_frame
 	await shot("rebound")
+	var rebound_y=palms("rebound",true)
 	while street.phase < 3 and Time.get_ticks_msec()<landed:
 		await process_frame
 	verify(street.phase>=3,"rubber landing complete")
 	verify(street.player.is_physics_processing(), "street control returns")
+	verify(maxf(catch_y.distance_to(fall_y),catch_y.distance_to(rebound_y))>.085,"gloves react to rebound")
+	await create_timer(.42).timeout
 	await shot("street")
+	palms("street",false)
 	var headline=street.bar.find_child("Tonight",true,false)
 	var games=street.bar.find_child("ArcadeBill",true,false)
 	var art=street.bar.find_child("StreetShowbill",true,false)
@@ -270,6 +293,7 @@ func run() -> void:
 		if trip == 0: venue = demo.bar_scene
 		verify(venue == demo.bar_scene and venue.post.before_show, "street opens same arcade before show "+str(trip))
 		await shot("from-street"+str(trip))
+		palms("from-street"+str(trip),false)
 		if trip == 0:
 			if OS.get_environment("ORISON_TEST_TREAD")=="1":
 				var trail=demo.orchestra.tread
@@ -291,6 +315,7 @@ func run() -> void:
 		await create_timer(.6).timeout
 		verify(street.phase==3 and demo.bar_scene==null and street.player.is_physics_processing() and street.player.camera.cull_mask==prior_mask and not venue.post.active,"return to street "+str(trip))
 		await shot("outside"+str(trip))
+		palms("outside"+str(trip),false)
 	verify(await walk_mark(street,Vector2(arch.x,21.)), "leave arcade frontage")
 	var marks := [Vector2(5.14, 21.0), Vector2(5.14, 28.08), Vector2(5.14, 30.7), Vector2(5.14, 33.8)]
 	for mark: Vector2 in marks:
@@ -298,6 +323,7 @@ func run() -> void:
 			verify(false, "walk the frontage and stair to " + str(mark))
 			break
 		if is_instance_valid(street) and (is_equal_approx(mark.y, 28.08) or is_equal_approx(mark.y, 30.7)):
+			verify(street.player.camera.get_cull_mask_value(19)==(mark.y<29. and (prior_mask & (1<<18))!=0),"stair cover "+str(mark.y))
 			var aim := Vector3(5.78,.7,29.55) if is_equal_approx(mark.y, 28.08) else Vector3(5.45,-2.4,34.95)
 			demo.player.camera.look_at(street.bar.to_global(aim),Vector3.UP)
 			await shot("printed-bills" if is_equal_approx(mark.y, 28.08) else "delivery-crates")
@@ -336,6 +362,7 @@ func run() -> void:
 		quit(3)
 		return
 	await shot("stairs-out")
+	verify(not street.player.camera.get_cull_mask_value(19),"under shelter leaving bar")
 	if OS.get_environment("ORISON_TEST_TREAD")=="1":
 		verify("Up the steps" in street.hint.text,"exit points toward street")
 	for point in [Vector2(5.14,26.5),Vector2(5.14,22.),Vector2(arch.x,22.)]:
@@ -343,6 +370,7 @@ func run() -> void:
 			await shot("failed-stairs")
 			quit(3)
 			return
+	verify(street.player.camera.cull_mask==prior_mask,"open pavement restored")
 	if not await through(street.player, street.bar.global_basis.z, func(): return street.phase != 3, "walk-into-arcade"):
 		quit(3)
 		return
