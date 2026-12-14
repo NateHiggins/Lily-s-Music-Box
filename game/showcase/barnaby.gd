@@ -211,14 +211,11 @@ func _compose() -> void:
 				_dots([Vector2i(x, 6)], 4)
 				_dots([Vector2i(x - 2, 2)], 2)
 			"sly":
-				# A suspicious squint: both lids down, pupils hard to one side.
-				_block(x - 2, 4, 5, 1, 4)
-				_block(x - 2, 3, 5, 1, 2)
-				_dots([Vector2i(x + 1, 4), Vector2i(x + 2, 4)], 0)
-				if side > 0:
-					_block(x - 2, 1, 5, 1, 3)
-				else:
-					_dots([Vector2i(x - 2, 2), Vector2i(x - 1, 2), Vector2i(x, 1), Vector2i(x + 1, 1)], 3)
+				# A suspicious squint: two heavy lids with the pupil hard
+				# over to one side. The brass brows do the rest.
+				_block(x - 2, 3, 5, 2, 4)
+				_block(x - 2, 2, 5, 1, 1)
+				_block(x + 1, 4, 1, 1, 0)
 			"worried":
 				if blink:
 					_block(x - 2, 4, 5, 1, 3)
@@ -398,7 +395,7 @@ func _act(step: float) -> void:
 	for i in _brows.size():
 		var side := -1. if i == 0 else 1.
 		var key := "l" if i == 0 else "r"
-		_brows[i].position.y = .345 + _parts["lift_" + key][0]
+		_brows[i].position.y = .33 + _parts["lift_" + key][0]
 		_brows[i].rotation.z = -side * _parts["brow_" + key][0]
 	_hat.rotation.z = _parts.hat_tilt[0]
 	_hat.position.y = .455 + maxf(_parts.hat_lift[0], -.02)
@@ -491,11 +488,14 @@ func _features() -> void:
 	var shadow := _metal(BRASS_DARK, .5)
 	for side: float in [-1., 1.]:
 		var brow := Node3D.new()
-		brow.position = Vector3(side * .37, .345, .185)
+		brow.position = Vector3(side * .37, .33, .185)
 		_body.add_child(brow)
-		_box(brow, Vector3.ZERO, Vector3(.36, .042, .03), brass)
-		_bead(brow, Vector3(-.18, 0, 0), .024, brass)
-		_bead(brow, Vector3(.18, 0, 0), .024, brass)
+		# Black enamel, short and thick, so they read as eyebrows on the
+		# brass and not as loose rods.
+		_box(brow, Vector3.ZERO, Vector3(.26, .06, .03), _flat(ENAMEL, .3))
+		_bead(brow, Vector3(-.13, 0, 0), .03, _flat(ENAMEL, .3))
+		_bead(brow, Vector3(.13, 0, 0), .03, _flat(ENAMEL, .3))
+		_bead(brow, Vector3(0, 0, .016), .012, brass)
 		_brows.append(brow)
 	# Indication flags in the crown, blank, as a register throws its tabs.
 	for i in 4:
