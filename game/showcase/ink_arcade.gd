@@ -9,6 +9,9 @@ var pending := false
 var last_game := -1
 var pointed := -1
 var open_amount := 0.
+var admired := -1
+var passing := 0.
+var last_eye := Vector3.INF
 func build():
 	var room=get_parent()
 	counter=room.counter
@@ -204,6 +207,12 @@ func _midway():
 		var peeking=watching.dot(eye.direction_to(bear.position))<.78
 		purse.position=Vector3(-.123,.306+.125*lift*float(peeking),.286)
 		bear.rotation.z=-.17*float(peeking)
+		# The prize keeps an eye on the machine that was last beaten.
+		var regard=0.
+		if admired>=0 and admired<anchors.size():
+			var to=to_local(anchors[admired].global_position)-bear.position
+			regard=clampf(wrapf(atan2(to.x,to.z)+PI*.5,-PI,PI),-1.2,1.2)
+		bear.rotation.y=lerp_angle(bear.rotation.y,-PI*.5+regard,1.-exp(-dt*3.))
 		trap.rotation.x=.48*sin(b*.74)
 		acrobat.rotation.x=b*PI*.5
 		runner.visible=revue
@@ -242,6 +251,7 @@ func _events():
 	elif pending:
 		pending=false
 		celebration=0.
+		admired=winner
 	if celebration>=0.:
 		celebration+=dt
 		if celebration>4.8:celebration=-1.
@@ -260,11 +270,18 @@ func _keys():
 	title(lock,"KEYS CUT",Vector3(0,.176,.063),.56)
 	cast(lock,"Hoop",Vector3(0,0,.09),.276)
 	face(lock,0,.002,.136,1.32)
+	cues.append(func():
+		# A walker's draught. Cuts and seated play never count as travel.
+		var travel=Vector2(eye.x-last_eye.x,eye.z-last_eye.z).length() if last_eye.is_finite() else 0.
+		last_eye=eye
+		var near=1.-smoothstep(1.1,1.9,Vector2(eye.x-lock.position.x,eye.z-lock.position.z).length())
+		var gust=near*clampf(travel/maxf(dt,.001)/3.,0.,1.) if travel<.4 and counter.mode<0 else 0.
+		passing=maxf(passing*exp(-dt*1.4),gust))
 	for j in 5:
 		var key=cast(lock,"Passkey",Vector3(.034*(j-2),-.13,.113+j*.019),1.13)
 		cues.append(func():
 			var spread=smoothstep(.03,.91,open_amount)
-			key.rotation.z=(j-2)*(.14+.38*spread)+.074*sin(b*PI+j*.25)
+			key.rotation.z=(j-2)*(.14+.38*spread)+.074*sin(b*PI+j*.25)+.42*passing*sin(age*(6.3+j*1.37)+j*1.9)
 			key.rotation.y=.18*sin(age*3.+j*.54))
 	var leader=cast(lock,"Passkey",Vector3(0,-.133,.242),1.44)
 	cues.append(func():
