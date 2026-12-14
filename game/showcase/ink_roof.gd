@@ -24,12 +24,27 @@ func build():
 		ball(bird,-.25-i*.073,.324,0,.1,.31+i*.04,.077).rotation.z=.55+i*.21
 	face(bird,.22,.435,.103,1.28)
 	var beak=box(bird,.377,.378,0,.14,.052,.084,"Gold")
+	# [was scoping, lowered at, last sight line, where the player stood].
+	var sight=[false,-99.,Vector3.FORWARD,Vector3.ZERO]
 	cues.append(func():
 		iris.visible=telescope.visible
 		var blink=lerpf(.07,1.,smoothstep(.01,.115,absf(fposmod(age,3.6)-.13)))
 		white.scale.y=.229*blink
 		pupil.scale.y=.128*blink
 		pupil.position.x=clampf(iris.to_local(get_viewport().get_camera_3d().global_position).x*.02,-.04,.04)
+		pupil.position.y=1.53
+		# On lowering, the lens keeps looking where the player just looked.
+		var demo=conductor.demo
+		if demo._scoping:
+			sight[2]=-get_viewport().get_camera_3d().global_basis.z
+		elif sight[0]:
+			sight[1]=age
+			sight[3]=demo.player.global_position
+		sight[0]=demo._scoping
+		if not demo._scoping and age-sight[1]<4. and demo.player.global_position.distance_to(sight[3])<1.5:
+			var line=iris.global_basis.inverse()*sight[2]
+			pupil.position.x=clampf(line.x*.05,-.04,.04)
+			pupil.position.y=1.53+clampf(line.y*.05,-.03,.03)
 		bird.rotation.y=PI+wind*2.*sin(age*3.)
 		bird.rotation.z=.32*wind*sin(age*11.)
 		beak.rotation.z=-.51*phrase)
@@ -71,6 +86,27 @@ func _weather_cast():
 	var maestro=act("Aerial",Vector3(-6.74,19.355,-6.33),1.,2.6)
 	cast(maestro,"Standard",Vector3.ZERO)
 	face(maestro,0,1.94,.096,2.4)
+	# [watched since, flourish at, may play again, looked away since].
+	var regard=[-1.,-99.,true,-1.]
+	cues.append(func():
+		var demo=conductor.demo
+		var own=demo.ready_for_input and get_viewport().get_camera_3d()==demo.player.camera and not demo._scoping and not demo._roof_panel.visible and not (is_instance_valid(demo.pause_card) and demo.pause_card.visible)
+		var head=maestro.position+Vector3.UP*1.7
+		var held=own and eye.distance_to(head)<14. and watching.dot(eye.direction_to(head))>.978
+		if held:
+			regard[3]=-1.
+			if regard[0]<0.:regard[0]=age
+			if regard[2] and age-regard[0]>3.:
+				regard[1]=age
+				regard[2]=false
+		else:
+			regard[0]=-1.
+			if regard[3]<0.:regard[3]=age
+			if age-regard[3]>5.:regard[2]=true
+		# One flourish to the watcher, then back to the organ.
+		var play=(age-regard[1])/1.2
+		var to=eye-maestro.position
+		maestro.rotation.y=2.6+(sin(PI*play)*.6*wrapf(atan2(to.x,to.z)-2.6,-PI,PI) if play<1. else 0.))
 	for side in [-1,1]:
 		var glove=arm(maestro,Vector3(.034*side,1.69,0),side,.54)
 		bar(glove,Vector3(.14,0,0),Vector3(.53,1.,0),.048,"Pearl")
@@ -101,6 +137,10 @@ func _weather_cast():
 					vigil[1]=false
 			glove.position=Vector3(side*(.54+.17*lift),1.85+.24*sin(b*PI+side)+.29*snap,.09)
 			glove.rotation.z=side*(.38*lift-.3)-.83*cover+.68*sin((age-release_at)*16.)*exp(-4.*(age-release_at))
+			var play=(age-regard[1])/1.2
+			if play<1.:
+				glove.position+=Vector3(side*.12,.34,.38)*sin(PI*play)
+				glove.rotation.z+=side*.9*sin(TAU*play)
 			var edge=smoothstep(9.,12.,-eye.z)
 			gargoyle.rotation.x=.68*edge-.56*float("eclipse" in weather)
 			feeler.visible="fog" in weather or edge>.4
