@@ -192,6 +192,9 @@ func _action() -> String:
 						if gesture!="door": push_hand=int(contact.x>.55)
 						return "door"
 		elif street._near_arcade(): return "push"
+		var road=demo.orchestra.road
+		if not shop.inside and is_instance_valid(road) and road.visible and road.struck>=0 and (road.age-road.struck_at<.5 or road.age-road.last_answer<.36):
+			return "duet"
 		if street.escort and street.escort.speaking(): return "listen"
 	return "idle"
 
@@ -462,6 +465,8 @@ func _animate(i: int, delta: float, walk: float) -> void:
 	var index := 0.
 	var spread := 0.
 	var drum := 0.
+	var key_finger := -1
+	var accent := 0.
 	var drawing := 1.
 	var droop := 0.
 	var shelter := 0.
@@ -470,6 +475,19 @@ func _animate(i: int, delta: float, walk: float) -> void:
 	var scale := .76
 	var blend := 1. - exp(-delta * 12.) if time > 0. else 1.
 	match gesture:
+		"duet":
+			# Left taps the walked key, right echoes the organ's actual reply.
+			# Keep the stride at the wrists so the pavement stays legible.
+			var road=demo.orchestra.road
+			var elapsed: float=road.age-(road.struck_at if i==0 else road.last_answer)
+			var note: int=road.struck if i==0 else road.reply_key
+			if note>=0 and elapsed<.32:
+				key_finger=note%3
+				accent=1.-smoothstep(.06,.28,elapsed)
+				pos+=Vector2(.048,-.11)*accent
+				tilt=lerpf(tilt,-.36,accent)
+				spread=.58*accent
+				grip=lerpf(grip,.14,accent)
 		"quart":
 			if i==1:
 				pos=Vector2(.239,.719+.014*trail)
@@ -807,6 +825,7 @@ func _animate(i: int, delta: float, walk: float) -> void:
 			var digit := arm._fingers[finger * 2]
 			var phase := fposmod(floorf(idle*12.)/12. * 8. - TAP_OFFSETS[finger] - i, 8.)
 			var tap := drum * sin(PI * minf(1., phase / 2.))
+			if finger==key_finger: tap=accent
 			var fan := Quaternion(Vector3.BACK, (finger - 1.) * .34 * spread)
 			var bend := Quaternion(Vector3.RIGHT, .22 * spread - .83 * tap)
 			rig.set_bone_pose_rotation(digit, rig.get_bone_pose_rotation(digit) * fan * bend)
