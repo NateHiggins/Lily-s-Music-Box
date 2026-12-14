@@ -726,6 +726,20 @@ func _animate(i: int, delta: float, walk: float) -> void:
 		var bone := arm._fingers[joint]
 		var rest := rig.get_bone_rest(bone).basis.get_rotation_quaternion()
 		rig.set_bone_pose_rotation(bone, rig.get_bone_pose_rotation(bone).slerp(rest, point[i]))
+	if i==1 and gesture!="inspect":
+		rig.set_bone_pose_rotation(arm._thumbs[1],rig.get_bone_rest(arm._thumbs[1]).basis.get_rotation_quaternion())
+	if gesture=="inspect" and i==1:
+		# Keep the three tips closed over the shaft, with the thumb
+		# opposed to the index. Ease out with the normal palm roll.
+		var pinch := smoothstep(.05,.23,age)
+		for j in 6:
+			var digit := arm._fingers[j]
+			var base := rig.get_bone_rest(digit).basis.get_rotation_quaternion()
+			var angle := 1.42 if j%2==0 else 1.24
+			rig.set_bone_pose_rotation(digit,rig.get_bone_pose_rotation(digit).slerp(base*Quaternion(Vector3.RIGHT,-angle),pinch))
+		var tip := arm._thumbs[1]
+		var rest := rig.get_bone_rest(tip).basis.get_rotation_quaternion()
+		rig.set_bone_pose_rotation(tip,rest*Quaternion(Vector3.RIGHT,-.65*pinch))
 	if spread > 0. or drum > 0.:
 		# Three beats, two, three. The other hand answers a quaver later.
 		for finger in 3:
@@ -801,9 +815,16 @@ func _draw_prop() -> void:
 		prop.draw_line(dial, dial + Vector2.UP.rotated(prop_age * 24. * sign_time) * 31., Color("#c92c54"), 3., true)
 		prop.draw_circle(dial, 4., ink, true, -1., true)
 	elif prop_action == "inspect":
-		var centre := Vector2(0, -102)
-		prop.draw_line(Vector2.ZERO, Vector2(0, -56), ink, 18., true)
-		prop.draw_line(Vector2.ZERO, Vector2(0, -56), gold, 9., true)
+		# Keep a length of handle visible above the curled index even
+		# at the top of the inspection motion. Anchor at the palm.
+		var centre := Vector2(0, -139)
+		var socket := centre+Vector2.DOWN*46.
+		prop.draw_line(Vector2(0,16),socket,ink,19.,true)
+		prop.draw_line(Vector2(0,16),socket,Color("#a34429"),12.,true)
+		prop.draw_line(Vector2(-3,-19),socket+Vector2(-3,7),gold,2.,true)
+		for y in [-83.,-75.,-44.]:
+			prop.draw_line(Vector2(-10,y),Vector2(10,y),ink,8.,true)
+			prop.draw_line(Vector2(-9,y),Vector2(9,y),gold,4.,true)
 		prop.draw_arc(centre, 46., 0., TAU, 64, ink, 11., true)
 		prop.draw_arc(centre, 46., 0., TAU, 64, gold, 5., true)
 		prop.draw_circle(centre, 41., Color("#77cfcf68"), true, -1., true)

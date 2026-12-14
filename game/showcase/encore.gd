@@ -18,7 +18,6 @@ var post: Node
 var player: PlayerController
 var home: Transform3D
 var eye: Transform3D
-var tardi_home: Vector3
 var counter: Counter
 var ink_hall: Node
 var target := -1
@@ -191,6 +190,45 @@ func _light(parent: Node3D, at: Vector3, tint: Color, energy: float, reach: floa
 	lamp.light_energy = energy
 	lamp.omni_range = reach
 
+const TARDI_MARK := Vector3(11.84,0,45.47)
+
+func _lamp_pool() -> void:
+	# A flush enamel inlay gives the transparent membrane a dark field.
+	# Leave the centre quiet. The feet need contrast through the glass.
+	var pool := Node3D.new()
+	add_child(pool)
+	pool.position=TARDI_MARK
+	pool.name="SpecimenMedallion"
+	var heights := [.003,.004,.005,.006,.007]
+	var radii := [.714,.7,.667,.626,.619]
+	var colours := ["946534","171d32","225157","d29955","10172a"]
+	for i in radii.size():
+		var disk := MeshInstance3D.new()
+		var shape := CylinderMesh.new()
+		shape.radial_segments=64
+		shape.top_radius=radii[i]
+		shape.bottom_radius=radii[i]
+		shape.height=.001
+		var enamel := StandardMaterial3D.new()
+		enamel.albedo_color=Color(colours[i])
+		enamel.roughness=.79
+		enamel.metallic_specular=.12
+		disk.mesh=shape
+		disk.material_override=enamel
+		disk.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		pool.add_child(disk)
+		disk.position.y=heights[i]
+	var lamp := SpotLight3D.new()
+	pool.add_child(lamp)
+	lamp.light_color=Color("74dcff")
+	lamp.light_specular=.39
+	lamp.light_energy=1.32
+	lamp.spot_range=1.48
+	lamp.spot_angle=34.
+	lamp.light_cull_mask|=(1<<14)|(1<<17)|(1<<25)
+	lamp.position=Vector3(-.57,.56,.41)
+	lamp.look_at(pool.global_position,Vector3.UP)
+
 func enter(from_street := false) -> void:
 	for front in [true,false]:
 		var road: bool = front and _street_open()
@@ -234,9 +272,8 @@ func enter(from_street := false) -> void:
 	post.hud.show()
 	post.reticle.show()
 	post.song_hint.hide()
-	tardi_home = post.creatures.specimen_floor
-	post.creatures.specimen_floor = to_global(Vector3(11.45,0,45.4))
-	_light(self,Vector3(11.8,.65,45.4),Color("#ffe3bc"),.8,1.55)
+	post.creatures.arcade_floor = to_global(TARDI_MARK+Vector3.UP*.0075)
+	_lamp_pool()
 	if post.escort:
 		post.escort.narrow = true
 		post.escort.reappear()
@@ -275,6 +312,9 @@ func _passers(delta: float) -> void:
 		var lane := clampf(viewer.x-side*1.55,12.45,15.55)
 		var target_x := lerpf(base,lane,avoid)
 		if side<0. and is_instance_valid(ink_hall):
+			# Yield to the companion's whole walking oval and macro lens.
+			var around := 1.-smoothstep(.84,1.94,absf(z-45.47))
+			target_x=maxf(target_x,lerpf(base,13.55 if post.creatures.is_open() else 12.66,around))
 			var clearance: float = maxf(ink_hall.chair_out,float(ink_hall.offered()))*(1.-smoothstep(.84,2.26,absf(z-46.15)))
 			target_x=maxf(target_x,lerpf(base,13.63,clearance))
 		var x := move_toward(actor.position.x,target_x,delta*3.5) if delta>0. else target_x
@@ -300,7 +340,7 @@ func leave(to_street := false) -> void:
 	player.camera.set_cull_mask_value(19,rain_layer)
 	house_bill.queue_free()
 	if post.creatures.is_open(): post.creatures._close()
-	post.creatures.specimen_floor = tardi_home
+	post.creatures.arcade_floor = Vector3.INF
 	if post.escort: post.escort.withdraw()
 	player.global_transform = home
 	player.camera.transform = eye

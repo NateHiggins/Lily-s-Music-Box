@@ -208,7 +208,7 @@ def build(base_dir, destination, exhibits, hushbreakers):
                 "akane_games.gd", "oni_guest.gd", "oni_guest.scn", "audience18.gd", "supper_club.gd", "supper_club.gdshader",
                 "observatory.gd", "gallery.gd", "arcade_foundry.gd", "arcade_glass.gdshader", "arcade_wax.gdshader", "signwriting.gd", "shop_enamel.gdshader", "printers_cat.gdshader", "cabinet_attract.gd", "hushbreakers.gd", "observatory.glb", "gallery.glb", "station.glb", "encore_print.gdshader",
                 "ink_city.gd", "ink_tread.gd", "ink_stage.gd", "ink_street.gd", "ink_roof.gd", "ink_skyline.gd", "ink_arcade.gd", "ink_city.glb",
-                "ink_band.glb", "ink_band.gd", "ink_band.gdshader", "ink_line.gdshader",
+                "ink_band.glb", "ink_band.gd", "ink_coaster.gd", "ink_band.gdshader", "ink_line.gdshader",
                 "trio.glb", "instrument_action.gd", "piano_notes.json", "rainbow_cards.json",
                 "rainbow_round.gd", "rainbow_dart.glb", "rainbow_dart.gdshader",
                 "live_set.gd", "pool_table.gd", "house_cue.glb", "house_cue.gdshader", "gloves.gd", "ink_glove.glb", "glove_fill.gdshader", "glove_outline.gdshader", "roof_vantry.gd", "vantry_idle.gd",

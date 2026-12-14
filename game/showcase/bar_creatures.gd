@@ -17,6 +17,9 @@ var was_running := false
 var was_visible := false
 var cell: DreamMossColonyRenderer
 var bells: Array[Node3D] = []
+# The hall may open before the first physics tick establishes the home floor.
+# A temporary location must never overwrite the bar's raycast result.
+var arcade_floor := Vector3.INF
 var specimen_floor := Vector3.ZERO
 var age := 0.0
 var walking_seconds := 0.0
@@ -163,7 +166,12 @@ func _pose_tardi(delta: float) -> void:
 	var bearing := walking_seconds * .48
 	var offset := Vector3(.48 * sin(bearing), 0, .21 * cos(bearing))
 	var heading := bar.global_basis * Vector3(.48 * cos(bearing), 0, -.21 * sin(bearing))
-	var next := specimen_floor + bar.global_basis * offset + Vector3.UP * float(specimen.morph.tall) * .52
+	if arcade_floor.is_finite():
+		# Keep the oval between the change machine and folding chair.
+		offset=Vector3(.13*sin(bearing),0,.258*cos(bearing))
+		heading=bar.global_basis*Vector3(.13*cos(bearing),0,-.258*sin(bearing))
+	var support := arcade_floor if arcade_floor.is_finite() else specimen_floor
+	var next := support + bar.global_basis * offset + Vector3.UP * float(specimen.morph.tall) * .52
 	var travel := minf(.04, next.distance_to(specimen.get("pos", next)))
 	specimen.pos = next
 	specimen.up = Vector3.UP
@@ -177,6 +185,9 @@ func _pose_tardi(delta: float) -> void:
 	controller._advance_crab_gait(specimen, delta)
 	controller._push()
 	for bell in bells:
+		if arcade_floor.is_finite():
+			bell.colony_alarm=0.
+			continue
 		var away: Vector3 = bell.global_position - next
 		bell.colony_alarm = 1.0 - smoothstep(.13, .72, away.length())
 		if away.length_squared() > .0001:
@@ -282,7 +293,11 @@ func _tardi_eye(centre: Vector3) -> Vector3:
 	var span := float(specimen.morph.length)
 	for local: Vector3 in [Vector3(.21,.88,-1.53), Vector3(-.52,1.04,-1.42),
 			Vector3(.78,1.05,-1.17),Vector3(0,1.48,-.65),Vector3(0,1.82,-.20)]:
-		var candidate := centre + bar.global_basis * local * span
+		# The side aisle faces +X. The bar sightline faces -Z.
+		# The coin chute has no physics collider, so choose the open
+		# side before applying the same clearance checks in either room.
+		var sightline := Vector3(-local.z,local.y,local.x) if arcade_floor.is_finite() else local
+		var candidate := centre + bar.global_basis * sightline * span
 		if _clear_tardi_view(candidate, centre):
 			return candidate
 	# The last resort approaches along the player's original, visibly aimed

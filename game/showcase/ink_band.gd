@@ -41,6 +41,11 @@ func setup(owner_bar: Node) -> void:
 	_counter()
 	_sunrise()
 	_seating()
+	if "juno_kells" in bar.world.visiting_patrons:
+		var tray := preload("res://showcase/ink_coaster.gd").new()
+		tray.name="RunawayCoaster"
+		add_child(tray)
+		tray.install(bar)
 	source = bar.post.jukebox.pickup
 	enabled = true
 	rest()
