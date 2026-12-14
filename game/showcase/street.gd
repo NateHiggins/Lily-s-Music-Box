@@ -338,7 +338,7 @@ func _landmark(local: Vector3) -> String:
 		if alignment > best:
 			best = alignment
 			clue = signs[i]
-	if not house.has_visited and not zoom and local.distance_to(bar.to_local(landing))<4.5 and _walk_time<13.:
+	if clue not in signs.slice(1) and not house.has_visited and not zoom and local.distance_to(bar.to_local(landing))<4.5 and _walk_time<13.:
 		var bearing=origin_2d.direction_to(places[0])
 		var direction="straight ahead" if facing.dot(bearing)>.78 else ("behind you" if facing.dot(bearing)<-.78 else ("to your left" if facing.cross(bearing)<0. else "to your right"))
 		return "Call for the night desk    •    Orison entrance "+direction+"    /    2A   Mina Vale"

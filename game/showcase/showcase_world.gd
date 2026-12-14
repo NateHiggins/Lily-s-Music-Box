@@ -17,13 +17,7 @@ var _load_answered_usec := 0
 # and wardrobe. The native bar director starts their walk to their reserved seats.
 class VenueGuest extends "res://scripts/characters/orison_v2_resident_route.gd":
 	# The arcade walkers use the same evening looks as the regulars.
-	const EVENING_CLOTHES := {
-		"evelyn_marsh": ["b_top", "b_bottom", "b_feet", "b_over", "c_head"],
-		"cam_ortiz": ["b_top", "b_feet"],
-		"juno_kells": ["c_top", "c_feet", "c_over", "c_head"],
-		"lena_ortiz": ["c_top", "c_feet", "c_head"],
-		"peter_wren": ["c_top", "c_feet", "b_head"],
-	}
+	const EVENING_CLOTHES := preload("res://showcase/supper_club.gd").OUTFITS
 
 	func _dress_unseen() -> void:
 		# Campaign wardrobe changes follow the calendar; this staged cast holds

@@ -326,7 +326,12 @@ func _passers(delta: float) -> void:
 	age += delta
 	for i in walkers.size():
 		var actor := walkers[i]
-		var cycle := fmod(age+3.+i*14.,28.)
+		var chat := bool(actor.get_meta("shift_chat",false))
+		var clock := float(actor.get_meta("promenade",age-delta))
+		if not chat:
+			clock += delta
+		actor.set_meta("promenade",clock)
+		var cycle := fmod(clock+3.+i*14.,28.)
 		var t := fmod(cycle,14.)
 		var z := lerpf(41.8,53.2,minf(t/12.,1.))
 		var yaw := 0. if cycle<14. else PI
@@ -360,9 +365,13 @@ func _passers(delta: float) -> void:
 			if (bay.x-14.)*side>0.:
 				var clearance := 1.-smoothstep(1.05,2.35,absf(z-bay.z))
 				actor.position.x = lerpf(actor.position.x,14.+.26*side,clearance)
+		var last_yaw := actor.rotation.y
 		actor.rotation.y = lerp_angle(yaw,side*PI*.5,smoothstep(11.65,12.5,t))
 		actor.rotation.y = lerp_angle(actor.rotation.y,yaw+PI,smoothstep(13.25,14.,t))
-		actor.set_route_motion(t<12.,0.,.95)
+		if chat:
+			actor.rotation.y = last_yaw
+		actor.set_route_motion(t<12. and not chat,0.,.95)
+		preload("res://showcase/neighbour_shifts.gd").gesture(actor,t<12. and not chat,chat,"gallery",player.global_position,delta)
 
 func _street_open() -> bool:
 	return is_instance_valid(post.get_parent().get_parent().street_scene)

@@ -25,3 +25,10 @@ pwsh -File tools/run_godot_serial.ps1 -Windowed -Scene res://tests/CastPoseTest.
 | V2DrawCallCensus | Attribute draw calls by hiding groups and measuring the change | ORISON_PERF_STATION selects the station. ORISON_CENSUS_BUDGET_S limits sampling. Use the long suite runner for the default 240-second budget. Check cut_short before interpreting the results. |
 
 The last two scenes exercise the underlying city runtime. They do not measure a whole V3 session with the showcase layers active.
+
+## V3 guest and hand checks
+
+- Run `res://tests/CastMovesLineup.tscn` with `SET=club` and an isolated shot directory. Optional `PEOPLE` takes comma-separated cast IDs. Check the six poses in each group and inspect `motion.json` for missing joints or malformed tangent frames. Joint height measures the imported rig, not the sole of the shoe.
+- Run `res://tests/NeighbourShiftTest.tscn` for all 24 hours, every delivery address, route exchange and a pair of live walking rigs. The schedule in `game/showcase/neighbour_shifts.gd` advances one hour per two minutes of simulation while the sky holds still. Choosing a new sky time resets the anchor. A requester stays on the agreed route. For a manual check, take an errand, let an hour pass out of sight, return and deliver it. The five performance seats keep their authored reactions.
+- Run `res://tests/GloveFlexTest.tscn` with an isolated shot directory for signed curl on both gloves. Inspect the images for thumb placement, cuff seams and prop clearance separately.
+- Set `ORISON_V3_CENSUS=street` on a showcase route probe to measure draw-call changes as individual layers are hidden and restored. Allow for the cold start. The deltas overlap and cannot be summed. This is a diagnostic run with the scene paused during sampling.

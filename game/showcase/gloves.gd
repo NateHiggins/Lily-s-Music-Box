@@ -39,7 +39,7 @@ var speaker := ""
 var previous := Vector3.ZERO
 var sway := Vector2.ZERO
 var spring_velocity := Vector2.ZERO
-const DART_PINCH := [-.055, .77, 1.50, .78, 1.65, .88]
+const DART_PINCH := [0., .77, 1.50, .78, 1.65, .88]
 const DART_RELEASE := [.18, .14, .65, .38, .95, .44]
 const DART_FAN := [.07, 0., .08, 0., .17, 0.]
 const TAP_OFFSETS := [0., 3., 5.]
@@ -943,7 +943,7 @@ func _animate(i: int, delta: float, walk: float) -> void:
 	mount.scale = Vector3(-side, 1., 1.) * size
 	if i == 1: pos.x = 1. - pos.x
 	arm._target = arm._target.lerp(camera.project_position(Vector2(view.size) * pos, .66), blend)
-	arm.curl = lerpf(arm.curl, grip, blend)
+	arm.curl = lerpf(arm.curl, clampf(grip, 0., 1.), blend)
 	if gesture not in ["cue","lens","brace"]: arm.clock += delta
 	if (gesture in ["brace","rap","chair"] and i==1) or (gesture=="door" and i==push_hand) or gesture in ["cue","lens"]:
 		# Cancel the rig's rhythmic bob while maintaining the contact mark.
@@ -989,8 +989,12 @@ func _animate(i: int, delta: float, walk: float) -> void:
 			var tap := drum * sin(PI * minf(1., phase / 2.))
 			if finger==key_finger: tap=accent
 			var fan := Quaternion(Vector3.BACK, (finger - 1.) * .34 * spread)
-			var bend := Quaternion(Vector3.RIGHT, .22 * spread - .83 * tap)
-			rig.set_bone_pose_rotation(digit, rig.get_bone_pose_rotation(digit) * fan * bend)
+			# Spread in the palm plane. A positive local X bend used to pull
+			# open fingers back through the dorsal side, especially while walking.
+			var rest := rig.get_bone_rest(digit).basis.get_rotation_quaternion()
+			var local := rest.inverse() * rig.get_bone_pose_rotation(digit)
+			var flex := clampf(-local.get_euler().x * (1. - .65 * spread) + .83 * tap, 0., 1.52)
+			rig.set_bone_pose_rotation(digit, rest * fan * Quaternion(Vector3.RIGHT, -flex))
 
 	if touch>0.:
 		# Match the moving mark in the world camera to the fingertip in
@@ -999,15 +1003,16 @@ func _animate(i: int, delta: float, walk: float) -> void:
 		var target:=camera.project_position(contact*Vector2(view.size),-camera.to_local(tip).z)
 		palm.origin+=rig.global_basis.inverse()*(target-tip)*touch
 		# Solve the hose to the adjusted wrist as well. Preserve the
-		# extended index and only advance momentum once per drawing.
-		var base:=rig.get_bone_pose_rotation(arm._fingers[0])
-		var end:=rig.get_bone_pose_rotation(arm._fingers[1])
+		# complete finger pose and only advance momentum once per drawing.
+		var rotations: Array[Quaternion] = []
+		for digit in arm._fingers:
+			rotations.append(rig.get_bone_pose_rotation(digit))
 		var momentum:=arm._momentum
 		arm._pose(rig.global_transform*palm.origin)
 		arm._momentum=momentum
 		rig.set_bone_global_pose(arm._hand,palm)
-		rig.set_bone_pose_rotation(arm._fingers[0],base)
-		rig.set_bone_pose_rotation(arm._fingers[1],end)
+		for j in arm._fingers.size():
+			rig.set_bone_pose_rotation(arm._fingers[j],rotations[j])
 
 
 # Lock to a real surface only in ordinary first-person exploration. Drop

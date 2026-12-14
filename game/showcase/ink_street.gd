@@ -39,7 +39,9 @@ func build():
 			umbrella.visible=rain and s==1
 			var brush=sin(19.*conductor.demo.street_scene.elapsed) if conductor.demo.street_scene.phase==2 else 0.
 			glove.position=Vector3(s*(1.12-.63*shock+.13*brush),.18+shock*.37,-1.68+shock*.7+.19*brush)
-			glove.rotation.z=s*(.38+shock*.86))
+			# The street catches from below. Tips rise toward the falling player
+			# and the sleeve enters the low side of the cuff.
+			glove.basis=Basis(Vector3.BACK,-s*(.22+shock*.57))*Basis(Vector3.RIGHT,1.35+shock*.22))
 	cues.append(func():
 		var scene=conductor.demo.street_scene
 		var t=scene.elapsed

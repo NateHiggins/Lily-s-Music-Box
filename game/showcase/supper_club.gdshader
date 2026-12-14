@@ -19,7 +19,7 @@ void fragment(){
 	float line=0.;
 	float tone=.48+.73*sqrt(v);
 	if(style==1){
-		float x=p.x*26.;
+		float x=p.x*34.;
 		line=stripe(x,.018)+.45*stripe(x-.16,.01);
 	}else if(style==2){
 		vec2 tile=p*vec2(14.,18.);
@@ -34,24 +34,19 @@ void fragment(){
 		line=max(stripe(q.x,.019),stripe(q.y,.019))*.63;
 	}else if(style==5){
 		line=stripe(p.x*36.,.022)*.62;
+	}else if(style==6){
+		// Mina's scalloped sound waves repeat like a shellac groove.
+		vec2 tile=p*vec2(12.,23.);
+		float arc=cos(tile.x*6.2831853)*.31;
+		line=.6*stripe(tile.y+arc,.021)+.32*stripe(tile.y+arc-.13,.014);
 	}
 	vec3 dyed=dye*tone;
 	// Preserve the shirt front and woven details of the original suit atlas.
-	if(style==1 || style==3 || style==5){
+	if(style==1){
 		dyed=mix(dyed,vec3(.93,.77,.56)*sqrt(v),smoothstep(.23,.57,v));
 		line*=1.-smoothstep(.12,.47,v);
 	}
-	// Satin revers and a contrasting shirt inset on the dinner coat.
-	if(style==5 && COLOR.g>.415 && p.y>1.14){
-		float x=abs(COLOR.r-.5);
-		float opening=(p.y-1.14)*.196;
-		if(x<opening+.043){
-			float bib=1.-smoothstep(opening-.002,opening+.002,x);
-			dyed=mix(dye*.24,vec3(.81,.68,.51)*tone,bib);
-			line=.48*(1.-smoothstep(.001,.003,abs(x-opening-.04)));
-		}
-	}
-	ALBEDO=mix(dyed,thread,clamp(line*.62,0.,1.));
+	ALBEDO=mix(dyed,thread,clamp(line*.32,0.,1.));
 	ROUGHNESS=finish-.22*line;
 	METALLIC=.28*line;
 	NORMAL_MAP=texture(weave,UV).rgb;

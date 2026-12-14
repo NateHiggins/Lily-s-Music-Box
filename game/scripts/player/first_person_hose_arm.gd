@@ -356,7 +356,7 @@ func _pose(fixed_wrist := Vector3.INF) -> void:
 	for i in _fingers.size():
 		var finger := i >> 1
 		var roll := 0.12 * sin(TAU * (clock * BEATS_PER_MINUTE / 60.0) - float(finger) * 0.9) * curl
-		var bend := ((1.1 if i % 2 == 0 else 1.25) * curl) + roll
+		var bend := clampf(((1.1 if i % 2 == 0 else 1.25) * curl) + roll, 0.0, 1.5)
 		skeleton.set_bone_pose_rotation(_fingers[i], skeleton.get_bone_rest(_fingers[i]).basis.get_rotation_quaternion() * Quaternion(Vector3.RIGHT, -bend))
 	var tap := 0.15 * bounce * curl
 	skeleton.set_bone_pose_rotation(_thumbs[0], skeleton.get_bone_rest(_thumbs[0]).basis.get_rotation_quaternion() * Quaternion(Vector3.RIGHT, -0.5 * curl - tap) * Quaternion(Vector3.BACK, 0.6 * curl))

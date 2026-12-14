@@ -190,7 +190,7 @@ func build():
 			1.96,
 			PI
 		)
-		lift(n, y)
+		build_lift(n, y)
 		stair(n, y)
 		porter(n, y)
 	block(0, H * 6 - .1, 0, 12, .18, 3.4, 1, true)
@@ -307,7 +307,7 @@ func stair(n, y):
 		block(-4.22, .75, 5.16, 3.43, 1.5, .17, 1, true)
 
 
-func lift(n, y):
+func build_lift(n, y):
 	block(4.16, y + 1.62, 1.78, 3.54, 3.26, .16, 0, true)
 	block(4.16, y + 1.4, 1.631, 2.6, 2.8, .14, 11)
 	for i in 11:

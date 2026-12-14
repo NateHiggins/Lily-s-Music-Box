@@ -348,7 +348,10 @@ func signals(c, screens:Dictionary, cabinets:Array, attract) -> void:
 	panel = screens[c.HUSH]
 	c.signal_boxes = boxes
 	c.hush_panel = panel
-	c.idle_picture = panel.material_override.get_shader_parameter("picture")
+	# The source preview can lack the separately packaged Hushbreakers.
+	# Its missing screen must not prevent the other cabinets from starting.
+	var screen := panel.material_override as ShaderMaterial
+	c.idle_picture = screen.get_shader_parameter("picture") if screen else null
 	screens[c.WYRM].hide()
 	var display := MultiMeshInstance3D.new()
 	boxes[0].add_child(display)

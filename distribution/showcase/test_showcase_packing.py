@@ -10,6 +10,17 @@ from distribution.showcase import build
 
 
 class PayloadTest(unittest.TestCase):
+    def test_travelling_wardrobe(self):
+        outfits = build.visitor_outfits()
+        self.assertEqual(len(outfits), 19)
+        for actor, pieces in outfits.items():
+            self.assertFalse(any("head" in piece for piece in pieces))
+            self.assertEqual(len(pieces), len(set(pieces)))
+            root = build.ROOT / "game/assets/characters/cast" / actor
+            for suffix in ["", *("__" + part for part in pieces)]:
+                self.assertTrue((root / (actor + suffix + ".gltf")).exists(), actor + suffix)
+
+
     def test_overrides_remove_old_exports_but_keep_unrelated_scripts(self):
         stream = io.BytesIO()
         directory = {}

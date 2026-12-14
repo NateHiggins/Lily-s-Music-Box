@@ -3,8 +3,11 @@ var demo
 var folder := OS.get_environment("ORISON_SHOWCASE_QA")
 var failures := 0
 var checks := []
+var census_requested := OS.get_environment("ORISON_V3_CENSUS").split(",",false)
+var census_deadline := 0
 
 func _initialize() -> void:
+	census_deadline = Time.get_ticks_msec() + 1000 * maxi(1, int(OS.get_environment("ORISON_V3_CENSUS_SECONDS")) if OS.has_environment("ORISON_V3_CENSUS_SECONDS") else 540)
 	run.call_deferred()
 
 func verify(ok: bool, label: String) -> void:
@@ -18,6 +21,8 @@ func shot(label: String) -> void:
 	if frame.get_width() > 1920:
 		frame.resize(1920, roundi(1920.0 * frame.get_height() / frame.get_width()))
 	frame.save_jpg(folder + "/" + label + ".jpg", .9)
+	if label in census_requested:
+		await census(label)
 
 func key(code: Key) -> void:
 	var e := InputEventKey.new()
@@ -603,7 +608,62 @@ func capture(label: String) -> void:
 	if frame.get_width() > 1920:
 		frame.resize(1920, roundi(1920.0 * frame.get_height() / frame.get_width()))
 	frame.save_jpg(folder + "/" + label + ".jpg", .9)
+	if label in census_requested:
+		await census(label)
 
 func midpalm(arm) -> Vector3:
 	var rig=arm.skeleton
 	return rig.global_transform*rig.get_bone_global_pose(arm._hand)*(Vector3.UP*arm.PALM_FROM_WRIST)
+
+# Opt-in attribution in the real showcase. Keep the camera, frame limiter
+# and gameplay settings intact. Pause simulation while sampling the renderer.
+func draw_sample():
+	for tick in 6:
+		await RenderingServer.frame_post_draw
+	var calls := []
+	for tick in 9:
+		await RenderingServer.frame_post_draw
+		calls.append(int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)))
+	calls.sort()
+	return [calls[0], calls[4], calls[8]]
+
+
+func census(label):
+	var layers = []
+	for node in demo.world.get_children():
+		if node is Node3D and node != demo.player and node.is_visible_in_tree() and not node.is_ancestor_of(demo.player):
+			if node.find_children("*","GeometryInstance3D",true,false).size() >= 20:
+				layers.append([str(node.name),[node], "visible"])
+	var shadows := {}
+	for lamp in demo.world.find_children("*","Light3D",true,false):
+		if lamp.shadow_enabled and lamp.is_visible_in_tree():
+			if not shadows.has(lamp.get_class()):
+				shadows[lamp.get_class()] = []
+			shadows[lamp.get_class()].append(lamp)
+	for kind in shadows:
+		layers.append(["shadows "+kind,shadows[kind],"shadow_enabled"])
+	var previous := paused
+	paused = true
+	var rows = []
+	var whole = await draw_sample()
+	for layer in layers:
+		if Time.get_ticks_msec() >= census_deadline:
+			break
+		for node in layer[1]:
+			node.set(layer[2],false)
+		var without = await draw_sample()
+		for node in layer[1]:
+			node.set(layer[2],true)
+		var again = await draw_sample()
+		var noise = max(whole[2]-whole[0],without[2]-without[0],again[2]-again[0],abs(again[1]-whole[1]))
+		var fall = min(whole[1],again[1])-without[1]
+		rows.append({"layer":layer[0],"before":whole,"without":without,"restored":again,
+			"above_spread":fall>noise,"draw_reduction":fall})
+		whole = again
+	paused = previous
+	var file = FileAccess.open(folder.path_join(label+"-census.json"),FileAccess.WRITE)
+	verify(file != null and not rows.is_empty(), "draw census "+label)
+	if file:
+		file.store_string(JSON.stringify({"scope":"V3 paused, non-additive draws including shadows",
+			"cut_short":rows.size()!=layers.size(),"rows":rows}, "  "))
+		file.close()

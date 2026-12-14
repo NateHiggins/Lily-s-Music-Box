@@ -52,6 +52,8 @@ var world_route := false
 var held
 var last_item := -1
 var mina
+const Shifts = preload("res://showcase/neighbour_shifts.gd")
+var shifts = Shifts.new()
 var bar_age := 0.
 
 
@@ -136,12 +138,7 @@ func visit():
 		if client == "":
 			client = nearby
 			address = location
-			var seed = PEOPLE.find(client)
-			if seed < 0:
-				seed = 2
-			var n = posmod(
-				seed + int(finished.get(client, 0)) * 5 + [0, 0, 4, 5][location], JOBS.size()
-			)
+			var n = Shifts.favour(client, int(finished.get(client, 0)), JOBS.size())
 			order = JOBS[n]
 			fetched = false
 			tell(client + "   “" + LINES[n] + "”", 4.5)
@@ -249,16 +246,17 @@ func _aisle(delta):
 		mina.process_mode = Node.PROCESS_MODE_PAUSABLE
 		if (
 			mina.cast_body == null
-			or not mina.cast_body.wear(["b_top", "b_over", "b_feet", "b_head"])
+			or not mina.cast_body.wear(preload("res://showcase/supper_club.gd").OUTFITS.mina_vale)
 		):
 			mina.hide()
 			return
+		preload("res://showcase/supper_club.gd").dress(mina.cast_body)
 		mina.set_meta("ready_for_aisle", true)
 	if not mina.has_meta("ready_for_aisle"):
 		return
 	# Walk the public aisle between the banquettes and the apron.
 	var at = bar.room.to_local(demo.player.global_position)
-	var stop = nearby == "Mina Vale" and remaining > 0.
+	var stop = nearby == mina.display_name and remaining > 0.
 	if not stop:
 		bar_age += delta
 	var cycle = fposmod(bar_age, 16.)
@@ -273,11 +271,22 @@ func _aisle(delta):
 	var point = Vector3(x, -2.8, 33.9 + side * .44 * avoid)
 	mina.global_position = bar.room.to_global(point)
 	mina.visible = true
+	var previous_yaw = mina.global_rotation.y
 	mina.global_rotation.y = (
 		bar.room.global_rotation.y
 		+ (1. if cycle < 8. else -1.) * PI * (.5 - smoothstep(6.3, 7.85, leg))
 	)
+	if stop:
+		mina.global_rotation.y = previous_yaw
 	mina.set_route_motion(leg < 6. and not stop, 0., .82)
+	Shifts.gesture(mina,leg < 6. and not stop,stop,"club",demo.player.global_position,delta)
+
+
+func pace(person):
+	match person.resident_id:
+		"peter_wren","lena_ortiz","cam_ortiz","nadia_quell": return .87
+		"evelyn_marsh","mae_kessler","cal_dwyer","transient_guests_b": return 1.19
+	return 1.
 
 
 func _walkers(delta):
@@ -303,10 +312,11 @@ func _walkers(delta):
 		var person = passers[i]
 		var shopkeeper = i == 1
 		var node = demo.street_scene.grocery if shopkeeper else demo.street_scene.bar
-		var leg = 5. if shopkeeper else 12.
-		var span = leg + 1.55
+		var leg = (5. if shopkeeper else 12.) * pace(person)
+		var dwell = Shifts.Routine.temper_of(person.resident_id).dwell
+		var span = leg + 1.4 + clampf(float(dwell[1]) / 125., .25, 2.)
 		var elapsed = float(person.get_meta("walk_time",i*4.))
-		var speaking = nearby == PEOPLE[i] and remaining > 0.
+		var speaking = nearby == person.display_name and remaining > 0.
 		if not speaking:
 			elapsed += delta
 			person.set_meta("walk_time",elapsed)
@@ -327,11 +337,15 @@ func _walkers(delta):
 		if shopkeeper:point.x-=lane
 		else:point.z-=lane
 		person.global_position = node.to_global(point)
+		var previous_yaw = person.global_rotation.y
 		person.global_rotation.y = (
 			node.global_rotation.y + (PI if shopkeeper else PI*.5) + (PI if u >= span else 0.) + PI*smoothstep(leg+.22,span-.18,phase)
 		)
+		if speaking:
+			person.global_rotation.y = previous_yaw
 		person.visible = true
-		person.set_route_motion(phase < leg and not speaking, 0., .65 if shopkeeper else .75)
+		person.set_route_motion(phase < leg and not speaking, 0., (3.25 if shopkeeper else 9.) / leg)
+		Shifts.gesture(person,phase < leg and not speaking,speaking,"market" if shopkeeper else "street",demo.player.global_position,delta)
 
 
 func find_target():
@@ -342,13 +356,13 @@ func find_target():
 	var actors = {}
 	if location == 3:
 		if is_instance_valid(mina):
-			actors["Mina Vale"] = mina
+			actors[mina.display_name] = mina
 		for id in demo.bar_scene.audience_motion.rows:
 			actors[id.capitalize()] = demo.bar_scene.audience_motion.rows[id].actor
 	else:
 		for i in mini(passers.size(), 2):
 			if location == 2 or location == i:
-				actors[PEOPLE[i]] = passers[i]
+				actors[passers[i].display_name] = passers[i]
 	for id in actors:
 		var who = actors[id]
 		if not is_instance_valid(who) or not who.is_visible_in_tree():
@@ -396,6 +410,9 @@ func _process(delta):
 	_aisle(delta)
 	_walkers(delta)
 	location = area()
+	for person in passers:
+		person.set_meta("shift_chat", location == 2 and nearby == person.display_name and remaining > 0.)
+	shifts.advance(self, delta)
 	change.tick(delta, location)
 	remaining -= delta
 	strip.visible = location >= 0

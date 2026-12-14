@@ -506,6 +506,7 @@ func _preview_ready() -> void:
 	var station := preload("res://showcase/observatory.gd").new()
 	station.name = "Observatory"
 	deck.add_child(station)
+	manager.sky.set_shader_parameter("showcase_fog", _fog_level)
 	station.install(manager.sky, world.get_node_or_null("CityShells/QueensboroBridge") as Node3D)
 	_bot_carrier = world.service_set_carrier
 	if _bot_carrier.acquire_story_absence(self) and _bot_carrier.begin_story_world(self):
