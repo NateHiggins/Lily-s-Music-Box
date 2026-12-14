@@ -1,6 +1,13 @@
 extends "res://showcase/ink_stage.gd"
 
 var shock := 0.
+# The last resolved footfall on the street, in stage space.
+var stride := Vector3.ZERO
+var stride_at := -99.
+
+func tread(world_point) -> void:
+	stride=to_local(world_point)
+	stride_at=age
 func build():
 	instrument(Vector3(8.85,.1,27.2),-2.82,1.03,"Orpheon")
 	guard(lead.position+lead.basis.z*.14,Vector3(1.94,2.17,1.33),lead.rotation.y)
@@ -121,6 +128,14 @@ func _block():
 		leaf.position=Vector3(-.095+gulp*.45,-.89*gulp,.068)
 		leaf.scale.y=.04+.102*gulp
 		drain.scale.y=1.+.45*float(rain)+.23*pulse
+		# A footfall beside the grate flips the leaf out of the gulp.
+		var hop=(age-stride_at)/.6
+		if hop<1. and stride.distance_to(drain.position)<1.5:
+			leaf.position.z+=.19*sin(PI*hop)
+			leaf.position.y*=1.-sin(PI*hop)
+			leaf.rotation.z=TAU*hop
+			drain.scale.y+=.38*sin(PI*hop)
+		else:leaf.rotation.z=0.
 		var traffic=conductor.demo.world.period_traffic
 		var dodge=shock
 		if is_instance_valid(traffic):
@@ -320,7 +335,15 @@ func _newsboat():
 		sail.rotation.x=1.45*(1.-crease)
 		wake.visible=boat.visible and launch>.99
 		wake.position=Vector3(boat.position.x,.043,boat.position.z)
-		wake.scale.x=.7+.23*pulse)
+		wake.scale.x=.7+.23*pulse
+		# A step at the kerb sends one cross wave under the paper hull.
+		var since=age-stride_at
+		var hull=stand.transform*boat.position
+		if boat.visible and since<1.2 and Vector2(stride.x-hull.x,stride.z-hull.z).length()<1.4:
+			var rock=exp(-since*3.)*sin(since*14.)
+			boat.rotation.z+=.55*rock
+			boat.position.y+=.05*absf(rock)
+			wake.scale.x+=.6*exp(-since*3.))
 
 func _knocker():
 	var door=act("Escutcheon",Vector3(4.027,1.74,28.033),.91,PI)
