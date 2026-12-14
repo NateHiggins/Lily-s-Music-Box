@@ -31,6 +31,7 @@ var bridge: Node3D
 var carillon: Node3D
 var crest: Node3D
 var player_eye: Camera3D
+var outdoor_precipitation := false
 var upright: Node3D
 var veil: ColorRect
 var duration: float
@@ -45,6 +46,7 @@ func setup(venue: Node3D, city: Node3D, eye: Camera3D, screen: CanvasLayer) -> v
 	bridge = city.find_child("QueensboroBridge", true, false) as Node3D
 	player_eye = eye
 	cull_mask = eye.cull_mask
+	outdoor_precipitation = eye.get_cull_mask_value(19)
 	near = .035
 	far = 3200.0
 	veil = ColorRect.new()
@@ -57,6 +59,7 @@ func setup(venue: Node3D, city: Node3D, eye: Camera3D, screen: CanvasLayer) -> v
 
 func begin(lights: Node3D) -> void:
 	environment = player_eye.environment
+	set_cull_mask_value(19,false)
 	if is_instance_valid(invitation): invitation.queue_free()
 	invitation = Label.new()
 	invitation.add_theme_constant_override("outline_size", 5)
@@ -105,7 +108,9 @@ func sample(seconds: float) -> void:
 	var shot: String = cuts[index][1]
 	if index != mark:
 		mark = index
-		environment = null if shot in ["iron", "river", "truss", "carillon", "marquee"] else player_eye.environment
+		var outside := shot in ["iron", "river", "truss", "carillon", "marquee"]
+		environment = null if outside else player_eye.environment
+		set_cull_mask_value(19,outside and outdoor_precipitation)
 		if walking != (shot == "floor"):
 			walking = not walking
 			if walking:

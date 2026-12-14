@@ -351,6 +351,9 @@ func visit_arcade(from_street := false) -> void:
 	hall.enter(from_street)
 
 func show_floor() -> void:
+	# A first visit through the arcade can inherit the open street mask.
+	# Every return to the room is sheltered, regardless of entry route.
+	player.camera.set_cull_mask_value(19,false)
 	active = true
 	player.velocity = Vector3.ZERO
 	player.mouse_released = false

@@ -180,6 +180,8 @@ func run() -> void:
 				if insert:
 					verify(bar.ink_band.live and bar.ink_band.groups.Eyes.visible and absf(bar.ink_band.last-at)<.025,id+" counter on clock")
 				history.append([shot_id,at,pose._face_sample,singing,backing])
+				var outside=shot_id in ["iron","river","truss","carillon","marquee"]
+				verify(root.get_camera_3d().get_cull_mask_value(19)==(outside and d.outdoor_precipitation),id+" weather "+str(index))
 				verify(root.get_camera_3d()==(bar.player.camera if d.walking else d),id+" "+str(index)+" "+shot_id)
 				shot("%s-%02d-%s"%[id,index,shot_id])
 			elif at>=next_sample and at<SAMPLES[id]+3.24:

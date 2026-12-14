@@ -352,6 +352,7 @@ func run() -> void:
 		quit(3)
 		return
 	var bar = demo.bar_scene
+	verify(not street.player.camera.get_cull_mask_value(19),"sheltered on bar entry")
 	await shot("bar")
 	demo.propagate_notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
 	await process_frame
@@ -388,6 +389,7 @@ func run() -> void:
 	await shot("arcade")
 	await through(street.player,bar.post.encore.global_basis.z,func(): return bar.post.encore==null,"walk-through-hall-to-bar")
 	verify(bar.post.can_start_song(),"arcade to bar before show")
+	verify(not street.player.camera.get_cull_mask_value(19),"sheltered from hall into bar")
 	var hashes := {}
 	for filename in ["Orison.exe","Orison.pck","Hushbreakers.pck"]:
 		var digest := FileAccess.get_sha256(OS.get_executable_path().get_base_dir().path_join(filename))
