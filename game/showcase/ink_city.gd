@@ -1,0 +1,164 @@
+extends Node
+## One audible master. When the house band takes over, follow its transport.
+const Calendar = preload("res://showcase/programme.gd")
+const TRACKS = [
+	["under_the_canopy","bloom_in_the_quiet","a_threat_in_the_blue"],
+	["stripes_of_velvet","amber_rivers"],
+	["glass_orchard","the_third_thread"],
+	["golden_hour_blinds","the_discipline_of_shadows","kindness_for_the_unseen"]
+]
+var sides := [0,0,0,0]
+var demo
+var parts := {}
+var deck
+var road
+var horizon
+var hall
+var player := AudioStreamPlayer3D.new()
+var track := ""
+var score := {}
+var stamps := {}
+var pitches := []
+var keys := PackedFloat32Array()
+var hands := [3,9]
+var beat := 0.
+var kick := 0.
+var snare := 0.
+var voice := 0.
+var weather := ""
+var wind := 0.
+var speed := 1.
+var busy := false
+var room := -1
+var return_to := {}
+
+func setup(host):
+	demo=host
+	if not preload("res://showcase/ink_band.gd").load_castings("res://showcase/ink_city.glb",parts):
+		set_process(false)
+		return
+	keys.resize(13)
+	deck=install(preload("res://showcase/ink_roof.gd"),demo.world.adapter.root)
+	road=install(preload("res://showcase/ink_street.gd"),demo.world.bar_region)
+	horizon=install(preload("res://showcase/ink_skyline.gd"),demo.world.adapter.root)
+	player.attenuation_model=AudioStreamPlayer3D.ATTENUATION_DISABLED
+	player.panning_strength=.48
+	player.doppler_tracking=AudioStreamPlayer3D.DOPPLER_TRACKING_DISABLED
+	if AudioServer.get_bus_index("Music")>=0: player.bus="Music"
+	add_child(player)
+	player.volume_db=-65.
+	player.finished.connect(func():
+		if room>=0:
+			return_to.erase(room)
+			sides[room]=(sides[room]+1)%TRACKS[room].size())
+
+func install(script,parent):
+	var stage=script.new()
+	parent.add_child(stage)
+	stage.conductor=self
+	stage.build()
+	stage.visible=false
+	return stage
+
+func arrange(id,session=null):
+	if track==id:return
+	track=id
+	if session!=null:
+		var live=session._transport.score
+		score={"attacks":live.attacks,"voices":live.voices,"beats":session._feel.beats,"bpm":session._feel.bpm}
+	else:score=Calendar.arrangement(id)
+	stamps.clear()
+	for key in ["kick","snare","piano","voice","beats"]: stamps[key]=PackedFloat64Array()
+	pitches.clear()
+	for cue in score.attacks:
+		if stamps.has(cue.instrument):
+			stamps[cue.instrument].append(cue.time)
+			if cue.instrument=="piano": pitches.append(int(cue.get("midi",60)))
+	for cue in score.voices.adela_voss: stamps.voice.append(cue.start)
+	stamps.beats=PackedFloat64Array(score.beats)
+	hands=[3,9]
+
+func hit(key,t,rate):
+	var times=stamps[key]
+	var i=times.bsearch(t,false)-1
+	return exp(-rate*(t-times[i])) if i>=0 else 0.
+
+func sample(t: float):
+	var times=stamps.beats
+	var i=times.bsearch(t,false)-1
+	beat=t*score.bpm/60.
+	if i>=0:
+		beat=i+(t-times[i])/(times[i+1]-times[i] if i+1<times.size() else 60./score.bpm)
+	kick=maxf(hit("kick",t,11.),.44*exp(-8.*fposmod(beat,2.)))
+	snare=maxf(hit("snare",t,14.),.42*exp(-9.*fposmod(beat+1.,2.)))
+	voice=hit("voice",t,5.)
+	keys.fill(0.)
+	var j=stamps.piano.bsearch(t,false)-1
+	while j>=0 and t-stamps.piano[j]<.42:
+		var key=posmod(pitches[j]-48,13)
+		var amount=exp(-9.*(t-stamps.piano[j]))
+		if amount>keys[key]:
+			keys[key]=amount
+			var side=0 if key<6 else 1
+			if amount>=keys[hands[side]]: hands[side]=key
+		j-=1
+
+func _process(delta):
+	if not is_instance_valid(demo.world) or not is_instance_valid(deck) or not get_viewport().get_camera_3d():return
+	var bar=demo.bar_scene
+	var street=demo.street_scene
+	var gallery=bar.post.encore if is_instance_valid(bar) and is_instance_valid(bar.post) else null
+	var playing=is_instance_valid(bar) and bar.ink_band.live
+	var outside=not is_instance_valid(bar)
+	if is_instance_valid(gallery) and (not is_instance_valid(hall) or hall.get_parent()!=gallery):
+		hall=install(preload("res://showcase/ink_arcade.gd"),gallery)
+	deck.visible=outside and not is_instance_valid(street)
+	road.visible=outside and is_instance_valid(street)
+	horizon.visible=outside or playing
+	if is_instance_valid(hall):hall.visible=is_instance_valid(gallery)
+	busy=is_instance_valid(gallery) and (gallery.counter.mode>=0 or gallery.counter.music.playing)
+	weather=""
+	for label in demo.STOP_WEATHER:
+		var value=demo.manager.current.get(demo.STOP_WEATHER[label],false)
+		if (float(value)>.01 if value is float else bool(value)):weather+=label.to_lower()+" "
+	if demo._stop_holds():
+		var stop=demo._stops[demo._sky_index]
+		weather+=(str(stop.title)+" "+str(stop.get("id",""))).to_lower()
+	speed=demo._tour_rate if demo._touring else demo._sky_speed
+	wind=1. if demo._travel_age>=0 or "tornado" in weather else .72 if "storm" in weather or "wind" in weather else .15
+	var next=-1
+	if deck.visible and demo.ready_for_input: next=2 if demo._scoping else 0
+	elif road.visible: next=1
+	elif is_instance_valid(gallery) and not busy: next=3
+	if room!=next and player.playing:
+		player.volume_db=move_toward(player.volume_db,-62.,delta*155.)
+		if player.volume_db<=-61. or next<0:
+			return_to[room]=player.get_playback_position()
+			player.stop()
+	if not player.playing:
+		room=next
+		if room>=0:
+			arrange(TRACKS[room][sides[room]])
+			var record=load("res://assets/audio/music/library/%s.ogg"%track).duplicate()
+			record.loop=false
+			player.stream=record
+			player.volume_db=-60.
+			player.play(return_to.get(room,0.))
+	if player.playing:
+		var stage=[deck,road,horizon,hall][room]
+		if is_instance_valid(stage):
+			player.global_position=stage.lead.global_position+Vector3.UP
+		var talking=(is_instance_valid(demo._tour_voice) and demo._tour_voice.playing) or (is_instance_valid(demo._remarks) and demo._remarks._voice.playing)
+		if is_instance_valid(street) and is_instance_valid(street.escort): talking=talking or street.escort._voice.playing
+		if room==next:player.volume_db=move_toward(player.volume_db,-30. if talking else -14.,delta*56.)
+		sample(maxf(0.,player.get_playback_position()+AudioServer.get_time_since_last_mix()-AudioServer.get_output_latency()))
+	elif playing:
+		arrange("live/"+bar.show_id,bar.session)
+		sample(maxf(0.,bar.ink_band.last))
+	else:
+		kick=0.
+		snare=0.
+		voice=0.
+		keys.fill(0.)
+	for stage in [deck,road,horizon,hall]:
+		if is_instance_valid(stage) and stage.visible: stage.tick(delta)

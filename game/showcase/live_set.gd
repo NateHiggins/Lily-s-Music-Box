@@ -15,7 +15,7 @@ const EDIT := [
 	[113.29, "lily"], [116.47, "floor"], [127.5, "marquee"],
 	[133.5, "truss"], [137.55, "permit"], [139.45, "strings"], [145.0, "floor"],
 	[154.1, "refrain"], [160.43, "reply"], [164.8, "floor"],
-	[175.5, "bow"]
+	[172.6, "carillon"], [175.5, "bow"]
 ]
 
 var cuts: Array = EDIT
@@ -28,6 +28,7 @@ var kit: Node3D
 var rim_colors := {}
 var room: Node3D
 var bridge: Node3D
+var carillon: Node3D
 var player_eye: Camera3D
 var upright: Node3D
 var veil: ColorRect
@@ -103,7 +104,7 @@ func sample(seconds: float) -> void:
 	var shot: String = cuts[index][1]
 	if index != mark:
 		mark = index
-		environment = null if shot in ["iron", "river", "truss", "marquee"] else player_eye.environment
+		environment = null if shot in ["iron", "river", "truss", "carillon", "marquee"] else player_eye.environment
 		if walking != (shot == "floor"):
 			walking = not walking
 			if walking:
@@ -229,6 +230,10 @@ func sample(seconds: float) -> void:
 		"marquee":
 			_frame(room, Vector3(6.6 - 1.8*u, 1.35, 22.0),
 					Vector3(4.5, 1.85, 28.4), 42.0)
+		"carillon":
+			if is_instance_valid(carillon):
+				_frame(carillon,Vector3(-1.22+u*1.53,1.57,4.3-u*.32),Vector3(0,1.35,0),41.)
+			else: _bridge("river",u)
 		"iron", "river", "truss":
 			_bridge(shot, u)
 

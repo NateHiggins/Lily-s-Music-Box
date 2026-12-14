@@ -207,6 +207,7 @@ def build(base_dir, destination, exhibits, hushbreakers):
                 "main.tscn", "main.gd", "roof.gd", "street.gd", "rubber_street.gd", "bar.gd",
                 "akane_games.gd", "oni_guest.gd", "oni_guest.scn", "audience18.gd",
                 "observatory.gd", "gallery.gd", "cabinet_attract.gd", "hushbreakers.gd", "observatory.glb", "gallery.glb", "station.glb", "encore_print.gdshader",
+                "ink_city.gd", "ink_stage.gd", "ink_street.gd", "ink_roof.gd", "ink_skyline.gd", "ink_arcade.gd", "ink_city.glb",
                 "ink_band.glb", "ink_band.gd", "ink_band.gdshader", "ink_line.gdshader",
                 "trio.glb", "instrument_action.gd", "piano_notes.json", "rainbow_cards.json",
                 "rainbow_round.gd", "rainbow_dart.glb", "rainbow_dart.gdshader",

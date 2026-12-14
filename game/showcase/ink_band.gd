@@ -31,11 +31,20 @@ var enabled := false
 func setup(owner_bar: Node) -> void:
 	bar = owner_bar
 	global_transform = bar.room.global_transform
+	if not load_castings("res://showcase/ink_band.glb",parts): return
+	_counter()
+	_seating()
+	source = bar.post.jukebox.pickup
+	enabled = true
+	rest()
+	print("INK BAND ",parts.size()," parts, ",room_meshes.size()," retained seat batches")
+
+static func load_castings(path: String, stock: Dictionary) -> bool:
 	var doc := GLTFDocument.new()
 	var state := GLTFState.new()
-	if doc.append_from_buffer(FileAccess.get_file_as_bytes("res://showcase/ink_band.glb"),"",state)!=OK:
-		push_error("Counter players unavailable")
-		return
+	if doc.append_from_buffer(FileAccess.get_file_as_bytes(path),"",state)!=OK:
+		push_error("Ink players unavailable: "+path)
+		return false
 	var model := doc.generate_scene(state)
 	var materials := {}
 	var ink := ShaderMaterial.new()
@@ -54,15 +63,10 @@ func setup(owner_bar: Node) -> void:
 	for draw in model.find_children("*","MeshInstance3D",true,false):
 		var tag := str(draw.name).split("_")
 		draw.mesh.surface_set_material(0,materials[tag[1]])
-		if not parts.has(tag[0]): parts[tag[0]]=[]
-		parts[tag[0]].append(draw.mesh)
+		if not stock.has(tag[0]): stock[tag[0]]=[]
+		stock[tag[0]].append(draw.mesh)
 	model.free()
-	_counter()
-	_seating()
-	source = bar.post.jukebox.pickup
-	enabled = true
-	rest()
-	print("INK BAND ",parts.size()," parts, ",room_meshes.size()," retained seat batches")
+	return true
 
 func _piece(key: String, parent: Node3D, at:=Vector3.ZERO) -> Node3D:
 	var group := Node3D.new()

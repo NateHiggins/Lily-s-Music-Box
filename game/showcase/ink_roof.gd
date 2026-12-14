@@ -1,0 +1,142 @@
+extends "res://showcase/ink_stage.gd"
+
+func build():
+	instrument(Vector3(-5.24,19.355,-6.7),2.46,1.04,"Aeolian")
+	guard(lead.position,Vector3(1.42,1.63,1.04))
+	var telescope=conductor.demo._scope
+	var iris=act("Objective",Vector3.ZERO)
+	iris.global_transform=telescope.global_transform
+	var white=ball(iris,0,1.53,.69,.229,.229,.072)
+	var pupil=ball(iris,0,1.53,.728,.128,.128,.041,"Black")
+	ball(pupil,.18,.21,.43,.22,.22,.24)
+	var rooster=act("Vane",Vector3(-8.6,23.95,-5.7),1.46)
+	bar(rooster,Vector3.ZERO,Vector3.UP*.78,.038)
+	var bird=cast(rooster,"Cock",Vector3.UP*.77)
+	box(bird,0,0,0,1.31,.033,.035,"Pearl")
+	ball(bird,0,.21,0,.52,.37,.27,"Black")
+	ball(bird,.2,.41,0,.27,.29,.22)
+	for i in 3:
+		ball(bird,.11+i*.062,.554,0,.074,.13,.065,"Black")
+		ball(bird,-.25-i*.073,.324,0,.1,.31+i*.04,.077).rotation.z=.55+i*.21
+	face(bird,.22,.435,.103,1.28)
+	var beak=box(bird,.377,.378,0,.14,.052,.084,"Gold")
+	cues.append(func():
+		iris.visible=telescope.visible
+		var blink=.07 if fposmod(age,3.6)<.16 else 1.
+		white.scale.y=.229*blink
+		pupil.scale.y=.128*blink
+		pupil.position.x=clampf(iris.to_local(get_viewport().get_camera_3d().global_position).x*.02,-.04,.04)
+		bird.rotation.y=PI+wind*2.*sin(age*3.)
+		bird.rotation.z=.32*wind*sin(age*11.)
+		beak.rotation.z=-.51*phrase)
+	_weather_cast()
+
+
+func _weather_cast():
+	var host=conductor.demo
+	var spin=[0.,0.]
+	var dance=act("Dervish",Vector3(1.6,24.83,-3.16))
+	bar(dance,Vector3.ZERO,Vector3.UP*.59,.049)
+	cast(dance,"Parasol",Vector3.UP*.65,.51)
+	face(dance,0,.968,.027,2.)
+	for i in 3:
+		var spoke=cast(dance,"Axis",Vector3.UP*.84,1.,TAU*i/3.)
+		bar(spoke,Vector3.ZERO,Vector3.RIGHT*.53,.035)
+		ball(spoke,.54,0,0,.175,.169,.21)
+	var gauge=cast(lead,"Clock",Vector3(0,.54,.338),.415)
+	for side in [-1,1]:
+		var pointer=bar(gauge,Vector3(0,0,.094*side+.18),Vector3(0,.406,.094*side+.18),.038)
+		cues.append(func():pointer.rotation.z=side*(.49+.68*sin(b*PI*.5+side)+wind))
+	var catcher=cast(lead,"Pipe",Vector3(.91,.326,0),Vector3(1.4,.85,1.4))
+	var straw=bar(catcher,Vector3(0,.88,0),Vector3(.14,1.23,0),.026,"Black")
+	var drop=ball(catcher,.15,1.42,0,.071,.093,.071)
+	var bolt=act("Lightning",Vector3(4.,19.355,-9.))
+	cast(bolt,"Standard",Vector3.ZERO)
+	bar(bolt,Vector3.UP*2.,Vector3.UP*3.3,.038,"Pearl")
+	face(bolt,0,2.,.054,2.5)
+	cast(bolt,"Lip",Vector3(0,1.85,.068),.31)
+	var smoke=cast(bolt,"Singe",Vector3.UP*3.3)
+	notes(smoke,Vector3.ZERO,.54,true)
+	var maestro=act("Aerial",Vector3(-6.74,19.355,-6.33),1.,2.6)
+	cast(maestro,"Standard",Vector3.ZERO)
+	face(maestro,0,1.94,.096,2.4)
+	for side in [-1,1]:
+		var glove=arm(maestro,Vector3(.034*side,1.69,0),side,.54)
+		bar(glove,Vector3(.14,0,0),Vector3(.53,1.,0),.048,"Pearl")
+		var gargoyle=act("Sentinel",Vector3(-3.+4.*side,19.83,-12.25),.54)
+		ball(gargoyle,0,.22,0,.68,.69,.66,"Black")
+		face(gargoyle,0,.29,.33,3.)
+		for s in [-1,1]:
+			ball(gargoyle,s*.25,.47,0,.135,.334,.18,"Nickel").rotation.z=-s*.42
+		var feeler=arm(gargoyle,Vector3.ZERO,-side,.74)
+		cues.append(func():
+			glove.position=Vector3(side*(.54+.17*lift),1.85+.24*sin(b*PI+side)+.29*snap,.09)
+			glove.rotation.z=side*(.38*lift-.3)
+			var edge=smoothstep(9.,12.,-eye.z)
+			gargoyle.rotation.x=.68*edge-.56*float("eclipse" in weather)
+			feeler.visible="fog" in weather or edge>.4
+			feeler.position.y=.37+lift*.32)
+	var ladder=act("MoonLadder",Vector3(-9.5,19.355,-6.54),1.,2.97)
+	for s in [-1,1]:box(ladder,s*.266,2.,0,.047,4.,.07)
+	for i in 13:box(ladder,0,.18+i*.31,0,.52,.062,.078,"Pearl")
+	face(ladder,0,4.,0,2.3)
+	for i in 5:
+		var pigeon=act("Alderman",Vector3(-6.3+i*.42,19.87,-12.23),.38,(-1 if i%2 else 1)*.66)
+		ball(pigeon,0,.23,0,.42,.59,.67,"Nickel")
+		ball(pigeon,0,.58,.22,.39,.41,.38,"Black")
+		face(pigeon,0,.63,.375,1.89)
+		box(pigeon,0,.53,.464,.126,.074,.2,"Gold")
+		var cap=cast(pigeon,"Hat",Vector3(0,.742,.207),.43)
+		var wing=ball(pigeon,.18,.29,0,.135,.28,.65)
+		var home=pigeon.position
+		cues.append(func():
+			var alarm=0.
+			if is_instance_valid(host._bot):alarm=1.-smoothstep(1.,3.7,to_local(host._bot.global_position).distance_to(home))
+			pigeon.position=home+Vector3((i-2)*.49,2.+.19*sin(13.*age+i),-1.4)*alarm
+			pigeon.rotation.x=.12*sin(b*PI+i)-.43*float("meteor" in weather)
+			cap.position.y=.742+.14*pulse
+			wing.rotation.z=alarm*sin(age*16.)*1.47)
+	var snow=cast(lead,"Parasol",Vector3(0,2.61,0),1.72)
+	var aurora=cast(lead,"Ribbon",Vector3(0,2.3,-.42))
+	for j in 14:
+		var ribbon=cast(aurora,"Bellows",Vector3((j-7)*.135,0,0),Vector3(.117,.7,.083))
+		cues.append(func():ribbon.scale.y=.73+.31*sin(b*1.54+j*.63))
+	var moon=act("Polisher",Vector3.ZERO,.86)
+	face(moon,0,0,0,2.)
+	var wipe=arm(moon,Vector3(.18,-.11,0),-1,.43)
+	ball(wipe,-.23,0,0,.44,.47,.22,"Nickel")
+	var tailor=act("Tailor",Vector3(-49,41,-70),4.)
+	for j in 6:ball(tailor,j*.45,.18*sin(j),0,.93,.74,.56)
+	var needle=arm(tailor,Vector3(.05,0,0),1,.8)
+	bar(needle,Vector3(.19,-.38,0),Vector3(.19,.63,0),.033)
+	var shadow=act("Tomorrow",Vector3(-3.,19.39,-8.1),1.)
+	face(shadow,0,.053,.37,2.45).rotation.x=-PI*.5
+	ball(shadow,0,0,0,.57,.015,1.43,"Black")
+	var wave=arm(shadow,Vector3.ZERO,1,.61)
+	cues.append(func():
+		var speed=conductor.speed
+		var rush=4. if absf(speed)>=3600. or host._travel_age>=0 else 1.
+		snow.visible="snow" in weather or "hail" in weather
+		aurora.visible="aurora" in weather
+		spin[0]+=(age-spin[1])*signf(speed)*(.8+wind*4.)*rush
+		spin[1]=age
+		dance.rotation.y=spin[0]
+		dance.rotation.z=.16*wind*sin(age*4.) if speed!=0 else 0.
+		drop.visible=rain or "snow" in weather or speed<0
+		drop.position.y=1.23+.49*fposmod(age*-signf(speed)*1.5,1.)
+		straw.rotation.z=.19*lift
+		smoke.visible="lightning" in weather or "storm" in weather
+		bolt.rotation.z=.19*float(smoke.visible)*sin(7.*age)
+		ladder.scale.y=1.+.61*float("moon" in weather or "lunar" in weather)*(.5+.5*lift)
+		shadow.visible=speed<0 or (speed==0 and fposmod(age,8.)<1.5)
+		wave.position.y=.21+.13*lift
+		wave.rotation.z=sin(7.*age)
+		tailor.visible="cloud" in weather or "pileus" in weather or "nacreous" in weather
+		needle.position=Vector3(fposmod(b*.23,2.3),.39*lift,.47)
+		moon.visible=false
+		if host._scoping and host.manager.sky:
+			var direction=global_basis.inverse()*host.manager.sky.get_shader_parameter("moon_direction")
+			moon.visible=direction.y>.01 and watching.dot(direction)>.999 and fposmod(age,11.)<2.
+			moon.position=eye+direction*42.
+			if moon.visible:moon.look_at(global_transform*eye,Vector3.UP,true)
+			wipe.position=Vector3(.11+.177*lift,-.066,.053))

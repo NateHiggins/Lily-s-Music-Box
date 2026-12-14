@@ -8,6 +8,7 @@ const Bar := preload("res://showcase/bar.gd")
 const Gloves := preload("res://showcase/gloves.gd")
 var gloves: Gloves
 var pause_card: PauseCard
+var orchestra
 var street_scene: Node
 var bar_scene: Node
 var parked_bar: Node
@@ -187,6 +188,9 @@ func _preview_ready() -> void:
 	add_child(gloves)
 	gloves.setup(self)
 	Frontage.new().install(world.bar_region,programme)
+	orchestra=preload("res://showcase/ink_city.gd").new()
+	add_child(orchestra)
+	orchestra.setup(self)
 	# Keep the marquee over the first live frames while sky buffers settle.
 	# The preview has already queued its original loading layer for deletion.
 	if DisplayServer.get_name() != "headless":
@@ -306,6 +310,8 @@ func _start_bar(arcade := false) -> void:
 		add_child(bar_scene)
 		bar_scene.replay_requested.connect(_replay, CONNECT_ONE_SHOT)
 		bar_scene.start(world, player)
+		if is_instance_valid(orchestra.horizon) and is_instance_valid(bar_scene.director):
+			bar_scene.director.carillon=orchestra.horizon.lead
 	if arcade and is_instance_valid(bar_scene.post):
 		bar_scene.post.visit_arcade(is_instance_valid(street_scene))
 	player.reset_physics_interpolation()
