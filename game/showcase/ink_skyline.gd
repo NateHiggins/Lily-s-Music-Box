@@ -16,7 +16,7 @@ func build():
 		if item.size.x<6. or item.size.z<6.:continue
 		var at=item.get_center()
 		at.y=item.end.y
-		sites.append(at)
+		if Vector2(at.x,at.z).length()<220.:sites.append(at)
 	sites.sort_custom(func(a,c):return a.y-a.length()*.06>c.y-c.length()*.06)
 	if sites.size()<15:
 		push_warning("Skyline needs more roofs: "+str(sites.size()))
@@ -65,8 +65,12 @@ func build():
 			horn.scale=Vector3(8.,6.+j*2.+snap,8.)
 			horn.rotation.z=.13*sin(b*PI*.5+j*.62))
 	bridge=act("QueensboroOrchestra",Vector3.ZERO)
-	var iron=conductor.demo.world.find_child("QueensboroBridge",true,false)
-	if iron:bridge.global_transform=iron.global_transform
+	# The real bridge stays bare. Its ink orchestra lives on a rooftop model.
+	bridge.scale=Vector3.ONE*.032
+	bridge.position=sites[12]-Vector3(580.,0.,0.)*.032
+	box(bridge,580.,29.,0.,333.,6.,25.,"Nickel")
+	for pier in [445.,493.,666.,720.]:
+		box(bridge,pier,15.,0.,8.,30.,16.,"Black")
 	for i in 17:
 		var wire=bar(bridge,Vector3(470.+i*3.,37.,12.),Vector3(470.+i*3.,73.-abs(i-8)*3.4,12.),.206,"Pearl")
 		cues.append(func():wire.rotation.z=conductor.keys[i%13]*.04*sin(age*41.))

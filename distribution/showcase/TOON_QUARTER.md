@@ -1,5 +1,5 @@
 # A day inside the quarter
-Proposed for Lily's review · 14 December 2026 · V3
+Placements approved by Lily · 14 December 2026 · V3
 
 The whole walkable world is home. The same people who shake out a quilt above a shop at breakfast should be recognizable by their gait on the pavement after dark. No separate settlement at the perimeter. Nothing explains the line.
 
@@ -66,7 +66,34 @@ Clip the proposed walking segment to the stop circle before moving, including lo
 
 ## Review before release
 
-- Placements only. Names, relationships, history and rights remain open. No change to Vantry, Akane, Stacy, Adela or Lily. No caricatures, excluded boy, lettering, dialogue, voice, imported songs or later designs. Bare four-finger hands, grayscale only. The player's gloves stay unique.
+- Placements only. Name selection, relationships, history and rights remain open. No change to Vantry, Akane, Stacy, Adela or Lily. No caricatures, excluded boy, lettering, dialogue, voice, imported songs or later designs. Bare four-finger hands, grayscale only. The player's gloves stay unique.
 - Use original business and record per-asset provenance against Lily's dated source list. No tracing, projected stills or committed reference frames. Keep the cast out of marketing pending rights review.
-- After approval, review scripted Blender silhouettes in one batch, then capture the combined route. Reuse the ink library, shared beat and 12 drawings per second. Prefer one mesh and material each, shader idles, wall and distance culling, and one nearby touch responder. Use deterministic schedules.
+- Review scripted Blender silhouettes in one batch, then capture the combined route. Reuse the ink library, shared beat and 12 drawings per second. Prefer one mesh and material each, shader idles, wall and distance culling, and one nearby touch responder. Use deterministic schedules.
 - Budget the street first. Capture matching before and after views of the roof, street, arcade, shop interiors and bar, including a return walk. Record frame times and draw calls per view. Require at least 30 fps across the matrix and 21 successful featured touch responses. The exterior collision sweep does not establish this performance target.
+
+## Model sources and review status
+
+All cast meshes are constructed by the Blender script in art/blender/quarter.py. The red channel holds ink value and the green channel identifies moving parts. The package reads quarter.glb from the showcase directory. No source frame is traced, projected, baked into a texture or committed. Reference comparisons live outside the checkout. Silhouette views use normalized scale. Study poses are diagnostic deformations, not gameplay animations.
+
+| Internal ID | Shape and motion reference |
+|---|---|
+| toon_mouse | https://archive.org/details/steamboat-willie-1928 |
+| toon_poodle | https://commons.wikimedia.org/wiki/File:Dizzy_Dishes.webm |
+| toon_dog | https://commons.wikimedia.org/wiki/File:Hot_Dog_(1930).webm |
+| toon_rabbit | https://archive.org/details/trolley-troubles-1927 |
+| toon_cat | https://archive.org/details/FelixTheCat-FelineFollies1919 |
+| toon_frog | https://archive.org/details/FLIP_FROG-FIDDLESTICKS |
+| toon_dinosaur | https://archive.org/details/GertieTheDinosaur |
+| toon_strip_cat | https://archive.org/details/Krazy_Kat_Bugolist_1916 |
+| toon_brick_mouse | https://archive.org/details/Krazy_kat_and_ignatz_mouse_at_the_circus_1916 |
+| toon_clown | https://archive.org/details/koko-in-1999_1927 |
+| toon_clown_dog | https://archive.org/details/silent-koko-nuts |
+
+The other ten use the printed source boundaries above and original staging. Supporting neighbours use original designs. No rights determination is implied. Keep the reference plates and unreviewed cast out of public promotion.
+
+### Reproducing the art review
+
+1. Run Blender 5.2 with `-b -P art/blender/quarter.py -- <review>/ink`. This writes the editable scene and 32 single-surface meshes. Only quarter.glb goes in game/showcase.
+2. Run the same builder with `-- --study <review>/ink` to make three wrist and elbow studies per original role. Keep these meshes out of the game and the repository.
+3. Point ORISON_SHOWCASE_QA at a new subdirectory of the review folder. Run the isolated player with `--script <checkout>/distribution/showcase/quarter_sheet.gd` to capture neutral views, or append `-- --study` for the separate posed comparisons. Use a fresh destination for each pass.
+4. Use `quarter_probe.gd` in the same isolated player to stage the route. Each of the 21 E inputs must independently trigger the intended resident. Visibility counts test one socket per figure and do not measure covered pixels. Compare against the current location with resident meshes hidden. The rest of the simulation keeps running.

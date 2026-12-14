@@ -1,0 +1,193 @@
+extends SceneTree
+var demo
+var folder := OS.get_environment("ORISON_SHOWCASE_QA")
+var checks := []
+var failures := 0
+
+
+## Scripted V3 quarter_cast regression. Use the isolated QA player with
+## ORISON_SHOWCASE_QA pointing to a writable evidence directory.
+## Stage one genuine E press per featured resident and record matched views.
+func _initialize() -> void:
+	run.call_deferred()
+
+
+func verify(ok: bool, label: String) -> void:
+	checks.append({"claim": label, "passed": ok})
+	print("SHOWCASE CHECK ", label, " ", ok)
+	if not ok:
+		failures += 1
+
+
+func shot(label: String) -> void:
+	await RenderingServer.frame_post_draw
+	print(
+		"PROFILE ",
+		label,
+		" fps ",
+		Engine.get_frames_per_second(),
+		" draws ",
+		Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)
+	)
+	var frame := root.get_texture().get_image()
+	if frame.get_width() > 1920:
+		frame.resize(1920, roundi(1920.0 * frame.get_height() / frame.get_width()))
+	frame.save_jpg(folder + "/" + label + ".jpg", .9)
+
+
+func key(code: Key) -> void:
+	var e := InputEventKey.new()
+	e.physical_keycode = code
+	e.keycode = code
+	e.pressed = true
+	Input.parse_input_event(e)
+	await process_frame
+	e = e.duplicate()
+	e.pressed = false
+	Input.parse_input_event(e)
+	await process_frame
+
+
+func run() -> void:
+	create_timer(2200.).timeout.connect(
+		func():
+			verify(false, "timeout")
+			_save_checks()
+			quit(3)
+	)
+	if not current_scene:
+		change_scene_to_file(ProjectSettings.get_setting("application/run/main_scene"))
+		await scene_changed
+	demo = current_scene
+	if demo.get_script() == null:
+		quit(3)
+		return
+	if not await until(func() -> bool: return demo.get("ready_for_input") == true, 810):
+		quit(3)
+		return
+	print("PLAYBILL READY ms ", Time.get_ticks_msec())
+	await create_timer(.65).timeout
+	verify(demo.player.flashlight.visible and demo.player.flashlight.light_energy > .1, "roof beam")
+	var q = demo.orchestra.neighbours
+	var p = demo.player
+
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	for i in [0, 3, 6, 4, 7, 8, 12, 18, 9, 10, 11, 1, 2, 13, 5, 14, 15, 16, 17, 19, 20]:
+		if i == 3:
+			demo._finish_roof(false)
+			await create_timer(7.).timeout
+			verify(q.actors.size() == 45, "all 45")
+		if i == 1:
+			demo._start_bar(false)
+			await create_timer(.8).timeout
+		if i == 5:
+			demo.bar_scene.post.visit_arcade(true)
+			await create_timer(.8).timeout
+		var a = q.actors[i]
+		var n = a.node
+		var base = n.get_parent()
+		p.set_physics_process(false)
+		var dir = Vector3(sin(a.yaw), 0, cos(a.yaw))
+		var gap = 1.55
+		if i in [10, 11, 9]:
+			dir = Vector3(.6 if i == 9 else -.6, 0, .8)
+		if i == 11:
+			dir = Vector3(-.76, 0, .65)
+		stage(base, n.position + dir * gap, n.position + Vector3.UP * (3.5 if i == 6 else .94))
+		await create_timer(.68).timeout
+		aim(base, base.to_local(a.mark.global_position))
+		if i in [0, 3, 9, 1, 5, 12, 15, 16, 19, 20]:
+			for mode in [false, true]:
+				for resident in q.actors.values():
+					resident.draw.visible = mode
+				await create_timer(1.35).timeout
+				await shot(("after" if mode else "before") + str(i))
+		var count = 0
+		var clear = 0
+		for resident in q.actors.values():
+			if (
+				resident.node.is_visible_in_tree()
+				and p.camera.is_position_in_frustum(resident.mark.global_position)
+			):
+				count += 1
+				var check = PhysicsRayQueryParameters3D.create(
+					p.camera.global_position, resident.mark.global_position, 1, [p.get_rid()]
+				)
+				if p.get_world_3d().direct_space_state.intersect_ray(check).is_empty():
+					clear += 1
+		print("ONSCREEN ", i, " ", count, " clear ", clear)
+
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		aim(base, base.to_local(a.mark.global_position))
+		print(
+			"AIM ",
+			i,
+			" ",
+			demo.errands.area(),
+			" ",
+			demo.gloves._action(),
+			" ",
+			p.camera.global_position.distance_to(a.mark.global_position),
+			" ",
+			base.to_local(p.global_position)
+		)
+		await key(KEY_E)
+		await create_timer(.48).timeout
+		var tapped = a.time >= 0.
+		verify(tapped, "glove " + str(i))
+		print("GLOVE ", i, " ", tapped)
+
+		verify(a.time >= 0. and n.is_visible_in_tree(), "response " + str(i))
+		if i == 6:
+			stage(base, n.position + dir * 11., n.position + Vector3.UP * 3.5)
+		await shot("actor" + str(i))
+	for cycle in [0., 34.]:
+		for j in range(341):
+			var point = q.delivery(cycle + j * .1)
+			if Vector2(point.x, 8.).length() > 247.001:
+				verify(false, "line")
+		verify(abs(Vector2(q.delivery(cycle + 16.).x, 8.).length() - 247.) < .001, "turn")
+	_save_checks()
+	quit(1 if failures else 0)
+
+
+func _save_checks():
+	var receipt = FileAccess.open(folder + "/runtime_contract.json", FileAccess.WRITE)
+	receipt.store_string(
+		JSON.stringify(
+			{
+				"schema_version": 2,
+				"kind": "runtime_contract",
+				"selector": "v2",
+				"production_runtime": true,
+				"suite": "quarter_cast",
+				"scope": "Isolated V3 packaged player",
+				"source": {"probe": FileAccess.get_sha256(get_script().resource_path)},
+				"checks": checks,
+				"status": "PASS" if not failures else "FAIL"
+			},
+			"  "
+		)
+	)
+	receipt.close()
+
+
+func until(test: Callable, seconds: float) -> bool:
+	var end := Time.get_ticks_msec() + int(seconds * 1000.)
+	while not test.call() and Time.get_ticks_msec() < end:
+		await process_frame
+	return bool(test.call())
+
+
+func stage(parent, at, target):
+	demo.player.global_position = parent.to_global(at)
+	demo.player.velocity = Vector3.ZERO
+	demo.player.reset_physics_interpolation()
+	aim(parent, target)
+
+
+func aim(parent, target):
+	var body = demo.player
+	var dir = parent.to_global(target) - body.camera.global_position
+	body.global_rotation.y = atan2(-dir.x, -dir.z)
+	body.camera.rotation = Vector3(atan2(dir.y, Vector2(dir.x, dir.z).length()), 0, 0)

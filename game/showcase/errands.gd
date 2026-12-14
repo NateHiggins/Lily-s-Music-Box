@@ -522,6 +522,10 @@ func _input(event):
 		return
 	if not event.is_pressed() or event.is_echo() or get_tree().paused:
 		return
+	if (key == KEY_E or pad == JOY_BUTTON_A or event.is_action_pressed("interact")) and area() >= 0:
+		if demo.gloves.touch_neighbour():
+			get_viewport().set_input_as_handled()
+			return
 	if not toggle and key != KEY_G and pad != JOY_BUTTON_DPAD_DOWN:
 		return
 	location = area()

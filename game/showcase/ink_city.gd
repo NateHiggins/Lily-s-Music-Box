@@ -12,6 +12,7 @@ var demo
 var parts := {}
 var sleeve := CylinderMesh.new()
 var tread=preload("res://showcase/ink_tread.gd").new()
+var neighbours=preload("res://showcase/quarter.gd").new()
 var deck
 var road
 var horizon
@@ -68,6 +69,8 @@ func setup(host):
 	player.panning_strength=.48
 	player.doppler_tracking=AudioStreamPlayer3D.DOPPLER_TRACKING_DISABLED
 	if AudioServer.get_bus_index("Music")>=0: player.bus="Music"
+	add_child(neighbours)
+	neighbours.setup(self)
 	add_child(tread)
 	tread.setup(self)
 	add_child(player)

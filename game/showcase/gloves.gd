@@ -252,7 +252,8 @@ func _process(delta: float) -> void:
 	if next == "idle" and (gesture == "listen" or (gesture == "reply" and age < .65)):
 		next = "reply"
 	if tap_age>=0.:
-		if next in ["idle","reply"] and _advance_tap(delta,eye):
+		var neighbour:=is_instance_valid(tap_actor) and tap_actor.has_meta("quarter_socket")
+		if (next in ["idle","reply"] or (neighbour and next in ["point","listen","wave","greet","push"])) and _advance_tap(delta,eye):
 			next="tap"
 		else:
 			tap_age=-1.
@@ -1155,6 +1156,33 @@ var tap_sound:=AudioStreamPlayer.new()
 
 func _unhandled_input(event:InputEvent):
 	try_touch(event)
+
+# Aimed resident sockets get priority over proximity-only shop actions.
+func touch_neighbour() -> bool:
+	if tap_age >= 0. or Input.mouse_mode != Input.MOUSE_MODE_CAPTURED: return false
+	if _action() not in ["idle","reply","point","greet","listen","wave","brace","push"]: return false
+	var eye:Camera3D=demo.player.camera
+	if not eye.current:return false
+	var best:=.97
+	var picked:Node3D
+	for actor in demo.orchestra.neighbours.actors.values():
+		var mark:=actor.mark as Node3D
+		if not is_instance_valid(mark) or not mark.is_visible_in_tree():continue
+		var delta:=mark.global_position-eye.global_position
+		if delta.length_squared()>5.06 or delta.length_squared()<.0625:continue
+		var score:float=-delta.normalized().dot(eye.global_basis.z)
+		if score<=best or delta.cross(eye.global_basis.z).length()>.225:continue
+		var q:=PhysicsRayQueryParameters3D.create(eye.global_position,mark.global_position,1,[demo.player.get_rid()])
+		var hit:=eye.get_world_3d().direct_space_state.intersect_ray(q)
+		if not hit.is_empty() and hit.position.distance_to(mark.global_position)>.08:continue
+		best=score
+		picked=mark
+	if picked==null:return false
+	tap_actor=picked
+	tap_surface=null
+	tap_age=0.
+	tap_release=0.
+	return true
 
 func try_touch(event:InputEvent):
 	if not event.is_pressed() or event.is_echo():return

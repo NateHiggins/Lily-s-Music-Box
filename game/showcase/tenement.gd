@@ -643,7 +643,7 @@ func update(delta):
 		if exterior.calls.nearby:
 			edge._mist = minf(.16, edge._mist)
 		edge._apply_presentation()
-		if radius >= 250.:
+		if radius >= preload("res://showcase/quarter.gd").FAINT:
 			enter(true)
 			return true
 		if (
