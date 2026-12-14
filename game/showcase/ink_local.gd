@@ -607,6 +607,7 @@ func leave():
 	inside = false
 	refused = 0.
 	station.hide()
+	road.hint.show()
 
 func update(delta):
 	var player = road.player
@@ -624,6 +625,11 @@ func update(delta):
 	if Input.mouse_mode==Input.MOUSE_MODE_CAPTURED:
 		player.apply_look_rate(Input.get_vector("look_left","look_right","look_up","look_down"),delta*preload("res://showcase/preferences.gd").gain())
 	player.camera.fov = lerpf(player.camera.fov,35. if road.zoom else 76.,1.-exp(-8.*delta))
+	refresh_prompt(spot)
+	return true
+
+func refresh_prompt(spot):
+	var player = road.player
 	if at_reader() and refused<=0.:
 		road.hint.text = Device.pick("E / click","A")+"   Check travel pass    •    Viewing area open"
 	elif spot.z<2.26:
@@ -632,4 +638,4 @@ func update(delta):
 		road.hint.text = "↑    Return to 41st Avenue"
 	else:
 		road.hint.text = ""
-	return true
+	road.hint.visible = not road.hint.text.is_empty()

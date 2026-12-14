@@ -41,8 +41,16 @@ func _ready():
 	var dummy = Node3D.new()
 	local.station.add_child(dummy)
 	dummy.position = Vector3(0.,0.,1.12)
-	local.road = {"player":dummy,"phase":0}
+	var hint = Label.new()
+	dummy.add_child(hint)
+	local.road = {"player":dummy,"phase":0,"hint":hint}
 	local.inside = true
+	dummy.position.z = 4.
+	local.refresh_prompt(dummy.position)
+	check(not hint.visible,"Empty strip over gallery")
+	dummy.position.z = 1.12
+	local.refresh_prompt(dummy.position)
+	check(hint.visible and "Check travel pass" in hint.text,"Reader instruction lost")
 	var key = InputEventKey.new()
 	key.physical_keycode = KEY_E
 	key.pressed = true

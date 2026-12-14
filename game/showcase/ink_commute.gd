@@ -30,12 +30,18 @@ static func seconds(demo):
 	var day = demo.errands.shifts
 	return demo.preview_clock.minute_of_day()*2. + day.elapsed
 
-# The return run is 34 departures later. Short turns take the same
-# departure modulo their half-period, keeping exactly one rider per lane.
+# Skip needs the full eight hours plus the walk back. Trade return
+# seats with the following rider so every train still takes one home.
+static func return_offset(i):
+	if i in [21,22,24]:return 10
+	if i==3:return 35
+	if i==34:return 33
+	return 34
+
 func ticket(i, now):
 	var period = 24 if i in [21,22,24] else 48
 	var start = fposmod(now-slots[i]*HEADWAY,period*HEADWAY)
-	var left = (34%period)*HEADWAY+BOARD-start
+	var left = return_offset(i)*HEADWAY+BOARD-start
 	if start<ALIGHT or left<=0.:return Vector2(AWAY,0.)
 	if start<STREET:return Vector2(PLATFORM,start-ALIGHT)
 	if left<PATH_TIME:return Vector2(PLATFORM,-left)
@@ -157,6 +163,8 @@ func update(owner,i,a,road,now):
 	if i==6:size = Vector3.ONE*.26
 	if trip.x==PLATFORM:
 		size.x *= lerpf(.53,1.,smoothstep(.65,1.67,t))
+		# Pull in elbows only while passing between the wicket posts.
+		size.x *= lerpf(.76,1.,smoothstep(.18,.86,absf(t-GATE)))
 		size.y *= .92
 	n.scale = size*Vector3(1.,maxf(.001,fade),1.)
 	n.global_position = frame.to_global(Vector3(pose.x,pose.y+.04*absf(stride),pose.z))

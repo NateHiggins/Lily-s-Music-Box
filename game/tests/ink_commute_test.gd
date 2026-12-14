@@ -47,7 +47,7 @@ func _ready():
 		seen[id] = true
 		var a = cast.actors[id]
 		var actor = a.node
-		var ret = now+Trips.HEADWAY*(10 if id in [21,22,24] else 34)
+		var ret = now+Trips.HEADWAY*Trips.return_offset(id)
 		for sample in [[now+7.,0],[now+9.,1],[now+18.,1],[now+23.,2],[now+27.,2],[now+36.,2],[now+55.,3],[ret-14.,2],[ret+6.,1],[ret+16.,1],[ret+18.,0]]:
 			subway.inside = sample[1]==1
 			var result = trips.update(cast,id,a,road,sample[0])
@@ -62,8 +62,8 @@ func _ready():
 	check(seen.size()==45,"Roster short")
 	for id in 21:
 		var row = Cast.PEOPLE[id]
-		for h in range(row[3],row[4]):
-			check(trips.ticket(id,h*120.).x==Trips.HOME,"Missed shift "+str(id)+" at "+str(h))
+		for minute in range(row[3]*60,row[4]*60):
+			check(trips.ticket(id,minute*2.).x==Trips.HOME,"Missed shift "+str(id)+" at minute "+str(minute))
 	var cam = Camera3D.new()
 	add_child(cam)
 	cam.make_current()
