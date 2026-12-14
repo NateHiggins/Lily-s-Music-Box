@@ -43,6 +43,7 @@ const TAP_OFFSETS := [0., 3., 5.]
 const SHOCK := [1.32, 1.12, 1.12, .90, 1.04, 1.]
 const IMPACT := [.68, .68, .80, 1.19, 1.08, .94, 1.]
 var prop := Node2D.new()
+var overlay := TextureRect.new()
 var pin := Vector3.INF
 var coping_contact := false
 var contact := Vector2.ZERO
@@ -62,7 +63,6 @@ func setup(route: Node) -> void:
 	get_viewport().size_changed.connect(_resize)
 	camera.fov = 76.
 	view.add_child(camera)
-	var overlay := TextureRect.new()
 	overlay.texture = view.get_texture()
 	overlay.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -222,10 +222,18 @@ func _process(delta: float) -> void:
 	if is_instance_valid(demo.bar_scene) and is_instance_valid(demo.bar_scene.post):
 		var shift = demo.bar_scene.post.stacy_bar
 		if is_instance_valid(shift):
-			if shift.rap_age < .36 and (shift.is_open() or demo.bar_scene.post.active):
+			if shift.rap_age < shift.KNOCK_TIME and (shift.is_open() or demo.bar_scene.post.active):
 				next = "rap"
 			elif shift.is_open():
 				visible = false
+	# The hands are on a separate canvas above the director's veil.
+	# Carry the same dissolve across the returning first-person view.
+	var opacity := 1.
+	if is_instance_valid(demo.bar_scene) and demo.bar_scene.act==Bar.Act.LIVE:
+		var veil: ColorRect=demo.bar_scene.director.veil
+		if veil.visible: opacity=1.-veil.modulate.a
+	overlay.self_modulate.a=opacity
+	prop.self_modulate.a=opacity
 	if next == "idle" and (gesture == "listen" or (gesture == "reply" and age < .65)):
 		next = "reply"
 	if next == "idle" and pin.is_finite() and eye.current and not eye.is_position_behind(pin):
@@ -660,7 +668,10 @@ func _animate(i: int, delta: float, walk: float) -> void:
 				var hall=demo.bar_scene.post.encore.ink_hall
 				var eye: Camera3D=demo.player.camera
 				var hold: Vector2=eye.unproject_position(hall.chair_back.global_position)/eye.get_viewport().get_visible_rect().size
-				pos=pos.lerp(Vector2(1.-hold.x-.019,hold.y+.012),hall.pull)
+				# The chair already eases its own reach. A second spring
+				# made the palm chase the handle as it unfolded.
+				pos=pos.lerp(Vector2(1.-hold.x-.006,hold.y),hall.pull)
+				blend=lerpf(blend,1.,smoothstep(.28,.94,hall.pull))
 				grip=hall.pull
 				tilt=1.18*hall.pull
 				scale=.56
@@ -784,7 +795,7 @@ func _animate(i: int, delta: float, walk: float) -> void:
 	arm._target = arm._target.lerp(camera.project_position(Vector2(view.size) * pos, .66), blend)
 	arm.curl = lerpf(arm.curl, grip, blend)
 	if gesture not in ["cue","lens","brace"]: arm.clock += delta
-	if (gesture in ["brace","rap"] and i==1) or (gesture=="door" and i==push_hand) or gesture in ["cue","lens"]:
+	if (gesture in ["brace","rap","chair"] and i==1) or (gesture=="door" and i==push_hand) or gesture in ["cue","lens"]:
 		# Cancel the rig's rhythmic bob while maintaining the contact mark.
 		arm._target.y -= Hose.GLOVE_BOB * arm.beat() * size * blend
 	elif shelter>0.:

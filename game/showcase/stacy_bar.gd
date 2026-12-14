@@ -33,6 +33,8 @@ var last_rap_sounded := false
 var rap_age := 1.
 var _pending := false
 var _talking := false
+var _knocking := false
+const KNOCK_TIME := .36
 ## The showcase world starts with its own canvas layers hidden (the roof
 ## preview build); the panel is shown only while she answers.
 var _panel_was_visible := true
@@ -99,6 +101,9 @@ func change_for_the_bar(actor: Node3D, venue_cast: Node3D, show_session: Node) -
 
 func _physics_process(delta: float) -> void:
 	rap_age = minf(1., rap_age + delta)
+	if _knocking and rap_age >= KNOCK_TIME:
+		_knocking = false
+		_answer_knock()
 	if _pending:
 		_try_settle()
 
@@ -157,6 +162,16 @@ func interact() -> void:
 	print("SHOWCASE STACY RAP behind ", behind_counter())
 	if not behind_counter():
 		return
+	# Reserve input for the short mime. Reveal the reply only once the
+	# glove has withdrawn. Esc or B can still cancel before the answer.
+	_knocking = true
+	player.velocity = Vector3.ZERO
+	player.set_physics_process(false)
+
+
+func _answer_knock() -> void:
+	if not behind_counter():
+		return
 	var talk: ResidentConversations = world.conversations
 	if talk == null or talk.dialogue == null or talk.dialogue.attention_active() or not talk.trees.has("stacy"):
 		return
@@ -175,7 +190,7 @@ func interact() -> void:
 
 
 func is_open() -> bool:
-	return _talking and is_instance_valid(world) and world.conversations.dialogue.attention_active()
+	return _knocking or (_talking and is_instance_valid(world) and world.conversations.dialogue.attention_active())
 
 
 ## The panel owns its replies (click, number keys, pad focus). Esc or B leaves.
@@ -186,6 +201,10 @@ func handle_overlay_input(event: InputEvent) -> bool:
 			or (event is InputEventJoypadButton and event.button_index == JOY_BUTTON_B)
 	if not leave:
 		return false
+	if _knocking:
+		_knocking = false
+		rap_age = 1.
+		return true
 	world.conversations.dialogue.close()
 	_ended()
 	return true
