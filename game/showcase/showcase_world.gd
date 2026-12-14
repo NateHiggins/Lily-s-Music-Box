@@ -16,14 +16,13 @@ var _load_answered_usec := 0
 # owner its actual venue graph and bind the same actor, visit, seating, collision
 # and wardrobe. The native bar director starts their walk to their reserved seats.
 class VenueGuest extends "res://scripts/characters/orison_v2_resident_route.gd":
-	# The seated listeners keep their own street clothes throughout this one set.
-	# Evelyn's scarf and belted overcoat read clearly under the red stage spill.
+	# The arcade walkers use the same evening looks as the regulars.
 	const EVENING_CLOTHES := {
-		"evelyn_marsh": ["b_top", "b_bottom", "b_feet", "b_over"],
-		"cam_ortiz": ["c_top", "c_bottom", "c_feet", "c_over"],
-		"juno_kells": ["a_top", "a_bottom", "a_feet", "a_over"],
-		"lena_ortiz": ["b_top", "b_bottom", "b_feet", "b_over"],
-		"peter_wren": ["a_top", "a_bottom", "a_feet", "a_over"],
+		"evelyn_marsh": ["b_top", "b_bottom", "b_feet", "b_over", "c_head"],
+		"cam_ortiz": ["b_top", "b_feet"],
+		"juno_kells": ["c_top", "c_feet", "c_over", "c_head"],
+		"lena_ortiz": ["c_top", "c_feet", "c_head"],
+		"peter_wren": ["c_top", "c_feet", "b_head"],
 	}
 
 	func _dress_unseen() -> void:
@@ -54,6 +53,7 @@ class VenueGuest extends "res://scripts/characters/orison_v2_resident_route.gd":
 		set_physics_process(false)
 		if actor.cast_body == null or not actor.cast_body.wear(EVENING_CLOTHES[resident]):
 			return false
+		preload("res://showcase/supper_club.gd").dress(actor.cast_body)
 		return actor._model != null and _bar_route.bind_actor()
 
 class StreetMoths extends "res://scripts/building/orison_v2_commensals.gd":

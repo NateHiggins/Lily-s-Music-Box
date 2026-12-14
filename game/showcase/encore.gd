@@ -234,6 +234,7 @@ func enter(from_street := false) -> void:
 		if actor.cast_body == null or not actor.cast_body.wear(post.world.VenueGuest.EVENING_CLOTHES[id]):
 			actor.queue_free()
 			continue
+		preload("res://showcase/supper_club.gd").dress(actor.cast_body)
 		walkers.append(actor)
 	_passers(0.)
 

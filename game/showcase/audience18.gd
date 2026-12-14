@@ -70,6 +70,11 @@ class BeatLayer extends SkeletonModifier3D:
 	var tap_kind: String = ""
 	var tap_side: String = "right"
 	var tap_degrees: float = 0.0
+	var dancer := ""
+	var count := 0.
+	var rise := 0.
+	var energy := 0.
+	var listening := 0.
 	var tap: float = 0.0
 	var clap: float = 0.0
 	var gap: float = 1.0
@@ -107,11 +112,110 @@ class BeatLayer extends SkeletonModifier3D:
 		if body == null or profile == null:
 			return
 		var up: Vector3 = profile.up
-		if tap > .001:
+		if listening>.001 and clap<.01:_swing(body,up)
+		if tap > .001 and rise<.2:
 			_tap(body, up)
 		clapped = false
 		if clap > .001:
 			clapped = _clap(body, up)
+
+	# Human accents arrive at different points in the bar. Leave gaze and
+	# the trunk to the performance controller, including during a turn.
+	func _swing(body: Skeleton3D, up: Vector3) -> void:
+		var chest=_bone("chest")
+		if chest<0:return
+		var pose=body.get_bone_global_pose(chest)
+		var front: Vector3=pose.basis*body.get_bone_global_rest(chest).basis.inverse()*profile.forward
+		var right=up.cross(front).normalized()
+		front=right.cross(up).normalized()
+		var step=sin(count*PI)
+		var off=sin(count*PI*.5-.4)
+		var bounce=sin(count*TAU-.55)
+		var standing=smoothstep(.64,1.,rise)
+		var cam=dancer=="cam_ortiz"
+		if standing>.001:_steps(body,standing,up)
+		elif dancer=="juno_kells":
+			# Bring the knees together under the keyhole dress.
+			for limb in ["Left","Right"]:
+				var thigh=body.find_bone(limb+"UpLeg")
+				if _free(thigh):
+					var sign_side=signf(body.get_bone_global_pose(thigh).origin.x)
+					_turn(body,thigh,Vector3.UP,-sign_side*11.*listening)
+		for side in ["left","right"]:
+			var shoulder=_bone(side+"_upper_arm")
+			var fore=_bone(side+"_forearm")
+			var wrist=_bone(side+"_hand")
+			if not _free(shoulder) or not _free(fore) or not _free(wrist):continue
+			var root=body.get_bone_global_pose(shoulder).origin
+			var hand=body.get_bone_global_pose(wrist).origin
+			var s=signf((root-pose.origin).dot(right))
+			var out=right*s
+			var accent=maxf(0.,s*step)
+			var goal=hand
+			# A neighbour leans in, a wrist opens, a cuff is adjusted.
+			match dancer:
+				"evelyn_marsh":goal+=out*.019+up*(.025+energy*.091*accent)+front*.025
+				"lena_ortiz":goal+=up*(.025+energy*.079*maxf(0.,off))+right*.039*off
+				"juno_kells":goal+=front*.04+up*(.04+energy*(.18+.12*off*s))+out*.046*energy
+				"cam_ortiz":goal+=up*(.021+energy*.093*accent)+out*.013
+				"peter_wren":goal+=up*(.024+energy*.08*accent)+front*.025
+			if standing>.001:
+				var travel=.074*step*s
+				var height=(-.19+.174*off*s+.034*bounce) if cam else (-.245+.21*accent+.048*off)
+				var swing=root+front*(.237+travel)+out*(.11+.084*off*s)+up*height
+				goal=goal.lerp(swing,standing)
+			_reach(body,side,hand.lerp(goal,listening),up,out)
+			if standing>.001:
+				_thumb_up(body,side,up,standing*.69)
+				var foot=_bone(side+"_foot")
+				if _free(foot):_lift(body,foot,_bone(side+"_toe"),up,standing*accent*12.)
+			if _free(wrist):_turn(body,wrist,front,listen_angle(s)*listening)
+
+	# Transfer weight over the supporting foot. Solve both knees against
+	# their pre-sway ankle marks, lifting only the free shoe on each beat.
+	func _steps(body: Skeleton3D, amount: float, up: Vector3):
+		var hips=body.find_bone("Hips")
+		if not _free(hips):return
+		var feet=[]
+		for side in ["Left","Right"]:
+			var a=body.find_bone(side+"UpLeg")
+			var b=body.find_bone(side+"Leg")
+			var c=body.find_bone(side+"Foot")
+			if not _free(a) or not _free(b) or not _free(c):return
+			feet.append([a,b,c,body.get_bone_global_pose(c)])
+		var sway=sin(PI*count)
+		var dip=.025+.013*cos(TAU*count)
+		var pelvis=body.get_bone_global_pose(hips)
+		pelvis.origin+=Vector3(.042*sway,-dip,.009)*amount
+		pelvis.basis=Basis(up,.132*sway*amount)*pelvis.basis
+		body.set_bone_global_pose(hips,pelvis)
+		for foot in feet:
+			var anchor: Transform3D=foot[3]
+			var s=signf(anchor.origin.x)
+			var lift=pow(maxf(0.,-s*sway),2.)*amount
+			var target=anchor.origin+Vector3(s*.052,.056,.096*cos(count*.5*PI))*lift
+			var thigh=body.get_bone_global_pose(foot[0])
+			var knee=body.get_bone_global_pose(foot[1]).origin
+			var upper=thigh.origin.distance_to(knee)
+			var lower=knee.distance_to(body.get_bone_global_pose(foot[2]).origin)
+			var line=target-thigh.origin
+			var distance=clampf(line.length(),.05,upper+lower-.0001)
+			var dir=line.normalized()
+			var along=(upper*upper-lower*lower+distance*distance)/(2.*distance)
+			var axis=Vector3(.18*s,0.,1.).slide(dir).normalized()
+			var bend=dir*along+axis*sqrt(maxf(0.,upper*upper-along*along))
+			thigh.basis=Basis(Quaternion((knee-thigh.origin).normalized(),bend.normalized()))*thigh.basis
+			body.set_bone_global_pose(foot[0],thigh)
+			var shin=body.get_bone_global_pose(foot[1])
+			var old=body.get_bone_global_pose(foot[2]).origin-shin.origin
+			shin.basis=Basis(Quaternion(old.normalized(),(target-shin.origin).normalized()))*shin.basis
+			body.set_bone_global_pose(foot[1],shin)
+			var ankle=body.get_bone_global_pose(foot[2])
+			ankle.basis=anchor.basis
+			body.set_bone_global_pose(foot[2],ankle)
+
+	func listen_angle(side: float) -> float:
+		return side*(7.+energy*11.*sin(count*PI*.5+side))
 
 	func _tap(body: Skeleton3D, up: Vector3) -> void:
 		var degrees: float = tap_degrees * tap
@@ -240,6 +344,7 @@ func _bind() -> bool:
 			continue
 		var layer: BeatLayer = BeatLayer.new()
 		layer.name = "Audience18"
+		layer.dancer=id
 		layer.pipeline = pipeline
 		layer.profile = profile
 		var habit: Dictionary = PATRONS[id]
@@ -250,7 +355,7 @@ func _bind() -> bool:
 		var random: RandomNumberGenerator = RandomNumberGenerator.new()
 		random.seed = hash("audience18:" + id)
 		rows[id] = {
-			"actor": actor, "attention": attention, "pipeline": pipeline, "layer": layer, "random": random,
+			"route": owner, "actor": actor, "attention": attention, "pipeline": pipeline, "layer": layer, "random": random,
 			"next_glance": random.randf_range(2.5, float(habit.glance[1])), "glance_until": -1.0,
 			"glance_at": "", "wrote": null, "replaced": null, "tap": 0.0, "live": 0.0,
 			"clap_from": -1.0, "clap_until": -1.0, "clap_rate": float(habit.rate) * random.randf_range(.93, 1.07),
@@ -282,13 +387,58 @@ func _process(delta: float) -> void:
 		var speaking: bool = banter != null and str(banter.get("speaking")) == id
 		var held: bool = banter != null and (str(banter.get("_held")) == id or (banter.get("_prior") as Dictionary).has(id))
 		var busy: bool = speaking or held or bool(row.attention.get("conversing"))
-		_beat(id, row, seconds, speaking, delta)
+		row.layer.listening=move_toward(row.layer.listening,0. if busy or not row.actor._loop_seated() and row.layer.rise==0. else 1.,delta*4.)
+		row.layer.energy=move_toward(row.layer.energy,0.,delta*1.4)
+		if seconds<0.:row.layer.count=clock*.36+float(id.hash()%17)
+		_beat(id, row, seconds, busy, delta)
 		_applause(id, row, busy, delta)
 		if act == BEFORE_SHOW or act == EXPLORE:
 			_glance(id, row, busy, eye)
 		elif str(row.glance_at) != "":
 			_end_glance(row)
 
+
+# Keep reservations intact. Dance only on a guest's own clear approach,
+# then reverse the same seat blend, even when the set is skipped.
+func _physics_process(delta: float) -> void:
+	if not is_instance_valid(bar):return
+	var active=int(bar.act)==LIVE
+	var beat=bar.session._feel.position(_song_seconds()) if active else -1.
+	for id in ["cam_ortiz","peter_wren"]:
+		if not rows.has(id):continue
+		var row=rows[id]
+		if not is_instance_valid(row.actor) or not is_instance_valid(row.layer):continue
+		var actor=row.actor
+		var route=row.route._bar_route
+		var layer: BeatLayer=row.layer
+		var phrase=fposmod(beat-(8. if id=="cam_ortiz" else 24.),48.)
+		var wants=active and beat>=8. and phrase<16. and not row.attention.conversing
+		if not row.has("home"):
+			if not wants or route.visit==null or route.visit.phase()!="occupied" or route._transition!="" or not actor._loop_seated():continue
+			var mark=row.route.graph.get_point_position(route._approach_id)
+			if not route._people_clear(mark) or not actor.begin_bar_seat_blend(false):continue
+			row.home=actor.global_transform
+			row.mark=mark
+		var destination: Vector3=row.mark
+		if wants and not route._people_clear(destination):wants=false
+		var next=move_toward(layer.rise,float(wants),delta*1.15)
+		var u=smoothstep(0.,1.,next)
+		var point: Vector3=row.home.origin.lerp(destination,u)
+		if next>layer.rise and not route._transition_clear(point):continue
+		layer.rise=next
+		actor.global_transform=Transform3D(row.home.basis,point)
+		actor.set_bar_seat_blend_amount(1.-smoothstep(.04,.84,next))
+		if next<=0.:_sit(row)
+
+func _sit(row):
+	if not row.has("home"):return
+	if is_instance_valid(row.actor):
+		row.actor.global_transform=row.home
+		row.actor.begin_bar_seat_blend(true)
+		row.actor.set_bar_seat_blend_amount(1.)
+		row.actor.finish_bar_seat_blend(true)
+	row.erase("home")
+	row.erase("mark")
 
 func _on_act(from: int, to: int) -> void:
 	if to == CREDITS and from == LIVE and bool(bar.get("whole_song_heard")):
@@ -373,6 +523,8 @@ func _beat(id: String, row: Dictionary, seconds: float, speaking: bool, delta: f
 	var level: float = float(feel.call("level", seconds))
 	var full: bool = level > .62
 	var position: float = float(feel.call("position", t))
+	layer.count=position
+	layer.energy=row.live*(.5+.5*level)
 	var eighths: bool = full and habit.chorus_beats is String and str(habit.chorus_beats) == "eighths"
 	var count: float = position * (2.0 if eighths else 1.0)
 	var beat: int = floori(count)
@@ -501,6 +653,7 @@ func _glance_point(at: String) -> Vector3:
 
 func _exit_tree() -> void:
 	for id: String in rows:
+		_sit(rows[id])
 		if is_instance_valid(rows[id].attention): _restore(rows[id])
 		if is_instance_valid(rows[id].layer):
 			rows[id].layer.queue_free()

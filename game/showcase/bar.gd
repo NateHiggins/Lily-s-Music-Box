@@ -106,6 +106,12 @@ func start(runtime: OrisonV2RuntimeRoot, viewer: PlayerController) -> void:
 	if is_instance_valid(world.finale):
 		world.finale._light(room)
 	_seat_guests()
+	var bounce := OmniLight3D.new()
+	add_child(bounce)
+	bounce.global_position=room.to_global(Vector3(2.21,-.71,31.82))
+	bounce.light_color=Color("ffdab4")
+	bounce.light_energy=1.23
+	bounce.omni_range=3.12
 	cast = world.harukiya_counter.get("cast") as Node3D
 	if not _prepare_cast():
 		_stage_fault("venue cast or wardrobe unavailable")

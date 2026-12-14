@@ -23,6 +23,9 @@ var prop_action := ""
 var prop_age := 0.
 var prop_out := 0.
 var prop_anchor := Vector2.ZERO
+# The wrist axis points down the hose. Upright props sit in the palm,
+# a half turn from the unoccupied hand's dorsal presentation.
+const PALM_IN := 1.4 - PI
 const PROPS := ["wind","umbrella","inspect"]
 var roll := [0., 0.]
 var point := [0., 0.]
@@ -516,7 +519,7 @@ func _animate(i: int, delta: float, walk: float) -> void:
 					var deck=demo.orchestra.deck
 					pos=pos.lerp(Vector2(1.-deck.canopy.x,deck.canopy.y+.036),deck.cover)
 				grip = 1.
-				tilt = 1.4
+				tilt = PALM_IN
 		"wind":
 			# The free hand winds furiously while the other holds the watch.
 			if i == 0:
@@ -526,7 +529,7 @@ func _animate(i: int, delta: float, walk: float) -> void:
 				tilt = -.35+.42*cos(orbit)
 			else:
 				pos = Vector2(.16, .80 + .012 * sin(age * 6.))
-				tilt = 1.45 - PI
+				tilt = PALM_IN + .05
 			grip = .9
 		"lens":
 			# Brace the lower rim in screen space, independent of optical FOV.
@@ -535,7 +538,7 @@ func _animate(i: int, delta: float, walk: float) -> void:
 			var radius := .49
 			pos = Vector2(.5-radius*cos(angle)*float(view.size.y)/view.size.x,.5+radius*sin(angle))
 			grip = (.58 if i==0 else .49) + .22*absf(turn)
-			tilt = 1.2 - PI + .52*turn
+			tilt = PALM_IN - .2 + .52*turn
 			scale = .72
 			blend = 1.-exp(-delta*24.)
 		"fall":
