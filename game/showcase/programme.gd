@@ -3,7 +3,7 @@ extends RefCounted
 ## residents can be selected. No script, pack, path or URL comes from a bill.
 const BASE := "res://showcase/programme.json"
 const FILE := "Vantry.json"
-const BAYS := {"east":Vector3(16.74,0,48.18),"west":Vector3(11.26,0,42.65)}
+const BAYS := {"east":Vector3(15.62,0,46.55),"west":Vector3(12.38,0,39.88)}
 const REGULARS := ["juno_kells","lena_ortiz","evelyn_marsh","cam_ortiz","peter_wren"]
 const SHELF := "res://showcase/record_shelf.json"
 const MONTHS := ["January","February","March","April","May","June","July","August","September","October","November","December"]

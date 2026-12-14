@@ -16,7 +16,8 @@ func build():
 	var room=get_parent()
 	counter=room.counter
 	room.ink_hall=self
-	instrument(Vector3(16.76,.04,53.84),-PI*.5,.97,"Nickel Revue")
+	room.shops.stock(conductor)
+	instrument(Vector3(16.76,.04,54.02),-PI*.5,.97,"Nickel Revue")
 	var bank=act("Banker",Vector3(11.32,0,44.76),1.,PI*.5)
 	box(bank,0,.68,0,.71,1.36,.54)
 	box(bank,0,1.19,0,.75,.69,.59,"Gold")
@@ -91,7 +92,7 @@ func _midway():
 			ticket.visible=revue or not busy and fposmod(b,8.)<3.
 			ticket.position=Vector3(step*.59,.084+.317*exp(-4.*step)+.086*absf(sin(step*12.+age*5.)),.46+.42*step)
 			ticket.rotation.z=.41*sin(b*PI+i))
-	var runner=act("Runaway",Vector3(11.85,2.41,51.66),1.,PI*.5)
+	var runner=act("Runaway",Vector3(12.94,2.41,51.48),1.,PI*.5)
 	for j in 7:
 		var link=ball(runner,0,0,0,.143,.14,.123,"Black" if j%2 else "Pearl")
 		if j==0:face(link,0,.35,.44,7.)
@@ -131,7 +132,7 @@ func _midway():
 	for s in [-1,1]:
 		ball(bones,.037*s,.144,.056,.047,.056,.023,"Black")
 		bar(bones,Vector3(-.122,.033*s,0),Vector3(.122,-.11*s,0),.031,"Pearl")
-	var bear=act("Prize",Vector3(16.63,1.85,43.32),.83,-PI*.5)
+	var bear=act("Prize",Vector3(15.62,2.17,41.1),.83,-PI*.5)
 	box(bear,0,0,0,.79,.068,.53)
 	ball(bear,0,.25,0,.415,.508,.389,"Nickel")
 	ball(bear,0,.598,0,.492,.424,.412,"Nickel")
@@ -155,7 +156,7 @@ func _midway():
 	light.spot_range=7.
 	light.spot_angle=19.
 	light.light_color=Color("fff3de")
-	var fuse=act("Grille",Vector3(11.14,1.76,49.43),.69,PI*.5)
+	var fuse=act("Grille",Vector3(12.31,2.48,47.53),.69,PI*.5)
 	face(fuse,0,.25,.069,2.65)
 	var sweat=ball(fuse,.306,.28,.121,.064,.103,.052)
 	var hanger=act("Hanger",fuse.position,1.,fuse.rotation.y)

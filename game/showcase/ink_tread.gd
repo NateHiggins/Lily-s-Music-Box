@@ -16,7 +16,7 @@ func setup(owner_city):
 	city=owner_city
 	city.demo.player.mechanical_stimulus.connect(step)
 
-func _pool():
+static func sole_texture() -> Texture2D:
 	# One illustrated leather sole, a narrow waist, separate heel and tread.
 	var image=Image.create(64,128,false,Image.FORMAT_RGBA8)
 	for y in 128:
@@ -29,7 +29,10 @@ func _pool():
 			if toe<.84 and fposmod(y+absf(u)*9.,11.)<3.: mask*=.32
 			image.set_pixel(x,y,Color(.055,.081,.118,mask))
 	image.generate_mipmaps()
-	var sole=ImageTexture.create_from_image(image)
+	return ImageTexture.create_from_image(image)
+
+func _pool():
+	var sole=sole_texture()
 	var wash=GradientTexture2D.new()
 	var ramp=Gradient.new()
 	ramp.offsets=PackedFloat32Array([0.,.76,.84,.89,.98])

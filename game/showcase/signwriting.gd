@@ -225,14 +225,8 @@ func _blade(shop: ShopSignProp) -> void:
 			_panel(s*.433,0,.012,.588,.001,accent)
 			for j in [-1.,1.]:
 				_oval(.419*s,.286*j,.023,.023,.002,leaf,8)
-		if shop.sign_text=="SHOE REBUILDING":
-			frame = frame.translated_local(Vector3(0,.195,.001)).scaled_local(Vector3(.11,.109,1.))
-			_device(shop.sign_text,side)
-		elif shop.sign_text=="PAWNBROKER":
-			for i in range(-1,2):
-				_oval(i*.117,.194,.049,.049,.003,leaf)
-		elif shop.sign_text=="NEWS CIGARS":
-			for i in range(-1,2): _panel(0,.182+i*.036,.56,.011,.002,leaf)
+		frame = frame.translated_local(Vector3(0,.185,.001)).scaled_local(Vector3(.125,.114,1.))
+		_device(shop.sign_text,side)
 	frame = home
 
 func _windows() -> void:
@@ -278,13 +272,9 @@ func _windows() -> void:
 	_stroke(Vector2.ZERO,Vector2(-.079,.072),.022,.0006,pale)
 
 func _cross_street(hall: Node3D,owners: Dictionary) -> void:
-	# The transverse passage beyond the rope is only partly visible.
-	# Keep both names coplanar with the return sign to prevent parallax overlap.
-	frame = Transform3D(Basis(Vector3.UP,PI),Vector3(14,3.676,58.83))
-	_panel(0,0,1.46,.282,.003,Color("a47739"))
-	_panel(0,0,1.43,.255,.006,Color("382321"))
-	for s in [-1.,1.]:
-		var title := "MODEL LAUNDRY" if s<0 else "LUNCHEONETTE"
+	# The centre of the directory now serves the newly walkable hardware bay.
+	for s in [-1.,0.,1.]:
+		var title := "MODEL LAUNDRY" if s<0 else ("LUNCHEONETTE" if s>0 else "HARDWARE PAINT")
 		var style: Array = SHOPS[title]
 		var mount := Node3D.new()
 		hall.add_child(mount)

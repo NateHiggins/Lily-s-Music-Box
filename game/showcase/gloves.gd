@@ -546,7 +546,8 @@ func _animate(i: int, delta: float, walk: float) -> void:
 				spread=.58*accent
 				grip=lerpf(grip,.14,accent)
 		"buckled":
-			var flop: float=demo.street_scene.grocery.fallen
+			var arcade = demo.bar_scene.post.encore if demo.bar_scene and demo.bar_scene.post else null
+			var flop: float=arcade.shops.fallen if arcade else demo.street_scene.grocery.fallen
 			pos=Vector2(.214,.802+.015*flop)
 			droop=.98*flop
 			tilt=side*.64*flop
@@ -582,6 +583,21 @@ func _animate(i: int, delta: float, walk: float) -> void:
 								blend=1.
 								contact=at
 								touch=weight
+		"shop_tap":
+			if i==1:
+				var row=demo.bar_scene.post.encore.shops
+				var eye: Camera3D=demo.player.camera
+				var mark: Vector3=row.button()
+				if mark.is_finite() and not eye.is_position_behind(mark):
+					var at:=eye.unproject_position(mark)/eye.get_viewport().get_visible_rect().size
+					if Rect2(.08,.06,.84,.87).has_point(at):
+						touch=smoothstep(.02,.22,row.elapsed)*(1.-smoothstep(.34,.4,row.elapsed))
+						contact=at
+						pos=pos.lerp(Vector2(1.-at.x-.08,at.y+.105),touch)
+						scale=lerpf(.76,.48,touch)
+						grip=.91
+						index=1.
+						blend=1.
 		"self_wake":
 			var slap := sin(PI*clampf(age/.49,0.,1.))
 			pos=Vector2(.14+.135*slap,.834-.303*slap)

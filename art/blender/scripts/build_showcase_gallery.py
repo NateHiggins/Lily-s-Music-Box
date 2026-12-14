@@ -237,9 +237,9 @@ for normal in (X,-X,Z,-Z):
         bar(metal,face+ray*(.144 if i%3==0 else .169),face+ray*.201,.017,.009,normal)
     disc(brass,face+normal*.018,normal,.024,.016)
 
-# After-hours folding grilles, brass signwriter bands and trade displays.
-for x,z0,z1 in [(10.86,38.81,44.01),(10.86,44.38,48.16),(10.86,50.5,52.33),
-                (10.86,54.64,56.08),(17.14,38.86,42.25),(17.14,44.9,47.18),
+# Stop the brass frames at the jambs. The hours director owns the folding grilles.
+for x,z0,z1 in [(10.86,38.81,41.68),(10.86,44.38,48.16),(10.86,50.5,52.09),
+                (10.86,54.47,55.15),(17.14,38.86,42.25),(17.14,44.9,47.18),
                 (17.14,50.31,51.46),(17.14,54,56.58)]:
     length=z1-z0
     for y in (.58,.644,2.124,2.181):
@@ -248,14 +248,6 @@ for x,z0,z1 in [(10.86,38.81,44.01),(10.86,44.38,48.16),(10.86,50.5,52.33),
         box(brass,x,1.38,z,.018,1.59,.015)
         for y in (.757,2.01):
             disc(brass,(x,y,z),X,.074,.025,4)
-    if z0==38.81:
-        box(metal,10.68,1.41,41.41,.04,2.14,5.19)
-        for i in range(16):
-            z=z0+i*.322
-            for j in range(3):
-                y=.56+j*.55
-                for d in (-1,1):
-                    bar(brass,(x,y,z+.161+.16*d),(x,y+.55,z+.161-.16*d),.016,.022,X)
 # Oversize warded key and the odd stock of the shoe rebuilder.
 for j in range(3):
     z=50.83+.574*j
@@ -265,7 +257,7 @@ for j in range(3):
     bar(brass,(10.61,y-.16,z),(10.61,.867,z),.056)
     for k in range(4):
         box(brass,10.61,.91+.069*k,z+.065,.056,.052,.113 if (j+k)%3==1 else .174)
-for j in range(5):
+for j in (0,1,4):
     z=44.82+.69*j
     h=.74+.163*(j%3)
     box(wood,10.44,h/2,z,.46,h,.598)

@@ -6,8 +6,8 @@ const Preferences := preload("res://showcase/preferences.gd")
 const Counter := preload("res://showcase/encore_counter.gd")
 const Walker := preload("res://scripts/characters/orison_v2_resident_presentation.gd")
 const START := Vector3(13.75,.05,56.8)
-var MARKS := [Vector3(11.26,0,51.66),Vector3(16.74,0,51.1),Vector3(16.74,0,40.7),Vector3(11.26,0,47.72),
-	Vector3(16.74,0,45.34),Vector3(16.74,0,55.38),Vector3(11.26,0,55.21)]
+var MARKS := [Vector3(12.38,0,51.48),Vector3(15.62,0,50.84),Vector3(15.62,0,39.88),Vector3(12.38,0,47.53),
+	Vector3(15.62,0,45.34),Vector3(15.62,0,55.38),Vector3(12.38,0,41.12)]
 var TITLES := ["Wyrm Stack","Listen to records","Photo booth","Hushbreakers","The Gilded Moth","Run the Car","Postmaster’s Trial"]
 const FAMILIES := ["Wyrm","Radio","Photo","Hush","Moth","Lift","Postman"]
 const PLATES := [1.573,1.065,1.127,1.633,1.661,1.661,1.661]
@@ -20,6 +20,7 @@ var home: Transform3D
 var eye: Transform3D
 var counter: Counter
 var ink_hall: Node
+var shops = preload("res://showcase/shop_row.gd").new()
 var target := -1
 var sign_index := -1
 var frontage
@@ -50,10 +51,7 @@ func prepare(host: Node, from_street := false) -> bool:
 	if not frontage:frontage=get_node("Gallery")
 	var guards := StaticBody3D.new()
 	add_child(guards)
-	# Only the two cross passages lead out of the show. Keep the shop
-	# leaves and window collision in their original frames.
-	# The gateway and the gallery share the same floor. Keep the side
-	# passages closed but allow the player to walk the full vestibule.
+	# The native demising walls now bound the shops. Keep the street vestibule.
 	var connected := from_street or _street_open()
 	connected_front = connected
 	if connected:
@@ -63,8 +61,10 @@ func prepare(host: Node, from_street := false) -> bool:
 			post._wall(guards,Vector3(x,.48,38.8),Vector3(1.60,1.,.10))
 		for x in [11.38,16.62]:
 			post._wall(guards,Vector3(x,1.5,27.55),Vector3(2.12,4.,.1))
-	for z in ([57.55] if connected else [38.8,57.55]):
-		post._wall(guards,Vector3(14,1.5,z),Vector3(7,4,.1))
+	else:
+		post._wall(guards,Vector3(14,1.5,38.8),Vector3(7,4,.1))
+	add_child(shops)
+	shops.install(passage)
 	var doc := GLTFDocument.new()
 	var state := GLTFState.new()
 	if doc.append_from_buffer(FileAccess.get_file_as_bytes("res://showcase/station.glb"),"",state) != OK: return false
@@ -109,7 +109,7 @@ func prepare(host: Node, from_street := false) -> bool:
 			continue
 		var is_post := fields[0] == "Post"
 		if not is_post: mat.albedo_color = Color("#9d1e37")
-		for z in [38.8,57.55]:
+		for z in [38.8]:
 			for slot_no in (5 if is_post else 4):
 				# Leave the two centre spans clear between the end posts.
 				if slot_no == 2 or (not is_post and slot_no == 1): continue
@@ -247,7 +247,8 @@ func furnish() -> void:
 			front_label=sign
 		else:
 			sign.rotation.y = PI
-			sign.position = Vector3(14.,3.676,58.816)
+			sign.text = "HARUKIYA   •   CENTRE RUNNER"
+			sign.position = Vector3(14.,2.86,57.36)
 			sign.pixel_size = .00365
 			sign.outline_size = 2
 	post.hud.add_child(house_bill)
@@ -284,6 +285,7 @@ func park() -> void:
 func enter(from_street := false) -> void:
 	process_mode = Node.PROCESS_MODE_INHERIT
 	show()
+	shops.admit()
 	age = 0.
 	target = -1
 	sign_index = -1
@@ -338,7 +340,7 @@ func _passers(delta: float) -> void:
 		var yaw := 0. if cycle<14. else PI
 		if cycle>=14.: z = 95.-z
 		var side := -1. if i==0 else 1.
-		var base := 14.+1.96*side
+		var base := 14.+.86*side
 		var viewer := to_local(player.global_position)
 		var gap := absf(viewer.z-z)
 		var toward := global_basis.inverse()*-player.camera.global_basis.z
@@ -347,7 +349,7 @@ func _passers(delta: float) -> void:
 		var pass_by := 1.-smoothstep(1.05,1.65,absf(viewer.x-base))
 		var looking := smoothstep(.42,.88,toward.x*side)*smoothstep(-.95,-.4,(viewer.x-14.)*side)
 		var avoid := maxf(pass_by,looking)*(1.-smoothstep(1.15,2.65,gap))
-		var lane := clampf(viewer.x-side*1.55,12.45,15.55)
+		var lane := clampf(viewer.x-side*1.55,13.11,14.89)
 		var target_x := lerpf(base,lane,avoid)
 		if side<0. and is_instance_valid(ink_hall):
 			# Yield to the companion's whole walking oval and macro lens.
@@ -357,7 +359,7 @@ func _passers(delta: float) -> void:
 			target_x=maxf(target_x,lerpf(base,13.63,clearance))
 		var x := move_toward(actor.position.x,target_x,delta*3.5) if delta>0. else target_x
 		actor.position = Vector3(x,0,z)
-		actor.visible = Vector2(viewer.x-x,viewer.z-z).length() > .88
+		actor.visible = Vector2(viewer.x-x,viewer.z-z).length() > .88 and (counter.mode<0 or absf(z-MARKS[counter.mode].z)>1.26)
 		# The seated eye can be further out than the standing player.
 		# Bend this aisle's path around the whole viewing cone, even if
 		# the visitor pressed E from the middle of the gallery.
@@ -374,6 +376,7 @@ func _street_open() -> bool:
 	return is_instance_valid(post.get_parent().get_parent().street_scene)
 
 func leave(to_street := false) -> void:
+	shops.depart()
 	counter.close()
 	player.camera.set_cull_mask_value(19,rain_layer)
 	counter.music.stop()
@@ -393,18 +396,21 @@ func leave(to_street := false) -> void:
 func gesture() -> String:
 	if counter.mode >= 0: return "cabinet" if counter.controls.visible else "menu"
 	if post.creatures.is_open(): return "inspect"
+	if shops.pose != "": return shops.pose
 	if is_instance_valid(ink_hall):
 		if ink_hall.pull>.01:return "chair"
 		if ink_hall.offered():return "point"
 	return "point" if target >= 0 or sign_index>=0 else "idle"
 
 func _aim() -> int:
+	if shops.inside(to_local(player.global_position)): return -1
 	var camera := player.camera
 	var forward := -camera.global_basis.z
 	for i in MARKS.size():
 		var to := to_global(MARKS[i]+Vector3.UP*1.31) - camera.global_position
 		var depth := forward.dot(to)
-		if depth > 0. and depth < 3.3 and (to-forward*depth).length() < .62: return i
+		if (MARKS[i].x-14.)*(to_local(camera.global_position).x-MARKS[i].x)>.0: continue
+		if depth > 0. and depth < 3.3 and (to-forward*depth).length() < .56: return i
 	return -1
 
 func walk(delta: float) -> void:
@@ -430,15 +436,16 @@ func walk(delta: float) -> void:
 		player.velocity = momentum
 		player.reset_physics_interpolation()
 		return
-	if at.y < -1 or at.x < 10.6 or at.x > 17.4 or at.z < (27.3 if linked else 38.6) or at.z > 57.8:
+	if at.y < -1 or not shops.contains(at,linked):
 		player.global_position = to_global(START)
 		player.velocity = Vector3.ZERO
 	var heading := (-player.global_basis.z).dot(global_basis.z)
 	var front_exit := not linked and at.z < 39.65 and heading < -.6
-	var rear_exit := at.z > 56.95 and heading > .6
+	var rear_exit := at.z > 56.95 and at.z < 57.62 and absf(at.x-14.) < .55 and heading > .6
 	if age > .35 and absf(at.x-14.) < 1.38 and (front_exit or rear_exit) and Input.is_action_pressed("move_forward"):
 		leave(front_exit and _street_open())
 		return
+	shops.walk(at,delta)
 	target = _aim()
 	frontage.read_until=maxf(0.,frontage.read_until-delta)
 	sign_index=frontage.sightline(player.camera) if target<0 else -1
@@ -465,7 +472,7 @@ func walk(delta: float) -> void:
 			if at.distance_to(MARKS[slot])<at.distance_to(MARKS[nearby]): nearby = slot
 		var toward: Vector3 = player.camera.to_local(to_global(MARKS[nearby]+Vector3.UP*1.31))
 		hint = "Visiting   •   "+TITLES[nearby]+"    "+("behind you" if toward.z>0 else ("to your left" if toward.x<0 else "to your right"))
-	post.hint.text = hint
+	post.hint.text = shops.hint if shops.hint != "" else hint
 
 func pause() -> void:
 	if get_tree().paused: return
@@ -500,6 +507,7 @@ func handle(event: InputEvent) -> bool:
 	elif Device.is_pad_back(event) or event is InputEventKey and event.physical_keycode == KEY_R:
 		leave()
 	elif Device.is_use(event) or event is InputEventKey and event.physical_keycode == KEY_E or event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		if shops.use(): return true
 		target = _aim()
 		if target >= 0: counter.open(target)
 		elif post.creatures.aim_target() == "Tardi": post.creatures.interact()

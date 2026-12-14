@@ -162,6 +162,15 @@ func install(passage: Node3D) -> bool:
 		var id := str(mesh.name)
 		if id == "ArcadePlaza_public_roof_glazing": _borrow(mesh,&"material_override",canopy)
 		elif id.begins_with("ArcadePlaza_shop_") and id.ends_with("_glazing"): _borrow(mesh,&"material_override",pane)
+		elif "_otis___son_carboy" in id and "__fill" in id:
+			# The four stock bottles read as little neon signs at full emission.
+			var syrup:=StandardMaterial3D.new()
+			syrup.albedo_color=Color("9b6329")
+			syrup.roughness=.21
+			syrup.emission_enabled=true
+			syrup.emission=Color("e2ad45")
+			syrup.emission_energy_multiplier=.16
+			_borrow(mesh,&"material_override",syrup)
 		elif id.ends_with("clock_fixed__milk_glass"):
 			var dial := _finish("milk_glass")
 			dial.emission_energy_multiplier = .61
@@ -317,3 +326,13 @@ func _polish() -> void:
 	layer.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(layer)
 	layer.position = Vector3(14,.011,44.76)
+	# Join the cross aisle flush to the long runner, with no alpha overlap.
+	for side in [-1.,1.]:
+		var wing=MeshInstance3D.new()
+		wing.mesh=PlaneMesh.new()
+		wing.mesh.size=Vector2(10.,1.82)
+		wing.material_override=wax.duplicate()
+		wing.material_override.set_shader_parameter("origin",Vector2(side*7.7,15.))
+		wing.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(wing)
+		wing.position=layer.position+Vector3(side*7.7,0,15.)
