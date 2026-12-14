@@ -282,6 +282,8 @@ func _process(delta: float) -> void:
 		arm.visible = not (controls and controls.counter.printing) and not (gesture=="rap" and i==0)
 		if controls:
 			_cabinet_pose(arm, controls, i, delta)
+		elif gesture=="bravo":
+			_applaud(arm,i,delta)
 		elif gripping:
 			_grip_pose(arm, darts if darts else pool, i, delta, darts != null)
 		else:
@@ -406,6 +408,41 @@ func _cabinet_pose(arm: Hose, controls: Node3D, i: int, delta: float) -> void:
 		rig.set_bone_pose_rotation(thumb,rig.get_bone_pose_rotation(thumb).slerp(opposed,pull))
 		rig.set_bone_pose_rotation(tip,rig.get_bone_rest(tip).basis.get_rotation_quaternion()*Quaternion(Vector3.RIGHT,-.634*pull))
 
+
+# Five claps on the curtain call. Keep the arc beneath the actual button row
+# and settle the arms apart so returning to the room is a short reach.
+func _applaud(arm: Hose, i: int, delta: float) -> void:
+	var side := -1. if i==0 else 1.
+	var button: Button = demo.bar_scene.explore_button
+	var base := .91
+	if is_instance_valid(button):
+		var bottom := button.get_global_rect().end.y/get_viewport().get_visible_rect().size.y
+		base=maxf(base,bottom+.12)
+	var draw := smoothstep(.0,.32,age)*(1.-smoothstep(1.97,2.56,age))
+	var phase := fposmod(clampf(age-.32,0.,1.8),.36)/.36
+	var hit := smoothstep(.0,.35,phase)*(1.-smoothstep(.54,1.,phase))
+	var open := 1.-hit
+	var unit := .58
+	var mount := arm.get_parent_node_3d()
+	mount.scale=Vector3(-side,1.,1.)*unit
+	var center := camera.project_position(Vector2(view.size)*Vector2(.5,base),.66)
+	var wide := float(view.size.x)/view.size.y*.223
+	var reach := lerpf(wide,.026+.105*open,draw)
+	var turn := .54*draw
+	var palm := center+Vector3(side*reach,.013*hit*draw+.006*side,-.007*side).rotated(Vector3.UP,turn)
+	var up := Vector3.UP.rotated(Vector3.RIGHT,-.31)
+	var frame := Basis(Vector3.BACK.rotated(Vector3.RIGHT,-.31),up,Vector3.RIGHT*side)
+	frame=frame.rotated(Vector3.BACK,-side*lerpf(.75,.39*open,draw)).rotated(Vector3.UP,turn)
+	var wrist := palm-frame.y*Hose.PALM_FROM_WRIST*unit*Hose.GLOVE_SCALE
+	arm._target=palm
+	arm._drawing_seconds=maxf(delta,.001)
+	arm.clock+=delta
+	arm.curl=.32*(1.-draw)+.13*draw
+	arm._pose(wrist)
+	var rig := arm.skeleton
+	var pose := Transform3D(frame.scaled(Vector3.ONE*unit*Hose.GLOVE_SCALE),wrist)
+	rig.set_bone_global_pose(arm._hand,rig.global_transform.affine_inverse()*pose)
+	rig.reset_bone_pose(arm._thumbs[1])
 
 func _animate(i: int, delta: float, walk: float) -> void:
 	var side := -1. if i == 0 else 1.
@@ -666,10 +703,6 @@ func _animate(i: int, delta: float, walk: float) -> void:
 				pos.y -= (.115 if lead else .055) * pulse
 				grip = .3 + .6 * pulse
 				index = 1. if lead else 0.
-		"bravo":
-			pos = Vector2(.075, .854 + .055 * sin(cel * 10. + i))
-			scale = .57
-			grip = .95
 		"record":
 			scale = .53
 			var selector = demo.bar_scene.post.jukebox
@@ -735,7 +768,7 @@ func _animate(i: int, delta: float, walk: float) -> void:
 	var palm := rig.get_bone_global_pose(arm._hand)
 	palm.basis *= Basis(Vector3.UP, roll[i]) * Basis(Vector3.RIGHT, -1.28*droop)
 	# Quick rubbery squash at contact, a stretch and a damped return.
-	if gesture in ["wave", "bravo", "brace", "push", "fall", "reply", "wind", "victory", "dread"]:
+	if gesture in ["wave", "brace", "push", "fall", "reply", "wind", "victory", "dread"]:
 		var stretch := drawing if gesture in ["fall","dread"] else 1. - .21 * sin(age * 26.) * exp(-age * 5.)
 		palm.basis = palm.basis.scaled_local(Vector3(1. / sqrt(stretch), stretch, 1.))
 	rig.set_bone_global_pose(arm._hand, palm)

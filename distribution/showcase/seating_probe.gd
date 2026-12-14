@@ -18,6 +18,9 @@ func verify(ok: bool, label: String) -> void:
 
 func shot(label: String) -> void:
 	await RenderingServer.frame_post_draw
+	capture(label)
+
+func capture(label: String) -> void:
 	var frame := root.get_texture().get_image()
 	if frame.get_width() > 1920:
 		frame.resize(1920, 1080)
@@ -42,6 +45,10 @@ func run() -> void:
 	demo = current_scene
 	if demo.get_script()==null:quit(3);return
 	if not await until(func()->bool: return demo.get("ready_for_input")==true,300): quit(3); return
+	if "window" in folder:
+		await key(KEY_F11)
+		await create_timer(.42).timeout
+		verify(DisplayServer.window_get_mode()==DisplayServer.WINDOW_MODE_WINDOWED,"windowed")
 	demo._finish_roof(true)
 	await create_timer(.8).timeout
 	var bar=demo.bar_scene
@@ -146,8 +153,42 @@ func run() -> void:
 			demo.pause_card._curtain_call()
 		else:
 			demo.pause_card.skip_button.pressed.emit()
-			await create_timer(.7).timeout
+			await until(func():return bar.act==bar.Act.CREDITS and demo.gloves.gesture=="bravo",3.)
 			verify(bar.act==bar.Act.CREDITS and demo.gloves.gesture=="bravo","applause")
+			var near=9.
+			var far=0.
+			var closed=false
+			var opened=false
+			var cycles=0
+			var margin=2.
+			var gloves=demo.gloves
+			var stop=Time.get_ticks_msec()+5200
+			while gloves.gesture=="bravo" and gloves.age<2.7 and Time.get_ticks_msec()<stop:
+				await RenderingServer.frame_post_draw
+				var p=midpalm(gloves.arms[0])
+				var q=midpalm(gloves.arms[1])
+				var gap=p.distance_to(q)
+				if gloves.age>.32 and gloves.age<1.99:
+					near=minf(near,gap)
+					far=maxf(far,gap)
+					if gap<.065 and not closed:
+						closed=true
+						cycles+=1
+						if cycles==1:capture("contact")
+					elif gap>.18:
+						closed=false
+						if not opened:
+							opened=true
+							capture("open")
+				var bottom=bar.explore_button.get_global_rect().end.y/root.get_visible_rect().size.y
+				for arm in gloves.arms:
+					var rig=arm.skeleton
+					for id in [arm._fingers[1],arm._fingers[3],arm._fingers[5]]:
+						var tip=rig.global_transform*rig.get_bone_global_pose(id)*Vector3(0,.041,0)
+						margin=minf(margin,gloves.camera.unproject_position(tip).y/gloves.view.size.y-bottom)
+			print("APPLAUSE ",near," ",far," contacts ",cycles," clearance ",margin)
+			verify(near<.065 and near>.043 and far>.18 and cycles>=3,"palms close and reopen")
+			verify(margin>0.,"clear of buttons")
 			await shot("applause")
 			if is_instance_valid(bar.explore_button): bar.explore_button.pressed.emit()
 		await create_timer(1.65).timeout
@@ -185,3 +226,7 @@ func aim(parent,target):
 	var dir=parent.to_global(target)-body.camera.global_position
 	body.global_rotation.y=atan2(-dir.x,-dir.z)
 	body.camera.rotation=Vector3(atan2(dir.y,Vector2(dir.x,dir.z).length()),0,0)
+
+func midpalm(arm) -> Vector3:
+	var rig=arm.skeleton
+	return rig.global_transform*rig.get_bone_global_pose(arm._hand)*(Vector3.UP*arm.PALM_FROM_WRIST)
