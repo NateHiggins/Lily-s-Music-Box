@@ -43,6 +43,8 @@ var elapsed := 0.0
 var credits_bed: AudioStreamPlayer
 var screen: CanvasLayer
 var background: ColorRect
+var street_air: Environment
+var club_air: Environment
 var credit_song: Label
 var card: CenterContainer
 var prior_disable_3d := false
@@ -97,8 +99,14 @@ func start(runtime: OrisonV2RuntimeRoot, viewer: PlayerController, backstage := 
 	add_child(director)
 	director.setup(room, world, player.camera, screen)
 	director.floor_changed.connect(_floor_changed)
+	# The finale lights also install an indoor camera environment. The
+	# venue is prebuilt while the visitor is still outside under the sky.
+	street_air = player.camera.environment
+	club_air = street_air
 	if is_instance_valid(world.finale):
 		world.finale._light(room)
+		club_air = player.camera.environment
+		player.camera.environment = street_air
 	_seat_guests()
 	var bounce := OmniLight3D.new()
 	add_child(bounce)

@@ -103,7 +103,7 @@ func _ready() -> void:
 	loading_caption.offset_bottom = 134
 	loading_progress = ProgressBar.new()
 	loading_progress.show_percentage = false
-	loading_progress.max_value = 10
+	loading_progress.max_value = 14
 	var track := StyleBoxFlat.new()
 	track.bg_color = Color("#302433")
 	var beam := StyleBoxFlat.new()
@@ -149,7 +149,7 @@ func _refresh_loading(node: Node) -> void:
 		last_caption = subject
 		print("SHOWCASE MARQUEE ", marks.size(), " ", subject)
 	loading_caption.text = "Roof to Harukiya    /    " + subject
-	loading_progress.value = marks.size()
+	loading_progress.value = mini(marks.size(), 10)
 	# Frames arrive only between construction events, so the push is set from
 	# wall time rather than tweened: 1.0 to 1.05 over the ~30 s startup.
 	var push := 1.0 + .05 * smoothstep(0.0, 32.0, (now - marquee_started) / 1000.0)
@@ -237,13 +237,25 @@ func _preview_ready() -> void:
 			control.reparent(curtain, false)
 		ready_for_input = false
 		player.set_physics_process(false)
-		loading_caption.text="Harukiya    /    Dressing the band and opening the shops"
+		_venue_progress(11, "Opening the shopping arcade")
 		_prepare_venue()
 		_reveal_roof(curtain)
 
 # Construct expensive cast and cabinet meshes while the marquee is up.
 # Admission, visitor input and Vantry still belong to the first crossing.
 var first_visit := false
+
+func _venue_progress(step: int, caption: String) -> void:
+	# This setup is synchronous. Present each completed stage before
+	# the next expensive build, keeping the unfinished world under cover.
+	loading_caption.text = "Roof to Harukiya    /    " + caption
+	loading_progress.value = step
+	print("SHOWCASE MARQUEE ", step, " ", caption)
+	var screen := get_viewport()
+	var held := screen.disable_3d
+	screen.disable_3d = true
+	RenderingServer.force_draw(true)
+	screen.disable_3d = held
 
 func _prepare_venue() -> void:
 	var since := Time.get_ticks_msec()
@@ -254,6 +266,7 @@ func _prepare_venue() -> void:
 	if not gallery.install(world.passage_region):
 		gallery.free()
 		return
+	_venue_progress(12, "Dressing the band")
 	parked_bar = Bar.new()
 	add_child(parked_bar)
 	parked_bar.replay_requested.connect(_replay, CONNECT_ONE_SHOT)
@@ -266,6 +279,7 @@ func _prepare_venue() -> void:
 		parked_bar.director.carillon=orchestra.horizon.lead
 	bar_hold=parked_bar.post.escort.hold
 	parked_bar.post.escort.hold=func():return get_tree().paused
+	_venue_progress(13, "Winding the penny machines")
 	var hall=parked_bar.post.prepare_arcade(true)
 	if is_instance_valid(hall) and is_instance_valid(orchestra.deck):
 		orchestra.hall=orchestra.install(preload("res://showcase/ink_arcade.gd"),hall)
@@ -277,6 +291,8 @@ func _prepare_venue() -> void:
 	print("VENUE READY ms ",Time.get_ticks_msec()-since)
 
 func _reveal_roof(curtain: CanvasLayer) -> void:
+	loading_caption.text = "Roof to Harukiya    /    Raising the curtain"
+	loading_progress.value = loading_progress.max_value
 	for frame in 3:
 		await RenderingServer.frame_post_draw
 		if _closing or not is_inside_tree():
@@ -433,6 +449,7 @@ func return_to_street(from_bar := false) -> void:
 	bar_mask = player.camera.cull_mask
 	bar_hold = bar_scene.post.escort.hold
 	bar_scene.post.suspend()
+	player.camera.environment = bar_scene.street_air
 	parked_bar = bar_scene
 	bar_scene = null
 	parked_bar.process_mode = Node.PROCESS_MODE_DISABLED
