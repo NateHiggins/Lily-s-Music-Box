@@ -18,6 +18,7 @@ static func arrange(session: Node, director: Camera3D, id := "waiting_for_the_cl
 	var audio: AudioStream = MASTER if storm else load("res://assets/audio/music/library/%s.ogg" % id)
 	if not audio or absf(audio.get_length()-float(data.duration))>.025: return false
 	if not Score._validate_mouth(data.voices.adela_voss,data.duration): return false
+	if not data.voices.lily.is_empty() and not Score._validate_mouth(data.voices.lily,data.duration): return false
 	if not Score._validate_bass(data.bass_notes,data.duration): return false
 	if not Score._validate_attacks(data.attacks,data.duration): return false
 	var transport: Node = session._transport
@@ -33,13 +34,14 @@ static func arrange(session: Node, director: Camera3D, id := "waiting_for_the_cl
 		for note in contacts.attacks["piano"+side]:
 			seq.append({"at":float(note.time),"midi":int(note.midi),"strength":float(note.strength)})
 		contacts.action.channels[side] = seq
-	if not storm: contacts.action.score_stops(entry,contacts.attacks.hihat)
+	if not storm: contacts.action.score_stops(entry,contacts.attacks.get("hihat", []))
 	var feel: RefCounted = session._feel
 	feel.beats = PackedFloat64Array(data.beats)
 	feel.energy = PackedFloat32Array(data.energy)
 	feel.bpm = data.get("bpm",68.)
 	session._timing.prepare(score.voices)
 	session._motion.prepare(feel,score.voices,score.duration,session._motion._base)
+	if not storm: _stage_looks(session._motion)
 	transport._captions.song = data.master
 	transport._captions.cues = data.captions
 	transport._player.stream = audio
@@ -47,5 +49,40 @@ static func arrange(session: Node, director: Camera3D, id := "waiting_for_the_cl
 	director.cuts = CUTS if storm else data.cuts
 	director.storm = storm
 	director.seasonal = not storm
+	if not storm: director.wash = data.wash
 	director.tint = Color.from_string(entry.tint, Color.WHITE)
 	return true
+
+# Take a breath and find the room before a vocal pickup. Keep the ensemble's
+# existing eye/head easing, nods and work glances outside these short windows.
+static func _stage_looks(motion: RefCounted) -> void:
+	for id in ["adela_voss", "lily"]:
+		var original: Array = motion.looks[id]
+		var phrases: Array = motion.phrases[id]
+		if phrases.is_empty(): continue
+		var marks := [0.]
+		for row in original: marks.append(float(row.end))
+		for phrase in phrases:
+			marks.append(maxf(0.,phrase[0]-.43))
+			marks.append(phrase[1]+.1)
+		marks.sort()
+		var staged := []
+		var index := 0
+		for i in range(marks.size()-1):
+			var at: float = marks[i]
+			var end: float = marks[i+1]
+			if end <= at: continue
+			while index+1 < original.size() and at >= original[index].end: index+=1
+			var target: Dictionary = original[index].duplicate()
+			for phrase in phrases:
+				if at < phrase[1]+.1 and at >= phrase[0]-.43:
+					if target.kind == "work" or id=="lily":
+						target.kind = "house"
+					break
+			if not staged.is_empty() and staged[-1].kind == target.kind and staged[-1].house == target.house:
+				staged[-1].end = end
+			else:
+				target.start = at
+				target.end = end
+				staged.append(target)
+		motion.looks[id] = staged

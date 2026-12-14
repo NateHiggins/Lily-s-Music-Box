@@ -21,6 +21,7 @@ const EDIT := [
 var cuts: Array = EDIT
 var storm := false
 var seasonal := false
+var wash: Array = []
 var tint := Color.WHITE
 var key_frame: Node3D
 var kit: Node3D
@@ -87,6 +88,12 @@ func walk_on(weight: float) -> void:
 	_frame(room, at, aim, lerpf(58.0, 47.0, weight))
 
 
+func _first_floor() -> int:
+	for i in cuts.size():
+		if cuts[i][1] == "floor": return i
+	return -1
+
+
 func sample(seconds: float) -> void:
 	var index := cuts.size() - 1
 	while index > 0 and seconds < float(cuts[index][0]):
@@ -115,16 +122,15 @@ func sample(seconds: float) -> void:
 		blue = smoothstep(2., 10., seconds) - smoothstep(23.9, 29., seconds)
 		chorus = smoothstep(16.94, 21.4, seconds) - smoothstep(23.9, 27.32, seconds)
 	if seasonal:
-		var phase := seconds / duration
-		blue = smoothstep(0.,.23,phase) - smoothstep(.79,.97,phase)
-		chorus = smoothstep(.47,.63,phase) - smoothstep(.79,.93,phase)
+		blue = smoothstep(wash[0],wash[1],seconds) - smoothstep(wash[2],wash[3],seconds)
+		chorus = smoothstep(wash[1],wash[2],seconds) - smoothstep(wash[2],wash[3],seconds)
 	for spot: SpotLight3D in stage_rims:
 		var warm: Color = rim_colors[spot]
 		spot.light_color = warm.lerp(tint if seasonal else Color("#54cce9"),blue * (.95 if storm or seasonal else .62))
 		spot.light_energy = stage_rims[spot] * (2.1 + 1.4 * chorus)
 	# Remind the visitor at the first handoff and once after the bridge.
 	# Leave all directed shots free of control prompts.
-	invitation.visible = walking and (start<10. or is_equal_approx(start,58.2)) and seconds < start + 3.8
+	invitation.visible = walking and ((seasonal and index == _first_floor()) or start<10. or is_equal_approx(start,58.2)) and seconds < start + 3.8
 	if invitation.visible:
 		var menu := "Start" if preload("res://showcase/input_device.gd").is_pad() else "Esc"
 		invitation.text = "Walk the room   ·   %s for intermission" % menu
@@ -146,6 +152,16 @@ func sample(seconds: float) -> void:
 				u = 1.0 - u
 			_frame(room, Vector3(-1.45 - .20*u, -.52 - .48*u, 33.40 + .32*u),
 					Vector3(-1.53, -1.42, 36.31), 47.0 - 5.0*u)
+		"tilt":
+			# Keep the lead centred as the room slips out of level.
+			_frame(room,Vector3(-2.28-.2*u,-1.30,35.05+.24*u),Vector3(-2.93,-1.46,36.78),31.-5.*u,-.12*u)
+		"threat":
+			_frame(room,Vector3(-2.65+.33*u,-1.52,35.59-.49*u),Vector3(-2.94,-1.43,36.8),33.-12.*u,.08*(1.-u))
+		"silhouette":
+			_frame(room,Vector3(-2.26-.45*u,-.77,35.1),Vector3(-2.89,-1.49,36.75),36.-4.*u,-.046)
+		"refrain" when seasonal:
+			_frame(room,Vector3(-2.64+.22*u,-1.38,35.43+.16*u),
+					Vector3(-2.91,-1.52,36.82),22.-2.*u)
 		"adela":
 			_frame(room, Vector3(-2.22 - .30*u, -1.24, 35.13 + .16*u),
 					Vector3(-2.90, -1.51, 36.73), 29.0 - 3.0*u)
@@ -155,6 +171,11 @@ func sample(seconds: float) -> void:
 		"refrain":
 			_frame(room, Vector3(-2.17 - .12*u, -1.37, 35.28 + .25*u),
 					Vector3(-2.96, -1.47, 36.82), 26.0 - 3.0*u)
+		"reply", "lily" when seasonal:
+			# Stay on the drummer's side so the bass neck clears Lily's face.
+			var close := shot == "reply"
+			_frame(room,Vector3(-.85-.23*u,-1.14,34.24+.14*u),
+					Vector3(-1.47,-1.24,35.99),22.+2.*u if close else 30.-3.*u)
 		"reply":
 			_frame(room, Vector3(-2.08 - .12*u, -1.08, 34.22),
 					Vector3(-1.43, -1.09, 35.99), 24.0 + 4.0*u)
@@ -163,11 +184,17 @@ func sample(seconds: float) -> void:
 			var climb := smoothstep(.22, .75, u)
 			_frame(upright, Vector3(.24 - .1*u, .98 + .40*climb, .98),
 					Vector3(.0, .94 + .50*climb, .19), 44., .035*(1.-u))
+		"duet" when seasonal:
+			_frame(room,Vector3(-1.08-.31*u,-1.1,33.31+.2*u),
+					Vector3(-2.22,-1.47,36.36),32.-2.*u)
 		"duet":
 			_frame(room, Vector3(-3.73 + .34*u, -1.18, 33.48),
 					Vector3(-2.14, -1.39, 36.37), 32.0)
 		"bells", "reeds":
-			_frame(key_frame, Vector3(.22-.45*u,1.09,-.97),Vector3(.08-.16*u,.93,-.32),38.)
+			# Ride inside the space between the pianist and fallboard.
+			var slide := u if shot == "bells" else 1.-u
+			_frame(key_frame,Vector3(.31-.62*slide,1.035,-.608),
+					Vector3(.14-.28*slide,.948,-.33),49.)
 		"jingle":
 			_frame(kit, Vector3(-1.26,1.38,-.17+.17*u),Vector3(-.66,1.01,.15),31.)
 		"keys":

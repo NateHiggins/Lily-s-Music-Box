@@ -282,7 +282,7 @@ func _mark(id: String, target: Vector3, expression: String, strength: float) -> 
 
 func _physics_process(delta: float) -> void:
 	_fade_walk_on_title(delta)
-	intermission_hint.visible = act==Act.LIVE and not get_tree().paused
+	intermission_hint.visible = act==Act.LIVE and not director.seasonal and not get_tree().paused
 	if intermission_hint.visible: intermission_hint.text = InputDevice.pick("Esc","Start")+"   ·   Intermission"
 	match act:
 		Act.HOUSE:
@@ -597,7 +597,7 @@ func _show_credits(problem := "", return_to_floor := false) -> void:
 	_line(column, "A game by Lily Fern Higgins", 28, Color("#a1e6db"))
 	_line(column, "“"+selection()+"”", 31, Color("#ffd6db"), FilmTitle)
 	_line(column, "Adela Voss  ·  piano and voice", 26)
-	_line(column, ("Lily  ·  bass" if show_id != "pull_up_a_chair" else "Lily  ·  bass and voice")+"     /     Stacy  ·  drums", 26)
+	_line(column, ("Lily  ·  bass and voice" if show_id == "pull_up_a_chair" or (not storm_set and not Calendar.arrangement(show_id).voices.lily.is_empty()) else "Lily  ·  bass")+"     /     Stacy  ·  drums", 26)
 	_line(column, "Thank you for spending an evening at the Orison.", 30)
 	_line(column, "Open to Godot development and technical art roles", 26)
 	_line(column, _contact_text().trim_prefix("Lily Fern Higgins  ·  "), 26, Color("#a1e6db"))
