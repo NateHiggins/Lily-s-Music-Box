@@ -16,7 +16,7 @@ func shot(label: String) -> void:
 	await RenderingServer.frame_post_draw
 	var frame := root.get_texture().get_image()
 	if frame.get_width() > 1920:
-		frame.resize(1920, 1080)
+		frame.resize(1920, roundi(1920.0 * frame.get_height() / frame.get_width()))
 	frame.save_jpg(folder + "/" + label + ".jpg", .9)
 
 func key(code: Key) -> void:
