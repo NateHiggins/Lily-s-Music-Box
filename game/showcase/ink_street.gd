@@ -148,6 +148,12 @@ func _block():
 		gentleman.position.y=-.455+.73*smoothstep(0.,.75,sin(age*1.5))
 		gentleman.rotation.z=.166*lift
 		mirror.rotation.z=.5+.64*lift
+		# Step in the puddle and the reflection slaps the sole from below.
+		var slap=(age-stride_at)/.6
+		var met=sin(PI*slap) if slap<1. and Vector2(stride.x-puddle.position.x,stride.z-puddle.position.z).length()<.7 else 0.
+		mirror.position.z=.161+.27*met
+		mirror.scale=Vector3(.51,.8,.52)*(1.+.3*met)
+		puddle.scale=Vector3(1.52*(1.+.22*met),.83*(1.+.22*met),.088)
 		puddle.visible=rain or eye.distance_to(puddle.position)<4.)
 	var kiosk=act("News",Vector3(-7.62,.1,27.5),1.,PI)
 	box(kiosk,0,.81,0,1.32,1.62,.53)
