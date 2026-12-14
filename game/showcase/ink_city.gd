@@ -172,7 +172,7 @@ func _process(delta):
 		last_phase=street.phase
 	if fall_age>=0.:fall_age+=delta
 	var playing=is_instance_valid(bar) and bar.ink_band.live
-	var outside=not is_instance_valid(bar)
+	var outside=not is_instance_valid(bar) and not (is_instance_valid(street) and street.subway.inside)
 	if is_instance_valid(gallery) and (not is_instance_valid(hall) or hall.get_parent()!=gallery):
 		hall=install(preload("res://showcase/ink_arcade.gd"),gallery)
 	deck.visible=outside and not is_instance_valid(street)

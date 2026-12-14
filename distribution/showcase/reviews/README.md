@@ -32,3 +32,11 @@ The last two scenes exercise the underlying city runtime. They do not measure a 
 - Run `res://tests/NeighbourShiftTest.tscn` for all 24 hours, every delivery address, route exchange and a pair of live walking rigs. The schedule in `game/showcase/neighbour_shifts.gd` advances one hour per two minutes of simulation while the sky holds still. Choosing a new sky time resets the anchor. A requester stays on the agreed route. For a manual check, take an errand, let an hour pass out of sight, return and deliver it. The five performance seats keep their authored reactions.
 - Run `res://tests/GloveFlexTest.tscn` with an isolated shot directory for signed curl on both gloves. Inspect the images for thumb placement, cuff seams and prop clearance separately.
 - Set `ORISON_V3_CENSUS=street` on a showcase route probe to measure draw-call changes as individual layers are hidden and restored. Allow for the cold start. The deltas overlap and cannot be summed. This is a diagnostic run with the scene paused during sampling.
+
+## Ink Local
+
+The arcade gateway source has already retired the old kiosk. A cached October import still includes it. On those imports `InkLocal.clear_gateway` removes the relocated stair triangles in the Harukiya frame and rebuilds the matching collision. The original removal manifest accounts for 3,364 triangles across six surfaces. A clean import should remove zero.
+
+Run `res://tests/InkLocalCheck.tscn` on the windowed hidden lane with a writable shot directory. Inspect the two services, the public side of the gates and the stairs. The test checks public approach clearance, restricted gate spans, door phases and a refused pass. It does not replace a full street walk.
+
+From the Orison door go along the same pavement toward 41st Avenue, opposite the arcade. Walk between the globe lamps and descend the stairs. At the reader try E or the gamepad use button. The player should keep their pennies. Watch a full 56-second cycle from the right-hand viewing bay, test both gate openings, then go up the stairs and check the street camera, weather and escort.

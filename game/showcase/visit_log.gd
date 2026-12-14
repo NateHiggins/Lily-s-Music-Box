@@ -29,6 +29,8 @@ func _zone():
 		return "arcade" if post and post.encore else "bar"
 	if is_instance_valid(demo.street_scene):
 		var road = demo.street_scene
+		if road.subway.inside:
+			return "subway"
 		if road.house and road.house.exterior.calls.room:
 			return "workshops"
 		if road.house and road.house.reel.visible:

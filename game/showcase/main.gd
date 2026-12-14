@@ -215,6 +215,7 @@ func _preview_ready() -> void:
 	gloves = Gloves.new()
 	add_child(gloves)
 	gloves.setup(self)
+	preload("res://showcase/ink_local.gd").clear_gateway(world)
 	Frontage.new().install(world.bar_region,programme)
 	orchestra=preload("res://showcase/ink_city.gd").new()
 	add_child(orchestra)

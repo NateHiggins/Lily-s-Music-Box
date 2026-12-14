@@ -14,6 +14,7 @@ const InputDevice := preload("res://showcase/input_device.gd")
 
 const RubberStreet := preload("res://showcase/rubber_street.gd")
 const FRONTAGE := Rect2(-11.5, 13.0, 32.1, 15.32)
+var subway = preload("res://showcase/ink_local.gd").new()
 var house=preload("res://showcase/tenement.gd").new()
 var grocery = preload("res://showcase/bodega.gd").new()
 const STAIR := Rect2(4.52, 28.32, 1.15, 6.55)
@@ -107,6 +108,7 @@ func start(world: OrisonV2RuntimeRoot, body: PlayerController) -> void:
 			gallery.queue_free()
 	grocery.install(self,world)
 	house.install(self,world)
+	subway.install(self)
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	phase = Phase.FALL
 	hint.text = ""
@@ -203,6 +205,7 @@ func _bounce(_delta: float) -> void:
 	hint.text = "VANTRY ARCADE   /   Teal arch      •      HARUKIYA   /   Red lantern"
 
 func _walk(delta: float) -> void:
+	if subway.update(delta):return
 	if house.update(delta):return
 	var local := bar.to_local(player.global_position)
 	# At the narrow iron jamb a shallow approach can catch the front
@@ -407,7 +410,7 @@ func _input(event: InputEvent) -> void:
 		return
 	InputDevice.observe(event)
 	pad_hints = InputDevice.is_pad()
-	if house.handle(event):
+	if subway.check_pass(event) or house.handle(event):
 		get_viewport().set_input_as_handled()
 		return
 	if house.exterior.calls.room and not InputDevice.is_escape(event) and not InputDevice.is_pause(event):

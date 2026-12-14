@@ -174,6 +174,10 @@ func _action() -> String:
 	elif is_instance_valid(demo.street_scene):
 		var street: Node = demo.street_scene
 		if street.phase in [Street.Phase.FALL, Street.Phase.REBOUND]: return "fall"
+		if street.subway.inside:
+			if street.subway.refused>1.35:return "push"
+			if street.subway.refused>.35:return "wilt"
+			return "inspect" if street.zoom else "idle"
 		if street.house.reel.visible:return "listen"
 		if street.house.travel>=0.:return "push"
 		if street.house.exterior.calls.room:
