@@ -1,5 +1,6 @@
 extends SceneTree
 var studies = "--study" in OS.get_cmdline_user_args()
+var company = "--company" in OS.get_cmdline_user_args()
 var folder = OS.get_environment("ORISON_SHOWCASE_QA")
 
 
@@ -57,24 +58,36 @@ func lineup(q):
 	cam.environment.background_mode = Environment.BG_COLOR
 	cam.environment.background_color = Color(.79, .77, .72)
 	cam.current = true
-	for i in 11 if studies else q.TYPES.size():
+	for slot in range(11, 45) if company else range(11 if studies else q.TYPES.size()):
+		var i = slot if not company or slot < 21 else q.EXTRAS[slot - 21]
 		var lineup_root = Node3D.new()
 		stage_view.add_child(lineup_root)
 		for j in 4:
 			var yaw = [0., .68, -1.34, .38][j]
-			if studies and j < 3:
+			if studies and not company and j < 3:
 				yaw = STUDIES[i][j][0]
 			var pos = Vector3((j - 1.5) * 2.438, 0., 0.)
 			var mannequin = q.cast(
 				lineup_root,
-				"toon_" + q.TYPES[i] + (str(j) if studies and j < 3 else ""),
+				"toon_" + q.TYPES[i] + (str(j) if studies and not company and j < 3 else ""),
 				pos,
 				.48 if i == 6 else 1.,
 				yaw
 			)
 			var mesh = mannequin.get_child(0)
+			if company:
+				q.style_extra(mannequin, slot)
+				mesh.set_instance_shader_parameter("response", [.138, .335, .695, .335][j])
+				mesh.set_instance_shader_parameter("cadence", [.4, 1.1, 1.8, 1.1][j])
+				var ink = mesh.get_active_material(0).duplicate()
+				ink.next_pass = ink.next_pass.duplicate()
+				for mat in [ink, ink.next_pass]:
+					var code = mat.shader.code.replace("floor(TIME*12.)/12.", "1.25")
+					mat.shader = Shader.new()
+					mat.shader.code = code
+				mesh.material_override = ink
 			mesh.set_instance_shader_parameter("manner", float(i))
-			if studies and j < 3:
+			if studies and not company and j < 3:
 				study_pose(mesh, i, j)
 			if j == 3:
 				blackout(mesh)
@@ -82,15 +95,15 @@ func lineup(q):
 				mannequin.position.y = .42
 		await RenderingServer.frame_post_draw
 		await RenderingServer.frame_post_draw
-		stage_view.get_texture().get_image().save_png(folder + "/study" + str(i) + ".png")
-		if studies:
+		stage_view.get_texture().get_image().save_png(folder + "/study" + str(slot) + ".png")
+		if studies or company:
 			for j in 3:
 				blackout(lineup_root.get_child(j).get_child(0))
 			await RenderingServer.frame_post_draw
 			await RenderingServer.frame_post_draw
-			stage_view.get_texture().get_image().save_png(folder + "/shape" + str(i) + ".png")
+			stage_view.get_texture().get_image().save_png(folder + "/shape" + str(slot) + ".png")
 		lineup_root.free()
-	if studies:
+	if studies or company:
 		await street_scale(q, stage_view, cam)
 	stage_view.queue_free()
 
@@ -109,10 +122,12 @@ func street_scale(q, stage_view, cam):
 	cam.fov = 67.
 	var group = Node3D.new()
 	stage_view.add_child(group)
-	for i in 11:
+	for slot in range(11, 45) if company else range(11):
+		var i = slot if slot < 21 else q.EXTRAS[slot - 21]
 		var model = q.cast(
 			group, "toon_" + q.TYPES[i], Vector3.ZERO, q.resident_scale(i), .28 if i != 6 else 0.
 		)
+		q.style_extra(model, slot)
 		model.get_child(0).set_instance_shader_parameter("manner", float(i))
 		for metres in [2, 6]:
 			cam.position = Vector3(0, 1.58, metres)
@@ -124,7 +139,7 @@ func street_scale(q, stage_view, cam):
 			cam.reset_physics_interpolation()
 			await RenderingServer.frame_post_draw
 			await RenderingServer.frame_post_draw
-			stage_view.get_texture().get_image().save_png(folder + "/eye%d_%d.png" % [i, metres])
+			stage_view.get_texture().get_image().save_png(folder + "/eye%d_%d.png" % [slot, metres])
 		model.free()
 
 
@@ -193,13 +208,32 @@ func motion(q):
 	cam.environment.background_color = Color(.82, .79, .73)
 	cam.current = true
 	var frame = 0
-	for cast_list in [[0, 1, 2], [3, 4, 5], [6], [8, 7], [9, 10]]:
+	var groups = [[0, 1, 2], [3, 4, 5], [6], [8, 7], [9, 10]]
+	if company:
+		groups = [
+			[11, 12],
+			[13, 14],
+			[15, 16, 17],
+			[18, 19, 20],
+			[21, 22, 23],
+			[24, 25],
+			[26, 27],
+			[28, 29, 30],
+			[31, 32],
+			[33, 34],
+			[35, 36, 37],
+			[38, 39],
+			[40, 41, 42],
+			[43, 44]
+		]
+	for cast_list in groups:
 		var group = Node3D.new()
 		view.add_child(group)
 		cam.size = 2.85 if cast_list.size() == 1 else 2.94
 		var shots = []
 		for j in cast_list.size():
-			var i = cast_list[j]
+			var slot = cast_list[j]
+			var i = slot if slot < 21 else q.EXTRAS[slot - 21]
 			var pos = Vector3((j - (cast_list.size() - 1) * .5) * 1.575, 0., 0.)
 			var size = 1.
 			if i == 6:
@@ -211,6 +245,7 @@ func motion(q):
 			if i == 10:
 				size = q.resident_scale(i)
 			var model = q.cast(group, "toon_" + q.TYPES[i], pos, size)
+			q.style_extra(model, slot)
 			var draw = model.get_child(0)
 			draw.set_instance_shader_parameter("manner", float(i))
 			var ink = draw.get_active_material(0).duplicate()

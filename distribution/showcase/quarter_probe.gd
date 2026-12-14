@@ -72,7 +72,47 @@ func run() -> void:
 	var p = demo.player
 
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-	for i in [0, 3, 6, 4, 7, 8, 12, 18, 9, 10, 11, 1, 2, 13, 5, 14, 15, 16, 17, 19, 20]:
+	var route = [0, 3, 6, 4, 7, 8, 12, 18, 9, 10, 11, 1, 2, 13, 5, 14, 15, 16, 17, 19, 20]
+	if "--company" in OS.get_cmdline_user_args():
+		route = (
+			[
+				0,
+				21,
+				22,
+				23,
+				3,
+				24,
+				25,
+				26,
+				27,
+				6,
+				4,
+				7,
+				8,
+				12,
+				18,
+				9,
+				10,
+				11,
+				1,
+				2,
+				13,
+				40,
+				41,
+				42,
+				43,
+				44,
+				5,
+				14,
+				15,
+				16,
+				17,
+				19,
+				20
+			]
+			+ range(28, 40)
+		)
+	for i in route:
 		if i == 3:
 			demo._finish_roof(false)
 			await create_timer(7.).timeout
@@ -93,6 +133,26 @@ func run() -> void:
 			dir = Vector3(.6 if i == 9 else -.6, 0, .8)
 		if i == 11:
 			dir = Vector3(-.76, 0, .65)
+		# Stand inside the display cases' rooms and clear of the bar staircase.
+		if i == 22:
+			# The west aisle runs between the tank supports and parapet.
+			dir = Vector3(-.215, 0, .977)
+			gap = 1.28
+		if i in [34, 38, 39]:
+			dir = Vector3.RIGHT
+			gap = 1.23
+		if i in [35, 36, 37]:
+			dir = Vector3.BACK
+			gap = 1.19
+		if i == 37:
+			# Approach the large plate along the counter aisle, beside the stool.
+			dir = Vector3(-.48, 0, .877)
+		if i in [40, 43, 44]:
+			dir = Vector3.RIGHT
+			gap = 1.08
+		if i in [41, 42]:
+			dir = Vector3.BACK
+			gap = 1.19
 		stage(base, n.position + dir * gap, n.position + Vector3.UP * (3.5 if i == 6 else .94))
 		await create_timer(.68).timeout
 		aim(base, base.to_local(a.mark.global_position))

@@ -105,14 +105,14 @@ const PEOPLE = [
 	[1, 5, 8, 16, 20],
 	[3, 11.58, 52.96, 7, 10],
 	[3, 16.48, 47.35, 10, 13],
-	[0, -4.1, -7.3],
-	[0, -3.15, -7.1],
+	[0, -10.55, -6.35],
+	[0, -11.34, -7.98],
 	[0, 3.8, -8.15],
 	[1, 19, 8],
 	[1, -55.9, 66],
 	[1, 50, 95],
 	[1, 52, 95],
-	[3, 11.3, 40],
+	[3, 12.7, 41.4],
 	[3, 16.7, 49],
 	[3, 11.33, 54],
 	[3, 15.38, 57],
@@ -121,14 +121,14 @@ const PEOPLE = [
 	[3, 19.04, 54.9],
 	[3, 19.8, 62.5],
 	[3, 21, 62.5],
-	[3, 22.2, 62.5],
+	[3, 21.83, 62.5],
 	[3, 18.8, 51],
 	[3, 18.8, 52.2],
-	[4, -6, 33.64],
-	[4, -2.44, 34.52],
-	[4, -0.18, 34.57],
-	[4, -5.18, 32.7],
-	[4, -5.24, 34.9]
+	[4, -5.95, 34.16],
+	[4, -2.35, 35.22],
+	[4, -.27, 35.21],
+	[4, -5.18, 32.98],
+	[4, -4.62, 31.42]
 ]
 const EXTRAS = [
 	21, 22, 23, 24, 25, 26, 26, 27, 27, 27, 28, 28, 29, 29, 30, 30, 30, 21, 22, 31, 27, 27, 28, 28
@@ -140,6 +140,8 @@ instance uniform float droop : instance_index(1);
 instance uniform vec2 arc : instance_index(2);
 instance uniform float response : instance_index(3);
 instance uniform float manner : instance_index(4);
+instance uniform float variation : instance_index(6);
+instance uniform float stride : instance_index(7);
 instance uniform float cadence : instance_index(5);
 
 """
@@ -279,30 +281,138 @@ const MOTION = """
             VERTEX.y-=bow*.369*take;
         }
     } else {
-        float pulse = .025*sin(cadence*3.14159 + manner) + .015*swing;
-        VERTEX.x += VERTEX.y*(pulse+.11*flick);
-        VERTEX.y *= 1.+pulse*.55;
-        if (g>.66 && g<.87) VERTEX.x += .07*nod;
-        if (g>.36 && g<.61 || g>.88) {
-            VERTEX.y += .032*swing + nod*.14;
-            VERTEX.x += .035*flick;
+        // Green selects the moving part, blue measures reach or a facial pivot.
+        float y=VERTEX.y;
+        float x=VERTEX.x;
+        float rim=manner==30. ? .486 : 0.;
+        float side=g<.36 ? -1. : 1.;
+        bool arm=g>.18 && g<.58 && b>.13;
+        bool leg=g>.18 && g<.58 && b<.13;
+        bool item=g>.92;
+        bool mechanism=g>.09 && g<.17;
+        float hand=arm ? clamp((b-.2)*1.25,0.,1.) : (item ? 1. : 0.);
+        float foot=leg ? 1.-smoothstep(.14,.54,y) : 0.;
+        float phase=variation*1.713;
+        float beat=sin(cadence*3.14159+phase+manner);
+        float dance=sin(clocking*3.2+phase);
+        float accent=sin(18.85*t)*nod;
+        float upper=smoothstep(.19,.94,y);
+        // Silhouette, centre of mass and phase vary across repeated castings.
+        float balance=sin(variation*2.21);
+        VERTEX.x+=balance*upper*.097;
+        if(manner==26.) VERTEX.x*=1.+(.19-.32*variation)*(1.-smoothstep(.65,1.19,y));
+        if(manner==27.) {
+            VERTEX.x*=1.-.17*balance;
+            if(g>.56 && g<.64){
+                VERTEX.y=1.54+(y-1.54)*(variation==1. || variation==3. ? .08 : 1.);
+                VERTEX.x*=variation==2. || variation==3. ? -1. : 1.;
+            }
+            if(mechanism) VERTEX.x+=.068*dance*(1.-smoothstep(.8,1.19,y));
         }
-        if (g>.88) {
-            VERTEX.y += (.07+.04*mod(manner,4.))*abs(flick);
-            if (manner==16.) VERTEX.x+=.23*flick;
-            if (manner==19.) VERTEX.x-=.38*nod;
-            if (manner==18.) VERTEX.y+=.57*nod;
+        if(manner==28.) VERTEX.x+=.062*balance*sin(y*5.);
+        if(manner==29. && mechanism && y<.6) VERTEX.x+=.129*dance*(1.-smoothstep(.24,.55,y));
+        if(manner==30.) VERTEX.z+=.24*(y-.459)*(balance+.47);
+        if(manner==31. && g>.56 && g<.64) VERTEX.y+=(x+.6)*(.043+.124*max(0.,beat)+.19*nod);
+        if(manner==16.) VERTEX.x-=.128*upper;
+        if(manner==19.) VERTEX.z+=.163*upper*y;
+        vec3 gesture=vec3(.017*dance,.022*beat,0.);
+        if(g>.69 && g<.83) {
+            if(b>.11 && b<.41){
+                float lid=1.-smoothstep(.02,.14,abs(mod(clocking+phase,3.89)-1.9));
+                VERTEX.y=mix(y,(b-.08)*10.-rim,.95*lid);
+                VERTEX.x+=.011*sign(sin(clocking+phase))+.012*nod;
+            } else if(b>.46){
+                float lip=(b-.52)/.18-rim;
+                VERTEX.y=lip+(y-lip)*(1.+.61*take+.16*beat);
+                VERTEX.x*=1.+.18*take;
+            }
         }
-        if (manner==18.) {
-            VERTEX.y *= 1.- .32*nod;
-            VERTEX.x *= 1.+.31*nod;
+        // A planted base lets gestures read against the musical idle.
+        VERTEX.x+=upper*(.019*dance+.017*beat);
+        VERTEX.y+=upper*(.014*beat+.009*dance);
+        if(manner==11.) {
+            float rise=smoothstep(.12,.59,t)-smoothstep(.71,.98,t);
+            VERTEX.y+=smoothstep(.032,.31,y)*.134*rise;
+            gesture+=vec3(-.122,.159,0.)*rise;
+            if(mechanism){hand=1.;VERTEX.y+=.101*rise;}
+        } else if(manner==12.) {
+            float jump=max(0.,sin(6.28*(t-.18)))*smoothstep(.12,.23,t)*(1.-smoothstep(.67,.75,t));
+            VERTEX.y+=.414*jump-.165*upper*(smoothstep(0.,.15,t)-smoothstep(.15,.29,t));
+            if(mechanism) VERTEX.xy+=smoothstep(.12,.47,-x)*vec2(.164*flick,.212*accent);
+            gesture.y+=.162*accent;
+        } else if(manner==13.) {
+            VERTEX.z+=.204*take*y*y;
+            VERTEX.x+=.119*take*upper;
+            if(side>0.) VERTEX.z+=foot*.29*nod;
+            gesture.y-=.201*take;
+        } else if(manner==14.) {
+            VERTEX.x+=.094*sin(y*5.3-t*6.28)*nod*upper;
+            gesture.y+=.25*accent;
+            if(item) VERTEX.x+=.193*accent*(1.-smoothstep(.53,.99,y));
+        } else if(manner==15.) {
+            VERTEX.y+=.183*foot*max(0.,side*accent);
+            gesture+=vec3(-.126*take,.135*nod,.165*take);
+            if(item && y>1.04) VERTEX.z+=.19*(y-1.04)*flick;
+        } else if(manner==16.) {
+            if(arm && side<0.) VERTEX.y-=.35*hand*nod;
+            if(item) VERTEX.xy+=vec2(-.495,.83)*nod+vec2(.127*accent,0.);
+            VERTEX.x+=.124*flick*upper;
+        } else if(manner==17.) {
+            float delay=.22*(1.-hand);
+            gesture.y+=.149*floor(2.99*smoothstep(delay,.42+delay,t))*(1.-smoothstep(.66,.96,t));
+            VERTEX.x-=.071*take*upper;
+        } else if(manner==18.) {
+            VERTEX.y-=.29*upper*take;
+            gesture=vec3(0.,.592*take+.023*accent,.168*nod);
+        } else if(manner==19.) {
+            VERTEX.z+=.156*take*upper;
+            gesture+=vec3(-.332*take,.447*take,.251*nod);
+        } else if(manner==20.) {
+            gesture+=vec3(-.252,.212,.11)*take;
+            if(item) hand*=smoothstep(.206,.556,x);
+            VERTEX.x+=upper*(.074*take+.028*accent);
+        } else if(manner==21. || manner==22.) {
+            float answer=manner==21. ? max(0.,accent) : max(0.,-accent);
+            VERTEX.y+=upper*.156*answer;
+            gesture.xy+=vec2(.117*side,.191)*answer;
+            VERTEX.z+=.172*answer*smoothstep(.85,1.49,y);
+        } else if(manner==23.) {
+            VERTEX.y+=foot*max(0.,side*accent)*.173;
+            if(mechanism) VERTEX.x+=smoothstep(.77,1.47,y)*(.27*accent+.07*dance);
+            gesture.x+=.104*side*take;
+        } else if(manner==24.) {
+            if(!leg) VERTEX.y-=.124*take;
+            if(mechanism) VERTEX.z+=.302*take;
+        } else if(manner==25. || manner==26.) {
+            gesture.xy+=vec2(-.178*take,.159*nod+.068*accent);
+            if(item) VERTEX.y+=.177*abs( accent );
+            if(manner==25.) {
+                VERTEX.z+=foot*side*.18*stride;
+                VERTEX.y+=foot*.12*max(0.,side*stride);
+            }
+        } else if(manner==27. || manner==28.) {
+            float kick=.34*beat+accent;
+            VERTEX.y+=foot*.217*max(0.,side*kick);
+            VERTEX.z+=foot*.34*side*kick;
+            VERTEX.x+=upper*.071*kick;
+            gesture.y+=side*(.086*beat+.238*accent);
+            if(manner==28.) VERTEX.y+=.045*sin(34.*t+4.*y)*upper*nod;
+        } else if(manner==29.) {
+            if(mechanism && y>1.) VERTEX.y+=.086*sign(x)*accent;
+            gesture.x-=side*.177*take;
+        } else if(manner==30.) {
+            float roll=.36*accent+.098*dance;
+            vec2 pivot=vec2(0.,.459);
+            VERTEX.xy=mat2(vec2(cos(roll),sin(roll)),vec2(-sin(roll),cos(roll)))*(VERTEX.xy-pivot)+pivot;
+            VERTEX.x-=.449*roll;
+            gesture.y+=.183*side*flick;
+        } else if(manner==31.) {
+            if(mechanism) VERTEX.y-=.061*max(0.,sin(24.*x+clocking*6.))*(.45+.55*nod);
+            gesture.y+=.142*side*accent;
         }
-        if(manner==12.) VERTEX.y+=abs(flick)*.47;
-        if(manner==11.) VERTEX.y*=1.+.14*nod;
-        if(manner==13.) VERTEX.z+=nod*.13*VERTEX.y*VERTEX.y;
-        if(manner==14.) VERTEX.x+=.12*sin(7.*VERTEX.y+t*6.28)*nod;
-        if(manner==17.) VERTEX.x+=.045*floor(nod*3.)*VERTEX.y;
-        if(manner==15. && g>.15 && g<.35) VERTEX.y+=.14*nod;
+        if(arm && side<0. && manner<21. && manner!=18.) gesture=vec3(-.065*take,.067*flick,0.);
+        VERTEX+=hand*gesture;
+        if(arm) VERTEX.x+=side*hand*(1.-hand)*.242*take;
     }
 """
 var actors = {}
@@ -339,7 +449,10 @@ func setup(music):
         float tone=COLOR.r;
         float value=tone<.08 ? .003 : tone<.46 ? .26 : tone<.80 ? .57 : 1.;
         if(value<.01 && COLOR.g>.15 && COLOR.g<.58 && abs(NORMAL.z)<.27) value=1.;
-        if(value>.01 && abs(NORMAL.z)<.19)value=.003;
+        // The flat carriage panels and piano case have shared corner normals.
+        // Use the outline pass alone there so a grazing edge never cuts across a pane.
+        bool panel=(manner==24. || manner==31.) && (COLOR.g<.18 || abs(COLOR.g-.59)<.015);
+        if(!panel && value>.01 && abs(NORMAL.z)<.19)value=.003;
         ALBEDO=vec3(value);
     }"""
 	)
@@ -351,7 +464,7 @@ func setup(music):
 		+ "void vertex(){"
 		+ MOTION
 		+ source.substr(source.find("vec4 p =")).replace(
-			"p.xy +=", "if(manner==8.) width*=1.32; p.xy +="
+			"p.xy +=", "if(manner==8. || manner==28.) width*=1.32; p.xy +="
 		)
 	)
 	mat.next_pass = line
@@ -379,6 +492,31 @@ func resident_scale(k: int) -> float:
 	return 1.
 
 
+func style_extra(node, i):
+	if i < 21:
+		return
+	var index = EXTRAS.slice(0, i - 21).count(EXTRAS[i - 21])
+	var draw = node.get_child(0)
+	draw.set_instance_shader_parameter("variation", float(index))
+	var shapes = {
+		26: Vector3(1.26, .9, 1.14),
+		27: Vector3(.89, 1.09, .91),
+		29: Vector3(.87, 1.1, .9),
+		30: Vector3(1.14, .91, 1.04),
+		32: Vector3(.89, 1.09, .91),
+		34: Vector3(.85, .85, .85),
+		35: Vector3(.78, .78, .78),
+		37: Vector3(1.18, 1.18, 1.18),
+		38: Vector3(1.11, .93, 1.),
+		39: Vector3(.91, 1.13, 1.),
+		41: Vector3(.96, 1.05, 1.),
+		42: Vector3(1.12, .96, 1.),
+		43: Vector3(1.06, .92, 1.),
+		44: Vector3(.95, 1.04, 1.)
+	}
+	node.scale *= shapes.get(i, Vector3.ONE)
+
+
 func populate(zone, parent):
 	for i in PEOPLE.size():
 		var row = PEOPLE[i]
@@ -393,10 +531,7 @@ func populate(zone, parent):
 			at = hit.position
 		var size = resident_scale(k)
 		var node = cast(parent, "toon_" + TYPES[k], at, size)
-		if i == 26:
-			node.scale *= Vector3(1.26, .9, 1.14)
-		if i == 27:
-			node.scale *= Vector3(.89, 1.09, .91)
+		style_extra(node, i)
 		node.set_meta("neighbour", NAMES[i])
 		var draw = node.get_child(0)
 		draw.visibility_range_end = 233. if k == 6 else 32. if zone == 1 else 18.
@@ -416,6 +551,14 @@ func populate(zone, parent):
 		)
 		if k in [0, 4, 5, 7, 9, 14] or i >= 21:
 			mark.position = Vector3(0., 1. if k == 9 else .73, .24)
+		if k == 18:
+			mark.position = Vector3(.389, 1.06, .121)
+		if k == 23:
+			mark.position = Vector3(.344, .552, .281)
+		if k == 30:
+			mark.position = Vector3(0., .46, .174)
+		if k == 31:
+			mark.position = Vector3(0., .609, .373)
 		if k in [1, 2, 3]:
 			mark.position.y += .169 if k == 1 else .12
 		var yaw = PI if zone == 1 else 0.
@@ -504,6 +647,11 @@ func _process(delta):
 			continue
 		var duty = shift(i, hour)
 		if i == 25 and not outer.is_empty():
+			var u = fposmod(route_time, 34.)
+			var speed = 1. - smoothstep(6., 12., minf(u, 34. - u))
+			a.draw.set_instance_shader_parameter(
+				"stride", sin(route_time * 10.) * speed if hour >= 17 else 0.
+			)
 			if hour >= 17:
 				var place = delivery(route_time)
 				n.position = Vector3(place.x, outer.position.y, 8.)

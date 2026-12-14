@@ -102,3 +102,13 @@ The other ten use the printed source boundaries above and original staging. Supp
 ### Animation data
 
 The Blender generator writes three values per point. Red selects the ink tone. Green separates torso, limbs by side, ears, head and props. Blue has a local meaning within each part. On limbs it distinguishes planted legs from shoulder-to-wrist bend weights. On heads it records the vertical pivot for eyes, pupils and lips, with a separate range for trailing ears. The final shin extension changes face height, so keep the rise correction and mouse ear pivot in quarter.gd aligned with the generator. The same deformation runs on the fill and outline. Re-export the GLB and check both passes whenever changing these values.
+
+### Second company review
+
+Use a fresh evidence folder for each run in the isolated player. The default neutral pass iterates the 32 models. Company passes index the 45 placements so repeated performers retain their individual proportions and timing.
+
+- Run `quarter_sheet.gd -- --company` for the ten additional principals and 24 supporting neighbours. Each strip shows three phases of the production response from different angles, then a solid silhouette. The matching shape strip removes the interior ink from the same poses. Perspective views use the production scale at two and six metres.
+- Run `quarter_sheet.gd -- --company --motion` to record 14 groups in 840 drawings. Use the same 12 fps assembly as above. The studio stage normalizes base scale for readability and keeps variation within each role.
+- Run `quarter_probe.gd -- --company` to exercise all 45 placements through E, including the original eleven. The camera is staged. This checks contact and response, while free navigation and discovery require separate playtesting.
+
+The secondary models share one surface each. The extra green channel bands at .13 and .59 select moving parts such as the bell pair or the lid. Per-placement phase and scale distinguish repeat castings without duplicating meshes. The new studies use the project character briefs and prior models for comparison. They do not claim a match to a specific frame of a film.
