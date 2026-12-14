@@ -12,6 +12,7 @@ var open_amount := 0.
 func build():
 	var room=get_parent()
 	counter=room.counter
+	room.ink_hall=self
 	instrument(Vector3(16.76,.04,53.84),-PI*.5,.97,"Nickel Revue")
 	var bank=act("Banker",Vector3(11.32,0,44.76),1.,PI*.5)
 	box(bank,0,.68,0,.71,1.36,.54)
@@ -309,11 +310,38 @@ func _lights():
 			for j in bulbs.size():
 				bulbs[j].scale.y=1.-.35*inhale+.32*shine+.066*sin(b*PI+j))
 
+var chair_back: Node3D
+var pull := 0.
+var requested := -10.
+var chair_out := 0.
+var clack
+
+func offered() -> bool:
+	if busy or not is_instance_valid(chair_back):return false
+	var cam=get_parent().player.camera
+	if not cam.current:return false
+	var delta=chair_back.global_position-cam.global_position
+	var toward=-cam.global_basis.z
+	if eye.x<=12.74 or delta.length()>3.05:return false
+	# Cover the changing silhouette from the top rail to the folded slats.
+	for height in [0.,.25,.50]:
+		var mark=delta-Vector3.UP*height
+		if toward.dot(mark)>0. and mark.cross(toward).length()<.39:return true
+	return false
+
+func invite():
+	if age-requested<1. or not offered():return
+	requested=age
+	clack.pitch_scale=.82
+	clack.play()
+
 func _chair():
 	# Wait in a window recess. The chair retreats from the visitor and the cast.
 	var home=Vector3(11.39,0,46.34)
 	var chair=act("FoldingChair",home,1.,PI*.5)
 	var seat=cast(chair,"Seat",Vector3.ZERO)
+	chair_back=box(seat,0,.477,0,.51,.055,.079,"Nickel")
+	clack=chime(chair,349.23)
 	var scissors=cast(chair,"Scissor",Vector3.ZERO)
 	var slats=cast(chair,"Slats",Vector3.ZERO)
 	face(seat,0,.361,.053,2.17)
@@ -324,20 +352,30 @@ func _chair():
 		var gap=Vector2(eye.x-home.x,eye.z-home.z).length()
 		var still=state[2].distance_to(eye)<.49*dt
 		state[2]=eye
-		var safe=not busy and still and gap>1.58 and gap<4.46 and absf(eye.z-home.z)<2.36
+		var since=age-requested
+		var invited=since<3.25
+		var safe=not busy and (still or invited) and gap>1.58 and gap<4.46 and absf(eye.z-home.z)<2.36
 		for walker in get_parent().walkers:
 			if is_instance_valid(walker) and walker.global_position.distance_to(to_global(home+Vector3.RIGHT*.58))<1.35:safe=false
 		state[0]=minf(3.,state[0]+dt) if safe else 0.
-		state[1]=move_toward(state[1],float(state[0]>1.37),dt*(.84 if safe else 1.61))
+		pull=smoothstep(0.,.23,since)*(1.-smoothstep(.51,.82,since)) if safe and offered() else 0.
+		var old=state[1]
+		var goal=1. if invited else (.34 if state[0]>1.37 else 0.)
+		state[1]=move_toward(old,goal if safe else 0.,dt*(2.43 if invited and safe else (.84 if safe else 1.61)))
+		if old<.92 and state[1]>=.92 and invited:
+			clack.pitch_scale=1.37
+			clack.play()
+		chair_out=state[1]
 		var u=state[1]
-		var run=sin(PI*u)
-		chair.position.x=home.x+.77*smoothstep(0.,.86,u)
+		var run=sin(PI*u)*float(invited or not safe)
+		chair.position.x=home.x+.77*smoothstep(0.,.86,u)+.129*pull
+		chair.position.z=home.z-.22*u
 		chair.rotation.z=run*.117*sin(age*21.)
 		var fold=smoothstep(.53,1.,u)
 		var angle=.071+.315*fold
 		var hip=.476*cos(angle)+.048+absf(sin(age*19.))*.046*run
 		seat.position.y=hip
-		seat.rotation.x=-angle
+		seat.rotation.x=-angle+.24*pull+.28*minf(u,1.-u)
 		scissors.position=Vector3(0,hip,.952*sin(angle))
 		scissors.rotation.x=angle
 		slats.position.y=hip

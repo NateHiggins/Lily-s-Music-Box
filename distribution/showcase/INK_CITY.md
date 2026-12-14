@@ -12,7 +12,7 @@
 
 * On a rainy roof, follow the water from the large gauge on the right of the Aeolian player. The brass hammer meets its gong at the turn of the measure. Three smaller cups tip one after another. The pigeons answer the vocal parts. On a cloud stop the tailor leaves stitches behind the needle.
 * Watch the stretch of pavement between the lantern and the arcade during the rebound. The last paver sends a bounce through the marquee. Step up to the ring beside the red doorway to hear the street song get a visual answer from its horn. Follow a loose sheet from the EXTRA stand during a gust. The umbrella stand catches the sheet and folds it into a boat.
-* Watch the key ring beside the locksmith when facing a machine. The keys fan out and the long key points toward the selected machine. The gallery is already open, so no unlock or payment is required. Linger a few steps back between the change machine and Hushbreakers. The chair only comes forward when the aisle is clear, and it folds when you move. It is a character, not a seating interaction.
+* Watch the key ring beside the locksmith when facing a machine. The keys fan out and the long key points toward the selected machine. The gallery is already open, so no unlock or payment is required. Linger a few steps back between the change machine and Hushbreakers. Look at the chair from the aisle. It leans forward. Use E, click or A to pull it open. Its invitation lasts a few seconds, and it folds away for traffic. The player remains on foot.
 * The gallery holds a celebration while a game is in progress. Return to the aisle after scoring five in Wyrm Stack, clearing a puzzle, delivering a perfect round, winning a Paper Jam bonus or clearing twelve obstacles in Lily's Midway. Each light takes its cue from its distance to the winning machine. The cabinet games keep their own rules. Each lost pinball also has an undertaker's paper receipt.
 * At the bar, the register curls its slip around a coin. The real upper cymbal rocks as the pedal is released. The ceiling fan and sign answer fills in the live score. During Pull Up a Chair the camera finds the breaking wave at 1:41.69. The bridge rivets pop in order and screw themselves back into place. The register, glasses, fan and sign also listen to the jukebox.
 * The music players mouth the two voice parts using the recorded vowel and consonant cues. The silver tanks trade the parts across the skyline. No dialogue is synthesized.
@@ -44,3 +44,12 @@ For human playtests, give a player one question per trip. Ask where they were, w
 | Where does the spell break? | Pause during a ripple, move against a boundary, leave a cabinet during a celebration and return during the next song. Check for leftover prompts, sounds and movement. |
 
 For a new failure, capture the shortest input sequence that reproduces it. Check the same spot after the fix and repeat in the opposite direction. Automated listening checks inspect player gain and transport state. They cannot judge the final speaker mix.
+
+
+## Contact studies
+
+* Choose Rain and approach the middle cup beside Aeolian. Center it in view within arm's reach. The right glove shelters the cup. Move aside for the return splash and the musical answer. The upstream gauge keeps its beat.
+* Walk across the ivory strip in front of Orpheon. A note travels from each pressed key to the keyboard and the organ answers one octave higher after 350 milliseconds. Leave an audible gap between footsteps to hear the echo.
+* In the arcade, stand on the change machine side of the cart facing the folding chair. Let it lean toward you before reaching out. A close approach lets it fold to clear the aisle.
+
+Run ink_contact_probe.gd with the same isolated desktop settings as ink_city_probe.gd. It places the player at three marks and replays movement and a mouse click. Compare the A, B and C frames at each interaction. This targeted test skips intervening travel. Use route_probe.gd for uninterrupted walking.

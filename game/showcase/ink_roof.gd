@@ -78,7 +78,7 @@ func _weather_cast():
 		var feeler=arm(gargoyle,Vector3.ZERO,-side,.74)
 		cues.append(func():
 			glove.position=Vector3(side*(.54+.17*lift),1.85+.24*sin(b*PI+side)+.29*snap,.09)
-			glove.rotation.z=side*(.38*lift-.3)
+			glove.rotation.z=side*(.38*lift-.3)-.83*cover+.68*sin((age-release_at)*16.)*exp(-4.*(age-release_at))
 			var edge=smoothstep(9.,12.,-eye.z)
 			gargoyle.rotation.x=.68*edge-.56*float("eclipse" in weather)
 			feeler.visible="fog" in weather or edge>.4
@@ -163,6 +163,10 @@ func _weather_cast():
 			if moon.visible:moon.look_at(global_transform*eye,Vector3.UP,true)
 			wipe.position=Vector3(.11+.177*lift,-.066,.053))
 
+var cover := 0.
+var canopy := Vector2.ZERO
+var release_at := -10.
+
 func _cascade():
 	# First gauge overturns on beat four. Each downstream cup answers later.
 	var rack=cast(lead,"Cascade",Vector3.ZERO)
@@ -171,6 +175,16 @@ func _cascade():
 	for i in 3:
 		var pivot=Vector3(1.425+.28*i,.677-.242*i,0)
 		var cup=cast(rack,"Cup",pivot)
+		if i==1:
+			for j in 8:
+				var spray=ball(rack,0,0,0,.043,.073,.043)
+				cues.append(func():
+					var f=(age-release_at-.13-.027*j)/.64
+					spray.visible=rain and cover<.5 and f>0. and f<1.
+					if spray.visible:
+						var ray=Vector3(.25+.039*(j%3),0,0).rotated(Vector3.UP,j*TAU/8.)
+						spray.position=pivot+ray*f+Vector3.UP*(.17+1.47*f*(1.-f)-.24*f)
+						spray.scale.y=.039+.06*absf(2.*f-1.))
 		var water=cast(cup,"DiscPearl",Vector3.UP*.14,.197)
 		water.rotation.x=-PI*.5
 		bar(rack,Vector3(pivot.x,0,0),pivot,.048,"Gold")
@@ -183,13 +197,43 @@ func _cascade():
 		cues.append(func():
 			var t=fposmod(b+.13-.37*i,4.)
 			var tip=smoothstep(.24,.44,t)*(1.-smoothstep(.55,.96,t))
-			cup.rotation.z=-.99*tip if rain else .047*sin(.9*b+i)
-			water.visible=rain
+			var flow=1. if i==0 else 1.-cover
+			cup.rotation.z=-.99*tip*flow if rain else .047*sin(.9*b+i)
+			if i==1 and rain:
+				var impact=maxf(0.,age-release_at-.13)
+				cup.rotation.z+=.54*sin(impact*18.)*exp(-4.*impact)
+			water.visible=rain and flow>.35
 			water.position.y=.045+.162*(smoothstep(.015,.32,t)-smoothstep(.36,.59,t))
 			for j in drops.size():
 				var f=(t-.036*j)/.26
 				var bead=drops[j]
-				bead.visible=rain and f>0. and f<1.
+				bead.visible=rain and flow>.35 and f>0. and f<1.
 				if bead.visible:
 					bead.position=lip.lerp(pivot+Vector3.UP*.19,f*f)+Vector3(.039*sin(PI*f),.023*sin(PI*f),0.)
 					bead.scale.y=.032+.054*f)
+	# A visitor can hold their umbrella over the second cup. Keep the
+	# upstream gauge in time and let the rain run off the two ribs.
+	var answer=chime(rack,783.99)
+	answer.position=Vector3(1.705,.55,0)
+	var runoff=[]
+	for j in 6:runoff.append(ball(rack,0,0,0,.029,.056,.029))
+	cues.append(func():
+		var host=conductor.demo
+		var camera=host.player.camera
+		var target=rack.to_global(Vector3(1.705,.54,0))
+		var to=target-camera.global_position
+		var ready=rain and camera.current and not host._scoping and not host._touring and not host._roof_panel.visible and host.gloves.gesture=="umbrella"
+		var close=ready and to.length()<1.94 and -camera.global_basis.z.dot(to.normalized())>.971
+		if close:
+			canopy=camera.unproject_position(target)/camera.get_viewport().get_visible_rect().size
+		var previous=cover
+		cover=move_toward(cover,1. if close else 0.,dt*3.7)
+		if previous>=.5 and cover<.5 and ready:
+			release_at=age
+			answer.play()
+		for j in runoff.size():
+			var drop=runoff[j]
+			drop.visible=cover>.56
+			if drop.visible:
+				var f=fposmod(age*2.7+j/6.,1.)
+				drop.position=Vector3(1.705+(-1. if j%2 else 1.)*(.184+.133*f),.79-.63*f*f,.19+.18*f))

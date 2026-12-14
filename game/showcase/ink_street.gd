@@ -163,6 +163,9 @@ func _block():
 var struck := -1
 var struck_at := -5.
 var pavement_bell
+var answers := 0
+var calls := []
+var last_answer := -10.
 
 func strike(world_point) -> bool:
 	var local=to_local(world_point)
@@ -173,10 +176,56 @@ func strike(world_point) -> bool:
 	pavement_bell.position=Vector3(5.68+index*.5,.15,25.62)
 	pavement_bell.pitch_scale=pow(2.,[0,2,4,7,9,12,14,16,19][mini(index,16-index)]/12.)
 	pavement_bell.play()
+	# Keep the player's rhythm across the response delay.
+	calls.append([age+.35,index,pavement_bell.pitch_scale])
 	return true
 
 func _sidewalk():
 	pavement_bell=chime(self,261.63)
+	visibility_changed.connect(func():
+		if not visible:
+			calls.clear()
+			reply_key=-1
+			last_answer=-10.
+			struck=-1)
+	var answer=chime(lead,523.26)
+	answer.position=Vector3.UP*1.42
+	answer.max_polyphony=3
+	var in_flight=[]
+	for j in 4:
+		var note=act("Quaver",Vector3.ZERO)
+		in_flight.append(note)
+	var sung=cast(lead,"Quaver",Vector3.ZERO)
+	cues.append(func():
+		while not calls.is_empty() and calls[0][0]<=age:
+			var call_at=calls.pop_front()
+			if age-call_at[0]>.34:continue
+			answer.pitch_scale=call_at[2]
+			answer.play()
+			answers+=1
+			reply_key=roundi((16-call_at[1])*.75)
+			last_answer=age
+		for j in in_flight.size():
+			var note=in_flight[j]
+			note.visible=j<calls.size()
+			if not note.visible:continue
+			var call_at=calls[j]
+			var t=clampf(1.-(call_at[0]-age)/.35,0.,1.)
+			var start=Vector3(5.68+.5*call_at[1],.21,25.62)
+			var key=roundi((16-call_at[1])*.75)
+			var glove=lead.transform*Vector3((key-6)*.095,1.21,.56)
+			note.position=start.lerp(glove,t)+Vector3.UP*.34*sin(t*PI)
+			note.rotation.y=PI
+			note.rotation.z=.38*sin(t*TAU)
+			note.scale=Vector3.ONE*minf(.12+.17*sin(t*PI),.136*eye.distance_to(note.position))
+		var t=age-last_answer
+		reply_strength=1.-smoothstep(.08,.32,t)
+		if t>.32:reply_key=-1
+		sung.visible=t<.58
+		if sung.visible:
+			sung.position=Vector3(.64*sin(3.*t),1.43+t*1.65,.48)
+			sung.rotation.z=.34*sin(t*11.)
+			sung.scale=Vector3.ONE*(.21+.45*sin(t*5.4)))
 	# Keep the walking surface flat. The painted tops bend on a travelling wave.
 	for i in 17:
 		var tile=act("Paver",Vector3(5.68+i*.5,.145,25.62))
@@ -192,7 +241,7 @@ func _sidewalk():
 			if struck>=0:
 				var echo=since-abs(i-struck)*.072
 				if echo>0. and echo<.36:ring+=.23*sin(PI*echo/.36)*exp(-.42*abs(i-struck))
-			tile.position.y=hinge.y+maxf(0.,ring)*.226-.014*foot
+			tile.position.y=hinge.y+maxf(0.,ring)*.226-.044*foot
 			tile.rotation.z=ring*.55+.044*foot*lift
 			tile.scale.y=1.+.24*ring
 			pip.scale=Vector3.ONE*(.061+.127*maxf(0.,ring)+.043*foot)

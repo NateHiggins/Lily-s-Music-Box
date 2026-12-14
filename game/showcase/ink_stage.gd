@@ -1,6 +1,8 @@
 extends Node3D
 ## Castings live in local metres. Each act owns its callbacks and dies with its set.
 var dt := 0.
+var reply_key := -1
+var reply_strength := 0.
 var last_track := ""
 var phase_offset := 0.
 var conductor
@@ -168,9 +170,9 @@ func instrument(at: Vector3,yaw: float,size: float,kind: String):
 	var mouth=ball(singer,0,-.111,.22,.134,.07,.04)
 	cues.append(func():
 		var lean=.097*sin(PI*b-.32)
-		singer.rotation.z=lean
+		singer.rotation.z=lean+.19*reply_strength
 		singer.rotation.y=.11*sin(b*PI*.5)
-		singer.position.y=1.275+.023*snap-.018*pulse
+		singer.position.y=1.275+.023*snap-.018*pulse+.09*reply_strength
 		head.rotation.z=lean*1.46
 		head.position.y=1.48+.08*snap
 		var vowel=conductor.harmony if conductor.harmony.y>conductor.lips.y else conductor.lips
@@ -185,7 +187,7 @@ func instrument(at: Vector3,yaw: float,size: float,kind: String):
 		var pipe=cast(case,"Pipe",Vector3(x,1.045,-.185))
 		var height=.55+absf(x)*1.07
 		cues.append(func():
-			var strike=conductor.keys[j]
+			var strike=reply_strength if j==reply_key else conductor.keys[j]
 			key.position.y=.88-.074*strike
 			pipe.scale=Vector3(.61,height+.24*strike,.61))
 	for s in [-1,1]:
@@ -193,11 +195,12 @@ func instrument(at: Vector3,yaw: float,size: float,kind: String):
 		hand.position=Vector3(.41*s,1.062,.426)
 		cues.append(func():
 			var h=conductor.hands[0 if s<0 else 1]
+			if reply_key>=0 and (s<0)==(reply_key<6):h=reply_key
 			var aim=(h-6)*.095+s*.161
 			var glide=1.-exp(-dt*24.)
 			var dx=aim-hand.position.x
 			hand.position.x+=dx*glide
-			var strike=conductor.keys[h]
+			var strike=reply_strength if h==reply_key else conductor.keys[h]
 			var accent=maxf(0.,s*lift)
 			hand.position.y=1.021-.079*strike+minf(.038,absf(dx)*.26)+.034*accent
 			hand.position.z=.546

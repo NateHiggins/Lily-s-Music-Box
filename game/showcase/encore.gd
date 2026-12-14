@@ -20,6 +20,7 @@ var home: Transform3D
 var eye: Transform3D
 var tardi_home: Vector3
 var counter: Counter
+var ink_hall: Node
 var target := -1
 var walkers: Array[AnimatedResident] = []
 var attract := preload("res://showcase/cabinet_attract.gd").new()
@@ -257,6 +258,9 @@ func _passers(delta: float) -> void:
 		var avoid := maxf(pass_by,looking)*(1.-smoothstep(1.15,2.65,gap))
 		var lane := clampf(viewer.x-side*1.55,12.45,15.55)
 		var target_x := lerpf(base,lane,avoid)
+		if side<0. and is_instance_valid(ink_hall):
+			var clearance: float = maxf(ink_hall.chair_out,float(ink_hall.offered()))*(1.-smoothstep(.84,2.26,absf(z-46.15)))
+			target_x=maxf(target_x,lerpf(base,13.63,clearance))
 		var x := move_toward(actor.position.x,target_x,delta*3.5) if delta>0. else target_x
 		actor.position = Vector3(x,0,z)
 		actor.visible = Vector2(viewer.x-x,viewer.z-z).length() > .88
@@ -294,6 +298,9 @@ func leave(to_street := false) -> void:
 func gesture() -> String:
 	if counter.mode >= 0: return "cabinet" if counter.controls.visible else "menu"
 	if post.creatures.is_open(): return "inspect"
+	if is_instance_valid(ink_hall):
+		if ink_hall.pull>.01:return "chair"
+		if ink_hall.offered():return "point"
 	return "point" if target >= 0 else "idle"
 
 func _aim() -> int:
@@ -334,6 +341,8 @@ func walk(delta: float) -> void:
 		hint = Device.pick("E or click   ·   ","A   ·   ")+TITLES[target]
 	elif post.creatures.aim_target() == "Tardi":
 		hint = Device.pick("E or click","A")+"   ·   Tardi"
+	elif is_instance_valid(ink_hall) and ink_hall.offered():
+		hint = Device.pick("E or click","A")+"   ·   Pull up a chair"
 	elif not post.creatures.floor_movement_hint().is_empty():
 		hint = post.creatures.floor_movement_hint()
 	elif (at.z < 41. and heading < -.5) or (at.z > 55. and heading > .5):
@@ -384,6 +393,7 @@ func handle(event: InputEvent) -> bool:
 		target = _aim()
 		if target >= 0: counter.open(target)
 		elif post.creatures.aim_target() == "Tardi": post.creatures.interact()
+		elif is_instance_valid(ink_hall): ink_hall.invite()
 	else: return false
 	return true
 

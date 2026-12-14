@@ -495,6 +495,15 @@ func _animate(i: int, delta: float, walk: float) -> void:
 					_:
 						tilt = 1.4
 						grip = .94
+		"chair":
+			if i==1:
+				var hall=demo.bar_scene.post.encore.ink_hall
+				var eye: Camera3D=demo.player.camera
+				var hold: Vector2=eye.unproject_position(hall.chair_back.global_position)/eye.get_viewport().get_visible_rect().size
+				pos=pos.lerp(Vector2(1.-hold.x-.019,hold.y+.012),hall.pull)
+				grip=hall.pull
+				tilt=1.18*hall.pull
+				scale=.56
 		"catch":
 			tilt = 2.9
 			pos.y -= (.15 if lead else .08) + .04 * sin(age * 3. + i)
@@ -503,6 +512,9 @@ func _animate(i: int, delta: float, walk: float) -> void:
 			if i == 1:
 				var whip := 1. - smoothstep(.04, .25, age)
 				pos = Vector2(.15 - .05 * whip, .79 + .012 * sin(age * 5.) + .14 * whip)
+				if gesture=="umbrella" and is_instance_valid(demo.orchestra) and is_instance_valid(demo.orchestra.deck):
+					var deck=demo.orchestra.deck
+					pos=pos.lerp(Vector2(1.-deck.canopy.x,deck.canopy.y+.036),deck.cover)
 				grip = 1.
 				tilt = 1.4
 		"wind":
