@@ -67,6 +67,20 @@ func setup(post: Node) -> void:
 		label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		label.add_theme_constant_override("outline_size",5)
 		label.add_theme_color_override("font_color", Color("#ffe3b3") if label == title else Color("#b5f5ed"))
+	# Hands, flashing bulbs and white keys all cross the lower edge.
+	# Let the label own the backing so it vanishes during postcard exposure.
+	var strip := StyleBoxFlat.new()
+	strip.bg_color=Color("#130f1bea")
+	strip.border_color=Color("#c79959")
+	strip.set_border_width_all(1)
+	strip.set_corner_radius_all(5)
+	strip.content_margin_left=12
+	strip.content_margin_right=12
+	strip.content_margin_top=3
+	strip.content_margin_bottom=3
+	guide.add_theme_stylebox_override("normal",strip)
+	guide.add_theme_constant_override("outline_size",0)
+	guide.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	title.add_theme_font_override("font",Face)
 	get_viewport().size_changed.connect(_layout)
 	_layout()
@@ -85,7 +99,7 @@ func _layout() -> void:
 		label.size = Vector2(size.x,90*scale)
 		label.add_theme_font_size_override("font_size",roundi(scale*(32 if label == title else 20 if label == detail else 17)))
 	title.position.y = size.y*(.17 if mode==WYRM else .11)-title.size.y*.5
-	guide.position.y = size.y*(.935 if mode==HUSH else .956)-guide.size.y*.5
+	_fit_guide()
 	detail.size.y = (300. if mode == RECORDS else 90.)*scale
 	detail.position.y = size.y*(.795 if mode == WYRM else .50)-detail.size.y*.5
 	if mode>=MOTH:
@@ -222,7 +236,17 @@ func _process(delta: float) -> void:
 			_paint()
 	_refresh()
 
+func _fit_guide() -> void:
+	var size := get_viewport().get_visible_rect().size
+	guide.reset_size()
+	guide.position=Vector2((size.x-guide.size.x)*.5,size.y*.988-guide.size.y).round()
+
 func _refresh() -> void:
+	var old := guide.text
+	_refresh_text()
+	if old!=guide.text:_fit_guide()
+
+func _refresh_text() -> void:
 	if mode>=MOTH:
 		guide.text = machines[mode-MOTH].hint()
 		return
