@@ -159,7 +159,12 @@ func route(street,w,c):
 				await key(KEY_M)
 				verify(follow and c.guide.band==4 and c.guide.title_text().contains(follow.address),"follow "+tag)
 			else:
-				verify(not act.next_stop,"complete "+tag)
+				verify(act.next_stop.address=="H84","complete "+tag)
+				await create_timer(.78).timeout
+				if visit==2:
+					await key(KEY_M)
+					verify(c.guide.band==4 and "H84" in c.guide.title_text(),"invitation")
+					await shot("invitation")
 		else:
 			await create_timer(.8).timeout
 			await key(KEY_E)
@@ -171,7 +176,42 @@ func route(street,w,c):
 		verify(not c.room,"exit "+tag)
 		if c.room:c.leave()
 		await create_timer(.52).timeout
+		if visit==2:
+			await dance(c,w)
 	verify(demo.errands.pennies==wallet,"unchanged wallet")
+
+
+func dance(c,w):
+	verify(await carry(3,c.guide,w,demo.player),"cross-town walk")
+	var hall
+	for site in c.sites:
+		if site.address=="H84":hall=site
+	if not hall:
+		verify(false,"no H84")
+		return
+	aim(w,hall.base*Vector3(0,1.4,0))
+	await create_timer(.42).timeout
+	await shot("ballroom")
+	verify(c.nearby==hall,"reached H84")
+	await key(KEY_E)
+	await create_timer(.63).timeout
+	verify(c.room and c.guide.band==-1,"entered and dismissed trail")
+	if not c.room:return
+	await walk_to(c.room,Vector2(-1.,.11))
+	await walk_to(c.room,Vector2(-2.6,-1.13))
+	aim(c.room,c.room.lindy.position+Vector3.UP*.76)
+	await create_timer(.3).timeout
+	await key(KEY_E)
+	await create_timer(3.).timeout
+	verify(c.room.lindy.music.playing,"from the three acts to the dance")
+	await shot("finale")
+	await walk_to(c.room,Vector2(-1.,-.11))
+	await walk_to(c.room,Vector2(0.,3.25))
+	aim(c.room,Vector3(0,1.44,4.55))
+	await create_timer(.3).timeout
+	await key(KEY_E)
+	await create_timer(.65).timeout
+	verify(not c.room and not demo.orchestra.lindy_live,"music clears")
 
 
 func carry(n,g,w,p):
@@ -184,7 +224,7 @@ func carry(n,g,w,p):
 	var stalls=0
 	var distance=0.
 	var last=original
-	for step in 6800:
+	for step in 20600:
 		var pos=w.to_local(p.global_position)
 		distance+=last.distance_to(pos)
 		if last.distance_to(pos)>1.:

@@ -69,7 +69,10 @@ func title_text():
 func goal():
 	if calls.letter_to:
 		return calls.letter_to.base * Vector3(0,0,1.45)
-	if band==COMPANY:return playhouse.base * Vector3(0,0,1.45)
+	if band==COMPANY:
+		for site in calls.sites:
+			if site.address==playhouse.address:return site.base * Vector3(0,0,1.45)
+		return playhouse.base * Vector3(0,0,1.45)
 	for site in calls.sites:
 		if site.address==ADDRESSES[band]:
 			return site.base * Vector3(0,0,1.45)
@@ -169,11 +172,27 @@ func follow(at):
 	ahead = route[0]
 	var pose = calls.viewer.global_transform
 	pose.origin += Vector3.UP*.09
-	for p in route:
+	# A diagonal can round a corner leaving the previous sample behind
+	# a jamb. Test the farthest clear landing first, independently of the
+	# view back to that older sample.
+	for j in range(route.size()-1,-1,-1):
+		var p=route[j]
 		var delta = Vector3(p.x-at.x,0,p.z-at.z)
-		if delta.length()>5.2 or calls.viewer.test_move(pose,ward.global_basis*delta):
-			break
-		ahead = p
+		if delta.length()>5.2:continue
+		if delta.length_squared()<.04:continue
+		# Match the survey's rising sweep at curbs. A level capsule would
+		# strike the step and keep pointing back to the player's own feet.
+		var probe=at+delta
+		var floor_hit=ward.trace(probe+Vector3.UP*.45,probe-Vector3.UP*.59)
+		if floor_hit.is_empty() or floor_hit.normal.y<.92:continue
+		delta.y=floor_hit.position.y-at.y
+		if absf(delta.y)>.34 or calls.viewer.test_move(pose,ward.global_basis*delta):continue
+		if delta.length()>2.:
+			var middle=at+delta*.5
+			var support=ward.trace(middle+Vector3.UP*.4,middle-Vector3.UP*.4)
+			if support.is_empty() or support.normal.y<.92:continue
+		ahead = floor_hit.position
+		break
 	if at.distance_to(destination)<2.65:
 		ahead = destination
 		remaining = at.distance_to(destination)

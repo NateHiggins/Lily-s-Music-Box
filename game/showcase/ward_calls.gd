@@ -72,6 +72,9 @@ func next_address(site):
 
 
 func next_playhouse():
+	if troupe.size()==3:
+		# H84 can be across town, beyond the currently streamed doors.
+		return {"title":"Lindy Hop","address":"H84","base":Transform3D(Basis(Vector3.UP,-PI*.5),Vector3(12.4,-.02,199.72))}
 	var best
 	var cost = INF
 	for site in sites:
@@ -281,7 +284,7 @@ func enter(site):
 		wing.install(site, chorus, shop.get_parent().errands)
 	if site.venue < 0:room.troupe = troupe
 	room.build(site)
-	if guide.band==guide.COMPANY and guide.playhouse==site:guide.band=-1
+	if guide.band==guide.COMPANY and guide.playhouse.address==site.address:guide.band=-1
 	offered = null
 	if receipts.has(site.key):
 		room.stamp_letter(receipts[site.key])
