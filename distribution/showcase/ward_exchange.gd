@@ -161,8 +161,44 @@ func route(street,w,c):
 	await key(KEY_E)
 	verify(c.letter_from==job and c.letter_to!=null and demo.errands.pennies==wallet+2,"collected at counter")
 	await go_out(c)
-	await place(w,post.at+Vector3(-1.7,-1.,0),post.at)
 	verify(not b.castings.line and not b.listing and c.letter_from==job,"post preserved")
+
+	var dest=c.letter_to
+	if not dest or not await visit(w,c,dest,4):return
+	await walk_to(c.room,Vector2(0,-1.45))
+	aim(c.room,c.room.marks[3])
+	await create_timer(.39).timeout
+	await key(KEY_E)
+	await create_timer(.8).timeout
+	verify(not c.letter_to and demo.errands.pennies==wallet+3,"delivered once")
+	await walk_to(c.room,Vector2(0,3.1))
+	aim(c.room,Vector3(0,1.4,4.5))
+	await create_timer(.39).timeout
+	await shot("invite")
+	verify(c.focus==4 and c.can_follow_reply(),"musical invitation")
+	if not c.can_follow_reply():return
+	await key(KEY_M)
+	await create_timer(.49).timeout
+	verify(c.guide.band==c.guide.COMPANY and c.guide.playhouse==c.reply_room,"reply accepted")
+	await key(KEY_E)
+	await create_timer(.75).timeout
+	var site=c.reply_room
+	if not await visit(w,c,site,5):return
+	await walk_to(c.room,Vector2(.3,-.35))
+	aim(c.room,c.room.DESK)
+	await create_timer(.4).timeout
+	await shot("singer")
+	verify(c.focus==5,"envelope")
+	if c.focus!=5:return
+	var before=w.galleries.piano.phrase.duplicate()
+	await key(KEY_E)
+	await create_timer(1.1).timeout
+	verify(site.has("tune") and site.tune==site.reply.notes and site.voices&2,"reply playing")
+	verify(before==w.galleries.piano.phrase and demo.errands.pennies==wallet+3,"pocket unchanged")
+	await shot("sing")
+	await go_out(c)
+	verify(c.roost.sessions.has(site.key),"reply over door")
+	await shot("bird")
 
 
 func ask(w,c,box,label):

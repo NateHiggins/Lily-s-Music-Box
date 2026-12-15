@@ -41,6 +41,8 @@ var offered
 var outbox = {}
 var recent = []
 var delivered = 0
+var reply_room
+var reply_from = ""
 var receipts = {}
 var discoveries = {}
 const POST = [
@@ -99,6 +101,31 @@ func music_key():
 	return "D-pad ↑" if shop.pad_hints else "M"
 
 
+# Keep a single musical invitation. Each new delivery moves the guest spot.
+func write_reply():
+	var last = reply_room
+	if last: last.erase("reply")
+	reply_room = null
+	var best = INF
+	for site in sites:
+		if site.venue < 0 or site.address == "H84": continue
+		var cost = site.base.origin.distance_to(current.base.origin)
+		if site == last: cost += 30.
+		if cost < best:
+			best = cost
+			reply_room = site
+	if not reply_room: return
+	reply_from = current.address
+	var scale = [0, 2, 4, 7, 9, 12]
+	var call = posmod(letter_from.kind + delivered, 4)
+	var answer = posmod(current.kind + delivered, 4)
+	reply_room.reply = {"from": reply_from, "notes": [scale[call], scale[call+2], scale[answer+1], scale[answer], 0]}
+
+
+func can_follow_reply():
+	return reply_room and current.address == reply_from and not letter_to and guide.band < 0 and not shop.get_parent().errands.next_request()
+
+
 func guide_offer():
 	if letter_to:
 		return music_key()+("  Resume post to "+letter_to.address if guide.band>=0 else "  Music detour")
@@ -107,6 +134,7 @@ func guide_offer():
 	var request = shop.get_parent().errands.next_request()
 	if request:
 		return music_key()+"  Play for "+request.who
+	if can_follow_reply():return music_key()+"  Hear the reply at "+reply_room.title+" "+reply_room.address
 	return music_key()+"  Follow the four house bands"
 
 
@@ -125,6 +153,7 @@ func reveal_offer():
 func pass_letter():
 	if current == letter_to:
 		delivered += 1
+		write_reply()
 		shop.get_parent().errands.pennies += 1
 		receipts[current.key] = letter_from.address
 		banner = "+1¢   •   " + POST[current.kind][1]
@@ -478,8 +507,12 @@ func handle(event):
 	if music and not shop.get_parent().errands.bag.visible and Input.mouse_mode==Input.MOUSE_MODE_CAPTURED:
 		if room and focus==4 and new_record and not letter_to and guide.band<0:
 			guide.lead_to_bar()
+		elif room and focus==4 and can_follow_reply():
+			guide.playhouse = reply_room
+			guide.band = guide.COMPANY
+			guide.cooldown = 0.
 		elif room and focus!=4:
-			if focus!=5 or not room.company or not room.company.next_stop:return false
+			if focus!=5 or current.venue>=0 or not room.company or not room.company.next_stop:return false
 			if guide.band>=0:
 				guide.choose(current.address)
 			else:

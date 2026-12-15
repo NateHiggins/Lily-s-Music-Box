@@ -270,3 +270,23 @@ func chime(parent,hz):
 	bell.unit_size=1.9
 	if AudioServer.get_bus_index("Music")>=0:bell.bus="Music"
 	return bell
+
+
+func paper_singer():
+	var puppet = Node3D.new()
+	add_child(puppet)
+	box(puppet,0,0,0,.68,.434,.055,"Black")
+	box(puppet,0,0,.022,.649,.402,.04,"Pearl")
+	for side in [-1,1]:
+		box(puppet,.147*side,.105,.05,.354,.022,.023).rotation.z=.54*side
+		ball(puppet,.139*side,-.239,.02,.184,.093,.139,"Black")
+	ball(puppet,0,.014,.069,.275,.215,.06,"Black")
+	face(puppet,0,.017,.117,.92)
+	var hands = []
+	for side in [-1,1]:
+		hands.append(arm(puppet,Vector3(side*.303,0,0),side,.457))
+	var sender = title(puppet,"",Vector3(0,-.153,.062),.45)
+	sender.pixel_size=.00116
+	sender.modulate=Color("29191b")
+	sender.outline_size=0
+	return {"node":puppet,"hands":hands,"sender":sender}

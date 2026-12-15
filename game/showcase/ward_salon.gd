@@ -19,6 +19,8 @@ const RHYTHMS = [[0,4,6], [0,3,5,7], [2,6,7]]
 # drive the bird on its perch, even after this room has been released.
 const SYNCOPATION = [0,3,6,8,12]
 var pocket = []
+var singer
+const DESK = Vector3(1.42, 1.39, -1.63)
 var score = []
 var sign_height = 3.48
 var lindy
@@ -41,6 +43,7 @@ var daybreak = 0.
 
 
 func welcome():
+	if singer:return "A singing reply from "+address.reply.from+"   •   Look for the envelope on the right."
 	if lindy:return "High Heels on Polished Oak   •   Approach the little stage on the left."
 	if not pocket.is_empty() and address.get("tune",[])!=pocket:
 		var use = "Rest and restart" if address.voices & 2 else "Start"
@@ -60,6 +63,10 @@ func nearest(pos, aim):
 		var to_stage=lindy.position-pos
 		to_stage.y=0.
 		if to_stage.length()<2.77 and aim.dot(to_stage.normalized())>.71:return 3
+	if singer:
+		var toward = DESK - pos
+		toward.y = 0.
+		if toward.length()<2.45 and aim.dot(toward.normalized())>.91:return 5
 	var best = .45
 	var which = -1
 	for i in 3:
@@ -74,6 +81,7 @@ func nearest(pos, aim):
 
 func prompt(which, pad):
 	var use = "A   " if pad else "E / click   "
+	if which == 5:return use+"Play the reply from "+address.reply.from+" on "+PARTS[style][1]
 	if which == 3:
 		return use+("Stop the record" if lindy.music.playing else "High Heels on Polished Oak")
 	if which == 4:
@@ -90,6 +98,12 @@ func prompt(which, pad):
 func switch(which):
 	if which==3:return lindy.toggle()
 	if lindy and lindy.music.playing:lindy.toggle()
+	if which==5:
+		address.tune = address.reply.notes.duplicate()
+		address.voices |= 2
+		draw_score()
+		strike(1)
+		return "Listen over the door.   •   "+address.reply.from+" wrote back."
 	address.voices ^= 1 << which
 	if which==1:
 		if address.voices & 2 and not pocket.is_empty():
@@ -143,6 +157,13 @@ static func plays(site, index, step):
 
 
 func advance(delta):
+	if singer:
+		var pulse = sin(turn*PI)
+		singer.node.rotation.z = pulse*.12
+		singer.node.position.y = DESK.y + .09*accents[1]
+		for i in 2:
+			var side = 2*i-1
+			singer.hands[i].position = Vector3(side*.49,.08+side*pulse*.15+accents[1]*.14,.09)
 	if lindy:lindy.animate(delta)
 	tick(delta)
 	# Stay in time with the street record. Keep a local pulse when it rests.
@@ -171,6 +192,14 @@ func advance(delta):
 
 
 func build(site):
+	if site.has("reply"):
+		singer = paper_singer()
+		singer.node.position = DESK
+		singer.node.rotation.y = -.53
+		singer.sender.text = site.reply.from
+		box(self,DESK.x,.52,DESK.z,.08,1.04,.08)
+		box(self,DESK.x,.055,DESK.z,.47,.11,.47)
+		box(self,DESK.x,1.057,DESK.z,.86,.09,.48,"Pearl").rotation.y = -.53
 	address = site
 	style = site.venue
 	var mats = []
