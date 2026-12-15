@@ -188,6 +188,36 @@ func setup(owner_ward):
 					car.peers.append(other.index)
 
 
+# Append after the surveyed service routes to preserve their casting and timing.
+# The shorter western walk turns before the solid side of the subway kiosk.
+var centre_routes = []
+
+
+func add_centre_routes():
+	for lane in [[-15.45, 6.5, 2.72], [29.5, 9.44, 16.48]]:
+		for offset in [0., -.36, .36]:
+			var middle = Vector3(lane[0], 0., lane[2] + offset)
+			if clear_pavement(middle, lane[1]):
+				centre_routes.append(routes.size())
+				routes.append([middle, Vector3.RIGHT, lane[1]])
+				break
+
+
+func clear_pavement(middle, reach):
+	var end = Vector3.RIGHT * reach
+	for y in [.35, 1.44]:
+		var at = middle + Vector3.UP * y
+		if ward.trace(at - end, at + end):
+			return false
+	for j in range(-20, 21):
+		if not ground(middle + end * (j / 20.)):
+			return false
+	for fixture in obstacles + posts:
+		if absf(fixture.z - middle.z) < .51 and absf(fixture.x - middle.x) < reach + .51:
+			return false
+	return true
+
+
 func plan(line, across):
 	var forward = Vector3.RIGHT if across else Vector3.BACK
 	var facing = (Vector3.BACK if across else Vector3.RIGHT) * line[3]
@@ -608,7 +638,7 @@ func crowd(p):
 		draw.set_instance_shader_parameter("variation", float(i % 3))
 		draw.extra_cull_margin = 1.
 		walkers[i] = {
-			"node": node, "draw": draw, "time": clock + i * 7.28, "speed": 1., "reply": 0., "yield_to": 0., "slide": 0.
+			"node": node, "draw": draw, "time": clock + i * 7.28, "speed": 1., "reply": 0., "yield_to": 0., "slide": 0., "blocked": 0.
 		}
 
 
@@ -684,25 +714,60 @@ func passing_side(start, side, p):
 	var sign_first = -1. if side.dot(p-start)>0. else 1.
 	for sign_dir in [sign_first,-sign_first]:
 		var edge = start + side*sign_dir*.87
-		if Vector2(edge.x,edge.z).length()>=246.:
-			continue
-		var floor_hit = ground(edge)
-		if not floor_hit or absf(floor_hit.position.y-start.y)>.19:
-			continue
-		if not ward.trace(start+Vector3.UP,edge+Vector3.UP).is_empty():
-			continue
-		if not ward.trace(edge+Vector3.UP*.15,edge+Vector3.UP*1.85).is_empty():
-			continue
-		var clear = true
-		for group in [obstacles,posts,ward.galleries.supports]:
-			for item in group:
-				if Vector2(item.x-edge.x,item.z-edge.z).length_squared()<.81:
-					clear = false
-					break
-			if not clear:break
-		if clear:
+		if clear_step(start, edge):
 			return sign_dir*.87
 	return 0.
+
+
+func clear_step(start, edge):
+	if Vector2(edge.x,edge.z).length()>=246.:
+		return false
+	var floor_hit = ground(edge)
+	if not floor_hit or absf(floor_hit.position.y-start.y)>.19:
+		return false
+	if ward.trace(start+Vector3.UP,edge+Vector3.UP):
+		return false
+	if ward.trace(edge+Vector3.UP*.15,edge+Vector3.UP*1.85):
+		return false
+	for group in [obstacles,posts,ward.galleries.supports]:
+		for item in group:
+			if Vector2(item.x-edge.x,item.z-edge.z).length_squared()<.81:
+				return false
+	return true
+
+
+# An idle player can watch a passerby walk past. Hold the chosen lane,
+# not the walking clock. Check space ahead at walking intervals rather
+# than paying for a street survey every frame. At a dead end, turn back.
+func wait_for_gap(a, forward, p, delta):
+	var heading = forward * (1. if fposmod(a.time, 36.) < 18. else -1.)
+	var gap = p - a.node.position
+	var ahead = gap.dot(heading)
+	if ahead <= 0. or gap.length_squared() > 4.41:
+		a.blocked = 0.
+		return false
+	if absf(a.yield_to - a.slide) > .02:
+		return true
+	var blocked = gap.length_squared() < 2.56 and absf(forward.cross(Vector3.UP).dot(gap)) < .63
+	if not blocked and absf(a.slide) > .02:
+		if a.blocked < 0.:
+			a.blocked = minf(0., a.blocked + delta)
+			return false
+		var at = a.node.position - Vector3.UP * .032
+		blocked = not clear_step(at, at + heading * .56)
+		if not blocked:
+			a.blocked = -.17
+			return false
+	if not blocked:
+		a.blocked = 0.
+		return false
+	a.blocked = maxf(a.blocked, 0.) + delta
+	if a.blocked < .75:
+		return true
+	# Mirror the phase about a route end, preserving the current position.
+	a.time += 36. - 2. * fposmod(a.time, 36.)
+	a.blocked = 0.
+	return false
 
 
 func advance(delta, p):
@@ -719,7 +784,9 @@ func advance(delta, p):
 	hear_session(roost,delta,p)
 	for i in walkers:
 		var a = walkers[i]
-		var close = absf(a.yield_to)>.01 or a.node.position.distance_squared_to(p) < 2.8 or i == neighbour or a.reply > 0.
+		var close = i == neighbour or a.reply > 0.
+		if not close and i != dancer:
+			close = wait_for_gap(a, routes[i][1], p, delta)
 		if a.reply > 0.:
 			a.reply = maxf(0., a.reply - delta)
 			a.draw.set_instance_shader_parameter("response", a.reply / 1.45)
@@ -728,7 +795,8 @@ func advance(delta, p):
 		var phase = fposmod(a.time, 36.)
 		var direction = routes[i][1] * (1. if phase < 18. else -1.)
 		var u = fposmod(phase, 18.)
-		var at = routes[i][0] + direction * (clampf(u - 1., 0., 16.) - 8.) * 1.18
+		var step_size = routes[i][2] / 8. if routes[i].size() > 2 else 1.18
+		var at = routes[i][0] + direction * (clampf(u - 1., 0., 16.) - 8.) * step_size
 		var hit = ground(at)
 		a.node.visible = not hit.is_empty()
 		if not a.node.visible:
@@ -809,8 +877,19 @@ func print_board(board, calls):
 	var words = "SHOWS" if board.music else "WORK"
 	if pick:
 		words = listing_text(calls, board)
+	# Fit the widest line in the actual lettering face. The little gallery
+	# signs sit under a low canopy and need a second line for fare and address.
+	if pick and board.base.basis.x.length() < .8:
+		var fare = "FREE" if board.music else ("AGAIN" if calls.paid.has(pick.key) else "2¢")
+		words = pick.title + "\n" + fare + "   ·   " + pick.address
+		board.label.line_spacing = -5.
+		board.label.outline_size = 9
+		board.label.modulate = Color("fff6dc")
+	var width = 1.
+	for row in words.split("\n"):
+		width = maxf(width,board.label.font.get_string_size(row,HORIZONTAL_ALIGNMENT_LEFT,-1,64).x)
 	board.label.text = words
-	board.label.pixel_size = 1.38 / (64. * words.length() * .78)
+	board.label.pixel_size = minf(.00179 if words.contains("\n") else .00331,1.39/width)
 
 
 func listing_text(calls, board):

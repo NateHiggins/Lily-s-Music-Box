@@ -93,6 +93,7 @@ func install(ward, native):
 		gallery(ward,r)
 		ward.flush(116.)
 	piano.install(ward)
+	open_markets(ward)
 
 
 func soffit(at, rows, margin):
@@ -191,3 +192,84 @@ func gallery(w,r):
 			w.mark(frame,0,-.54,z,.37,.17,.37,4)
 			w.mark(frame,0,-.65,z,.43,.056,.43,0)
 			w.sockets.append(frame*Vector3(0,-.79,z))
+
+
+# Each narrow kiosk stands between the two-metre walk graph's centrelines.
+# Keep both faces reachable. The upper and lower listings use the same
+# street offers, simultaneous music, and routes as the stands on 41st.
+# Packed as three pools so the far markets cost nothing in the near one.
+const MARKETS = [
+	[[-161, 171, 2], [-169, 171, 1], [-155, 177, 4], [-157, 165, 3]],
+	[[-229, -15, 1], [-237, -13, 2], [-239, -5, 3]],
+	[[229, 77, 4], [233, 71, 1]],
+]
+
+
+func open_markets(w):
+	for group in MARKETS:
+		for slot in group:
+			var hit = w.blocks.ground(Vector3(slot[0], 0, slot[1]))
+			if not hit:
+				continue
+			var p = hit.position
+			var roof = soffit(w.to_global(p), ROWS, 0.)
+			var clearance = roof - w.to_global(p).y
+			if clearance < 3.25 or clearance > 4.8:
+				continue
+			if not open_pitch(w, p):
+				continue
+			night_stand(w, p, hit.normal, slot[2])
+		w.flush(51.)
+
+
+func open_pitch(w, p):
+	for dx in [-.57, 0., .57]:
+		for dz in [-1.52, -.4, .4, 1.52]:
+			var sample = p + Vector3(dx, 0., dz)
+			if not clear_of_walkers(w, sample):
+				return false
+			var hit = w.blocks.ground(sample)
+			if not hit or absf(hit.position.y - p.y) > .08:
+				return false
+			if w.trace(sample + Vector3.UP * .12, sample + Vector3.UP * 2.8):
+				return false
+	for post in supports:
+		if absf(post.x - p.x) < .95 and absf(post.z - p.z) < 1.95:
+			return false
+	return true
+
+
+func night_stand(w, p, up, style):
+	var metal = 6 if style % 2 else 0
+	var base = Transform3D(Basis.IDENTITY, p)
+	var floor_plane = Transform3D(Basis(Quaternion(Vector3.UP, up)), p)
+	# A flush porcelain carpet on the grade, edged in double brass lines.
+	# The upright case stays plumb even on the sloping southwest pavement.
+	for layer in [[2.66, .003, 1], [2.58, .006, metal], [2.42, .009, 1], [2.36, .012, 3]]:
+		w.mark(floor_plane, 0, layer[1] - .009, 0, layer[0], .018, layer[0], layer[2])
+	for side in [-1, 1]:
+		for k in range(-2, 3):
+			var inlay = floor_plane * Transform3D(
+				Basis(Vector3.UP, PI * .25), Vector3(k * .426, .013, side * .95)
+			)
+			w.mark(inlay, 0, 0, 0, .214, .006, .214, metal)
+			w.mark(inlay, 0, .004, 0, .128, .004, .128, 5)
+	var foot = base.translated_local(Vector3.UP * .019)
+	var counter = foot.scaled_local(Vector3(.61, 1., 1.))
+	w.blocks.stand(counter, style)
+	w.service.guard(w, base, Vector3(1.08, 1.93, .716))
+	w.mark(base, 0, .082, 0, 1.106, .191, .74, metal)
+	w.mark(base, 0, .158, 0, 1.128, .037, .78, 1)
+	# A crown of backlit glass, folded brass sides and alternating lamps.
+	var tint = 7 if style % 2 else 4
+	w.mark(base, 0, 2.33, 0, 1.286, .118, .36, metal)
+	w.mark(base, 0, 2.391, 0, 1.326, .032, .395, 1)
+	for i in range(-4, 5):
+		var h = .135 + (4 - absi(i)) * .073
+		w.mark(base, i * .127, 2.4 + h * .5, 0, .105, h, .094, 1)
+		w.mark(base, i * .127, 2.4 + h * .5, 0, .067, h - .036, .115, tint)
+	for side in [-1, 1]:
+		w.mark(base, side * .592, 2.475, 0, .086, .179, .086, 1)
+		w.mark(base, side * .592, 2.572, 0, .114, .125, .114, 4)
+		w.mark(base, side * .592, 2.647, 0, .148, .033, .148, 0)
+		w.sockets.append(base * Vector3(0, 2.22, side * .97))

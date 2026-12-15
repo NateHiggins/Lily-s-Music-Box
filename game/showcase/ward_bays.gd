@@ -3,6 +3,10 @@ extends RefCounted
 ## tiles have chosen all trade entrances. No change to the door survey.
 var houses={}
 var windows={}
+var sashes={}
+var shades=0
+var rails=0
+var boxes=0
 var finished={}
 var porches=0
 var cabinets=0
@@ -22,6 +26,15 @@ func index(w,city):
 		houses.get_or_add(tile(at),[]).append([at,axis])
 		landings.append([at,axis])
 	for group in city.data.panes:
+		if group["class"]=="sash":
+			for pane in group["items"]:
+				if pane[1]<5.25 or pane[1]>10. or pane[5]!=1. or pane[6]!=1.:continue
+				var point=w.to_local(city.to_global(Vector3(pane[0],pane[1],pane[2])))
+				if point.length()>206.:continue
+				var code=absi(hash(Vector2i(roundi(pane[7]*100.),1929)))
+				if code%7>2:continue
+				var frame=Transform3D(Basis(Vector3.UP,atan2(pane[3],pane[4])),point)
+				sashes.get_or_add(tile(point),[]).append([frame,code])
 		if group["class"]!="store":continue
 		for pane in group["items"]:
 			var at=w.to_local(city.to_global(Vector3(pane[0],pane[1],pane[2])))
@@ -43,7 +56,7 @@ func dress(w):
 		for z in range(w.pivot.y-1,w.pivot.y+2):
 			var cell=Vector2i(x,z)
 			if finished.has(cell):continue
-			if not houses.has(cell) and not windows.has(cell) and not recesses.has(cell):continue
+			if not houses.has(cell) and not windows.has(cell) and not recesses.has(cell) and not sashes.has(cell):continue
 			if ready(w,cell):finish(w,cell)
 	if w.queue.is_empty():last=w.pivot
 
@@ -59,6 +72,7 @@ func finish(w,cell):
 	if finished.has(cell):return
 	finished[cell]=true
 	w.last_pool=Vector3.INF
+	for sash in sashes.get(cell,[]):shutters(w,sash)
 	for house in houses.get(cell,[]):stoop(w,house[0],house[1])
 	for recess in recesses.get(cell,[]):joinery(w,recess[0],recess[1])
 	for pane in windows.get(cell,[]):display(w,pane[0],pane[1],pane[2])
@@ -524,3 +538,54 @@ func clear_entries(city):
 			item[0].set_instance_transform(item[1],pose)
 		shape.position=pair[1]+Vector3.UP*.4
 		fittings.append([pair,parts,shape])
+
+# Dress residential sashes when their street tile settles. A scalloped
+# shade, an iron flower guard or a row of crockery belongs to one pane.
+# Reject the high galleries, corner gaps and the ground-floor trades.
+func shutters(w, entry):
+	var frame=entry[0]
+	var code=entry[1]
+	var face=frame.basis.z
+	var hit=w.trace(frame.origin+face*.91,frame.origin-face*.49)
+	if not hit or hit.normal.dot(face)<.96 or hit.collider.name!="MidgroundCollision":return
+	frame.origin=hit.position
+	for x in [-.51,.51]:
+		var at=frame*Vector3(x,-.7,0.)
+		var support=w.trace(at+face*.81,at-face*.12)
+		if not support or support.position.distance_to(at)>.05:return
+	var colour=[6,2,0][posmod(code,3)]
+	if code%3==0:
+		var shade=frame*Transform3D(Basis(Vector3.RIGHT,.47),Vector3(0,.834,.028))
+		for j in range(-4,5):
+			var tone=colour if j%2 else 5
+			w.mark(shade,.154*j,0,.411,.154,.046,.823,tone)
+			w.mark(shade,.154*j,-.073,.808,.151,.129,.04,tone)
+		for s in [-1,1]:
+			w.mark(frame,s*.619,.54,.084,.059,.62,.11,0)
+			w.mark(frame,s*.615,.33,.388,.044,.046,.74,1)
+		shades+=1
+		return
+	for x in [-.397,.397]:
+		w.mark(frame,x,-1.011,.121,.055,.355,.212,0)
+		var brace=frame*Transform3D(Basis(Vector3.RIGHT,-.66),Vector3(x,-1.027,.267))
+		w.mark(brace,0,0,0,.049,.047,.466,1)
+	w.mark(frame,0,-.868,.231,1.129,.062,.477,0)
+	if code%3==1:
+		w.mark(frame,0,-.739,.246,1.051,.217,.365,colour)
+		w.mark(frame,0,-.631,.246,1.122,.044,.404,1)
+		w.mark(frame,0,-.609,.246,1.005,.037,.306,2)
+		var planter=frame.translated_local(Vector3(0,-.847,.242))
+		w.blocks.flowers.scatter(w.blocks,planter.scaled_local(Vector3(.714,.624,.62)),code)
+		boxes+=1
+	else:
+		# Three different stoneware crocks behind a wrought-iron rail.
+		for j in [-1,0,1]:
+			var h=.221+.072*posmod(j+code,3)
+			var x=j*.293
+			w.mark(frame,x,-.834+h*.5,.221,.196,h,.188,5 if j==0 else colour)
+			w.mark(frame,x,-.827+h,.221,.221,.047,.214,1)
+			w.mark(frame,x,-.798+h,.221,.164,.023,.178,2)
+		for k in 7:w.mark(frame,(k-3)*.172,-.598,.435,.018,.508,.027,0)
+		w.mark(frame,0,-.342,.435,1.112,.043,.058,1)
+		for s in [-1,1]:w.mark(frame,s*.517,-.342,.214,.041,.039,.44,0)
+		rails+=1

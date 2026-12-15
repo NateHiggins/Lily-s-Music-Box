@@ -3,6 +3,8 @@ extends RefCounted
 ## openings and the lane to Rent Party clear.
 var bays = 0
 var people = []
+var exchange = preload("res://showcase/ward_exchange.gd").new()
+var commons = preload("res://showcase/ward_commons.gd").new()
 
 
 func install(w):
@@ -35,8 +37,12 @@ func install(w):
 			b.tall_fittings.append(foot.origin)
 			w.sockets.append(foot*Vector3(0,3.68,.84))
 			b.obstacles.append(foot.origin)
-	b.castings.fit(w,Transform3D(frame,Vector3(.83,-.012,44.14)),"mailbox")
-	b.castings.fit(w,Transform3D(frame,Vector3(.83,-.012,55.01)),"callbox")
+	for kind in ["mailbox", "callbox"]:
+		var mail = kind == "mailbox"
+		var fixture = Transform3D(frame,Vector3(.83,-.012,44.14 if mail else 55.01))
+		w.mark(fixture,0,.6,0,.107 if mail else .211,1.17,.113,0)
+		b.castings.fit(w,fixture,kind)
+		guard(w,fixture,Vector3(.47 if mail else .39,1.4 if mail else 1.72,.33))
 	for x in [-.54,-4.6]:
 		people.append(b.routes.size())
 		b.routes.append([Vector3(x,0,39.7 if x> -1. else 48.),Vector3.BACK])
@@ -44,7 +50,10 @@ func install(w):
 	show_window(w)
 	east_return(w)
 	clear_sills(w)
-	w.flush(64.)
+	b.add_centre_routes()
+	exchange.install(w)
+	w.flush(68.)
+	commons.install(w)
 
 
 # Service pavement uses the ward datum, 9.795 m behind passage coordinates.
@@ -270,6 +279,8 @@ func show_window(w):
 
 
 func animate(w,p):
+	exchange.animate(w,p)
+	commons.animate(w,p)
 	if not theatre:return
 	var offset=p-theatre.position
 	theatre.visible=offset.z>-.1 and offset.length_squared()<34.*34.

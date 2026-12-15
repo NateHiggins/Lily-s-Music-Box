@@ -1,0 +1,310 @@
+extends "v4_walk.gd"
+## Stand at each established street survey mark. Wait for ordinary streaming,
+## walk representative curbs with normal movement and record the view.
+const STOPS = [
+	["westgate", -.6, 48.8, -1., 34.5],
+	["eastgate", 28.4, 49.6, 28.4, 34.],
+	["behind", -3., 53., -3., 68.],
+	["across", 29., 51., 43., 51.],
+	["corner", 14., 15.6, 30., 12.],
+	["el", 72., 6., 90., 4.],
+	["avenue", 108, 10, 126, 10],
+	["east", 144, 62, 144, 84],
+	["trade", 172, 84, 172, 116],
+	["garden", 84, 160, 100, 160],
+	["south", 0, 172, 0, 195],
+	["lane", -86, 100, -62, 100],
+	["west", -184, -80, -184, -60],
+	["junction", -144, -68, -143, -40],
+	["north", 68, -170, 72, -145],
+	["northwest", -96, -200, -96, -180],
+	["northeast", 200, -90, 200, -60],
+	["tram", 80, -22, 80, -4],
+	["court", 24, -56, 26, -36],
+	["station", 0, -192, 0, -176],
+	["farNorth", 0, -235, 0, -201],
+	["farWest", -230, -24, -230, 1],
+	["farSouth", 0, 233, 0, 207],
+	["farEast", 226, 84, 222, 57],
+	["eastRow", 110, -58, 133, -58],
+	["westRow", -60, -64, -60, -37],
+	["backLane", -36, 178, -36, 154],
+	["lastRow", 14, 138, 37, 138],
+	["home", 19, 2.72, 3.6, 3.],
+	["commons", 112, 42, 86, 42],
+	["grove", 99, 29, 110, 52],
+	["gardens", 132, 49, 100, 42],
+	["lawn", 110, 55, 110, 31],
+	["eastfront", 36, 40, 26, 40],
+	["eastcourt", 39, 55, 34, 27],
+	["courtWest", 46, 46, 26, 46],
+	["courtEast", 28, 42, 54, 46],
+	["courtLane", 28, 32, 29, 54],
+	["pier", 43, 31, 37, 52],
+	["loading", -37, 44, -17, 44],
+	["turn", -9, 55, -28, 39],
+	["post", -154, 166, -166, 177],
+	["downhill", -164, 176, -145, 168],
+	["level", 118, -20, 132, 0],
+	["viaduct", 106, 3, 103, -13],
+	["northend", 66, -140, 48, -141],
+	["terrace", -66, 178, -64, 198],
+	["row", 109, 16, 109, 27],
+	["return", 28, 32, 22, 19],
+]
+
+
+func run():
+	if not current_scene:
+		change_scene_to_file("res://showcase/v4.tscn")
+		await scene_changed
+	demo = current_scene
+	if not await until(func(): return demo.get("ready_for_input") == true, 785.):
+		quit(3)
+		return
+	await press(KEY_1)
+	demo._finish_roof(false)
+	await create_timer(8.).timeout
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	var h = demo.street_scene.house
+	h.next_practice = 99999.
+	var w = h.exterior
+	var b = w.blocks
+	print(
+		"HARDWARE ",
+		b.hardware.keys(),
+		" boxes ",
+		b.boxes,
+		" utility ",
+		b.poles.size(),
+		" spans ",
+		b.wires,
+		" shifts ",
+		b.motors.size(),
+		" lamps ",
+		b.posts.size()
+	)
+	await street_life(w)
+	await visit(w, "sashes", 0, 172, Vector3(-8.3, 6., 171.))
+	await visit(w, "evening", 29., 47.9, Vector3(31., 6.1, 57.7))
+	var near = 0
+	for row in STOPS:
+		var label = row[0]
+		var a = Vector3(row[1], 0, row[2])
+		var hit = b.ground(a)
+		verify(not hit.is_empty(), label + " survey mark")
+		if hit.is_empty():
+			print("BAD START ", label, " ", a)
+			continue
+		var look = Vector3(row[3], hit.position.y + 1.84, row[4])
+		await place(w, hit.position + Vector3.UP * .058, look)
+		await until(func(): return w.queue.is_empty() and w.todo == 0, 5.)
+		aim(w, look)
+		await create_timer(.25).timeout
+		await shot(label)
+		var actual = w.to_local(demo.player.global_position)
+		verify(
+			actual.distance_to(hit.position) < .7 and demo.district() == "street",
+			"stand on " + label
+		)
+		var people = 0
+		for walker in b.walkers.values():
+			if walker.node.is_visible_in_tree() and walker.node.position.distance_to(actual) < 32.:
+				people += 1
+		var cars = 0
+		for m in b.motors:
+			if m.car.is_visible_in_tree() and m.car.position.distance_to(actual) < 40.:
+				cars += 1
+		if people > 0:
+			near += 1
+		var doors = 0
+		for site in w.calls.sites:
+			if site.base.origin.distance_to(actual) < 32.:
+				doors += 1
+		print("BLOCK ", label, " ", actual, " people ", people, " cars ", cars, " doors ", doors)
+		if (
+			label
+			in [
+				"westgate",
+				"eastgate",
+				"north",
+				"west",
+				"south",
+				"east",
+				"farNorth",
+				"farSouth",
+				"farWest",
+				"eastRow",
+				"westRow",
+				"lastRow"
+			]
+		):
+			var dir = Vector2(row[3] - row[1], row[4] - row[2]).normalized()
+			await walk_to(w, Vector2(row[1], row[2]) + dir * 5.)
+			aim(w, look)
+			await shot(label + "After")
+	print(
+		"COVERAGE ",
+		near,
+		" people / ",
+		STOPS.size(),
+		" sites ",
+		w.calls.sites.size(),
+		" lots ",
+		w.inspected_lots.size()
+	)
+	print("UPSTAIRS ", w.bays.boxes, " flowers ", w.bays.shades, " shades ", w.bays.rails, " rails")
+	verify(
+		w.bays.boxes > 0 and w.bays.shades > 0 and w.bays.rails > 0, "residential sashes dressed"
+	)
+	verify(b.boxes > 30 and b.wires > 6, "period curb hardware and wires")
+	verify(near >= STOPS.size() * .75, "people within 32 m on three quarters of the sampled blocks")
+	_save_checks()
+	quit(failures)
+
+
+func visit(w, label, x, z, target):
+	var hit = w.blocks.ground(Vector3(x, 0, z))
+	verify(not hit.is_empty(), label + " ground")
+	if not hit:
+		return
+	await place(w, hit.position + Vector3.UP * .065, target)
+	await until(func(): return w.queue.is_empty() and w.todo == 0, 5.)
+	aim(w, target)
+	await create_timer(.44).timeout
+	await shot(label)
+
+
+func dial(w, label, x, z, target, music):
+	await visit(w, label, x, z, target)
+	var b = w.blocks
+	var guide = w.calls.guide
+	var right = b.tip_ready() and b.listing != null and b.listing.music == music
+	print("OFFER ", label, " ", demo.street_scene.hint.text, " ", w.row.eye, " ", w.row.watching)
+	verify(right, label + " correct offer")
+	if not right:
+		return
+	var dest = b.suggestion
+	verify((dest.venue >= 0) == music, label + " matching destination")
+	await press(KEY_E)
+	await create_timer(.4).timeout
+	verify(guide.band == guide.COMPANY and guide.playhouse == dest, label + " starts directions")
+	if guide.band < 0:
+		return
+	await shot(label + "Route")
+	await press(KEY_M)
+	await create_timer(.42).timeout
+	verify(guide.band < 0 and not guide.visible, label + " cancel directions")
+
+
+func street_life(w):
+	await visit(w, "fromSquare", 32., 50.105, Vector3(24., 1.79, 50.105))
+	await walk_to(w, Vector2(23., 50.105))
+	verify(demo.district() == "arcade", "walk from square into arcade")
+	await shot("arcade")
+	aim(w, Vector3(36., 1.73, 50.105))
+	await walk_to(w, Vector2(32., 50.105))
+	verify(demo.district() == "street", "walk from arcade to square")
+	await shot("toSquare")
+	var coins = demo.errands.pennies
+	var court = w.service.exchange
+	var garden = w.service.commons
+	verify(
+		court.dials.size() == 2 and court.arrivals.size() == 3,
+		"clock island and three pedestrian routes"
+	)
+	verify(
+		garden.installed and garden.people.size() == 2 and garden.keys.size() == 5,
+		"music garden active"
+	)
+	await visit(w, "clockface", 30.1, 45., Vector3(37.5, 2.65, 44.5))
+	if court.pendulum:
+		var initial = court.pendulum.rotation.z
+		var movement = 0.
+		for i in 20:
+			await process_frame
+			movement = maxf(movement, absf(court.pendulum.rotation.z - initial))
+		verify(
+			movement > .025 and court.minute == w.row.conductor.demo.preview_clock.minute_of_day(),
+			"running clock reads showcase time"
+		)
+	await dial(w, "listening", 35.6, 43.184, Vector3(37.5, 1.43, 43.184), true)
+	await dial(w, "postbox", 35.6, 45.816, Vector3(37.5, 1.16, 45.816), false)
+	await visit(w, "radios", 29.82, 41.8, Vector3(26.86, 1.74, 41.8))
+	await visit(w, "apothecary", 29.82, 37.05, Vector3(26.86, 1.74, 37.05))
+	await visit(w, "cameras", 29.82, 32.3, Vector3(26.86, 1.74, 32.3))
+	await visit(w, "bandstand", 112, 30, Vector3(112, 2.55, 42))
+	await visit(w, "canopy", 125, 31, Vector3(112, 2.39, 42))
+	await visit(w, "gardenWalk", 112, 35, Vector3(112, .72, 42))
+	var piano = w.galleries.piano
+	print("GARDEN ", garden.installed, " ", garden.people, " ", garden.trees.size())
+	if garden.installed:
+		var notes = []
+		var heard = []
+		var start = Time.get_ticks_msec()
+		aim(w, Vector3(112, .14, 42))
+		Input.action_press("move_forward")
+		while Time.get_ticks_msec() - start < 7800:
+			await physics_frame
+			var step = garden.playing
+			if step >= 0 and step not in notes:
+				notes.append(step)
+				if garden.bells[step].playing and garden.flashes[step].visible:
+					heard.append(step)
+				if step == 2:
+					await shot("ringing")
+			if w.to_local(demo.player.global_position).z >= 48.9:
+				break
+		Input.action_release("move_forward")
+		print(
+			"PHRASE ",
+			notes,
+			" ",
+			heard,
+			" ",
+			piano.phrase,
+			" ",
+			w.to_local(demo.player.global_position)
+		)
+		verify(
+			w.to_local(demo.player.global_position).z >= 48.9, "cross garden without obstruction"
+		)
+		verify(notes == [0, 1, 2, 3, 4] and notes == heard, "five bells with light and audio")
+		verify(piano.phrase == [0, 4, 9, 7, 12], "carry ascending phrase")
+		aim(w, Vector3(112, 1.14, 42))
+		await walk_to(w, Vector2(112, 35))
+		verify(piano.phrase == [12, 7, 9, 4, 0], "carry returning phrase")
+	await dial(w, "gardenPhone", 114, 34.7, Vector3(114, 1.43, 36.5), true)
+	var far = 0
+	for board in w.blocks.boards:
+		if board.base.origin.length() > 214. and board.music and board.base.basis.z.z < 0.:
+			far += 1
+			print("KIOSK ", board.base.origin)
+	verify(far == 9, "nine open markets in outer galleries")
+	var ground = w.blocks.ground(Vector3(-161, 0, 168.8))
+	if ground:
+		for show in [true, false]:
+			var pos = ground.position + Vector3(0, 1.73 if show else .54, 1.8)
+			await dial(w, "flowerShow" if show else "pressWork", -161, 168.8, pos, show)
+	verify(coins == demo.errands.pennies, "looking up listings costs nothing")
+
+
+func _save_checks():
+	var f = FileAccess.open(folder + "/runtime_contract.json", FileAccess.WRITE)
+	f.store_string(
+		JSON.stringify(
+			{
+				"schema_version": 2,
+				"kind": "runtime_contract",
+				"selector": "v4",
+				"production_runtime": false,
+				"suite": "v4_city_walk",
+				"scope": "V4 solo street survey and sampled five-metre walking routes",
+				"source": {"probe": FileAccess.get_sha256(get_script().resource_path)},
+				"checks": checks,
+				"status": "PASS" if not failures else "FAIL"
+			},
+			"  "
+		)
+	)
+	f.close()
