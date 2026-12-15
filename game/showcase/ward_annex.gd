@@ -24,6 +24,9 @@ var cheer = 0.
 var response = ""
 var reply_tune
 var echo_count = 0
+var request
+var keepsake
+var playbill
 var marquee_line
 var time_left = 0.
 var mats = []
@@ -39,10 +42,11 @@ func partition(x,z,w,d,h):
 	plank(x,h*.5,z,w,h,d,0)
 
 
-func install(site,shared):
+func install(site,shared,errands):
 	name = "Annex"
 	house = HOUSES[site.address]
 	memory = shared
+	request = errands.next_request(house)
 	round_no = shared.get(house,0)
 	threshold = 3.8 if house==0 else 4.32
 	var offset = -2.95 if house==0 else -1.4
@@ -93,7 +97,7 @@ func install(site,shared):
 	partition(0,-3.12,6.22,.15,ceiling)
 	plank(0,(ceiling+2.72)*.5,3.2,1.72,ceiling-2.72,.19,1)
 	plank(0,2.69,3.2,2.1,.12,.38,2)
-	title(self,NAMES[house],Vector3(0,2.985,3.32),2.55)
+	playbill = title(self,request.title.to_upper() if request else NAMES[house],Vector3(0,2.985,3.32),2.55)
 	title(self,"BACK",Vector3(0,2.98,3.08),1.05).rotation.y=PI
 	guard(Vector3(0,-.25,0),Vector3(6.22,.25,6.4))
 	plank(0,ceiling,0,6.25,.2,6.44,1)
@@ -140,7 +144,22 @@ func install(site,shared):
 	light.light_energy = 1.64
 	light.omni_range = 7.
 	add_child(light)
+	if request:
+		display_item(errands.bag.models[request.item])
 	next_phrase()
+
+
+func display_item(model):
+	# Carpetbag models are designed to be read from above. Hang them face out.
+	if keepsake:
+		keepsake.hide()
+		keepsake.queue_free()
+	keepsake = model.duplicate()
+	add_child(keepsake)
+	keepsake.position = Vector3(-1.67,3.19,-2.61)
+	keepsake.scale = Vector3.ONE*.31
+	keepsake.rotation = Vector3(PI*.5,0,0)
+	keepsake.show()
 
 
 func make_player(actor,i):
@@ -199,6 +218,16 @@ func make_player(actor,i):
 func next_phrase():
 	played = 0
 	melody.clear()
+	if request and not request.played:
+		# An item determines the tune. The three base-three digits identify it.
+		var code = request.item
+		melody.append(house%3)
+		for j in 3:
+			melody.append(code%3)
+			code = floori(code/3.)
+		melody.append((house+1)%3)
+		refresh_board()
+		return
 	var start = (round_no+house)%3
 	var stride = 1 + floori(round_no/3.)%2
 	for j in 3:
@@ -219,7 +248,13 @@ func refresh_board():
 		if not memory.has(k):
 			marquee_line.text = "NEXT   /   " + leads[k] if k!=house else "PLAY THE LAST PART" if memory.size()==3 else "PLAY THE FIRST PART"
 			break
-	board.text = NAMES[house] + "    /    " + "   ".join(text)
+	if request and not request.played:
+		marquee_line.text = "FOR   "+request.who.to_upper()
+		board.text = request.title.to_upper()+"   /   "+"  ".join(text)
+		board.pixel_size = minf(.0038,4.19/(float(board.text.length())*52.))
+	else:
+		board.pixel_size=.0038
+		board.text = NAMES[house] + "    /    " + "   ".join(text)
 
 
 func point(camera):
@@ -263,6 +298,11 @@ func play_note(i):
 		round_no += 1
 		memory[house] = round_no
 		response = ENCORE[house] + "   •   " + str(memory.size()) + "/4 houses in tune"
+		if request and not request.played:
+			request.played=true
+			response = request.title+"   •   Find "+request.who+" again to hear how it went."
+			playbill.text = NAMES[house]
+			playbill.pixel_size = 2.55/(64.*playbill.text.length()*.81)
 		time_left = 4.
 		cheer = 1.54
 		# Every room that has joined sends a short answer. Stop on new input.
@@ -280,6 +320,9 @@ func play_note(i):
 
 func animate(delta):
 	tick(delta)
+	if keepsake:
+		keepsake.position.y=3.19+.035*sin(age*3.)+.055*cheer
+		keepsake.basis = Basis(Vector3.BACK,.16*sin(age*2.1))*Basis(Vector3.RIGHT,PI*.5).scaled(Vector3.ONE*.31)
 	time_left -= delta
 	cheer = maxf(0.,cheer-delta)
 	for i in 3:

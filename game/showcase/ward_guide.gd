@@ -40,6 +40,11 @@ func choose(from_address):
 		ready_path = false
 		hide()
 		return
+	var request = calls.shop.get_parent().errands.next_request()
+	if request:
+		band = request.house
+		cooldown = 0.
+		return
 	var source = ADDRESSES.find(from_address)
 	var at = ward.to_local(calls.viewer.global_position) if not calls.room else calls.current.base.origin
 	var best = INF

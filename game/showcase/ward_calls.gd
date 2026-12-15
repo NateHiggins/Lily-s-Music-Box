@@ -81,6 +81,9 @@ func music_key():
 func guide_offer():
 	if guide.band>=0:
 		return music_key()+"  Stop following the music"
+	var request = shop.get_parent().errands.next_request()
+	if request:
+		return music_key()+"  Play for "+request.who
 	return music_key()+"  Follow the four house bands"
 
 
@@ -261,7 +264,7 @@ func enter(site):
 		wing = Annex.new()
 		wing.conductor = home.conductor
 		room.add_child(wing)
-		wing.install(site, chorus)
+		wing.install(site, chorus, shop.get_parent().errands)
 	room.build(site)
 	offered = null
 	if receipts.has(site.key):
@@ -296,9 +299,9 @@ func enter(site):
 
 
 func leave():
-	if wing and guide.band==wing.house and chorus.has(wing.house):
+	if wing and guide.band==wing.house and chorus.has(wing.house) and (not wing.request or wing.request.played):
 		guide.band = -1
-		if chorus.size()<4:
+		if chorus.size()<4 or shop.get_parent().errands.next_request():
 			guide.choose(current.address)
 	guide.cooldown = 0.
 	var old = room

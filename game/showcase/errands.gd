@@ -34,6 +34,54 @@ var address := -1
 var order := -1
 var fetched := false
 var finished := {}
+# One outstanding dedication per neighbour. This is the live night's set list.
+# The existing finished counts and the goods in saves are independent.
+var requests = []
+var focus_age := 0.
+const DEDICATIONS = [
+	[3,"A Seat by the Stars","I left a place for the last note."],
+	[0,"Two Left Feet","That shoe finally found a partner."],
+	[2,"The Spare Key","The lock clicked right on the beat."],
+	[2,"Page Three Rag","They got my name right this time."],
+	[3,"Hold That Light","I caught the last bar on film."],
+	[1,"Velvet Throat","I made the high note. Just."],
+	[1,"Extra Innings","Even the umpire was humming."],
+	[3,"Borrowed Minute","My watch runs four beats fast now."],
+	[0,"Best Bib and Tucker","I danced a crease right back into it."],
+	[2,"Wet Paint","I painted the refrain under the sign."],
+	[1,"Cherry Red Blues","Saved you the corner with the most crust."],
+	[0,"Milk Train","The bottles rattled all the way home."]
+]
+
+
+func next_request(house=-1):
+	for request in requests:
+		if not request.played and (house<0 or request.house==house):
+			return request
+	return null
+
+
+func dedicate(who,item):
+	for request in requests:
+		if request.who != who:continue
+		if not request.played:return request
+		requests.erase(request)
+		break
+	var tune=DEDICATIONS[item]
+	var request={"who":who,"item":item,"house":tune[0],"title":tune[1],"played":false}
+	requests.append(request)
+	return request
+
+
+func hear_back():
+	if focus_age < .24 or nearby=="" or remaining>0. or client!="" or change.target>=0:return
+	for request in requests:
+		if request.who!=nearby:continue
+		if request.played:
+			tell(nearby+"   “"+DEDICATIONS[request.item][2]+"”   ♫   "+request.title,4.2)
+			requests.erase(request)
+		return
+
 var nearby := ""
 var location := -1
 var merchant := -1
@@ -151,7 +199,9 @@ func visit():
 		else:
 			pennies += 3
 			finished[client] = int(finished.get(client, 0)) + 1
-			tell(client + "   “Much obliged!”    +3¢")
+			var tune = dedicate(client,order)
+			var host = ["Sunday Best B161","Rent Party H91","Night Press H94","Night Press H114"][tune.house]
+			tell(client+"   +3¢   •   “Play "+tune.title+" for me?”\n♫   "+host+"   /   "+Device.pick("M","D-pad ↑")+" on the street",5.4)
 			client = ""
 			order = -1
 			address = -1
@@ -389,7 +439,11 @@ func find_target():
 		if room >= 0 and stalls._focus(room):
 			merchant = room
 	if merchant >= 0:
-		nearby = ""
+		# A counter behind a person should not interrupt a face-to-face exchange.
+		if best > .966 and nearby != "" and actors[nearby].global_position.distance_to(demo.player.global_position) < 2.4:
+			merchant = -1
+		else:
+			nearby = ""
 
 
 func _exit_tree():
@@ -418,7 +472,10 @@ func _process(delta):
 	strip.visible = location >= 0
 	if location < 0:
 		return
+	var previous_target = nearby
 	find_target()
+	focus_age = focus_age + delta if nearby == previous_target else 0.
+	hear_back()
 	var todo = objective()
 	var prompt = ""
 	var key = Device.pick("G", "D-pad ↓")
