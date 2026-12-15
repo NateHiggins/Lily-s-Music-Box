@@ -298,6 +298,15 @@ func can_replay():
 	return true
 
 
+# The guide and the shared simulation must agree on reach.
+func can_lift(id):
+	return beside(id, "shop") and near(id, "bottle", 2.6)
+
+
+func can_deliver(id):
+	return id == state.owner and beside(id, "shop") and near(id, "till", 3.)
+
+
 func play(id):
 	if not connected or resting or away or waiting_for_update() or age - last_action[id] < .16:
 		return
@@ -305,7 +314,7 @@ func play(id):
 	var duo = mode == HOST
 	match state.chapter:
 		0:
-			if beside(id, "shop") and near(id, "bottle", 2.6):
+			if can_lift(id):
 				state.owner = id
 				change(1 if duo else 2)
 		1:
@@ -313,7 +322,7 @@ func play(id):
 				state.owner = 1 - id
 				change(2)
 		2:
-			if id == state.owner and beside(id, "shop") and near(id, "till", 3.):
+			if can_deliver(id):
 				state.owner = -1
 				state.purse += 5
 				change(3)

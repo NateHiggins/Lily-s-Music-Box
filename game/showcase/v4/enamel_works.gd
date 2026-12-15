@@ -279,7 +279,10 @@ func prompted():
 	if feeling >= 5 and feeling < 9:
 		var seat = makers[feeling - 5]
 		return use_key + ("   Try seat %d’s sample" % seat if seat else "   Try a house sample")
-	var cash = service.coins if service else town.errands.pennies
+	return die_label(use_key)
+
+
+func die_label(use_key):
 	match feeling:
 		0:
 			return use_key + "   Change ink   •   " + Plate.HUES[(design - 1) & 7]
@@ -288,22 +291,31 @@ func prompted():
 		2:
 			return use_key + "   Change border   •   " + Plate.BORDERS[(design - 1) >> 6]
 		3:
-			if design == owned():
-				return "This plate hangs in 4B"
-			if armed > 0.:
-				return use_key + "   Confirm 1¢   •   Fit this plate in 4B"
-			return use_key + "   Stamp for 4B   •   1¢   /   %d¢ in purse" % cash
+			return order_label(use_key)
 		4:
-			if not service:
-				return use_key + "   Surprise me"
-			if service.pinned:
-				return use_key + "   Take my plate off the sample rail"
-			return (
-				use_key + "   Share my fitted plate in this shop"
-				if owned()
-				else "Stamp a plate for 4B first"
-			)
+			return sample_label(use_key)
 	return "Enamel Works   •   Aim at a button or a sample"
+
+
+func order_label(use_key):
+	var cash = service.coins if service else town.errands.pennies
+	if design == owned():
+		return "This plate hangs in 4B"
+	if armed > 0.:
+		return use_key + "   Confirm 1¢   •   Fit this plate in 4B"
+	return use_key + "   Stamp for 4B   •   1¢   /   %d¢ in purse" % cash
+
+
+func sample_label(use_key):
+	if not service:
+		return use_key + "   Surprise me"
+	if service.pinned:
+		return use_key + "   Take my plate off the sample rail"
+	return (
+		use_key + "   Share my fitted plate in this shop"
+		if owned()
+		else "Stamp a plate for 4B first"
+	)
 
 
 func use():

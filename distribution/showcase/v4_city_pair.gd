@@ -140,6 +140,10 @@ func route_pair():
 	demo._finish_roof(false)
 	await create_timer(3.).timeout
 	await together("split")
+	verify(
+		"F7" not in demo.bill.objective() and "F7" not in sun.bill.objective(),
+		"no pickup prompt from the street or roof",
+	)
 	verify(demo.district() == "street" and sun.district() == "roof" and not present(demo) and not present(sun), "no visitor across venues")
 	sun._finish_roof(false)
 	await create_timer(6.).timeout
@@ -149,21 +153,39 @@ func route_pair():
 	locate(sun, b, Vector3(1.68, .12, -5.16))
 	await face_each_other()
 	await together("shop")
+	verify(
+		demo.bill.opportunity and sun.bill.opportunity
+		and "F7" in demo.bill.objective() and "F7" in sun.bill.objective(),
+		"both guides offer pickup in reach",
+	)
 	verify(demo.district() == "shop" and sun.district() == "shop" and present(demo) and present(sun), "two players meet inside Half Baked")
 	await tap(root, KEY_F7)
 	verify(await until(func(): return a.carrying and join.state.chapter == 1, 3.), "Moon lifts the quart")
 	verify(a.carried.visible and not b.carrying and not b.milk.visible, "no duplicate bottle on Sun")
 	await together("lift")
+	verify(
+		"F7" in demo.bill.objective() and "receive" in sun.bill.objective(),
+		"only the carrier can pass the quart",
+	)
 	await tap(root, KEY_F7)
 	verify(await until(func(): return b.carrying and host.state.chapter == 2, 3.), "handoff reaches Sun")
 	verify(b.carried.visible and not a.carrying and not a.milk.visible, "one in-hand prop after transfer")
 	await together("pass")
+	verify(
+		"F7" not in demo.bill.objective() and "F7" not in sun.bill.objective(),
+		"no delivery prompt before reaching the till",
+	)
 	locate(demo, a, Vector3(0., .12, -3.05))
 	locate(sun, b, Vector3(-.31, .12, -2.7))
 	await create_timer(.6).timeout
 	for store in [a, b]:
 		var city = demo if store == a else sun
 		look_from(city, store.to_global(Vector3(-1.474, 1.769, -2.097)))
+	await together("register")
+	verify(
+		sun.bill.opportunity and "F7" in sun.bill.objective() and "F7" not in demo.bill.objective(),
+		"only the new carrier can deliver at the till",
+	)
 	await tap(panel, KEY_F7)
 	verify(await until(func(): return join.state.chapter == 3 and host.state.chapter == 3, 4.), "Sun delivers at register")
 	verify(join.state.purse == 5 and host.state.purse == 5 and not b.carrying, "one five-penny payment")

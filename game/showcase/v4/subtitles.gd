@@ -109,6 +109,12 @@ func walking(d, zone):
 	elif is_instance_valid(d.street_scene):
 		words = suppress(d.street_scene.hint)
 		var house = d.street_scene.house
+		# A passive lead used to restart the fade at every metre. Keep the
+		# moving distances and the return bearing on the pinned guide.
+		if zone == "street" and not pinned and is_instance_valid(house.exterior):
+			var lead = house.exterior.calls.trail
+			if lead and words.begins_with(lead):
+				words = lead.get_slice("   •   ", 0) + "   ·   Follow the turquoise lights"
 		if (
 			zone == "orison"
 			and d.pending_reply >= 0
@@ -202,7 +208,6 @@ func _process(dt):
 		not pinned
 		and d.book.timer > 0.
 		and zone != "performance"
-		and not (bill.table.mode and bill.reading())
 	):
 		words = d.book.toast
 		keep = true

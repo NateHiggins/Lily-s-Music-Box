@@ -14,7 +14,7 @@ func _save_checks():
 				"selector": "v4",
 				"production_runtime": false,
 				"suite": "v4_arcade_entry",
-				"scope": "One rendered game, staged approaches and real movement",
+				"scope": "Solo approaches, guide toggle and an isolated staged relay beat",
 				"source": {"probe": FileAccess.get_sha256(get_script().resource_path)},
 				"checks": checks,
 				"status": "PASS" if not failures else "FAIL"
@@ -57,6 +57,90 @@ func live():
 	return demo.district() == "arcade" and hall.is_visible_in_tree() and hall.can_process()
 
 
+func quiet(label):
+	var bill = demo.bill
+	verify(
+		(
+			bill.is_visible_in_tree()
+			and not bill.menu
+			and bill.zone == demo.district()
+			and not bill.cues.pinned
+			and not bill.reading()
+		),
+		label + " keeps the table card tucked"
+	)
+
+
+func guide():
+	var bill = demo.bill
+	await press(KEY_F1)
+	verify(
+		(
+			live()
+			and bill.cues.pinned
+			and bill.reading()
+			and not bill.tucked()
+			and not bill.menu
+			and not bill.objective().is_empty()
+		),
+		"F1 recalls the arcade guide on demand"
+	)
+	await shot("guide")
+	await press(KEY_F1)
+	quiet("F1 dismissal")
+
+
+func relay_lights(count):
+	# Sample the six lamp centres, not the animated outline of the next beat.
+	# The full-rect playbill is in canvas units, the texture in native pixels.
+	var frame = root.get_texture().get_image()
+	if not frame or frame.is_empty():
+		return false
+	var scale = Vector2(frame.get_size()) / demo.bill.size
+	for i in 6:
+		var centre = Vector2(demo.bill.size.x * .5 + (i - 2.5) * 35., 24. + 43.)
+		var sample = frame.get_pixelv(Vector2i(centre * scale))
+		var jade = sample.g > .52 and sample.g > sample.r + .1
+		if jade != (i < count):
+			return false
+	return true
+
+
+func relay():
+	var table = demo.table
+	# _initialize already requires the isolated APPDATA tree. Never stage a
+	# relay on a network table or charge a real purse for the opening beat.
+	if not live() or table.mode != 1 or table.net or demo.stand.jam.net or table.save_path != "":
+		verify(false, "relay requires the isolated solo arcade")
+		return
+	await place(region, Vector3(14., .08, 41.), Vector3(14., 1.74, 53.))
+	var original = table.state
+	table.state = original.duplicate(true)
+	table.state.chapter = 3
+	table.state.purse = 4
+	table.state.beat = 1
+	await create_timer(5.6).timeout
+	quiet("Relay after the chapter cue expires")
+	verify(
+		live() and table.paired("arcade") and "F7" in demo.bill.objective(),
+		"live solo relay still gives a strike cue"
+	)
+	await shot("relay")
+	verify(relay_lights(1), "live relay draws one earned light without the guide")
+	await press(KEY_F7)
+	await RenderingServer.frame_post_draw
+	verify(
+		(
+			table.state.chapter == 3
+			and table.state.beat == 2
+			and table.state.purse == 4
+			and relay_lights(2)
+		),
+		"F7 lights the second relay lamp without another charge"
+	)
+	table.state = original
+
+
 func run():
 	if not current_scene:
 		change_scene_to_file("res://showcase/v4.tscn")
@@ -65,9 +149,15 @@ func run():
 	if not await until(func(): return demo.get("ready_for_input") == true, 785.):
 		quit(3)
 		return
+	# Start at chapter zero even if this isolated probe directory is reused.
+	demo.table.save_path = ""
 	await press(KEY_1)
+	verify(demo.table.mode == 1 and not demo.table.net and not demo.bill.menu, "solo walk")
 	demo._finish_roof(false)
 	await create_timer(8.).timeout
+	# Permit the initial welcome before sampling ordinary changes of venue.
+	await until(func(): return not demo.bill.reading(), 6.)
+	quiet("Initial welcome expiry")
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	region = demo.world.passage_region
 	hall = demo.parked_bar.post.resident_hall
@@ -79,18 +169,23 @@ func run():
 	await create_timer(.52).timeout
 	await shot("backwards")
 	verify(live(), "backwards arrival activates games")
+	quiet("Backward main arrival")
 	await advance_axis("move_back", 2, 25.8, -1)
 	verify(demo.district() == "street", "back to pavement")
+	quiet("Main exit")
 	await place(region, Vector3(14, .06, 25.4), Vector3(24, 1.6, 25.4))
 	await advance_axis("move_right", 2, 32., 1)
 	verify(live(), "sideways arrival activates games")
+	quiet("Sideways main arrival")
 	aim(region, Vector3(14, 1.71, 51))
 	await advance_axis("move_back", 2, 25.8, -1)
 	await place(region, Vector3(14, .06, 25.4), Vector3(14, 1.67, 55.))
 	await advance_axis("move_forward", 2, 41., 1)
 	verify(live(), "forward arrival activates games")
+	quiet("Forward main arrival")
 	await shot("inside")
 	if live():
+		await guide()
 		verify(
 			hall.shops.doors.size() == 11 and hall.shops.castings.size() == 11,
 			"eleven shops stocked"
@@ -123,6 +218,7 @@ func run():
 				demo.district() == "street" and not hall.can_process(),
 				tag + " walk out into street"
 			)
+			quiet(tag + " street exit")
 			await survey(tag + "Out", 14 + side * 17., mouth, 14 + side * 11., mouth, 2.42)
 			verify(
 				demo.district() == "street" and hall.is_visible_in_tree(),
@@ -134,6 +230,7 @@ func run():
 			await place(region, Vector3(14 + side * 15.36, .074, mouth), Vector3(14, 1.62, mouth))
 			await advance_axis("move_forward", 0, 14 + side * 9.1, -side)
 			verify(live() and demo.bar_scene.post.encore == hall, tag + " enter from pavement")
+			quiet(tag + " arcade return")
 			await shot(tag + "Return")
 			aim(region, Vector3(14, 1.55, mouth))
 			await advance_axis("move_forward", 0, 14., -side)
@@ -162,5 +259,6 @@ func run():
 			aim(hall, to_counter)
 			await create_timer(.22).timeout
 			await shot("shop" + str(i))
+		await relay()
 	_save_checks()
 	quit(failures)

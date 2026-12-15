@@ -11,6 +11,8 @@ var menu = true
 var cues = preload("res://showcase/v4/subtitles.gd").new()
 var consult = 0.
 var state_key = []
+var opportunity = false
+var rearm = 0.
 
 
 func _ready():
@@ -23,9 +25,11 @@ func _process(dt):
 	if not visible or menu:
 		return
 	var jam = demo.stand.jam
-	var key = [zone, table.mode, table.connected, table.state.chapter, table.away, box_near, table.next_call()]
+	# A doorway is scenery. Open the guide for progress, connection changes
+	# or a newly reachable action, even if we never changed rooms.
+	var key = [table.mode, table.connected, table.state.chapter, table.away, table.next_call()]
 	if jam.net:
-		key = [jam.seat, jam.message, jam.here[0] if jam.here else ""]
+		key = ["club", jam.seat, jam.message, jam.here[0] if jam.here else ""]
 		if demo.stand.dedicated:
 			key.append_array(
 				[jam.direction, jam.kind, jam.billiards.sender, jam.record, jam.edition]
@@ -33,6 +37,32 @@ func _process(dt):
 	if key != state_key:
 		state_key = key
 		consult = 5.
+		rearm = 0.
+	var ready_now = not jam.net and table.connected and actionable()
+	if ready_now:
+		if not opportunity and rearm <= 0.:
+			consult = maxf(consult, 3.8)
+		rearm = .85
+	else:
+		rearm = maxf(0., rearm - dt)
+	opportunity = ready_now
+
+
+func actionable():
+	match table.state.chapter:
+		0:
+			return table.can_lift(table.seat)
+		1:
+			return table.paired("shop", 2.75)
+		2:
+			return table.can_deliver(table.seat)
+		4:
+			return zone == "overlook" and table.paired("overlook", 14.)
+		5:
+			return zone == "overlook" and table.paired("overlook", 14.) and table.players[table.seat][4]
+		8:
+			return box_near or table.joint_call() >= 0
+	return false
 
 
 func reading():
@@ -235,6 +265,17 @@ func _draw():
 		if count:
 			scoreboard(top + Vector2.DOWN * 43, s, count)
 		return
+	if (
+		not cues.pinned
+		and table.connected
+		and not table.away
+		and not table.waiting_for_update()
+		and not table.message
+		and table.line.id < 0
+		and table.doubles.incoming.is_empty()
+	):
+		caption(top, objective())
+		return
 	var side = table.seat
 	var role = "MOON" if side == 0 else "SUN"
 	var partner = "Solo" if table.mode == 1 else ("Together" if table.connected else "Waiting")
@@ -275,6 +316,23 @@ func _draw():
 		scoreboard(at, s, 6 if s.chapter == 3 else 8)
 
 
+# Match the walking subtitles. The full letterpress card stays available on F1.
+func caption(top, text):
+	if text.is_empty():
+		return
+	if not opportunity and table.state.chapter == 0:
+		text += "    ·    F1 Guide"
+	var font = ThemeDB.fallback_font
+	var width = size.x * .88
+	var px = clampi(roundi(size.y * .024), 16, 42)
+	px = mini(px, floori(width * px / maxf(1., font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x)))
+	px = maxi(px, 10)
+	var at = top + Vector2(-width * .5, px)
+	var fade = smoothstep(0., .42, consult)
+	draw_string_outline(font, at, text, HORIZONTAL_ALIGNMENT_CENTER, width, px, maxi(3, roundi(px * .16)), Color(INK, fade))
+	draw_string(font, at, text, HORIZONTAL_ALIGNMENT_CENTER, width, px, Color(Color("fff1d4"), fade))
+
+
 func scoreboard(at, s, n):
 	for i in n:
 		var point = at + Vector2((i - (n - 1) * .5) * 35., 0)
@@ -300,23 +358,21 @@ func objective():
 	var mine = s.owner == table.seat
 	match s.chapter:
 		0:
-			return (
-				"Find the loose milk at Half Baked   •   F7   Pick up" + bearing
-				if zone != "roof"
-				else "Jump to the street and find Half Baked"
-			)
+			if zone == "roof":
+				return "Jump to the street and find Half Baked"
+			if table.can_lift(table.seat):
+				return "F7   Pick up the loose milk"
+			return "Find the loose milk at Half Baked" + bearing
 		1:
-			return (
-				"Stand together   •   F7   Pass the quart"
-				if mine
-				else "Come close to receive the quart"
-			)
+			if not mine:
+				return "Come close to receive the quart"
+			return "F7   Pass the quart" if table.paired("shop", 2.75) else "Meet your partner at Half Baked"
 		2:
-			return (
-				"Bring the quart to the register   •   F7   Deliver" + bearing
-				if mine
-				else "Escort the delivery to the register"
-			)
+			if not mine:
+				return "Escort the delivery to the register"
+			if table.can_deliver(table.seat):
+				return "F7   Deliver the quart"
+			return "Bring the quart to the register" + bearing
 		3:
 			if zone == "arcade" and not table.paired("arcade"):
 				return "Penny relay   ·   Stand near your partner"
@@ -327,12 +383,16 @@ func objective():
 			)
 		4:
 			return (
-				"Meet on the Overlook   •   F7   Check in"
+				("F7   Check in" if table.paired("overlook", 14.) else "Meet your partner on the Overlook")
 				if zone == "overlook"
 				else "Ride the Eastern Plaza local to the Overlook" + bearing
 			)
 		5:
-			return "Walk all five floor keys   •   F7   Pocket the tune"
+			if actionable():
+				return "F7   Pocket the tune"
+			if zone == "overlook" and not table.paired("overlook", 14.):
+				return "Meet your partner on the Overlook"
+			return "Walk all five floor keys on the Overlook"
 		6:
 			if s.beat & (1 << table.seat):
 				return "Waiting for your partner   •   Step away to cancel"

@@ -88,6 +88,7 @@ func run():
 	await visit(w, "sashes", 0, 172, Vector3(-8.3, 6., 171.))
 	await visit(w, "evening", 29., 47.9, Vector3(31., 6.1, 57.7))
 	var near = 0
+	var leads = 0
 	for row in STOPS:
 		var label = row[0]
 		var a = Vector3(row[1], 0, row[2])
@@ -102,6 +103,24 @@ func run():
 		aim(w, look)
 		await create_timer(.25).timeout
 		await shot(label)
+		var lead = w.calls.trail
+		if lead and demo.street_scene.hint.text.begins_with(lead):
+			leads += 1
+			var cue = demo.bill.cues
+			var walking = cue.walking(demo, "street")
+			verify(
+				walking.begins_with(lead.get_slice("   •   ", 0))
+				and "turquoise" in walking and " m " not in walking and "THE ORISON" not in walking,
+				"stable walking caption on " + label,
+			)
+			if leads == 1:
+				await shot("lead")
+				await press(KEY_F1)
+				var full = cue.walking(demo, "street")
+				verify(cue.pinned and "THE ORISON" in full and " m " in full, "F1 reveals both bearings")
+				await shot("bearing")
+				await press(KEY_F1)
+				verify(not cue.pinned and not demo.bill.reading(), "tuck the street guide")
 		var actual = w.to_local(demo.player.global_position)
 		verify(
 			actual.distance_to(hit.position) < .7 and demo.district() == "street",
@@ -159,6 +178,8 @@ func run():
 	verify(
 		w.bays.boxes > 0 and w.bays.shades > 0 and w.bays.rails > 0, "residential sashes dressed"
 	)
+	print("PASSIVE LEADS ", leads)
+	verify(leads > 0, "tested at least one unclaimed doorway")
 	verify(b.boxes > 30 and b.wires > 6, "period curb hardware and wires")
 	verify(near >= STOPS.size() * .75, "people within 32 m on three quarters of the sampled blocks")
 	await frontage_walk(w)
