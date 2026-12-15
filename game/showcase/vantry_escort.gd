@@ -4,19 +4,19 @@ extends Node
 ## and making comments"). It reuses the one companion instance the roof
 ## already borrows: the same story-absence hand-off, no second robot.
 ##
-## It holds a point 1.6 m out, about 35 degrees right of the visitor's facing
+## It holds a point 1.6 m out near the edge of the visitor's field of view
 ## and 0.3 m above the eye, on a critically damped spring, so it eases in and
-## out instead of snapping. It never sits in the middle 30% of the view, it
+## out. If a turn brings it across the visitor’s gaze it yields quickly. It
 ## pulls in rather than go through a wall, and its face turns to whatever the
 ## visitor has studied for half a second. A comment turns it to the visitor.
 ## Comments come only from events, at most one every 25 s, each once.
 const Lines := preload("res://showcase/showcase_lines.gd")
 const DISTANCE := 1.6
 const NARROW := 1.2
-const BESIDE := deg_to_rad(35.0)
 const ABOVE := 0.3
 const BOB := 0.05
-const STIFFNESS := 9.0
+const CRUISE_RATE := 5.5
+const YIELD_RATE := 21.0
 const THROTTLE := 25.0
 const DWELL := 0.5
 const SCALE := 1.15
@@ -43,6 +43,9 @@ var avoid: Callable = func() -> Variant: return null
 ## the reticle; its tiny shifts must never send Vantry across the face.
 var _speaker_side := 0.0
 var _velocity := Vector3.ZERO
+var _shoulder := 1.0
+var _previous_eye := Vector3.INF
+var _yield_time := 0.0
 var _clock := 0.0
 ## Real time (ms) before which no ordinary comment may start; it keeps
 ## running while Vantry is hidden for the film.
@@ -110,6 +113,8 @@ func withdraw() -> void:
 	if not present:
 		return
 	present = false
+	_previous_eye = Vector3.INF
+	_yield_time = 0.
 	_idle_game.rest_face()
 	_speaking = 0.0
 	_strip.call("clear")
@@ -153,7 +158,17 @@ func _goal() -> Vector3:
 	var ahead := _flat_forward()
 	var right := ahead.cross(Vector3.UP).normalized()
 	var reach := NARROW if narrow else DISTANCE
-	var side := BESIDE
+	# Frame the *centre* of the device at 82% (or 18%) of the actual
+	# viewport. A fixed world angle drifts into the subject on wide screens.
+	var camera := player.camera
+	var view := camera.get_viewport().get_visible_rect().size
+	var ray := camera.project_ray_normal(view * Vector2(.82,.5))
+	var side := clampf(acos(clampf(-ray.dot(camera.global_basis.z),-1.,1.)),.49,1.07)
+	if present and not narrow:
+		var current := bot.global_position-eye
+		if current.dot(right)*_shoulder < -.21 and current.dot(ahead) > .0:
+			_shoulder = -_shoulder
+	side *= _shoulder
 	var speaker: Variant = avoid.call()
 	if speaker is Vector3 and not player.camera.is_position_behind(speaker):
 		if _speaker_side == 0.0:
@@ -165,14 +180,21 @@ func _goal() -> Vector3:
 				if is_instance_valid(bot) and (bot.global_position - eye).dot(right) < 0.0
 				else 1.0
 			)
-		side = deg_to_rad(52.0) * _speaker_side
+		side = maxf(absf(side),deg_to_rad(52.0)) * _speaker_side
+		_shoulder = _speaker_side
 	else:
 		_speaker_side = 0.0
 	var offset := (ahead * cos(side) + right * sin(side)) * reach
 	if narrow:
 		# In the stair it drops behind the visitor's shoulder.
 		offset = (-ahead * .55 + right * .45).normalized() * reach
-	var goal := eye + offset + Vector3.UP * (ABOVE + sin(_clock * 1.7) * BOB)
+	return _wall_limit(eye + offset + Vector3.UP * (ABOVE + sin(_clock * 1.7) * BOB))
+
+
+func _wall_limit(goal: Vector3) -> Vector3:
+	var eye := player.camera.global_position
+	if eye.distance_squared_to(goal)<.0001:
+		return goal
 	# Never through a wall: stop short of the first surface on the way.
 	var space := player.get_world_3d().direct_space_state
 	var query := PhysicsRayQueryParameters3D.create(eye, goal + (goal - eye).normalized() * .25)
@@ -204,6 +226,34 @@ func _clear_of_centre(goal: Vector3) -> Vector3:
 	return goal
 
 
+func _follow_shoulder(goal: Vector3, delta: float) -> void:
+	var camera := player.camera
+	var eye := camera.global_position
+	var position := bot.global_position
+	# Carry most of the walk with the shoulder. Keep the floating lag on
+	# the remainder, ignoring jumps between coordinate frames.
+	if _previous_eye.is_finite() and eye.distance_squared_to(_previous_eye)<1.:
+		position += (eye-_previous_eye)*.82
+	_previous_eye = eye
+	var dt := minf(delta,.135)
+	_yield_time = maxf(0.,_yield_time-dt)
+	if not narrow and not camera.is_position_behind(position):
+		var mark := camera.unproject_position(position)/camera.get_viewport().get_visible_rect().size
+		if absf(mark.x-.5)<.235 and absf(mark.y-.5)<.26:
+			_yield_time = .32
+	# Closed-form critically damped step. Avoid overshoot at low street FPS.
+	var rate := YIELD_RATE if _yield_time>0. else CRUISE_RATE
+	var error := position-goal
+	var impulse := _velocity+rate*error
+	var decay := exp(-rate*dt)
+	var next := goal+(error+impulse*dt)*decay
+	_velocity = (_velocity-impulse*(rate*dt))*decay
+	var safe := _wall_limit(next)
+	if safe.distance_squared_to(next)>.0001:
+		_velocity = Vector3.ZERO
+	bot.global_position = safe
+
+
 ## Start the line only after the actual spring-mounted bot has eased to the
 ## chosen side with margin. The patron's head-turn timeout bounds this wait.
 func has_cleared_speaker() -> bool:
@@ -232,11 +282,8 @@ func _process(delta: float) -> void:
 		_owed = ""
 		_say(id, _owed_face)
 	var goal := _clear_of_centre(_goal())
-	# Critically damped: the same ease as the cast's momentum springs.
-	delta = minf(delta, .06)
-	var pull := (goal - bot.global_position) * STIFFNESS - _velocity * 2.0 * sqrt(STIFFNESS)
-	_velocity += pull * delta
-	bot.global_position += _velocity * minf(delta, .06)
+	_follow_shoulder(goal,delta)
+	delta = minf(delta,.06)
 	_observe(delta)
 	_idle_game.tick(delta, _speaking <= 0.0 and not hold.call() and not narrow)
 	var eye := player.camera.global_position
@@ -428,6 +475,7 @@ func through_door(tight: bool):
 	if present:
 		_velocity = Vector3.ZERO
 		bot.global_position = _goal()
+		_previous_eye = Vector3.INF
 		_studied_for = 0.
 		_studied = player.camera.global_position - player.camera.global_basis.z * 3.
 		bot.reset_physics_interpolation()
