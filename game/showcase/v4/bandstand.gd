@@ -28,6 +28,7 @@ func player_tag():
 
 
 func clear():
+	dedicated = false
 	express.available = false
 	express = Express.new()
 	jam.stop()

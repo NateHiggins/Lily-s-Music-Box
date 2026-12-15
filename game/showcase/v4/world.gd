@@ -12,6 +12,9 @@ var table = SessionTable.new()
 var cinema = preload("res://showcase/v4/cinema.gd").new()
 var bill = preload("res://showcase/v4/playbill.gd").new()
 var neighbour
+var house_sign
+var enamel_path = "user://v4_enamel.cfg"
+var personal_sign = -1
 var stand = preload("res://showcase/v4/bandstand.gd").new()
 var record = AudioStreamPlayer.new()
 var sunday = AudioStreamPlayer.new()
@@ -354,6 +357,7 @@ func _process(delta):
 				book.award(22)
 	elif not table.mode:
 		held_keys.clear()
+	lettering()
 	skywatch.tick(self, delta)
 	# Resolve the final shot before awarding or accepting a return to practice.
 	if is_instance_valid(bar_scene) and bar_scene.post and is_instance_valid(bar_scene.post.pool):
@@ -594,6 +598,61 @@ func save_calls():
 	calls_dirty = false
 	if table.message == SAVE_WARNING:
 		table.message = ""
+
+
+func private_plate():
+	if personal_sign < 0:
+		var enamel = ConfigFile.new()
+		personal_sign = 0
+		if enamel.load(enamel_path) == OK:
+			var design = enamel.get_value("shop", "plate", 0)
+			if design is int and design >= 0 and design <= 512:
+				personal_sign = design
+	return personal_sign
+
+
+func fit_private_plate(design):
+	if stand.dedicated or design < 1 or design > 512 or errands.pennies < 1:
+		return false
+	if design == private_plate():
+		return false
+	var enamel = ConfigFile.new()
+	enamel.set_value("shop", "plate", design)
+	if enamel.save(enamel_path) != OK:
+		return false
+	personal_sign = design
+	errands.pennies -= 1
+	return true
+
+
+func lettering():
+	if is_instance_valid(bar_scene) and bar_scene.post and bar_scene.post.encore:
+		var shops = bar_scene.post.encore.shops
+		if not shops.press:
+			shops.press = preload("res://showcase/v4/enamel_works.gd").new()
+			shops.press.install(shops, self)
+	if not is_instance_valid(street_scene) or not is_instance_valid(street_scene.house):
+		return
+	var house = street_scene.house
+	if not house.active:
+		return
+	# The club supplies the host's sign only inside a mutually visited room.
+	# Local and private-table games each see their own personal plate.
+	var code = 0
+	if stand.dedicated:
+		var jam = stand.jam
+		if jam.net and jam.seat and not jam.message and jam.home:
+			code = jam.room_plate
+	else:
+		code = private_plate()
+	if code and not is_instance_valid(house_sign):
+		house_sign = preload("res://showcase/v4/enamel_plate.gd").new()
+		house.add_child(house_sign)
+		house_sign.position = Vector3(.197, 11.79, -4.97)
+		house_sign.rotation.y = PI * .5
+		house_sign.scale = Vector3.ONE * 1.27
+	if is_instance_valid(house_sign):
+		house_sign.fit(code)
 
 
 func furnishing(delta, s):

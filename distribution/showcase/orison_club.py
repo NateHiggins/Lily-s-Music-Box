@@ -21,6 +21,9 @@ from club_house import (
     House,
     FLAT,
     STREET,
+    in_workshop,
+    ENAMEL,
+    PIN,
     BLOCK,
     GIVE,
     SWAP,
@@ -56,6 +59,9 @@ BOWER = 1 << 28  # Exact opt-in dial, never combined with a radio request.
 # offset. Each pitch links a Bower bell with its answering pipe.
 KEYS = tuple(((112, -0.02, 38 + i * 2), (88.4, -0.02, 35 + i * 3)) for i in range(5))
 TEND = 1 << 27
+WORKSHOP = 1 << 26
+PINNED = 1 << 10
+RAIL = struct.Struct("<II")  # Session seat and design, never an account key.
 LIMIT = 16
 HIDDEN = 255
 SILENCE = bytes(32)
@@ -234,6 +240,7 @@ class Club:
         self.billiards = Table()
         self.shows = {}
         self.garden = {}
+        self.pins = {}  # A voluntary, live display. Never restored from SQLite.
         self.next_id = 1
         self.offers = {}
         self.spent = set()
@@ -294,6 +301,24 @@ class Club:
             self.leave_bower(seat)
             self.struck.pop(seat, None)
             self.garden.pop(seat, None)
+            self.pins.pop(seat, None)
+
+    def rail(self, seat):
+        design = self.house.plate(seat)
+        if seat in self.pins:
+            design |= PINNED
+        # Show the four most recent visible pins. Filtering before limiting
+        # keeps blocked makers from even taking a slot on this viewer's rail.
+        samples = bytearray(32)
+        offset = 0
+        for other in reversed(self.pins):
+            if other == seat or self.house.apart(seat, other):
+                continue
+            RAIL.pack_into(samples, offset, other, self.pins[other])
+            offset += RAIL.size
+            if offset == len(samples):
+                break
+        return design, bytes(samples)
 
     def leave_bower(self, seat):
         if self.bower.pop(seat, None):
@@ -544,9 +569,13 @@ class Club:
             raise ValueError("concert ticket")
         dial = int.from_bytes(raw[:4], "little")
         tuned = bool(dial & TUNED)
+        workshop = dial == WORKSHOP and in_workshop(row)
         if tuned or action in (JOIN, ACTIVE, READY):
             # Radio and the staged show must not leak into the public jam.
             row = (*row[:6], row[6] & ~8, 0, *row[8:])
+        elif dial == WORKSHOP or (command is not None and command[0] in (ENAMEL, PIN)):
+            # A press stroke must never opt the maker into cutting a record.
+            row = (*row[:6], row[6] & ~8, *row[7:])
         with self.lock:
             now = time.monotonic()
             if now - self.last.get(seat, now) > 0.65:
@@ -556,6 +585,14 @@ class Club:
                     self.house.ringing.pop(self.house.pending[seat].sender, None)
             if now - self.last.get(seat, now) >= 1.5:
                 self.garden.pop(seat, None)
+            # Expire against the previous heartbeat, including on the
+            # maker's first packet after a stall. Reposting needs a new PIN.
+            if self.pins:
+                for maker in tuple(self.pins):
+                    if now - self.last[maker] >= 1.5 or (
+                        maker == seat and not workshop
+                    ):
+                        del self.pins[maker]
             radio = self.broadcast(seat, row, raw, now)
             self.rows[seat] = row
             if self.house.pending:
@@ -589,7 +626,9 @@ class Club:
             if groups:
                 command, cue = self.quiet_offers(groups, seat, command, cue)
             if command is not None and not blocking:
-                extra = self.house.command(self, seat, command, now, in_room)
+                extra = self.house.command(
+                    self, seat, command, now, in_room, workshop=(dial == WORKSHOP)
+                )
             if cue is not None:
                 extra += (
                     EMPTY
@@ -620,7 +659,9 @@ class Club:
                     visible.append(ROW.pack(*other))
             serial, tracks = self.discs.get(zone, (0, SILENCE))
             flowers = self.tend_garden(row, dial, now)
-            if zone == CONSERVATORY:
+            if workshop:
+                serial, tracks = self.rail(seat)
+            elif zone == CONSERVATORY:
                 serial = flowers
             elif in_room and command is not None:
                 serial, tracks = self.house.room_music(seat)

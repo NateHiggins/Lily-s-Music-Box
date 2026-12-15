@@ -26,6 +26,7 @@ FLAT = 254
 PUNCH, HARMONY = 21, 22
 BELLS, RING = 23, 24
 FREIGHT, DISPATCH = 25, 26
+ENAMEL, PIN = 27, 28
 # Rendering an unfamiliar room can delay the next heartbeat. Keep the job
 # reserved briefly, but don't transact against a stale partner's position.
 FREIGHT_GRACE = 5.0
@@ -37,6 +38,21 @@ CHANGES = (0x55, 0x99, 0x93, 0x65, 0xA3, 0xC9)
 MECHANISM = 1 << 5
 BLANK = bytes(16)
 DETAIL = struct.Struct("<BBBB")
+
+
+# Poses cross the wire as float32. Preserve exact decimal edges after rounding.
+POSE_EPS = 1e-5
+
+
+def in_workshop(row):
+    x, y, z = row[1:4]
+    return (
+        row[5] == ARCADE
+        and not row[6] & 4
+        and 10.25 - POSE_EPS <= x <= 18.10 + POSE_EPS
+        and -0.35 - POSE_EPS <= y <= 0.65 + POSE_EPS
+        and 51.12 - POSE_EPS <= z <= 55.2 + POSE_EPS
+    )
 
 
 class Waybill(NamedTuple):
@@ -72,6 +88,8 @@ class House:
             CREATE TABLE IF NOT EXISTS separation(
                 receipt INTEGER PRIMARY KEY AUTOINCREMENT,
                 owner BLOB NOT NULL, other BLOB NOT NULL, UNIQUE(owner,other));
+            CREATE TABLE IF NOT EXISTS enamel(
+                owner BLOB PRIMARY KEY, design INTEGER NOT NULL CHECK(design BETWEEN 1 AND 512));
             CREATE TABLE IF NOT EXISTS music_roll(
                 owner BLOB PRIMARY KEY, score BLOB NOT NULL CHECK(length(score)=16));
             CREATE TABLE IF NOT EXISTS resident(
@@ -213,6 +231,53 @@ class House:
         ).fetchone()
         return saved[0] if saved else BLANK
 
+    def plate(self, seat):
+        row = self.db.execute(
+            "SELECT design FROM enamel WHERE owner=?", (self.people.get(seat),)
+        ).fetchone()
+        return row[0] if row else 0
+
+    def enamel(self, seat, row, op, item, rev, target, workshop, pending):
+        # A withdrawal never depends on a current wallet, ticket or design.
+        if item:
+            return 2
+        if not workshop:
+            return 23
+        if op == PIN and target == 0:
+            return 1
+        if not in_workshop(row):
+            return 23
+        if pending:
+            return 3
+        version, pennies, *_ = self.stats(seat)
+        if rev != version or not 1 <= target <= 512:
+            return 2
+        current = self.plate(seat)
+        if op == PIN:
+            return 1 if target == current else 24
+        if math.hypot(row[1] - 10.75, row[3] - 53.21) > 2.8 + POSE_EPS:
+            return 23
+        if current == target:
+            return 5
+        if pennies < 1:
+            return 6
+        owner = self.people[seat]
+        # Guard the debit at the write too. A different process sharing this
+        # database cannot sell the same revision twice.
+        debit = self.db.execute(
+            "UPDATE resident SET pennies=pennies-1,rev=rev+1 "
+            "WHERE id=? AND rev=? AND pennies>=1",
+            (owner, rev),
+        )
+        if debit.rowcount != 1:
+            return 2
+        self.db.execute(
+            "INSERT INTO enamel VALUES(?,?) ON CONFLICT(owner) "
+            "DO UPDATE SET design=excluded.design",
+            (owner, target),
+        )
+        return 1
+
     def room_music(self, seat):
         # Private return channel only. The second roll needs two live consents.
         visit = self.visit(seat)
@@ -223,9 +288,12 @@ class House:
             flags |= int(owner in self.harmony) | (
                 int(visit.receiver in self.harmony) << 1
             )
+        # Keep the three consent bits independent of the displayed plate.
+        # Until both residents arrive the caller sees only their own room.
+        plate = self.plate(owner) << 3
         if not self.stats(owner)[3] & MECHANISM:
-            return 4, BLANK * 2
-        return flags, self.score(owner) + (
+            return 4 | plate, BLANK * 2
+        return flags | plate, self.score(owner) + (
             self.score(visit.receiver) if flags == 7 else BLANK
         )
 
@@ -405,7 +473,7 @@ class House:
             )
         return 1
 
-    def command(self, club, seat, raw, now, in_room=False):
+    def command(self, club, seat, raw, now, in_room=False, workshop=False):
         op, i, rev, target = ACTION.unpack(raw)
         gift = self.pending.get(seat)
         zone = club.rows[seat][5]
@@ -434,7 +502,18 @@ class House:
             result = self.listen(club, gift, now)
         if op:
             with self.db:
-                result = self.apply(club, seat, op, i, rev, target, now, in_room)
+                if op in (ENAMEL, PIN):
+                    result = self.enamel(
+                        seat, club.rows[seat], op, i, rev, target, workshop, gift
+                    )
+                else:
+                    result = self.apply(club, seat, op, i, rev, target, now, in_room)
+            # Posting is separate consent, never inherited by a replacement.
+            if result == 1 and op in (ENAMEL, PIN):
+                if op == PIN and target:
+                    club.pins[seat] = target
+                else:
+                    club.pins.pop(seat, None)
             # Publish to both screens only after both account writes commit.
             if result == 1 and op == DISPATCH and gift and gift.item == 5:
                 self.freight_paid.update((gift.sender, gift.receiver))

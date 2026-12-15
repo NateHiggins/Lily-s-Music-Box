@@ -522,7 +522,7 @@ func direct(pivot, scale_factor):
 	var stand = demo.stand
 	var jam = stand.jam
 	# Leave the dance running, but keep the work surface under player control.
-	if stand.dedicated and jam.kind == jam.DISPATCH:
+	if stand.dedicated and (jam.kind == jam.DISPATCH or jam.workshop):
 		return []
 	if jam.net and jam.seat and (body.playing or jam.dancing):
 		var partner = stand.actors.get(stand.selected)

@@ -139,6 +139,7 @@ const WINDOW_LINES = [
 	"Count the cups. Then count the rings."
 ]
 var windows
+var press
 var hall
 var hours
 var doors := []
@@ -361,6 +362,8 @@ func admit():
 
 
 func depart():
+	if press:
+		press.walk(0., false)
 	_restore()
 	reading = -1
 	sound.stop()
@@ -409,6 +412,8 @@ func _focus(i: int) -> bool:
 
 
 func button() -> Vector3:
+	if press and press.moving():
+		return press.touch()
 	if reading < 0 or reading >= castings.size():
 		return Vector3.INF
 	return castings[reading].plunger.global_position + Vector3.UP * .028
@@ -418,6 +423,9 @@ func use() -> bool:
 	var i = room(to_local(hall.player.global_position))
 	if i < 0:
 		return false
+	if i == 9 and press and not kneel and press.use():
+		reading = -1
+		return true
 	if not _focus(i) or kneel or (reading == i and elapsed < 1.35):
 		return true
 	reading = i
@@ -474,6 +482,11 @@ func walk(at: Vector3, delta: float):
 		reading = -1
 		last_room = here
 	focus = here if _focus(here) else -1
+	if press and press.walk(delta, here == 9 and not kneel):
+		hint = press.hint
+		pose = "shop_tap" if press.moving() else "point"
+		reading = -1
+		return
 	if here < 0:
 		if hall._aim() >= 0:
 			hint = ""

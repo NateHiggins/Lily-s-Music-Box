@@ -607,6 +607,10 @@ func draw_jam(top):
 			or (jam.notice and jam.age < jam.until_time)
 		):
 			return
+	if band.dedicated and jam.workshop and not jam.direction and not jam.shelf and not jam.message and not (jam.notice and jam.age < jam.until_time):
+		plate(Rect2(top - Vector2(216, 10), Vector2(432, 43)))
+		line(top + Vector2.DOWN * 11, "Enamel Works   •   %d¢   •   Fit a plate beside your shadow box" % jam.coins, JADE, 15, 406)
+		return
 	if band.dedicated and jam.seat and not jam.message and jam.kind in [jam.BELLS, jam.RING]:
 		bell_score(top, jam, band.selected)
 		return

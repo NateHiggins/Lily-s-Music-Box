@@ -32,7 +32,7 @@ const ROOMS := [
 	["radio", "z", 50.22, 53.68, 18.4, 23.4],
 	["pawn", "z", 53.92, 58.78, 18.4, 24.0],
 	["laundry", "x", 1.4, 9.54, 62.2, 65.6],
-	["hardware", "x", 10.36, 18.02, 61.76, 64.26],
+	["hardware", "x", 10.36, 18.16, 61.76, 64.26],
 	["diner", "x", 18.52, 26.65, 62.2, 65.7],
 ]
 
@@ -58,8 +58,9 @@ func install(_passage: Node3D) -> void:
 			near = _wall(Vector3(low, 0, middle), PI * .5)
 			far = _wall(Vector3(high, 0, middle), -PI * .5)
 		_worktop(far, room[0],run)
-		_rail(near, run)
-		_rail(far, run)
+		if room[0] != "hardware":
+			_rail(near, run)
+			_rail(far, run)
 		match room[0]:
 			"funeral": _funeral(near, far, run)
 			"cobbler": _cobbler(near, far, run)
@@ -70,7 +71,7 @@ func install(_passage: Node3D) -> void:
 			"radio": _radio(near, far, run)
 			"pawn": _pawn(near, far, run)
 			"laundry": _laundry(near, far, run)
-			"hardware": _hardware(near, far, run)
+			"hardware": _hardware(far)
 			"diner": _diner(near, far, run)
 	_bake()
 	add_child(guards)
@@ -488,30 +489,111 @@ func _laundry(near: Node3D, far: Node3D, run: float) -> void:
 	_plates(far, run, _draw_washboard)
 
 
-# Hardware: a paint colour chart, and saws and rope on pegs.
-func _hardware(near: Node3D, far: Node3D, run: float) -> void:
-	var wide := minf(2.4, run * .85)
-	_box(near, Vector3(0, 1.95, .012), Vector3(wide + .1, 1.0, .024), _tone(INK))
-	for row in 5:
-		for column in 10:
-			var odd := row == 2 and column == 6
-			var shade := IVORY.lerp(INK, (column + row * .6) / 13.)
-			_box(near, Vector3((column - 4.5) * wide / 10., 2.3 - row * .175, .03), Vector3(wide / 10. - .03, .13, .012), _tone(YELLOW if odd else shade, "glow" if odd else "gloss"))
-	var count := clampi(floori(run / .9), 2, 4)
-	for i in count:
-		var across := (i - (count - 1) * .5) * (run / count)
-		_drum(far, Vector3(across, 2.3, .04), .012, .08, _tone(INK)).rotation.x = PI * .5
-		if i % 2 == 0:
-			var saw := Node3D.new()
-			saw.position = Vector3(across, 2.0, .03)
-			saw.rotation.z = -1.2
-			far.add_child(saw)
-			_box(saw, Vector3(.1, 0, 0), Vector3(.62, .13, .004), _tone(SILVER, "metal"))
-			_box(saw, Vector3(-.27, .0, 0), Vector3(.14, .16, .022), _tone(AMBER))
-			_box(saw, Vector3(-.27, .0, .001), Vector3(.06, .08, .024), _tone(INK))
-		else:
-			for coil in 4:
-				_ring(far, Vector3(across, 2.05, .03 + coil * .018), .17 - coil * .008, .016, _tone(ASH if coil % 2 == 0 else IVORY)).rotation.x = PI * .5
+# Hardware & Paint. The original drawer bank takes the sign press. The
+# opposite wall is at 18.16, but its retained pegboard projects to 17.999.
+# Leave the bottom tool row and the missing hammer's silhouette in view.
+const ENAMELS := [
+	Color("933c33"), Color("d57838"), Color("f2bd38"), Color("ded0ad"),
+	Color("619e88"), Color("28626a"), Color("304361"), Color("612c44")
+]
+
+
+func _hardware(far: Node3D) -> void:
+	var oak := _tone(Color("643a25"))
+	var jade := _tone(Color("17433e"), "gloss")
+	var gold := _tone(Color("e2b161"), "metal")
+	var paper := _tone(IVORY)
+	var iron := _tone(CHARCOAL, "metal")
+	var bristle := _tone(Color("dbb775"))
+	# Cornice, divider and shelf lip follow the actual board, Z 61.60–64.26.
+	for y: float in [2.037, 2.738]:
+		_box(far, Vector3(-.08, y, .129), Vector3(2.68, .054, .13), jade)
+		_box(far, Vector3(-.08, y, .197), Vector3(2.63, .012, .009), gold)
+	# Hanging sash brushes, graduating to broad flat varnish brushes.
+	for i in 6:
+		var u := -1.258 + i * .184
+		var w := .064 + i * .017
+		var h := 2.383 + .022 * (i % 2)
+		_drum(far, Vector3(u, 2.62, .17), .014, .103, iron).rotation.x = PI * .5
+		_drum(far, Vector3(u, (h + 2.67) * .5, .18), .021, 2.67 - h, oak, .032)
+		_box(far, Vector3(u, h, .18), Vector3(w, .09, .048), gold)
+		_box(far, Vector3(u, h - .127, .18), Vector3(w, .167, .04), bristle)
+		for j in 3:
+			_box(far, Vector3(u + (j - 1) * w * .235, h - .128, .201), Vector3(.006, .153, .004), oak)
+		_box(far, Vector3(u, h - .2, .18), Vector3(w, .037, .045), _tone(ENAMELS[i], "gloss"))
+	# Move the sample chart from the press to the top of the tool board.
+	_box(far, Vector3(.484, 2.386, .145), Vector3(1.37, .566, .058), jade)
+	_box(far, Vector3(.484, 2.386, .177), Vector3(1.325, .521, .013), paper)
+	for col in ENAMELS.size():
+		for row in 3:
+			var color: Color = ENAMELS[col].lerp(IVORY, row * .325)
+			var at := Vector3(-.073 + col * .159, 2.23 + row * .155, .188)
+			_box(far, at, Vector3(.138, .137, .011), _tone(color, "gloss"))
+
+	# Rear partition, not the shop's outer shell. Both cases stop short
+	# of the stockroom door (13.45–14.61) and below the borrowed lights.
+	var east := _wall(Vector3(16.264, 0, 65.13), PI)
+	var west := _wall(Vector3(11.969, 0, 65.13), PI)
+	_paint_case(east, 2.93, oak, jade, gold)
+	_paint_case(west, 2.56, oak, jade, gold)
+	# A trade display of enamel tins on the counter side. The back wall
+	# clears the counter by .35 m. The cases project only .254 m.
+	for i in 11:
+		var u := (i - 5) * .242
+		_paint_tin(east, Vector3(u, 1.238, .125), ENAMELS[(i + 3) % 8], 1.)
+		if i != 5:
+			_paint_tin(east, Vector3(u, 1.719, .125), ENAMELS[(i + 5) % 8], .80)
+			if i in [0, 1, 3, 7, 9, 10]:
+				_paint_tin(east, Vector3(u, 1.913, .125), ENAMELS[(i + 4) % 8], .80)
+	# One tin of yellow open on the middle shelf, its lid set on edge.
+	_paint_tin(east, Vector3(0, 1.719, .125), YELLOW, 1.)
+	_drum(east, Vector3(0, 1.962, .125), .088, .006, _tone(YELLOW, "glow"))
+	var lid := _drum(east, Vector3(.113, 1.82, .113), .099, .014, iron)
+	lid.rotation.z = PI * .48
+	# Bolts of striped duck above the scales. Metal spindles, layered
+	# edges and uneven hanging lengths break up the regular stock bays.
+	for i in 5:
+		var u := (i - 2) * .465
+		var dye := _tone(ENAMELS[(i * 3) % 8])
+		var drop := .167 + .044 * (i % 3)
+		_drum(west, Vector3(u, 1.987, .132), .096, .402, paper).rotation.z = PI * .5
+		_drum(west, Vector3(u, 1.987, .132), .025, .464, gold).rotation.z = PI * .5
+		_box(west, Vector3(u, 1.99 - drop * .5, .222), Vector3(.398, drop, .013), paper)
+		for s: float in [-1., 1.]:
+			_drum(west, Vector3(u + s * .146, 1.987, .132), .098, .028, dye).rotation.z = PI * .5
+			_box(west, Vector3(u + s * .146, 1.99 - drop * .5, .23), Vector3(.028, drop, .005), dye)
+		for j in 3:
+			var folded := Vector3(u, 1.275 + j * .071, .119)
+			_box(west, folded, Vector3(.404, .068, .191), paper if j != 1 else dye)
+			_box(west, folded, Vector3(.057, .072, .198), bristle)
+
+
+func _paint_case(wall: Node3D, width: float, oak: Material, jade: Material, gold: Material) -> void:
+	_box(wall, Vector3(0, 1.693, .013), Vector3(width, 1.018, .026), oak)
+	for s: float in [-1., 1.]:
+		var u := s * (width * .5 - .047)
+		_box(wall, Vector3(u, 1.661, .123), Vector3(.094, 1.154, .232), jade)
+		_box(wall, Vector3(u, 1.669, .24), Vector3(.016, 1.05, .009), gold)
+		_box(wall, Vector3(u, 1.129, .126), Vector3(.132, .082, .238), oak)
+	for y: float in [1.21, 1.691, 2.153]:
+		_box(wall, Vector3(0, y, .118), Vector3(width, .056, .236), jade)
+		_box(wall, Vector3(0, y, .238), Vector3(width, .011, .006), gold)
+	_box(wall, Vector3(0, 2.213, .126), Vector3(width + .084, .07, .246), oak)
+	for i in 16:
+		var x := (i - 7.5) * width / 16.
+		_box(wall, Vector3(x, 2.193, .246), Vector3(.068, .048, .016), gold)
+
+
+func _paint_tin(wall: Node3D, base: Vector3, shade: Color, size: float) -> void:
+	var tin := _tone(SILVER, "metal")
+	var paint := _tone(shade, "gloss")
+	_drum(wall, base + Vector3.UP * (.122 * size), .096 * size, .234 * size, tin)
+	_drum(wall, base + Vector3.UP * (.12 * size), .098 * size, .18 * size, paint)
+	for y: float in [.008, .234]:
+		_drum(wall, base + Vector3.UP * (y * size), .101 * size, .016 * size, tin)
+	var pos := base + Vector3(0, .123, .098) * size
+	_box(wall, pos, Vector3(.086, .086, .005) * size, _tone(IVORY)).rotation.z = PI * .25
+	_box(wall, pos + Vector3.BACK * .004, Vector3(.044, .044, .004) * size, paint).rotation.z = PI * .25
 
 
 # Diner: a chalk tab below the price list, and round cup plates.

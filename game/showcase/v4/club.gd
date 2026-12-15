@@ -12,6 +12,20 @@ const HEADER = CURTAIN + Concert.BYTES
 const BOWER = 1 << 28
 var footfalls = {}
 const GARDEN = 1 << 27
+const WORKSHOP = 1 << 26
+const ENAMEL = 27
+const PIN = 28
+var workshop = false
+var waiting_for_shop = false
+var plate_ready = false
+var plate = 0
+var room_plate = 0
+var samples = {}
+var pinned = false
+var striking = 0
+var result_no = 0
+var press_status = ""
+
 var flowers = 0
 var tending = -1
 const STATIONS = [
@@ -158,7 +172,9 @@ const ERRORS = [
 	"Meet on the Orison roof",
 	"Meet at Left Luggage or the Conservatory",
 	"Five minutes between paid freight shifts per worker",
-	"Check the station, signal and counter before trying again"
+	"Check the station, signal and counter before trying again",
+	"Step closer to the enamel press",
+	"Stamp a plate before you share it"
 ]
 var secret
 var revision = 0
@@ -243,6 +259,42 @@ func ask(op, target = 0):
 	command.encode_u32(2, revision)
 	command.encode_u32(6, target)
 	notice = ""
+
+
+func commission(op, design):
+	if (
+		not workshop or not plate_ready or message or not seat or striking
+		or processing_order or not command.is_empty() or op not in [ENAMEL, PIN]
+		or design < int(op == ENAMEL) or design > 512
+	):
+		return false
+	ask(op, design)
+	command[1] = 0
+	striking = op
+	return true
+
+
+func read_press(data):
+	var state = data.decode_u32(8)
+	var code = state & 1023
+	if code > 512 or state > 1536 or (state & 1024 and not code):
+		return false
+	var rail = {}
+	for i in 4:
+		var maker = data.decode_u32(28 + i * 8)
+		var sample = data.decode_u32(32 + i * 8)
+		if not maker and not sample:
+			continue
+		if not maker or maker == seat or rail.has(maker) or not sample or sample > 512:
+			return false
+		if not muted.has(maker):
+			rail[maker] = sample
+	if workshop:
+		plate = code
+		plate_ready = true
+		pinned = bool(state & 1024)
+		samples = rail
+	return true
 
 
 func privacy(k, selected):
@@ -362,6 +414,8 @@ func shipment():
 
 
 func control(k, selected, shifted = false):
+	if workshop and k in [KEY_B, KEY_F9, KEY_F10]:
+		return true
 	if kind in [FREIGHT, DISPATCH]:
 		if k == KEY_N:
 			# A delivery may replace our ticket while the cancel is in flight.
@@ -665,6 +719,17 @@ func snapshot(data):
 	var status = household[8]
 	if processing_order:
 		processing_order = false
+		if striking:
+			result_no += 1
+			press_status = "Check your plate at the press"
+			if status == 1:
+				if striking == ENAMEL:
+					press_status = "Delivered to 4B   •   1¢ paid"
+				else:
+					press_status = "On the sample rail" if data.decode_u32(8) & 1024 else "Taken off the rail"
+			elif status > 1 and status < ERRORS.size():
+				press_status = ERRORS[status]
+			striking = 0
 	if status > 1 and status < ERRORS.size():
 		notice = ERRORS[status]
 		until_time = age + 2.
@@ -758,8 +823,15 @@ func snapshot(data):
 	clock = target if latest < 0 or absf(clock - target) > .35 else lerpf(clock, target, .2)
 	latest += 1
 	voices = 0
+	if waiting_for_shop and zone == PLACES.find("arcade"):
+		return read_press(data)
 	if home and zone in [254, 255]:
 		var flags = data.decode_u32(8)
+		var design = flags >> 3
+		flags &= 7
+		if design > 512:
+			return false
+		room_plate = design if flags >= 4 else 0
 		if flags >= 4 and flags <= 7:
 			voices = flags
 			roll = data.slice(28, MUSIC_END)
@@ -787,13 +859,27 @@ func step(delta, pose, look, _time, paused = false):
 	age += delta
 	clock += delta
 	if not home:
+		room_plate = 0
 		editing = false
 		voices = 0
 		roll.clear()
 	if pose[0] != "conservatory" or paused:
 		tending = -1
-	if pose[0] not in PLACES or pose[0] in HALLS:
+	var pos = pose[1]
+	workshop = (
+		pose[0] == "arcade" and not paused
+		and pos.x >= 10.25 and pos.x <= 18.10 and pos.z >= 51.12 and pos.z <= 55.20
+		and pos.y >= -.35 and pos.y <= .65
+	)
+	if not workshop:
+		plate_ready = false
+		pinned = false
+		samples.clear()
+	if pose[0] not in PLACES or pose[0] in HALLS or workshop:
 		dial_off()
+	if workshop:
+		offer = false
+		playback = false
 	var public_place = pose[0] in PLACES or pose[0] == "flat"
 	here = [
 		pose[0] if public_place else "",
@@ -876,7 +962,10 @@ func step(delta, pose, look, _time, paused = false):
 			pending = false
 	if not pending and (latest < 0 or age - sent >= .075):
 		var packet = pack_rows({1: here})
-		if home:
+		waiting_for_shop = workshop
+		if workshop:
+			packet.encode_u32(0, WORKSHOP)
+		elif home:
 			packet.encode_u32(0, ROOM)
 		elif where == "conservatory" and tending in [0, 1, 2]:
 			packet.encode_u32(0, GARDEN | (tending + 1))

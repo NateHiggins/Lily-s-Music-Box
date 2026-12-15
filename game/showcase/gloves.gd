@@ -643,7 +643,8 @@ func _animate(i: int, delta: float, walk: float) -> void:
 				if mark.is_finite() and not eye.is_position_behind(mark):
 					var at:=eye.unproject_position(mark)/eye.get_viewport().get_visible_rect().size
 					if Rect2(.08,.06,.84,.87).has_point(at):
-						touch=smoothstep(.02,.22,row.elapsed)*(1.-smoothstep(.34,.4,row.elapsed))
+						var tapping = row.press.age if row.press and row.press.moving() else row.elapsed
+						touch=smoothstep(.02,.22,tapping)*(1.-smoothstep(.34,.4,tapping))
 						contact=at
 						pos=pos.lerp(Vector2(1.-at.x-.08,at.y+.105),touch)
 						scale=lerpf(.76,.48,touch)
