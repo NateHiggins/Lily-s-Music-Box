@@ -132,16 +132,22 @@ func build(site):
 	for j in 25:
 		put.call(0,-.012,(j-12)*.381,8.6,.024,.375,1 if j%5 else 0)
 	for s in [-1,1]:
-		guard(Vector3(s*4.32,0,0),Vector3(.16,4.7,9.6))
+		var passage = s == 1 and has_node("Annex")
+		if not passage:
+			guard(Vector3(s*4.32,0,0),Vector3(.16,4.7,9.6))
+			put.call(s*4.32,2.3,0,.16,4.6,9.6,0)
 		guard(Vector3(0,0,s*4.7),Vector3(8.8,4.7,.16))
-		put.call(s*4.32,2.3,0,.16,4.6,9.6,0)
 		put.call(0,2.3,s*4.7,8.8,4.6,.16,0)
 		for y in [.18,.83,3.89,4.24]:
-			put.call(s*4.19,y,0,.11,.076,9.28,2)
+			if not passage or y>3.:
+				put.call(s*4.19,y,0,.11,.076,9.28,2)
 			put.call(0,y,s*4.59,8.41,.076,.11,2)
 		for j in 6:
 			var z = (j-2.5)*1.45
-			put.call(s*4.14,2.28,z,.17,4.55,.12,1)
+			if not passage or absf(z+1.4)>1.:
+				put.call(s*4.14,2.28,z,.17,4.55,.12,1)
+			if passage and absf(z+.65+1.4)<1.54:
+				continue
 			for k in 3:
 				put.call(s*4.20,1.43+.85*k,z+.65,.035,.79,1.2,3 if (j+k+site.seed)%5==0 else 1)
 		put.call(.43*s,1.31,4.49,.82,2.62,.17,1)

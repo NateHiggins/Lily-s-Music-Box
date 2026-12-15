@@ -1,6 +1,9 @@
 extends Node
 ## Reserve a single furnished workroom below the city. Doors retain their
 ## own till and work order when the room is released.
+const Annex = preload("res://showcase/ward_annex.gd")
+var wing
+var chorus = {}
 const Salon = preload("res://showcase/ward_salon.gd")
 const Room = preload("res://showcase/ward_room.gd")
 var sites = []
@@ -239,6 +242,11 @@ func enter(site):
 	room.conductor = home.conductor
 	add_child(room)
 	room.global_position = Vector3(0, -127, 0)
+	if Annex.HOUSES.has(site.address):
+		wing = Annex.new()
+		wing.conductor = home.conductor
+		room.add_child(wing)
+		wing.install(site, chorus)
 	room.build(site)
 	offered = null
 	if receipts.has(site.key):
@@ -274,6 +282,7 @@ func enter(site):
 
 func leave():
 	var old = room
+	wing = null
 	room = null
 	# Return to the exact point where the visitor was standing.
 	var normal = home.exterior.global_basis * current.base.basis.z
@@ -307,6 +316,14 @@ func update(delta):
 	if pos.y < -3.:
 		leave()
 		return
+	if wing:
+		wing.animate(delta)
+		if pos.x > wing.threshold:
+			if current.venue >= 0:
+				room.advance(delta)
+			focus = wing.point(viewer.camera)
+			shop.hint.text = wing.hint(focus,shop.pad_hints)
+			return
 	if current.venue >= 0:
 		focus = room.nearest(pos, -viewer.global_basis.z)
 		room.advance(delta)
@@ -385,6 +402,10 @@ func handle(event):
 		leave()
 		return true
 	gesture = .46
+	if wing and focus >= 6:
+		wing.play_note(focus - 6)
+		lock = .23
+		return true
 	life = 2.6
 	if current.venue >= 0:
 		banner = room.switch(focus)

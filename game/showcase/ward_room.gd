@@ -155,7 +155,7 @@ func stamp_letter(address):
 	if envelope:
 		envelope.hide()
 	if not postmark:
-		postmark = title(self, "", Vector3(.86, .49, -2.507), .7)
+		postmark = title(self, "", Vector3(marks[3].x+.86, .49, -2.507), .7)
 		postmark.modulate = Color("79efdc")
 		postmark.rotation.z = .09
 	postmark.text = "FROM " + address
@@ -223,6 +223,9 @@ func light(at, tint, power):
 
 
 func build(site):
+	# Leave the turning circle into the shared laundry clear.
+	if has_node("Annex"):
+		marks[3].x = -.72
 	kind = site.kind
 	card = CARDS[kind]
 	items = card[2]
@@ -260,20 +263,22 @@ func build(site):
 	for s in [-1, 1]:
 		block(0, 1.94, s * 4.65, 7.6, 4., .18, 4)
 		var passage = has_room and s == -1
-		if not passage:
+		var annex = s == 1 and has_node("Annex")
+		if not passage and not annex:
 			block(s * 3.8, 1.94, 0, .18, 4., 9.4, 4)
 		guard(Vector3(0, 0, s * 4.65), Vector3(7.6, 4., .18))
-		if not passage:
+		if not passage and not annex:
 			guard(Vector3(s * 3.8, 0, 0), Vector3(.18, 4., 9.4))
 		for y in [.13, 1.02, 3.32, 3.78]:
-			block(s * 3.66, y, -1.15 if passage else 0., .12, .089, 6.91 if passage else 9.21, 2)
+			if not annex or y > 3.:
+				block(s * 3.66, y, -1.15 if passage else 0., .12, .089, 6.91 if passage else 9.21, 2)
 			block(0, y, s * 4.5, 7.46, .089, .13, 2)
 		for j in 12:
-			if not passage or j < 9:
+			if (not passage or j < 9) and (not annex or j > 3):
 				block(s * 3.68, .54, (j - 5.5) * .75, .08, .84, .69, 1)
 			block((j - 5.5) * .61, .54, s * 4.52, .57, .84, .08, 1)
 		for j in 4:
-			if not passage or j > 0:
+			if (not passage or j > 0) and (not annex or j != 3):
 				block(s * 3.62, 1.94, 3. - 2. * j, .15, 3.88, .14, 6)
 		for j in 3:
 			var z = (j - 1) * 2.72
@@ -558,7 +563,7 @@ func perform(delta, step, focus):
 		step = clicked
 	flourish = maxf(0., flourish - delta)
 	if envelope and envelope.visible:
-		envelope.position = Vector3(.87, 1.27 + .035 * sin(age * 3.), -2.77)
+		envelope.position = Vector3(marks[3].x+.87, 1.27 + .035 * sin(age * 3.), -2.77)
 		envelope.rotation.z = .08 * sin(age * 2.5)
 	var joy = sin(flourish * PI / 2.3)
 	actor.position.y = 1.42 + .026 * pulse + joy * .24 * absf(sin(age * 9.))
