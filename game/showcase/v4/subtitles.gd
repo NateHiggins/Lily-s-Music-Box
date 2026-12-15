@@ -1,0 +1,165 @@
+extends Label
+## The venues still own focus, input and dialogue. Present their walking prompts
+## through one safe-area caption after the venue and errand updates have run.
+var bill
+var pinned = false
+var previous = ""
+var age = 0.
+var receipt
+var entered = ""
+var arrival = 0.
+var last_size = Vector2.ZERO
+
+
+func _ready():
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	process_priority = 500
+	set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	grow_vertical = Control.GROW_DIRECTION_BEGIN
+	add_theme_color_override("font_color", Color("fff1d4"))
+	add_theme_color_override("font_outline_color", Color("100d16ec"))
+	add_theme_color_override("font_shadow_color", Color("06040cda"))
+	add_theme_constant_override("shadow_offset_y", 2)
+	add_theme_constant_override("shadow_outline_size", 5)
+	hide()
+
+
+func tag(e):
+	# A luggage ticket riveted inside the folding back lip.
+	if not is_instance_valid(receipt):
+		var bag = e.bag
+		var flap = bag.shells[0]
+		bag.box(flap, 0, .116, .006, .69, .078, .008, bag.LEATHER)
+		bag.box(flap, 0, .116, .011, .674, .065, .004, Color("efce95"))
+		for side in [-1., 1.]:
+			bag.roundel(flap, .318 * side, .116, .014, .012, .012, .006, bag.GOLD)
+		receipt = Label3D.new()
+		flap.add_child(receipt)
+		receipt.position = Vector3(0, .116, .015)
+		receipt.font_size = 45
+		receipt.pixel_size = .00065
+		receipt.outline_size = 0
+		receipt.modulate = Color("341c13")
+		receipt.double_sided = false
+	receipt.text = (
+		"%d/12 KEEPSAKES   ·   %d¢   ·   %d/45 FAVOURS"
+		% [e.owned.size(), e.pennies, e.memory.helped.size()]
+	)
+	# The remaining line is the current favour or the first work hint.
+	e.strip.text = e.strip.text.get_slice("\n", 1)
+	e.strip.reset_size()
+
+
+func suppress(label):
+	if not is_instance_valid(label):
+		return ""
+	label.self_modulate.a = 0.
+	return label.text if label.is_visible_in_tree() else ""
+
+
+func walking(d, zone):
+	var words = ""
+	if zone == "roof":
+		words = suppress(d._roof_hint)
+		d._jump_beacon.self_modulate.a = 1. if pinned else 0.
+		if d._roof_panel.visible:
+			return ""
+		if (
+			not pinned
+			and not (d._touring or d._scoping or d._travel_waiting or d._travel_age >= 0.)
+		):
+			if d._hint_target == d._scope and d._scope:
+				return preload("res://showcase/input_device.gd").pick("E", "A") + "   Telescope"
+			return words.split("    •    Follow STREET")[0]
+	elif is_instance_valid(d.bar_scene):
+		var post = d.bar_scene.post
+		if post:
+			var song = suppress(post.song_hint)
+			words = suppress(post.hint)
+			if is_instance_valid(post.reticle):
+				post.reticle.self_modulate.a = 1. if pinned or "click" in words else 0.
+			if zone == "bar" and song and (pinned or arrival < 5.) and "click" not in words:
+				return song
+			if not pinned:
+				words = words.split("   ·   Esc for")[0].split("   ·   Start for")[0]
+	elif is_instance_valid(d.street_scene):
+		words = suppress(d.street_scene.hint)
+	return words
+
+
+func _process(dt):
+	if not bill.visible or not bill.demo or bill.demo._closing:
+		hide()
+		return
+	var d = bill.demo
+	if get_tree().paused:
+		hide()
+		if is_instance_valid(d.errands) and d.errands.bag.visible:
+			tag(d.errands)
+			d.errands.strip.self_modulate.a = 1.
+			bill.queue_redraw()
+		return
+	var zone = d.district()
+	if zone != entered:
+		entered = zone
+		arrival = 0.
+	arrival += dt
+	var words = walking(d, zone)
+	var e = d.errands
+	var shopping = is_instance_valid(e) and e.bag.visible
+	if is_instance_valid(e):
+		e.strip.self_modulate.a = 1. if shopping or pinned else 0.
+		if shopping:
+			tag(e)
+		elif not pinned and e.strip.is_visible_in_tree():
+			var info = e.strip.text.split("\n")
+			if e.remaining > 0.:
+				words = e.toast
+			elif (
+				info.size() > 1 and info[1] != e.objective() and not info[1].begins_with("In hand")
+			):
+				words = info[1]
+	if shopping or d.atelier.visible or bill.menu or (zone == "roof" and d._roof_panel.visible):
+		hide()
+		previous = ""
+		return
+	# Existing voice captions honour player-selected placement and font size.
+	if voice_active(d):
+		hide()
+		previous = ""
+		return
+	var keep = pinned or "to resume" in words
+	if not pinned and d.book.timer > 0. and zone != "performance":
+		words = d.book.toast
+		keep = true
+	if words != previous:
+		previous = words
+		age = 0.
+		text = words.replace("•", "·").strip_edges()
+	age += dt
+	var screen = get_viewport_rect().size
+	if last_size != screen:
+		last_size = screen
+		var px = clampi(roundi(screen.y * .024), 16, 42)
+		add_theme_font_size_override("font_size", px)
+		add_theme_constant_override("outline_size", maxi(3, roundi(px * .16)))
+		offset_left = screen.x * .07
+		offset_right = -offset_left
+		offset_top = -screen.y * .23
+		offset_bottom = -screen.y * .065
+	modulate.a = smoothstep(0., .14, age) * (1. if keep else 1. - smoothstep(3.8, 4.55, age))
+	visible = text != "" and modulate.a > 0.
+
+
+func voice_active(d):
+	if is_instance_valid(d.bar_scene) and d.bar_scene.post:
+		var post = d.bar_scene.post
+		return (post.banter and not post.banter.quiet()) or (post.escort and post.escort.speaking())
+	if is_instance_valid(d.street_scene):
+		var bot = d.street_scene.escort
+		return is_instance_valid(bot) and bot.speaking()
+	return false

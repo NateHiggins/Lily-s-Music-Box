@@ -248,6 +248,13 @@ func _process(delta):
 	bill.queue_redraw()
 	if is_instance_valid(bar_scene) and bar_scene.post:
 		var post = bar_scene.post
+		# Leave the arrival aisle clear. Keep the sailor with the back row
+		# between the other regulars, including on return from the train.
+		var regular = orchestra.neighbours.actors.get(13)
+		if regular and not is_equal_approx(regular.base.z, 35.21):
+			regular.base.z = 35.21
+			if not regular.travelling and is_instance_valid(regular.node):
+				regular.node.position = regular.base
 		var duet = table.connected and table.state.chapter == 7 and post.active
 		# Keep prompts for targeted exhibits and exits, clear idle advertising.
 		if is_instance_valid(post.song_hint):

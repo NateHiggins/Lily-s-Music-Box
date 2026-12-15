@@ -8,6 +8,45 @@ const FONT = preload("res://assets/fonts/limelight/Limelight-Regular.ttf")
 const DREAM = preload("res://showcase/dream_reel.gd")
 var table
 var menu = true
+var cues = preload("res://showcase/v4/subtitles.gd").new()
+var consult = 0.
+var state_key = []
+
+
+func _ready():
+	cues.bill = self
+	add_child(cues)
+
+
+func _process(dt):
+	consult = maxf(0., consult - dt)
+	if not visible or menu:
+		return
+	var jam = demo.stand.jam
+	var key = [zone, table.mode, table.connected, table.state.chapter, table.away, box_near]
+	if jam.net:
+		key = [jam.seat, jam.message]
+		if demo.stand.dedicated:
+			key.append_array(
+				[jam.direction, jam.kind, jam.billiards.sender, jam.record, jam.edition]
+			)
+	if key != state_key:
+		state_key = key
+		consult = 5.
+
+
+func reading():
+	return cues.pinned or consult > 0.
+
+
+func tucked():
+	return (
+		demo.atelier.visible
+		or (is_instance_valid(demo.errands) and demo.errands.bag.visible)
+		or (demo.roof_active and demo._roof_panel.visible)
+	)
+
+
 var address = ""
 var code = ""
 var joining_jam = false
@@ -105,13 +144,15 @@ func _draw():
 			line(
 				mid + Vector2.DOWN * 107,
 				(
-					"F4 Close   •   F5 Casting room   •   F6 Wave   •   F7 Play"
+					"F1 Guide   ·   F4 Close   ·   F5 Cast   ·   I Bag   ·   F7 Play"
 					+ ("   •   0   Leave" if table.mode or demo.stand.jam.net else "")
 				),
 				CREAM,
 				15
 			)
 		line(mid + Vector2.DOWN * 145, table.message, CORAL, 15)
+		return
+	if tucked():
 		return
 	var top = Vector2(mid.x, 24)
 	if demo.stand.jam.net:
@@ -124,12 +165,23 @@ func _draw():
 		draw_jam(top)
 		return
 	if not table.mode:
-		if elapsed < 15.:
+		if cues.pinned:
 			line(top + Vector2.DOWN * 12, "F4    •    A Nickel’s Worth of Trouble")
 		return
 	if is_instance_valid(table.doubles.pool) and table.doubles.pool.held:
 		return
 	var s = table.state
+	var live = (zone == "arcade" and s.chapter == 3) or (zone == "bar" and s.chapter in [6, 7])
+	if not (
+		reading()
+		or live
+		or table.line.id >= 0
+		or table.away
+		or table.message
+		or not table.connected
+		or not table.doubles.incoming.is_empty()
+	):
+		return
 	var side = table.seat
 	var role = "MOON" if side == 0 else "SUN"
 	var partner = "Solo" if table.mode == 1 else ("Together" if table.connected else "Waiting")
@@ -301,7 +353,10 @@ func _input(event):
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		var k = event.keycode if event.keycode else event.physical_keycode
-		if k == KEY_F5:
+		if k == KEY_F1 and not menu:
+			cues.pinned = not cues.pinned
+			consult = 0.
+		elif k == KEY_F5:
 			demo.atelier.open()
 		elif k == KEY_F4:
 			menu = not menu
@@ -431,6 +486,8 @@ func _input(event):
 			table.held = true
 		else:
 			return
+		if k != KEY_F1 and not menu:
+			consult = 5.
 		get_viewport().set_input_as_handled()
 	elif menu and (event is InputEventMouse or event is InputEventKey):
 		get_viewport().set_input_as_handled()
@@ -439,6 +496,18 @@ func _input(event):
 func draw_jam(top):
 	var band = demo.stand
 	var jam = band.jam
+	if jam.seat and not reading() and not jam.message:
+		if not band.dedicated:
+			return
+		if not (
+			jam.shelf
+			or jam.direction
+			or jam.offer
+			or jam.billiards.sender
+			or (jam.edition and jam.paper_until > jam.age)
+			or (jam.notice and jam.age < jam.until_time)
+		):
+			return
 	plate(Rect2(top - Vector2(290, 12), Vector2(580, 105)))
 	if not jam.seat:
 		line(
