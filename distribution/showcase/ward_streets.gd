@@ -89,7 +89,7 @@ var seen = 0
 func route(street,w,c):
 	var b = w.blocks
 	print("BLOCKS ", b.paving.size()," routes ",b.routes.size()," motors ",b.motors.size()," lamps ",b.posts.size())
-	verify(b.motors.size()==8,"period vehicles")
+	verify(b.motors.size()==21,"period vehicles")
 	var initial = b.posts.size()
 	for row in [[68,-170,72,-145],[-184,-80,-184,-60],[144,62,144,84],[200,-90,200,-60],[0,172,0,195],[84,160,100,160],[80,-22,80,-4],[108,10,126,10],[-144,-68,-143,-40],[-86,100,-62,100],[24,-56,26,-36],[172,84,172,116]]:
 		var start = Vector3(row[0],0,row[1])

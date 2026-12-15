@@ -87,10 +87,11 @@ func run() -> void:
 
 func route(street,w,c):
 	var b=w.blocks
-	verify(b.motors.size()==8,"fleet")
+	verify(b.motors.size()==21,"fleet")
 	var types={}
 	for m in b.motors:
 		types[m.spec.id]=true
+		verify(m.peers.size()>=1 and m.peers.size()<=3,"company "+str(m.index))
 		var span=m.line[2]-m.line[1]
 		var blocked = 0
 		var gaps = 0
@@ -124,7 +125,7 @@ func route(street,w,c):
 				if step.length()>.101 or step.normalized().dot(pose.basis.x)<.994:valid=false
 				previous=pose
 		verify(valid,"lane tangent "+str(m.index))
-	verify(types.size()==4,"open touring car and sidecar")
+	verify(types.size()==5,"open touring car and sidecar")
 	var car=b.motors[7]
 	var line=car.line
 	await place(w,Vector3(-4,.15,-170),Vector3(-1.65,1.15,-182))
@@ -163,11 +164,27 @@ func route(street,w,c):
 	await shot("halt")
 	await create_timer(1.2).timeout
 	verify(stop.distance_to(car.car.position)<.04,"wait for player")
+	var tail=b.motors[car.peers[0]]
+	c.pressing.press("Northbound",2,[0,1,2],[0,4,7,9,7])
+	verify(await until(func():return c.pressing.stream!=null,8.),"test pressing")
+	tail.travel=car.travel-12.
+	tail.speed=5.
+	verify(await until(func():return tail.speed<.05,5.),"queue behind stopped car")
+	var gap=car.travel-tail.travel+car.spec.extent[0]-tail.spec.extent[1]
+	verify(tail.queued and gap>1.5 and gap<2.,"queue gap")
+	verify(tail.radio and tail.radio.stream==c.pressing.stream and tail.radio.playing,"on air")
+	print("HOLD ",gap," ",tail.car.position," ",tail.signal)
+	await shot("queue")
 	await walk_to(w,Vector2(-4,-170))
 	aim(w,Vector3(-1.65,1.25,-172))
 	await create_timer(1.).timeout
 	verify(car.speed>1. and not car.arm.visible and car.voice.pitch_scale>.6,"resume")
+	verify(tail.speed>.25,"second driver resumes")
 	await shot("go")
+	await create_timer(1.42).timeout
+	aim(w,tail.car.position+Vector3.UP*1.3)
+	await shot("press")
+	tail.travel=125.
 	await place(w,Vector3(-4,.1,-147),Vector3(-1.23,1.28,-143))
 	car.travel=line[2]-line[1]-4.
 	car.speed=3.
@@ -182,6 +199,7 @@ func route(street,w,c):
 	await shot("returning")
 	await place(w,Vector3(0,.1,172),Vector3(0,1.2,182))
 	verify(not car.voice.playing and not car.car.visible,"out of range")
+	verify(not tail.radio.playing,"no distant radio")
 	var sidecar=b.motors[6]
 	sidecar.travel=45.
 	await create_timer(.42).timeout

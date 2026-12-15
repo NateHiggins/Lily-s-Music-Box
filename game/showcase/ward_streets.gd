@@ -63,6 +63,9 @@ const EAST_WEST = [
 	[192, 10, 130, -1],
 	[224, 10, 96, -1]
 ]
+# First is the day driver. Keep the cars on the east lane narrow enough
+# for the tree opposite the bend. Kind 14 carries a local pressing.
+const SHIFTS = [[2,1,14,0], [0,2,1], [1,0], [0,1,0], [2,14], [1,0], [6,0,1], [1,14]]
 const MOTORS = [
 	[-184, -148, 54],
 	[-143, -150, -18],
@@ -167,7 +170,21 @@ func setup(owner_ward):
 	var traffic = world.period_traffic
 	if traffic and traffic._kinds.size() >= 3:
 		for i in MOTORS.size():
-			motor(traffic, MOTORS[i], i)
+			motor(traffic, MOTORS[i], i, SHIFTS[i][0])
+		# Stagger a second shift and put an extra car on longer service blocks.
+		# Keep the first eight indices stable for lights, poses and route probes.
+		for i in MOTORS.size():
+			var line = MOTORS[i]
+			var span = line[2]-line[1]
+			var count = SHIFTS[i].size()
+			var loop = (span+PI*lane_radius(line))*2.
+			for j in range(1,count):
+				motor(traffic,line,motors.size(),SHIFTS[i][j])
+				motors.back().travel = motors[i].travel + j*loop/count
+		for car in motors:
+			for other in motors:
+				if car.index!=other.index and car.line==other.line:
+					car.peers.append(other.index)
 
 
 func plan(line, across):
@@ -391,9 +408,8 @@ func stock(mesh, pose):
 	return node
 
 
-func motor(traffic, line, i):
-	var fleet = [2,0,1,0,2,1,6,1]
-	var spec = traffic._kinds[fleet[i] if fleet[i]<traffic._kinds.size() else 0]
+func motor(traffic, line, i, kind):
+	var spec = traffic._kinds[kind if kind<traffic._kinds.size() else 0]
 	var car = Node3D.new()
 	add_child(car)
 	car.hide()
@@ -443,10 +459,20 @@ func motor(traffic, line, i):
 	beam.hide()
 	car.add_child(beam)
 	motors.append({
+		"peers":[],"queued":false,"radio":null,
 		"car":car,"spec":spec,"line":line,"travel":(line[2]-line[1])*.36,"speed":4.,
 		"voice":voice,"beam":beam,"arm":arm,"energy":profile[0]*lights.HEADLAMP.energy,
 		"traffic":traffic,"warned":false,"brake":false,"signal":"","index":i
 	})
+	if spec.id=="broadcast_car":
+		var horn = AudioStreamPlayer3D.new()
+		horn.bus = "World"
+		horn.unit_size = 5.
+		horn.max_distance = 16.
+		horn.volume_db = -9.
+		horn.position.y = 2.1
+		car.add_child(horn)
+		motors.back().radio = horn
 
 
 func lane_radius(line):
@@ -476,6 +502,7 @@ func drive(m, delta, p):
 	var voice = m.voice
 	if absf(p.x-line[0])>65. or p.z<line[1]-65. or p.z>line[2]+65.:
 		car.hide()
+		if m.radio and m.radio.stream:m.radio.stream = null
 		if voice.playing:voice.stop()
 		return
 	# Evaluate against the actual lane even on the first frame in range.
@@ -505,21 +532,38 @@ func drive(m, delta, p):
 	if gap.length_squared()>81.:m.warned=false
 	m.brake = brake
 	var target = 0. if brake else clampf(2.+remaining*.48,2.,5.)
-	m.speed = move_toward(m.speed,target,delta*(7. if brake else 2.))
-	m.travel += m.speed*delta
+	# Use distance along the circuit, so a vehicle in the opposite lane
+	# never becomes the leader just because it passes the driver's window.
+	var room = INF
+	var loop = (span+PI*radius)*2.
+	for index in m.peers:
+		var leader = motors[index]
+		var clear = fposmod(leader.travel-m.travel,loop) - front + leader.spec.extent[0]
+		room = minf(room,clear-1.65)
+	m.queued = room<2.8
+	target = minf(target,maxf(0.,room*1.34))
+	m.speed = move_toward(m.speed,target,delta*(7. if brake or m.queued else 2.))
+	m.travel += minf(m.speed*delta,maxf(0.,room))
 	var pose = road_pose(line,m.travel)
 	var distance = p.distance_to(pose.origin)
 	var hit = ground(pose.origin) if distance<64. else {}
 	car.visible = not hit.is_empty()
 	if not car.visible or distance>=36.:
 		if voice.playing:voice.stop()
+	if m.radio:
+		var song = ward.calls.pressing.stream
+		if not car.visible or distance>=16. or not song or ward.calls.roost.active or castings.line:
+			if m.radio.stream:m.radio.stream = null
+		elif m.radio.stream!=song:
+			m.radio.stream = song
+			m.radio.play()
 	if not car.visible:return
 	car.transform = Transform3D(Basis(Quaternion(Vector3.UP,hit.normal))*pose.basis,hit.position)
 	for i in m.spec.wheels.size():
 		var wheel = m.spec.wheels[i]
 		var steer = .42 if remaining<=0. and wheel.at[0]>.2 else 0.
 		car.get_child(i+1).rotation = Vector3(0.,steer,-m.travel/wheel.radius)
-	m.signal = "stop" if brake else ("left" if remaining<6. else "")
+	m.signal = "stop" if brake or m.queued else ("left" if remaining<6. else "")
 	m.arm.visible = m.signal!=""
 	if m.arm.visible:m.arm.rotation.x = m.traffic.SIGNAL_POSES[m.signal]
 	if distance<36.:
