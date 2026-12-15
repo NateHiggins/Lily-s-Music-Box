@@ -60,6 +60,7 @@ var piano = preload("res://showcase/ward_keys.gd").new()
 var changed = 0
 var panes = 0
 var supports = []
+var greengrocer := Vector3.ZERO
 const APPROACHES = [
 	Vector2(-200.6,-99), Vector2(-193.1,117), Vector2(-123,188.4),
 	Vector2(27,223.7), Vector2(111,-218.45), Vector2(129,188.4)
@@ -198,10 +199,11 @@ func gallery(w,r):
 # Keep both faces reachable. The upper and lower listings use the same
 # street offers, simultaneous music, and routes as the stands on 41st.
 # Packed as three pools so the far markets cost nothing in the near one.
+const EAST_MARKET = [[229, 77, 4], [233, 71, 1]]
 const MARKETS = [
 	[[-161, 171, 2], [-169, 171, 1], [-155, 177, 4], [-157, 165, 3]],
 	[[-229, -15, 1], [-237, -13, 2], [-239, -5, 3]],
-	[[229, 77, 4], [233, 71, 1]],
+	EAST_MARKET,
 ]
 
 
@@ -219,6 +221,8 @@ func open_markets(w):
 			if not open_pitch(w, p):
 				continue
 			night_stand(w, p, hit.normal, slot[2])
+		if group == EAST_MARKET:
+			fit_greengrocer(w)
 		w.flush(51.)
 
 
@@ -273,3 +277,135 @@ func night_stand(w, p, up, style):
 		w.mark(base, side * .592, 2.572, 0, .114, .125, .114, 4)
 		w.mark(base, side * .592, 2.647, 0, .148, .033, .148, 0)
 		w.sockets.append(base * Vector3(0, 2.22, side * .97))
+
+
+# A bolted fruit island on the eastern apron. Odd coordinates leave the
+# two-metre pedestrian grid free on every side, including the stock ends.
+# Keep the local foot position so a walk test can check the actual pitch.
+func fit_greengrocer(w):
+	for point in [Vector3(233, 0, 75), Vector3(233, 0, 77), Vector3(231, 0, 73)]:
+		var hit = w.blocks.ground(point)
+		if not hit:
+			continue
+		var p: Vector3 = hit.position
+		var clearance = soffit(w.to_global(p), ROWS, -.84) - w.to_global(p).y
+		if clearance < 3.25 or clearance > 4.8 or not open_pitch(w, p):
+			continue
+		if not clear_of_walkers(w, p) or w.trace(p + Vector3.UP * .12, p + Vector3.UP * 2.8):
+			continue
+		greengrocer = p
+		fruit_island(w, Transform3D(Basis.IDENTITY, p))
+		return
+
+
+func fruit_island(w, base: Transform3D):
+	# A cast iron shoe, inset green enamel panels, reeded brass stiles.
+	w.service.guard(w, base, Vector3(1.12, 1.94, 1.10))
+	w.mark(base, 0, .057, 0, 1.12, .18, 1.10, 0)
+	w.mark(base, 0, .40, 0, 1.04, .55, 1.02, 6)
+	for i in 4:
+		var panel := base * Transform3D(Basis(Vector3.UP, i * PI * .5), Vector3.ZERO)
+		w.mark(panel, 0, .382, .521, .878, .362, .025, 1)
+		w.mark(panel, 0, .382, .537, .837, .323, .021, 2)
+		for x in [-.31, 0., .31]:
+			var tile := panel * Transform3D(Basis(Vector3.BACK, PI * .25), Vector3(x, .382, .551))
+			w.mark(tile, 0, 0, 0, .153, .153, .012, 1)
+			w.mark(tile, 0, 0, .009, .105, .105, .009, 6)
+	for y in [.146, .62]:
+		w.mark(base, 0, y, 0, 1.13, .044, 1.12, 1)
+	# A pitched canopy with a brass ridge, fascia and two low work lamps.
+	for side in [-1, 1]:
+		w.mark(base, side * .52, 1.44, 0, .078, 2.17, .088, 0)
+		w.mark(base, side * .52, 1.731, .046, .034, .786, .012, 1)
+		for y in [1.36, 2.118, 2.27]:
+			w.mark(base, side * .52, y, 0, .117, .056, .127, 1)
+		var face := base * Transform3D(Basis(Vector3.UP, PI if side < 0 else 0.), Vector3.ZERO)
+		var hood := face * Transform3D(Basis(Vector3.RIGHT, .34), Vector3(0, 2.375, .345))
+		w.mark(hood, 0, 0, 0, 1.57, .076, .752, 6)
+		for i in range(-3, 4):
+			w.mark(hood, i * .247, .044, 0, .017, .021, .754, 1)
+		w.mark(face, 0, 2.23, .692, 1.57, .108, .054, 1)
+		w.mark(face, 0, 2.103, .67, 1.398, .224, .053, 6)
+		w.mark(face, 0, 1.995, .684, 1.432, .022, .066, 1)
+		for x in [-.60, .60]:
+			var crest := face * Transform3D(Basis(Vector3.BACK, PI * .25), Vector3(x, 2.109, .706))
+			w.mark(crest, 0, 0, 0, .088, .088, .025, 1)
+		w.mark(face, 0, 2.132, .347, .054, .43, .054, 0)
+		w.mark(face, 0, 1.936, .347, .313, .066, .207, 1)
+		w.mark(face, 0, 1.878, .347, .235, .071, .151, 4)
+		w.mark(face, 0, 1.833, .347, .256, .02, .171, 0)
+	w.mark(base, 0, 2.512, 0, 1.62, .077, .091, 1)
+	w.sockets.append(base * Vector3(0, 1.74, .074))
+	var label = w.row.title(w, "ORCHARD", base * Vector3(0, 2.105, .705), 1.02)
+	label.modulate = Color("ffdfa1")
+	label.double_sided = false
+	label.visibility_range_end = 18.
+	var fruit := []
+	for side in 2:
+		var face := base * Transform3D(Basis(Vector3.UP, side * PI), Vector3.ZERO)
+		for col in 3:
+			var place := face * Transform3D(Basis(Vector3.RIGHT, .29), Vector3((col - 1) * .363, .83, .297))
+			produce_tray(w, place, side * 3 + col, fruit)
+	fruit_batch(w, base, fruit)
+
+
+func produce_tray(w, tray: Transform3D, variety: int, fruit: Array):
+	# Tilt the slatted trays toward each aisle. Low fruit sits against the
+	# toe board. Stagger a second layer in the hollows of the first.
+	w.mark(tray, 0, -.132, 0, .347, .261, .508, 2)
+	for side in [-1, 1]:
+		w.mark(tray, side * .165, .041, 0, .019, .107, .52, 1)
+		for y in [.003, .064]:
+			w.mark(tray, 0, y, side * .253, .347, .045, .017, 1)
+		for x in [-.147, .147]:
+			w.mark(tray, x, .037, side * .266, .025, .129, .014, 2)
+	var colors := ["ce3525", "ee8c1a", "93ae3b", "5d366b", "f5cd39", "e26541"]
+	var shade := Color(colors[variety])
+	for layer in 2:
+		for row in 4 - layer:
+			for col in 3 - layer:
+				var n: int = 17 * variety + 5 * row + col + layer
+				var x: float = (col - 1. + .5 * layer) * .101
+				var z: float = (row - 1.5 + .5 * layer) * .109
+				var pos := Vector3(x, .052 + layer * .076, z)
+				var size := Vector3(.101, .099, .102) * (1. + .036 * sin(n * 7.))
+				if variety in [2, 4]:
+					size.y *= 1.15
+				var skin := shade.lerp(Color("ffe69c"), .073 * (1. + sin(n * 3.)))
+				fruit.append([tray * Transform3D(Basis.from_scale(size), pos), skin])
+				if layer and n % 2:
+					var leaf := Basis(Vector3.BACK, .53 * sin(n)).scaled_local(Vector3(.064, .013, .029))
+					fruit.append([tray * Transform3D(leaf, pos + Vector3(.017, .056, 0)), Color("418547")])
+
+
+# Iron, wood and enamel use the existing eastern market batches. Every
+# individual fruit and leaf shares one small mesh, culled as a single stand.
+func fruit_batch(w, base: Transform3D, fruit: Array):
+	var sphere := SphereMesh.new()
+	sphere.radial_segments = 10
+	sphere.rings = 5
+	var skin := StandardMaterial3D.new()
+	skin.vertex_color_use_as_albedo = true
+	skin.vertex_color_is_srgb = true
+	skin.roughness = .46
+	skin.emission_enabled = true
+	skin.emission_operator = BaseMaterial3D.EMISSION_OP_MULTIPLY
+	skin.emission = Color.WHITE
+	skin.emission_energy_multiplier = .32
+	sphere.material = skin
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_colors = true
+	mm.mesh = sphere
+	mm.instance_count = fruit.size()
+	var inverse := base.affine_inverse()
+	for i in fruit.size():
+		mm.set_instance_transform(i, inverse * fruit[i][0])
+		mm.set_instance_color(i, fruit[i][1])
+	var batch := MultiMeshInstance3D.new()
+	batch.name = "OrchardProduce"
+	batch.multimesh = mm
+	batch.transform = base
+	batch.visibility_range_end = 32.
+	batch.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	w.add_child(batch)

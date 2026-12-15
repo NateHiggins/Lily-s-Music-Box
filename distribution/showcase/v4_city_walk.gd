@@ -84,6 +84,7 @@ func run():
 		" lamps ",
 		b.posts.size()
 	)
+	await evening_shift(w)
 	await street_life(w)
 	await visit(w, "sashes", 0, 172, Vector3(-8.3, 6., 171.))
 	await visit(w, "evening", 29., 47.9, Vector3(31., 6.1, 57.7))
@@ -359,6 +360,60 @@ func street_life(w):
 			var pos = ground.position + Vector3(0, 1.73 if show else .54, 1.8)
 			await dial(w, "flowerShow" if show else "pressWork", -161, 168.8, pos, show)
 	verify(coins == demo.errands.pennies, "looking up listings costs nothing")
+
+
+func evening_shift(w):
+	# Probe the installed walks rather than assuming a preferred lane fitted.
+	var b = w.blocks
+	for target in [
+		["farNorth", 0., -235., -4., -223.],
+		["backLane", -37.6, 178., -34.2, 172.5],
+		["farEast", 226., 84., 229., 75.]
+	]:
+		var key = target[0]
+		await visit(w, "shift" + key, target[1], target[2], Vector3(target[3], 1.86, target[4]))
+		var ids = b.shift_walks.get(key, [])
+		verify(not ids.is_empty(), key + " has an additional route")
+		var active = 0
+		for index in ids:
+			var route = b.routes[index]
+			var valid = true
+			for j in range(-8, 9):
+				var at = route[0] + route[1] * (j / 8. * route[2])
+				var ground = b.ground(at)
+				if ground.is_empty() or Vector2(at.x, at.z).length() >= 246.:
+					valid = false
+					break
+				var base = ground.position
+				if w.trace(base + Vector3.UP * .28, base + Vector3.UP * 1.82):
+					valid = false
+					break
+			verify(valid, key + " no gaps or obstructions on route " + str(index))
+			var visible = b.walkers.has(index) and b.walkers[index].node.is_visible_in_tree()
+			if visible:
+				active += 1
+			print("NEW ROUTE ", key, " ", index, " centre ", route[0], " span ", route[2] * 2., " onstage ", visible)
+		verify(active >= 1 and b.walkers.size() <= 10, key + " inhabited within the street budget")
+	var decor = w.night_shift
+	print("NIGHT SHIFT ", decor.transoms.size(), " transoms ", decor.drains.size(), " drains ", decor.north_socket)
+	verify(decor.north_socket in w.sockets and decor.north_socket.x < -3., "north lamp connected to pooled lighting")
+	verify(not decor.transoms.is_empty() and not decor.drains.is_empty(), "working windows and drains in back lane")
+	if not decor.transoms.is_empty():
+		var at = decor.transoms.back().origin
+		if at.x < -30.:
+			await visit(w, "nightWindow", -38., at.z + 1.6, at)
+	var pitch = w.galleries.greengrocer
+	var display = w.get_node_or_null("OrchardProduce")
+	verify(
+		pitch != Vector3.ZERO and display != null and display.multimesh.instance_count >= 108,
+		"stocked greengrocer under the eastern roof",
+	)
+	if pitch != Vector3.ZERO:
+		print("ORCHARD ", pitch, " props ", display.multimesh.instance_count if display else 0)
+		await visit(w, "fruit", pitch.x - 1.18, pitch.z + 3.44, pitch + Vector3.UP * 1.28)
+		await walk_to(w, Vector2(pitch.x - 1.18, pitch.z - 1.75))
+		aim(w, pitch + Vector3.UP * 1.06)
+		await shot("fruitBack")
 
 
 func _save_checks():

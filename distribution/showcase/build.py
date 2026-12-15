@@ -29,6 +29,29 @@ def field(data):
     return UINT32.pack(len(data)) + data
 
 
+V4_SCRIPTS = (
+    "evening.gd", "cinema.gd", "concert.gd", "neighbour.gd", "playbill.gd",
+    "subtitles.gd", "skywatch.gd", "world.gd", "souvenir.gd", "enamel_plate.gd",
+    "enamel_works.gd", "local.gd", "duplex.gd", "line_art.gd", "atelier.gd",
+    "closet.gd", "costume.gd", "trail.gd", "afterglow.gd", "plaza.gd",
+    "pit.gd", "musician.gd", "my_part.gd", "bandstand.gd", "club.gd",
+    "express.gd", "doubles.gd", "club_pool.gd",
+)
+
+
+def private_payload(scene_dir):
+    """Keep the allowlist explicit, and flag newly referenced scripts before copying the pack."""
+    payload = ("v4.tscn", *("v4/" + name for name in V4_SCRIPTS))
+    references = set()
+    for source in payload:
+        text = (scene_dir / source).read_text(encoding="utf-8")
+        references.update(re.findall(r"""res://showcase/(v4/[^"'\s]+\.gd)["']""", text))
+    missing = references.difference(payload)
+    if missing:
+        raise ValueError(f"Private Table scripts missing from V4_SCRIPTS {sorted(missing)}")
+    return payload
+
+
 def project_settings(original, v4=False):
     stream = io.BytesIO(original)
     if stream.read(4) != b"ECFG":
@@ -296,7 +319,7 @@ def build(base_dir, destination, exhibits, hushbreakers, wardrobe_project=None, 
     scene_dir = ROOT / "game/showcase"
     outfits = list(wardrobe_resources(ROOT / "game", wardrobe_project or ROOT / "game"))
     required = (*CABINET_FILES, "ward_paint.gd", "ward_type.webp",
-                "loose_change.gd", "carpetbag.gd", "errands.gd", "neighbour_shifts.gd", "visit_log.gd", "world_prompt.gd", "vantry_light.gd", "ward_detail.gd", "quarter.gd", "quarter.glb", "ward_paths.gd", "ward_calls.gd", "ward_room.gd", "ward_horizon.gd", "ward_salon.gd", "ward_lindy.gd", "high_heels.ogg", "ward_annex.gd", "ward_row.gd", "ward_guide.gd", "ward_links.gd", "tenement.gd", "dream_reel.gd", "season_dress.gd", "cloudburst.gd", "cloudburst.json", "season.json", "record_shelf.json",
+                "loose_change.gd", "carpetbag.gd", "errands.gd", "neighbour_shifts.gd", "visit_log.gd", "world_prompt.gd", "vantry_light.gd", "ward_detail.gd", "ward_night_shift.gd", "quarter.gd", "quarter.glb", "ward_paths.gd", "ward_calls.gd", "ward_room.gd", "ward_horizon.gd", "ward_salon.gd", "ward_lindy.gd", "high_heels.ogg", "ward_annex.gd", "ward_row.gd", "ward_guide.gd", "ward_links.gd", "tenement.gd", "dream_reel.gd", "season_dress.gd", "cloudburst.gd", "cloudburst.json", "season.json", "record_shelf.json",
                 "main.tscn", "main.gd", "roof.gd", "street.gd", "ink_local.gd", "ink_commute.gd", "local_paint.gdshader", "bodega.gd", "bodega_provisions.gd", "grocery_lids.gdshader", "bodega_rear.gd", "grocery_cast.gd", "tally.gd", "grocery_stock.gd", "grocery_finish.gdshader", "rubber_street.gd", "bar.gd",
                 "akane_games.gd", "oni_guest.gd", "oni_guest.scn", "audience18.gd", "supper_club.gd", "supper_club.gdshader",
                 "observatory.gd", "gallery.gd", "arcade_foundry.gd", "arcade_thresholds.gd", "arcade_glass.gdshader", "arcade_wax.gdshader", "signwriting.gd", "shop_enamel.gdshader", "printers_cat.gdshader", "cabinet_attract.gd", "hushbreakers.gd", "observatory.glb", "gallery.glb", "station.glb", "encore_print.gdshader",
@@ -309,6 +332,8 @@ def build(base_dir, destination, exhibits, hushbreakers, wardrobe_project=None, 
                 "road_markings.gdshader", "roof_finishes.gd", "pause_card.gd", "showcase_world.gd", "jukebox.gd", "stacy_bar.gd",
                 "patron_banter.gd", "showcase_lines.gd", "vantry_escort.gd", "patron_vantry_lines.json",
                 "scope_commentary.gd", "scope_city_sights.gd", "scope_sky_sights.gd", "scope_lines.json")
+    if v4:
+        required += private_payload(scene_dir)
     missing = [name for name in required if not (scene_dir / name).is_file()]
     if missing:
         raise FileNotFoundError(", ".join(missing))
@@ -374,7 +399,7 @@ def build(base_dir, destination, exhibits, hushbreakers, wardrobe_project=None, 
                 with path.open("rb") as resource:
                     put("showcase/" + path.name, resource)
         if v4:
-            for name in ("evening.gd", "cinema.gd", "concert.gd", "neighbour.gd", "playbill.gd", "subtitles.gd", "skywatch.gd", "world.gd", "souvenir.gd", "enamel_plate.gd", "enamel_works.gd", "local.gd", "duplex.gd", "line_art.gd", "atelier.gd", "closet.gd", "costume.gd", "trail.gd", "afterglow.gd", "plaza.gd", "pit.gd", "musician.gd", "my_part.gd", "bandstand.gd", "club.gd", "express.gd", "doubles.gd", "club_pool.gd"):
+            for name in V4_SCRIPTS:
                 with (scene_dir / "v4" / name).open("rb") as resource:
                     put("showcase/v4/" + name, resource)
         pack_cabinet_media(scene_dir, put)

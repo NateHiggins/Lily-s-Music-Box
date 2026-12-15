@@ -172,6 +172,10 @@ func route_pair():
 	verify(b.carried.visible and not a.carrying and not a.milk.visible, "one in-hand prop after transfer")
 	await together("pass")
 	verify(
+		"Night delivery" not in demo.street_scene.hint.text and "Night delivery" not in sun.street_scene.hint.text,
+		"no duplicate F7 footer after a handoff",
+	)
+	verify(
 		"F7" not in demo.bill.objective() and "F7" not in sun.bill.objective(),
 		"no delivery prompt before reaching the till",
 	)

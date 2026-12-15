@@ -10,6 +10,24 @@ from distribution.showcase import build
 
 
 class PayloadTest(unittest.TestCase):
+    def test_private_scripts_in_the_verified_payload(self):
+        scene = build.ROOT / "game" / "showcase"
+        scripts = build.private_payload(scene)
+        self.assertIn("v4.tscn", scripts)
+        self.assertIn("v4/enamel_works.gd", scripts)
+        self.assertIn("v4/enamel_plate.gd", scripts)
+        self.assertEqual(len(set(scripts)), len(scripts))
+
+    def test_private_script_omission_fails_before_packaging(self):
+        with tempfile.TemporaryDirectory() as directory:
+            scene = Path(directory)
+            (scene / "v4").mkdir()
+            (scene / "v4.tscn").write_text('path="res://showcase/v4/world.gd"')
+            (scene / "v4/world.gd").write_text('const Sign = preload("res://showcase/v4/missing.gd")')
+            with patch.object(build, "V4_SCRIPTS", ("world.gd",)):
+                with self.assertRaisesRegex(ValueError, "v4/missing.gd"):
+                    build.private_payload(scene)
+
     def test_private_table_is_opt_in(self):
         keys = [b"application/config/version", b"application/config/name",
                 b"application/config/custom_user_dir_name", b"application/run/main_scene"]

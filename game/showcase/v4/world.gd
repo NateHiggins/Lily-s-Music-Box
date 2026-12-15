@@ -697,7 +697,9 @@ func _physics_process(_delta):
 		shop.milk.visible = table.state.owner < 0
 		if shop.mode == shop.Mode.ROAM and shop.action in ["quart", "drop", "brush", "counter"]:
 			shop.action = ""
-			street_scene.hint.text = "HALF BAKED    /    F7   Night delivery"
+			# The playbill owns the one instruction for this seat and stage.
+			# A general F7 footer is misleading for the player awaiting a pass.
+			street_scene.hint.text = ""
 	elif reserved:
 		shop.milk.show()
 		if table.state.chapter == 3:

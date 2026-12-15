@@ -191,6 +191,8 @@ func setup(owner_ward):
 # Append after the surveyed service routes to preserve their casting and timing.
 # The shorter western walk turns before the solid side of the subway kiosk.
 var centre_routes = []
+var shift_walks = {}
+var window_gaze = {}
 
 
 func add_centre_routes():
@@ -203,8 +205,42 @@ func add_centre_routes():
 				break
 
 
-func clear_pavement(middle, reach):
-	var end = Vector3.RIGHT * reach
+# Fit short counterflow walks after stands and service lanes have been placed.
+# Append only. Earlier indices choose outfits, schedules and the music partner.
+func add_shift_walks():
+	shift_walk("farNorth", -226., 8.6, [-4.15, -3.77, -4.53], Vector3.LEFT)
+	shift_walk("backLane", 171., 7.4, [-38.8, -39.7, -40.8], Vector3.RIGHT)
+	shift_walk("backLane", 180., 8., [-46.2, -44.6, -43.1], Vector3.LEFT)
+	shift_walk("farEast", 75., 6.8, [231., 230.6, 231.4], Vector3.RIGHT)
+	shift_walk("farEast", 72., 7.7, [223.6, 222.7, 224.4], Vector3.LEFT)
+
+
+func shift_walk(block, z, length, tracks, gaze):
+	for reach in [length, length - 2.]:
+		for x in tracks:
+			var centre = Vector3(x, 0., z)
+			# Keep a full stride to spare before the outer turning line.
+			if Vector2(x, absf(z) + reach).length() >= 246.:
+				continue
+			if not clear_pavement(centre, reach, Vector3.BACK):
+				continue
+			var free = true
+			for route in routes:
+				if absf(route[1].z) < .9 or absf(route[0].x - x) > 1.2:
+					continue
+				if absf(route[0].z - z) < reach + 10.:
+					free = false
+					break
+			if free:
+				var index = routes.size()
+				shift_walks.get_or_add(block, []).append(index)
+				window_gaze[index] = gaze
+				routes.append([centre, Vector3.FORWARD, reach])
+				return
+
+
+func clear_pavement(middle, reach, axis = Vector3.RIGHT):
+	var end = axis * reach
 	for y in [.35, 1.44]:
 		var at = middle + Vector3.UP * y
 		if ward.trace(at - end, at + end):
@@ -212,9 +248,17 @@ func clear_pavement(middle, reach):
 	for j in range(-20, 21):
 		if not ground(middle + end * (j / 20.)):
 			return false
-	for fixture in obstacles + posts:
-		if absf(fixture.z - middle.z) < .51 and absf(fixture.x - middle.x) < reach + .51:
+	var side = axis.cross(Vector3.UP)
+	for fixture in obstacles + posts + ward.galleries.supports:
+		var offset = fixture - middle
+		if absf(side.dot(offset)) < .61 and absf(axis.dot(offset)) < reach + .61:
 			return false
+	if axis == Vector3.BACK:
+		# Also check both shoulders against curb rails, windows and awning posts.
+		for sign_of_side in [-1., 1.]:
+			var shoulder = middle + side * (.37 * sign_of_side) + Vector3.UP
+			if ward.trace(shoulder - end, shoulder + end):
+				return false
 	return true
 
 
@@ -825,6 +869,9 @@ func advance(delta, p):
 			direction = p - at
 		elif i==dancer:
 			direction = dancing_at.base.origin-at
+		elif window_gaze.has(i) and minf(u, 18. - u) < .83:
+			# Pause to look in a window before turning back. Conversation wins.
+			direction = window_gaze[i]
 		a.node.rotation.y = lerp_angle(
 			a.node.rotation.y, atan2(direction.x, direction.z), minf(1., delta * 6.)
 		)
