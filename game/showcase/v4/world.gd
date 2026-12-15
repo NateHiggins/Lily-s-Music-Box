@@ -65,6 +65,19 @@ func _ready():
 		bells.append(chime)
 
 
+# Let the first billboard pipeline draw under the existing opaque marquee.
+# Retire the sample before input, even if the first visit is solo.
+func _reveal_roof(curtain: CanvasLayer) -> void:
+	var tag = stand.player_tag()
+	tag.text = "♪ 2  Bass B"
+	tag.position = Vector3(0, 0, -1.)
+	player.camera.add_child(tag)
+	await super(curtain)
+	if is_instance_valid(tag):
+		tag.hide()
+		tag.queue_free()
+
+
 # PauseCard suspends gameplay. Keep the private connection alive and
 # park both the train and the dance at their current cue until resume.
 func pause_heartbeat():

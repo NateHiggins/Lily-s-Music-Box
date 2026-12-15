@@ -15,6 +15,17 @@ var nearby = []
 var played = 0
 
 
+func player_tag():
+	var tag = Label3D.new()
+	tag.name = "PlayerTag"
+	tag.font_size = 38
+	tag.position.y = 2.48
+	tag.pixel_size = .003
+	tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	tag.visibility_range_end = 15.
+	return tag
+
+
 func clear():
 	express.available = false
 	express = Express.new()
@@ -162,14 +173,7 @@ func update(demo, delta, paused):
 			add_child(actor)
 			actor.fit(demo.orchestra, (number - 1) % 2, row[4])
 			actors[number] = actor
-			var tag = Label3D.new()
-			tag.name = "PlayerTag"
-			tag.font_size = 38
-			tag.position.y = 2.48
-			tag.pixel_size = .003
-			tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-			tag.visibility_range_end = 15.
-			actor.add_child(tag)
+			actor.add_child(player_tag())
 		var puppet = actors[number]
 		var badge = puppet.get_node("PlayerTag")
 		# In a crowd only the front players and the selected seat need full labels.
