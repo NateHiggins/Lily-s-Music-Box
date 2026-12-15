@@ -521,6 +521,10 @@ func _sync_street_lamps():
 	var minute=preview_clock.minute_of_day()
 	# The showcase can jump seasons while the campaign clock stays put.
 	# Publish the same civil day to traffic, including its Sunday schedule.
+	var greenery=world.get_node_or_null("CityGreenery")
+	if greenery and greenery.month_override!=month:
+		greenery.month_override=month
+		greenery._refresh()
 	var traffic=world.period_traffic
 	if is_instance_valid(traffic):
 		traffic.clock_override={"valid":true,"month":month,"minute_of_day":minute,

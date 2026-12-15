@@ -119,6 +119,7 @@ var motors = []
 var clock = 0.
 var refresh = 0.
 var beds = 0
+var flowers = preload("res://showcase/ward_flowers.gd").new()
 var hardware = {}
 var castings = preload("res://showcase/ward_castings.gd").new()
 var boxes = 0
@@ -396,6 +397,7 @@ func planter(foot, n):
 				)
 			)
 		)
+	flowers.scatter(self,foot,n)
 	beds += 1
 
 
@@ -710,6 +712,7 @@ func advance(delta, p):
 		refresh = .55
 		last = p
 		crowd(p)
+		flowers.tend(green)
 	for m in motors:
 		drive(m, delta, p)
 	var roost = ward.calls.roost

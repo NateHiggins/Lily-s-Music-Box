@@ -47,6 +47,7 @@ var listening = preload("res://showcase/ward_listening.gd").new()
 var bays = preload("res://showcase/ward_bays.gd").new()
 var yard = preload("res://showcase/ward_yard.gd").new()
 var galleries = preload("res://showcase/ward_galleries.gd").new()
+var service = preload("res://showcase/ward_service.gd").new()
 var paint = preload("res://showcase/ward_paint.gd").new()
 var blocks = preload("res://showcase/ward_streets.gd").new()
 var sockets = []
@@ -116,6 +117,7 @@ func install(entrance, body, conductor):
 	blocks.setup(self)
 	yard.install(self)
 	listening.install(self)
+	service.install(self)
 	if city:
 		galleries.install(self,city)
 
@@ -549,6 +551,7 @@ func flush(reach = 58.):
 func advance():
 	var p = to_local(viewer.global_position)
 	yard.advance(self,p)
+	service.animate(self,p)
 	if last_pool.distance_squared_to(p) > 4. or (todo == 0 and not queue.is_empty()):
 		light_block(p)
 	var center = Vector2i(floori(p.x / 24.), floori(p.z / 24.))
