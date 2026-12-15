@@ -73,6 +73,8 @@ func span(start,end,count):
 
 
 func mount():
+	hang_wash()
+	street.flush()
 	span(28,6,32)
 	# The warehouse block divides the courts. Tie each free end into
 	# its own street wall, never through the intervening building.
@@ -253,6 +255,7 @@ func refresh(active,receipts):
 
 func advance(delta,pos):
 	tick(delta)
+	washday(delta,pos)
 	for light in pools:
 		var d2 = light.position.distance_squared_to(pos)
 		light.visible = d2<27.*27.
@@ -288,3 +291,121 @@ func advance(delta,pos):
 		envelope.rotation.z=swing*(.068+.18*f)
 		guy.hands[0].position=Vector3(-.457,-.093+.075*swing,.036)
 		guy.hands[1].position=Vector3(.437+.088*f*sin(17.*age),.054+.309*f,.047)
+
+
+# The dye works backing onto Night Edition. The cross-alley is only 1.75 m
+# wide. The hems stay overhead, and all the ironwork sits against masonry.
+var washing = []
+var calls_heard = 0
+
+
+func hang_wash():
+	for j in 5:
+		var x = 14.+4.*j
+		var y = 3.17+.21*(j%2)
+		var center = Vector3(x,y,-218.32)
+		var near = street.trace(center,center+Vector3.BACK*1.3)
+		var far = street.trace(center,center+Vector3.FORWARD*1.3)
+		if near.is_empty() or far.is_empty():continue
+		if near.collider.name!="MidgroundCollision" or far.collider.name!="HorizonCollision":continue
+		var a = near.position
+		var b2 = far.position
+		var prev = a
+		for k in range(1,9):
+			var f = k*.125
+			var p = a.lerp(b2,f)-Vector3.UP*.135*sin(PI*f)
+			var run = p-prev
+			street.mark(Transform3D(Basis(Quaternion(Vector3.RIGHT,run.normalized())),(prev+p)*.5),0,0,0,run.length()+.004,.024,.024,0)
+			prev = p
+		for anchor in [a,b2]:
+			var mount_at = Transform3D(Basis.IDENTITY,anchor)
+			street.mark(mount_at,0,0,0,.24,.38,.17,0)
+			for bolt in [-.109,.109]:
+				street.mark(mount_at,0,bolt,0,.068,.068,.22,1)
+		# Pinned tea towels alternate with striped stockings. A brass clip
+		# and a rolled cuff hold the pivot still during each little bow.
+		var rack = Node3D.new()
+		add_child(rack)
+		rack.position = (a+b2)*.5
+		rack.rotation.y=PI*.5
+		var chorus = []
+		for side in [-1,1]:
+			var pin = Node3D.new()
+			rack.add_child(pin)
+			pin.position=Vector3(side*.344,-.111,0)
+			var towel = (side==1)==(j%2==0)
+			box(pin,0,0,0,.055,.169,.082,"Gold")
+			if towel:
+				box(pin,0,-.32,0,.47,.606,.046,"Pearl")
+				for band in [-.52,-.565]:
+					box(pin,0,band,0,.474,.023,.052)
+				for fringe in 7:
+					box(pin,.062*(fringe-3),-.63,0,.045,.052,.038,"Pearl")
+			else:
+				box(pin,0,-.28,0,.284,.48,.075)
+				box(pin,0,-.091,0,.32,.079,.088,"Pearl")
+				ball(pin,.067*side,-.49,0,.441,.208,.108)
+				ball(pin,.186*side,-.48,0,.234,.18,.119,"Pearl")
+			var faces=[]
+			for d in [-1,1]:
+				var mask = Node3D.new()
+				pin.add_child(mask)
+				mask.position=Vector3(0,-.26,d*(.029 if towel else .043))
+				if d<0:mask.rotation.y=PI
+				if towel:ball(mask,0,.011,.003,.235,.17,.029,"Black")
+				face(mask,0,.014,.024,1.15)
+				var lip = ball(mask,0,-.101,.018,.099,.045,.038,"Black" if towel else "Pearl")
+				faces.append(lip)
+			chorus.append([pin,faces,side])
+		var voice=chime(rack,[587.33,440.,369.99,440.,293.66][j])
+		voice.volume_db=-19.
+		washing.append({"rack":rack,"cast":chorus,"voice":voice,"armed":true,"left":0.,"index":j})
+		var pipe=Transform3D(Basis.IDENTITY,a+Vector3(.33,0,-.06))
+		street.mark(pipe,0,3.85-y,0,.092,7.56,.086,6)
+		for h in [.31,1.92,3.56,5.62]:
+			street.mark(pipe,0,h-y,0,.14,.099,.117,1)
+		if j%2==0:
+			street.mark(pipe,0,-.55,-.2,.058,.061,.42,0)
+			street.mark(pipe,0,-.69,-.39,.186,.224,.181,4)
+			street.mark(pipe,0,-.84,-.39,.219,.074,.213,0)
+			street.sockets.append(a+Vector3(0,-1.,-.52))
+	# Drain covers spaced between rows of offset setts.
+	for i in 43:
+		var p = Vector3(13.25+.5*i,.21,-218.32)
+		var floor_hit=street.trace(p,p-Vector3.UP*.41)
+		if floor_hit.is_empty() or floor_hit.normal.y<.99:continue
+		var pavement=Transform3D(Basis.IDENTITY,floor_hit.position)
+		for k in 4:
+			street.mark(pavement,.24*(k%2),-.012,(k-1.5)*.335,.488,.033,.318,3 if (i+k)%5 else 0)
+		street.mark(pavement,0,-.005,.747,.498,.018,.133,0)
+		if i%8==2:
+			for slot in 9:
+				street.mark(pavement,.05*(slot-4),.008,.747,.023,.009,.126,1)
+	print("DYE LANE spans ",washing.size())
+
+
+func washday(delta,pos):
+	for line in washing:
+		var rack=line.rack
+		var diff=pos-rack.position
+		rack.visible=diff.length_squared()<26.*26.
+		if not rack.visible:
+			line.armed=true
+			line.left=0.
+			continue
+		var ahead=absf(diff.x)
+		if ahead>3.28 or absf(diff.z)>2.2:line.armed=true
+		if line.armed and ahead<2.85 and absf(diff.z)<.97 and absf(pos.y)<.72:
+			line.armed=false
+			line.left=1.05
+			line.voice.pitch_scale=1.+.05946*street.calls.troupe.size()
+			line.voice.play()
+			calls_heard+=1
+		line.left=maxf(0.,line.left-delta)
+		for part in line.cast:
+			var lift_tick=sin(PI*line.left/1.05)
+			var swing=age*2.3+line.index+part[2]*.71
+			part[0].rotation.x=.12*sin(swing)+.32*lift_tick*signf(diff.x)
+			part[0].rotation.z=part[2]*(.06*cos(swing)+.26*lift_tick)
+			for mouth in part[1]:
+				mouth.scale.y=.027+.073*lift_tick*absf(sin(16.*line.left))
