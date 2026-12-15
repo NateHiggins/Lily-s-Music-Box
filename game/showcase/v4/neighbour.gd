@@ -6,15 +6,22 @@ var parcel
 var stride = 0.
 var seat = -1
 
+var appearance = []
 
-func fit(city, role):
+
+func fit(city, role, look = []):
+	appearance = look.duplicate()
 	seat = role
 	conductor = city
 	add_child(troupe)
 	troupe.band = self
 	troupe.add_child(troupe.music)
-	actor = troupe.make_partner(-1 if seat == 0 else 1)
+	var dress = seat == 1 if look.is_empty() else look[3] == 1
+	actor = troupe.make_partner(1 if dress else -1)
+	actor.side = -1 if seat == 0 else 1
 	troupe.scale = Vector3.ONE * 1.31
+	if not look.is_empty():
+		preload("res://showcase/v4/costume.gd").new().fit(self, actor, look)
 	parcel = Node3D.new()
 	actor.hands[0].add_child(parcel)
 	parcel.scale = Vector3.ONE * 2.6

@@ -9,6 +9,8 @@ var sunday = AudioStreamPlayer.new()
 var rain = AudioStreamPlayer.new()
 var bells = []
 var previous = ""
+var book = preload("res://showcase/v4/closet.gd").new()
+var atelier = preload("res://showcase/v4/atelier.gd").new()
 var deck_count = -1
 var found_song = false
 
@@ -26,6 +28,25 @@ func _ready():
 	layer.add_child(bill)
 	bill.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	bill.hide()
+	book.load_profile()
+	var history = ConfigFile.new()
+	if history.load("user://v4_calls.cfg") == OK:
+		for i in clampi(int(history.get_value("calls", "completed", 0)), 0, 6):
+			book.award(8 + i, true)
+	if history.load("user://v4_evening.cfg") == OK:
+		var reached = int(history.get_value("party", "chapter", 0))
+		if int(history.get_value("party", "tour", 0)) > 0:
+			reached = 8
+		for milestone in [3, 4, 6, 8]:
+			if reached >= milestone:
+				book.award({3: 2, 4: 3, 6: 5, 8: 6}[milestone], true)
+		if int(history.get_value("party", "stock", 0)) > 0:
+			book.award(7, true)
+	var mirror_layer = CanvasLayer.new()
+	mirror_layer.layer = 205
+	add_child(mirror_layer)
+	mirror_layer.add_child(atelier)
+	atelier.mount(self, book)
 	add_child(sunday)
 	add_child(rain)
 	sunday.bus = "Music"
@@ -199,6 +220,7 @@ func _process(delta):
 	):
 		return
 	bill.show()
+	book.timer = maxf(0., book.timer - delta)
 	bill.elapsed += delta
 	bill.signal_time = maxf(0., bill.signal_time - delta)
 	bill.queue_redraw()
@@ -222,7 +244,30 @@ func _process(delta):
 		return
 	var p = sample_player()
 	table.minute = preview_clock.position_minutes
+	table.appearance = book.outfit
+	var previous_chapter = table.state.chapter
+	var previous_stock = table.state.stock
+	var following = table.connected and (table.mode == table.SOLO or table.packet_count > 0)
 	table.step(delta, p)
+	if following and table.connected:
+		if p[0] == "car":
+			book.award(4)
+		if previous_stock < table.state.stock and p[0] == "orison":
+			book.award(7)
+		if previous_chapter != table.state.chapter:
+			match table.state.chapter:
+				3:
+					if p[0] == "shop":
+						book.award(2)
+				4:
+					if p[0] == "arcade":
+						book.award(3)
+				6:
+					if p[0] == "overlook":
+						book.award(5)
+				8:
+					if p[0] == "bar":
+						book.award(6)
 	phone_reply()
 	mix_call(table.line.ready == 3 and not table.line.done and table.joint_call() >= 0)
 	var s = table.state
@@ -269,12 +314,16 @@ func _process(delta):
 		and p[1].distance_to(other[1]) < 58.
 		and p[1].distance_to(other[1]) > .39
 	):
-		if not neighbour or neighbour.seat != 1 - table.seat:
+		if (
+			not neighbour
+			or neighbour.seat != 1 - table.seat
+			or neighbour.appearance != table.partner_look
+		):
 			if neighbour:
 				neighbour.queue_free()
 			neighbour = preload("res://showcase/v4/neighbour.gd").new()
 			add_child(neighbour)
-			neighbour.fit(orchestra, 1 - table.seat)
+			neighbour.fit(orchestra, 1 - table.seat, table.partner_look)
 		neighbour.follow(delta, other, s.owner == 1 - table.seat, s.time if s.chapter == 7 else -1.)
 	elif neighbour:
 		neighbour.hide()
@@ -329,6 +378,7 @@ func furnishing(delta, s):
 				house.rehearsal = mini(5, personal)
 				house.refresh()
 	if house.open_case > personal:
+		book.award(7 + house.open_case)
 		personal = house.open_case
 		var file = ConfigFile.new()
 		file.set_value("calls", "completed", personal)

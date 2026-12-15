@@ -100,7 +100,7 @@ func _draw():
 			line(
 				mid + Vector2.DOWN * 107,
 				(
-					"F4   Close   •   F6   Wave   •   F7   Play"
+					"F4 Close   •   F5 Casting room   •   F6 Wave   •   F7 Play"
 					+ ("   •   0   Leave" if table.mode else "")
 				),
 				CREAM,
@@ -121,7 +121,7 @@ func _draw():
 	line(
 		top + Vector2.DOWN * 13,
 		(
-			"%s    /    %s    •    %d¢ joint purse    •    F4   Table     F6   Wave"
+			"%s    /    %s    •    %d¢ joint purse    •    F4 Table    F5 Look    F6 Wave"
 			% [role, partner, s.purse]
 		),
 		JADE,
@@ -129,7 +129,19 @@ func _draw():
 	)
 	line(top + Vector2.DOWN * 39, objective(), CREAM, 17, 552)
 	line(
-		top + Vector2.DOWN * 61, table.message if table.message != "" else peer_hint, CORAL, 14, 550
+		top + Vector2.DOWN * 61,
+		(
+			table.message
+			if table.message != ""
+			else (
+				demo.book.toast
+				if demo.book.timer > 0. and table.connected and table.line.id < 0
+				else peer_hint
+			)
+		),
+		CORAL,
+		14,
+		550
 	)
 	if not table.connected:
 		return
@@ -268,7 +280,9 @@ func _input(event):
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		var k = event.keycode if event.keycode else event.physical_keycode
-		if k == KEY_F4:
+		if k == KEY_F5:
+			demo.atelier.open()
+		elif k == KEY_F4:
 			menu = not menu
 			input_ip = false
 			entering_code = false
@@ -314,6 +328,8 @@ func _input(event):
 				menu = false
 		elif k == KEY_F6:
 			signal_time = 1.6
+			if table.mode:
+				demo.book.award(1)
 		elif k == KEY_F7:
 			table.action = true
 			table.held = true

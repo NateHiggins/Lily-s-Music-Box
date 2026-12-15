@@ -1,6 +1,9 @@
 extends RefCounted
 ## Shared playbill for one private table. Only the host advances the story.
-const VERSION = 8
+const VERSION = 9
+const Closet = preload("res://showcase/v4/closet.gd")
+var appearance = []
+var partner_look = []
 const Duplex = preload("res://showcase/v4/duplex.gd")
 var line = Duplex.new()
 var held = false
@@ -106,6 +109,7 @@ func stop():
 	acted = -1
 	room = ""
 	partner_room = ""
+	partner_look = []
 	if net:
 		net.close()
 	net = null
@@ -193,6 +197,7 @@ func peer_out(_id):
 	trains.available = false
 	trains.waiting[1] = -1
 	partner_room = ""
+	partner_look = []
 	if mode == HOST and state.chapter in [6, 7]:
 		change(6)
 	connected = false
@@ -377,7 +382,8 @@ func receive():
 		var data = bytes_to_var(raw)
 		if (
 			not data is Array
-			or data.size() != 8
+			or data.size() != 9
+			or not Closet.valid(data[8])
 			or not data[6] is bool
 			or data[0] != VERSION
 			or not valid_pose(data[1])
@@ -441,6 +447,7 @@ func receive():
 			players[0] = data[1]
 		if data[3] > newest:
 			newest = data[3]
+			partner_look = data[8]
 			partner_room = data[5]
 			away = data[6]
 		packet_count += 1
@@ -516,7 +523,8 @@ func step(delta, p):
 				trains.service if mode == HOST else trains.ticket,
 				room,
 				resting,
-				line.packet() if mode == HOST else held
+				line.packet() if mode == HOST else held,
+				appearance
 			],
 			action
 		)

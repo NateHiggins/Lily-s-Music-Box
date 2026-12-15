@@ -80,6 +80,11 @@ func run() -> void:
 		demo.table.mode == 1 and demo.table.net == null and not demo.bill.menu,
 		"solo without a socket"
 	)
+	await casting()
+	if failures:
+		_save_checks()
+		quit(failures)
+		return
 	await press(KEY_F6)
 	verify(demo.bill.signal_time > 0, "gesture key")
 	await press(KEY_F4)
@@ -102,10 +107,15 @@ func run() -> void:
 	verify(demo.table.mode == 1, "return solo")
 	verify(demo.table.start(Table.HOST, "", 32416, "127.0.0.1") == OK, "host")
 	verify(guest.start(Table.GUEST, "127.0.0.1", 32416, "*", demo.table.invite) == OK, "connect")
+	guest.appearance = [4, 4, 3, 2, 3]
 	visit("roof", demo.player.to_global(Vector3(0, 0, -2.)))
 	waving = true
 	await create_timer(1.35).timeout
 	verify(guest.connected and demo.neighbour and demo.neighbour.visible, "visible neighbour")
+	verify(
+		guest.partner_look == [5, 4, 2, 0, 0] and demo.neighbour.appearance == guest.appearance,
+		"two different costumes"
+	)
 	await shot("wave")
 	paused = true
 	await create_timer(1.1, true).timeout
@@ -536,3 +546,47 @@ func telephone_tour(h):
 	)
 	await place(h, Vector3(3., 10.3, -2.64), Vector3(3., 11.66, -5.5))
 	await shot("six")
+	var final_book = demo.book.get_script().new()
+	final_book.load_profile()
+	verify(
+		final_book.earned == 16383 and final_book.outfit == [5, 4, 2, 0, 0],
+		"all stamps and personal outfit on disk"
+	)
+
+
+func casting():
+	var room = demo.atelier
+	await press(KEY_F5)
+	verify(paused and room.visible and room.doll, "casting room opens")
+	if not room.visible:
+		return
+	for i in demo.book.FORMS.size():
+		room.look[0] = i
+		room.fit()
+		await process_frame
+		await process_frame
+		await shot("look%02d" % i)
+	room.look = [5, 4, 2, 0, 0]
+	room.fit()
+	await press(KEY_ENTER)
+	verify(
+		room.visible and demo.book.outfit.is_empty() and not demo.book.owns(5),
+		"locked preview cannot equip"
+	)
+	await press(KEY_ESCAPE)
+	verify(not paused and not room.visible, "cancel wardrobe")
+	await press(KEY_F6)
+	verify(demo.book.owns(5), "wave earns rabbit")
+	await press(KEY_F5)
+	for i in 5:
+		await press(KEY_RIGHT)
+	await press(KEY_UP)
+	await press(KEY_UP)
+	await press(KEY_RIGHT)
+	await press(KEY_ENTER)
+	var saved = demo.book.get_script().new()
+	saved.load_profile()
+	verify(
+		not paused and saved.outfit == [5, 4, 2, 0, 0] and saved.gender == 1,
+		"wear and reload rabbit"
+	)
