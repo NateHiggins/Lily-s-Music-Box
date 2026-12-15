@@ -15,6 +15,9 @@ const PITCH = 17
 const PRESS = 18
 const ALTERNATE = 19
 const PRINT = 20
+const ISSUES = [5, 6, 9, 10]
+var archive = 0
+var reading = 0
 var edition = 0
 var paper_until = -1.
 var paid_until = -1.
@@ -65,7 +68,7 @@ var until_time = 0.
 
 func proof(n, role):
 	return Crypto.new().hmac_digest(
-		HashingContext.HASH_SHA256, code.to_utf8_buffer(), n + ("club18" + role).to_utf8_buffer()
+		HashingContext.HASH_SHA256, code.to_utf8_buffer(), n + ("club19" + role).to_utf8_buffer()
 	)
 
 
@@ -126,6 +129,16 @@ func privacy(k, selected):
 		until_time = undo_until
 
 
+func leaf(dir):
+	var index = ISSUES.find(reading)
+	for j in ISSUES.size():
+		index = posmod(index + dir, ISSUES.size())
+		if archive & (1 << index):
+			reading = ISSUES[index]
+			break
+	paper_until = age + 12.
+
+
 func control(k, selected):
 	if k == KEY_F8:
 		shelf = not shelf
@@ -141,7 +154,10 @@ func control(k, selected):
 		else:
 			notice = "Use [ to choose a nearby reporter"
 			until_time = age + 3.
+	elif not shelf and not direction and paper_until > age and k in [KEY_COMMA, KEY_PERIOD]:
+		leaf(-1 if k == KEY_COMMA else 1)
 	elif k == KEY_K and not direction and edition:
+		reading = edition
 		paper_until = -1. if paper_until > age else age + 12.
 	elif k == KEY_V and selected and not direction and not muted.has(selected):
 		ask(INVITE, selected)
@@ -346,10 +362,17 @@ func snapshot(data):
 	elif gift_item >= 6:
 		return false
 	if not direction:
-		edition = decor if decor in [5, 6, 9, 10] else 0
+		edition = decor & 15
+		archive = decor >> 4
+		if edition:
+			if not edition in ISSUES or not (archive & (1 << ISSUES.find(edition))):
+				return false
+		elif archive:
+			return false
 		if prev_kind == PRESS or badges:
 			if edition and badges:
 				notice = ""
+				reading = edition
 				paid_until = age + 7.
 				paper_until = paid_until
 			elif status <= 1:

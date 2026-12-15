@@ -21,6 +21,7 @@ SWAP, INVITE, VISIT = 7, 13, 14
 BLOCK, RESTORE = 15, 16
 PITCH, PRESS, ALTERNATE, PRINT = 17, 18, 19, 20
 STREET, ARCADE, BAR = 1, 3, 4
+ISSUES = (5, 6, 9, 10)
 FLAT = 254
 DETAIL = struct.Struct("<BBBB")
 
@@ -41,6 +42,9 @@ class House:
             CREATE TABLE IF NOT EXISTS club(id INTEGER PRIMARY KEY, salt BLOB);
             CREATE TABLE IF NOT EXISTS edition(
                 owner BLOB PRIMARY KEY, story INTEGER NOT NULL, paid REAL NOT NULL);
+            CREATE TABLE IF NOT EXISTS back_issue(
+                owner BLOB NOT NULL, story INTEGER NOT NULL, PRIMARY KEY(owner,story));
+            INSERT OR IGNORE INTO back_issue SELECT owner,story FROM edition;
             CREATE TABLE IF NOT EXISTS separation(
                 receipt INTEGER PRIMARY KEY AUTOINCREMENT,
                 owner BLOB NOT NULL, other BLOB NOT NULL, UNIQUE(owner,other));
@@ -57,6 +61,7 @@ class House:
         self.people = {}
         self.pending = {}
         self.copies = {}
+        self.archives = {}
         self.paid = set()
         self.arrived = set()
         self.blocks = {}
@@ -85,6 +90,13 @@ class House:
             "SELECT story FROM edition WHERE owner=?", (identity,)
         ).fetchone()
         self.copies[identity] = copy[0] if copy else 0
+        self.archives[seat] = sum(
+            1 << ISSUES.index(story)
+            for (story,) in self.db.execute(
+                "SELECT story FROM back_issue WHERE owner=?", (identity,)
+            )
+            if story in ISSUES
+        )
         self.blocks[seat] = dict(
             self.db.execute(
                 "SELECT other,receipt FROM separation WHERE owner=? ORDER BY receipt",
@@ -194,6 +206,7 @@ class House:
             ):
                 for n in (gift.sender, gift.receiver):
                     self.copies[self.people[n]] = gift.item
+                    self.archives[n] |= 1 << ISSUES.index(gift.item)
                     self.paid.add(n)
                 self.cancel(seat)
         gift = self.pending.get(seat)
@@ -202,7 +215,9 @@ class House:
             self.paid.discard(seat)
             return HOME.pack(
                 *self.stats(seat), result, 0, 0, 0, self.latest_block(seat)
-            ) + DETAIL.pack(0, 0, self.copies.get(self.people[seat], 0), paid)
+            ) + DETAIL.pack(
+                0, 0, self.copies[self.people[seat]] | (self.archives[seat] << 4), paid
+            )
         outgoing = seat == gift.sender
         peer = gift.receiver if outgoing else gift.sender
         shared = gift.kind == VISIT and seat in self.arrived and peer in self.arrived
@@ -253,6 +268,9 @@ class House:
             return error
         for n in pair:
             identity = self.people[n]
+            self.db.execute(
+                "INSERT OR IGNORE INTO back_issue VALUES(?,?)", (identity, gift.item)
+            )
             self.db.execute(
                 "INSERT OR REPLACE INTO edition VALUES(?,?,?)",
                 (identity, gift.item, stamp),

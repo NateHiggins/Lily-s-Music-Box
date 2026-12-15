@@ -36,7 +36,10 @@ class TestClub(unittest.TestCase):
         row = bytearray(player())
         row[-5] = 42
         self.assertEqual(normalize(row, 1)[8], 42)
-        row[-5] = 43
+        for form in (43, 44):
+            row[-5] = form
+            self.assertEqual(normalize(row, 1)[8], form)
+        row[-5] = 45
         with self.assertRaises(ValueError):
             normalize(row, 1)
 

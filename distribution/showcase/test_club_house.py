@@ -382,6 +382,9 @@ class TestHouse(unittest.TestCase):
             self.assertEqual(self.h.stats(n)[:2], (1 if n == self.a else 0, 4))
         self.assertFalse(self.h.paid)
         self.assertEqual(
+            self.h.db.execute("SELECT count(*) FROM back_issue").fetchone()[0], 0
+        )
+        self.assertEqual(
             self.h.db.execute("SELECT count(*) FROM edition").fetchone()[0], 0
         )
         self.h.db.execute("DROP TRIGGER fail_second")
@@ -434,9 +437,22 @@ class TestHouse(unittest.TestCase):
                 self.assertFalse(self.h.paid)
                 for n in (self.a, self.b):
                     self.assertEqual(self.h.copies[self.h.people[n]], expected)
+                    self.assertEqual(
+                        self.h.archives[n], {5: 1, 9: 5, 6: 7, 10: 15}[expected]
+                    )
             now += 301
         self.assertEqual(self.h.stats(self.a)[1], 12)
         self.assertEqual(self.h.stats(self.b)[1], 12)
+        self.club = Club(self.club.path)
+        self.h = self.club.house
+        self.addCleanup(self.h.db.close)
+        for key in (b"a" * 32, b"b" * 32):
+            n = self.join(key)
+            self.assertEqual(self.h.archives[n], 15)
+            self.assertEqual(self.h.copies[self.h.people[n]], 10)
+            self.assertEqual(self.h.stats(n)[1], 12)
+        newcomer = self.join(b"c" * 32)
+        self.assertEqual(self.h.archives[newcomer], 0)
 
     def test_decline_and_reserve_space_for_royalties(self):
         a, b = self.a, self.b
@@ -450,3 +466,25 @@ class TestHouse(unittest.TestCase):
             "UPDATE resident SET pennies=240 WHERE id=?", (self.h.people[b],)
         )
         self.assertEqual(self.send(a, PITCH, target=b, zone=1)[5], 14)
+
+    def test_upgrade_latest_issue_and_repeat_without_duplicates(self):
+        # Model a club from before the archive table existed.
+        with self.h.db:
+            self.h.db.execute("DROP TABLE back_issue")
+            self.h.db.execute(
+                "INSERT INTO edition VALUES(?,6,0)", (self.h.people[self.a],)
+            )
+        for _ in range(2):
+            self.club = Club(self.club.path)
+            self.h = self.club.house
+            self.addCleanup(self.h.db.close)
+            self.a, self.b = self.join(b"a" * 32), self.join(b"b" * 32)
+            self.assertEqual(self.h.archives, {self.a: 2, self.b: 0})
+        t = self.file_both()
+        self.send(self.a, PRINT, target=t, zone=1)
+        self.assertEqual(self.h.archives, {self.a: 2, self.b: 2})
+        self.assertEqual(
+            self.h.db.execute("SELECT count(*) FROM back_issue").fetchone()[0], 2
+        )
+        self.club.leave(self.a)
+        self.assertNotIn(self.a, self.h.archives)

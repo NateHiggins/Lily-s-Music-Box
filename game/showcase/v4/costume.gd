@@ -54,6 +54,12 @@ func fit(s, a, look):
 		node.hide()
 	tailor(look[3], look[4])
 	silhouette(name)
+	if name == "inkwell":
+		inkwell()
+		return
+	if name == "news":
+		newspaper()
+		return
 	if name == "eight":
 		# Enamel reflection, ivory number inlay on both sides and a crooked grin.
 		b(0, 0, 0, .51, .51, .51, K)
@@ -503,3 +509,67 @@ func tailor(cut, trim):
 		for d in [-1, 1]:
 			stage.bar(body, Vector3(d * .127, .267, .126), Vector3(0, .153, .159), .012, G)
 		stage.ball(body, 0, .143, .17, .09, .09, .024, G)
+
+
+func inkwell():
+	# Squat glass with a bright lip and a feather which writes in the air.
+	b(0, -.018, 0, .538, .398, .433, K)
+	b(0, -.165, 0, .43, .088, .352, K)
+	b(0, -.164, .015, .415, .033, .36, G)
+	rect(0, .143, 0, .26, .098, .216)
+	b(0, .192, 0, .352, .085, .308, K)
+	b(0, .199, .005, .329, .05, .31, G)
+	b(0, .218, .003, .292, .036, .258, K)
+	b(-.179, .065, .129, .091, .034, .026, W, .81)
+	b(-.209, .021, .128, .034, .029, .024)
+	for d in [-1, 1]:
+		eye(.073 * d, .005, .207, .151)
+	b(0, -.088, .204, .136, .051, .017, W, .14)
+	b(-.009, -.074, .21, .143, .032, .012, K, .14)
+	var pen = Node3D.new()
+	head.add_child(pen)
+	pen.position = Vector3(.014, .204, 0)
+	stage.bar(pen, Vector3.ZERO, Vector3(0, .341, 0), .016, G)
+	for d in [-1, 1]:
+		for j in 4:
+			var y = .11 + j * .052
+			var x = d * (.042 - j * .005)
+			stage.ball(pen, x, y, 0, .074 - j * .009, .145, .043, K).rotation.z = -d * .51
+			stage.ball(pen, x, y, .003, .06 - j * .009, .125, .047, W).rotation.z = -d * .51
+	var puppet = stage
+	stage.cues.append(
+		func(): pen.rotation.z = -.53 + .125 * sin(puppet.age * 3.7) + .035 * sin(puppet.age * 9.)
+	)
+
+
+func newspaper():
+	# Folded broadsheet, a masthead, columns on the reverse and fluttering leaves.
+	rect(0, 0, 0, .45, .418, .157)
+	rect(0, 0, .005, .43, .399, .161, W)
+	rect(0, 0, -.016, .428, .398, .143, W)
+	rect(0, .141, .091, .375, .066, .014)
+	for d in [-1, 1]:
+		rect(.108 * d, .141, .101, .102, .013, .01, G)
+		rect(.106 * d, 0, -.095, .181, .023, .012)
+		for j in 8:
+			rect(.106 * d, .161 - j * .045, -.098, .135 if j % 3 else .163, .011, .012)
+		eye(d * .073, .011, .094, .148)
+		for j in 3:
+			rect(d * .154, -.082 - .024 * j, .09, .085, .009, .01)
+		var leaf = Node3D.new()
+		head.add_child(leaf)
+		leaf.position = Vector3(d * .21, .042, -.026)
+		for j in 3:
+			var x = (.104 - .02 * j) * d
+			var y = .076 - .075 * j
+			stage.box(leaf, x, y, 0, .248 - .04 * j, .088, .034, K).rotation.z = d * .37
+			stage.box(leaf, x, y, 0, .23 - .04 * j, .068, .04, W).rotation.z = d * .37
+			stage.box(leaf, x, y, .023, .143 - .03 * j, .01, .01, K).rotation.z = d * .37
+		var puppet = stage
+		stage.cues.append(
+			func(): leaf.rotation.z = d * (.15 + .31 * sin(puppet.age * 5. + .12 * d))
+		)
+	rect(0, .141, .105, .039, .039, .012, G, PI * .25)
+	b(0, -.093, .096, .163, .108, .022, K)
+	b(0, -.064, .112, .142, .036, .014, W)
+	b(0, -.121, .108, .079, .033, .015, G)

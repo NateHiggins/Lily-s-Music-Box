@@ -23,11 +23,11 @@ LIMIT = 16
 HIDDEN = 255
 SILENCE = bytes(32)
 # Client and server must agree on the Casting Room indices.
-MAX_LOOK = (43, 8, 7, 6, 6)
+MAX_LOOK = (45, 8, 7, 6, 6)
 
 
 def proof(code, challenge, role):
-    return hmac.digest(code.encode(), challenge + b"club18" + role, "sha256")
+    return hmac.digest(code.encode(), challenge + b"club19" + role, "sha256")
 
 
 def read_exact(sock, size):
@@ -118,6 +118,7 @@ class Club:
             self.house.cancel(seat)
             self.house.blocks.pop(seat, None)
             self.house.paid.discard(seat)
+            self.house.archives.pop(seat, None)
             self.house.copies.pop(self.house.people.pop(seat, None), None)
             self.rows.pop(seat, None)
             self.offers.pop(seat, None)

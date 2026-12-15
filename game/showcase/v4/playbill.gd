@@ -529,6 +529,8 @@ func draw_jam(top):
 		var caption = jam.caption(band.selected)
 		if caption != "":
 			info = caption
+		elif demo.book.timer > 0.:
+			info = demo.book.toast
 	line(top + Vector2.DOWN * 55, tip, CREAM, 14, 545)
 	line(top + Vector2.DOWN * 76, info, CORAL, 14, 545)
 
@@ -538,7 +540,7 @@ func edition_card(jam):
 	var p = Vector2(size.x - w * .5 - 12, minf(238., size.y * .52))
 	var ink = Color("281a20")
 	var red = Color("822124")
-	var page = Rect2(p - Vector2(w * .5, 90), Vector2(w, 180))
+	var page = Rect2(p - Vector2(w * .5, 90), Vector2(w, 208))
 	draw_rect(Rect2(page.position + Vector2(4, 6), page.size), INK)
 	draw_rect(page, Color("f6e5bb"))
 	draw_rect(page.grow(-5), ink, false, 1.)
@@ -553,8 +555,8 @@ func edition_card(jam):
 	)
 	for y in [-47, -44, 55]:
 		draw_line(p + Vector2(10 - w * .5, y), p + Vector2(w * .5 - 10, y), ink)
-	var strike = (jam.edition & 3) == 1
-	var encore = (jam.edition >> 2) == 1
+	var strike = (jam.reading & 3) == 1
+	var encore = (jam.reading >> 2) == 1
 	line(
 		p + Vector2.UP * 22,
 		"NINE CLOCKS WALK OUT" if strike else "PENNIES PICKET THE PENNY ARCADE",
@@ -593,8 +595,29 @@ func edition_card(jam):
 	)
 	line(
 		p + Vector2.DOWN * 75,
-		("Paid 2¢    •    " if jam.age < jam.paid_until else "") + "Your copy    •    K Fold",
+		(
+			("Paid 2¢    •    " if jam.age < jam.paid_until and jam.reading == jam.edition else "")
+			+ (
+				"Issue %d    •    ,  .  Back issues    •    K Fold"
+				% (jam.ISSUES.find(jam.reading) + 1)
+			)
+		),
 		ink,
 		14,
 		w - 18
 	)
+
+	var hint = "Complete set   •   F5   Flying Gazette"
+	for i in jam.ISSUES.size():
+		if not (jam.archive & (1 << i)):
+			var missing = jam.ISSUES[i]
+			hint = (
+				"Missing #%d   •   %s + %s"
+				% [
+					i + 1,
+					"Clocks" if (missing & 3) == 1 else "Pennies",
+					"Encore" if missing < 8 else "Tables"
+				]
+			)
+			break
+	line(p + Vector2.DOWN * 99, hint, red, 14, w - 18)

@@ -24,9 +24,25 @@ func run() -> void:
 	if not await until(func(): return demo.get("ready_for_input") == true, 810):
 		quit(3)
 		return
+	var seeded = FileAccess.file_exists(folder + "/three")
+	if seeded:
+		if (
+			FileAccess.file_exists("user://v4_house.key")
+			or not FileAccess.file_exists(folder + "/seed")
+		):
+			mark("end")
+			quit(9)
+			return
+		var f = FileAccess.open("user://v4_house.key", FileAccess.WRITE)
+		f.store_buffer(FileAccess.get_file_as_bytes(folder + "/seed"))
+		f.close()
+	verify(not demo.book.owns(43) and not demo.book.owns(44), "locked before joining")
 	verify(await enter("invite"), "first club seat")
 	if not failures:
+		verify(demo.book.owns(43) == seeded and not demo.book.owns(44), "prior issues restored")
 		await report()
+		if not failures:
+			await rewards(seeded)
 	mark("end")
 	_save_checks()
 	quit(failures)
@@ -95,3 +111,41 @@ func report():
 		"cannot double collect"
 	)
 	await shot("cooldown")
+
+
+func rewards(seeded):
+	var jam = demo.stand.jam
+	verify(demo.book.owns(43) and demo.book.owns(44) == seeded, "press rewards")
+	verify(jam.archive == (15 if seeded else 2), "personal collection")
+	if seeded:
+		await press(KEY_PERIOD)
+		verify(jam.reading == 10, "turn to old issue")
+		await shot("back_issue")
+		await press(KEY_PERIOD)
+		verify(jam.reading == 5, "wrap round")
+		await press(KEY_COMMA)
+		verify(jam.reading == 10 and jam.edition == 9, "original preserved")
+	await press(KEY_F5)
+	var room = demo.atelier
+	verify(room.visible, "enter casting room")
+	if not room.visible:
+		return
+	room.look[0] = 0
+	await press(KEY_LEFT)
+	verify(room.look[0] == 44, "preview gazette")
+	await shot("gazette")
+	if not seeded:
+		await press(KEY_ENTER)
+		verify(room.visible and not demo.book.owns(44), "cannot wear incomplete set")
+		await press(KEY_LEFT)
+		await shot("inkpot")
+	await press(KEY_ENTER)
+	var expected = 44 if seeded else 43
+	verify(not room.visible and demo.book.outfit[0] == expected, "wear reward")
+	verify(
+		await until(func(): return FileAccess.file_exists(folder + "/costume_seen"), 4.),
+		"partner sees form"
+	)
+	var restored = preload("res://showcase/v4/closet.gd").new()
+	restored.load_profile()
+	verify(restored.outfit == demo.book.outfit and restored.owns(44) == seeded, "saved costume")

@@ -42,7 +42,9 @@ const NEED = [
 	"Visit the Sunday bench",
 	"Find the mended cup",
 	"See the two photographs",
-	"Clear a pool rack"
+	"Clear a pool rack",
+	"Print a Night Edition in a club",
+	"Print all 4 issues in one club"
 ]
 const FORMS = [
 	["moon", "Crescent", 0, 0],
@@ -87,7 +89,9 @@ const FORMS = [
 	["cloud", "Rainmaker", 3, 17],
 	["kitsune", "Gilded kitsune", 3, 18],
 	["projector", "Projectionist", 4, 19],
-	["eight", "Lucky Eight", 4, 20]
+	["eight", "Lucky Eight", 4, 20],
+	["inkwell", "Inkpot", 4, 21],
+	["news", "Flying Gazette", 4, 22]
 ]
 const OPTIONS = [FORMS, HEIGHT, BUILD, CUT, TRIM]
 var outfit = []

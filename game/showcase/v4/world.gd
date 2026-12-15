@@ -258,6 +258,10 @@ func _process(delta):
 			)
 	if stand.jam.net:
 		stand.update(self, delta, false)
+		if stand.dedicated and stand.jam.seat and stand.jam.archive:
+			book.award(21)
+			if stand.jam.archive == 15:
+				book.award(22)
 	# Resolve the final shot before awarding or accepting a return to practice.
 	if is_instance_valid(bar_scene) and bar_scene.post and is_instance_valid(bar_scene.post.pool):
 		var rack = bar_scene.post.pool

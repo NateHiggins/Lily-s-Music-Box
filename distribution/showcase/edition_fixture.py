@@ -1,6 +1,8 @@
 """Loopback-only partner for v4_edition.gd and v4_critic.gd, using the packaged server."""
 
 import hashlib
+import hmac
+import secrets
 import json
 from pathlib import Path
 import socket
@@ -9,7 +11,7 @@ import sys
 import time
 
 sys.path.insert(0, sys.argv[2])
-from orison_club import PORT, HEADER, ROW, read_exact, proof
+from orison_club import Club, PORT, HEADER, ROW, read_exact, proof
 from club_pool import FELT, IDLE
 from club_house import NONE, HOME, DETAIL, PITCH, PRESS, ACCEPT, ACTION
 
@@ -54,7 +56,10 @@ def player(number):
                 read_exact(peer, HOME.size)
             )
             kind, _, edition, paid = DETAIL.unpack(read_exact(peer, DETAIL.size))
-            read_exact(peer, FELT.size + ROW.size * count)
+            read_exact(peer, FELT.size)
+            players = [ROW.unpack(read_exact(peer, ROW.size)) for _ in range(count)]
+            if any(p[0] == 1 and p[8] == (44 if editor else 43) for p in players):
+                (folder / "costume_seen").touch()
             if direction == 2 and kind == PITCH:
                 order = ACTION.pack(ACCEPT, item, rev, ticket)
             if kind == PRESS:
@@ -64,13 +69,32 @@ def player(number):
                 else:
                     zone = 1
             if paid:
-                assert coins == 6 and edition == (9 if editor else 6)
+                assert coins == 6 and (edition & 15) == (9 if editor else 6)
+                assert edition >> 4 == (4 if editor else 2)
                 (folder / "paid").write_text(str(coins))
             time.sleep(0.07)
         raise TimeoutError
 
 
 def host():
+    # Optional second route starts one player with three distinct back issues.
+    if (folder / "three").exists():
+        path = folder / "records"
+        if path.exists():
+            raise ValueError("fresh fixture required")
+        seed = Club(path)
+        local = secrets.token_bytes(32)
+        (folder / "seed").write_bytes(local)
+        key = hmac.digest(local, seed.house.salt, "sha256")
+        identity = hashlib.sha256(key).digest()
+        seed.house.register(seed.join(), identity, key, b"fixture")
+        with seed.house.db:
+            seed.house.db.executemany(
+                "INSERT INTO back_issue VALUES(?,?)",
+                [(identity, story) for story in (5, 6, 10)],
+            )
+            seed.house.db.execute("INSERT INTO edition VALUES(?,10,0)", (identity,))
+        seed.house.db.close()
     server = subprocess.Popen(
         [
             sys.executable,
