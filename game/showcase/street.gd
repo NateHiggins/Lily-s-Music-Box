@@ -279,6 +279,8 @@ func _walk(delta: float) -> void:
 			hint.text+="   /   "+calls.Room.ROOMS[3+calls.nearby.kind%3]
 		elif not calls.letter_to:
 			hint.text+="   /   "+calls.guide_offer()
+	elif house.exterior.blocks.tip_ready() and not shopping:
+		hint.text = InputDevice.pick("E / click","A")+"   "+house.exterior.blocks.tip_text(calls)
 	elif not calls.letter_to and calls.guide.band<0 and not calls.trail.is_empty() and player.global_position.distance_to(house.gate)>30. and not shopping:
 		hint.text=calls.trail+"    /    "+_home_bearing(local)
 	elif house.door:

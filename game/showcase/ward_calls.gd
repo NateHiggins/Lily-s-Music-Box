@@ -266,6 +266,7 @@ func find_door():
 
 
 func enter(site):
+	home.exterior.blocks.visited[site.key] = true
 	current = site
 	guide.hide()
 	nearby = null
@@ -455,8 +456,10 @@ func handle(event):
 	):
 		return false
 	if not room:
-		if not nearby or home.active or home.reel.visible or shop.get_parent().errands.bag.visible:
+		if home.active or home.reel.visible or shop.get_parent().errands.bag.visible:
 			return false
+		if not nearby:
+			return Input.mouse_mode==Input.MOUSE_MODE_CAPTURED and home.exterior.blocks.accept_tip(self)
 		find_door()
 		if not nearby:
 			return false

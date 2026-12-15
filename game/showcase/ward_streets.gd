@@ -82,6 +82,10 @@ var paving = {}
 var posts = []
 var routes = []
 var walkers = {}
+var neighbour = -1
+var suggestion
+var recent_tips = []
+var visited = {}
 var motors = []
 var clock = 0.
 var refresh = 0.
@@ -338,7 +342,9 @@ func crowd(p):
 		draw.set_instance_shader_parameter("manner", float(k))
 		draw.set_instance_shader_parameter("variation", float(i % 3))
 		draw.extra_cull_margin = 1.
-		walkers[i] = {"node": node, "draw": draw, "time": clock + i * 7.28, "speed": 1.}
+		walkers[i] = {
+			"node": node, "draw": draw, "time": clock + i * 7.28, "speed": 1., "reply": 0.
+		}
 
 
 func advance(delta, p):
@@ -352,7 +358,10 @@ func advance(delta, p):
 		drive(m, delta, p)
 	for i in walkers:
 		var a = walkers[i]
-		var close = a.node.position.distance_squared_to(p) < 2.8
+		var close = a.node.position.distance_squared_to(p) < 2.8 or i == neighbour or a.reply > 0.
+		if a.reply > 0.:
+			a.reply = maxf(0., a.reply - delta)
+			a.draw.set_instance_shader_parameter("response", a.reply / 1.45)
 		a.speed = move_toward(a.speed, 0. if close else 1., delta * 4.)
 		a.time += delta * a.speed
 		var phase = fposmod(a.time, 36.)
@@ -373,6 +382,101 @@ func advance(delta, p):
 		a.node.position.y += .04 * absf(sin(a.time * 9.)) * pace
 		a.draw.set_instance_shader_parameter("stride", sin(a.time * 9.) * pace)
 		a.draw.set_instance_shader_parameter("cadence", floor(clock * 12.) / 12.)
+	look_for_neighbour(ward.calls)
+
+
+func look_for_neighbour(calls):
+	var old = neighbour
+	neighbour = -1
+	if calls.room or calls.nearby or calls.letter_to or calls.guide.band >= 0 or calls.shop.zoom:
+		return
+	if calls.shop.get_parent().errands.bag.visible or Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+		return
+	var eye = ward.row.eye
+	# Give the core entrances, counter prompts and regular cast their space.
+	if Vector2(eye.x, eye.z).length() < 42.:
+		return
+	var best = .96
+	for i in walkers:
+		var actor = walkers[i].node
+		if not actor.visible:
+			continue
+		var mark = actor.position + Vector3.UP * actor.scale.y * .97
+		var ray = mark - eye
+		if ray.length_squared() > 10.24:
+			continue
+		var score = ward.row.watching.dot(ray.normalized())
+		if score <= best or not ward.trace(eye, mark).is_empty():
+			continue
+		best = score
+		neighbour = i
+	if neighbour >= 0 and (neighbour != old or not suggestion):
+		suggestion = recommend(calls, neighbour, eye)
+
+
+func recommend(calls, index, eye):
+	var best = INF
+	var pick
+	for site in calls.sites:
+		var step = site.base * Vector3(0, 0, 1.45)
+		var d = eye.distance_to(step)
+		if d < 5. or d > 52.:
+			continue
+		var cost = d
+		if site.key in recent_tips:
+			cost += 200.
+		if visited.has(site.key):
+			cost += 70.
+		if calls.paid.has(site.key) or calls.discoveries.has(site.key):
+			cost += 50.
+		if site.base.basis.z.dot(eye - step) < 0.:
+			cost += 18.
+		var taste = 0 if site.venue >= 0 else (1 if site.lot < 0 else 2)
+		if index % 3 == taste:
+			cost -= 11.
+		if cost >= best:
+			continue
+		if not ward.trace(eye, step + Vector3.UP * 1.25).is_empty():
+			cost += 21.
+		if cost < best:
+			pick = site
+			best = cost
+	return pick
+
+
+func tip_ready():
+	return neighbour >= 0 and walkers.has(neighbour) and suggestion != null
+
+
+func tip_text(calls):
+	var site = suggestion
+	var offer = "2¢ shift" if not calls.paid.has(site.key) else "Play again"
+	if site.venue >= 0:
+		offer = "Free music"
+	elif site.lot < 0:
+		offer = "Travelling show"
+	elif calls.paid.has(site.key) and not calls.discoveries.has(site.key):
+		offer = "Hidden find"
+	return "Ask the way to " + site.title + "   ·   " + offer
+
+
+func accept_tip(calls):
+	if not tip_ready() or calls.letter_to or calls.guide.band >= 0 or calls.nearby:
+		return false
+	var actor = walkers[neighbour]
+	actor.reply = 1.45
+	var tip_target = suggestion
+	recent_tips.append(tip_target.key)
+	if recent_tips.size() > 5:
+		recent_tips.pop_front()
+	calls.guide.playhouse = tip_target
+	calls.guide.band = calls.guide.COMPANY
+	calls.guide.cooldown = 0.
+	calls.sound.pitch_scale = 1.24
+	calls.sound.play()
+	neighbour = -1
+	suggestion = null
+	return true
 
 
 func fittings(world):
