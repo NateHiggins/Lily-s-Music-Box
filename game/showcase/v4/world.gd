@@ -306,16 +306,7 @@ func _process(delta):
 				keepsake = ShadowBox.new()
 				keepsake.mount(house)
 			keepsake.show()
-			keepsake.wind(
-				delta,
-				{
-					"stock": 0,
-					"cases": 0,
-					"instrument": stand.jam,
-					"installed": stand.jam.decor if stand.jam.shared else stand.jam.placed,
-					"stamps": stand.jam.badges if stand.jam.shared else stand.jam.stamps
-				}
-			)
+			keepsake.wind(delta, stand.jam.household())
 		else:
 			if stand.dedicated:
 				stand.jam.home = false

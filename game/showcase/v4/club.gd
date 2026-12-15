@@ -168,8 +168,22 @@ func proof(n, role):
 	)
 
 
+func household_key_path():
+	return "user://v4_house.key"
+
+
+func household():
+	return {
+		"stock": 0,
+		"cases": 0,
+		"instrument": self,
+		"installed": decor if shared else placed,
+		"stamps": badges if shared else stamps
+	}
+
+
 func identity():
-	var path = "user://v4_house.key"
+	var path = household_key_path()
 	var local
 	if FileAccess.file_exists(path):
 		local = FileAccess.get_file_as_bytes(path)

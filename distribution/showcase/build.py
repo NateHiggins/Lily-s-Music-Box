@@ -57,6 +57,9 @@ def project_settings(original, v4=False):
         "rendering/lights_and_shadows/positional_shadow/soft_shadow_filter_quality": 2,
     }.items():
         values[setting.encode()] = struct.pack("<II", 2, value)
+    if v4:
+        # Two inhabited views exceeded the default pool during a 4B visit.
+        values[b"rendering/limits/global_shader_variables/buffer_size"] = struct.pack("<II", 2, 131072)
     values[b"audio/driver/enable_input"] = struct.pack("<II", 1, 0)
     return b"ECFG" + UINT32.pack(len(values)) + b"".join(field(k) + field(v) for k, v in values.items())
 

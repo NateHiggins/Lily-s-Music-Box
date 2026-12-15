@@ -186,10 +186,12 @@ func update(demo, delta, paused):
 			actor.add_child(player_tag())
 		var puppet = actors[number]
 		var badge = puppet.get_node("PlayerTag")
-		# In a crowd only the front players and the selected seat need full labels.
+		# Keep faces clear while wandering. A wave briefly identifies its sender.
 		var focus = selected == number
 		var crowded = rows.size() > 8
-		badge.visible = focus or not crowded or gap < 5.
+		badge.visible = (
+			focus or (row[3] and gap < 14.) or (demo.bill.cues.pinned and (not crowded or gap < 5.))
+		)
 		var part = ("► %d" if focus else "♪ %d") % number
 		if row[5] and not row[7]:
 			part += "  " + Pit.label(row[8], number)
