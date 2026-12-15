@@ -39,6 +39,7 @@ var windows = 0
 var tile
 var todo = 0
 var lamps = []
+var row = preload("res://showcase/ward_row.gd").new()
 var sockets = []
 var calls = preload("res://showcase/ward_calls.gd").new()
 var preserved = []
@@ -50,7 +51,7 @@ var inspected_lots = {}
 var last_pool = Vector3(900, 0, 0)
 
 
-func install(entrance, body):
+func install(entrance, body, conductor):
 	frame = entrance
 	viewer = body
 	frame.add_child(self)
@@ -89,8 +90,12 @@ func install(entrance, body):
 			m.emission = m.albedo_color
 			m.emission_energy_multiplier = 2.6
 		materials.append(m)
+	row.street = self
+	row.conductor = conductor
+	add_child(row)
 	service_run()
 	courts()
+	row.mount()
 	relight_corners()
 
 
@@ -772,6 +777,7 @@ func courts():
 		foot.shape.size = Vector3(3.23, 2.9, 1.06)
 		foot.position = pt + Vector3.UP * 1.45
 		owner_body.add_child(foot)
+		row.post(j,base)
 		mark(base, 0, .025, 0, 3.28, .22, 1.18, 3)
 		for s in [-1, 1]:
 			mark(base, s * 1.49, 1.48, 0, .104, 2.96, .13, 0)

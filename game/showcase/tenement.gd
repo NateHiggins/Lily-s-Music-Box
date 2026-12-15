@@ -67,7 +67,7 @@ func install(host, world):
 	wall.scale = Vector3.ONE * (255. / 205.)
 	wall.set_meta("radius_m", 255.)
 	gate = threshold.global_position
-	exterior.install(threshold, player)
+	exterior.install(threshold, player, conductor)
 	exterior.calls.install(self)
 	light_entry()
 	add_child(chime_player)

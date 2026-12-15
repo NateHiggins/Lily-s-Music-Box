@@ -200,10 +200,13 @@ func find_door():
 	var gaze = street.global_basis.inverse() * -viewer.global_basis.z
 	var best = 5.4
 	var closest
+	var delivered_here = {}
 	var range_sq = 42. * 42.
 	trail = ""
 	for site in sites:
 		var d = p.distance_squared_to(site.base.origin)
+		if d<256. and receipts.has(site.key):
+			delivered_here[site.key]=site
 		if (
 			d < range_sq
 			and not paid.has(site.key)
@@ -220,6 +223,8 @@ func find_door():
 			continue
 		best = d
 		nearby = site
+	if not receipts.is_empty():
+		street.row.refresh(delivered_here,receipts)
 	if closest and not nearby:
 		var sign_point = closest.base * Vector3(0, 1.61, .38)
 		if not street.trace(p + Vector3.UP * 1.52, sign_point).is_empty():
@@ -322,6 +327,7 @@ func update(delta):
 	if not room:
 		find_door()
 		guide.update(delta)
+		home.exterior.row.advance(delta,home.exterior.to_local(viewer.global_position))
 		return
 	if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		viewer.apply_look_rate(
