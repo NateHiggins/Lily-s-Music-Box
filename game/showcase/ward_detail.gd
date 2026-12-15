@@ -43,6 +43,7 @@ var tile
 var todo = 0
 var lamps = []
 var row = preload("res://showcase/ward_row.gd").new()
+var blocks = preload("res://showcase/ward_streets.gd").new()
 var sockets = []
 var calls = preload("res://showcase/ward_calls.gd").new()
 var preserved = []
@@ -103,6 +104,8 @@ func install(entrance, body, conductor):
 	plant_lane()
 	row.mount()
 	relight_corners()
+	add_child(blocks)
+	blocks.setup(self)
 
 
 func trace(a, b):
@@ -464,6 +467,7 @@ func frontage(at, normal, ident, lot = -1, venue = -1):
 
 func sample_tile(t, j):
 	if j == 15:
+		blocks.dress(t)
 		for lot in lots_by_tile.get(t, []):
 			open_block(lot)
 	var x = t.x * 24 + (j % 4) * 6 + 3

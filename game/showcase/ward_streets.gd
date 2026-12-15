@@ -1,0 +1,431 @@
+extends Node3D
+## Outer curb lines surveyed against the two-metre walking graph. Each entry is
+## [fixed axis, first station, last station, side facing the carriageway].
+const NORTH_SOUTH = [
+	[-232, -72, 76, 1],
+	[-204, -28, 134, 1],
+	[-190, -146, 64, 1],
+	[-178, -116, 60, -1],
+	[-150, -154, 118, 1],
+	[-136, -154, -86, -1],
+	[-138, -80, 94, -1],
+	[-104, -158, 12, 1],
+	[-96, -208, -122, 1],
+	[-80, -216, -120, -1],
+	[-24, 20, 102, 1],
+	[-4, -194, -130, 1],
+	[4, -240, -198, -1],
+	[-4, -128, -94, 1],
+	[-4, 110, 202, 1],
+	[6, 192, 238, -1],
+	[24, -70, -6, 1],
+	[40, -150, -46, 1],
+	[66, -212, -88, 1],
+	[78, -210, -28, -1],
+	[100, -72, 2, 1],
+	[136, 18, 120, 1],
+	[148, 18, 120, -1],
+	[148, -122, -18, -1],
+	[172, 0, 170, 1],
+	[176, -140, -24, 1],
+	[194, -142, -22, 1],
+	[206, -120, -22, -1],
+	[204, 8, 102, -1],
+	[230, -74, 70, -1]
+]
+const EAST_WEST = [
+	[-212, -118, -38, 1],
+	[-208, 38, 124, 1],
+	[-188, -150, -38, -1],
+	[-184, 10, 160, -1],
+	[-158, -148, -38, 1],
+	[-154, 38, 106, 1],
+	[-124, -136, -38, -1],
+	[-120, 38, 148, -1],
+	[-96, -6, 76, 1],
+	[-84, -146, 40, -1],
+	[-84, 82, 148, 1],
+	[-48, 18, 76, -1],
+	[-34, -144, -80, 1],
+	[-20, -234, -154, 1],
+	[-18, 78, 194, -1],
+	[-4, 78, 138, 1],
+	[0, -232, -174, -1],
+	[24, 78, 142, -1],
+	[56, -168, -66, 1],
+	[58, 92, 202, 1],
+	[64, -202, -58, -1],
+	[64, 28, 140, -1],
+	[100, -134, 136, 1],
+	[160, -178, -38, 1],
+	[160, 38, 182, 1],
+	[188, -128, -38, -1],
+	[192, 10, 130, -1],
+	[224, 10, 96, -1]
+]
+const MOTORS = [
+	[-184, -148, 54],
+	[-143, -150, -18],
+	[-143, 32, 100],
+	[72, -205, -97],
+	[143, 26, 116],
+	[200, -116, -30],
+	[0, 118, 229],
+	[0, -230, -138]
+]
+const EXTRAS = [25, 27, 22, 21, 26, 28, 29]
+var ward
+var green
+var crook
+var stations = {}
+var paving = {}
+var posts = []
+var routes = []
+var walkers = {}
+var motors = []
+var clock = 0.
+var refresh = 0.
+var beds = 0
+var hardware = {}
+var boxes = 0
+var poles = {}
+var wires = 0
+# Keep the approaches to workroom doors free, including across tile seams.
+const LANDINGS = [
+	Vector2i(-189, -51),
+	Vector2i(-149, -45),
+	Vector2i(-103, -99),
+	Vector2i(-103, -3),
+	Vector2i(147, 105),
+	Vector2i(205, -97),
+	Vector2i(205, -63),
+	Vector2i(-113, -85),
+	Vector2i(-215, -1),
+	Vector2i(129, 161),
+	Vector2i(27, 223)
+]
+var last = Vector3.INF
+
+
+func setup(owner_ward):
+	ward = owner_ward
+	var world = ward.row.conductor.demo.world
+	fittings(world)
+	green = world.find_child("CityGreenery", true, false)
+	var lamps = world.find_child("StreetLamps", true, false)
+	if lamps:
+		for lamp in lamps.get_children():
+			if lamp is MeshInstance3D:
+				crook = lamp.mesh
+				posts.append(to_local(lamp.global_position))
+	for line in NORTH_SOUTH:
+		plan(line, false)
+	for line in EAST_WEST:
+		plan(line, true)
+	var traffic = world.period_traffic
+	if traffic and traffic._kinds.size() >= 3:
+		for i in MOTORS.size():
+			motor(traffic, MOTORS[i], i)
+
+
+func plan(line, across):
+	var forward = Vector3.RIGHT if across else Vector3.BACK
+	var facing = (Vector3.BACK if across else Vector3.RIGHT) * line[3]
+	var start = facing * line[0] * line[3]
+	var length = 0
+	for t in range(line[1], line[2], 2):
+		var p = start + forward * (t + 1)
+		var key = Vector2i(int(p.x), int(p.z))
+		var clear = p.length() < 245. and not (absf(p.z - 9.5) < 6. and p.x > -150. and p.x < 147.)
+		for road in MOTORS:
+			if absf(p.x - road[0]) < 3.95 and p.z > road[1] - 4. and p.z < road[2] + 4.:
+				clear = false
+		for end in [p - forward, p + forward]:
+			var index = (int(end.z * .5) + 128) * 256 + int(end.x * .5) + 128
+			if (ward.sidewalk[index >> 3] & (1 << (index & 7))) == 0:
+				clear = false
+		for offset in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
+			if paving.has(key + offset):
+				clear = false
+		if not clear:
+			length = 0
+			continue
+		paving[key] = true
+		var tile = Vector2i(floori(p.x / 24.), floori(p.z / 24.))
+		var n = floori(t * .5) + absi(line[0])
+		stations.get_or_add(tile, []).append([p, facing, n])
+		length += 2
+		if length == 24:
+			routes.append([p - forward * 11., forward])
+			length = 0
+
+
+func ground(at):
+	var hit = ward.trace(at + Vector3.UP * 1.8, at - Vector3.UP * 5.)
+	if hit.is_empty() or hit.normal.y < .96 or hit.position.y > .22:
+		return {}
+	return hit
+
+
+func dress(tile):
+	for entry in stations.get(tile, []):
+		var p = entry[0]
+		var facing = entry[1]
+		var n = entry[2]
+		var hit = ground(p)
+		if hit.is_empty():
+			continue
+		var up = hit.normal
+		var side = up.cross(facing).normalized()
+		var base = Transform3D(Basis(side, up, side.cross(up)), hit.position)
+		# Scored flags, light granite nosing and cast drain grilles.
+		ward.mark(base, 0, -.014, 0, 1.985, .085, 2.24, 3)
+		ward.mark(base, 0, -.012, 1.19, 1.987, .10, .15, 5)
+		if posmod(n, 4) == 1:
+			ward.mark(base, 0, .032, .84, .69, .016, .33, 0)
+			for j in 8:
+				ward.mark(base, j * .08 - .28, .044, .84, .03, .014, .31, 3)
+		var beat = posmod(n, 10)
+		if beat not in [0, 2, 4, 7]:
+			continue
+		var footing = base * Vector3(0, .03, .88)
+		if Vector2i(roundi(footing.x), roundi(footing.z)) in LANDINGS:
+			continue
+		if not ward.trace(footing + Vector3.UP * .1, footing + Vector3.UP * 4.6).is_empty():
+			continue
+		var foot = Transform3D(Basis(Vector3.UP, atan2(facing.x, facing.z)), footing)
+		if beat == 0 and crook:
+			if posts.any(func(q): return q.distance_squared_to(footing) < 60.):
+				continue
+			stock(crook, foot)
+			posts.append(footing)
+			ward.sockets.append(foot * Vector3(0, 3.68, .84))
+			# Enamel direction paddles with a brass rim and porcelain arrow.
+			ward.mark(foot, .43, 2.59, 0, .91, .23, .05, 1)
+			ward.mark(foot, .43, 2.59, 0, .88, .20, .06, 6)
+			ward.mark(foot, .44, 2.59, 0, .61, .031, .07, 5)
+			for tilt in [-.64, .64]:
+				var arrow = foot * Transform3D(Basis(Vector3.BACK, tilt), Vector3(.68, 2.59, 0))
+				ward.mark(arrow, 0, 0, 0, .19, .03, .075, 5)
+		elif beat == 2:
+			if posmod(n, 20) == 2 and absf(p.x) > 35.:
+				utility(foot)
+			else:
+				street_box(foot, n)
+		elif beat == 4 and green:
+			ward.mark(foot, 0, .18, 0, 1.49, .36, .59, 6)
+			ward.mark(foot, 0, .34, 0, 1.56, .06, .64, 1)
+			ward.mark(foot, 0, .38, 0, 1.48, .04, .56, 2)
+			for j in [-1, 0, 1]:
+				var plant = green.leaf_meshes[green.data.stock_names.shrub[0]]
+				stock(
+					plant,
+					(
+						foot
+						* Transform3D(
+							Basis(Vector3.UP, float(j + n)).scaled(Vector3.ONE * .59),
+							Vector3(.45 * j, .37, 0)
+						)
+					)
+				)
+			beds += 1
+		elif beat == 7 and posmod(n, 30) != 7:
+			street_box(foot, n + 10)
+		elif beat == 7:
+			# Slatted bench, iron legs and back rail.
+			for j in [-.61, .61]:
+				ward.mark(foot, j, .22, 0, .078, .44, .41, 0)
+				ward.mark(foot, j, .63, .20, .067, .51, .066, 0)
+			for j in 4:
+				ward.mark(foot, 0, .45, j * .115 - .18, 1.65, .06, .105, 2)
+			for j in 2:
+				ward.mark(foot, 0, .69 + .13 * j, .16, 1.65, .11, .05, 2)
+
+
+func stock(mesh, pose):
+	var node = MeshInstance3D.new()
+	node.mesh = mesh
+	node.transform = pose
+	node.visibility_range_end = 57.
+	add_child(node)
+	return node
+
+
+func motor(traffic, line, i):
+	var spec = traffic._kinds[0 if i % 2 else 2]
+	var car = Node3D.new()
+	add_child(car)
+	car.hide()
+	var mm = MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_colors = true
+	mm.mesh = traffic._batches[spec.stock].multimesh.mesh
+	mm.instance_count = 1
+	mm.set_instance_transform(0, Transform3D.IDENTITY)
+	mm.set_instance_color(0, Color("ad6022") if i % 2 == 0 else Color("234442"))
+	var shell = MultiMeshInstance3D.new()
+	shell.multimesh = mm
+	car.add_child(shell)
+	for wheel in spec.wheels:
+		var tyre = MeshInstance3D.new()
+		tyre.mesh = traffic._batches[wheel.stock].multimesh.mesh
+		tyre.position = Vector3(wheel.at[0], wheel.at[1], wheel.at[2])
+		tyre.scale = Vector3(1, 1, wheel.width) * wheel.radius * 2.
+		car.add_child(tyre)
+	motors.append(
+		{"car": car, "spec": spec, "line": line, "travel": (line[2] - line[1]) * .36, "speed": 4.}
+	)
+
+
+func drive(m, delta, p):
+	var line = m.line
+	var car = m.car
+	if absf(p.x - line[0]) > 65. or p.z < line[1] - 65. or p.z > line[2] + 65.:
+		car.hide()
+		return
+	var ahead = car.basis.x.dot(p - car.position)
+	var brake = ahead > 0. and ahead < 6. and absf(car.basis.z.dot(p - car.position)) < 1.8
+	m.speed = move_toward(m.speed, 0. if brake else 5., delta * (9. if brake else 2.))
+	m.travel += m.speed * delta
+	var span = line[2] - line[1]
+	var half = span + PI * 1.65
+	var u = fposmod(m.travel, half * 2.)
+	var sign_ = 1. if u < half else -1.
+	u = fposmod(u, half)
+	var turn = maxf(0., u - span) / 1.65
+	var x = line[0] - sign_ * 1.65 * cos(turn)
+	var z = (line[1] if sign_ > 0. else line[2]) + sign_ * (minf(u, span) + 1.65 * sin(turn))
+	var at = Vector3(x, 0, z)
+	car.visible = p.distance_squared_to(at) < 64. * 64.
+	if not car.visible:
+		return
+	var hit = ground(at)
+	if hit.is_empty():
+		car.hide()
+		return
+	car.position = hit.position
+	car.rotation.y = (-PI * .5 if sign_ > 0. else PI * .5) + turn
+	for i in m.spec.wheels.size():
+		car.get_child(i + 1).rotation.z = -m.travel / m.spec.wheels[i].radius
+
+
+func crowd(p):
+	for i in walkers.keys():
+		if p.distance_squared_to(routes[i][0]) > 49. * 49.:
+			walkers[i].node.queue_free()
+			walkers.erase(i)
+	var nearby = []
+	for i in routes.size():
+		if p.distance_squared_to(routes[i][0]) < 42. * 42.:
+			nearby.append(i)
+	nearby.sort_custom(
+		func(a, b): return p.distance_squared_to(routes[a][0]) < p.distance_squared_to(routes[b][0])
+	)
+	var company = ward.row.conductor.neighbours
+	for i in nearby:
+		if walkers.size() >= 10:
+			break
+		if walkers.has(i):
+			continue
+		var k = EXTRAS[i % EXTRAS.size()]
+		var node = ward.row.cast(
+			self, "toon_" + company.TYPES[k], routes[i][0], company.resident_scale(k)
+		)
+		if not node.get_child_count():
+			node.queue_free()
+			continue
+		var draw = node.get_child(0)
+		draw.set_instance_shader_parameter("manner", float(k))
+		draw.set_instance_shader_parameter("variation", float(i % 3))
+		draw.extra_cull_margin = 1.
+		walkers[i] = {"node": node, "draw": draw, "time": clock + i * 7.28, "speed": 1.}
+
+
+func advance(delta, p):
+	clock += delta
+	refresh -= delta
+	if refresh <= 0. or last.distance_squared_to(p) > 36.:
+		refresh = .55
+		last = p
+		crowd(p)
+	for m in motors:
+		drive(m, delta, p)
+	for i in walkers:
+		var a = walkers[i]
+		var close = a.node.position.distance_squared_to(p) < 2.8
+		a.speed = move_toward(a.speed, 0. if close else 1., delta * 4.)
+		a.time += delta * a.speed
+		var phase = fposmod(a.time, 36.)
+		var direction = routes[i][1] * (1. if phase < 18. else -1.)
+		var u = fposmod(phase, 18.)
+		var at = routes[i][0] + direction * (clampf(u - 1., 0., 16.) - 8.) * 1.18
+		var hit = ground(at)
+		a.node.visible = not hit.is_empty()
+		if not a.node.visible:
+			continue
+		a.node.position = hit.position + Vector3.UP * .032
+		if close:
+			direction = p - at
+		a.node.rotation.y = lerp_angle(
+			a.node.rotation.y, atan2(direction.x, direction.z), minf(1., delta * 6.)
+		)
+		var pace = smoothstep(.8, 1.3, minf(u, 18. - u)) * a.speed
+		a.node.position.y += .04 * absf(sin(a.time * 9.)) * pace
+		a.draw.set_instance_shader_parameter("stride", sin(a.time * 9.) * pace)
+		a.draw.set_instance_shader_parameter("cadence", floor(clock * 12.) / 12.)
+
+
+func fittings(world):
+	var source = world.find_child("CityNearFurniture", true, false)
+	if source:
+		for draw in source.get_children():
+			if draw is MultiMeshInstance3D and draw.name.begins_with("Near_furn_"):
+				var kind = str(draw.name).trim_prefix("Near_furn_").get_slice("__", 0)
+				hardware.get_or_add(kind, []).append([draw.multimesh.mesh, draw.material_override])
+
+
+func street_box(foot, n):
+	var kind = ["mailbox", "hydrant", "ashcan", "callbox"][posmod(floori(n * .1), 4)]
+	for part in hardware.get(kind, []):
+		var piece = stock(part[0], foot)
+		piece.material_override = part[1]
+	if hardware.has(kind):
+		boxes += 1
+
+
+func utility(foot):
+	var p = foot.origin
+	if not ward.trace(p + Vector3.UP * .15, p + Vector3.UP * 8.5).is_empty():
+		return
+	ward.mark(foot, 0, 4.1, 0, .16, 8.2, .16, 2)
+	for y in [.4, 2.7, 7.6, 8.]:
+		ward.mark(foot, 0, y, 0, .20, .08, .20, 0)
+	ward.mark(foot, 0, 7.7, 0, .14, .15, 2.12, 2)
+	for z in [-.87, -.36, .36, .87]:
+		ward.mark(foot, 0, 7.9, z, .086, .24, .086, 5)
+		ward.mark(foot, 0, 7.95, z, .128, .06, .128, 6)
+	for s in [-1., 1.]:
+		var q = p + foot.basis.x * s * 40.
+		var key = Vector2i(roundi(q.x), roundi(q.z))
+		if not poles.has(key):
+			continue
+		var other = poles[key]
+		if not other.basis.is_equal_approx(foot.basis):
+			continue
+		for z in [-.87, -.36, .36, .87]:
+			var a = foot * Vector3(0, 7.98, z)
+			var b = other * Vector3(0, 7.98, z)
+			var mid = a.lerp(b, .5) - Vector3.UP * (1. + z * .19)
+			if not ward.trace(a, mid).is_empty() or not ward.trace(mid, b).is_empty():
+				continue
+			var prev = a
+			for j in range(1, 13):
+				var t = j / 12.
+				var end = a.lerp(b, t) - Vector3.UP * (4. + .76 * z) * t * (1. - t)
+				var xf = Transform3D(
+					Basis(Quaternion(Vector3.RIGHT, prev.direction_to(end))), prev.lerp(end, .5)
+				)
+				ward.mark(xf, 0, 0, 0, prev.distance_to(end) + .015, .027, .027, 0)
+				prev = end
+			wires += 1
+	poles[Vector2i(roundi(p.x), roundi(p.z))] = foot

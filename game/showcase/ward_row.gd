@@ -254,6 +254,7 @@ func refresh(active,receipts):
 
 
 func advance(delta,pos):
+	street.blocks.advance(delta,pos)
 	tick(delta)
 	washday(delta,pos)
 	for light in pools:
