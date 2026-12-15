@@ -243,12 +243,18 @@ func _process(delta):
 			post.hint.self_modulate.a = (
 				0. if duet and post.hint.text.begins_with("Face Akane") else 1.
 			)
-	if is_instance_valid(bar_scene) and bar_scene.post and is_instance_valid(bar_scene.post.pool):
-		var rack = bar_scene.post.pool
-		if not rack.versus and not rack.rolling and rack.count == 4:
-			book.award(20)
 	if stand.jam.net:
 		stand.update(self, delta, false)
+	# Resolve the final shot before awarding or accepting a return to practice.
+	if is_instance_valid(bar_scene) and bar_scene.post and is_instance_valid(bar_scene.post.pool):
+		var rack = bar_scene.post.pool
+		if (
+			not rack.versus
+			and not rack.rolling
+			and rack.count == 4
+			and not (stand.dedicated and stand.jam.net and stand.jam.billiards.view_only)
+		):
+			book.award(20)
 	if not table.mode:
 		mix_call(false)
 		memorial.update(self, [])

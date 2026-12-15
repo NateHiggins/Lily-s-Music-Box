@@ -224,6 +224,9 @@ func handle_overlay_input(event: InputEvent) -> bool:
 		get_parent().pause_requested.emit()
 		return true
 	if pair and not versus:
+		if pair.has_method("cycle_target") and (event is InputEventKey and event.keycode == KEY_TAB or event is InputEventJoypadButton and event.button_index == JOY_BUTTON_Y) and event.is_pressed() and not event.is_echo():
+			pair.cycle_target()
+			return true
 		if (event is InputEventKey and (event.keycode == KEY_F9 or event.physical_keycode == KEY_F9) or event is InputEventJoypadButton and event.button_index == JOY_BUTTON_X) and event.is_pressed() and not event.is_echo():
 			pair.toggle()
 			return true

@@ -1,6 +1,8 @@
 extends "res://showcase/v4/plaza.gd"
 ## Independent private server. One outstanding request bounds queued snapshots.
-const HEADER = 59
+const Billiards = preload("res://showcase/v4/club_pool.gd")
+const HEADER = 59 + Billiards.BYTES
+var billiards = Billiards.new()
 const INVITE = 13
 const VISIT = 14
 var kind = 0
@@ -42,7 +44,7 @@ var until_time = 0.
 
 func proof(n, role):
 	return Crypto.new().hmac_digest(
-		HashingContext.HASH_SHA256, code.to_utf8_buffer(), n + ("club11" + role).to_utf8_buffer()
+		HashingContext.HASH_SHA256, code.to_utf8_buffer(), n + ("club12" + role).to_utf8_buffer()
 	)
 
 
@@ -186,6 +188,7 @@ func connect_club(address, invite):
 
 
 func stop():
+	billiards.detach()
 	if net:
 		net.disconnect_from_host()
 		net = null
@@ -193,6 +196,7 @@ func stop():
 
 
 func fail():
+	billiards.detach()
 	net.disconnect_from_host()
 	message = "Club offline, full or invitation declined   •   F4"
 	roster.clear()
@@ -255,6 +259,8 @@ func snapshot(data):
 	if direction and muted.has(partner):
 		ask(6, ticket)
 	if gift_item >= 6 or direction > 2 or kind > VISIT:
+		return false
+	if not billiards.read(data.slice(59, HEADER), number, muted):
 		return false
 	seat = number
 	count = data[4]
@@ -362,6 +368,7 @@ func step(delta, pose, look, _time, paused = false):
 			command.resize(10)
 			command.fill(0)
 		packet.append_array(command)
+		packet.append_array(billiards.wire())
 		command.clear()
 		if net.put_data(packet) != OK:
 			fail()

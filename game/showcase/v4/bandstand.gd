@@ -74,6 +74,11 @@ func update(demo, delta, paused):
 		demo.bill.signal_time > 0.
 	]
 	if dedicated:
+		if p[0] == "bar" and jam.seat and is_instance_valid(demo.bar_scene.post.pool):
+			jam.billiards.bind(demo.bar_scene.post.pool, 1, demo.gloves)
+			jam.billiards.update_selection(jam, selected)
+		elif jam.billiards.pool != null:
+			jam.billiards.detach()
 		jam.home = false
 		if p[0] == "orison":
 			var house = demo.street_scene.house
@@ -164,7 +169,7 @@ func update(demo, delta, paused):
 			row[2] += cab.global_rotation.y
 		elif puppet.has_meta("cab_pose"):
 			puppet.remove_meta("cab_pose")
-		if gap < .48:
+		if gap < .48 or (dedicated and jam.billiards.active and gap < 5.):
 			puppet.hide()
 		else:
 			puppet.follow(delta, row, false, fmod(jam.clock, 16.) if row[6] else -1.)

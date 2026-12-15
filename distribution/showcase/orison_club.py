@@ -13,6 +13,7 @@ import struct
 import threading
 import time
 
+from club_pool import Table, CUE
 from club_house import ACTION, House, FLAT
 
 PORT = 29442
@@ -26,7 +27,7 @@ MAX_LOOK = (43, 8, 7, 6, 6)
 
 
 def proof(code, challenge, role):
-    return hmac.digest(code.encode(), challenge + b"club11" + role, "sha256")
+    return hmac.digest(code.encode(), challenge + b"club12" + role, "sha256")
 
 
 def read_exact(sock, size):
@@ -67,6 +68,7 @@ class Club:
         self.code = f"{secrets.randbelow(100000000):08d}"
         self.house = House(self.path)
         self.rows = {}
+        self.billiards = Table()
         self.next_id = 1
         self.offers = {}
         self.spent = set()
@@ -99,6 +101,7 @@ class Club:
 
     def leave(self, seat):
         with self.lock:
+            self.billiards.disconnect(seat)
             self.house.cancel(seat)
             self.house.people.pop(seat, None)
             self.rows.pop(seat, None)
@@ -142,7 +145,7 @@ class Club:
             self.spent.add(number)
             del self.offers[number]
 
-    def exchange(self, seat, raw, command=None):
+    def exchange(self, seat, raw, command=None, cue=None):
         row = normalize(raw, seat)
         with self.lock:
             now = time.monotonic()
@@ -157,6 +160,8 @@ class Club:
                 if command is not None
                 else b""
             )
+            if cue is not None:
+                extra += self.billiards.exchange(self, seat, cue, now)
             visit = self.house.visit(seat)
             visible = []
             for number, other in self.rows.items():
@@ -212,7 +217,7 @@ class Player(socketserver.BaseRequestHandler):
             conn.settimeout(12)
             while True:
                 packet = read_exact(conn, ROW.size)
-                conn.sendall(club.exchange(seat, packet, read_exact(conn, ACTION.size)))
+                conn.sendall(club.exchange(seat, packet, read_exact(conn, ACTION.size), read_exact(conn, CUE.size)))
                 time.sleep(0.025)
         except (EOFError, OSError, ValueError):
             pass

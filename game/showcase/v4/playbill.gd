@@ -115,6 +115,12 @@ func _draw():
 		return
 	var top = Vector2(mid.x, 24)
 	if demo.stand.jam.net:
+		if (
+			demo.stand.dedicated
+			and is_instance_valid(demo.stand.jam.billiards.pool)
+			and demo.stand.jam.billiards.pool.held
+		):
+			return
 		draw_jam(top)
 		return
 	if not table.mode:
@@ -356,6 +362,16 @@ func _input(event):
 				demo.stand.clear()
 				table.stop()
 				menu = false
+		elif (
+			demo.stand.jam.net
+			and demo.stand.dedicated
+			and is_instance_valid(demo.stand.jam.billiards.pool)
+			and demo.stand.jam.billiards.pool.held
+		):
+			if k == KEY_BRACKETLEFT:
+				demo.stand.select_next()
+			else:
+				return
 		elif demo.stand.jam.net and k != KEY_F6:
 			var jam = demo.stand.jam
 			if demo.stand.dedicated and jam.seat and jam.control(k, demo.stand.selected):
@@ -449,6 +465,10 @@ func draw_jam(top):
 			info += "   •   F10   Record %d" % jam.record
 		if not jam.pattern and not jam.record:
 			info = "Compose a part, then F9 to record together"
+	if band.dedicated and jam.billiards.sender:
+		info = "Seat %d wants to play doubles   •   Pick up cue and press F9" % jam.billiards.sender
+	elif band.dedicated and jam.billiards.playing.size():
+		info = "Pool in progress   •   Pick up cue and press F9 to watch"
 	if jam.hosting and jam.count == jam.CAP:
 		info = "All seats taken   •   [ Select a musician"
 	elif jam.hosting:

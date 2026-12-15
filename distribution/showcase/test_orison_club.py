@@ -1,5 +1,6 @@
 import hashlib
 import socket
+from club_pool import IDLE, FELT
 from club_house import HOME, NONE, DETAIL
 import tempfile
 import threading
@@ -109,11 +110,11 @@ class TestClub(unittest.TestCase):
             conn.sendall(hashlib.sha256(key).digest())
             self.assertEqual(read_exact(conn, 1), b"\x01")
             conn.sendall(key)
-            raw = player(flags=0) + NONE
+            raw = player(flags=0) + NONE + IDLE
             conn.sendall(raw[:5])
             conn.sendall(raw[5:])
             seat, count, visible, *_ = HEADER.unpack(read_exact(conn, HEADER.size))
-            read_exact(conn, HOME.size + DETAIL.size)
+            read_exact(conn, HOME.size + DETAIL.size + FELT.size)
             self.assertEqual((seat, count, visible), (i, i, i))
             self.assertEqual(ROW.unpack(read_exact(conn, ROW.size))[0], 1)
 
