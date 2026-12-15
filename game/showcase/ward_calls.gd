@@ -89,7 +89,7 @@ func next_playhouse():
 
 
 func post_hint():
-	return "Post   •   %s  %s   /   %s" % [letter_to.title,letter_to.address,guide.direction()]
+	return "Post   •   %s  %s   /   %s" % [letter_to.title,letter_to.address,guide.direction()] + "   /   "+music_key()+"  Music detour"
 
 
 func music_key():
@@ -97,6 +97,8 @@ func music_key():
 
 
 func guide_offer():
+	if letter_to:
+		return music_key()+("  Resume post to "+letter_to.address if guide.band>=0 else "  Music detour")
 	if guide.band>=0:
 		return music_key()+"  Stop following the music"
 	var request = shop.get_parent().errands.next_request()
@@ -106,7 +108,7 @@ func guide_offer():
 
 
 func guide_hint():
-	return "♫   "+guide.title_text()+"   /   "+guide.direction()+"   /   "+music_key()+"  Stop"
+	return "♫   "+guide.title_text()+"   /   "+guide.direction()+"   /   "+(guide_offer() if letter_to else music_key()+"  Stop")
 
 
 # A keeper holds one unsent note across visits. Incoming post has the counter first.
@@ -125,6 +127,7 @@ func pass_letter():
 		banner = "+1¢   •   " + POST[current.kind][1]
 		current.sign.text = ("ENCORE" if current.kind == 10 and paid.has(current.key)
 			else ("DONE" if paid.has(current.key) else "OPEN")) + "   •   " + current.address
+		guide.finish_post(current.address)
 		letter_to = null
 		letter_from = null
 		room.flourish = 2.3
@@ -132,6 +135,7 @@ func pass_letter():
 		reveal_offer()
 		sound.pitch_scale = 1.7
 	elif offered and not letter_to:
+		guide.begin_post()
 		letter_from = current
 		letter_to = offered
 		outbox.erase(current.key)
@@ -341,9 +345,9 @@ func enter(site):
 
 
 func leave():
-	if wing and guide.band==wing.house and chorus.has(wing.house) and (not wing.request or wing.request.played):
+	if wing and guide.band==wing.house and (letter_to or (chorus.has(wing.house) and (not wing.request or wing.request.played))):
 		guide.band = -1
-		if chorus.size()<4 or shop.get_parent().errands.next_request():
+		if not letter_to and (chorus.size()<4 or shop.get_parent().errands.next_request()):
 			guide.choose(current.address)
 	guide.cooldown = 0.
 	var old = room
@@ -394,7 +398,7 @@ func update(delta):
 	if current.venue >= 0:
 		focus = room.nearest(pos, -viewer.global_basis.z)
 		room.advance(delta)
-		shop.hint.text = room.prompt(focus, shop.pad_hints) + ("   /   "+guide_offer() if focus==4 and not letter_to else "") + ("\n" + banner if life > 0. else "")
+		shop.hint.text = room.prompt(focus, shop.pad_hints) + ("   /   "+guide_offer() if focus==4 else "") + ("\n" + banner if life > 0. else "")
 		return
 	var aim = -viewer.global_basis.z
 	focus = -1
@@ -425,7 +429,7 @@ func update(delta):
 	elif room.lodging >= 0 and pos.x < -3.8:
 		line = room.ROOMS[room.lodging] + "   •   " + current.address
 	elif focus == 4:
-		line = use + "   Return to street     /     " + current.address + ("   /   "+guide_offer() if not letter_to else "")
+		line = use + "   Return to street     /     " + current.address + "   /   "+guide_offer()
 	elif focus == 3:
 		var prompt = "Ask the keeper"
 		if step == 3:
@@ -448,7 +452,7 @@ func handle(event):
 		return false
 	var music = (event is InputEventKey and event.physical_keycode == KEY_M) or (
 		event is InputEventJoypadButton and event.button_index == JOY_BUTTON_DPAD_UP)
-	if music and not letter_to and not shop.get_parent().errands.bag.visible and Input.mouse_mode==Input.MOUSE_MODE_CAPTURED:
+	if music and not shop.get_parent().errands.bag.visible and Input.mouse_mode==Input.MOUSE_MODE_CAPTURED:
 		if room and focus!=4:
 			if focus!=5 or not room.company or not room.company.next_stop:return false
 			if guide.band>=0:

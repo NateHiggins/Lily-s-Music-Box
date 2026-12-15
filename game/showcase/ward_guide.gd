@@ -22,6 +22,8 @@ var ready_path = false
 const COMPANY = 4
 var playhouse
 var band = -1
+var held_band = -1
+var held_playhouse
 var markers = []
 var age = 0.
 var cooldown = 0.
@@ -39,6 +41,7 @@ func install(host):
 func choose(from_address):
 	if band>=0:
 		band = -1
+		cooldown = 0.
 		ready_path = false
 		hide()
 		return
@@ -61,13 +64,33 @@ func choose(from_address):
 	cooldown = 0.
 
 
+# When a keeper hands over a letter, remember any trip already in progress.
+# Side trips chosen afterwards can end independently of that original trip.
+func begin_post():
+	held_band = band
+	held_playhouse = playhouse if band == COMPANY else null
+	band = -1
+	cooldown = 0.
+
+
+func finish_post(address):
+	if held_band == COMPANY and held_playhouse.address == address:
+		held_band = -1
+	if band < 0:
+		band = held_band
+		playhouse = held_playhouse
+	held_band = -1
+	held_playhouse = null
+	cooldown = 0.
+
+
 func title_text():
 	if band==COMPANY:return playhouse.title+"  "+playhouse.address
 	return HOSTS[band]+"  "+ADDRESSES[band]
 
 
 func goal():
-	if calls.letter_to:
+	if calls.letter_to and band < 0:
 		return calls.letter_to.base * Vector3(0,0,1.45)
 	if band==COMPANY:
 		for site in calls.sites:

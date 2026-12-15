@@ -88,6 +88,7 @@ func run() -> void:
 func route(street,w,c):
 	var b=w.blocks
 	var purse=demo.errands.pennies
+	var counter
 	for x in [-112,56,-61,101]:
 		var south=x in [-112,56]
 		var z=15.15 if south else 4.
@@ -124,6 +125,7 @@ func route(street,w,c):
 				await create_timer(.75).timeout
 				verify(c.room!=null and c.current==offer and c.guide.band<0,"entered "+offer.address)
 				await shot("inside"+str(x))
+				if x==-61:counter=offer
 				if c.room:c.leave()
 				await create_timer(.55).timeout
 				break
@@ -132,6 +134,112 @@ func route(street,w,c):
 			verify(c.guide.band<0 and not c.guide.visible and b.listing!=null,"cancel at stand")
 			if b.listing:verify(b.listing.site.address!=offer.address,"new listing after cancellation")
 	verify(demo.errands.pennies==purse and not c.letter_to,"unchanged wallet and post")
+
+
+	if counter:await errand(street,w,c,counter)
+
+
+func go_out(c):
+	await walk_to(c.room,Vector2(0,3.1))
+	aim(c.room,Vector3(0,1.4,4.5))
+	await create_timer(.28).timeout
+	await key(KEY_E)
+	await create_timer(.65).timeout
+	verify(not c.room,"street again")
+
+
+func errand(street,w,c,source):
+	var g=c.guide
+	var wallet=demo.errands.pennies
+	var door=source.base*Vector3(0,1.45,0)
+	await place(w,source.base*Vector3(0,.1,1.65),door)
+	await key(KEY_M)
+	await create_timer(.45).timeout
+	var original=g.band
+	verify(original>=0 and original<g.COMPANY,"house route before shift")
+	await key(KEY_E)
+	await create_timer(.6).timeout
+	verify(c.room and c.current==source,"workplace")
+	if not c.room:return
+	for goal in c.room.order+[3]:
+		var mark=c.room.marks[goal]
+		await walk_to(c.room,Vector2(signf(mark.x)*1.26,mark.z) if goal!=3 else Vector2(0,-1.45))
+		aim(c.room,mark)
+		await create_timer(.22).timeout
+		verify(c.focus==goal,"work "+str(goal))
+		await key(KEY_E)
+	await create_timer(.6).timeout
+	verify(c.offered!=null and demo.errands.pennies==wallet+2,"wages and offer")
+	await key(KEY_E)
+	await create_timer(.5).timeout
+	var to=c.letter_to
+	if not to:
+		verify(false,"missing post")
+		return
+	await go_out(c)
+	var post=to.base*Vector3(0,0,1.45)
+	verify(g.goal()==post and g.held_band==original and g.band<0,"post first")
+	await key(KEY_M)
+	await create_timer(.6).timeout
+	verify(g.band>=0 and g.goal()!=post and c.letter_to==to,"band detour")
+	await shot("detour")
+	await key(KEY_M)
+	await create_timer(.6).timeout
+	verify(g.band<0 and g.goal()==post and g.visible,"post resumed by key")
+	await walk_to(w,Vector2(-61,2))
+	aim(w,Vector3(-61,.95,4))
+	await create_timer(.5).timeout
+	await shot("withletter")
+	var board=w.blocks.listing
+	verify(board!=null and board.music and street.hint.text.contains(to.address),"poster while carrying")
+	if not board:return
+	var gig=board.site
+	await key(KEY_E)
+	await create_timer(.55).timeout
+	verify(g.band==g.COMPANY and g.playhouse==gig and c.letter_to==to,"concert selected")
+	if not await carry(5,g,w,demo.player):
+		verify(false,"walk to concert")
+		return
+	aim(w,gig.base*Vector3(0,1.45,0))
+	await create_timer(.45).timeout
+	await key(KEY_E)
+	await create_timer(.55).timeout
+	verify(c.room and c.current==gig and g.band<0,"arrived "+gig.address)
+	if not c.room:return
+	await walk_to(c.room,Vector2(-1.36,1.08))
+	aim(c.room,c.room.MARKS[0])
+	await create_timer(.35).timeout
+	await key(KEY_E)
+	await create_timer(.5).timeout
+	verify(gig.voices==1 and c.letter_to==to,"played with post")
+	await shot("part")
+	await go_out(c)
+	verify(g.goal()==post and c.letter_from==source,"automatic return")
+	await shot("resume")
+	if not await carry(6,g,w,demo.player):
+		verify(false,"walk to recipient")
+		return
+	aim(w,to.base*Vector3(0,1.45,0))
+	await create_timer(.5).timeout
+	await key(KEY_E)
+	await create_timer(.55).timeout
+	verify(c.room and c.current==to,"recipient "+to.address)
+	if not c.room:return
+	await walk_to(c.room,Vector2(0,-1.45))
+	aim(c.room,c.room.marks[3])
+	await create_timer(.3).timeout
+	await key(KEY_E)
+	await create_timer(.65).timeout
+	await shot("received")
+	await key(KEY_E)
+	verify(c.letter_to==null and c.delivered==1 and demo.errands.pennies==wallet+3,"one delivery after music")
+	await go_out(c)
+	await create_timer(1.35).timeout
+	verify(g.band==original and g.held_band<0 and g.goal()!=post and g.visible,"prior house trip restored")
+	await shot("previous")
+	await key(KEY_M)
+	await create_timer(.4).timeout
+	verify(g.band<0 and not g.visible and c.letter_to==null,"no phantom letter")
 
 
 func carry(n,g,w,p):
@@ -224,7 +332,7 @@ func aim(parent, target):
 
 
 func walk_to(h, mark):
-	var deadline = Time.get_ticks_msec() + 6000
+	var deadline = Time.get_ticks_msec() + 12500
 	var p = demo.player
 	while Time.get_ticks_msec() < deadline:
 		var at = h.to_local(p.global_position)

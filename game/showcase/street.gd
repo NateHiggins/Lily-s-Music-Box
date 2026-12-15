@@ -308,7 +308,7 @@ func _walk(delta: float) -> void:
 	elif local.z >= 27.8 and local.z<35.4 and absf(local.x-5.1)<2.1:
 		hint.text = "HARUKIYA   /   Down the neon stair. Turn right at the red door."
 	else:
-		hint.text = calls.post_hint() if calls.letter_to else (calls.guide_hint() if calls.guide.band>=0 else _landmark(local))
+		hint.text = calls.guide_hint() if calls.guide.band>=0 else (calls.post_hint() if calls.letter_to else _landmark(local))
 	if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 		hint.text = InputDevice.pick("Click to resume   /   Esc opens the menu", "A to resume   /   Start opens the menu")
 

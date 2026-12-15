@@ -487,7 +487,7 @@ func print_board(board, calls):
 	var best = INF
 	var pick
 	for site in calls.sites:
-		if (site.venue >= 0) != board.music:
+		if site == calls.letter_to or (site.venue >= 0) != board.music:
 			continue
 		var cost = board.base.origin.distance_to(site.base.origin)
 		if cost > 105.:
@@ -541,7 +541,7 @@ func look_for_neighbour(calls):
 	listing = null
 	var old = neighbour
 	neighbour = -1
-	if calls.room or calls.nearby or calls.letter_to or calls.guide.band >= 0 or calls.shop.zoom:
+	if calls.room or calls.nearby or calls.guide.band >= 0 or calls.shop.zoom:
 		return
 	if calls.shop.get_parent().errands.bag.visible or Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 		return
@@ -573,6 +573,8 @@ func recommend(calls, index, eye):
 	var best = INF
 	var pick
 	for site in calls.sites:
+		if site == calls.letter_to:
+			continue
 		var step = site.base * Vector3(0, 0, 1.45)
 		var d = eye.distance_to(step)
 		if d < 5. or d > 52.:
@@ -604,8 +606,9 @@ func tip_ready():
 
 
 func tip_text(calls):
+	var extra = "   /   Post held for "+calls.letter_to.address if calls.letter_to else ""
 	if listing:
-		return "Follow   ·   "+listing_text(calls, listing)
+		return "Follow   ·   "+listing_text(calls, listing)+extra
 	var site = suggestion
 	var offer = "2¢ shift" if not calls.paid.has(site.key) else "Play again"
 	if site.venue >= 0:
@@ -614,11 +617,11 @@ func tip_text(calls):
 		offer = "Travelling show"
 	elif calls.paid.has(site.key) and not calls.discoveries.has(site.key):
 		offer = "Hidden find"
-	return "Ask the way to " + site.title + "   ·   " + offer
+	return "Ask the way to " + site.title + "   ·   " + offer + extra
 
 
 func accept_tip(calls):
-	if not tip_ready() or calls.letter_to or calls.guide.band >= 0 or calls.nearby:
+	if not tip_ready() or calls.guide.band >= 0 or calls.nearby:
 		return false
 	if listing:
 		listing = null
