@@ -254,6 +254,10 @@ func _ready() -> void:
 	if source_layout.is_empty() or shop_service == null:
 		_fail("unconfigured Passage region")
 		return
+	# Prepared, native and reloaded portrait fittings share this region's
+	# cache even while their cells are off-tree. Preserve main-world keys.
+	var host_world := get_world_3d()
+	portrait_atlas_cache.world_scope = 0 if host_world == get_tree().root.find_world_3d() else host_world.get_instance_id()
 	if not _mount_scene("gateway", "res://assets/building/orison_v2/exterior/passage_gateway.gltf"):
 		return
 	if not preload("res://scripts/building/orison_v2_gateway_ashlar_arch.gd").mount(cell_nodes["gateway"]):

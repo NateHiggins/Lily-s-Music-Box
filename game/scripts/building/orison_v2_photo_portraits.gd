@@ -32,6 +32,10 @@ static func mount_cell(cell: Node3D, layout: Dictionary, atlas_cache: AtlasCache
 	if cache.last_error=="changed_during_load":return _refuse("atlas import changed during load")
 	if texture==null or texture.get_width()!=1024 or texture.get_height()!=1536:return _refuse("imported atlas dimensions")
 	var profile_texture:=Time.get_ticks_usec()
+	# The proxy and context share this room. Keep all seven hooks exclusive
+	# within their own city, including when the same shop streams back in.
+	if cache.world_scope != 0:
+		ctx.room.id = "%s@%d" % [ctx.room.id, cache.world_scope]
 	var before:=WallArtLaw._reserved.duplicate(true);var ids: Dictionary={}
 	for picture: Dictionary in data.portraits:
 		var id:=str(picture.id)
@@ -97,6 +101,7 @@ static func _refuse(reason: String) -> bool:
 
 class AtlasCache extends RefCounted:
 	## One world-owned atlas. Every use rechecks source/import/payload bytes.
+	var world_scope: int = 0
 	var hits:=0
 	var misses:=0
 	var invalidations:=0

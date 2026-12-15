@@ -161,8 +161,57 @@ func run():
 	)
 	verify(b.boxes > 30 and b.wires > 6, "period curb hardware and wires")
 	verify(near >= STOPS.size() * .75, "people within 32 m on three quarters of the sampled blocks")
+	await frontage_walk(w)
 	_save_checks()
 	quit(failures)
+
+
+func frontage_walk(w):
+	var boards = w.bays.shops
+	var iron = w.bays.workshops
+	print("SHOPFRONTS ", boards.shops.size(), " pairs ", boards.letters.size(), " fascia boards ", iron.fitted.size(), " light wells")
+	var south = []
+	var designs = {}
+	var aligned = true
+	var clear = true
+	for entry in boards.letters:
+		var f = entry.shop.frame
+		var local = f.affine_inverse() * entry.label.position
+		aligned = aligned and local.y > 1.63 and local.y < 2.31 and local.z > .22
+		aligned = aligned and entry.label.basis.z.dot(f.basis.z) > .99
+		var width = entry.label.font.get_string_size(entry.label.text, HORIZONTAL_ALIGNMENT_LEFT, -1., entry.label.font_size).x * entry.label.pixel_size
+		clear = clear and width < entry.width - .86
+		if f.origin.distance_to(Vector3(0, 1.9, 179.)) < 10.:
+			south.append(entry)
+		designs[entry.shop.trade] = true
+		print("SIGN ",entry.shop.title," ",f.origin," trade ",entry.shop.trade," ",snappedf(width,.01)," of ",snappedf(entry.width,.01))
+	verify(boards.shops.size() > 40 and boards.letters.size() >= 8 and designs.size() == 4, "all four retail trades represented on walked blocks")
+	verify(aligned and clear, "lettering faces out and stays inside the fascia")
+	verify(south.size() == 2 and south[0].shop.trade != south[1].shop.trade, "different shops across the south avenue")
+	for entry in south:
+		var f = entry.shop.frame
+		var point = f * Vector3(0, 0, 8.)
+		await visit(w, "southSign" + ("East" if f.origin.x > 0 else "West"), point.x, point.z, f.origin)
+	verify(not iron.fitted.is_empty(), "basement grilles and iron rain conductors")
+	var captured = 0
+	for frame in iron.fitted.duplicate():
+		var point = frame * Vector3(.47, 0., 3.1)
+		if w.blocks.ground(Vector3(point.x, 0., point.z)).is_empty():
+			continue
+		var seen = frame * Vector3(0., 1.04, .2)
+		if not w.trace(point + Vector3.UP * 1.5, seen).is_empty():
+			continue
+		await visit(w, "cellar" + str(captured), point.x, point.z, seen)
+		var actual = w.to_local(demo.player.global_position)
+		verify(actual.distance_to(point) < .77 and demo.district() == "street", "clear cellar approach " + str(captured))
+		captured += 1
+		if captured == 2:
+			break
+	verify(captured > 0, "at least one cellar accessible from a walkable mark")
+	var ids = {}
+	for entry in boards.letters:
+		ids[entry.shop.frame.origin] = true
+	verify(ids.size() == boards.letters.size(), "one board per recess after return visits")
 
 
 func visit(w, label, x, z, target):

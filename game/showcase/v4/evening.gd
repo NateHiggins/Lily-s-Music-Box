@@ -40,21 +40,7 @@ var minute = 0.
 var players = [[], []]
 var anchors = {}
 var save_path = SAVE
-var state = {
-	"chapter": 0,
-	"purse": 0,
-	"owner": -1,
-	"beat": 0,
-	"time": 0.,
-	"cases": 0,
-	"turn": 0,
-	"duo": false,
-	"tour": 0,
-	"stock": 0,
-	"visits": 0,
-	"echo": [-1., -1., -1., -1., -1., -1.],
-	"minute": 0.
-}
+var state = fresh_state()
 var age = 0.
 var last_action = [-1., -1.]
 var last_frame = 0.
@@ -62,6 +48,24 @@ var action = false
 var replay = false
 
 var packet_count = 0
+
+
+static func fresh_state():
+	return {
+		"chapter": 0,
+		"purse": 0,
+		"owner": -1,
+		"beat": 0,
+		"time": 0.,
+		"cases": 0,
+		"turn": 0,
+		"duo": false,
+		"tour": 0,
+		"stock": 0,
+		"visits": 0,
+		"echo": [-1., -1., -1., -1., -1., -1.],
+		"minute": 0.
+	}
 
 
 func start(role, address = "127.0.0.1", port = PORT, bind_ip = "*", code = ""):
@@ -128,21 +132,7 @@ func stop():
 	connected = false
 	remote = 0
 	players = [[], []]
-	state = {
-		"chapter": 0,
-		"purse": 0,
-		"owner": -1,
-		"beat": 0,
-		"time": 0.,
-		"cases": 0,
-		"turn": 0,
-		"duo": false,
-		"tour": 0,
-		"stock": 0,
-		"visits": 0,
-		"echo": [-1., -1., -1., -1., -1., -1.],
-		"minute": 0.
-	}
+	state = fresh_state()
 	age = 0.
 
 	tick = 0.
@@ -206,16 +196,29 @@ func peer_out(_id):
 	doubles.detach()
 	line.clear()
 	held = false
-	if mode == HOST and connected:
-		new_invite()
+	action = false
+	replay = false
+	packet_count = 0
+	newest = -1
+	acted = -1
+	last_action[1 - seat] = -1.
 	nonce.clear()
 	away = false
 	trains.available = false
 	trains.waiting[1] = -1
 	partner_room = ""
 	partner_look = []
-	if mode == HOST and state.chapter in [6, 7]:
-		change(6)
+	if mode == GUEST:
+		# The household was borrowed. Retire the snapshot and its timetable
+		# without loading, saving or replacing Sun's own household on disk.
+		state = fresh_state()
+		invite = ""
+		trains = Local.new()
+		trail.reset()
+	elif mode == HOST and connected:
+		new_invite()
+		if state.chapter in [6, 7]:
+			change(6)
 	connected = false
 	remote = 0
 	players[1 - seat] = []
@@ -260,11 +263,21 @@ func paired(zone, limit = 6.):
 	)
 
 
-func joint_call():
-	if not connected or mode == SOLO or state.chapter != 8 or not paired("orison", 5.5):
+# The saved purse may reflect an earlier partner. Route by the two live
+# personal counts without ever rolling the table's earned credit back.
+func next_call():
+	if not connected or mode not in [HOST, GUEST] or state.chapter != 8:
 		return -1
-	var next = mini(players[0][5], players[1][5])
-	if next < 6 and room == "line" + str(next) and room == partner_room:
+	if players[0].size() != 6 or players[1].size() != 6:
+		return -1
+	return mini(players[0][5], players[1][5])
+
+
+func joint_call():
+	var next = next_call()
+	if next < 0 or next >= 6 or not paired("orison", 5.5):
+		return -1
+	if room == "line" + str(next) and room == partner_room:
 		return next
 	return -1
 
@@ -505,7 +518,7 @@ func step(delta, p):
 	line.holds[seat] = held
 	if net:
 		receive()
-	if mode == GUEST and not connected and age > 6.:
+	if mode == GUEST and not connected and age > 6. and message.is_empty():
 		message = "No reply • F4 to retry"
 	if remote and net and age - last_frame > (9. if connected else 4.):
 		net.disconnect_peer(remote, true)
@@ -540,12 +553,8 @@ func step(delta, p):
 			state.time += delta
 			if not paired("bar", 6.):
 				change(6)
-		if state.chapter == 8 and (mode == SOLO or not players[1].is_empty()):
-			var solved = (
-				mini(players[0][5], players[1][5])
-				if mode == HOST and not players[1].is_empty()
-				else players[0][5]
-			)
+		if state.chapter == 8:
+			var solved = players[0][5] if mode == SOLO else next_call()
 			if solved > state.cases:
 				state.purse += 3 * (solved - state.cases)
 				state.cases = solved

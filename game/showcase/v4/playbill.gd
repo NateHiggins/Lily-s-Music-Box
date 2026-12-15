@@ -23,7 +23,7 @@ func _process(dt):
 	if not visible or menu:
 		return
 	var jam = demo.stand.jam
-	var key = [zone, table.mode, table.connected, table.state.chapter, table.away, box_near]
+	var key = [zone, table.mode, table.connected, table.state.chapter, table.away, box_near, table.next_call()]
 	if jam.net:
 		key = [jam.seat, jam.message]
 		if demo.stand.dedicated:
@@ -350,20 +350,13 @@ func objective():
 				else "Dream dial   •   " + turn(table.DREAM[s.beat])
 			)
 		8:
-			if table.joint_call() >= 0:
+			var phone = table.joint_call()
+			if phone >= 0:
 				if table.line.ready == 3:
 					return "Party line   •   " + DREAM.PEOPLE[table.line.id]
 				if table.line.ready & (1 << table.seat):
 					return "Waiting for your partner   •   Step back to cancel"
-				return "F7   Answer together   •   " + DREAM.PEOPLE[table.joint_call()]
-			if (
-				table.room.begins_with("line")
-				and table.mode != table.SOLO
-				and not table.players[1 - table.seat].is_empty()
-			):
-				var next = mini(table.players[0][5], table.players[1][5])
-				if next < 6:
-					return "Meet at " + DREAM.UNIT[next] + " for a paired call   •   F7 together"
+				return "F7   Answer together   •   " + DREAM.PEOPLE[phone]
 			if box_near:
 				if s.stock >= 6:
 					return "4B   •   Your miniature neighbourhood is complete"
@@ -372,13 +365,17 @@ func objective():
 					+ preload("res://showcase/v4/souvenir.gd").STOCK[s.stock]
 					+ "   •   2¢"
 				)
-			if s.cases >= 6:
+			var next = table.next_call()
+			if next >= 0 and next < 6:
+				if table.room in ["line" + str(next), "answered"]:
+					return DREAM.UNIT[next] + "   •   Waiting for your partner"
+				return (
+					"Orison   •   Meet at %s   •   %s   •   F7 together"
+					% [DREAM.UNIT[next], DREAM.PEOPLE[next]]
+				)
+			if s.cases >= 6 or next == 6:
 				if table.can_replay():
 					return "Six calls answered   ·   Moon can replay with Shift + F7"
-				if not table.players[0].is_empty() and not table.players[1].is_empty():
-					var pending = mini(table.players[0][5], table.players[1][5])
-					if pending < 6:
-						return "Meet at %s   ·   %s" % [DREAM.UNIT[pending], DREAM.PEOPLE[pending]]
 				return "Six calls answered"
 			return (
 				"Orison   •   %s   %s   /   %d of 6 resolved"

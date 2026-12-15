@@ -25,6 +25,9 @@ var shop
 var reel = Dream.new()
 var rehearsal = 0
 var open_case = 0
+var partner_case = -1
+var at_both_phones = false
+var manual_stop = false
 var has_visited = false
 var call_lights = []
 var active = false
@@ -422,8 +425,9 @@ func flat(i, x, y):
 		ball(phone, s * .29, .33, 0, .16, .32, .26, "Black")
 	cues.append(
 		func():
-			phone.rotation.z = (.08 + .14 * float(i == open_case)) * sin(age * 3. + i)
-			phone.position.y = y + .86 + .07 * absf(sin(age * 5.)) * float(i == open_case)
+			var ringing = float(i == route_case())
+			phone.rotation.z = (.08 + .14 * ringing) * sin(age * 3. + i)
+			phone.position.y = y + .86 + .07 * absf(sin(age * 5.)) * ringing
 			mouth.scale.y = .14 + .21 * absf(sin(age * 9.))
 	)
 	props.append([i, phone])
@@ -498,20 +502,39 @@ func prepare_car():
 	shade.color = Color.TRANSPARENT
 
 
+# A joint call can light a previously answered phone. The waking cell,
+# rehearsal choices and personal reply still belong to open_case.
+func route_case():
+	return partner_case if partner_case >= 0 else open_case
+
+
+func guide_partner(index, paired = false):
+	at_both_phones = paired
+	var target = index if index >= 0 and index < 6 and index <= open_case else -1
+	# The table repeats this request each frame. Finish the current ride first.
+	if target == partner_case or travel >= 0.:
+		return
+	partner_case = target
+	if not manual_stop:
+		stops = FLATS[route_case()][0]
+	refresh()
+
+
 func refresh():
 	if not built:
 		return
+	var target = route_case()
 	landing.text = (
-		"NEXT   •   " + Dream.UNIT[open_case] + "   " + Dream.PEOPLE[open_case]
-		if open_case < 6
+		"NEXT   •   " + Dream.UNIT[target] + "   " + Dream.PEOPLE[target]
+		if target < 6
 		else "SIX LINES   •   AT REST"
 	)
 	for pair in call_lights:
-		pair[1].visible = pair[0] == open_case
+		pair[1].visible = pair[0] == target
 	for k in 7:
 		rings[k].visible = k <= open_case
 	for item in props:
-		item[1].scale = Vector3.ONE * (1.09 if item[0] == open_case else .82)
+		item[1].scale = Vector3.ONE * (1.09 if item[0] == target else .82)
 
 
 func place(point, yaw):
@@ -535,7 +558,8 @@ func enter(home = false):
 	player.camera.set_cull_mask_value(19, false)
 	place(to_global(Vector3(3, 3 * H + .04, -3.) if home else Vector3(-.28, .04, 1.04)), 0.)
 	shop.escort.through_door(true)
-	stops = FLATS[open_case][0] if open_case < 6 else 3
+	manual_stop = false
+	stops = FLATS[route_case()][0]
 	edge._mist = 0.
 	edge._apply_presentation()
 	chime_player.play()
@@ -568,7 +592,8 @@ func _answered(won):
 	if not won:
 		return
 	open_case += 1
-	stops = FLATS[open_case][0]
+	manual_stop = false
+	stops = FLATS[route_case()][0]
 	rehearsal = mini(5, open_case)
 	shop.get_parent().errands.pennies += 3
 	hold = 4.
@@ -607,7 +632,7 @@ func advance_trip(delta):
 		travel = -1.
 		cabin.hide()
 		player.set_physics_process(true)
-		var destination = FLATS[open_case]
+		var destination = FLATS[route_case()]
 		var yaw = (
 			atan2(end_at.x - destination[1], end_at.z + 1.75) if stops == destination[0] else .92
 		)
@@ -615,7 +640,11 @@ func advance_trip(delta):
 		shop.escort.through_door(true)
 		fade = 1.
 		near_lift = false
-		stops = 0 if stops > 0 else 3
+		manual_stop = false
+		if partner_case >= 0 and stops != destination[0]:
+			stops = destination[0]
+		else:
+			stops = 0 if stops > 0 else 3
 		chime_player.play()
 
 
@@ -691,16 +720,18 @@ func update(delta):
 		if FLATS[i][0] == n and absf(here.x - FLATS[i][1]) < 2.65 and here.z < -2.1:
 			address = i
 	var use = "A" if shop.pad_hints else "E / click"
+	var target = route_case()
 	var task = (
-		"Next   •   " + Dream.UNIT[open_case] + "   " + Dream.PEOPLE[open_case]
-		if open_case < 6
+		("Together   •   " if partner_case >= 0 else "Next   •   ")
+		+ Dream.UNIT[target] + "   " + Dream.PEOPLE[target]
+		if target < 6
 		else (
 			"All six lines answered"
 			if address == 6
 			else "All six lines answered    •    Return to 4B"
 		)
 	)
-	var dest = FLATS[open_case]
+	var dest = FLATS[target]
 	var spot = Vector3(dest[1], here.y, -1.8) if n == dest[0] else Vector3(4.16, here.y, 1.6)
 	var relative = player.global_basis.inverse() * (spot - here)
 	var direction = (
@@ -715,6 +746,10 @@ func update(delta):
 	var route = ("Door " if n == dest[0] else "Lift ") + direction
 	if n == dest[0] and absf(here.x - dest[1]) > 3.1:
 		route = "Far door " + direction
+	if partner_case >= 0 and here.x < -2.49 and here.z > 1.6:
+		var rise = H * dest[0] - here.y
+		if absf(rise) > .21:
+			route = ("Up" if rise > 0. else "Down") + " to floor " + str(dest[0] + 1)
 	var line = "Floor %d    •    %s    /    %s" % [n + 1, task, route]
 	if near_lift:
 		line = (
@@ -745,10 +780,16 @@ func update(delta):
 		)
 	elif address >= 0:
 		line = Dream.PEOPLE[address] + "   /   "
-		if address == open_case:
+		if address == partner_case:
+			line += "F7   Answer together" if at_both_phones else "Waiting for your partner"
+			if address == open_case:
+				line += "   •   " + use + "   Answer alone"
+		elif address == open_case:
 			line += use + "   Answer the call"
 		elif address < open_case:
 			var next_stop = "Lift to floor %d   •   %s" % [dest[0] + 1, task]
+			if partner_case >= 0 and n == dest[0]:
+				next_stop = route + "   •   " + task
 			line = next_stop if hold > 0. else Dream.AFTER[address] + "    /    " + next_stop
 		else:
 			line += "Line quiet   •   " + task
@@ -802,6 +843,7 @@ func handle(e):
 			return true
 	if near_lift:
 		if key in [KEY_LEFT, KEY_RIGHT] or pad in [JOY_BUTTON_DPAD_LEFT, JOY_BUTTON_DPAD_RIGHT]:
+			manual_stop = true
 			stops = posmod(stops + (-1 if key == KEY_LEFT or pad == JOY_BUTTON_DPAD_LEFT else 1), 6)
 			chime_player.play()
 			return true

@@ -150,7 +150,13 @@ func install(passage: Node3D) -> bool:
 					shades[copy.material_override] = bulbs[mount]
 	stock.free()
 	canopy = _glass(true)
-	music = get_tree().current_scene.get("orchestra")
+	# Find the band in this gallery's own city, including embedded views.
+	var venue: Node = self
+	while venue and venue != get_viewport():
+		if "orchestra" in venue:
+			music = venue.get("orchestra")
+			break
+		venue = venue.get_parent()
 	var pane := _glass()
 	var clerestory := _glass(false, true)
 	for panel in find_children("Hall_glass_drawn_expressive*", "MeshInstance3D", true, false):

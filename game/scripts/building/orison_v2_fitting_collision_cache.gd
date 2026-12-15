@@ -14,6 +14,11 @@ static func _invalidate(reference: WeakRef, key: String) -> void:
 	var owner: RefCounted=reference.get_ref()
 	if owner!=null and owner.paths.has(key): owner.paths[key]["shape_rid"]=0
 
+# A shape may be shared across independent worlds. Bound arguments do not
+# distinguish signal connections. Give each entry a distinct weak callback.
+static func _watch(reference: WeakRef, key: String) -> Callable:
+	return func(): _invalidate(reference, key)
+
 static func mesh_signature(mesh: Mesh) -> String:
 	if mesh is not ArrayMesh or mesh.get_blend_shape_count()!=0: return ""
 	return surfaces_signature(mesh.get("_surfaces"))
@@ -115,7 +120,7 @@ func seed(cells: Dictionary) -> bool:
 			if signature.is_empty(): dispose();return false
 			paths[key]={"mesh_hash":signature,"face_hash":face_signature(shape),"shape_rid":shape.get_rid().get_id()}
 			shapes[key]=shape
-			var callback:=_invalidate.bind(weakref(self),key)
+			var callback:=_watch(weakref(self),key)
 			shape.changed.connect(callback)
 			_connections[key]=callback
 	seed_ms=float(Time.get_ticks_usec()-started)/1000.0

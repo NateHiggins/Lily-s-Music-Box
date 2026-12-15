@@ -49,6 +49,13 @@ func chapter(index):
 func start():
 	check(load("res://showcase/v4/world.gd").can_instantiate(), "v4 scene script")
 	a.anchors = {"bottle": Vector3.ZERO, "till": Vector3.ONE}
+	# Use distinct on-disk homes even though these two sockets share one process.
+	b.save_path = "user://sun_evening.cfg"
+	var personal = ConfigFile.new()
+	personal.set_value("party", "chapter", 4)
+	personal.set_value("party", "purse", 3)
+	check(personal.save(b.save_path) == OK, "guest household fixture")
+	var own_home = FileAccess.get_file_as_bytes(b.save_path)
 	check(a.start(Table.HOST, "", port, "127.0.0.1") == OK, "private server")
 	var wrong = "99999999" if a.invite != "99999999" else "11111111"
 	b.start(Table.GUEST, "127.0.0.1", port, "*", wrong)
@@ -122,6 +129,23 @@ func start():
 	pump(65)
 	check(not a.connected, "lost guest")
 	check(a.invite != original, "rotate invitation on departure")
+	check(
+		a.packet_count == 0 and a.last_action[1] < 0. and a.players[1].is_empty(),
+		"retire former visitor's traffic and actions"
+	)
+	var current = a.invite
+	b.start(Table.GUEST, "127.0.0.1", port, "*", original)
+	pump(70)
+	check(
+		not a.connected and not b.connected and a.packet_count == 0 and b.packet_count == 0,
+		"old invitation cannot recover the table"
+	)
+	check(
+		a.invite == current and a.state.purse == 4 and a.state.chapter == 4,
+		"refused reconnect leaves invitation and checkpoint intact"
+	)
+	b.stop()
+	pump(20)
 	b.start(Table.GUEST, "127.0.0.1", port, "*", a.invite)
 	pump(75)
 	check(a.connected and b.connected and a.state == b.state, "guest returns")
@@ -224,6 +248,7 @@ func start():
 	other[5] = 6
 	pump()
 	check(a.state.purse == 25 and b.state.cases == 6, "six cases")
+	progress_pairs()
 	test_lines()
 	for i in 6:
 		a.trail.sites.append(Vector3(10 + 10 * i, 0, 0))
@@ -253,7 +278,28 @@ func start():
 	for i in 7:
 		tap(a)
 	check(a.state.purse == 13 and b.state.stock == 6, "furnishings capped and synchronised")
+	b.held = true
+	b.trains.ticket = 1
 	a.stop()
+	pump(530)
+	check(
+		not b.connected and b.mode == Table.GUEST and b.packet_count == 0 and not b.held,
+		"lost host clears controls before leaving via F4"
+	)
+	check(
+		b.state == Table.fresh_state() and b.players[0].is_empty() and b.partner_look.is_empty(),
+		"lost host takes their stock, purse, discoveries and pose with them"
+	)
+	check(
+		not b.trains.available and b.trains.ticket == -1 and b.trains.service == [0, -1., 0, 0],
+		"no borrowed timetable or ticket after disconnect"
+	)
+	check(FileAccess.get_file_as_bytes(b.save_path) == own_home, "guest file byte-for-byte intact")
+	b.start(Table.SOLO)
+	check(
+		b.state.chapter == 4 and b.state.purse == 3 and not b.state.stock and not b.state.cases,
+		"guest can reopen own earlier checkpoint"
+	)
 	b.stop()
 	a.start(Table.SOLO)
 	check(a.state.visits == 63 and a.state.echo[0] < 0., "restore six visits without stale sounds")
@@ -291,6 +337,29 @@ func start():
 	)
 	out.close()
 	quit(failures)
+
+
+# Returning partners can bring any two chapter counts into an already
+# furnished household. Evaluate the cross-product through the same two peers.
+func progress_pairs():
+	a.room = ""
+	b.room = ""
+	spot("street")
+	var paid = a.state.purse
+	for moon in 7:
+		for sun in 7:
+			pose[5] = moon
+			other[5] = sun
+			pump(16)
+			var first = mini(moon, sun)
+			check(
+				a.next_call() == first and b.next_call() == first
+				and a.joint_call() == -1 and b.joint_call() == -1
+				and a.can_replay() == (first == 6) and b.can_replay() == (first == 6)
+				and a.state.cases == 6 and b.state.cases == 6
+				and a.state.purse == paid and b.state.purse == paid,
+				"guide without repayment Moon %d Sun %d" % [moon, sun]
+			)
 
 
 func test_lines():

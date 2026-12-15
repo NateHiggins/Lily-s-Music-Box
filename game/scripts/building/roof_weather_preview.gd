@@ -82,6 +82,11 @@ func _build() -> void:
 	for key: String in ["WEATHER_SIMULATE","WEATHER_FORMATION","WEATHER_PHENOMENON","WEATHER_SKY_BASELINE","DAYNIGHT_FORCE"]: OS.set_environment(key,"")
 	OS.set_environment("CAMPAIGN_TIME_FREEZE","1")
 	OS.set_environment("DAYNIGHT","1")
+	await _compose_preview()
+
+
+# Per-world setup, after the sole detached campaign context is ready.
+func _compose_preview() -> void:
 	world=_create_world()
 	add_child(world)
 	while not world.startup_failed and world.startup_ms<=0.0: await get_tree().process_frame

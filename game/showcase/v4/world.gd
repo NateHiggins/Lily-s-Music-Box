@@ -58,13 +58,13 @@ func _ready():
 	bill.hide()
 	book.load_profile()
 	var history = ConfigFile.new()
-	if history.load(CALLS) == OK:
+	if history.load(calls_path) == OK:
 		personal = clampi(int(history.get_value("calls", "completed", 0)), 0, 6)
 		if personal < 6 and history.get_value("calls", "pending", -1) == personal:
 			pending_reply = personal
 		for i in personal:
 			book.award(8 + i, true)
-	if history.load("user://v4_evening.cfg") == OK:
+	if table.save_path != "" and history.load(table.save_path) == OK:
 		var reached = int(history.get_value("party", "chapter", 0))
 		if int(history.get_value("party", "tour", 0)) > 0:
 			reached = 8
@@ -181,7 +181,7 @@ func sample_player():
 	var zone = district()
 	bill.zone = zone
 	table.room = str(street_scene.house.exterior.calls.current.address) if zone == "room" else ""
-	var done = 0
+	var done = personal
 	if is_instance_valid(street_scene):
 		var store = street_scene.grocery
 		var house = street_scene.house
@@ -366,6 +366,8 @@ func _process(delta):
 		):
 			book.award(20)
 	if not table.mode:
+		if is_instance_valid(street_scene) and is_instance_valid(street_scene.house):
+			street_scene.house.guide_partner(-1)
 		mix_call(false)
 		memorial.update(self, [])
 		if stand.dedicated and stand.jam.seat and street_scene and street_scene.house.active:
@@ -405,6 +407,8 @@ func _process(delta):
 	var previous_stock = table.state.stock
 	var following = table.connected and (table.mode == table.SOLO or table.packet_count > 0)
 	table.step(delta, p)
+	if is_instance_valid(street_scene) and is_instance_valid(street_scene.house):
+		street_scene.house.guide_partner(table.next_call(), table.joint_call() >= 0)
 	court_music()
 	if following and table.connected:
 		if p[0] == "car":
@@ -536,6 +540,7 @@ var keepsake
 var reserved = false
 var held_here = false
 const CALLS = "user://v4_calls.cfg"
+var calls_path = CALLS
 const SAVE_WARNING = "Could not save your calls"
 var personal = 0
 var pending_reply = -1
@@ -581,8 +586,8 @@ func save_calls():
 	file.set_value("calls", "completed", personal)
 	if pending_reply >= 0:
 		file.set_value("calls", "pending", pending_reply)
-	var temp = CALLS + ".tmp"
-	if file.save(temp) != OK or DirAccess.rename_absolute(temp, CALLS) != OK:
+	var temp = calls_path + ".tmp"
+	if file.save(temp) != OK or DirAccess.rename_absolute(temp, calls_path) != OK:
 		table.message = SAVE_WARNING
 		retry_calls_at = Time.get_ticks_msec() + 3000
 		return
@@ -593,6 +598,10 @@ func save_calls():
 
 func furnishing(delta, s):
 	bill.box_near = false
+	if table.mode == table.GUEST and not table.connected:
+		if keepsake:
+			keepsake.hide()
+		return
 	if not street_scene:
 		return
 	var house = street_scene.house

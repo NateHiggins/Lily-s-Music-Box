@@ -1,6 +1,7 @@
 extends RefCounted
 ## Separate from campaign and cabinet records. Keep one previous complete write.
 const PATH = "user://orison_neighbourhood.json"
+var save_path := PATH
 var greetings := {}
 var helped := {}
 var previous := ""
@@ -18,7 +19,7 @@ func snapshot(bag):
 
 
 func restore(bag):
-	for path in [PATH, PATH + ".tmp", PATH + ".bak"]:
+	for path in [save_path, save_path + ".tmp", save_path + ".bak"]:
 		if not FileAccess.file_exists(path):
 			continue
 		var data = JSON.parse_string(FileAccess.get_file_as_string(path))
@@ -51,7 +52,7 @@ func restore(bag):
 			bag.order = int(data.order)
 			bag.address = int(data.address)
 			bag.fetched = data.get("fetched") == true
-		if path == PATH:
+		if path == save_path:
 			previous = snapshot(bag)
 		return
 
@@ -69,19 +70,19 @@ func checkpoint(bag):
 	var text = snapshot(bag)
 	if text == previous:
 		return
-	var file = FileAccess.open(PATH + ".tmp", FileAccess.WRITE)
+	var file = FileAccess.open(save_path + ".tmp", FileAccess.WRITE)
 	if file:
 		file.store_string(text)
 		file.flush()
 		file.close()
-	if not file or FileAccess.get_file_as_string(PATH + ".tmp") != text:
+	if not file or FileAccess.get_file_as_string(save_path + ".tmp") != text:
 		push_warning("Could not save neighbourhood")
 		return
 	var dir = DirAccess.open("user://")
-	if previous != "" and dir.file_exists(PATH):
-		if dir.file_exists(PATH + ".bak"):
-			dir.remove(PATH + ".bak")
-		if dir.rename(PATH, PATH + ".bak") != OK:
+	if previous != "" and dir.file_exists(save_path):
+		if dir.file_exists(save_path + ".bak"):
+			dir.remove(save_path + ".bak")
+		if dir.rename(save_path, save_path + ".bak") != OK:
 			return
-	if dir.rename(PATH + ".tmp", PATH) == OK:
+	if dir.rename(save_path + ".tmp", save_path) == OK:
 		previous = text

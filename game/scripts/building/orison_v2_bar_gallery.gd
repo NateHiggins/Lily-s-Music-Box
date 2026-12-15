@@ -65,7 +65,7 @@ class Reservations extends RefCounted:
 			for band: Dictionary in bands[key]:WallArtLaw._reserved[key].erase(band)
 			if WallArtLaw._reserved[key].is_empty():WallArtLaw._reserved.erase(key)
 
-static func mount_cell(cell: Node3D, layout: Dictionary) -> bool:
+static func mount_cell(cell: Node3D, layout: Dictionary, world_scope: int = 0) -> bool:
 	var data: Variant=JSON.parse_string(FileAccess.get_file_as_string(DATA))
 	var ctx:=context(layout)
 	if data is not Dictionary or int(data.get("schema_version",0))!=1 or ctx.is_empty() or cell.has_node("BarGallery"):return false
@@ -127,6 +127,10 @@ static func mount_cell(cell: Node3D, layout: Dictionary) -> bool:
 	if mounted.size()!=parts.size():model.free();return false
 	# Shared reservations belong to this real bar room. Restore only on refusal;
 	# never erase other residents' occupied bands to make a picture fit.
+	# The proxy and context share this room. Only independent worlds have
+	# distinct walls. Two fits in one world must still compete for each band.
+	if world_scope != 0:
+		ctx.room.id = "%s@%d" % [ctx.room.id, world_scope]
 	var before:=WallArtLaw._reserved.duplicate(true)
 	for picture: Dictionary in data.pictures:
 		var r: Array=picture.source.rect;var north:=str(picture.wall)=="north"

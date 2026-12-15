@@ -75,7 +75,11 @@ func _ready() -> void:
 		geometry.free()
 		_fail("native ceiling finish differs from its retained source faces")
 		return
-	if not preload("res://scripts/building/orison_v2_bar_gallery.gd").mount_cell(geometry, source_layout):
+	# Geometry is still off-tree. Use its host world, preserving the default
+	# room keys for the main city and the standalone gallery fitter.
+	var host_world := get_world_3d()
+	var world_scope := 0 if host_world == get_tree().root.find_world_3d() else host_world.get_instance_id()
+	if not preload("res://scripts/building/orison_v2_bar_gallery.gd").mount_cell(geometry, source_layout, world_scope):
 		geometry.free()
 		_fail("native gallery does not match its retained source frames and shared picture law")
 		return

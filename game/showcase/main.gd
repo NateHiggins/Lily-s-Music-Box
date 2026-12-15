@@ -8,6 +8,7 @@ const Bar := preload("res://showcase/bar.gd")
 const Gloves := preload("res://showcase/gloves.gd")
 var gloves: Gloves
 var errands
+var neighbourhood_path := ""
 var pause_card: PauseCard
 var orchestra
 var street_scene: Node
@@ -398,6 +399,7 @@ func _start_street() -> void:
 func _setup_errands() -> void:
 	if is_instance_valid(errands): return
 	errands = preload("res://showcase/errands.gd").new()
+	if not neighbourhood_path.is_empty(): errands.memory.save_path = neighbourhood_path
 	add_child(errands)
 	errands.install(self)
 
@@ -532,6 +534,7 @@ func _sync_street_lamps():
 			"day_of_month":date.day,"year":date.year}
 		traffic._read_clock()
 	for clock in get_tree().get_nodes_in_group("v2_street_lamp_clocks"):
+		if clock.get_viewport() != get_viewport(): continue
 		if not clock.has_meta("ward_lamps"):
 			clock.set_meta("ward_lamps",true)
 			clock.dusk=clock.dusk.duplicate()

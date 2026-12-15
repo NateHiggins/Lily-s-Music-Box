@@ -1228,6 +1228,7 @@ func try_touch(event:InputEvent):
 		limit=origin.distance_to(hit.position)+.08
 	tap_actor=null
 	for face:Node3D in get_tree().get_nodes_in_group("orison_ink_faces"):
+		if face.get_viewport() != get_viewport(): continue
 		if not face.is_visible_in_tree():continue
 		var v:=face.global_position-origin
 		var depth:=v.dot(ray)

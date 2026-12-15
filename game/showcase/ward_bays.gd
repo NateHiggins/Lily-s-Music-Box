@@ -1,6 +1,8 @@
 extends RefCounted
 ## Original seven-step walkups and plate glass. Fit only when the surrounding
 ## tiles have chosen all trade entrances. No change to the door survey.
+var shops = preload("res://showcase/ward_shopboards.gd").new()
+var workshops = preload("res://showcase/ward_workshops.gd").new()
 var houses={}
 var windows={}
 var sashes={}
@@ -42,6 +44,7 @@ func index(w,city):
 			var base=Transform3D(Basis(Vector3.UP,atan2(pane[3],pane[4])),at)
 			windows.get_or_add(tile(at),[]).append([base,group["size"][0]*pane[5],floori(pane[7])])
 	pair_windows()
+	workshops.index(w,city)
 
 
 func tile(at):
@@ -56,7 +59,7 @@ func dress(w):
 		for z in range(w.pivot.y-1,w.pivot.y+2):
 			var cell=Vector2i(x,z)
 			if finished.has(cell):continue
-			if not houses.has(cell) and not windows.has(cell) and not recesses.has(cell) and not sashes.has(cell):continue
+			if not houses.has(cell) and not windows.has(cell) and not recesses.has(cell) and not sashes.has(cell) and not workshops.walls.has(cell):continue
 			if ready(w,cell):finish(w,cell)
 	if w.queue.is_empty():last=w.pivot
 
@@ -74,7 +77,8 @@ func finish(w,cell):
 	w.last_pool=Vector3.INF
 	for sash in sashes.get(cell,[]):shutters(w,sash)
 	for house in houses.get(cell,[]):stoop(w,house[0],house[1])
-	for recess in recesses.get(cell,[]):joinery(w,recess[0],recess[1])
+	for recess in recesses.get(cell,[]):joinery(w,recess[0],recess[1],recess[2])
+	workshops.fit(w,cell)
 	for pane in windows.get(cell,[]):display(w,pane[0],pane[1],pane[2])
 	if not w.groups.is_empty():w.flush(39.)
 
@@ -179,12 +183,11 @@ func display(w,base,width,seed_id):
 			var check=frame.origin+Vector3.UP*.48
 			var hit=w.trace(check+facing*.81,check-facing*.42)
 			if not hit or hit.normal.dot(facing)<.97 or hit.position.distance_to(check)>.23:continue
-			cabinet(w,frame,pitch-.025,seed_id+j)
+			cabinet(w,frame,pitch-.025,seed_id+j,shops.panes.get(base.origin,posmod(seed_id+j+2,4)))
 
 
-func cabinet(w,f,width,n):
+func cabinet(w,f,width,n,kind):
 	cabinets+=1
-	var kind=posmod(n+2,4)
 	styles[kind]+=1
 	var trim=[2,6,0,6][kind]
 	w.mark(f,0,.48,.026,width,.96,.082,trim)
@@ -433,11 +436,12 @@ func pair_windows():
 			# Store glass ends 30 cm inside each side of the 1.2 m recess.
 			if absf(d.z)>.02 or absf(d.y)>.02 or absf(d.x-(left[1]+right[1])*.5-1.8)>.01:continue
 			var base=a*Transform3D(Basis.IDENTITY,Vector3(left[1]*.5+.9,0,0))
-			recesses.get_or_add(tile(base.origin),[]).append([base,left[2]])
+			var shop = shops.assign(left,right,base)
+			recesses.get_or_add(tile(base.origin),[]).append([base,left[2],shop])
 			break
 
 
-func joinery(w,f,n):
+func joinery(w,f,n,shop):
 	for other in w.fitted.values()+w.preserved:
 		if skipped.has(other):continue
 		var p=f.affine_inverse()*other
@@ -445,7 +449,8 @@ func joinery(w,f,n):
 	var hit=w.trace(f.origin+f.basis.z*.88,f.origin-f.basis.z*.25)
 	if not hit or hit.normal.dot(f.basis.z)<.94:return
 	doors+=1
-	var trim=6 if n%2 else 2
+	shops.write(w,shop,w.fitted.values()+w.preserved,skipped)
+	var trim=6 if shop.trade%2 else 2
 	w.mark(f,0,-.26,-.186,1.169,2.96,.089,trim)
 	for x in [-.543,.543]:
 		w.mark(f,x,-.26,-.112,.048,2.91,.065,1)
@@ -457,7 +462,13 @@ func joinery(w,f,n):
 	w.mark(f,0,-.728,-.049,.377,.065,.117,1)
 	w.mark(f,.421,-.363,-.061,.058,.337,.079,1)
 	w.mark(f,0,.252,-.125,.908,1.412,.05,0)
-	if n%3==0:
+	if shop.trade==1:
+		shops.apothecary(w,f)
+		return
+	if shop.trade==2:
+		shops.skyline(w,f)
+		return
+	if shop.trade==3:
 		for i in 5:
 			w.mark(f,0,-.266+i*.236,-.071,.76,.167,.044,5 if i%2 else 4)
 		w.mark(f,0,.216,-.031,.037,1.234,.047,1)

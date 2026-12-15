@@ -342,6 +342,9 @@ def build(base_dir, destination, exhibits, hushbreakers, wardrobe_project=None, 
             with (ROOT / "game" / path).open("rb") as resource:
                 put(path, resource)
         for script in ("scripts/building/orison_v2_gateway_ashlar_arch.gd",
+                       "scripts/building/orison_v2_fitting_collision_cache.gd",
+                       "scripts/building/orison_v2_bar_region.gd",
+                       "scripts/building/orison_v2_photo_portraits.gd",
                        "scripts/building/orison_v2_passage_region.gd", "scripts/generated/material_sets.gd",
                        "scripts/player/first_person_hose_arm.gd", "scripts/building/roof_weather_preview.gd", "scripts/building/orison_v2_bar_gallery.gd",
                        "scripts/characters/harukiya_show_contacts.gd",
