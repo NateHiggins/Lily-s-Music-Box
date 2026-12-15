@@ -39,3 +39,28 @@ static func inventory(ward, skyline):
 			if length > .8 and length < 3. and width > .9 and width < 2.2:
 				ward.stoops[index] = [rail.get_center() + side * length * .5, side, length]
 		ward.register_lot(index, center, half, row.id, venue)
+
+
+# The retained neighbourhood has named mesh colliders beside its mesh
+# instances. Measure the mounted geometry after placement corrections.
+static func index_neighbours(ward, shells):
+	var manifest = JSON.parse_string(FileAccess.get_file_as_string(shells.FINISHES))
+	var roofs = {}
+	for part in shells.find_children("site_*", "MeshInstance3D", true, false):
+		if not part.has_meta("retained_city_shell"):
+			continue
+		var id = str(part.name).get_slice("__",0)
+		if not (str(part.name).ends_with("__roof_bitumen") or part.name == "site_nw2__galvanized_roof"):
+			continue
+		var transform = ward.global_transform.affine_inverse() * part.global_transform
+		roofs[id] = transform * part.get_aabb()
+	for i in manifest.buildings.size():
+		var id = manifest.buildings[i].id
+		if not roofs.has(id):
+			continue
+		var bounds = roofs[id]
+		var half = bounds.size * .5
+		half.y = 0.
+		# Break up the rows of workrooms with one public hall per block.
+		var programme = [3,-1,-1,2,-1, 0,-1,3,-1,-1, 1,-1,-1,3,-1, -1,-1, 0,-1,1,-1,2,-1,3,-1]
+		ward.register_lot(2000+i, bounds.get_center(), half, id, programme[i % programme.size()])

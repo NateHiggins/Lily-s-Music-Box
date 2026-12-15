@@ -1,15 +1,17 @@
 extends "res://showcase/ink_stage.gd"
 ## Free neighbourhood sessions. Each address remembers its own arrangement.
-const NAMES = ["GLASS GARDEN", "RENT PARTY", "NIGHT PRESS"]
+const NAMES = ["GLASS GARDEN", "RENT PARTY", "NIGHT PRESS", "SHADOW HOUSE"]
 const PARTS = [
 	["Rain barrel", "Bell flowers", "Pea pods"],
 	["Wash tub", "Upright", "Tea service"],
-	["Flywheel", "Type bars", "News roll"]
+	["Flywheel", "Type bars", "News roll"],
+	["Dawn", "Last tram", "Rain"]
 ]
 const PALETTES = [
 	["163431","477656","b8ce81","ffc578"],
 	["382031","7c2c49","e9975b","fbd5a4"],
-	["1b2932","3c5d66","e45835","f5ddb2"]
+	["1b2932","3c5d66","e45835","f5ddb2"],
+	["151728","572439","bd7442","ffdf99"]
 ]
 const MARKS = [Vector3(-2.96,1.1,1.08), Vector3(0,1.1,-2.9), Vector3(2.96,1.1,1.08)]
 const RHYTHMS = [[0,4,6], [0,3,5,7], [2,6,7]]
@@ -23,6 +25,12 @@ var clock_step = -1
 var pulse_light
 var marquee
 var turn = 0.
+var miniature
+var sun
+var shower
+var rail_time = 0.
+var wet_time = 0.
+var daybreak = 0.
 
 
 func welcome():
@@ -30,7 +38,8 @@ func welcome():
 		return "You left the room playing.   •   Pick up where you left off."
 	return ["Wake the plants. Each one keeps a different beat.",
 		"Three instruments. Nobody has to take the lead.",
-		"The presses are waiting for a downbeat."][style]
+		"The presses are waiting for a downbeat.",
+		"Run the little city. Three switches, one silent picture."][style]
 
 
 func nearest(pos, aim):
@@ -53,7 +62,8 @@ func prompt(which, pad):
 	if which == 4:
 		return use + "Return to street   •   " + address.address
 	if which < 0:
-		return NAMES[style] + "   •   " + address.address + "   /   Walk up to a player"
+		var invitation = "Walk up to a switch" if style==3 else "Walk up to an instrument"
+		return NAMES[style] + "   •   " + address.address + "   /   " + invitation
 	var verb = "Rest " if address.voices & (1 << which) else "Play "
 	return use + verb + PARTS[style][which]
 
@@ -65,7 +75,7 @@ func switch(which):
 	else:
 		bells[which].stop()
 	if address.voices == 7:
-		return ["All three in bloom.", "Rent’s paid. Keep dancing.", "The late edition is rolling."][style]
+		return ["All three in bloom.", "Rent’s paid. Keep dancing.", "The late edition is rolling.", "The first tram home beats the sunrise."][style]
 	if address.voices == 0:
 		return "A little quiet, at last."
 	return PARTS[style][which] + (" joins in." if address.voices & (1 << which) else " sits out.")
@@ -97,6 +107,8 @@ func advance(delta):
 		player.scale = Vector3(1./sqrt(stretch),stretch,1./sqrt(stretch))
 		metallic[i].modulate = Color("ffdd80") if on else Color("cbc3ab")
 	pulse_light.light_energy = 1.2 + .54 * accents.max()
+	if style == 3:
+		run_picture(delta)
 	marquee.rotation.z = .026 * sin(turn*PI) if address.voices == 7 else 0.
 
 
@@ -147,6 +159,7 @@ func build(site):
 		0: conservatory(put)
 		1: ballroom(put)
 		2: printworks(put)
+		3: picture_house(put)
 	for i in 3:
 		var at=MARKS[i]
 		guard(Vector3(at.x,0,at.z),Vector3(1.47,1.08,1.23))
@@ -251,6 +264,14 @@ func printworks(put):
 
 
 func build_voice(player,i):
+	if style==3:
+		box(player,0,.175,0,.72,.31,.37)
+		for k in [-1,1]:
+			box(player,k*.19,.34,0,.067,.16,.19,"Pearl")
+		box(player,0,.36,0,.62,.079,.09,"Gold")
+		bar(player,Vector3(0,.34,0),Vector3(0,.69,.12),.05)
+		ball(player,0,.69,.12,.21,.21,.21,"Pearl")
+		return
 	if style==0 and i>0:
 		bar(player,Vector3.ZERO,Vector3(0,.65,0),.064)
 		for side in [-1,1]:
@@ -296,3 +317,74 @@ func build_voice(player,i):
 		cast(player,"Lip",Vector3(0,.378,z+.017),.21)
 	for side in [-1,1]:
 		arm(player,Vector3(side*.41,.35,0),side,.6)
+
+
+# Tabletop silhouette theatre. Real cutouts move in three depth planes.
+func picture_house(put):
+	marquee.position = Vector3(0,3.88,-3.59)
+	for s in [-1,1]:
+		for j in 7:
+			put.call(s*(3.22+.14*j),2.17,-3.71+.08*(j%2),.17,4.1,.20,1 if j%2 else 0)
+		put.call(s*3.74,1.48,-3.55,1.01,.135,.42,2)
+		for z in [2.87,3.69]:
+			for x in [1.95,2.68,3.41]:
+				put.call(s*x,.52,z,.68,.17,.61,1)
+				put.call(s*x,.86,z+.29,.64,.75,.11,1)
+				put.call(s*x,.26,z,.16,.51,.22,2)
+				put.call(s*x,1.19,z+.29,.65,.052,.14,2)
+		guard(Vector3(s*2.69,0,3.32),Vector3(2.18,1.17,1.62))
+	put.call(0,2.39,-4.32,6.61,2.94,.11,3)
+	put.call(0,1.26,-3.88,6.58,.17,.72,0)
+	for y in [1.16,3.66]:
+		put.call(0,y,-3.53,6.63,.06,.09,2)
+		for j in 23:
+			put.call((j-11)*.282,y,-3.45,.051,.049,.042,3)
+	for j in 19:
+		var x = (j-9)*.343
+		var height = .38 + .96*absf(sin(j*17.+address.seed))
+		put.call(x,1.35+height*.5,-4.01,.331,height,.058,0)
+		put.call(x,1.34+height,-4.,.36,.066,.086,0)
+		for k in floori(height/.21):
+			for side in [-1,1]:
+				if (k+j+side)%4:
+					put.call(x+.077*side,1.47+k*.201,-3.966,.072,.105,.03,2 if k%3 else 3)
+		if j%3==1:
+			put.call(x,1.47+height,-4.,.085,.29,.06,0)
+	sun = ball(self,-1.89,1.69,-4.16,1.05,1.05,.055,"Pearl")
+	for x in [-3.,-1.5,1.5,3.]:
+		put.call(x,1.96,-3.76,.04,1.28,.048,0)
+		put.call(x,2.56,-3.76,.46,.046,.041,0)
+	put.call(0,2.59,-3.78,6.29,.018,.018,0)
+	miniature=Node3D.new()
+	add_child(miniature)
+	box(miniature,0,.34,0,1.38,.63,.14)
+	box(miniature,0,.66,0,1.51,.078,.18)
+	for j in 6:
+		box(miniature,(j-2.5)*.21,.442,.079,.15,.254,.022,"Pearl")
+	for side in [-1,1]:
+		ball(miniature,side*.42,.074,.044,.22,.22,.084)
+		ball(miniature,side*.42,.074,.092,.081,.081,.022,"Gold")
+		bar(miniature,Vector3(0,.69,0),Vector3(side*.28,1.20,0),.027)
+	face(miniature,0,.217,.105,1.38)
+	shower=Node3D.new()
+	add_child(shower)
+	for i in 38:
+		var drop=box(shower,0,0,0,.018,.147,.016,"Pearl")
+		drop.rotation.z=-.21
+
+
+func run_picture(delta):
+	daybreak=move_toward(daybreak,1. if address.voices&1 else 0.,delta*.54)
+	sun.position.y=1.79+1.27*daybreak
+	sun.position.x=-2.11+.67*daybreak
+	if address.voices&2:
+		rail_time+=delta
+	miniature.position=Vector3(2.39*sin(rail_time*.91+1.08),1.379+.018*accents[1],-3.63)
+	shower.visible=bool(address.voices&4)
+	if shower.visible:
+		wet_time+=delta
+		for j in shower.get_child_count():
+			var fall=fposmod(j*.179+wet_time*(.85+.051*(j%5)),1.)
+			shower.get_child(j).position=Vector3(-2.62+fposmod(j*2.72,5.59)-fall*.45,3.52-fall*2.05,-3.51)
+	for j in 3:
+		parts[j].rotation.x=lerpf(parts[j].rotation.x,.55 if address.voices&(1<<j) else -.35, minf(1.,12.*delta))

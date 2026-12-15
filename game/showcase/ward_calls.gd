@@ -158,6 +158,8 @@ func offer(street, base, seed_id, lot = -1, venue = -1):
 	if venue >= 0:
 		address = "H" + str(lot - 999)
 		kind = 12 + venue
+	if lot >= 2000:
+		address = "N" + str(lot - 1999)
 	var site = {
 		"venue": venue,
 		"voices": 0,

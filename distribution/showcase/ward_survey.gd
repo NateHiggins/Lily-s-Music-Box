@@ -390,11 +390,17 @@ func run() -> void:
 		await key(KEY_E)
 		await create_timer(.41).timeout
 		verify(not c.room and p.is_on_floor(),"outside again")
+	var house_file=FileAccess.open(folder+"/neighbours.tsv",FileAccess.WRITE)
+	for draw in demo.world.find_children("site_*","MeshInstance3D",true,false):
+		if not draw.has_meta("retained_city_shell") or not (str(draw.name).ends_with("__roof_bitumen") or draw.name=="site_nw2__galvanized_roof"):continue
+		var bounds = (w.global_transform.affine_inverse()*draw.global_transform)*draw.get_aabb()
+		house_file.store_line("%s\t%s\t%s"%[draw.name,bounds.position,bounds.end])
+	house_file.close()
 	var venues = {}
 	for entry in c.sites:
 		if entry.venue >= 0:
 			venues[entry.venue] = entry
-	verify(venues.size() == 3, "three social rooms")
+	verify(venues.size() == 4, "four social rooms")
 	for n in venues:
 		var entry = venues[n]
 		for visit in 2:
@@ -421,6 +427,13 @@ func run() -> void:
 				verify(entry.voices == (prev ^ (1<<which)), "switch one")
 				await shot("part"+str(n)+"_"+str(which))
 			verify(entry.voices == (7 if visit==0 else 0),"ensemble")
+			if n==3 and visit==0:
+				await walk_to(r,Vector2(0,1.98))
+				aim(r,Vector3(0,2.35,-3.71))
+				var initial=r.miniature.position
+				await create_timer(1.17).timeout
+				verify(r.shower.visible and r.daybreak>.9 and r.miniature.position.distance_to(initial)>.05, "live picture")
+				await shot("theatre")
 			verify(wallet==demo.errands.pennies,"free admission")
 			await walk_to(r,Vector2(0,3.1))
 			aim(r,Vector3(0,1.4,4.5))

@@ -61,6 +61,9 @@ func install(entrance, body):
 		if native.name == "CityFronts":
 			for sign in native.data.signs:
 				preserved.append(to_local(Vector3(sign.at[0], sign.at[1], sign.at[2])))
+	var shells = frame.get_parent().get_node_or_null("CityShells")
+	if shells:
+		preload("res://showcase/ward_horizon.gd").index_neighbours(self, shells)
 	var skyline = frame.get_parent().find_child("CityHorizon", true, false)
 	if skyline:
 		preload("res://showcase/ward_horizon.gd").inventory(self, skyline)
@@ -182,10 +185,13 @@ func open_block(lot):
 					continue
 				at.y = ground.position.y
 				var eye = at + Vector3.UP * 1.42
-				var hit = trace(eye + normal * 1.5, eye - normal * (.32 if lot[4] >= 0 else .12))
+				var hit = trace(eye + normal * 1.5, eye - normal * (.32 if i >= 1000 else .12))
 				if hit.is_empty():
 					continue
-				if lot[4] >= 0:
+				if i >= 2000:
+					if not hit.collider.has_meta("retained_city_shell") or str(hit.collider.name).get_slice("__",0) != lot[3]:
+						continue
+				elif lot[4] >= 0:
 					if hit.collider.name != "HorizonCollision" or hit.collider.get_parent().get_meta("v2_city_horizon_building", "") != lot[3]:
 						continue
 				elif hit.collider.name != "MidgroundCollision" or hit.shape != i:
@@ -250,8 +256,8 @@ func frontage(at, normal, ident, lot = -1, venue = -1):
 	for x in [-1.46, 1.46]:
 		for y in [.21, 3.5]:
 			var check = base * Vector3(x, y, 0)
-			var other = trace(check + normal * .45, check - normal * (.32 if venue >= 0 else .23))
-			if other.is_empty() or other.position.distance_to(check) > (.31 if venue >= 0 else .1):
+			var other = trace(check + normal * .45, check - normal * (.32 if lot >= 1000 else .23))
+			if other.is_empty() or other.position.distance_to(check) > (.31 if lot >= 1000 else .1):
 				return
 	for sign in preserved:
 		if Vector2(at.x - sign.x, at.z - sign.z).length() < 3.45:
@@ -336,7 +342,7 @@ func frontage(at, normal, ident, lot = -1, venue = -1):
 			"PRINT",
 			"MUSIC",
 			"BAGS",
-			"GROW", "DANCE", "PRESS"
+			"GROW", "DANCE", "PRESS", "FILM"
 		][site.kind]
 		var emblem = label.duplicate()
 		emblem.text = paint
