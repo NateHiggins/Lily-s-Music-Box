@@ -122,6 +122,8 @@ func run():
 			if site.base.origin.distance_to(actual) < 32.:
 				doors += 1
 		print("BLOCK ", label, " ", actual, " people ", people, " cars ", cars, " doors ", doors)
+		if label in ["avenue", "row", "grove", "viaduct", "level"]:
+			verify(doors > 0, label + " has a registered entrance within 32 m")
 		if (
 			label
 			in [

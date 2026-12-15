@@ -62,6 +62,9 @@ const POST = [
 
 
 func next_address(site):
+	var other_hall = ""
+	if site.has("hall") and not paid.has(site.key):
+		other_hall = "luggage" if site.hall == "conservatory" else "conservatory"
 	var best_score = INF
 	var best
 	for other in sites:
@@ -70,6 +73,10 @@ func next_address(site):
 		var d = site.base.origin.distance_to(other.base.origin)
 		if d > 105.:
 			continue
+		# Introduce the other side of the tracks on a first shift. Keep
+		# regular jobs and the existing anti-backtracking rule afterwards.
+		if other_hall != "" and other.get("hall") == other_hall and other.key not in recent:
+			return other
 		# Prefer fresh streets. A sparse first tile can still send a reply.
 		var score = d + (125. if other.key in recent else 0.)
 		if score < best_score:
@@ -150,13 +157,19 @@ func reveal_offer():
 	room.show_letter(offered.address)
 
 
+func post_text(site):
+	if site.get("hall") == "conservatory":
+		return ["A seed in a ticket fold", "A fourth little voice hums inside the envelope."]
+	return POST[site.kind]
+
+
 func pass_letter():
 	if current == letter_to:
 		delivered += 1
 		write_reply()
 		shop.get_parent().errands.pennies += 1
 		receipts[current.key] = letter_from.address
-		banner = "+1¢   •   " + POST[current.kind][1]
+		banner = "+1¢   •   " + post_text(current)[1]
 		current.sign.text = ("ENCORE" if current.kind == 10 and paid.has(current.key)
 			else ("DONE" if paid.has(current.key) else "OPEN")) + "   •   " + current.address
 		guide.finish_post(current.address)
@@ -176,7 +189,7 @@ func pass_letter():
 		if recent.size() > 6:
 			recent.pop_front()
 		letter_to.sign.text = "POST   •   " + letter_to.address
-		banner = "%s   →   %s  %s" % [POST[letter_to.kind][0], letter_to.title, letter_to.address]
+		banner = "%s   →   %s  %s" % [post_text(letter_to)[0], letter_to.title, letter_to.address]
 		room.envelope.hide()
 		sound.pitch_scale = 1.28
 	else:
@@ -296,7 +309,7 @@ func find_door():
 	if not receipts.is_empty():
 		street.row.refresh(delivered_here,receipts)
 	if closest and not nearby:
-		var sign_point = closest.base * Vector3(0, 1.61, .38)
+		var sign_point = closest.base * Vector3(0, 1.61, closest.get("sign_depth", .38))
 		if not street.trace(p + Vector3.UP * 1.52, sign_point).is_empty():
 			return
 		var delta = viewer.to_local(street.to_global(closest.base.origin))
@@ -377,10 +390,13 @@ func enter(site):
 	if site.venue < 0 and site.lot < 0:
 		banner += "   /   Left for "+room.ROOMS[room.lodging]
 		life = 3.8
+	if room.get("garden") and not room.ticket:
+		banner = "Tend the three beds for 2¢   •   Try the iris first"
+		life = 4.
 	reveal_offer()
 	if site == letter_to:
 		room.show_letter(letter_from.address)
-		banner = POST[site.kind][0] + "   •   Hand it to the keeper"
+		banner = post_text(site)[0] + "   •   Hand it to the keeper"
 		life = 4.
 	sound.pitch_scale = 1.2
 	sound.play()
@@ -496,7 +512,10 @@ func update(delta):
 		line = use + "   " + room.items[focus] + "     /     " + room.task(step, progress)
 	if focus==4 and new_record and not letter_to and guide.band<0:
 		line = use+"   Street   /   "+music_key()+"   Follow "+pressing.cutting+" to the Harukiya jukebox"
-	shop.hint.text = line + ("\n" + banner if life > 0. else "")
+	var detail = banner if life > 0. else ""
+	if room.garden and focus != 4 and (not detail or (room.garden.encore and focus != 3)):
+		detail = room.garden.hint()
+	shop.hint.text = line + ("\n" + detail if detail else "")
 
 
 func handle(event):
@@ -584,6 +603,15 @@ func handle(event):
 		sound.pitch_scale = .91 if seen else 1.21
 		sound.play()
 		return true
+	# The cooperative beds are free to tend in any order. They never
+	# advance a second player's private work ticket or pay their wage.
+	if room.garden and focus in [0, 1, 2]:
+		room.garden.tend(focus)
+		if not room.ticket and progress < room.order.size():
+			var slot = room.order.find(focus, progress)
+			if slot >= 0:
+				room.order[slot] = room.order[progress]
+				room.order[progress] = focus
 	var expected = room.order[progress] if progress < room.order.size() else 3
 	if focus == 3 and expected != 3 and (current == letter_to or progress == 0) and pass_letter():
 		return true

@@ -1,6 +1,7 @@
 """Private Orison music server. Python 3.10+, standard library only."""
 
 from collections import Counter
+from itertools import combinations
 import argparse
 import hmac
 import ipaddress
@@ -50,6 +51,9 @@ BOWER = 1 << 28  # Exact opt-in dial, never combined with a radio request.
 # StreetBoundaries is the front door frame, independent of Harukiya's
 # offset. Each pitch links a Bower bell with its answering pipe.
 KEYS = tuple(((112, -0.02, 38 + i * 2), (88.4, -0.02, 35 + i * 3)) for i in range(5))
+CONSERVATORY, LUGGAGE = 7, 8
+TEND = 1 << 27
+BENCHES = ((-2.78, 1.32), (-2.78, -1.15), (2.78, -1.15))
 LIMIT = 16
 HIDDEN = 255
 SILENCE = bytes(32)
@@ -76,7 +80,11 @@ def normalize(raw, seat):
     if zone == HIDDEN:
         return (seat, 0, 0, 0, 0, HIDDEN, 4, 0, 255, 0, 0, 0, 0)
     if (
-        (zone >= 7 and zone != FLAT)
+        (zone > LUGGAGE and zone != FLAT)
+        or (
+            zone in (CONSERVATORY, LUGGAGE)
+            and (abs(x) > 3.8 or abs(y + 127) > 2.5 or abs(z) > 4.65)
+        )
         or flags > 63
         or not math.isfinite(yaw)
         or not x * x + y * y + z * z < 4096**2
@@ -86,17 +94,11 @@ def normalize(raw, seat):
         look = [255, 0, 0, 0, 0]
     if any(v >= limit for v, limit in zip(look, MAX_LOOK)) and look[0] != 255:
         raise ValueError("costume")
-    return (
-        seat,
-        x,
-        y,
-        z,
-        yaw,
-        zone,
-        (flags & 48) | 4 if flags & 4 else flags,
-        score,
-        *look,
-    )
+    if flags & 4:
+        flags = (flags & 48) | 4
+    elif zone in (CONSERVATORY, LUGGAGE):
+        flags &= ~8  # Live instruments only in these shared workrooms.
+    return (seat, x, y, z, yaw, zone, flags, score, *look)
 
 
 def bower_key(row):
@@ -111,6 +113,65 @@ def bower_key(row):
 
 def earshot(row, key):
     return any(math.dist(row[1:4], centre) < 12 for centre in KEYS[key])
+
+
+class Garden:
+    """One visitor's view. A private block cannot reset another player's beds."""
+
+    def __init__(self):
+        self.beds = {}  # gardener -> {bed bit: expiry}
+        self.bloom = ()
+        self.until = 0
+        self.last = -math.inf
+        self.held = 0
+
+    def prune(self, club, viewer, now):
+        apart = club.house.apart
+        for other, marks in list(self.beds.items()):
+            if other not in club.garden or apart(viewer, other):
+                del self.beds[other]
+                continue
+            for bit in list(marks):
+                if marks[bit] <= now:
+                    del marks[bit]
+            if not marks:
+                del self.beds[other]
+        if self.bloom and (
+            now >= self.until
+            or any(p not in club.garden for p in self.bloom)
+            or any(apart(a, b) for a, b in combinations((*self.bloom, viewer), 2))
+        ):
+            self.bloom = ()
+
+    def tend(self, actor, bit, now, apart):
+        if self.bloom:
+            return
+        self.beds.setdefault(actor, {})[bit] = now + 18
+        # Only a new step can finish the round. A pair can divide all three
+        # jobs, or each of three neighbours can take one. Check every pair
+        # even when the spectator can see all of them individually.
+        masks = {p: sum(marks) for p, marks in self.beds.items()}
+        helpers = [p for p in masks if p != actor and not apart(p, actor)]
+        for size in (1, 2):
+            for others in combinations(helpers, size):
+                if size == 2 and apart(*others):
+                    continue
+                combined = masks[actor]
+                for p in others:
+                    combined |= masks[p]
+                if combined == 7:
+                    self.bloom = (actor, *others)
+                    self.until = now + 12
+                    self.beds.clear()
+                    return
+
+    def status(self):
+        if self.bloom:
+            return 15
+        mask = 0
+        for marks in self.beds.values():
+            mask |= sum(marks)
+        return mask
 
 
 class Show:
@@ -170,6 +231,7 @@ class Club:
         self.rows = {}
         self.billiards = Table()
         self.shows = {}
+        self.garden = {}
         self.next_id = 1
         self.offers = {}
         self.spent = set()
@@ -228,6 +290,7 @@ class Club:
             self.listeners.pop(seat, None)
             self.leave_bower(seat)
             self.struck.pop(seat, None)
+            self.garden.pop(seat, None)
 
     def leave_bower(self, seat):
         if self.bower.pop(seat, None):
@@ -265,9 +328,47 @@ class Club:
             if now - at < 0.4 and earshot(row, key)
         }
 
+    def tend_garden(self, row, dial, now):
+        seat, x, y, z, _, zone, flags = row[:7]
+        if zone != CONSERVATORY or flags & 4:
+            self.garden.pop(seat, None)
+            return 0
+        for p in list(self.garden):
+            if now - self.last[p] >= 1.5:
+                del self.garden[p]
+        apart = self.house.apart
+        for p, visitor in self.garden.items():
+            visitor.prune(self, p, now)
+        if seat not in self.garden:
+            view = self.garden[seat] = Garden()
+            # New arrivals see the open flowers with the original deadline.
+            # Copy only a visible gardener's own outstanding work.
+            for p, visitor in self.garden.items():
+                if p in visitor.beds and not apart(seat, p):
+                    view.beds[p] = visitor.beds[p].copy()
+                if visitor.bloom and not any(apart(seat, q) for q in visitor.bloom):
+                    view.bloom, view.until = visitor.bloom, visitor.until
+                    view.beds.clear()
+                    break
+        view = self.garden[seat]
+        previous, view.held = view.held, dial
+        if (
+            dial != previous
+            and TEND < dial <= TEND + 3
+            and now - view.last >= 0.2
+            and abs(y + 127) <= 0.6
+        ):
+            index = dial - TEND - 1
+            if math.dist((x, z), BENCHES[index]) <= 2.5:
+                view.last = now
+                for p, visitor in self.garden.items():
+                    if not apart(seat, p):
+                        visitor.tend(seat, 1 << index, now, apart)
+        return view.status()
+
     def cut(self, row, now):
         seat, zone = row[0], row[5]
-        if zone == FLAT or not row[6] & 8 or not row[7]:
+        if zone not in self.discs or not row[6] & 8 or not row[7]:
             self.spent.discard(seat)
             self.offers.pop(seat, None)
             return
@@ -450,6 +551,8 @@ class Club:
                 self.leave_bower(seat)
                 if seat in self.house.pending:
                     self.house.ringing.pop(self.house.pending[seat].sender, None)
+            if now - self.last.get(seat, now) >= 1.5:
+                self.garden.pop(seat, None)
             radio = self.broadcast(seat, row, raw, now)
             self.last[seat] = now
             self.rows[seat] = row
@@ -511,7 +614,10 @@ class Club:
                         other = (*other[:5], STREET | accent, *other[6:])
                     visible.append(ROW.pack(*other))
             serial, tracks = self.discs.get(zone, (0, SILENCE))
-            if in_room and command is not None:
+            flowers = self.tend_garden(row, dial, now)
+            if zone == CONSERVATORY:
+                serial = flowers
+            elif in_room and command is not None:
                 serial, tracks = self.house.room_music(seat)
             elapsed = now - self.start
             # One real second advances one city minute, from 7pm on opening night.

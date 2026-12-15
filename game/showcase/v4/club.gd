@@ -11,6 +11,9 @@ const HEADER = CURTAIN + Concert.BYTES
 # listeners tuned to WORN continue to get plain public poses.
 const BOWER = 1 << 28
 var footfalls = {}
+const GARDEN = 1 << 27
+var flowers = 0
+var tending = -1
 const STATIONS = [
 	"Orison Roof",
 	"Street",
@@ -312,7 +315,7 @@ func control(k, selected, shifted = false):
 		else:
 			notice = "[   Choose a bell partner"
 			until_time = age + 3.
-	elif k == KEY_B and not shifted and where in PLACES:
+	elif k == KEY_B and not shifted and where in PLACES and where not in HALLS:
 		if tuned:
 			dial_off()
 		else:
@@ -504,6 +507,8 @@ func connect_club(address, invite):
 
 func stop():
 	footfalls.clear()
+	flowers = 0
+	tending = -1
 	concert.leave()
 	dial_off()
 	billiards.detach()
@@ -515,6 +520,8 @@ func stop():
 
 func fail():
 	footfalls.clear()
+	flowers = 0
+	tending = -1
 	concert.leave()
 	dial_off()
 	billiards.detach()
@@ -666,6 +673,10 @@ func snapshot(data):
 	if not can_write():
 		editing = false
 	if where != "" and zone == PLACES.find(where):
+		if where in HALLS:
+			# The house board shows active planters instead of a record.
+			flowers = data.decode_u32(8)
+			return flowers <= 7 or flowers == 15
 		record = data.decode_u32(8)
 		tracks = data.slice(28, MUSIC_END)
 		if data[7]:
@@ -683,7 +694,9 @@ func step(delta, pose, look, _time, paused = false):
 		editing = false
 		voices = 0
 		roll.clear()
-	if pose[0] not in PLACES:
+	if pose[0] != "conservatory" or paused:
+		tending = -1
+	if pose[0] not in PLACES or pose[0] in HALLS:
 		dial_off()
 	var public_place = pose[0] in PLACES or pose[0] == "flat"
 	here = [
@@ -698,6 +711,7 @@ func step(delta, pose, look, _time, paused = false):
 		instrument
 	]
 	if where != here[0]:
+		flowers = 0
 		choice = -1
 		where = here[0]
 		playback = false
@@ -768,6 +782,9 @@ func step(delta, pose, look, _time, paused = false):
 		var packet = pack_rows({1: here})
 		if home:
 			packet.encode_u32(0, ROOM)
+		elif where == "conservatory" and tending in [0, 1, 2]:
+			packet.encode_u32(0, GARDEN | (tending + 1))
+			tending = -1
 		elif tuned and not paused and slot >= 0:
 			packet.encode_u32(0, (1 << 31) | ((1 << 30) if choice == slot else 0) | slot)
 		elif where == "street" and not paused and not tuned:

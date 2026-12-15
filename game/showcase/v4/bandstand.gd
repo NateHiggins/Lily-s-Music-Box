@@ -108,6 +108,15 @@ func update(demo, delta, paused):
 		float(demo.player.global_rotation.y),
 		demo.bill.signal_time > 0.
 	]
+	var garden
+	if p[0] == "room":
+		var calls = demo.street_scene.house.exterior.calls
+		p[0] = calls.current.get("hall", "")
+		if p[0] == "conservatory":
+			garden = calls.room.garden
+			if dedicated and garden.request >= 0 and not paused:
+				jam.tending = garden.request
+			garden.request = -1
 	if dedicated:
 		if not quiet and p[0] == "bar" and jam.seat and is_instance_valid(demo.bar_scene.post.pool):
 			jam.billiards.bind(demo.bar_scene.post.pool, 1, demo.gloves)
@@ -147,6 +156,8 @@ func update(demo, delta, paused):
 	if p[0] == "car" and not cab:
 		p[0] = ""
 	jam.step(delta, p, demo.book.outfit, demo.preview_clock.position_minutes, paused)
+	if garden and dedicated and jam.seat:
+		garden.listen(jam.flowers, jam.clock)
 	if paused:
 		return
 	var rows = jam.nearby(jam.here)

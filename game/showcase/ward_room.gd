@@ -110,6 +110,12 @@ const CARDS = [
 		[0, 1]
 	]
 ]
+const BOTANIST = [
+	"THE CONSERVATORY", "28564b", ["Iris", "Marigold", "Moonflower"],
+	"Show your cuttings to the gardener", "Three blooms for the last local.", "Tend", [0, 1, 2]
+]
+var garden
+var public_hall = false
 var marks = [
 	Vector3(-2.78, 1.28, 1.32),
 	Vector3(-2.78, 1.28, -1.15),
@@ -150,6 +156,8 @@ func show_letter(address):
 			flap.rotation.z = side * .44
 		ball(envelope, 0, .018, .028, .075, .075, .019, "Gold")
 		envelope_label = title(envelope, address, Vector3(0, -.079, .021), .28)
+		envelope_label.modulate = Color("2b1723")
+		envelope_label.outline_size = 0
 	envelope_label.text = address
 	envelope_label.pixel_size = .28/(64.*maxi(1,address.length())*.81)
 	envelope.show()
@@ -231,10 +239,11 @@ func build(site):
 	if has_node("Annex"):
 		marks[3].x = -.72
 	kind = site.kind
-	card = CARDS[kind]
+	var hall = site.get("hall", "")
+	card = BOTANIST if hall == "conservatory" else CARDS[kind]
 	items = card[2]
 	order = card[6].duplicate()
-	if kind in [0, 3, 4, 11]:
+	if not hall and kind in [0, 3, 4, 11]:
 		order[1] = (order[0] + 1 + site.seed % 2) % 3
 	var colors = ["211d23", "623d2d", "ba8851", "ece1bb", card[1], "ffc57e", "3a2928", "63ebcf"]
 	for i in colors.size():
@@ -250,6 +259,20 @@ func build(site):
 		m.emission = m.albedo_color
 		m.emission_energy_multiplier = 1.52 if i in [5, 7] else .12
 		mats.append(m)
+	if hall:
+		public_hall = true
+		if hall == "conservatory":
+			garden = preload("res://showcase/ward_bloom.gd").new()
+			preload("res://showcase/ward_conservatory.gd").dress(self)
+		else:
+			preload("res://showcase/ward_porter.gd").dress(self)
+		for j in marks.size():
+			counter(j)
+		keeper()
+		if garden:
+			garden.mount(self)
+		bake()
+		return
 	block(0, -.13, 0, 7.6, .24, 9.4, 0)
 	guard(Vector3(0, -.25, 0), Vector3(7.6, .25, 9.4))
 	block(0, 4., 0, 7.6, .22, 9.4, 6)
@@ -346,7 +369,15 @@ func counter(j):
 	else:
 		front = Vector3.BACK
 	var plaque = Vector3(p.x, .72, p.z) + front * .507
-	signboard(items[j] if side else "NIGHT SHIFT", plaque, 1.22, yaw)
+	if not side and public_hall:
+		# Leave the centre of the desk quiet behind the wages and post prompt.
+		# The outer brass wings echo the clock over the station counter.
+		for s in [-1, 1]:
+			for i in 4:
+				var length = .491 - .087 * i
+				block(s * (1.202 - length * .5), .739 - i * .064, plaque.z - .04, length, .032, .048, 2)
+	else:
+		signboard(items[j] if side else "NIGHT SHIFT", plaque, 1.22, yaw)
 	var bead = ball(self, plaque.x, .41, plaque.z, .09, .09, .09, "Gold")
 	signals.append(bead)
 	if not side:
@@ -356,7 +387,10 @@ func counter(j):
 	item.position = p
 	item.rotation.y = yaw
 	stock.append(item)
-	wares(item, j)
+	if garden:
+		garden.plant(self, item, j)
+	else:
+		wares(item, j)
 	for k in [-1, 1]:
 		block(p.x, 1.122, p.z + k * .66, .51, .171, .171, 4 if k < 0 else 3)
 
@@ -406,6 +440,9 @@ func wares(item, j):
 				for i in 6:
 					box(item,0,-.13+i*.052,.146,.246,.015,.032)
 		11:
+			if public_hall:
+				preload("res://showcase/ward_porter.gd").casework(self, item, j)
+				return
 			box(item, 0, .01, 0, .59, .47, .39, "Pearl")
 			box(item, 0, .01, 0, .062, .49, .411, "Gold")
 			box(item, 0, .01, 0, .6, .059, .411, "Gold")
@@ -501,8 +538,11 @@ func keeper():
 	moving.position.y = .51
 	match kind:
 		0:  # dye stopper
-			box(moving, 0, .075, 0, .31, .21, .3, "Gold")
-			ball(moving, 0, .22, 0, .44, .12, .44, "Black")
+			if garden:
+				garden.sprout(self, moving)
+			else:
+				box(moving, 0, .075, 0, .31, .21, .3, "Gold")
+				ball(moving, 0, .22, 0, .44, .12, .44, "Black")
 		1:
 			for j in 5:
 				box(moving, (j - 2) * .123, .055, 0, .101, .19 + .09 * sin(j), .37, "Gold")
@@ -528,9 +568,12 @@ func keeper():
 			cast(moving, "Hat", Vector3.ZERO, .8)
 			notes(actor, Vector3(.46, .48, .12), .63)
 		11:
-			cast(moving, "Hoop", Vector3.ZERO, .35)
-			for s in [-1, 1]:
-				box(actor, s * .317, .09, 0, .071, .795, .579, "Gold")
+			if public_hall:
+				preload("res://showcase/ward_porter.gd").uniform(self, actor, moving)
+			else:
+				cast(moving, "Hoop", Vector3.ZERO, .35)
+				for s in [-1, 1]:
+					box(actor, s * .317, .09, 0, .071, .795, .579, "Gold")
 	var depth = .326 if round_body else .284
 	face(actor, 0, .165, depth, 2.38)
 	cast(actor, "Lip", Vector3(0, -.021, depth), .33)
@@ -556,6 +599,8 @@ func operate(j):
 
 func perform(delta, step, focus):
 	tick(delta)
+	if garden:
+		garden.advance(self, delta)
 	if company:company.advance(delta)
 	if ticket:ticket.advance(delta)
 	action = maxf(0., action - delta)

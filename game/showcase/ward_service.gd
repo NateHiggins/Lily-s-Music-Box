@@ -55,6 +55,7 @@ func install(w):
 	exchange.install(w)
 	w.flush(68.)
 	commons.install(w)
+	preload("res://showcase/ward_stops.gd").install(w)
 
 
 # Service pavement uses the ward datum, 9.795 m behind passage coordinates.

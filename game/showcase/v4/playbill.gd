@@ -504,7 +504,7 @@ func _input(event):
 				and jam.control(k, demo.stand.selected, event.shift_pressed)
 			):
 				pass
-			elif demo.stand.dedicated and k == KEY_F9 and jam.seat and jam.where != "":
+			elif demo.stand.dedicated and k == KEY_F9 and jam.seat and jam.where != "" and jam.where not in jam.HALLS:
 				if jam.pattern:
 					jam.dial_off()
 					jam.offer = not jam.offer
@@ -650,7 +650,7 @@ func draw_jam(top):
 			"WORN   •   %s   •   %d listening   •   %02ds"
 			% [title, jam.audience, maxi(0, (jam.slot + 1) * jam.SLOT - floori(jam.clock))]
 		)
-	elif band.dedicated and jam.where in jam.PLACES:
+	elif band.dedicated and jam.where in jam.PLACES and jam.where not in jam.HALLS:
 		role += "   •   B Radio"
 	line(top + Vector2.DOWN * 11, role, JADE, 15, 540)
 	var at = top + Vector2.DOWN * 31
@@ -687,7 +687,10 @@ func draw_jam(top):
 		)
 
 	var info = "Listen within 14 metres   •   Private rooms stay private"
-	if band.dedicated:
+	var live_place = jam.here[0] if not jam.here.is_empty() else ""
+	if live_place in jam.HALLS:
+		info = "Live music   •   " + ("Conservatory" if live_place == "conservatory" else "Left Luggage")
+	elif band.dedicated:
 		info = (
 			"F9   Offer notes to record with a neighbour"
 			if not jam.offer

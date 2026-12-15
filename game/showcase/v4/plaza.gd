@@ -5,7 +5,10 @@ const Closet = preload("res://showcase/v4/closet.gd")
 const PORT = 29441
 const CAP = 16
 const VERSION = 4
-const PLACES = ["roof", "street", "shop", "arcade", "bar", "overlook", "car"]
+# Workrooms share a physical scene origin. Never transmit a generic
+# "room" pose. Only the two public halls below have distinct club seats.
+const HALLS = ["conservatory", "luggage"]
+const PLACES = ["roof", "street", "shop", "arcade", "bar", "overlook", "car", "conservatory", "luggage"]
 const STEP = .25
 var net
 var hosting = false
