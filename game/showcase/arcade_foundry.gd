@@ -1,4 +1,5 @@
 extends RefCounted
+const Thresholds := preload("res://showcase/arcade_thresholds.gd")
 ## Static ironwork in passage metres. Batch like castings by finish so the
 ## mouldings and fasteners do not each require their own draw call.
 var batches := {}
@@ -27,6 +28,7 @@ func build(hall: Node3D, opal: Material) -> void:
 	for z in [28.71,38.27,60.05]:
 		_fanlight(z)
 	_hardware(hall)
+	Thresholds.new().build(self,hall)
 	for key in batches:
 		var unit := BoxMesh.new()
 		unit.material = finishes[key]

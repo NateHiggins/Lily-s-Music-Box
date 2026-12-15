@@ -55,7 +55,7 @@ func install(_passage: Node3D) -> void:
 	_letter()
 	# Shallow pools of warm light behind the plate glass. Keep them
 	# local so the promenade and the upstairs windows stay in shadow.
-	lamps.append_array([Vector3(2.32,1.71,59.91), Vector3(25.68,1.71,59.91)])
+	lamps.append_array([Vector3(2.705,2.82,59.15), Vector3(25.295,2.82,59.9)])
 	for point in lamps:
 		var bulb=OmniLight3D.new()
 		add_child(bulb)

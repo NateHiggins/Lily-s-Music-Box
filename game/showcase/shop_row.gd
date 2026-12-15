@@ -178,19 +178,12 @@ func install(passage):
 	add_child(walls)
 	walls.install(passage)
 	_shelter_shop_views(passage)
-	# Park the delivery carts in the two dead ends of the cross aisle.
-	# Keep the news cart in its own recess beside the back of the kiosk.
+	# Remove the whole cart, including its axle trim, hull, locks and interaction.
+	# Hours and passage residency both retain this array, so clear it in place.
 	for cart in passage.finish.pushcarts:
-		var bay = {
-			"laundry": Vector3(2.04, .035, 59.91),
-			"market": Vector3(25.96, .035, 59.91),
-			"news": Vector3(9.32, .035, 58.16)
-		}
-		if not bay.has(cart.cart_id):
-			continue
-		cart.position = bay[cart.cart_id]
-		cart.rotation.y = PI * .5
-		cart.sleeping = true
+		cart.set_passage_active(false)
+		cart.queue_free()
+	passage.finish.pushcarts.clear()
 	add_child(sound)
 	sound.unit_size = 1.6
 	sound.max_distance = 6.

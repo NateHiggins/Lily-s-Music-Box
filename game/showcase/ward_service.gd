@@ -1,6 +1,6 @@
 extends RefCounted
-## West service pavement behind the shopping arcade. Leave both side
-## openings and the lane to Rent Party clear, including the handcart.
+## Service pavements behind the shopping arcade. Leave both side
+## openings and the lane to Rent Party clear.
 var bays = 0
 var people = []
 
@@ -42,7 +42,41 @@ func install(w):
 		b.routes.append([Vector3(x,0,39.7 if x> -1. else 48.),Vector3.BACK])
 	island(w)
 	show_window(w)
+	east_return(w)
+	clear_sills(w)
 	w.flush(64.)
+
+
+# Service pavement uses the ward datum, 9.795 m behind passage coordinates.
+# Move stray verge plants to the foot of the adjacent shopfronts. Use the
+# existing garden index, leaving the trees and the source batches intact.
+func clear_sills(w):
+	const Gates = preload("res://showcase/arcade_thresholds.gd")
+	for west in [true, false]:
+		var edge = Gates.WEST if west else Gates.EAST
+		var lo = (Gates.NEWS if west else Gates.PAWN) - 9.795
+		var hi = Gates.REAR - 9.795
+		var side = -1. if west else 1.
+		var tile = Vector2i(floori(edge/6.), floori(lo/6.))
+		for x in range(tile.x-1, tile.x+2):
+			for z in range(tile.y-1, tile.y+2):
+				var bucket = w.garden.get(Vector2i(x,z), [])
+				for i in range(bucket.size()-1,-1,-1):
+					var spec = bucket[i]
+					var plant = spec[2]
+					var at = plant.origin
+					var depth = (at.x - edge) * side
+					if depth < -.6 or depth > 2.25 or absf(at.y) > .64:
+						continue
+					if at.z < lo - .24 or at.z > hi + .24:
+						continue
+					bucket.remove_at(i)
+					var corner = lo - .51 if at.z < (lo+hi)*.5 else hi + .51
+					plant.origin = Vector3(edge + side*.28, -.009, corner)
+					plant.basis = plant.basis.scaled(Vector3.ONE * .36)
+					var draw = spec[0]
+					var local = draw.global_transform.affine_inverse() * w.global_transform
+					draw.multimesh.set_instance_transform(spec[1], local * plant)
 
 
 func bay(w,f,i):
@@ -251,3 +285,88 @@ func animate(w,p):
 		puppet.rotation.z=sway*(.066 if playing else .021)+hit*(.11 if i%2 else -.11)
 		puppet.scale=Vector3(.96-.082*hit,.96+.17*hit,.48)
 		bulbs[i].modulate=Color("74ffe0") if playing else Color("ffdc89")
+
+
+# The east wall faces +X. The two arcade piers end at passage z 58.46
+# and 61.34. Set the outer stiles back from their reveals. The pavement
+# has its own existing collision at ward y=-.02. Keep this a flush inlay.
+func east_return(w):
+	var turn = Basis(Vector3.UP, PI*.5)
+	var foot = Transform3D(turn, Vector3(26.83, -.02, 60.9 - 9.795))
+	for j in range(-5, 6):
+		var x = j * 1.27
+		w.mark(foot, x, -.012, 1.16, 1.256, .04, 2.31, 3)
+		w.mark(foot, x, -.007, 2.4, 1.257, .056, .157, 5)
+		w.mark(foot, x, .011, 2.2, 1.25, .007, .041, 1)
+		if abs(j) == 4:
+			w.mark(foot, x, .012, 1.79, .61, .012, .51, 0)
+			for k in range(-3, 4):
+				w.mark(foot, x + k*.074, .021, 1.79, .021, .012, .46, 1)
+	for diner in [false, true]:
+		var center = 64.6 if diner else 56.16
+		var f = Transform3D(turn, Vector3(26.83, 0, center - 9.795))
+		var bays_across = 3 if diner else 2
+		var width = 6.24 if diner else 4.32
+		var step = width / bays_across
+		var paint = 6 if diner else 2
+		w.mark(f, 0, 1.69, .021, width, 3.38, .064, paint)
+		for y in [.12, .68, 2.68, 3.24, 3.36]:
+			w.mark(f, 0, y, .083, width, .076, .158, 0)
+			w.mark(f, 0, y+.036, .17, width, .024, .04, 1)
+		for j in bays_across + 1:
+			var x = j*step - width*.5
+			w.mark(f, x, 1.38, .093, .14, 2.76, .194, 3)
+			w.mark(f, x, 1.53, .198, .037, 2.01, .028, 1)
+			w.mark(f, x, 2.59, .109, .195, .15, .24, 5)
+		var sign = Node3D.new()
+		w.add_child(sign)
+		sign.transform = f
+		var words = "LUNCHEONETTE   •   COFFEE" if diner else "PAWN   •   LOANS"
+		var label = w.row.title(sign, words, Vector3(0, 2.955, .079), width-.44)
+		label.modulate = Color("ffe0a4")
+		label.visibility_range_end = 43.
+		for j in bays_across:
+			var bay_frame = f.translated_local(Vector3((j+.5)*step-width*.5, 0, 0))
+			east_window(w, bay_frame, step-.17, diner, j)
+
+
+func east_window(w, f, width, diner, j):
+	w.mark(f, 0, 1.68, .071, width, 1.91, .033, 0)
+	w.mark(f, 0, .38, .075, width-.18, .36, .04, 1)
+	w.mark(f, 0, .38, .104, width-.23, .31, .027, 6 if diner else 2)
+	for k in range(-2, 3):
+		var x = k*width/5.
+		w.mark(f, x, 2.36, .093, width/5.-.031, .37, .035, 4 if k%2 else 5)
+		w.mark(f, x, 1.38, .091, width/5.-.031, 1.25, .023, 2 if diner else 6)
+	w.mark(f, 0, 2.11, .176, width, .07, .32, 1)
+	w.mark(f, 0, .76, .16, width, .074, .31, 5)
+	if j == 0 or (diner and j == 2):
+		w.sockets.append(f*Vector3(0, 2.33, .92))
+	if diner:
+		# Striped scalloped valance above the soda counter and stacked cups.
+		var awning = f*Transform3D(Basis(Vector3.RIGHT,.38), Vector3(0,2.63,.08))
+		for k in range(-4,5):
+			var x = k*width/9.
+			var tone = 5 if k%2 else 6
+			w.mark(awning, x, 0, .329, width/9.-.003, .05, .65, tone)
+			w.mark(awning, x, -.063, .645, width/9.-.008, .145, .042, tone)
+		for k in range(-2,3):
+			var x = k*.31
+			for level in range(1+posmod(j+k,3)):
+				w.mark(f,x,.862+level*.115,.199,.155,.113,.134,5)
+				w.mark(f,x+.092,.866+level*.115,.196,.06,.056,.058,1)
+		w.mark(f,0,1.62,.137,width,.054,.09,1)
+		for k in range(-3,4):
+			w.mark(f,k*.26,1.84,.134,.16,.34,.037,5 if k%2 else 6)
+	elif j == 0:
+		# Three brass pawn balls behind the wicket. Keep the next bay clear
+		# for the projecting machinery already fitted to the east wall.
+		for k in [-1,0,1]:
+			var y = 1.18 if k==0 else 1.56
+			w.mark(f,k*.437,(2.09+y)*.5,.147,.024,2.09-y,.025,1)
+			for angle in [0., PI*.25]:
+				var ball = f*Transform3D(Basis(Vector3.BACK,angle),Vector3(k*.437,y,.181))
+				w.mark(ball,0,0,0,.321,.321,.108 if angle==0. else .112,1)
+			w.mark(f,k*.437-.06,y+.068,.241,.064,.058,.023,4)
+		for k in range(-5,6):
+			w.mark(f,k*.165,1.43,.271,.019,1.25,.018,0)

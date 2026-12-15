@@ -1,4 +1,5 @@
 extends Node3D
+const Thresholds := preload("res://showcase/arcade_thresholds.gd")
 ## The post-set promenade borrows the already resident Vantry Arcade. All
 ## fixtures and the two passing figures belong to this visit alone.
 const Device := preload("res://showcase/input_device.gd")
@@ -437,7 +438,7 @@ func walk(delta: float) -> void:
 	player.apply_look_rate(Input.get_vector("look_left","look_right","look_up","look_down"),delta*Preferences.gain())
 	var at := to_local(player.global_position)
 	var linked := _street_open()
-	if linked and at.z<27.72 and absf(at.x-14.)<1.85:
+	if linked and Thresholds.outside(at):
 		var feet := player.global_transform
 		var gaze := player.camera.transform
 		var momentum := player.velocity

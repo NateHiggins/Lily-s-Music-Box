@@ -1,4 +1,5 @@
 extends Node
+const Thresholds := preload("res://showcase/arcade_thresholds.gd")
 ## Showcase-only controller. All authored positions are relative to the Harukiya
 ## source frame, which follows the registered front-door threshold.
 signal bar_entered
@@ -209,6 +210,20 @@ func _walk(delta: float) -> void:
 	if house.update(delta):return
 	_retry_level_step(delta)
 	var local := bar.to_local(player.global_position)
+	# The native shells remain walkable while their fixtures are parked.
+	# Switch on physical entry, even while strafing or following an errand.
+	var gallery_feet: Vector3 = get_parent().world.passage_region.to_local(player.global_position)
+	if Thresholds.admits(gallery_feet):
+		_enter(true, true)
+		return
+	# Let the player see through a doorway before they step across it.
+	# The parked venue remains asleep, with no UI or live controls.
+	var venue = get_parent().parked_bar
+	if is_instance_valid(venue) and is_instance_valid(venue.post.resident_hall):
+		var hall: Node3D = venue.post.resident_hall
+		var approaching := Thresholds.nearby(gallery_feet)
+		if hall.visible != approaching:
+			hall.visible = approaching
 	# At the narrow iron jamb a shallow approach can catch the front
 	# edge of the rail. Slide inward only while walking into the opening.
 	if local.z>27.75 and local.z<28.54 and absf(local.x-STAIR.get_center().x)<.52:
@@ -301,8 +316,6 @@ func _walk(delta: float) -> void:
 		hint.text = "STREET   /   Up the steps and right to Vantry Arcade"
 	elif _near_arcade():
 		hint.text = "VANTRY ARCADE    •    Walk in or press " + InputDevice.pick("E", "A")
-		if absf(local.x-gateway.x)<1.45 and local.z > gateway.z - .45 and Input.is_action_pressed("move_forward") and (-player.global_basis.z).dot(bar.global_basis.z) > .5:
-			_enter(true)
 	elif near:
 		hint.text = "HARUKIYA   /   Walk in or press %s" % ("A" if pad_hints else "E or click")
 		var forward := -player.global_basis.z
@@ -558,7 +571,7 @@ func _request_entry(walk := false) -> void:
 	passage_walk=walk
 	passage_age=0.
 
-func _enter(on_foot := false) -> void:
+func _enter(on_foot := false, through_arcade := false) -> void:
 	if phase != Phase.WALK:
 		return
 	# Scene setup also records a return point in the bar. A walker keeps
@@ -571,7 +584,7 @@ func _enter(on_foot := false) -> void:
 	player.set_physics_process(false)
 	player.velocity = Vector3.ZERO
 	player.camera.fov = 68.0
-	var arcade := _near_arcade()
+	var arcade := through_arcade or _near_arcade()
 	if not arcade: door.request_passage(player)
 	hud.hide()
 	if is_instance_valid(escort):
