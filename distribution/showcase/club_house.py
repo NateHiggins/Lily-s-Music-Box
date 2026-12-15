@@ -23,6 +23,9 @@ PITCH, PRESS, ALTERNATE, PRINT = 17, 18, 19, 20
 STREET, ARCADE, BAR = 1, 3, 4
 ISSUES = (5, 6, 9, 10)
 FLAT = 254
+PUNCH, HARMONY = 21, 22
+MECHANISM = 1 << 5
+BLANK = bytes(16)
 DETAIL = struct.Struct("<BBBB")
 
 
@@ -48,6 +51,8 @@ class House:
             CREATE TABLE IF NOT EXISTS separation(
                 receipt INTEGER PRIMARY KEY AUTOINCREMENT,
                 owner BLOB NOT NULL, other BLOB NOT NULL, UNIQUE(owner,other));
+            CREATE TABLE IF NOT EXISTS music_roll(
+                owner BLOB PRIMARY KEY, score BLOB NOT NULL CHECK(length(score)=16));
             CREATE TABLE IF NOT EXISTS resident(
                 id BLOB PRIMARY KEY, secret BLOB NOT NULL, rev INTEGER DEFAULT 0,
                 pennies INTEGER DEFAULT 4 CHECK(pennies>=0), owned INTEGER DEFAULT 0,
@@ -64,6 +69,7 @@ class House:
         self.archives = {}
         self.paid = set()
         self.arrived = set()
+        self.harmony = set()
         self.blocks = {}
 
     def key(self, identity):
@@ -155,6 +161,7 @@ class House:
             self.pending.pop(
                 gift.receiver if gift.sender == seat else gift.sender, None
             )
+            self.harmony.difference_update((gift.sender, gift.receiver))
             self.arrived.difference_update((gift.sender, gift.receiver))
 
     @staticmethod
@@ -175,7 +182,29 @@ class House:
         offer = self.pending.get(seat)
         return offer if offer and offer.kind == VISIT else None
 
-    def command(self, club, seat, raw, now):
+    def score(self, seat):
+        saved = self.db.execute(
+            "SELECT score FROM music_roll WHERE owner=?", (self.people[seat],)
+        ).fetchone()
+        return saved[0] if saved else BLANK
+
+    def room_music(self, seat):
+        # Private return channel only. The second roll needs two live consents.
+        visit = self.visit(seat)
+        flags = 4
+        owner = seat
+        if visit and {visit.sender, visit.receiver} <= self.arrived:
+            owner = visit.sender
+            flags |= int(owner in self.harmony) | (
+                int(visit.receiver in self.harmony) << 1
+            )
+        if not self.stats(owner)[3] & MECHANISM:
+            return 4, BLANK * 2
+        return flags, self.score(owner) + (
+            self.score(visit.receiver) if flags == 7 else BLANK
+        )
+
+    def command(self, club, seat, raw, now, in_room=False):
         op, i, rev, target = ACTION.unpack(raw)
         gift = self.pending.get(seat)
         zone = club.rows[seat][5]
@@ -195,7 +224,7 @@ class House:
         result = 0
         if op:
             with self.db:
-                result = self.apply(club, seat, op, i, rev, target, now)
+                result = self.apply(club, seat, op, i, rev, target, now, in_room)
             # Publish to both screens only after both account writes commit.
             if (
                 result == 1
@@ -281,7 +310,7 @@ class House:
             )
         return 1
 
-    def apply(self, club, seat, op, i, rev, target, now):
+    def apply(self, club, seat, op, i, rev, target, now, in_room=False):
         if op in (BLOCK, RESTORE):
             return self.separate(club, seat, op, target)
         version, coins, owned, placed, _ = self.stats(seat)
@@ -297,6 +326,42 @@ class House:
             if op in (PRESS, ALTERNATE, PRINT):
                 return self.report(club, seat, gift, op, now)
             return 3
+        if op == HARMONY:
+            if (
+                not gift
+                or gift.kind != VISIT
+                or target != gift.ticket
+                or i > 1
+                or not {gift.sender, gift.receiver} <= self.arrived
+            ):
+                return 2
+            if i:
+                if not all(
+                    self.stats(n)[3] & MECHANISM for n in (gift.sender, gift.receiver)
+                ):
+                    return 17
+                self.harmony.add(seat)
+            else:
+                self.harmony.discard(seat)
+            self.db.execute(
+                "UPDATE resident SET rev=rev+1 WHERE id=?", (self.people[seat],)
+            )
+            return 1
+        if op == PUNCH:
+            if not in_room or i >= 16 or target > 63 or not placed & MECHANISM:
+                return 2
+            if gift and (gift.kind != VISIT or gift.sender != seat):
+                return 7
+            score = bytearray(self.score(seat))
+            score[i] = target
+            self.db.execute(
+                "INSERT OR REPLACE INTO music_roll VALUES(?,?)",
+                (self.people[seat], score),
+            )
+            self.db.execute(
+                "UPDATE resident SET rev=rev+1 WHERE id=?", (self.people[seat],)
+            )
+            return 1
         if i >= 6:
             return 2
         if op in (PLACE, PACK):
@@ -384,6 +449,8 @@ class House:
                 "UPDATE resident SET placed=placed|? WHERE id=?", (bit, identity)
             )
         elif op == PACK and placed & bit:
+            if bit == MECHANISM and gift:
+                self.harmony.difference_update((gift.sender, gift.receiver))
             self.db.execute(
                 "UPDATE resident SET placed=placed-? WHERE id=?", (bit, identity)
             )

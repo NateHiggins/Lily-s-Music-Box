@@ -500,11 +500,22 @@ func _input(event):
 func draw_jam(top):
 	var band = demo.stand
 	var jam = band.jam
+	if (
+		band.dedicated
+		and jam.home
+		and jam.voices
+		and not jam.shelf
+		and not cues.pinned
+		and not jam.message
+		and (not jam.direction or jam.kind == jam.VISIT)
+	):
+		return
 	if jam.seat and not reading() and not jam.message:
 		if not band.dedicated:
 			return
 		if not (
 			jam.shelf
+			or jam.editing
 			or jam.direction
 			or jam.offer
 			or jam.billiards.sender
@@ -521,6 +532,23 @@ func draw_jam(top):
 			17,
 			540
 		)
+		return
+	if band.dedicated and jam.home and jam.voices and jam.editing:
+		heading(top + Vector2.DOWN * 18, "The 4B Music Box")
+		var active = floori(jam.clock / jam.STEP) % 16
+		for i in 16:
+			var pos = top + Vector2((i - 7.5) * 27., 43.)
+			if i == jam.column:
+				draw_rect(Rect2(pos - Vector2(12, 17), Vector2(24, 33)), Color("483b47"))
+			if i == active:
+				draw_circle(pos + Vector2.DOWN * 17, 3., JADE)
+			for pitch in 6:
+				draw_circle(
+					pos + Vector2(0, (2.5 - pitch) * 5.),
+					2.2,
+					CORAL if jam.roll[i] & (1 << pitch) else Color("826f60")
+				)
+		line(top + Vector2.DOWN * 79, jam.caption(0), CREAM, 15, 550)
 		return
 	var role = (
 		"Street jam   •   Seat %d   •   %d / 16   •   %d here   •   F4 Menu"

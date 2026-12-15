@@ -133,6 +133,21 @@ func _process(dt):
 		previous = ""
 		return
 	var keep = pinned or "to resume" in words
+	var playing_box = false
+	var jam = d.stand.jam
+	if (
+		d.stand.dedicated
+		and jam.net
+		and jam.home
+		and jam.voices
+		and not pinned
+		and not jam.shelf
+		and (not jam.direction or jam.kind == jam.VISIT)
+	):
+		if jam.editing or jam.direction or (jam.placed & 32 and bill.consult > 0.):
+			playing_box = true
+			words = jam.caption(d.stand.selected)
+			keep = jam.editing or jam.kind == jam.VISIT and not jam.shared
 	if pinned or d.skywatch.announce > 0.:
 		var sky = d.skywatch.hint(d)
 		if sky and not "to resume" in words:
@@ -143,7 +158,7 @@ func _process(dt):
 		keep = true
 	if words != previous:
 		previous = words
-		age = 0.
+		age = .14 if playing_box else 0.
 		text = words.replace("•", "·").strip_edges()
 	age += dt
 	var screen = get_viewport_rect().size

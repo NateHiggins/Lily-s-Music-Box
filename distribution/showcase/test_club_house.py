@@ -4,8 +4,10 @@ import tempfile
 import sqlite3
 import unittest
 from unittest.mock import patch
-from orison_club import Club, ROW, HEADER
+from orison_club import Club, ROW, HEADER, ROOM
 from club_house import (
+    PUNCH,
+    HARMONY,
     PITCH,
     PRESS,
     ALTERNATE,
@@ -55,6 +57,89 @@ class TestHouse(unittest.TestCase):
         cmd = ACTION.pack(op, index, rev, target)
         row = ROW.pack(0, x, 0, 0, 0, zone, 0, 0, 255, 0, 0, 0, 0)
         return HOME.unpack_from(self.club.exchange(seat, row, cmd), HEADER.size)
+
+    def music(self, seat, op=0, i=0, target=0, zone=255, rev=None, flag=ROOM):
+        row = ROW.pack(flag, 0, 0, 0, 0, zone, 0, 0, 255, 0, 0, 0, 0)
+        reply = self.club.exchange(
+            seat,
+            row,
+            ACTION.pack(op, i, self.h.stats(seat)[0] if rev is None else rev, target),
+        )
+        h = HEADER.unpack_from(reply)
+        return HOME.unpack_from(reply, HEADER.size)[5], h[5], h[8]
+
+    def test_punch_roll_restart_packing_and_replay(self):
+        a = self.a
+        self.send(a, BUY, 5)
+        self.assertEqual(self.music(a, PUNCH, 15, 63)[0], 2)
+        self.send(a, PLACE, 5, zone=255)
+        rev = self.h.stats(a)[0]
+        for index, mask, zone in [(0, 2, 0), (16, 2, 255), (9, 64, 255)]:
+            self.assertEqual(self.music(a, PUNCH, index, mask, zone)[0], 2)
+        self.assertEqual(self.music(a, PUNCH, 15, 63, flag=0)[0], 2)
+        self.assertEqual(self.music(a, PUNCH, 15, 63, rev=rev)[0], 1)
+        self.assertEqual(self.music(a, PUNCH, 15, 0, rev=rev)[0], 2)
+        self.assertEqual(self.music(a, zone=1)[2], bytes(32))
+        self.send(a, PACK, 5, zone=255)
+        self.assertEqual(self.music(a)[2], bytes(32))
+        self.club.leave(a)
+        self.club = Club(self.club.path)
+        self.h = self.club.house
+        self.addCleanup(self.h.db.close)
+        a = self.join(b"a" * 32)
+        self.send(a, PLACE, 5, zone=255)
+        self.assertEqual(self.music(a)[2], bytes(15) + b"?" + bytes(16))
+
+    def test_music_visit_requires_two_opt_ins_and_ends_on_block(self):
+        a, b = self.a, self.b
+        for n in (a, b):
+            self.send(n, BUY, 5)
+            self.send(n, PLACE, 5, zone=255)
+            self.music(n, PUNCH, 0, n)
+        ticket = self.visit(a, b)
+        self.music(a, zone=FLAT)
+        self.assertEqual(self.music(b, zone=FLAT)[2][0], a)
+        self.assertEqual(self.music(b, PUNCH, 0, 31, FLAT)[0], 7)
+        self.assertEqual(
+            self.music(b, HARMONY, 1, ticket + 1 if ticket < 2**32 - 1 else 1, FLAT)[0],
+            2,
+        )
+        self.assertEqual(self.music(b, HARMONY, 1, ticket, FLAT)[2][16], 0)
+        self.assertEqual(self.music(a, HARMONY, 1, ticket, FLAT)[2][16], b)
+        self.assertEqual(self.music(self.join(b"c" * 32), zone=FLAT)[2], bytes(32))
+        rev = self.h.stats(a)[0]
+        self.assertEqual(self.music(a, HARMONY, 0, ticket, FLAT)[2][16], 0)
+        self.assertEqual(self.music(a, HARMONY, 1, ticket, FLAT, rev)[0], 2)
+        self.music(a, HARMONY, 1, ticket, FLAT)
+        self.send(b, BLOCK, target=a, zone=FLAT)
+        self.assertFalse(self.h.harmony)
+        self.assertEqual(self.music(b, zone=FLAT)[2][0], b)
+        self.assertEqual(self.music(a, zone=FLAT)[2][16], 0)
+
+    def test_music_cancels_on_pack_or_disconnect(self):
+        a, b = self.a, self.b
+        for n in (a, b):
+            self.send(n, BUY, 5)
+            self.send(n, PLACE, 5, zone=255)
+            self.music(n, PUNCH, 0, n)
+        ticket = self.visit(a, b)
+        self.music(a, zone=FLAT)
+        self.music(b, zone=FLAT)
+        self.music(a, HARMONY, 1, ticket, FLAT)
+        self.assertEqual(self.music(b, HARMONY, 1, ticket, FLAT)[1], 7)
+        self.assertEqual(self.send(a, PACK, 5, zone=FLAT)[5], 1)
+        self.assertEqual(self.music(b, zone=FLAT)[2], bytes(32))
+        self.assertEqual(self.music(b, HARMONY, 1, ticket, FLAT)[0], 17)
+        self.send(a, PLACE, 5, zone=FLAT)
+        self.assertEqual(self.music(b, zone=FLAT)[1], 4)
+        self.music(a, HARMONY, 1, ticket, FLAT)
+        self.assertEqual(self.music(b, HARMONY, 1, ticket, FLAT)[1], 7)
+        self.club.leave(b)
+        self.assertFalse(self.h.harmony)
+        self.assertEqual(self.music(a, zone=FLAT)[2], bytes([a]) + bytes(31))
+        returning = self.join(b"b" * 32)
+        self.assertEqual(self.music(returning)[2], bytes([b]) + bytes(31))
+        self.assertEqual(self.music(returning, HARMONY, 1, ticket, FLAT)[0], 2)
 
     def test_block_survives_reseat_restart_and_only_owner_can_undo(self):
         a, b = self.a, self.b

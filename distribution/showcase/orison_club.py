@@ -25,6 +25,7 @@ HEADER = struct.Struct("<IBBBBIdd32sIIBBBB32s")
 SLOT = 32
 TUNED = 1 << 31
 REQUEST = 1 << 30
+ROOM = 1 << 29
 LIMIT = 16
 HIDDEN = 255
 SILENCE = bytes(32)
@@ -236,8 +237,12 @@ class Club:
             if not blocking:
                 self.cut(row, now)
             zone = row[5]
+            # A solo flat still sends a hidden pose. Visitors already use FLAT.
+            in_room = (
+                zone in (HIDDEN, FLAT) and int.from_bytes(raw[:4], "little") == ROOM
+            )
             extra = (
-                self.house.command(self, seat, command, now)
+                self.house.command(self, seat, command, now, in_room)
                 if command is not None
                 else b""
             )
@@ -259,6 +264,8 @@ class Club:
                 ):
                     visible.append(ROW.pack(*other))
             serial, tracks = self.discs.get(zone, (0, SILENCE))
+            if in_room and command is not None:
+                serial, tracks = self.house.room_music(seat)
             elapsed = now - self.start
             # One real second advances one city minute, from 7pm on opening night.
             header = HEADER.pack(

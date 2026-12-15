@@ -132,7 +132,8 @@ const ERRORS = [
 	"Press cooling • Five minutes between paid editions per reporter",
 	"One purse is full • Spend some pennies first",
 	"Check your assignment and return to the street to print",
-	"Already filed • Meet your partner on the street"
+	"Already filed • Meet your partner on the street",
+	"Both residents need an installed music mechanism"
 ]
 var secret
 var revision = 0
@@ -149,6 +150,14 @@ var processing_order = false
 var shelf = false
 var item = 0
 var home = false
+const ROOM = 1 << 29
+const PUNCH = 21
+const HARMONY = 22
+var roll = PackedByteArray()
+var voices = 0
+var editing = false
+var column = 0
+var listening = true
 var notice = ""
 var until_time = 0.
 
@@ -188,6 +197,10 @@ func ask(op, target = 0):
 	command.resize(10)
 	command[0] = op
 	command[1] = gift_item if op in [5, 6] else item
+	if op == PUNCH:
+		command[1] = column
+	elif op == HARMONY:
+		command[1] = int(not (voices & direction))
 	command.encode_u32(2, revision)
 	command.encode_u32(6, target)
 	notice = ""
@@ -226,7 +239,45 @@ func leaf(dir):
 	paper_until = age + 12.
 
 
+func can_write():
+	return home and voices and placed & 32 and (not direction or (kind == VISIT and direction == 1))
+
+
+func music_key(k):
+	if k == KEY_H and can_write():
+		editing = not editing
+		shelf = false
+		notice = ""
+		return true
+	if home and voices and k == KEY_U and shared:
+		ask(HARMONY, ticket)
+		return true
+	if home and voices and k == KEY_P and (decor if shared else placed) & 32:
+		listening = not listening
+		return true
+	if not editing:
+		return false
+	if k == KEY_ESCAPE:
+		editing = false
+	elif k in [KEY_COMMA, KEY_PERIOD]:
+		column = posmod(column + (1 if k == KEY_PERIOD else -1), 16)
+	elif k >= KEY_0 and k <= KEY_6:
+		if processing_order or command.size():
+			notice = "The punch is still moving"
+			until_time = age + 1.
+		else:
+			ask(PUNCH, 0 if k == KEY_0 else roll[column] ^ (1 << (k - KEY_1)))
+	elif k == KEY_F8:
+		editing = false
+		return false
+	else:
+		return k in [KEY_7, KEY_8, KEY_9]
+	return true
+
+
 func control(k, selected, shifted = false):
+	if music_key(k):
+		return true
 	if k == KEY_B and not shifted and where in PLACES:
 		if tuned:
 			dial_off()
@@ -301,7 +352,7 @@ func control(k, selected, shifted = false):
 
 
 func caption(selected):
-	if processing_order or command.size():
+	if not editing and kind != VISIT and (processing_order or command.size()):
 		return "Waiting for the club…"
 	if notice != "" and age < until_time:
 		return notice
@@ -328,7 +379,19 @@ func caption(selected):
 			if where == "bar"
 			else "Enter Harukiya and file the bar review"
 		)
+	if editing:
+		return "1–6   Punch or lift   ·   0   Clear beat   ·   , .   Move   ·   H   Done"
 	if kind == VISIT:
+		if shared and voices and decor & 32:
+			var state = (
+				"Duet"
+				if voices == 7
+				else ("Waiting" if voices & direction else ("Invited" if voices > 4 else "Solo"))
+			)
+			return (
+				"Seat %d   ·   %s   ·   U %s   ·   P Sound   ·   N Leave"
+				% [partner, state, "Withdraw" if voices & direction else "Share roll"]
+			)
 		if shared:
 			return (
 				("Hosting seat %d in 4B" if direction == 1 else "Visiting seat %d in 4B") % partner
@@ -348,6 +411,8 @@ func caption(selected):
 		return "Seat %d offers %s   •   Y Accept   N Decline" % [partner, ITEMS[gift_item]]
 	if direction == 1:
 		return "Offering %s to seat %d   •   N Cancel" % [ITEMS[gift_item], partner]
+	if home and voices and placed & 32 and not shelf:
+		return "H   Write a roll   ·   P   " + ("Quiet" if listening else "Listen")
 	if not shelf:
 		return ""
 	var bit = 1 << item
@@ -496,6 +561,17 @@ func snapshot(data):
 	var target = seconds + minf(.15, (age - sent) * .5)
 	clock = target if latest < 0 or absf(clock - target) > .35 else lerpf(clock, target, .2)
 	latest += 1
+	voices = 0
+	if home and zone in [254, 255]:
+		var flags = data.decode_u32(8)
+		if flags >= 4 and flags <= 7:
+			voices = flags
+			roll = data.slice(28, MUSIC_END)
+			for chord in roll:
+				if chord > 63:
+					return false
+	if not can_write():
+		editing = false
 	if where != "" and zone == PLACES.find(where):
 		record = data.decode_u32(8)
 		tracks = data.slice(28, MUSIC_END)
@@ -509,6 +585,10 @@ func step(delta, pose, look, _time, paused = false):
 		return
 	age += delta
 	clock += delta
+	if not home:
+		editing = false
+		voices = 0
+		roll.clear()
 	if pose[0] not in PLACES:
 		dial_off()
 	var public_place = pose[0] in PLACES or pose[0] == "flat"
@@ -592,7 +672,9 @@ func step(delta, pose, look, _time, paused = false):
 			pending = false
 	if not pending and (latest < 0 or age - sent >= .075):
 		var packet = pack_rows({1: here})
-		if tuned and not paused and slot >= 0:
+		if home:
+			packet.encode_u32(0, ROOM)
+		elif tuned and not paused and slot >= 0:
 			packet.encode_u32(0, (1 << 31) | ((1 << 30) if choice == slot else 0) | slot)
 		if offer and where != "flat":
 			packet[21] |= 8

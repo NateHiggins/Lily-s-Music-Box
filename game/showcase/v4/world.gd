@@ -311,6 +311,7 @@ func _process(delta):
 				{
 					"stock": 0,
 					"cases": 0,
+					"instrument": stand.jam,
 					"installed": stand.jam.decor if stand.jam.shared else stand.jam.placed,
 					"stamps": stand.jam.badges if stand.jam.shared else stand.jam.stamps
 				}

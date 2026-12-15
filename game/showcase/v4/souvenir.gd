@@ -24,6 +24,90 @@ var disc
 var displayed = -1
 var phase = 0.
 var last_note = -1
+var player_box
+var pegs = []
+var keys = []
+var bells = []
+var scan
+var select
+var struck = -1
+var last_score = PackedByteArray()
+var played = [0, 0]
+var drive = []
+var rods = []
+var card
+var ivory
+var brass
+var jade
+var dark
+
+
+func enamel(tone):
+	var finish = StandardMaterial3D.new()
+	finish.albedo_color = Color(tone)
+	finish.emission_enabled = true
+	finish.emission = Color(tone) * .52
+	finish.roughness = .42
+	return finish
+
+
+func colour(node, finish):
+	for mesh in node.get_children():
+		if mesh is MeshInstance3D:
+			mesh.material_override = finish
+	return node
+
+
+func gear(h, x, radius, teeth):
+	var axle = Node3D.new()
+	player_box.add_child(axle)
+	axle.position = Vector3(x, .81, .085)
+	drive.append(axle)
+	var rim = TorusMesh.new()
+	rim.inner_radius = radius * .78
+	rim.outer_radius = radius
+	var wheel = MeshInstance3D.new()
+	wheel.mesh = rim
+	wheel.rotation.x = PI * .5
+	wheel.material_override = brass
+	axle.add_child(wheel)
+	for tooth in teeth:
+		var angle = TAU * tooth / teeth
+		var centre = Vector2.from_angle(angle) * radius
+		var block = colour(h.box(axle, centre.x, centre.y, 0, .037, .026, .025), brass)
+		block.rotation.z = angle
+	for i in 3:
+		colour(h.box(axle, 0, 0, 0, radius * 1.7, .016, .012), brass).rotation.z = PI * i / 3.
+	colour(h.ball(axle, 0, 0, .021, .076, .076, .046), ivory)
+	colour(h.ball(axle, 0, 0, .039, .038, .038, .032), dark)
+
+
+func inlay(h):
+	ivory = enamel("fce5ab")
+	brass = enamel("e7a349")
+	jade = enamel("43e6ca")
+	dark = enamel("22181e")
+	gear(h, -.6, .158, 16)
+	gear(h, .6, .158, 16)
+	for i in 13:
+		var x = (i - 6) * .059
+		var length = .13 + .21 * sin(PI * (i + 1) / 14.)
+		var pipe = colour(h.box(player_box, x, .64 + length * .5, .048, .041, length, .031), brass)
+		rods.append(pipe)
+		colour(h.box(player_box, x, .64 + length, .055, .047, .02, .047), ivory)
+	for side in [-1, 1]:
+		colour(h.box(player_box, side * .81, .81, .05, .014, .432, .016), brass)
+		for y in [.594, 1.026]:
+			colour(h.box(player_box, side * .81, y, .05, .063, .063, .02), ivory).rotation.z = (
+				PI * .25
+			)
+	colour(h.box(player_box, 0, -.355, .032, 1.53, .153, .046), dark)
+	for y in [-.423, -.288]:
+		colour(h.box(player_box, 0, y, .057, 1.54, .009, .009), brass)
+	card = h.title(player_box, "MUSIC", Vector3(0, -.353, .059), 1.43)
+	card.pixel_size = .00083
+	card.modulate = Color("ffe4a3")
+	card.outline_size = 2
 
 
 func mount(h):
@@ -82,7 +166,7 @@ func mount(h):
 		var x = -.753 + j * .182
 		h.box(modules[4], x, .214 + .079 * sin(j * 5.), .105, .032, .032, .018, "Gold").rotation.z = .785
 	for j in 13:
-		h.box(modules[5], (j - 6) * .045, -.292, .174, .041, .072, .021, "Pearl")
+		keys.append(h.box(modules[5], (j - 6) * .045, -.292, .174, .041, .072, .021, "Pearl"))
 		if j % 7 not in [2, 6]:
 			h.box(modules[5], (j - 5.5) * .045, -.277, .193, .026, .04, .018)
 
@@ -184,6 +268,116 @@ func flat_details(h):
 	h.bar(deck, Vector3(.17, .19, -.15), Vector3(.09, .166, .07), .021, "Gold")
 
 
+func mechanism(h):
+	player_box = Node3D.new()
+	add_child(player_box)
+	player_box.position = Vector3(0, -.81, .058)
+	inlay(h)
+	colour(h.box(player_box, 0, 0, 0, 1.69, .568, .118), dark)
+	for pitch in 6:
+		var label = h.title(
+			player_box, str(pitch + 1), Vector3(-.788, (pitch - 2.5) * .069, .135), .032
+		)
+		label.modulate = Color("20131a")
+		label.outline_size = 0
+		label.pixel_size = .00086
+	for signum in [-1., 1.]:
+		h.box(player_box, 0, signum * .267, .066, 1.68, .034, .052, "Gold")
+		h.box(player_box, signum * .72, .29, 0, .07, .13, .08, "Gold")
+		h.box(player_box, signum * .788, 0, .079, .071, .485, .086, "Pearl")
+		for end in [-1., 1.]:
+			h.ball(player_box, signum * .788, end * .212, .126, .041, .041, .028, "Gold")
+	var socket = enamel("453136")
+	for beat in 16:
+		var x = (beat - 7.5) * .091
+		if beat % 4 == 0:
+			h.box(player_box, x - .044, 0, .064, .008, .447, .012, "Gold")
+		for note in 6:
+			var y = (note - 2.5) * .069
+			colour(h.box(player_box, x, y, .066, .074, .049, .015), socket)
+			for part in 2:
+				var stud = h.ball(
+					player_box,
+					x + (part - .5) * .03,
+					y,
+					.091,
+					.032,
+					.036,
+					.04,
+					"Gold" if part == 0 else "Black"
+				)
+				pegs.append(colour(stud, brass if part == 0 else jade))
+	for n in 6:
+		var hz = 261.63 * pow(2., [0, 2, 4, 7, 9, 12][n] / 12.)
+		bells.append([h.chime(player_box, hz), h.chime(player_box, hz * 2.)])
+		keys[2 * n + 1].position.z = .195
+	scan = colour(h.box(player_box, 0, 0, .122, .009, .493, .023, "Gold"), ivory)
+	select = colour(h.box(player_box, 0, 0, .1, .08, .46, .012), jade)
+	select.position.z = .075
+
+
+func roll_music(jam):
+	var enabled = jam and jam.home and jam.voices and modules[5].visible
+	if not enabled and not player_box:
+		return
+	if not player_box:
+		mechanism(get_parent())
+	player_box.visible = bool(enabled)
+	if not enabled:
+		struck = -1
+		for key in keys:
+			key.position.y = -.292
+		return
+	var tick = floori(jam.clock / jam.STEP)
+	for i in 2:
+		drive[i].rotation.z = (1. - 2 * i) * jam.clock * .75
+	for i in rods.size():
+		var energized = jam.roll[tick % 16] & (1 << (i % 6))
+		rods[i].position.y = .64 + rods[i].scale.y * .5 + (.025 if energized else 0.)
+	card.text = (
+		"BEAT %02d   ·   4B" % (jam.column + 1)
+		if jam.editing
+		else ("COUNTERPOINT" if jam.voices == 7 else "PIANOLA")
+	)
+	if not jam.listening:
+		card.text = "QUIET"
+	# Fold the pipework back as the other miniatures fill the same stage.
+	for i in drive:
+		i.visible = displayed == 32
+	if player_box.get_meta("installed", -1) != displayed:
+		player_box.set_meta("installed", displayed)
+		for child in player_box.get_children():
+			if child.position.y > .45:
+				child.visible = displayed == 32
+	var beat = tick % 16
+	var fraction = fposmod(jam.clock / jam.STEP, 1.)
+	scan.position.x = (beat - 7.5 + fraction - .5) * .091
+	select.visible = jam.editing
+	select.position.x = (jam.column - 7.5) * .091
+	if jam.roll != last_score:
+		last_score = jam.roll.duplicate()
+		for i in 16:
+			for n in 6:
+				for part in 2:
+					pegs[(i * 6 + n) * 2 + part].visible = bool(jam.roll[i + 16 * part] & (1 << n))
+	var quiet = not jam.listening or (jam.shared and jam.muted.has(jam.partner))
+	for n in 6:
+		var down = false
+		for part in 2:
+			var bell = bells[n][part]
+			if quiet or (part == 1 and jam.voices != 7):
+				if bell.playing:
+					bell.stop()
+				continue
+			if jam.roll[beat + 16 * part] & (1 << n):
+				down = true
+				if tick != struck:
+					bell.play()
+					played[part] += 1
+		keys[n * 2 + 1].position.y = -.292 - (.024 * (1. - fraction) if down else 0.)
+	struck = tick
+
+
 func wind(delta, s):
 	phase += delta
 	var bits = s.get("installed", (1 << s.stock) - 1)
@@ -206,6 +400,8 @@ func wind(delta, s):
 	needle.rotation.z = -phase * .46
 	moon.position = Vector3(.56 + .051 * sin(phase), .216 + .044 * cos(phase), .131)
 	var j = floori(phase * 2.) % 16
-	if bits == 63 and j != last_note and j < 6:
+	var jam = s.get("instrument")
+	roll_music(jam)
+	if bits == 63 and j != last_note and j < 6 and not jam:
 		notes[j].play()
 	last_note = j
