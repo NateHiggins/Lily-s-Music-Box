@@ -187,6 +187,7 @@ func _ready() -> void:
 	var uv := preload("res://scripts/building/orison_v2_uv_material_policy.gd").new()
 	add_child(uv)
 	uv.setup(self)
+	preload("res://showcase/ward_paving.gd").install(_blockout)
 	var companion_body := DreamCritterController.new()
 	companion_body.name = "TardigradeCompanion"
 	add_child(companion_body)
