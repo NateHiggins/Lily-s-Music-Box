@@ -47,6 +47,7 @@ var listening = preload("res://showcase/ward_listening.gd").new()
 var bays = preload("res://showcase/ward_bays.gd").new()
 var yard = preload("res://showcase/ward_yard.gd").new()
 var galleries = preload("res://showcase/ward_galleries.gd").new()
+var paint = preload("res://showcase/ward_paint.gd").new()
 var blocks = preload("res://showcase/ward_streets.gd").new()
 var sockets = []
 var calls = preload("res://showcase/ward_calls.gd").new()
@@ -102,6 +103,7 @@ func install(entrance, body, conductor):
 			m.emission_energy_multiplier = 2.6
 		materials.append(m)
 	var city = frame.get_parent().get_node_or_null("Midground")
+	if city:paint.mount(self,city)
 	row.street = self
 	row.conductor = conductor
 	add_child(row)

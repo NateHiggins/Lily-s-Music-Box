@@ -290,7 +290,7 @@ def build(base_dir, destination, exhibits, hushbreakers, wardrobe_project=None):
         raise FileNotFoundError(", ".join(absent))
     scene_dir = ROOT / "game/showcase"
     outfits = list(wardrobe_resources(ROOT / "game", wardrobe_project or ROOT / "game"))
-    required = (*CABINET_FILES,
+    required = (*CABINET_FILES, "ward_paint.gd", "ward_type.webp",
                 "loose_change.gd", "carpetbag.gd", "errands.gd", "neighbour_shifts.gd", "visit_log.gd", "world_prompt.gd", "vantry_light.gd", "ward_detail.gd", "quarter.gd", "quarter.glb", "ward_paths.gd", "ward_calls.gd", "ward_room.gd", "ward_horizon.gd", "ward_salon.gd", "ward_lindy.gd", "high_heels.ogg", "ward_annex.gd", "ward_row.gd", "ward_guide.gd", "ward_links.gd", "tenement.gd", "dream_reel.gd", "season_dress.gd", "cloudburst.gd", "cloudburst.json", "season.json", "record_shelf.json",
                 "main.tscn", "main.gd", "roof.gd", "street.gd", "ink_local.gd", "ink_commute.gd", "local_paint.gdshader", "bodega.gd", "bodega_provisions.gd", "grocery_lids.gdshader", "bodega_rear.gd", "grocery_cast.gd", "tally.gd", "grocery_stock.gd", "grocery_finish.gdshader", "rubber_street.gd", "bar.gd",
                 "akane_games.gd", "oni_guest.gd", "oni_guest.scn", "audience18.gd", "supper_club.gd", "supper_club.gdshader",
