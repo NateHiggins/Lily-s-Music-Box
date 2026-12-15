@@ -8,7 +8,7 @@ import sys
 import time
 
 sys.path.insert(0, sys.argv[2])
-from orison_club import PORT, HEADER, ROW, read_exact, proof
+from orison_club import OBSERVE, SHOW, PORT, HEADER, ROW, read_exact, proof
 from club_pool import CUE, FELT, IDLE, CENTRE
 from club_house import NONE, HOME, DETAIL
 
@@ -58,12 +58,12 @@ def player(number):
         ready = False
         viewer = False
         while not (folder / "end").exists():
-            peer.sendall(row + NONE + cue)
+            peer.sendall(row + NONE + cue + OBSERVE)
             seat, _, n, *_ = HEADER.unpack(read_exact(peer, HEADER.size))
             assert seat == number
             read_exact(peer, HOME.size + DETAIL.size)
             felt = FELT.unpack(read_exact(peer, FELT.size))
-            read_exact(peer, n * ROW.size)
+            read_exact(peer, SHOW.size + n * ROW.size)
             if not ready:
                 (folder / f"seat{number}").touch()
                 ready = True

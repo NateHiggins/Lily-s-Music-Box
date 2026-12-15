@@ -41,7 +41,14 @@ func prepare(gloves, delta):
 		and gloves.gesture in ["idle", "point", "greet", "wave", "reply", "beat"]
 		and gloves.prop_action.is_empty()
 		and not (
-			stand.dedicated and (jam.tuned or jam.playback or jam.shelf or jam.billiards.active)
+			stand.dedicated
+			and (
+				jam.tuned
+				or jam.playback
+				or jam.shelf
+				or jam.billiards.active
+				or jam.concert.reserved()
+			)
 		)
 	)
 	if not active:

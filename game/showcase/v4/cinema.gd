@@ -20,6 +20,11 @@ const FREE = [
 	"dread",
 	"wilt"
 ]
+# Hold one neighbour for a phrase. Re-picking the nearest seat every frame
+# causes the lens to swing across the aisle when two guests trade places.
+var companion = 0
+var gallery_mark = -1
+var gallery_generation = 0
 var demo
 var lens = Camera3D.new()
 var body
@@ -306,7 +311,9 @@ func covers_pair(actor, at, feet, centre):
 	if not is_instance_valid(actor) or not actor.is_visible_in_tree():
 		return false
 	var place = actor.global_position
-	if absf(place.y - feet.y) > 2.1:
+	# The gallery overlaps the benches in plan. A patron standing on
+	# the upper deck cannot screen a shot composed below that deck.
+	if place.y > maxf(at.y, feet.y + .8) + .08 or place.y + 2.1 < minf(at.y, feet.y):
 		return false
 	var guest = Vector2(place.x, place.z)
 	var camera = Vector2(at.x, at.z)
@@ -360,9 +367,67 @@ func shoulder(eye, pivot, scale_factor):
 	)
 	var side = eye.global_basis.x * 1.04
 	var pos = pivot + (backward * 2.96 + side) * scale_factor
+	var room = demo.bar_scene
+	if is_instance_valid(room) and room.post.active and not room.post.encore:
+		# The benches and lounge back are below the centre ray but fill
+		# the lower frame. Shorten the arm and lift above their crest.
+		pos = pivot + (backward * 2.14 + side * .69) * scale_factor
+		pos.y = maxf(pos.y, pivot.y + .88 * scale_factor)
 	# Keep the sight line through a nearby use target, not the player's skull.
 	var gaze = eye.global_position + forward * 3.45 - Vector3.UP * .34
 	return picture(pos, gaze, 63., "shoulder")
+
+
+func audience(pivot, centre, scale_factor, mark, travel):
+	var stand = demo.stand
+	if not stand.dedicated or not stand.jam.concert.screening():
+		return []
+	var show = stand.jam.concert
+	var seat = stand.jam.seat
+	var away = (pivot - centre).slide(Vector3.UP).normalized()
+	if not companion or mark != gallery_mark or gallery_generation != show.generation:
+		gallery_mark = mark
+		gallery_generation = show.generation
+		companion = 0
+		var best = 3.1
+		for number in stand.actors:
+			var other = stand.actors[number]
+			if (
+				number == seat
+				or not other.visible
+				or stand.jam.muted.has(number)
+				or absf(other.global_position.y - demo.player.global_position.y) > .85
+			):
+				continue
+			var span = (other.global_position - pivot).slide(Vector3.UP)
+			var gap = span.length()
+			if gap >= best or gap < .86 or absf(span.normalized().dot(away)) > .82:
+				continue
+			best = gap
+			companion = number
+	if not stand.actors.has(companion):
+		return []
+	var actor = stand.actors[companion]
+	var delta = (actor.global_position - pivot).slide(Vector3.UP)
+	if not actor.visible or delta.length() > 3.45 or delta.length() < .65:
+		return []
+	var midpoint = pivot + delta * .5
+	var back = (midpoint - centre).slide(Vector3.UP).normalized()
+	var rail = back.cross(Vector3.UP)
+	var size = clampf(scale_factor, .95, 1.38)
+	var reach = (2.32 + .30 * delta.length()) * size
+	var look = midpoint.lerp(centre, .66) + Vector3.UP * .24
+	# Keep the two listeners in the foreground as a frame for the trio.
+	# A shorter high angle fits beneath the balcony when a wall stops the dolly.
+	for lift in [0., .89]:
+		var at = midpoint + back * (reach - lift) + rail * (travel - .5) * .52
+		at.y += 1.04 * size + lift
+		if not clear_pair(at, pivot, midpoint):
+			continue
+		if clearance(pivot, at) < pivot.distance_to(at) * .94:
+			continue
+		return picture(at, look, 55. + 8. * lift - travel * 2., "gallery")
+	return []
 
 
 func stage_shot(pivot, scale_factor):
@@ -379,6 +444,9 @@ func stage_shot(pivot, scale_factor):
 	var away = (pivot - centre).slide(Vector3.UP)
 	if away.length() < 1. or away.normalized().dot(demo.player.global_basis.z) < .25:
 		return []
+	var shared = audience(pivot, centre, scale_factor, mark, travel)
+	if shared:
+		return shared
 	var side = away.normalized().cross(Vector3.UP) * (1. if mark % 2 else -1.)
 	var high = .62 + .28 * (travel if mark % 2 else 1. - travel)
 	var position_from_guest = (
@@ -512,7 +580,7 @@ func _process(dt):
 			return
 	elif mode == Mode.DIRECTOR and quiet >= 1.2:
 		take = direct(pivot, framing)
-		if take:
+		if take and take[3] != "gallery":
 			take = clear_angle(pivot, take)
 	if take.is_empty():
 		take = shoulder(eye, pivot, framing)

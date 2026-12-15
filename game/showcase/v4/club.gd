@@ -4,6 +4,9 @@ const Billiards = preload("res://showcase/v4/club_pool.gd")
 const MUSIC_END = 28 + 32
 const RADIO_END = MUSIC_END + 44
 const POOL_START = RADIO_END + 23
+const Concert = preload("res://showcase/v4/concert.gd")
+const CURTAIN = POOL_START + Billiards.BYTES
+const HEADER = CURTAIN + Concert.BYTES
 const STATIONS = [
 	"Orison Roof",
 	"Street",
@@ -90,7 +93,7 @@ func read_station(data):
 	)
 
 
-const HEADER = POOL_START + Billiards.BYTES
+var concert = Concert.new()
 var billiards = Billiards.new()
 const BLOCK = 15
 const RESTORE = 16
@@ -169,7 +172,7 @@ var until_time = 0.
 
 func proof(n, role):
 	return Crypto.new().hmac_digest(
-		HashingContext.HASH_SHA256, code.to_utf8_buffer(), n + ("club21" + role).to_utf8_buffer()
+		HashingContext.HASH_SHA256, code.to_utf8_buffer(), n + ("club22" + role).to_utf8_buffer()
 	)
 
 
@@ -496,6 +499,7 @@ func connect_club(address, invite):
 
 
 func stop():
+	concert.leave()
 	dial_off()
 	billiards.detach()
 	if net:
@@ -505,6 +509,7 @@ func stop():
 
 
 func fail():
+	concert.leave()
 	dial_off()
 	billiards.detach()
 	net.disconnect_from_host()
@@ -618,7 +623,9 @@ func snapshot(data):
 		paper_until = -1.
 	if direction > 2 or (kind > VISIT and kind not in [PITCH, PRESS, BELLS, RING]):
 		return false
-	if not billiards.read(data.slice(POOL_START, HEADER), number, muted):
+	if not billiards.read(data.slice(POOL_START, CURTAIN), number, muted):
+		return false
+	if not concert.read(data.slice(CURTAIN, HEADER), CAP):
 		return false
 	seat = number
 	count = data[4]
@@ -664,7 +671,7 @@ func step(delta, pose, look, _time, paused = false):
 		pose[2] if public_place else 0.,
 		pose[3] and not paused,
 		look,
-		0 if tuned else pattern,
+		0 if tuned or concert.reserved() else pattern,
 		dancing and not paused,
 		paused,
 		instrument
@@ -750,6 +757,7 @@ func step(delta, pose, look, _time, paused = false):
 			command.fill(0)
 		packet.append_array(command)
 		packet.append_array(billiards.wire())
+		packet.append_array(concert.wire())
 		command.clear()
 		if net.put_data(packet) != OK:
 			fail()

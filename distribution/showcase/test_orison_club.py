@@ -9,6 +9,8 @@ import unittest
 from unittest.mock import patch
 
 from orison_club import (
+    OBSERVE,
+    SHOW,
     TUNED,
     REQUEST,
     Club,
@@ -156,11 +158,11 @@ class TestClub(unittest.TestCase):
             conn.sendall(hashlib.sha256(key).digest())
             self.assertEqual(read_exact(conn, 1), b"\x01")
             conn.sendall(key)
-            raw = player(flags=0) + NONE + IDLE
+            raw = player(flags=0) + NONE + IDLE + OBSERVE
             conn.sendall(raw[:5])
             conn.sendall(raw[5:])
             seat, count, visible, *_ = HEADER.unpack(read_exact(conn, HEADER.size))
-            read_exact(conn, HOME.size + DETAIL.size + FELT.size)
+            read_exact(conn, HOME.size + DETAIL.size + FELT.size + SHOW.size)
             self.assertEqual((seat, count, visible), (i, i, i))
             self.assertEqual(ROW.unpack(read_exact(conn, ROW.size))[0], 1)
 
@@ -178,10 +180,10 @@ class TestClub(unittest.TestCase):
             return client
 
         def observe(client, command=NONE):
-            client.sendall(player(flags=0) + command + IDLE)
+            client.sendall(player(flags=0) + command + IDLE + OBSERVE)
             seat, total, count, *_ = HEADER.unpack(read_exact(client, HEADER.size))
             stats = HOME.unpack(read_exact(client, HOME.size))
-            read_exact(client, DETAIL.size + FELT.size)
+            read_exact(client, DETAIL.size + FELT.size + SHOW.size)
             nearby = {ROW.unpack(read_exact(client, ROW.size))[0] for _ in range(count)}
             return seat, stats, nearby
 
@@ -328,12 +330,17 @@ class TestClub(unittest.TestCase):
             for i, sock in enumerate(clients):
                 pose = bytearray(player(4 if i < 9 else 3, flags=0))
                 pose[:4] = (TUNED | REQUEST).to_bytes(4, "little")
-                sock.sendall(pose + NONE + IDLE)
+                sock.sendall(pose + NONE + IDLE + OBSERVE)
             for sock in clients:
                 packet = HEADER.unpack(read_exact(sock, HEADER.size))
                 packets.append(packet)
                 read_exact(
-                    sock, HOME.size + DETAIL.size + FELT.size + ROW.size * packet[2]
+                    sock,
+                    HOME.size
+                    + DETAIL.size
+                    + FELT.size
+                    + SHOW.size
+                    + ROW.size * packet[2],
                 )
             return packets
 

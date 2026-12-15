@@ -14,14 +14,23 @@ import struct
 import threading
 import time
 
-from club_pool import Table, CUE
-from club_house import ACTION, House, FLAT, BLOCK
+from club_pool import BAR, Table, CUE, EMPTY, IDLE
+from club_house import ACTION, House, FLAT, BLOCK, GIVE, SWAP, INVITE, PITCH, BELLS
+
+DIRECT = {GIVE, PITCH, BELLS, *range(SWAP, INVITE + 1)}
 
 PORT = 29442
 ROW = struct.Struct("<IffffBBB5B")
 # After the local record: radio slot, serial, origin, audience, leading
 # venue, number of requests for it and the frozen on-air arrangement.
 HEADER = struct.Struct("<IBBBBIdd32sIIBBBB32s")
+# After billiards, before any nearby poses. Song indices follow Calendar.ORDER.
+TICKET = struct.Struct("<BBHI")  # action, song, reserved, generation
+SHOW = struct.Struct("<IBBBBd")  # generation, song, phase, enrolled, count, downbeat
+OBSERVE = bytes(TICKET.size)
+NO_SHOW = bytes(SHOW.size)
+OBSERVING, JOIN, ACTIVE, READY, LEAVE = range(5)
+BOARDING, STAGING, PLAYING = range(1, 4)
 SLOT = 32
 TUNED = 1 << 31
 REQUEST = 1 << 30
@@ -34,7 +43,7 @@ MAX_LOOK = (45, 8, 7, 6, 6)
 
 
 def proof(code, challenge, role):
-    return hmac.digest(code.encode(), challenge + b"club21" + role, "sha256")
+    return hmac.digest(code.encode(), challenge + b"club22" + role, "sha256")
 
 
 def read_exact(sock, size):
@@ -75,6 +84,51 @@ def normalize(raw, seat):
     )
 
 
+class Show:
+    """One voluntary walk-on. Called only while Club.lock is held."""
+
+    def __init__(self, song, now):
+        self.song = song
+        self.state = BOARDING
+        self.deadline = now + 5
+        self.downbeat = 0.0
+        self.members = {}
+        self.ready = set()
+
+    def leave(self, seat):
+        self.members.pop(seat, None)
+        self.ready.discard(seat)
+
+    def advance(self, now):
+        for seat, stamp in list(self.members.items()):
+            if now - stamp >= (1.5 if self.state == BOARDING else 5):
+                self.leave(seat)
+        if self.state == BOARDING and now >= self.deadline:
+            if len(self.members) < 2:
+                self.members.clear()
+                return
+            self.state = STAGING
+            self.deadline = now + 35
+        if self.state == STAGING:
+            if now >= self.deadline:
+                for seat in self.members.keys() - self.ready:
+                    self.leave(seat)
+            if self.members and len(self.ready) == len(self.members):
+                # One immutable audible start, in the same seconds as HEADER.
+                self.state = PLAYING
+                self.downbeat = now + 2
+                self.deadline = self.downbeat + 900
+        elif self.state == PLAYING and now >= self.deadline:
+            self.members.clear()
+
+    def visible(self, club, row):
+        return self.state == BOARDING and all(
+            not club.house.apart(row[0], other)
+            and math.dist(row[1:4], club.rows[other][1:4]) < 58
+            for other in self.members
+        )
+
+
 class Club:
     """The clock and seats are transient. Homes and venue records persist."""
 
@@ -86,6 +140,7 @@ class Club:
         self.house = House(self.path)
         self.rows = {}
         self.billiards = Table()
+        self.shows = {}
         self.next_id = 1
         self.offers = {}
         self.spent = set()
@@ -125,6 +180,10 @@ class Club:
     def leave(self, seat):
         with self.lock:
             self.billiards.disconnect(seat)
+            for number, show in list(self.shows.items()):
+                show.leave(seat)
+                if not show.members:
+                    del self.shows[number]
             self.house.cancel(seat)
             self.house.blocks.pop(seat, None)
             self.house.paid.discard(seat)
@@ -221,10 +280,98 @@ class Club:
         origin, serial, score = self.on_air
         return slot, serial, origin, audience, top, votes, score
 
-    def exchange(self, seat, raw, command=None, cue=None):
+    def concert(self, row, ticket, now, available):
+        """Only open invitations are visible outside the enrolled group."""
+        action, song, _, generation = ticket
+        seat, zone = row[0], row[5]
+        on_floor = available and zone == BAR and not row[6] & 4
+        booking = 0
+        current = 0
+        for number, show in list(self.shows.items()):
+            if seat in show.members:
+                # Directed shots hide the pose. They never grant admission.
+                attending = on_floor or (
+                    available and show.state != BOARDING and zone in (BAR, HIDDEN)
+                )
+                if (
+                    not attending
+                    or action == OBSERVING
+                    or (action == LEAVE and number == generation)
+                    or any(self.house.apart(seat, n) for n in show.members)
+                ):
+                    show.leave(seat)
+            # A doubles match can have been accepted by the other player
+            # since our last packet. Never pull either player off a live table.
+            for player in self.billiards.players:
+                show.leave(player)
+            show.advance(now)
+            if not show.members:
+                del self.shows[number]
+                continue
+            if seat in show.members:
+                current = number
+                if (
+                    number == generation
+                    and song == show.song
+                    and action in (ACTIVE, READY)
+                ):
+                    show.members[seat] = now
+                    if action == READY and show.state == STAGING:
+                        show.ready.add(seat)
+                        show.advance(now)
+            elif on_floor and not booking and show.visible(self, row):
+                booking = number
+
+        if not current and on_floor and action == JOIN and generation == booking:
+            if not booking:
+                booking = secrets.randbelow(0xFFFFFFFF) + 1
+                while booking in self.shows:
+                    booking = secrets.randbelow(0xFFFFFFFF) + 1
+                self.shows[booking] = Show(song, now)
+            if song == self.shows[booking].song:
+                self.shows[booking].members[seat] = now
+                current = booking
+        number = current or booking
+        if not number:
+            return NO_SHOW
+        show = self.shows[number]
+        return SHOW.pack(
+            number,
+            show.song,
+            show.state,
+            int(bool(current)),
+            len(show.members),
+            show.downbeat,
+        )
+
+    def quiet_offers(self, groups, seat, command, cue):
+        # Resolve the audience before any acceptance on the walk-on tick.
+        # Only unaccepted offers expire. An assigned press story survives.
+        for listener in groups:
+            gift = self.house.pending.get(listener)
+            if gift and gift.kind in DIRECT:
+                self.house.cancel(listener)
+        for sender, (_, target) in list(self.billiards.offers.items()):
+            if sender in groups or target in groups:
+                self.billiards.leave(sender)
+        if command is not None and command[0] in DIRECT:
+            op, item, rev, target = ACTION.unpack(command)
+            if seat in groups or target in groups:
+                # Respond just as for an unavailable seat. Do not identify the show.
+                command = ACTION.pack(op, item, rev, 0)
+        if cue is not None and (seat in groups or CUE.unpack(cue)[1] in groups):
+            cue = IDLE
+        return command, cue
+
+    def exchange(self, seat, raw, command=None, cue=None, ticket=None):
         row = normalize(raw, seat)
-        if int.from_bytes(raw[:4], "little") & TUNED:
-            # Radio listening and live recording are mutually exclusive.
+        request = TICKET.unpack(ticket if ticket is not None else OBSERVE)
+        action, song, reserved, _ = request
+        if reserved or song >= 12 or action > LEAVE:
+            raise ValueError("concert ticket")
+        tuned = bool(int.from_bytes(raw[:4], "little") & TUNED)
+        if tuned or action in (JOIN, ACTIVE, READY):
+            # Radio and the staged show must not leak into the public jam.
             row = (*row[:6], row[6] & ~8, 0, *row[8:])
         with self.lock:
             now = time.monotonic()
@@ -244,15 +391,32 @@ class Club:
             in_room = (
                 zone in (HIDDEN, FLAT) and int.from_bytes(raw[:4], "little") == ROOM
             )
-            extra = (
-                self.house.command(self, seat, command, now, in_room)
-                if command is not None
-                else b""
-            )
+            extra = b""
             if blocking:
+                extra = self.house.command(self, seat, command, now, in_room)
                 self.offers.pop(seat, None)
+            available = not (in_room or tuned or seat in self.billiards.players)
+            status = self.concert(row, request, now - self.start, available)
+            # A walkable verse is a private audience in the same physical bar.
+            # Directed shots still send HIDDEN and cannot expose coordinates.
+            groups = {
+                member: number
+                for number, show in self.shows.items()
+                if show.state != BOARDING
+                for member in show.members
+            }
+            if groups:
+                command, cue = self.quiet_offers(groups, seat, command, cue)
+            if command is not None and not blocking:
+                extra = self.house.command(self, seat, command, now, in_room)
             if cue is not None:
-                extra += self.billiards.exchange(self, seat, cue, now)
+                extra += (
+                    EMPTY
+                    if seat in groups
+                    else self.billiards.exchange(self, seat, cue, now)
+                )
+            if ticket is not None:
+                extra += status
             visit = self.house.visit(seat)
             visible = []
             for number, other in self.rows.items():
@@ -261,6 +425,7 @@ class Club:
                     and not self.house.apart(seat, number)
                     and zone != HIDDEN
                     and other[5] == zone
+                    and groups.get(seat) == groups.get(number)
                     and (zone != FLAT or (visit and self.house.visit(number) == visit))
                     and now - self.last[number] < 1.5
                     and math.dist(row[1:4], other[1:4]) < 58
@@ -318,6 +483,7 @@ class Player(socketserver.BaseRequestHandler):
                         packet,
                         read_exact(conn, ACTION.size),
                         read_exact(conn, CUE.size),
+                        read_exact(conn, TICKET.size),
                     )
                 )
                 time.sleep(0.025)

@@ -12,7 +12,7 @@ import time
 sys.path.insert(0, sys.argv[2])
 from club_pool import IDLE, FELT
 from club_house import HOME, DETAIL, NONE, ACTION, ACCEPT
-from orison_club import PORT, HEADER, ROW, read_exact, proof
+from orison_club import OBSERVE, SHOW, PORT, HEADER, ROW, read_exact, proof
 
 folder = Path(sys.argv[1])
 
@@ -44,7 +44,7 @@ def musician():
         while time.monotonic() < until:
             flags = 3 if not (folder / "agree").exists() else 11
             row = ROW.pack(999, x, y, z, yaw, 0, flags | 32, 85, 41, 4, 2, 0, 0)
-            conn.sendall(row + command + IDLE)
+            conn.sendall(row + command + IDLE + OBSERVE)
             command = NONE
             seat, count, n, _, cut, serial, *_ = HEADER.unpack(
                 read_exact(conn, HEADER.size)
@@ -57,7 +57,7 @@ def musician():
                 command = ACTION.pack(ACCEPT, item, rev, offer)
             if owned:
                 put("received", str(owned))
-            read_exact(conn, FELT.size)
+            read_exact(conn, FELT.size + SHOW.size)
             data = [ROW.unpack(read_exact(conn, ROW.size)) for _ in range(n)]
             if any(r[0] == 1 for r in data):
                 seen = True
@@ -95,14 +95,14 @@ def neighbour():
         while not (folder / "end").exists():
             pose = flat if zone == FLAT else street
             row = ROW.pack(0, *pose, zone, 1, 0, 41, 4, 2, 0, 0)
-            conn.sendall(row + command + IDLE)
+            conn.sendall(row + command + IDLE + OBSERVE)
             command = NONE
             seat, _, n, *_ = HEADER.unpack(read_exact(conn, HEADER.size))
             rev, coins, owned, placed, stamps, result, direction, item, peer, ticket = (
                 HOME.unpack(read_exact(conn, HOME.size))
             )
             kind, shared, decor, badges = DETAIL.unpack(read_exact(conn, DETAIL.size))
-            read_exact(conn, FELT.size)
+            read_exact(conn, FELT.size + SHOW.size)
             rows = [ROW.unpack(read_exact(conn, ROW.size)) for _ in range(n)]
             state = (n, rev, owned, placed, result, direction, kind, shared)
             if state != last_state:
@@ -148,12 +148,12 @@ def ride(conn):
             if aboard
             else player_waiting()
         )
-        conn.sendall(row + NONE + IDLE)
+        conn.sendall(row + NONE + IDLE + OBSERVE)
         _, _, n, _, _, serial, seconds, *_ = HEADER.unpack(
             read_exact(conn, HEADER.size)
         )
         _, coins, _, _, stamps, *_ = HOME.unpack(read_exact(conn, HOME.size))
-        read_exact(conn, DETAIL.size + FELT.size)
+        read_exact(conn, DETAIL.size + FELT.size + SHOW.size)
         rows = [ROW.unpack(read_exact(conn, ROW.size)) for _ in range(n)]
         if aboard and any(r[0] == 1 and r[5] == 6 for r in rows):
             if serial and stamps & 64:

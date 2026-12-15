@@ -7,7 +7,7 @@ import threading
 import time
 
 sys.path.insert(0, sys.argv[2])
-from orison_club import Club, Server, ROOM, ROW, HEADER, read_exact
+from orison_club import OBSERVE, SHOW, Club, Server, ROOM, ROW, HEADER, read_exact
 from club_pool import IDLE, FELT
 from club_house import (
     HOME,
@@ -37,11 +37,11 @@ def musician():
         def play(zone, cmd=NONE):
             pos = (x + 1, y, z) if zone == 0 else (0, 0, 0)
             raw = ROW.pack(ROOM if zone else 0, *pos, 0, zone, 0, 0, 42, 4, 2, 0, 0)
-            sock.sendall(raw + cmd + IDLE)
+            sock.sendall(raw + cmd + IDLE + OBSERVE)
             h = HEADER.unpack(read_exact(sock, HEADER.size))
             state = HOME.unpack(read_exact(sock, HOME.size))
             detail = DETAIL.unpack(read_exact(sock, DETAIL.size))
-            read_exact(sock, FELT.size + ROW.size * h[2])
+            read_exact(sock, FELT.size + SHOW.size + ROW.size * h[2])
             assert state[5] < 2, state
             return h, state, detail
 

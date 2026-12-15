@@ -9,7 +9,7 @@ import sys
 import time
 
 sys.path.insert(0, sys.argv[2])
-from orison_club import TUNED, PORT, HEADER, ROW, read_exact, proof
+from orison_club import OBSERVE, SHOW, TUNED, PORT, HEADER, ROW, read_exact, proof
 from club_pool import FELT, IDLE
 from club_house import NONE, HOME, DETAIL
 
@@ -40,9 +40,9 @@ def peer(number):
 
 
 def exchange(sock, row):
-    sock.sendall(row + NONE + IDLE)
+    sock.sendall(row + NONE + IDLE + OBSERVE)
     h = HEADER.unpack(read_exact(sock, HEADER.size))
-    read_exact(sock, HOME.size + DETAIL.size + FELT.size + ROW.size * h[2])
+    read_exact(sock, HOME.size + DETAIL.size + FELT.size + SHOW.size + ROW.size * h[2])
     return h
 
 

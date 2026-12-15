@@ -96,14 +96,20 @@ func toggle_mute():
 
 
 func update(demo, delta, paused):
+	if dedicated:
+		jam.concert.update(demo, jam, paused)
+	var quiet = dedicated and jam.concert.screening()
+	# A personal set keeps its audience private on floor cuts as well.
+	var room = demo.bar_scene
+	var personal = is_instance_valid(room) and room.post and room.post.on_stage and not quiet
 	var p = [
-		demo.district(),
+		"performance" if personal else demo.district(),
 		demo.player.global_position,
 		float(demo.player.global_rotation.y),
 		demo.bill.signal_time > 0.
 	]
 	if dedicated:
-		if p[0] == "bar" and jam.seat and is_instance_valid(demo.bar_scene.post.pool):
+		if not quiet and p[0] == "bar" and jam.seat and is_instance_valid(demo.bar_scene.post.pool):
 			jam.billiards.bind(demo.bar_scene.post.pool, 1, demo.gloves)
 			jam.billiards.update_selection(jam, selected)
 		elif jam.billiards.pool != null:
@@ -170,7 +176,7 @@ func update(demo, delta, paused):
 			continue
 		var row = rows[number]
 		var gap = row[1].distance_to(p[1])
-		if beat > last and not row[7] and gap < 14. and row[5] & (1 << (beat % 8)):
+		if not quiet and beat > last and not row[7] and gap < 14. and row[5] & (1 << (beat % 8)):
 			var note = row[8] * 8 + (number - 1) % 8
 			if not pitches.has(note) or gap < pitches[note][0]:
 				pitches[note] = [gap, row[1]]
@@ -192,10 +198,13 @@ func update(demo, delta, paused):
 		var focus = selected == number
 		var crowded = rows.size() > 8
 		if (
-			dedicated
-			and jam.kind == jam.RING
-			and number == jam.partner
-			and not demo.bill.cues.pinned
+			quiet
+			or (
+				dedicated
+				and jam.kind == jam.RING
+				and number == jam.partner
+				and not demo.bill.cues.pinned
+			)
 		):
 			badge.hide()
 		elif focus:
@@ -236,7 +245,7 @@ func update(demo, delta, paused):
 			)
 	if not greetings.is_empty() or not guide.is_empty():
 		arrange_tags(greetings + guide)
-	if dedicated and (jam.playback or jam.tuned):
+	if dedicated and not quiet and (jam.playback or jam.tuned):
 		pitches.clear()
 		if beat > last:
 			var score = jam.air_score(beat) if jam.tuned else jam.tracks

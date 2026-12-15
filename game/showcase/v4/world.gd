@@ -1,6 +1,13 @@
 extends "res://showcase/main.gd"
 ## Opt-in entry point. V3 owns all venue transitions and personal decisions.
 const SessionTable = preload("res://showcase/v4/evening.gd")
+# Keep regulars in the wings or behind balcony seats, clear of the stage.
+const HOUSE_MARKS = {
+	2: Vector3(1.12, -2.8, 30.17),
+	13: Vector3(-4.32, -2.8, 34.74),
+	41: Vector3(-3.83, 0., 31.48),
+	42: Vector3(-2.68, 0., 31.48)
+}
 var table = SessionTable.new()
 var cinema = preload("res://showcase/v4/cinema.gd").new()
 var bill = preload("res://showcase/v4/playbill.gd").new()
@@ -277,14 +284,14 @@ func _process(delta):
 	bill.queue_redraw()
 	if is_instance_valid(bar_scene) and bar_scene.post:
 		var post = bar_scene.post
-		# Leave the arrival aisle and centre stage sight line clear.
-		# The sailor stands at the wing by the other regulars.
-		var regular = orchestra.neighbours.actors.get(13)
-		if regular and not is_equal_approx(regular.base.x, -4.32):
-			regular.base.x = -4.32
-			regular.base.z = 34.74
-			if not regular.travelling and is_instance_valid(regular.node):
-				regular.node.position = regular.base
+		for index in HOUSE_MARKS:
+			var regular = orchestra.neighbours.actors.get(index)
+			if regular and regular.base != HOUSE_MARKS[index]:
+				regular.base = HOUSE_MARKS[index]
+				regular.yaw = PI * .5 if index == 13 else -.38 if index == 2 else .28
+				if not regular.travelling and is_instance_valid(regular.node):
+					regular.node.position = regular.base
+					regular.node.rotation.y = regular.yaw
 		var duet = table.connected and table.state.chapter == 7 and post.active
 		# Keep prompts for targeted exhibits and exits, clear idle advertising.
 		if is_instance_valid(post.song_hint):

@@ -36,6 +36,8 @@ var dimmers: Array[Tween] = []
 var preparing_backstage := false
 var walking: Walk
 var performer := 0
+# Optional club cue. Solo performances go straight from the aisle to the stage.
+var shared_curtain := Callable()
 var director: LiveSet
 var ink_band := preload("res://showcase/ink_band.gd").new()
 var visitor_layer := -1
@@ -67,6 +69,8 @@ var guest: Guest
 var audience_motion: Node
 var explore_button: Button
 var encore_button: Button
+var _curtain_latency := -1.0
+var _next_alignment := 0.0
 
 
 func start(runtime: OrisonV2RuntimeRoot, viewer: PlayerController, backstage := false) -> void:
@@ -169,6 +173,7 @@ func _open_floor() -> void:
 # The street poster can recall the trio after credits. Ordinary visits
 # leave Stacy behind the counter until the visitor explicitly rebooks.
 func _reset_band() -> bool:
+	_clear_curtain()
 	if whole_song_heard:
 		var outfit: Array = cast._rules.parts_for("stacy", "occasion", {}, "1929-06-14").parts
 		if not actors.stacy.wear(outfit) or not actors.stacy.set_makeup("stage"):
@@ -402,6 +407,11 @@ func _physics_process(delta: float) -> void:
 			elif elapsed >= 8.0:
 				_stage_fault("the cast did not clear the stage aisle")
 		Act.APPROACH:
+			# All three walks have released their actors. Wait off the walk
+			# and transfer timers, before dimming the room or borrowing the rig.
+			if performer == ORDER.size():
+				_next_leg()
+				return
 			elapsed += delta
 			director.walk_on(smoothstep(0.0, 1.0, (float(performer) + minf(elapsed / 3.0, 1.0)) / 3.0))
 			walking.advance(delta)
@@ -438,10 +448,51 @@ func _song_ended() -> void:
 		_show_credits()
 
 
+func _clear_curtain() -> void:
+	shared_curtain = Callable()
+	_curtain_latency = -1.0
+	_next_alignment = 0.0
+
+
+# Count backwards from the first audible beat. Cache the device query per set.
+func curtain_lead() -> float:
+	if _curtain_latency < 0.0:
+		_curtain_latency = AudioServer.get_output_latency()
+	return Session.TRANSFER_SECONDS + _curtain_latency
+
+
+# Catch up after a late entrance or intermission. The transport's next played_at
+# still owns the cast, captions, instruments and shots, including walkable cuts.
+func align_curtain(song_seconds: float) -> bool:
+	if act != Act.LIVE or not shared_curtain.is_valid() or get_tree().paused:
+		return false
+	if not is_finite(song_seconds) or song_seconds < _next_alignment:
+		return false
+	var transport = session._transport
+	if transport._movie or not transport._running or not transport._player.playing:
+		return false
+	# Audible time is monotonic. Ignore clock jitter and never rewind a cue.
+	var source: AudioStreamPlayer3D = transport._player
+	var mix := source.get_playback_position() + AudioServer.get_time_since_last_mix()
+	var latency := float(transport._latency)
+	var heard := maxf(float(transport._seconds), mix - latency)
+	if song_seconds - heard < .2 or song_seconds + latency >= transport.score.duration:
+		return false
+	source.seek(song_seconds + latency)
+	_next_alignment = song_seconds + .5
+	return true
+
+
 func _next_leg() -> void:
 	elapsed = 0.0
 	if performer == ORDER.size():
 		director.walk_on(1.0)
+		if not shared_curtain.is_null():
+			if not shared_curtain.is_valid():
+				_back_to_bar()
+				return
+			if not shared_curtain.call() or act != Act.APPROACH:
+				return
 		if is_instance_valid(room.hours):
 			for fixture: LightFixtureProp in room.hours._fixtures():
 				var gain: float = fixture._state_gain
@@ -607,6 +658,7 @@ func _back_to_bar() -> void:
 	_show_credits("",true)
 
 func _show_credits(problem := "", return_to_floor := false) -> void:
+	_clear_curtain()
 	if act == Act.CREDITS:
 		return
 	act = Act.CREDITS
@@ -815,6 +867,7 @@ func _line(parent: Control, words: String, size_px: int, tint := Color("#faece5"
 
 
 func _exit_tree() -> void:
+	_clear_curtain()
 	if instruments:
 		instruments.clear()
 		instruments = null

@@ -80,13 +80,28 @@ func walking(d, zone):
 		if post:
 			var song = suppress(post.song_hint)
 			words = suppress(post.hint)
+			if is_instance_valid(post.reticle):
+				post.reticle.self_modulate.a = 1. if pinned or "click" in words else 0.
+			if d.bar_scene.act == d.bar_scene.Act.LIVE:
+				var cue = suppress(d.bar_scene.director.invitation)
+				var menu = suppress(d.bar_scene.intermission_hint)
+				if d.bar_scene.director.walking:
+					return cue if cue or not pinned else menu
 			if zone == "arcade" and is_instance_valid(post.encore):
 				var visiting = suppress(post.encore.house_bill)
 				# Keep direct interactions ahead of the guest cabinet programme.
 				if visiting and words.begins_with("Vantry Arcade"):
 					words = visiting
-			if is_instance_valid(post.reticle):
-				post.reticle.self_modulate.a = 1. if pinned or "click" in words else 0.
+			if (
+				zone == "bar"
+				and song
+				and d.stand.dedicated
+				and d.stand.jam.seat
+				and "click" not in words
+			):
+				var concert = d.stand.jam.concert.hint(d, pinned, arrival)
+				if concert:
+					return concert
 			if zone == "bar" and song and (pinned or arrival < 5.) and "click" not in words:
 				return song
 			if not pinned:
@@ -204,10 +219,18 @@ func _process(dt):
 	if (
 		not pinned
 		and not playing_box
-		and d.cinema.shot in ["stage", "solo", "duet", "local"]
+		and d.cinema.shot in ["stage", "gallery", "solo", "duet", "local"]
 		and d.cinema.notice <= 0.
 	):
 		words = ""
+	# Five seconds to join. Don't let a jam close-up hide a live invitation.
+	if zone == "bar" and d.stand.dedicated and jam.seat and "click" not in words:
+		var booking = jam.concert
+		if booking.phase == booking.BOARDING or booking.reserved() or booking.now < booking.expires:
+			var notice = booking.hint(d, pinned, arrival)
+			if notice:
+				words = notice
+				keep = true
 	if zone == "performance" and not pinned and d.cinema.notice <= 0.:
 		words = ""
 	if words != previous:

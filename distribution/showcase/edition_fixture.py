@@ -11,7 +11,7 @@ import sys
 import time
 
 sys.path.insert(0, sys.argv[2])
-from orison_club import Club, PORT, HEADER, ROW, read_exact, proof
+from orison_club import OBSERVE, SHOW, Club, PORT, HEADER, ROW, read_exact, proof
 from club_pool import FELT, IDLE
 from club_house import NONE, HOME, DETAIL, PITCH, PRESS, ACCEPT, ACTION
 
@@ -49,14 +49,14 @@ def player(number):
                 return
             x, y, z = json.loads((folder / "ready").read_text())
             row = ROW.pack(0, x + 1.2, y, z, 0, zone, 0, 0, 42, 4, 2, 0, 0)
-            peer.sendall(row + order + IDLE)
+            peer.sendall(row + order + IDLE + OBSERVE)
             order = NONE
             count = HEADER.unpack(read_exact(peer, HEADER.size))[2]
             rev, coins, _, _, _, status, direction, item, _, ticket = HOME.unpack(
                 read_exact(peer, HOME.size)
             )
             kind, _, edition, paid = DETAIL.unpack(read_exact(peer, DETAIL.size))
-            read_exact(peer, FELT.size)
+            read_exact(peer, FELT.size + SHOW.size)
             players = [ROW.unpack(read_exact(peer, ROW.size)) for _ in range(count)]
             if any(p[0] == 1 and p[8] == (44 if editor else 43) for p in players):
                 (folder / "costume_seen").touch()

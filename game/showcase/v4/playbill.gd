@@ -491,6 +491,13 @@ func _input(event):
 			return
 		elif demo.stand.jam.net and k != KEY_F6:
 			var jam = demo.stand.jam
+			if demo.stand.dedicated and jam.seat:
+				if k == KEY_H and jam.concert.toggle(demo, jam):
+					consult = 0.
+					get_viewport().set_input_as_handled()
+					return
+				if jam.concert.reserved() and k not in [KEY_BRACKETLEFT, KEY_BRACKETRIGHT, KEY_F7]:
+					return
 			if (
 				demo.stand.dedicated
 				and jam.seat
