@@ -366,7 +366,7 @@ func run() -> void:
 	census.close()
 	var match_file=FileAccess.open(folder+"/walls.tsv",FileAccess.WRITE)
 	for entry in c.sites:
-		var eye=entry.base.origin+Vector3.UP*(1.64 if entry.has("stoop") else 1.42)
+		var eye=entry.base.origin+Vector3.UP*entry.get("anchor_height",1.64 if entry.has("stoop") else 1.42)
 		var dir=entry.base.basis.z
 		var hit=w.trace(eye+dir*.2,eye-dir*(entry.stoop+1.)) if entry.has("stoop") else w.trace(eye+dir*.57,eye-dir*.33)
 		if hit.is_empty():continue

@@ -201,10 +201,95 @@ func open_block(lot):
 				frontage(at, normal, absi(hash(Vector2i(i, 1929))), i, lot[4])
 				if inspected_lots.has(i):
 					return
+	if i >= 2000 and fit_house_bell(lot):
+		inspected_lots[i] = true
+		return
 	if stoops.has(i) and ring_stoop(lot, stoops[i]):
 		inspected_lots[i] = true
 		return
 	inspected_lots[i] = false
+
+
+# Old houses share their trim material across doors and upper windows.
+# Fit a speaking tube on the actual public wall rather than blanking out a bay.
+func fit_house_bell(lot):
+	# The southern house begins above the arcade. Only try its rear elevation.
+	var upstairs = lot[3] == "site_nbr_s2"
+	for normal in [Vector3.BACK, Vector3.FORWARD, Vector3.RIGHT, Vector3.LEFT]:
+		if upstairs and normal != Vector3.BACK:
+			continue
+		var across = normal.cross(Vector3.UP)
+		var span = absf(across.dot(lot[2])) - 1.
+		for offset in [0., .42, -.42, .81, -.81, .22, -.22, .64, -.64, .98, -.98]:
+			var probe = lot[1] + normal * lot[2] + across * span * offset
+			probe.y = 5.25 if upstairs else 1.55
+			var hit = trace(probe + normal * 2.4, probe - normal * 2.)
+			if hit.is_empty() or hit.normal.dot(normal) < .99:
+				continue
+			if not hit.collider.has_meta("retained_city_shell") or str(hit.collider.name).get_slice("__",0) != lot[3]:
+				continue
+			var wall = hit.position
+			# Keep clear of the main entrance, the bar, shop lettering and the arcade.
+			if absf(wall.x) < 15. and absf(wall.z) < 17.:
+				continue
+			var reserved = false
+			for sign in preserved:
+				if Vector2(wall.x - sign.x,wall.z - sign.z).length() < 3.45:
+					reserved = true
+					break
+			if reserved:
+				continue
+			var porch = wall + normal * 1.71
+			porch.y = 1.55
+			var foot = trace(porch + Vector3.UP, porch - Vector3.UP * 4.)
+			if foot.is_empty() or foot.normal.y < .94 or foot.position.y > .94:
+				continue
+			var at = foot.position - normal * 1.45
+			var eye = at + Vector3.UP * 1.64
+			var anchor_height = 5.25 - at.y if upstairs else 1.64
+			if upstairs:
+				# No freestanding call box across an open footpath.
+				if trace(eye, eye - normal * .75).is_empty():
+					continue
+				if not trace(eye, eye + normal * 1.5).is_empty():
+					continue
+				eye = at + Vector3.UP * anchor_height
+			hit = trace(eye + normal * .2, eye - normal * .55)
+			if hit.is_empty() or str(hit.collider.name).get_slice("__",0) != lot[3]:
+				continue
+			if not trace(eye + normal * .08, eye + normal * 1.5).is_empty():
+				continue
+			var base = Transform3D(Basis(Vector3.UP, atan2(normal.x,normal.z)),at)
+			var site = calls.offer(self,base,absi(hash(Vector2i(lot[0],1929))),lot[0],lot[4])
+			if not site:
+				continue
+			site["stoop"] = .26
+			site["anchor_height"] = anchor_height
+			fitted[Vector2i(roundi(at.x/4.),roundi(at.z/4.))] = at
+			sockets.append(at + normal*.5 + Vector3.UP*1.88)
+			# Ribbed walnut case, brass listening grille and illuminated call button.
+			mark(base,0,.4,-.14,.86,.8,.25,0)
+			mark(base,0,.08,-.12,1.055,.16,.36,0)
+			mark(base,0,.173,-.12,.94,.032,.285,1)
+			mark(base,0,.715,-.12,.98,.085,.32,1)
+			for i in 7:
+				mark(base,(i-3)*.1,.435,-.012,.034,.37,.043,1)
+			mark(base,0,1.3,-.16,1.04,1.08,.28,2)
+			mark(base,0,1.871,-.117,1.16,.075,.43,0)
+			mark(base,0,1.928,-.11,1.09,.04,.37,1)
+			if upstairs:
+				mark(base,0,3.58,-.19,.065,3.34,.066,1)
+				mark(base,0,5.23,-.24,.16,.16,.17,0)
+			for side in [-1,1]:
+				mark(base,side*.49,1.28,.001,.04,1.07,.05,1)
+				mark(base,0,1.29+side*.54,.001,1.01,.04,.05,1)
+			for i in 5:
+				mark(base,-.17,1.02+i*.064,.017,.42-.048*abs(i-2),.024,.055,1)
+			mark(base,.25,1.15,.023,.213,.218,.087,1)
+			mark(base,.25,1.15,.075,.117,.123,.037,7)
+			visiting_card(base,site)
+			return true
+	return false
 
 
 # A porch can fill the whole bay of a narrow house. Keep its existing
@@ -231,9 +316,14 @@ func ring_stoop(lot, stair):
 	fitted[Vector2i(roundi(at.x/4.),roundi(at.z/4.))] = at
 	sockets.append(at + normal*.5 + Vector3.UP*1.88)
 	mark(base, .71, .81, .026, .053, 1.62, .051, 0)
-	mark(base, .71, 1.52, .026, .97, .44, .065, 1)
-	mark(base, .71, 1.52, .065, .926, .396, .025, 6)
-	mark(base, .71, 1.791, .026, .23, .082, .067, 7)
+	visiting_card(base * Transform3D(Basis.IDENTITY,Vector3(.71,0,0)),site)
+	return true
+
+
+func visiting_card(base,site):
+	mark(base, 0, 1.52, .026, .97, .44, .065, 1)
+	mark(base, 0, 1.52, .065, .926, .396, .025, 6)
+	mark(base, 0, 1.791, .026, .23, .082, .067, 7)
 	for j in 2:
 		var label = Label3D.new()
 		label.font = preload("res://assets/fonts/limelight/Limelight-Regular.ttf")
@@ -241,12 +331,11 @@ func ring_stoop(lot, stair):
 		label.pixel_size = .0021
 		label.font_size = 45
 		label.modulate = Color("ffde93" if j==0 else "76ffdf")
-		label.transform = base * Transform3D(Basis.IDENTITY, Vector3(.71,1.62-.18*j,.084))
+		label.transform = base * Transform3D(Basis.IDENTITY, Vector3(0,1.62-.18*j,.084))
 		label.visibility_range_end = 26.
 		add_child(label)
 		if j==1:
 			site.sign = label
-	return true
 
 
 func frontage(at, normal, ident, lot = -1, venue = -1):

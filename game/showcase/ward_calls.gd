@@ -160,6 +160,10 @@ func offer(street, base, seed_id, lot = -1, venue = -1):
 		kind = 12 + venue
 	if lot >= 2000:
 		address = "N" + str(lot - 1999)
+		# Adjacent houses once shared a grid address. Give their tenants
+		# complementary trades, independent of the chosen wall.
+		if venue < 0:
+			kind = {2001:8, 2011:7}.get(lot, kind)
 	var site = {
 		"venue": venue,
 		"voices": 0,
