@@ -1,6 +1,7 @@
 extends Node
 ## Reserve a single furnished workroom below the city. Doors retain their
 ## own till and work order when the room is released.
+const Salon = preload("res://showcase/ward_salon.gd")
 const Room = preload("res://showcase/ward_room.gd")
 var sites = []
 var districts = {}
@@ -52,7 +53,7 @@ func next_address(site):
 	var best_score = INF
 	var best
 	for other in sites:
-		if other.kind == site.kind:
+		if other.kind == site.kind or other.venue >= 0:
 			continue
 		var d = site.base.origin.distance_to(other.base.origin)
 		if d > 105.:
@@ -117,7 +118,7 @@ func install(h):
 	sound.volume_db = -13.
 
 
-func offer(street, base, seed_id, lot = -1):
+func offer(street, base, seed_id, lot = -1, venue = -1):
 	var at = base.origin
 	if Vector2(at.x, at.z).length() > 248.:
 		return null
@@ -154,14 +155,19 @@ func offer(street, base, seed_id, lot = -1):
 	if lot >= 0:
 		address = "B" + str(lot + 1)
 		kind = posmod(grid.x + grid.y * 5 + lot, 12)
+	if venue >= 0:
+		address = "H" + str(lot - 999)
+		kind = 12 + venue
 	var site = {
+		"venue": venue,
+		"voices": 0,
 		"base": base,
 		"kind": kind,
 		"seed": seed_id,
 		"key": key,
 		"lot": lot,
 		"address": address,
-		"title": Room.CARDS[kind][0],
+		"title": Salon.NAMES[venue] if venue >= 0 else Room.CARDS[kind][0],
 		"sign": null
 	}
 	sites.append(site)
@@ -223,7 +229,7 @@ func enter(site):
 	last_mask = viewer.camera.cull_mask
 	shop.zoom = false
 	shop.zoom_pad = -1
-	room = Room.new()
+	room = Salon.new() if site.venue >= 0 else Room.new()
 	room.conductor = home.conductor
 	add_child(room)
 	room.global_position = Vector3(0, -127, 0)
@@ -245,6 +251,9 @@ func enter(site):
 		if paid.has(site.key)
 		else "Night shift   •   2¢   /   " + site.address
 	)
+	if site.venue >= 0:
+		banner = room.welcome()
+		life = 4.
 	if site.kind == 10 and paid.has(site.key):
 		room.invite_back()
 		life = 3.4
@@ -291,6 +300,11 @@ func update(delta):
 	var pos = room.to_local(viewer.global_position)
 	if pos.y < -3.:
 		leave()
+		return
+	if current.venue >= 0:
+		focus = room.nearest(pos, -viewer.global_basis.z)
+		room.advance(delta)
+		shop.hint.text = room.prompt(focus, shop.pad_hints) + ("\n" + banner if life > 0. else "")
 		return
 	var aim = -viewer.global_basis.z
 	focus = -1
@@ -366,6 +380,10 @@ func handle(event):
 		return true
 	gesture = .46
 	life = 2.6
+	if current.venue >= 0:
+		banner = room.switch(focus)
+		lock = .22
+		return true
 	if focus == 5:
 		var seen = discoveries.has(current.key)
 		discoveries[current.key] = true

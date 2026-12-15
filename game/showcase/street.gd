@@ -266,6 +266,8 @@ func _walk(delta: float) -> void:
 		var offer := "Help wanted   2¢"
 		if calls.paid.has(calls.nearby.key):
 			offer = "Encore" if calls.nearby.kind == 10 else "Paid"
+		if calls.nearby.venue >= 0:
+			offer = "Come in   •   Free"
 		if calls.nearby == calls.letter_to:
 			offer = "Deliver a note   1¢"
 		hint.text = InputDevice.pick("E / click","A")+"   Enter "+calls.nearby.title+"   •   "+offer

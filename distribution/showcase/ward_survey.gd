@@ -190,6 +190,8 @@ func run() -> void:
 				% [site.title, o.x, o.y, o.z, site.base.basis.z.x, site.base.basis.z.z]
 			)
 		)
+		if site.venue >= 0:
+			continue
 		if not selection.has(site.kind) or dist > selection[site.kind].base.origin.length():
 			selection[site.kind] = site
 		far = maxf(far, dist)
@@ -353,9 +355,66 @@ func run() -> void:
 		var target = foot.position + Vector3(-16 if at.x < 0 else 16, 3., -4.)
 		await place(w, foot.position + Vector3.UP * .08, target)
 		await shot("avenue" + str(int(at.x)))
+	var census = FileAccess.open(folder + "/horizon.tsv",FileAccess.WRITE)
+	for mesh in demo.world.find_children("*","MeshInstance3D",true,false):
+		if not mesh.has_meta("v2_city_horizon_building"):continue
+		var xf = w.global_transform.affine_inverse()*mesh.global_transform
+		var bounds = xf * mesh.get_aabb()
+		var start=bounds.position
+		var end=bounds.end
+		census.store_line("%s\t%s\t%f\t%f\t%f\t%f\t%f\t%f\t%d" % [mesh.get_meta("v2_city_horizon_building"),mesh.name,start.x,start.y,start.z,end.x,end.y,end.z,int(mesh.has_node("HorizonCollision"))])
+	census.close()
+	var match_file=FileAccess.open(folder+"/walls.tsv",FileAccess.WRITE)
+	for entry in c.sites:
+		var eye=entry.base.origin+Vector3.UP*1.42
+		var dir=entry.base.basis.z
+		var hit=w.trace(eye+dir*.57,eye-dir*.33)
+		if hit.is_empty():continue
+		var body=hit.collider
+		match_file.store_line("%s\t%s\t%s\t%s\t%s" % [entry.address,entry.title,body.name,body.get_parent().name,entry.base.origin])
+	match_file.close()
+	var venues = {}
+	for entry in c.sites:
+		if entry.venue >= 0:
+			venues[entry.venue] = entry
+	verify(venues.size() == 3, "three social rooms")
+	for n in venues:
+		var entry = venues[n]
+		for visit in 2:
+			print("CLUB ", n, " ", entry.address, " ", entry.base.origin)
+			await place(w,entry.base*Vector3(0,.12,1.72),entry.base*Vector3(0,1.5,0))
+			verify(c.nearby == entry, "club doorway")
+			await shot("front"+str(n))
+			var wallet = demo.errands.pennies
+			await key(KEY_E)
+			await create_timer(.68).timeout
+			verify(c.room != null and c.current == entry, "enter club")
+			if not c.room: continue
+			var r = c.room
+			verify(entry.voices == (0 if visit==0 else 7),"remembered combination")
+			await shot("club"+str(n))
+			for which in 3:
+				var at = r.MARKS[which]
+				await walk_to(r,Vector2(at.x*.49,at.z*.49))
+				aim(r,at+Vector3.UP*.43)
+				await create_timer(.20).timeout
+				verify(c.focus==which,"face instrument "+str(which))
+				var prev=entry.voices
+				await key(KEY_E)
+				verify(entry.voices == (prev ^ (1<<which)), "switch one")
+				await shot("part"+str(n)+"_"+str(which))
+			verify(entry.voices == (7 if visit==0 else 0),"ensemble")
+			verify(wallet==demo.errands.pennies,"free admission")
+			await walk_to(r,Vector2(0,3.1))
+			aim(r,Vector3(0,1.4,4.5))
+			await create_timer(.24).timeout
+			await key(KEY_E)
+			verify(not c.room,"return street")
+			if c.room:c.leave()
+			await create_timer(.46).timeout
 	var lodgings = {}
 	for entry in c.sites:
-		if entry.lot >= 0:
+		if entry.lot >= 0 and entry.venue < 0:
 			lodgings[entry.lot%3] = entry
 	verify(lodgings.size()==3,"all side rooms")
 	for n in lodgings:

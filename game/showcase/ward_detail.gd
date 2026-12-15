@@ -44,6 +44,7 @@ var calls = preload("res://showcase/ward_calls.gd").new()
 var preserved = []
 var sidewalk = Marshalls.base64_to_raw(preload("res://showcase/ward_paths.gd").GRID)
 var lots_by_tile = {}
+var horizon_ids = {}
 var inspected_lots = {}
 var last_pool = Vector3(900, 0, 0)
 
@@ -59,6 +60,9 @@ func install(entrance, body):
 		if native.name == "CityFronts":
 			for sign in native.data.signs:
 				preserved.append(to_local(Vector3(sign.at[0], sign.at[1], sign.at[2])))
+	var skyline = frame.get_parent().find_child("CityHorizon", true, false)
+	if skyline:
+		preload("res://showcase/ward_horizon.gd").inventory(self, skyline)
 	for i in 9:
 		var pool = OmniLight3D.new()
 		pool.light_color = Color("ffbe79")
@@ -137,17 +141,21 @@ func index_blocks(native):
 		var half = Vector3(box[3], 0, box[5]) * .5
 		if (Vector2(absf(center.x), absf(center.z)) - Vector2(half.x, half.z)).max(Vector2.ZERO).length() > 250.:
 			continue
-		# Register on each tile that can see the façade. Otherwise an
-		# adjacent tile can put a shutter across the only viable doorway
-		# before the block's centre tile streams in.
-		var low = (center - half - Vector3(7,0,7)) / 24.
-		var high = (center + half + Vector3(7,0,7)) / 24.
-		for x in range(floori(low.x), floori(high.x)+1):
-			for z in range(floori(low.z), floori(high.z)+1):
-				var key = Vector2i(x,z)
-				if not lots_by_tile.has(key):
-					lots_by_tile[key] = []
-				lots_by_tile[key].append([i, center, half])
+		register_lot(i, center, half)
+
+
+func register_lot(i, center, half, identity = "", venue = -1):
+	# Register on each tile that can see the façade. Otherwise an
+	# adjacent tile can put a shutter across the only viable doorway
+	# before the block's centre tile streams in.
+	var low = (center - half - Vector3(7,0,7)) / 24.
+	var high = (center + half + Vector3(7,0,7)) / 24.
+	for x in range(floori(low.x), floori(high.x)+1):
+		for z in range(floori(low.z), floori(high.z)+1):
+			var key = Vector2i(x,z)
+			if not lots_by_tile.has(key):
+				lots_by_tile[key] = []
+			lots_by_tile[key].append([i, center, half, identity, venue])
 
 
 func open_block(lot):
@@ -173,26 +181,31 @@ func open_block(lot):
 					continue
 				at.y = ground.position.y
 				var eye = at + Vector3.UP * 1.42
-				var hit = trace(eye + normal * 1.5, eye - normal * .12)
-				if hit.is_empty() or hit.collider.name != "MidgroundCollision" or hit.shape != i:
+				var hit = trace(eye + normal * 1.5, eye - normal * (.32 if lot[4] >= 0 else .12))
+				if hit.is_empty():
+					continue
+				if lot[4] >= 0:
+					if hit.collider.name != "HorizonCollision" or hit.collider.get_parent().get_meta("v2_city_horizon_building", "") != lot[3]:
+						continue
+				elif hit.collider.name != "MidgroundCollision" or hit.shape != i:
 					continue
 				if hit.normal.dot(normal) < .99:
 					continue
-				frontage(at, normal, absi(hash(Vector2i(i, 1929))), i)
+				frontage(at, normal, absi(hash(Vector2i(i, 1929))), i, lot[4])
 				if inspected_lots.has(i):
 					return
 	inspected_lots[i] = false
 
 
-func frontage(at, normal, ident, lot = -1):
+func frontage(at, normal, ident, lot = -1, venue = -1):
 	var base = Transform3D(Basis(Vector3.UP, atan2(normal.x, normal.z)), at)
 	if not on_route(at, normal):
 		return
 	for x in [-1.46, 1.46]:
 		for y in [.21, 3.5]:
 			var check = base * Vector3(x, y, 0)
-			var other = trace(check + normal * .45, check - normal * .23)
-			if other.is_empty() or other.position.distance_to(check) > .1:
+			var other = trace(check + normal * .45, check - normal * (.32 if venue >= 0 else .23))
+			if other.is_empty() or other.position.distance_to(check) > (.31 if venue >= 0 else .1):
 				return
 	for sign in preserved:
 		if Vector2(at.x - sign.x, at.z - sign.z).length() < 3.45:
@@ -203,7 +216,7 @@ func frontage(at, normal, ident, lot = -1):
 	for other in fitted.values():
 		if other.distance_squared_to(at) < 11.56:
 			return
-	var site = calls.offer(self, base, ident, lot)
+	var site = calls.offer(self, base, ident, lot, venue)
 	if lot >= 0:
 		if not site:
 			return
@@ -276,7 +289,8 @@ func frontage(at, normal, ident, lot = -1):
 			"FILES",
 			"PRINT",
 			"MUSIC",
-			"BAGS"
+			"BAGS",
+			"GROW", "DANCE", "PRESS"
 		][site.kind]
 		var emblem = label.duplicate()
 		emblem.text = paint
@@ -334,6 +348,15 @@ func sample_tile(t, j):
 			continue
 		var at = wall.position
 		at.y = foot.position.y
+		if wall.collider.name == "HorizonCollision":
+			var identity = wall.collider.get_parent().get_meta("v2_city_horizon_building", "")
+			if horizon_ids.has(identity):
+				var parcel = horizon_ids[identity]
+				if not inspected_lots.get(parcel[0], false):
+					frontage(at, wall.normal, seed_id, parcel[0], parcel[1])
+					if inspected_lots.get(parcel[0], false):
+						break
+				# Wide blocks can also house their original ground-floor trades.
 		frontage(at, wall.normal, seed_id)
 		break
 
