@@ -4,6 +4,7 @@ const SessionTable = preload("res://showcase/v4/evening.gd")
 var table = SessionTable.new()
 var bill = preload("res://showcase/v4/playbill.gd").new()
 var neighbour
+var stand = preload("res://showcase/v4/bandstand.gd").new()
 var record = AudioStreamPlayer.new()
 var sunday = AudioStreamPlayer.new()
 var rain = AudioStreamPlayer.new()
@@ -49,6 +50,7 @@ func _ready():
 	mirror_layer.add_child(atelier)
 	atelier.mount(self, book)
 	add_child(memorial)
+	add_child(stand)
 	add_child(sunday)
 	add_child(rain)
 	sunday.bus = "Music"
@@ -66,6 +68,8 @@ func _ready():
 # PauseCard suspends gameplay. Keep the private connection alive and
 # park both the train and the dance at their current cue until resume.
 func pause_heartbeat():
+	if not _closing and stand.jam.net and get_tree().paused and is_instance_valid(player):
+		stand.update(self, get_process_delta_time(), true)
 	if _closing or not table.net:
 		return
 	table.resting = get_tree().paused
@@ -76,6 +80,7 @@ func pause_heartbeat():
 
 func _exit_tree():
 	get_tree().process_frame.disconnect(pause_heartbeat)
+	stand.clear()
 	table.stop()
 	super()
 
@@ -238,6 +243,8 @@ func _process(delta):
 			post.hint.self_modulate.a = (
 				0. if duet and post.hint.text.begins_with("Face Akane") else 1.
 			)
+	if stand.jam.net:
+		stand.update(self, delta, false)
 	if not table.mode:
 		mix_call(false)
 		memorial.update(self, [])

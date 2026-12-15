@@ -10,6 +10,7 @@ var table
 var menu = true
 var address = ""
 var code = ""
+var joining_jam = false
 var entering_code = false
 var input_ip = false
 var demo
@@ -69,7 +70,7 @@ func _draw():
 			line(
 				mid + Vector2.UP * 46,
 				(
-					"Enter Moon’s eight-digit invitation"
+					"Enter the host’s eight-digit invitation"
 					if entering_code
 					else "Enter the host’s local IPv4 address"
 				)
@@ -80,20 +81,22 @@ func _draw():
 				"Enter   Connect       •       Backspace   Edit       •       Esc   Back"
 			)
 		else:
-			for i in 3:
+			for i in 5:
 				line(
-					mid + Vector2(0, -48 + 40 * i),
+					mid + Vector2(0, -65 + 29 * i),
 					[
 						"1     Play alone",
 						"2     Host a private pair on this network",
-						"3     Join a neighbour by address"
+						"3     Join a neighbour by address",
+						"4     Host a street jam   /   up to 16",
+						"5     Join a street jam"
 					][i],
 					CREAM,
 					19
 				)
 			line(
 				mid + Vector2.DOWN * 78,
-				"Use a trusted LAN. Ask Moon for the invitation digits.",
+				"Use a trusted LAN. Ask the host for the invitation digits.",
 				JADE,
 				15
 			)
@@ -101,7 +104,7 @@ func _draw():
 				mid + Vector2.DOWN * 107,
 				(
 					"F4 Close   •   F5 Casting room   •   F6 Wave   •   F7 Play"
-					+ ("   •   0   Leave" if table.mode else "")
+					+ ("   •   0   Leave" if table.mode or demo.stand.jam.net else "")
 				),
 				CREAM,
 				15
@@ -109,6 +112,9 @@ func _draw():
 		line(mid + Vector2.DOWN * 145, table.message, CORAL, 15)
 		return
 	var top = Vector2(mid.x, 24)
+	if demo.stand.jam.net:
+		draw_jam(top)
+		return
 	if not table.mode:
 		if elapsed < 15.:
 			line(top + Vector2.DOWN * 12, "F4    •    A Nickel’s Worth of Trouble")
@@ -305,7 +311,13 @@ func _input(event):
 				elif k in [KEY_ENTER, KEY_KP_ENTER]:
 					if address.is_valid_ip_address() and not ":" in address:
 						if entering_code:
-							menu = table.start(table.GUEST, address, table.PORT, "*", code) != OK
+							if joining_jam:
+								menu = demo.stand.begin(demo, false, address, code) != OK
+							else:
+								demo.stand.clear()
+								menu = (
+									table.start(table.GUEST, address, table.PORT, "*", code) != OK
+								)
 							if not menu:
 								entering_code = false
 						else:
@@ -321,18 +333,39 @@ func _input(event):
 					and address.length() < 15
 				):
 					address += String.chr(event.unicode)
-			elif k == KEY_3:
+			elif k == KEY_4:
+				menu = demo.stand.begin(demo, true) != OK
+			elif k in [KEY_3, KEY_5]:
+				joining_jam = k == KEY_5
 				input_ip = true
 			elif k == KEY_1 or k == KEY_2:
+				demo.stand.clear()
 				menu = table.start(table.SOLO if k == KEY_1 else table.HOST) != OK
 			elif k == KEY_0:
+				demo.stand.clear()
 				table.stop()
 				menu = false
+		elif demo.stand.jam.net and k != KEY_F6:
+			var jam = demo.stand.jam
+			if k == KEY_F7:
+				jam.dancing = not jam.dancing
+			elif k >= KEY_1 and k <= KEY_8:
+				jam.pattern ^= 1 << (k - KEY_1)
+			elif k == KEY_0:
+				jam.pattern = 0
+			elif k == KEY_BRACKETLEFT:
+				demo.stand.select_next()
+			elif k == KEY_BRACKETRIGHT:
+				demo.stand.toggle_mute()
+			elif k == KEY_DELETE and event.shift_pressed:
+				jam.remove(demo.stand.selected)
+			else:
+				return
 		elif k == KEY_F8:
 			demo.memorial.use(demo)
 		elif k == KEY_F6:
 			signal_time = 1.6
-			if table.mode:
+			if table.mode or demo.stand.jam.seat:
 				demo.book.award(1)
 		elif k == KEY_F7:
 			table.action = true
@@ -342,3 +375,47 @@ func _input(event):
 		get_viewport().set_input_as_handled()
 	elif menu and (event is InputEventMouse or event is InputEventKey):
 		get_viewport().set_input_as_handled()
+
+
+func draw_jam(top):
+	var band = demo.stand
+	var jam = band.jam
+	plate(Rect2(top - Vector2(290, 12), Vector2(580, 105)))
+	if not jam.seat:
+		line(
+			top + Vector2.DOWN * 43,
+			jam.message if jam.message != "" else "Joining the street jam…",
+			CREAM,
+			17,
+			540
+		)
+		return
+	var role = (
+		"Street jam   •   Seat %d   •   %d / 16   •   %d here   •   F4 Menu"
+		% [jam.seat, jam.count, band.nearby.size()]
+	)
+	line(top + Vector2.DOWN * 11, role, JADE, 15, 540)
+	var at = top + Vector2.DOWN * 31
+	line(at + Vector2.LEFT * 158, "1–8   Compose", CREAM, 14, 125)
+	line(at + Vector2.RIGHT * 155, "0   Clear", CREAM, 14, 120)
+	for i in 8:
+		var p = at + Vector2((i - 3.5) * 22, -5)
+		draw_circle(p, 7., CORAL if jam.pattern & (1 << i) else Color("584351"))
+		if floori(jam.clock / jam.STEP) % 8 == i:
+			draw_arc(p, 9., 0., TAU, 24, JADE, 2.)
+	var tip = (
+		"F5 Look   •   F6 Wave   •   F7 " + ("Rest" if jam.dancing else "Dance") + "   •   [ Select"
+	)
+	if band.selected:
+		tip = (
+			"Seat %d    [ Next    ] " % band.selected
+			+ ("Show" if jam.muted.has(band.selected) else "Hide & mute")
+			+ ("    Shift Delete   Remove" if jam.hosting else "")
+		)
+	line(top + Vector2.DOWN * 55, tip, CREAM, 14, 545)
+	var info = "Listen within 14 metres   •   Private rooms stay private"
+	if jam.hosting:
+		info = demo.host_address() + "    /    Invite   " + jam.code
+	if jam.here.size() and jam.here[0] == "":
+		info = "Off air   •   Return to a shared space"
+	line(top + Vector2.DOWN * 76, info, CORAL, 14, 545)
