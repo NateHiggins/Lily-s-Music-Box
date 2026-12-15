@@ -4,6 +4,36 @@ extends Node3D
 const Cabinet := preload("res://scripts/props/harukiya_jukebox.gd")
 const FACE := preload("res://assets/fonts/limelight/Limelight-Regular.ttf")
 var tracks: Array
+# The house eight are shared with the arcade. Keep the guest side local
+# and request-only. It leads back to record one when the side runs out.
+var pressing
+var guest: Button
+
+
+func take_pressing(record) -> void:
+	pressing = record
+	if guest and not is_open():
+		_sync_guest()
+
+
+func _sync_guest() -> void:
+	if not pressing:return
+	pressing.poll()
+	guest.visible = pressing.stream!=null
+	if guest.visible:
+		guest.text = "9   Your pressing   ·   "+pressing.label+("   · playing" if current==tracks.size() else "")
+
+
+func _process(_delta: float) -> void:
+	if pressing and pressing.worker and guest:
+		_sync_guest()
+
+
+func _side(index:int) -> Dictionary:
+	if index==tracks.size():
+		return {"title":pressing.label}
+	return cabinet._jukebox_catalog[tracks[index]]
+
 const HOUSE_DB := -11.0
 ## Amber for the record now on the turntable.
 const PLAYING := Color("#ffc46b")
@@ -24,9 +54,10 @@ func finger_target() -> Button:
 	if tap_age()<.32 and pressed_key: return pressed_key
 	for button in choices:
 		if button.is_hovered(): return button
+	if guest.visible and guest.is_hovered():return guest
 	if stop_button.is_hovered(): return stop_button
 	var focus := get_viewport().gui_get_focus_owner()
-	if focus==stop_button or focus in choices: return focus as Button
+	if focus==guest or focus==stop_button or focus in choices: return focus as Button
 	return null
 
 func tap_age() -> float:
@@ -123,6 +154,12 @@ func _build_selector() -> void:
 		grid.add_child(button)
 		choices.append(button)
 		button.pressed.connect(_request.bind(index))
+	guest = Button.new()
+	guest.custom_minimum_size = Vector2(0,42)
+	guest.add_theme_color_override("font_color", PLAYING)
+	guest.pressed.connect(_request.bind(tracks.size()))
+	guest.hide()
+	column.add_child(guest)
 	var actions := HBoxContainer.new()
 	column.add_child(actions)
 	var stop := Button.new()
@@ -140,10 +177,11 @@ func _build_selector() -> void:
 
 
 func _refresh() -> void:
+	_sync_guest()
 	var selected := pending if pending >= 0 else current
 	if selected >= 0:
-		var row: Dictionary = cabinet._jukebox_catalog[tracks[selected]]
-		status.text = "%s  ·  Up next   %s" % [row.title, cabinet._jukebox_catalog[tracks[(selected+1)%tracks.size()]].title]
+		var row: Dictionary = _side(selected)
+		status.text = "%s  ·  Up next   %s" % [row.title, cabinet._jukebox_catalog[tracks[0 if selected==tracks.size() else (selected+1)%tracks.size()]].title]
 	else:
 		status.text = "House pick   ·   "+str(cabinet._jukebox_catalog[tracks[0]].title)
 	# The record on the turntable is marked in the list, apart from focus.
@@ -163,12 +201,13 @@ func is_open() -> bool:
 
 
 func refresh_input_hint(pad: bool) -> void:
-	controls.text = "D-pad to choose   ·   A to play   ·   B to leave" if pad else "Click or press 1–8 to play   ·   Esc to leave"
+	controls.text = "D-pad to choose   ·   A to play   ·   B to leave" if pad else ("Click or press 1–9 to play   ·   Esc to leave" if guest.visible else "Click or press 1–8 to play   ·   Esc to leave")
 
 
 func interact() -> void:
 	if is_open() or aim_target().is_empty():
 		return
+	_refresh()
 	refresh_input_hint(preload("res://showcase/input_device.gd").is_pad())
 	old_mouse = Input.mouse_mode
 	old_physics = listener.is_physics_processing()
@@ -177,7 +216,7 @@ func interact() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	pressed_at = -1
 	layer.show()
-	choices[current if current>=0 else 0].grab_focus()
+	(guest if current==tracks.size() else choices[maxi(0,current)]).grab_focus()
 
 
 func _close() -> void:
@@ -197,6 +236,9 @@ func handle_overlay_input(event: InputEvent) -> bool:
 		if event.physical_keycode in [KEY_ESCAPE, KEY_E]:
 			_close()
 			return true
+		if event.physical_keycode==KEY_9 and guest.visible:
+			_request(tracks.size())
+			return true
 		if event.physical_keycode >= KEY_1 and event.physical_keycode <= KEY_8:
 			_request(event.physical_keycode - KEY_1)
 			return true
@@ -206,7 +248,7 @@ func handle_overlay_input(event: InputEvent) -> bool:
 func _request(index: int) -> void:
 	if is_open():
 		pressed_at = Time.get_ticks_msec()
-		pressed_key = choices[index] if index>=0 else stop_button
+		pressed_key = guest if index==tracks.size() else (choices[index] if index>=0 else stop_button)
 		pressed_key.grab_focus()
 	if fade != null:
 		fade.kill()
@@ -231,8 +273,8 @@ func _change_record(index: int) -> void:
 		_idle_sign()
 		_refresh()
 		return
-	var record: Dictionary = cabinet._jukebox_catalog[tracks[index]]
-	var stream := load(str(record.path)) as AudioStream
+	var record: Dictionary = _side(index)
+	var stream: AudioStream = pressing.stream if index==tracks.size() else load(str(record.path)) as AudioStream
 	if stream == null:
 		push_error("Harukiya could not load " + str(record.path))
 		_finished()
@@ -256,7 +298,7 @@ func _finished() -> void:
 	# An explicit stop or selection during the fade always wins.
 	if changing: return
 	if current >= 0:
-		_change_record((current + 1) % tracks.size())
+		_change_record(0 if current==tracks.size() else (current + 1) % tracks.size())
 		return
 	current = -1
 	_idle_sign()

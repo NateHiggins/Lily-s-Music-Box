@@ -20,6 +20,9 @@ var ahead = Vector3.ZERO
 var remaining = 0.
 var ready_path = false
 const COMPANY = 4
+const JUKEBOX = 5
+var stair_head = Vector3.ZERO
+var crossing = Vector3.ZERO
 var playhouse
 var band = -1
 var held_band = -1
@@ -84,12 +87,25 @@ func finish_post(address):
 	cooldown = 0.
 
 
+func lead_to_bar():
+	var street = calls.shop
+	var stair = Vector3(street.STAIR.get_center().x,-.09,street.STAIR.position.y-.92)
+	stair_head = ward.to_local(street.bar.to_global(stair))
+	# The outdoor survey ends in the road. The bar owns the pavement.
+	stair.z = 21.6
+	crossing = ward.to_local(street.bar.to_global(stair))
+	band = JUKEBOX
+	cooldown = 0.
+
+
 func title_text():
+	if band==JUKEBOX:return "Harukiya   ·   Neon stairs"
 	if band==COMPANY:return playhouse.title+"  "+playhouse.address
 	return HOSTS[band]+"  "+ADDRESSES[band]
 
 
 func goal():
+	if band==JUKEBOX:return stair_head
 	if calls.letter_to and band < 0:
 		return calls.letter_to.base * Vector3(0,0,1.45)
 	if band==COMPANY:
@@ -127,11 +143,34 @@ func nearest(at, known):
 	return result
 
 
+# The original flat sweep accepted the way out of 41st but rejected
+# the return over the kerb. Check each missing direction on the live street
+# with the same 30 cm step the player uses before adding it to this visit.
+func join_avenue():
+	for end in [Vector2i(-20,6),Vector2i(-20,8),Vector2i(-20,10),Vector2i(-20,12),
+			Vector2i(-18,6),Vector2i(-16,6),Vector2i(-14,6),Vector2i(26,6),Vector2i(28,6)]:
+		var dest = (128+end.y/2)*256+128+end.x/2
+		for k in [0,1]:
+			var start = dest-STEPS[k]
+			if not links[start] or links[start] & (1<<k) or (links[dest] & (1<<(k+2)))==0:
+				continue
+			var a = ward.blocks.ground(cell_position(start))
+			var b = ward.blocks.ground(cell_position(dest))
+			if not a or not b or absf(a.position.y-b.position.y)>.25:continue
+			var pose = calls.viewer.global_transform
+			pose.origin = ward.to_global(a.position+Vector3.UP*.04)
+			if calls.viewer.test_move(pose,Vector3.UP*.3):continue
+			pose.origin.y+=.30
+			if calls.viewer.test_move(pose,ward.global_basis*(b.position-a.position)):continue
+			links[start] |= 1<<k
+
+
 func begin(to):
 	if links.is_empty():
 		links = Marshalls.base64_to_raw(preload("res://showcase/ward_links.gd").DATA).decompress(65536,FileAccess.COMPRESSION_DEFLATE)
+		join_avenue()
 	destination = to
-	target = nearest(to,false)
+	target = nearest(crossing if band==JUKEBOX else to,false)
 	cursor = 0
 	ready_path = false
 	hide()
@@ -161,6 +200,15 @@ func expand():
 
 
 func follow(at):
+	if band==JUKEBOX and at.distance_to(stair_head)<5.85 and absf(at.x-stair_head.x)<1.55:
+		ahead = stair_head
+		remaining = at.distance_to(stair_head)
+		ready_path = true
+		route.clear()
+		route.append(at.lerp(stair_head,.5))
+		route.append(stair_head)
+		draw_notes(at)
+		return
 	var i = nearest(at,true)
 	ready_path = false
 	route.clear()
@@ -170,9 +218,11 @@ func follow(at):
 	var first = cell_position(i)
 	first.y = at.y
 	remaining = distance[i]*2.+at.distance_to(first)
+	if band==JUKEBOX:remaining+=crossing.distance_to(stair_head)
 	var last = 0
 	for step in 7:
 		if i==target:
+			if band==JUKEBOX:route.append(crossing)
 			route.append(destination)
 			break
 		route.append(cell_position(i))
@@ -272,6 +322,12 @@ func update(delta):
 		ready_path = false
 		return
 	var pos = ward.to_local(calls.viewer.global_position)
+	if band==JUKEBOX and pos.distance_to(stair_head)<1.25:
+		band = -1
+		ready_path = false
+		cooldown = 0.
+		hide()
+		return
 	age += delta
 	cooldown -= delta
 	if cursor<tail:

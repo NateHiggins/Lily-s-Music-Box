@@ -439,6 +439,8 @@ func _start_bar(arcade := false) -> void:
 		bar_scene.start(world, player)
 		if is_instance_valid(orchestra.horizon) and is_instance_valid(bar_scene.director):
 			bar_scene.director.carillon=orchestra.horizon.lead
+	if is_instance_valid(street_scene) and is_instance_valid(bar_scene.post) and is_instance_valid(bar_scene.post.jukebox):
+		bar_scene.post.jukebox.take_pressing(street_scene.house.exterior.calls.pressing)
 	if arcade and is_instance_valid(bar_scene.post):
 		bar_scene.post.visit_arcade(is_instance_valid(street_scene))
 	player.reset_physics_interpolation()

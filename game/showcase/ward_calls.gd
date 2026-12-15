@@ -3,6 +3,8 @@ extends Node
 ## own till and work order when the room is released.
 const Annex = preload("res://showcase/ward_annex.gd")
 var roost = preload("res://showcase/ward_roost.gd").new()
+var new_record = false
+var pressing = preload("res://showcase/ward_record.gd").new()
 var wing
 var chorus = {}
 var troupe = {}
@@ -285,6 +287,7 @@ func find_door():
 
 
 func enter(site):
+	new_record = false
 	home.exterior.blocks.visited[site.key] = true
 	home.exterior.blocks.edition += 1
 	current = site
@@ -336,7 +339,7 @@ func enter(site):
 	if site.venue < 0 and site.kind != 10 and paid.has(site.key):
 		room.ticket = preload("res://showcase/ward_ticket.gd").new()
 		room.ticket.install(room,returns.get(site.key,0))
-		banner = "By request   •   "+room.ticket.job[0]+"   /   For pleasure"
+		banner = "By request   •   "+room.ticket.job[0]+"   /   Cut a record for Harukiya"
 		life = 4.
 	if site.kind == 10 and paid.has(site.key):
 		room.invite_back()
@@ -381,7 +384,12 @@ func leave():
 	shop.hint.text = ""
 
 
+func _exit_tree():
+	pressing.finish()
+
+
 func update(delta):
+	if pressing.worker:pressing.poll()
 	lock -= delta
 	life -= delta
 	gesture = maxf(0., gesture - delta)
@@ -457,6 +465,8 @@ func update(delta):
 		line = use + "   " + prompt
 	elif focus >= 0:
 		line = use + "   " + room.items[focus] + "     /     " + room.task(step, progress)
+	if focus==4 and new_record and not letter_to and guide.band<0:
+		line = use+"   Street   /   "+music_key()+"   Follow "+pressing.cutting+" to the Harukiya jukebox"
 	shop.hint.text = line + ("\n" + banner if life > 0. else "")
 
 
@@ -466,7 +476,9 @@ func handle(event):
 	var music = (event is InputEventKey and event.physical_keycode == KEY_M) or (
 		event is InputEventJoypadButton and event.button_index == JOY_BUTTON_DPAD_UP)
 	if music and not shop.get_parent().errands.bag.visible and Input.mouse_mode==Input.MOUSE_MODE_CAPTURED:
-		if room and focus!=4:
+		if room and focus==4 and new_record and not letter_to and guide.band<0:
+			guide.lead_to_bar()
+		elif room and focus!=4:
 			if focus!=5 or not room.company or not room.company.next_stop:return false
 			if guide.band>=0:
 				guide.choose(current.address)
@@ -565,12 +577,16 @@ func handle(event):
 				current.sign.text = "POST   •   " + current.address
 		elif room.ticket:
 			if not room.ticket.completed:
+				new_record = true
+				pressing.press(room.ticket.job[0],room.kind,room.order,home.exterior.galleries.piano.phrase)
 				returns[current.key] = returns.get(current.key,0)+1
 			room.ticket.finish(room.order)
 			banner = room.ticket.job[2]
 			life = 4.
 		elif room.encore:
-			banner = "The keeper takes the solo. You get the bow."
+			new_record = true
+			pressing.press("Five Bells",room.kind,room.order,home.exterior.galleries.piano.phrase)
+			banner = "Five Bells   •   On the Harukiya jukebox."
 		else:
 			banner = room.card[4] + "    •    Already paid"
 	elif focus == 3 and room.encore:
