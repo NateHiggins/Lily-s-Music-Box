@@ -353,7 +353,9 @@ func _input(event):
 				menu = false
 		elif demo.stand.jam.net and k != KEY_F6:
 			var jam = demo.stand.jam
-			if demo.stand.dedicated and k == KEY_F9 and jam.seat and jam.where != "":
+			if demo.stand.dedicated and jam.seat and jam.control(k, demo.stand.selected):
+				pass
+			elif demo.stand.dedicated and k == KEY_F9 and jam.seat and jam.where != "":
 				if jam.pattern:
 					jam.offer = not jam.offer
 					jam.playback = false
@@ -428,7 +430,7 @@ func draw_jam(top):
 			+ ("Show" if jam.muted.has(band.selected) else "Hide & mute")
 			+ ("    Shift Delete   Remove" if jam.hosting else "")
 		)
-	line(top + Vector2.DOWN * 55, tip, CREAM, 14, 545)
+
 	var info = "Listen within 14 metres   •   Private rooms stay private"
 	if band.dedicated:
 		info = (
@@ -446,4 +448,16 @@ func draw_jam(top):
 		info = demo.host_address() + "    /    Invite   " + jam.code
 	if jam.here.size() and jam.here[0] == "":
 		info = "Off air   •   Return to a shared space"
+	if band.dedicated:
+		if not band.selected:
+			tip = "F8   4B collection   •   %d¢   •   F6 Wave   •   F7 Dance" % jam.coins
+		if jam.shelf:
+			tip = (
+				"4B   /   %d¢      <    %s    >      %d / 6    •    F8 Close"
+				% [jam.coins, jam.ITEMS[jam.item], jam.item + 1]
+			)
+		var caption = jam.caption(band.selected)
+		if caption != "":
+			info = caption
+	line(top + Vector2.DOWN * 55, tip, CREAM, 14, 545)
 	line(top + Vector2.DOWN * 76, info, CORAL, 14, 545)

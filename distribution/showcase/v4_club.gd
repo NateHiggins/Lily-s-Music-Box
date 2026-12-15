@@ -32,16 +32,66 @@ func run() -> void:
 	quit(failures)
 
 
+func trace(jam):
+	print(
+		"INVENTORY ",
+		[
+			jam.seat,
+			jam.coins,
+			jam.owned,
+			jam.placed,
+			jam.item,
+			jam.shelf,
+			jam.home,
+			jam.revision,
+			jam.notice,
+			jam.direction,
+			demo.stand.selected,
+			demo.district()
+		]
+	)
+
+
 func duet():
 	var b = demo.stand
 	var jam = b.jam
 	var base = demo.player.global_transform
-	var at = base * Vector3(1.25, 0, -3.4)
+	var at = base * Vector3(1.25, 0, -2.5)
 	mark("spot", JSON.stringify([at.x, at.y, at.z, base.basis.get_euler().y + PI]))
 	verify(await until(func(): return b.actors.has(2), 6.), "independent guest on roof")
 	if failures:
 		return
 	verify(jam.roster[2][4][0] == 41 and jam.roster[2][5] == 85, "projector and alternating notes")
+	verify(jam.coins == 4 and jam.owned == 0, "new household")
+	await press(KEY_F8)
+	await press(KEY_ENTER)
+	await until(func(): return not jam.processing_order and jam.command.is_empty(), 3.)
+	trace(jam)
+	await until(func(): return jam.owned == 1, 1.8)
+	verify(jam.coins == 2 and jam.owned == 1, "purchase skyline")
+	await press(KEY_BRACKETLEFT)
+	trace(jam)
+	await press(KEY_F3)
+	trace(jam)
+	verify(
+		await until(
+			func(): return FileAccess.file_exists(folder + "/received") and jam.owned == 0, 3.
+		),
+		"gift reaches guest"
+	)
+	await press(KEY_PERIOD)
+	await press(KEY_ENTER)
+	await until(func(): return not jam.processing_order and jam.command.is_empty(), 3.)
+	trace(jam)
+	await until(func(): return jam.owned == 2, 1.8)
+	verify(jam.owned == 2 and jam.coins == 0, "clock in inventory")
+	await press(KEY_PERIOD)
+	await press(KEY_ENTER)
+	await until(func(): return not jam.processing_order and jam.command.is_empty(), 3.)
+	trace(jam)
+	await until(func(): return jam.owned == 2, 1.8)
+	verify(jam.owned == 2 and jam.coins == 0, "cannot overspend")
+	await press(KEY_F8)
 	for k in [KEY_2, KEY_4, KEY_6, KEY_8]:
 		await press(k)
 	verify(FileAccess.file_exists(folder + "/heard"), "guest heard my part")
@@ -71,6 +121,67 @@ func duet():
 	await create_timer(2.3).timeout
 	verify(jam.playback and b.played >= before + 8, "listen to disc alone")
 	await shot("solo")
+	verify(jam.coins == 2 and jam.stamps == 1, "first royalty")
+	await press(KEY_F8)
+	await press(KEY_ENTER)
+	await until(func(): return not jam.processing_order and jam.command.is_empty(), 3.)
+	trace(jam)
+	await until(func(): return jam.owned == 6, 1.8)
+	verify(jam.coins == 0 and jam.owned == 6, "buy train")
+	await press(KEY_F8)
+	demo._finish_roof(false)
+	await create_timer(10.).timeout
+	verify(not jam.playback and not jam.record and jam.where == "street", "record stays on roof")
+	var h = demo.street_scene.house
+	h.next_practice = 99999.
+	h.enter(true)
+	await create_timer(1.).timeout
+	await place(h, Vector3(1.96, 10.29, -3.15), Vector3(.18, 11.79, -3.15))
+	await create_timer(.8).timeout
+	trace(jam)
+	print("ROOM POS ", h.to_local(demo.player.global_position))
+	verify(jam.home and jam.where == "" and demo.keepsake.visible, "inside private 4B")
+	await press(KEY_F8)
+	await press(KEY_ENTER)
+	await until(func(): return not jam.processing_order and jam.command.is_empty(), 3.)
+	trace(jam)
+	await press(KEY_COMMA)
+	await press(KEY_ENTER)
+	await until(func(): return not jam.processing_order and jam.command.is_empty(), 3.)
+	trace(jam)
+	verify(
+		jam.placed == 6 and demo.keepsake.modules[2].visible and demo.keepsake.accents[1].visible,
+		"two independent pieces"
+	)
+	await shot("model")
+	await press(KEY_ENTER)
+	await until(func(): return not jam.processing_order and jam.command.is_empty(), 3.)
+	verify(
+		(
+			jam.placed == 4
+			and not demo.keepsake.accents[1].visible
+			and not demo.keepsake.modules[1].visible
+		),
+		"pack clock"
+	)
+	await press(KEY_ENTER)
+	await press(KEY_F8)
+	await place(h, Vector3(3., 10.29, -4.2), Vector3(1.94, 12.24, -7.3))
+	var clock_at = h.to_local(demo.keepsake.accents[1].global_position)
+	var train_at = h.to_local(demo.keepsake.accents[2].global_position)
+	verify(clock_at.distance_to(Vector3(.75, 12.23, -7.33)) < .02, "clock over the bed")
+	verify(train_at.distance_to(Vector3(3., 13.084, -7.11)) < .02, "toy railway over window")
+	var start = demo.keepsake.engine.global_position
+	verify(
+		await until(
+			func(): return start.distance_to(demo.keepsake.engine.global_position) > .05, 2.
+		),
+		"train motion"
+	)
+	await shot("furnished")
+	await press(KEY_F4)
+	await press(KEY_1)
+	verify(not demo.keepsake.accents[1].visible, "solo has its own home")
 	await press(KEY_F4)
 	await press(KEY_0)
 	mark("restart")
@@ -81,15 +192,11 @@ func duet():
 	await press(KEY_F4)
 	verify(await enter("reopened"), "return to club")
 	verify(
-		b.jam.record == 1 and b.jam.tracks == PackedByteArray([170, 85, 0, 0, 0, 0, 0, 0]),
-		"venue record persisted"
+		b.jam.owned == 6 and b.jam.placed == 6 and b.jam.coins == 0 and b.jam.stamps == 1,
+		"persistent wallet and home"
 	)
-	await press(KEY_F10)
-	demo._finish_roof(false)
-	await create_timer(5.).timeout
-	verify(
-		not b.jam.playback and not b.jam.record and b.jam.where == "street", "record stays on roof"
-	)
+	verify(demo.keepsake.accents[1].visible and demo.keepsake.accents[2].visible, "restored room")
+	await shot("reloaded")
 	await press(KEY_F4)
 	await press(KEY_1)
 	verify(not b.jam.net and demo.table.mode == 1, "back to solo")

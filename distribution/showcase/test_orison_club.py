@@ -1,4 +1,6 @@
+import hashlib
 import socket
+from club_house import HOME, NONE
 import tempfile
 import threading
 import unittest
@@ -16,6 +18,7 @@ class TestClub(unittest.TestCase):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
         self.club = Club(temp.name)
+        self.addCleanup(self.club.house.db.close)
 
     def test_private(self):
         self.assertEqual(
@@ -58,17 +61,22 @@ class TestClub(unittest.TestCase):
         for i in range(18):
             conn = socket.create_connection(server.server_address, timeout=3)
             self.addCleanup(conn.close)
-            challenge = read_exact(conn, 24)
+            challenge = read_exact(conn, 40)
             code = "bad" if i == 0 else self.club.code
             conn.sendall(proof(code, challenge, b"visitor"))
             if i in (0, 17):
                 self.assertEqual(conn.recv(32), b"")
                 continue
             self.assertEqual(read_exact(conn, 32), proof(code, challenge, b"band"))
-            raw = player(flags=0)
+            key = bytes([i]) * 32
+            conn.sendall(hashlib.sha256(key).digest())
+            self.assertEqual(read_exact(conn, 1), b"\x01")
+            conn.sendall(key)
+            raw = player(flags=0) + NONE
             conn.sendall(raw[:5])
             conn.sendall(raw[5:])
             seat, count, visible, *_ = HEADER.unpack(read_exact(conn, HEADER.size))
+            read_exact(conn, HOME.size)
             self.assertEqual((seat, count, visible), (i, i, i))
             self.assertEqual(ROW.unpack(read_exact(conn, ROW.size))[0], 1)
 

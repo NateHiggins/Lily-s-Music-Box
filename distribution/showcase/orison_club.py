@@ -13,6 +13,8 @@ import struct
 import threading
 import time
 
+from club_house import ACTION, House
+
 PORT = 29442
 ROW = struct.Struct("<IffffBBB5B")
 HEADER = struct.Struct("<IBBBBIdd8s")
@@ -41,7 +43,12 @@ def normalize(raw, seat):
     _, x, y, z, yaw, zone, flags, score, *look = ROW.unpack(raw)
     if zone == HIDDEN:
         return (seat, 0, 0, 0, 0, HIDDEN, 4, 0, 255, 0, 0, 0, 0)
-    if zone >= 6 or flags > 15 or not math.isfinite(yaw) or not x*x + y*y + z*z < 4096**2:
+    if (
+        zone >= 6
+        or flags > 15
+        or not math.isfinite(yaw)
+        or not x * x + y * y + z * z < 4096**2
+    ):
         raise ValueError("pose")
     if look[0] == 255:
         look = [255, 0, 0, 0, 0]
@@ -51,13 +58,14 @@ def normalize(raw, seat):
 
 
 class Club:
-    """Only note masks and disc numbers survive closing the club."""
+    """The clock and seats are transient. Homes and venue records persist."""
 
     def __init__(self, path):
         self.path = Path(path)
         self.path.mkdir(parents=True, exist_ok=True)
         self.lock = threading.Lock()
         self.code = f"{secrets.randbelow(100000000):08d}"
+        self.house = House(self.path)
         self.rows = {}
         self.next_id = 1
         self.offers = {}
@@ -67,8 +75,11 @@ class Club:
         self.discs = {}
         for zone in range(6):
             file = self.file(zone)
-            self.discs[zone] = (struct.unpack("<I8s", file.read_bytes())
-                                if file.exists() else (0, SILENCE))
+            self.discs[zone] = (
+                struct.unpack("<I8s", file.read_bytes())
+                if file.exists()
+                else (0, SILENCE)
+            )
 
     def file(self, zone):
         return self.path / f"venue-{zone}.wax"
@@ -84,6 +95,8 @@ class Club:
 
     def leave(self, seat):
         with self.lock:
+            self.house.cancel(seat)
+            self.house.people.pop(seat, None)
             self.rows.pop(seat, None)
             self.offers.pop(seat, None)
             self.spent.discard(seat)
@@ -102,8 +115,12 @@ class Club:
             self.offers[seat] = (*offer, now)
         members = []
         for other, (where, mask, since) in self.offers.items():
-            if (where == zone and now - since >= 2 and now - self.last[other] < .65
-                    and math.dist(self.rows[other][1:4], row[1:4]) < 14):
+            if (
+                where == zone
+                and now - since >= 2
+                and now - self.last[other] < 0.65
+                and math.dist(self.rows[other][1:4], row[1:4]) < 14
+            ):
                 members.append(other)
         if seat not in members or len(members) < 2:
             return
@@ -116,15 +133,16 @@ class Club:
         temp.write_bytes(struct.pack("<I8s", serial, tracks))
         os.replace(temp, file)
         self.discs[zone] = (serial, bytes(tracks))
+        self.house.royalty(members, zone)
         for number in members:
             self.spent.add(number)
             del self.offers[number]
 
-    def exchange(self, seat, raw):
+    def exchange(self, seat, raw, command=None):
         row = normalize(raw, seat)
         with self.lock:
             now = time.monotonic()
-            if now - self.last.get(seat, now) > .65:
+            if now - self.last.get(seat, now) > 0.65:
                 self.offers.pop(seat, None)
             self.last[seat] = now
             self.rows[seat] = row
@@ -132,17 +150,34 @@ class Club:
             zone = row[5]
             visible = []
             for number, other in self.rows.items():
-                if (other and zone != HIDDEN and other[5] == zone
-                        and now - self.last[number] < 1.5
-                        and math.dist(row[1:4], other[1:4]) < 58):
+                if (
+                    other
+                    and zone != HIDDEN
+                    and other[5] == zone
+                    and now - self.last[number] < 1.5
+                    and math.dist(row[1:4], other[1:4]) < 58
+                ):
                     visible.append(ROW.pack(*other))
             serial, tracks = self.discs.get(zone, (0, SILENCE))
             elapsed = now - self.start
             # One real second advances one city minute, from 7pm on opening night.
-            header = HEADER.pack(seat, len(self.rows), len(visible), zone,
-                                 int(seat in self.spent), serial, elapsed,
-                                 (1140 + elapsed) % 525600, tracks)
-            return header + b"".join(visible)
+            header = HEADER.pack(
+                seat,
+                len(self.rows),
+                len(visible),
+                zone,
+                int(seat in self.spent),
+                serial,
+                elapsed,
+                (1140 + elapsed) % 525600,
+                tracks,
+            )
+            extra = (
+                self.house.command(self, seat, command, now)
+                if command is not None
+                else b""
+            )
+            return header + extra + b"".join(visible)
 
 
 class Player(socketserver.BaseRequestHandler):
@@ -153,18 +188,26 @@ class Player(socketserver.BaseRequestHandler):
         try:
             conn.settimeout(5)
             conn.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
-            challenge = secrets.token_bytes(24)
+            challenge = club.house.salt + secrets.token_bytes(24)
             conn.sendall(challenge)
-            if not hmac.compare_digest(read_exact(conn, 32),
-                                       proof(club.code, challenge, b"visitor")):
+            if not hmac.compare_digest(
+                read_exact(conn, 32), proof(club.code, challenge, b"visitor")
+            ):
                 return
             seat = club.join()
             conn.sendall(proof(club.code, challenge, b"band"))
+            identity = read_exact(conn, 32)
+            with club.lock:
+                fresh = club.house.key(identity) is None
+            conn.sendall(bytes([int(fresh)]))
+            answer = read_exact(conn, 32)
+            with club.lock:
+                club.house.register(seat, identity, answer, challenge)
             conn.settimeout(12)
             while True:
                 packet = read_exact(conn, ROW.size)
-                conn.sendall(club.exchange(seat, packet))
-                time.sleep(.025)
+                conn.sendall(club.exchange(seat, packet, read_exact(conn, ACTION.size)))
+                time.sleep(0.025)
         except (EOFError, OSError, ValueError):
             pass
         finally:
