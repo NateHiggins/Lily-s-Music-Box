@@ -126,6 +126,10 @@ func setup(owner_ward):
 		plan(line, false)
 	for line in EAST_WEST:
 		plan(line, true)
+	# Use the raised, existing pavements of 41st. Stay behind the curb stock.
+	for x in [-120, -95, -53, -32, 51, 93, 119]:
+		for z in [2.72, 16.48]:
+			routes.append([Vector3(x, 0, z), Vector3.RIGHT])
 	var traffic = world.period_traffic
 	if traffic and traffic._kinds.size() >= 3:
 		for i in MOTORS.size():
@@ -171,7 +175,78 @@ func ground(at):
 	return hit
 
 
+# North and south pitches between intersections, away from the venue doors.
+# Positive entries are market stands, negatives are planters, zero is ironwork.
+const PITCHES = [
+	[-129, 1, -1], [-112, -1, 1], [-104, 1, 0], [-91, 1, -1], [-86, -1, 0],
+	[-61, 1, 2], [-55, -1, -1], [-46, 1, 0], [-38, 1, -1], [-31, -1, 0],
+	[39, 1, -1], [46, -1, 0], [56, -1, 3], [60, 1, -1], [85, 1, 0],
+	[91, -1, -1], [101, 1, 4], [109, -1, 0], [123, 1, -1], [131, -1, -1]
+]
+var stands = 0
+
+
+func avenue(tile):
+	for pitch in PITCHES:
+		var x = pitch[0]
+		var side = pitch[1]
+		var pos = Vector3(x, 0, 4. if side > 0 else 15.15)
+		if Vector2i(floori(pos.x / 24.), floori(pos.z / 24.)) != tile:
+			continue
+		var hit = ground(pos)
+		if hit.is_empty() or posts.any(func(q): return q.distance_squared_to(hit.position) < 2.25):
+			continue
+		var foot = Transform3D(Basis(Vector3.UP, 0. if side > 0 else PI), hit.position)
+		var clear = true
+		for dx in [-.92, 0., .92]:
+			var at = foot * Vector3(dx, 0., 0.)
+			var surface = ground(at)
+			if surface.is_empty() or absf(surface.position.y - at.y) > .06 or not ward.trace(at + Vector3.UP*.12, at + Vector3.UP*2.55).is_empty():
+				clear = false
+				break
+		if not clear:
+			continue
+		if pitch[2] > 0:
+			stand(foot, pitch[2])
+		elif pitch[2] == 0:
+			street_box(foot, absi(x))
+		elif green:
+			planter(foot, x)
+
+
+func stand(base, style):
+	stands += 1
+	var paint = [6, 2, 0, 6][style-1]
+	# Enamel case, corner stiles, two pitched canvas leaves with scalloped trim.
+	ward.mark(base, 0, .53, 0, 1.76, .82, .72, paint)
+	for x in [-.82, .82]:
+		for z in [-.31, .31]:
+			ward.mark(base, x, 1.04, z, .059, 2.08, .059, 1)
+	for side in [-1, 1]:
+		for y in [.19, .85, .96]:
+			ward.mark(base, 0, y, .37*side, 1.82, .04, .049, 1)
+		var slope = base * Transform3D(Basis(Vector3.RIGHT, side*.36),Vector3(0,2.21,side*.29))
+		for i in 11:
+			var x = (i-5)*.19
+			var color = paint if i%2 else 5
+			ward.mark(slope, x, 0, 0, .19, .05, .64, color)
+			ward.mark(base, x, 2.04, .574*side, .19, .16, .035, color)
+			ward.mark(base, x, 1.95, .574*side, .135, .046, .035, color)
+		ward.mark(base, 0, 1.87, .29*side, .59, .065, .06, 4)
+	# Tiered display trays. Greens and cut foliage alternate with bound papers.
+	for i in [-1, 0, 1]:
+		var rise = .96 + (.10 if i==0 else 0.)
+		ward.mark(base, i*.56, rise, 0, .53, .14, .65, 2)
+		if style%2 and green:
+			stock(green.leaf_meshes[green.data.stock_names.shrub[0]], base * Transform3D(Basis(Vector3.UP, float(i)).scaled(Vector3.ONE*.58), Vector3(i*.56, rise+.06, 0)))
+		else:
+			for j in range(3 + posmod(i + style, 4)):
+				ward.mark(base, i*.56, rise+.09+.041*j, 0, .45, .038, .5, 5 if j%2 else 3)
+			ward.mark(base, i*.56, rise+.17, .252, .039, .18, .01, 0)
+
+
 func dress(tile):
+	avenue(tile)
 	for entry in stations.get(tile, []):
 		var p = entry[0]
 		var facing = entry[1]
@@ -217,22 +292,7 @@ func dress(tile):
 			else:
 				street_box(foot, n)
 		elif beat == 4 and green:
-			ward.mark(foot, 0, .18, 0, 1.49, .36, .59, 6)
-			ward.mark(foot, 0, .34, 0, 1.56, .06, .64, 1)
-			ward.mark(foot, 0, .38, 0, 1.48, .04, .56, 2)
-			for j in [-1, 0, 1]:
-				var plant = green.leaf_meshes[green.data.stock_names.shrub[0]]
-				stock(
-					plant,
-					(
-						foot
-						* Transform3D(
-							Basis(Vector3.UP, float(j + n)).scaled(Vector3.ONE * .59),
-							Vector3(.45 * j, .37, 0)
-						)
-					)
-				)
-			beds += 1
+			planter(foot, n)
 		elif beat == 7 and posmod(n, 30) != 7:
 			street_box(foot, n + 10)
 		elif beat == 7:
@@ -244,6 +304,25 @@ func dress(tile):
 				ward.mark(foot, 0, .45, j * .115 - .18, 1.65, .06, .105, 2)
 			for j in 2:
 				ward.mark(foot, 0, .69 + .13 * j, .16, 1.65, .11, .05, 2)
+
+
+func planter(foot, n):
+	ward.mark(foot, 0, .18, 0, 1.49, .36, .59, 6)
+	ward.mark(foot, 0, .34, 0, 1.56, .06, .64, 1)
+	ward.mark(foot, 0, .38, 0, 1.48, .04, .56, 2)
+	for j in [-1, 0, 1]:
+		var plant = green.leaf_meshes[green.data.stock_names.shrub[0]]
+		stock(
+			plant,
+			(
+				foot
+				* Transform3D(
+					Basis(Vector3.UP, float(j + n)).scaled(Vector3.ONE * .59),
+					Vector3(.45 * j, .37, 0)
+				)
+			)
+		)
+	beds += 1
 
 
 func stock(mesh, pose):
