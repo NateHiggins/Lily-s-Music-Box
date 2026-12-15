@@ -45,6 +45,7 @@ var preserved = []
 var sidewalk = Marshalls.base64_to_raw(preload("res://showcase/ward_paths.gd").GRID)
 var lots_by_tile = {}
 var horizon_ids = {}
+var stoops = {}
 var inspected_lots = {}
 var last_pool = Vector3(900, 0, 0)
 
@@ -194,7 +195,52 @@ func open_block(lot):
 				frontage(at, normal, absi(hash(Vector2i(i, 1929))), i, lot[4])
 				if inspected_lots.has(i):
 					return
+	if stoops.has(i) and ring_stoop(lot, stoops[i]):
+		inspected_lots[i] = true
+		return
 	inspected_lots[i] = false
+
+
+# A porch can fill the whole bay of a narrow house. Keep its existing
+# door and rail, with a lighted visiting card at the foot of the stairs.
+func ring_stoop(lot, stair):
+	var at = stair[0]
+	var normal = stair[1]
+	var step = at + normal * 1.45
+	var floor_hit = trace(step + Vector3.UP * 3., step - Vector3.UP * 3.)
+	if floor_hit.is_empty() or floor_hit.normal.y < .94:
+		return false
+	at.y = floor_hit.position.y
+	var eye = at + Vector3.UP * 1.64
+	var wall = trace(eye + normal * .2, eye - normal * (stair[2]+1.))
+	if wall.is_empty() or wall.collider.name != "HorizonCollision":
+		return false
+	if wall.collider.get_parent().get_meta("v2_city_horizon_building", "") != lot[3]:
+		return false
+	var base = Transform3D(Basis(Vector3.UP, atan2(normal.x,normal.z)),at)
+	var site = calls.offer(self,base,absi(hash(Vector2i(lot[0],1929))),lot[0],lot[4])
+	if not site:
+		return false
+	site["stoop"] = stair[2]
+	fitted[Vector2i(roundi(at.x/4.),roundi(at.z/4.))] = at
+	sockets.append(at + normal*.5 + Vector3.UP*1.88)
+	mark(base, .71, .81, .026, .053, 1.62, .051, 0)
+	mark(base, .71, 1.52, .026, .97, .44, .065, 1)
+	mark(base, .71, 1.52, .065, .926, .396, .025, 6)
+	mark(base, .71, 1.791, .026, .23, .082, .067, 7)
+	for j in 2:
+		var label = Label3D.new()
+		label.font = preload("res://assets/fonts/limelight/Limelight-Regular.ttf")
+		label.text = site.title if j==0 else "OPEN   •   " + site.address
+		label.pixel_size = .0021
+		label.font_size = 45
+		label.modulate = Color("ffde93" if j==0 else "76ffdf")
+		label.transform = base * Transform3D(Basis.IDENTITY, Vector3(.71,1.62-.18*j,.084))
+		label.visibility_range_end = 26.
+		add_child(label)
+		if j==1:
+			site.sign = label
+	return true
 
 
 func frontage(at, normal, ident, lot = -1, venue = -1):

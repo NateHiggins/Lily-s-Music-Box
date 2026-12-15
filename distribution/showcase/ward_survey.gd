@@ -366,13 +366,30 @@ func run() -> void:
 	census.close()
 	var match_file=FileAccess.open(folder+"/walls.tsv",FileAccess.WRITE)
 	for entry in c.sites:
-		var eye=entry.base.origin+Vector3.UP*1.42
+		var eye=entry.base.origin+Vector3.UP*(1.64 if entry.has("stoop") else 1.42)
 		var dir=entry.base.basis.z
-		var hit=w.trace(eye+dir*.57,eye-dir*.33)
+		var hit=w.trace(eye+dir*.2,eye-dir*(entry.stoop+1.)) if entry.has("stoop") else w.trace(eye+dir*.57,eye-dir*.33)
 		if hit.is_empty():continue
 		var body=hit.collider
 		match_file.store_line("%s\t%s\t%s\t%s\t%s" % [entry.address,entry.title,body.name,body.get_parent().name,entry.base.origin])
 	match_file.close()
+	for entry in c.sites:
+		if not entry.has("stoop"):continue
+		print("PORCH ",entry.address,entry.base)
+		await place(w, entry.base*Vector3(0,.08,1.72),entry.base*Vector3(0,1.56,0))
+		await shot(entry.address)
+		verify(c.nearby==entry,"at porch")
+		await key(KEY_E)
+		await create_timer(.72).timeout
+		verify(c.current==entry,"entered house")
+		if not c.room:continue
+		await walk_to(c.room,Vector2(0,1.2))
+		await walk_to(c.room,Vector2(0,3.22))
+		aim(c.room,Vector3(0,1.4,4.5))
+		await create_timer(.29).timeout
+		await key(KEY_E)
+		await create_timer(.41).timeout
+		verify(not c.room and p.is_on_floor(),"outside again")
 	var venues = {}
 	for entry in c.sites:
 		if entry.venue >= 0:
