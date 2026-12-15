@@ -86,20 +86,67 @@ func run() -> void:
 
 
 func route(street,w,c):
+	var b=w.blocks
+	var extra=b.SIDE_BACK.size()+b.SIDE_RIGHT.size()
+	verify(extra==41 and b.routes.size()==279,"routes")
+	for i in range(b.routes.size()-extra,b.routes.size()):
+		var axis=b.routes[i][1]
+		var centre=b.routes[i][0]
+		var safe=true
+		var previous
+		for j in range(-19,20):
+			var probe=centre+axis*clampf(j*.5,-9.44,9.44)
+			var hit=b.ground(probe)
+			if probe.length()>=246. or hit.is_empty() or not w.trace(hit.position+Vector3.UP*.14,hit.position+Vector3.UP*1.9).is_empty():
+				print("CLEARANCE ",i," ",probe)
+				safe=false
+				break
+			if previous!=null:
+				var delta=hit.position-previous
+				var pose=Transform3D(Basis.IDENTITY,w.to_global(previous+Vector3.UP*.12))
+				if absf(delta.y)>.2 or demo.player.test_move(pose,w.global_basis*delta):
+					print("STEP ",i," ",probe," ",delta)
+					safe=false
+					break
+			previous=hit.position
+		verify(safe,"clear route "+str(i))
+		if i%8==0:await physics_frame
+	for centre in [Vector3(-42,0,-46),Vector3(-170,0,124),Vector3(-226,0,-86),Vector3(198,0,120)]:
+		var hit=b.ground(centre)
+		if hit.is_empty():continue
+		var id=-1
+		for j in b.routes.size():
+			if b.routes[j][0]==centre:id=j
+		var axis=b.routes[id][1]
+		var start=b.ground(centre-axis*6.)
+		if start.is_empty():continue
+		await place(w,start.position+Vector3.UP*.08,hit.position+Vector3.UP)
+		for j in 95:await process_frame
+		verify(b.walkers.has(id) and b.walkers[id].node.visible,"walkable "+str(id))
+		await shot("side"+str(id))
+		var finish=centre+axis*6.
+		await walk_to(w,Vector2(finish.x,finish.z))
+		verify(b.walkers.size()<=10,"local budget")
+	await block(street,w,c,Vector3(170.,-.02,128.6),Vector3.RIGHT)
+	await block(street,w,c,Vector3(-76.6,-.02,-171.34))
+	await block(street,w,c,Vector3(-216.9,-2.88,-24.05),Vector3.BACK)
+	await block(street,w,c,Vector3(150.,-.02,105.35))
+	await block(street,w,c,Vector3(160.,-.02,54.35),Vector3.BACK)
 	await block(street,w,c,Vector3(150.23,-.02,-39.30))
 	await block(street,w,c,Vector3(44.,-.02,-69.79))
 
 
-func block(street,w,c,spot):
+func block(street,w,c,spot,outward=Vector3.LEFT):
 	var b=w.blocks
 	var r=c.roost
-	await place(w,spot+Vector3(-4.2,.15,0),spot+Vector3.UP*1.5)
+	await place(w,spot+outward*4.2+Vector3.UP*.15,spot+Vector3.UP*1.5)
 	for j in 180:await process_frame
 	var site
 	for candidate in c.sites:
-		if candidate.base.origin.distance_to(spot)<.45:site=candidate
+		if Vector2(candidate.base.origin.x-spot.x,candidate.base.origin.z-spot.z).length()<.45:site=candidate
 	verify(site!=null,"music frontage "+str(spot))
 	if not site:return
+	spot=site.base.origin
 	var wallet=demo.errands.pennies
 	print("SITE ",site.address," routes ",b.walkers.keys())
 	verify(b.dancer<0 and not r.active,"quiet pavement")
@@ -116,11 +163,15 @@ func block(street,w,c,spot):
 		await key(KEY_E)
 	verify(site.voices==7,"three parts")
 	await go_out(c)
-	await walk_to(w,Vector2(spot.x-4.38,spot.z))
+	var road=spot+outward*4.38
+	await walk_to(w,Vector2(road.x,road.z))
 	aim(w,spot+Vector3.UP*1.4)
 	print("WALKERS ",b.walkers.keys()," ear ",r.active!=null)
 	for i in b.walkers:print("ROUTE ",i," ",b.walkers[i].node.position)
-	var found=await until(func():return b.dancer>=0,32.)
+	# Approach as the four-beat phrase starts, allowing a full turn if
+	# the last dance already began during the exit walk.
+	aim(w,spot+outward*10.+Vector3.UP)
+	var found=await until(func():return b.dancer>=0 and b.dance_time>2.85,48.)
 	verify(found,"caught the beat")
 	if not found:return
 	var id=b.dancer
@@ -129,11 +180,34 @@ func block(street,w,c,spot):
 	print("LISTENER ",id," ",mark)
 	# Stand on the road side of the dancer, keeping both them and the music in view.
 	var target=mark+Vector3.UP*a.node.scale.y*.97
-	await place(w,Vector3(mark.x-2.32,.12,mark.z),target)
+	# Survey the player's whole sidestep, including the shoulder on either side.
+	var place_at
+	for angle in [0.,-.37,.37,-.7,.7,-1.04,1.04,-1.4,1.4,PI]:
+		var approach=outward.rotated(Vector3.UP,angle)
+		var across=Vector3.UP.cross(approach)
+		var test=mark+approach*2.32
+		var clear=true
+		for lateral in [-.68,0.,.68]:
+			var ground=test+across*lateral
+			var floor_hit=w.trace(ground+Vector3.UP*1.93,ground-Vector3.UP*.65)
+			if floor_hit.is_empty() or absf(floor_hit.position.y-mark.y)>.32 or not w.trace(ground+Vector3.UP*1.43,target).is_empty():
+				clear=false
+				break
+		if clear:
+			place_at=test
+			break
+	verify(place_at!=null,"space to join")
+	if place_at==null:
+		await shot(site.address+"blocked")
+		return
+	await place(w,place_at+Vector3.UP*.12,target)
 	await create_timer(.32).timeout
+	print("AT ",w.to_local(demo.player.global_position)," music ",r.active!=null," remaining ",b.dance_time)
 	print("JOIN ",b.dancer," neighbour ",b.neighbour," origin ",b.partner_origin," ",street.hint.text)
 	verify(b.dancer==id and b.neighbour==id and b.tip_ready(),"can still ask")
-	if b.dancer!=id:return
+	if b.dancer!=id or b.neighbour!=id:
+		await shot(site.address+"missed")
+		return
 	verify(street.hint.text.contains("Sidestep"),"dance cue")
 	await shot(site.address+"together")
 	var start=a.time
@@ -174,7 +248,7 @@ func block(street,w,c,spot):
 	await create_timer(1.94).timeout
 	verify(a.time>start+.2,"resumed walking")
 	await key(KEY_M)
-	aim(w,spot+Vector3(-10,1,0))
+	await place(w,road+Vector3.UP*.14,spot+outward*10.+Vector3.UP)
 	verify(await until(func():return b.dancer>=0,32.),"another dance")
 	verify(await until(func():return b.dancer<0,7.),"leaves without player")
 	verify(demo.errands.pennies==wallet and not c.letter_to,"unchanged wallet and post")

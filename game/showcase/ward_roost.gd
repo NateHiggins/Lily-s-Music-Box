@@ -73,6 +73,21 @@ func rest():
 	poll = 0.
 
 
+func perch(site, i):
+	var small = site.sign.pixel_size < .003
+	return Vector3((i-1)*(.291 if small else .39), -.57 if small else -.73, .169)
+
+
+func heard(row, site):
+	# A telephone pole may hide the middle of the sign. Test each singer.
+	for i in [1,0,2]:
+		if site.voices & (1<<i):
+			var at = site.sign.transform * (perch(site,i)+Vector3.UP*.21)
+			if row.street.trace(row.eye,at).is_empty():
+				return true
+	return false
+
+
 func listen(row):
 	var closest
 	var best = 12.
@@ -84,7 +99,7 @@ func listen(row):
 			d -= .6
 		if d >= best or site.base.basis.z.dot(row.eye-site.base.origin)<.05:
 			continue
-		if not row.street.trace(row.eye,at).is_empty():
+		if not heard(row,site):
 			continue
 		closest = site
 		best = d
@@ -98,11 +113,10 @@ func listen(row):
 	active = closest
 	step = -1
 	transform = active.sign.transform
-	var small = active.sign.pixel_size < .003
 	for i in 3:
 		var bird = birds[i]
 		# Allow for the player's low sight line and the full hop below the lettering.
-		bird.pivot.position = Vector3((i-1)*(.291 if small else .39), -.57 if small else -.73, .169)
+		bird.pivot.position = perch(active,i)
 		bird.pivot.visible = bool(active.voices & (1<<i))
 		bird.voice.stream = sessions[active.key].samples[i]
 		bird.hit = 0.

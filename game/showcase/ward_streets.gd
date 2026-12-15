@@ -73,6 +73,23 @@ const MOTORS = [
 	[0, 118, 229],
 	[0, -230, -138]
 ]
+# Quiet shop rows with a clear two-way 20 m walk in the player survey.
+# Keep these after the original routes so the existing casts keep their beats.
+const SIDE_BACK = [
+	Vector2i(-170, 124), Vector2i(-36, 178), Vector2i(-38, -190), Vector2i(-36, -148),
+	Vector2i(198, 120), Vector2i(-10, 202), Vector2i(140, 184), Vector2i(150, -144),
+	Vector2i(-174, 78), Vector2i(226, 84), Vector2i(-208, -62), Vector2i(112, 120),
+	Vector2i(-170, -156), Vector2i(-62, -26), Vector2i(-60, -64), Vector2i(-4, 230),
+	Vector2i(-226, -86),
+]
+const SIDE_RIGHT = [
+	Vector2i(52, 138), Vector2i(-38, 138), Vector2i(-94, 138), Vector2i(138, 136),
+	Vector2i(-42, -46), Vector2i(14, 138), Vector2i(36, -236), Vector2i(-50, 66),
+	Vector2i(-22, -118), Vector2i(-132, 138), Vector2i(48, -18), Vector2i(74, 138),
+	Vector2i(132, -158), Vector2i(98, -138), Vector2i(102, 214), Vector2i(-198, -124),
+	Vector2i(110, -58), Vector2i(-192, 138), Vector2i(-72, 138), Vector2i(190, 94),
+	Vector2i(-26, -182), Vector2i(-44, -32), Vector2i(40, 238), Vector2i(-138, 194),
+]
 const EXTRAS = [25, 27, 22, 21, 26, 28, 29]
 var ward
 var green
@@ -80,6 +97,7 @@ var crook
 var stations = {}
 var paving = {}
 var posts = []
+var tall_fittings = []
 var routes = []
 var walkers = {}
 var neighbour = -1
@@ -129,6 +147,7 @@ func setup(owner_ward):
 			if lamp is MeshInstance3D:
 				crook = lamp.mesh
 				posts.append(to_local(lamp.global_position))
+				tall_fittings.append(posts.back())
 	for line in NORTH_SOUTH:
 		plan(line, false)
 	for line in EAST_WEST:
@@ -137,6 +156,10 @@ func setup(owner_ward):
 	for x in [-120, -95, -53, -32, 51, 93, 119]:
 		for z in [2.72, 16.48]:
 			routes.append([Vector3(x, 0, z), Vector3.RIGHT])
+	for point in SIDE_BACK:
+		routes.append([Vector3(point.x,0,point.y),Vector3.BACK])
+	for point in SIDE_RIGHT:
+		routes.append([Vector3(point.x,0,point.y),Vector3.RIGHT])
 	var traffic = world.period_traffic
 	if traffic and traffic._kinds.size() >= 3:
 		for i in MOTORS.size():
@@ -298,6 +321,7 @@ func dress(tile):
 				continue
 			stock(crook, foot)
 			posts.append(footing)
+			tall_fittings.append(footing)
 			ward.sockets.append(foot * Vector3(0, 3.68, .84))
 			# Enamel direction paddles with a brass rim and porcelain arrow.
 			ward.mark(foot, .43, 2.59, 0, .91, .23, .05, 1)
@@ -450,7 +474,10 @@ func crowd(p):
 # sidestep to lead the sway. Asking the way still wins the hand gesture.
 func hear_session(roost, delta, p):
 	if dancer >= 0:
-		if roost.active == dancing_at and walkers.has(dancer):
+		# A post between the camera and the birds should not end a duet.
+		# The listener already has a clear view of the sign.
+		var nearby = p.distance_squared_to(dancing_at.base.origin)<12.*12.
+		if nearby and dancing_at.voices and walkers.has(dancer) and (not roost.active or roost.active == dancing_at):
 			var beat = ward.row.b if ward.row.busy else roost.phase(dancing_at)
 			var elapsed = beat-last_beat
 			dance_time -= elapsed if elapsed>0. and elapsed<.5 else delta*1.84
@@ -489,7 +516,17 @@ func hear_session(roost, delta, p):
 		var d = at.distance_to(stage.base.origin)
 		if d>=best or stage.base.basis.z.dot(at-stage.base.origin)<.85:
 			continue
-		if not ward.trace(at+Vector3.UP,stage.sign.position+stage.base.basis.z*.26).is_empty():
+		# Keep the dancer visible from the street side. These fixtures are
+		# render-only, so a normal physics ray cannot see them.
+		var obstructed = false
+		for fixture in tall_fittings:
+			if fixture.distance_squared_to(at)>9.:
+				continue
+			var local = stage.base.basis.inverse()*(fixture-at)
+			if absf(local.x)<.75 and local.z>-.28 and local.z<2.65:
+				obstructed = true
+				break
+		if obstructed or not ward.trace(at+Vector3.UP,stage.sign.position+stage.base.basis.z*.26).is_empty():
 			continue
 		best = d
 		dancer = i
@@ -740,6 +777,7 @@ func utility(foot):
 	var p = foot.origin
 	if not ward.trace(p + Vector3.UP * .15, p + Vector3.UP * 8.5).is_empty():
 		return
+	tall_fittings.append(p)
 	ward.mark(foot, 0, 4.1, 0, .16, 8.2, .16, 2)
 	for y in [.4, 2.7, 7.6, 8.]:
 		ward.mark(foot, 0, y, 0, .20, .08, .20, 0)
