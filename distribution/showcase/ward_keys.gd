@@ -184,6 +184,43 @@ func route(street,w,c):
 					verify(not c.room,"exit "+str(i))
 					await shot("door"+str(i))
 	verify(bystanders>0,"neighbours play")
+	var b=w.blocks
+	var route_id=117
+	var path=b.routes[route_id]
+	var start_at=b.ground(path[0]-path[1]*3.)
+	await place(w,start_at.position+Vector3.UP*.1,start_at.position+path[1]*4.+Vector3.UP*1.24)
+	for j in 110:await process_frame
+	verify(b.walkers.has(route_id),"passing neighbour on east pavement")
+	if not b.walkers.has(route_id):return
+	var walker=b.walkers[route_id]
+	# Stage an oncoming pedestrian at lane centre, then use actual inputs.
+	walker.time=27.
+	walker.speed=0.
+	walker.reply=0.
+	walker.node.position=b.ground(path[0]).position
+	aim(w,walker.node.position+Vector3.UP*1.09)
+	await create_timer(.42).timeout
+	var closest=INF
+	var sidestep=0.
+	var vanished=false
+	var goal=path[0]+path[1]*3.
+	var end_at=Time.get_ticks_msec()+6500
+	Input.action_press("move_forward")
+	while Time.get_ticks_msec()<end_at:
+		await physics_frame
+		var here=w.to_local(demo.player.global_position)
+		var gap=here.distance_to(walker.node.position)
+		closest=minf(closest,gap)
+		sidestep=maxf(sidestep,absf(walker.slide))
+		vanished=vanished or not walker.node.visible
+		if (goal-here).dot(path[1])<.12:break
+	Input.action_release("move_forward")
+	print("PASS ",closest," slide ",sidestep," hidden ",vanished," end ",demo.player.global_position)
+	verify(closest>.58 and closest<1.15 and sidestep>.7 and not vanished,"pass without clipping")
+	await create_timer(.66).timeout
+	verify(absf(walker.slide)<.01,"returns to path")
+	aim(w,walker.node.position+Vector3.UP*.88)
+	await shot("return")
 	print("TOTAL ",piano.note_count," duet sites ",bystanders)
 
 

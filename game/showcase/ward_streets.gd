@@ -98,6 +98,7 @@ var stations = {}
 var paving = {}
 var posts = []
 var tall_fittings = []
+var obstacles = []
 var routes = []
 var walkers = {}
 var neighbour = -1
@@ -132,6 +133,7 @@ const LANDINGS = [
 	Vector2i(-113, -85),
 	Vector2i(-215, -1),
 	Vector2i(129, 161),
+	Vector2i(21, 223),
 	Vector2i(27, 223)
 ]
 var last = Vector3.INF
@@ -236,6 +238,7 @@ func avenue(tile):
 		var hit = ground(pos)
 		if hit.is_empty() or posts.any(func(q): return q.distance_squared_to(hit.position) < 2.25):
 			continue
+		obstacles.append(hit.position)
 		var foot = Transform3D(Basis(Vector3.UP, 0. if side > 0 else PI), hit.position)
 		var clear = true
 		for dx in [-.92, 0., .92]:
@@ -324,6 +327,7 @@ func dress(tile):
 			continue
 		if not ward.trace(footing + Vector3.UP * .1, footing + Vector3.UP * 4.6).is_empty():
 			continue
+		obstacles.append(footing)
 		var foot = Transform3D(Basis(Vector3.UP, atan2(facing.x, facing.z)), footing)
 		if beat == 0 and crook:
 			if posts.any(func(q): return q.distance_squared_to(footing) < 60.):
@@ -475,7 +479,7 @@ func crowd(p):
 		draw.set_instance_shader_parameter("variation", float(i % 3))
 		draw.extra_cull_margin = 1.
 		walkers[i] = {
-			"node": node, "draw": draw, "time": clock + i * 7.28, "speed": 1., "reply": 0.
+			"node": node, "draw": draw, "time": clock + i * 7.28, "speed": 1., "reply": 0., "yield_to": 0., "slide": 0.
 		}
 
 
@@ -545,6 +549,33 @@ func hear_session(roost, delta, p):
 		last_beat = ward.row.b if ward.row.busy else roost.phase(stage)
 
 
+# Choose a side once per encounter. Hold it until the player has passed,
+# so two people trying to give way do not mirror one another forever.
+func passing_side(start, side, p):
+	var sign_first = -1. if side.dot(p-start)>0. else 1.
+	for sign_dir in [sign_first,-sign_first]:
+		var edge = start + side*sign_dir*.87
+		if Vector2(edge.x,edge.z).length()>=246.:
+			continue
+		var floor_hit = ground(edge)
+		if not floor_hit or absf(floor_hit.position.y-start.y)>.19:
+			continue
+		if not ward.trace(start+Vector3.UP,edge+Vector3.UP).is_empty():
+			continue
+		if not ward.trace(edge+Vector3.UP*.15,edge+Vector3.UP*1.85).is_empty():
+			continue
+		var clear = true
+		for group in [obstacles,posts,ward.galleries.supports]:
+			for item in group:
+				if Vector2(item.x-edge.x,item.z-edge.z).length_squared()<.81:
+					clear = false
+					break
+			if not clear:break
+		if clear:
+			return sign_dir*.87
+	return 0.
+
+
 func advance(delta, p):
 	clock += delta
 	refresh -= delta
@@ -558,7 +589,7 @@ func advance(delta, p):
 	hear_session(roost,delta,p)
 	for i in walkers:
 		var a = walkers[i]
-		var close = a.node.position.distance_squared_to(p) < 2.8 or i == neighbour or a.reply > 0.
+		var close = absf(a.yield_to)>.01 or a.node.position.distance_squared_to(p) < 2.8 or i == neighbour or a.reply > 0.
 		if a.reply > 0.:
 			a.reply = maxf(0., a.reply - delta)
 			a.draw.set_instance_shader_parameter("response", a.reply / 1.45)
@@ -572,7 +603,26 @@ func advance(delta, p):
 		a.node.visible = not hit.is_empty()
 		if not a.node.visible:
 			continue
+		var centre = hit.position
+		var side = routes[i][1].cross(Vector3.UP)
+		var gap = centre.distance_squared_to(p)
+		if gap>4.41:
+			a.yield_to = 0.
+		elif gap<2.56 and a.yield_to==0. and i!=dancer and absf(side.dot(p-centre))<.63:
+			a.yield_to = passing_side(centre,side,p)
+			# A narrow dead end has no safe sidestep. Avoid repeated queries.
+			if a.yield_to==0.:a.yield_to=.001
+		a.slide = move_toward(a.slide,a.yield_to,delta*3.1)
+		if absf(a.slide)>.002:
+			var shifted = ground(centre+side*a.slide)
+			if shifted and absf(shifted.position.y-centre.y)<.2:
+				hit = shifted
 		a.node.position = hit.position + Vector3.UP * .032
+		# A spawn inside the lens or a sprint into a corner can bypass the
+		# sidestep. Keep the view clear until there is room for the figure.
+		if a.node.position.distance_squared_to(p)<.41*.41:
+			a.node.hide()
+			continue
 		if close:
 			direction = p - at
 		elif i==dancer:
@@ -583,6 +633,7 @@ func advance(delta, p):
 		var pace = smoothstep(.8, 1.3, minf(u, 18. - u)) * a.speed
 		a.node.position.y += .04 * absf(sin(a.time * 9.)) * pace
 		var stride = sin(a.time * 9.) * pace
+		if absf(a.slide-a.yield_to)>.02:stride = .6*sin(clock*16.)
 		var cadence = clock
 		if i==dancer:
 			cadence = last_beat
