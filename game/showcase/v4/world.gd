@@ -49,8 +49,11 @@ func _ready():
 	bill.hide()
 	book.load_profile()
 	var history = ConfigFile.new()
-	if history.load("user://v4_calls.cfg") == OK:
-		for i in clampi(int(history.get_value("calls", "completed", 0)), 0, 6):
+	if history.load(CALLS) == OK:
+		personal = clampi(int(history.get_value("calls", "completed", 0)), 0, 6)
+		if personal < 6 and history.get_value("calls", "pending", -1) == personal:
+			pending_reply = personal
+		for i in personal:
 			book.award(8 + i, true)
 	if history.load("user://v4_evening.cfg") == OK:
 		var reached = int(history.get_value("party", "chapter", 0))
@@ -109,6 +112,8 @@ func pause_heartbeat():
 
 
 func _exit_tree():
+	if calls_dirty:
+		save_calls()
 	get_tree().process_frame.disconnect(pause_heartbeat)
 	stand.clear()
 	table.stop()
@@ -155,6 +160,7 @@ func phone_reply():
 		# Rejoin the existing personal reply, including reconsideration and
 		# the normal return callback. Never advance a case via network data.
 		house.reel.end_game(true)
+		track_calls(house)
 	received = call.serial
 	table.held = false
 
@@ -259,6 +265,10 @@ func _process(delta):
 	):
 		return
 	bill.show()
+	if is_instance_valid(street_scene) and is_instance_valid(street_scene.house):
+		track_calls(street_scene.house)
+	if calls_dirty and Time.get_ticks_msec() >= retry_calls_at:
+		save_calls()
 	book.timer = maxf(0., book.timer - delta)
 	bill.elapsed += delta
 	bill.signal_time = maxf(0., bill.signal_time - delta)
@@ -401,7 +411,9 @@ func _process(delta):
 		and p[0] == other[0]
 		and (p[0] != "room" or (table.room != "" and table.room == table.partner_room))
 		and p[1].distance_to(other[1]) < 58.
-		and p[1].distance_to(other[1]) > .39
+		# The bodega handoff puts both players at the same narrow counter.
+		# Keep the other player in the simulation without filling the lens.
+		and p[1].distance_to(other[1]) > (.95 if p[0] == "shop" else .39)
 	):
 		if (
 			not neighbour
@@ -460,8 +472,60 @@ const ShadowBox = preload("res://showcase/v4/souvenir.gd")
 var keepsake
 var reserved = false
 var held_here = false
-var restored = false
+const CALLS = "user://v4_calls.cfg"
+const SAVE_WARNING = "Could not save your calls"
 var personal = 0
+var pending_reply = -1
+var calls_dirty = false
+var retry_calls_at = 0
+
+
+# Personal progress belongs to this player across all table and club modes.
+# The unfinished checkpoint retains only a case index, never a chosen reply.
+func track_calls(house):
+	var reel = house.reel
+	if house.open_case < personal and not reel.visible and house.travel < 0.:
+		house.open_case = personal
+		house.stops = house.FLATS[personal][0]
+		house.rehearsal = mini(5, personal)
+		house.refresh()
+	var completed = house.open_case
+	if reel.visible and not reel.practice and reel.id == house.open_case and reel.id == personal:
+		if pending_reply == personal and reel.stage == "listen":
+			reel.end_game(true)
+		if reel.stage == "reply" and pending_reply != personal:
+			pending_reply = personal
+			calls_dirty = true
+		elif reel.stage == "end" and reel.result:
+			# The answer is final even if the game closes during its closing card.
+			completed = personal + 1
+	# DreamReel retains its choices, inputs, timing, sounds and return signal.
+	var alpha = 0. if bill.private_card(reel) else 1.
+	if reel.self_modulate.a != alpha:
+		reel.self_modulate.a = alpha
+	if completed > personal:
+		for i in range(personal, completed):
+			book.award(8 + i)
+		personal = completed
+		pending_reply = -1
+		calls_dirty = true
+	if calls_dirty and Time.get_ticks_msec() >= retry_calls_at:
+		save_calls()
+
+
+func save_calls():
+	var file = ConfigFile.new()
+	file.set_value("calls", "completed", personal)
+	if pending_reply >= 0:
+		file.set_value("calls", "pending", pending_reply)
+	var temp = CALLS + ".tmp"
+	if file.save(temp) != OK or DirAccess.rename_absolute(temp, CALLS) != OK:
+		table.message = SAVE_WARNING
+		retry_calls_at = Time.get_ticks_msec() + 3000
+		return
+	calls_dirty = false
+	if table.message == SAVE_WARNING:
+		table.message = ""
 
 
 func furnishing(delta, s):
@@ -469,23 +533,6 @@ func furnishing(delta, s):
 	if not street_scene:
 		return
 	var house = street_scene.house
-	if not restored:
-		restored = true
-		var file = ConfigFile.new()
-		if file.load("user://v4_calls.cfg") == OK:
-			personal = clampi(file.get_value("calls", "completed", 0), 0, 6)
-			if personal > house.open_case and not house.active:
-				house.open_case = personal
-				house.stops = house.FLATS[personal][0]
-				house.rehearsal = mini(5, personal)
-				house.refresh()
-	if house.open_case > personal:
-		book.award(7 + house.open_case)
-		personal = house.open_case
-		var file = ConfigFile.new()
-		file.set_value("calls", "completed", personal)
-		if file.save("user://v4_calls.cfg") != OK:
-			table.message = "Could not save your calls"
 	if house.active:
 		if not keepsake:
 			keepsake = ShadowBox.new()

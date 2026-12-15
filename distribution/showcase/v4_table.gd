@@ -263,7 +263,10 @@ func start():
 	)
 	spot("street")
 	tap(a)
-	check(a.state.chapter == 0, "repeatable")
+	check(a.state.chapter == 8, "ordinary F7 cannot reset a finished tour")
+	a.replay = true
+	tap(a)
+	check(a.state.chapter == 0 and a.state.tour == 1, "intentional replay")
 	spot("shop")
 	tap(a)
 	tap(a)
@@ -321,6 +324,13 @@ func test_lines():
 					tap(main)
 					pump(24)
 				support.held = false
+				pump(9)
+				check(a.line.progress > 0., "both released before interrupting delivery")
+				for frame in 245:
+					a.step(.018, pose)
+				check(
+					a.waiting_for_update() and not a.line.done, "stale release cannot finish Mina"
+				)
 				pump(235)
 			1:
 				for n in 2:
@@ -376,6 +386,13 @@ func test_lines():
 	pose[5] = 6
 	other[5] = 0
 	a.room = "line0"
+	b.room = ""
+	pump()
+	tap(a)
+	check(a.state.chapter == 8 and a.state.tour == 0, "Moon waits for a newer guest")
+	a.replay = true
+	tap(a)
+	check(a.state.chapter == 8, "no replay over a partner who still needs a call")
 	b.room = "line0"
 	pump()
 	tap(a)

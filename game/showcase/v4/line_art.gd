@@ -9,12 +9,84 @@ const TEAL = Color("73e2c4")
 const RED = Color("fc826b")
 
 
-func paint(c, d, seat, paused):
-	var k = minf(c.size.x / 800., c.size.y / 620.)
-	c.draw_set_transform(c.size * .5, 0., Vector2.ONE * k)
-	c.plate(Rect2(-368, -190, 736, 398))
-	c.heading(Vector2(0, -142), Reel.UNIT[d.id] + "   /   " + Reel.TITLES[d.id])
-	c.line(Vector2(0, -106), Reel.VOICE[d.id], PAPER, 17, 680)
+# Keep the telephone and resident visible. All transforms use the same
+# lower safe area, including narrow windows and ultrawide aspect ratios.
+func board(c, id, height):
+	var k = minf(c.size.x / 780., maxf(.85, c.size.y / 900.))
+	var origin = Vector2(c.size.x * .5, c.size.y - (height + 24.) * k)
+	c.draw_set_transform(origin, 0., Vector2.ONE * k)
+	c.plate(Rect2(-352, 0, 704, height))
+	var brass = Color("ae7d48")
+	for side in [-1, 1]:
+		for step in 3:
+			c.draw_line(
+				Vector2(side * 144, 24 + step * 3),
+				Vector2(side * (308 - step * 26), 24 + step * 3),
+				brass,
+				1.
+			)
+		var socket = Vector2(side * 320, 27)
+		c.draw_circle(socket, 7., brass)
+		c.draw_circle(socket, 5., INK)
+		c.draw_circle(socket, 3., TEAL)
+	var title = Reel.UNIT[id] + "   ·   " + Reel.PEOPLE[id].to_upper()
+	c.draw_string(c.FONT, Vector2(-145, 33), title, HORIZONTAL_ALIGNMENT_CENTER, 290, 18, GOLD)
+	return [origin, k]
+
+
+func reply(c, reel):
+	var ending = reel.stage == "end"
+	var height = 80 if ending else 166
+	board(c, reel.id, height)
+	if ending:
+		c.line(Vector2(0, 61), reel.response, PAPER, 19, 662)
+		return
+	c.line(Vector2(0, 63), Reel.PROMPT[reel.id], PAPER, 21, 662)
+	for i in 2:
+		var active = i == reel.choice
+		var left = -326 + i * 332
+		var pin = Vector2(left + 17, 96)
+		var color = GOLD if active else Color("917158")
+		c.draw_rect(Rect2(left, 76, 320, 40), Color("463344") if active else Color("241f30"))
+		c.draw_rect(Rect2(left, 76, 320, 40), color, false, 1.)
+		c.draw_circle(pin, 8., color)
+		c.draw_circle(pin, 6., INK)
+		if active:
+			c.draw_circle(pin, 4., TEAL)
+			c.draw_line(pin + Vector2(-3, 0), pin + Vector2(0, 3), INK, 1.)
+		c.line(
+			Vector2(left + 171, 102), Reel.OPTIONS[reel.id][i], GOLD if active else PAPER, 17, 286
+		)
+	var pad = preload("res://showcase/input_device.gd").is_pad()
+	var hint = (
+		"D-pad   Choose     A   Answer     B   Later"
+		if pad
+		else "← →   Choose     Space   Answer     Esc   Later"
+	)
+	if reel.reconsider:
+		hint = "The line is still open. Try the other reply."
+	c.line(Vector2(0, 144), hint, TEAL, 16, 666)
+
+
+func paint(c, d, seat, waiting):
+	var placement = board(c, d.id, 182)
+	var origin = placement[0]
+	var k = placement[1]
+	c.line(Vector2(0, 59), Reel.VOICE[d.id], PAPER, 17, 666)
+	c.draw_line(Vector2(-48, 72), Vector2(-48, 159), Color("765335"), 1.)
+	var action = waiting if waiting else d.direction(seat)
+	c.draw_multiline_string(
+		ThemeDB.fallback_font,
+		Vector2(-35, 99),
+		action,
+		HORIZONTAL_ALIGNMENT_CENTER,
+		357,
+		18,
+		2,
+		GOLD
+	)
+	c.line(Vector2(145, 153), "Step away to leave the call", PAPER, 15, 350)
+	c.draw_set_transform(origin + Vector2(-188, 111) * k, 0., Vector2.ONE * k * .425)
 	var t = maxf(0., d.age)
 	var helper = d.holds[1 - d.lead]
 	match d.id:
@@ -91,8 +163,6 @@ func paint(c, d, seat, paused):
 			c.draw_circle(Vector2(286, -26 + j * 32), 9, TEAL if j < d.count else Color("544456"))
 	c.draw_rect(Rect2(-268, 103, 536, 5), Color("46374c"))
 	c.draw_rect(Rect2(-268, 103, 536 * d.progress, 5), TEAL)
-	c.line(Vector2(0, 145), "Partner paused" if paused else d.direction(seat), GOLD, 20, 700)
-	c.line(Vector2(0, 178), "Step away to leave the call", PAPER, 15)
 	c.draw_set_transform(Vector2.ZERO, 0., Vector2.ONE)
 
 

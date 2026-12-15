@@ -80,6 +80,11 @@ func walking(d, zone):
 		if post:
 			var song = suppress(post.song_hint)
 			words = suppress(post.hint)
+			if zone == "arcade" and is_instance_valid(post.encore):
+				var visiting = suppress(post.encore.house_bill)
+				# Keep direct interactions ahead of the guest cabinet programme.
+				if visiting and words.begins_with("Vantry Arcade"):
+					words = visiting
 			if is_instance_valid(post.reticle):
 				post.reticle.self_modulate.a = 1. if pinned or "click" in words else 0.
 			if zone == "bar" and song and (pinned or arrival < 5.) and "click" not in words:
@@ -88,6 +93,23 @@ func walking(d, zone):
 				words = words.split("   ·   Esc for")[0].split("   ·   Start for")[0]
 	elif is_instance_valid(d.street_scene):
 		words = suppress(d.street_scene.hint)
+		var house = d.street_scene.house
+		if (
+			zone == "orison"
+			and d.pending_reply >= 0
+			and d.pending_reply == house.address
+			and not house.reel.visible
+			and house.travel < 0.
+			and not house.near_lift
+			and words
+		):
+			words = (
+				"%s   ·   %s   Resume your reply"
+				% [
+					house.Dream.PEOPLE[house.address],
+					preload("res://showcase/input_device.gd").pick("E", "A")
+				]
+			)
 	return words
 
 
@@ -123,6 +145,14 @@ func _process(dt):
 				info.size() > 1 and info[1] != e.objective() and not info[1].begins_with("In hand")
 			):
 				words = info[1]
+	if (
+		(is_instance_valid(d.street_scene) and d.street_scene.house.reel.visible)
+		or bill.shared_card()
+		or (zone == "bar" and bill.table.state.chapter == 7 and bill.table.connected and not pinned)
+	):
+		hide()
+		previous = ""
+		return
 	if shopping or d.atelier.visible or bill.menu or (zone == "roof" and d._roof_panel.visible):
 		hide()
 		previous = ""
@@ -153,7 +183,12 @@ func _process(dt):
 		if sky and not "to resume" in words:
 			words = sky + ("\n" + words if pinned and words else "")
 			keep = true
-	if not pinned and d.book.timer > 0. and zone != "performance":
+	if (
+		not pinned
+		and d.book.timer > 0.
+		and zone != "performance"
+		and not (bill.table.mode and bill.reading())
+	):
 		words = d.book.toast
 		keep = true
 	if words != previous:

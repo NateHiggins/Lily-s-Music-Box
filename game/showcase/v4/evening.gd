@@ -59,6 +59,7 @@ var age = 0.
 var last_action = [-1., -1.]
 var last_frame = 0.
 var action = false
+var replay = false
 
 var packet_count = 0
 
@@ -148,6 +149,7 @@ func stop():
 	last_action = [-1., -1.]
 	last_frame = 0.
 	action = false
+	replay = false
 
 	message = ""
 
@@ -267,8 +269,24 @@ func joint_call():
 	return -1
 
 
+# Do not let the last held button play a whole dream during a network stall.
+func waiting_for_update():
+	return connected and mode != SOLO and age - last_frame > .6
+
+
+func can_replay():
+	if state.chapter != 8 or state.cases != 6 or not connected or line.id >= 0:
+		return false
+	if room != "" or partner_room != "":
+		return false
+	for id in 1 if mode == SOLO else 2:
+		if players[id].is_empty() or players[id][5] != 6:
+			return false
+	return true
+
+
 func play(id):
-	if not connected or resting or away or age - last_action[id] < .16:
+	if not connected or resting or away or waiting_for_update() or age - last_action[id] < .16:
 		return
 	last_action[id] = age
 	var duo = mode == HOST
@@ -319,6 +337,11 @@ func play(id):
 				state.purse += 2
 				change(8)
 		8:
+			if id == 0 and replay:
+				if can_replay():
+					state.tour += 1
+					change(0)
+				return
 			var phone = joint_call()
 			if phone >= 0:
 				if line.ready == 3:
@@ -330,9 +353,6 @@ func play(id):
 					state.purse -= 2
 					state.stock += 1
 					remember()
-			elif state.cases == 6 and id == 0:
-				state.tour += 1
-				change(0)
 
 
 func valid_pose(p):
@@ -467,8 +487,8 @@ func receive():
 			partner_look = data[8]
 			partner_room = data[5]
 			away = data[6]
+			last_frame = age
 		packet_count += 1
-		last_frame = age
 
 
 func cue():
@@ -490,7 +510,7 @@ func step(delta, p):
 	if remote and net and age - last_frame > (9. if connected else 4.):
 		net.disconnect_peer(remote, true)
 		peer_out(remote)
-	trains.hold = connected and (resting or away)
+	trains.hold = connected and (resting or away or waiting_for_update())
 	if connected and mode != SOLO:
 		doubles.sync(paired("bar", 6.) and near(0, "pool", 4.) and near(1, "pool", 4.), trains.hold)
 	trains.available = mode != SOLO and connected and newest >= 0
@@ -534,7 +554,7 @@ func step(delta, p):
 	if net and connected and (tick <= 0 or action):
 		tick = .067
 		frame_id += 1
-		var command = cue() if action else -1
+		var command = cue() if action and not trains.hold else -1
 		send_packet(
 			[
 				VERSION,
@@ -551,3 +571,4 @@ func step(delta, p):
 			action
 		)
 	action = false
+	replay = false

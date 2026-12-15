@@ -113,12 +113,18 @@ func answer(h, sun):
 			return
 		verify(
 			(
-				demo.street_scene.hint.self_modulate.a == 1.
+				not demo.street_scene.hint.is_visible_in_tree()
+				and not demo.bill.cues.is_visible_in_tree()
 				and not demo.rain.playing
 				and not demo.sunday.playing
 			),
 			"clean reply " + str(i)
 		)
+		verify(
+			h.reel.self_modulate.a == 0. and demo.bill.private_card(h.reel),
+			"compact reply " + str(i)
+		)
+		await shot("reply" + str(i))
 		guest.room = "answered"
 		visitor[5] = i + 1
 		await create_timer(.6).timeout
@@ -133,5 +139,30 @@ func answer(h, sun):
 		if failures:
 			return
 		verify(h.rings[i + 1].visible, "Sun cell " + str(i))
+		verify(
+			await until(
+				func():
+					return (
+						demo.street_scene.hint.visible
+						and not demo.street_scene.hint.text.is_empty()
+						and not h.reel.visible
+						and h.reel.self_modulate.a == 1.
+					),
+				1.
+			),
+			"restore venue after reply " + str(i)
+		)
+		verify(
+			await until(
+				func():
+					return (
+						demo.bill.cues.is_visible_in_tree()
+						and demo.bill.cues.modulate.a > .5
+						and demo.bill.cues.text != ""
+					),
+				2.
+			),
+			"walking captions return " + str(i)
+		)
 	verify(sun.state.purse == 18 and demo.personal == 6, "guest finished six")
 	verify(not FileAccess.file_exists("user://v4_evening.cfg"), "guest never writes host purse")

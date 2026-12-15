@@ -39,11 +39,24 @@ func reading():
 	return cues.pinned or consult > 0.
 
 
+func private_card(reel):
+	return (
+		reel.visible
+		and not reel.practice
+		and (reel.stage == "reply" or (reel.stage == "end" and reel.result))
+	)
+
+
+func shared_card():
+	return table.line.ready == 3 and not table.line.done and table.joint_call() >= 0
+
+
 func tucked():
 	return (
 		demo.atelier.visible
 		or (is_instance_valid(demo.errands) and demo.errands.bag.visible)
 		or (demo.roof_active and demo._roof_panel.visible)
+		or (is_instance_valid(demo.street_scene) and demo.street_scene.house.reel.visible)
 	)
 
 
@@ -152,6 +165,9 @@ func _draw():
 			)
 		line(mid + Vector2.DOWN * 145, table.message, CORAL, 15)
 		return
+	if is_instance_valid(demo.street_scene) and private_card(demo.street_scene.house.reel):
+		art.reply(self, demo.street_scene.house.reel)
+		return
 	if tucked():
 		return
 	var top = Vector2(mid.x, 24)
@@ -170,6 +186,12 @@ func _draw():
 		return
 	if is_instance_valid(table.doubles.pool) and table.doubles.pool.held:
 		return
+	if shared_card():
+		var waiting = "Partner paused" if table.away else ""
+		if table.waiting_for_update():
+			waiting = "Waiting for your partner’s signal"
+		art.paint(self, table.line, table.seat, waiting)
+		return
 	var s = table.state
 	var live = (zone == "arcade" and s.chapter == 3) or (zone == "bar" and s.chapter in [6, 7])
 	if not (
@@ -177,10 +199,33 @@ func _draw():
 		or live
 		or table.line.id >= 0
 		or table.away
+		or table.waiting_for_update()
 		or table.message
 		or not table.connected
 		or not table.doubles.incoming.is_empty()
 	):
+		return
+	# A short strip of cue lights leaves the dancers and the arcade clear.
+	if (
+		live
+		and table.connected
+		and not cues.pinned
+		and not table.message
+		and table.doubles.incoming.is_empty()
+	):
+		if (
+			s.chapter == 7
+			and s.time >= 3.
+			and s.time < 16.
+			and not table.away
+			and not table.waiting_for_update()
+		):
+			return
+		var count = 6 if s.chapter == 3 else (8 if s.chapter == 7 and s.time >= 16. else 0)
+		plate(Rect2(top - Vector2(238, 12), Vector2(476, 78 if count else 47)))
+		line(top + Vector2.DOWN * 17, objective(), CREAM, 17, 450)
+		if count:
+			scoreboard(top + Vector2.DOWN * 43, s, count)
 		return
 	var side = table.seat
 	var role = "MOON" if side == 0 else "SUN"
@@ -216,25 +261,13 @@ func _draw():
 	)
 	if not table.connected:
 		return
-	if table.line.ready == 3 and not table.line.done and table.joint_call() >= 0:
-		art.paint(self, table.line, table.seat, table.away)
-		return
-	if s.chapter == 3 and zone == "arcade":
-		scoreboard(top + Vector2.DOWN * 115, s, 6)
-	if s.chapter == 7 and s.time >= 16. and zone == "bar":
-		draw_rect(Rect2(0, 104, size.x, maxf(0., size.y - 204)), Color("291b543b"))
-		for i in 20:
-			var a = i * .314 + elapsed * .24
-			draw_circle(
-				mid + Vector2(cos(a), sin(a)) * (138. + 19. * sin(i * 3. + elapsed * 4.)),
-				4. + 3. * sin(a * 3.),
-				JADE if i % 2 else CORAL
-			)
-		scoreboard(top + Vector2.DOWN * 115, s, 8)
+	if live and (s.chapter == 3 or (s.chapter == 7 and s.time >= 16.)):
+		var at = top + Vector2.DOWN * 102
+		plate(Rect2(at - Vector2(150, 24), Vector2(300, 48)))
+		scoreboard(at, s, 6 if s.chapter == 3 else 8)
 
 
 func scoreboard(at, s, n):
-	plate(Rect2(at - Vector2(160, 31), Vector2(320, 62)))
 	for i in n:
 		var point = at + Vector2((i - (n - 1) * .5) * 35., 0)
 		var who = table.DREAM[i] if n == 8 else i % 2
@@ -247,6 +280,8 @@ func scoreboard(at, s, n):
 func objective():
 	if zone == "performance":
 		return "Harukiya   •   Rejoin the table after the set"
+	if table.waiting_for_update():
+		return "Waiting for your partner’s signal"
 	if table.away:
 		return "Partner paused   •   Train and duet on hold"
 	if not table.connected:
@@ -275,6 +310,8 @@ func objective():
 				else "Escort the delivery to the register"
 			)
 		3:
+			if zone == "arcade" and not table.paired("arcade"):
+				return "Penny relay   ·   Stand near your partner"
 			return (
 				("Penny relay   •   " + turn(s.turn))
 				if zone == "arcade"
@@ -328,7 +365,13 @@ func objective():
 					+ "   •   2¢"
 				)
 			if s.cases >= 6:
-				return "Six calls answered   •   Moon can press F7 to replay"
+				if table.can_replay():
+					return "Six calls answered   ·   Moon can replay with Shift + F7"
+				if not table.players[0].is_empty() and not table.players[1].is_empty():
+					var pending = mini(table.players[0][5], table.players[1][5])
+					if pending < 6:
+						return "Meet at %s   ·   %s" % [DREAM.UNIT[pending], DREAM.PEOPLE[pending]]
+				return "Six calls answered"
 			return (
 				"Orison   •   %s   %s   /   %d of 6 resolved"
 				% [DREAM.UNIT[s.cases], DREAM.PEOPLE[s.cases], s.cases]
@@ -486,8 +529,11 @@ func _input(event):
 			if table.mode or demo.stand.jam.seat:
 				demo.book.award(1)
 		elif k == KEY_F7:
+			if is_instance_valid(demo.street_scene) and demo.street_scene.house.reel.visible:
+				return
+			table.replay = event.shift_pressed and table.seat == 0 and table.state.chapter == 8
 			table.action = true
-			table.held = true
+			table.held = not table.replay
 		else:
 			return
 		if k != KEY_F1 and not menu:

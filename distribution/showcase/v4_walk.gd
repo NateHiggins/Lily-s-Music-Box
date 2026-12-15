@@ -227,7 +227,11 @@ func route(street, w, c):
 	guest.action = true
 	await create_timer(.55).timeout
 	verify(host.state.chapter == 3 and guest.state.purse == 5, "guest delivers")
+	verify(not demo.neighbour.visible and host.connected, "close partner clears the register")
 	await shot("till")
+	visit("shop", shop.to_global(Vector3(1.25, 0., -3.6)))
+	await create_timer(.4).timeout
+	verify(demo.neighbour.visible, "partner returns when separated")
 	if failures:
 		return
 	await place(street.bar, street.gateway + Vector3.UP * .08, street.gateway + Vector3(0, 1.4, 5))
@@ -240,6 +244,12 @@ func route(street, w, c):
 	await press(KEY_F7)
 	verify(host.state.beat == 0, "cannot start while guest is in the bodega")
 	var hall = demo.bar_scene.post.encore
+	verify(hall.house_bill.self_modulate.a == 0., "visiting machines clear the relay guide")
+	if hall.house_bill.visible:
+		verify(
+			demo.bill.cues.text.begins_with("Visiting machines"),
+			"visiting programme in walking captions"
+		)
 	visit(
 		"arcade",
 		hall.to_global(hall.to_local(p.global_position).snapped(Vector3.ONE) + Vector3(1., 0., -2.))
