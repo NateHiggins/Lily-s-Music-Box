@@ -1,5 +1,6 @@
 """Private Orison music server. Python 3.10+, standard library only."""
 
+from collections import Counter
 import argparse
 import hmac
 import ipaddress
@@ -18,7 +19,12 @@ from club_house import ACTION, House, FLAT, BLOCK
 
 PORT = 29442
 ROW = struct.Struct("<IffffBBB5B")
-HEADER = struct.Struct("<IBBBBIdd32s")
+# After the local record: radio slot, serial, origin, audience, leading
+# venue, number of requests for it and the frozen on-air arrangement.
+HEADER = struct.Struct("<IBBBBIdd32sIIBBBB32s")
+SLOT = 32
+TUNED = 1 << 31
+REQUEST = 1 << 30
 LIMIT = 16
 HIDDEN = 255
 SILENCE = bytes(32)
@@ -27,7 +33,7 @@ MAX_LOOK = (45, 8, 7, 6, 6)
 
 
 def proof(code, challenge, role):
-    return hmac.digest(code.encode(), challenge + b"club19" + role, "sha256")
+    return hmac.digest(code.encode(), challenge + b"club20" + role, "sha256")
 
 
 def read_exact(sock, size):
@@ -84,6 +90,9 @@ class Club:
         self.spent = set()
         self.last = {}
         self.start = time.monotonic()
+        self.listeners = {}
+        self.slot = -1
+        self.on_air = (HIDDEN, 0, SILENCE)
         self.discs = {}
         for zone in range(7):
             file = self.file(zone)
@@ -124,6 +133,7 @@ class Club:
             self.offers.pop(seat, None)
             self.spent.discard(seat)
             self.last.pop(seat, None)
+            self.listeners.pop(seat, None)
 
     def cut(self, row, now):
         seat, zone = row[0], row[5]
@@ -167,12 +177,58 @@ class Club:
             self.spent.add(number)
             del self.offers[number]
 
+    def ranking(self, now):
+        # One choice per listener. Break ties in rotation order after the
+        # current record. A request never exposes a player or a private room.
+        start = (self.on_air[0] + 1) % 7 if self.on_air[0] != HIDDEN else 0
+        choices = [(start + i) % 7 for i in range(7)]
+        eligible = [z for z in choices if self.discs[z][0] and any(self.discs[z][1])]
+        active = [
+            choice for stamp, choice in self.listeners.values() if now - stamp < 1.5
+        ]
+        votes = Counter(active)
+        top = max(eligible, key=votes.__getitem__, default=HIDDEN)
+        return len(active), top, votes[top] if top != HIDDEN else 0
+
+    def broadcast(self, seat, row, raw, now):
+        slot = int(max(0, now - self.start) // SLOT)
+        if slot != self.slot:
+            if slot != self.slot + 1:
+                self.listeners.clear()
+            _, origin, _ = self.ranking(now)
+            self.on_air = (origin, *self.discs.get(origin, (0, SILENCE)))
+            self.slot = slot
+            self.listeners = {
+                n: (stamp, HIDDEN)
+                for n, (stamp, _) in self.listeners.items()
+                if now - stamp < 1.5
+            }
+        # The outbound row's seat field is otherwise unused. The server
+        # supplies the actual seat, so the radio controls never reach peers.
+        dial = int.from_bytes(raw[:4], "little")
+        zone = row[5]
+        if dial & TUNED and zone < 7 and not row[6] & 4:
+            requested = dial & REQUEST and dial & (REQUEST - 1) == slot
+            self.listeners[seat] = (
+                now,
+                zone if requested and self.discs[zone][0] else HIDDEN,
+            )
+        else:
+            self.listeners.pop(seat, None)
+        audience, top, votes = self.ranking(now)
+        origin, serial, score = self.on_air
+        return slot, serial, origin, audience, top, votes, score
+
     def exchange(self, seat, raw, command=None, cue=None):
         row = normalize(raw, seat)
+        if int.from_bytes(raw[:4], "little") & TUNED:
+            # Radio listening and live recording are mutually exclusive.
+            row = (*row[:6], row[6] & ~8, 0, *row[8:])
         with self.lock:
             now = time.monotonic()
             if now - self.last.get(seat, now) > 0.65:
                 self.offers.pop(seat, None)
+            radio = self.broadcast(seat, row, raw, now)
             self.last[seat] = now
             self.rows[seat] = row
             # A block takes precedence over a recording on the same tick.
@@ -215,6 +271,7 @@ class Club:
                 elapsed,
                 (1140 + elapsed) % 525600,
                 tracks,
+                *radio,
             )
             return header + extra + b"".join(visible)
 

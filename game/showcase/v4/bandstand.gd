@@ -9,6 +9,7 @@ var jam = Plaza.new()
 var dedicated = false
 var actors = {}
 var instruments = []
+var receiver = []
 var last = -1
 var selected = 0
 var nearby = []
@@ -35,6 +36,8 @@ func clear():
 	actors.clear()
 	for bell in instruments:
 		bell.stop()
+	for channel in receiver:
+		channel.stop()
 	nearby = []
 	selected = 0
 	last = -1
@@ -55,6 +58,15 @@ func begin(demo, host, address = "", invite = "", port = 29441, bind_ip = "*", c
 				sound.max_polyphony = 2
 				sound.bus = "Music"
 				instruments.append(sound)
+	# A radio shares the jam samples but has no distance gain or camera pan.
+	if club and receiver.is_empty():
+		for source in instruments:
+			var channel = AudioStreamPlayer.new()
+			channel.stream = source.stream
+			channel.bus = "Music"
+			channel.max_polyphony = 2
+			add_child(channel)
+			receiver.append(channel)
 	dedicated = club
 	jam = Club.new() if club else Plaza.new()
 	var err = (
@@ -151,6 +163,11 @@ func update(demo, delta, paused):
 			actors[number].queue_free()
 			actors.erase(number)
 	var beat = floori(jam.clock / jam.STEP)
+	# The clock can cross a song boundary one snapshot before its music.
+	# Hold the last step until the first packet of the new slot arrives.
+	if dedicated and jam.tuned and jam.slot >= 0:
+		var length = int(jam.SLOT / jam.STEP)
+		beat = clampi(beat, jam.slot * length, (jam.slot + 1) * length - 1)
 	var pitches = {}
 	var arrivals = 0
 	for number in rows:
@@ -208,13 +225,20 @@ func update(demo, delta, paused):
 			puppet.set_meta(
 				"cab_pose", cab.global_transform.affine_inverse() * puppet.global_transform
 			)
-	if dedicated and jam.playback:
+	if dedicated and (jam.playback or jam.tuned):
 		pitches.clear()
 		if beat > last:
-			for i in jam.tracks.size():
-				if jam.tracks[i] & (1 << (beat % 8)):
+			var score = jam.air_score(beat) if jam.tuned else jam.tracks
+			for i in score.size():
+				if score[i] & (1 << (beat % 8)):
 					pitches[i] = [0., p[1]]
 	for pitch in pitches:
+		if dedicated and jam.tuned:
+			var channel = receiver[pitch]
+			channel.volume_db = -15. - 10. * log(maxf(1., pitches.size() / 3.)) / log(10.)
+			channel.play()
+			played += 1
+			continue
 		var sound = instruments[pitch]
 		sound.volume_db = -19. - 10. * log(maxf(1., pitches.size() / 3.)) / log(10.)
 		sound.max_distance = 15.

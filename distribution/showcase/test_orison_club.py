@@ -8,7 +8,17 @@ import threading
 import unittest
 from unittest.mock import patch
 
-from orison_club import Club, Server, ROW, HEADER, proof, read_exact, normalize
+from orison_club import (
+    TUNED,
+    REQUEST,
+    Club,
+    Server,
+    ROW,
+    HEADER,
+    proof,
+    read_exact,
+    normalize,
+)
 
 
 def player(zone=0, flags=8, notes=1, x=0):
@@ -234,3 +244,105 @@ class TestClub(unittest.TestCase):
     def test_no_wildcard(self):
         with self.assertRaises(ValueError):
             Server(self.club, "0.0.0.0", 0)
+
+    def tune(self, seat, seconds, zone=0, choice=None, flags=0, tuned=True):
+        raw = bytearray(player(zone, flags))
+        dial = TUNED if tuned else 0
+        if choice is not None:
+            dial |= REQUEST | choice
+        raw[:4] = dial.to_bytes(4, "little")
+        with patch(
+            "orison_club.time.monotonic", return_value=self.club.start + seconds
+        ):
+            return HEADER.unpack_from(self.club.exchange(seat, raw))[9:]
+
+    def test_live_radio_holds_disc_across_edits_and_departure(self):
+        c = self.club
+        a = c.join()
+        old = bytes([1]) * 32
+        c.discs[0] = (1, old)
+        self.assertEqual(self.tune(a, 1, flags=8), (0, 1, 0, 1, 0, 0, old))
+        self.assertNotIn(a, c.offers)
+        self.assertEqual(c.rows[a][7], 0)
+        c.discs[0] = (2, bytes([2]) * 32)
+        c.leave(a)
+        b = c.join()
+        self.assertEqual(self.tune(b, 31.9, 4), (0, 1, 0, 1, 0, 0, old))
+        self.assertEqual(self.tune(b, 32.01, 4)[1], 2)
+
+    def test_request_ties_withdrawal_and_late_packets(self):
+        c = self.club
+        a, b, d = [c.join() for _ in range(3)]
+        for i in [0, 3, 6]:
+            c.discs[i] = (i + 1, bytes([i + 1]) * 32)
+        self.assertEqual(self.tune(a, 31, 6, 0)[3:6], (1, 6, 1))
+        self.assertEqual(self.tune(a, 31.1, 6, 0)[3:6], (1, 6, 1))
+        self.assertEqual(self.tune(b, 31.2, 3, 0)[3:6], (2, 3, 1))
+        self.assertEqual(self.tune(d, 31.3, 6, 0)[3:6], (3, 6, 2))
+        self.assertEqual(self.tune(d, 31.4, 6)[3:6], (3, 3, 1))
+        c.leave(b)
+        self.assertEqual(self.tune(d, 31.6, 6)[3:6], (2, 6, 1))
+        self.assertEqual(self.tune(a, 32.05, 6, 0)[:6], (1, 7, 6, 2, 0, 0))
+        self.assertEqual(self.tune(d, 32.25, 6, 1)[3:6], (2, 6, 1))
+        self.assertEqual(self.tune(d, 32.5, 6, tuned=False)[3:6], (1, 0, 0))
+
+    def test_no_private_or_stale_requests_and_full_house(self):
+        c = self.club
+        players = [c.join() for _ in range(16)]
+        for i, n in enumerate(players):
+            self.assertEqual(self.tune(n, 2, 0, 0)[2:6], (255, i + 1, 255, 0))
+        c.discs[4] = (3, bytes([42]) * 32)
+        self.assertEqual(self.tune(players[0], 2.1, 4, 0)[3:6], (16, 4, 1))
+        for index, (zone, flags) in enumerate([(254, 0), (255, 0), (4, 4)]):
+            self.assertEqual(
+                self.tune(players[index], 2.2, zone, 0, flags)[3:6], (15 - index, 4, 0)
+            )
+        self.assertEqual(self.tune(players[5], 4, 4, 0)[3:6], (1, 4, 1))
+        self.assertEqual(self.tune(players[5], 97, 4, 0)[:6], (3, 3, 4, 1, 4, 0))
+
+    def test_room_votes_over_real_connections_and_cross_district_changeover(self):
+        c = self.club
+        for z in range(7):
+            c.discs[z] = (z + 1, bytes([z + 1]) * 32)
+        server = Server(c, port=0)
+        self.addCleanup(server.server_close)
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        self.addCleanup(thread.join)
+        self.addCleanup(server.shutdown)
+        clients = []
+        for i in range(16):
+            sock = socket.create_connection(server.server_address, timeout=4)
+            self.addCleanup(sock.close)
+            nonce = read_exact(sock, 40)
+            sock.sendall(proof(c.code, nonce, b"visitor"))
+            self.assertEqual(read_exact(sock, 32), proof(c.code, nonce, b"band"))
+            key = bytes([i + 1]) * 32
+            sock.sendall(hashlib.sha256(key).digest())
+            self.assertEqual(read_exact(sock, 1), b"\x01")
+            sock.sendall(key)
+            clients.append(sock)
+
+        def tune_all():
+            packets = []
+            for i, sock in enumerate(clients):
+                pose = bytearray(player(4 if i < 9 else 3, flags=0))
+                pose[:4] = (TUNED | REQUEST).to_bytes(4, "little")
+                sock.sendall(pose + NONE + IDLE)
+            for sock in clients:
+                packet = HEADER.unpack(read_exact(sock, HEADER.size))
+                packets.append(packet)
+                read_exact(
+                    sock, HOME.size + DETAIL.size + FELT.size + ROW.size * packet[2]
+                )
+            return packets
+
+        tune_all()
+        for p in tune_all():
+            self.assertEqual(p[9:15], (0, 1, 0, 16, 4, 9))
+        # Advance the fixture clock exactly one selection, preserving heartbeat ages.
+        with c.lock:
+            c.start -= 32
+        for p in tune_all():
+            self.assertEqual(p[9:16], (1, 5, 4, 16, 5, 0, bytes([5]) * 32))
+            self.assertEqual(p[8], bytes([p[3] + 1]) * 32)

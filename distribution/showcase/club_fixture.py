@@ -149,7 +149,7 @@ def ride(conn):
             else player_waiting()
         )
         conn.sendall(row + NONE + IDLE)
-        _, _, n, _, _, serial, seconds, _, _ = HEADER.unpack(
+        _, _, n, _, _, serial, seconds, *_ = HEADER.unpack(
             read_exact(conn, HEADER.size)
         )
         _, coins, _, _, stamps, *_ = HOME.unpack(read_exact(conn, HOME.size))

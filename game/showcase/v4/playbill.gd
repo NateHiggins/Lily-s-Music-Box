@@ -381,25 +381,33 @@ func _input(event):
 				return
 		elif demo.stand.jam.net and k != KEY_F6:
 			var jam = demo.stand.jam
-			if demo.stand.dedicated and jam.seat and jam.control(k, demo.stand.selected):
+			if (
+				demo.stand.dedicated
+				and jam.seat
+				and jam.control(k, demo.stand.selected, event.shift_pressed)
+			):
 				pass
 			elif demo.stand.dedicated and k == KEY_F9 and jam.seat and jam.where != "":
 				if jam.pattern:
+					jam.dial_off()
 					jam.offer = not jam.offer
 					jam.playback = false
 			elif demo.stand.dedicated and k == KEY_F10 and jam.record:
 				jam.offer = false
+				jam.dial_off()
 				jam.playback = not jam.playback
 			elif k == KEY_F7:
 				jam.dancing = not jam.dancing
 			elif k >= KEY_1 and k <= KEY_8:
 				jam.pattern ^= 1 << (k - KEY_1)
 				if demo.stand.dedicated:
+					jam.dial_off()
 					jam.offer = false
 					jam.playback = false
 			elif k == KEY_9:
 				jam.instrument = posmod(jam.instrument + (-1 if event.shift_pressed else 1), 4)
 				if demo.stand.dedicated:
+					jam.dial_off()
 					jam.offer = false
 					jam.playback = false
 			elif k == KEY_0:
@@ -445,19 +453,41 @@ func draw_jam(top):
 		"Street jam   •   Seat %d   •   %d / 16   •   %d here   •   F4 Menu"
 		% [jam.seat, jam.count, band.nearby.size()]
 	)
+	var radio = band.dedicated and jam.tuned
+	if radio:
+		var title = (
+			"The Last Local"
+			if jam.source == 255
+			else jam.STATIONS[jam.source] + " #%d" % jam.serial
+		)
+		role = (
+			"WORN   •   %s   •   %d listening   •   %02ds"
+			% [title, jam.audience, maxi(0, (jam.slot + 1) * jam.SLOT - floori(jam.clock))]
+		)
+	elif band.dedicated and jam.where in jam.PLACES:
+		role += "   •   B Radio"
 	line(top + Vector2.DOWN * 11, role, JADE, 15, 540)
 	var at = top + Vector2.DOWN * 31
-	line(at + Vector2.LEFT * 158, "1–8   Compose", CREAM, 14, 125)
+	line(at + Vector2.LEFT * 158, "B   Back to live" if radio else "1–8   Compose", CREAM, 14, 125)
 	line(
 		at + Vector2.RIGHT * 184,
-		"9 " + band.Pit.label(jam.instrument, jam.seat) + "   0 Clear",
+		(
+			("Shift B   Withdraw" if jam.choice == jam.slot else "Shift B   Request")
+			if radio
+			else "9 " + band.Pit.label(jam.instrument, jam.seat) + "   0 Clear"
+		),
 		CREAM,
 		14,
 		160
 	)
+	var display = jam.pattern
+	if radio:
+		display = 0
+		for mask in jam.air_score(floori(jam.clock / jam.STEP)):
+			display |= mask
 	for i in 8:
 		var p = at + Vector2((i - 3.5) * 22, -5)
-		draw_circle(p, 7., CORAL if jam.pattern & (1 << i) else Color("584351"))
+		draw_circle(p, 7., CORAL if display & (1 << i) else Color("584351"))
 		if floori(jam.clock / jam.STEP) % 8 == i:
 			draw_arc(p, 9., 0., TAU, 24, JADE, 2.)
 	var tip = (
@@ -483,6 +513,19 @@ func draw_jam(top):
 			info += "   •   F10   Record %d" % jam.record
 		if not jam.pattern and not jam.record:
 			info = "Compose a part, then F9 to record together"
+	if radio:
+		info = (
+			"Next   •   The Last Local   •   Cut a venue record to go on air"
+			if jam.favourite == 255
+			else (
+				"Next   •   %s   •   %d %s"
+				% [
+					jam.STATIONS[jam.favourite],
+					jam.votes,
+					"request" if jam.votes == 1 else "requests"
+				]
+			)
+		)
 	if band.dedicated and jam.billiards.sender:
 		info = "Seat %d wants to play doubles   •   Pick up cue and press F9" % jam.billiards.sender
 	elif band.dedicated and jam.billiards.playing.size():

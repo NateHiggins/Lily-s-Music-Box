@@ -40,7 +40,9 @@ func prepare(gloves, delta):
 		and gloves.visible
 		and gloves.gesture in ["idle", "point", "greet", "wave", "reply", "beat"]
 		and gloves.prop_action.is_empty()
-		and not (stand.dedicated and (jam.playback or jam.shelf or jam.billiards.active))
+		and not (
+			stand.dedicated and (jam.tuned or jam.playback or jam.shelf or jam.billiards.active)
+		)
 	)
 	if not active:
 		hide()

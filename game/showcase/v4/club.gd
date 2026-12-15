@@ -2,7 +2,94 @@ extends "res://showcase/v4/plaza.gd"
 ## Independent private server. One outstanding request bounds queued snapshots.
 const Billiards = preload("res://showcase/v4/club_pool.gd")
 const MUSIC_END = 28 + 32
-const POOL_START = MUSIC_END + 23
+const RADIO_END = MUSIC_END + 44
+const POOL_START = RADIO_END + 23
+const STATIONS = [
+	"Orison Roof",
+	"Street",
+	"Half Baked",
+	"Vantry Arcade",
+	"Harukiya",
+	"Overlook",
+	"Observation Car"
+]
+const SLOT = 32
+var tuned = false
+var choice = -1
+var slot = -1
+var source = 255
+var serial = 0
+var audience = 0
+var favourite = 255
+var votes = 0
+var broadcast = PackedByteArray()
+var theme = []
+
+
+# "The Last Local": 16 bars in G pentatonic. Bell pickup, brushed
+# backbeat, answering clarinet, four bars of trading and a turnaround.
+func house_theme():
+	if not theme.is_empty():
+		return
+	var phrases = [
+		[0, -1, 1, 2, -1, 3, 2, -1],
+		[1, -1, -1, 0, 2, -1, -1, 3],
+		[4, 3, -1, 2, 1, -1, 0, -1],
+		[2, -1, 1, -1, 0, -1, -1, -1],
+		[2, -1, 3, 4, 5, -1, 4, -1],
+		[3, -1, -1, 2, 1, -1, 2, -1],
+		[0, 1, 2, -1, 3, 2, 1, -1],
+		[0, -1, -1, -1, -1, 1, 2, 3]
+	]
+	for bar in 16:
+		var score = PackedByteArray()
+		score.resize(32)
+		var root_note = [0, 0, 1, 0, 2, 1, 0, 2][bar % 8]
+		score[8 + root_note] = 17
+		score[8 + root_note + 2] = 68
+		score[24] = 17
+		score[29] = 68
+		score[26] = 170 if bar >= 4 else 34
+		if bar % 4 == 3:
+			score[31] = 160
+		for step in 8:
+			var note = phrases[bar % 8][step]
+			if note < 0:
+				continue
+			var reed = bar >= 4 and (bar < 8 or (bar + int(step / 4)) % 2 == 0)
+			score[(16 if reed else 0) + note] |= 1 << step
+		theme.append(score)
+
+
+func air_score(beat):
+	if slot < 0 or source != 255:
+		return broadcast
+	return theme[(beat >> 3) % 16]
+
+
+func dial_off():
+	tuned = false
+	choice = -1
+
+
+func read_station(data):
+	slot = data.decode_u32(60)
+	serial = data.decode_u32(64)
+	source = data[68]
+	audience = data[69]
+	favourite = data[70]
+	votes = data[71]
+	broadcast = data.slice(72, RADIO_END)
+	if source == 255:
+		house_theme()
+	return (
+		(source == 255 or source < 7)
+		and (favourite == 255 or favourite < 7)
+		and audience <= CAP
+		and votes <= audience
+	)
+
+
 const HEADER = POOL_START + Billiards.BYTES
 var billiards = Billiards.new()
 const BLOCK = 15
@@ -68,7 +155,7 @@ var until_time = 0.
 
 func proof(n, role):
 	return Crypto.new().hmac_digest(
-		HashingContext.HASH_SHA256, code.to_utf8_buffer(), n + ("club19" + role).to_utf8_buffer()
+		HashingContext.HASH_SHA256, code.to_utf8_buffer(), n + ("club20" + role).to_utf8_buffer()
 	)
 
 
@@ -139,8 +226,22 @@ func leaf(dir):
 	paper_until = age + 12.
 
 
-func control(k, selected):
-	if k == KEY_F8:
+func control(k, selected, shifted = false):
+	if k == KEY_B and not shifted and where in PLACES:
+		if tuned:
+			dial_off()
+		else:
+			tuned = true
+			playback = false
+			offer = false
+			notice = ""
+	elif k == KEY_B and shifted and tuned:
+		if record:
+			choice = -1 if choice == slot else slot
+		else:
+			notice = "No local record yet • B to return to the jam"
+			until_time = age + 2.
+	elif k == KEY_F8:
 		shelf = not shelf
 		notice = ""
 	elif k in [KEY_J, KEY_K] and kind == PRESS:
@@ -284,6 +385,7 @@ func connect_club(address, invite):
 
 
 func stop():
+	dial_off()
 	billiards.detach()
 	if net:
 		net.disconnect_from_host()
@@ -292,6 +394,7 @@ func stop():
 
 
 func fail():
+	dial_off()
 	billiards.detach()
 	net.disconnect_from_host()
 	message = "Club offline, full or invitation declined   •   F4"
@@ -331,7 +434,9 @@ func snapshot(data):
 	var number = data.decode_u32(0)
 	if not number or (seat and number != seat):
 		return false
-	var household = data.slice(MUSIC_END, POOL_START)
+	if not read_station(data):
+		return false
+	var household = data.slice(RADIO_END, POOL_START)
 	var prev_kind = kind
 	revision = household.decode_u32(0)
 	coins = household[4]
@@ -404,6 +509,8 @@ func step(delta, pose, look, _time, paused = false):
 		return
 	age += delta
 	clock += delta
+	if pose[0] not in PLACES:
+		dial_off()
 	var public_place = pose[0] in PLACES or pose[0] == "flat"
 	here = [
 		pose[0] if public_place else "",
@@ -411,12 +518,13 @@ func step(delta, pose, look, _time, paused = false):
 		pose[2] if public_place else 0.,
 		pose[3] and not paused,
 		look,
-		pattern,
+		0 if tuned else pattern,
 		dancing and not paused,
 		paused,
 		instrument
 	]
 	if where != here[0]:
+		choice = -1
 		where = here[0]
 		playback = false
 		offer = false
@@ -484,6 +592,8 @@ func step(delta, pose, look, _time, paused = false):
 			pending = false
 	if not pending and (latest < 0 or age - sent >= .075):
 		var packet = pack_rows({1: here})
+		if tuned and not paused and slot >= 0:
+			packet.encode_u32(0, (1 << 31) | ((1 << 30) if choice == slot else 0) | slot)
 		if offer and where != "flat":
 			packet[21] |= 8
 		processing_order = not command.is_empty()
