@@ -116,6 +116,7 @@ var clock = 0.
 var refresh = 0.
 var beds = 0
 var hardware = {}
+var castings = preload("res://showcase/ward_castings.gd").new()
 var boxes = 0
 var poles = {}
 var wires = 0
@@ -140,6 +141,7 @@ func setup(owner_ward):
 	ward = owner_ward
 	var world = ward.row.conductor.demo.world
 	fittings(world)
+	castings.survey(self,world)
 	green = world.find_child("CityGreenery", true, false)
 	var lamps = world.find_child("StreetLamps", true, false)
 	if lamps:
@@ -290,6 +292,8 @@ func stand(base, style):
 
 func dress(tile):
 	avenue(tile)
+	for piece in castings.stock.get(tile, []):
+		castings.fit(ward,piece[0],piece[1])
 	for entry in stations.get(tile, []):
 		var p = entry[0]
 		var facing = entry[1]
@@ -770,6 +774,9 @@ func street_box(foot, n):
 		var piece = stock(part[0], foot)
 		piece.material_override = part[1]
 	if hardware.has(kind):
+		castings.fit(ward,foot,kind)
+		if kind in ["mailbox","callbox"]:
+			tall_fittings.append(foot.origin)
 		boxes += 1
 
 

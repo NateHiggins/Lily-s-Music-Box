@@ -43,6 +43,7 @@ var tile
 var todo = 0
 var lamps = []
 var row = preload("res://showcase/ward_row.gd").new()
+var galleries = preload("res://showcase/ward_galleries.gd").new()
 var blocks = preload("res://showcase/ward_streets.gd").new()
 var sockets = []
 var calls = preload("res://showcase/ward_calls.gd").new()
@@ -96,6 +97,7 @@ func install(entrance, body, conductor):
 			m.emission = m.albedo_color
 			m.emission_energy_multiplier = 2.6
 		materials.append(m)
+	var city = frame.get_parent().get_node_or_null("Midground")
 	row.street = self
 	row.conductor = conductor
 	add_child(row)
@@ -106,6 +108,8 @@ func install(entrance, body, conductor):
 	relight_corners()
 	add_child(blocks)
 	blocks.setup(self)
+	if city:
+		galleries.install(self,city)
 
 
 func trace(a, b):
@@ -517,7 +521,7 @@ func sample_tile(t, j):
 		break
 
 
-func flush():
+func flush(reach = 58.):
 	for i in groups:
 		var d = MultiMeshInstance3D.new()
 		var mm = MultiMesh.new()
@@ -528,7 +532,7 @@ func flush():
 		for k in mm.instance_count:
 			mm.set_instance_transform(k, groups[i][k])
 		d.multimesh = mm
-		d.visibility_range_end = 58.
+		d.visibility_range_end = reach
 		add_child(d)
 	groups.clear()
 
