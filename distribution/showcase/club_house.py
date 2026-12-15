@@ -17,6 +17,7 @@ BUY, PLACE, PACK, GIVE, ACCEPT, CANCEL = range(1, 7)
 
 
 SWAP, INVITE, VISIT = 7, 13, 14
+BLOCK, RESTORE = 15, 16
 FLAT = 254
 DETAIL = struct.Struct("<BBBB")
 
@@ -35,6 +36,9 @@ class House:
         self.db = sqlite3.connect(path / "house.sqlite", check_same_thread=False)
         self.db.executescript("""
             CREATE TABLE IF NOT EXISTS club(id INTEGER PRIMARY KEY, salt BLOB);
+            CREATE TABLE IF NOT EXISTS separation(
+                receipt INTEGER PRIMARY KEY AUTOINCREMENT,
+                owner BLOB NOT NULL, other BLOB NOT NULL, UNIQUE(owner,other));
             CREATE TABLE IF NOT EXISTS resident(
                 id BLOB PRIMARY KEY, secret BLOB NOT NULL, rev INTEGER DEFAULT 0,
                 pennies INTEGER DEFAULT 4 CHECK(pennies>=0), owned INTEGER DEFAULT 0,
@@ -48,6 +52,7 @@ class House:
         self.people = {}
         self.pending = {}
         self.arrived = set()
+        self.blocks = {}
 
     def key(self, identity):
         row = self.db.execute(
@@ -69,6 +74,42 @@ class House:
         elif not hmac.compare_digest(hmac.digest(key, nonce, "sha256"), answer):
             raise ValueError("return")
         self.people[seat] = identity
+        self.blocks[seat] = dict(
+            self.db.execute(
+                "SELECT other,receipt FROM separation WHERE owner=? ORDER BY receipt",
+                (identity,),
+            )
+        )
+
+    def apart(self, a, b):
+        return self.people.get(b) in self.blocks.get(a, {}) or self.people.get(
+            a
+        ) in self.blocks.get(b, {})
+
+    def latest_block(self, seat):
+        return next(reversed(self.blocks[seat].values()), 0)
+
+    def separate(self, club, seat, op, target):
+        owner = self.people[seat]
+        if op == RESTORE:
+            if not target or target != self.latest_block(seat):
+                return 11
+            self.db.execute(
+                "DELETE FROM separation WHERE owner=? AND receipt=?", (owner, target)
+            )
+            self.blocks[seat].popitem()
+            return 10
+        if target == seat or target not in self.people or self.apart(seat, target):
+            return 12
+        other = self.people[target]
+        receipt = self.db.execute(
+            "INSERT INTO separation(owner,other) VALUES(?,?)", (owner, other)
+        ).lastrowid
+        self.blocks[seat][other] = receipt
+        if self.pending.get(seat) and self.pending[seat] == self.pending.get(target):
+            self.cancel(seat)
+        club.billiards.separate(seat, target)
+        return 9
 
     def stats(self, seat):
         return self.db.execute(
@@ -99,6 +140,7 @@ class House:
         return (
             left
             and right
+            and not club.house.apart(a, b)
             and left[5] == right[5]
             and left[5] < FLAT
             and not ((left[6] | right[6]) & 4)
@@ -130,7 +172,9 @@ class House:
                 result = self.apply(club, seat, op, i, rev, target, now)
         gift = self.pending.get(seat)
         if not gift:
-            return HOME.pack(*self.stats(seat), result, 0, 0, 0, 0) + bytes(DETAIL.size)
+            return HOME.pack(
+                *self.stats(seat), result, 0, 0, 0, self.latest_block(seat)
+            ) + bytes(DETAIL.size)
         outgoing = seat == gift.sender
         peer = gift.receiver if outgoing else gift.sender
         shared = gift.kind == VISIT and seat in self.arrived and peer in self.arrived
@@ -141,10 +185,12 @@ class House:
             1 if outgoing else 2,
             gift.item,
             peer,
-            gift.ticket
+            gift.ticket,
         ) + DETAIL.pack(gift.kind, shared, placed, stamps)
 
     def apply(self, club, seat, op, i, rev, target, now):
+        if op in (BLOCK, RESTORE):
+            return self.separate(club, seat, op, target)
         version, coins, owned, placed, _ = self.stats(seat)
         gift = self.pending.get(seat)
         if i >= 6 or rev != version:

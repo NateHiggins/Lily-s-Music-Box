@@ -122,6 +122,13 @@ class Table:
             self.players = ()
         self.offers.pop(seat, None)
 
+    def separate(self, a, b):
+        if a in self.players and b in self.players:
+            self.leave(a)
+        for sender, target in ((a,b), (b,a)):
+            if self.offers.get(sender, (0,0))[1] == target:
+                self.offers.pop(sender, None)
+
     def disconnect(self, seat):
         self.leave(seat)
         self.used.pop(seat, None)
@@ -158,6 +165,7 @@ class Table:
                 and token > self.used.get(seat, 0)
                 and target != seat
                 and target in club.rows
+                and not club.house.apart(seat, target)
             ):
                 self.offers[seat] = (token, target)
                 other = self.offers.get(target)
@@ -181,6 +189,8 @@ class Table:
                 return FELT.pack(0, sender, 0, token, 0, 0, 0.0, 0.0, 0, *([0.0] * 15))
         if now >= self.deadline:
             self.leave(self.players[0])
+            return EMPTY
+        if any(club.house.apart(seat, p) for p in self.players):
             return EMPTY
         rack = self.rack
         paused = any(club.rows[n][6] & 4 for n in self.players)

@@ -1,7 +1,8 @@
 import hashlib
+import hmac
 import socket
 from club_pool import IDLE, FELT
-from club_house import HOME, NONE, DETAIL
+from club_house import HOME, NONE, DETAIL, ACTION, BLOCK, RESTORE
 import tempfile
 import threading
 import unittest
@@ -117,6 +118,69 @@ class TestClub(unittest.TestCase):
             read_exact(conn, HOME.size + DETAIL.size + FELT.size)
             self.assertEqual((seat, count, visible), (i, i, i))
             self.assertEqual(ROW.unpack(read_exact(conn, ROW.size))[0], 1)
+
+    def test_full_club_blocks_follow_keys_after_server_restart(self):
+        def connect(server, identity):
+            client = socket.create_connection(server.server_address, timeout=4)
+            nonce = read_exact(client, 40)
+            code = server.club.code
+            client.sendall(proof(code, nonce, b"visitor"))
+            self.assertEqual(read_exact(client, 32), proof(code, nonce, b"band"))
+            key = bytes([identity]) * 32
+            client.sendall(hashlib.sha256(key).digest())
+            fresh = read_exact(client, 1)[0]
+            client.sendall(key if fresh else hmac.digest(key, nonce, "sha256"))
+            return client
+
+        def observe(client, command=NONE):
+            client.sendall(player(flags=0) + command + IDLE)
+            seat, total, count, *_ = HEADER.unpack(read_exact(client, HEADER.size))
+            stats = HOME.unpack(read_exact(client, HOME.size))
+            read_exact(client, DETAIL.size + FELT.size)
+            nearby = {ROW.unpack(read_exact(client, ROW.size))[0] for _ in range(count)}
+            return seat, stats, nearby
+
+        receipts = {}
+        for epoch in range(2):
+            club = Club(self.club.path)
+            with Server(club, port=0) as server:
+                thread = threading.Thread(target=server.serve_forever, daemon=True)
+                thread.start()
+                peers = {}
+                try:
+                    order = list(range(1, 17))
+                    if epoch:
+                        order.reverse()
+                    seats = {}
+                    for identity in order:
+                        peers[identity] = connect(server, identity)
+                        seats[identity] = observe(peers[identity])[0]
+                    if not epoch:
+                        for i in range(1, 17, 2):
+                            _, stats, _ = observe(
+                                peers[i], ACTION.pack(BLOCK, 0, 0, seats[i + 1])
+                            )
+                            self.assertEqual(stats[5], 9)
+                            receipts[i] = stats[-1]
+                    for i in order:
+                        _, stats, nearby = observe(peers[i])
+                        self.assertEqual(stats[-1], receipts.get(i, 0))
+                        partner = i + 1 if i % 2 else i - 1
+                        self.assertEqual(nearby, set(order) - {seats[partner]})
+                    if epoch:
+                        _, stats, nearby = observe(
+                            peers[1], ACTION.pack(RESTORE, 0, 0, receipts[1])
+                        )
+                        self.assertEqual(stats[5], 10)
+                        self.assertEqual(nearby, set(order))
+                        self.assertEqual(observe(peers[2])[2], set(order))
+                        self.assertEqual(len(observe(peers[3])[2]), 15)
+                finally:
+                    for peer in peers.values():
+                        peer.close()
+                    server.shutdown()
+                    thread.join()
+            club.house.db.close()
 
     def test_first_departure_keeps_other_players(self):
         first = self.club.join()

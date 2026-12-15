@@ -14,7 +14,7 @@ import threading
 import time
 
 from club_pool import Table, CUE
-from club_house import ACTION, House, FLAT
+from club_house import ACTION, House, FLAT, BLOCK
 
 PORT = 29442
 ROW = struct.Struct("<IffffBBB5B")
@@ -27,7 +27,7 @@ MAX_LOOK = (43, 8, 7, 6, 6)
 
 
 def proof(code, challenge, role):
-    return hmac.digest(code.encode(), challenge + b"club12" + role, "sha256")
+    return hmac.digest(code.encode(), challenge + b"club13" + role, "sha256")
 
 
 def read_exact(sock, size):
@@ -103,6 +103,7 @@ class Club:
         with self.lock:
             self.billiards.disconnect(seat)
             self.house.cancel(seat)
+            self.house.blocks.pop(seat, None)
             self.house.people.pop(seat, None)
             self.rows.pop(seat, None)
             self.offers.pop(seat, None)
@@ -120,10 +121,14 @@ class Club:
         offer = (zone, row[7])
         if self.offers.get(seat, ())[:2] != offer:
             self.offers[seat] = (*offer, now)
-        members = []
+        members = [seat] if now - self.offers[seat][2] >= 2 else []
+        if not members:
+            return
         for other, (where, mask, since) in self.offers.items():
             if (
-                where == zone
+                other != seat
+                and where == zone
+                and not any(self.house.apart(other, n) for n in members)
                 and now - since >= 2
                 and now - self.last[other] < 0.65
                 and math.dist(self.rows[other][1:4], row[1:4]) < 14
@@ -153,13 +158,18 @@ class Club:
                 self.offers.pop(seat, None)
             self.last[seat] = now
             self.rows[seat] = row
-            self.cut(row, now)
+            # A block takes precedence over a recording on the same tick.
+            blocking = command is not None and command[0] == BLOCK
+            if not blocking:
+                self.cut(row, now)
             zone = row[5]
             extra = (
                 self.house.command(self, seat, command, now)
                 if command is not None
                 else b""
             )
+            if blocking:
+                self.offers.pop(seat, None)
             if cue is not None:
                 extra += self.billiards.exchange(self, seat, cue, now)
             visit = self.house.visit(seat)
@@ -167,6 +177,7 @@ class Club:
             for number, other in self.rows.items():
                 if (
                     other
+                    and not self.house.apart(seat, number)
                     and zone != HIDDEN
                     and other[5] == zone
                     and (zone != FLAT or (visit and self.house.visit(number) == visit))
@@ -217,7 +228,14 @@ class Player(socketserver.BaseRequestHandler):
             conn.settimeout(12)
             while True:
                 packet = read_exact(conn, ROW.size)
-                conn.sendall(club.exchange(seat, packet, read_exact(conn, ACTION.size), read_exact(conn, CUE.size)))
+                conn.sendall(
+                    club.exchange(
+                        seat,
+                        packet,
+                        read_exact(conn, ACTION.size),
+                        read_exact(conn, CUE.size),
+                    )
+                )
                 time.sleep(0.025)
         except (EOFError, OSError, ValueError):
             pass

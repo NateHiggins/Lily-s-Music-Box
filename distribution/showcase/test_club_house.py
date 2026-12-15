@@ -5,6 +5,8 @@ import unittest
 from unittest.mock import patch
 from orison_club import Club, ROW, HEADER
 from club_house import (
+    BLOCK,
+    RESTORE,
     SWAP,
     INVITE,
     VISIT,
@@ -48,6 +50,95 @@ class TestHouse(unittest.TestCase):
         cmd = ACTION.pack(op, index, rev, target)
         row = ROW.pack(0, x, 0, 0, 0, zone, 0, 0, 255, 0, 0, 0, 0)
         return HOME.unpack_from(self.club.exchange(seat, row, cmd), HEADER.size)
+
+    def test_block_survives_reseat_restart_and_only_owner_can_undo(self):
+        a, b = self.a, self.b
+        self.send(a, BUY)
+        self.send(a, GIVE, target=b)
+        receipt = self.send(b, BLOCK, target=a)[-1]
+        self.assertTrue(receipt)
+        self.assertFalse(self.h.pending)
+        self.club.leave(a)
+        again = self.join(b"a" * 32)
+        self.assertTrue(self.h.apart(b, again))
+        self.club = Club(self.club.path)
+        self.h = self.club.house
+        self.addCleanup(self.h.db.close)
+        b = self.join(b"b" * 32)
+        a = self.join(b"a" * 32)
+        self.assertEqual(self.send(b)[-1], receipt)
+        self.assertEqual(self.send(a, RESTORE, target=receipt)[5], 11)
+        self.assertEqual(self.send(a, GIVE, target=b)[5], 4)
+        self.assertEqual(self.send(b, INVITE, target=a)[5], 4)
+        self.assertEqual(self.send(b, RESTORE, target=receipt)[5], 10)
+        self.assertEqual(self.send(a, GIVE, target=b)[6], 1)
+
+    def test_block_during_4b_visit(self):
+        a, b = self.a, self.b
+        invitation = self.send(a, INVITE, target=b)[-1]
+        self.send(b, ACCEPT, target=invitation)
+        self.send(a, zone=FLAT)
+        self.send(b, zone=FLAT)
+        self.assertTrue(self.h.visit(a))
+        self.send(a, BLOCK, target=b, zone=FLAT)
+        self.assertFalse(self.h.pending)
+        self.assertFalse(self.h.arrived)
+
+    def test_block_undo_targets_only_latest(self):
+        a, b = self.a, self.b
+        c = self.join(b"c" * 32)
+        old = self.send(a, BLOCK, target=b)[-1]
+        new = self.send(a, BLOCK, target=c)[-1]
+        self.assertNotEqual(old, new)
+        self.assertEqual(self.send(a, RESTORE, target=old)[5], 11)
+        self.assertEqual(self.send(a, RESTORE, target=new)[-1], old)
+        self.assertTrue(self.h.apart(a, b))
+        self.assertFalse(self.h.apart(a, c))
+        self.assertEqual(self.send(a, RESTORE, target=new)[5], 11)
+
+    def test_block_does_not_mix_through_third_musician(self):
+        a, b = self.a, self.b
+        c = self.join(b"c" * 32)
+        self.send(a, BLOCK, target=b)
+        with patch("orison_club.time.monotonic") as now:
+            for step in range(7):
+                now.return_value = self.club.start + step * 0.4
+                for n in (c, a, b):
+                    row = ROW.pack(0, 0, 0, 0, 0, 0, 8, 1 << (n - 1), 255, 0, 0, 0, 0)
+                    snapshot = self.club.exchange(n, row, NONE)
+                    if step:
+                        self.assertEqual(
+                            HEADER.unpack_from(snapshot)[2], 3 if n == c else 2
+                        )
+        self.assertEqual(self.club.discs[0], (1, bytes([1, 0, 4]) + bytes(5)))
+        self.assertEqual(self.h.stats(b)[1], 4)
+
+    def test_block_ends_shared_rack_but_preserves_unrelated_players(self):
+        from club_pool import CENTRE, CUE, EMPTY
+
+        a, b = self.a, self.b
+        c = self.join(b"c" * 32)
+
+        def send(n, target=0, op=0, token=1):
+            row = ROW.pack(0, *CENTRE, 0, 4, 0, 0, 255, 0, 0, 0, 0)
+            cue = CUE.pack(token, target, 0, 0, 0, 0, 0)
+            return self.club.exchange(n, row, ACTION.pack(op, 0, 0, target), cue)
+
+        send(a, b)
+        send(b, a)
+        self.assertTrue(self.club.billiards.players)
+        send(a, b, BLOCK)
+        self.assertFalse(self.club.billiards.players)
+        send(b, a, token=2)
+        send(a, b, token=2)
+        self.assertFalse(self.club.billiards.offers)
+        send(c, b)
+        send(b, c, token=3)
+        self.assertEqual(self.club.billiards.players, (c, b))
+        data = send(a)
+        start = HEADER.size + HOME.size + DETAIL.size
+        self.assertEqual(data[start : start + len(EMPTY)], EMPTY)
+        self.assertEqual(self.club.billiards.players, (c, b))
 
     def test_owned_and_packed_only(self):
         self.assertEqual(self.send(self.a, PLACE, zone=255)[3], 0)

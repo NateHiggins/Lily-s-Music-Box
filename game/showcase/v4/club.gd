@@ -3,6 +3,10 @@ extends "res://showcase/v4/plaza.gd"
 const Billiards = preload("res://showcase/v4/club_pool.gd")
 const HEADER = 59 + Billiards.BYTES
 var billiards = Billiards.new()
+const BLOCK = 15
+const RESTORE = 16
+var undo_until = -1.
+var undo_ticket = 0
 const INVITE = 13
 const VISIT = 14
 var kind = 0
@@ -21,7 +25,11 @@ const ERRORS = [
 	"Already owned",
 	"Record at a new venue for 2¢",
 	"Only the host can furnish 4B",
-	"Both pieces must be packed and new to the recipient"
+	"Both pieces must be packed and new to the recipient",
+	"Blocked for future visits • Shift [ to undo",
+	"Block removed",
+	"Block changed • Try again",
+	"Seat no longer available"
 ]
 var secret
 var revision = 0
@@ -44,7 +52,7 @@ var until_time = 0.
 
 func proof(n, role):
 	return Crypto.new().hmac_digest(
-		HashingContext.HASH_SHA256, code.to_utf8_buffer(), n + ("club12" + role).to_utf8_buffer()
+		HashingContext.HASH_SHA256, code.to_utf8_buffer(), n + ("club13" + role).to_utf8_buffer()
 	)
 
 
@@ -80,6 +88,29 @@ func ask(op, target = 0):
 	command.encode_u32(2, revision)
 	command.encode_u32(6, target)
 	notice = ""
+
+
+func privacy(k, selected):
+	if processing_order or command.size():
+		return
+	if k == KEY_BRACKETRIGHT:
+		undo_until = -1.
+		if selected:
+			ask(BLOCK, selected)
+		else:
+			notice = "Use [ to select a musician first"
+			until_time = age + 2.
+	elif direction or not ticket:
+		notice = "End the offer or visit first" if direction else "No blocks to undo"
+		until_time = age + 2.
+	elif age < undo_until and ticket == undo_ticket:
+		undo_until = -1.
+		ask(RESTORE, ticket)
+	else:
+		undo_ticket = ticket
+		undo_until = age + 4.
+		notice = "Shift [ again to undo your last block"
+		until_time = undo_until
 
 
 func control(k, selected):

@@ -52,6 +52,20 @@ func trace(jam):
 	)
 
 
+func shifted(k):
+	var e = InputEventKey.new()
+	e.keycode = k
+	e.physical_keycode = k
+	e.shift_pressed = true
+	e.pressed = true
+	Input.parse_input_event(e)
+	await process_frame
+	e = e.duplicate()
+	e.pressed = false
+	Input.parse_input_event(e)
+	await create_timer(.32).timeout
+
+
 func duet():
 	var b = demo.stand
 	var jam = b.jam
@@ -63,6 +77,26 @@ func duet():
 		return
 	verify(jam.roster[2][4][0] == 41 and jam.roster[2][5] == 85, "projector and alternating notes")
 	verify(jam.coins == 4 and jam.owned == 0, "new household")
+	await press(KEY_BRACKETLEFT)
+	await shifted(KEY_BRACKETRIGHT)
+	verify(
+		await until(
+			func(): return jam.ticket and not b.actors.has(2) and not jam.roster.has(2), 3.
+		),
+		"block removes guest from live roster"
+	)
+	verify(
+		await until(func(): return FileAccess.file_exists(folder + "/apart"), 3.),
+		"guest no longer receives my pose"
+	)
+	await shot("apart")
+	await shifted(KEY_BRACKETLEFT)
+	verify(jam.ticket and not b.actors.has(2), "undo requires confirmation")
+	await shifted(KEY_BRACKETLEFT)
+	verify(
+		await until(func(): return not jam.ticket and b.actors.has(2), 3.),
+		"restore guest without reconnecting"
+	)
 	await press(KEY_F8)
 	await press(KEY_ENTER)
 	await until(func(): return not jam.processing_order and jam.command.is_empty(), 3.)

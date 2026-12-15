@@ -363,6 +363,13 @@ func _input(event):
 				table.stop()
 				menu = false
 		elif (
+			event.shift_pressed
+			and k in [KEY_BRACKETLEFT, KEY_BRACKETRIGHT]
+			and demo.stand.dedicated
+			and demo.stand.jam.seat
+		):
+			demo.stand.jam.privacy(k, demo.stand.selected)
+		elif (
 			demo.stand.jam.net
 			and demo.stand.dedicated
 			and is_instance_valid(demo.stand.jam.billiards.pool)
@@ -477,9 +484,16 @@ func draw_jam(top):
 		info = "Off air   •   Return to a shared space"
 	if band.dedicated:
 		if band.selected and not jam.direction and not jam.muted.has(band.selected):
-			tip = "Seat %d   •   V Invite to 4B   •   F8 Collection   •   ] Hide" % band.selected
+			tip = (
+				"Seat %d   •   V Invite   •   F8 Collection   •   ] Hide   •   Shift ] Block"
+				% band.selected
+			)
 		if not band.selected:
 			tip = "F8   4B collection   •   %d¢   •   F6 Wave   •   F7 Dance" % jam.coins
+		if band.selected and (jam.direction or jam.muted.has(band.selected)):
+			tip += "    Shift ] Block"
+		if not band.selected and not jam.direction and jam.ticket:
+			tip = "[ Select   •   Shift [ Undo last block   •   F8 Collection"
 		if jam.shelf:
 			tip = (
 				"4B   /   %d¢      <    %s    >      %d / 6    •    F8 Close"

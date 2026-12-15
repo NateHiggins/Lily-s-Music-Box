@@ -40,6 +40,7 @@ def musician():
         assert read_exact(conn, 1) == bytes([1])
         conn.sendall(key)
         command = NONE
+        seen = False
         while time.monotonic() < until:
             flags = 3 if not (folder / "agree").exists() else 11
             row = ROW.pack(999, x, y, z, yaw, 0, flags, 85, 41, 4, 2, 0, 0)
@@ -58,6 +59,10 @@ def musician():
                 put("received", str(owned))
             read_exact(conn, FELT.size)
             data = [ROW.unpack(read_exact(conn, ROW.size)) for _ in range(n)]
+            if any(r[0] == 1 for r in data):
+                seen = True
+            elif seen and count == 2 and n == 1:
+                put("apart", "1")
             if any(r[0] == 1 and r[7] == 170 for r in data):
                 put("heard", str(seat))
             if serial and cut:
