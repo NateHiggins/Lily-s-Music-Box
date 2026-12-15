@@ -71,7 +71,7 @@ const MOTORS = [
 	[143, 26, 116],
 	[200, -116, -30],
 	[0, 118, 229],
-	[0, -230, -138]
+	[0, -230, -142]
 ]
 # Quiet shop rows with a clear two-way 20 m walk in the player survey.
 # Keep these after the original routes so the existing casts keep their beats.
@@ -392,7 +392,8 @@ func stock(mesh, pose):
 
 
 func motor(traffic, line, i):
-	var spec = traffic._kinds[0 if i % 2 else 2]
+	var fleet = [2,0,1,0,2,1,6,1]
+	var spec = traffic._kinds[fleet[i] if fleet[i]<traffic._kinds.size() else 0]
 	var car = Node3D.new()
 	add_child(car)
 	car.hide()
@@ -412,41 +413,123 @@ func motor(traffic, line, i):
 		tyre.position = Vector3(wheel.at[0], wheel.at[1], wheel.at[2])
 		tyre.scale = Vector3(1, 1, wheel.width) * wheel.radius * 2.
 		car.add_child(tyre)
-	motors.append(
-		{"car": car, "spec": spec, "line": line, "travel": (line[2] - line[1]) * .36, "speed": 4.}
-	)
+	for seat in spec.get("figures",[]):
+		var rider = MeshInstance3D.new()
+		rider.mesh = traffic._batches.figure.multimesh.mesh
+		rider.position = Vector3(seat[0],seat[1],seat[2])
+		car.add_child(rider)
+	var shoulder = spec.signal_arm
+	var arm = MeshInstance3D.new()
+	arm.mesh = traffic._batches.signal_arm.multimesh.mesh
+	arm.position = Vector3(shoulder[0],shoulder[1],shoulder[2])
+	arm.hide()
+	car.add_child(arm)
+	var voice = AudioStreamPlayer3D.new()
+	voice.stream = traffic._streams[spec.voice]
+	voice.bus = "World"
+	voice.unit_size = 7.
+	voice.max_distance = 36.
+	voice.position.y = .94
+	car.add_child(voice)
+	var beam = SpotLight3D.new()
+	var lights = preload("res://scripts/building/orison_v2_street_vehicle_lights.gd")
+	var profile = lights.character(57+i)
+	beam.position = Vector3(spec.extent[1],lights.HEADLAMP.height,profile[2])
+	beam.rotation = Vector3(-lights.HEADLAMP.dip,-PI*.5+profile[1],0.)
+	beam.light_color = lights.HEADLAMP.colour
+	beam.spot_range = lights.HEADLAMP.range
+	beam.spot_angle = lights.HEADLAMP.angle
+	beam.light_specular = .3
+	beam.hide()
+	car.add_child(beam)
+	motors.append({
+		"car":car,"spec":spec,"line":line,"travel":(line[2]-line[1])*.36,"speed":4.,
+		"voice":voice,"beam":beam,"arm":arm,"energy":profile[0]*lights.HEADLAMP.energy,
+		"traffic":traffic,"warned":false,"brake":false,"signal":"","index":i
+	})
+
+
+func lane_radius(line):
+	# Parked cabs leave only 2.48 m each side of the central avenue.
+	# The sidecar's outer tyre runs 1.05 m to the right of its frame.
+	if line[0]==0:return 1.23
+	# Keep the west fender inside the tree at (69.433, -194.249).
+	return 1.40 if line[0]==72 else 1.65
+
+
+func road_pose(line,travel):
+	var radius = lane_radius(line)
+	var span = line[2]-line[1]
+	var half = span+PI*radius
+	var u = fposmod(travel,half*2.)
+	var sign_ = 1. if u<half else -1.
+	u = fposmod(u,half)
+	var turn = maxf(0.,u-span)/radius
+	var x = line[0]-sign_*radius*cos(turn)
+	var z = (line[1] if sign_>0. else line[2])+sign_*(minf(u,span)+radius*sin(turn))
+	return Transform3D(Basis(Vector3.UP,(-PI*.5 if sign_>0. else PI*.5)+turn),Vector3(x,0,z))
 
 
 func drive(m, delta, p):
 	var line = m.line
 	var car = m.car
-	if absf(p.x - line[0]) > 65. or p.z < line[1] - 65. or p.z > line[2] + 65.:
+	var voice = m.voice
+	if absf(p.x-line[0])>65. or p.z<line[1]-65. or p.z>line[2]+65.:
 		car.hide()
+		if voice.playing:voice.stop()
 		return
-	var ahead = car.basis.x.dot(p - car.position)
-	var brake = ahead > 0. and ahead < 6. and absf(car.basis.z.dot(p - car.position)) < 1.8
-	m.speed = move_toward(m.speed, 0. if brake else 5., delta * (9. if brake else 2.))
-	m.travel += m.speed * delta
-	var span = line[2] - line[1]
-	var half = span + PI * 1.65
-	var u = fposmod(m.travel, half * 2.)
-	var sign_ = 1. if u < half else -1.
-	u = fposmod(u, half)
-	var turn = maxf(0., u - span) / 1.65
-	var x = line[0] - sign_ * 1.65 * cos(turn)
-	var z = (line[1] if sign_ > 0. else line[2]) + sign_ * (minf(u, span) + 1.65 * sin(turn))
-	var at = Vector3(x, 0, z)
-	car.visible = p.distance_squared_to(at) < 64. * 64.
-	if not car.visible:
-		return
-	var hit = ground(at)
-	if hit.is_empty():
-		car.hide()
-		return
-	car.position = hit.position
-	car.rotation.y = (-PI * .5 if sign_ > 0. else PI * .5) + turn
+	# Evaluate against the actual lane even on the first frame in range.
+	# Check the swept nose on the bends as well as the straight ahead.
+	var before = road_pose(line,m.travel)
+	var gap = before.affine_inverse()*p
+	var front = float(m.spec.extent[1])
+	var radius = lane_radius(line)
+	var span = line[2]-line[1]
+	var remaining = span-fposmod(m.travel,span+PI*radius)
+	var brake = false
+	if absf(p.y)<2.2 and before.origin.distance_squared_to(p)<49.:
+		if remaining>5.:
+			brake = gap.x>0. and gap.x<front+3.6 and absf(gap.z)<1.62
+		else:
+			for j in 8:
+				var future = road_pose(line,m.travel+j*.46).affine_inverse()*p
+				if future.x>0. and future.x<front+.44 and absf(future.z)<1.62:
+					brake = true
+					break
+	if brake and not m.warned and m.speed>1.:
+		var policy = get_node_or_null("/root/AudioPolicy")
+		if policy and policy.has_method("present_3d"):
+			var cue = m.traffic._classes[m.spec["class"]].warning
+			policy.present_3d(StringName(cue),to_global(before.origin+Vector3.UP),.54,StringName("outer_car_%d"%m.index))
+		m.warned = true
+	if gap.length_squared()>81.:m.warned=false
+	m.brake = brake
+	var target = 0. if brake else clampf(2.+remaining*.48,2.,5.)
+	m.speed = move_toward(m.speed,target,delta*(7. if brake else 2.))
+	m.travel += m.speed*delta
+	var pose = road_pose(line,m.travel)
+	var distance = p.distance_to(pose.origin)
+	var hit = ground(pose.origin) if distance<64. else {}
+	car.visible = not hit.is_empty()
+	if not car.visible or distance>=36.:
+		if voice.playing:voice.stop()
+	if not car.visible:return
+	car.transform = Transform3D(Basis(Quaternion(Vector3.UP,hit.normal))*pose.basis,hit.position)
 	for i in m.spec.wheels.size():
-		car.get_child(i + 1).rotation.z = -m.travel / m.spec.wheels[i].radius
+		var wheel = m.spec.wheels[i]
+		var steer = .42 if remaining<=0. and wheel.at[0]>.2 else 0.
+		car.get_child(i+1).rotation = Vector3(0.,steer,-m.travel/wheel.radius)
+	m.signal = "stop" if brake else ("left" if remaining<6. else "")
+	m.arm.visible = m.signal!=""
+	if m.arm.visible:m.arm.rotation.x = m.traffic.SIGNAL_POSES[m.signal]
+	if distance<36.:
+		voice.pitch_scale = lerpf(.53,1.02,m.speed/5.)
+		voice.volume_db = lerpf(-24.,-14.,m.speed/5.)
+		if not voice.playing:voice.play()
+	var schedule = m.traffic.data.schedule
+	var light = m.traffic.lamp_factor(m.traffic._now,schedule.dusk,schedule.dawn)
+	m.beam.light_energy = light*m.energy*(1.-smoothstep(30.,46.,distance))
+	m.beam.visible = m.beam.light_energy>.01
 
 
 func crowd(p):
