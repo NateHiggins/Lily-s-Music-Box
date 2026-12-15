@@ -7,6 +7,7 @@ import math
 import secrets
 import sqlite3
 import struct
+import time
 
 # op, item, expected personal revision, target seat or exact offer id
 ACTION = struct.Struct("<BBII")
@@ -18,6 +19,8 @@ BUY, PLACE, PACK, GIVE, ACCEPT, CANCEL = range(1, 7)
 
 SWAP, INVITE, VISIT = 7, 13, 14
 BLOCK, RESTORE = 15, 16
+PITCH, PRESS, ALTERNATE, PRINT = 17, 18, 19, 20
+STREET, ARCADE, BAR = 1, 3, 4
 FLAT = 254
 DETAIL = struct.Struct("<BBBB")
 
@@ -36,6 +39,8 @@ class House:
         self.db = sqlite3.connect(path / "house.sqlite", check_same_thread=False)
         self.db.executescript("""
             CREATE TABLE IF NOT EXISTS club(id INTEGER PRIMARY KEY, salt BLOB);
+            CREATE TABLE IF NOT EXISTS edition(
+                owner BLOB PRIMARY KEY, story INTEGER NOT NULL, paid REAL NOT NULL);
             CREATE TABLE IF NOT EXISTS separation(
                 receipt INTEGER PRIMARY KEY AUTOINCREMENT,
                 owner BLOB NOT NULL, other BLOB NOT NULL, UNIQUE(owner,other));
@@ -51,6 +56,8 @@ class House:
         self.salt = self.db.execute("SELECT salt FROM club WHERE id=1").fetchone()[0]
         self.people = {}
         self.pending = {}
+        self.copies = {}
+        self.paid = set()
         self.arrived = set()
         self.blocks = {}
 
@@ -74,6 +81,10 @@ class House:
         elif not hmac.compare_digest(hmac.digest(key, nonce, "sha256"), answer):
             raise ValueError("return")
         self.people[seat] = identity
+        copy = self.db.execute(
+            "SELECT story FROM edition WHERE owner=?", (identity,)
+        ).fetchone()
+        self.copies[identity] = copy[0] if copy else 0
         self.blocks[seat] = dict(
             self.db.execute(
                 "SELECT other,receipt FROM separation WHERE owner=? ORDER BY receipt",
@@ -162,7 +173,10 @@ class House:
                     self.arrived.add(seat)
                 elif seat in self.arrived:
                     self.cancel(seat)
-            elif not self.near(club, gift.sender, gift.receiver, now):
+            elif gift.kind != PRESS and (
+                not self.near(club, gift.sender, gift.receiver, now)
+                or (gift.kind == PITCH and zone != STREET)
+            ):
                 self.cancel(seat)
             if now >= gift.expires:
                 self.cancel(seat)
@@ -170,11 +184,25 @@ class House:
         if op:
             with self.db:
                 result = self.apply(club, seat, op, i, rev, target, now)
+            # Publish to both screens only after both account writes commit.
+            if (
+                result == 1
+                and op == PRINT
+                and gift
+                and gift.kind == PRESS
+                and zone == STREET
+            ):
+                for n in (gift.sender, gift.receiver):
+                    self.copies[self.people[n]] = gift.item
+                    self.paid.add(n)
+                self.cancel(seat)
         gift = self.pending.get(seat)
         if not gift:
+            paid = seat in self.paid
+            self.paid.discard(seat)
             return HOME.pack(
                 *self.stats(seat), result, 0, 0, 0, self.latest_block(seat)
-            ) + bytes(DETAIL.size)
+            ) + DETAIL.pack(0, 0, self.copies.get(self.people[seat], 0), paid)
         outgoing = seat == gift.sender
         peer = gift.receiver if outgoing else gift.sender
         shared = gift.kind == VISIT and seat in self.arrived and peer in self.arrived
@@ -188,12 +216,70 @@ class House:
             gift.ticket,
         ) + DETAIL.pack(gift.kind, shared, placed, stamps)
 
+    def available(self, pair, stamp):
+        for n in pair:
+            paid = self.db.execute(
+                "SELECT paid FROM edition WHERE owner=?", (self.people[n],)
+            ).fetchone()
+            if paid and stamp < paid[0] + 300:
+                return 13
+            # Leave room in the one-byte purse for every outstanding venue royalty.
+            if self.stats(n)[1] > 239:
+                return 14
+        return 0
+
+    def report(self, club, seat, gift, op, now):
+        pair = (gift.sender, gift.receiver)
+        zone, flags = club.rows[seat][5:7]
+        if flags & 4:
+            return 15
+        # Low two bits select the arcade report, high two the bar review.
+        shift = 0 if seat == gift.sender else 2
+        if op != PRINT and zone == (ARCADE if not shift else BAR):
+            if gift.item & (3 << shift):
+                return 16
+            story = gift.item | ((1 if op == PRESS else 2) << shift)
+            self.pending[gift.sender] = self.pending[gift.receiver] = gift._replace(
+                item=story
+            )
+            return 1
+        if zone != STREET or op != PRINT or not (gift.item & 3 and gift.item >> 2):
+            return 15
+        if not self.near(club, *pair, now):
+            return 4
+        stamp = time.time()
+        error = self.available(pair, stamp)
+        if error:
+            return error
+        for n in pair:
+            identity = self.people[n]
+            self.db.execute(
+                "INSERT OR REPLACE INTO edition VALUES(?,?,?)",
+                (identity, gift.item, stamp),
+            )
+            self.db.execute(
+                "UPDATE resident SET rev=rev+1,pennies=pennies+2 WHERE id=?",
+                (identity,),
+            )
+        return 1
+
     def apply(self, club, seat, op, i, rev, target, now):
         if op in (BLOCK, RESTORE):
             return self.separate(club, seat, op, target)
         version, coins, owned, placed, _ = self.stats(seat)
         gift = self.pending.get(seat)
-        if i >= 6 or rev != version:
+        if rev != version:
+            return 2
+        if gift and gift.kind == PRESS:
+            if target != gift.ticket:
+                return 2
+            if op == CANCEL:
+                self.cancel(seat)
+                return 1
+            if op in (PRESS, ALTERNATE, PRINT):
+                return self.report(club, seat, gift, op, now)
+            return 3
+        if i >= 6:
             return 2
         if op in (PLACE, PACK):
             if club.rows[seat][5] not in (255, FLAT):
@@ -213,6 +299,10 @@ class House:
             and gift.kind != VISIT
         ):
             sender = gift.sender
+            if gift.kind == PITCH:
+                job = gift._replace(kind=PRESS, expires=now + 600)
+                self.pending[sender] = self.pending[seat] = job
+                return 1
             if gift.kind == INVITE:
                 active = gift._replace(kind=VISIT, expires=now + 1200)
                 self.pending[sender] = self.pending[seat] = active
@@ -236,7 +326,7 @@ class House:
             return 1
         elif gift and (gift.kind != VISIT or op not in (BUY, PLACE, PACK)):
             return 3
-        elif op == GIVE or SWAP <= op <= INVITE:
+        elif op in (GIVE, PITCH) or SWAP <= op <= INVITE:
             if (
                 seat == target
                 or target not in self.people
@@ -244,7 +334,14 @@ class House:
                 or not self.near(club, seat, target, now)
             ):
                 return 4
-            if op != INVITE:
+            if op == PITCH:
+                if club.rows[seat][5] != STREET:
+                    return 15
+                error = self.available((seat, target), time.time())
+                if error:
+                    return error
+                i = 0
+            elif op != INVITE:
                 if not owned & bit or placed & bit:
                     return 2
                 _, _, stock, installed, _ = self.stats(target)

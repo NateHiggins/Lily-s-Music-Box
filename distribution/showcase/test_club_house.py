@@ -1,10 +1,15 @@
 import hashlib
 import hmac
 import tempfile
+import sqlite3
 import unittest
 from unittest.mock import patch
 from orison_club import Club, ROW, HEADER
 from club_house import (
+    PITCH,
+    PRESS,
+    ALTERNATE,
+    PRINT,
     BLOCK,
     RESTORE,
     SWAP,
@@ -329,3 +334,119 @@ class TestHouse(unittest.TestCase):
         self.club.leave(self.a)
         self.assertEqual(self.private(self.b)[0], 0)
         self.assertEqual(self.private(d)[0], 2)
+
+    def assignment(self):
+        self.send(self.a, zone=1)
+        self.send(self.b, zone=1)
+        ticket = self.send(self.a, PITCH, target=self.b, zone=1)[9]
+        self.assertTrue(ticket)
+        self.assertEqual(self.send(self.b, ACCEPT, target=ticket, zone=1)[5], 1)
+        return ticket
+
+    def file_both(self):
+        ticket = self.assignment()
+        self.assertEqual(self.send(self.a, ALTERNATE, target=ticket, zone=3)[7], 2)
+        self.assertEqual(self.send(self.b, PRESS, target=ticket, zone=4)[7], 6)
+        self.send(self.b, zone=1)
+        return ticket
+
+    def test_edition_commit_replay_and_reopen(self):
+        t = self.file_both()
+        self.assertEqual(self.send(self.a, PRESS, target=t, zone=1)[5], 15)
+        self.assertEqual(self.send(self.a, PRINT, target=t, zone=1, x=5)[5], 4)
+        self.assertEqual(self.send(self.a, PRINT, target=t, zone=1)[1], 6)
+        self.assertEqual(self.send(self.b, PRINT, target=t, zone=1, rev=0)[5], 2)
+        self.assertEqual(self.send(self.a, PRINT, target=t, zone=1)[5], 2)
+        self.assertEqual(self.send(self.b, PITCH, target=self.a, zone=1)[5], 13)
+        for n in [self.a, self.b]:
+            self.assertEqual(self.h.stats(n)[:2], (2 if n == self.a else 1, 6))
+        self.club = Club(self.club.path)
+        self.h = self.club.house
+        self.addCleanup(self.h.db.close)
+        a, b = self.join(b"a" * 32), self.join(b"b" * 32)
+        for n in [a, b]:
+            self.assertEqual(self.send(n, zone=1)[1], 6)
+            self.assertEqual(self.h.copies[self.h.people[n]], 6)
+        self.assertEqual(self.send(a, PITCH, target=b, zone=1)[5], 13)
+        with patch("club_house.time.time", return_value=10**10):
+            self.assertEqual(self.send(a, PITCH, target=b, zone=1)[5], 1)
+
+    def test_edition_rollback_both(self):
+        t = self.file_both()
+        self.h.db.executescript(
+            "CREATE TRIGGER fail_second BEFORE INSERT ON edition WHEN (SELECT count(*) FROM edition)=1 BEGIN SELECT RAISE(ABORT,'stop'); END;"
+        )
+        with self.assertRaises(sqlite3.IntegrityError):
+            self.send(self.a, PRINT, target=t, zone=1)
+        for n in [self.a, self.b]:
+            self.assertEqual(self.h.stats(n)[:2], (1 if n == self.a else 0, 4))
+        self.assertFalse(self.h.paid)
+        self.assertEqual(
+            self.h.db.execute("SELECT count(*) FROM edition").fetchone()[0], 0
+        )
+        self.h.db.execute("DROP TRIGGER fail_second")
+        self.assertEqual(self.send(self.a, PRINT, target=t, zone=1)[1], 6)
+
+    def test_reporter_roles_consent_lost_connection(self):
+        self.assertEqual(self.send(self.a, PITCH, target=self.b)[5], 15)
+        t = self.assignment()
+        self.assertEqual(self.send(self.b, PRESS, target=t, zone=3)[5], 15)
+        self.assertEqual(self.send(self.a, PRESS, target=t + 1, zone=3)[5], 2)
+        self.assertEqual(self.send(self.a, PRESS, target=t, zone=3)[5], 1)
+        self.assertEqual(self.send(self.a, ALTERNATE, target=t, zone=3)[5], 16)
+        self.assertEqual(self.send(self.b, PRINT, target=t, zone=1)[5], 15)
+        self.club.leave(self.a)
+        self.assertEqual(self.send(self.b, zone=1)[6], 0)
+        self.assertEqual(self.h.stats(self.b)[1], 4)
+
+    def test_edition_cancel_expire_block(self):
+        t = self.file_both()
+        self.assertEqual(self.send(self.b, CANCEL, 6, t, zone=1)[5], 1)
+        self.assertFalse(self.h.pending)
+        self.file_both()
+        with patch(
+            "orison_club.time.monotonic",
+            return_value=self.h.pending[self.a].expires + 1,
+        ):
+            self.send(self.a, zone=1)
+        self.assertFalse(self.h.pending)
+        t = self.file_both()
+        self.send(self.b, BLOCK, target=self.a, zone=1)
+        self.assertFalse(self.h.pending)
+        self.assertEqual(self.send(self.a, PRINT, target=t, zone=1)[1], 4)
+
+    def test_all_four_issues_and_receipts(self):
+        now = 1900000000
+        for lead, review, expected in [
+            (PRESS, PRESS, 5),
+            (PRESS, ALTERNATE, 9),
+            (ALTERNATE, PRESS, 6),
+            (ALTERNATE, ALTERNATE, 10),
+        ]:
+            with patch("club_house.time.time", return_value=now):
+                ticket = self.assignment()
+                self.send(self.b, review, target=ticket, zone=4)
+                self.send(self.a, lead, target=ticket, zone=3)
+                self.send(self.a, zone=1)
+                self.assertEqual(self.send(self.b, PRINT, target=ticket, zone=1)[5], 1)
+                self.assertEqual(self.h.paid, {self.a})
+                self.send(self.a, zone=1)
+                self.assertFalse(self.h.paid)
+                for n in (self.a, self.b):
+                    self.assertEqual(self.h.copies[self.h.people[n]], expected)
+            now += 301
+        self.assertEqual(self.h.stats(self.a)[1], 12)
+        self.assertEqual(self.h.stats(self.b)[1], 12)
+
+    def test_decline_and_reserve_space_for_royalties(self):
+        a, b = self.a, self.b
+        self.send(b, zone=1)
+        t = self.send(a, PITCH, target=b, zone=1)[9]
+        self.assertTrue(t)
+        self.assertEqual(self.send(b, CANCEL, target=t, zone=1)[5], 1)
+        self.assertEqual(self.send(a, PRESS, target=t, zone=3)[5], 2)
+        self.assertFalse(self.h.pending)
+        self.h.db.execute(
+            "UPDATE resident SET pennies=240 WHERE id=?", (self.h.people[b],)
+        )
+        self.assertEqual(self.send(a, PITCH, target=b, zone=1)[5], 14)

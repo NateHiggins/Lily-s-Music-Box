@@ -27,7 +27,7 @@ MAX_LOOK = (43, 8, 7, 6, 6)
 
 
 def proof(code, challenge, role):
-    return hmac.digest(code.encode(), challenge + b"club14" + role, "sha256")
+    return hmac.digest(code.encode(), challenge + b"club18" + role, "sha256")
 
 
 def read_exact(sock, size):
@@ -117,7 +117,8 @@ class Club:
             self.billiards.disconnect(seat)
             self.house.cancel(seat)
             self.house.blocks.pop(seat, None)
-            self.house.people.pop(seat, None)
+            self.house.paid.discard(seat)
+            self.house.copies.pop(self.house.people.pop(seat, None), None)
             self.rows.pop(seat, None)
             self.offers.pop(seat, None)
             self.spent.discard(seat)

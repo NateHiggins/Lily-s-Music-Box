@@ -512,8 +512,89 @@ func draw_jam(top):
 			)
 		if jam.direction and jam.kind >= 7 and jam.kind < jam.INVITE:
 			tip = "Trade with seat %d" % jam.partner
+		if not jam.shelf and not jam.direction and jam.where == "street":
+			if not band.selected:
+				tip = "[ Select a reporter   •   F8 Collection   •   %d¢" % jam.coins
+			elif not jam.muted.has(band.selected):
+				tip = (
+					"Seat %d   •   J Night Edition   V Visit   ] Hide   Shift ] Block"
+					% band.selected
+				)
+			if jam.edition:
+				tip += "   K Paper"
+		if jam.kind in [jam.PITCH, jam.PRESS]:
+			tip = "Night Edition   •   2¢ each   •   10 minutes   •   N Cancel"
+		if jam.edition and jam.paper_until > jam.age and not jam.shelf:
+			edition_card(jam)
 		var caption = jam.caption(band.selected)
 		if caption != "":
 			info = caption
 	line(top + Vector2.DOWN * 55, tip, CREAM, 14, 545)
 	line(top + Vector2.DOWN * 76, info, CORAL, 14, 545)
+
+
+func edition_card(jam):
+	var w = minf(420., size.x - 20.)
+	var p = Vector2(size.x - w * .5 - 12, minf(238., size.y * .52))
+	var ink = Color("281a20")
+	var red = Color("822124")
+	var page = Rect2(p - Vector2(w * .5, 90), Vector2(w, 180))
+	draw_rect(Rect2(page.position + Vector2(4, 6), page.size), INK)
+	draw_rect(page, Color("f6e5bb"))
+	draw_rect(page.grow(-5), ink, false, 1.)
+	draw_string(
+		FONT,
+		p + Vector2(-w * .5, -55),
+		"THE ORISON NIGHT EDITION",
+		HORIZONTAL_ALIGNMENT_CENTER,
+		w,
+		20,
+		ink
+	)
+	for y in [-47, -44, 55]:
+		draw_line(p + Vector2(10 - w * .5, y), p + Vector2(w * .5 - 10, y), ink)
+	var strike = (jam.edition & 3) == 1
+	var encore = (jam.edition >> 2) == 1
+	line(
+		p + Vector2.UP * 22,
+		"NINE CLOCKS WALK OUT" if strike else "PENNIES PICKET THE PENNY ARCADE",
+		red,
+		16,
+		w - 18
+	)
+	line(
+		p + Vector2.UP * 3,
+		(
+			"Pawn shop refuses to give them overtime."
+			if strike
+			else "“We want change,” says a copper on the line."
+		),
+		ink,
+		14,
+		w - 18
+	)
+	line(
+		p + Vector2.DOWN * 23,
+		"BAND CALLED BACK FOR THIRD ENCORE" if encore else "TABLES TURN AT HARUKIYA",
+		red,
+		16,
+		w - 18
+	)
+	line(
+		p + Vector2.DOWN * 42,
+		(
+			"Even the last note stayed for another round."
+			if encore
+			else "Four legs and still two left feet, writes our critic."
+		),
+		ink,
+		14,
+		w - 18
+	)
+	line(
+		p + Vector2.DOWN * 75,
+		("Paid 2¢    •    " if jam.age < jam.paid_until else "") + "Your copy    •    K Fold",
+		ink,
+		14,
+		w - 18
+	)

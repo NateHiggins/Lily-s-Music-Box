@@ -11,6 +11,13 @@ var undo_until = -1.
 var undo_ticket = 0
 const INVITE = 13
 const VISIT = 14
+const PITCH = 17
+const PRESS = 18
+const ALTERNATE = 19
+const PRINT = 20
+var edition = 0
+var paper_until = -1.
+var paid_until = -1.
 var kind = 0
 var shared = false
 var decor = 0
@@ -31,7 +38,11 @@ const ERRORS = [
 	"Blocked for future visits • Shift [ to undo",
 	"Block removed",
 	"Block changed • Try again",
-	"Seat no longer available"
+	"Seat no longer available",
+	"Press cooling • Five minutes between paid editions per reporter",
+	"One purse is full • Spend some pennies first",
+	"Check your assignment and return to the street to print",
+	"Already filed • Meet your partner on the street"
 ]
 var secret
 var revision = 0
@@ -54,7 +65,7 @@ var until_time = 0.
 
 func proof(n, role):
 	return Crypto.new().hmac_digest(
-		HashingContext.HASH_SHA256, code.to_utf8_buffer(), n + ("club14" + role).to_utf8_buffer()
+		HashingContext.HASH_SHA256, code.to_utf8_buffer(), n + ("club18" + role).to_utf8_buffer()
 	)
 
 
@@ -119,9 +130,22 @@ func control(k, selected):
 	if k == KEY_F8:
 		shelf = not shelf
 		notice = ""
+	elif k in [KEY_J, KEY_K] and kind == PRESS:
+		if where == "street" and k == KEY_J:
+			ask(PRINT, ticket)
+		else:
+			ask(PRESS if k == KEY_J else ALTERNATE, ticket)
+	elif k == KEY_J and not direction and where == "street":
+		if selected and not muted.has(selected):
+			ask(PITCH, selected)
+		else:
+			notice = "Use [ to choose a nearby reporter"
+			until_time = age + 3.
+	elif k == KEY_K and not direction and edition:
+		paper_until = -1. if paper_until > age else age + 12.
 	elif k == KEY_V and selected and not direction and not muted.has(selected):
 		ask(INVITE, selected)
-	elif k == KEY_Y and direction == 2 and kind != VISIT and not muted.has(partner):
+	elif k == KEY_Y and direction == 2 and kind not in [VISIT, PRESS] and not muted.has(partner):
 		ask(5, ticket)
 	elif k == KEY_N and direction:
 		ask(6, ticket)
@@ -164,6 +188,29 @@ func caption(selected):
 		return "Waiting for the club…"
 	if notice != "" and age < until_time:
 		return notice
+	if kind == PITCH:
+		if direction == 2:
+			return "Seat %d needs a bar critic • 2¢ each • Y Join   N Decline" % partner
+		return "Asked seat %d to cover the bar • N Cancel" % partner
+	if kind == PRESS:
+		var lead = direction == 1
+		var arcade = gift_item & 3
+		var bar = gift_item >> 2
+		if arcade and bar:
+			return "Meet seat %d on the street within 4 m • J Print" % partner
+		if arcade if lead else bar:
+			return "Story filed • Meet seat %d on the street" % partner
+		if lead:
+			return (
+				"J Clock strike   K Penny revolt"
+				if where == "arcade"
+				else "Go inside Vantry Arcade to file your story"
+			)
+		return (
+			"J Encore   K Dancing tables"
+			if where == "bar"
+			else "Enter Harukiya and file the bar review"
+		)
 	if kind == VISIT:
 		if shared:
 			return (
@@ -269,6 +316,7 @@ func snapshot(data):
 	if not number or (seat and number != seat):
 		return false
 	var household = data.slice(MUSIC_END, POOL_START)
+	var prev_kind = kind
 	revision = household.decode_u32(0)
 	coins = household[4]
 	owned = household[5]
@@ -292,7 +340,24 @@ func snapshot(data):
 		request = -1
 	if direction and muted.has(partner):
 		ask(6, ticket)
-	if gift_item >= 6 or direction > 2 or kind > VISIT:
+	if kind == PRESS:
+		if (gift_item & 3) > 2 or gift_item >> 2 > 2:
+			return false
+	elif gift_item >= 6:
+		return false
+	if not direction:
+		edition = decor if decor in [5, 6, 9, 10] else 0
+		if prev_kind == PRESS or badges:
+			if edition and badges:
+				notice = ""
+				paid_until = age + 7.
+				paper_until = paid_until
+			elif status <= 1:
+				notice = "Night Edition closed • No pay this time"
+				until_time = age + 3.
+	else:
+		paper_until = -1.
+	if direction > 2 or (kind > VISIT and kind not in [PITCH, PRESS]):
 		return false
 	if not billiards.read(data.slice(POOL_START, HEADER), number, muted):
 		return false
