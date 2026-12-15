@@ -14,6 +14,7 @@ var found_song = false
 func _ready():
 	super()
 	process_physics_priority = 80
+	get_tree().process_frame.connect(pause_heartbeat)
 	var layer = CanvasLayer.new()
 	layer.layer = 86
 	add_child(layer)
@@ -34,7 +35,19 @@ func _ready():
 		bells.append(chime)
 
 
+# PauseCard suspends gameplay. Keep the private connection alive and
+# park both the train and the dance at their current cue until resume.
+func pause_heartbeat():
+	if _closing or not table.net:
+		return
+	table.resting = get_tree().paused
+	if table.resting and not table.players[table.seat].is_empty():
+		table.action = false
+		table.step(get_process_delta_time(), table.players[table.seat])
+
+
 func _exit_tree():
+	get_tree().process_frame.disconnect(pause_heartbeat)
 	table.stop()
 	super()
 
@@ -43,7 +56,7 @@ func district():
 	if is_instance_valid(bar_scene):
 		if bar_scene.post and bar_scene.post.encore != null:
 			return "arcade"
-		return "bar"
+		return "bar" if bar_scene.post and bar_scene.post.active else "performance"
 	if not is_instance_valid(street_scene):
 		return "roof"
 	var house = street_scene.house
@@ -64,6 +77,7 @@ func district():
 func sample_player():
 	var zone = district()
 	bill.zone = zone
+	table.room = str(street_scene.house.exterior.calls.current.address) if zone == "room" else ""
 	var done = 0
 	if is_instance_valid(street_scene):
 		var store = street_scene.grocery
@@ -78,6 +92,8 @@ func sample_player():
 		}
 		var rail = house.exterior.railway
 		if rail.cab:
+			if rail.link != table.trains:
+				table.trains.install(rail, table.seat)
 			table.anchors.station = rail.to_global(Vector3(31., 0, -4.2))
 		var piano = house.exterior.galleries.piano
 		if zone == "overlook":
@@ -124,6 +140,16 @@ func _process(delta):
 	bill.elapsed += delta
 	bill.signal_time = maxf(0., bill.signal_time - delta)
 	bill.queue_redraw()
+	if is_instance_valid(bar_scene) and bar_scene.post:
+		var post = bar_scene.post
+		var duet = table.connected and table.state.chapter == 7 and post.active
+		# Keep prompts for targeted exhibits and exits, clear idle advertising.
+		if is_instance_valid(post.song_hint):
+			post.song_hint.self_modulate.a = 0. if duet else 1.
+		if is_instance_valid(post.hint):
+			post.hint.self_modulate.a = (
+				0. if duet and post.hint.text.begins_with("Face Akane") else 1.
+			)
 	if not table.mode:
 		if keepsake:
 			keepsake.hide()
@@ -154,7 +180,11 @@ func _process(delta):
 		other = ["bar", p[1] - player.global_basis.z * 1.85, float(p[2] + PI), false, false, 0]
 	bill.peer_hint = "A Nickel’s Worth of Trouble"
 	if table.mode == SessionTable.HOST and not table.connected:
-		bill.peer_hint = "Host   •   " + host_address()
+		bill.peer_hint = "Host   •   " + host_address() + "    /    Invite   " + table.invite
+	if not other.is_empty() and p[0] == "car" and other[0] == "car":
+		var car = street_scene.house.exterior.railway.cab
+		other = other.duplicate()
+		other[1] = car.to_global(Vector3(.66 if table.seat == 0 else -.66, .025, 0))
 	if not other.is_empty():
 		bill.peer_hint = (
 			("Moon" if table.seat else "Sun")
@@ -170,7 +200,7 @@ func _process(delta):
 	if (
 		not other.is_empty()
 		and p[0] == other[0]
-		and p[0] != "room"
+		and (p[0] != "room" or (table.room != "" and table.room == table.partner_room))
 		and p[1].distance_to(other[1]) < 58.
 		and p[1].distance_to(other[1]) > .39
 	):
@@ -189,7 +219,7 @@ func _process(delta):
 		var bell = bells[(s.chapter + s.beat) % 4]
 		bell.global_position = player.camera.global_position
 		bell.play()
-	if s.chapter == 7 and p[0] == "bar" and table.connected and s.time < 68.:
+	if s.chapter == 7 and p[0] == "bar" and table.connected and not table.away and s.time < 68.:
 		if not record.stream:
 			record.stream = AudioStreamOggVorbis.load_from_file("res://showcase/high_heels.ogg")
 		if (

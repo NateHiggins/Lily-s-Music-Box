@@ -13,6 +13,8 @@ var player
 var bell
 var wheels
 var boarding_armed = true
+var link
+var seat_x = 0.
 var at_far = false
 var riding = false
 var elapsed = 0.
@@ -454,6 +456,7 @@ func update_train(delta, s):
 
 
 func depart():
+	seat_x = 0.
 	riding = true
 	elapsed = 0.
 	start = cab.to_local(player.global_position)
@@ -469,10 +472,7 @@ func ride(delta):
 	elapsed += delta
 	var t = clampf((elapsed - 1.5) / RUN, 0., 1.)
 	var speed = smoothstep(0., .12, t) * smoothstep(0., .12, 1. - t)
-	var progress = (
-		(t * t / .24 if t < .12 else (.88 - (1. - t) * (1. - t) / .24 if t > .88 else t - .06))
-		/ .88
-	)
+	var progress = progress_at(elapsed)
 	update_train(delta, lerpf(HOME, far_end, 1. - progress if at_far else progress))
 	var yaw = cab.global_rotation.y
 	player.global_rotation.y += wrapf(yaw - angle, -PI, PI)
@@ -482,7 +482,7 @@ func ride(delta):
 			Input.get_vector("look_left", "look_right", "look_up", "look_down"),
 			delta * preload("res://showcase/preferences.gd").gain()
 		)
-	var seat = Vector3(0, .025 + .014 * speed * sin(elapsed * 12.), 0)
+	var seat = Vector3(seat_x, .025 + .014 * speed * sin(elapsed * 12.), 0)
 	var here = start.lerp(seat, smoothstep(0., .86, elapsed))
 	wheels.volume_db = -39. + speed * 25.
 	wheels.pitch_scale = .6 + .55 * speed
@@ -500,7 +500,7 @@ func ride(delta):
 			bell.pitch_scale = .86
 			bell.play()
 		set_gate(1. - smoothstep(0., .54, arrive))
-		here = seat.lerp(Vector3(0, .06, -3.13), smoothstep(.62, 1.91, arrive))
+		here = seat.lerp(Vector3(seat_x, .06, -3.13), smoothstep(.62, 1.91, arrive))
 		hint = "Eastern Plaza" if at_far else "The Overlook"
 	player.global_position = cab.to_global(here)
 	if arrive >= 1.91:
@@ -521,12 +521,17 @@ func advance(delta):
 	hint = ""
 	if not cab:
 		return
-	if riding:
-		ride(delta)
+	if link and link.advance(self, delta):
 		return
-	update_train(delta, far_end if at_far else HOME)
+	var shared = link and link.available
+	if not shared:
+		if riding:
+			ride(delta)
+			return
+		update_train(delta, far_end if at_far else HOME)
 	var point = to_local(player.global_position)
-	var inside = cab.to_local(player.global_position)
+	var platform = link.stops[int(at_far)] if shared else cab.global_transform
+	var inside = platform.affine_inverse() * player.global_position
 	var move = Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 	if inside.z < -3.6 or move.is_zero_approx():
 		boarding_armed = true
@@ -540,7 +545,12 @@ func advance(delta):
 			"Walk aboard   •   " + ("Eastern Plaza" if at_far else "The Overlook") + "   /   Free"
 		)
 		var approach = player.global_basis * Vector3(move.x, 0., move.y)
-		if boarding_armed and inside.z > -2.09 and approach.dot(cab.global_basis.z) > .03:
+		if shared:
+			hint = link.prompt()
+		if boarding_armed and inside.z > -2.09 and approach.dot(platform.basis.z) > .03:
+			if shared:
+				link.ticket = int(at_far)
+				return
 			depart()
 			return
 	elif at_far and deck.to_local(player.global_position).length() < 14.:
@@ -561,3 +571,11 @@ func advance(delta):
 			hint = "LOWER PLATFORM   •   Next stairs at the middle of the platform"
 		else:
 			hint = "UPPER PLATFORM   •   Board at the Overlook sign"
+
+
+func progress_at(seconds):
+	var t = clampf((seconds - 1.5) / RUN, 0., 1.)
+	return (
+		(t * t / .24 if t < .12 else (.88 - (1. - t) * (1. - t) / .24 if t > .88 else t - .06))
+		/ .88
+	)

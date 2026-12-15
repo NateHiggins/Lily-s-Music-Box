@@ -9,6 +9,8 @@ const DREAM = preload("res://showcase/dream_reel.gd")
 var table
 var menu = true
 var address = ""
+var code = ""
+var entering_code = false
 var input_ip = false
 var demo
 var zone = ""
@@ -63,8 +65,15 @@ func _draw():
 			14
 		)
 		if input_ip:
-			line(mid + Vector2.UP * 46, "Enter the host’s local IPv4 address")
-			line(mid + Vector2.DOWN * 7, address + "_", JADE, 24)
+			line(
+				mid + Vector2.UP * 46,
+				(
+					"Enter Moon’s eight-digit invitation"
+					if entering_code
+					else "Enter the host’s local IPv4 address"
+				)
+			)
+			line(mid + Vector2.DOWN * 7, (code if entering_code else address) + "_", JADE, 24)
 			line(
 				mid + Vector2.DOWN * 55,
 				"Enter   Connect       •       Backspace   Edit       •       Esc   Back"
@@ -83,7 +92,7 @@ func _draw():
 				)
 			line(
 				mid + Vector2.DOWN * 78,
-				"Use a trusted LAN. The first guest takes the open seat.",
+				"Use a trusted LAN. Ask Moon for the invitation digits.",
 				JADE,
 				15
 			)
@@ -134,7 +143,7 @@ func _draw():
 				4. + 3. * sin(a * 3.),
 				JADE if i % 2 else CORAL
 			)
-		scoreboard(mid, s, 8)
+		scoreboard(top + Vector2.DOWN * 115, s, 8)
 
 
 func scoreboard(at, s, n):
@@ -149,6 +158,10 @@ func scoreboard(at, s, n):
 
 
 func objective():
+	if zone == "performance":
+		return "Harukiya   •   Rejoin the table after the set"
+	if table.away:
+		return "Partner paused   •   Train and duet on hold"
 	if not table.connected:
 		return "Waiting for a partner   •   F4 to change tables"
 	var s = table.state
@@ -187,6 +200,10 @@ func objective():
 		5:
 			return "Walk all five floor keys   •   F7   Pocket the tune"
 		6:
+			if s.beat & (1 << table.seat):
+				return "Waiting for your partner   •   Step away to cancel"
+			if s.beat:
+				return "F7   Accept the dance   •   Step away to decline"
 			return (
 				"F7   Invite a dance"
 				if zone == "bar"
@@ -230,20 +247,35 @@ func _input(event):
 		if k == KEY_F4:
 			menu = not menu
 			input_ip = false
+			entering_code = false
 		elif menu:
 			if k == KEY_ESCAPE:
-				if input_ip:
+				if entering_code:
+					entering_code = false
+				elif input_ip:
 					input_ip = false
 				else:
 					menu = false
 			elif input_ip:
 				if k == KEY_BACKSPACE:
-					address = address.left(maxi(address.length() - 1, 0))
+					if entering_code:
+						code = code.left(maxi(0, code.length() - 1))
+					else:
+						address = address.left(maxi(address.length() - 1, 0))
 				elif k in [KEY_ENTER, KEY_KP_ENTER]:
 					if address.is_valid_ip_address() and not ":" in address:
-						menu = table.start(table.GUEST, address) != OK
+						if entering_code:
+							menu = table.start(table.GUEST, address, table.PORT, "*", code) != OK
+							if not menu:
+								entering_code = false
+						else:
+							code = ""
+							entering_code = true
 					else:
 						table.message = "Check the address."
+				elif entering_code:
+					if event.unicode >= 48 and event.unicode <= 57 and code.length() < 8:
+						code += String.chr(event.unicode)
 				elif (
 					event.unicode in [46, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57]
 					and address.length() < 15

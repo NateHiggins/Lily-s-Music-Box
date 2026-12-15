@@ -89,16 +89,30 @@ func run() -> void:
 	await press(KEY_F4)
 	await press(KEY_3)
 	verify(demo.bill.input_ip, "address field")
+	demo.bill.address = "127.0.0.1"
+	await press(KEY_ENTER)
+	await press(KEY_0)
+	verify(demo.bill.entering_code and demo.bill.code == "0", "leading zero on invitation")
+	await press(KEY_BACKSPACE)
+	verify(demo.bill.code.is_empty(), "correct invitation")
+	await press(KEY_ESCAPE)
 	await press(KEY_ESCAPE)
 	await press(KEY_1)
 	await shot("roof")
 	verify(demo.table.mode == 1, "return solo")
 	verify(demo.table.start(Table.HOST, "", 32416, "127.0.0.1") == OK, "host")
-	verify(guest.start(Table.GUEST, "127.0.0.1", 32416) == OK, "connect")
+	verify(guest.start(Table.GUEST, "127.0.0.1", 32416, "*", demo.table.invite) == OK, "connect")
+	visit("roof", demo.player.to_global(Vector3(0, 0, -2.)))
 	waving = true
 	await create_timer(1.35).timeout
 	verify(guest.connected and demo.neighbour and demo.neighbour.visible, "visible neighbour")
 	await shot("wave")
+	paused = true
+	await create_timer(1.1, true).timeout
+	verify(guest.away and demo.table.connected, "pause keeps live table")
+	paused = false
+	await create_timer(.65).timeout
+	verify(not guest.away, "resume table")
 	waving = false
 	demo._finish_roof(false)
 	await create_timer(6.5).timeout
@@ -110,6 +124,8 @@ func run() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	h.next_practice = 99999.
 	await route(road, w, c)
+	if not failures:
+		await switch_seats()
 	guest.stop()
 	_save_checks()
 	quit(failures)
@@ -118,23 +134,40 @@ func run() -> void:
 const Table = preload("res://showcase/v4/evening.gd")
 var guest = Table.new()
 var waving = false
-var offset = Vector3(0, 0, -1.69)
+var visitor = ["roof", Vector3.ZERO, 0., false, false, 0]
+var line
+
+
+func visit(zone, feet):
+	visitor[0] = zone
+	visitor[1] = feet
+	var look = demo.player.global_position - feet
+	visitor[2] = atan2(-look.x, -look.z)
 
 
 func _process(delta):
-	if guest.mode and demo and is_instance_valid(demo.player):
-		var p = demo.player
-		guest.step(
-			delta,
-			[
-				demo.district(),
-				p.global_position + p.global_basis * offset,
-				float(p.global_rotation.y + PI),
-				waving,
-				false,
-				0
-			]
-		)
+	if guest.mode:
+		# The second endpoint owns its pose. Its train clock comes from
+		# the wire and it positions itself from the surveyed track.
+		if line:
+			var clock = guest.trains.clock() - guest.trains.DWELL
+			var service = guest.trains.service
+			if service[2] & 2 and clock >= 0.:
+				guest.trains.ticket = -1
+				var progress = line.progress_at(clock)
+				var at = line.track(
+					lerpf(line.HOME, line.far_end, progress if service[0] == 0 else 1. - progress)
+				)
+				visitor[0] = "car"
+				visitor[1] = at * Vector3(.66, .025, 0.)
+				visitor[2] = at.basis.get_euler().y + PI * .5
+			elif visitor[0] == "car" and service[1] < 0.:
+				visit(
+					"overlook" if service[0] else "street",
+					guest.trains.stops[service[0]] * Vector3(-2., 0., -3.6)
+				)
+		visitor[3] = waving
+		guest.step(delta, visitor)
 	return false
 
 
@@ -142,6 +175,8 @@ func press(k):
 	var e = InputEventKey.new()
 	e.keycode = k
 	e.physical_keycode = k
+	if k >= KEY_0 and k <= KEY_9:
+		e.unicode = k
 	e.pressed = true
 	Input.parse_input_event(e)
 	await process_frame
@@ -154,11 +189,18 @@ func press(k):
 func route(street, w, c):
 	var shop = street.grocery
 	var rail = w.railway
+	line = rail
 	var host = demo.table
 	var p = demo.player
 	await place(shop, Vector3(.28, .12, -3.75), Vector3(1.6, 1.35, -4.796))
 	print("HALF BAKED ", shop.to_local(p.global_position), " ", demo.district())
 	verify(shop.action != "quart", "no duplicate delivery prompt")
+	verify(
+		not demo.neighbour.visible and host.players[1][0] == "roof",
+		"different venues stay separate"
+	)
+	visit("shop", shop.to_global(Vector3(.2, 0, -5.14)))
+	await create_timer(.35).timeout
 	await shot("quart")
 	await press(KEY_F7)
 	verify(shop.carrying and shop.carried.visible, "fitted first person hold")
@@ -169,6 +211,7 @@ func route(street, w, c):
 	verify(not shop.carrying and not shop.milk.visible, "one physical bottle")
 	await shot("pass")
 	await place(shop, Vector3(0, .12, -3.05), Vector3(-1.474, 1.769, -2.097))
+	visit("shop", shop.to_global(Vector3(-.31, 0., -2.7)))
 	guest.action = true
 	await create_timer(.55).timeout
 	verify(host.state.chapter == 3 and guest.state.purse == 5, "guest delivers")
@@ -182,6 +225,14 @@ func route(street, w, c):
 	verify(demo.district() == "arcade", "arcade admitted")
 	if failures:
 		return
+	await press(KEY_F7)
+	verify(host.state.beat == 0, "cannot start while guest is in the bodega")
+	var hall = demo.bar_scene.post.encore
+	visit(
+		"arcade",
+		hall.to_global(hall.to_local(p.global_position).snapped(Vector3.ONE) + Vector3(1., 0., -2.))
+	)
+	await create_timer(.35).timeout
 	for i in 3:
 		await press(KEY_F7)
 		if i == 1:
@@ -193,12 +244,21 @@ func route(street, w, c):
 	await create_timer(.8).timeout
 	await place(rail, Vector3(79, 16.8, 5.87), Vector3(79, 18, 9.2))
 	Input.action_press("move_forward")
-	var boarded = await until(func(): return rail.riding, 3.)
+	await create_timer(1.38).timeout
+	visit("street", rail.to_global(Vector3(79.48, 16.68, 7.22)))
+	guest.trains.ticket = 0
+	var boarded = await until(func(): return rail.riding, 6.)
 	Input.action_release("move_forward")
 	verify(boarded, "board local")
 	if not boarded:
 		return
 	await create_timer(7.).timeout
+	verify(guest.trains.service[2] == 3 and visitor[0] == "car", "independent ticket on same train")
+	verify(
+		absf(rail.elapsed - (guest.trains.clock() - guest.trains.DWELL)) < .32, "rail clocks agree"
+	)
+	verify(absf(rail.cab.to_local(visitor[1]).x - .66) < 1.2 and rail.seat_x < 0, "distinct seats")
+	aim(rail.cab, Vector3(.66, 1.17, 0.))
 	await shot("train")
 	verify(await until(func(): return rail.at_far and not rail.riding, 45.), "arrive")
 	await create_timer(.65).timeout
@@ -212,7 +272,9 @@ func route(street, w, c):
 	await walk_to(rail.deck, Vector2(0, -4))
 	aim(rail.cab, Vector3(0, 1.4, 0))
 	Input.action_press("move_forward")
-	boarded = await until(func(): return rail.riding, 3.)
+	visit("overlook", rail.deck.to_global(Vector3(.41, 0., -2.)))
+	guest.trains.ticket = 1
+	boarded = await until(func(): return rail.riding, 6.)
 	Input.action_release("move_forward")
 	verify(boarded and await until(func(): return not rail.riding, 50.), "return")
 	await place(street.bar, Vector3(4.875, .11, 27.), Vector3(4.875, 1.55, 29.))
@@ -220,6 +282,10 @@ func route(street, w, c):
 		street._enter()
 	await create_timer(1.2).timeout
 	verify(demo.district() == "bar", "bar admitted")
+	var entry = demo.bar_scene.post.entry
+	visit("bar", entry + Vector3(1.46, 0., 0.))
+	aim(street.bar, street.bar.to_local(visitor[1] + Vector3.UP * 1.04))
+	await create_timer(.38).timeout
 	await press(KEY_F7)
 	guest.action = true
 	await create_timer(3.).timeout
@@ -239,7 +305,7 @@ func route(street, w, c):
 	await create_timer(.6).timeout
 	var h = street.house
 	h.enter(true)
-	offset = Vector3(-3., 0., -2.)
+	visit("orison", h.to_global(Vector3(3., 10.2, -2.)))
 	await place(h, Vector3(1.85, 10.29, -3.15), Vector3(.18, 11.79, -3.15))
 	await create_timer(.75).timeout
 	for i in 3:
@@ -251,6 +317,46 @@ func route(street, w, c):
 	await shot("home")
 	await press(KEY_F7)
 	verify(host.state.stock == 3 and host.state.purse == 1, "no overdraft")
+
+
+func switch_seats():
+	line = null
+	await press(KEY_F4)
+	await press(KEY_0)
+	guest.stop()
+	# Stage a different household, with enough money to attempt a purchase.
+	guest.save_path = ""
+	guest.anchors = demo.table.anchors.duplicate()
+	if guest.start(Table.HOST, "", Table.PORT, "127.0.0.1") != OK:
+		verify(false, "loopback seat swap")
+		return
+	guest.state.chapter = 8
+	guest.state.purse = 9
+	guest.state.stock = 1
+	guest.minute = demo.preview_clock.position_minutes
+	visit("orison", guest.anchors.box + Vector3(.9, -1., .3))
+	await press(KEY_F4)
+	await press(KEY_3)
+	await press(KEY_ENTER)
+	for digit in guest.invite:
+		await press(KEY_0 + int(digit))
+	await press(KEY_ENTER)
+	verify(await until(func(): return demo.table.packet_count > 0, 5.), "join from keyboard")
+	if failures:
+		return
+	verify(
+		demo.table.seat == 1 and demo.table.state.stock == 1 and demo.neighbour.visible,
+		"visit Moon in 4B"
+	)
+	await press(KEY_F7)
+	verify(guest.state.purse == 9 and demo.table.state.stock == 1, "visitor cannot spend")
+	await shot("visit")
+	await press(KEY_F4)
+	await press(KEY_0)
+	guest.stop()
+	await press(KEY_F4)
+	await press(KEY_1)
+	verify(demo.table.state.stock == 3 and demo.table.state.purse == 1, "personal household intact")
 
 
 func _save_checks():

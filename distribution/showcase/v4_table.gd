@@ -50,7 +50,17 @@ func start():
 	check(load("res://showcase/v4/world.gd").can_instantiate(), "v4 scene script")
 	a.anchors = {"bottle": Vector3.ZERO, "till": Vector3.ONE}
 	check(a.start(Table.HOST, "", port, "127.0.0.1") == OK, "private server")
-	check(b.start(Table.GUEST, "127.0.0.1", port) == OK, "guest")
+	var wrong = "99999999" if a.invite != "99999999" else "11111111"
+	b.start(Table.GUEST, "127.0.0.1", port, "*", wrong)
+	pump(70)
+	check(
+		not a.connected and not b.connected and a.packet_count == 0 and b.packet_count == 0,
+		"no positions before correct invitation"
+	)
+	b.stop()
+	pump(20)
+	var original = a.invite
+	check(b.start(Table.GUEST, "127.0.0.1", port, "*", a.invite) == OK, "guest")
 	pump(70)
 	check(
 		a.connected and b.connected and a.packet_count > 0 and b.packet_count > 0,
@@ -76,6 +86,9 @@ func start():
 	tap(a)
 	chapter(3)
 	check(b.state.purse == 5, "nickel paid once")
+	b.send_packet([Table.VERSION, other, 2 * 16, b.frame_id - 4, -1, "", false], true)
+	pump()
+	check(a.state.purse == 5 and a.state.chapter == 3, "ignore delayed delivery request")
 	spot("arcade")
 	tap(b)
 	check(a.state.beat == 0, "reject wrong turn")
@@ -86,9 +99,66 @@ func start():
 	b.stop()
 	pump(65)
 	check(not a.connected, "lost guest")
-	b.start(Table.GUEST, "127.0.0.1", port)
+	check(a.invite != original, "rotate invitation on departure")
+	b.start(Table.GUEST, "127.0.0.1", port, "*", a.invite)
 	pump(75)
 	check(a.connected and b.connected and a.state == b.state, "guest returns")
+	# Two independent walkers arrive at different times. Departing Sun
+	# leaves Moon behind, then the local returns empty to pick Moon up.
+	a.room = "H84"
+	b.room = "N30"
+	pose[0] = "room"
+	other[0] = "room"
+	pump()
+	check(
+		a.partner_room == "N30" and b.partner_room == "H84", "interiors have independent addresses"
+	)
+	other[0] = "street"
+	other[1] = b.trains.stops[0] * Vector3(.5, 0, -1.97)
+	b.trains.ticket = 0
+	pump(55)
+	check(a.trains.service[2] == 2, "guest can call without host")
+	other[1] += Vector3(0, 0, -3)
+	pump(30)
+	check(a.trains.service[1] < 0., "walking away cancels a call")
+	other[1] = b.trains.stops[0] * Vector3(.5, 0, -1.95)
+	pump(235)
+	check(a.trains.service[3] == 1 and b.trains.service[2] == 2, "independent guest departure")
+	b.trains.ticket = -1
+	other[0] = "car"
+	pose[0] = "street"
+	pose[1] = a.trains.stops[0] * Vector3(-.5, 0, -2.)
+	a.trains.ticket = 0
+	pump(1540)
+	other[0] = "overlook"
+	other[1] = b.trains.stops[1] * Vector3(4, 0, -4)
+	pump(226)
+	check(a.trains.service[3] == 2 and b.trains.service[2] == 0, "empty train for stranded host")
+	pump(1670)
+	check(
+		a.trains.service[3] == 3 and b.trains.service[2] == 1, "next local picks up remaining rider"
+	)
+	a.trains.ticket = -1
+	pose[0] = "car"
+	pump(1500)
+	check(a.trains.service[0] == 1 and b.trains.service[1] < 0., "both see same terminal")
+	pose[1] = a.trains.stops[1] * Vector3(-.5, 0, -2.)
+	other[1] = b.trains.stops[1] * Vector3(.5, 0, -2.)
+	spot("overlook")
+	a.trains.ticket = 1
+	pump(59)
+	b.trains.ticket = 1
+	pump(160)
+	check(a.trains.service[3] == 4 and b.trains.service[2] == 3, "both on same departure")
+	a.resting = true
+	var train_clock = a.trains.clock()
+	pump(65)
+	check(b.away and a.trains.clock() == train_clock, "host pause holds train")
+	a.resting = false
+	a.trains.ticket = -1
+	b.trains.ticket = -1
+	pose[1] = Vector3.ZERO
+	other[1] = Vector3.ZERO
 	spot("overlook")
 	tap(b)
 	chapter(5)
@@ -100,8 +170,27 @@ func start():
 	spot("bar")
 	tap(a)
 	chapter(6)
-	tap(b)
+	other[1] = Vector3(4, 0, 0)
+	pump()
+	check(b.state.beat == 0, "walking away declines dance")
+	other[1] = Vector3.ZERO
+	pump()
+	a.action = true
+	b.action = true
+	pump()
 	check(b.state.chapter == 7, "mutual dance invitation")
+	other[0] = "performance"
+	pump()
+	check(a.state.chapter == 6 and b.state.beat == 0, "starting a live set cancels duet")
+	spot("bar")
+	tap(b)
+	tap(a)
+	b.resting = true
+	pump()
+	var held = a.state.time
+	pump(565)
+	check(a.connected and b.connected and held == a.state.time, "long guest pause keeps cue")
+	b.resting = false
 	pump(920)
 	for id in Table.DREAM:
 		tap(a if id == 0 else b)

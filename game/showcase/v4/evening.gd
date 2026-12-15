@@ -1,6 +1,17 @@
 extends RefCounted
 ## Shared playbill for one private table. Only the host advances the story.
-const VERSION = 4
+const VERSION = 7
+var resting = false
+var away = false
+var invite = ""
+var nonce = PackedByteArray()
+const Local = preload("res://showcase/v4/local.gd")
+var trains = Local.new()
+var frame_id = 0
+var newest = -1
+var acted = -1
+var room = ""
+var partner_room = ""
 const PORT = 29440
 const SOLO = 1
 const HOST = 2
@@ -40,8 +51,14 @@ var action = false
 var packet_count = 0
 
 
-func start(role, address = "127.0.0.1", port = PORT, bind_ip = "*"):
+func start(role, address = "127.0.0.1", port = PORT, bind_ip = "*", code = ""):
 	stop()
+	if role == GUEST and (code.length() != 8 or not code.is_valid_int()):
+		message = "Enter the eight digits on Moon’s invitation."
+		return ERR_INVALID_PARAMETER
+	invite = code
+	if role == HOST:
+		new_invite()
 	mode = role
 	seat = 1 if role == GUEST else 0
 	if role != GUEST:
@@ -73,6 +90,17 @@ func start(role, address = "127.0.0.1", port = PORT, bind_ip = "*"):
 
 
 func stop():
+	resting = false
+	away = false
+	invite = ""
+	nonce.clear()
+	trains.available = false
+	trains = Local.new()
+	frame_id = 0
+	newest = -1
+	acted = -1
+	room = ""
+	partner_room = ""
 	if net:
 		net.close()
 	net = null
@@ -104,22 +132,66 @@ func stop():
 	message = ""
 
 
-func peer_in(id):
-	remote = id
+func new_invite():
+	invite = "%08d" % (Crypto.new().generate_random_bytes(4).decode_u32(0) % 100000000)
+
+
+func proof(who):
+	return Crypto.new().hmac_digest(
+		HashingContext.HASH_SHA256, invite.to_utf8_buffer(), nonce + who.to_utf8_buffer()
+	)
+
+
+func handshake(raw):
+	if mode == GUEST and nonce.is_empty() and raw.size() == 24:
+		nonce = raw
+		net.put_packet(proof("sun"))
+		return
+	if raw.size() != 32 or nonce.size() != 24:
+		return
+	if not Crypto.new().constant_time_compare(raw, proof("sun" if mode == HOST else "moon")):
+		net.disconnect_peer(remote, true)
+		peer_out(remote)
+		return
+	if mode == HOST:
+		net.put_packet(proof("moon"))
 	connected = true
-	last_frame = age
 	message = ""
+	last_frame = age
+	nonce.clear()
+
+
+func peer_in(id):
+	newest = -1
+	acted = -1
+	remote = id
+	connected = false
+	last_frame = age
+	message = "Checking invitation…"
+	net.set_target_peer(id)
+	net.transfer_mode = MultiplayerPeer.TRANSFER_MODE_RELIABLE
+	nonce.clear()
+	if mode == HOST:
+		nonce = Crypto.new().generate_random_bytes(24)
+		net.put_packet(nonce)
 
 
 func peer_out(_id):
+	if _id != remote:
+		return
+	if mode == HOST and connected:
+		new_invite()
+	nonce.clear()
+	away = false
+	trains.available = false
+	trains.waiting[1] = -1
+	partner_room = ""
+	if mode == HOST and state.chapter in [6, 7]:
+		change(6)
 	connected = false
 	remote = 0
 	players[1 - seat] = []
-	message = (
-		"Partner left • waiting for a new arrival"
-		if mode == HOST
-		else "Table closed • F4 to reconnect"
-	)
+	message = ("" if mode == HOST else "Check invite or reopen with F4")
 
 
 func remember():
@@ -161,7 +233,7 @@ func paired(zone, limit = 6.):
 
 
 func play(id):
-	if not connected or age - last_action[id] < .16:
+	if not connected or resting or away or age - last_action[id] < .16:
 		return
 	last_action[id] = age
 	var duo = mode == HOST
@@ -234,6 +306,7 @@ func valid_pose(p):
 				"street",
 				"shop",
 				"bar",
+				"performance",
 				"arcade",
 				"overlook",
 				"car",
@@ -266,22 +339,48 @@ func send_packet(payload, reliable):
 
 
 func receive():
+	if net.get_connection_status() == MultiplayerPeer.CONNECTION_DISCONNECTED:
+		if remote:
+			peer_out(remote)
+		return
 	net.poll()
 	for j in mini(net.get_available_packet_count(), 64):
 		var sender = net.get_packet_peer()
 		var raw = net.get_packet()
 		if not remote or sender != remote or raw.size() > 1600:
 			continue
+		if not connected:
+			handshake(raw)
+			continue
 		var data = bytes_to_var(raw)
-		if not data is Array or data.size() != 3 or data[0] != VERSION or not valid_pose(data[1]):
+		if (
+			not data is Array
+			or data.size() != 7
+			or not data[6] is bool
+			or data[0] != VERSION
+			or not valid_pose(data[1])
+			or not data[3] is int
+			or data[3] < 0
+			or not data[5] is String
+			or data[5].length() > 32
+		):
 			continue
 		if mode == HOST:
-			if not data[2] is bool:
+			if not data[2] is int or not data[4] is int or data[4] not in [-1, 0, 1]:
 				continue
-			players[1] = data[1]
-			if data[2]:
-				play(1)
+			if data[3] > newest:
+				away = data[6]
+				players[1] = data[1]
+				trains.waiting[1] = data[4]
+			# A reliable press can arrive after an unreliable movement.
+			# Consume it once, only against the cue the player actually saw.
+			if data[2] >= 0 and data[3] > acted:
+				acted = data[3]
+				if data[2] == cue():
+					play(1)
 		else:
+			if data[3] <= newest or not trains.valid(data[4]):
+				continue
 			var snapshot = data[2]
 			if not snapshot is Dictionary or snapshot.size() != state.size():
 				continue
@@ -307,9 +406,18 @@ func receive():
 			):
 				continue
 			state = snapshot
+			trains.accept(data[4])
 			players[0] = data[1]
+		if data[3] > newest:
+			newest = data[3]
+			partner_room = data[5]
+			away = data[6]
 		packet_count += 1
 		last_frame = age
+
+
+func cue():
+	return state.chapter * 16 + (0 if state.chapter == 6 else state.beat)
 
 
 func step(delta, p):
@@ -321,16 +429,26 @@ func step(delta, p):
 		receive()
 	if mode == GUEST and not connected and age > 6.:
 		message = "No reply • F4 to retry"
-	if connected and net and age - last_frame > 9.:
+	if remote and net and age - last_frame > (9. if connected else 4.):
 		net.disconnect_peer(remote, true)
 		peer_out(remote)
-	if mode != GUEST and connected:
+	trains.hold = connected and (resting or away)
+	trains.available = mode != SOLO and connected and newest >= 0
+	if mode == HOST:
+		trains.waiting[0] = trains.ticket
+		if not trains.hold:
+			trains.drive(delta, players)
+	elif mode == GUEST and not trains.hold:
+		trains.delay = minf(.2, trains.delay + delta)
+	if mode != GUEST and connected and not trains.hold:
 		state.minute = minute
 		if action:
 			play(0)
+		if state.chapter == 6 and not paired("bar", 3.):
+			state.beat = 0
 		if state.chapter == 7:
 			state.time += delta
-			if state.time >= 16. and not paired("bar", 6.):
+			if not paired("bar", 6.):
 				change(6)
 		if state.chapter == 8 and (mode == SOLO or not players[1].is_empty()):
 			var solved = (
@@ -345,5 +463,18 @@ func step(delta, p):
 	tick -= delta
 	if net and connected and (tick <= 0 or action):
 		tick = .067
-		send_packet([VERSION, p, state if mode == HOST else action], action)
+		frame_id += 1
+		var command = cue() if action else -1
+		send_packet(
+			[
+				VERSION,
+				p,
+				state if mode == HOST else command,
+				frame_id,
+				trains.service if mode == HOST else trains.ticket,
+				room,
+				resting
+			],
+			action
+		)
 	action = false

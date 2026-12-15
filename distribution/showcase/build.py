@@ -368,7 +368,7 @@ def build(base_dir, destination, exhibits, hushbreakers, wardrobe_project=None, 
                 with path.open("rb") as resource:
                     put("showcase/" + path.name, resource)
         if v4:
-            for name in ("evening.gd", "neighbour.gd", "playbill.gd", "world.gd", "souvenir.gd"):
+            for name in ("evening.gd", "neighbour.gd", "playbill.gd", "world.gd", "souvenir.gd", "local.gd"):
                 with (scene_dir / "v4" / name).open("rb") as resource:
                     put("showcase/v4/" + name, resource)
         pack_cabinet_media(scene_dir, put)
