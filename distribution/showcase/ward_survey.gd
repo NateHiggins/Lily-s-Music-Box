@@ -310,6 +310,25 @@ func run() -> void:
 	for edge in resets:
 		var still_blocked = p.test_move(edge[0], edge[1])
 		print("RECHECK ", edge[2], " to ", edge[3], " blocked ", still_blocked)
+	# A reachable sample need not connect to its immediate neighbour.
+	# Record both directions separately for the walking guide.
+	var edges = FileAccess.open(folder + "/links.tsv", FileAccess.WRITE)
+	var tested = 0
+	for cell in visited:
+		var here_pos = ground[cell]
+		var origin_pose = Transform3D(Basis.IDENTITY,w.to_global(here_pos + Vector3.UP*.08))
+		var mask = 0
+		for k in 4:
+			var next_cell = cell + dirs[k]
+			if not visited.has(next_cell) or absf(ground[next_cell].y-here_pos.y)>.33:
+				continue
+			if not p.test_move(origin_pose,w.global_basis*(ground[next_cell]-here_pos)):
+				mask |= 1<<k
+		edges.store_line("%d\t%d\t%d"%[cell.x,cell.y,mask])
+		tested+=1
+		if tested%2500==0:await physics_frame
+	edges.close()
+	print("STREET LINKS ",tested)
 	var linked = 0
 	var floor_doors = 0
 	for site in c.sites:

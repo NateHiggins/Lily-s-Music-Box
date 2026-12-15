@@ -1,0 +1,241 @@
+extends Node3D
+## Shared walking directions for the night post and the four house bands.
+## Build a reverse breadth-first field over surveyed, directed player sweeps.
+const STEPS = [1,256,-1,-256]
+const ADDRESSES = ["B161","H91","H94","H114"]
+const HOSTS = ["Sunday Best", "Rent Party", "Night Press", "Night Press"]
+# Fallback landings until the destination lot streams in.
+const LANDINGS = [Vector3(85.91,0,137.15), Vector3(76.19,0,-217.75),
+	Vector3(-91.87,-1,-217.8), Vector3(0,0,239.5)]
+var calls
+var ward
+var links = PackedByteArray()
+var queue = PackedInt32Array()
+var distance = PackedInt32Array()
+var cursor = 0
+var tail = 0
+var target = -1
+var destination = Vector3.ZERO
+var ahead = Vector3.ZERO
+var remaining = 0.
+var ready_path = false
+var band = -1
+var markers = []
+var age = 0.
+var cooldown = 0.
+var last_pos = Vector3.INF
+var route = PackedVector3Array()
+
+
+func install(host):
+	calls = host
+	ward = calls.home.exterior
+	ward.add_child(self)
+	hide()
+
+
+func choose(from_address):
+	if band>=0:
+		band = -1
+		ready_path = false
+		hide()
+		return
+	var source = ADDRESSES.find(from_address)
+	var at = ward.to_local(calls.viewer.global_position) if not calls.room else calls.current.base.origin
+	var best = INF
+	for j in range(1,5):
+		var i = (source+j)%4
+		if calls.chorus.size()<4 and calls.chorus.has(i):
+			continue
+		var cost = j if source>=0 else at.distance_squared_to(LANDINGS[i])
+		if cost<best:
+			best = cost
+			band = i
+	cooldown = 0.
+
+
+func title_text():
+	return HOSTS[band]+"  "+ADDRESSES[band]
+
+
+func goal():
+	if calls.letter_to:
+		return calls.letter_to.base * Vector3(0,0,1.45)
+	for site in calls.sites:
+		if site.address==ADDRESSES[band]:
+			return site.base * Vector3(0,0,1.45)
+	return LANDINGS[band]
+
+
+func cell_position(i):
+	return Vector3((i%256-128)*2,0,(i/256-128)*2)
+
+
+func nearest(at, known):
+	var origin = (128+roundi(at.z*.5))*256 + 128+roundi(at.x*.5)
+	var result = -1
+	var best = 20.
+	for dz in [0,-1,1,-2,2]:
+		for dx in [0,-1,1,-2,2]:
+			var i = origin + dx + dz*256
+			if i<0 or i>=links.size() or not links[i] or (known and distance[i]<0):
+				continue
+			var p = cell_position(i)
+			p.y = at.y
+			var d = at.distance_squared_to(p)
+			if d>=best:
+				continue
+			if d>.04 and not ward.trace(at+Vector3.UP*1.12,p+Vector3.UP*1.12).is_empty():
+				continue
+			result = i
+			best = d
+	return result
+
+
+func begin(to):
+	if links.is_empty():
+		links = Marshalls.base64_to_raw(preload("res://showcase/ward_links.gd").DATA).decompress(65536,FileAccess.COMPRESSION_DEFLATE)
+	destination = to
+	target = nearest(to,false)
+	cursor = 0
+	ready_path = false
+	hide()
+	route.clear()
+	queue.resize(65536)
+	distance.resize(65536)
+	distance.fill(-1)
+	if target<0:
+		tail = 0
+		return
+	queue[0] = target
+	tail = 1
+	distance[target] = 0
+
+
+func expand():
+	var end = cursor+1450
+	while cursor<tail and cursor<end:
+		var index = queue[cursor]
+		cursor+=1
+		for k in 4:
+			var prev = index-STEPS[k]
+			if distance[prev]<0 and links[prev] & (1<<k):
+				distance[prev] = distance[index]+1
+				queue[tail] = prev
+				tail += 1
+
+
+func follow(at):
+	var i = nearest(at,true)
+	ready_path = false
+	route.clear()
+	if i<0:
+		hide()
+		return
+	var first = cell_position(i)
+	first.y = at.y
+	remaining = distance[i]*2.+at.distance_to(first)
+	var last = 0
+	for step in 7:
+		if i==target:
+			route.append(destination)
+			break
+		route.append(cell_position(i))
+		var best = INF
+		var next = -1
+		for k in 4:
+			var n = i+STEPS[k]
+			if not (links[i] & (1<<k)) or distance[n]!=distance[i]-1:
+				continue
+			var score = cell_position(n).distance_squared_to(destination) + (0. if last==STEPS[k] else 12.)
+			if score<best:
+				best = score
+				next = n
+		if next<0:
+			hide()
+			return
+		last = next-i
+		i = next
+	# Look past a nearby sample only where a player's body fits the shortcut.
+	ahead = route[0]
+	var pose = calls.viewer.global_transform
+	pose.origin += Vector3.UP*.09
+	for p in route:
+		var delta = Vector3(p.x-at.x,0,p.z-at.z)
+		if delta.length()>5.2 or calls.viewer.test_move(pose,ward.global_basis*delta):
+			break
+		ahead = p
+	if at.distance_to(destination)<2.65:
+		ahead = destination
+		remaining = at.distance_to(destination)
+	ready_path = true
+	draw_notes(at)
+
+
+func draw_notes(at):
+	if markers.is_empty():
+		var glow = StandardMaterial3D.new()
+		glow.albedo_color = Color("ffca64")
+		glow.emission_enabled = true
+		glow.emission = Color("ffc05a")
+		glow.emission_energy_multiplier = 1.6
+		for j in 6:
+			var note = Node3D.new()
+			add_child(note)
+			for mesh in calls.home.conductor.parts.get("Quaver",[]):
+				var draw = MeshInstance3D.new()
+				draw.mesh = mesh
+				draw.material_override = glow
+				draw.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				note.add_child(draw)
+			markers.append(note)
+	show()
+	for j in markers.size():
+		var note = markers[j]
+		note.hide()
+		if j>=route.size():
+			continue
+		var point = route[j]
+		if Vector2(point.x-at.x,point.z-at.z).length()<1.4:
+			continue
+		point.y = at.y
+		var floor_hit = ward.trace(point+Vector3.UP*1.1,point-Vector3.UP*2.)
+		if floor_hit.is_empty() or floor_hit.normal.y<.92:
+			continue
+		note.position = floor_hit.position + Vector3.UP*.28
+		note.show()
+
+
+func update(delta):
+	if not calls.letter_to and band<0:
+		hide()
+		ready_path = false
+		return
+	var pos = ward.to_local(calls.viewer.global_position)
+	age += delta
+	cooldown -= delta
+	if cursor<tail:
+		expand()
+	if cooldown<=0. or last_pos.distance_squared_to(pos)>.9:
+		var to = goal()
+		if target<0 or destination.distance_to(to)>.1:
+			begin(to)
+		follow(pos)
+		cooldown = .22 if ready_path else .04
+		last_pos = pos
+	for j in markers.size():
+		var note = markers[j]
+		if not note.visible:continue
+		note.rotation.y = atan2(pos.x-note.position.x,pos.z-note.position.z)
+		note.rotation.z = .13*sin(age*4.-j)
+		note.scale = Vector3.ONE*(.58+.22*maxf(0.,sin(age*4.-j*1.1)))
+
+
+func direction():
+	if not ready_path:
+		return "Finding the footpath"
+	var v = calls.viewer.to_local(ward.to_global(ahead))
+	var turn = "left" if v.x<0 else "right"
+	if absf(v.z)>absf(v.x)*1.35:
+		turn = "ahead" if v.z<0 else "behind"
+	return "%d m   •   %s" % [roundi(remaining),turn]

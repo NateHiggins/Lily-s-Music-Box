@@ -4,6 +4,7 @@ extends Node
 const Annex = preload("res://showcase/ward_annex.gd")
 var wing
 var chorus = {}
+var guide = preload("res://showcase/ward_guide.gd").new()
 const Salon = preload("res://showcase/ward_salon.gd")
 const Room = preload("res://showcase/ward_room.gd")
 var sites = []
@@ -70,14 +71,21 @@ func next_address(site):
 
 
 func post_hint():
-	var at = home.exterior.to_global(letter_to.base * Vector3(0, 0, 1.45))
-	var v = viewer.to_local(at)
-	var bearing = "left" if v.x < 0. else "right"
-	if absf(v.z) > absf(v.x) * 1.45:
-		bearing = "ahead" if v.z < 0. else "behind"
-	return "Post   •   %s  %s   /   %d m %s" % [
-		letter_to.title, letter_to.address, roundi(v.length()), bearing
-	]
+	return "Post   •   %s  %s   /   %s" % [letter_to.title,letter_to.address,guide.direction()]
+
+
+func music_key():
+	return "D-pad ↑" if shop.pad_hints else "M"
+
+
+func guide_offer():
+	if guide.band>=0:
+		return music_key()+"  Stop following the music"
+	return music_key()+"  Follow the four house bands"
+
+
+func guide_hint():
+	return "♫   "+guide.title_text()+"   /   "+guide.direction()+"   /   "+music_key()+"  Stop"
 
 
 func pass_letter():
@@ -116,6 +124,7 @@ func install(h):
 	home = h
 	shop = h.shop
 	viewer = h.player
+	guide.install(self)
 	add_child(sound)
 	sound.stream = preload("res://assets/audio/freesound/processed/mechanical/elevator_bell.ogg")
 	sound.volume_db = -13.
@@ -233,6 +242,7 @@ func find_door():
 
 func enter(site):
 	current = site
+	guide.hide()
 	nearby = null
 	last_place = viewer.global_position
 	last_mask = viewer.camera.cull_mask
@@ -281,6 +291,11 @@ func enter(site):
 
 
 func leave():
+	if wing and guide.band==wing.house and chorus.has(wing.house):
+		guide.band = -1
+		if chorus.size()<4:
+			guide.choose(current.address)
+	guide.cooldown = 0.
 	var old = room
 	wing = null
 	room = null
@@ -306,6 +321,7 @@ func update(delta):
 	gesture = maxf(0., gesture - delta)
 	if not room:
 		find_door()
+		guide.update(delta)
 		return
 	if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		viewer.apply_look_rate(
@@ -327,7 +343,7 @@ func update(delta):
 	if current.venue >= 0:
 		focus = room.nearest(pos, -viewer.global_basis.z)
 		room.advance(delta)
-		shop.hint.text = room.prompt(focus, shop.pad_hints) + ("\n" + banner if life > 0. else "")
+		shop.hint.text = room.prompt(focus, shop.pad_hints) + ("   /   "+guide_offer() if focus==4 and not letter_to else "") + ("\n" + banner if life > 0. else "")
 		return
 	var aim = -viewer.global_basis.z
 	focus = -1
@@ -355,7 +371,7 @@ func update(delta):
 	elif room.lodging >= 0 and pos.x < -3.8:
 		line = room.ROOMS[room.lodging] + "   •   " + current.address
 	elif focus == 4:
-		line = use + "   Return to street     /     " + current.address
+		line = use + "   Return to street     /     " + current.address + ("   /   "+guide_offer() if not letter_to else "")
 	elif focus == 3:
 		var prompt = "Ask the keeper"
 		if step == 3:
@@ -375,6 +391,15 @@ func update(delta):
 func handle(event):
 	if not event.is_pressed() or event.is_echo() or lock > 0.:
 		return false
+	var music = (event is InputEventKey and event.physical_keycode == KEY_M) or (
+		event is InputEventJoypadButton and event.button_index == JOY_BUTTON_DPAD_UP)
+	if music and not letter_to and not shop.get_parent().errands.bag.visible and Input.mouse_mode==Input.MOUSE_MODE_CAPTURED:
+		if room and focus!=4:
+			return false
+		guide.choose(current.address if room else "")
+		sound.pitch_scale = 1.41 if guide.band>=0 else .72
+		sound.play()
+		return true
 	var key = event is InputEventKey and event.physical_keycode == KEY_E
 	var click = (
 		event is InputEventMouseButton
