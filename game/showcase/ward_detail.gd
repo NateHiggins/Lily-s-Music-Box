@@ -44,6 +44,7 @@ var todo = 0
 var lamps = []
 var row = preload("res://showcase/ward_row.gd").new()
 var listening = preload("res://showcase/ward_listening.gd").new()
+var bays = preload("res://showcase/ward_bays.gd").new()
 var yard = preload("res://showcase/ward_yard.gd").new()
 var galleries = preload("res://showcase/ward_galleries.gd").new()
 var blocks = preload("res://showcase/ward_streets.gd").new()
@@ -68,6 +69,7 @@ func install(entrance, body, conductor):
 			index_greenery(native)
 		if native.name == "Midground":
 			index_blocks(native)
+			bays.index(self,native)
 		if native.name == "CityFronts":
 			for sign in native.data.signs:
 				preserved.append(to_local(Vector3(sign.at[0], sign.at[1], sign.at[2])))
@@ -569,6 +571,7 @@ func advance():
 		sample_tile(tile, todo)
 		if todo == 0:
 			flush()
+	bays.dress(self)
 
 
 func light_block(p):
