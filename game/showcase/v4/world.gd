@@ -5,6 +5,8 @@ var table = SessionTable.new()
 var bill = preload("res://showcase/v4/playbill.gd").new()
 var neighbour
 var record = AudioStreamPlayer.new()
+var sunday = AudioStreamPlayer.new()
+var rain = AudioStreamPlayer.new()
 var bells = []
 var previous = ""
 var deck_count = -1
@@ -24,6 +26,9 @@ func _ready():
 	layer.add_child(bill)
 	bill.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	bill.hide()
+	add_child(sunday)
+	add_child(rain)
+	sunday.bus = "Music"
 	add_child(record)
 	record.volume_db = -7.
 	record.bus = "Music"
@@ -74,6 +79,28 @@ func district():
 	return "street"
 
 
+var received = -1
+
+
+func phone_reply():
+	var call = table.line
+	if not table.connected or call.id < 0:
+		received = -1
+		return
+	if not call.done or received == call.serial or table.room != "line" + str(call.id):
+		return
+	var house = street_scene.house
+	if house.open_case == call.id:
+		house.dream(false)
+		if not house.reel.visible:
+			return
+		# Rejoin the existing personal reply, including reconsideration and
+		# the normal return callback. Never advance a case via network data.
+		house.reel.end_game(true)
+	received = call.serial
+	table.held = false
+
+
 func sample_player():
 	var zone = district()
 	bill.zone = zone
@@ -83,6 +110,17 @@ func sample_player():
 		var store = street_scene.grocery
 		var house = street_scene.house
 		done = house.open_case
+		if (
+			zone == "orison"
+			and house.address in [0, 1, 2, 3, 4, 5]
+			and not house.reel.visible
+			and house.travel < 0.
+			and not errands.bag.visible
+		):
+			if table.line.done and received == table.line.serial:
+				table.room = "answered"
+			else:
+				table.room = "line" + str(house.address)
 		table.anchors = {
 			"box": house.to_global(ShadowBox.PLACE),
 			"bottle": store.to_global(Vector3(1.6, 1.14, -4.796)),
@@ -128,6 +166,30 @@ func distance_label(target):
 	return "   •   %dm %s" % [roundi(gap.length()), direction]
 
 
+func mix_call(active):
+	if street_scene and is_instance_valid(street_scene.hint):
+		street_scene.hint.self_modulate.a = 0. if active else 1.
+	if not active or table.line.id != 3 or table.away:
+		if sunday.playing or rain.playing:
+			sunday.stop()
+			rain.stop()
+		return
+	if not sunday.stream:
+		sunday.stream = load("res://assets/audio/music/library/gravity_in_the_grain.ogg")
+		rain.stream = load(
+			"res://assets/audio/freesound/processed/events/distant_rain_people_train.ogg"
+		)
+	if not sunday.stream or not rain.stream:
+		return
+	var mix = table.line.progress * PI * .5
+	sunday.volume_db = -12. + linear_to_db(maxf(.001, cos(mix)))
+	rain.volume_db = -7. + linear_to_db(maxf(.001, sin(mix)))
+	if not sunday.playing:
+		sunday.play()
+	if not rain.playing:
+		rain.play()
+
+
 func _process(delta):
 	super(delta)
 	if (
@@ -151,6 +213,7 @@ func _process(delta):
 				0. if duet and post.hint.text.begins_with("Face Akane") else 1.
 			)
 	if not table.mode:
+		mix_call(false)
 		if keepsake:
 			keepsake.hide()
 		if neighbour:
@@ -160,6 +223,8 @@ func _process(delta):
 	var p = sample_player()
 	table.minute = preview_clock.position_minutes
 	table.step(delta, p)
+	phone_reply()
+	mix_call(table.line.ready == 3 and not table.line.done and table.joint_call() >= 0)
 	var s = table.state
 	if (
 		table.mode == SessionTable.GUEST
@@ -195,7 +260,7 @@ func _process(delta):
 		if s.chapter == 8:
 			bill.peer_hint += "   •   Partner   %d / 6" % other[5]
 	furnishing(delta, s)
-	if s.chapter == 8 and not bill.box_near:
+	if s.chapter == 8 and not bill.box_near and table.line.id < 0:
 		bill.peer_hint += "   •   Furnish 4B for 2¢"
 	if (
 		not other.is_empty()
@@ -214,9 +279,11 @@ func _process(delta):
 	elif neighbour:
 		neighbour.hide()
 	var token = str(s.chapter) + "/" + str(s.beat)
+	if table.line.id >= 0:
+		token += "/%d/%d/%d" % [table.line.id, table.line.ready, table.line.count]
 	if previous != token:
 		previous = token
-		var bell = bells[(s.chapter + s.beat) % 4]
+		var bell = bells[(s.chapter + s.beat + table.line.count) % 4]
 		bell.global_position = player.camera.global_position
 		bell.play()
 	if s.chapter == 7 and p[0] == "bar" and table.connected and not table.away and s.time < 68.:

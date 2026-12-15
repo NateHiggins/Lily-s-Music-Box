@@ -1,6 +1,9 @@
 extends RefCounted
 ## Shared playbill for one private table. Only the host advances the story.
-const VERSION = 7
+const VERSION = 8
+const Duplex = preload("res://showcase/v4/duplex.gd")
+var line = Duplex.new()
+var held = false
 var resting = false
 var away = false
 var invite = ""
@@ -90,6 +93,8 @@ func start(role, address = "127.0.0.1", port = PORT, bind_ip = "*", code = ""):
 
 
 func stop():
+	line.clear()
+	held = false
 	resting = false
 	away = false
 	invite = ""
@@ -179,6 +184,8 @@ func peer_in(id):
 func peer_out(_id):
 	if _id != remote:
 		return
+	line.clear()
+	held = false
 	if mode == HOST and connected:
 		new_invite()
 	nonce.clear()
@@ -230,6 +237,15 @@ func paired(zone, limit = 6.):
 		beside(0, zone)
 		and (mode == SOLO or (beside(1, zone) and players[0][1].distance_to(players[1][1]) < limit))
 	)
+
+
+func joint_call():
+	if not connected or mode == SOLO or state.chapter != 8 or not paired("orison", 5.5):
+		return -1
+	var next = mini(players[0][5], players[1][5])
+	if next < 6 and room == "line" + str(next) and room == partner_room:
+		return next
+	return -1
 
 
 func play(id):
@@ -284,7 +300,13 @@ func play(id):
 				state.purse += 2
 				change(8)
 		8:
-			if beside(id, "orison") and near(id, "box", 2.45):
+			var phone = joint_call()
+			if phone >= 0:
+				if line.ready == 3:
+					line.strike(id)
+				else:
+					line.invite(phone, id, [players[0][5], players[1][5]])
+			elif beside(id, "orison") and near(id, "box", 2.45):
 				if id == 0 and state.stock < 6 and state.purse >= 2:
 					state.purse -= 2
 					state.stock += 1
@@ -355,7 +377,7 @@ func receive():
 		var data = bytes_to_var(raw)
 		if (
 			not data is Array
-			or data.size() != 7
+			or data.size() != 8
 			or not data[6] is bool
 			or data[0] != VERSION
 			or not valid_pose(data[1])
@@ -366,10 +388,17 @@ func receive():
 		):
 			continue
 		if mode == HOST:
-			if not data[2] is int or not data[4] is int or data[4] not in [-1, 0, 1]:
+			if (
+				not data[7] is bool
+				or not data[2] is int
+				or not data[4] is int
+				or data[4] not in [-1, 0, 1]
+			):
 				continue
 			if data[3] > newest:
 				away = data[6]
+				partner_room = data[5]
+				line.holds[1] = data[7]
 				players[1] = data[1]
 				trains.waiting[1] = data[4]
 			# A reliable press can arrive after an unreliable movement.
@@ -405,6 +434,8 @@ func receive():
 				or snapshot.cases > 6
 			):
 				continue
+			if not line.accept(data[7]):
+				continue
 			state = snapshot
 			trains.accept(data[4])
 			players[0] = data[1]
@@ -417,6 +448,8 @@ func receive():
 
 
 func cue():
+	if joint_call() >= 0:
+		return 1000 + 16 * line.serial + 2 * joint_call() + int(line.ready == 3)
 	return state.chapter * 16 + (0 if state.chapter == 6 else state.beat)
 
 
@@ -425,6 +458,7 @@ func step(delta, p):
 		return
 	age += delta
 	players[seat] = p
+	line.holds[seat] = held
 	if net:
 		receive()
 	if mode == GUEST and not connected and age > 6.:
@@ -442,6 +476,14 @@ func step(delta, p):
 		trains.delay = minf(.2, trains.delay + delta)
 	if mode != GUEST and connected and not trains.hold:
 		state.minute = minute
+		if mode == HOST and line.id >= 0:
+			if line.done:
+				if room != "line" + str(line.id) and partner_room != "line" + str(line.id):
+					line.clear()
+			elif line.id != joint_call():
+				line.clear()
+			else:
+				line.advance(delta)
 		if action:
 			play(0)
 		if state.chapter == 6 and not paired("bar", 3.):
@@ -473,7 +515,8 @@ func step(delta, p):
 				frame_id,
 				trains.service if mode == HOST else trains.ticket,
 				room,
-				resting
+				resting,
+				line.packet() if mode == HOST else held
 			],
 			action
 		)

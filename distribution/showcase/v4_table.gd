@@ -86,7 +86,7 @@ func start():
 	tap(a)
 	chapter(3)
 	check(b.state.purse == 5, "nickel paid once")
-	b.send_packet([Table.VERSION, other, 2 * 16, b.frame_id - 4, -1, "", false], true)
+	b.send_packet([Table.VERSION, other, 2 * 16, b.frame_id - 4, -1, "", false, false], true)
 	pump()
 	check(a.state.purse == 5 and a.state.chapter == 3, "ignore delayed delivery request")
 	spot("arcade")
@@ -202,6 +202,7 @@ func start():
 	other[5] = 6
 	pump()
 	check(a.state.purse == 25 and b.state.cases == 6, "six cases")
+	test_lines()
 	a.anchors.box = Vector3.ZERO
 	spot("orison")
 	tap(b)
@@ -243,3 +244,124 @@ func start():
 	)
 	out.close()
 	quit(failures)
+
+
+func test_lines():
+	spot("orison")
+	for i in 6:
+		pose[5] = i
+		other[5] = i
+		a.room = "line" + str(i)
+		b.room = "line" + str(i)
+		pump()
+		tap(a)
+		check(a.line.ready == 1 and b.line.ready == 1, "needs both phones " + str(i))
+		if i == 0:
+			b.room = "line1"
+			pump()
+			check(a.line.id < 0, "step away cancels call")
+			b.room = "line0"
+			pump()
+			tap(a)
+		tap(b)
+		pump(60)
+		var main = a if i % 2 == 0 else b
+		var support = b if main == a else a
+		match i:
+			0:
+				tap(main)
+				check(a.line.count == 0, "clock needs second player")
+				support.held = true
+				pump(10)
+				for n in 3:
+					tap(main)
+					pump(24)
+				support.held = false
+				pump(235)
+			1:
+				for n in 2:
+					tap(support)
+					tap(main)
+			2:
+				main.held = true
+				pump(68)
+				support.held = true
+				pump(25)
+				main.held = false
+				pump(58)
+			3:
+				for k in 130:
+					if a.line.dial > .39 and a.line.dial < .6:
+						break
+					pump(1)
+				tap(main)
+				support.held = true
+				pump(130)
+			4:
+				for n in 3:
+					for k in 220:
+						if a.line.dial > .39 and a.line.dial < .61:
+							break
+						pump(1)
+					support.held = true
+					pump(8)
+					for k in 130:
+						if a.line.progress > .64:
+							break
+						pump(1)
+					tap(main)
+					support.held = false
+					pump(10)
+			5:
+				tap(a)
+				pump(40)
+				check(not a.line.done and a.line.count == 0, "unpaired shutter expires")
+				a.action = true
+				b.action = true
+				pump()
+		main.held = false
+		support.held = false
+		pump(10)
+		check(a.line.done and b.line.done and a.line.lead == i % 2, "paired dream " + str(i))
+		a.room = "answered"
+		pump()
+		check(b.line.done, "wait for guest reply handoff " + str(i))
+		b.room = "answered"
+		pump()
+		check(a.line.id == -1 and not b.line.done, "clear after both replies " + str(i))
+	pose[5] = 6
+	other[5] = 0
+	a.room = "line0"
+	b.room = "line0"
+	pump()
+	tap(a)
+	tap(b)
+	check(
+		a.line.lead == 1 and a.state.purse == 25,
+		"experienced Moon helps Sun without duplicate reward"
+	)
+	b.resting = true
+	pump()
+	var before = a.line.packet()
+	pump(80)
+	check(before == a.line.packet(), "partner pause holds paired dream")
+	b.stop()
+	pump(70)
+	check(a.line.id < 0 and not a.connected, "lost partner releases the line")
+	b.start(Table.GUEST, "127.0.0.1", port, "*", a.invite)
+	b.room = "line0"
+	pump(75)
+	check(a.connected and b.line.ready == 0, "reconnect needs fresh consent")
+	pose[5] = 1
+	other[5] = 6
+	a.room = "line1"
+	b.room = "line1"
+	pump()
+	tap(b)
+	tap(a)
+	check(a.line.id == 1 and b.line.lead == 0, "experienced Sun can help Moon")
+	a.room = ""
+	b.room = ""
+	pose[5] = 6
+	other[5] = 6
+	pump()

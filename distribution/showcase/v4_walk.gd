@@ -126,6 +126,8 @@ func run() -> void:
 	await route(road, w, c)
 	if not failures:
 		await switch_seats()
+	if not failures:
+		await telephone_tour(h)
 	guest.stop()
 	_save_checks()
 	quit(failures)
@@ -424,3 +426,113 @@ func walk_to(h, mark):
 	await create_timer(.25).timeout
 	var pos = h.to_local(p.global_position)
 	verify(mark.distance_to(Vector2(pos.x, pos.z)) < .5, "walked to " + str(mark))
+
+
+func hold_key(down):
+	var e = InputEventKey.new()
+	e.physical_keycode = KEY_F7
+	e.keycode = KEY_F7
+	e.pressed = down
+	Input.parse_input_event(e)
+	await process_frame
+
+
+func telephone_tour(h):
+	var host = demo.table
+	host.start(Table.HOST, "", 32419, "127.0.0.1")
+	guest.start(Table.GUEST, "127.0.0.1", 32419, "*", host.invite)
+	verify(
+		await until(func(): return host.connected and guest.packet_count > 0, 5.),
+		"household reconnect"
+	)
+	var d = host.line
+	for i in 6:
+		var loc = h.FLATS[i]
+		var point = Vector3(loc[1], loc[0] * h.H + .09, -2.96)
+		visit("orison", h.to_global(point + Vector3(1.05, 0, -.38)))
+		guest.room = "line" + str(i)
+		await place(h, point, point + Vector3(0, 1.2, -2.))
+		verify(host.joint_call() == i, "telephone " + str(i))
+		if failures:
+			return
+		await press(KEY_F7)
+		guest.action = true
+		verify(
+			await until(func(): return d.ready == 3 and d.age > 0., 4.), "two answered " + str(i)
+		)
+		if failures:
+			return
+		await shot("call" + str(i))
+		match i:
+			0:
+				guest.held = true
+				await create_timer(.3).timeout
+				for j in 3:
+					await press(KEY_F7)
+					await create_timer(.75).timeout
+				guest.held = false
+			1:
+				for j in 2:
+					await press(KEY_F7)
+					guest.action = true
+					await create_timer(.45).timeout
+			2:
+				await hold_key(true)
+				await until(func(): return d.dial > .39, 3.)
+				guest.held = true
+				await until(func(): return d.dial > .635, 2.)
+				await hold_key(false)
+				await until(func(): return d.done, 2.)
+				guest.held = false
+			3:
+				await until(func(): return d.dial > .38 and d.dial < .59, 4.)
+				guest.action = true
+				await hold_key(true)
+				await until(func(): return d.done, 3.5)
+				await hold_key(false)
+			4:
+				for j in 3:
+					await until(func(): return absf(d.dial - .5) < .065, 3.)
+					guest.held = true
+					await create_timer(.18).timeout
+					await until(func(): return d.progress > .65 and d.progress < .87, 3.)
+					await press(KEY_F7)
+					guest.held = false
+					await create_timer(.23).timeout
+			5:
+				guest.action = true
+				await press(KEY_F7)
+		verify(
+			await until(func(): return h.reel.stage == "reply" and guest.line.done, 5.),
+			"private handoff " + str(i)
+		)
+		if failures:
+			return
+		guest.room = "answered"
+		await create_timer(.55).timeout
+		if i == 0:
+			await press(KEY_RIGHT)
+			await press(KEY_SPACE)
+			verify(h.reel.reconsider and host.state.cases == 0, "reconsider in private")
+		if h.reel.choice != h.reel.YES[i]:
+			await press(KEY_RIGHT)
+		await press(KEY_SPACE)
+		verify(await until(func(): return h.open_case == i + 1, 3.), "personal answer " + str(i))
+		if failures:
+			return
+		verify(
+			h.rings[i + 1].visible and (i == 5 or not h.rings[i + 2].visible),
+			"waking cell " + str(i)
+		)
+		verify(host.state.cases == i, "no joint credit before peer " + str(i))
+		visitor[5] = i + 1
+		verify(await until(func(): return guest.state.cases == i + 1, 1.5), "joint case " + str(i))
+		await create_timer(.2).timeout
+	verify(host.state.purse == 19 and demo.personal == 6, "six paired calls paid once")
+	var saved = ConfigFile.new()
+	verify(
+		saved.load("user://v4_calls.cfg") == OK and saved.get_value("calls", "completed") == 6,
+		"six private calls on disk"
+	)
+	await place(h, Vector3(3., 10.3, -2.64), Vector3(3., 11.66, -5.5))
+	await shot("six")

@@ -19,6 +19,7 @@ var peer_hint = ""
 var bearing = ""
 var elapsed = 0.
 var box_near = false
+var art = preload("res://showcase/v4/line_art.gd").new()
 
 
 func line(at, text, color = CREAM, size = 17, width = 600):
@@ -132,6 +133,9 @@ func _draw():
 	)
 	if not table.connected:
 		return
+	if table.line.ready == 3 and not table.line.done and table.joint_call() >= 0:
+		art.paint(self, table.line, table.seat, table.away)
+		return
 	if s.chapter == 3 and zone == "arcade":
 		scoreboard(top + Vector2.DOWN * 115, s, 6)
 	if s.chapter == 7 and s.time >= 16. and zone == "bar":
@@ -216,6 +220,20 @@ func objective():
 				else "Dream dial   •   " + turn(table.DREAM[s.beat])
 			)
 		8:
+			if table.joint_call() >= 0:
+				if table.line.ready == 3:
+					return "Party line   •   " + DREAM.PEOPLE[table.line.id]
+				if table.line.ready & (1 << table.seat):
+					return "Waiting for your partner   •   Step back to cancel"
+				return "F7   Answer together   •   " + DREAM.PEOPLE[table.joint_call()]
+			if (
+				table.room.begins_with("line")
+				and table.mode != table.SOLO
+				and not table.players[1 - table.seat].is_empty()
+			):
+				var next = mini(table.players[0][5], table.players[1][5])
+				if next < 6:
+					return "Meet at " + DREAM.UNIT[next] + " for a paired call   •   F7 together"
 			if box_near:
 				if s.stock >= 6:
 					return "4B   •   Your miniature neighbourhood is complete"
@@ -240,6 +258,12 @@ func turn(who):
 
 
 func _input(event):
+	if (
+		event is InputEventKey
+		and not event.pressed
+		and (event.keycode == KEY_F7 or event.physical_keycode == KEY_F7)
+	):
+		table.held = false
 	if not visible or get_tree().paused:
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
@@ -292,6 +316,7 @@ func _input(event):
 			signal_time = 1.6
 		elif k == KEY_F7:
 			table.action = true
+			table.held = true
 		else:
 			return
 		get_viewport().set_input_as_handled()
