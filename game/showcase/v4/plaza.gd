@@ -153,12 +153,12 @@ func admit(id, p, raw):
 	p.last = age
 
 
-static func valid(row):
+static func valid(row, private_flat = false):
 	return (
 		row is Array
 		and row.size() == 8
 		and row[0] is String
-		and (row[0] in PLACES or row[0] == "")
+		and (row[0] in PLACES or row[0] == "" or (private_flat and row[0] == "flat"))
 		and row[1] is Vector3
 		and row[1].is_finite()
 		and row[1].length() < 4096
@@ -185,7 +185,7 @@ static func pack_rows(rows):
 		for j in 3:
 			buf.encode_float(offset + 4 + 4 * j, r[1][j])
 		buf.encode_float(offset + 16, r[2])
-		buf[offset + 20] = PLACES.find(r[0]) if r[0] != "" else 255
+		buf[offset + 20] = 254 if r[0] == "flat" else (PLACES.find(r[0]) if r[0] != "" else 255)
 		buf[offset + 21] = int(r[3]) + 2 * int(r[6]) + 4 * int(r[7])
 		buf[offset + 22] = r[5]
 		if r[4].is_empty():
@@ -197,12 +197,12 @@ static func pack_rows(rows):
 	return buf
 
 
-static func expand_rows(buf):
+static func expand_rows(buf, private_flat = false):
 	var rows = {}
 	for offset in range(0, buf.size(), 28):
 		var id = buf.decode_u32(offset)
 		var place = buf[offset + 20]
-		if place >= PLACES.size() or rows.has(id):
+		if (place >= PLACES.size() and not (private_flat and place == 254)) or rows.has(id):
 			return null
 		var pos = Vector3.ZERO
 		for j in 3:
@@ -213,7 +213,7 @@ static func expand_rows(buf):
 			for j in 5:
 				look.append(int(buf[offset + 23 + j]))
 		rows[id] = [
-			PLACES[place],
+			"flat" if place == 254 else PLACES[place],
 			pos,
 			buf.decode_float(offset + 16),
 			bool(flags & 1),

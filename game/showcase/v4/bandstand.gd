@@ -46,6 +46,8 @@ func begin(demo, host, address = "", invite = "", port = 29441, bind_ip = "*", c
 
 
 func select_next():
+	if dedicated:
+		jam.request = -1
 	var ids = jam.roster.keys()
 	ids.erase(jam.seat)
 	ids.sort()
@@ -67,6 +69,20 @@ func update(demo, delta, paused):
 		float(demo.player.global_rotation.y),
 		demo.bill.signal_time > 0.
 	]
+	if dedicated:
+		jam.home = false
+		if p[0] == "orison":
+			var house = demo.street_scene.house
+			var pos = house.to_local(p[1])
+			jam.home = (
+				pos.x > .15
+				and pos.x < 5.9
+				and pos.z < -1.9
+				and pos.z > -7.55
+				and absf(pos.y - 3 * house.H) < 1.5
+			)
+			if jam.home and jam.kind == jam.VISIT:
+				p[0] = "flat"
 	jam.step(delta, p, demo.book.outfit, demo.preview_clock.position_minutes, paused)
 	if paused:
 		return

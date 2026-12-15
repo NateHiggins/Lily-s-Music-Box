@@ -1,6 +1,6 @@
 import hashlib
 import socket
-from club_house import HOME, NONE
+from club_house import HOME, NONE, DETAIL
 import tempfile
 import threading
 import unittest
@@ -76,7 +76,7 @@ class TestClub(unittest.TestCase):
             conn.sendall(raw[:5])
             conn.sendall(raw[5:])
             seat, count, visible, *_ = HEADER.unpack(read_exact(conn, HEADER.size))
-            read_exact(conn, HOME.size)
+            read_exact(conn, HOME.size + DETAIL.size)
             self.assertEqual((seat, count, visible), (i, i, i))
             self.assertEqual(ROW.unpack(read_exact(conn, ROW.size))[0], 1)
 

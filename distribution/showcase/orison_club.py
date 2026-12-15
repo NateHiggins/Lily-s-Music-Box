@@ -13,7 +13,7 @@ import struct
 import threading
 import time
 
-from club_house import ACTION, House
+from club_house import ACTION, House, FLAT
 
 PORT = 29442
 ROW = struct.Struct("<IffffBBB5B")
@@ -26,7 +26,7 @@ MAX_LOOK = (42, 8, 7, 6, 6)
 
 
 def proof(code, challenge, role):
-    return hmac.digest(code.encode(), challenge + b"plaza1" + role, "sha256")
+    return hmac.digest(code.encode(), challenge + b"club09" + role, "sha256")
 
 
 def read_exact(sock, size):
@@ -44,7 +44,7 @@ def normalize(raw, seat):
     if zone == HIDDEN:
         return (seat, 0, 0, 0, 0, HIDDEN, 4, 0, 255, 0, 0, 0, 0)
     if (
-        zone >= 6
+        (zone >= 6 and zone != FLAT)
         or flags > 15
         or not math.isfinite(yaw)
         or not x * x + y * y + z * z < 4096**2
@@ -104,7 +104,7 @@ class Club:
 
     def cut(self, row, now):
         seat, zone = row[0], row[5]
-        if not row[6] & 8 or not row[7]:
+        if zone == FLAT or not row[6] & 8 or not row[7]:
             self.spent.discard(seat)
             self.offers.pop(seat, None)
             return
@@ -148,12 +148,19 @@ class Club:
             self.rows[seat] = row
             self.cut(row, now)
             zone = row[5]
+            extra = (
+                self.house.command(self, seat, command, now)
+                if command is not None
+                else b""
+            )
+            visit = self.house.visit(seat)
             visible = []
             for number, other in self.rows.items():
                 if (
                     other
                     and zone != HIDDEN
                     and other[5] == zone
+                    and (zone != FLAT or (visit and self.house.visit(number) == visit))
                     and now - self.last[number] < 1.5
                     and math.dist(row[1:4], other[1:4]) < 58
                 ):
@@ -171,11 +178,6 @@ class Club:
                 elapsed,
                 (1140 + elapsed) % 525600,
                 tracks,
-            )
-            extra = (
-                self.house.command(self, seat, command, now)
-                if command is not None
-                else b""
             )
             return header + extra + b"".join(visible)
 

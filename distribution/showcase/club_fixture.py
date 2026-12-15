@@ -2,6 +2,7 @@
 
 import json
 import hashlib
+import hmac
 from pathlib import Path
 import socket
 import subprocess
@@ -9,7 +10,7 @@ import sys
 import time
 
 sys.path.insert(0, sys.argv[2])
-from club_house import HOME, NONE, ACTION, ACCEPT
+from club_house import HOME, DETAIL, NONE, ACTION, ACCEPT
 from orison_club import PORT, HEADER, ROW, read_exact, proof
 
 folder = Path(sys.argv[1])
@@ -49,7 +50,8 @@ def musician():
             rev, coins, owned, placed, stamps, result, direction, item, peer, offer = (
                 HOME.unpack(read_exact(conn, HOME.size))
             )
-            if direction == 2:
+            detail = DETAIL.unpack(read_exact(conn, DETAIL.size))
+            if direction == 2 and detail[0] == 4:
                 command = ACTION.pack(ACCEPT, item, rev, offer)
             if owned:
                 put("received", str(owned))
@@ -61,6 +63,60 @@ def musician():
                 return
             time.sleep(0.08)
     raise TimeoutError
+
+
+def neighbour():
+    from club_house import SWAP, INVITE, VISIT, FLAT, PLACE, CANCEL
+
+    while not (folder / "door").exists():
+        time.sleep(0.1)
+    street, flat = json.loads((folder / "door").read_text())
+    key = b"g" * 32
+    code = (folder / "reopened").read_text()
+    with socket.create_connection(("127.0.0.1", PORT), timeout=8) as conn:
+        nonce = read_exact(conn, 40)
+        conn.sendall(proof(code, nonce, b"visitor"))
+        assert read_exact(conn, 32) == proof(code, nonce, b"band")
+        conn.sendall(hashlib.sha256(key).digest())
+        assert read_exact(conn, 1) == bytes([0])
+        conn.sendall(hmac.digest(key, nonce, "sha256"))
+        command = NONE
+        zone = 1
+        declined = False
+        invited = False
+        while not (folder / "end").exists():
+            pose = flat if zone == FLAT else street
+            row = ROW.pack(0, *pose, zone, 1, 0, 41, 4, 2, 0, 0)
+            conn.sendall(row + command)
+            command = NONE
+            seat, _, n, *_ = HEADER.unpack(read_exact(conn, HEADER.size))
+            rev, coins, owned, placed, stamps, result, direction, item, peer, ticket = (
+                HOME.unpack(read_exact(conn, HOME.size))
+            )
+            kind, shared, decor, badges = DETAIL.unpack(read_exact(conn, DETAIL.size))
+            rows = [ROW.unpack(read_exact(conn, ROW.size)) for _ in range(n)]
+            if direction == 2 and kind == SWAP and item == 2:
+                if not declined:
+                    command = ACTION.pack(CANCEL, item, rev, ticket)
+                    declined = True
+                elif (folder / "confirm").exists():
+                    command = ACTION.pack(ACCEPT, item, rev, ticket)
+            elif not direction and owned == 4 and not placed:
+                zone = 255
+                command = ACTION.pack(PLACE, 2, rev, 0)
+            elif placed == 4 and not invited:
+                zone = 1
+                if n == 2 and (folder / "knock").exists():
+                    command = ACTION.pack(INVITE, 0, rev, 1)
+                    invited = True
+            elif kind == VISIT:
+                zone = FLAT
+                if shared and len(rows) == 2 and decor == 4:
+                    put("together", "1")
+            elif invited and not direction and (folder / "together").exists():
+                put("departed", "1")
+                return
+            time.sleep(0.08)
 
 
 def host():
@@ -89,6 +145,11 @@ def host():
                         [sys.executable, __file__, *sys.argv[1:], "guest"]
                     )
                     print("musician", child.pid, flush=True)
+                else:
+                    child = subprocess.Popen(
+                        [sys.executable, __file__, *sys.argv[1:], "neighbour"]
+                    )
+                    print("returning player", child.pid, flush=True)
                 while time.monotonic() < end:
                     if server.poll() is not None:
                         raise RuntimeError("club exited")
@@ -116,4 +177,9 @@ def host():
 
 
 if __name__ == "__main__":
-    musician() if len(sys.argv) == 4 else host()
+    if len(sys.argv) == 3:
+        host()
+    elif sys.argv[3] == "guest":
+        musician()
+    else:
+        neighbour()

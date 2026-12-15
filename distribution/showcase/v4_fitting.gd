@@ -10,6 +10,7 @@ func run() -> void:
 	if not await until(func(): return demo.get("ready_for_input") == true, 810):
 		quit(3)
 		return
+	check_wardrobe()
 	await press(KEY_F5)
 	var room = demo.atelier
 	verify(room.visible, "open from front menu")
@@ -78,3 +79,49 @@ func run() -> void:
 		guest.stop()
 	_save_checks()
 	quit(failures)
+
+
+func check_wardrobe():
+	const Wardrobe = preload("res://showcase/v4/closet.gd")
+	var keys = {}
+	for i in Wardrobe.FORMS.size():
+		var form = Wardrobe.FORMS[i]
+		var gate = form[3]
+		var profile = Wardrobe.new()
+		profile.file = "user://fitting_probe.cfg"
+		var look = [
+			i,
+			i % Wardrobe.HEIGHT.size(),
+			i % Wardrobe.BUILD.size(),
+			i % Wardrobe.CUT.size(),
+			i % Wardrobe.TRIM.size()
+		]
+		var gender = i % Wardrobe.GENDER.size()
+		var ok = (
+			not keys.has(form[0])
+			and gate >= 0
+			and gate < Wardrobe.NEED.size()
+			and form[2] >= 0
+			and form[2] < Wardrobe.GROUP.size()
+		)
+		keys[form[0]] = true
+		if gate:
+			for other in range(1, Wardrobe.NEED.size()):
+				if other != gate:
+					profile.earned |= 1 << other
+			ok = ok and not profile.apply(look, gender)
+			profile.earned = 1
+			profile.award(gate, true)
+		ok = ok and profile.apply(look, gender)
+		var restored = Wardrobe.new()
+		restored.file = profile.file
+		restored.load_profile()
+		verify(
+			(
+				ok
+				and restored.outfit == look
+				and restored.gender == gender
+				and restored.earned == (1 | (1 << gate))
+			),
+			"wardrobe " + form[1]
+		)

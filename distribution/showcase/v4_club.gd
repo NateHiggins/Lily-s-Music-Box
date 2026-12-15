@@ -197,6 +197,93 @@ func duet():
 	)
 	verify(demo.keepsake.accents[1].visible and demo.keepsake.accents[2].visible, "restored room")
 	await shot("reloaded")
+	if not failures:
+		await visiting(h, b.jam)
 	await press(KEY_F4)
 	await press(KEY_1)
 	verify(not b.jam.net and demo.table.mode == 1, "back to solo")
+
+
+func visiting(h, jam):
+	await press(KEY_F8)
+	await press(KEY_PERIOD)
+	await press(KEY_PERIOD)
+	await press(KEY_ENTER)
+	verify(await until(func(): return jam.placed == 2, 3.), "train packed for exchange")
+	await press(KEY_F8)
+	h.exit_house()
+	await create_timer(.8).timeout
+	var base = demo.player.global_transform
+	var stair = base * Vector3(1., 0, -2.)
+	var flat = h.to_global(Vector3(3.1, 10.21, -4.9))
+	mark(
+		"door",
+		JSON.stringify(
+			[
+				[stair.x, stair.y, stair.z, base.basis.get_euler().y + PI],
+				[flat.x, flat.y, flat.z, h.global_rotation.y]
+			]
+		)
+	)
+	verify(await until(func(): return demo.stand.actors.has(2), 6.), "guest returns to street")
+	if failures:
+		return
+	await press(KEY_BRACKETLEFT)
+	await press(KEY_F8)
+	await press(KEY_F2)
+	verify(jam.request == 0 and jam.item == 2, "train for skyline terms")
+	var rev = jam.revision
+	await press(KEY_F3)
+	verify(
+		await until(func(): return jam.revision > rev and not jam.direction, 4.) and jam.owned == 6,
+		"declined swap moves nothing"
+	)
+	await press(KEY_F2)
+	await press(KEY_F3)
+	verify(await until(func(): return jam.kind == 7, 3.), "exact counterpiece displayed")
+	await shot("trade")
+	mark("confirm")
+	verify(
+		await until(func(): return jam.owned == 3 and not jam.direction, 4.) and jam.placed == 2,
+		"accepted swap"
+	)
+	await press(KEY_F8)
+	mark("knock")
+	verify(await until(func(): return jam.kind == 13, 4.), "4B invitation")
+	await shot("invite")
+	await press(KEY_Y)
+	verify(await until(func(): return jam.kind == 14, 3.), "consent to visit")
+	if failures:
+		return
+	h.enter(true)
+	await create_timer(1.).timeout
+	await place(h, Vector3(2., 10.29, -2.8), Vector3(2.3, 11.78, -5.7))
+	verify(
+		await until(
+			func():
+				return (
+					jam.shared
+					and demo.stand.actors.has(2)
+					and FileAccess.file_exists(folder + "/together")
+				),
+			4.
+		),
+		"both see one another in host flat"
+	)
+	verify(demo.keepsake.displayed == 4 and jam.placed == 2, "host train replaces personal clock")
+	await shot("visit")
+	await press(KEY_N)
+	verify(
+		await until(
+			func():
+				return (
+					not jam.kind and demo.keepsake.displayed == 2 and demo.stand.actors.is_empty()
+				),
+			3.
+		),
+		"leave and restore private room"
+	)
+	verify(
+		await until(func(): return FileAccess.file_exists(folder + "/departed"), 3.),
+		"host sees end of visit"
+	)

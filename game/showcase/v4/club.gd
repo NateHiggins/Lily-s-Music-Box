@@ -1,15 +1,25 @@
 extends "res://showcase/v4/plaza.gd"
 ## Independent private server. One outstanding request bounds queued snapshots.
-const HEADER = 55
+const HEADER = 59
+const INVITE = 13
+const VISIT = 14
+var kind = 0
+var shared = false
+var decor = 0
+var badges = 0
+var request = -1
+
 const ITEMS = preload("res://showcase/v4/souvenir.gd").STOCK
 const ERRORS = [
 	"",
 	"",
 	"Collection changed • Try again",
-	"Finish your gift first",
+	"Finish your offer first",
 	"Stand within four metres",
 	"Already owned",
-	"Record at a new venue for 2¢"
+	"Record at a new venue for 2¢",
+	"Only the host can furnish 4B",
+	"Both pieces must be packed and new to the recipient"
 ]
 var secret
 var revision = 0
@@ -28,6 +38,12 @@ var item = 0
 var home = false
 var notice = ""
 var until_time = 0.
+
+
+func proof(n, role):
+	return Crypto.new().hmac_digest(
+		HashingContext.HASH_SHA256, code.to_utf8_buffer(), n + ("club09" + role).to_utf8_buffer()
+	)
 
 
 func identity():
@@ -58,7 +74,7 @@ func ask(op, target = 0):
 		return
 	command.resize(10)
 	command[0] = op
-	command[1] = gift_item if op >= 5 else item
+	command[1] = gift_item if op in [5, 6] else item
 	command.encode_u32(2, revision)
 	command.encode_u32(6, target)
 	notice = ""
@@ -68,7 +84,9 @@ func control(k, selected):
 	if k == KEY_F8:
 		shelf = not shelf
 		notice = ""
-	elif k == KEY_Y and direction == 2:
+	elif k == KEY_V and selected and not direction and not muted.has(selected):
+		ask(INVITE, selected)
+	elif k == KEY_Y and direction == 2 and kind != VISIT and not muted.has(partner):
 		ask(5, ticket)
 	elif k == KEY_N and direction:
 		ask(6, ticket)
@@ -76,15 +94,27 @@ func control(k, selected):
 		match k:
 			KEY_COMMA, KEY_PERIOD:
 				item = posmod(item + (1 if k == KEY_PERIOD else -1), 6)
+				request = -1
 				notice = ""
 			KEY_ENTER, KEY_KP_ENTER:
 				if not (owned & (1 << item)):
 					ask(1)
-				elif home:
+				elif home and not (kind == VISIT and direction == 2):
 					ask(3 if placed & (1 << item) else 2)
+			KEY_F2:
+				if selected and not direction:
+					request = (request + 2) % 7 - 1
+					while request >= 0 and owned & (1 << request):
+						request = (request + 2) % 7 - 1
+					notice = ""
 			KEY_F3:
-				if selected and owned & (1 << item) and not (placed & (1 << item)):
-					ask(4, selected)
+				if (
+					selected
+					and not muted.has(selected)
+					and owned & (1 << item)
+					and not (placed & (1 << item))
+				):
+					ask(4 if request < 0 else 7 + request, selected)
 			KEY_ESCAPE:
 				shelf = false
 			_:
@@ -99,6 +129,22 @@ func caption(selected):
 		return "Waiting for the club…"
 	if notice != "" and age < until_time:
 		return notice
+	if kind == VISIT:
+		if shared:
+			return (
+				("Hosting seat %d in 4B" if direction == 1 else "Visiting seat %d in 4B") % partner
+				+ "   •   N End visit"
+			)
+		return "Meet seat %d in Orison 4B   •   N Cancel visit" % partner
+	if kind == INVITE:
+		if direction == 2:
+			return "Visit seat %d in 4B?   •   Y Accept   N Decline" % partner
+		return "Invited seat %d to 4B   •   N Cancel" % partner
+	if kind >= 7:
+		var wanted = ITEMS[kind - 7]
+		if direction == 2:
+			return "Give %s for %s?   Y Trade   N Decline" % [wanted, ITEMS[gift_item]]
+		return "Offered %s for %s   •   N Cancel" % [ITEMS[gift_item], wanted]
 	if direction == 2:
 		return "Seat %d offers %s   •   Y Accept   N Decline" % [partner, ITEMS[gift_item]]
 	if direction == 1:
@@ -113,7 +159,8 @@ func caption(selected):
 	if home:
 		return "Enter   Install in your room"
 	if selected:
-		return "F3   Offer to seat %d   •   [ Next seat" % selected
+		var terms = "Gift" if request < 0 else "For " + ITEMS[request]
+		return "%s   •   F2 Terms   F3 Offer to %d" % [terms, selected]
 	return "Visit 4B to install   •   [ Select a neighbour for a gift"
 
 
@@ -162,7 +209,7 @@ func take(n):
 
 func snapshot(data):
 	var zone = data[6]
-	var rows = expand_rows(data.slice(HEADER))
+	var rows = expand_rows(data.slice(HEADER), true)
 	var seconds = data.decode_double(12)
 	var calendar = data.decode_double(20)
 	if (
@@ -170,7 +217,7 @@ func snapshot(data):
 		or data[4] > CAP
 		or data[4] < 1
 		or data[5] > data[4]
-		or (zone != 255 and zone >= PLACES.size())
+		or (zone < 254 and zone >= PLACES.size())
 		or not is_finite(seconds)
 		or seconds < 0
 		or not is_finite(calendar)
@@ -179,7 +226,7 @@ func snapshot(data):
 	):
 		return false
 	for id in rows:
-		if not valid(rows[id]):
+		if not valid(rows[id], true):
 			return false
 	var number = data.decode_u32(0)
 	if not number or (seat and number != seat):
@@ -199,7 +246,15 @@ func snapshot(data):
 	gift_item = data[46]
 	partner = data.decode_u32(47)
 	ticket = data.decode_u32(51)
-	if gift_item >= 6 or direction > 2:
+	kind = data[55]
+	shared = bool(data[56])
+	decor = data[57]
+	badges = data[58]
+	if status == 1:
+		request = -1
+	if direction and muted.has(partner):
+		ask(6, ticket)
+	if gift_item >= 6 or direction > 2 or kind > VISIT:
 		return false
 	seat = number
 	count = data[4]
@@ -221,7 +276,7 @@ func step(delta, pose, look, _time, paused = false):
 		return
 	age += delta
 	clock += delta
-	var public_place = pose[0] in PLACES
+	var public_place = pose[0] in PLACES or pose[0] == "flat"
 	here = [
 		pose[0] if public_place else "",
 		pose[1] if public_place else Vector3.ZERO,
@@ -300,7 +355,7 @@ func step(delta, pose, look, _time, paused = false):
 			pending = false
 	if not pending and (latest < 0 or age - sent >= .075):
 		var packet = pack_rows({1: here})
-		if offer:
+		if offer and where != "flat":
 			packet[21] |= 8
 		processing_order = not command.is_empty()
 		if not processing_order:

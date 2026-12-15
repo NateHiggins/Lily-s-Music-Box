@@ -1,5 +1,6 @@
 """Persistent, server-owned 4B collections. The club lock serializes commands."""
 
+from typing import NamedTuple
 import hashlib
 import hmac
 import math
@@ -13,6 +14,20 @@ ACTION = struct.Struct("<BBII")
 HOME = struct.Struct("<IBBBBBBBII")
 NONE = ACTION.pack(0, 0, 0, 0)
 BUY, PLACE, PACK, GIVE, ACCEPT, CANCEL = range(1, 7)
+
+
+SWAP, INVITE, VISIT = 7, 13, 14
+FLAT = 254
+DETAIL = struct.Struct("<BBBB")
+
+
+class Offer(NamedTuple):
+    sender: int
+    receiver: int
+    item: int
+    ticket: int
+    expires: float
+    kind: int
 
 
 class House:
@@ -32,6 +47,7 @@ class House:
         self.salt = self.db.execute("SELECT salt FROM club WHERE id=1").fetchone()[0]
         self.people = {}
         self.pending = {}
+        self.arrived = set()
 
     def key(self, identity):
         row = self.db.execute(
@@ -72,7 +88,10 @@ class House:
     def cancel(self, seat):
         gift = self.pending.pop(seat, None)
         if gift:
-            self.pending.pop(gift[1] if gift[0] == seat else gift[0], None)
+            self.pending.pop(
+                gift.receiver if gift.sender == seat else gift.sender, None
+            )
+            self.arrived.difference_update((gift.sender, gift.receiver))
 
     @staticmethod
     def near(club, a, b, now):
@@ -80,86 +99,117 @@ class House:
         return (
             left
             and right
-            and left[5] == right[5] != 255
+            and left[5] == right[5]
+            and left[5] < FLAT
             and not ((left[6] | right[6]) & 4)
             and max(now - club.last[a], now - club.last[b]) < 1.0
             and math.dist(left[1:4], right[1:4]) <= 4.0
         )
 
+    def visit(self, seat):
+        offer = self.pending.get(seat)
+        return offer if offer and offer.kind == VISIT else None
+
     def command(self, club, seat, raw, now):
         op, i, rev, target = ACTION.unpack(raw)
         gift = self.pending.get(seat)
-        if gift and (now >= gift[4] or not self.near(club, gift[0], gift[1], now)):
-            self.cancel(seat)
+        zone = club.rows[seat][5]
+        if gift:
+            if gift.kind == VISIT:
+                if zone == FLAT:
+                    self.arrived.add(seat)
+                elif seat in self.arrived:
+                    self.cancel(seat)
+            elif not self.near(club, gift.sender, gift.receiver, now):
+                self.cancel(seat)
+            if now >= gift.expires:
+                self.cancel(seat)
         result = 0
         if op:
             with self.db:
                 result = self.apply(club, seat, op, i, rev, target, now)
         gift = self.pending.get(seat)
         if not gift:
-            return HOME.pack(*self.stats(seat), result, 0, 0, 0, 0)
-        a, b, item, serial, _ = gift
+            return HOME.pack(*self.stats(seat), result, 0, 0, 0, 0) + bytes(DETAIL.size)
+        outgoing = seat == gift.sender
+        peer = gift.receiver if outgoing else gift.sender
+        shared = gift.kind == VISIT and seat in self.arrived and peer in self.arrived
+        placed, stamps = self.stats(gift.sender)[3:] if shared else (0, 0)
         return HOME.pack(
             *self.stats(seat),
             result,
-            1 if seat == a else 2,
-            item,
-            b if seat == a else a,
-            serial
-        )
+            1 if outgoing else 2,
+            gift.item,
+            peer,
+            gift.ticket
+        ) + DETAIL.pack(gift.kind, shared, placed, stamps)
 
     def apply(self, club, seat, op, i, rev, target, now):
         version, coins, owned, placed, _ = self.stats(seat)
-        if op in (PLACE, PACK) and club.rows[seat][5] != 255:
-            return 2
+        gift = self.pending.get(seat)
         if i >= 6 or rev != version:
             return 2
+        if op in (PLACE, PACK):
+            if club.rows[seat][5] not in (255, FLAT):
+                return 2
+            if gift and gift.kind == VISIT and gift.receiver == seat:
+                return 7
         bit = 1 << i
         identity = self.people[seat]
-        gift = self.pending.get(seat)
-        if op == CANCEL and gift and target == gift[3]:
+        if op == CANCEL and gift and target == gift.ticket:
             self.cancel(seat)
         elif (
             op == ACCEPT
             and gift
-            and gift[1] == seat
-            and gift[2] == i
-            and gift[3] == target
+            and gift.receiver == seat
+            and gift.item == i
+            and gift.ticket == target
+            and gift.kind != VISIT
         ):
-            sender = gift[0]
+            sender = gift.sender
+            if gift.kind == INVITE:
+                active = gift._replace(kind=VISIT, expires=now + 1200)
+                self.pending[sender] = self.pending[seat] = active
+                return 1
             _, _, stock, installed, _ = self.stats(sender)
             if owned & bit or not stock & bit or installed & bit:
                 return 2
+            payment = 0 if gift.kind == GIVE else 1 << (gift.kind - SWAP)
+            if payment and (not owned & payment or payment & (placed | stock)):
+                return 8
+            # Both changes commit in the command's single SQLite transaction.
             self.db.execute(
-                "UPDATE resident SET owned=owned-?,rev=rev+1 WHERE id=?",
-                (bit, self.people[sender]),
+                "UPDATE resident SET owned=owned-?+?,rev=rev+1 WHERE id=?",
+                (bit, payment, self.people[sender]),
             )
             self.db.execute(
-                "UPDATE resident SET owned=owned+?,rev=rev+1 WHERE id=?",
-                (bit, identity),
+                "UPDATE resident SET owned=owned+?-?,rev=rev+1 WHERE id=?",
+                (bit, payment, identity),
             )
             self.cancel(seat)
             return 1
-        elif gift:
+        elif gift and (gift.kind != VISIT or op not in (BUY, PLACE, PACK)):
             return 3
-        elif op == GIVE:
+        elif op == GIVE or SWAP <= op <= INVITE:
             if (
                 seat == target
                 or target not in self.people
                 or target in self.pending
                 or not self.near(club, seat, target, now)
-                or not owned & bit
-                or placed & bit
             ):
                 return 4
-            if self.stats(target)[2] & bit:
-                return 5
-            self.pending[seat] = self.pending[target] = (
-                seat,
-                target,
-                i,
-                secrets.randbelow(2**32 - 1) + 1,
-                now + 20,
+            if op != INVITE:
+                if not owned & bit or placed & bit:
+                    return 2
+                _, _, stock, installed, _ = self.stats(target)
+                if stock & bit:
+                    return 5
+                if op != GIVE:
+                    payment = 1 << (op - SWAP)
+                    if owned & payment or not stock & payment or installed & payment:
+                        return 8
+            self.pending[seat] = self.pending[target] = Offer(
+                seat, target, i, secrets.randbelow(2**32 - 1) + 1, now + 20, op
             )
         elif op == BUY and not owned & bit:
             if coins < 2:

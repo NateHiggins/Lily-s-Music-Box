@@ -4,7 +4,22 @@ import tempfile
 import unittest
 from unittest.mock import patch
 from orison_club import Club, ROW, HEADER
-from club_house import HOME, ACTION, BUY, GIVE, PLACE, PACK, CANCEL, ACCEPT
+from club_house import (
+    SWAP,
+    INVITE,
+    VISIT,
+    FLAT,
+    DETAIL,
+    NONE,
+    HOME,
+    ACTION,
+    BUY,
+    GIVE,
+    PLACE,
+    PACK,
+    CANCEL,
+    ACCEPT,
+)
 
 
 class TestHouse(unittest.TestCase):
@@ -137,3 +152,89 @@ class TestHouse(unittest.TestCase):
             self.send(self.a, BUY, venue)
             self.send(self.a, PLACE, venue, zone=255)
         self.assertEqual(self.send(self.a)[1:5], (4, 63, 63, 63))
+
+    def test_swap_requires_exact_consent_and_no_replay(self):
+        self.send(self.a, BUY, 1)
+        self.send(self.b, BUY, 3)
+        serial = self.send(self.a, SWAP + 3, 1, self.b)[-1]
+        self.assertTrue(serial)
+        self.assertNotEqual(self.send(self.b, ACCEPT, 3, serial)[5], 1)
+        self.assertEqual(self.send(self.a)[2], 2)
+        self.assertEqual(self.send(self.b, ACCEPT, 1, serial)[2], 2)
+        self.assertEqual(self.send(self.a)[2], 8)
+        self.assertNotEqual(self.send(self.b, ACCEPT, 1, serial)[5], 1)
+        self.assertEqual([self.h.stats(i)[1] for i in (self.a, self.b)], [2, 2])
+
+    def test_swap_withdraw_or_disconnect(self):
+        self.send(self.a, BUY, 1)
+        self.send(self.b, BUY, 2)
+        self.send(self.b, PLACE, 2, zone=255)
+        self.send(self.b)
+        self.assertEqual(self.send(self.a, SWAP + 2, 1, self.b)[5], 8)
+        self.send(self.b, PACK, 2, zone=255)
+        self.send(self.b)
+        serial = self.send(self.a, SWAP + 2, 1, self.b)[-1]
+        self.send(self.b, CANCEL, 1, serial)
+        self.send(self.a, SWAP + 2, 1, self.b)
+        self.club.leave(self.a)
+        self.assertEqual(self.send(self.b)[2], 4)
+        self.assertFalse(self.h.pending)
+
+    def test_swap_interrupted_on_second_write(self):
+        import sqlite3
+
+        self.send(self.a, BUY, 0)
+        self.send(self.b, BUY, 2)
+        serial = self.send(self.a, SWAP + 2, 0, self.b)[-1]
+        self.h.db.execute(
+            "CREATE TRIGGER interrupt BEFORE UPDATE OF owned ON resident WHEN old.owned=4 BEGIN SELECT RAISE(ABORT, 'interrupted'); END"
+        )
+        with self.assertRaises(sqlite3.IntegrityError):
+            self.send(self.b, ACCEPT, 0, serial)
+        self.assertEqual([self.h.stats(i)[2] for i in (self.a, self.b)], [1, 4])
+
+    def private(self, seat):
+        row = ROW.pack(0, 0, 0, 0, 0, FLAT, 8, 255, 0, 4, 2, 0, 0)
+        reply = self.club.exchange(seat, row, NONE)
+        count = HEADER.unpack_from(reply)[2]
+        return count, DETAIL.unpack_from(reply, HEADER.size + HOME.size)
+
+    def visit(self, a, b):
+        self.send(a)
+        self.send(b)
+        serial = self.send(a, INVITE, 0, b)[-1]
+        self.assertTrue(serial)
+        self.assertFalse(self.h.visit(b))
+        self.send(b, ACCEPT, 0, serial)
+        self.assertTrue(self.h.visit(b))
+        return serial
+
+    def test_private_flat_isolation_and_revocation(self):
+        self.send(self.a, BUY, 3)
+        self.send(self.a, PLACE, 3, zone=255)
+        self.send(self.b, BUY, 4)
+        third = self.join(b"c" * 32)
+        self.visit(self.a, self.b)
+        self.assertEqual(self.private(self.b), (1, (VISIT, 0, 0, 0)))
+        self.assertEqual(self.private(self.a), (2, (VISIT, 1, 8, 0)))
+        self.assertEqual(self.private(self.b), (2, (VISIT, 1, 8, 0)))
+        self.assertEqual(self.private(third), (0, (0, 0, 0, 0)))
+        self.assertEqual(self.send(self.b, PLACE, 4, zone=FLAT)[5], 7)
+        self.assertEqual(self.send(self.a, PACK, 3, zone=FLAT)[5], 1)
+        self.assertEqual(self.private(self.b), (2, (VISIT, 1, 0, 0)))
+        self.assertFalse(self.club.offers)
+        self.send(self.a, zone=255)
+        self.assertEqual(self.private(self.b), (0, (0, 0, 0, 0)))
+        self.assertFalse(self.h.arrived)
+
+    def test_simultaneous_rooms_and_lost_host(self):
+        c, d = self.join(b"c" * 32), self.join(b"d" * 32)
+        self.visit(self.a, self.b)
+        self.visit(c, d)
+        for i in (self.a, self.b, c, d):
+            self.private(i)
+        for i in (self.a, self.b, c, d):
+            self.assertEqual(self.private(i)[0], 2)
+        self.club.leave(self.a)
+        self.assertEqual(self.private(self.b)[0], 0)
+        self.assertEqual(self.private(d)[0], 2)

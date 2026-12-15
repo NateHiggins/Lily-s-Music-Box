@@ -250,21 +250,18 @@ func _process(delta):
 		memorial.update(self, [])
 		if stand.dedicated and stand.jam.seat and street_scene and street_scene.house.active:
 			var house = street_scene.house
-			var pos = house.to_local(player.global_position)
-			stand.jam.home = (
-				pos.x > .15
-				and pos.x < 5.9
-				and pos.z < -1.9
-				and pos.z > -7.55
-				and absf(pos.y - 3 * house.H) < 1.5
-			)
 			if not keepsake:
 				keepsake = ShadowBox.new()
 				keepsake.mount(house)
 			keepsake.show()
 			keepsake.wind(
 				delta,
-				{"stock": 0, "cases": 0, "installed": stand.jam.placed, "stamps": stand.jam.stamps}
+				{
+					"stock": 0,
+					"cases": 0,
+					"installed": stand.jam.decor if stand.jam.shared else stand.jam.placed,
+					"stamps": stand.jam.badges if stand.jam.shared else stand.jam.stamps
+				}
 			)
 		else:
 			if stand.dedicated:
