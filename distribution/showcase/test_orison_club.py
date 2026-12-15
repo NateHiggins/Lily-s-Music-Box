@@ -27,7 +27,36 @@ class TestClub(unittest.TestCase):
         with self.assertRaises(ValueError):
             normalize(player(x=float("nan")), 1)
         with self.assertRaises(ValueError):
-            normalize(player(zone=6), 1)
+            normalize(player(zone=7), 1)
+        self.assertEqual(normalize(player(zone=6), 1)[5], 6)
+
+    def test_rejoin_keeps_aisle_clear(self):
+        seats = [self.club.join() for _ in range(16)]
+        self.club.leave(seats[6])
+        self.assertEqual(self.club.join(), 23)
+        self.assertEqual(len({s % 16 for s in self.club.rows}), 16)
+
+    def test_observation_car_record(self):
+        c = self.club
+        a, b, platform = c.join(), c.join(), c.join()
+        for seat in (a, b, platform):
+            key = bytes([seat]) * 32
+            c.house.register(seat, hashlib.sha256(key).digest(), key, b"")
+        with patch("orison_club.time.monotonic") as now:
+            for step in range(9):
+                now.return_value = c.start + 10 + step * 0.4
+                c.exchange(platform, player(zone=5))
+                c.exchange(a, player(zone=6, notes=85))
+                packet = c.exchange(b, player(zone=6, notes=170))
+            self.assertEqual(HEADER.unpack_from(packet)[1:4], (3, 2, 6))
+            self.assertEqual(c.discs[6], (1, bytes([85, 170]) + bytes(6)))
+            self.assertEqual(c.discs[5][0], 0)
+            for seat in (a, b):
+                self.assertEqual(c.house.stats(seat)[1:], (6, 0, 0, 64))
+            self.assertEqual(c.house.stats(platform)[1:], (4, 0, 0, 0))
+        reopened = Club(c.path)
+        self.addCleanup(reopened.house.db.close)
+        self.assertEqual(reopened.discs[6], c.discs[6])
 
     def test_offers_expire(self):
         a, b = self.club.join(), self.club.join()

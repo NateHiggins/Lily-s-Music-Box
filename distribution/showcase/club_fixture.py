@@ -82,6 +82,7 @@ def neighbour():
         conn.sendall(hmac.digest(key, nonce, "sha256"))
         command = NONE
         zone = 1
+        last_state = None
         declined = False
         invited = False
         while not (folder / "end").exists():
@@ -95,6 +96,10 @@ def neighbour():
             )
             kind, shared, decor, badges = DETAIL.unpack(read_exact(conn, DETAIL.size))
             rows = [ROW.unpack(read_exact(conn, ROW.size)) for _ in range(n)]
+            state = (n, rev, owned, placed, result, direction, kind, shared)
+            if state != last_state:
+                print("neighbour", state, flush=True)
+                last_state = state
             if direction == 2 and kind == SWAP and item == 2:
                 if not declined:
                     command = ACTION.pack(CANCEL, item, rev, ticket)
@@ -115,8 +120,40 @@ def neighbour():
                     put("together", "1")
             elif invited and not direction and (folder / "together").exists():
                 put("departed", "1")
+                ride(conn)
                 return
             time.sleep(0.08)
+
+
+def ride(conn):
+    # Derive departure from the server header alone. Never read the game clock.
+    seconds = None
+    depart = None
+    while not (folder / "end").exists():
+        if seconds is not None and depart is None and (folder / "platform").exists():
+            depart = seconds - seconds % 72 + 9.59
+            if depart - seconds < 1:
+                depart += 72
+        aboard = depart is not None and 0 <= seconds - depart < 26.41
+        row = (
+            ROW.pack(0, 0.59, 0.025, 0.64, 0, 6, 11, 85, 41, 4, 2, 0, 0)
+            if aboard
+            else player_waiting()
+        )
+        conn.sendall(row + NONE)
+        _, _, n, _, _, serial, seconds, _, _ = HEADER.unpack(read_exact(conn, HEADER.size))
+        _, coins, _, _, stamps, *_ = HOME.unpack(read_exact(conn, HOME.size))
+        read_exact(conn, DETAIL.size)
+        rows = [ROW.unpack(read_exact(conn, ROW.size)) for _ in range(n)]
+        if aboard and any(r[0] == 1 and r[5] == 6 for r in rows):
+            if serial and stamps & 64:
+                put("train_record", str(coins))
+                return
+        time.sleep(0.08)
+
+
+def player_waiting():
+    return ROW.pack(0, 79.48, 16.68, -2.55, 0, 1, 0, 0, 41, 4, 2, 0, 0)
 
 
 def host():

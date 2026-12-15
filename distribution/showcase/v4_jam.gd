@@ -68,6 +68,7 @@ func run() -> void:
 	await create_timer(1.3).timeout
 	verify(b.actors.size() == 7, "seven reappear on street")
 	await shot("streetjam")
+	await excursion(b, h)
 	await press(KEY_F4)
 	await press(KEY_1)
 	verify(not h.net and b.actors.is_empty() and demo.table.mode == 1, "return solo")
@@ -77,6 +78,8 @@ func run() -> void:
 	var host = Jam.new()
 	verify(host.start(true, "", "", Jam.PORT, "127.0.0.1") == OK, "visitor fixture")
 	band.append(host)
+	# The return platform is outside the original street spawn radius.
+	base = demo.player.global_transform
 	points[0] = ["street", base * Vector3(0, 0, -2.6), base.basis.get_euler().y + PI, true]
 	host.pattern = 85
 	await press(KEY_F4)
@@ -120,3 +123,69 @@ func type_digits(value):
 		e.pressed = false
 		Input.parse_input_event(e)
 		await process_frame
+
+
+func excursion(b, h):
+	var rail = demo.street_scene.house.exterior.railway
+	var express = b.express
+	verify(rail.link == express and express.available, "music timetable installed")
+	h.clock = ceilf(h.clock / 72.) * 72. + 1.
+	await place(rail, Vector3(79, 16.8, 5.87), Vector3(79, 18, 9.2))
+	Input.action_press("move_forward")
+	var queued = await until(func(): return express.ticket == 0, 2.)
+	Input.action_release("move_forward")
+	verify(queued, "queue at Eastern Plaza")
+	Input.action_press("move_back")
+	var cancelled = await until(func(): return express.ticket == -1, 1.5)
+	Input.action_release("move_back")
+	verify(cancelled and not rail.riding, "step back to cancel")
+	await place(rail, Vector3(79, 16.8, 5.87), Vector3(79, 18, 9.2))
+	Input.action_press("move_forward")
+	var boarded = await until(func(): return rail.riding, 10.)
+	Input.action_release("move_forward")
+	verify(boarded, "join scheduled departure")
+	if not boarded:
+		print(
+			"MISSED ",
+			express.service,
+			express.ticket,
+			express.queued,
+			rail.hint,
+			rail.player.global_position
+		)
+		return
+	for j in band.size():
+		points[j] = ["car", express.spot(band[j].seat), PI * .5, true]
+	var before = b.played
+	await create_timer(5.).timeout
+	verify(b.actors.size() == band.size() and b.played > before, "music and company aboard")
+	verify(demo.book.owns(8) and demo.book.owns(18), "train costumes earned")
+	aim(rail.cab, Vector3(3, 1.34, 0))
+	await shot("riders")
+	await create_timer(8.).timeout
+	var fitted = true
+	for peer in band:
+		var actor = b.actors.get(peer.seat)
+		if (
+			not actor
+			or rail.cab.to_local(actor.global_position).distance_to(express.spot(peer.seat)) > .18
+		):
+			fitted = false
+	verify(fitted, "riders stay in place through curve")
+	await shot("curve")
+	verify(await until(func(): return not rail.riding and rail.at_far, 22.), "arrive together")
+	for j in band.size():
+		points[j] = ["overlook", rail.deck.to_global(Vector3(j - 3, 0, -5)), 0., false]
+	await create_timer(.7).timeout
+	verify(b.actors.size() == band.size() and h.here[0] == "overlook", "platform reunion")
+	aim(rail.deck, Vector3(0, 1.42, 0))
+	Input.action_press("move_forward")
+	boarded = await until(func(): return rail.riding, 13.)
+	Input.action_release("move_forward")
+	verify(boarded, "scheduled return")
+	if boarded:
+		await create_timer(1.).timeout
+		verify(b.actors.is_empty(), "leave non-riders behind")
+		verify(
+			await until(func(): return not rail.riding and not rail.at_far, 39.), "back at plaza"
+		)

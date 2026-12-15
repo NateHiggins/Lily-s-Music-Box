@@ -11,6 +11,7 @@ const STOCK = [
 ]
 var modules = []
 var car
+var headlamp
 var needle
 var moon
 var notes = []
@@ -63,6 +64,7 @@ func mount(h):
 	h.box(modules[2], 0, -.232, .126, 1.72, .031, .034, "Gold")
 	car = Node3D.new()
 	modules[2].add_child(car)
+	headlamp = h.ball(car, .163, -.026, .034, .031, .031, .027, "Gold")
 	h.box(car, 0, 0, 0, .352, .116, .043)
 	for j in 5:
 		h.box(car, (j - 2) * .064, .009, .035, .046, .06, .024, "Gold")
@@ -199,6 +201,7 @@ func wind(delta, s):
 	mobile.rotation.y = phase * .55
 	engine.position.x = .65 * sin(phase * .77)
 	disc.rotation.y = phase * 4.
+	headlamp.visible = bool(earned & 64)
 	car.position = Vector3(.667 * sin(phase * .72), -.144, .176)
 	needle.rotation.z = -phase * .46
 	moon.position = Vector3(.56 + .051 * sin(phase), .216 + .044 * cos(phase), .131)

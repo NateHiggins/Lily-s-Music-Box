@@ -2,6 +2,8 @@ extends Node3D
 const Neighbour = preload("res://showcase/v4/neighbour.gd")
 const Plaza = preload("res://showcase/v4/plaza.gd")
 const Club = preload("res://showcase/v4/club.gd")
+const Express = preload("res://showcase/v4/express.gd")
+var express = Express.new()
 var jam = Plaza.new()
 var dedicated = false
 var actors = {}
@@ -13,6 +15,8 @@ var played = 0
 
 
 func clear():
+	express.available = false
+	express = Express.new()
 	jam.stop()
 	for actor in actors.values():
 		actor.queue_free()
@@ -83,6 +87,25 @@ func update(demo, delta, paused):
 			)
 			if jam.home and jam.kind == jam.VISIT:
 				p[0] = "flat"
+	var cab
+	if is_instance_valid(demo.street_scene):
+		var rail = demo.street_scene.house.exterior.railway
+		express.available = jam.seat > 0 and (jam.hosting or jam.latest >= 0) and jam.message == ""
+		express.time = jam.clock
+		if rail.cab and express.available:
+			if rail.link != express:
+				express.install(rail, (jam.seat - 1) % Plaza.CAP)
+			if (
+				p[0] == "car"
+				and express.riding_run >= 0
+				and express.riding_run == floori(jam.clock / Express.LEG)
+			):
+				cab = rail.cab
+				p[1] = cab.to_local(p[1])
+				p[2] -= cab.global_rotation.y
+				demo.book.award(4)
+	if p[0] == "car" and not cab:
+		p[0] = ""
 	jam.step(delta, p, demo.book.outfit, demo.preview_clock.position_minutes, paused)
 	if paused:
 		return
@@ -132,10 +155,23 @@ func update(demo, delta, paused):
 			tag.visibility_range_end = 15.
 			actor.add_child(tag)
 		var puppet = actors[number]
+		# Carry the actor with the cab before smoothing their relative motion.
+		if cab:
+			if puppet.has_meta("cab_pose"):
+				puppet.global_transform = cab.global_transform * puppet.get_meta("cab_pose")
+			row = row.duplicate()
+			row[1] = cab.to_global(row[1])
+			row[2] += cab.global_rotation.y
+		elif puppet.has_meta("cab_pose"):
+			puppet.remove_meta("cab_pose")
 		if gap < .48:
 			puppet.hide()
 		else:
 			puppet.follow(delta, row, false, fmod(jam.clock, 16.) if row[6] else -1.)
+		if cab:
+			puppet.set_meta(
+				"cab_pose", cab.global_transform.affine_inverse() * puppet.global_transform
+			)
 	if dedicated and jam.playback:
 		pitches.clear()
 		if beat > last:
@@ -146,7 +182,9 @@ func update(demo, delta, paused):
 		var sound = bells[pitch]
 		sound.max_distance = 15.
 		sound.unit_size = 4.
-		sound.global_position = pitches[pitch][1] + Vector3.UP * 1.35
+		sound.global_position = (
+			(cab.to_global(pitches[pitch][1]) if cab else pitches[pitch][1]) + Vector3.UP * 1.35
+		)
 		sound.play()
 		played += 1
 	last = maxi(last, beat)

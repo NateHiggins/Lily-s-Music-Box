@@ -1,5 +1,6 @@
 extends SceneTree
 const Jam = preload("res://showcase/v4/plaza.gd")
+const Express = preload("res://showcase/v4/express.gd")
 var band = [Jam.new()]
 var checks = []
 var failures = 0
@@ -116,6 +117,30 @@ func start():
 	zones.clear()
 	pump(145)
 	check(band[7].seat > 16 and band[7].roster.size() == 16, "new membership after rejoin")
+	var timetable = Express.new()
+	timetable.time = Express.STOP + .2
+	check(timetable.prompt().ends_with("72 s"), "missed train means a full round trip")
+	timetable.side = 1
+	check(timetable.prompt().ends_with("36 s"), "opposite platform gets the next departure")
+	timetable.ticket = 1
+	timetable.time = 72. + Express.LEG + Express.STOP - 2.7
+	check(timetable.prompt().begins_with("Boarding in 3 s"), "countdown on later journeys")
+	var positions = []
+	for member in band:
+		positions.append(Express.spot(member.seat))
+	var nearest = INF
+	for i in positions.size():
+		for j in i:
+			nearest = minf(nearest, positions[i].distance_to(positions[j]))
+	check(nearest > .8, "sixteen distinct standing places after reconnect")
+	zones[0] = "car"
+	zones[1] = "car"
+	zones[2] = "overlook"
+	pump()
+	check(
+		band[1].roster.size() == 2 and band[1].roster.has(1) and band[2].roster.size() == 1,
+		"car separate from station"
+	)
 	var wrong = quiet.duplicate()
 	wrong[5] = 256
 	check(not Jam.valid(wrong), "reject corrupt pattern")

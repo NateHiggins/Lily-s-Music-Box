@@ -26,7 +26,7 @@ MAX_LOOK = (42, 8, 7, 6, 6)
 
 
 def proof(code, challenge, role):
-    return hmac.digest(code.encode(), challenge + b"club09" + role, "sha256")
+    return hmac.digest(code.encode(), challenge + b"club10" + role, "sha256")
 
 
 def read_exact(sock, size):
@@ -44,7 +44,7 @@ def normalize(raw, seat):
     if zone == HIDDEN:
         return (seat, 0, 0, 0, 0, HIDDEN, 4, 0, 255, 0, 0, 0, 0)
     if (
-        (zone >= 6 and zone != FLAT)
+        (zone >= 7 and zone != FLAT)
         or flags > 15
         or not math.isfinite(yaw)
         or not x * x + y * y + z * z < 4096**2
@@ -73,7 +73,7 @@ class Club:
         self.last = {}
         self.start = time.monotonic()
         self.discs = {}
-        for zone in range(6):
+        for zone in range(7):
             file = self.file(zone)
             self.discs[zone] = (
                 struct.unpack("<I8s", file.read_bytes())
@@ -88,6 +88,10 @@ class Club:
         with self.lock:
             if len(self.rows) >= LIMIT:
                 raise ValueError("full")
+            # Keep standing positions distinct even as seat ids grow across visits.
+            occupied = {n % LIMIT for n in self.rows}
+            while self.next_id % LIMIT in occupied:
+                self.next_id += 1
             seat = self.next_id
             self.next_id += 1
             self.rows[seat] = None

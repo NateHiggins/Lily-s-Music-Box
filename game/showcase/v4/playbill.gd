@@ -444,7 +444,9 @@ func draw_jam(top):
 			info += "   •   F10   Record %d" % jam.record
 		if not jam.pattern and not jam.record:
 			info = "Compose a part, then F9 to record together"
-	if jam.hosting:
+	if jam.hosting and jam.count == jam.CAP:
+		info = "All seats taken   •   [ Select a musician"
+	elif jam.hosting:
 		info = demo.host_address() + "    /    Invite   " + jam.code
 	if jam.here.size() and jam.here[0] == "":
 		info = "Off air   •   Return to a shared space"

@@ -4,8 +4,8 @@ extends RefCounted
 const Closet = preload("res://showcase/v4/closet.gd")
 const PORT = 29441
 const CAP = 16
-const VERSION = 1
-const PLACES = ["roof", "street", "shop", "arcade", "bar", "overlook"]
+const VERSION = 2
+const PLACES = ["roof", "street", "shop", "arcade", "bar", "overlook", "car"]
 const STEP = .25
 var net
 var hosting = false
@@ -144,6 +144,15 @@ func admit(id, p, raw):
 		drop(id)
 		return
 	if hosting:
+		var taken = {1: true}
+		for member in peers.values():
+			if member.seat:
+				taken[member.seat % CAP] = true
+		if taken.size() >= CAP:
+			drop(id)
+			return
+		while taken.has(next % CAP):
+			next += 1
 		p.seat = next
 		next += 1
 		send(id, proof(p.nonce, "band"), true)

@@ -241,8 +241,8 @@ func visiting(h, jam):
 	await press(KEY_F2)
 	await press(KEY_F3)
 	verify(await until(func(): return jam.kind == 7, 3.), "exact counterpiece displayed")
-	await shot("trade")
 	mark("confirm")
+	await shot("trade")
 	verify(
 		await until(func(): return jam.owned == 3 and not jam.direction, 4.) and jam.placed == 2,
 		"accepted swap"
@@ -287,3 +287,42 @@ func visiting(h, jam):
 		await until(func(): return FileAccess.file_exists(folder + "/departed"), 3.),
 		"host sees end of visit"
 	)
+
+	if not failures:
+		await car_record(h, jam)
+
+
+func car_record(h, jam):
+	h.exit_house()
+	await create_timer(.8).timeout
+	var rail = h.exterior.railway
+	await place(rail, Vector3(79, 16.8, 5.87), Vector3(79, 18, 9.2))
+	# Avoid a deliberate photo finish at the doors.
+	if fmod(jam.clock, 72.) > 6. and fmod(jam.clock, 72.) < 10.:
+		await create_timer(4.2).timeout
+	mark("platform")
+	Input.action_press("move_forward")
+	var queued = await until(func(): return demo.stand.express.ticket == 0, 2.)
+	Input.action_release("move_forward")
+	verify(queued, "wait at club platform")
+	var boarded = await until(func(): return rail.riding, 80.)
+	verify(boarded, "board on server time")
+	if not boarded:
+		return
+	await create_timer(3.).timeout
+	verify(jam.where == "car" and demo.stand.actors.has(2), "same car as independent musician")
+	aim(rail.cab, Vector3(.59, 1.38, .64))
+	await press(KEY_2)
+	await press(KEY_F9)
+	await shot("car")
+	verify(
+		await until(func(): return jam.record == 1 and jam.stamps == 65 and jam.coins == 2, 6.),
+		"observation car royalty"
+	)
+	verify(
+		await until(func(): return FileAccess.file_exists(folder + "/train_record"), 3.),
+		"second musician sees record"
+	)
+	verify(await until(func(): return rail.at_far and not rail.riding, 36.), "club arrival")
+	await create_timer(.5).timeout
+	verify(jam.where == "overlook" and not jam.record and not jam.offer, "leave record on train")
