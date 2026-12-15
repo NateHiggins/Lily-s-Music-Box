@@ -83,6 +83,13 @@ var posts = []
 var routes = []
 var walkers = {}
 var neighbour = -1
+var dancer = -1
+var dance_time = 0.
+var last_beat = 0.
+var next_dance = 0.
+var partner_origin = Vector3.ZERO
+var mirror = 0.
+var dancing_at
 var suggestion
 var recent_tips = []
 var visited = {}
@@ -439,6 +446,59 @@ func crowd(p):
 		}
 
 
+# One passerby takes four beats, in place on their own path. Face them and
+# sidestep to lead the sway. Asking the way still wins the hand gesture.
+func hear_session(roost, delta, p):
+	if dancer >= 0:
+		if roost.active == dancing_at and walkers.has(dancer):
+			var beat = ward.row.b if ward.row.busy else roost.phase(dancing_at)
+			var elapsed = beat-last_beat
+			dance_time -= elapsed if elapsed>0. and elapsed<.5 else delta*1.84
+			last_beat = beat
+			var actor = walkers[dancer]
+			var at = actor.node.position
+			var together = at.distance_squared_to(p)<10.24 and neighbour==dancer and actor.reply<=0.
+			if together and partner_origin == Vector3.ZERO:
+				partner_origin = p
+			if not together:
+				partner_origin = Vector3.ZERO
+			var lead = 0.
+			if together:
+				var side = Vector3.UP.cross(at-partner_origin).normalized()
+				lead = clampf((p-partner_origin).dot(side)*2.1,-1.,1.)
+			mirror = move_toward(mirror, lead, 6.*delta)
+			if actor.node.visible and (dance_time>0. or together) and actor.reply<=0.:
+				return
+		if walkers.has(dancer):
+			walkers[dancer].draw.rotation.z = 0.
+		dancer = -1
+		dancing_at = null
+		mirror = 0.
+		partner_origin = Vector3.ZERO
+		next_dance = clock + 3.
+	if not roost.active or clock<next_dance:
+		return
+	next_dance = clock + .24
+	var stage = roost.active
+	var best = 6.3
+	for i in walkers:
+		var a = walkers[i]
+		if not a.node.visible or a.reply>0.:
+			continue
+		var at = a.node.position
+		var d = at.distance_to(stage.base.origin)
+		if d>=best or stage.base.basis.z.dot(at-stage.base.origin)<.85:
+			continue
+		if not ward.trace(at+Vector3.UP,stage.sign.position+stage.base.basis.z*.26).is_empty():
+			continue
+		best = d
+		dancer = i
+	if dancer>=0:
+		dancing_at = stage
+		dance_time = 4.
+		last_beat = ward.row.b if ward.row.busy else roost.phase(stage)
+
+
 func advance(delta, p):
 	clock += delta
 	refresh -= delta
@@ -448,13 +508,15 @@ func advance(delta, p):
 		crowd(p)
 	for m in motors:
 		drive(m, delta, p)
+	var roost = ward.calls.roost
+	hear_session(roost,delta,p)
 	for i in walkers:
 		var a = walkers[i]
 		var close = a.node.position.distance_squared_to(p) < 2.8 or i == neighbour or a.reply > 0.
 		if a.reply > 0.:
 			a.reply = maxf(0., a.reply - delta)
 			a.draw.set_instance_shader_parameter("response", a.reply / 1.45)
-		a.speed = move_toward(a.speed, 0. if close else 1., delta * 4.)
+		a.speed = move_toward(a.speed, 0. if close or i==dancer else 1., delta * 4.)
 		a.time += delta * a.speed
 		var phase = fposmod(a.time, 36.)
 		var direction = routes[i][1] * (1. if phase < 18. else -1.)
@@ -467,13 +529,25 @@ func advance(delta, p):
 		a.node.position = hit.position + Vector3.UP * .032
 		if close:
 			direction = p - at
+		elif i==dancer:
+			direction = dancing_at.base.origin-at
 		a.node.rotation.y = lerp_angle(
 			a.node.rotation.y, atan2(direction.x, direction.z), minf(1., delta * 6.)
 		)
 		var pace = smoothstep(.8, 1.3, minf(u, 18. - u)) * a.speed
 		a.node.position.y += .04 * absf(sin(a.time * 9.)) * pace
-		a.draw.set_instance_shader_parameter("stride", sin(a.time * 9.) * pace)
-		a.draw.set_instance_shader_parameter("cadence", floor(clock * 12.) / 12.)
+		var stride = sin(a.time * 9.) * pace
+		var cadence = clock
+		if i==dancer:
+			cadence = last_beat
+			var sway = sin(PI*cadence)
+			var kick = sin(PI*cadence*(2. if i%3==1 else 1.))
+			var weight = 1.-a.speed
+			stride += weight*clampf(kick+.48*mirror,-1.,1.)
+			a.draw.rotation.z = weight*(.073*sway+.18*mirror)
+			a.node.position.y += weight*(.052*absf(kick)+.032*absf(mirror))
+		a.draw.set_instance_shader_parameter("stride", stride)
+		a.draw.set_instance_shader_parameter("cadence", floor(cadence * 12.) / 12.)
 	for board in boards:
 		if p.distance_squared_to(board.base.origin) < 400. and (board.edition != edition or board.stock_size != ward.calls.sites.size()):
 			print_board(board, ward.calls)
@@ -609,6 +683,8 @@ func tip_text(calls):
 	var extra = "   /   Post held for "+calls.letter_to.address if calls.letter_to else ""
 	if listing:
 		return "Follow   ·   "+listing_text(calls, listing)+extra
+	if neighbour == dancer and dancer >= 0:
+		extra += "   /   Sidestep to dance"
 	var site = suggestion
 	var offer = "2¢ shift" if not calls.paid.has(site.key) else "Play again"
 	if site.venue >= 0:
