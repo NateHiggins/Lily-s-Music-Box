@@ -15,6 +15,7 @@ const PALETTES = [
 ]
 const MARKS = [Vector3(-2.96,1.1,1.08), Vector3(0,1.1,-2.9), Vector3(2.96,1.1,1.08)]
 const RHYTHMS = [[0,4,6], [0,3,5,7], [2,6,7]]
+var lindy
 var address
 var style
 var parts = []
@@ -34,6 +35,7 @@ var daybreak = 0.
 
 
 func welcome():
+	if lindy:return "High Heels on Polished Oak   •   Approach the little stage on the left."
 	if address.voices:
 		return "You left the room playing.   •   Pick up where you left off."
 	return ["Wake the plants. Each one keeps a different beat.",
@@ -45,6 +47,10 @@ func welcome():
 func nearest(pos, aim):
 	if pos.z > 2.44 and absf(pos.x) < 1.65 and aim.z > .36:
 		return 4
+	if lindy:
+		var to_stage=lindy.position-pos
+		to_stage.y=0.
+		if to_stage.length()<2.77 and aim.dot(to_stage.normalized())>.71:return 3
 	var best = .45
 	var which = -1
 	for i in 3:
@@ -59,6 +65,8 @@ func nearest(pos, aim):
 
 func prompt(which, pad):
 	var use = "A   " if pad else "E / click   "
+	if which == 3:
+		return use+("Stop the record" if lindy.music.playing else "High Heels on Polished Oak")
 	if which == 4:
 		return use + "Return to street   •   " + address.address
 	if which < 0:
@@ -69,6 +77,8 @@ func prompt(which, pad):
 
 
 func switch(which):
+	if which==3:return lindy.toggle()
+	if lindy and lindy.music.playing:lindy.toggle()
 	address.voices ^= 1 << which
 	if address.voices & (1 << which):
 		strike(which)
@@ -87,6 +97,7 @@ func strike(i):
 
 
 func advance(delta):
+	if lindy:lindy.animate(delta)
 	tick(delta)
 	# Stay in time with the street record. Keep a local pulse when it rests.
 	turn += delta * 1.84
@@ -95,7 +106,7 @@ func advance(delta):
 		clock_step = step
 		for i in 3:
 			if address.voices & (1<<i) and posmod(step + (address.seed%3 if i == 2 else 0), 8) in RHYTHMS[i]:
-				strike(i)
+				if not lindy or not lindy.music.playing:strike(i)
 	for i in 3:
 		accents[i] = maxf(0., accents[i] - delta*3.6)
 		var on = address.voices & (1<<i)
@@ -235,6 +246,11 @@ func ballroom(put):
 			var length=3.75-.21*(j%2)
 			put.call(x,2.06,-4.29+.09*(j%2),.23,length,.22,1 if j%2 else 0)
 			put.call(x,.21,-4.27,.24,.07,.41,2)
+		if side==-1 and address.address=="H84":
+			lindy=preload("res://showcase/ward_lindy.gd").new()
+			lindy.mount(self,put)
+			guard(Vector3(-2.67,0,-3.17),Vector3(2.57,1.14,1.19))
+			continue
 		for j in 3:
 			var x=side*(1.81+.83*j)
 			put.call(x,.45,-3.18,.71,.22,.95,1)

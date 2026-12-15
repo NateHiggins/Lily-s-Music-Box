@@ -45,6 +45,7 @@ var room := -1
 # The audio thread can clear playing a frame before the finished signal.
 # Only that signal or an explicit stop may release the current record.
 var record_active := false
+var lindy_live := false
 var return_to := {}
 
 func setup(host):
@@ -199,7 +200,7 @@ func _process(delta):
 	wind=1. if demo._travel_age>=0 or "tornado" in weather else .72 if "storm" in weather or "wind" in weather else .15
 	var next=-1
 	if deck.visible and demo.ready_for_input: next=2 if demo._scoping else 0
-	elif outside and road.visible: next=1
+	elif outside and road.visible and not lindy_live: next=1
 	elif is_instance_valid(gallery) and not busy: next=3
 	if room!=next and record_active:
 		player.volume_db=move_toward(player.volume_db,-62.,delta*155.)

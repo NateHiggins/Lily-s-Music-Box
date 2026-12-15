@@ -271,7 +271,9 @@ func _walk(delta: float) -> void:
 		if calls.nearby == calls.letter_to:
 			offer = "Deliver a note   1¢"
 		hint.text = InputDevice.pick("E / click","A")+"   Enter "+calls.nearby.title+"   •   "+offer
-		if calls.Annex.HOUSES.has(calls.nearby.address):
+		if calls.nearby.address=="H84":
+			hint.text+="   /   ♫  High Heels on Polished Oak"
+		elif calls.Annex.HOUSES.has(calls.nearby.address):
 			hint.text+="   /   ♫  "+calls.Annex.NAMES[calls.Annex.HOUSES[calls.nearby.address]]
 		elif calls.nearby.lot < 0 and not calls.letter_to:
 			hint.text+="   /   "+calls.Room.ROOMS[3+calls.nearby.kind%3]
