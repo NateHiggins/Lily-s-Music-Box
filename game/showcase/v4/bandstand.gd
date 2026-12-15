@@ -191,7 +191,14 @@ func update(demo, delta, paused):
 		# Keep faces clear while wandering. A wave briefly identifies its sender.
 		var focus = selected == number
 		var crowded = rows.size() > 8
-		if focus:
+		if (
+			dedicated
+			and jam.kind == jam.RING
+			and number == jam.partner
+			and not demo.bill.cues.pinned
+		):
+			badge.hide()
+		elif focus:
 			greetings.push_front(badge)
 		elif row[3] and gap < 14.:
 			greetings.append(badge)

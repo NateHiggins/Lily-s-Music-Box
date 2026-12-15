@@ -34,7 +34,7 @@ MAX_LOOK = (45, 8, 7, 6, 6)
 
 
 def proof(code, challenge, role):
-    return hmac.digest(code.encode(), challenge + b"club20" + role, "sha256")
+    return hmac.digest(code.encode(), challenge + b"club21" + role, "sha256")
 
 
 def read_exact(sock, size):
@@ -128,6 +128,7 @@ class Club:
             self.house.cancel(seat)
             self.house.blocks.pop(seat, None)
             self.house.paid.discard(seat)
+            self.house.wages.discard(seat)
             self.house.archives.pop(seat, None)
             self.house.copies.pop(self.house.people.pop(seat, None), None)
             self.rows.pop(seat, None)
@@ -229,6 +230,8 @@ class Club:
             now = time.monotonic()
             if now - self.last.get(seat, now) > 0.65:
                 self.offers.pop(seat, None)
+                if seat in self.house.pending:
+                    self.house.ringing.pop(self.house.pending[seat].sender, None)
             radio = self.broadcast(seat, row, raw, now)
             self.last[seat] = now
             self.rows[seat] = row

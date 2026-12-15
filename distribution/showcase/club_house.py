@@ -24,6 +24,8 @@ STREET, ARCADE, BAR = 1, 3, 4
 ISSUES = (5, 6, 9, 10)
 FLAT = 254
 PUNCH, HARMONY = 21, 22
+BELLS, RING = 23, 24
+CHANGES = (0x55, 0x99, 0x93, 0x65, 0xA3, 0xC9)
 MECHANISM = 1 << 5
 BLANK = bytes(16)
 DETAIL = struct.Struct("<BBBB")
@@ -43,6 +45,8 @@ class House:
         self.db = sqlite3.connect(path / "house.sqlite", check_same_thread=False)
         self.db.executescript("""
             CREATE TABLE IF NOT EXISTS club(id INTEGER PRIMARY KEY, salt BLOB);
+            CREATE TABLE IF NOT EXISTS bell_shift(
+                owner BLOB PRIMARY KEY, shifts INTEGER NOT NULL, paid REAL NOT NULL);
             CREATE TABLE IF NOT EXISTS edition(
                 owner BLOB PRIMARY KEY, story INTEGER NOT NULL, paid REAL NOT NULL);
             CREATE TABLE IF NOT EXISTS back_issue(
@@ -68,6 +72,8 @@ class House:
         self.copies = {}
         self.archives = {}
         self.paid = set()
+        self.ringing = {}
+        self.wages = set()
         self.arrived = set()
         self.harmony = set()
         self.blocks = {}
@@ -158,6 +164,7 @@ class House:
     def cancel(self, seat):
         gift = self.pending.pop(seat, None)
         if gift:
+            self.ringing.pop(gift.sender, None)
             self.pending.pop(
                 gift.receiver if gift.sender == seat else gift.sender, None
             )
@@ -204,6 +211,58 @@ class House:
             self.score(visit.receiver) if flags == 7 else BLANK
         )
 
+    def bell_open(self, pair):
+        for n in pair:
+            paid = self.db.execute(
+                "SELECT paid FROM bell_shift WHERE owner=?", (self.people[n],)
+            ).fetchone()
+            if paid and time.time() < paid[0] + 300:
+                return 18
+            if self.stats(n)[1] > 239:
+                return 14
+        return 0
+
+    @staticmethod
+    def part(job, seat):
+        mask = CHANGES[(job.ticket + job.item) % len(CHANGES)]
+        return mask if seat == job.sender else mask ^ 255
+
+    def listen(self, club, job, now):
+        # Eight 250 ms steps. Both live parts must hold for one whole loop.
+        pair = job.sender, job.receiver
+        if any(
+            club.rows[n][7] != self.part(job, n) or club.rows[n][6] >> 4 for n in pair
+        ):
+            self.ringing.pop(job.sender, None)
+            return 0
+        start = self.ringing.setdefault(job.sender, now)
+        if now - start < 2:
+            return 0
+        if not job.item:
+            self.ringing.pop(job.sender, None)
+            self.pending[job.sender] = self.pending[job.receiver] = job._replace(item=1)
+            return 0
+        error = self.bell_open(pair)
+        if error:
+            self.cancel(job.sender)
+            return error
+        stamp = time.time()
+        with self.db:
+            for n in pair:
+                identity = self.people[n]
+                self.db.execute(
+                    "INSERT INTO bell_shift VALUES(?,1,?) ON CONFLICT(owner) "
+                    "DO UPDATE SET shifts=shifts+1,paid=excluded.paid",
+                    (identity, stamp),
+                )
+                self.db.execute(
+                    "UPDATE resident SET pennies=pennies+2,rev=rev+1 WHERE id=?",
+                    (identity,),
+                )
+        self.wages.update(pair)
+        self.cancel(job.sender)
+        return 0
+
     def command(self, club, seat, raw, now, in_room=False):
         op, i, rev, target = ACTION.unpack(raw)
         gift = self.pending.get(seat)
@@ -217,11 +276,16 @@ class House:
             elif gift.kind != PRESS and (
                 not self.near(club, gift.sender, gift.receiver, now)
                 or (gift.kind == PITCH and zone != STREET)
+                or (gift.kind in (BELLS, RING) and zone != 0)
             ):
                 self.cancel(seat)
             if now >= gift.expires:
                 self.cancel(seat)
         result = 0
+        if op and gift and gift.kind == RING:
+            self.ringing.pop(gift.sender, None)
+        if not op and gift and gift.kind == RING and seat in self.pending:
+            result = self.listen(club, gift, now)
         if op:
             with self.db:
                 result = self.apply(club, seat, op, i, rev, target, now, in_room)
@@ -240,7 +304,8 @@ class House:
                 self.cancel(seat)
         gift = self.pending.get(seat)
         if not gift:
-            paid = seat in self.paid
+            paid = 2 if seat in self.wages else int(seat in self.paid)
+            self.wages.discard(seat)
             self.paid.discard(seat)
             return HOME.pack(
                 *self.stats(seat), result, 0, 0, 0, self.latest_block(seat)
@@ -251,6 +316,11 @@ class House:
         peer = gift.receiver if outgoing else gift.sender
         shared = gift.kind == VISIT and seat in self.arrived and peer in self.arrived
         placed, stamps = self.stats(gift.sender)[3:] if shared else (0, 0)
+        if gift.kind == RING:
+            placed = self.part(gift, seat)
+            start = self.ringing.get(gift.sender)
+            if start is not None:
+                stamps = min(8, 1 + int((now - start) * 4))
         return HOME.pack(
             *self.stats(seat),
             result,
@@ -379,9 +449,13 @@ class House:
             and gift.receiver == seat
             and gift.item == i
             and gift.ticket == target
-            and gift.kind != VISIT
+            and gift.kind not in (VISIT, RING)
         ):
             sender = gift.sender
+            if gift.kind == BELLS:
+                job = gift._replace(kind=RING, expires=now + 180)
+                self.pending[sender] = self.pending[seat] = job
+                return 1
             if gift.kind == PITCH:
                 job = gift._replace(kind=PRESS, expires=now + 600)
                 self.pending[sender] = self.pending[seat] = job
@@ -409,7 +483,7 @@ class House:
             return 1
         elif gift and (gift.kind != VISIT or op not in (BUY, PLACE, PACK)):
             return 3
-        elif op in (GIVE, PITCH) or SWAP <= op <= INVITE:
+        elif op in (GIVE, PITCH, BELLS) or SWAP <= op <= INVITE:
             if (
                 seat == target
                 or target not in self.people
@@ -417,7 +491,14 @@ class House:
                 or not self.near(club, seat, target, now)
             ):
                 return 4
-            if op == PITCH:
+            if op == BELLS:
+                if club.rows[seat][5] != 0:
+                    return 19
+                error = self.bell_open((seat, target))
+                if error:
+                    return error
+                i = 0
+            elif op == PITCH:
                 if club.rows[seat][5] != STREET:
                     return 15
                 error = self.available((seat, target), time.time())

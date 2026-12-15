@@ -6,6 +6,8 @@ import unittest
 from unittest.mock import patch
 from orison_club import Club, ROW, HEADER, ROOM
 from club_house import (
+    BELLS,
+    RING,
     PUNCH,
     HARMONY,
     PITCH,
@@ -573,3 +575,129 @@ class TestHouse(unittest.TestCase):
         )
         self.club.leave(self.a)
         self.assertNotIn(self.a, self.h.archives)
+
+    def bells(self):
+        offer = self.send(self.a, BELLS, target=self.b)
+        self.assertEqual(offer[5], 1)
+        ticket = offer[-1]
+        self.assertEqual(self.send(self.b, ACCEPT, target=ticket)[5], 1)
+        self.assertEqual(self.h.pending[self.a].kind, RING)
+        return ticket
+
+    def play_part(self, seat, wrong=0, flags=0):
+        job = self.h.pending[seat]
+        mask = self.h.part(job, seat)
+        row = ROW.pack(0, 0, 0, 0, 0, 0, flags, mask ^ wrong, 255, 0, 0, 0, 0)
+        return self.club.exchange(seat, row, NONE)
+
+    def loop(self, clock):
+        for step in range(10):
+            self.play_part(self.a)
+            if self.b not in self.h.pending:
+                break
+            self.play_part(self.b)
+            clock.return_value += 0.25
+
+    def test_roof_bells_persist_cooldown_and_replay(self):
+        with patch("orison_club.time.monotonic", return_value=self.club.start) as clock:
+            ticket = self.bells()
+            first = self.h.pending[self.a]
+            self.assertEqual(
+                self.h.part(first, self.a) ^ self.h.part(first, self.b), 255
+            )
+            self.loop(clock)
+            second = self.h.pending[self.a]
+            self.assertEqual(second.item, 1)
+            self.assertNotEqual(self.h.part(first, self.a), self.h.part(second, self.a))
+            self.assertEqual(self.h.stats(self.a)[1], 4)
+            self.loop(clock)
+            self.assertFalse(self.h.pending)
+            self.assertEqual(self.send(self.b, ACCEPT, target=ticket, rev=0)[5], 2)
+            for seat in [self.a, self.b]:
+                self.assertEqual(
+                    self.h.stats(seat)[:2], (2 if seat == self.a else 1, 6)
+                )
+            self.assertEqual(self.send(self.a, BELLS, target=self.b)[5], 18)
+        self.club.leave(self.a)
+        self.a = self.join(b"a" * 32)
+        self.assertEqual(self.h.stats(self.a)[1], 6)
+        self.send(self.a)
+        self.send(self.b)
+        self.assertEqual(self.send(self.a, BELLS, target=self.b)[5], 18)
+
+    def test_bells_reset_and_disconnect(self):
+        with patch("orison_club.time.monotonic", return_value=self.club.start) as clock:
+            self.bells()
+            self.play_part(self.a)
+            self.play_part(self.b)
+            self.assertIn(self.a, self.h.ringing)
+            self.play_part(self.b, wrong=1)
+            self.assertFalse(self.h.ringing)
+            self.play_part(self.b, flags=16)
+            self.assertFalse(self.h.ringing)
+            self.play_part(self.b)
+            clock.return_value += 3
+            self.play_part(self.a)
+            self.assertFalse(self.h.pending)
+            self.send(self.b)
+            self.bells()
+            self.loop(clock)
+            self.club.leave(self.b)
+            self.assertFalse(self.h.pending)
+            self.assertFalse(self.h.ringing)
+            self.assertEqual(self.h.stats(self.a)[1], 4)
+
+    def test_bell_consent_cancel_distance_pause(self):
+        for n in (self.a, self.b):
+            self.send(n, zone=1)
+        self.assertEqual(self.send(self.a, BELLS, target=self.b, zone=1)[5], 19)
+        self.send(self.b)
+        offer = self.send(self.a, BELLS, target=self.b)
+        self.assertNotEqual(self.send(self.a, ACCEPT, target=offer[-1])[5], 1)
+        self.send(self.b, CANCEL, target=offer[-1])
+        self.assertFalse(self.h.pending)
+        self.bells()
+        self.send(self.a, x=4.2)
+        self.assertFalse(self.h.pending)
+        self.bells()
+        self.play_part(self.a, flags=4)
+        self.assertFalse(self.h.pending)
+
+    def test_bell_wages_rollback(self):
+        with patch("orison_club.time.monotonic", return_value=self.club.start) as clock:
+            self.bells()
+            self.loop(clock)
+            self.h.db.execute("""CREATE TRIGGER refuse_second BEFORE INSERT ON bell_shift
+                WHEN (SELECT count(*) FROM bell_shift)>0
+                BEGIN SELECT RAISE(ABORT,'test'); END""")
+            with self.assertRaises(sqlite3.IntegrityError):
+                self.loop(clock)
+            self.assertEqual(self.h.stats(self.a)[1], 4)
+            self.assertEqual(self.h.stats(self.b)[1], 4)
+            self.assertFalse(self.h.wages)
+            self.assertEqual(
+                self.h.db.execute("SELECT count(*) FROM bell_shift").fetchone()[0], 0
+            )
+
+    def test_eight_concurrent_bell_pairs_one_drops_out(self):
+        with patch("orison_club.time.monotonic", return_value=self.club.start) as clock:
+            seats = [self.a, self.b] + [self.join(bytes([i]) * 32) for i in range(14)]
+            for seat in seats:
+                self.send(seat)
+            for a, b in zip(seats[::2], seats[1::2]):
+                ticket = self.send(a, BELLS, target=b)[-1]
+                self.assertEqual(self.send(b, ACCEPT, target=ticket)[5], 1)
+            for tick in range(22):
+                if tick == 12:
+                    self.club.leave(seats[-1])
+                for seat in seats:
+                    if seat in self.h.pending:
+                        self.play_part(seat)
+                clock.return_value += 0.25
+            self.assertEqual([self.h.stats(n)[1] for n in seats[:-1]], [6] * 14 + [4])
+            self.assertFalse(self.h.pending)
+            self.assertFalse(self.h.ringing)
+            self.assertEqual(
+                self.h.db.execute("SELECT sum(shifts) FROM bell_shift").fetchone()[0],
+                14,
+            )

@@ -98,6 +98,9 @@ var undo_until = -1.
 var undo_ticket = 0
 const INVITE = 13
 const VISIT = 14
+const BELLS = 23
+const RING = 24
+var previous_part = []
 const PITCH = 17
 const PRESS = 18
 const ALTERNATE = 19
@@ -133,7 +136,9 @@ const ERRORS = [
 	"One purse is full • Spend some pennies first",
 	"Check your assignment and return to the street to print",
 	"Already filed • Meet your partner on the street",
-	"Both residents need an installed music mechanism"
+	"Both residents need an installed music mechanism",
+	"Five minutes between paid bell shifts per player",
+	"Meet on the Orison roof"
 ]
 var secret
 var revision = 0
@@ -164,7 +169,7 @@ var until_time = 0.
 
 func proof(n, role):
 	return Crypto.new().hmac_digest(
-		HashingContext.HASH_SHA256, code.to_utf8_buffer(), n + ("club20" + role).to_utf8_buffer()
+		HashingContext.HASH_SHA256, code.to_utf8_buffer(), n + ("club21" + role).to_utf8_buffer()
 	)
 
 
@@ -292,7 +297,15 @@ func music_key(k):
 func control(k, selected, shifted = false):
 	if music_key(k):
 		return true
-	if k == KEY_B and not shifted and where in PLACES:
+	if kind == RING and k in [KEY_B, KEY_F8, KEY_F9, KEY_F10, KEY_9]:
+		return true
+	if k == KEY_J and not direction and not shelf and where == "roof":
+		if selected and not muted.has(selected):
+			ask(BELLS, selected)
+		else:
+			notice = "[   Choose a bell partner"
+			until_time = age + 3.
+	elif k == KEY_B and not shifted and where in PLACES:
 		if tuned:
 			dial_off()
 		else:
@@ -327,7 +340,12 @@ func control(k, selected, shifted = false):
 		paper_until = -1. if paper_until > age else age + 12.
 	elif k == KEY_V and selected and not direction and not muted.has(selected):
 		ask(INVITE, selected)
-	elif k == KEY_Y and direction == 2 and kind not in [VISIT, PRESS] and not muted.has(partner):
+	elif (
+		k == KEY_Y
+		and direction == 2
+		and kind not in [VISIT, PRESS, RING]
+		and not muted.has(partner)
+	):
 		ask(5, ticket)
 	elif k == KEY_N and direction:
 		ask(6, ticket)
@@ -370,6 +388,20 @@ func caption(selected):
 		return "Waiting for the club…"
 	if notice != "" and age < until_time:
 		return notice
+	if kind == BELLS:
+		if direction == 2:
+			return "Ring the roof bells with seat %d?   ·   Y Join   N Decline" % partner
+		return "Asked seat %d to ring   ·   N Cancel" % partner
+	if kind == RING:
+		if badges:
+			return "Together   ·   %d / 8 beats" % badges
+		if pattern == decor:
+			return "Your part is ready   ·   Waiting for seat %d" % partner
+		var keys = ""
+		for i in 8:
+			if (pattern ^ decor) & (1 << i):
+				keys += "  %d" % (i + 1)
+		return "Toggle these beats" + keys
 	if kind == PITCH:
 		if direction == 2:
 			return "Seat %d needs a bar critic • 2¢ each • Y Join   N Decline" % partner
@@ -545,6 +577,23 @@ func snapshot(data):
 			return false
 	elif gift_item >= 6:
 		return false
+	if kind == RING and prev_kind != RING:
+		previous_part = [instrument, pattern]
+		dial_off()
+		offer = false
+		playback = false
+		shelf = false
+		paper_until = -1.
+		instrument = 0
+		pattern = 0
+		notice = ""
+	elif prev_kind == RING and kind != RING and previous_part.size() == 2:
+		instrument = previous_part[0]
+		pattern = previous_part[1]
+		previous_part.clear()
+		if status <= 1:
+			notice = "Bell shift ended"
+			until_time = age + 2.
 	if not direction:
 		edition = decor & 15
 		archive = decor >> 4
@@ -553,7 +602,10 @@ func snapshot(data):
 				return false
 		elif archive:
 			return false
-		if prev_kind == PRESS or badges:
+		if badges == 2:
+			notice = "Roof bells   ·   Paid 2¢ each"
+			until_time = age + 4.
+		elif prev_kind == PRESS or badges:
 			if edition and badges:
 				notice = ""
 				reading = edition
@@ -564,7 +616,7 @@ func snapshot(data):
 				until_time = age + 3.
 	else:
 		paper_until = -1.
-	if direction > 2 or (kind > VISIT and kind not in [PITCH, PRESS]):
+	if direction > 2 or (kind > VISIT and kind not in [PITCH, PRESS, BELLS, RING]):
 		return false
 	if not billiards.read(data.slice(POOL_START, HEADER), number, muted):
 		return false

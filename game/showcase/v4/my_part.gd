@@ -61,7 +61,7 @@ func prepare(gloves, delta):
 	var size = 1.
 	match voice:
 		0:
-			centre = Vector3(.345, -.157 + rig.position.y - .178, -.61)
+			centre = Vector3(.393, -.263 + rig.position.y - .178, -.68)
 			tilt = Basis(Vector3.BACK, rig.rotation.z - .56)
 			size = 1.16
 		1:

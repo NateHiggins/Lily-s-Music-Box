@@ -497,6 +497,26 @@ func _input(event):
 		get_viewport().set_input_as_handled()
 
 
+func bell_score(top, jam, selected):
+	var at = top + Vector2.DOWN * 12
+	if jam.kind == jam.BELLS:
+		plate(Rect2(top - Vector2(221, 12), Vector2(442, 66)))
+		line(at, "Roof bells   ·   Stay within 4 m   ·   2¢ each", JADE, 15, 415)
+		line(at + Vector2.DOWN * 23, jam.caption(selected), CREAM, 15, 415)
+		return
+	plate(Rect2(top - Vector2(196, 12), Vector2(392, 66)))
+	line(at + Vector2.LEFT * 137, "Bells  %d / 2" % (jam.gift_item + 1), CREAM, 15, 84)
+	line(at + Vector2.RIGHT * 137, "N   Leave", CREAM, 15, 84)
+	for i in 8:
+		var p = at + Vector2((i - 3.5) * 23, -5)
+		draw_circle(p, 7., CORAL if jam.pattern & (1 << i) else Color("584351"))
+		if jam.decor & (1 << i):
+			draw_circle(p, 3., CREAM)
+		if floori(jam.clock / jam.STEP) % 8 == i:
+			draw_arc(p, 9., 0., TAU, 24, JADE, 2.)
+	line(at + Vector2.DOWN * 23, jam.caption(selected), JADE, 15, 362)
+
+
 func draw_jam(top):
 	var band = demo.stand
 	var jam = band.jam
@@ -523,6 +543,9 @@ func draw_jam(top):
 			or (jam.notice and jam.age < jam.until_time)
 		):
 			return
+	if band.dedicated and jam.seat and not jam.message and jam.kind in [jam.BELLS, jam.RING]:
+		bell_score(top, jam, band.selected)
+		return
 	plate(Rect2(top - Vector2(290, 12), Vector2(580, 105)))
 	if not jam.seat:
 		line(
@@ -666,6 +689,14 @@ func draw_jam(top):
 				)
 			if jam.edition:
 				tip += "   K Paper"
+		if (
+			not jam.shelf
+			and not jam.direction
+			and jam.where == "roof"
+			and band.selected
+			and not jam.muted.has(band.selected)
+		):
+			tip = "Seat %d   ·   J Roof bells   V Visit   ] Hide   Shift ] Block" % band.selected
 		if jam.kind in [jam.PITCH, jam.PRESS]:
 			tip = "Night Edition   •   2¢ each   •   10 minutes   •   N Cancel"
 		if jam.edition and jam.paper_until > jam.age and not jam.shelf:
