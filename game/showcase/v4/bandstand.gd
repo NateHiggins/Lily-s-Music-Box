@@ -1,5 +1,5 @@
 extends Node3D
-const Neighbour = preload("res://showcase/v4/neighbour.gd")
+const Neighbour = preload("res://showcase/v4/musician.gd")
 const Pit = preload("res://showcase/v4/pit.gd")
 const Plaza = preload("res://showcase/v4/plaza.gd")
 const Club = preload("res://showcase/v4/club.gd")
@@ -138,6 +138,7 @@ func update(demo, delta, paused):
 			actors.erase(number)
 	var beat = floori(jam.clock / jam.STEP)
 	var pitches = {}
+	var arrivals = 0
 	for number in rows:
 		if jam.muted.has(number):
 			continue
@@ -150,6 +151,10 @@ func update(demo, delta, paused):
 		if number == jam.seat:
 			continue
 		if not actors.has(number):
+			# Sound and membership are immediate. Spread the casting cost across frames.
+			if arrivals >= 2:
+				continue
+			arrivals += 1
 			var actor = Neighbour.new()
 			add_child(actor)
 			actor.fit(demo.orchestra, (number - 1) % 2, row[4])
@@ -190,6 +195,7 @@ func update(demo, delta, paused):
 		if gap < .48 or (dedicated and jam.billiards.active and gap < 5.):
 			puppet.hide()
 		else:
+			puppet.play(row, jam.clock)
 			puppet.follow(delta, row, false, fmod(jam.clock, 16.) if row[6] else -1.)
 		if cab:
 			puppet.set_meta(

@@ -92,6 +92,7 @@ func run() -> void:
 	await press(KEY_ESCAPE)
 	await press(KEY_0)
 	verify(h.pattern == 0 and not paused, "clear pattern and resume")
+	await closeups(b, base)
 	demo._finish_roof(false)
 	await create_timer(5.).timeout
 	verify(b.actors.is_empty(), "remove rooftop actors on street")
@@ -262,3 +263,41 @@ func score_matches(h, parts):
 		if not row or row[8] != parts[i][0] or row[5] != parts[i][1]:
 			return false
 	return true
+
+
+func closeups(stage, base):
+	var old_camera = demo.player.camera.rotation
+	for j in band.size():
+		points[j][0] = "street" if j > 0 else "roof"
+	var soloist = band[0]
+	soloist.dancing = false
+	soloist.pattern = 85
+	points[0][3] = false
+	points[0][1] = base * Vector3(0, 0, -1.68)
+	await create_timer(.9).timeout
+	var actor = stage.actors.get(soloist.seat)
+	if not actor:
+		verify(false, "soloist visible")
+		return
+	aim(actor, Vector3(0, .89, 0))
+	for bank in 4:
+		soloist.instrument = bank
+		verify(
+			await until(
+				func(): return actor.playing and actor.voice == bank and actor.rig.visible, 2.
+			),
+			"visible instrument " + str(bank)
+		)
+		await create_timer(.4).timeout
+		await shot("instrument" + str(bank))
+	points[0][3] = true
+	verify(await until(func(): return not actor.rig.visible, 2.), "hands free to wave")
+	points[0][3] = false
+	soloist.pattern = 0
+	await create_timer(.3).timeout
+	verify(not actor.rig.visible, "rest hides instrument")
+	demo.player.camera.rotation = old_camera
+	demo.player.global_rotation.y = base.basis.get_euler().y
+	for point in points:
+		point[0] = "roof"
+	await create_timer(.8).timeout
