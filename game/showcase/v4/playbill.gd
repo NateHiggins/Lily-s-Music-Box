@@ -11,6 +11,7 @@ var menu = true
 var address = ""
 var code = ""
 var joining_jam = false
+var club = false
 var entering_code = false
 var input_ip = false
 var demo
@@ -81,15 +82,16 @@ func _draw():
 				"Enter   Connect       •       Backspace   Edit       •       Esc   Back"
 			)
 		else:
-			for i in 5:
+			for i in 6:
 				line(
-					mid + Vector2(0, -65 + 29 * i),
+					mid + Vector2(0, -72 + 25 * i),
 					[
 						"1     Play alone",
 						"2     Host a private pair on this network",
 						"3     Join a neighbour by address",
 						"4     Host a street jam   /   up to 16",
-						"5     Join a street jam"
+						"5     Join a street jam",
+						"6     Join a dedicated music club"
 					][i],
 					CREAM,
 					19
@@ -312,7 +314,10 @@ func _input(event):
 					if address.is_valid_ip_address() and not ":" in address:
 						if entering_code:
 							if joining_jam:
-								menu = demo.stand.begin(demo, false, address, code) != OK
+								menu = (
+									demo.stand.begin(demo, false, address, code, 29441, "*", club)
+									!= OK
+								)
 							else:
 								demo.stand.clear()
 								menu = (
@@ -335,8 +340,9 @@ func _input(event):
 					address += String.chr(event.unicode)
 			elif k == KEY_4:
 				menu = demo.stand.begin(demo, true) != OK
-			elif k in [KEY_3, KEY_5]:
-				joining_jam = k == KEY_5
+			elif k in [KEY_3, KEY_5, KEY_6]:
+				club = k == KEY_6
+				joining_jam = k != KEY_3
 				input_ip = true
 			elif k == KEY_1 or k == KEY_2:
 				demo.stand.clear()
@@ -347,10 +353,20 @@ func _input(event):
 				menu = false
 		elif demo.stand.jam.net and k != KEY_F6:
 			var jam = demo.stand.jam
-			if k == KEY_F7:
+			if demo.stand.dedicated and k == KEY_F9 and jam.seat and jam.where != "":
+				if jam.pattern:
+					jam.offer = not jam.offer
+					jam.playback = false
+			elif demo.stand.dedicated and k == KEY_F10 and jam.record:
+				jam.offer = false
+				jam.playback = not jam.playback
+			elif k == KEY_F7:
 				jam.dancing = not jam.dancing
 			elif k >= KEY_1 and k <= KEY_8:
 				jam.pattern ^= 1 << (k - KEY_1)
+				if demo.stand.dedicated:
+					jam.offer = false
+					jam.playback = false
 			elif k == KEY_0:
 				jam.pattern = 0
 			elif k == KEY_BRACKETLEFT:
@@ -414,6 +430,18 @@ func draw_jam(top):
 		)
 	line(top + Vector2.DOWN * 55, tip, CREAM, 14, 545)
 	var info = "Listen within 14 metres   •   Private rooms stay private"
+	if band.dedicated:
+		info = (
+			"F9   Offer notes to record with a neighbour"
+			if not jam.offer
+			else "Waiting for a second player   •   F9 Cancel"
+		)
+		if jam.playback:
+			info = "Playing record %d   •   F10   Back to live" % jam.record
+		elif jam.record:
+			info += "   •   F10   Record %d" % jam.record
+		if not jam.pattern and not jam.record:
+			info = "Compose a part, then F9 to record together"
 	if jam.hosting:
 		info = demo.host_address() + "    /    Invite   " + jam.code
 	if jam.here.size() and jam.here[0] == "":

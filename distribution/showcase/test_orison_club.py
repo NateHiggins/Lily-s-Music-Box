@@ -1,0 +1,91 @@
+import socket
+import tempfile
+import threading
+import unittest
+from unittest.mock import patch
+
+from orison_club import Club, Server, ROW, HEADER, proof, read_exact, normalize
+
+
+def player(zone=0, flags=8, notes=1, x=0):
+    return ROW.pack(1234, x, 2.0, 3.0, 0.0, zone, flags, notes, 41, 7, 6, 5, 5)
+
+
+class TestClub(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.club = Club(temp.name)
+
+    def test_private(self):
+        self.assertEqual(
+            normalize(player(255), 33), (33, 0, 0, 0, 0, 255, 4, 0, 255, 0, 0, 0, 0)
+        )
+        with self.assertRaises(ValueError):
+            normalize(player(x=float("nan")), 1)
+        with self.assertRaises(ValueError):
+            normalize(player(zone=6), 1)
+
+    def test_offers_expire(self):
+        a, b = self.club.join(), self.club.join()
+        with patch("orison_club.time.monotonic") as now:
+            for step in range(26):
+                now.return_value = step * 0.5
+                self.club.exchange(a, player())
+                if step in (3, 10):
+                    continue
+                # Pause, walk away, leave the venue, change the tune.
+                x = 20 if 11 <= step <= 16 else 1
+                zone = 2 if 17 <= step <= 20 else 0
+                self.club.exchange(
+                    b, player(zone, 12 if step == 6 else 8, 1 if step < 23 else 2, x)
+                )
+            self.assertFalse(self.club.discs[0][0])
+            for step in range(26, 42):
+                now.return_value = step * 0.5
+                self.club.exchange(a, player())
+                self.club.exchange(b, player(notes=2))
+            self.assertEqual(self.club.discs[0], (1, bytes([1, 2, 0, 0, 0, 0, 0, 0])))
+            self.assertEqual(self.club.file(0).stat().st_size, 12)
+
+    def test_capacity_with_socket_clients(self):
+        server = Server(self.club, port=0)
+        self.addCleanup(server.server_close)
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        self.addCleanup(thread.join)
+        self.addCleanup(server.shutdown)
+        for i in range(18):
+            conn = socket.create_connection(server.server_address, timeout=3)
+            self.addCleanup(conn.close)
+            challenge = read_exact(conn, 24)
+            code = "bad" if i == 0 else self.club.code
+            conn.sendall(proof(code, challenge, b"visitor"))
+            if i in (0, 17):
+                self.assertEqual(conn.recv(32), b"")
+                continue
+            self.assertEqual(read_exact(conn, 32), proof(code, challenge, b"band"))
+            raw = player(flags=0)
+            conn.sendall(raw[:5])
+            conn.sendall(raw[5:])
+            seat, count, visible, *_ = HEADER.unpack(read_exact(conn, HEADER.size))
+            self.assertEqual((seat, count, visible), (i, i, i))
+            self.assertEqual(ROW.unpack(read_exact(conn, ROW.size))[0], 1)
+
+    def test_first_departure_keeps_other_players(self):
+        first = self.club.join()
+        second = self.club.join()
+        self.club.exchange(first, player())
+        self.club.exchange(second, player())
+        self.club.leave(first)
+        seat, count, n, *_ = HEADER.unpack_from(self.club.exchange(second, player()))
+        self.assertEqual((seat, count, n), (2, 1, 1))
+        late = self.club.join()
+        self.assertEqual(late, 3)
+        self.assertEqual(
+            HEADER.unpack_from(self.club.exchange(late, player()))[:3], (3, 2, 2)
+        )
+
+    def test_no_wildcard(self):
+        with self.assertRaises(ValueError):
+            Server(self.club, "0.0.0.0", 0)

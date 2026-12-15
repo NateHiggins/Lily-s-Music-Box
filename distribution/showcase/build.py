@@ -368,7 +368,7 @@ def build(base_dir, destination, exhibits, hushbreakers, wardrobe_project=None, 
                 with path.open("rb") as resource:
                     put("showcase/" + path.name, resource)
         if v4:
-            for name in ("evening.gd", "neighbour.gd", "playbill.gd", "world.gd", "souvenir.gd", "local.gd", "duplex.gd", "line_art.gd", "atelier.gd", "closet.gd", "costume.gd", "trail.gd", "afterglow.gd", "plaza.gd", "bandstand.gd"):
+            for name in ("evening.gd", "neighbour.gd", "playbill.gd", "world.gd", "souvenir.gd", "local.gd", "duplex.gd", "line_art.gd", "atelier.gd", "closet.gd", "costume.gd", "trail.gd", "afterglow.gd", "plaza.gd", "bandstand.gd", "club.gd"):
                 with (scene_dir / "v4" / name).open("rb") as resource:
                     put("showcase/v4/" + name, resource)
         pack_cabinet_media(scene_dir, put)
@@ -406,6 +406,8 @@ def build(base_dir, destination, exhibits, hushbreakers, wardrobe_project=None, 
     for name in files:
         shutil.copyfile(hushbreakers / name, destination / name)
     os.replace(temporary, destination_pack)
+    if v4:
+        shutil.copyfile(Path(__file__).with_name("orison_club.py"), destination / "orison_club.py")
     shutil.copyfile(base_dir / "PleaseRemainOnTheLine.exe", destination / "Orison.exe")
     shutil.copyfile(Path(__file__).with_name("employment-contact.txt"), destination / "employment-contact.txt")
     for name in ("orison_hose_math.windows.x86_64.dll", "LICENSE.txt", "THIRD_PARTY_NOTICES.txt"):

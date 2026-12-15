@@ -1,6 +1,9 @@
 extends Node3D
 const Neighbour = preload("res://showcase/v4/neighbour.gd")
-var jam = preload("res://showcase/v4/plaza.gd").new()
+const Plaza = preload("res://showcase/v4/plaza.gd")
+const Club = preload("res://showcase/v4/club.gd")
+var jam = Plaza.new()
+var dedicated = false
 var actors = {}
 var bells = []
 var last = -1
@@ -21,7 +24,7 @@ func clear():
 	last = -1
 
 
-func begin(demo, host, address = "", invite = "", port = 29441, bind_ip = "*"):
+func begin(demo, host, address = "", invite = "", port = 29441, bind_ip = "*", club = false):
 	clear()
 	demo.table.stop()
 	demo.memorial.stand(demo)
@@ -31,7 +34,13 @@ func begin(demo, host, address = "", invite = "", port = 29441, bind_ip = "*"):
 			sound.volume_db = -19.
 			sound.bus = "Music"
 			bells.append(sound)
-	var err = jam.start(host, address, invite, port, bind_ip)
+	dedicated = club
+	jam = Club.new() if club else Plaza.new()
+	var err = (
+		jam.connect_club(address, invite)
+		if club
+		else jam.start(host, address, invite, port, bind_ip)
+	)
 	demo.table.message = jam.message
 	return err
 
@@ -111,6 +120,12 @@ func update(demo, delta, paused):
 			puppet.hide()
 		else:
 			puppet.follow(delta, row, false, fmod(jam.clock, 16.) if row[6] else -1.)
+	if dedicated and jam.playback:
+		pitches.clear()
+		if beat > last:
+			for i in jam.tracks.size():
+				if jam.tracks[i] & (1 << (beat % 8)):
+					pitches[i] = [0., p[1]]
 	for pitch in pitches:
 		var sound = bells[pitch]
 		sound.max_distance = 15.

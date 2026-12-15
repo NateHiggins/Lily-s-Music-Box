@@ -86,6 +86,7 @@ func run() -> void:
 	verify(demo.bill.entering_code, "address accepted")
 	await type_digits(host.code)
 	await press(KEY_ENTER)
+	h = b.jam
 	verify(
 		await until(func(): return h.seat == 2 and b.actors.has(1), 5.), "join jam from playbill"
 	)

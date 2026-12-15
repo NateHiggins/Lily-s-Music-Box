@@ -185,7 +185,7 @@ static func pack_rows(rows):
 		for j in 3:
 			buf.encode_float(offset + 4 + 4 * j, r[1][j])
 		buf.encode_float(offset + 16, r[2])
-		buf[offset + 20] = PLACES.find(r[0])
+		buf[offset + 20] = PLACES.find(r[0]) if r[0] != "" else 255
 		buf[offset + 21] = int(r[3]) + 2 * int(r[6]) + 4 * int(r[7])
 		buf[offset + 22] = r[5]
 		if r[4].is_empty():

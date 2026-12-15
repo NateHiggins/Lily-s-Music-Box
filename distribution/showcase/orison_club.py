@@ -1,0 +1,202 @@
+"""Private Orison music server. Python 3.10+, standard library only."""
+
+import argparse
+import hmac
+import ipaddress
+import math
+import os
+from pathlib import Path
+import secrets
+import socket
+import socketserver
+import struct
+import threading
+import time
+
+PORT = 29442
+ROW = struct.Struct("<IffffBBB5B")
+HEADER = struct.Struct("<IBBBBIdd8s")
+LIMIT = 16
+HIDDEN = 255
+SILENCE = bytes(8)
+# Client and server must agree on the Casting Room indices.
+MAX_LOOK = (42, 8, 7, 6, 6)
+
+
+def proof(code, challenge, role):
+    return hmac.digest(code.encode(), challenge + b"plaza1" + role, "sha256")
+
+
+def read_exact(sock, size):
+    buf = bytearray()
+    while len(buf) < size:
+        part = sock.recv(size - len(buf))
+        if not part:
+            raise EOFError
+        buf.extend(part)
+    return bytes(buf)
+
+
+def normalize(raw, seat):
+    _, x, y, z, yaw, zone, flags, score, *look = ROW.unpack(raw)
+    if zone == HIDDEN:
+        return (seat, 0, 0, 0, 0, HIDDEN, 4, 0, 255, 0, 0, 0, 0)
+    if zone >= 6 or flags > 15 or not math.isfinite(yaw) or not x*x + y*y + z*z < 4096**2:
+        raise ValueError("pose")
+    if look[0] == 255:
+        look = [255, 0, 0, 0, 0]
+    if any(v >= limit for v, limit in zip(look, MAX_LOOK)) and look[0] != 255:
+        raise ValueError("costume")
+    return (seat, x, y, z, yaw, zone, 4 if flags & 4 else flags, score, *look)
+
+
+class Club:
+    """Only note masks and disc numbers survive closing the club."""
+
+    def __init__(self, path):
+        self.path = Path(path)
+        self.path.mkdir(parents=True, exist_ok=True)
+        self.lock = threading.Lock()
+        self.code = f"{secrets.randbelow(100000000):08d}"
+        self.rows = {}
+        self.next_id = 1
+        self.offers = {}
+        self.spent = set()
+        self.last = {}
+        self.start = time.monotonic()
+        self.discs = {}
+        for zone in range(6):
+            file = self.file(zone)
+            self.discs[zone] = (struct.unpack("<I8s", file.read_bytes())
+                                if file.exists() else (0, SILENCE))
+
+    def file(self, zone):
+        return self.path / f"venue-{zone}.wax"
+
+    def join(self):
+        with self.lock:
+            if len(self.rows) >= LIMIT:
+                raise ValueError("full")
+            seat = self.next_id
+            self.next_id += 1
+            self.rows[seat] = None
+            return seat
+
+    def leave(self, seat):
+        with self.lock:
+            self.rows.pop(seat, None)
+            self.offers.pop(seat, None)
+            self.spent.discard(seat)
+            self.last.pop(seat, None)
+
+    def cut(self, row, now):
+        seat, zone = row[0], row[5]
+        if not row[6] & 8 or not row[7]:
+            self.spent.discard(seat)
+            self.offers.pop(seat, None)
+            return
+        if seat in self.spent:
+            return
+        offer = (zone, row[7])
+        if self.offers.get(seat, ())[:2] != offer:
+            self.offers[seat] = (*offer, now)
+        members = []
+        for other, (where, mask, since) in self.offers.items():
+            if (where == zone and now - since >= 2 and now - self.last[other] < .65
+                    and math.dist(self.rows[other][1:4], row[1:4]) < 14):
+                members.append(other)
+        if seat not in members or len(members) < 2:
+            return
+        tracks = bytearray(8)
+        for number in members:
+            tracks[(number - 1) % 8] |= self.rows[number][7]
+        serial = self.discs[zone][0] + 1
+        file = self.file(zone)
+        temp = file.with_suffix(".tmp")
+        temp.write_bytes(struct.pack("<I8s", serial, tracks))
+        os.replace(temp, file)
+        self.discs[zone] = (serial, bytes(tracks))
+        for number in members:
+            self.spent.add(number)
+            del self.offers[number]
+
+    def exchange(self, seat, raw):
+        row = normalize(raw, seat)
+        with self.lock:
+            now = time.monotonic()
+            if now - self.last.get(seat, now) > .65:
+                self.offers.pop(seat, None)
+            self.last[seat] = now
+            self.rows[seat] = row
+            self.cut(row, now)
+            zone = row[5]
+            visible = []
+            for number, other in self.rows.items():
+                if (other and zone != HIDDEN and other[5] == zone
+                        and now - self.last[number] < 1.5
+                        and math.dist(row[1:4], other[1:4]) < 58):
+                    visible.append(ROW.pack(*other))
+            serial, tracks = self.discs.get(zone, (0, SILENCE))
+            elapsed = now - self.start
+            # One real second advances one city minute, from 7pm on opening night.
+            header = HEADER.pack(seat, len(self.rows), len(visible), zone,
+                                 int(seat in self.spent), serial, elapsed,
+                                 (1140 + elapsed) % 525600, tracks)
+            return header + b"".join(visible)
+
+
+class Player(socketserver.BaseRequestHandler):
+    def handle(self):
+        club = self.server.club
+        conn = self.request
+        seat = None
+        try:
+            conn.settimeout(5)
+            conn.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
+            challenge = secrets.token_bytes(24)
+            conn.sendall(challenge)
+            if not hmac.compare_digest(read_exact(conn, 32),
+                                       proof(club.code, challenge, b"visitor")):
+                return
+            seat = club.join()
+            conn.sendall(proof(club.code, challenge, b"band"))
+            conn.settimeout(12)
+            while True:
+                packet = read_exact(conn, ROW.size)
+                conn.sendall(club.exchange(seat, packet))
+                time.sleep(.025)
+        except (EOFError, OSError, ValueError):
+            pass
+        finally:
+            if seat is not None:
+                club.leave(seat)
+
+
+class Server(socketserver.ThreadingTCPServer):
+    daemon_threads = True
+    request_queue_size = 24
+
+    def __init__(self, club, address="127.0.0.1", port=PORT):
+        ip = ipaddress.IPv4Address(address)
+        if not ip.is_private or ip.is_unspecified or ip.is_multicast:
+            raise ValueError("Choose the host's private LAN IPv4 address")
+        self.club = club
+        super().__init__((address, port), Player)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--bind", default="127.0.0.1", help="private LAN IPv4")
+    parser.add_argument("--records", type=Path, default=Path.home() / "OrisonClub")
+    args = parser.parse_args()
+    club = Club(args.records)
+    with Server(club, args.bind) as server:
+        print(f"Orison  /  {args.bind}  /  invitation {club.code}", flush=True)
+        try:
+            server.serve_forever()
+        except KeyboardInterrupt:
+            pass
+
+
+if __name__ == "__main__":
+    main()
