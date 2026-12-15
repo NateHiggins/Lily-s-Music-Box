@@ -279,6 +279,12 @@ func _walk(delta: float) -> void:
 	var calls=house.exterior.calls
 	if not house.exterior.railway.hint.is_empty():
 		hint.text=house.exterior.railway.hint
+	elif calls.guide.freight_stop and not shopping:
+		var stop = calls.guide.freight_stop
+		if calls.nearby == stop:
+			hint.text = InputDevice.pick("E / click","A") + "   Enter " + stop.title
+		else:
+			hint.text = stop.title + "   •   " + calls.guide.direction()
 	elif calls.nearby:
 		var offer := "Help wanted   2¢"
 		if calls.paid.has(calls.nearby.key):

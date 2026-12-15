@@ -27,9 +27,13 @@ from club_house import (
     INVITE,
     PITCH,
     BELLS,
+    FREIGHT,
+    CONSERVATORY,
+    LUGGAGE,
+    BENCHES,
 )
 
-DIRECT = {GIVE, PITCH, BELLS, *range(SWAP, INVITE + 1)}
+DIRECT = {GIVE, PITCH, BELLS, FREIGHT, *range(SWAP, INVITE + 1)}
 
 PORT = 29442
 ROW = struct.Struct("<IffffBBB5B")
@@ -51,9 +55,7 @@ BOWER = 1 << 28  # Exact opt-in dial, never combined with a radio request.
 # StreetBoundaries is the front door frame, independent of Harukiya's
 # offset. Each pitch links a Bower bell with its answering pipe.
 KEYS = tuple(((112, -0.02, 38 + i * 2), (88.4, -0.02, 35 + i * 3)) for i in range(5))
-CONSERVATORY, LUGGAGE = 7, 8
 TEND = 1 << 27
-BENCHES = ((-2.78, 1.32), (-2.78, -1.15), (2.78, -1.15))
 LIMIT = 16
 HIDDEN = 255
 SILENCE = bytes(32)
@@ -281,6 +283,7 @@ class Club:
             self.house.blocks.pop(seat, None)
             self.house.paid.discard(seat)
             self.house.wages.discard(seat)
+            self.house.freight_paid.discard(seat)
             self.house.archives.pop(seat, None)
             self.house.copies.pop(self.house.people.pop(seat, None), None)
             self.rows.pop(seat, None)
@@ -554,8 +557,10 @@ class Club:
             if now - self.last.get(seat, now) >= 1.5:
                 self.garden.pop(seat, None)
             radio = self.broadcast(seat, row, raw, now)
-            self.last[seat] = now
             self.rows[seat] = row
+            if self.house.pending:
+                self.house.check_freight(self, now)
+            self.last[seat] = now
             # A block takes precedence over a recording on the same tick.
             blocking = command is not None and command[0] == BLOCK
             if not blocking:

@@ -26,6 +26,7 @@ var last_place
 var last_mask
 var focus = -1
 var progress = 0
+var held_shifts = {}
 var banner = ""
 var life = 0.
 var lock = 0.
@@ -398,11 +399,31 @@ func enter(site):
 		room.show_letter(letter_from.address)
 		banner = post_text(site)[0] + "   •   Hand it to the keeper"
 		life = 4.
+	if site.get("hall") and held_shifts.has(site.key):
+		var partial = held_shifts[site.key]
+		held_shifts.erase(site.key)
+		# A paid return installs a different tune. Resume only the same job.
+		if (room.ticket and partial.order == room.order) or (not room.ticket and not partial.request):
+			room.order = partial.order
+			progress = partial.count
+			if room.ticket:
+				room.ticket.count = progress
+				for i in progress:
+					room.ticket.holes[i].show()
+			if site != letter_to:
+				banner = "Back on shift   •   %d/%d" % [progress, room.order.size()]
 	sound.pitch_scale = 1.2
 	sound.play()
 
 
 func leave():
+	# A freight partner must leave to reach the other counter. Hold just
+	# the personal work order, never its scene, timers or public garden.
+	if current.get("hall") and progress > 0 and shipment():
+		if (room.ticket and not room.ticket.completed) or not paid.has(current.key):
+			held_shifts[current.key] = {
+				"order": room.order.duplicate(), "count": progress, "request": room.ticket != null
+			}
 	if current.venue >= 0:
 		roost.remember(current,room)
 	if wing and guide.band==wing.house and (letter_to or (chorus.has(wing.house) and (not wing.request or wing.request.played))):
@@ -433,6 +454,25 @@ func _exit_tree():
 	pressing.finish()
 
 
+func shipment():
+	var stand = shop.get_parent().get("stand")
+	if stand and stand.dedicated:
+		var jam = stand.jam
+		if jam.net and jam.seat and jam.message == "" and jam.kind == jam.DISPATCH:
+			return jam
+	return null
+
+
+func route_freight(job):
+	if not job:
+		guide.freight_to(null)
+	elif not guide.freight_stop or guide.freight_stop.hall != job.freight_hall():
+		for site in sites:
+			if site.get("hall") == job.freight_hall():
+				guide.freight_to(site)
+				break
+
+
 func update(delta):
 	if pressing.worker:pressing.poll()
 	lock -= delta
@@ -440,6 +480,7 @@ func update(delta):
 	gesture = maxf(0., gesture - delta)
 	if not room:
 		find_door()
+		route_freight(shipment())
 		guide.update(delta)
 		home.exterior.row.advance(delta,home.exterior.to_local(viewer.global_position))
 		roost.advance(home.exterior.row,delta)
@@ -483,9 +524,24 @@ func update(delta):
 			focus = 5
 	if pos.z > 2.44 and absf(pos.x) < 1.65 and aim.z > .36:
 		focus = 4
+	var use = "A" if shop.pad_hints else "E / click"
+	var job = shipment() if room.public_hall else null
+	if job:
+		var ready = job.freight_turn() and current.hall == job.freight_hall()
+		room.perform(delta, job.decor if ready else 3, focus, job)
+		if focus == 4:
+			shop.hint.text = use + "   Return to street"
+		elif current.hall != job.freight_hall():
+			shop.hint.text = "Turn back to the street doors"
+		elif ready and focus == job.decor:
+			shop.hint.text = use + ("   Pack    /    " if room.kind == 11 else "   Pick    /    ") + room.items[focus]
+		elif ready:
+			shop.hint.text = "Look for the winged signal"
+		else:
+			shop.hint.text = ""
+		return
 	var step = room.order[progress] if progress < room.order.size() else 3
 	room.perform(delta, step, focus)
-	var use = "A" if shop.pad_hints else "E / click"
 	var line = current.title + "    •    " + room.task(step, progress)
 	if focus == 5:
 		line = use + "   " + room.FINDS[room.lodging][0]
@@ -521,8 +577,13 @@ func update(delta):
 func handle(event):
 	if not event.is_pressed() or event.is_echo() or lock > 0.:
 		return false
+	var bill = shop.get_parent().get("bill")
+	if bill and (bill.menu or bill.tucked()):
+		return false
 	var music = (event is InputEventKey and event.physical_keycode == KEY_M) or (
 		event is InputEventJoypadButton and event.button_index == JOY_BUTTON_DPAD_UP)
+	if music and shipment():
+		return true
 	if music and not shop.get_parent().errands.bag.visible and Input.mouse_mode==Input.MOUSE_MODE_CAPTURED:
 		if room and focus==4 and new_record and not letter_to and guide.band<0:
 			guide.lead_to_bar()
@@ -571,6 +632,19 @@ func handle(event):
 	if focus == 4:
 		leave()
 		return true
+	# Freight and a personal ticket use the same counters. Never stamp a
+	# request, hand off mail or tend the public garden with a freight action.
+	if current.get("hall"):
+		var job = shipment()
+		if job:
+			if current.hall == job.freight_hall() and job.dispatch(focus):
+				gesture = .46
+				lock = .33
+				room.clicked = focus
+				room.action = .53
+				sound.pitch_scale = 1.06 + focus * .16
+				sound.play()
+			return true
 	gesture = .46
 	if wing and focus >= 6:
 		wing.play_note(focus - 6)

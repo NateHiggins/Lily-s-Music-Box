@@ -26,6 +26,7 @@ var crossing = Vector3.ZERO
 var kerbs = {}
 var playhouse
 var band = -1
+var freight_stop
 var held_band = -1
 var held_playhouse
 var markers = []
@@ -100,13 +101,28 @@ func lead_to_bar():
 
 
 func title_text():
-	if band==JUKEBOX:return "Harukiya   ·   Neon stairs"
+	if freight_stop:return freight_stop.title
+	if not freight_stop and band==JUKEBOX:return "Harukiya   ·   Neon stairs"
 	if band==COMPANY:return playhouse.title+"  "+playhouse.address
 	return HOSTS[band]+"  "+ADDRESSES[band]
 
 
+# A temporary assignment must not replace a local post or music request.
+func freight_to(site):
+	if site == freight_stop:
+		return
+	freight_stop = site
+	cooldown = 0.
+	target = -1
+	ready_path = false
+	route.clear()
+	hide()
+
+
 func goal():
-	if band==JUKEBOX:return stair_head
+	if freight_stop:
+		return freight_stop.base * Vector3(0,0,1.45)
+	if not freight_stop and band==JUKEBOX:return stair_head
 	if calls.letter_to and band < 0:
 		return calls.letter_to.base * Vector3(0,0,1.45)
 	if band==COMPANY:
@@ -202,7 +218,7 @@ func begin(to):
 		join_avenue()
 		avoid_furniture()
 	destination = to
-	target = nearest(crossing if band==JUKEBOX else to,false)
+	target = nearest(crossing if not freight_stop and band==JUKEBOX else to,false)
 	cursor = 0
 	ready_path = false
 	hide()
@@ -232,7 +248,7 @@ func expand():
 
 
 func follow(at):
-	if band==JUKEBOX and at.distance_to(stair_head)<5.85 and absf(at.x-stair_head.x)<1.55:
+	if not freight_stop and band==JUKEBOX and at.distance_to(stair_head)<5.85 and absf(at.x-stair_head.x)<1.55:
 		ahead = stair_head
 		remaining = at.distance_to(stair_head)
 		ready_path = true
@@ -250,11 +266,11 @@ func follow(at):
 	var first = cell_position(i)
 	first.y = at.y
 	remaining = distance[i]*2.+at.distance_to(first)
-	if band==JUKEBOX:remaining+=crossing.distance_to(stair_head)
+	if not freight_stop and band==JUKEBOX:remaining+=crossing.distance_to(stair_head)
 	var last = 0
 	for step in 7:
 		if i==target:
-			if band==JUKEBOX:route.append(crossing)
+			if not freight_stop and band==JUKEBOX:route.append(crossing)
 			route.append(destination)
 			break
 		route.append(cell_position(i))
@@ -359,12 +375,12 @@ func draw_notes(at):
 
 
 func update(delta):
-	if not calls.letter_to and band<0:
+	if not freight_stop and not calls.letter_to and band<0:
 		hide()
 		ready_path = false
 		return
 	var pos = ward.to_local(calls.viewer.global_position)
-	if band==JUKEBOX and pos.distance_to(stair_head)<1.25:
+	if not freight_stop and band==JUKEBOX and pos.distance_to(stair_head)<1.25:
 		band = -1
 		ready_path = false
 		cooldown = 0.

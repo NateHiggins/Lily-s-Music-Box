@@ -116,6 +116,7 @@ const BOTANIST = [
 ]
 var garden
 var public_hall = false
+var freight
 var marks = [
 	Vector3(-2.78, 1.28, 1.32),
 	Vector3(-2.78, 1.28, -1.15),
@@ -271,6 +272,8 @@ func build(site):
 		keeper()
 		if garden:
 			garden.mount(self)
+		freight = preload("res://showcase/ward_freight.gd").new()
+		freight.mount(self)
 		bake()
 		return
 	block(0, -.13, 0, 7.6, .24, 9.4, 0)
@@ -597,8 +600,10 @@ func operate(j):
 		action = .53
 
 
-func perform(delta, step, focus):
+func perform(delta, step, focus, shipment = null):
 	tick(delta)
+	if freight:
+		freight.update(shipment, delta)
 	if garden:
 		garden.advance(self, delta)
 	if company:company.advance(delta)

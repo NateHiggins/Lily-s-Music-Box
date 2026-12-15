@@ -44,6 +44,7 @@ func prepare(gloves, delta):
 			stand.dedicated
 			and (
 				jam.tuned
+				or jam.kind == jam.DISPATCH
 				or jam.playback
 				or jam.shelf
 				or jam.billiards.active

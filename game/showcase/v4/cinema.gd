@@ -67,6 +67,27 @@ func _exit_tree():
 		lens.free()
 
 
+func gameplay_binding(event):
+	# Honour custom walking bindings, including keyboards where Z means forward.
+	for action in [
+		"move_forward",
+		"move_back",
+		"move_left",
+		"move_right",
+		"run",
+		"jump",
+		"crouch",
+		"interact",
+		"look_left",
+		"look_right",
+		"look_up",
+		"look_down"
+	]:
+		if InputMap.has_action(action) and event.is_action(action):
+			return true
+	return false
+
+
 func _input(event):
 	if not event.is_pressed() or event.is_echo() or get_tree().paused or demo._closing:
 		return
@@ -87,23 +108,8 @@ func _input(event):
 	)
 	if not (key or mouse or pad) or not (available() or in_show):
 		return
-	# Honour custom walking bindings, including keyboards where Z means forward.
-	for action in [
-		"move_forward",
-		"move_back",
-		"move_left",
-		"move_right",
-		"run",
-		"jump",
-		"crouch",
-		"interact",
-		"look_left",
-		"look_right",
-		"look_up",
-		"look_down"
-	]:
-		if InputMap.has_action(action) and event.is_action(action):
-			return
+	if gameplay_binding(event):
+		return
 	DEVICE.observe(event)
 	get_viewport().set_input_as_handled()
 	mode = (mode + 1) % VIEWS.size()
@@ -515,6 +521,9 @@ func direct(pivot, scale_factor):
 		)
 	var stand = demo.stand
 	var jam = stand.jam
+	# Leave the dance running, but keep the work surface under player control.
+	if stand.dedicated and jam.kind == jam.DISPATCH:
+		return []
 	if jam.net and jam.seat and (body.playing or jam.dancing):
 		var partner = stand.actors.get(stand.selected)
 		return ensemble(pivot, partner, jam.clock, scale_factor)

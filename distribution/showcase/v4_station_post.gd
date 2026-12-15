@@ -54,6 +54,8 @@ func deliver():
 	var step = a.base * Vector3(0, 0, 1.55)
 	await place(w, a.base * Vector3(0, .1, 5.), a.base * Vector3(0, 1.61, 0))
 	verify(a.title in c.trail, "flower trail through open approach")
+	aim(w, a.base * Vector3(1.98, 1.94, 0))
+	await shot("flowers")
 	verify(c.next_address(goal) == a, "return direction offered when starting at luggage")
 	await walk_to(w, Vector2(step.x, step.z))
 	if not await enter(a):
@@ -98,6 +100,23 @@ func deliver():
 	await shot("received")
 	await use(3)
 	verify(c.delivered == 1 and demo.errands.pennies == start + 3, "no double payment")
+	# Check the awning, all four window bays and clearance below the sign.
+	r = c.room
+	await walk_to(r, Vector2(0, 3.21))
+	aim(r, Vector3(0, 1.64, 4.45))
+	if not await until(func(): return c.focus == 4 and c.lock <= 0., 1.4):
+		verify(false, "found luggage exit")
+		return
+	await press(KEY_E)
+	verify(await until(func(): return not c.room, 2.), "exit luggage with receipt")
+	if c.room:
+		return
+	for dx in [-3.85, 0., 3.85]:
+		var approach = goal.base * Vector3(dx, 0., 2.7 if dx != 0. else 4.2)
+		await walk_to(w, Vector2(approach.x, approach.z))
+		aim(w, goal.base * Vector3(dx, 1.46 if dx != 0. else 1.89, 0.))
+		await create_timer(.28).timeout
+		await shot("luggage" if dx == 0. else ("west" if dx < 0. else "east"))
 
 
 func enter(site):

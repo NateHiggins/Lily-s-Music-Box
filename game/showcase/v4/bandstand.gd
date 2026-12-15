@@ -155,7 +155,13 @@ func update(demo, delta, paused):
 				demo.book.award(4)
 	if p[0] == "car" and not cab:
 		p[0] = ""
+	var paid = jam.freight_pay if dedicated else 0
 	jam.step(delta, p, demo.book.outfit, demo.preview_clock.position_minutes, paused)
+	if dedicated and jam.freight_pay > paid and p[0] in jam.HALLS:
+		var station = demo.street_scene.house.exterior.calls
+		station.room.celebrate()
+		station.sound.pitch_scale = 1.84
+		station.sound.play()
 	if garden and dedicated and jam.seat:
 		garden.listen(jam.flowers, jam.clock)
 	if paused:

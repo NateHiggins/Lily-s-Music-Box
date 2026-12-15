@@ -12,6 +12,7 @@ const STOCK = [
 var modules = []
 var car
 var headlamp
+var freight_badge
 var needle
 var moon
 var notes = []
@@ -378,6 +379,26 @@ func roll_music(jam):
 	struck = tick
 
 
+func mount_badge(h):
+	freight_badge = Node3D.new()
+	add_child(freight_badge)
+	freight_badge.position = Vector3(.713, .347, .222)
+	for side in [-1, 1]:
+		for j in 3:
+			var feather = h.box(
+				freight_badge, side * (.122 - .013 * j), .03 - .025 * j, 0,
+				.135 - .026 * j, .019, .012, "Gold"
+			)
+			feather.rotation.z = side * .22
+	h.ball(freight_badge, 0, 0, 0, .153, .153, .035, "Gold")
+	h.ball(freight_badge, 0, 0, .016, .126, .126, .026, "Black")
+	for j in 6:
+		var a = j * TAU / 6.
+		var petal = h.ball(freight_badge, .034 * cos(a), .034 * sin(a), .031, .046, .025, .012, "Pearl")
+		petal.rotation.z = a
+	h.ball(freight_badge, 0, 0, .042, .042, .042, .02, "Gold")
+
+
 func wind(delta, s):
 	phase += delta
 	var bits = s.get("installed", (1 << s.stock) - 1)
@@ -396,6 +417,12 @@ func wind(delta, s):
 	engine.position.x = .65 * sin(phase * .77)
 	disc.rotation.y = phase * 4.
 	headlamp.visible = bool(earned & 64)
+	var worked = s.has("installed") and bool(earned & 128)
+	if worked and not freight_badge:
+		mount_badge(get_parent())
+	if freight_badge:
+		freight_badge.visible = worked
+		freight_badge.rotation.z = .058 * sin(phase * 2.)
 	car.position = Vector3(.667 * sin(phase * .72), -.144, .176)
 	needle.rotation.z = -phase * .46
 	moon.position = Vector3(.56 + .051 * sin(phase), .216 + .044 * cos(phase), .131)

@@ -25,10 +25,24 @@ ISSUES = (5, 6, 9, 10)
 FLAT = 254
 PUNCH, HARMONY = 21, 22
 BELLS, RING = 23, 24
+FREIGHT, DISPATCH = 25, 26
+# Rendering an unfamiliar room can delay the next heartbeat. Keep the job
+# reserved briefly, but don't transact against a stale partner's position.
+FREIGHT_GRACE = 5.0
+FREIGHT_LIVE = 1.5
+CONSERVATORY, LUGGAGE = 7, 8
+BENCHES = ((-2.78, 1.32), (-2.78, -1.15), (2.78, -1.15))
+FREIGHT_STAMP = 1 << 7  # Only venues 0..6 cut records.
 CHANGES = (0x55, 0x99, 0x93, 0x65, 0xA3, 0xC9)
 MECHANISM = 1 << 5
 BLANK = bytes(16)
 DETAIL = struct.Struct("<BBBB")
+
+
+class Waybill(NamedTuple):
+    porter: int
+    orders: tuple[int, ...]
+    tickets: tuple[int, ...]  # Invitation and six single-use counter actions.
 
 
 class Offer(NamedTuple):
@@ -38,6 +52,7 @@ class Offer(NamedTuple):
     ticket: int
     expires: float
     kind: int
+    freight: Waybill | None = None
 
 
 class House:
@@ -45,6 +60,8 @@ class House:
         self.db = sqlite3.connect(path / "house.sqlite", check_same_thread=False)
         self.db.executescript("""
             CREATE TABLE IF NOT EXISTS club(id INTEGER PRIMARY KEY, salt BLOB);
+            CREATE TABLE IF NOT EXISTS freight_shift(
+                owner BLOB PRIMARY KEY, shifts INTEGER NOT NULL, paid REAL NOT NULL);
             CREATE TABLE IF NOT EXISTS bell_shift(
                 owner BLOB PRIMARY KEY, shifts INTEGER NOT NULL, paid REAL NOT NULL);
             CREATE TABLE IF NOT EXISTS edition(
@@ -74,6 +91,7 @@ class House:
         self.paid = set()
         self.ringing = {}
         self.wages = set()
+        self.freight_paid = set()
         self.arrived = set()
         self.harmony = set()
         self.blocks = {}
@@ -263,6 +281,130 @@ class House:
         self.cancel(job.sender)
         return 0
 
+    def check_freight(self, club, now):
+        # Inspect the new pose with the *previous* heartbeat. A stalled
+        # connection cannot revive a lapsed ticket by sending a late move.
+        for seat, job in list(self.pending.items()):
+            if seat != job.sender or not job.freight:
+                continue
+            pair = job.sender, job.receiver
+            invalid = (
+                now >= job.expires
+                or self.apart(*pair)
+                or any(
+                    not club.rows.get(n)
+                    or now - club.last.get(n, -math.inf) >= FREIGHT_GRACE
+                    or club.rows[n][6] & 4
+                    or club.rows[n][5] not in (CONSERVATORY, LUGGAGE, STREET)
+                    for n in pair
+                )
+            )
+            if not invalid and job.kind == FREIGHT:
+                hall = LUGGAGE if job.freight.porter == seat else CONSERVATORY
+                left, right = (club.rows[n] for n in pair)
+                invalid = (
+                    left[5] != hall or right[5] != hall
+                    or math.dist(left[1:4], right[1:4]) > 4.0
+                )
+            if invalid:
+                self.cancel(seat)
+
+    @staticmethod
+    def at_work(club, job, now):
+        return job.kind == DISPATCH and all(
+            now - club.last[n] < FREIGHT_LIVE
+            and club.rows[n][5] == (LUGGAGE if n == job.freight.porter else CONSERVATORY)
+            for n in (job.sender, job.receiver)
+        )
+
+    def freight_open(self, pair, stamp):
+        for n in pair:
+            paid = self.db.execute(
+                "SELECT paid FROM freight_shift WHERE owner=?", (self.people[n],)
+            ).fetchone()
+            if paid and stamp < paid[0] + 300:
+                return 21
+            if self.stats(n)[1] > 239:
+                return 14
+        return 0
+
+    @staticmethod
+    def reaches_counter(row, counter):
+        x, y, z, yaw = row[1:5]
+        distances = [math.dist((x, z), bench) for bench in BENCHES]
+        if abs(y + 127) > 0.6 or distances[counter] > 2.5:
+            return False
+        nearest = distances.index(min(distances))
+        if nearest == counter:
+            return True
+
+        # The western counters are only 2.47 m apart. A player between them
+        # can deliberately face the farther one, as in ward_calls.gd.
+        def facing(i):
+            bx, bz = BENCHES[i]
+            return ((x - bx) * math.sin(yaw) + (z - bz) * math.cos(yaw)) / distances[i]
+
+        return distances[nearest] > 0.25 and facing(counter) > max(
+            0.43, facing(nearest)
+        )
+
+    def dispatch(self, club, seat, job, op, counter, target, now):
+        if target != job.ticket:
+            return 2
+        if op == CANCEL:
+            self.cancel(seat)
+            return 1
+        pair = job.sender, job.receiver
+        bill = job.freight
+        if (
+            job.kind == FREIGHT
+            and op == ACCEPT
+            and seat == job.receiver
+            and now - club.last[job.sender] < FREIGHT_LIVE
+            and not counter
+        ):
+            error = self.freight_open(pair, time.time())
+            if error:
+                self.cancel(seat)
+                return error
+            self.pending[job.sender] = self.pending[seat] = job._replace(
+                kind=DISPATCH, ticket=bill.tickets[1], expires=now + 180
+            )
+            return 1
+        if (
+            op != DISPATCH
+            or not self.at_work(club, job, now)
+            or (seat == bill.porter) != bool(job.item % 2)
+            or counter != bill.orders[job.item // 2]
+        ):
+            return 22
+        if not self.reaches_counter(club.rows[seat], counter):
+            return 22
+        if job.item < 5:
+            self.pending[job.sender] = self.pending[job.receiver] = job._replace(
+                item=job.item + 1, ticket=bill.tickets[job.item + 2]
+            )
+            return 1
+        # Both persistent receipts and both wallets share command's transaction.
+        # Keep the final ticket live until it commits, including on write failure.
+        stamp = time.time()
+        error = self.freight_open(pair, stamp)
+        if error:
+            self.cancel(seat)
+            return error
+        for n in pair:
+            identity = self.people[n]
+            self.db.execute(
+                "INSERT INTO freight_shift VALUES(?,1,?) ON CONFLICT(owner) "
+                "DO UPDATE SET shifts=shifts+1,paid=excluded.paid",
+                (identity, stamp),
+            )
+            self.db.execute(
+                "UPDATE resident SET pennies=pennies+2,stamps=stamps|?,rev=rev+1 WHERE id=?",
+                (FREIGHT_STAMP, identity),
+            )
+        return 1
+
     def command(self, club, seat, raw, now, in_room=False):
         op, i, rev, target = ACTION.unpack(raw)
         gift = self.pending.get(seat)
@@ -273,10 +415,14 @@ class House:
                     self.arrived.add(seat)
                 elif seat in self.arrived:
                     self.cancel(seat)
-            elif gift.kind != PRESS and (
-                not self.near(club, gift.sender, gift.receiver, now)
-                or (gift.kind == PITCH and zone != STREET)
-                or (gift.kind in (BELLS, RING) and zone != 0)
+            elif (
+                not gift.freight
+                and gift.kind != PRESS
+                and (
+                    not self.near(club, gift.sender, gift.receiver, now)
+                    or (gift.kind == PITCH and zone != STREET)
+                    or (gift.kind in (BELLS, RING) and zone != 0)
+                )
             ):
                 self.cancel(seat)
             if now >= gift.expires:
@@ -290,6 +436,9 @@ class House:
             with self.db:
                 result = self.apply(club, seat, op, i, rev, target, now, in_room)
             # Publish to both screens only after both account writes commit.
+            if result == 1 and op == DISPATCH and gift and gift.item == 5:
+                self.freight_paid.update((gift.sender, gift.receiver))
+                self.cancel(seat)
             if (
                 result == 1
                 and op == PRINT
@@ -304,9 +453,15 @@ class House:
                 self.cancel(seat)
         gift = self.pending.get(seat)
         if not gift:
-            paid = 2 if seat in self.wages else int(seat in self.paid)
-            self.wages.discard(seat)
-            self.paid.discard(seat)
+            if seat in self.freight_paid:
+                paid = 3
+                self.freight_paid.remove(seat)
+            elif seat in self.wages:
+                paid = 2
+                self.wages.remove(seat)
+            else:
+                paid = int(seat in self.paid)
+                self.paid.discard(seat)
             return HOME.pack(
                 *self.stats(seat), result, 0, 0, 0, self.latest_block(seat)
             ) + DETAIL.pack(
@@ -316,7 +471,11 @@ class House:
         peer = gift.receiver if outgoing else gift.sender
         shared = gift.kind == VISIT and seat in self.arrived and peer in self.arrived
         placed, stamps = self.stats(gift.sender)[3:] if shared else (0, 0)
-        if gift.kind == RING:
+        if gift.freight:
+            shared = self.at_work(club, gift, now)
+            placed = gift.freight.orders[gift.item // 2]
+            stamps = int(gift.freight.porter == gift.sender)
+        elif gift.kind == RING:
             placed = self.part(gift, seat)
             start = self.ringing.get(gift.sender)
             if start is not None:
@@ -387,6 +546,10 @@ class House:
         gift = self.pending.get(seat)
         if rev != version:
             return 2
+        if gift and gift.freight:
+            return self.dispatch(club, seat, gift, op, i, target, now)
+        if op == DISPATCH:
+            return 22
         if gift and gift.kind == PRESS:
             if target != gift.ticket:
                 return 2
@@ -483,15 +646,31 @@ class House:
             return 1
         elif gift and (gift.kind != VISIT or op not in (BUY, PLACE, PACK)):
             return 3
-        elif op in (GIVE, PITCH, BELLS) or SWAP <= op <= INVITE:
+        elif op in (GIVE, PITCH, BELLS, FREIGHT) or SWAP <= op <= INVITE:
             if (
                 seat == target
                 or target not in self.people
                 or target in self.pending
+                or target in self.freight_paid
                 or not self.near(club, seat, target, now)
             ):
-                return 4
-            if op == BELLS:
+                return 20 if op == FREIGHT else 4
+            bill = None
+            if op == FREIGHT:
+                hall = club.rows[seat][5]
+                if hall not in (CONSERVATORY, LUGGAGE):
+                    return 20
+                error = self.freight_open((seat, target), time.time())
+                if error:
+                    return error
+                rng = secrets.SystemRandom()
+                bill = Waybill(
+                    seat if hall == LUGGAGE else target,
+                    tuple(rng.sample(range(3), 3)),
+                    tuple(rng.sample(range(1, 2**32), 7)),
+                )
+                i = 0
+            elif op == BELLS:
                 if club.rows[seat][5] != 0:
                     return 19
                 error = self.bell_open((seat, target))
@@ -516,7 +695,13 @@ class House:
                     if owned & payment or not stock & payment or installed & payment:
                         return 8
             self.pending[seat] = self.pending[target] = Offer(
-                seat, target, i, secrets.randbelow(2**32 - 1) + 1, now + 20, op
+                seat,
+                target,
+                i,
+                bill.tickets[0] if bill else secrets.randbelow(2**32 - 1) + 1,
+                now + 20,
+                op,
+                bill,
             )
         elif op == BUY and not owned & bit:
             if coins < 2:

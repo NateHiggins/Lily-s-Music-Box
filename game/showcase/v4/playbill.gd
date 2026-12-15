@@ -25,7 +25,7 @@ func _process(dt):
 	var jam = demo.stand.jam
 	var key = [zone, table.mode, table.connected, table.state.chapter, table.away, box_near, table.next_call()]
 	if jam.net:
-		key = [jam.seat, jam.message]
+		key = [jam.seat, jam.message, jam.here[0] if jam.here else ""]
 		if demo.stand.dedicated:
 			key.append_array(
 				[jam.direction, jam.kind, jam.billiards.sender, jam.record, jam.edition]
@@ -489,6 +489,11 @@ func _input(event):
 		elif demo.stand.jam.net and k != KEY_F6:
 			var jam = demo.stand.jam
 			if demo.stand.dedicated and jam.seat:
+				var shift_key = (k == KEY_J and jam.where in jam.HALLS) or (
+					k in [KEY_Y, KEY_N] and jam.kind in [jam.FREIGHT, jam.DISPATCH]
+				)
+				if shift_key and (tucked() or (not event.ctrl_pressed and demo.cinema.gameplay_binding(event))):
+					return
 				if k == KEY_H and jam.concert.toggle(demo, jam):
 					consult = 0.
 					get_viewport().set_input_as_handled()
@@ -604,6 +609,16 @@ func draw_jam(top):
 			return
 	if band.dedicated and jam.seat and not jam.message and jam.kind in [jam.BELLS, jam.RING]:
 		bell_score(top, jam, band.selected)
+		return
+	if band.dedicated and jam.seat and not jam.message and jam.kind in [jam.FREIGHT, jam.DISPATCH]:
+		var title = "Night Freight    •    2¢ each"
+		if jam.kind == jam.DISPATCH:
+			title = "Night Freight   •   %s   •   %d / 3 sent   •   N Cancel" % [
+				"Porter" if jam.working_porter() else "Gardener", floori(jam.gift_item * .5)
+			]
+		plate(Rect2(top - Vector2(236, 12), Vector2(472, 72)))
+		line(top + Vector2.DOWN * 16, title, JADE, 15, 438)
+		line(top + Vector2.DOWN * 39, jam.caption(band.selected), CREAM, 15, 438)
 		return
 	plate(Rect2(top - Vector2(290, 12), Vector2(580, 105)))
 	if not jam.seat:
@@ -759,6 +774,11 @@ func draw_jam(top):
 			and not jam.muted.has(band.selected)
 		):
 			tip = "Seat %d   ·   J Roof bells   V Visit   ] Hide   Shift ] Block" % band.selected
+		if not jam.shelf and not jam.direction and jam.where in jam.HALLS:
+			if band.selected and not jam.muted.has(band.selected):
+				tip = "Seat %d   •   J Night Freight   •   V Visit   •   Shift ] Block" % band.selected
+			elif not band.selected:
+				tip = "[ Select a freight partner   •   F8 Collection   •   %d¢" % jam.coins
 		if jam.kind in [jam.PITCH, jam.PRESS]:
 			tip = "Night Edition   •   2¢ each   •   10 minutes   •   N Cancel"
 		if jam.edition and jam.paper_until > jam.age and not jam.shelf:

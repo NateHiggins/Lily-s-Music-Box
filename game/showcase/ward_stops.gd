@@ -10,6 +10,13 @@ const IVORY = 5
 const JADE = 6
 const TURQUOISE = 7
 
+const CLAIMS = {
+	-2: "STEAMER TRUNKS",
+	-1: "BAGGAGE   •   CHECKS",
+	1: "HAT BOXES",
+	2: "PARCEL EXPRESS",
+}
+
 
 static func install(w):
 	front(w, Transform3D(Basis(Vector3.UP, PI), Vector3(84.64, -.02, 30.18)), true)
@@ -80,6 +87,27 @@ static func front(w, f, leaves):
 		w.mark(f, s * .485, 1.55, .274, .757, 1.18, .052, IRON)
 		for k in 3:
 			w.mark(f, s * .485, .446 + k * .149, .242, .737, .072, .06, GOLD)
+		# Backplates and return feet pin the pull to the glazed door.
+		w.mark(f, s * .14, 1.12, .31, .091, .504, .019, colour)
+		for y in [.911, 1.329]:
+			w.mark(f, s * .14, y, .347, .079, .067, .086, GOLD)
+			w.mark(f, s * .14, y, .417, .026, .025, .012, IVORY)
+		# A small stamped wing-and-jewel seal in the lower pane.
+		var jewel = f * Transform3D(Basis(Vector3.BACK, PI * .25), Vector3(s * .504, 1.156, .314))
+		w.mark(jewel, 0, 0, 0, .139, .139, .019, GOLD)
+		w.mark(jewel, 0, 0, .016, .087, .087, .019, LIGHT if leaves else IVORY)
+		for end in [-1, 1]:
+			for j in 3:
+				w.mark(
+					f,
+					s * .504 + end * (.165 - j * .026),
+					1.19 - j * .033,
+					.318,
+					.192 - j * .052,
+					.019,
+					.021,
+					GOLD
+				)
 		w.mark(f, s * .14, 1.12, .381, .058, .471, .065, GOLD)
 		w.mark(f, s * 1.064, 1.31, .442, .062, 2.32, .037, TURQUOISE)
 		for y in [1.371, 1.991]:
@@ -101,6 +129,23 @@ static func front(w, f, leaves):
 		w.mark(f, i * .231, 2.327, 1.324, .228, .181, .065, stripe)
 	for i in range(-2, 3):
 		w.mark(awning, .42 * i, -.074, .83, .076, .097, .086, LIGHT)
+	# Brass-bound roller, shallow scalloped valance and folding iron
+	# stays. The ironwork sits outboard of the door and its focus ray.
+	w.mark(f, 0, 2.716, .371, 2.58, .087, .127, GOLD)
+	w.mark(f, 0, 2.417, 1.332, 2.58, .037, .073, GOLD)
+	for i in range(-5, 6):
+		w.mark(f, i * .231, 2.235, 1.329, .202, .054, .059, colour if i % 2 == 0 else IVORY)
+		w.mark(f, i * .231, 2.204, 1.333, .151, .028, .057, GOLD)
+	for s in [-1, 1]:
+		var x = 1.204 * s
+		w.mark(awning, x, -.063, .55, .054, .047, 1.092, IRON)
+		w.mark(f, x, 2.261, .452, .128, .646, .049, IRON)
+		w.mark(f, x, 2.317, .867, .058, .049, .879, IRON)
+		var strut = f * Transform3D(Basis(Vector3.RIGHT, -.343), Vector3(x, 2.175, .864))
+		w.mark(strut, 0, 0, 0, .049, .043, .881, GOLD)
+		for pin in [Vector2(2.032, .477), Vector2(2.317, 1.264), Vector2(2.507, .482)]:
+			w.mark(f, x, pin.x, pin.y, .107, .085, .091, GOLD)
+			w.mark(f, x, pin.x, pin.y, .131, .037, .041, IRON)
 	# Flush mosaic apron and inlaid porter's stripes point down the lane.
 	for row in 4:
 		for i in range(-3, 4):
@@ -136,33 +181,68 @@ static func window(w, f, leaves, n):
 			w.mark(f, x, .968, .306, .412, .079, .249, GOLD)
 			for k in range(-2, 3):
 				var stem = f * Transform3D(Basis(Vector3.BACK, k * .258), Vector3(x, 1., .296))
-				var h = .697 + .085 * ((i + k + n) % 5)
+				var h = .697 + .085 * posmod(i + k + n, 5)
 				w.mark(stem, 0, h * .5, 0, .023, h, .034, GOLD)
 				w.mark(stem, 0, h * .61, 0, .091, h * .64, .069, JADE)
 				if k % 2 == 0:
 					var rose = stem * Transform3D(Basis(Vector3.BACK, PI * .25), Vector3(0, h, 0))
 					w.mark(rose, 0, 0, 0, .14, .14, .067, LIGHT if (i + n) % 2 else IVORY)
 		else:
-			for k in 1 + (i + n + 1) % 3:
-				var y = .91 + .377 * k
-				w.mark(f, x, y, .29, .623, .348, .198, IVORY if (i + k + n) % 2 else TIMBER)
-				for end in [-.19, .19]:
-					w.mark(f, x + end, y, .326, .051, .36, .167, GOLD)
-				w.mark(f, x, y + .211, .317, .15, .061, .079, GOLD)
-				w.mark(f, x, y, .401, .109, .071, .022, IRON)
+			var count = 1 + posmod(i + n + 1, 3)
+			for k in count:
+				trunk(w, f, x, .91 + .363 * k, posmod(i + k + n, 4), k == count - 1)
 	for x in [-.342, .342]:
 		w.mark(f, x, 1.48, .419, .034, 1.52, .041, GOLD)
-	title(
+	# Bring the enamel kickplates out from under the projecting sill.
+	w.mark(f, 0, .485, .246, 2.222, .257, .194, GOLD)
+	w.mark(f, 0, .485, .348, 2.161, .215, .018, IRON)
+	for s in [-1, 1]:
+		var pin = f * Transform3D(Basis(Vector3.BACK, PI * .25), Vector3(.979 * s, .485, .361))
+		w.mark(pin, 0, 0, 0, .059, .059, .016, GOLD)
+	var plate = title(
 		w,
 		f,
-		["IRIS", "MARIGOLD", "MOONFLOWER"][n - 1] if leaves else "PARCELS   •   CHECKS",
-		Vector3(0, .485, .181),
+		["IRIS", "MARIGOLD", "MOONFLOWER"][n - 1] if leaves else CLAIMS[n],
+		Vector3(0, .485, .366),
 		1.66
 	)
+	plate.pixel_size = minf(plate.pixel_size, .00346)
+
+
+static func trunk(w, f, x, y, style, top):
+	var width = [.579, .616, .553, .602][style] if top else .612
+	var hide = [IVORY, TIMBER, JADE, TIMBER][style]
+	var band = TIMBER if hide == IVORY else GOLD
+	w.mark(f, x, y, .29, width, .36, .198, hide)
+	w.mark(f, x, y + .062, .391, width, .013, .012, IRON)
+	for s in [-1, 1]:
+		var belt = x + s * width * .31
+		w.mark(f, belt, y, .301, .041, .363, .211, band)
+		w.mark(f, belt, y + .056, .411, .067, .052, .019, GOLD)
+		w.mark(f, belt, y + .056, .423, .033, .025, .008, IRON)
+		for h in [-1, 1]:
+			w.mark(f, x + s * (width * .5 - .027), y + h * .153, .296, .057, .055, .221, GOLD)
+	w.mark(f, x, y + .044, .399, .09, .074, .025, IRON)
+	w.mark(f, x, y + .057, .416, .046, .047, .018, GOLD)
+	if not top:
+		return
+	for s in [-1, 1]:
+		w.mark(f, x + s * .078, y + .213, .29, .023, .084, .053, GOLD)
+	w.mark(f, x, y + .249, .29, .182, .032, .059, band)
+	var tag = f * Transform3D(Basis(Vector3.BACK, -.23), Vector3(x + .116, y - .058, .416))
+	w.mark(tag, 0, .071, 0, .012, .098, .012, GOLD)
+	w.mark(tag, 0, 0, .011, .086, .11, .013, IVORY)
+	w.mark(tag, 0, .023, .022, .068, .015, .008, JADE)
+	w.mark(tag, 0, -.015, .022, .042, .009, .008, TIMBER)
 
 
 static func projecting(w, f, leaves):
-	var blade = f * Transform3D(Basis(Vector3.UP, PI * .5), Vector3(-1.078 if leaves else 5.014, 3.016, 1.105))
+	var blade = (
+		f
+		* Transform3D(
+			Basis(Vector3.UP, PI * .5), Vector3(-1.078 if leaves else 5.014, 3.016, 1.105)
+		)
+	)
 	w.mark(blade, 0, .724, 0, 2.194, .065, .078, IRON)
 	for x in [-.62, .62]:
 		w.mark(blade, x, .583, 0, .043, .291, .046, GOLD)
@@ -171,6 +251,12 @@ static func projecting(w, f, leaves):
 	for side in [0., PI]:
 		var board = blade.rotated_local(Vector3.UP, side)
 		title(w, board, "FLOWERS" if leaves else "BAGGAGE", Vector3(0, -.219, .089), 1.539)
+		# The dispatch semaphore's stepped vanes flank the trade emblem.
+		for s in [-1, 1]:
+			for j in 4:
+				var span = .489 - .084 * j
+				w.mark(board, s * (.347 + span * .5), .254 - j * .063, .101, span, .037, .035, GOLD)
+				w.mark(board, s * (.347 + span), .254 - j * .063, .114, .028, .039, .028, LIGHT)
 		if leaves:
 			for j in 8:
 				var petal = (

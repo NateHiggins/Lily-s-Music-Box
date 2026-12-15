@@ -110,6 +110,13 @@ const INVITE = 13
 const VISIT = 14
 const BELLS = 23
 const RING = 24
+const FREIGHT = 25
+const DISPATCH = 26
+const FLOWERS = ["Iris", "Marigold", "Moonflower"]
+const PIERS = ["Pier 9", "Pier 2", "Pier 5"]
+var withdrawing = false
+var freight_pay = 0
+var key_file = "user://v4_house.key"
 var previous_part = []
 const PITCH = 17
 const PRESS = 18
@@ -148,7 +155,10 @@ const ERRORS = [
 	"Already filed • Meet your partner on the street",
 	"Both residents need an installed music mechanism",
 	"Five minutes between paid bell shifts per player",
-	"Meet on the Orison roof"
+	"Meet on the Orison roof",
+	"Meet at Left Luggage or the Conservatory",
+	"Five minutes between paid freight shifts per worker",
+	"Check the station, signal and counter before trying again"
 ]
 var secret
 var revision = 0
@@ -184,7 +194,7 @@ func proof(n, role):
 
 
 func household_key_path():
-	return "user://v4_house.key"
+	return key_file
 
 
 func household():
@@ -192,8 +202,8 @@ func household():
 		"stock": 0,
 		"cases": 0,
 		"instrument": self,
-		"installed": decor if shared else placed,
-		"stamps": badges if shared else stamps
+		"installed": decor if shared and kind == VISIT else placed,
+		"stamps": badges if shared and kind == VISIT else stamps
 	}
 
 
@@ -281,7 +291,7 @@ func music_key(k):
 	if home and voices and k == KEY_U and shared:
 		ask(HARMONY, ticket)
 		return true
-	if home and voices and k == KEY_P and (decor if shared else placed) & 32:
+	if home and voices and k == KEY_P and (decor if shared and kind == VISIT else placed) & 32:
 		listening = not listening
 		return true
 	if not editing:
@@ -304,7 +314,72 @@ func music_key(k):
 	return true
 
 
+# The inviter keeps the station they signed up in. The other player crosses
+# the tracks. Only the server advances the order or changes either balance.
+func working_porter():
+	return (direction == 1) == (badges == 1)
+
+
+func freight_hall():
+	return "luggage" if working_porter() else "conservatory"
+
+
+func freight_turn():
+	return (
+		kind == DISPATCH and seat and not message and shared
+		and where == freight_hall() and working_porter() == bool(gift_item % 2)
+	)
+
+
+func dispatch(counter):
+	if (
+		not freight_turn() or counter != decor or withdrawing
+		or processing_order or not command.is_empty()
+	):
+		return false
+	ask(DISPATCH, ticket)
+	command[1] = counter
+	return true
+
+
+func shipment():
+	var place = "Left Luggage" if working_porter() else "Conservatory"
+	if kind == FREIGHT:
+		if direction == 2:
+			return "Work at %s with seat %d?   •   Y Join   N Decline" % [place, partner]
+		return "Offered a shift to seat %d   •   N Cancel" % partner
+	if withdrawing:
+		return "Returning the waybill"
+	if where != freight_hall():
+		return ("Follow the notes to " if where == "street" else "Cross the tracks to ") + place
+	if not shared:
+		return "Waiting for your partner at " + ("the Conservatory" if working_porter() else "Left Luggage")
+	var flower = FLOWERS[decor]
+	var pier = PIERS[decor]
+	if freight_turn():
+		return ("Pack the %s for %s" % [flower, pier]) if working_porter() else "Pick the " + flower
+	return ("Waiting for " + flower) if working_porter() else "Sent to the porter   •   " + pier
+
+
 func control(k, selected, shifted = false):
+	if kind in [FREIGHT, DISPATCH]:
+		if k == KEY_N:
+			# A delivery may replace our ticket while the cancel is in flight.
+			withdrawing = true
+			ask(6, ticket)
+			return true
+		if k == KEY_Y and kind == FREIGHT and direction == 2 and not muted.has(partner):
+			ask(5, ticket)
+			return true
+		if k in [KEY_F8, KEY_J, KEY_K, KEY_Y, KEY_V]:
+			return true
+	if k == KEY_J and where in HALLS and not direction and not shelf:
+		if selected and not muted.has(selected):
+			ask(FREIGHT, selected)
+		else:
+			notice = "[   Choose a freight partner in this hall"
+			until_time = age + 3.
+		return true
 	if music_key(k):
 		return true
 	if kind == RING and k in [KEY_B, KEY_F8, KEY_F9, KEY_F10, KEY_9]:
@@ -353,7 +428,7 @@ func control(k, selected, shifted = false):
 	elif (
 		k == KEY_Y
 		and direction == 2
-		and kind not in [VISIT, PRESS, RING]
+		and kind not in [VISIT, PRESS, RING, FREIGHT, DISPATCH]
 		and not muted.has(partner)
 	):
 		ask(5, ticket)
@@ -398,6 +473,8 @@ func caption(selected):
 		return "Waiting for the club…"
 	if notice != "" and age < until_time:
 		return notice
+	if kind in [FREIGHT, DISPATCH]:
+		return shipment()
 	if kind == BELLS:
 		if direction == 2:
 			return "Ring the roof bells with seat %d?   ·   Y Join   N Decline" % partner
@@ -599,6 +676,18 @@ func snapshot(data):
 	shared = bool(household[20])
 	decor = household[21]
 	badges = household[22]
+	if kind in [FREIGHT, DISPATCH]:
+		if direction not in [1, 2] or not ticket or not partner or partner == number:
+			return false
+		if decor > 2 or badges > 1 or household[20] > 1:
+			return false
+		shelf = false
+		if kind != prev_kind:
+			notice = ""
+		if withdrawing:
+			ask(6, ticket)
+	else:
+		withdrawing = false
 	if status == 1:
 		request = -1
 	if direction and muted.has(partner):
@@ -633,7 +722,14 @@ func snapshot(data):
 				return false
 		elif archive:
 			return false
-		if badges == 2:
+		if badges == 3:
+			freight_pay += 1
+			notice = "Night Freight   •   Three trunks away   •   2¢ each"
+			until_time = age + 4.
+		elif prev_kind in [FREIGHT, DISPATCH] and status <= 1:
+			notice = "Night Freight   •   Shift closed"
+			until_time = age + 3.
+		elif badges == 2:
 			notice = "Roof bells   ·   Paid 2¢ each"
 			until_time = age + 4.
 		elif prev_kind == PRESS or badges:
@@ -647,7 +743,7 @@ func snapshot(data):
 				until_time = age + 3.
 	else:
 		paper_until = -1.
-	if direction > 2 or (kind > VISIT and kind not in [PITCH, PRESS, BELLS, RING]):
+	if direction > 2 or (kind > VISIT and kind not in [PITCH, PRESS, BELLS, RING, FREIGHT, DISPATCH]):
 		return false
 	if not billiards.read(data.slice(POOL_START, CURTAIN), number, muted):
 		return false
