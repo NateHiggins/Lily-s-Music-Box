@@ -43,7 +43,7 @@ def musician():
         seen = False
         while time.monotonic() < until:
             flags = 3 if not (folder / "agree").exists() else 11
-            row = ROW.pack(999, x, y, z, yaw, 0, flags, 85, 41, 4, 2, 0, 0)
+            row = ROW.pack(999, x, y, z, yaw, 0, flags | 32, 85, 41, 4, 2, 0, 0)
             conn.sendall(row + command + IDLE)
             command = NONE
             seat, count, n, _, cut, serial, *_ = HEADER.unpack(
@@ -63,7 +63,7 @@ def musician():
                 seen = True
             elif seen and count == 2 and n == 1:
                 put("apart", "1")
-            if any(r[0] == 1 and r[7] == 170 for r in data):
+            if any(r[0] == 1 and r[7] == 170 and r[6] >> 4 == 1 for r in data):
                 put("heard", str(seat))
             if serial and cut:
                 put("recorded", str(serial))
@@ -149,7 +149,9 @@ def ride(conn):
             else player_waiting()
         )
         conn.sendall(row + NONE + IDLE)
-        _, _, n, _, _, serial, seconds, _, _ = HEADER.unpack(read_exact(conn, HEADER.size))
+        _, _, n, _, _, serial, seconds, _, _ = HEADER.unpack(
+            read_exact(conn, HEADER.size)
+        )
         _, coins, _, _, stamps, *_ = HOME.unpack(read_exact(conn, HOME.size))
         read_exact(conn, DETAIL.size + FELT.size)
         rows = [ROW.unpack(read_exact(conn, ROW.size)) for _ in range(n)]
@@ -167,6 +169,9 @@ def player_waiting():
 def host():
     end = time.monotonic() + 880
     child = None
+    records = folder / "records"
+    records.mkdir()
+    (records / "venue-6.wax").write_bytes(bytes([7, 0, 0, 0, 255]) + bytes(7))
     server_script = Path(sys.argv[2]) / "orison_club.py"
     try:
         for epoch in range(2):

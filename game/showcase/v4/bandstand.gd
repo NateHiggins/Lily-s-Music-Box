@@ -1,5 +1,6 @@
 extends Node3D
 const Neighbour = preload("res://showcase/v4/neighbour.gd")
+const Pit = preload("res://showcase/v4/pit.gd")
 const Plaza = preload("res://showcase/v4/plaza.gd")
 const Club = preload("res://showcase/v4/club.gd")
 const Express = preload("res://showcase/v4/express.gd")
@@ -7,7 +8,7 @@ var express = Express.new()
 var jam = Plaza.new()
 var dedicated = false
 var actors = {}
-var bells = []
+var instruments = []
 var last = -1
 var selected = 0
 var nearby = []
@@ -21,7 +22,7 @@ func clear():
 	for actor in actors.values():
 		actor.queue_free()
 	actors.clear()
-	for bell in bells:
+	for bell in instruments:
 		bell.stop()
 	nearby = []
 	selected = 0
@@ -32,12 +33,14 @@ func begin(demo, host, address = "", invite = "", port = 29441, bind_ip = "*", c
 	clear()
 	demo.table.stop()
 	demo.memorial.stand(demo)
-	if bells.is_empty():
-		for hz in [196., 246.94, 293.66, 329.63, 392., 493.88, 587.33, 659.26]:
-			var sound = preload("res://showcase/ink_band.gd").make_bell(self, hz)
-			sound.volume_db = -19.
-			sound.bus = "Music"
-			bells.append(sound)
+	if instruments.is_empty():
+		for voice in 4:
+			for note in 8:
+				var sound = Pit.make(self, voice, note)
+				sound.volume_db = -19.
+				sound.max_polyphony = 2
+				sound.bus = "Music"
+				instruments.append(sound)
 	dedicated = club
 	jam = Club.new() if club else Plaza.new()
 	var err = (
@@ -141,7 +144,7 @@ func update(demo, delta, paused):
 		var row = rows[number]
 		var gap = row[1].distance_to(p[1])
 		if beat > last and not row[7] and gap < 14. and row[5] & (1 << (beat % 8)):
-			var note = (number - 1) % 8
+			var note = row[8] * 8 + (number - 1) % 8
 			if not pitches.has(note) or gap < pitches[note][0]:
 				pitches[note] = [gap, row[1]]
 		if number == jam.seat:
@@ -152,7 +155,7 @@ func update(demo, delta, paused):
 			actor.fit(demo.orchestra, (number - 1) % 2, row[4])
 			actors[number] = actor
 			var tag = Label3D.new()
-			tag.text = "♪ " + str(number)
+			tag.name = "PlayerTag"
 			tag.font_size = 38
 			tag.position.y = 2.48
 			tag.pixel_size = .003
@@ -160,6 +163,21 @@ func update(demo, delta, paused):
 			tag.visibility_range_end = 15.
 			actor.add_child(tag)
 		var puppet = actors[number]
+		var badge = puppet.get_node("PlayerTag")
+		# In a crowd only the front players and the selected seat need full labels.
+		var focus = selected == number
+		var crowded = rows.size() > 8
+		badge.visible = focus or not crowded or gap < 5.
+		var part = ("► %d" if focus else "♪ %d") % number
+		if row[5] and not row[7]:
+			part += "  " + Pit.label(row[8], number)
+		if badge.text != part:
+			badge.text = part
+		var sounding = not row[7] and row[5] & (1 << (beat % 8))
+		badge.modulate = Color("ffd083") if sounding else Color.WHITE
+		badge.position.y = (
+			2.48 + (.09 * (1. - fposmod(jam.clock / jam.STEP, 1.)) if sounding else 0.)
+		)
 		# Carry the actor with the cab before smoothing their relative motion.
 		if cab:
 			if puppet.has_meta("cab_pose"):
@@ -184,7 +202,8 @@ func update(demo, delta, paused):
 				if jam.tracks[i] & (1 << (beat % 8)):
 					pitches[i] = [0., p[1]]
 	for pitch in pitches:
-		var sound = bells[pitch]
+		var sound = instruments[pitch]
+		sound.volume_db = -19. - 10. * log(maxf(1., pitches.size() / 3.)) / log(10.)
 		sound.max_distance = 15.
 		sound.unit_size = 4.
 		sound.global_position = (

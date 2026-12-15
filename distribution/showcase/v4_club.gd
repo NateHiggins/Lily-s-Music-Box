@@ -77,6 +77,13 @@ func duet():
 		return
 	verify(jam.roster[2][4][0] == 41 and jam.roster[2][5] == 85, "projector and alternating notes")
 	verify(jam.coins == 4 and jam.owned == 0, "new household")
+	verify(
+		jam.roster[2][8] == 2 and "Clarinet" in b.actors[2].get_node("PlayerTag").text,
+		"clarinet reaches rooftop"
+	)
+	await press(KEY_9)
+	verify(jam.instrument == 1 and jam.roster[1][8] == 1, "select bass")
+	await shot("part")
 	await press(KEY_BRACKETLEFT)
 	await shifted(KEY_BRACKETRIGHT)
 	verify(
@@ -145,14 +152,26 @@ func duet():
 	verify(
 		(
 			FileAccess.file_exists(folder + "/recorded")
-			and jam.tracks == PackedByteArray([170, 85, 0, 0, 0, 0, 0, 0])
+			and jam.tracks.size() == 32
+			and jam.tracks[8] == 170
+			and jam.tracks[17] == 85
+			and jam.tracks.count(0) == 30
 		),
 		"both parts recorded"
 	)
 	await press(KEY_0)
 	await press(KEY_F10)
 	var before = b.played
-	await create_timer(2.3).timeout
+	var heard = {}
+	for i in 32:
+		await create_timer(.071).timeout
+		for channel in b.instruments.size():
+			if b.instruments[channel].playing:
+				heard[channel] = true
+	verify(
+		heard.size() == 2 and heard.has(8) and heard.has(17),
+		"solo playback uses bass and clarinet voices"
+	)
 	verify(jam.playback and b.played >= before + 8, "listen to disc alone")
 	await shot("solo")
 	verify(jam.coins == 2 and jam.stamps == 1, "first royalty")
@@ -346,11 +365,28 @@ func car_record(h, jam):
 	await create_timer(3.).timeout
 	verify(jam.where == "car" and demo.stand.actors.has(2), "same car as independent musician")
 	aim(rail.cab, Vector3(.59, 1.38, .64))
+	verify(
+		jam.record == 7 and jam.tracks[0] == 255 and jam.tracks.count(0) == 31, "legacy bell record"
+	)
+	await press(KEY_F10)
+	verify(
+		await until(func(): return jam.playback and demo.stand.instruments[0].playing, 1.),
+		"legacy bells sound aboard"
+	)
+	await press(KEY_F10)
+	await shifted(KEY_9)
+	verify(jam.instrument == 3, "reverse cycle to brushes")
 	await press(KEY_2)
 	await press(KEY_F9)
 	await shot("car")
 	verify(
-		await until(func(): return jam.record == 1 and jam.stamps == 65 and jam.coins == 2, 6.),
+		await until(
+			func():
+				return (
+					jam.record == 8 and jam.tracks[24] == 2 and jam.stamps == 65 and jam.coins == 2
+				),
+			6.
+		),
 		"observation car royalty"
 	)
 	verify(

@@ -59,7 +59,7 @@ class TestClub(unittest.TestCase):
                 c.exchange(a, player(zone=6, notes=85))
                 packet = c.exchange(b, player(zone=6, notes=170))
             self.assertEqual(HEADER.unpack_from(packet)[1:4], (3, 2, 6))
-            self.assertEqual(c.discs[6], (1, bytes([85, 170]) + bytes(6)))
+            self.assertEqual(c.discs[6], (1, bytes([85, 170]) + bytes(30)))
             self.assertEqual(c.discs[5][0], 0)
             for seat in (a, b):
                 self.assertEqual(c.house.stats(seat)[1:], (6, 0, 0, 64))
@@ -67,6 +67,38 @@ class TestClub(unittest.TestCase):
         reopened = Club(c.path)
         self.addCleanup(reopened.house.db.close)
         self.assertEqual(reopened.discs[6], c.discs[6])
+
+    def test_same_pitch_different_instruments_survive_restart(self):
+        c = self.club
+        seats = [c.join() for _ in range(9)]
+        with patch("orison_club.time.monotonic") as now:
+            for step in range(11):
+                now.return_value = 10 + step * 0.4
+                c.exchange(seats[0], player(flags=8, notes=85))
+                c.exchange(seats[8], player(flags=24 if step < 4 else 40, notes=170))
+                if step < 9:
+                    self.assertFalse(c.discs[0][0])
+        expected = bytearray(32)
+        expected[0] = 85
+        expected[16] = 170
+        self.assertEqual(c.discs[0], (1, bytes(expected)))
+        reopened = Club(c.path)
+        self.addCleanup(reopened.house.db.close)
+        self.assertEqual(reopened.discs[0], c.discs[0])
+
+    def test_legacy_record_read_only(self):
+        old = self.club.file(3)
+        original = bytes([5, 0, 0, 0, 1, 2, 4, 8, 16, 32, 64, 128])
+        old.write_bytes(original)
+        reopened = Club(self.club.path)
+        self.addCleanup(reopened.house.db.close)
+        self.assertEqual(reopened.discs[3], (5, original[4:] + bytes(24)))
+        self.assertEqual(old.read_bytes(), original)
+
+    def test_instrument_range_and_pause(self):
+        with self.assertRaises(ValueError):
+            normalize(player(flags=64), 1)
+        self.assertEqual(normalize(player(flags=63), 1)[6], 52)
 
     def test_offers_expire(self):
         a, b = self.club.join(), self.club.join()
@@ -87,8 +119,8 @@ class TestClub(unittest.TestCase):
                 now.return_value = step * 0.5
                 self.club.exchange(a, player())
                 self.club.exchange(b, player(notes=2))
-            self.assertEqual(self.club.discs[0], (1, bytes([1, 2, 0, 0, 0, 0, 0, 0])))
-            self.assertEqual(self.club.file(0).stat().st_size, 12)
+            self.assertEqual(self.club.discs[0], (1, bytes([1, 2]) + bytes(30)))
+            self.assertEqual(self.club.file(0).stat().st_size, 36)
 
     def test_capacity_with_socket_clients(self):
         server = Server(self.club, port=0)

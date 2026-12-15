@@ -110,7 +110,7 @@ class TestHouse(unittest.TestCase):
                         self.assertEqual(
                             HEADER.unpack_from(snapshot)[2], 3 if n == c else 2
                         )
-        self.assertEqual(self.club.discs[0], (1, bytes([1, 0, 4]) + bytes(5)))
+        self.assertEqual(self.club.discs[0], (1, bytes([1, 0, 4]) + bytes(29)))
         self.assertEqual(self.h.stats(b)[1], 4)
 
     def test_block_ends_shared_rack_but_preserves_unrelated_players(self):

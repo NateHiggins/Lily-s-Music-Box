@@ -4,7 +4,7 @@ extends RefCounted
 const Closet = preload("res://showcase/v4/closet.gd")
 const PORT = 29441
 const CAP = 16
-const VERSION = 3
+const VERSION = 4
 const PLACES = ["roof", "street", "shop", "arcade", "bar", "overlook", "car"]
 const STEP = .25
 var net
@@ -21,6 +21,7 @@ var age = 0.
 var tick = 0.
 var seq = 0
 var latest = -1
+var instrument = 0
 var pattern = 0
 var dancing = false
 var message = ""
@@ -45,6 +46,7 @@ func stop():
 	tick = 0.
 	seq = 0
 	latest = -1
+	instrument = 0
 	pattern = 0
 	dancing = false
 	message = ""
@@ -165,7 +167,7 @@ func admit(id, p, raw):
 static func valid(row, private_flat = false):
 	return (
 		row is Array
-		and row.size() == 8
+		and row.size() == 9
 		and row[0] is String
 		and (row[0] in PLACES or row[0] == "" or (private_flat and row[0] == "flat"))
 		and row[1] is Vector3
@@ -180,6 +182,9 @@ static func valid(row, private_flat = false):
 		and row[5] < 256
 		and row[6] is bool
 		and row[7] is bool
+		and row[8] is int
+		and row[8] >= 0
+		and row[8] < 4
 	)
 
 
@@ -195,7 +200,7 @@ static func pack_rows(rows):
 			buf.encode_float(offset + 4 + 4 * j, r[1][j])
 		buf.encode_float(offset + 16, r[2])
 		buf[offset + 20] = 254 if r[0] == "flat" else (PLACES.find(r[0]) if r[0] != "" else 255)
-		buf[offset + 21] = int(r[3]) + 2 * int(r[6]) + 4 * int(r[7])
+		buf[offset + 21] = int(r[3]) + 2 * int(r[6]) + 4 * int(r[7]) + (r[8] << 4)
 		buf[offset + 22] = r[5]
 		if r[4].is_empty():
 			buf[offset + 23] = 255
@@ -229,7 +234,8 @@ static func expand_rows(buf, private_flat = false):
 			look,
 			int(buf[offset + 22]),
 			bool(flags & 2),
-			bool(flags & 4)
+			bool(flags & 4),
+			flags >> 4
 		]
 	return rows
 
@@ -335,7 +341,8 @@ func step(delta, pose, look, time, paused = false):
 		look,
 		pattern,
 		dancing and not paused,
-		paused
+		paused,
+		instrument
 	]
 	if hosting:
 		minute = time

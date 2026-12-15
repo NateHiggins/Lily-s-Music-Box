@@ -54,6 +54,7 @@ func start():
 			var guest = add(host.code)
 			guest.dancing = true
 			guest.pattern = band.size() - 1
+			guest.instrument = (band.size() - 1) % 4
 		pump(145)
 		check(host.roster.size() == n, "host count " + str(n))
 		for i in n:
@@ -81,6 +82,10 @@ func start():
 		)
 		quit(1)
 		return
+	check(host.roster[band[7].seat][8] == 3, "host receives guest drum bank")
+	var bad_voice = host.here.duplicate()
+	bad_voice[8] = 4
+	check(not Jam.valid(bad_voice), "no unknown instrument")
 	check(Jam.pack_rows(host.roster).size() == 448, "sixteen fit a single datagram")
 	var extra = add(host.code)
 	pump(95)

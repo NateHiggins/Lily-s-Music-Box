@@ -1,7 +1,9 @@
 extends "res://showcase/v4/plaza.gd"
 ## Independent private server. One outstanding request bounds queued snapshots.
 const Billiards = preload("res://showcase/v4/club_pool.gd")
-const HEADER = 59 + Billiards.BYTES
+const MUSIC_END = 28 + 32
+const POOL_START = MUSIC_END + 23
+const HEADER = POOL_START + Billiards.BYTES
 var billiards = Billiards.new()
 const BLOCK = 15
 const RESTORE = 16
@@ -52,7 +54,7 @@ var until_time = 0.
 
 func proof(n, role):
 	return Crypto.new().hmac_digest(
-		HashingContext.HASH_SHA256, code.to_utf8_buffer(), n + ("club13" + role).to_utf8_buffer()
+		HashingContext.HASH_SHA256, code.to_utf8_buffer(), n + ("club14" + role).to_utf8_buffer()
 	)
 
 
@@ -266,32 +268,33 @@ func snapshot(data):
 	var number = data.decode_u32(0)
 	if not number or (seat and number != seat):
 		return false
-	revision = data.decode_u32(36)
-	coins = data[40]
-	owned = data[41]
-	placed = data[42]
-	stamps = data[43]
-	var status = data[44]
+	var household = data.slice(MUSIC_END, POOL_START)
+	revision = household.decode_u32(0)
+	coins = household[4]
+	owned = household[5]
+	placed = household[6]
+	stamps = household[7]
+	var status = household[8]
 	if processing_order:
 		processing_order = false
 	if status > 1 and status < ERRORS.size():
 		notice = ERRORS[status]
 		until_time = age + 2.
-	direction = data[45]
-	gift_item = data[46]
-	partner = data.decode_u32(47)
-	ticket = data.decode_u32(51)
-	kind = data[55]
-	shared = bool(data[56])
-	decor = data[57]
-	badges = data[58]
+	direction = household[9]
+	gift_item = household[10]
+	partner = household.decode_u32(11)
+	ticket = household.decode_u32(15)
+	kind = household[19]
+	shared = bool(household[20])
+	decor = household[21]
+	badges = household[22]
 	if status == 1:
 		request = -1
 	if direction and muted.has(partner):
 		ask(6, ticket)
 	if gift_item >= 6 or direction > 2 or kind > VISIT:
 		return false
-	if not billiards.read(data.slice(59, HEADER), number, muted):
+	if not billiards.read(data.slice(POOL_START, HEADER), number, muted):
 		return false
 	seat = number
 	count = data[4]
@@ -302,7 +305,7 @@ func snapshot(data):
 	latest += 1
 	if where != "" and zone == PLACES.find(where):
 		record = data.decode_u32(8)
-		tracks = data.slice(28, 36)
+		tracks = data.slice(28, MUSIC_END)
 		if data[7]:
 			offer = false
 	return true
@@ -322,7 +325,8 @@ func step(delta, pose, look, _time, paused = false):
 		look,
 		pattern,
 		dancing and not paused,
-		paused
+		paused,
+		instrument
 	]
 	if where != here[0]:
 		where = here[0]

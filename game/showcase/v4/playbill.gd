@@ -397,6 +397,11 @@ func _input(event):
 				if demo.stand.dedicated:
 					jam.offer = false
 					jam.playback = false
+			elif k == KEY_9:
+				jam.instrument = posmod(jam.instrument + (-1 if event.shift_pressed else 1), 4)
+				if demo.stand.dedicated:
+					jam.offer = false
+					jam.playback = false
 			elif k == KEY_0:
 				jam.pattern = 0
 			elif k == KEY_BRACKETLEFT:
@@ -443,7 +448,13 @@ func draw_jam(top):
 	line(top + Vector2.DOWN * 11, role, JADE, 15, 540)
 	var at = top + Vector2.DOWN * 31
 	line(at + Vector2.LEFT * 158, "1–8   Compose", CREAM, 14, 125)
-	line(at + Vector2.RIGHT * 155, "0   Clear", CREAM, 14, 120)
+	line(
+		at + Vector2.RIGHT * 184,
+		"9 " + band.Pit.label(jam.instrument, jam.seat) + "   0 Clear",
+		CREAM,
+		14,
+		160
+	)
 	for i in 8:
 		var p = at + Vector2((i - 3.5) * 22, -5)
 		draw_circle(p, 7., CORAL if jam.pattern & (1 << i) else Color("584351"))

@@ -33,17 +33,52 @@ func run() -> void:
 		points.append(["roof", spot, base.basis.get_euler().y + PI, j % 2 == 1])
 		peer.start(false, "127.0.0.1", h.code)
 		peer.pattern = 1 << (j % 8)
+		peer.instrument = j % 4
 		peer.dancing = true
 		band.append(peer)
 	verify(await until(func(): return b.actors.size() == 15, 8.), "render 15 neighbours")
-	await create_timer(1.2).timeout
+	# Build a playable eight-step arrangement using all four voices.
+	var parts = [
+		[1, 1],
+		[1, 16],
+		[1, 128],
+		[2, 8],
+		[2, 32],
+		[2, 64],
+		[0, 128],
+		[3, 17],
+		[3, 68],
+		[3, 170],
+		[0, 2],
+		[0, 8],
+		[0, 32],
+		[3, 64],
+		[3, 128]
+	]
+	verify(
+		await until(func(): return band.all(func(peer): return peer.seat >= 2), 5.),
+		"all guests received seats"
+	)
+	for peer in band:
+		if peer.seat >= 2:
+			var part = parts[peer.seat - 2]
+			peer.instrument = part[0]
+			peer.pattern = part[1]
+	verify(await until(func(): return score_matches(h, parts), 5.), "host has every arranged part")
 	await shot("roofjam")
+	await record_band(b)
 	verify(b.played >= 3, "music pulses")
+	await press(KEY_9)
 	await press(KEY_1)
 	await press(KEY_8)
 	await press(KEY_F7)
 	verify(
-		h.pattern == 129 and h.dancing and band[2].roster.get(1, []) == h.here,
+		(
+			h.instrument == 1
+			and h.pattern == 129
+			and h.dancing
+			and band[2].roster.get(1, []) == h.here
+		),
 		"score and dance replicated"
 	)
 	await press(KEY_BRACKETLEFT)
@@ -95,7 +130,7 @@ func run() -> void:
 	)
 	await press(KEY_2)
 	verify(
-		host.roster.get(2, []).size() == 8 and host.roster[2][5] == 2, "guest writes second beat"
+		host.roster.get(2, []).size() == 9 and host.roster[2][5] == 2, "guest writes second beat"
 	)
 	await shot("joined")
 	host.stop()
@@ -189,3 +224,41 @@ func excursion(b, h):
 		verify(
 			await until(func(): return not rail.riding and not rail.at_far, 39.), "back at plaza"
 		)
+
+
+func record_band(b):
+	# Tap only the jam voices before they pass through the normal music bus.
+	var bus = AudioServer.bus_count
+	AudioServer.add_bus()
+	AudioServer.set_bus_name(bus, "JamProbe")
+	AudioServer.set_bus_send(bus, "Music")
+	var tap = AudioEffectRecord.new()
+	tap.format = AudioStreamWAV.FORMAT_16_BITS
+	AudioServer.add_bus_effect(bus, tap)
+	for node in b.instruments:
+		node.bus = "JamProbe"
+	var banks = {}
+	tap.set_recording_active(true)
+	for i in 100:
+		await create_timer(.065).timeout
+		for j in b.instruments.size():
+			if b.instruments[j].playing:
+				banks[j >> 3] = true
+	tap.set_recording_active(false)
+	var wav = tap.get_recording()
+	verify(banks.size() == 4, "all four instrument banks active")
+	verify(
+		wav != null and wav.get_length() > 6. and wav.save_to_wav(folder + "/rooftop.wav") == OK,
+		"capture rooftop mix"
+	)
+	for node in b.instruments:
+		node.bus = "Music"
+	AudioServer.remove_bus(bus)
+
+
+func score_matches(h, parts):
+	for i in parts.size():
+		var row = h.roster.get(i + 2, [])
+		if not row or row[8] != parts[i][0] or row[5] != parts[i][1]:
+			return false
+	return true

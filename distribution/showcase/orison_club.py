@@ -18,16 +18,16 @@ from club_house import ACTION, House, FLAT, BLOCK
 
 PORT = 29442
 ROW = struct.Struct("<IffffBBB5B")
-HEADER = struct.Struct("<IBBBBIdd8s")
+HEADER = struct.Struct("<IBBBBIdd32s")
 LIMIT = 16
 HIDDEN = 255
-SILENCE = bytes(8)
+SILENCE = bytes(32)
 # Client and server must agree on the Casting Room indices.
 MAX_LOOK = (43, 8, 7, 6, 6)
 
 
 def proof(code, challenge, role):
-    return hmac.digest(code.encode(), challenge + b"club13" + role, "sha256")
+    return hmac.digest(code.encode(), challenge + b"club14" + role, "sha256")
 
 
 def read_exact(sock, size):
@@ -46,7 +46,7 @@ def normalize(raw, seat):
         return (seat, 0, 0, 0, 0, HIDDEN, 4, 0, 255, 0, 0, 0, 0)
     if (
         (zone >= 7 and zone != FLAT)
-        or flags > 15
+        or flags > 63
         or not math.isfinite(yaw)
         or not x * x + y * y + z * z < 4096**2
     ):
@@ -55,7 +55,17 @@ def normalize(raw, seat):
         look = [255, 0, 0, 0, 0]
     if any(v >= limit for v, limit in zip(look, MAX_LOOK)) and look[0] != 255:
         raise ValueError("costume")
-    return (seat, x, y, z, yaw, zone, 4 if flags & 4 else flags, score, *look)
+    return (
+        seat,
+        x,
+        y,
+        z,
+        yaw,
+        zone,
+        (flags & 48) | 4 if flags & 4 else flags,
+        score,
+        *look,
+    )
 
 
 class Club:
@@ -77,11 +87,14 @@ class Club:
         self.discs = {}
         for zone in range(7):
             file = self.file(zone)
-            self.discs[zone] = (
-                struct.unpack("<I8s", file.read_bytes())
-                if file.exists()
-                else (0, SILENCE)
-            )
+            self.discs[zone] = self.read_disc(file) if file.exists() else (0, SILENCE)
+
+    @staticmethod
+    def read_disc(file):
+        raw = file.read_bytes()
+        if len(raw) == 12:
+            raw += bytes(24)  # Legacy bell-only records.
+        return struct.unpack("<I32s", raw)
 
     def file(self, zone):
         return self.path / f"venue-{zone}.wax"
@@ -118,7 +131,7 @@ class Club:
             return
         if seat in self.spent:
             return
-        offer = (zone, row[7])
+        offer = (zone, (row[6] >> 4, row[7]))
         if self.offers.get(seat, ())[:2] != offer:
             self.offers[seat] = (*offer, now)
         members = [seat] if now - self.offers[seat][2] >= 2 else []
@@ -136,13 +149,15 @@ class Club:
                 members.append(other)
         if seat not in members or len(members) < 2:
             return
-        tracks = bytearray(8)
+        tracks = bytearray(32)
         for number in members:
-            tracks[(number - 1) % 8] |= self.rows[number][7]
+            tracks[8 * (self.rows[number][6] >> 4) + (number - 1) % 8] |= self.rows[
+                number
+            ][7]
         serial = self.discs[zone][0] + 1
         file = self.file(zone)
         temp = file.with_suffix(".tmp")
-        temp.write_bytes(struct.pack("<I8s", serial, tracks))
+        temp.write_bytes(struct.pack("<I32s", serial, tracks))
         os.replace(temp, file)
         self.discs[zone] = (serial, bytes(tracks))
         self.house.royalty(members, zone)
