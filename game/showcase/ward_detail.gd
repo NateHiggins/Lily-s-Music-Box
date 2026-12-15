@@ -387,6 +387,7 @@ func frontage(at, normal, ident, lot = -1, venue = -1):
 			return
 		inspected_lots[lot] = true
 	fitted[tag] = at
+	if not site and bays.keep_steps(base):return
 	windows += 1
 	sockets.append(at + normal * 1.15 + Vector3.UP * 2.68)
 	# Enamel address, cast lintel and sill, amber transom and steel flutes.

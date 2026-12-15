@@ -100,6 +100,14 @@ func route(street,w,c):
 			await place(w,at,target)
 			for j in (130 if minute==750 else 28):await process_frame
 			await shot(str(minute)+"_"+str(int(-z)))
+			if z==-157.:
+				var seen=0
+				for clockwork in bays.clocks:
+					if not clockwork.body.visible:continue
+					seen+=1
+					var now=clock.minute_of_day()
+					verify(absf(angle_difference(clockwork.hands[1].rotation.z,-now*TAU/60.))<.002 and absf(angle_difference(clockwork.hands[0].rotation.z,-now*TAU/720.))<.002,"shop time "+str(minute))
+				verify(seen>0,"clock on street")
 			print("COUNTS ",bays.porches," ",bays.cabinets," ",bays.decks.size())
 	verify(bays.porches>=3 and bays.cabinets>=1,"street fit")
 	await place(w,Vector3(-4,.22,-192),Vector3(-5,1.45,-203))
@@ -181,6 +189,14 @@ func explore(street,w):
 	print("APPROACH ",hit.position," ",pos," ",street.house.active)
 	verify(not street.house.active and pos.y> -1.5 and pos.z> -88.46 and pos.z< -86.,"stopped on public side")
 	await shot("inspect81")
+	for marker in w.fitted.values():
+		if marker.distance_to(Vector3(-81,0,-90.65))<3.1:
+			print("PORCH AT ",marker," skipped ",w.bays.skipped.has(marker))
+	for v in w.calls.sites:
+		if v.base.origin.distance_to(Vector3(-81,0,-90.65))<3.1:
+			print("ACTIVE ",v.base.origin," ",v.title," ",v.address)
+	for label in w.labels:
+		if label.position.distance_to(Vector3(-81,3.4,-90.65))<3.1:print("SIGN ",label.text," ",label.position)
 
 
 func census(w):
@@ -203,8 +219,10 @@ func census(w):
 		panes+=bays.windows[cell].size()
 		bays.finish(w,cell)
 	print("CENSUS ",stairs," stairs ",panes," panes ",bays.porches," fitted ",bays.cabinets," cases ",bays.styles," perches ",bays.decks.size()," sites ",w.calls.sites.size())
+	print("DETAILS ",bays.skipped.size()," protected ",bays.doors," paired ",bays.clocks.size()," clocks")
+	verify(bays.skipped.size()>0 and bays.doors>0 and bays.clocks.size()>0,"retained steps and door details")
 	verify(stairs==86 and panes==134,"index matches stock")
-	verify(bays.porches>42 and bays.cabinets>=50 and bays.styles.min()>0,"ward coverage")
+	verify(bays.porches>48 and bays.cabinets>=50 and bays.styles.min()>0,"ward coverage")
 	var total=bays.porches+bays.cabinets
 	for cell in bays.houses:bays.finish(w,cell)
 	verify(total==bays.porches+bays.cabinets,"stable after revisit")

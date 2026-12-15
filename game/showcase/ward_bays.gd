@@ -19,6 +19,7 @@ func index(w,city):
 		if at.length()>248.:continue
 		var axis=Vector3.RIGHT if box[3]>box[5] else Vector3.BACK
 		houses.get_or_add(tile(at),[]).append([at,axis])
+		landings.append([at,axis])
 	for group in city.data.panes:
 		if group["class"]!="store":continue
 		for pane in group["items"]:
@@ -26,6 +27,7 @@ func index(w,city):
 			if at.length()>248.:continue
 			var base=Transform3D(Basis(Vector3.UP,atan2(pane[3],pane[4])),at)
 			windows.get_or_add(tile(at),[]).append([base,group["size"][0]*pane[5],floori(pane[7])])
+	pair_windows()
 
 
 func tile(at):
@@ -40,7 +42,7 @@ func dress(w):
 		for z in range(w.pivot.y-1,w.pivot.y+2):
 			var cell=Vector2i(x,z)
 			if finished.has(cell):continue
-			if not houses.has(cell) and not windows.has(cell):continue
+			if not houses.has(cell) and not windows.has(cell) and not recesses.has(cell):continue
 			if ready(w,cell):finish(w,cell)
 	if w.queue.is_empty():last=w.pivot
 
@@ -57,6 +59,7 @@ func finish(w,cell):
 	finished[cell]=true
 	w.last_pool=Vector3.INF
 	for house in houses.get(cell,[]):stoop(w,house[0],house[1])
+	for recess in recesses.get(cell,[]):joinery(w,recess[0],recess[1])
 	for pane in windows.get(cell,[]):display(w,pane[0],pane[1],pane[2])
 	if not w.groups.is_empty():w.flush(39.)
 
@@ -68,6 +71,7 @@ func stoop(w,at,axis):
 	var normal=hit.normal
 	var base=Transform3D(Basis(Vector3.UP,atan2(normal.x,normal.z)),at-normal*1.145)
 	for door in w.fitted.values():
+		if skipped.has(door):continue
 		if door.distance_squared_to(base.origin)<2.72*2.72:return
 	var seed_id=absi(hash(Vector2i(roundi(at.x*10.),roundi(at.z*10.))))+floori(absf(at.z)*.15)+floori(absf(at.x)*.15)
 	porches+=1
@@ -140,6 +144,7 @@ func display(w,base,width,seed_id):
 	# into small lighted displays without losing the room above the counter.
 	var gaps=[Vector2(-width*.5+.05,width*.5-.05)]
 	for door in w.fitted.values()+w.preserved:
+		if skipped.has(door):continue
 		var pt=base.affine_inverse()*door
 		if absf(pt.z)>1. or absf(pt.x)>width*.5+1.86:continue
 		var free=[]
@@ -272,6 +277,7 @@ func cat(row):
 
 
 func watch(w,delta,pos):
+	wind(w,pos)
 	var nearest=-1
 	var d=13.*13.
 	for i in decks.size():
@@ -329,3 +335,102 @@ func watch(w,delta,pos):
 	for j in tail.size():
 		var a=j*.235
 		tail[j].position=Vector3(.128+.158*sin(a),.046+.146*(1.-cos(a))+.047*sin(t*4.-a)*a,-.026)
+
+# Keep the frontage reservation even where the ornamental shutter would
+# hide a flight of stairs. A real workroom always takes precedence.
+var skipped={}
+var landings=[]
+var recesses={}
+var doors=0
+var clocks=[]
+
+
+func keep_steps(base):
+	var at=base.origin
+	for house in landings:
+		var delta=base.affine_inverse()*house[0]
+		if absf(delta.x)>2.72 or absf(delta.y)>1.41 or absf(delta.z-1.145)>.19:continue
+		if absf(house[1].dot(base.basis.z))<.96:continue
+		skipped[at]=true
+		return true
+	return false
+
+
+func pair_windows():
+	var panes=[]
+	for group in windows.values():panes.append_array(group)
+	for left in panes:
+		var a=left[0]
+		for right in panes:
+			if a.basis.z.dot(right[0].basis.z)<.99:continue
+			var d=a.affine_inverse()*right[0].origin
+			# Store glass ends 30 cm inside each side of the 1.2 m recess.
+			if absf(d.z)>.02 or absf(d.y)>.02 or absf(d.x-(left[1]+right[1])*.5-1.8)>.01:continue
+			var base=a*Transform3D(Basis.IDENTITY,Vector3(left[1]*.5+.9,0,0))
+			recesses.get_or_add(tile(base.origin),[]).append([base,left[2]])
+			break
+
+
+func joinery(w,f,n):
+	for other in w.fitted.values()+w.preserved:
+		if skipped.has(other):continue
+		var p=f.affine_inverse()*other
+		if absf(p.z)<.9 and absf(p.x)<2.28:return
+	var hit=w.trace(f.origin+f.basis.z*.88,f.origin-f.basis.z*.25)
+	if not hit or hit.normal.dot(f.basis.z)<.94:return
+	doors+=1
+	var trim=6 if n%2 else 2
+	w.mark(f,0,-.26,-.186,1.169,2.96,.089,trim)
+	for x in [-.543,.543]:
+		w.mark(f,x,-.26,-.112,.048,2.91,.065,1)
+	for y in [-1.62,-.575,1.08]:
+		w.mark(f,0,y,-.114,1.05,.072,.075,1)
+	for s in [-1,1]:
+		w.mark(f,s*.242,-1.103,-.129,.43,.831,.032,1)
+		w.mark(f,s*.242,-1.103,-.105,.369,.779,.035,trim)
+	w.mark(f,0,-.728,-.049,.377,.065,.117,1)
+	w.mark(f,.421,-.363,-.061,.058,.337,.079,1)
+	w.mark(f,0,.252,-.125,.908,1.412,.05,0)
+	if n%3==0:
+		for i in 5:
+			w.mark(f,0,-.266+i*.236,-.071,.76,.167,.044,5 if i%2 else 4)
+		w.mark(f,0,.216,-.031,.037,1.234,.047,1)
+		return
+	# A small four-sided shop regulator. Segmented dial, pendulum and
+	# separate hands on the same showcase time as the street and music.
+	w.mark(f,0,.521,-.089,.807,.802,.031,1)
+	w.mark(f,0,.521,-.069,.76,.758,.018,5)
+	for i in 12:
+		var hour=f*Transform3D(Basis(Vector3.BACK,i*TAU/12.),Vector3(0,.521,-.044))
+		w.mark(hour,0,.303,0,.024,.085 if i%3==0 else .044,.015,0)
+	var body=Node3D.new()
+	w.add_child(body)
+	body.transform=f
+	var hands=[]
+	for length in [.209,.294]:
+		var pivot=Node3D.new()
+		body.add_child(pivot)
+		pivot.position=Vector3(0,.521,-.013+.024*hands.size())
+		w.row.box(pivot,0,length*.5,0,.033,length,.022)
+		hands.append(pivot)
+	var rod=Node3D.new()
+	body.add_child(rod)
+	rod.position=Vector3(0,.112,-.026)
+	w.row.box(rod,0,-.201,0,.018,.4,.018,"Gold")
+	w.row.ball(rod,0,-.411,0,.162,.162,.045,"Gold")
+	body.hide()
+	clocks.append({"body":body,"hands":hands,"rod":rod,"phase":n*.1,"stamp":-1.})
+
+
+func wind(w,pos):
+	var time=w.row.conductor.demo.preview_clock.minute_of_day()
+	for clock in clocks:
+		var body=clock.body
+		var close=pos.distance_squared_to(body.position)<26.*26. and body.basis.z.dot(pos-body.position)>0.
+		if body.visible!=close:body.visible=close
+		if not close:continue
+		if clock.stamp!=time:
+			clock.stamp=time
+			clock.hands[0].rotation.z=-time*TAU/720.
+			clock.hands[1].rotation.z=-time*TAU/60.
+		clock.rod.rotation.z=.374*sin(w.row.age*PI+clock.phase)
