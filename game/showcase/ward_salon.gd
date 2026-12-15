@@ -96,6 +96,10 @@ func strike(i):
 	bells[i].play()
 
 
+static func plays(site, index, step):
+	return (site.voices & (1<<index)) and posmod(step + (site.seed%3 if index==2 else 0),8) in RHYTHMS[index]
+
+
 func advance(delta):
 	if lindy:lindy.animate(delta)
 	tick(delta)
@@ -105,7 +109,7 @@ func advance(delta):
 	if step != clock_step:
 		clock_step = step
 		for i in 3:
-			if address.voices & (1<<i) and posmod(step + (address.seed%3 if i == 2 else 0), 8) in RHYTHMS[i]:
+			if plays(address,i,step):
 				if not lindy or not lindy.music.playing:strike(i)
 	for i in 3:
 		accents[i] = maxf(0., accents[i] - delta*3.6)

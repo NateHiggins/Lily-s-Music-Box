@@ -2,6 +2,7 @@ extends Node
 ## Reserve a single furnished workroom below the city. Doors retain their
 ## own till and work order when the room is released.
 const Annex = preload("res://showcase/ward_annex.gd")
+var roost = preload("res://showcase/ward_roost.gd").new()
 var wing
 var chorus = {}
 var troupe = {}
@@ -160,6 +161,8 @@ func install(h):
 	shop = h.shop
 	viewer = h.player
 	guide.install(self)
+	home.exterior.add_child(roost)
+	roost.hide()
 	add_child(sound)
 	sound.stream = preload("res://assets/audio/freesound/processed/mechanical/elevator_bell.ogg")
 	sound.volume_db = -13.
@@ -285,6 +288,7 @@ func enter(site):
 	home.exterior.blocks.visited[site.key] = true
 	home.exterior.blocks.edition += 1
 	current = site
+	roost.rest()
 	guide.hide()
 	nearby = null
 	last_place = viewer.global_position
@@ -302,6 +306,8 @@ func enter(site):
 		wing.install(site, chorus, shop.get_parent().errands)
 	if site.venue < 0:room.troupe = troupe
 	room.build(site)
+	if site.venue >= 0:
+		room.turn = roost.phase(site)
 	if guide.band==guide.COMPANY and guide.playhouse.address==site.address:guide.band=-1
 	offered = null
 	if receipts.has(site.key):
@@ -345,6 +351,8 @@ func enter(site):
 
 
 func leave():
+	if current.venue >= 0:
+		roost.remember(current,room)
 	if wing and guide.band==wing.house and (letter_to or (chorus.has(wing.house) and (not wing.request or wing.request.played))):
 		guide.band = -1
 		if not letter_to and (chorus.size()<4 or shop.get_parent().errands.next_request()):
@@ -377,6 +385,7 @@ func update(delta):
 		find_door()
 		guide.update(delta)
 		home.exterior.row.advance(delta,home.exterior.to_local(viewer.global_position))
+		roost.advance(home.exterior.row,delta)
 		return
 	if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		viewer.apply_look_rate(
