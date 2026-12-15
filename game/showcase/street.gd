@@ -262,7 +262,9 @@ func _walk(delta: float) -> void:
 			return
 	var outward := player.global_basis.z.dot(bar.global_basis.z) > .55
 	var calls=house.exterior.calls
-	if calls.nearby:
+	if not house.exterior.railway.hint.is_empty():
+		hint.text=house.exterior.railway.hint
+	elif calls.nearby:
 		var offer := "Help wanted   2¢"
 		if calls.paid.has(calls.nearby.key):
 			offer = "Encore" if calls.nearby.kind == 10 else "Return job   •   For pleasure"

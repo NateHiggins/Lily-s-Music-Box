@@ -87,7 +87,12 @@ func run() -> void:
 
 func route(street,w,c):
 	var piano=w.galleries.piano
-	verify(piano.strips.size()==10,"all ten passages")
+	# The elevated platform has its own walk test in ward_el. Only the
+	# ten street passages are shared with pedestrian routes.
+	verify(piano.RUNS.size()==10 and piano.strips.size()==11,"ten passages and the overlook")
+	if piano.strips.size()!=11:return
+	var deck=piano.strips.back()
+	verify(deck.size()==5 and deck.front()[0].origin.y>16.,"five elevated keys")
 	var nearest=INF
 	for at in w.galleries.supports:
 		for path in w.blocks.routes:
@@ -106,7 +111,7 @@ func route(street,w,c):
 		v.sound.bus="TestKeys"
 	var recorder=AudioEffectRecord.new()
 	AudioServer.add_bus_effect(bus,recorder)
-	for i in piano.strips.size():
+	for i in piano.RUNS.size():
 		var run=piano.strips[i]
 		verify(run.size()==5,"five keys "+str(i))
 		if run.size()!=5:continue

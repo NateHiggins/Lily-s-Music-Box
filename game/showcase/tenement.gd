@@ -632,7 +632,11 @@ func update(delta):
 		if exterior.calls.room:
 			exterior.calls.update(delta)
 			return true
+		exterior.railway.advance(delta)
 		exterior.advance()
+		if exterior.railway.riding:
+			shop.hint.text=exterior.railway.hint
+			return true
 		exterior.calls.update(delta)
 		var local = player.global_position - gate
 		var radius = Vector2(local.x, local.z).length()
@@ -647,7 +651,7 @@ func update(delta):
 			enter(true)
 			return true
 		if (
-			clock >= next_practice
+			exterior.railway.hint.is_empty() and clock >= next_practice
 			and not exterior.calls.nearby
 			and radius > 39.
 			and radius < 185.

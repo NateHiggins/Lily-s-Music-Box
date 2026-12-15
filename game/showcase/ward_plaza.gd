@@ -97,7 +97,11 @@ func advance(row, delta, pos):
 	if train and train.multimesh and pos.x > 45. and pos.x < 137. and absf(pos.z) < 58.:
 		var mm = train.multimesh
 		var local = global_transform.affine_inverse() * train.global_transform
-		for i in mm.visible_instance_count:
+		var service = row.street.railway
+		var parked = service.cab and not service.riding
+		if service.riding:
+			cars.append(to_local(service.cab.global_position))
+		for i in range(2 if parked else 0, mm.visible_instance_count):
 			cars.append(local * mm.get_instance_transform(i).origin)
 	for f in fixtures:
 		var point = f.node.position

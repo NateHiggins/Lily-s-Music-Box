@@ -47,6 +47,7 @@ var listening = preload("res://showcase/ward_listening.gd").new()
 var bays = preload("res://showcase/ward_bays.gd").new()
 var yard = preload("res://showcase/ward_yard.gd").new()
 var galleries = preload("res://showcase/ward_galleries.gd").new()
+var railway = preload("res://showcase/plaza_local.gd").new()
 var service = preload("res://showcase/ward_service.gd").new()
 var paint = preload("res://showcase/ward_paint.gd").new()
 var blocks = preload("res://showcase/ward_streets.gd").new()
@@ -120,6 +121,7 @@ func install(entrance, body, conductor):
 	service.install(self)
 	if city:
 		galleries.install(self,city)
+	railway.install(self)
 
 
 func trace(a, b):
