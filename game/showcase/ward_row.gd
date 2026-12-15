@@ -2,6 +2,7 @@ extends "res://showcase/ink_stage.gd"
 ## After-hours windows on the workroom backs and festoons over the court.
 ## Mount to surveyed brick and existing kiosks. No new ground obstructions.
 var street
+var plaza = preload("res://showcase/ward_plaza.gd").new()
 var stands = {}
 var displays = []
 var postmen = []
@@ -73,6 +74,8 @@ func span(start,end,count):
 
 
 func mount():
+	add_child(plaza)
+	plaza.mount(self)
 	hang_wash()
 	street.flush()
 	span(28,6,32)
@@ -256,6 +259,7 @@ func refresh(active,receipts):
 func advance(delta,pos):
 	street.blocks.advance(delta,pos)
 	tick(delta)
+	plaza.advance(self,delta,pos)
 	washday(delta,pos)
 	for light in pools:
 		var d2 = light.position.distance_squared_to(pos)
