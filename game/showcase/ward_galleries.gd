@@ -56,6 +56,7 @@ const ROWS = [
 	[33, 151.040, 183.417, 177.040, 193.227, 3.70],
 	[33, 108.696, 217.827, 134.696, 225.447, 3.70],
 ]
+var piano = preload("res://showcase/ward_keys.gd").new()
 var changed = 0
 var panes = 0
 var supports = []
@@ -91,6 +92,7 @@ func install(ward, native):
 	for r in ROWS:
 		gallery(ward,r)
 		ward.flush(116.)
+	piano.install(ward)
 
 
 func soffit(at, rows, margin):

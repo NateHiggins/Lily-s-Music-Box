@@ -258,6 +258,7 @@ func refresh(active,receipts):
 
 func advance(delta,pos):
 	street.blocks.advance(delta,pos)
+	street.galleries.piano.advance(street,delta,pos)
 	tick(delta)
 	plaza.advance(self,delta,pos)
 	washday(delta,pos)

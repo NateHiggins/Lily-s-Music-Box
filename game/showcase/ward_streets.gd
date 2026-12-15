@@ -196,7 +196,12 @@ func plan(line, across):
 		stations.get_or_add(tile, []).append([p, facing, n])
 		length += 2
 		if length == 24:
-			routes.append([p - forward * 11., forward])
+			var middle = p - forward*11.
+			# The timber upright outside Sunday Best cuts across the old
+			# centreline. Pass on the sheltered side of the iron columns.
+			if middle == Vector3(-116,0,188):
+				middle.z = 190.65
+			routes.append([middle, forward])
 			length = 0
 
 
