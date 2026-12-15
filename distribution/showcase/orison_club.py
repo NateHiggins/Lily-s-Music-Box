@@ -15,7 +15,18 @@ import threading
 import time
 
 from club_pool import BAR, Table, CUE, EMPTY, IDLE
-from club_house import ACTION, House, FLAT, BLOCK, GIVE, SWAP, INVITE, PITCH, BELLS
+from club_house import (
+    ACTION,
+    House,
+    FLAT,
+    STREET,
+    BLOCK,
+    GIVE,
+    SWAP,
+    INVITE,
+    PITCH,
+    BELLS,
+)
 
 DIRECT = {GIVE, PITCH, BELLS, *range(SWAP, INVITE + 1)}
 
@@ -35,6 +46,10 @@ SLOT = 32
 TUNED = 1 << 31
 REQUEST = 1 << 30
 ROOM = 1 << 29
+BOWER = 1 << 28  # Exact opt-in dial, never combined with a radio request.
+# StreetBoundaries is the front door frame, independent of Harukiya's
+# offset. Each pitch links a Bower bell with its answering pipe.
+KEYS = tuple(((112, -0.02, 38 + i * 2), (88.4, -0.02, 35 + i * 3)) for i in range(5))
 LIMIT = 16
 HIDDEN = 255
 SILENCE = bytes(32)
@@ -82,6 +97,20 @@ def normalize(raw, seat):
         score,
         *look,
     )
+
+
+def bower_key(row):
+    x, y, z = row[1:4]
+    if abs(y + 0.02) < 0.29:
+        for i, pair in enumerate(KEYS):
+            for cx, _, cz in pair:
+                if abs(x - cx) < 0.92 and abs(z - cz) < 0.54:
+                    return i
+    return None
+
+
+def earshot(row, key):
+    return any(math.dist(row[1:4], centre) < 12 for centre in KEYS[key])
 
 
 class Show:
@@ -147,6 +176,8 @@ class Club:
         self.last = {}
         self.start = time.monotonic()
         self.listeners = {}
+        self.bower = {}  # Seat -> (held key, latest pending strike per neighbour)
+        self.struck = {}
         self.slot = -1
         self.on_air = (HIDDEN, 0, SILENCE)
         self.discs = {}
@@ -195,6 +226,44 @@ class Club:
             self.spent.discard(seat)
             self.last.pop(seat, None)
             self.listeners.pop(seat, None)
+            self.leave_bower(seat)
+            self.struck.pop(seat, None)
+
+    def leave_bower(self, seat):
+        if self.bower.pop(seat, None):
+            for _, notes in self.bower.values():
+                notes.pop(seat, None)
+
+    def footsteps(self, row, dial, now):
+        """Return one-shot accents for this listener's next visible street rows."""
+        seat = row[0]
+        if dial != BOWER or row[5] != STREET or row[6] & 4:
+            self.leave_bower(seat)
+            return {}
+        # Arm silently on join or resume. Only a subsequent footfall plays.
+        key = bower_key(row)
+        previous, heard = self.bower.get(seat, (key, {}))
+        self.bower[seat] = key, {}
+        if (
+            key is not None
+            and key != previous
+            and now - self.struck.get(seat, -math.inf) >= 0.12
+        ):
+            self.struck[seat] = now
+            for other, (_, notes) in self.bower.items():
+                if (
+                    other != seat
+                    and now - self.last[other] < 0.65
+                    and not self.house.apart(seat, other)
+                    and earshot(self.rows[other], key)
+                ):
+                    notes[seat] = key, now
+        # Consume even when out of range or blocked. Never play a backlog.
+        return {
+            sender: key
+            for sender, (key, at) in heard.items()
+            if now - at < 0.4 and earshot(row, key)
+        }
 
     def cut(self, row, now):
         seat, zone = row[0], row[5]
@@ -369,7 +438,8 @@ class Club:
         action, song, reserved, _ = request
         if reserved or song >= 12 or action > LEAVE:
             raise ValueError("concert ticket")
-        tuned = bool(int.from_bytes(raw[:4], "little") & TUNED)
+        dial = int.from_bytes(raw[:4], "little")
+        tuned = bool(dial & TUNED)
         if tuned or action in (JOIN, ACTIVE, READY):
             # Radio and the staged show must not leak into the public jam.
             row = (*row[:6], row[6] & ~8, 0, *row[8:])
@@ -377,6 +447,7 @@ class Club:
             now = time.monotonic()
             if now - self.last.get(seat, now) > 0.65:
                 self.offers.pop(seat, None)
+                self.leave_bower(seat)
                 if seat in self.house.pending:
                     self.house.ringing.pop(self.house.pending[seat].sender, None)
             radio = self.broadcast(seat, row, raw, now)
@@ -388,13 +459,15 @@ class Club:
                 self.cut(row, now)
             zone = row[5]
             # A solo flat still sends a hidden pose. Visitors already use FLAT.
-            in_room = (
-                zone in (HIDDEN, FLAT) and int.from_bytes(raw[:4], "little") == ROOM
-            )
+            in_room = zone in (HIDDEN, FLAT) and dial == ROOM
             extra = b""
             if blocking:
                 extra = self.house.command(self, seat, command, now, in_room)
                 self.offers.pop(seat, None)
+                # Do not resurrect a pending accent if a block is undone.
+                target = ACTION.unpack(command)[3]
+                if target in self.bower and self.house.apart(seat, target):
+                    self.bower[target][1].pop(seat, None)
             available = not (in_room or tuned or seat in self.billiards.players)
             status = self.concert(row, request, now - self.start, available)
             # A walkable verse is a private audience in the same physical bar.
@@ -418,6 +491,7 @@ class Club:
             if ticket is not None:
                 extra += status
             visit = self.house.visit(seat)
+            heard = self.footsteps(row, dial, now)
             visible = []
             for number, other in self.rows.items():
                 if (
@@ -430,6 +504,11 @@ class Club:
                     and now - self.last[number] < 1.5
                     and math.dist(row[1:4], other[1:4]) < 58
                 ):
+                    if number in heard:
+                        # Upper three zone bits are outbound only. Keep the
+                        # visible row size and legacy listeners unchanged.
+                        accent = (heard[number] + 1) << 5
+                        other = (*other[:5], STREET | accent, *other[6:])
                     visible.append(ROW.pack(*other))
             serial, tracks = self.discs.get(zone, (0, SILENCE))
             if in_room and command is not None:

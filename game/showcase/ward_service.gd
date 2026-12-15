@@ -3,6 +3,7 @@ extends RefCounted
 ## openings and the lane to Rent Party clear.
 var bays = 0
 var people = []
+var footprints: Array[Rect2] = []
 var exchange = preload("res://showcase/ward_exchange.gd").new()
 var commons = preload("res://showcase/ward_commons.gd").new()
 
@@ -234,6 +235,10 @@ func guard(w,base,size):
 	shape.shape.size=size
 	prop.add_child(shape)
 	w.blocks.obstacles.append(base.origin)
+	# Guards are installed before the guide. Keep their actual rotated
+	# footprints in ward space, including the low planters below eye level.
+	var box = prop.transform * AABB(-size * .5, size)
+	footprints.append(Rect2(box.position.x, box.position.z, box.size.x, box.size.z))
 
 
 # Three clockwork models on the Rent Party return wall. The doorstep

@@ -23,6 +23,7 @@ var book = preload("res://showcase/v4/closet.gd").new()
 var atelier = preload("res://showcase/v4/atelier.gd").new()
 var deck_count = -1
 var found_song = false
+var held_keys = {}
 var skywatch = preload("res://showcase/v4/skywatch.gd").new()
 
 
@@ -112,6 +113,8 @@ func _reveal_roof(curtain: CanvasLayer) -> void:
 func pause_heartbeat():
 	if not _closing and stand.jam.net and get_tree().paused and is_instance_valid(player):
 		stand.update(self, get_process_delta_time(), true)
+	if get_tree().paused:
+		held_keys.clear()
 	if _closing or not table.net:
 		return
 	table.resting = get_tree().paused
@@ -265,6 +268,48 @@ func mix_call(active):
 		rain.play()
 
 
+# Private tables and player-hosted jams already exchange valid poses.
+# Remember contacts even while muted so revealing a player, joining or
+# unpausing over a held key cannot manufacture a new strike.
+func court_music():
+	if not is_instance_valid(street_scene) or district() != "street":
+		held_keys.clear()
+		return
+	var w = street_scene.house.exterior
+	var court = w.service.commons
+	var here = w.to_local(player.global_position)
+	if not court.installed or here.distance_squared_to(Vector3(100, 0, 42)) > 32. * 32.:
+		held_keys.clear()
+		return
+	var jam = stand.jam
+	if jam.net and stand.dedicated:
+		if not jam.tuned and jam.seat:
+			for id in jam.footfalls:
+				var row = jam.roster.get(id, [])
+				if id == jam.seat or jam.muted.has(id) or row.is_empty() or row[7]:
+					continue
+				var key = jam.footfalls[id]
+				if court.within(here, key):
+					court.strike(w, key)
+		return
+	var contacts = {}
+	if jam.net and jam.seat and not jam.message:
+		for id in jam.roster:
+			var row = jam.roster[id]
+			if id != jam.seat and row[0] == "street" and not row[7]:
+				contacts[id] = court.key_at(w.to_local(row[1]))
+	elif table.connected and table.mode != SessionTable.SOLO and not table.away:
+		var partner = table.players[1 - table.seat]
+		if not partner.is_empty() and partner[0] == "street":
+			contacts[0] = court.key_at(w.to_local(partner[1]))
+	for id in contacts:
+		var key = contacts[id]
+		if key >= 0 and held_keys.get(id, key) != key and not jam.muted.has(id):
+			if court.within(here, key):
+				court.strike(w, key)
+	held_keys = contacts
+
+
 func _process(delta):
 	super(delta)
 	if (
@@ -302,10 +347,13 @@ func _process(delta):
 			)
 	if stand.jam.net:
 		stand.update(self, delta, false)
+		court_music()
 		if stand.dedicated and stand.jam.seat and stand.jam.archive:
 			book.award(21)
 			if stand.jam.archive == 15:
 				book.award(22)
+	elif not table.mode:
+		held_keys.clear()
 	skywatch.tick(self, delta)
 	# Resolve the final shot before awarding or accepting a return to practice.
 	if is_instance_valid(bar_scene) and bar_scene.post and is_instance_valid(bar_scene.post.pool):
@@ -357,6 +405,7 @@ func _process(delta):
 	var previous_stock = table.state.stock
 	var following = table.connected and (table.mode == table.SOLO or table.packet_count > 0)
 	table.step(delta, p)
+	court_music()
 	if following and table.connected:
 		if p[0] == "car":
 			book.award(4)

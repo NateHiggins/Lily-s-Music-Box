@@ -12,7 +12,9 @@ var flashes = []
 var playing = -1
 var people = []
 var trees = []
-var accent = 0.
+var organ = preload("res://showcase/ward_organ.gd").new()
+var pulses = [0., 0., 0., 0., 0.]
+var sounding = false
 var installed = false
 
 
@@ -28,6 +30,7 @@ func install(w):
 			if not clear(w, CENTRE + Vector3(x, 0, z), 6.6 if x == 0 and z == 0 else 4.3):
 				return
 	var base = Transform3D(Basis.IDENTITY, CENTRE)
+	organ.install(w)
 	pavilion(w, base)
 	garden(w, base)
 	for side in [-1., 1.]:
@@ -239,40 +242,82 @@ func keyboard(w, base):
 		bells.append(voice)
 
 
+# Both ends of the court share five mechanical linkages. Identify feet
+# in ward coordinates, including the different spacing of the organ pedals.
+func key_at(p):
+	if not installed or absf(p.y - CENTRE.y) >= .29:
+		return -1
+	var on_pedals = organ.installed and absf(p.x - organ.FIRST.x) < .92
+	if not on_pedals and absf(p.x - CENTRE.x) >= .92:
+		return -1
+	var along = p.z - (organ.FIRST.z if on_pedals else CENTRE.z - 4.)
+	var step = 3. if on_pedals else 2.
+	var k = roundi(along / step)
+	return k if k >= 0 and k < NOTES.size() and absf(along - k * step) < .54 else -1
+
+
+func within(p, k):
+	return (
+		keys[k][0].origin.distance_squared_to(p) < 144.
+		or (organ.installed and organ.keys[k][0].origin.distance_squared_to(p) < 144.)
+	)
+
+
+func strike(w, k):
+	# Merge a unison footfall. Let different bells ring out together.
+	if pulses[k] > .84:
+		return
+	pulses[k] = 1.
+	sounding = true
+	if not w.row.busy and not w.calls.roost.active:
+		bells[k].play()
+		if organ.installed:
+			organ.reeds[k].play()
+
+
 func animate(w, p):
 	if not installed:
 		return
-	var local = p - CENTRE
-	carousel.visible = local.length_squared() < 32. * 32.
-	if not carousel.visible:
-		if playing >= 0:
-			flashes[playing].hide()
+	carousel.visible = p.distance_squared_to(CENTRE) < 32. * 32.
+	var at_organ = organ.installed and p.distance_squared_to(organ.CENTRE) < 38. * 38.
+	if not carousel.visible and not at_organ and not sounding:
+		if organ.installed and organ.maestro.visible:
+			organ.maestro.hide()
 		playing = -1
-		accent = 0.
 		return
 	var delta = w.get_process_delta_time()
-	var entered = -1
-	if absf(local.x) < .92 and absf(local.y) < .29 and absf(local.z) < 4.57:
-		var near_key = roundi(local.z * .5) + 2
-		if absf(local.z - 2. * (near_key - 2)) < .54:
-			entered = near_key
+	var entered = key_at(p)
 	if entered != playing:
 		playing = entered
 		if playing >= 0:
-			accent = 1.
-			w.galleries.piano.collect(keys, NOTES[playing])
-			if not w.row.busy and not w.calls.roost.active:
-				bells[playing].play()
-	accent = move_toward(accent, 0., delta * 1.6)
-	carousel.rotation.y += delta * (.39 + accent * .82)
+			# A visitor can answer a chord without writing in your pocket.
+			var run = organ.keys if absf(p.x - organ.FIRST.x) < .92 else keys
+			var piano = w.galleries.piano
+			piano.collect(run, NOTES[playing])
+			if not piano.pending.is_empty():
+				var instrument = "Bower bells" if run == keys else "The Orchestrion"
+				piano.notice = (
+					"%s   •   Walk a tune to take it with you   %d / 5"
+					% [instrument, piano.pending.size()]
+				)
+			strike(w, playing)
+	var accent = 0.
 	for i in ornaments.size():
-		var hit = accent if i == playing else 0.
+		var hit = pulses[i]
+		accent = maxf(accent, hit)
 		var phase = w.row.age * 2.17 + i * 1.26
 		ornaments[i].rotation.x = .12 * sin(phase) + hit * .54 * sin(13. * hit)
 		ornaments[i].rotation.z = .093 * cos(phase) - hit * .32
 		flashes[i].visible = hit > .09
 		if hit > .09:
 			flashes[i].scale.z = .27 + .73 * hit
+	if organ.installed:
+		organ.animate(w, pulses, at_organ)
+	carousel.rotation.y += delta * (.39 + accent * .82)
+	sounding = accent > 0.
+	if sounding:
+		for i in pulses.size():
+			pulses[i] = move_toward(pulses[i], 0., delta * 1.6)
 
 
 func garden(w, base):
@@ -280,13 +325,20 @@ func garden(w, base):
 	# timber floor and reserve parallel walks for passing locals.
 	for i in 4:
 		var axis = base.rotated_local(Vector3.UP, i * PI * .5)
-		for j in 10 if i % 2 else 7:
+		var length = 18 if i == 3 and organ.installed else (10 if i % 2 else 7)
+		for j in length:
 			var at = 4.95 + j
 			for s in [-1., 1.]:
 				w.mark(axis, .606 * s, -.011, at, 1.196, .067, .982, 3)
 				w.mark(axis, 1.265 * s, 0, at, .104, .053, .994, 6)
 				w.mark(axis, 1.344 * s, 0, at, .037, .051, .994, 1)
-			if j % 2 == 0:
+			if i == 3 and organ.installed:
+				# Five brass staff lines between console and bandstand.
+				for line in range(-2, 3):
+					w.mark(axis, .16 * line, .026, at, .019, .009, 1., 1)
+				if j % 3 == 1:
+					w.mark(axis, 0, .028, at, .665, .009, .029, 1)
+			elif j % 2 == 0:
 				var brass = axis * Transform3D(Basis(Vector3.UP, PI * .25), Vector3(0, .027, at))
 				w.mark(brass, 0, 0, 0, .224, .009, .224, 1)
 				w.mark(brass, 0, .007, 0, .15, .009, .15, 6)

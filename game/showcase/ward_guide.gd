@@ -172,10 +172,35 @@ func check_link(start_cell,k):
 	kerbs[cell_position(start)] = cell_position(dest)
 
 
+# The baked two-metre street survey predates the market and garden fittings.
+# Clip intersected grid edges once after adding the kerb crossings, keeping
+# the original one-way restrictions everywhere else. A box can block a
+# whole edge even when both endpoints are clear.
+func avoid_furniture():
+	var clearance = calls.viewer.BODY_RADIUS + calls.viewer.safe_margin
+	for footprint in ward.service.footprints:
+		var bounds = footprint.grow(clearance)
+		var lo = Vector2i((bounds.position * .5).ceil())
+		var hi = Vector2i((bounds.end * .5).floor())
+		# Include the approach edge from the west and north of each box.
+		for z in range(maxi(-128, lo.y - 1), mini(127, hi.y + 1)):
+			for x in range(maxi(-128, lo.x - 1), mini(127, hi.x + 1)):
+				var i = (128 + z) * 256 + 128 + x
+				if z >= lo.y:
+					links[i] &= ~1
+					links[i + 1] &= ~4
+				if x >= lo.x:
+					links[i] &= ~2
+					links[i + 256] &= ~8
+				if z >= lo.y and x >= lo.x:
+					links[i] = 0
+
+
 func begin(to):
 	if links.is_empty():
 		links = Marshalls.base64_to_raw(preload("res://showcase/ward_links.gd").DATA).decompress(65536,FileAccess.COMPRESSION_DEFLATE)
 		join_avenue()
+		avoid_furniture()
 	destination = to
 	target = nearest(crossing if band==JUKEBOX else to,false)
 	cursor = 0

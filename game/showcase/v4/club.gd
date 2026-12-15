@@ -7,6 +7,10 @@ const POOL_START = RADIO_END + 23
 const Concert = preload("res://showcase/v4/concert.gd")
 const CURTAIN = POOL_START + Billiards.BYTES
 const HEADER = CURTAIN + Concert.BYTES
+# A free dial value opts this street snapshot in. Older clients and
+# listeners tuned to WORN continue to get plain public poses.
+const BOWER = 1 << 28
+var footfalls = {}
 const STATIONS = [
 	"Orison Roof",
 	"Street",
@@ -499,6 +503,7 @@ func connect_club(address, invite):
 
 
 func stop():
+	footfalls.clear()
 	concert.leave()
 	dial_off()
 	billiards.detach()
@@ -509,6 +514,7 @@ func stop():
 
 
 func fail():
+	footfalls.clear()
 	concert.leave()
 	dial_off()
 	billiards.detach()
@@ -528,7 +534,20 @@ func take(n):
 
 func snapshot(data):
 	var zone = data[6]
-	var rows = expand_rows(data.slice(HEADER), true)
+	var packed = data.slice(HEADER)
+	var strikes = {}
+	# The server can mark a street pose with one fresh footfall for this
+	# listener. Strip it here, before the common pose validator runs.
+	for offset in range(0, packed.size(), 28):
+		var place = packed[offset + 20]
+		if place < 32 or place >= 254:
+			continue
+		var key = (place >> 5) - 1
+		if (place & 31) != PLACES.find("street") or key >= 5:
+			return false
+		packed[offset + 20] = place & 31
+		strikes[packed.decode_u32(offset)] = key
+	var rows = expand_rows(packed, true)
 	var seconds = data.decode_double(12)
 	var calendar = data.decode_double(20)
 	if (
@@ -628,6 +647,7 @@ func snapshot(data):
 	if not concert.read(data.slice(CURTAIN, HEADER), CAP):
 		return false
 	seat = number
+	footfalls = strikes
 	count = data[4]
 	roster = rows
 	minute = calendar
@@ -654,6 +674,7 @@ func snapshot(data):
 
 
 func step(delta, pose, look, _time, paused = false):
+	footfalls.clear()
 	if message != "":
 		return
 	age += delta
@@ -749,6 +770,8 @@ func step(delta, pose, look, _time, paused = false):
 			packet.encode_u32(0, ROOM)
 		elif tuned and not paused and slot >= 0:
 			packet.encode_u32(0, (1 << 31) | ((1 << 30) if choice == slot else 0) | slot)
+		elif where == "street" and not paused and not tuned:
+			packet.encode_u32(0, BOWER)
 		if offer and where != "flat":
 			packet[21] |= 8
 		processing_order = not command.is_empty()
