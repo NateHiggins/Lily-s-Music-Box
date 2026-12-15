@@ -32,6 +32,10 @@ func fit(ward, base, kind):
 	if not count.has(kind):
 		return
 	count[kind] += 1
+	if base.origin.length()>42.:
+		var at=base*Vector3(0,1.18 if kind=="mailbox" else 1.45,0)
+		var grid=Vector2i(floori(at.x/8.),floori(at.z/8.))
+		boxes.get_or_add(grid,[]).append({"at":at,"basis":base.basis,"music":kind=="callbox","edition":-1,"stock":0,"site":null})
 	var mail = kind=="mailbox"
 	var width = .5 if mail else .4
 	var depth = .4 if mail else .32
@@ -81,3 +85,143 @@ func fit(ward, base, kind):
 				ward.mark(dial,0,.092,0,.063,.044,.023,1)
 				ward.mark(dial,0,.092,.014,.02,.02,.008,0)
 			ward.mark(face,0,-.061,.178,.074,.074,.017,5)
+
+# One dialled connection across all boxes. Reuse the address's actual
+# instruments and musical phase, including any tune left by the player.
+var boxes = {}
+var voices = []
+var line
+var beat = -1
+var strikes = 0
+
+
+func select_box(w,eye):
+	var grid = Vector2i(floori(eye.x/8.),floori(eye.z/8.))
+	var distance = 3.05
+	var best
+	for i in range(grid.x-1,grid.x+2):
+		for j in range(grid.y-1,grid.y+2):
+			for box in boxes.get(Vector2i(i,j),[]):
+				var offset = box.at-eye
+				var d = offset.length()
+				if d>distance or d<.32:continue
+				var ray = offset/d
+				if ray.dot(w.row.watching)<.97 or not w.trace(eye,box.at-ray*.31).is_empty():continue
+				distance=d
+				best=box
+	return best
+
+
+func offer(b,box,c):
+	if box.edition==b.edition and box.stock==c.sites.size():return box.site
+	box.edition=b.edition
+	box.stock=c.sites.size()
+	box.site=null
+	var cost=INF
+	for site in c.sites:
+		if box.music!=(site.venue>=0):continue
+		var d=box.at.distance_to(site.base.origin)
+		if d>116.:continue
+		var preferred=c.roost.sessions.has(site.key) if box.music else c.outbox.has(site.key)
+		if preferred:d-=160.
+		elif c.paid.has(site.key):d+=110.
+		if site.key in b.recent_tips:d+=90. if preferred else 220.
+		if d<cost:
+			box.site=site
+			cost=d
+	return box.site
+
+
+func caption(box,c):
+	var place = box.site.title+"  "+box.site.address
+	if box.music:
+		return ("Listen in" if c.roost.sessions.has(box.site.key) else "Find free music")+"   ·   "+place
+	if c.outbox.has(box.site.key):return "Collect a letter at "+place
+	return ("Return shift" if c.paid.has(box.site.key) else "2¢ shift")+"   ·   "+place
+
+
+func dial(b,box,c):
+	if not box.music or not c.roost.sessions.has(box.site.key):return
+	if voices.is_empty():
+		for i in 3:
+			var speaker=AudioStreamPlayer3D.new()
+			speaker.bus="World"
+			speaker.max_distance=6.
+			speaker.unit_size=2.
+			speaker.volume_db=-6.
+			b.add_child(speaker)
+			voices.append(speaker)
+	line=box
+	beat=-1
+	for i in 3:
+		voices[i].position=box.at
+		voices[i].stream=c.roost.sessions[box.site.key].samples[i]
+
+
+func listen(c,pos):
+	if not line:return
+	if pos.distance_squared_to(line.at)>36. or c.guide.band!=c.guide.COMPANY or c.guide.playhouse!=line.site or c.roost.active==line.site:
+		for speaker in voices:speaker.stop()
+		line=null
+		return
+	var step=floori(c.roost.phase(line.site)*2.)
+	if beat==step:return
+	beat=step
+	for i in 3:
+		if c.Salon.plays(line.site,i,step):
+			voices[i].pitch_scale=c.Salon.pitch(line.site,i,step)
+			voices[i].play()
+			strikes+=1
+
+
+# One spring flag per service, reused by the nearest street fitting.
+var flags = {}
+
+
+func flag(b,box,delta):
+	var kind=box.music
+	if not flags.has(kind):
+		var pivot=Node3D.new()
+		b.add_child(pivot)
+		b.ward.row.box(pivot,0,.12,0,.039,.24,.036,"Gold")
+		b.ward.row.box(pivot,0,.284,0,.54,.191,.048,"Gold")
+		b.ward.row.box(pivot,0,.284,0,.512,.166,.053,"Black")
+		var words=[]
+		for side in [-1,1]:
+			var face=b.ward.row.title(pivot,"MUSIC",Vector3(0,.284,side*.031),.485)
+			face.modulate=Color("ffd584")
+			face.rotation.y=PI if side<0 else 0.
+			words.append(face)
+		flags[kind]={"node":pivot,"words":words,"box":null,"timer":0.}
+	var f=flags[kind]
+	if not f.node.visible or f.box!=box:
+		f.box=box
+		f.timer=0.
+	f.node.show()
+	f.timer=minf(.5,f.timer+delta)
+	var spring=1.-exp(-12.*f.timer)*cos(17.*f.timer)
+	f.node.transform=Transform3D(box.basis.scaled(Vector3(1.,maxf(.01,spring),1.)),box.at+Vector3.UP*(.392 if kind else .356))
+	var c=b.ward.calls
+	var text="MUSIC" if kind else "WORK"
+	if kind and c.roost.sessions.has(box.site.key):text="LIVE"
+	if not kind and c.outbox.has(box.site.key):text="POST"
+	for face in f.words:
+		if face.text!=text:face.text=text
+
+
+func signal_nearby(b,delta):
+	var c=b.ward.calls
+	var near={}
+	var eye=b.ward.row.eye
+	if not c.letter_to and c.guide.band<0 and not c.room:
+		var grid=Vector2i(floori(eye.x/8.),floori(eye.z/8.))
+		for i in range(grid.x-1,grid.x+2):
+			for j in range(grid.y-1,grid.y+2):
+				for box in boxes.get(Vector2i(i,j),[]):
+					var d=eye.distance_squared_to(box.at)
+					if d>49.:continue
+					if near.has(box.music) and eye.distance_squared_to(near[box.music].at)<d:continue
+					if offer(b,box,c):near[box.music]=box
+	for kind in flags:
+		if not near.has(kind):flags[kind].node.hide()
+	for box in near.values():flag(b,box,delta)

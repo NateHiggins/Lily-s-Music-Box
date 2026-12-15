@@ -732,6 +732,8 @@ func advance(delta, p):
 		if p.distance_squared_to(board.base.origin) < 400. and (board.edition != edition or board.stock_size != ward.calls.sites.size()):
 			print_board(board, ward.calls)
 			board.stock_size = ward.calls.sites.size()
+	castings.signal_nearby(self,delta)
+	castings.listen(ward.calls,p)
 	look_for_neighbour(ward.calls)
 
 
@@ -805,6 +807,12 @@ func look_for_neighbour(calls):
 	# Give the core entrances, counter prompts and regular cast their space.
 	if Vector2(eye.x, eye.z).length() < 42.:
 		return
+	if not calls.letter_to:
+		var box=castings.select_box(ward,eye)
+		if box and castings.offer(self,box,calls):
+			listing=box
+			suggestion=box.site
+			return
 	var best = .96
 	for i in walkers:
 		var actor = walkers[i].node
@@ -866,6 +874,7 @@ func tip_ready():
 func tip_text(calls):
 	var extra = "   /   Post held for "+calls.letter_to.address if calls.letter_to else ""
 	if listing:
+		if listing.has("at"):return castings.caption(listing,calls)
 		return "Follow   ·   "+listing_text(calls, listing)+extra
 	if neighbour == dancer and dancer >= 0:
 		extra += "   /   Sidestep to dance"
@@ -887,6 +896,7 @@ func accept_tip(calls):
 	if not tip_ready() or calls.guide.band >= 0 or calls.nearby:
 		return false
 	if listing:
+		if listing.has("at"):castings.dial(self,listing,calls)
 		listing = null
 	else:
 		walkers[neighbour].reply = 1.45

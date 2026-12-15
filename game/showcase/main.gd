@@ -516,8 +516,17 @@ func _sync_street_lamps():
 	var stamp=floori(preview_clock.position_minutes)
 	if stamp==_lamp_minute:return
 	_lamp_minute=stamp
-	var month=int(preview_clock.local_datetime().month)
+	var date=preview_clock.local_datetime()
+	var month=int(date.month)
 	var minute=preview_clock.minute_of_day()
+	# The showcase can jump seasons while the campaign clock stays put.
+	# Publish the same civil day to traffic, including its Sunday schedule.
+	var traffic=world.period_traffic
+	if is_instance_valid(traffic):
+		traffic.clock_override={"valid":true,"month":month,"minute_of_day":minute,
+			"day":CampaignClock.DAY_NAMES[posmod(int(date.weekday)-1,7)],
+			"day_of_month":date.day,"year":date.year}
+		traffic._read_clock()
 	for clock in get_tree().get_nodes_in_group("v2_street_lamp_clocks"):
 		if not clock.has_meta("ward_lamps"):
 			clock.set_meta("ward_lamps",true)
