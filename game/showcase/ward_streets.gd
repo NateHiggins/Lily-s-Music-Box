@@ -741,6 +741,7 @@ func look_for_neighbour(calls):
 
 
 func recommend(calls, index, eye):
+	var tune = ward.galleries.piano.phrase
 	var best = INF
 	var pick
 	for site in calls.sites:
@@ -748,9 +749,12 @@ func recommend(calls, index, eye):
 			continue
 		var step = site.base * Vector3(0, 0, 1.45)
 		var d = eye.distance_to(step)
-		if d < 5. or d > 52.:
+		var invitation = site.venue>=0 and ward.galleries.piano.seeking and site.get("tune",[])!=tune
+		if d < 5. or d > (100. if invitation else 52.):
 			continue
 		var cost = d
+		if invitation and not site.key in recent_tips:
+			cost -= 250.
 		if site.key in recent_tips:
 			cost += 200.
 		if visited.has(site.key):
@@ -786,6 +790,9 @@ func tip_text(calls):
 	var offer = "2¢ shift" if not calls.paid.has(site.key) else "Play again"
 	if site.venue >= 0:
 		offer = "Free music"
+		var tune = ward.galleries.piano.phrase
+		if not tune.is_empty() and site.get("tune",[])!=tune:
+			offer = "Play your tune"
 	elif site.lot < 0:
 		offer = "Travelling show"
 	elif calls.paid.has(site.key) and not calls.discoveries.has(site.key):

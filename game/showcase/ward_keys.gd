@@ -18,6 +18,33 @@ var strips = []
 var voices = []
 var note_count = [0,0]
 var previous = {}
+var phrase = []
+var seeking = false
+var pending = []
+var source = Vector3.INF
+var hold = 0.
+var notice = ""
+
+
+func collect(run, pitch):
+	if hold <= 0. or run[0][0].origin != source:
+		pending.clear()
+	source = run[0][0].origin
+	pending.append(pitch)
+	hold = 5.
+	if pending.size()==5:
+		phrase = pending.duplicate()
+		seeking = true
+		pending.clear()
+		notice = "Five notes in your pocket   •   Ask a passer-by for a music room"
+	else:
+		notice = "Pavement piano   •   Walk a tune to take it with you   %d / 5" % pending.size()
+
+
+func pause_phrase():
+	pending.clear()
+	hold = 0.
+	notice = ""
 var last_pitch = [-1,-1]
 
 
@@ -95,6 +122,8 @@ func step(actor, pos, run, occupied, muted):
 		if previous.get(actor) == key[0].origin:
 			return
 		var part = 0 if actor<0 else 1
+		if part==0:
+			collect(run,key[1])
 		var voice = voices[3*part+note_count[part]%3]
 		voice.base = key[0]
 		voice.left = .93
@@ -111,6 +140,9 @@ func step(actor, pos, run, occupied, muted):
 func advance(w,delta,pos):
 	if voices.is_empty():
 		return
+	if hold>0.:
+		hold -= delta
+		if hold<=0.:pause_phrase()
 	var occupied = {}
 	var quiet = w.row.busy or w.calls.roost.active != null
 	for run in strips:

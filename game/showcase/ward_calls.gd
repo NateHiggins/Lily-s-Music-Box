@@ -305,6 +305,10 @@ func enter(site):
 		room.add_child(wing)
 		wing.install(site, chorus, shop.get_parent().errands)
 	if site.venue < 0:room.troupe = troupe
+	var piano = home.exterior.galleries.piano
+	piano.pause_phrase()
+	if site.venue >= 0:
+		room.pocket = piano.phrase.duplicate()
 	room.build(site)
 	if site.venue >= 0:
 		room.turn = roost.phase(site)
@@ -511,6 +515,8 @@ func handle(event):
 	life = 2.6
 	if current.venue >= 0:
 		banner = room.switch(focus)
+		if focus==1 and current.has("tune"):
+			home.exterior.galleries.piano.seeking = false
 		lock = .22
 		return true
 	if focus == 5:

@@ -15,6 +15,12 @@ const PALETTES = [
 ]
 const MARKS = [Vector3(-2.96,1.1,1.08), Vector3(0,1.1,-2.9), Vector3(2.96,1.1,1.08)]
 const RHYTHMS = [[0,4,6], [0,3,5,7], [2,6,7]]
+# A walking phrase sits on the middle instrument. The same two bars
+# drive the bird on its perch, even after this room has been released.
+const SYNCOPATION = [0,3,6,8,12]
+var pocket = []
+var score = []
+var sign_height = 3.48
 var lindy
 var address
 var style
@@ -36,6 +42,9 @@ var daybreak = 0.
 
 func welcome():
 	if lindy:return "High Heels on Polished Oak   •   Approach the little stage on the left."
+	if not pocket.is_empty() and address.get("tune",[])!=pocket:
+		var use = "Rest and restart" if address.voices & 2 else "Start"
+		return use+" the "+PARTS[style][1]+" to play your pavement tune."
 	if address.voices:
 		return "You left the room playing.   •   Pick up where you left off."
 	return ["Wake the plants. Each one keeps a different beat.",
@@ -73,6 +82,8 @@ func prompt(which, pad):
 		var invitation = "Walk up to a switch" if style==3 else "Walk up to an instrument"
 		return NAMES[style] + "   •   " + address.address + "   /   " + invitation
 	var verb = "Rest " if address.voices & (1 << which) else "Play "
+	if which==1 and not pocket.is_empty() and not (address.voices & 2):
+		return use+"Play your tune on the "+PARTS[style][1]
 	return use + verb + PARTS[style][which]
 
 
@@ -80,10 +91,18 @@ func switch(which):
 	if which==3:return lindy.toggle()
 	if lindy and lindy.music.playing:lindy.toggle()
 	address.voices ^= 1 << which
+	if which==1:
+		if address.voices & 2 and not pocket.is_empty():
+			address.tune = pocket.duplicate()
+		else:
+			address.erase("tune")
+		draw_score()
 	if address.voices & (1 << which):
 		strike(which)
 	else:
 		bells[which].stop()
+	if which==1 and address.has("tune"):
+		return "Your five notes   •   Listen for them over the door."
 	if address.voices == 7:
 		return ["All three in bloom.", "Rent’s paid. Keep dancing.", "The late edition is rolling.", "The first tram home beats the sunrise."][style]
 	if address.voices == 0:
@@ -91,12 +110,35 @@ func switch(which):
 	return PARTS[style][which] + (" joins in." if address.voices & (1 << which) else " sits out.")
 
 
-func strike(i):
+func draw_score():
+	for j in score.size():
+		var n = score[j]
+		n.visible = address.has("tune")
+		if n.visible:
+			n.position.y = sign_height-.393 + address.tune[j]*.018
+			n.scale = Vector3.ONE*.19
+
+
+static func pitch(site, i, step):
+	if i!=1 or not site.has("tune"):return 1.
+	var j = SYNCOPATION.find(posmod(step,16))
+	# The middle sample is a fifth above the bass. Retain each room's key.
+	return pow(2.,(site.tune[maxi(0,j)]-7.)/12.)
+
+
+func strike(i, step = 0):
 	accents[i] = 1.
+	bells[i].pitch_scale = pitch(address,i,step)
+	if i==1 and address.has("tune"):
+		var j = SYNCOPATION.find(posmod(step,16))
+		for k in score.size():
+			score[k].scale=Vector3.ONE*(.37 if k==j else .19)
 	bells[i].play()
 
 
 static func plays(site, index, step):
+	if index==1 and site.has("tune"):
+		return (site.voices & 2) and posmod(step,16) in SYNCOPATION
 	return (site.voices & (1<<index)) and posmod(step + (site.seed%3 if index==2 else 0),8) in RHYTHMS[index]
 
 
@@ -110,7 +152,7 @@ func advance(delta):
 		clock_step = step
 		for i in 3:
 			if plays(address,i,step):
-				if not lindy or not lindy.music.playing:strike(i)
+				if not lindy or not lindy.music.playing:strike(i,step)
 	for i in 3:
 		accents[i] = maxf(0., accents[i] - delta*3.6)
 		var on = address.voices & (1<<i)
@@ -124,7 +166,8 @@ func advance(delta):
 	pulse_light.light_energy = 1.2 + .54 * accents.max()
 	if style == 3:
 		run_picture(delta)
-	marquee.rotation.z = .026 * sin(turn*PI) if address.voices == 7 else 0.
+	marquee.position.y = sign_height+(.19 if address.has("tune") else 0.)
+	marquee.rotation.z = .016 * sin(turn*PI) if address.voices == 7 else 0.
 
 
 func build(site):
@@ -170,12 +213,29 @@ func build(site):
 		put.call(.14*s,1.04,4.33,.054,.28,.12,2)
 	put.call(0,4.63,0,8.8,.11,9.6,0)
 	title(self,"STREET    •    "+site.address, Vector3(0,2.86,4.46),2.21).rotation.y=PI
-	marquee=title(self,NAMES[style],Vector3(0,3.32,-4.18),4.1)
+	if style==3:
+		sign_height=3.73
+	if not pocket.is_empty() or site.has("tune"):
+		for j in 5:
+			score.append(cast(self,"Quaver",Vector3((j-2)*.49,sign_height,-3.42)))
+		draw_score()
+	# A dark enamel bridge across the centre chain drops keeps the
+	# lettering clear when approaching the middle instrument.
+	put.call(0,sign_height,-3.61,4.64,1.022,.092,0)
+	for sign_dir in [-1,1]:
+		put.call(0,sign_height+.512*sign_dir,-3.55,4.73,.047,.059,2)
+		put.call(2.31*sign_dir,sign_height,-3.55,.049,1.02,.059,2)
+		for h in [-.18,0.,.18]:
+			put.call(2.16*sign_dir,sign_height+h,-3.54,.068,.068,.061,3)
+	marquee=title(self,NAMES[style],Vector3(0,sign_height,-3.48),3.62)
 	for j in 9:
 		var x=(j-4)*.92
 		put.call(x,4.31,0,.078,.22,9.3,1)
-		put.call(x,3.65+.03*x*x,-3.94,.052,1.42-.06*x*x,.052,2)
-		put.call(x,2.92+.06*x*x,-3.94,.17,.19,.16,3)
+		if absf(x)<2.3:
+			put.call(x,4.1,-3.61,.052,.66,.052,2)
+		else:
+			put.call(x,3.65+.03*x*x,-3.94,.052,1.42-.06*x*x,.052,2)
+			put.call(x,2.92+.06*x*x,-3.94,.17,.19,.16,3)
 	match style:
 		0: conservatory(put)
 		1: ballroom(put)
@@ -347,7 +407,6 @@ func build_voice(player,i):
 
 # Tabletop silhouette theatre. Real cutouts move in three depth planes.
 func picture_house(put):
-	marquee.position = Vector3(0,3.88,-3.59)
 	for s in [-1,1]:
 		for j in 7:
 			put.call(s*(3.22+.14*j),2.17,-3.71+.08*(j%2),.17,4.1,.20,1 if j%2 else 0)
@@ -362,9 +421,10 @@ func picture_house(put):
 	put.call(0,2.39,-4.32,6.61,2.94,.11,3)
 	put.call(0,1.26,-3.88,6.58,.17,.72,0)
 	for y in [1.16,3.66]:
-		put.call(0,y,-3.53,6.63,.06,.09,2)
+		put.call(0,y,-3.73 if y>2. else -3.53,6.63,.06,.09,2)
 		for j in 23:
-			put.call((j-11)*.282,y,-3.45,.051,.049,.042,3)
+			if y<2. or abs(j-11)>8:
+				put.call((j-11)*.282,y,-3.45,.051,.049,.042,3)
 	for j in 19:
 		var x = (j-9)*.343
 		var height = .38 + .96*absf(sin(j*17.+address.seed))

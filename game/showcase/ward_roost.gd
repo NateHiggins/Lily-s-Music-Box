@@ -141,6 +141,7 @@ func advance(row,delta):
 			continue
 		if step != next and Salon.plays(active, i, next):
 			bird.hit = 1.
+			bird.voice.pitch_scale = Salon.pitch(active,i,next)
 			bird.voice.play()
 		var hit = bird.hit
 		var swell = 1. + .19*hit
