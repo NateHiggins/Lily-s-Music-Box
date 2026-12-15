@@ -301,6 +301,7 @@ func _reveal_roof(curtain: CanvasLayer) -> void:
 		var hall=parked_bar.post.resident_hall
 		if is_instance_valid(hall):hall.park()
 		parked_bar.process_mode=Node.PROCESS_MODE_DISABLED
+	_limit_remote_shadows()
 	curtain.queue_free()
 	_setup_errands()
 	ready_for_input = true
@@ -526,3 +527,24 @@ func _sync_street_lamps():
 			clock.energy*=1.85
 		clock.clock_override={"valid":true,"month":month,"minute_of_day":minute}
 		clock.refresh()
+
+
+# Keep near-store shadows, including through windows and on approach. Fade
+# just the shadow well outside the light volume, per camera. The shadow
+# policy, light switches and authored brightness continue to own the lamps.
+func _limit_remote_shadows() -> void:
+	var policy = preload("res://scripts/rendering/shadow_policy.gd")
+	for venue in [world.bar_region, world.exterior_cell, world.get_node_or_null("VantryArcade")]:
+		if not is_instance_valid(venue):
+			continue
+		for lamp: Light3D in venue.find_children("*", "Light3D", true, false):
+			if lamp is DirectionalLight3D or lamp.distance_fade_enabled or policy.is_kept(lamp):
+				continue
+			if not policy.wanted(lamp) and lamp.get_parent().name != "FinaleNeon":
+				continue
+			var reach: float = lamp.omni_range if lamp is OmniLight3D else lamp.spot_range
+			lamp.distance_fade_begin = 1000.
+			lamp.distance_fade_length = 10.
+			lamp.distance_fade_shadow = 24. + reach
+			lamp.distance_fade_enabled = true
+			lamp.set_meta("v3_remote_shadow", true)
