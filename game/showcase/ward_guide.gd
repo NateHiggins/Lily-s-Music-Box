@@ -186,7 +186,16 @@ func follow(at):
 		var floor_hit=ward.trace(probe+Vector3.UP*.45,probe-Vector3.UP*.59)
 		if floor_hit.is_empty() or floor_hit.normal.y<.92:continue
 		delta.y=floor_hit.position.y-at.y
-		if absf(delta.y)>.34 or calls.viewer.test_move(pose,ward.global_basis*delta):continue
+		if absf(delta.y)>.34:continue
+		if calls.viewer.test_move(pose,ward.global_basis*delta):
+			# A square curb can hit the capsule before a diagonal has risen.
+			# For one grid edge only, try the controller's lift then traverse.
+			if delta.y<=.0 or delta.y>.30 or delta.length()>2.2:continue
+			var raised = calls.viewer.global_transform
+			var lift = Vector3.UP*.30
+			if calls.viewer.test_move(raised,lift):continue
+			raised.origin += lift
+			if calls.viewer.test_move(raised,ward.global_basis*Vector3(delta.x,0,delta.z)):continue
 		if delta.length()>2.:
 			var middle=at+delta*.5
 			var support=ward.trace(middle+Vector3.UP*.4,middle-Vector3.UP*.4)

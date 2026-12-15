@@ -279,6 +279,7 @@ func find_door():
 
 func enter(site):
 	home.exterior.blocks.visited[site.key] = true
+	home.exterior.blocks.edition += 1
 	current = site
 	guide.hide()
 	nearby = null

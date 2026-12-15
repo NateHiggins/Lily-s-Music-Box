@@ -184,6 +184,9 @@ const PITCHES = [
 	[91, -1, -1], [101, 1, 4], [109, -1, 0], [123, 1, -1], [131, -1, -1]
 ]
 var stands = 0
+var boards = []
+var listing
+var edition = 0
 
 
 func avenue(tile):
@@ -216,6 +219,16 @@ func avenue(tile):
 
 func stand(base, style):
 	stands += 1
+	for side in [-1, 1]:
+		for music in [false, true]:
+			var board = base * Transform3D(Basis(Vector3.UP, PI if side < 0 else 0.), Vector3(0, 1.71 if music else .52, side*.394))
+			ward.mark(board, 0, 0, 0, 1.56, .35, .05, 1)
+			ward.mark(board, 0, 0, .025, 1.51, .31, .025, 6 if music else 0)
+			var label = ward.row.title(self, "", Vector3.ZERO, 1.)
+			label.transform = board * Transform3D(Basis.IDENTITY, Vector3(0, 0, .043))
+			label.visibility_range_end = 16.
+			label.modulate = Color("ffda92" if music else "fff3d7")
+			boards.append({"base": board, "music": music, "label": label, "site": null, "edition": -1, "stock_size": -1})
 	var paint = [6, 2, 0, 6][style-1]
 	# Enamel case, corner stiles, two pitched canvas leaves with scalloped trim.
 	ward.mark(base, 0, .53, 0, 1.76, .82, .72, paint)
@@ -461,10 +474,71 @@ func advance(delta, p):
 		a.node.position.y += .04 * absf(sin(a.time * 9.)) * pace
 		a.draw.set_instance_shader_parameter("stride", sin(a.time * 9.) * pace)
 		a.draw.set_instance_shader_parameter("cadence", floor(clock * 12.) / 12.)
+	for board in boards:
+		if p.distance_squared_to(board.base.origin) < 400. and (board.edition != edition or board.stock_size != ward.calls.sites.size()):
+			print_board(board, ward.calls)
+			board.stock_size = ward.calls.sites.size()
 	look_for_neighbour(ward.calls)
 
 
+# Print from streamed doors. Refresh on another selection or on entering a site.
+# The two faces of each board show the same address.
+func print_board(board, calls):
+	var best = INF
+	var pick
+	for site in calls.sites:
+		if (site.venue >= 0) != board.music:
+			continue
+		var cost = board.base.origin.distance_to(site.base.origin)
+		if cost > 105.:
+			continue
+		if site.key in recent_tips:
+			cost += 170.
+		if visited.has(site.key):
+			cost += 80.
+		if calls.paid.has(site.key):
+			cost += 300.
+		if cost < best:
+			best = cost
+			pick = site
+	board.site = pick
+	board.edition = edition
+	var words = "SHOWS" if board.music else "WORK"
+	if pick:
+		words = listing_text(calls, board)
+	board.label.text = words
+	board.label.pixel_size = 1.38 / (64. * words.length() * .78)
+
+
+func listing_text(calls, board):
+	var site = board.site
+	var offer = "AGAIN" if calls.paid.has(site.key) else "2¢"
+	if board.music:
+		offer = "FREE"
+	return offer+"   ·   "+site.title+"   "+site.address
+
+
+func read_board(calls, eye):
+	for board in boards:
+		var offset = eye - board.base.origin
+		if not board.site or offset.length_squared() > 3.8*3.8:
+			continue
+		var direction = ward.row.watching
+		var facing = board.base.basis.z
+		if facing.dot(offset) < .04 or facing.dot(direction) > -.08:
+			continue
+		var point = eye - direction * (offset.dot(facing) / direction.dot(facing))
+		var local = board.base.affine_inverse() * point
+		if absf(local.x) > .92 or absf(local.y) > .39 or not ward.trace(eye, point).is_empty():
+			continue
+		listing = board
+		suggestion = board.site
+		return true
+	return false
+
+
 func look_for_neighbour(calls):
+	listing = null
 	var old = neighbour
 	neighbour = -1
 	if calls.room or calls.nearby or calls.letter_to or calls.guide.band >= 0 or calls.shop.zoom:
@@ -472,6 +546,8 @@ func look_for_neighbour(calls):
 	if calls.shop.get_parent().errands.bag.visible or Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 		return
 	var eye = ward.row.eye
+	if read_board(calls, eye):
+		return
 	# Give the core entrances, counter prompts and regular cast their space.
 	if Vector2(eye.x, eye.z).length() < 42.:
 		return
@@ -524,10 +600,12 @@ func recommend(calls, index, eye):
 
 
 func tip_ready():
-	return neighbour >= 0 and walkers.has(neighbour) and suggestion != null
+	return suggestion != null and (listing != null or (neighbour >= 0 and walkers.has(neighbour)))
 
 
 func tip_text(calls):
+	if listing:
+		return "Follow   ·   "+listing_text(calls, listing)
 	var site = suggestion
 	var offer = "2¢ shift" if not calls.paid.has(site.key) else "Play again"
 	if site.venue >= 0:
@@ -542,8 +620,11 @@ func tip_text(calls):
 func accept_tip(calls):
 	if not tip_ready() or calls.letter_to or calls.guide.band >= 0 or calls.nearby:
 		return false
-	var actor = walkers[neighbour]
-	actor.reply = 1.45
+	if listing:
+		listing = null
+	else:
+		walkers[neighbour].reply = 1.45
+	edition += 1
 	var tip_target = suggestion
 	recent_tips.append(tip_target.key)
 	if recent_tips.size() > 5:
