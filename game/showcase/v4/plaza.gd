@@ -4,7 +4,7 @@ extends RefCounted
 const Closet = preload("res://showcase/v4/closet.gd")
 const PORT = 29441
 const CAP = 16
-const VERSION = 2
+const VERSION = 3
 const PLACES = ["roof", "street", "shop", "arcade", "bar", "overlook", "car"]
 const STEP = .25
 var net

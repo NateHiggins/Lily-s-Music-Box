@@ -152,6 +152,7 @@ func _action() -> String:
 		if item:
 			if item == bar.post.games: return "listen"
 			if item == bar.post.pool:
+				if item.pair and item.pair.watching(): return "listen"
 				if item.finished: return "victory" if item.points[0]>=3 else "wilt"
 				return "cue"
 			if item == bar.post.darts:

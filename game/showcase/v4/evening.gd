@@ -1,6 +1,8 @@
 extends RefCounted
 ## Shared playbill for one private table. Only the host advances the story.
-const VERSION = 11
+const VERSION = 12
+const Doubles = preload("res://showcase/v4/doubles.gd")
+var doubles = Doubles.new()
 const Trail = preload("res://showcase/v4/trail.gd")
 var trail = Trail.new()
 const Closet = preload("res://showcase/v4/closet.gd")
@@ -101,6 +103,7 @@ func start(role, address = "127.0.0.1", port = PORT, bind_ip = "*", code = ""):
 
 
 func stop():
+	doubles.detach()
 	trail.reset()
 	line.clear()
 	held = false
@@ -155,7 +158,9 @@ func new_invite():
 
 func proof(who):
 	return Crypto.new().hmac_digest(
-		HashingContext.HASH_SHA256, invite.to_utf8_buffer(), nonce + who.to_utf8_buffer()
+		HashingContext.HASH_SHA256,
+		invite.to_utf8_buffer(),
+		nonce + ("pair12" + who).to_utf8_buffer()
 	)
 
 
@@ -196,6 +201,7 @@ func peer_in(id):
 func peer_out(_id):
 	if _id != remote:
 		return
+	doubles.detach()
 	line.clear()
 	held = false
 	if mode == HOST and connected:
@@ -390,7 +396,8 @@ func receive():
 		var data = bytes_to_var(raw)
 		if (
 			not data is Array
-			or data.size() != 9
+			or data.size() != 10
+			or not Doubles.valid(data[9], mode == HOST)
 			or not Closet.valid(data[8])
 			or not data[6] is bool
 			or data[0] != VERSION
@@ -419,7 +426,7 @@ func receive():
 			# Consume it once, only against the cue the player actually saw.
 			if data[2] >= 0 and data[3] > acted:
 				acted = data[3]
-				if data[2] == cue():
+				if data[2] == cue() and not doubles.invitation:
 					play(1)
 		else:
 			if data[3] <= newest or not trains.valid(data[4]):
@@ -455,6 +462,7 @@ func receive():
 			trains.accept(data[4])
 			players[0] = data[1]
 		if data[3] > newest:
+			doubles.incoming = data[9]
 			newest = data[3]
 			partner_look = data[8]
 			partner_room = data[5]
@@ -483,6 +491,8 @@ func step(delta, p):
 		net.disconnect_peer(remote, true)
 		peer_out(remote)
 	trains.hold = connected and (resting or away)
+	if connected and mode != SOLO:
+		doubles.sync(paired("bar", 6.) and near(0, "pool", 4.) and near(1, "pool", 4.), trains.hold)
 	trains.available = mode != SOLO and connected and newest >= 0
 	if mode == HOST:
 		trains.waiting[0] = trains.ticket
@@ -502,7 +512,7 @@ func step(delta, p):
 				line.clear()
 			else:
 				line.advance(delta)
-		if action:
+		if action and not doubles.invitation:
 			play(0)
 		if state.chapter == 6 and not paired("bar", 3.):
 			state.beat = 0
@@ -535,7 +545,8 @@ func step(delta, p):
 				room,
 				resting,
 				line.packet() if mode == HOST else held,
-				appearance
+				appearance,
+				doubles.packet()
 			],
 			action
 		)

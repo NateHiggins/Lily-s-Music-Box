@@ -54,6 +54,21 @@ func fit(s, a, look):
 		node.hide()
 	tailor(look[3], look[4])
 	silhouette(name)
+	if name == "eight":
+		# Enamel reflection, ivory number inlay on both sides and a crooked grin.
+		b(0, 0, 0, .51, .51, .51, K)
+		b(-.134, .146, .149, .106, .039, .044, W, .72)
+		b(-.178, .089, .154, .031, .03, .03, W)
+		for d in [-1, 1]:
+			eye(d * .081, -.023, .239, .143)
+			disc(0, .128, .226 * d, .151, W)
+			for j in 2:
+				var y = .104 + .049 * j
+				disc(0, y, .248 * d, .064 - .007 * j, K)
+				disc(0, y, .267 * d, .026, W)
+		b(0, -.125, .216, .173, .079, .034, W, .13)
+		b(.006, -.107, .227, .159, .057, .028, K, .13)
+		return
 	var standard = not name in ["projector", "radio", "die", "camera", "clock", "record", "cup"]
 	if standard:
 		b(0, 0, 0, .437, .418, .333, K)

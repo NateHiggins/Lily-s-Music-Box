@@ -41,7 +41,8 @@ const NEED = [
 	"Listen at Radio Service",
 	"Visit the Sunday bench",
 	"Find the mended cup",
-	"See the two photographs"
+	"See the two photographs",
+	"Clear a pool rack"
 ]
 const FORMS = [
 	["moon", "Crescent", 0, 0],
@@ -85,7 +86,8 @@ const FORMS = [
 	["magnet", "Polaris", 2, 16],
 	["cloud", "Rainmaker", 3, 17],
 	["kitsune", "Gilded kitsune", 3, 18],
-	["projector", "Projectionist", 4, 19]
+	["projector", "Projectionist", 4, 19],
+	["eight", "Lucky Eight", 4, 20]
 ]
 const OPTIONS = [FORMS, HEIGHT, BUILD, CUT, TRIM]
 var outfit = []

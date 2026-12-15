@@ -243,6 +243,10 @@ func _process(delta):
 			post.hint.self_modulate.a = (
 				0. if duet and post.hint.text.begins_with("Face Akane") else 1.
 			)
+	if is_instance_valid(bar_scene) and bar_scene.post and is_instance_valid(bar_scene.post.pool):
+		var rack = bar_scene.post.pool
+		if not rack.versus and not rack.rolling and rack.count == 4:
+			book.award(20)
 	if stand.jam.net:
 		stand.update(self, delta, false)
 	if not table.mode:
@@ -275,6 +279,18 @@ func _process(delta):
 	if memorial.roots.is_empty() and table.state.cases > 0:
 		memorial.mount(self)
 	var p = sample_player()
+	if (
+		p[0] == "bar"
+		and table.connected
+		and table.mode != SessionTable.SOLO
+		and table.state.chapter != 7
+	):
+		var pool = bar_scene.post.pool
+		if is_instance_valid(pool):
+			table.anchors.pool = pool._point(Vector2.ZERO)
+			table.doubles.bind(pool, table.seat, gloves)
+	elif table.doubles.pool != null:
+		table.doubles.detach()
 	table.minute = preview_clock.position_minutes
 	table.appearance = book.outfit
 	var previous_chapter = table.state.chapter
@@ -349,6 +365,7 @@ func _process(delta):
 		bill.peer_hint += "   •   Furnish 4B for 2¢"
 	if (
 		not other.is_empty()
+		and not table.doubles.active
 		and p[0] == other[0]
 		and (p[0] != "room" or (table.room != "" and table.room == table.partner_room))
 		and p[1].distance_to(other[1]) < 58.

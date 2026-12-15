@@ -121,6 +121,8 @@ func _draw():
 		if elapsed < 15.:
 			line(top + Vector2.DOWN * 12, "F4    •    A Nickel’s Worth of Trouble")
 		return
+	if is_instance_valid(table.doubles.pool) and table.doubles.pool.held:
+		return
 	var s = table.state
 	var side = table.seat
 	var role = "MOON" if side == 0 else "SUN"
@@ -135,7 +137,10 @@ func _draw():
 		JADE,
 		14
 	)
-	line(top + Vector2.DOWN * 39, objective(), CREAM, 17, 552)
+	var goal = objective()
+	if zone == "bar" and not table.doubles.incoming.is_empty():
+		goal = "Doubles   •   Pick up the pool cue and press F9"
+	line(top + Vector2.DOWN * 39, goal, CREAM, 17, 552)
 	line(
 		top + Vector2.DOWN * 61,
 		(

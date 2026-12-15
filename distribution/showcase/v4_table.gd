@@ -67,7 +67,7 @@ func start():
 		"two ENet endpoints"
 	)
 	a.appearance = [7, 2, 3, 0, 0]
-	b.appearance = [9, 3, 2, 1, 1]
+	b.appearance = [42, 3, 2, 1, 1]
 	pump()
 	check(b.partner_look == a.appearance and a.partner_look == b.appearance, "exchange looks")
 	check(
@@ -94,7 +94,21 @@ func start():
 	tap(a)
 	chapter(3)
 	check(b.state.purse == 5, "nickel paid once")
-	b.send_packet([Table.VERSION, other, 2 * 16, b.frame_id - 4, -1, "", false, false, []], true)
+	b.send_packet(
+		[
+			Table.VERSION,
+			other,
+			2 * 16,
+			b.frame_id - 4,
+			-1,
+			"",
+			false,
+			false,
+			[],
+			PackedFloat32Array()
+		],
+		true
+	)
 	pump()
 	check(a.state.purse == 5 and a.state.chapter == 3, "ignore delayed delivery request")
 	spot("arcade")

@@ -24,6 +24,7 @@ var drops: Array[float] = []
 var spin: Array[Basis] = []
 var panel := CanvasLayer.new()
 var help := Label.new()
+var pair
 var held := false
 var drawing := false
 var power := 0.0
@@ -209,6 +210,9 @@ func refresh_input_hint(use_pad: bool) -> void:
 		help.text = "You  %d     ·     Akane  %d     ·     First to 3     ·     %s\n%s" % [points[0],points[1],status,instruction]
 	if drawing:
 		help.text += "   %d%%" % roundi(power * 100.)
+	if pair and not versus:
+		if pair.invitation: help.text = pair.caption()
+		else: help.text += "\n" + pair.caption()
 
 func handle_overlay_input(event: InputEvent) -> bool:
 	if not held: return false
@@ -219,6 +223,11 @@ func handle_overlay_input(event: InputEvent) -> bool:
 		put_down()
 		get_parent().pause_requested.emit()
 		return true
+	if pair and not versus:
+		if (event is InputEventKey and (event.keycode == KEY_F9 or event.physical_keycode == KEY_F9) or event is InputEventJoypadButton and event.button_index == JOY_BUTTON_X) and event.is_pressed() and not event.is_echo():
+			pair.toggle()
+			return true
+		if pair.locked(): return true
 	if opponent or finished: return true
 	if event is InputEventMouseMotion:
 		if drawing:
@@ -239,6 +248,9 @@ func handle_overlay_input(event: InputEvent) -> bool:
 				manual_pull = false
 		elif not event.is_pressed() and drawing:
 			drawing = false
+			if pair and pair.active:
+				pair.strike()
+				return true
 			speeds[0] = Vector2.from_angle(bearing) * lerpf(.22,2.25,power)
 			rolling = true
 			stroke = .22
@@ -248,6 +260,7 @@ func handle_overlay_input(event: InputEvent) -> bool:
 
 func put_down() -> void:
 	if not held: return
+	if pair: pair.cancel()
 	held = false
 	if versus:
 		versus = false
@@ -345,6 +358,9 @@ func _settle_turn(scratch: bool) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if held and pair and pair.invitation:
+		pair.tick(delta)
+		if pair.frozen: return
 	if held and opponent and not rolling and not finished:
 		turn_time -= delta
 		bearing = lerp_angle(bearing,plan.angle(),1.-exp(-delta*6.))
@@ -357,13 +373,13 @@ func _physics_process(delta: float) -> void:
 			_impact(centres[0],.75,1.)
 			rolling = true
 			stroke = .22
-	elif held and not finished:
+	elif held and not finished and not (pair and pair.locked()):
 		if drawing and (pad or not manual_pull):
 			power = minf(1.,power + delta * .85)
 			refresh_input_hint(pad)
 		elif not drawing:
 			bearing += Input.get_axis("look_left","look_right") * delta * 1.9
-	if rolling:
+	if rolling and not (pair and pair.active and pair.seat == 1):
 		# Limit travel per substep to less than a ball radius, so a fast break
 		# cannot tunnel through a ball or skip a pocket between ticks.
 		var steps := maxi(1,ceili(delta / .006))
@@ -376,6 +392,7 @@ func _physics_process(delta: float) -> void:
 			var scratch := drops[0] > 0
 			if scratch: _reset_ball(0)
 			if versus: _settle_turn(scratch)
+			if pair and pair.active: pair.settled()
 			shot_origin = centres[0]
 			refresh_input_hint(pad)
 			if not held: set_physics_process(false)
@@ -472,3 +489,4 @@ func _present() -> void:
 	var turn := Basis(Quaternion(rack_direction,aim))
 	cue.global_transform = Transform3D(turn,tip - turn * rack_tip) * original
 	cue.visible = not finished and (not rolling or stroke > 0)
+	if pair and pair.watching(): pair.spectate()

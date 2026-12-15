@@ -30,6 +30,14 @@ class TestClub(unittest.TestCase):
             normalize(player(zone=7), 1)
         self.assertEqual(normalize(player(zone=6), 1)[5], 6)
 
+    def test_pool_souvenir(self):
+        row = bytearray(player())
+        row[-5] = 42
+        self.assertEqual(normalize(row, 1)[8], 42)
+        row[-5] = 43
+        with self.assertRaises(ValueError):
+            normalize(row, 1)
+
     def test_rejoin_keeps_aisle_clear(self):
         seats = [self.club.join() for _ in range(16)]
         self.club.leave(seats[6])

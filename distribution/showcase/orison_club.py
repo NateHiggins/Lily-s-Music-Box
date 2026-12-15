@@ -22,11 +22,11 @@ LIMIT = 16
 HIDDEN = 255
 SILENCE = bytes(8)
 # Client and server must agree on the Casting Room indices.
-MAX_LOOK = (42, 8, 7, 6, 6)
+MAX_LOOK = (43, 8, 7, 6, 6)
 
 
 def proof(code, challenge, role):
-    return hmac.digest(code.encode(), challenge + b"club10" + role, "sha256")
+    return hmac.digest(code.encode(), challenge + b"club11" + role, "sha256")
 
 
 def read_exact(sock, size):
