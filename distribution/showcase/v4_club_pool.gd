@@ -45,6 +45,8 @@ func bar(jam):
 	var point = centre + p.table.global_basis.z * 1.18
 	point.y = demo.player.global_position.y + .05
 	await place(p.table, p.table.to_local(point), p.CENTRE)
+	await press(KEY_1)
+	verify(await until(func(): return demo.gloves.jam_part.visible, 3.), "club instrument")
 	mark("ready")
 	var game = jam.billiards
 	verify(await until(func(): return game.choices.size() == 2, 6.), "two musicians near table")
@@ -52,6 +54,12 @@ func bar(jam):
 		return
 	p.interact()
 	verify(p.held, "pick up cue")
+	verify(
+		await until(
+			func(): return not demo.gloves.jam_part.visible and demo.gloves.gesture == "cue", 2.
+		),
+		"cue takes hands"
+	)
 	if failures:
 		return
 	var original = p.centres.duplicate()

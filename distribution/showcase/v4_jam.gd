@@ -81,6 +81,7 @@ func run() -> void:
 		),
 		"score and dance replicated"
 	)
+	await first_person()
 	await press(KEY_BRACKETLEFT)
 	await press(KEY_BRACKETRIGHT)
 	verify(b.selected > 1 and b.actors.size() == 14, "local hide")
@@ -91,7 +92,10 @@ func run() -> void:
 	verify(paused and band[2].roster[1][7], "away status")
 	await press(KEY_ESCAPE)
 	await press(KEY_0)
-	verify(h.pattern == 0 and not paused, "clear pattern and resume")
+	verify(
+		h.pattern == 0 and not demo.gloves.jam_part.visible and not paused,
+		"clear pattern and resume"
+	)
 	await closeups(b, base)
 	demo._finish_roof(false)
 	await create_timer(5.).timeout
@@ -301,3 +305,30 @@ func closeups(stage, base):
 	for point in points:
 		point[0] = "roof"
 	await create_timer(.8).timeout
+
+
+func first_person():
+	var part = demo.gloves.jam_part
+	for voice in [1, 2, 3, 0]:
+		if voice != 1:
+			await press(KEY_9)
+		verify(
+			await until(
+				func(): return part.visible and part.voice == voice and part.entry == 1., 3.
+			),
+			"local instrument " + str(voice)
+		)
+		await shot("player" + str(voice))
+	var base = demo.player.global_transform
+	var eye = demo.player.camera.transform
+	demo._set_scope(true)
+	verify(
+		await until(func(): return demo.gloves.gesture == "lens" and not part.visible, 2.),
+		"telescope takes hands"
+	)
+	await shot("telescope")
+	demo._set_scope(false)
+	demo.player.global_transform = base
+	demo.player.camera.transform = eye
+	await press(KEY_9)
+	verify(await until(func(): return part.visible and part.voice == 1, 3.), "resume bass")

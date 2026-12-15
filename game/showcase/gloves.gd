@@ -5,6 +5,7 @@ const Hose := preload("res://scripts/player/first_person_hose_arm.gd")
 const Street := preload("res://showcase/street.gd")
 const Bar := preload("res://showcase/bar.gd")
 var demo: Node
+var jam_part: Node
 var camera := Camera3D.new()
 var view := SubViewport.new()
 var arms: Array[Hose] = []
@@ -313,6 +314,8 @@ func _process(delta: float) -> void:
 			shop.carried.visible=gesture in ["quart","receipt","self_wake","errand"]
 			if shop.carried.visible: held=shop
 	counter_lower=move_toward(counter_lower,1. if held and held.mode!=held.Mode.ROAM else 0.,delta*4.)
+	if jam_part:
+		jam_part.prepare(self, delta)
 	for i in arms.size():
 		var arm := arms[i]
 		var mount := arm.get_parent_node_3d()
@@ -341,6 +344,8 @@ func _process(delta: float) -> void:
 			_applaud(arm,i,delta)
 		elif gripping:
 			_grip_pose(arm, darts if darts else pool, i, delta, darts != null)
+		elif jam_part and jam_part.uses(i):
+			jam_part.hold(self, arm, i, delta)
 		else:
 			_animate(i, delta, walking)
 	if not prop_action.is_empty() and arms.size()==2:

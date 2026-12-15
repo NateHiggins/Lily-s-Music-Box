@@ -32,6 +32,9 @@ func clear():
 func begin(demo, host, address = "", invite = "", port = 29441, bind_ip = "*", club = false):
 	clear()
 	demo.table.stop()
+	if not demo.gloves.jam_part:
+		var part = preload("res://showcase/v4/my_part.gd").new()
+		part.mount(demo.gloves, demo.orchestra)
 	demo.memorial.stand(demo)
 	if instruments.is_empty():
 		for voice in 4:

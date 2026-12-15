@@ -2,6 +2,7 @@ extends "res://showcase/v4/neighbour.gd"
 ## Only jam neighbours use this rig. Grips are expressed in the instrument's
 ## frame and resolved before the existing rubber sleeves reach the gloves.
 var rig
+var first_person = false
 var voice = -1
 var tools = []
 var grips = []
@@ -169,7 +170,10 @@ func assemble(kind):
 				)
 				tools.append([string, upper])
 		2:
-			# Mouthpiece at the origin. The whole bore pivots with the head.
+			# Extend the mouthpiece back past the lower edge of the glove viewport.
+			if first_person:
+				rod(Vector3(0, .154, 0), Vector3.ZERO, .035)
+				oval(0, .003, 0, .049, .012, .049)
 			rod(Vector3.ZERO, Vector3(0, -.381, 0), .046)
 			for y in [-.061, -.195, -.318]:
 				oval(0, y, 0, .054, .015, .054)
@@ -184,10 +188,14 @@ func assemble(kind):
 			for y in [-.069, .069]:
 				oval(0, y, 0, .35, .03, .35)
 			oval(0, .08, 0, .321, .017, .321, "Pearl")
-			for side in [-1, 1]:
-				rod(
-					Vector3(.085 * side, .25, -.276), Vector3(.137 * side, .06, -.076), .023, "Gold"
-				)
+			if not first_person:
+				for side in [-1, 1]:
+					rod(
+						Vector3(.085 * side, .25, -.276),
+						Vector3(.137 * side, .06, -.076),
+						.023,
+						"Gold"
+					)
 			for j in 12:
 				var r = Vector3(.16, 0, 0).rotated(Vector3.UP, j * TAU / 12.)
 				rod(r - Vector3.UP * .066, r + Vector3.UP * .066, .01, "Gold")
@@ -217,46 +225,50 @@ func play(row, seconds):
 
 func tick(delta: float):
 	if playing:
-		var step = floori(pulse_at)
-		var phase = pulse_at - step
-		var strike = float(bool(mask & (1 << (step % 8)))) * exp(-phase * 4.)
-		var lift_next = float(bool(mask & (1 << ((step + 1) % 8)))) * smoothstep(.55, 1., phase)
-		var hit = strike - lift_next * .63
-		var hands = actor.hands
-		match voice:
-			0:
-				rig.position = Vector3(.203, .178 + .037 * hit, .24)
-				rig.rotation.z = .18 + .76 * hit
-				hands[1].position = rig.transform * Vector3(0, .068, 0)
-			1:
-				rig.position = Vector3(-.05, -.012, .249)
-				rig.rotation.z = .38
-				for i in tools.size():
-					var bend = .005 * strike * sin(phase * TAU * 3.) if i == step % 4 else 0.
-					var x = (i - 1.5) * .009
-					var finger = Vector3(x + bend, .084, .091)
-					connect_ends(tools[i][0], Vector3(x, -.11, .091), finger, .0035)
-					connect_ends(tools[i][1], finger, Vector3(x * .61, .53, .088), .0035)
-				hands[0].position = (
-					rig.transform * Vector3(0, .347 + .035 * sin(pulse_at * 1.7), .092)
-				)
-				hands[1].position = rig.transform * Vector3(.026 + .036 * hit, .073, .107)
-			2:
-				rig.position = actor.head.transform * Vector3(0, -.083, .205)
-				rig.rotation = Vector3(-.79 - .12 * hit, 0, .24)
-				hands[0].position = rig.transform * Vector3(-.013, -.125, .012)
-				hands[1].position = rig.transform * Vector3(.013, -.248, .012)
-			3:
-				rig.position = Vector3(0, -.015, .299)
-				rig.rotation.x = .14
-				for i in 2:
-					var side = i * 2 - 1
-					var stroke = strike if step % 2 == i else -lift_next
-					var grip = Vector3(.223 * side, .202 - .027 * stroke, -.045)
-					var tip = Vector3(.052 * side, .15 - .061 * stroke, .039)
-					tools[i].transform = Transform3D(
-						Basis(Quaternion(Vector3.UP, (tip - grip).normalized())), grip
-					)
-					hands[i].position = rig.transform * grip
+		perform()
 	pose_grips()
 	super(delta)
+
+
+func perform():
+	var step = floori(pulse_at)
+	var phase = pulse_at - step
+	var strike = float(bool(mask & (1 << (step % 8)))) * exp(-phase * 4.)
+	var lift_next = float(bool(mask & (1 << ((step + 1) % 8)))) * smoothstep(.55, 1., phase)
+	var hit = strike - lift_next * .63
+	var hands = actor.hands
+	match voice:
+		0:
+			rig.position = Vector3(.203, .178 + .037 * hit, .24)
+			rig.rotation.z = .18 + .76 * hit
+			hands[1].position = rig.transform * Vector3(0, .068, 0)
+		1:
+			rig.position = Vector3(-.05, -.012, .249)
+			rig.rotation.z = .38
+			for i in tools.size():
+				var bend = .005 * strike * sin(phase * TAU * 3.) if i == step % 4 else 0.
+				var x = (i - 1.5) * .009
+				var finger = Vector3(x + bend, .084, .091)
+				connect_ends(tools[i][0], Vector3(x, -.11, .091), finger, .0035)
+				connect_ends(tools[i][1], finger, Vector3(x * .61, .53, .088), .0035)
+			hands[0].position = (
+				rig.transform * Vector3(0, .347 + .035 * sin(pulse_at * 1.7), .092)
+			)
+			hands[1].position = rig.transform * Vector3(.026 + .036 * hit, .073, .107)
+		2:
+			rig.position = actor.head.transform * Vector3(0, -.083, .205)
+			rig.rotation = Vector3(-.79 - .12 * hit, 0, .24)
+			hands[0].position = rig.transform * Vector3(-.013, -.125, .012)
+			hands[1].position = rig.transform * Vector3(.013, -.248, .012)
+		3:
+			rig.position = Vector3(0, -.015, .299)
+			rig.rotation.x = .14
+			for i in 2:
+				var side = i * 2 - 1
+				var stroke = strike if step % 2 == i else -lift_next
+				var grip = Vector3(.223 * side, .202 - .027 * stroke, -.045)
+				var tip = Vector3(.052 * side, .15 - .061 * stroke, .039)
+				tools[i].transform = Transform3D(
+					Basis(Quaternion(Vector3.UP, (tip - grip).normalized())), grip
+				)
+				hands[i].position = rig.transform * grip
