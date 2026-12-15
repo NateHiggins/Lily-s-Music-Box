@@ -113,7 +113,7 @@ func post_run(c,w,p):
 		verify(c.room != null and p.is_on_floor(), "entered " + str(k))
 		if not c.room:
 			continue
-		if n>0:
+		if n>0 and n!=1:
 			var before=demo.errands.pennies
 			await walk_to(c.room, Vector2(0,-1.45))
 			aim(c.room,c.room.marks[3])
@@ -138,11 +138,38 @@ func post_run(c,w,p):
 			await key(KEY_E)
 		verify(demo.errands.pennies == wallet + (0 if returning else 2), "pay " + str(k))
 		await create_timer(.68).timeout
+		if n==1:
+			verify(c.letter_to==site and c.offered==null and site.sign.text.begins_with("POST"),"incoming priority")
+			var sender=c.letter_from.address
+			await shot("unpaid_post")
+			await key(KEY_E)
+			verify(c.delivered==1 and demo.errands.pennies==wallet+3,"post after wages")
+			verify(c.room.postmark.text=="FROM "+sender,"correct sender")
+			await create_timer(.6).timeout
+		if n==0:
+			var dest=c.offered
+			await walk_to(c.room,Vector2(0,3.1))
+			aim(c.room,Vector3(0,1.4,4.5))
+			await create_timer(.25).timeout
+			await key(KEY_E)
+			await create_timer(.6).timeout
+			verify(not c.room,"left envelope behind")
+			aim(w,base*Vector3(0,1.5,0))
+			await create_timer(.4).timeout
+			await key(KEY_E)
+			await create_timer(.54).timeout
+			verify(c.room!=null and c.offered==dest,"same envelope on return")
+			if not c.room:return
+			await walk_to(c.room,Vector2(0,-1.45))
+			aim(c.room,c.room.marks[3])
+			await create_timer(.3).timeout
 		await shot("offer"+str(n))
+		verify(c.offered and c.room.envelope.visible and c.room.envelope_label.text==c.offered.address,"destination on envelope")
 		verify(c.offered!=null,"keeper asks")
 		await key(KEY_E)
 		if not c.letter_to:verify(false,"no destination");return
 		verify(c.letter_to.kind!=k and not c.room.envelope.visible,"accepted")
+		verify(not c.outbox.has(site.key),"outbox cleared")
 		site=c.letter_to
 		await walk_to(c.room, Vector2(0, 3.1))
 		aim(c.room, Vector3(0, 1.4, 4.5))

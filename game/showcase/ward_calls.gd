@@ -35,6 +35,7 @@ var sound = AudioStreamPlayer.new()
 var letter_from
 var letter_to
 var offered
+var outbox = {}
 var recent = []
 var delivered = 0
 var receipts = {}
@@ -108,6 +109,14 @@ func guide_hint():
 	return "♫   "+guide.title_text()+"   /   "+guide.direction()+"   /   "+music_key()+"  Stop"
 
 
+# A keeper holds one unsent note across visits. Incoming post has the counter first.
+func reveal_offer():
+	if letter_to or not outbox.has(current.key):
+		return
+	offered = outbox[current.key]
+	room.show_letter(offered.address)
+
+
 func pass_letter():
 	if current == letter_to:
 		delivered += 1
@@ -120,10 +129,12 @@ func pass_letter():
 		letter_from = null
 		room.flourish = 2.3
 		room.stamp_letter(receipts[current.key])
+		reveal_offer()
 		sound.pitch_scale = 1.7
 	elif offered and not letter_to:
 		letter_from = current
 		letter_to = offered
+		outbox.erase(current.key)
 		offered = null
 		recent.append(current.key)
 		if recent.size() > 6:
@@ -319,6 +330,7 @@ func enter(site):
 	if site.venue < 0 and site.lot < 0:
 		banner += "   /   Left for "+room.ROOMS[room.lodging]
 		life = 3.8
+	reveal_offer()
 	if site == letter_to:
 		room.show_letter(letter_from.address)
 		banner = POST[site.kind][0] + "   •   Hand it to the keeper"
@@ -418,7 +430,7 @@ func update(delta):
 		if step == 3:
 			prompt = "Take a bow" if room.encore else "Finish shift"
 			if room.ticket:prompt = "Hand in "+room.ticket.job[0]
-		elif progress == 0 and current == letter_to:
+		elif current == letter_to:
 			prompt = "Deliver from " + letter_from.address + "   •   1¢"
 		elif progress == 0 and offered:
 			prompt = "Carry a note to " + offered.title + "   •   1¢"
@@ -508,16 +520,18 @@ func handle(event):
 		sound.play()
 		return true
 	var expected = room.order[progress] if progress < room.order.size() else 3
-	if focus == 3 and progress == 0 and pass_letter():
+	if focus == 3 and expected != 3 and (current == letter_to or progress == 0) and pass_letter():
 		return true
 	if focus == 3 and expected == 3:
 		room.celebrate()
 		progress = 0
-		if not letter_to:
-			offered = next_address(current)
-			if offered:
-				room.show_letter(offered.address)
-				lock = .38
+		if not outbox.has(current.key):
+			var destination = next_address(current)
+			if destination:
+				outbox[current.key] = destination
+		reveal_offer()
+		if offered or current == letter_to:
+			lock = .38
 		if not paid.has(current.key):
 			paid[current.key] = true
 			stamps[current.kind] = true
@@ -527,6 +541,8 @@ func handle(event):
 			if room.kind == 10:
 				current.sign.text = "ENCORE   •   " + current.address
 				banner = "+2¢   •   The keeper leaves a light on for your encore."
+			if current == letter_to:
+				current.sign.text = "POST   •   " + current.address
 		elif room.ticket:
 			if not room.ticket.completed:
 				returns[current.key] = returns.get(current.key,0)+1
