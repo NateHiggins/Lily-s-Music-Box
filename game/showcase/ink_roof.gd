@@ -90,7 +90,7 @@ func _weather_cast():
 	var regard=[-1.,-99.,true,-1.]
 	cues.append(func():
 		var demo=conductor.demo
-		var own=demo.ready_for_input and get_viewport().get_camera_3d()==demo.player.camera and not demo._scoping and not demo._roof_panel.visible and not (is_instance_valid(demo.pause_card) and demo.pause_card.visible)
+		var own=demo.ready_for_input and preload("res://showcase/input_device.gd").player_view(demo.player.camera) and not demo._scoping and not demo._roof_panel.visible and not (is_instance_valid(demo.pause_card) and demo.pause_card.visible)
 		var head=maestro.position+Vector3.UP*1.7
 		var held=own and eye.distance_to(head)<14. and watching.dot(eye.direction_to(head))>.978
 		if held:

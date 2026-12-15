@@ -31,16 +31,21 @@ func fit(city, role, look = []):
 	hide()
 
 
-func follow(delta, p, holding, music_time, sitting = false):
+func follow(delta, p, holding, music_time, sitting = false, local_speed = -1.):
 	var dest = p[1]
 	var distance = global_position.distance_to(dest)
 	var walk = clampf(distance * 4., 0., 1.)
 	var snap_now = not visible or distance > 4.
+	# The local body follows the controller exactly. Remote bodies interpolate.
+	if local_speed >= 0.:
+		walk = clampf(local_speed / 2.7, 0., 1.)
+		snap_now = true
 	show()
 	global_position = dest if snap_now else global_position.lerp(dest, 1. - exp(-14. * delta))
 	rotation.y = lerp_angle(rotation.y, p[2] + PI, 1. if snap_now else 1. - exp(-16. * delta))
 	stride += walk * delta * 3.1
-	troupe.count = stride
+	# Walking must never progress into the Lindy aerials.
+	troupe.count = fposmod(stride, 8.)
 	if music_time >= 0.:
 		troupe.clock = music_time
 		for j in range(1, troupe.CUES.size()):

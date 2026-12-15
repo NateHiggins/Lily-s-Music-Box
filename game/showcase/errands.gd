@@ -233,7 +233,7 @@ func objective():
 
 
 func area():
-	if not is_instance_valid(demo.player) or not demo.player.camera.current:
+	if not is_instance_valid(demo.player) or not Device.player_view(demo.player.camera):
 		return -1
 	if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 		return -1

@@ -337,7 +337,7 @@ var clack
 func offered() -> bool:
 	if busy or not is_instance_valid(chair_back):return false
 	var cam=get_parent().player.camera
-	if not cam.current:return false
+	if not preload("res://showcase/input_device.gd").player_view(cam):return false
 	var delta=chair_back.global_position-cam.global_position
 	var toward=-cam.global_basis.z
 	if eye.x<=12.74 or delta.length()>3.05:return false

@@ -1,4 +1,6 @@
 extends StaticBody3D
+const ViewInput = preload("res://showcase/input_device.gd")
+
 ## Audience member and optional opponent. The bar owns her game dialogue.
 const SPOT := Vector3(.96, -2.798, 32.85)
 const Model := preload("res://showcase/oni_guest.scn")
@@ -54,7 +56,7 @@ func _aimed_now() -> bool:
 	var eye: Camera3D = bar.player.camera
 	var target := global_position + Vector3.UP * 1.42
 	var gap := target - eye.global_position
-	if not eye.current or gap.length_squared() > 14.44 or gap.normalized().dot(-eye.global_basis.z) < .955:
+	if not ViewInput.player_view(eye) or gap.length_squared() > 14.44 or gap.normalized().dot(-eye.global_basis.z) < .955:
 		return false
 	var ray := PhysicsRayQueryParameters3D.create(eye.global_position, target, 1, [bar.player.get_rid()])
 	return get_world_3d().direct_space_state.intersect_ray(ray).get("collider") == self
@@ -112,7 +114,7 @@ func _process(delta: float) -> void:
 		glance = 2.2
 		next_glance = time + 9.0 + 7.0 * fposmod(time * 0.618, 1.0)
 	var talking: bool = is_instance_valid(bar.post) and is_instance_valid(bar.post.games) and bar.post.games.held and bar.post.games.talking
-	if (glance > 0.0 or talking) and bar.player.camera.current:
+	if (glance > 0.0 or talking) and ViewInput.player_view(bar.player.camera):
 		target = bar.player.camera.global_position
 	var local := skeleton.global_transform.affine_inverse() * target
 	var head := skeleton.get_bone_global_rest(bones.get("Head", 0)).origin

@@ -57,7 +57,7 @@ func _pool():
 
 func step(at,carrier,_strength,_direction,_radius,surface):
 	var body=city.demo.player
-	if carrier!=&"impulse" or surface!=&"floor" or not body.camera.current or city.demo._scoping:return
+	if carrier!=&"impulse" or surface!=&"floor" or not preload("res://showcase/input_device.gd").player_view(body.camera) or city.demo._scoping:return
 	left=not left
 	var side=-1. if left else 1.
 	var sole=at+body.global_basis.x*.105*side

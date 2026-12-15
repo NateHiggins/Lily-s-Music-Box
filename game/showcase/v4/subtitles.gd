@@ -191,6 +191,25 @@ func _process(dt):
 	):
 		words = d.book.toast
 		keep = true
+	if d.cinema.notice > 0. and not playing_box and not d._scoping:
+		words = d.cinema.caption
+		keep = true
+	elif pinned and not playing_box and zone == "roof":
+		words += (
+			"\n"
+			+ preload("res://showcase/input_device.gd").pick("Z", "View")
+			+ "   Camera   ·   "
+			+ d.cinema.caption
+		)
+	if (
+		not pinned
+		and not playing_box
+		and d.cinema.shot in ["stage", "solo", "duet", "local"]
+		and d.cinema.notice <= 0.
+	):
+		words = ""
+	if zone == "performance" and not pinned and d.cinema.notice <= 0.:
+		words = ""
 	if words != previous:
 		previous = words
 		age = .14 if playing_box else 0.

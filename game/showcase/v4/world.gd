@@ -2,6 +2,7 @@ extends "res://showcase/main.gd"
 ## Opt-in entry point. V3 owns all venue transitions and personal decisions.
 const SessionTable = preload("res://showcase/v4/evening.gd")
 var table = SessionTable.new()
+var cinema = preload("res://showcase/v4/cinema.gd").new()
 var bill = preload("res://showcase/v4/playbill.gd").new()
 var neighbour
 var stand = preload("res://showcase/v4/bandstand.gd").new()
@@ -71,6 +72,7 @@ func _ready():
 	atelier.mount(self, book)
 	add_child(memorial)
 	add_child(stand)
+	cinema.mount(self)
 	add_child(sunday)
 	add_child(rain)
 	sunday.bus = "Music"
@@ -275,11 +277,12 @@ func _process(delta):
 	bill.queue_redraw()
 	if is_instance_valid(bar_scene) and bar_scene.post:
 		var post = bar_scene.post
-		# Leave the arrival aisle clear. Keep the sailor with the back row
-		# between the other regulars, including on return from the train.
+		# Leave the arrival aisle and centre stage sight line clear.
+		# The sailor stands at the wing by the other regulars.
 		var regular = orchestra.neighbours.actors.get(13)
-		if regular and not is_equal_approx(regular.base.z, 35.21):
-			regular.base.z = 35.21
+		if regular and not is_equal_approx(regular.base.x, -4.32):
+			regular.base.x = -4.32
+			regular.base.z = 34.74
 			if not regular.travelling and is_instance_valid(regular.node):
 				regular.node.position = regular.base
 		var duet = table.connected and table.state.chapter == 7 and post.active
@@ -383,7 +386,11 @@ func _process(delta):
 	)
 	var other = table.players[1 - table.seat]
 	if table.mode == SessionTable.SOLO and s.chapter == 7 and p[0] == "bar":
-		other = ["bar", p[1] - player.global_basis.z * 1.85, float(p[2] + PI), false, false, 0]
+		other = (
+			cinema.solo_partner(p[1])
+			if cinema.mode == cinema.Mode.DIRECTOR
+			else ["bar", p[1] - player.global_basis.z * 1.85, float(p[2] + PI), false, false, 0]
+		)
 	bill.peer_hint = "A Nickel’s Worth of Trouble"
 	if table.mode == SessionTable.HOST and not table.connected:
 		bill.peer_hint = "Host   •   " + host_address() + "    /    Invite   " + table.invite

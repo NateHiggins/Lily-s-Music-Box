@@ -18,6 +18,15 @@ const STICK := 0.5
 const MOUSE_MOTION_SQ := 16.0
 
 
+## A shoulder view can own the picture while the original eye still aims.
+## A venue's cutaway camera never has this relationship.
+static func player_view(eye: Camera3D) -> bool:
+	if eye.current:
+		return true
+	var view := eye.get_viewport().get_camera_3d()
+	return view != null and view.get_meta(&"aim_eye", 0) == eye.get_instance_id()
+
+
 static func is_pad() -> bool:
 	var context: Node = GameBoot.input_context
 	return is_instance_valid(context) and String(context.get("family")) == PAD

@@ -1,4 +1,6 @@
 extends CanvasLayer
+const ViewInput = preload("res://showcase/input_device.gd")
+
 ## The same two cel rigs through every camera cut. Screen-space blocking keeps
 ## the telescope's variable lens and the director's cameras out of the IK.
 const Hose := preload("res://scripts/player/first_person_hose_arm.gd")
@@ -198,7 +200,7 @@ func _action() -> String:
 		if street._near_leaf() and street.passage_age>=0.:
 			var leaf := street.door.get_node_or_null("HingedLeaf") as Node3D
 			var eye: Camera3D = demo.player.camera
-			if leaf and eye.current and absf(leaf.rotation.y)<1.1 and not street.door.is_ready_for_passage():
+			if leaf and ViewInput.player_view(eye) and absf(leaf.rotation.y)<1.1 and not street.door.is_ready_for_passage():
 				# Follow the lock stile above the knob while approaching the door.
 				var shell: AABB=street.door.closed_leaf_bounds()
 				var face := signf(leaf.to_local(eye.global_position).z-street.door._hinge_offset)
@@ -263,7 +265,7 @@ func _process(delta: float) -> void:
 			next="tap"
 		else:
 			tap_age=-1.
-	if next == "idle" and pin.is_finite() and eye.current and not eye.is_position_behind(pin):
+	if next == "idle" and pin.is_finite() and ViewInput.player_view(eye) and not eye.is_position_behind(pin):
 		contact = eye.unproject_position(pin) / eye.get_viewport().get_visible_rect().size
 		if Rect2(.53, .30, .36, .55).has_point(contact):
 			next = "brace"
@@ -1031,7 +1033,7 @@ func _physics_process(_delta: float) -> void:
 	if gesture not in ["idle", "brace"] or not is_instance_valid(demo.player):
 		return
 	var eye: Camera3D = demo.player.camera
-	if not eye.current: return
+	if not ViewInput.player_view(eye): return
 	if pin.is_finite():
 		if eye.global_position.distance_to(pin) > (1.96 if coping_contact else 1.2):
 			pin = Vector3.INF
@@ -1187,7 +1189,7 @@ func touch_neighbour() -> bool:
 
 func aimed_neighbour() -> Node3D:
 	var eye:Camera3D=demo.player.camera
-	if not eye.current:return null
+	if not ViewInput.player_view(eye):return null
 	var best:=.97
 	var picked:Node3D
 	for actor in demo.orchestra.neighbours.actors.values():
@@ -1210,7 +1212,7 @@ func try_touch(event:InputEvent):
 	if gesture not in ["idle","brace","reply"] or tap_age>=0. or Input.mouse_mode!=Input.MOUSE_MODE_CAPTURED:return
 	if not is_instance_valid(demo.player):return
 	var eye:Camera3D=demo.player.camera
-	if not eye.current:return
+	if not ViewInput.player_view(eye):return
 	var origin:=eye.global_position
 	var ray:=-eye.global_basis.z
 	var query:=PhysicsRayQueryParameters3D.create(origin,origin+ray*2.25,1,[demo.player.get_rid()])
@@ -1247,7 +1249,7 @@ func try_touch(event:InputEvent):
 	get_viewport().set_input_as_handled()
 
 func _advance_tap(dt:float,eye:Camera3D)->bool:
-	if not eye.current or Input.mouse_mode!=Input.MOUSE_MODE_CAPTURED:return false
+	if not ViewInput.player_view(eye) or Input.mouse_mode!=Input.MOUSE_MODE_CAPTURED:return false
 	if is_instance_valid(tap_actor):
 		if not tap_actor.is_visible_in_tree():return false
 		tap_spot=tap_actor.global_position

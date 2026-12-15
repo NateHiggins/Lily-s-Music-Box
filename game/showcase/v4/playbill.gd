@@ -55,7 +55,7 @@ func tucked():
 	return (
 		demo.atelier.visible
 		or (is_instance_valid(demo.errands) and demo.errands.bag.visible)
-		or (demo.roof_active and demo._roof_panel.visible)
+		or (demo.roof_active and (demo._scoping or demo._roof_panel.visible))
 		or (is_instance_valid(demo.street_scene) and demo.street_scene.house.reel.visible)
 	)
 
@@ -157,7 +157,7 @@ func _draw():
 			line(
 				mid + Vector2.DOWN * 107,
 				(
-					"F1 Guide   ·   F4 Close   ·   F5 Cast   ·   I Bag   ·   F7 Play"
+					"F1 Guide   ·   Z View   ·   F5 Cast   ·   I Bag   ·   F7 Play   ·   F4 Close"
 					+ ("   •   0   Leave" if table.mode or demo.stand.jam.net else "")
 				),
 				CREAM,
@@ -170,6 +170,14 @@ func _draw():
 		return
 	if tucked():
 		return
+	# Leave the song to the stage manager, including its walkable verses.
+	if not cues.pinned and not table.message and not table.away:
+		var bar = demo.bar_scene
+		if is_instance_valid(bar):
+			if bar.act not in [bar.Act.BEFORE_SHOW, bar.Act.EXPLORE]:
+				return
+			if bar.post and bar.post._open_exhibit():
+				return
 	var top = Vector2(mid.x, 24)
 	if demo.stand.jam.net:
 		if (
@@ -576,7 +584,8 @@ func draw_jam(top):
 		and (not jam.direction or jam.kind == jam.VISIT)
 	):
 		return
-	if jam.seat and not reading() and not jam.message:
+	var filming = demo.cinema.shot in ["duet", "solo"] and not cues.pinned
+	if jam.seat and (filming or not reading()) and not jam.message:
 		if not band.dedicated:
 			return
 		if not (

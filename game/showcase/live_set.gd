@@ -121,7 +121,10 @@ func _first_floor() -> int:
 	return -1
 
 
+var score_time := 0.0
+
 func sample(seconds: float) -> void:
+	score_time = seconds
 	var index := cuts.size() - 1
 	while index > 0 and seconds < float(cuts[index][0]):
 		index -= 1
