@@ -265,7 +265,7 @@ func _walk(delta: float) -> void:
 	if calls.nearby:
 		var offer := "Help wanted   2¢"
 		if calls.paid.has(calls.nearby.key):
-			offer = "Encore" if calls.nearby.kind == 10 else "Paid"
+			offer = "Encore" if calls.nearby.kind == 10 else "Return job   •   For pleasure"
 		if calls.nearby.venue >= 0:
 			offer = "Come in   •   Free"
 		if calls.nearby == calls.letter_to:

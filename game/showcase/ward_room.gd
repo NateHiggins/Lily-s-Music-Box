@@ -135,6 +135,8 @@ var encore = false
 var bell_queue = []
 var beat_in = 0.
 var envelope
+var envelope_label
+var ticket
 var postmark
 
 
@@ -147,7 +149,9 @@ func show_letter(address):
 			var flap = box(envelope, side * .124, .069, .021, .274, .009, .008)
 			flap.rotation.z = side * .44
 		ball(envelope, 0, .018, .028, .075, .075, .019, "Gold")
-		title(envelope, address, Vector3(0, -.079, .021), .28)
+		envelope_label = title(envelope, address, Vector3(0, -.079, .021), .28)
+	envelope_label.text = address
+	envelope_label.pixel_size = .28/(64.*maxi(1,address.length())*.81)
 	envelope.show()
 
 
@@ -541,6 +545,7 @@ func task(step, progress):
 
 
 func operate(j):
+	if ticket:ticket.stamp(j)
 	if kind == 10:
 		bell_queue.clear()
 		ring(j)
@@ -552,6 +557,7 @@ func operate(j):
 func perform(delta, step, focus):
 	tick(delta)
 	if company:company.advance(delta)
+	if ticket:ticket.advance(delta)
 	action = maxf(0., action - delta)
 	if not bell_queue.is_empty():
 		beat_in -= delta

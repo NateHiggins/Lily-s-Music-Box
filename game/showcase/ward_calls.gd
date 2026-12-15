@@ -11,6 +11,7 @@ const Room = preload("res://showcase/ward_room.gd")
 var sites = []
 var districts = {}
 var paid = {}
+var returns = {}
 var stamps = {}
 var nearby
 var room
@@ -306,6 +307,11 @@ func enter(site):
 	if site.venue >= 0:
 		banner = room.welcome()
 		life = 4.
+	if site.venue < 0 and site.kind != 10 and paid.has(site.key):
+		room.ticket = preload("res://showcase/ward_ticket.gd").new()
+		room.ticket.install(room,returns.get(site.key,0))
+		banner = "By request   •   "+room.ticket.job[0]+"   /   For pleasure"
+		life = 4.
 	if site.kind == 10 and paid.has(site.key):
 		room.invite_back()
 		life = 3.4
@@ -411,6 +417,7 @@ func update(delta):
 		var prompt = "Ask the keeper"
 		if step == 3:
 			prompt = "Take a bow" if room.encore else "Finish shift"
+			if room.ticket:prompt = "Hand in "+room.ticket.job[0]
 		elif progress == 0 and current == letter_to:
 			prompt = "Deliver from " + letter_from.address + "   •   1¢"
 		elif progress == 0 and offered:
@@ -520,6 +527,12 @@ func handle(event):
 			if room.kind == 10:
 				current.sign.text = "ENCORE   •   " + current.address
 				banner = "+2¢   •   The keeper leaves a light on for your encore."
+		elif room.ticket:
+			if not room.ticket.completed:
+				returns[current.key] = returns.get(current.key,0)+1
+			room.ticket.finish(room.order)
+			banner = room.ticket.job[2]
+			life = 4.
 		elif room.encore:
 			banner = "The keeper takes the solo. You get the bow."
 		else:
