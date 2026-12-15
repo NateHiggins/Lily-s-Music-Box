@@ -65,9 +65,9 @@ func prepare(gloves, delta):
 			tilt = Basis(Vector3.BACK, rig.rotation.z - .56)
 			size = 1.16
 		1:
-			centre = Vector3(.235, -.337, -.666)
-			tilt = Basis(Vector3.RIGHT, -.22) * Basis(Vector3.BACK, 1.16)
-			size = 1.36
+			centre = Vector3(.235, -.418, -.709)
+			tilt = Basis(Vector3.RIGHT, -.22) * Basis(Vector3.BACK, 1.29)
+			size = 1.29
 		2:
 			centre = Vector3(-.16, -.139, -.265)
 			tilt = (

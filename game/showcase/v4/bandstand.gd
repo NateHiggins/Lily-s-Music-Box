@@ -163,6 +163,8 @@ func update(demo, delta, paused):
 		beat = clampi(beat, jam.slot * length, (jam.slot + 1) * length - 1)
 	var pitches = {}
 	var arrivals = 0
+	var greetings = []
+	var guide = []
 	for number in rows:
 		if jam.muted.has(number):
 			continue
@@ -189,9 +191,14 @@ func update(demo, delta, paused):
 		# Keep faces clear while wandering. A wave briefly identifies its sender.
 		var focus = selected == number
 		var crowded = rows.size() > 8
-		badge.visible = (
-			focus or (row[3] and gap < 14.) or (demo.bill.cues.pinned and (not crowded or gap < 5.))
-		)
+		if focus:
+			greetings.push_front(badge)
+		elif row[3] and gap < 14.:
+			greetings.append(badge)
+		elif demo.bill.cues.pinned and (not crowded or gap < 5.):
+			guide.append(badge)
+		else:
+			badge.hide()
 		var part = ("► %d" if focus else "♪ %d") % number
 		if row[5] and not row[7]:
 			part += "  " + Pit.label(row[8], number)
@@ -220,6 +227,8 @@ func update(demo, delta, paused):
 			puppet.set_meta(
 				"cab_pose", cab.global_transform.affine_inverse() * puppet.global_transform
 			)
+	if not greetings.is_empty() or not guide.is_empty():
+		arrange_tags(greetings + guide)
 	if dedicated and (jam.playback or jam.tuned):
 		pitches.clear()
 		if beat > last:
@@ -244,3 +253,32 @@ func update(demo, delta, paused):
 		sound.play()
 		played += 1
 	last = maxi(last, beat)
+
+
+# Selection takes priority over greetings, then the optional walking guide.
+# Keep the order stable across frames as players move and instruments bounce.
+func arrange_tags(labels):
+	var camera = get_viewport().get_camera_3d()
+	var occupied = []
+	for badge in labels:
+		if not camera or not badge.get_parent().is_visible_in_tree() or occupied.size() >= 3:
+			badge.hide()
+			continue
+		var point = badge.global_position
+		if not camera.is_position_in_frustum(point):
+			badge.hide()
+			continue
+		var center = camera.unproject_position(point)
+		var right = camera.global_basis.x
+		var scale_px = center.distance_to(camera.unproject_position(point + right))
+		var width = badge.font_size * badge.pixel_size * (.62 * badge.text.length() + 1.5)
+		var size = Vector2(width, .31) * scale_px
+		var box = Rect2(center - size * .5, size)
+		var clear_space = true
+		for other in occupied:
+			if box.intersects(other):
+				clear_space = false
+				break
+		badge.visible = clear_space
+		if clear_space:
+			occupied.append(box)
