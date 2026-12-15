@@ -15,6 +15,23 @@ var book = preload("res://showcase/v4/closet.gd").new()
 var atelier = preload("res://showcase/v4/atelier.gd").new()
 var deck_count = -1
 var found_song = false
+var skywatch = preload("res://showcase/v4/skywatch.gd").new()
+
+
+func _request_travel(target: float, stop: int, press: bool) -> void:
+	skywatch.take_back()
+	super(target, stop, press)
+
+
+func _return_to_roof() -> void:
+	if _sky_speed != _menu_speed:
+		skywatch.take_back()
+	super()
+
+
+func book_show(id: String) -> void:
+	skywatch.take_back()
+	super(id)
 
 
 func _ready():
@@ -269,6 +286,7 @@ func _process(delta):
 			book.award(21)
 			if stand.jam.archive == 15:
 				book.award(22)
+	skywatch.tick(self, delta)
 	# Resolve the final shot before awarding or accepting a return to practice.
 	if is_instance_valid(bar_scene) and bar_scene.post and is_instance_valid(bar_scene.post.pool):
 		var rack = bar_scene.post.pool
@@ -355,14 +373,6 @@ func _process(delta):
 			book.award(14 + stop)
 	mix_call(table.line.ready == 3 and not table.line.done and table.joint_call() >= 0)
 	var s = table.state
-	if (
-		table.mode == SessionTable.GUEST
-		and table.packet_count > 0
-		and table.connected
-		and p[0] in ["roof", "street", "shop", "overlook", "car"]
-		and absf(s.minute - preview_clock.position_minutes) > .05
-	):
-		preview_clock.seek(s.minute)
 	var mark = {0: "bottle", 2: "till", 3: "arcade", 4: "station", 6: "bar"}.get(s.chapter, "")
 	bill.bearing = (
 		distance_label(table.anchors[mark])

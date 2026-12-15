@@ -143,13 +143,6 @@ func update(demo, delta, paused):
 	jam.step(delta, p, demo.book.outfit, demo.preview_clock.position_minutes, paused)
 	if paused:
 		return
-	if (
-		jam.latest >= 0
-		and jam.seat
-		and p[0] in ["roof", "street", "shop", "overlook"]
-		and absf(jam.minute - demo.preview_clock.position_minutes) > .05
-	):
-		demo.preview_clock.seek(jam.minute)
 	var rows = jam.nearby(jam.here)
 	nearby = rows.keys()
 	if not jam.roster.has(selected):

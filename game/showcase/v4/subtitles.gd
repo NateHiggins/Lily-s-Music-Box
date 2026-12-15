@@ -133,6 +133,11 @@ func _process(dt):
 		previous = ""
 		return
 	var keep = pinned or "to resume" in words
+	if pinned or d.skywatch.announce > 0.:
+		var sky = d.skywatch.hint(d)
+		if sky and not "to resume" in words:
+			words = sky + ("\n" + words if pinned and words else "")
+			keep = true
 	if not pinned and d.book.timer > 0. and zone != "performance":
 		words = d.book.toast
 		keep = true

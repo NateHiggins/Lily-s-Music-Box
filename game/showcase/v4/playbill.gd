@@ -434,6 +434,10 @@ func _input(event):
 				demo.stand.select_next()
 			else:
 				return
+		elif k == KEY_L and demo.skywatch.toggle(demo):
+			consult = 0.
+			get_viewport().set_input_as_handled()
+			return
 		elif demo.stand.jam.net and k != KEY_F6:
 			var jam = demo.stand.jam
 			if (
