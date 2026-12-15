@@ -263,6 +263,7 @@ func carry(n,g,w,p):
 	var stalls=0
 	var distance=0.
 	var last=original
+	var listened=false
 	for step in 20600:
 		var pos=w.to_local(p.global_position)
 		distance+=last.distance_to(pos)
@@ -270,6 +271,26 @@ func carry(n,g,w,p):
 			verify(false,"continuous walk")
 			break
 		last=pos
+		if not listened and pos.distance_to(Vector3(24,0,-14))<.62:
+			listened=true
+			Input.action_release("move_forward")
+			var window=w.listening
+			verify(window.wheel!=null,"listening window on brick")
+			if window.wheel:
+				aim(w,window.position+Vector3.UP*1.55)
+				await create_timer(1.1).timeout
+				print("WINDOW ",pos," ",window.card.text," ",window.linger," ",window.player.playing)
+				verify(window.player.playing and window.player.stream==w.calls.pressing.stream,"hear latest pressing")
+				verify(window.card.text==w.calls.pressing.label.to_upper(),"window title")
+				await shot("east78")
+				aim(w,Vector3(21,1.55,-7))
+				await create_timer(.32).timeout
+				await shot("eastShop")
+				aim(w,Vector3(24,1.32,-4))
+				await create_timer(.26).timeout
+				await shot("eastWalk")
+		if listened and step%70==0 and pos.z>-10 and pos.z<2:
+			await shot("east"+str(step))
 		if g.band<0:break
 		if not g.ready_path:
 			Input.action_release("move_forward")
@@ -292,6 +313,7 @@ func carry(n,g,w,p):
 		await physics_frame
 	Input.action_release("move_forward")
 	await create_timer(.25).timeout
+	verify(listened and not w.listening.player.playing,"window falls silent")
 	print("DISTANCE ",distance," END ",w.to_local(p.global_position))
 	return w.to_local(p.global_position).distance_to(g.destination)<1.45
 

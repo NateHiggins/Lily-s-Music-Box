@@ -260,6 +260,7 @@ func advance(delta,pos):
 	street.blocks.advance(delta,pos)
 	street.galleries.piano.advance(street,delta,pos)
 	tick(delta)
+	street.listening.advance(street,delta,pos)
 	plaza.advance(self,delta,pos)
 	washday(delta,pos)
 	for light in pools:

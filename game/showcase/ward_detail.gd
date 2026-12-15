@@ -43,6 +43,7 @@ var tile
 var todo = 0
 var lamps = []
 var row = preload("res://showcase/ward_row.gd").new()
+var listening = preload("res://showcase/ward_listening.gd").new()
 var yard = preload("res://showcase/ward_yard.gd").new()
 var galleries = preload("res://showcase/ward_galleries.gd").new()
 var blocks = preload("res://showcase/ward_streets.gd").new()
@@ -110,6 +111,7 @@ func install(entrance, body, conductor):
 	add_child(blocks)
 	blocks.setup(self)
 	yard.install(self)
+	listening.install(self)
 	if city:
 		galleries.install(self,city)
 
