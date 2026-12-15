@@ -4,6 +4,7 @@ extends Node
 const Annex = preload("res://showcase/ward_annex.gd")
 var wing
 var chorus = {}
+var troupe = {}
 var guide = preload("res://showcase/ward_guide.gd").new()
 const Salon = preload("res://showcase/ward_salon.gd")
 const Room = preload("res://showcase/ward_room.gd")
@@ -67,6 +68,18 @@ func next_address(site):
 		if score < best_score:
 			best_score = score
 			best = other
+	return best
+
+
+func next_playhouse():
+	var best
+	var cost = INF
+	for site in sites:
+		if site.lot>=0 or site.kind%3 in troupe:continue
+		var d = site.base.origin.distance_squared_to(current.base.origin)
+		if d < cost:
+			best = site
+			cost = d
 	return best
 
 
@@ -265,7 +278,9 @@ func enter(site):
 		wing.conductor = home.conductor
 		room.add_child(wing)
 		wing.install(site, chorus, shop.get_parent().errands)
+	if site.venue < 0:room.troupe = troupe
 	room.build(site)
+	if guide.band==guide.COMPANY and guide.playhouse==site:guide.band=-1
 	offered = null
 	if receipts.has(site.key):
 		room.stamp_letter(receipts[site.key])
@@ -290,6 +305,9 @@ func enter(site):
 		room.invite_back()
 		life = 3.4
 		banner = "The keeper remembers you.   •   Echo the five bells."
+	if site.venue < 0 and site.lot < 0:
+		banner += "   /   Left for "+room.ROOMS[room.lodging]
+		life = 3.8
 	if site == letter_to:
 		room.show_letter(letter_from.address)
 		banner = POST[site.kind][0] + "   •   Hand it to the keeper"
@@ -377,6 +395,9 @@ func update(delta):
 	var line = current.title + "    •    " + room.task(step, progress)
 	if focus == 5:
 		line = use + "   " + room.FINDS[room.lodging][0]
+		if room.company and room.company.next_stop and not letter_to:
+			var stop = room.company.next_stop
+			line += "   /   "+music_key()+("  Stop" if guide.band>=0 else "  Follow to "+stop.title+" "+stop.address)
 	elif room.lodging >= 0 and pos.x < -3.8:
 		line = room.ROOMS[room.lodging] + "   •   " + current.address
 	elif focus == 4:
@@ -404,8 +425,15 @@ func handle(event):
 		event is InputEventJoypadButton and event.button_index == JOY_BUTTON_DPAD_UP)
 	if music and not letter_to and not shop.get_parent().errands.bag.visible and Input.mouse_mode==Input.MOUSE_MODE_CAPTURED:
 		if room and focus!=4:
-			return false
-		guide.choose(current.address if room else "")
+			if focus!=5 or not room.company or not room.company.next_stop:return false
+			if guide.band>=0:
+				guide.choose(current.address)
+			else:
+				guide.playhouse = room.company.next_stop
+				guide.band = guide.COMPANY
+				guide.cooldown = 0.
+		else:
+			guide.choose(current.address if room else "")
 		sound.pitch_scale = 1.41 if guide.band>=0 else .72
 		sound.play()
 		return true
@@ -448,6 +476,12 @@ func handle(event):
 	if focus == 5:
 		var seen = discoveries.has(current.key)
 		discoveries[current.key] = true
+		if room.company:
+			banner = room.company.start()
+			room.company.next_stop = next_playhouse()
+			lock = .52
+			life = 3.6
+			return true
 		banner = room.FINDS[room.lodging][2 if seen else 1]
 		lock = .6
 		life = 4.

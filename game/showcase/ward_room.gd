@@ -257,12 +257,10 @@ func build(site):
 			if kind % 3 == 2:
 				tile = 1 if (x + site.seed) % 4 else 6
 			block((x - 6.5) * .53, -.01, (z - 8.5) * .51, .523, .02, .504, tile)
-	var has_room = site.get("lot",-1) >= 0
-	if has_room:
-		furnish(site)
+	furnish(site)
 	for s in [-1, 1]:
 		block(0, 1.94, s * 4.65, 7.6, 4., .18, 4)
-		var passage = has_room and s == -1
+		var passage = s == -1
 		var annex = s == 1 and has_node("Annex")
 		if not passage and not annex:
 			block(s * 3.8, 1.94, 0, .18, 4., 9.4, 4)
@@ -553,6 +551,7 @@ func operate(j):
 
 func perform(delta, step, focus):
 	tick(delta)
+	if company:company.advance(delta)
 	action = maxf(0., action - delta)
 	if not bell_queue.is_empty():
 		beat_in -= delta
@@ -654,19 +653,24 @@ func trade_trim():
 
 # The side door opens into an inhabited room within the same physics
 # space. Use the workroom's material batches, lighting and collision.
+var troupe = {}
+var company
 var lodging = -1
 var keepsake
 var keepsake_at = Vector3(-7.69, 1.16, 3.22)
-const ROOMS = ["The night nurse’s room", "The letterer’s studio", "The supper club"]
+const ROOMS = ["The night nurse’s room", "The letterer’s studio", "The supper club", "The railway loft", "The winter garden", "The puppet booth"]
 const FINDS = [
 	["Turn the bedside clock", "Six o’clock. The little hand tucks itself back in.", "The alarm is asleep. Best leave it."],
 	["Turn the sketch", "On the reverse, a portrait of the shopkeeper as a child.", "The child has drawn a moustache on the artist."],
-	["Lift the pie cover", "One last slice. The fork has left a little note of thanks.", "The crumbs have arranged themselves into a smile."]
+	["Lift the pie cover", "One last slice. The fork has left a little note of thanks.", "The crumbs have arranged themselves into a smile."],
+	["Throw the points"],
+	["Work the pump"],
+	["Call the nightingale"]
 ]
 
 
 func furnish(site):
-	lodging = site.lot % 3
+	lodging = site.lot % 3 if site.lot >= 0 else 3 + kind % 3
 	# Opening spans z 2.38 to 4.12. The counter aisle stays clear.
 	for span in [[-1.16, 7.08], [4.41, .58]]:
 		block(-3.8, 1.94, span[0], .18, 4., span[1], 4)
@@ -699,6 +703,11 @@ func furnish(site):
 	for i in 2:
 		for j in 6:
 			block(-7.85+2.49*i+.107*j,2.18,-1.34+.047*(j%2),.122,2.8,.12,4 if j%2 else 6)
+	if lodging >= 3:
+		light(Vector3(-6.25,2.84,1.97),["ffc18d","a1ffd0","ffd8be"][lodging-3],.82)
+		company = preload("res://showcase/ward_company.gd").new()
+		company.build(self,site,troupe)
+		return
 	# Sideboard, shade, and a keepsake within reach.
 	block(-7.97, .52, 3.2, 1.02, 1.04, 2.14, 1)
 	guard(Vector3(-7.97, 0, 3.2),Vector3(1.02,1.04,2.14))

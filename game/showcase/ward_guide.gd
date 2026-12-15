@@ -19,6 +19,8 @@ var destination = Vector3.ZERO
 var ahead = Vector3.ZERO
 var remaining = 0.
 var ready_path = false
+const COMPANY = 4
+var playhouse
 var band = -1
 var markers = []
 var age = 0.
@@ -60,12 +62,14 @@ func choose(from_address):
 
 
 func title_text():
+	if band==COMPANY:return playhouse.title+"  "+playhouse.address
 	return HOSTS[band]+"  "+ADDRESSES[band]
 
 
 func goal():
 	if calls.letter_to:
 		return calls.letter_to.base * Vector3(0,0,1.45)
+	if band==COMPANY:return playhouse.base * Vector3(0,0,1.45)
 	for site in calls.sites:
 		if site.address==ADDRESSES[band]:
 			return site.base * Vector3(0,0,1.45)
