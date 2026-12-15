@@ -167,6 +167,7 @@ func route(street,w,c):
 	verify(bays.rings-rings==5,"does not loop")
 
 	await census(w)
+	await visit_entries(w,c)
 
 
 func clear(w,at):
@@ -227,6 +228,64 @@ func census(w):
 	for cell in bays.houses:bays.finish(w,cell)
 	verify(total==bays.porches+bays.cabinets,"stable after revisit")
 
+
+func visit_entries(w,c):
+	var total=0
+	var cases=w.bays.narrow
+	verify(w.bays.fittings.size()==2,"two corner hydrants")
+	for stock in w.bays.fittings:
+		var before=stock[0][0]+Vector3.UP*.4
+		var after=stock[0][1]+Vector3.UP*.4
+		print("HYDRANT ",before," ",after," ",stock[1].size())
+		verify(w.trace(before+Vector3.BACK*.45,before-Vector3.BACK*.45).is_empty(),"former approach clear")
+		var hit=w.trace(after+Vector3.BACK*.45,after-Vector3.BACK*.45)
+		verify(hit and hit.collider==stock[2].get_parent(),"retained iron collision")
+		for part in stock[1]:
+			verify(part[0].get_instance_transform(part[1]).origin.is_equal_approx(stock[0][1]),"body aligns")
+	print("ENTRIES ",cases.size())
+	verify(cases.size()>0,"narrow entries found")
+	for item in cases.values():
+		var site=item.site
+		var target=item.frame*Vector3(0,1.59,.2)
+		var start=site.base*Vector3(0,.12,1.45)
+		var normal=site.base.basis.z
+		var approach=start
+		for length in [2.72,1.52,.88,.45]:
+			var at=start+normal*length
+			var ground=w.blocks.ground(at)
+			if not ground or not clear(w,ground.position):continue
+			if absf(ground.position.y-start.y)>.394:continue
+			if not w.trace(at+Vector3.UP,start+Vector3.UP).is_empty():continue
+			approach=ground.position+Vector3.UP*.12
+			break
+		print("SHOP TEST ",site.address," ",site.title," ",site.base.origin," approach ",approach," clearance ",absf(item.landing-item.shift)-1.86)
+		verify(absf(item.landing-item.shift)>1.86,"awning clears stair "+site.address)
+		await place(w,approach,target)
+		await create_timer(.26).timeout
+		await shot("porch"+str(total))
+		if approach!=start:await walk_to(w,Vector2(start.x,start.z))
+		print("DOOR STEP ",site.address," ",w.to_local(demo.player.global_position))
+		aim(w,target)
+		await create_timer(.31).timeout
+		verify(c.nearby==site,"front door "+site.address)
+		if c.nearby!=site:
+			await shot("miss"+site.address)
+			continue
+		var before=demo.player.global_position
+		await key(KEY_E)
+		await create_timer(.57).timeout
+		verify(c.room!=null and c.current==site,"inside "+site.address)
+		if not c.room:continue
+		await walk_to(c.room,Vector2(0,3.1))
+		aim(c.room,Vector3(0,1.4,4.5))
+		await create_timer(.28).timeout
+		await key(KEY_E)
+		await create_timer(.63).timeout
+		verify(not c.room and demo.player.global_position.distance_to(before)<.42,"back outside "+site.address)
+		if c.room:return
+		total+=1
+	print("WALKUPS ",total)
+	verify(total==cases.size(),"all compact entries")
 
 func _save_checks():
 	var receipt = FileAccess.open(folder + "/runtime_contract.json", FileAccess.WRITE)

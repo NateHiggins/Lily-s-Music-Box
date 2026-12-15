@@ -12,6 +12,7 @@ var last=Vector2i(999,999)
 
 
 func index(w,city):
+	clear_entries(city)
 	for box in city.data.colliders:
 		if not is_equal_approx(box[4],1.2):continue
 		if not is_equal_approx(minf(box[3],box[5]),2.1) or not is_equal_approx(maxf(box[3],box[5]),2.31):continue
@@ -71,7 +72,7 @@ func stoop(w,at,axis):
 	var normal=hit.normal
 	var base=Transform3D(Basis(Vector3.UP,atan2(normal.x,normal.z)),at-normal*1.145)
 	for door in w.fitted.values():
-		if skipped.has(door):continue
+		if skipped.has(door) or narrow.has(door):continue
 		if door.distance_squared_to(base.origin)<2.72*2.72:return
 	var seed_id=absi(hash(Vector2i(roundi(at.x*10.),roundi(at.z*10.))))+floori(absf(at.z)*.15)+floori(absf(at.x)*.15)
 	porches+=1
@@ -345,15 +346,66 @@ var doors=0
 var clocks=[]
 
 
-func keep_steps(base):
-	var at=base.origin
+var narrow={}
+
+
+func beside_steps(base):
 	for house in landings:
-		var delta=base.affine_inverse()*house[0]
-		if absf(delta.x)>2.72 or absf(delta.y)>1.41 or absf(delta.z-1.145)>.19:continue
-		if absf(house[1].dot(base.basis.z))<.96:continue
-		skipped[at]=true
+		var offset=base.affine_inverse()*house[0]
+		if absf(offset.x)>2.72 or absf(offset.y)>1.41 or absf(offset.z-1.145)>.19:continue
+		if absf(house[1].dot(base.basis.z))>.96:return offset.x
+	return INF
+
+
+# Preserve the exact public entrance, address and walking destination. A
+# single shop door can sit slightly off centre beside the stair cheeks.
+func fit_side_entry(w,base,site):
+	var landing=beside_steps(base)
+	if landing==INF:return false
+	if not site:
+		skipped[base.origin]=true
 		return true
-	return false
+	var shift=-signf(landing)*maxf(0.,1.935-absf(landing))
+	if absf(shift)>.54:return false
+	var f=base*Transform3D(Basis.IDENTITY,Vector3(shift,0,0))
+	narrow[base.origin]={"site":site,"frame":f,"landing":landing,"shift":shift}
+	w.windows+=1
+	w.sockets.append(f*Vector3(0,2.45,.91))
+	var paint=6 if site.kind%3!=0 else 2
+	w.mark(f,0,1.568,.055,1.52,3.136,.118,0)
+	w.mark(f,0,1.153,.129,1.214,2.306,.064,paint)
+	for s in [-1,1]:
+		w.mark(f,s*.69,1.542,.134,.107,3.084,.194,3)
+		w.mark(f,s*.66,.166,.159,.161,.332,.25,1)
+		w.mark(f,s*.61,1.461,.197,.021,2.26,.055,7)
+		w.mark(f,s*.254,.47,.174,.438,.61,.039,1)
+		w.mark(f,s*.254,.47,.198,.391,.563,.025,paint)
+		w.mark(f,s*.688,2.288,.265,.111,.32,.122,4)
+	w.mark(f,0,1.554,.185,.999,1.28,.054,1)
+	w.mark(f,0,1.554,.219,.948,1.228,.028,0)
+	w.mark(f,.506*signf(landing),1.012,.265,.058,.269,.102,1)
+	for j in 7:
+		var rise=.179+.15*cos(float(j+site.kind)*1.56)
+		w.mark(f,(j-3)*.112,1.03+rise*.5,.247,.056,rise,.022,1)
+	for y in [1.468,1.84]:w.mark(f,0,y,.246,.77,.019,.02,1)
+	w.mark(f,0,2.892,.174,1.493,.421,.112,paint)
+	for y in [2.325,2.663,3.124]:
+		w.mark(f,0,y,.208,1.553,.052,.139,1)
+	var hood=f*Transform3D(Basis(Vector3.RIGHT,.23),Vector3(0,3.215,.12))
+	for j in 9:
+		var tone=5 if j%2 else paint
+		w.mark(hood,(j-4)*.18,0,.349,.179,.052,.712,tone)
+		w.mark(hood,(j-4)*.18,-.052,.684,.179,.119,.05,tone)
+	w.mark(f,0,3.112,.461,1.211,.033,.087,4)
+	var signs=[site.title,"OPEN   •   "+site.address,["DYES","ICE","BOOKS","CAFE","POST","SUITS","CLOCKS","STEAM","FILES","PRINT","MUSIC","BAGS","GROW","DANCE","PRESS","FILM"][site.kind]]
+	for i in 3:
+		var label=w.row.title(w,signs[i],f*Vector3(0,[2.897,2.497,1.658][i],.291),[1.526,1.308,.859][i])
+		label.basis=f.basis
+		label.modulate=Color("76ffdf" if i==1 else "ffdc95")
+		label.visibility_range_end=33. if i!=2 else 14.
+		if i==1:site.sign=label
+		if i==0:w.labels.append(label)
+	return true
 
 
 func pair_windows():
@@ -434,3 +486,41 @@ func wind(w,pos):
 			clock.hands[0].rotation.z=-time*TAU/720.
 			clock.hands[1].rotation.z=-time*TAU/60.
 		clock.rod.rotation.z=.374*sin(w.row.age*PI+clock.phase)
+
+# Two corner hydrants were directly in front of the new single doors.
+# Shift only their local V3 instances. The original batches and shape
+# indices stay in order for the walk graph and the building survey.
+const CURBS=[
+	[Vector3(-173.936,-2.065,106.65),Vector3(-172.96,-2.05,106.65)],
+	[Vector3(86.2,.15,-77.35),Vector3(85.,.15,-77.35)]
+]
+var fittings=[]
+
+
+func clear_entries(city):
+	var body=city.get_node_or_null("MidgroundCollision")
+	if not body:return
+	for pair in CURBS:
+		var stem=pair[0]+Vector3.UP*.4
+		var shape
+		for part in body.get_children():
+			if part is CollisionShape3D and part.position.is_equal_approx(stem):
+				shape=part
+				break
+		if not shape:continue
+		var parts=[]
+		for draw in city.get_children():
+			if not draw is MultiMeshInstance3D or not str(draw.name).contains("furn_hydrant"):continue
+			var stock=draw.multimesh
+			for i in stock.instance_count:
+				var pose=stock.get_instance_transform(i)
+				if pose.origin.is_equal_approx(pair[0]):
+					parts.append([stock,i,pose])
+					break
+		if parts.is_empty():continue
+		for item in parts:
+			var pose=item[2]
+			pose.origin=pair[1]
+			item[0].set_instance_transform(item[1],pose)
+		shape.position=pair[1]+Vector3.UP*.4
+		fittings.append([pair,parts,shape])
