@@ -23,6 +23,7 @@ const COMPANY = 4
 const JUKEBOX = 5
 var stair_head = Vector3.ZERO
 var crossing = Vector3.ZERO
+var kerbs = {}
 var playhouse
 var band = -1
 var held_band = -1
@@ -143,26 +144,32 @@ func nearest(at, known):
 	return result
 
 
-# The original flat sweep accepted the way out of 41st but rejected
-# the return over the kerb. Check each missing direction on the live street
-# with the same 30 cm step the player uses before adding it to this visit.
+# 41st has a separate pavement surface. The original survey missed
+# both directions on the north kerb. Use the observed walkable crossings
+# and check full capsule clearance over the step on the live street.
 func join_avenue():
-	for end in [Vector2i(-20,6),Vector2i(-20,8),Vector2i(-20,10),Vector2i(-20,12),
-			Vector2i(-18,6),Vector2i(-16,6),Vector2i(-14,6),Vector2i(26,6),Vector2i(28,6)]:
-		var dest = (128+end.y/2)*256+128+end.x/2
-		for k in [0,1]:
-			var start = dest-STEPS[k]
-			if not links[start] or links[start] & (1<<k) or (links[dest] & (1<<(k+2)))==0:
-				continue
-			var a = ward.blocks.ground(cell_position(start))
-			var b = ward.blocks.ground(cell_position(dest))
-			if not a or not b or absf(a.position.y-b.position.y)>.25:continue
-			var pose = calls.viewer.global_transform
-			pose.origin = ward.to_global(a.position+Vector3.UP*.04)
-			if calls.viewer.test_move(pose,Vector3.UP*.3):continue
-			pose.origin.y+=.30
-			if calls.viewer.test_move(pose,ward.global_basis*(b.position-a.position)):continue
-			links[start] |= 1<<k
+	for z in [6,8,10,12]:
+		check_link(Vector2i(-22,z),0)
+	for x in [-20,-18,-16,26,28]:
+		check_link(Vector2i(x,4),1)
+		check_link(Vector2i(x,6),3)
+
+
+func check_link(start_cell,k):
+	var start=(128+start_cell.y/2)*256+128+start_cell.x/2
+	var dest=start+STEPS[k]
+	if not links[start] or not links[dest] or links[start] & (1<<k):
+		return
+	var a=ward.blocks.ground(cell_position(start))
+	var b=ward.blocks.ground(cell_position(dest))
+	if not a or not b or absf(a.position.y-b.position.y)>.25:return
+	var pose=calls.viewer.global_transform
+	pose.origin=ward.to_global(a.position+Vector3.UP*.04)
+	if calls.viewer.test_move(pose,Vector3.UP*.3):return
+	pose.origin.y+=.30
+	if calls.viewer.test_move(pose,ward.global_basis*(b.position-a.position)):return
+	links[start] |= 1<<k
+	kerbs[cell_position(start)] = cell_position(dest)
 
 
 func begin(to):
@@ -243,6 +250,16 @@ func follow(at):
 		i = next
 	# Look past a nearby sample only where a player's body fits the shortcut.
 	ahead = route[0]
+	# A protruding kerbstone can obstruct a low sweep in either direction.
+	# Once lined up with the tested crossing, stay on that edge until over it.
+	if route.size()>1 and kerbs.get(ahead)==route[1]:
+		var along = ahead.direction_to(route[1])
+		var offset = Vector3(at.x-ahead.x,0,at.z-ahead.z)
+		if offset.dot(along)>=-.32 and absf(offset.dot(along.cross(Vector3.UP)))<.28:
+			ahead = route[1]
+			ready_path = true
+			draw_notes(at)
+			return
 	var pose = calls.viewer.global_transform
 	pose.origin += Vector3.UP*.09
 	# A diagonal can round a corner leaving the previous sample behind

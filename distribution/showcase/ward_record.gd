@@ -85,7 +85,44 @@ func run() -> void:
 	quit(failures)
 
 
+func yard_walk(w):
+	var y=w.yard
+	print("YARD ",y.lines," spans ",y.squares.size()," squares")
+	verify(y.lines>=3 and y.squares.size()==8,"lights and chalk")
+	for x in [14,6,-2,-10,-18]:
+		var hit=w.blocks.ground(Vector3(x,0,-32))
+		if not hit:continue
+		await place(w,hit.position+Vector3.UP*.11,hit.position+Vector3(-6,1.62,0))
+		for j in 86:await process_frame
+		await shot("west"+str(x))
+		aim(w,hit.position+Vector3(6,1.84,0))
+		await create_timer(.41).timeout
+		await shot("east"+str(x))
+		print("LIGHT ",x," ",w.lamps[0].position)
+	await place(w,Vector3(-4,.05,-32),Vector3(1,0,-32))
+	await walk_to(w,Vector2(2.26,-32))
+	aim(w,Vector3(-.5,0,-32))
+	await shot("half")
+	verify(y.filled==4,"four steps")
+	await walk_to(w,Vector2(2.26,-34))
+	verify(y.filled==0,"step off and reset")
+	await walk_to(w,Vector2(-4,-34))
+	await walk_to(w,Vector2(-4,-32))
+	aim(w,Vector3(2,0,-32))
+	await walk_to(w,Vector2(9.58,-32))
+	aim(w,Vector3(4,2.37,-32))
+	await create_timer(.35).timeout
+	await shot("prize")
+	verify(y.laps==1 and y.prize.visible,"west to east")
+	await create_timer(2.4).timeout
+	await walk_to(w,Vector2(-3.7,-32))
+	verify(y.laps==2 and y.prize.visible,"east to west")
+	await create_timer(2.3).timeout
+	verify(not y.prize.visible and y.filled==0,"quiet again")
+
+
 func route(street,w,c):
+	await yard_walk(w)
 	var wallet=demo.errands.pennies
 	var piano=w.galleries.piano
 	var run=piano.strips[1]
@@ -157,6 +194,7 @@ func route(street,w,c):
 	for grid in [Vector2i(-22,8),Vector2i(-22,10),Vector2i(-22,12),Vector2i(-18,4),Vector2i(26,4),Vector2i(28,4)]:
 		var index=(128+grid.y/2)*256+128+grid.x/2
 		print("KERB ",grid," ",c.guide.links[index])
+	verify(c.guide.remaining<160.,"east return")
 	var arrived=await carry(1,c.guide,w,p)
 	verify(arrived and c.guide.band<0,"follow notes to stair")
 	await shot("stair")
@@ -240,6 +278,9 @@ func carry(n,g,w,p):
 			look.y=pos.y+1.28
 			aim(w,look)
 			Input.action_press("move_forward")
+		if step%45==0 and absf(pos.z-5.)<2. and absf(pos.x-26.)<2.:
+			print("CROSS AT ",pos," aiming ",g.ahead)
+			await shot("kerb"+str(step))
 		if step%150==0:
 			print("FOOT ",step," ",pos," next ",g.ahead," goal ",g.destination," left ",g.remaining," path ",g.route)
 			if step%600==0:await shot("path"+str(n)+"_"+str(step))

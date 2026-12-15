@@ -43,6 +43,7 @@ var tile
 var todo = 0
 var lamps = []
 var row = preload("res://showcase/ward_row.gd").new()
+var yard = preload("res://showcase/ward_yard.gd").new()
 var galleries = preload("res://showcase/ward_galleries.gd").new()
 var blocks = preload("res://showcase/ward_streets.gd").new()
 var sockets = []
@@ -108,6 +109,7 @@ func install(entrance, body, conductor):
 	relight_corners()
 	add_child(blocks)
 	blocks.setup(self)
+	yard.install(self)
 	if city:
 		galleries.install(self,city)
 
@@ -539,6 +541,7 @@ func flush(reach = 58.):
 
 func advance():
 	var p = to_local(viewer.global_position)
+	yard.advance(self,p)
 	if last_pool.distance_squared_to(p) > 4. or (todo == 0 and not queue.is_empty()):
 		light_block(p)
 	var center = Vector2i(floori(p.x / 24.), floori(p.z / 24.))
