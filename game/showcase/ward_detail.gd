@@ -25,6 +25,9 @@ const TRADE = [
 	"STORAGE",
 	"PARCELS"
 ]
+var garden = {}
+var transplants = []
+var trimmed = 0
 var materials = []
 var groups = {}
 var drawn = {}
@@ -57,6 +60,8 @@ func install(entrance, body, conductor):
 	frame.add_child(self)
 	add_child(calls)
 	for native in frame.get_parent().get_children():
+		if native.name == "CityGreenery":
+			index_greenery(native)
 		if native.name == "Midground":
 			index_blocks(native)
 		if native.name == "CityFronts":
@@ -95,6 +100,7 @@ func install(entrance, body, conductor):
 	add_child(row)
 	service_run()
 	courts()
+	plant_lane()
 	row.mount()
 	relight_corners()
 
@@ -866,3 +872,59 @@ func relight_corners():
 				label.outline_size = 4
 				label.modulate = Color("fff1c1")
 	flush()
+
+
+# Preserve the source catalogue and tree bodies. The greenery runtime makes
+# its own MultiMeshes. Only its decorative undergrowth is reshaped here.
+func index_greenery(green):
+	for draw in green.get_children():
+		var kind = draw.get_meta("v2_city_greenery","")
+		if kind not in ["shrub","weeds"]:continue
+		var batch = draw.multimesh
+		var local = global_transform.affine_inverse()*draw.global_transform
+		for i in batch.instance_count:
+			var item = local*batch.get_instance_transform(i)
+			var tile_key = Vector2i(floori(item.origin.x/6.),floori(item.origin.z/6.))
+			garden.get_or_add(tile_key,[]).append([draw,i,item,kind])
+
+
+func plant_lane():
+	var wall = Transform3D(Basis.IDENTITY,Vector3(21.53,-.02,-219.2))
+	tend_sill({"base":wall,"address":"DYE"},true)
+
+
+func tend_sill(site,lane=false):
+	var base = site.base
+	var middle = base*Vector3(0,0,1.1)
+	var inverse = base.affine_inverse()
+	for x in range(floori((middle.x-1.7)/6.),floori((middle.x+1.7)/6.)+1):
+		for z in range(floori((middle.z-1.7)/6.),floori((middle.z+1.7)/6.)+1):
+			var bucket = garden.get(Vector2i(x,z),[])
+			for i in range(bucket.size()-1,-1,-1):
+				var spec = bucket[i]
+				var at = inverse*spec[2].origin
+				if absf(at.x)>=1.09 or absf(at.y)>=.64 or at.z<=0. or at.z>=(1.72 if lane else 2.3):continue
+				bucket.remove_at(i)
+				var plant = spec[2]
+				var side = -1 if at.x<0. else 1
+				if spec[3]=="shrub":
+					var cx = 0. if lane else 1.13*side
+					var depth = .18 if lane else .385
+					var y = .83
+					mark(base,cx,y,depth,.612,.205,.226,6)
+					mark(base,cx,y+.109,depth,.64,.041,.251,1)
+					mark(base,cx,y+.122,depth,.578,.032,.195,2)
+					for post in [-.22,.22]:
+						mark(base,cx+post,y-.145,depth*.54,.045,.078,depth+.16,0)
+						mark(base,cx+post,y-.06,depth+.126,.038,.259,.023,1)
+					for j in 5:
+						mark(base,cx+(j-2)*.079,y,depth+.121,.031,.086,.017,1)
+					plant.origin = base*Vector3(cx,y+.116,depth)
+					plant.basis = plant.basis.orthonormalized().scaled(Vector3.ONE*.33)
+					transplants.append([site.address,plant.origin])
+				else:
+					plant.origin = base*Vector3(at.x if lane else side*1.28,at.y,.084 if lane else at.z)
+					plant.basis = plant.basis.scaled(Vector3.ONE*.32)
+					trimmed += 1
+				var draw = spec[0]
+				draw.multimesh.set_instance_transform(spec[1],draw.global_transform.affine_inverse()*global_transform*plant)

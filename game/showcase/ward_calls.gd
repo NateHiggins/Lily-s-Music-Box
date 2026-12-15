@@ -204,6 +204,7 @@ func offer(street, base, seed_id, lot = -1, venue = -1):
 		"title": Salon.NAMES[venue] if venue >= 0 else Room.CARDS[kind][0],
 		"sign": null
 	}
+	street.tend_sill(site)
 	sites.append(site)
 	districts[key] = site
 	return site
