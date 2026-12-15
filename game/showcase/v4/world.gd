@@ -1,0 +1,286 @@
+extends "res://showcase/main.gd"
+## Opt-in entry point. V3 owns all venue transitions and personal decisions.
+const SessionTable = preload("res://showcase/v4/evening.gd")
+var table = SessionTable.new()
+var bill = preload("res://showcase/v4/playbill.gd").new()
+var neighbour
+var record = AudioStreamPlayer.new()
+var bells = []
+var previous = ""
+var deck_count = -1
+var found_song = false
+
+
+func _ready():
+	super()
+	process_physics_priority = 80
+	var layer = CanvasLayer.new()
+	layer.layer = 86
+	add_child(layer)
+	bill.table = table
+	bill.demo = self
+	bill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	layer.add_child(bill)
+	bill.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	bill.hide()
+	add_child(record)
+	record.volume_db = -7.
+	record.bus = "Music"
+	var chimes = Node3D.new()
+	add_child(chimes)
+	for note in [261.63, 329.63, 392., 523.25]:
+		var chime = preload("res://showcase/ink_band.gd").make_bell(chimes, note)
+		chime.volume_db = -12.
+		bells.append(chime)
+
+
+func _exit_tree():
+	table.stop()
+	super()
+
+
+func district():
+	if is_instance_valid(bar_scene):
+		if bar_scene.post and bar_scene.post.encore != null:
+			return "arcade"
+		return "bar"
+	if not is_instance_valid(street_scene):
+		return "roof"
+	var house = street_scene.house
+	if house.active:
+		return "orison"
+	if house.exterior.calls.room:
+		return "room"
+	if street_scene.grocery.inside:
+		return "shop"
+	var rail = house.exterior.railway
+	if rail.riding:
+		return "car"
+	if rail.at_far and rail.deck.to_local(player.global_position).length() < 14.:
+		return "overlook"
+	return "street"
+
+
+func sample_player():
+	var zone = district()
+	bill.zone = zone
+	var done = 0
+	if is_instance_valid(street_scene):
+		var store = street_scene.grocery
+		var house = street_scene.house
+		done = house.open_case
+		table.anchors = {
+			"box": house.to_global(ShadowBox.PLACE),
+			"bottle": store.to_global(Vector3(1.6, 1.14, -4.796)),
+			"till": store.till.global_position,
+			"arcade": street_scene.bar.to_global(street_scene.gateway),
+			"bar": street_scene.bar.to_global(Vector3(4.875, 1.6, 28.26))
+		}
+		var rail = house.exterior.railway
+		if rail.cab:
+			table.anchors.station = rail.to_global(Vector3(31., 0, -4.2))
+		var piano = house.exterior.galleries.piano
+		if zone == "overlook":
+			if deck_count < 0:
+				deck_count = piano.note_count[0]
+			if (
+				piano.note_count[0] - deck_count >= 5
+				and piano.phrase in [[4, 7, 12, 9, 2], [2, 9, 12, 7, 4]]
+			):
+				found_song = true
+		else:
+			deck_count = -1
+			found_song = false
+	return [
+		zone,
+		player.global_position,
+		float(player.global_rotation.y),
+		bill.signal_time > 0.,
+		found_song,
+		done
+	]
+
+
+func distance_label(target):
+	var gap = target - player.global_position
+	var local = player.global_basis.inverse() * gap
+	var direction = "ahead"
+	if local.z > absf(local.x):
+		direction = "behind"
+	elif absf(local.x) > absf(local.z) * .6:
+		direction = "left" if local.x < 0. else "right"
+	return "   •   %dm %s" % [roundi(gap.length()), direction]
+
+
+func _process(delta):
+	super(delta)
+	if (
+		_closing
+		or not is_instance_valid(player)
+		or not (ready_for_input or is_instance_valid(street_scene) or is_instance_valid(bar_scene))
+	):
+		return
+	bill.show()
+	bill.elapsed += delta
+	bill.signal_time = maxf(0., bill.signal_time - delta)
+	bill.queue_redraw()
+	if not table.mode:
+		if keepsake:
+			keepsake.hide()
+		if neighbour:
+			neighbour.hide()
+		record.stop()
+		return
+	var p = sample_player()
+	table.minute = preview_clock.position_minutes
+	table.step(delta, p)
+	var s = table.state
+	if (
+		table.mode == SessionTable.GUEST
+		and table.packet_count > 0
+		and table.connected
+		and p[0] in ["roof", "street", "shop", "overlook", "car"]
+		and absf(s.minute - preview_clock.position_minutes) > .05
+	):
+		preview_clock.seek(s.minute)
+	var mark = {0: "bottle", 2: "till", 3: "arcade", 4: "station", 6: "bar"}.get(s.chapter, "")
+	bill.bearing = (
+		distance_label(table.anchors[mark])
+		if table.anchors.has(mark) and p[0] in ["street", "shop"]
+		else ""
+	)
+	var other = table.players[1 - table.seat]
+	if table.mode == SessionTable.SOLO and s.chapter == 7 and p[0] == "bar":
+		other = ["bar", p[1] - player.global_basis.z * 1.85, float(p[2] + PI), false, false, 0]
+	bill.peer_hint = "A Nickel’s Worth of Trouble"
+	if table.mode == SessionTable.HOST and not table.connected:
+		bill.peer_hint = "Host   •   " + host_address()
+	if not other.is_empty():
+		bill.peer_hint = (
+			("Moon" if table.seat else "Sun")
+			+ "   /   "
+			+ other[0].capitalize()
+			+ distance_label(other[1])
+		)
+		if s.chapter == 8:
+			bill.peer_hint += "   •   Partner   %d / 6" % other[5]
+	furnishing(delta, s)
+	if s.chapter == 8 and not bill.box_near:
+		bill.peer_hint += "   •   Furnish 4B for 2¢"
+	if (
+		not other.is_empty()
+		and p[0] == other[0]
+		and p[0] != "room"
+		and p[1].distance_to(other[1]) < 58.
+		and p[1].distance_to(other[1]) > .39
+	):
+		if not neighbour or neighbour.seat != 1 - table.seat:
+			if neighbour:
+				neighbour.queue_free()
+			neighbour = preload("res://showcase/v4/neighbour.gd").new()
+			add_child(neighbour)
+			neighbour.fit(orchestra, 1 - table.seat)
+		neighbour.follow(delta, other, s.owner == 1 - table.seat, s.time if s.chapter == 7 else -1.)
+	elif neighbour:
+		neighbour.hide()
+	var token = str(s.chapter) + "/" + str(s.beat)
+	if previous != token:
+		previous = token
+		var bell = bells[(s.chapter + s.beat) % 4]
+		bell.global_position = player.camera.global_position
+		bell.play()
+	if s.chapter == 7 and p[0] == "bar" and table.connected and s.time < 68.:
+		if not record.stream:
+			record.stream = AudioStreamOggVorbis.load_from_file("res://showcase/high_heels.ogg")
+		if (
+			record.stream
+			and (not record.playing or absf(record.get_playback_position() - s.time) > .52)
+		):
+			record.play(s.time)
+	elif record.playing:
+		record.stop()
+
+
+func host_address():
+	for ip in IP.get_local_addresses():
+		if ip.begins_with("192.168.") or ip.begins_with("10.") or ip.begins_with("172."):
+			return ip
+	return "Use your computer’s LAN address"
+
+
+const ShadowBox = preload("res://showcase/v4/souvenir.gd")
+var keepsake
+var reserved = false
+var held_here = false
+var restored = false
+var personal = 0
+
+
+func furnishing(delta, s):
+	bill.box_near = false
+	if not street_scene:
+		return
+	var house = street_scene.house
+	if not restored:
+		restored = true
+		var file = ConfigFile.new()
+		if file.load("user://v4_calls.cfg") == OK:
+			personal = clampi(file.get_value("calls", "completed", 0), 0, 6)
+			if personal > house.open_case and not house.active:
+				house.open_case = personal
+				house.stops = house.FLATS[personal][0]
+				house.rehearsal = mini(5, personal)
+				house.refresh()
+	if house.open_case > personal:
+		personal = house.open_case
+		var file = ConfigFile.new()
+		file.set_value("calls", "completed", personal)
+		if file.save("user://v4_calls.cfg") != OK:
+			table.message = "Could not save your calls"
+	if house.active:
+		if not keepsake:
+			keepsake = ShadowBox.new()
+			keepsake.mount(house)
+		keepsake.show()
+		keepsake.wind(delta, s)
+		bill.box_near = player.global_position.distance_to(table.anchors.box) <= 2.45
+		if bill.box_near:
+			bill.peer_hint = "4B   /   Shadow box   •   %d of 6 installed" % s.stock
+	elif keepsake:
+		keepsake.hide()
+
+
+# The original bodega owns grip fitting and the first-person prop copy.
+# Reserve the sealed quart only while this table is making its delivery.
+func _physics_process(_delta):
+	if not street_scene:
+		return
+	var shop = street_scene.grocery
+	var need = table.mode != 0 and table.connected and table.state.chapter < 3 and shop.inside
+	if not need and not reserved:
+		return
+	var hold = need and table.state.owner == table.seat
+	if need and not reserved and shop.carrying:
+		shop._drop()
+	if need:
+		shop.drop_time = -1.
+		shop.milk.position = Vector3(1.6, 1.14, -4.796)
+		shop.milk.rotation = Vector3.ZERO
+		shop.milk.visible = table.state.owner < 0
+		if shop.mode == shop.Mode.ROAM and shop.action in ["quart", "drop", "brush", "counter"]:
+			shop.action = ""
+			street_scene.hint.text = "HALF BAKED    /    F7   Night delivery"
+	elif reserved:
+		shop.milk.show()
+		if table.state.chapter == 3:
+			shop.till.emote("hearts", 2.)
+			shop.sounds.bell.play()
+	if hold != held_here or (hold and not shop.carrying):
+		shop.loose = shop.milk
+		shop.carried = shop.copies[shop.milk]
+		shop.carrying = hold
+		shop.carried.visible = hold
+		if hold:
+			shop.sounds.glass.play()
+	held_here = hold
+	reserved = need

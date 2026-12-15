@@ -10,6 +10,18 @@ from distribution.showcase import build
 
 
 class PayloadTest(unittest.TestCase):
+    def test_private_table_is_opt_in(self):
+        keys = [b"application/config/version", b"application/config/name",
+                b"application/config/custom_user_dir_name", b"application/run/main_scene"]
+        original = b"ECFG" + build.UINT32.pack(len(keys)) + b"".join(
+            build.field(key) + build.field(b"old") for key in keys)
+        for v4, folder, entry in [(False, b"OrisonRoofToHarukiya", b"showcase/main.tscn"),
+                                  (True, b"OrisonV4Private", b"showcase/v4.tscn")]:
+            settings = build.project_settings(original, v4=v4)
+            self.assertIn(folder, settings)
+            self.assertIn(b"res://" + entry, settings)
+            self.assertTrue((build.ROOT / "game" / entry.decode()).is_file())
+
     def test_travelling_wardrobe(self):
         outfits = build.visitor_outfits()
         self.assertEqual(len(outfits), 19)

@@ -1,0 +1,71 @@
+extends "res://showcase/ink_stage.gd"
+## The two existing performers supply the Moon and Sun player silhouettes.
+var troupe = preload("res://showcase/ward_lindy.gd").new()
+var actor
+var parcel
+var stride = 0.
+var seat = -1
+
+
+func fit(city, role):
+	seat = role
+	conductor = city
+	add_child(troupe)
+	troupe.band = self
+	troupe.add_child(troupe.music)
+	actor = troupe.make_partner(-1 if seat == 0 else 1)
+	troupe.scale = Vector3.ONE * 1.31
+	parcel = Node3D.new()
+	actor.hands[0].add_child(parcel)
+	parcel.scale = Vector3.ONE * 2.6
+	ball(parcel, 0, .07, .034, .105, .242, .105)
+	bar(parcel, Vector3(0, .134, .034), Vector3(0, .231, .034), .056, "Pearl")
+	ball(parcel, 0, .232, .034, .079, .027, .079, "Gold")
+	hide()
+
+
+func follow(delta, p, holding, music_time):
+	var dest = p[1]
+	var distance = global_position.distance_to(dest)
+	var walk = clampf(distance * 4., 0., 1.)
+	var snap_now = not visible or distance > 4.
+	show()
+	global_position = dest if snap_now else global_position.lerp(dest, 1. - exp(-14. * delta))
+	rotation.y = lerp_angle(rotation.y, p[2] + PI, 1. if snap_now else 1. - exp(-16. * delta))
+	stride += walk * delta * 3.1
+	troupe.count = stride
+	if music_time >= 0.:
+		troupe.clock = music_time
+		for j in range(1, troupe.CUES.size()):
+			var l = troupe.CUES[j - 1]
+			var r = troupe.CUES[j]
+			troupe.count = lerpf(l[1], r[1], clampf((music_time - l[0]) / (r[0] - l[0]), 0., 1.))
+			if music_time < r[0]:
+				break
+	troupe.pose(actor)
+	actor.root.position.x = 0.
+	actor.root.position.z = 0.
+	if music_time < 0.:
+		actor.root.position.y = .647 + .022 * absf(sin(stride * PI)) * walk
+		for i in 2:
+			var dir = 2 * i - 1
+			var swing = dir * sin(stride * PI) * walk
+			var foot = Vector3(
+				dir * .117, .043 - actor.root.position.y + .082 * maxf(0., swing), swing * .143
+			)
+			actor.shoes[i].position = foot
+			actor.shoes[i].rotation.z = 0.
+			var hip = Vector3(dir * .061, -.192, 0)
+			var knee = (hip + foot) * .5 + Vector3(dir * .036, 0, .048 + .068 * maxf(swing, 0.))
+			connect_ends(actor.legs[i][0], hip, knee, .052)
+			connect_ends(actor.legs[i][1], knee, foot, .052)
+			actor.legs[i][2].position = knee
+			actor.hands[i].position = Vector3(
+				dir * .233, .024 + .02 * sin(age * 3.), .052 - swing * .156
+			)
+	if p[3]:
+		actor.hands[1].position = Vector3(.31 + .086 * sin(age * 17.), .51, .154)
+	parcel.visible = holding
+	if holding:
+		actor.hands[0].position = Vector3(-.195, .149, .224)
+	tick(delta)

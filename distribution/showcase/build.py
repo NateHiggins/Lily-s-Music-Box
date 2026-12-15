@@ -29,7 +29,7 @@ def field(data):
     return UINT32.pack(len(data)) + data
 
 
-def project_settings(original):
+def project_settings(original, v4=False):
     stream = io.BytesIO(original)
     if stream.read(4) != b"ECFG":
         raise ValueError("Unexpected project settings")
@@ -39,10 +39,10 @@ def project_settings(original):
         key = counted(stream)
         values[key] = counted(stream)
     for key, text in {
-        "application/config/version": "1.0",
-        "application/config/name": "Orison - Roof to Harukiya",
-        "application/config/custom_user_dir_name": "OrisonRoofToHarukiya",
-        "application/run/main_scene": "res://showcase/main.tscn",
+        "application/config/version": "4.0-preview" if v4 else "1.0",
+        "application/config/name": "Orison - Private Table" if v4 else "Orison - Roof to Harukiya",
+        "application/config/custom_user_dir_name": "OrisonV4Private" if v4 else "OrisonRoofToHarukiya",
+        "application/run/main_scene": "res://showcase/v4.tscn" if v4 else "res://showcase/main.tscn",
     }.items():
         if key.encode() not in values:
             raise ValueError(key)
@@ -261,7 +261,7 @@ def wardrobe_resources(game, project):
         yield scene, imported
 
 
-def build(base_dir, destination, exhibits, hushbreakers, wardrobe_project=None):
+def build(base_dir, destination, exhibits, hushbreakers, wardrobe_project=None, v4=False):
     # Ship only the approved showcase/playtest payload, outside the public tree.
     files = {
         "Hushbreakers.pck": "60447dc2cdd97fa989056ea472b980fb0c2f7aa4dcb7e9eff82449fc53f6b0b4",
@@ -272,6 +272,8 @@ def build(base_dir, destination, exhibits, hushbreakers, wardrobe_project=None):
             raise ValueError(f"Incorrect Hushbreakers showcase file: {name}")
     base_dir = base_dir.resolve()
     destination = destination.resolve()
+    if v4 and destination.exists() and any(destination.iterdir()):
+        raise ValueError("Use a new empty directory for the private V4 preview")
     if base_dir == destination:
         raise ValueError("Provide a separate output directory")
     if not exhibits.is_dir():
@@ -318,7 +320,7 @@ def build(base_dir, destination, exhibits, hushbreakers, wardrobe_project=None):
         originals = {m.path: m for m in members}
         project = originals["res://project.binary"]
         src.seek(project.offset)
-        settings = project_settings(read_exact(src, project.size))
+        settings = project_settings(read_exact(src, project.size), v4=v4)
         originals = copy_showcase_base(src, out, members, base)
         supplemental = outfits.copy()
         def put(name, resource):
@@ -360,9 +362,15 @@ def build(base_dir, destination, exhibits, hushbreakers, wardrobe_project=None):
             with (ROOT / "game" / shader).open("rb") as resource:
                 put(shader, resource)
         for path in sorted((ROOT / "game/showcase").iterdir()):
+            if path.name == "v4.tscn" and not v4:
+                continue
             if path.name in required or path.suffix in (".gd", ".tscn", ".gdshader", ".json"):
                 with path.open("rb") as resource:
                     put("showcase/" + path.name, resource)
+        if v4:
+            for name in ("evening.gd", "neighbour.gd", "playbill.gd", "world.gd", "souvenir.gd"):
+                with (scene_dir / "v4" / name).open("rb") as resource:
+                    put("showcase/v4/" + name, resource)
         pack_cabinet_media(scene_dir, put)
         scope_lines = json.loads((scene_dir / "scope_lines.json").read_bytes())
         encounters = json.loads((scene_dir / "patron_vantry_lines.json").read_bytes())
@@ -411,4 +419,5 @@ if __name__ == "__main__":
     parser.add_argument("--exhibits", type=Path, required=True)
     parser.add_argument("--hushbreakers", type=Path, required=True)
     parser.add_argument("--wardrobe-project", type=Path, help="Godot project containing matching stage top imports")
+    parser.add_argument("--v4", action="store_true", help="Opt in to the isolated private multiplayer preview")
     build(**vars(parser.parse_args()))

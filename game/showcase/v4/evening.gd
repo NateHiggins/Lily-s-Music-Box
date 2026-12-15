@@ -1,0 +1,349 @@
+extends RefCounted
+## Shared playbill for one private table. Only the host advances the story.
+const VERSION = 4
+const PORT = 29440
+const SOLO = 1
+const HOST = 2
+const GUEST = 3
+const SAVE = "user://v4_evening.cfg"
+const DREAM = [0, 1, 1, 0, 1, 0, 0, 1]
+var net
+var mode = 0
+var seat = 0
+var connected = false
+var message = ""
+var remote = 0
+var tick = 0.
+
+var minute = 0.
+var players = [[], []]
+var anchors = {}
+var save_path = SAVE
+var state = {
+	"chapter": 0,
+	"purse": 0,
+	"owner": -1,
+	"beat": 0,
+	"time": 0.,
+	"cases": 0,
+	"turn": 0,
+	"duo": false,
+	"tour": 0,
+	"stock": 0,
+	"minute": 0.
+}
+var age = 0.
+var last_action = [-1., -1.]
+var last_frame = 0.
+var action = false
+
+var packet_count = 0
+
+
+func start(role, address = "127.0.0.1", port = PORT, bind_ip = "*"):
+	stop()
+	mode = role
+	seat = 1 if role == GUEST else 0
+	if role != GUEST:
+		var file = ConfigFile.new()
+		if save_path != "" and file.load(save_path) == OK:
+			for key in ["chapter", "purse", "cases", "tour", "stock"]:
+				state[key] = int(file.get_value("party", key, 0))
+		state.chapter = clampi(state.chapter, 0, 8)
+		if state.chapter in [1, 2]:
+			state.chapter = 0
+		if state.chapter == 7:
+			state.chapter = 6
+		state.cases = clampi(state.cases, 0, 6)
+		state.stock = clampi(state.stock, 0, 6)
+		state.duo = mode == HOST
+	if role == SOLO:
+		connected = true
+		return OK
+	net = ENetMultiplayerPeer.new()
+	if role == HOST:
+		net.set_bind_ip(bind_ip)
+	net.peer_connected.connect(peer_in)
+	net.peer_disconnected.connect(peer_out)
+	var err = net.create_server(port, 1) if role == HOST else net.create_client(address, port)
+	if err != OK:
+		stop()
+		message = "Cannot open the table. Check the address or port."
+	return err
+
+
+func stop():
+	if net:
+		net.close()
+	net = null
+	mode = 0
+	packet_count = 0
+	connected = false
+	remote = 0
+	players = [[], []]
+	state = {
+		"chapter": 0,
+		"purse": 0,
+		"owner": -1,
+		"beat": 0,
+		"time": 0.,
+		"cases": 0,
+		"turn": 0,
+		"duo": false,
+		"tour": 0,
+		"stock": 0,
+		"minute": 0.
+	}
+	age = 0.
+
+	tick = 0.
+	last_action = [-1., -1.]
+	last_frame = 0.
+	action = false
+
+	message = ""
+
+
+func peer_in(id):
+	remote = id
+	connected = true
+	last_frame = age
+	message = ""
+
+
+func peer_out(_id):
+	connected = false
+	remote = 0
+	players[1 - seat] = []
+	message = (
+		"Partner left • waiting for a new arrival"
+		if mode == HOST
+		else "Table closed • F4 to reconnect"
+	)
+
+
+func remember():
+	if save_path == "":
+		return
+	var file = ConfigFile.new()
+	for key in ["chapter", "purse", "cases", "tour", "stock"]:
+		file.set_value("party", key, state[key])
+	if file.save(save_path) != OK:
+		message = "Could not save the evening"
+
+
+func change(chapter):
+	state.chapter = chapter
+	state.time = 0.
+	state.beat = 0
+	state.turn = 0
+	remember()
+
+
+func beside(id, zone):
+	var p = players[id]
+	return p.size() > 0 and p[0] == zone
+
+
+func near(id, tag, radius):
+	return (
+		anchors.has(tag)
+		and players[id].size() > 0
+		and players[id][1].distance_to(anchors[tag]) <= radius
+	)
+
+
+func paired(zone, limit = 6.):
+	return (
+		beside(0, zone)
+		and (mode == SOLO or (beside(1, zone) and players[0][1].distance_to(players[1][1]) < limit))
+	)
+
+
+func play(id):
+	if not connected or age - last_action[id] < .16:
+		return
+	last_action[id] = age
+	var duo = mode == HOST
+	match state.chapter:
+		0:
+			if beside(id, "shop") and near(id, "bottle", 2.6):
+				state.owner = id
+				change(1 if duo else 2)
+		1:
+			if id == state.owner and paired("shop", 2.75):
+				state.owner = 1 - id
+				change(2)
+		2:
+			if id == state.owner and beside(id, "shop") and near(id, "till", 3.):
+				state.owner = -1
+				state.purse += 5
+				change(3)
+		3:
+			if not paired("arcade") or (duo and id != state.turn):
+				return
+			if state.beat == 0:
+				if state.purse < 1:
+					return
+				state.purse -= 1
+			state.beat += 1
+			state.turn = 1 - id if duo else 0
+			if state.beat >= 6:
+				change(4)
+		4:
+			if paired("overlook", 14.):
+				change(5)
+		5:
+			if paired("overlook", 14.) and players[id][4]:
+				state.purse += 1
+				change(6)
+		6:
+			if paired("bar", 3.):
+				state.beat |= 1 << id
+				if state.beat == (3 if duo else 1):
+					change(7)
+		7:
+			if state.time < 16. or not paired("bar"):
+				return
+			if duo and id != DREAM[state.beat]:
+				return
+			state.beat += 1
+			if state.beat == DREAM.size():
+				state.purse += 2
+				change(8)
+		8:
+			if beside(id, "orison") and near(id, "box", 2.45):
+				if id == 0 and state.stock < 6 and state.purse >= 2:
+					state.purse -= 2
+					state.stock += 1
+					remember()
+			elif state.cases == 6 and id == 0:
+				state.tour += 1
+				change(0)
+
+
+func valid_pose(p):
+	return (
+		p is Array
+		and p.size() == 6
+		and p[0] is String
+		and (
+			p[0]
+			in [
+				"roof",
+				"street",
+				"shop",
+				"bar",
+				"arcade",
+				"overlook",
+				"car",
+				"orison",
+				"room",
+				"dream"
+			]
+		)
+		and p[1] is Vector3
+		and p[1].is_finite()
+		and p[1].length() < 4096
+		and p[2] is float
+		and is_finite(p[2])
+		and p[3] is bool
+		and p[4] is bool
+		and p[5] is int
+		and p[5] >= 0
+		and p[5] <= 6
+	)
+
+
+func send_packet(payload, reliable):
+	net.set_target_peer(remote)
+	net.transfer_mode = (
+		MultiplayerPeer.TRANSFER_MODE_RELIABLE
+		if reliable
+		else MultiplayerPeer.TRANSFER_MODE_UNRELIABLE_ORDERED
+	)
+	net.put_packet(var_to_bytes(payload))
+
+
+func receive():
+	net.poll()
+	for j in mini(net.get_available_packet_count(), 64):
+		var sender = net.get_packet_peer()
+		var raw = net.get_packet()
+		if not remote or sender != remote or raw.size() > 1600:
+			continue
+		var data = bytes_to_var(raw)
+		if not data is Array or data.size() != 3 or data[0] != VERSION or not valid_pose(data[1]):
+			continue
+		if mode == HOST:
+			if not data[2] is bool:
+				continue
+			players[1] = data[1]
+			if data[2]:
+				play(1)
+		else:
+			var snapshot = data[2]
+			if not snapshot is Dictionary or snapshot.size() != state.size():
+				continue
+			var ok = true
+			for key in state:
+				if typeof(snapshot.get(key)) != typeof(state[key]):
+					ok = false
+			if (
+				not ok
+				or not is_finite(snapshot.minute)
+				or snapshot.minute < 0.
+				or snapshot.minute > 530000.
+				or not is_finite(snapshot.time)
+				or snapshot.turn not in [0, 1]
+				or snapshot.chapter < 0
+				or snapshot.chapter > 8
+				or snapshot.beat < 0
+				or snapshot.beat > 7
+				or snapshot.stock < 0
+				or snapshot.stock > 6
+				or snapshot.cases < 0
+				or snapshot.cases > 6
+			):
+				continue
+			state = snapshot
+			players[0] = data[1]
+		packet_count += 1
+		last_frame = age
+
+
+func step(delta, p):
+	if not mode:
+		return
+	age += delta
+	players[seat] = p
+	if net:
+		receive()
+	if mode == GUEST and not connected and age > 6.:
+		message = "No reply • F4 to retry"
+	if connected and net and age - last_frame > 9.:
+		net.disconnect_peer(remote, true)
+		peer_out(remote)
+	if mode != GUEST and connected:
+		state.minute = minute
+		if action:
+			play(0)
+		if state.chapter == 7:
+			state.time += delta
+			if state.time >= 16. and not paired("bar", 6.):
+				change(6)
+		if state.chapter == 8 and (mode == SOLO or not players[1].is_empty()):
+			var solved = (
+				mini(players[0][5], players[1][5])
+				if mode == HOST and not players[1].is_empty()
+				else players[0][5]
+			)
+			if solved > state.cases:
+				state.purse += 3 * (solved - state.cases)
+				state.cases = solved
+				remember()
+	tick -= delta
+	if net and connected and (tick <= 0 or action):
+		tick = .067
+		send_packet([VERSION, p, state if mode == HOST else action], action)
+	action = false

@@ -1,0 +1,267 @@
+extends Control
+## Live letterpress strip, two-player rhythm board and the dream dial.
+const CREAM = Color("ffe3b0")
+const JADE = Color("87e1c5")
+const CORAL = Color("ff916e")
+const INK = Color("100e1aee")
+const FONT = preload("res://assets/fonts/limelight/Limelight-Regular.ttf")
+const DREAM = preload("res://showcase/dream_reel.gd")
+var table
+var menu = true
+var address = ""
+var input_ip = false
+var demo
+var zone = ""
+var signal_time = 0.
+var peer_hint = ""
+var bearing = ""
+var elapsed = 0.
+var box_near = false
+
+
+func line(at, text, color = CREAM, size = 17, width = 600):
+	draw_string(
+		ThemeDB.fallback_font,
+		at - Vector2(width * .5, 0),
+		text,
+		HORIZONTAL_ALIGNMENT_CENTER,
+		width,
+		size,
+		color
+	)
+
+
+func plate(rect):
+	draw_rect(rect, INK)
+	draw_rect(rect.grow(-4), Color("b98351"), false, 1.2)
+	draw_rect(rect.grow(-8), Color("765335"), false, 1.)
+	for corner in [
+		rect.position,
+		rect.end,
+		Vector2(rect.end.x, rect.position.y),
+		Vector2(rect.position.x, rect.end.y)
+	]:
+		draw_circle(corner + corner.direction_to(rect.get_center()) * 10., 3., CREAM)
+
+
+func heading(at, text):
+	draw_string(FONT, at - Vector2(290, 0), text, HORIZONTAL_ALIGNMENT_CENTER, 580, 23, CREAM)
+
+
+func _draw():
+	if not visible:
+		return
+	var mid = size * .5
+	if menu:
+		draw_rect(Rect2(Vector2.ZERO, size), Color("080519a5"))
+		plate(Rect2(mid - Vector2(306, 185), Vector2(612, 370)))
+		heading(mid + Vector2.UP * 132, "A Nickel’s Worth of Trouble")
+		line(
+			mid + Vector2.UP * 100,
+			"E A S T E R N   P L A Z A     /     PRIVATE PREVIEW     •     V4",
+			JADE,
+			14
+		)
+		if input_ip:
+			line(mid + Vector2.UP * 46, "Enter the host’s local IPv4 address")
+			line(mid + Vector2.DOWN * 7, address + "_", JADE, 24)
+			line(
+				mid + Vector2.DOWN * 55,
+				"Enter   Connect       •       Backspace   Edit       •       Esc   Back"
+			)
+		else:
+			for i in 3:
+				line(
+					mid + Vector2(0, -48 + 40 * i),
+					[
+						"1     Play alone",
+						"2     Host a private pair on this network",
+						"3     Join a neighbour by address"
+					][i],
+					CREAM,
+					19
+				)
+			line(
+				mid + Vector2.DOWN * 78,
+				"Use a trusted LAN. The first guest takes the open seat.",
+				JADE,
+				15
+			)
+			line(
+				mid + Vector2.DOWN * 107,
+				(
+					"F4   Close   •   F6   Wave   •   F7   Play"
+					+ ("   •   0   Leave" if table.mode else "")
+				),
+				CREAM,
+				15
+			)
+		line(mid + Vector2.DOWN * 145, table.message, CORAL, 15)
+		return
+	var top = Vector2(mid.x, 24)
+	if not table.mode:
+		if elapsed < 15.:
+			line(top + Vector2.DOWN * 12, "F4    •    A Nickel’s Worth of Trouble")
+		return
+	var s = table.state
+	var side = table.seat
+	var role = "MOON" if side == 0 else "SUN"
+	var partner = "Solo" if table.mode == 1 else ("Together" if table.connected else "Waiting")
+	plate(Rect2(top - Vector2(289, 12), Vector2(578, 88)))
+	line(
+		top + Vector2.DOWN * 13,
+		(
+			"%s    /    %s    •    %d¢ joint purse    •    F4   Table     F6   Wave"
+			% [role, partner, s.purse]
+		),
+		JADE,
+		14
+	)
+	line(top + Vector2.DOWN * 39, objective(), CREAM, 17, 552)
+	line(
+		top + Vector2.DOWN * 61, table.message if table.message != "" else peer_hint, CORAL, 14, 550
+	)
+	if not table.connected:
+		return
+	if s.chapter == 3 and zone == "arcade":
+		scoreboard(top + Vector2.DOWN * 115, s, 6)
+	if s.chapter == 7 and s.time >= 16. and zone == "bar":
+		draw_rect(Rect2(0, 104, size.x, maxf(0., size.y - 204)), Color("291b543b"))
+		for i in 20:
+			var a = i * .314 + elapsed * .24
+			draw_circle(
+				mid + Vector2(cos(a), sin(a)) * (138. + 19. * sin(i * 3. + elapsed * 4.)),
+				4. + 3. * sin(a * 3.),
+				JADE if i % 2 else CORAL
+			)
+		scoreboard(mid, s, 8)
+
+
+func scoreboard(at, s, n):
+	plate(Rect2(at - Vector2(160, 31), Vector2(320, 62)))
+	for i in n:
+		var point = at + Vector2((i - (n - 1) * .5) * 35., 0)
+		var who = table.DREAM[i] if n == 8 else i % 2
+		var tint = CORAL if who and s.duo else JADE
+		draw_circle(point, 11., tint if i < s.beat else Color("373042"))
+		if i == s.beat:
+			draw_arc(point, 12. + 2. * sin(elapsed * 9.), 0, TAU, 24, tint, 3., true)
+
+
+func objective():
+	if not table.connected:
+		return "Waiting for a partner   •   F4 to change tables"
+	var s = table.state
+	var mine = s.owner == table.seat
+	match s.chapter:
+		0:
+			return (
+				"Find the loose milk at Half Baked   •   F7   Pick up" + bearing
+				if zone != "roof"
+				else "Jump to the street and find Half Baked"
+			)
+		1:
+			return (
+				"Stand together   •   F7   Pass the quart"
+				if mine
+				else "Come close to receive the quart"
+			)
+		2:
+			return (
+				"Bring the quart to the register   •   F7   Deliver" + bearing
+				if mine
+				else "Escort the delivery to the register"
+			)
+		3:
+			return (
+				("Penny relay   •   " + turn(s.turn))
+				if zone == "arcade"
+				else "Meet inside Vantry Arcade   •   One penny per pair" + bearing
+			)
+		4:
+			return (
+				"Meet on the Overlook   •   F7   Check in"
+				if zone == "overlook"
+				else "Ride the Eastern Plaza local to the Overlook" + bearing
+			)
+		5:
+			return "Walk all five floor keys   •   F7   Pocket the tune"
+		6:
+			return (
+				"F7   Invite a dance"
+				if zone == "bar"
+				else "Meet inside Harukiya for a dance" + bearing
+			)
+		7:
+			return (
+				"High Heels on Polished Oak   •   Stay together"
+				if s.time < 16.
+				else "Dream dial   •   " + turn(table.DREAM[s.beat])
+			)
+		8:
+			if box_near:
+				if s.stock >= 6:
+					return "4B   •   Your miniature neighbourhood is complete"
+				return (
+					("F7   Add " if table.seat == 0 else "Moon can add ")
+					+ preload("res://showcase/v4/souvenir.gd").STOCK[s.stock]
+					+ "   •   2¢"
+				)
+			if s.cases >= 6:
+				return "Six calls answered   •   Moon can press F7 to replay"
+			return (
+				"Orison   •   %s   %s   /   %d of 6 resolved"
+				% [DREAM.UNIT[s.cases], DREAM.PEOPLE[s.cases], s.cases]
+			)
+	return ""
+
+
+func turn(who):
+	if not table.state.duo or table.seat == who:
+		return "F7   Strike your light"
+	return "Wait for your partner’s light"
+
+
+func _input(event):
+	if not visible or get_tree().paused:
+		return
+	if event is InputEventKey and event.pressed and not event.echo:
+		var k = event.keycode if event.keycode else event.physical_keycode
+		if k == KEY_F4:
+			menu = not menu
+			input_ip = false
+		elif menu:
+			if k == KEY_ESCAPE:
+				if input_ip:
+					input_ip = false
+				else:
+					menu = false
+			elif input_ip:
+				if k == KEY_BACKSPACE:
+					address = address.left(maxi(address.length() - 1, 0))
+				elif k in [KEY_ENTER, KEY_KP_ENTER]:
+					if address.is_valid_ip_address() and not ":" in address:
+						menu = table.start(table.GUEST, address) != OK
+					else:
+						table.message = "Check the address."
+				elif (
+					event.unicode in [46, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57]
+					and address.length() < 15
+				):
+					address += String.chr(event.unicode)
+			elif k == KEY_3:
+				input_ip = true
+			elif k == KEY_1 or k == KEY_2:
+				menu = table.start(table.SOLO if k == KEY_1 else table.HOST) != OK
+			elif k == KEY_0:
+				table.stop()
+				menu = false
+		elif k == KEY_F6:
+			signal_time = 1.6
+		elif k == KEY_F7:
+			table.action = true
+		else:
+			return
+		get_viewport().set_input_as_handled()
+	elif menu and (event is InputEventMouse or event is InputEventKey):
+		get_viewport().set_input_as_handled()
