@@ -54,7 +54,7 @@ func fit(s, a, look):
 		node.hide()
 	tailor(look[3], look[4])
 	silhouette(name)
-	var standard = not name in ["radio", "die", "camera", "clock", "record", "cup"]
+	var standard = not name in ["projector", "radio", "die", "camera", "clock", "record", "cup"]
 	if standard:
 		b(0, 0, 0, .437, .418, .333, K)
 		b(
@@ -75,6 +75,97 @@ func fit(s, a, look):
 			rect(0, 0, .015, .406, .327, .301, G if name == "radio" else W)
 	for d in [-1, 1]:
 		match name:
+			"moth":
+				stick(.06 * d, .145, .162 * d, .321, 0, .017)
+				for j in 5:
+					stick(
+						(.10 + .014 * j) * d,
+						.213 + .024 * j,
+						(.166 + .009 * j) * d,
+						.235 + .024 * j,
+						0,
+						.012,
+						G
+					)
+				for j in 2:
+					var y = .092 - .195 * j
+					b(.263 * d, y, -.063, .35 - .102 * j, .215, .075, K, d * (.55 - j))
+					b(.263 * d, y, -.025, .286 - .103 * j, .158, .047, G, d * (.55 - j))
+					disc(.31 * d, y, .005, .106, K)
+					disc(.31 * d, y, .032, .057, W)
+			"pigeon":
+				b(.146 * d, -.039, .121, .103, .084, .055, G)
+				b(.228 * d, -.051, -.04, .097, .226, .143, K, d * .27)
+				if d < 0:
+					b(0, -.035, .237, .133, .084, .157, G)
+					b(0, .202, 0, .382, .077, .33, K)
+					b(0, .242, 0, .351, .095, .27, W)
+					rect(0, .225, .135, .122, .079, .034)
+					rect(0, .225, .156, .097, .056, .014, W)
+					for side in [-1, 1]:
+						stick(side * .046, .25, 0, .218, .166, .008)
+			"magnet":
+				rect(d * .185, .186, 0, .103, .294, .158)
+				rect(d * .185, .306, 0, .104, .09, .159, G)
+				for j in 3:
+					stick(
+						d * (.254 + .046 * j),
+						.128 - .041 * j,
+						d * (.273 + .046 * j),
+						.201 - .026 * j,
+						0,
+						.018,
+						G
+					)
+				if d < 0:
+					eye(0, .018, .178, .231)
+			"cloud":
+				for j in 3:
+					var x = d * (.047 + .108 * j)
+					var y = .181 - .037 * j
+					b(x, y, 0, .244, .207, .201, K)
+					b(x, y, .03, .233, .191, .202, W)
+					b(x + d * .064, -.028 - j * .073, .015, .028, .072, .032, G, -.24)
+			"kitsune":
+				ear(d, .142, .196, .144, .284, .38, G)
+				for j in 3:
+					b(
+						d * (.196 + .068 * j),
+						-.106 + j * .068,
+						-.121,
+						.116,
+						.326,
+						.108,
+						G,
+						-d * (.24 + .245 * j)
+					)
+					b(
+						d * (.196 + .068 * j),
+						-.136 + j * .068,
+						-.093,
+						.103,
+						.263,
+						.095,
+						K,
+						-d * (.24 + .245 * j)
+					)
+					stick(d * .097, -.027 - j * .026, d * .181, -.002 - j * .036, .187, .013, G)
+				b(.045 * d, -.052, .193, .112, .075, .095)
+				if d < 0:
+					rect(0, .123, .178, .055, .055, .027, G, PI * .25)
+					b(0, -.035, .245, .056, .031, .041, K)
+			"projector":
+				var x = d * .134
+				disc(x, .259, 0, .268, K)
+				disc(x, .259, .023, .228, G)
+				for j in 5:
+					var theta = TAU * j / 5.
+					disc(x + .071 * sin(theta), .259 + .071 * cos(theta), .046, .058, K)
+				if d < 0:
+					b(0, .019, .196, .249, .249, .181, K)
+					eye(0, .019, .271, .184)
+				for j in 4:
+					rect(d * .169, .071 - .039 * j, .172, .056, .016, .014)
 			"moon":
 				if d < 0:
 					b(-.055, .012, .051, .317, .345, .273, K)
@@ -298,9 +389,9 @@ func fit(s, a, look):
 				rect(.114, .186, 0, .09, .031, .112, G)
 				eye(0, .012, .191, .225)
 				disc(-.148, .1, .171, .058, G)
-	if name not in ["frog", "owl", "cyclops", "camera"]:
+	if name not in ["frog", "owl", "cyclops", "camera", "magnet", "projector"]:
 		stage.face(head, 0, .017, .211, 2.1)
-	if name not in ["owl", "camera", "elephant", "dragon"]:
+	if name not in ["owl", "camera", "elephant", "dragon", "projector", "pigeon", "magnet"]:
 		b(0, -.088, .205, .115 if name != "frog" else .279, .049, .025, K)
 		b(0, -.095, .218, .061, .014, .008, G)
 	if name in ["cat", "hare", "fox", "bear", "seal", "panda", "stag", "faun", "sphinx", "unicorn"]:

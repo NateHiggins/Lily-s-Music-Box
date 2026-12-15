@@ -180,6 +180,8 @@ func objective():
 		return "Partner paused   •   Train and duet on hold"
 	if not table.connected:
 		return "Waiting for a partner   •   F4 to change tables"
+	if demo.memorial.hint != "":
+		return demo.memorial.hint
 	var s = table.state
 	var mine = s.owner == table.seat
 	match s.chapter:
@@ -326,6 +328,8 @@ func _input(event):
 			elif k == KEY_0:
 				table.stop()
 				menu = false
+		elif k == KEY_F8:
+			demo.memorial.use(demo)
 		elif k == KEY_F6:
 			signal_time = 1.6
 			if table.mode:

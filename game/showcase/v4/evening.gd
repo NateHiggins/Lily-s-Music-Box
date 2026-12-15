@@ -1,6 +1,8 @@
 extends RefCounted
 ## Shared playbill for one private table. Only the host advances the story.
-const VERSION = 9
+const VERSION = 11
+const Trail = preload("res://showcase/v4/trail.gd")
+var trail = Trail.new()
 const Closet = preload("res://showcase/v4/closet.gd")
 var appearance = []
 var partner_look = []
@@ -47,6 +49,8 @@ var state = {
 	"duo": false,
 	"tour": 0,
 	"stock": 0,
+	"visits": 0,
+	"echo": [-1., -1., -1., -1., -1., -1.],
 	"minute": 0.
 }
 var age = 0.
@@ -70,7 +74,7 @@ func start(role, address = "127.0.0.1", port = PORT, bind_ip = "*", code = ""):
 	if role != GUEST:
 		var file = ConfigFile.new()
 		if save_path != "" and file.load(save_path) == OK:
-			for key in ["chapter", "purse", "cases", "tour", "stock"]:
+			for key in ["chapter", "purse", "cases", "tour", "stock", "visits"]:
 				state[key] = int(file.get_value("party", key, 0))
 		state.chapter = clampi(state.chapter, 0, 8)
 		if state.chapter in [1, 2]:
@@ -79,6 +83,7 @@ func start(role, address = "127.0.0.1", port = PORT, bind_ip = "*", code = ""):
 			state.chapter = 6
 		state.cases = clampi(state.cases, 0, 6)
 		state.stock = clampi(state.stock, 0, 6)
+		state.visits &= (1 << state.cases) - 1
 		state.duo = mode == HOST
 	if role == SOLO:
 		connected = true
@@ -96,6 +101,7 @@ func start(role, address = "127.0.0.1", port = PORT, bind_ip = "*", code = ""):
 
 
 func stop():
+	trail.reset()
 	line.clear()
 	held = false
 	resting = false
@@ -129,6 +135,8 @@ func stop():
 		"duo": false,
 		"tour": 0,
 		"stock": 0,
+		"visits": 0,
+		"echo": [-1., -1., -1., -1., -1., -1.],
 		"minute": 0.
 	}
 	age = 0.
@@ -210,7 +218,7 @@ func remember():
 	if save_path == "":
 		return
 	var file = ConfigFile.new()
-	for key in ["chapter", "purse", "cases", "tour", "stock"]:
+	for key in ["chapter", "purse", "cases", "tour", "stock", "visits"]:
 		file.set_value("party", key, state[key])
 	if file.save(save_path) != OK:
 		message = "Could not save the evening"
@@ -438,6 +446,7 @@ func receive():
 				or snapshot.stock > 6
 				or snapshot.cases < 0
 				or snapshot.cases > 6
+				or not Trail.valid(snapshot)
 			):
 				continue
 			if not line.accept(data[7]):
@@ -483,6 +492,8 @@ func step(delta, p):
 		trains.delay = minf(.2, trains.delay + delta)
 	if mode != GUEST and connected and not trains.hold:
 		state.minute = minute
+		if trail.advance(delta, self):
+			remember()
 		if mode == HOST and line.id >= 0:
 			if line.done:
 				if room != "line" + str(line.id) and partner_room != "line" + str(line.id):

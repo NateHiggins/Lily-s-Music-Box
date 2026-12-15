@@ -31,7 +31,7 @@ func fit(city, role, look = []):
 	hide()
 
 
-func follow(delta, p, holding, music_time):
+func follow(delta, p, holding, music_time, sitting = false):
 	var dest = p[1]
 	var distance = global_position.distance_to(dest)
 	var walk = clampf(distance * 4., 0., 1.)
@@ -60,10 +60,15 @@ func follow(delta, p, holding, music_time):
 			var foot = Vector3(
 				dir * .117, .043 - actor.root.position.y + .082 * maxf(0., swing), swing * .143
 			)
+			if sitting:
+				actor.root.position.y = .465 / troupe.scale.y + .192
+				foot = Vector3(.092 * dir, .035 - actor.root.position.y, .242)
 			actor.shoes[i].position = foot
 			actor.shoes[i].rotation.z = 0.
 			var hip = Vector3(dir * .061, -.192, 0)
 			var knee = (hip + foot) * .5 + Vector3(dir * .036, 0, .048 + .068 * maxf(swing, 0.))
+			if sitting:
+				knee = Vector3(.106 * dir, -.206, .234)
 			connect_ends(actor.legs[i][0], hip, knee, .052)
 			connect_ends(actor.legs[i][1], knee, foot, .052)
 			actor.legs[i][2].position = knee

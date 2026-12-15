@@ -9,6 +9,7 @@ var sunday = AudioStreamPlayer.new()
 var rain = AudioStreamPlayer.new()
 var bells = []
 var previous = ""
+var memorial = preload("res://showcase/v4/afterglow.gd").new()
 var book = preload("res://showcase/v4/closet.gd").new()
 var atelier = preload("res://showcase/v4/atelier.gd").new()
 var deck_count = -1
@@ -47,6 +48,7 @@ func _ready():
 	add_child(mirror_layer)
 	mirror_layer.add_child(atelier)
 	atelier.mount(self, book)
+	add_child(memorial)
 	add_child(sunday)
 	add_child(rain)
 	sunday.bus = "Music"
@@ -131,6 +133,8 @@ func sample_player():
 		var store = street_scene.grocery
 		var house = street_scene.house
 		done = house.open_case
+		if memorial.seated >= 0:
+			table.room = "rest" + str(memorial.seated)
 		if (
 			zone == "orison"
 			and house.address in [0, 1, 2, 3, 4, 5]
@@ -236,12 +240,15 @@ func _process(delta):
 			)
 	if not table.mode:
 		mix_call(false)
+		memorial.update(self, [])
 		if keepsake:
 			keepsake.hide()
 		if neighbour:
 			neighbour.hide()
 		record.stop()
 		return
+	if memorial.roots.is_empty() and table.state.cases > 0:
+		memorial.mount(self)
 	var p = sample_player()
 	table.minute = preview_clock.position_minutes
 	table.appearance = book.outfit
@@ -269,6 +276,12 @@ func _process(delta):
 					if p[0] == "bar":
 						book.award(6)
 	phone_reply()
+	memorial.update(self, p)
+	# A shared discovery still needs a personal visit to earn its costume.
+	if following and table.connected and memorial.nearest >= 0:
+		var stop = memorial.nearest
+		if table.state.visits & (1 << stop):
+			book.award(14 + stop)
 	mix_call(table.line.ready == 3 and not table.line.done and table.joint_call() >= 0)
 	var s = table.state
 	if (
@@ -305,7 +318,9 @@ func _process(delta):
 		if s.chapter == 8:
 			bill.peer_hint += "   •   Partner   %d / 6" % other[5]
 	furnishing(delta, s)
-	if s.chapter == 8 and not bill.box_near and table.line.id < 0:
+	if table.connected and s.cases > 0 and p[0] in ["street", "arcade"]:
+		bill.peer_hint += "   •   F8   Walk   %d / 6" % memorial.count
+	elif s.chapter == 8 and not bill.box_near and table.line.id < 0:
 		bill.peer_hint += "   •   Furnish 4B for 2¢"
 	if (
 		not other.is_empty()
@@ -324,7 +339,20 @@ func _process(delta):
 			neighbour = preload("res://showcase/v4/neighbour.gd").new()
 			add_child(neighbour)
 			neighbour.fit(orchestra, 1 - table.seat, table.partner_look)
-		neighbour.follow(delta, other, s.owner == 1 - table.seat, s.time if s.chapter == 7 else -1.)
+		var sitting = false
+		if (
+			table.partner_room in ["rest3", "rest4"]
+			and p[0] == "street"
+			and not memorial.roots.is_empty()
+		):
+			var bench = int(table.partner_room.right(1))
+			sitting = (
+				s.cases > bench
+				and other[1].distance_to(memorial.sitting_at(bench, 1 - table.seat)) < .45
+			)
+		neighbour.follow(
+			delta, other, s.owner == 1 - table.seat, s.time if s.chapter == 7 else -1., sitting
+		)
 	elif neighbour:
 		neighbour.hide()
 	var token = str(s.chapter) + "/" + str(s.beat)
@@ -400,6 +428,7 @@ func furnishing(delta, s):
 # The original bodega owns grip fitting and the first-person prop copy.
 # Reserve the sealed quart only while this table is making its delivery.
 func _physics_process(_delta):
+	memorial.move(self)
 	if not street_scene:
 		return
 	var shop = street_scene.grocery

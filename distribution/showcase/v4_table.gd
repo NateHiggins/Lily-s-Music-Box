@@ -211,6 +211,27 @@ func start():
 	pump()
 	check(a.state.purse == 25 and b.state.cases == 6, "six cases")
 	test_lines()
+	for i in 6:
+		a.trail.sites.append(Vector3(10 + 10 * i, 0, 0))
+	other[0] = "street"
+	other[1] = a.trail.sites[0]
+	pump(140)
+	other[1].x += .6
+	pump(130)
+	check(a.state.visits == 0, "motion interrupts four seconds of quiet")
+	pump(120)
+	check(a.state.visits == 1 and b.state.visits == 1, "Sun wakes the shared clock")
+	other[1] = a.trail.sites[2]
+	pump(100)
+	check(a.state.visits == 1, "wrong venue cannot trigger radio")
+	for i in range(1, 6):
+		var scout = pose if i % 2 else other
+		scout[0] = Table.Trail.ZONE[i]
+		scout[1] = a.trail.sites[i]
+		pump(105)
+		check(b.state.visits == (1 << (i + 1)) - 1, "shared discovery " + str(i))
+	pose[1] = Vector3.ZERO
+	other[1] = Vector3.ZERO
 	a.anchors.box = Vector3.ZERO
 	spot("orison")
 	tap(b)
@@ -221,6 +242,7 @@ func start():
 	a.stop()
 	b.stop()
 	a.start(Table.SOLO)
+	check(a.state.visits == 63 and a.state.echo[0] < 0., "restore six visits without stale sounds")
 	check(
 		a.state.chapter == 8 and a.state.purse == 13 and a.state.stock == 6,
 		"private profile recovery"

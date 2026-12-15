@@ -42,7 +42,10 @@ func mount(world, profile):
 
 
 func open():
-	if visible or get_tree().paused or not demo.ready_for_input:
+	# Roof readiness clears permanently after landing.
+	if visible or get_tree().paused or demo._closing:
+		return
+	if not demo.ready_for_input and not is_instance_valid(demo.street_scene):
 		return
 	if demo.street_scene and demo.street_scene.house.reel.visible:
 		return

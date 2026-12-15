@@ -35,7 +35,13 @@ const NEED = [
 	"Answer Juno",
 	"Answer Cal",
 	"Answer Omar",
-	"Answer Mae"
+	"Answer Mae",
+	"Visit the running court clock",
+	"Watch the letter fly",
+	"Listen at Radio Service",
+	"Visit the Sunday bench",
+	"Find the mended cup",
+	"See the two photographs"
 ]
 const FORMS = [
 	["moon", "Crescent", 0, 0],
@@ -73,7 +79,13 @@ const FORMS = [
 	["radio", "Wireless", 4, 10],
 	["record", "Gramophone disc", 4, 11],
 	["cup", "Teacup", 4, 12],
-	["camera", "Box camera", 4, 13]
+	["camera", "Box camera", 4, 13],
+	["moth", "Midnight moth", 1, 14],
+	["pigeon", "Letter pigeon", 1, 15],
+	["magnet", "Polaris", 2, 16],
+	["cloud", "Rainmaker", 3, 17],
+	["kitsune", "Gilded kitsune", 3, 18],
+	["projector", "Projectionist", 4, 19]
 ]
 const OPTIONS = [FORMS, HEIGHT, BUILD, CUT, TRIM]
 var outfit = []
@@ -105,7 +117,7 @@ func load_profile():
 	var f = ConfigFile.new()
 	if f.load(file) != OK:
 		return
-	earned = (int(f.get_value("stage", "stamps", 1)) & 16383) | 1
+	earned = (int(f.get_value("stage", "stamps", 1)) & ((1 << NEED.size()) - 1)) | 1
 	gender = clampi(int(f.get_value("stage", "gender", 0)), 0, GENDER.size() - 1)
 	var a = f.get_value("stage", "look", [])
 	if valid(a) and (a.is_empty() or owns(a[0])):
