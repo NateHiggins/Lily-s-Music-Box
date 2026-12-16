@@ -23,6 +23,10 @@ var timer := 0.
 var waiting := true
 var pulling := false
 var plunger_knob := Vector3.ZERO
+# -1 local, 0 aisle, 1 left, 2 right and spring, 3 audience.
+var club_role := -1
+var club_header := ""
+var club_footer := ""
 var charge := 0.
 var mouse_side := -1
 var key_id := ""
@@ -117,6 +121,9 @@ func _sound(id: String, pitch:=1.) -> void:
 func reset(active: bool) -> void:
 	_save()
 	super(active)
+	club_role = -1
+	club_header = ""
+	club_footer = ""
 	waltz.stop()
 	for sound in tracks.values(): sound.stop()
 	balls = credit

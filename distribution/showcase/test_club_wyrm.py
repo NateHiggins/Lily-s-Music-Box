@@ -85,6 +85,10 @@ class CabinetClient:
         self.rows = {r[0]: r for r in (take(host.ROW) for _ in range(header[2]))}
         if command[0] == WYRM:
             return Frame(*take(REPLY))
+        return self.other_response(command[0], take)
+
+    def other_response(self, op, take):
+        return None
 
     def ordinary(self, command=NONE, **pose):
         self.exchange(command, **pose)
@@ -93,7 +97,9 @@ class CabinetClient:
         return self.exchange(ACTION.pack(WYRM, kind, generation, sequence), dial=dial, **pose)
 
 
-class WyrmTests(unittest.TestCase):
+class ClubSockets:
+    client = CabinetClient
+
     def setUp(self):
         self.clock = Clock()
         for module in (host, host.club_wyrm):
@@ -124,7 +130,7 @@ class WyrmTests(unittest.TestCase):
         sock.sendall(hashlib.sha256(key).digest())
         self.assertEqual(host.read_exact(sock, 1), bytes([int(not returning)]))
         sock.sendall(hmac.digest(key, challenge, "sha256") if returning else key)
-        return CabinetClient(sock)
+        return self.client(sock)
 
     def pair(self):
         first = self.a.send(JOIN)
@@ -135,6 +141,8 @@ class WyrmTests(unittest.TestCase):
         self.assertEqual(first.generation, second.generation)
         return first.generation
 
+
+class WyrmTests(ClubSockets, unittest.TestCase):
     def advance(self, generation, seconds, *watchers):
         # Keep renewing each socket. No board, score or role writes.
         while seconds > 0:

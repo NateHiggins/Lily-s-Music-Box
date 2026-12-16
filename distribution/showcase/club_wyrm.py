@@ -153,13 +153,15 @@ class Board:
         return cells
 
 
-class Cabinet:
-    """One public board. A watcher has no controls, clock authority or payout."""
+class TwoHands:
+    """Shared waiting list, spectator exclusions, heartbeat and prize transaction."""
+
+    abandoned = ABANDONED
 
     def __init__(self, house):
         with house.db:
             house.db.execute(
-                "CREATE TABLE IF NOT EXISTS wyrm_prize("
+                f"CREATE TABLE IF NOT EXISTS {self.ledger}("
                 "owner BLOB PRIMARY KEY, paid REAL NOT NULL)"
             )
         self.generation = secrets.randbits(32)
@@ -182,7 +184,7 @@ class Cabinet:
         if not self.roles:
             self.phase = 0
         elif role != AUDIENCE and self.phase <= PLAYING:
-            self.finish(ABANDONED, time.monotonic() if now is None else now)
+            self.finish(self.abandoned, time.monotonic() if now is None else now)
 
     def prune(self, club, now):
         if not self.phase:
@@ -194,11 +196,11 @@ class Cabinet:
             self.phase = 0
             return
         if self.phase == WAITING and now >= self.deadline:
-            self.finish(ABANDONED, now)
+            self.finish(self.abandoned, now)
         for seat in tuple(self.roles):
             row = club.rows.get(seat)
             if (
-                not row or not reached(row)
+                not row or not self.reached(row)
                 or seat not in club.house.people or seat in club.house.pending
                 or seat in club.billiards.players
                 or now - min(self.touched[seat], club.last[seat]) >= HEARTBEAT
@@ -216,8 +218,8 @@ class Cabinet:
             role = AUDIENCE
         elif not self.phase:
             self.generation = (self.generation + 1) & 0xffffffff or 1
-            self.board = Board()
-            self.ticks = self.drifts = 0
+            self.ticks = 0
+            self.new_game()
             self.paid.clear()
             self.phase = WAITING
             self.deadline = now + 20.
@@ -253,8 +255,8 @@ class Cabinet:
                     continue
                 owner = house.people[seat]
                 allowed = house.db.execute(
-                    "INSERT INTO wyrm_prize VALUES(?,?) ON CONFLICT(owner) DO UPDATE SET "
-                    "paid=excluded.paid WHERE wyrm_prize.paid <= excluded.paid-300",
+                    f"INSERT INTO {self.ledger} VALUES(?,?) ON CONFLICT(owner) DO UPDATE SET "
+                    f"paid=excluded.paid WHERE {self.ledger}.paid <= excluded.paid-300",
                     (owner, stamp),
                 ).rowcount
                 if allowed:
@@ -264,6 +266,16 @@ class Cabinet:
                     )
                     paid.add(seat)
         self.paid = paid
+
+
+class Cabinet(TwoHands):
+    ledger = "wyrm_prize"
+    reached = staticmethod(reached)
+    off = OFF
+
+    def new_game(self):
+        self.board = Board()
+        self.drifts = 0
 
     def check(self, house, now):
         if self.board.loss:

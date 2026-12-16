@@ -67,6 +67,14 @@ func _process(dt: float) -> void:
 	if desk:
 		drive = Vector2(machine.lift[0], machine.lift[1])
 		var goal := 1. if machine.waiting and machine.phase!=machine.BELL and not machine.held[1] else 0.
+		# Both staplers move on the table, but the other player's button
+		# must not animate this player's fingers. Only the right seat pulls.
+		if machine.club_role >= 0:
+			if machine.club_role != 1:
+				drive.x = 0.
+			if machine.club_role != 2:
+				drive.y = 0.
+				goal = 0.
 		grip = goal if dt==0. or machine.held[1] else move_toward(grip,goal,dt*7.)
 	pressure = pressure.lerp(drive,1.-exp(-dt*38.))
 	for i in 2:

@@ -33,6 +33,9 @@ var board := Board.new()
 # These are supplied by the V4 arcade on arrival. A normal arcade has
 # neither a network dependency nor a second charge at the play key.
 var club_wyrm
+var club_paper
+var paper_mode := -1
+var paper_solo := false
 var solo_credit = Callable()
 var running := false
 var step := 0.
@@ -56,6 +59,7 @@ var notice := Label.new()
 var dots := Image.create(32,12,false,Image.FORMAT_RGB8)
 var catalog: Dictionary
 var player: PlayerController
+var _paper_deck
 var _shared_board := false
 var _club_pad := false
 var _showing_round := false
@@ -158,6 +162,24 @@ func _layout() -> void:
 		var dz := maxf(.35,.514*size.y/size.x)/tan(deg_to_rad(eye.fov*.5))
 		eye.global_transform = signal_boxes[mode].global_transform * Transform3D(Basis.IDENTITY,Vector3(0,1.25,.295+dz))
 
+func paper_slot() -> int:
+	return paper_mode
+
+
+func club_game(which: int):
+	if which == WYRM:
+		return club_wyrm
+	if which >= MOTH and which == paper_mode:
+		return club_paper
+	return null
+
+
+func _notification(what: int) -> void:
+	if what in [NOTIFICATION_PAUSED, NOTIFICATION_APPLICATION_FOCUS_OUT]:
+		if club_paper and club_paper.active():
+			club_paper.leave()
+
+
 func open(which: int) -> void:
 	mode = which
 	player.set_physics_process(false)
@@ -171,6 +193,11 @@ func open(which: int) -> void:
 	if mode>=MOTH:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 		machines[mode-MOTH].reset(true)
+		if mode == paper_mode:
+			paper_solo = not club_paper
+			if club_paper:
+				_paper_deck = club_paper.deck
+				_paper_deck.step_up(Device.is_pad())
 	result = ""
 	if mode == HUSH:
 		music.stream_paused = music.playing
@@ -195,6 +222,12 @@ func open(which: int) -> void:
 
 func close() -> void:
 	if mode < 0: return
+	if mode == paper_mode:
+		if club_paper and club_paper.active():
+			club_paper.leave()
+		if _paper_deck:
+			_paper_deck.clear()
+		paper_solo = false
 	if mode>=MOTH:
 		machines[mode-MOTH].reset(false)
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
@@ -362,6 +395,14 @@ func _club_key(code: int, pad: int, direction: Vector2i, accept: bool) -> bool:
 
 
 func _process(delta: float) -> void:
+	if paper_mode >= MOTH and not paper_solo:
+		if club_paper:
+			_paper_deck = club_paper.deck
+		if _paper_deck:
+			var machine := machines[paper_mode - MOTH]
+			_paper_deck.update(club_paper, machine, mode == paper_mode, delta)
+			if not club_paper and mode != paper_mode:
+				_paper_deck = null
 	if mode < 0: return
 	if mode == HUSH and organ_action != &"" and InputMap.has_action(organ_action) and Input.is_action_pressed(organ_action):
 		# A held direction keeps its valve down for as long as the game moves.
@@ -408,6 +449,9 @@ func _refresh() -> void:
 
 func _refresh_text() -> void:
 	if mode != HUSH: notice.hide()
+	if mode == paper_mode and not paper_solo and _paper_deck:
+		guide.text = _paper_deck.guide(club_paper, solo_credit.is_valid())
+		return
 	if mode>=MOTH:
 		guide.text = machines[mode-MOTH].hint()
 		return
@@ -503,6 +547,9 @@ func handle(event: InputEvent) -> void:
 		var pos := Vector2.ZERO
 		if event is InputEventMouse:
 			pos = machine.pointer(player.camera,event.position)
+		if mode == paper_mode and not paper_solo and _paper_deck:
+			_paper_deck.handle(self, machine, event, pos)
+			return
 		if event.is_pressed() and not event.is_echo() and not machine.deck:
 			var k: int = event.physical_keycode if event is InputEventKey else 0
 			var b: int = event.button_index if event is InputEventJoypadButton else -1

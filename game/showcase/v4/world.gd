@@ -760,12 +760,24 @@ func place_flowers(house, code):
 
 func lettering():
 	var cabinet = null
+	var paper = null
 	if stand.dedicated and stand.jam.net and stand.jam.seat:
+		paper = stand.jam.paper
+		paper.at_glass = false
+		paper.facing = false
 		cabinet = stand.jam.wyrm
 		cabinet.at_glass = false
 		cabinet.facing = false
 	if is_instance_valid(bar_scene) and bar_scene.post and bar_scene.post.encore:
 		var counter = bar_scene.post.encore.counter
+		counter.club_paper = paper
+		if paper:
+			var slot = counter.paper_slot()
+			paper.at_glass = slot >= 0 and counter.mode == slot
+			paper.facing = (
+				(slot >= 0 and counter.mode < 0 and bar_scene.post.encore.target == slot)
+				or (paper.at_glass and not counter.paper_solo)
+			)
 		counter.club_wyrm = cabinet
 		if cabinet:
 			cabinet.at_glass = counter.mode == counter.WYRM

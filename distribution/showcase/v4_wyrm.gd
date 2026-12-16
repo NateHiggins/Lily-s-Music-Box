@@ -9,6 +9,10 @@ var sun_counter
 var first_cash
 var second_cash
 var guest_at
+var photos = {}
+var last_frame = 0
+var max_gap = 0
+var last_stage = []
 
 
 class Third:
@@ -18,7 +22,32 @@ class Third:
 		return "user://glass_guest.key"
 
 
+# The camera still records the actual frame at each cue. Save to disk after
+# play so a slow report drive cannot halt the three sockets on this thread.
+func shot(label: String) -> void:
+	await RenderingServer.frame_post_draw
+	print("PROFILE ", label, " fps ", Engine.get_frames_per_second(), " draws ",
+		Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
+	photos[label] = root.get_texture().get_image()
+
+
+func together(label):
+	await create_timer(.9).timeout
+	await shot(label)
+	photos[label + "_guest"] = panel.get_texture().get_image()
+
+
 func printing():
+	await play_cabinets()
+	for label in photos:
+		var image: Image = photos[label]
+		if image.get_width() > 1920:
+			image.resize(1920, roundi(1920.0 * image.get_height() / image.get_width()))
+		verify(image.save_jpg(folder + "/" + label + ".jpg", .93) == OK, "save view " + label)
+	photos.clear()
+
+
+func play_cabinets():
 	if not await sign_in(demo) or not await sign_in(sun):
 		return
 	a = demo.stand.jam
@@ -107,6 +136,15 @@ func aisle():
 
 
 func pump():
+	var now = Time.get_ticks_msec()
+	var gap = now - last_frame if last_frame else 0
+	max_gap = maxi(gap, max_gap)
+	last_frame = now
+	var stage = [pilot.phase, engineer.phase, observer.wyrm.phase]
+	if gap > 300 or stage != last_stage:
+		print("WYRM seats ", now, " frame gap ", gap, " ", stage,
+			" ", [pilot.note, engineer.note, observer.wyrm.note])
+		last_stage = stage
 	if observer.net:
 		observer.wyrm.at_glass = true
 		observer.step(
@@ -304,6 +342,7 @@ func _save_checks():
 	var result = {
 		"schema_version": 2, "kind": "runtime_contract", "selector": "v4",
 		"production_runtime": false, "suite": "v4_wyrm",
+		"metrics": {"max_gap_ms": max_gap},
 		"scope": "Two rendered worlds and a third TCP seat sharing one process. Staged approach.",
 		"source": {"probe": FileAccess.get_sha256(get_script().resource_path)},
 		"checks": checks, "status": "PASS" if not failures else "FAIL"

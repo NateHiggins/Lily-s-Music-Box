@@ -1,6 +1,7 @@
 """Persistent, server-owned 4B collections. The club lock serializes commands."""
 
 from array import array
+from contextlib import closing
 from typing import NamedTuple
 import hashlib
 import hmac
@@ -117,7 +118,12 @@ class Offer(NamedTuple):
 
 class House:
     def __init__(self, path):
-        self.db = sqlite3.connect(path / "house.sqlite", check_same_thread=False)
+        self.database = path / "house.sqlite"
+        self.db = sqlite3.connect(self.database, check_same_thread=False)
+        # Local records only. The game connection must keep reading while a
+        # newcomer commits on a separate socket worker.
+        self.db.execute("PRAGMA journal_mode=WAL").fetchone()
+        self.db.execute("PRAGMA synchronous=FULL")
         self.db.executescript("""
             CREATE TABLE IF NOT EXISTS club(id INTEGER PRIMARY KEY, salt BLOB);
             CREATE TABLE IF NOT EXISTS freight_shift(
@@ -185,17 +191,38 @@ class House:
         ).fetchone()
         return row[0] if row else None
 
-    def register(self, seat, identity, answer, nonce):
+    @staticmethod
+    def _create(db, identity, answer):
+        if not hmac.compare_digest(hashlib.sha256(answer).digest(), identity):
+            raise ValueError("registration")
+        with db:
+            row = db.execute(
+                "INSERT INTO resident(id,secret) VALUES(?,?) ON CONFLICT(id) DO NOTHING",
+                (identity, answer),
+            )
+            # Two fresh challenges can race. Only the insert winner can sit.
+            if row.rowcount != 1:
+                raise ValueError("already registered")
+
+    def enrol(self, identity, answer):
+        # Outside the club lock. Never use the game connection or edit seats here.
+        uri = self.database.resolve().as_uri() + "?mode=rw"
+        try:
+            with closing(sqlite3.connect(uri, uri=True)) as writer:
+                writer.execute("PRAGMA synchronous=FULL")
+                self._create(writer, identity, answer)
+        except sqlite3.Error as exc:
+            raise ValueError("registration unavailable") from exc
+
+    def register(self, seat, identity, answer, nonce, *, created=False):
         key = self.key(identity)
         if identity in self.people.values():
             raise ValueError("already seated")
-        if key is None:
-            if not hmac.compare_digest(hashlib.sha256(answer).digest(), identity):
+        if created:
+            if key is None or not hmac.compare_digest(key, answer):
                 raise ValueError("registration")
-            with self.db:
-                self.db.execute(
-                    "INSERT INTO resident(id,secret) VALUES(?,?)", (identity, answer)
-                )
+        elif key is None:
+            self._create(self.db, identity, answer)
         elif not hmac.compare_digest(hmac.digest(key, nonce, "sha256"), answer):
             raise ValueError("return")
         if club_desk.suspended(self.db, identity):

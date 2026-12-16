@@ -166,6 +166,8 @@ func prepare(host: Node, from_street := false) -> bool:
 			theatres.append(guest)
 		elif bill.machines[i].game=="pinball":
 			guest = preload("res://showcase/paper_jam.gd").new()
+			if bill.machines[i].bay == "west":
+				counter.paper_mode = Counter.MOTH + counter.machines.size()
 		else:
 			guest = preload("res://showcase/guest_cabinet.gd").new()
 		counter.machines.append(guest)
@@ -484,9 +486,10 @@ func walk(delta: float) -> void:
 	var hint := "Vantry Arcade   ·   %s   ·   %d machines" % [bill.edition, MARKS.size()]
 	if target >= 0:
 		hint = Device.pick("E or click   ·   ","A   ·   ")+TITLES[target]
-		if target == Counter.WYRM and counter.club_wyrm:
-			if counter.club_wyrm.display:
-				hint += "   ·   " + counter.club_wyrm.display + "   ·   Step up free"
+		var link = counter.club_game(target)
+		if link:
+			if link.display:
+				hint += "   ·   " + link.display + "   ·   Step up free"
 			else:
 				hint += "   ·   Club pair or watch free   ·   Solo 1¢"
 		elif target!=Counter.RECORDS and post.get_parent().get_parent().get("errands")!=null: hint+="   ·   1¢"
@@ -522,8 +525,8 @@ func pause() -> void:
 
 # Club guests can step up to the glass without buying a solo credit.
 # Once paid, retries during the same visit remain free as in normal play.
-func _solo_wyrm(purse: Node) -> bool:
-	if not purse.pay(Counter.WYRM):
+func _solo_game(purse: Node, which: int) -> bool:
+	if not purse.pay(which):
 		return false
 	counter.solo_credit = Callable()
 	return true
@@ -562,8 +565,8 @@ func handle(event: InputEvent) -> bool:
 		target = _aim()
 		if target >= 0:
 			var purse = post.get_parent().get_parent().get("errands")
-			if target == Counter.WYRM and counter.club_wyrm and purse != null:
-				counter.solo_credit = _solo_wyrm.bind(purse)
+			if counter.club_game(target) and purse != null:
+				counter.solo_credit = _solo_game.bind(purse, target)
 				counter.open(target)
 			elif purse == null or purse.pay(target):
 				counter.open(target)

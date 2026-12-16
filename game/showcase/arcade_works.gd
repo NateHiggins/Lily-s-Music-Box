@@ -166,9 +166,13 @@ func _desk() -> void:
 				mesh.material_override = finishes.mint if lit else finishes.lamp
 	var score:String = "%06d"%m.points
 	for i in 6: _text("score%d"%i,self,Vector3(i*92-230,1287,-251),score[i],66.)
-	_text("best",self,Vector3(0,1380,-264),"BEST  %06d     •     BALLS  %d"%[m.best,m.balls],29.)
+	var header: String = m.club_header
+	if header.is_empty():
+		header = "BEST  %06d     •     BALLS  %d" % [m.best, m.balls]
+	_text("best",self,Vector3(0,1380,-264),header,29.)
 	_text("stamp",table,_p(Vector2(337,278),3),m.stamp if m.bonus>0 else "N • W • C   +1000",26.,"#991932",290.)
 	var hint:String = "OVERTIME ×2  %.1f"%m.overtime if m.overtime>0 else "GOLD → N   +500" if m.waiting or m.skill else "FILE ALL THREE"
+	if not m.club_footer.is_empty(): hint = m.club_footer
 	_text("hint",table,_p(Vector2(337,300),3),hint,21.,"#123c49",272.)
 	var msg:String = m.notice if m.notice!="" else "SHIFT OVER" if m.phase==m.BELL else "SPRING   %d%%"%(m.charge*100) if m.pulling else "HOLD   •   RELEASE" if m.waiting else "MIND THE GAP"
 	_text("status",table,Vector3(-46,-429,5),msg,27.,"#ffd197" if not m.skill else "#56ffca",435.)
