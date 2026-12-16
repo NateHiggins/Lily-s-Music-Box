@@ -65,9 +65,9 @@ func edit(c, event, key):
 
 func invitation(c, mid):
 	c.line(mid + Vector2.UP * 65, "OPEN HOUSE     /     1–16", c.JADE, 19)
-	c.line(mid + Vector2.UP * 34, "Meet new players   •   No invitation code   •   Voice off")
-	c.line(mid + Vector2.UP * 6, "Venue hostname or blank for local rehearsal", c.CREAM, 15)
-	var label = host.right(42) + "_" if host else "127.0.0.1   •   Local rehearsal"
+	c.line(mid + Vector2.UP * 34, "Meet new players   •   No code   •   Voice off")
+	c.line(mid + Vector2.UP * 6, "Type the club address. Leave it blank for a local game.", c.CREAM, 15)
+	var label = host.right(42) + "_" if host else "Local club on this PC"
 	c.line(mid + Vector2.DOWN * 35, label, c.JADE, 20)
 	c.line(mid + Vector2.DOWN * 77, "Enter   Join     •     Backspace   Edit     •     Esc   Back")
 	c.line(mid + Vector2.DOWN * 108, "People can see your character and actions.", c.CORAL, 15)
@@ -212,8 +212,8 @@ func paint(c, top):
 		c.draw_set_transform_matrix(Transform2D.IDENTITY)
 		return true
 	c.heading(Vector2(0, -168), "Vantry   •   Open House")
-	c.line(Vector2(0, -140), "%d here    /    You are player %d    /    F4  R   Steward" % [
-		s[4], jam.seat], c.JADE, 16)
+	c.line(Vector2(0, -140), "%d here    •    You are %d    •    F4 then %s   Report or block" % [
+		s[4], jam.seat, "X" if _pad else "R"], c.JADE, 16)
 	for i in (5 if jam.orbit_enabled else 4):
 		var y = -111 + i * 21
 		var seats = s[i] if i < 4 else jam.orbit_opening
@@ -221,7 +221,8 @@ func paint(c, top):
 		c.line(Vector2(-181, y), BOOTHS[i], c.CREAM, 17, 208)
 		c.line(Vector2(26, y), LOCATION[i], c.CORAL, 15, 173)
 		c.line(Vector2(196, y), info, c.JADE, 16, 152)
-	c.line(Vector2(0, 4), "Meet at the machine    •    E step up    •    F9 join", c.JADE, 15)
+	c.line(Vector2(0, 4), "A   Play     •     X   Join   (RB for ¡Relevo!)" if _pad else
+		"E   Play     •     F9   Join", c.JADE, 15)
 	c.draw_line(Vector2(-273, 16), Vector2(273, 16), Color("b98351"), 1.)
 	_chorus(c, jam, s)
 	var byline = c.newsroom.line(c, true, _pad)

@@ -183,7 +183,7 @@ func _tag(paper):
 	if owns(paper, _stock[paper]):
 		return key + "Read"
 	if wallet.pennies < COST[paper]:
-		return "Short %d¢" % (COST[paper] - wallet.pennies)
+		return "Need %d¢ more" % (COST[paper] - wallet.pennies)
 	return key + "Buy %d¢" % COST[paper]
 
 
@@ -208,10 +208,10 @@ func hint(paper):
 		return ""
 	var day = _stock[paper]
 	if not day:
-		return "Next delivery pending"
+		return "Waiting for the next paper"
 	var action = "Read" if owns(paper, day) else "Buy %d¢" % COST[paper]
 	if _collecting(paper):
-		action = "Collect on account"
+		action = "Collect paid copy"
 	return "%s    %s   ·   %s" % [action, TITLES[paper], _short(day)]
 
 
@@ -296,7 +296,7 @@ func buy(paper):
 	if _collecting(paper):
 		wallet.fetched = true
 		wallet.selected = -1
-		wallet.tell("Paid by " + wallet.client + "   ·   Evening paper packed")
+		wallet.tell("Paid by " + wallet.client + "   ·   Paper in your bag")
 		wallet.memory.checkpoint(wallet)
 		return
 	var key = paper + ":" + day
@@ -304,13 +304,13 @@ func buy(paper):
 		_show_copy(key)
 		return
 	if wallet.pennies < COST[paper]:
-		wallet.tell("%s costs %d¢   ·   An errand pays 3¢" % [TITLES[paper], COST[paper]])
+		wallet.tell("%s costs %d¢   ·   Earn 3¢ on an errand" % [TITLES[paper], COST[paper]])
 		return
 	if not wallet.memory.writable:
-		wallet.tell("Cannot save this edition. No charge.")
+		wallet.tell("Can’t save this paper. No charge.")
 		return
 	if not _show_copy(key):
-		wallet.tell("This copy is incomplete. No charge.")
+		wallet.tell("Pages are missing. No charge.")
 	else:
 		_keep(key, paper)
 
@@ -329,7 +329,7 @@ func _keep(key, paper):
 		if paper == "speaker" and not had_good:
 			wallet.owned.erase(SLOT)
 		reader.close_issue()
-		wallet.tell("Cannot save this edition. No charge.")
+		wallet.tell("Can’t save this paper. No charge.")
 		return
 	wallet.tell("%s   ·   −%d¢   ·   Carpetbag" % [TITLES[paper], COST[paper]])
 

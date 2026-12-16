@@ -177,7 +177,7 @@ func aim_target() -> String:
 		var query := PhysicsRayQueryParameters3D.create(eye,at,1,[player.get_rid()])
 		var hit := get_world_3d().direct_space_state.intersect_ray(query)
 		if hit.is_empty() or eye.distance_to(hit.position) > gap.length()-.19:
-			return "Play Rainbow Round darts with " + str(trivia.players[1].name)
+			return "Play darts with " + str(trivia.players[1].name)
 	return ""
 
 
@@ -404,31 +404,72 @@ func _size_text() -> void:
 func refresh_input_hint(use_pad: bool) -> void:
 	pad = use_pad
 	question.text = str(trivia.card.q)
-	var leave := "Start pauses · B exits" if pad else "P pauses · Esc exits"
+	var leave := "Start   Pause · B   Leave" if pad else "P   Pause · Esc   Leave"
 	match phase:
 		Phase.AIM:
-			var controls := "Stick to aim   ·   Hold A to steady" if pad else "Mouse to aim   ·   Hold click to steady"
-			help.text = "Correct colour 2   ·   Bull wild   ·   Outer ×2   ·   Inner ×3   ·   Clue +%d\n%s   ·   Release to throw   ·   %s" % [trivia.bonus_for(str(trivia.card.get("kind","plain"))),controls,leave]
+			var controls := "Right stick   Aim   ·   Hold A" if pad else "Mouse   Aim   ·   Hold left click"
+			help.text = (
+				("Hit the answer colour or bull for 2   ·   Outer ×2   ·   Inner ×3"
+				+ "   ·   Bonus +%d\n%s   ·   Let go on green   ·   %s")
+				% [trivia.bonus_for(str(trivia.card.get("kind", "plain"))), controls, leave]
+			)
 		Phase.REVEAL:
 			var result: Dictionary = trivia.thrown[0]
 			var other: Dictionary = trivia.thrown[1]
 			question.text = "%s   ·   %s" % [str(result.wanted).to_upper(),result.why]
-			help.text = "You  %s  +%d      ·      %s  %s  +%d\n%s   ·   %s" % [_call(result),result.points,trivia.players[1].name,_call(other),other.points,"A for next card" if pad else "Click for next card",leave]
+			help.text = (
+				"You  %s  +%d      ·      %s  %s  +%d\n%s   ·   %s"
+				% [
+					_call(result),
+					result.points,
+					trivia.players[1].name,
+					_call(other),
+					other.points,
+					"A   Next card" if pad else "Click   Next card",
+					leave
+				]
+			)
 		_:
 			help.text = "Your throw" if phase==Phase.FLIGHT else str(trivia.players[1].name)+"’s throw"
 	if regular != null:
 		if phase == Phase.AIM:
-			help.text = ("Card %d / 3   ·   " % trivia.round_no if trivia.round_no<=3 else "Tie break   ·   ")+help.text
+			help.text = (
+				("%d / 3   ·   " % trivia.round_no if trivia.round_no <= 3 else "Tie break   ·   ")
+				+ help.text
+			)
 		if finished:
 			var again := "X" if pad else "R"
 			var line: String = get_parent().games.invitation() if match_won else "Akane   “Again sometime. I’ll still be better.”"
-			help.text = ("You win" if match_won else "Akane wins")+"   ·   "+line+"\nYou +%d   ·   Akane +%d   ·   "%[trivia.thrown[0].points,trivia.thrown[1].points]+again+" for games   ·   "+leave
+			help.text = (
+				("You win" if match_won else "Akane wins")
+				+ "   ·   "
+				+ line
+				+ (
+					"\nYou +%d   ·   Akane +%d   ·   "
+					% [trivia.thrown[0].points, trivia.thrown[1].points]
+				)
+				+ again
+				+ "   Games   ·   "
+				+ leave
+			)
 
 
 func _call(hit: Dictionary) -> String:
 	if hit.ring=="off": return "Miss"
 	if hit.ring=="bull": return "Bull"
 	return (str(hit.ring).capitalize()+" " if hit.ring!="single" else "")+str(hit.colour).capitalize()
+
+
+# The little sight in the left margin matches both the colour and size
+# change of the moving one, even against a bright part of the board.
+func _draw_ready(size: Vector2) -> void:
+	var eye := Vector2(size.x * .022, size.y * .9375)
+	var r := minf(size.x * .015, size.y * .035) * lerpf(1., .55, _steady())
+	var mint := Color("fff1a9").lerp(Color("37ffca"), _steady())
+	hud.draw_arc(eye, r, 0., TAU, 36, mint, 2., true)
+	hud.draw_circle(eye, 2.3, Color.WHITE, true, -1., true)
+	for axis in [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]:
+		hud.draw_line(eye + axis * r * .66, eye + axis * r * 1.21, mint, 1.5, true)
 
 
 func _draw_mark() -> void:
@@ -446,6 +487,7 @@ func _draw_mark() -> void:
 		hud.draw_arc(hit,8.,0.,TAU,32,Color("#201524"),5.,true)
 		hud.draw_arc(hit,8.,0.,TAU,32,Color("#8fffe6"),2.,true)
 		return
+	_draw_ready(size)
 	var p := player.camera.unproject_position(_world(mark))
 	var radius := lerpf(19.,9.,_steady())*hud.size.y/900.
 	hud.draw_arc(p,radius,0.,TAU,44,Color("181020"),5.,true)

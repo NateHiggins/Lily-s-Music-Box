@@ -31,6 +31,7 @@ func run():
 		verify(false, "city ready")
 		_finish()
 		return
+	await _book()
 	await press(KEY_1)
 	card = demo.bill.daily
 	verify(
@@ -56,6 +57,73 @@ func run():
 		await _seasons()
 	verify(not demo.table.net and not demo.stand.jam.net, "no multiplayer connection opened")
 	_finish()
+
+
+func _book():
+	var card_menu = demo.pause_card
+	var guide = demo.park_guide
+	verify(guide.pages.size() == 30 and not guide.visible and not paused, "park book ready")
+	await press(KEY_SLASH)
+	verify(guide.is_visible_in_tree() and paused and not card_menu.stack.visible, "open from menu")
+	if not guide.visible:
+		return
+	var original = root.size
+	root.size = Vector2i(960, 540)
+	await process_frame
+	await process_frame
+	await shot("guide-small")
+	for i in guide.pages.size():
+		var leaf = guide.pages[i]
+		var readable = leaf.size() == 5
+		for row in leaf.slice(1):
+			readable = readable and row.size() == 4 and not row[0].is_empty()
+			for line in row.slice(2):
+				var width = ThemeDB.fallback_font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x
+				readable = readable and width <= 605.
+		verify(guide.page == i and readable, "four short signs on page %d" % (i+1))
+		if i == 1:
+			root.size = Vector2i(1600, 720)
+			await process_frame
+			await process_frame
+		if i in [2, 9, 14, 28]:
+			await shot("guide-%02d" % (i+1))
+		await _book_key(KEY_RIGHT)
+	verify(guide.page == 0, "book wraps")
+	await _book_key(KEY_3)
+	verify(guide.page == 12, "jump to town")
+	await _book_key(KEY_ESCAPE)
+	verify(not paused and demo.bill.menu and not guide.visible, "close to menu")
+	root.size = original
+	demo.show_pause_menu()
+	guide.button.pressed.emit()
+	await process_frame
+	verify(guide.visible and paused, "pause button opens book")
+	var key = InputEventJoypadButton.new()
+	key.button_index = JOY_BUTTON_DPAD_LEFT
+	key.pressed = true
+	Input.parse_input_event(key)
+	await process_frame
+	key = key.duplicate()
+	key.pressed = false
+	Input.parse_input_event(key)
+	await process_frame
+	verify(guide.page == 11 and guide.pad, "D-pad turns page")
+	await _book_key(KEY_ESCAPE)
+	verify(paused and not guide.visible and card_menu.stack.visible, "back to pause")
+	card_menu.dismiss()
+	await process_frame
+	verify(not paused and not card_menu.visible, "resume after reading")
+
+
+func _book_key(code):
+	for down in [true,false]:
+		var key = InputEventKey.new()
+		key.keycode = code
+		key.physical_keycode = code
+		key.pressed = down
+		Input.parse_input_event(key)
+		Input.flush_buffered_events()
+		await process_frame
 
 
 func _live_date():

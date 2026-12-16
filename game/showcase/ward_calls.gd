@@ -102,7 +102,15 @@ func next_playhouse():
 
 
 func post_hint():
-	return "Post   •   %s  %s   /   %s" % [letter_to.title,letter_to.address,guide.direction()] + "   /   "+music_key()+"  Music detour"
+	return (
+		(
+			"Take note to %s  %s   •   %s"
+			% [letter_to.title, letter_to.address, guide.direction()]
+		)
+		+ "   /   "
+		+ music_key()
+		+ "  Find music"
+	)
 
 
 func music_key():
@@ -136,14 +144,14 @@ func can_follow_reply():
 
 func guide_offer():
 	if letter_to:
-		return music_key()+("  Resume post to "+letter_to.address if guide.band>=0 else "  Music detour")
+		return music_key()+("  Back to note for "+letter_to.address if guide.band>=0 else "  Find music")
 	if guide.band>=0:
-		return music_key()+"  Stop following the music"
+		return music_key()+"  Stop music trail"
 	var request = shop.get_parent().errands.next_request()
 	if request:
 		return music_key()+"  Play for "+request.who
 	if can_follow_reply():return music_key()+"  Hear the reply at "+reply_room.title+" "+reply_room.address
-	return music_key()+"  Follow the four house bands"
+	return music_key()+"  Find 4 bands"
 
 
 func guide_hint():
@@ -372,9 +380,9 @@ func enter(site):
 	lock = .32
 	life = 2.1
 	banner = (
-		"Clocked out   •   Play again for pleasure"
+		"Already paid   •   Play again"
 		if paid.has(site.key)
-		else "Night shift   •   2¢   /   " + site.address
+		else "Finish this job for 2¢   •   " + site.address
 	)
 	if site.venue >= 0:
 		banner = room.welcome()
@@ -382,22 +390,22 @@ func enter(site):
 	if site.venue < 0 and site.kind != 10 and paid.has(site.key):
 		room.ticket = preload("res://showcase/ward_ticket.gd").new()
 		room.ticket.install(room,returns.get(site.key,0))
-		banner = "By request   •   "+room.ticket.job[0]+"   /   Cut a record for Harukiya"
+		banner = room.ticket.job[0]+"   •   Make a record for the bar"
 		life = 4.
 	if site.kind == 10 and paid.has(site.key):
 		room.invite_back()
 		life = 3.4
-		banner = "The keeper remembers you.   •   Echo the five bells."
+		banner = "Listen to the bells. Play the same 5 notes."
 	if site.venue < 0 and site.lot < 0:
 		banner += "   /   Left for "+room.ROOMS[room.lodging]
 		life = 3.8
 	if room.get("garden") and not room.ticket:
-		banner = "Tend the three beds for 2¢   •   Try the iris first"
+		banner = "Help 3 flowers grow for 2¢   •   Try the iris first"
 		life = 4.
 	reveal_offer()
 	if site == letter_to:
 		room.show_letter(letter_from.address)
-		banner = post_text(site)[0] + "   •   Hand it to the keeper"
+		banner = post_text(site)[0] + "   •   Give the note to the keeper"
 		life = 4.
 	if site.get("hall") and held_shifts.has(site.key):
 		var partial = held_shifts[site.key]
@@ -411,7 +419,7 @@ func enter(site):
 				for i in progress:
 					room.ticket.holes[i].show()
 			if site != letter_to:
-				banner = "Back on shift   •   %d/%d" % [progress, room.order.size()]
+				banner = "Back to work   •   %d/%d done" % [progress, room.order.size()]
 	sound.pitch_scale = 1.2
 	sound.play()
 
@@ -530,13 +538,13 @@ func update(delta):
 		var ready = job.freight_turn() and current.hall == job.freight_hall()
 		room.perform(delta, job.decor if ready else 3, focus, job)
 		if focus == 4:
-			shop.hint.text = use + "   Return to street"
+			shop.hint.text = use + "   Go outside"
 		elif current.hall != job.freight_hall():
-			shop.hint.text = "Turn back to the street doors"
+			shop.hint.text = "Go back to the street doors"
 		elif ready and focus == job.decor:
-			shop.hint.text = use + ("   Pack    /    " if room.kind == 11 else "   Pick    /    ") + room.items[focus]
+			shop.hint.text = use + ("   Pack " if room.kind == 11 else "   Pick up ") + room.items[focus]
 		elif ready:
-			shop.hint.text = "Look for the winged signal"
+			shop.hint.text = "Look for the sign with wings"
 		else:
 			shop.hint.text = ""
 		return
@@ -551,23 +559,23 @@ func update(delta):
 	elif room.lodging >= 0 and pos.x < -3.8:
 		line = room.ROOMS[room.lodging] + "   •   " + current.address
 	elif focus == 4:
-		line = use + "   Return to street     /     " + current.address + "   /   "+guide_offer()
+		line = use + "   Go outside   •   " + current.address + "   •   "+guide_offer()
 	elif focus == 3:
 		var prompt = "Ask the keeper"
 		if step == 3:
-			prompt = "Take a bow" if room.encore else "Finish shift"
+			prompt = "Take a bow" if room.encore else "Finish job"
 			if room.ticket:prompt = "Hand in "+room.ticket.job[0]
 		elif current == letter_to:
-			prompt = "Deliver from " + letter_from.address + "   •   1¢"
+			prompt = "Give note from " + letter_from.address + "   •   1¢"
 		elif progress == 0 and offered:
 			prompt = "Carry a note to " + offered.title + "   •   1¢"
 		elif room.encore:
-			prompt = "Hear the remaining bells"
+			prompt = "Hear the next notes"
 		line = use + "   " + prompt
 	elif focus >= 0:
-		line = use + "   " + room.items[focus] + "     /     " + room.task(step, progress)
+		line = use + "   " + room.items[focus] + "   •   " + room.task(step, progress)
 	if focus==4 and new_record and not letter_to and guide.band<0:
-		line = use+"   Street   /   "+music_key()+"   Follow "+pressing.cutting+" to the Harukiya jukebox"
+		line = use+"   Go outside   •   "+music_key()+"   Find "+pressing.cutting+" at the bar jukebox"
 	var detail = banner if life > 0. else ""
 	if room.garden and focus != 4 and (not detail or (room.garden.encore and focus != 3)):
 		detail = room.garden.hint()

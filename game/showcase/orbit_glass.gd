@@ -60,8 +60,10 @@ func guide(link, price):
 	var back = _key("Esc", "B") + " Back"
 	if not link or not link.active():
 		if _short > 0.:
-			return "Earn a penny for local play   ·   " + back
-		var local = _key("Space", "A") + " Local %dP ↑↓" % _practice + (" 1¢" if price else "")
+			return "You need 1¢ to play here   ·   " + back
+		var local = "↑↓ %dP   ←→ Aim   ·   " % _practice + _key("Space", "A") + " hold, let go"
+		if price:
+			local += " 1¢"
 		if not link:
 			return local + "   ·   " + back
 		var call = link.billing(_pad)
@@ -77,9 +79,9 @@ func guide(link, price):
 	elif link.phase == 3 and not link.state.is_empty():
 		cue = _play_hint(link)
 	elif link.phase == 4:
-		cue = "Final standings"
+		cue = "Final scores"
 	elif link.phase == 7:
-		cue = "Match ended"
+		cue = "Game over"
 	return "%s   ·   %s Leave   ·   %s" % [cue, leave, back]
 
 
@@ -87,11 +89,11 @@ func _play_hint(link):
 	var s = link.state
 	var who = CHAIRS[link.role]
 	if s.airborne or _released:
-		return who + ("   ·   Closest wins" if s.tie else "   ·   Lit peg pays double")
+		return who + ("   ·   Closest wins" if s.tie else "   ·   Lit peg   ×2 points")
 	if not link.my_turn():
 		return "%s   ·   P%d to throw   ·   %ds" % [who, s.seat + 1, s.seconds]
-	var toss = _key("Space or click", "A")
-	return "%s   ·   ← → Aim   ·   Hold %s, release   ·   %ds" % [who, toss, s.seconds]
+	var toss = _key("Space / mouse", "A")
+	return "%s   ·   ← → Aim   ·   Hold %s. Let go to toss.   ·   %ds" % [who, toss, s.seconds]
 
 
 func handle(counter, m, event, pos):
@@ -302,7 +304,7 @@ func _caption(m, s):
 		var points = m._value(s.result) * (2 if bonus else 1)
 		who += ("DOUBLE    " if bonus else "") + "+%d" % points
 	else:
-		who += "JUST OUTSIDE"
+		who += "SO CLOSE!"
 	return who
 
 

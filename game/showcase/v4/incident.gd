@@ -188,17 +188,17 @@ func notice():
 			return ["Filed", "The host can review your report.", "You have blocked this household."]
 		31:
 			return [
-				"Already filed", "One report per household in 24 hours.", "Your block is in place."
+				"Already filed", "One report per household every 24 hours.", "Your block is in place."
 			]
 		32:
 			return [
 				"Block only", "Report limit reached. Nothing was filed.", "Your block is in place."
 			]
 		33:
-			return ["Expired", "That meeting is no longer recent.", "No report or new block."]
+			return ["Expired", "That player is no longer on your list.", "No report or new block."]
 		34:
-			return ["Returned", "The desk declined this slip.", "No report or new block."]
-	return ["Unconfirmed", "No receipt from this club.", "Check your block before trying again."]
+			return ["Returned", "The club did not take this report.", "No report or new block."]
+	return ["Unconfirmed", "No reply from the club.", "Check your block before trying again."]
 
 
 func ink(bill, y, words, tint = INK, points = 18, title = false):
@@ -241,20 +241,20 @@ func paint(bill):
 		ink(bill, 96, note[2])
 		action = "" if state == POSTING else bill.Device.pick("Enter   Close", "A   Close")
 		if result in [30, 31, 32]:
-			guide = "Undoing a block leaves any report on file."
+			guide = "If you unblock them, the report stays on file."
 	elif not options:
 		ink(bill, -35, "No recent neighbours", GREEN, 21, true)
-		ink(bill, 9, "You can report someone for 90 seconds")
-		ink(bill, 37, "after they leave your nearby group.")
+		ink(bill, 9, "You can report a player for 90 seconds")
+		ink(bill, 37, "after they leave your group.")
 	elif state == REVIEW:
 		ink(bill, -79, "Report and block " + seat_label + "?", RED, 21, true)
 		ink(bill, -46, SUBJECTS[subject], INK, 20)
-		ink(bill, -2, "You’ll disappear from each other’s live play.")
-		ink(bill, 29, "The host sees both seats, reason, time and venue.", INK, 17)
+		ink(bill, -2, "You won’t see each other in live play.")
+		ink(bill, 29, "The host sees both seats, reason, time and place.", INK, 17)
 		ink(bill, 56, "No messages, recordings or exact positions.", INK, 17)
-		ink(bill, 96, "Reports remain on the host’s PC for 30 days.", GREEN, 16)
+		ink(bill, 96, "The host keeps reports on their PC for 30 days.", GREEN, 16)
 		guide = (
-			"A club action is pending. Try again shortly."
+			"The club is busy. Try again soon."
 			if delayed
 			else "The host decides what happens next."
 		)

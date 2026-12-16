@@ -72,11 +72,11 @@ func layout(m):
 
 func rule(choice):
 	return [
-		"10 per room. Reach the door for 1,000 plus 10 per second left.",
-		"100 per piece. Finish for 10 per second left.",
-		"1,000 per pair less 10 per turn. Finish for 10 per second left.",
-		"1,000 per ride less 100 per walkout.",
-		"1,000 per letter less 100 per miss. Finish for 10 per second left."
+		"Room +10. Finish for 1,000 plus 10 per second left.",
+		"Piece +100. Finish fast for +10 per second left.",
+		"Pair +1,000. Turn −10. Finish fast for +10 per second left.",
+		"Ride +1,000. Miss −100.",
+		"Right +1,000. Miss −100. Finish fast for +10 per second left."
 	][choice]
 
 
@@ -116,7 +116,7 @@ func headline():
 		return "Pass to P%d" % (scores.size() + 1)
 	var best = scores.max()
 	if scores.count(best) == count:
-		return "Draw"
+		return "Tie!"
 	var winners = PackedStringArray()
 	for i in scores.size():
 		if scores[i] == best:
@@ -138,15 +138,15 @@ func guide(m, text, pad, dial, guest = false):
 	var label = "Solo" if count == 1 else "%d players" % count
 	var options = "%s   %s" % [select, label]
 	if count == 1:
-		options = select + "   2-4 players"
+		options = select + "   Pick 1–4 players"
 		return options + "    ·    " + text
-	var action = "Rematch" if complete() else "Start"
+	var action = "Play again" if complete() else "Start"
 	var where = headline() + "    ·    " if complete() else ""
 	if guest and not complete():
-		where = "1,000 per stop" if m.track else "1,000 per round"
-		where += " less 10 per move    /    60s each    ·    "
+		where = "Stop +1,000" if m.track else "Round +1,000"
+		where += "   Move −10   ·   60s each    ·    "
 	if dial and not complete():
-		where = "LB/RB   Dial    ·    " if pad else "Q/E   Dial    ·    "
+		where = "LB/RB   Pick game    ·    " if pad else "Q/E   Pick game    ·    "
 	return "%s%s    ·    %s   %s    ·    %s" % [where, options, start_key, action, back]
 
 
@@ -165,5 +165,5 @@ func draw(m):
 		var value = str(scores[i]) if i < scores.size() else "—"
 		m._line(value, row + 32, 25, tone, x + w * .3, w * .7)
 	m._line(headline(), 384 if lift else 412, 30, GOLD, x, w, true)
-	m._line("Play again on this penny" if complete() else "Clock stopped",
+	m._line("Play again for free" if complete() else "Your turn is over",
 		418 if lift else 453, 20, PAPER, x, w)

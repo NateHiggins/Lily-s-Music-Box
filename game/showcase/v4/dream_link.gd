@@ -135,7 +135,7 @@ func action(event, bill, club):
 	pad_used = pad
 	if not active():
 		if club.direction or club.phone.target or club.processing_order or club.command:
-			leave("Finish the other club activity first")
+			leave("Finish your other game first")
 		else:
 			_calling = room
 			_probe = not helper
@@ -240,7 +240,7 @@ func _resume_call(data):
 func _receive_frame(data):
 	var serial = data.decode_u32(0)
 	if not serial:
-		leave("Line closed   ·   Try again together")
+		leave("Call ended   ·   Try again together")
 		return true
 	if (
 		data[4] != _calling or data[5] not in [1, 3] or data[6] > 1 or data[7] > 1
@@ -288,13 +288,13 @@ func draw(bill, top):
 		return true
 	var text = bill.pair_text("F7   Help with this call" if helper else "F7   Answer together")
 	if active() and _probe:
-		text = "Checking for an unfinished call…"
+		text = "Checking for a past call…"
 	elif active():
-		text = "Waiting at the telephone   ·   %s   Hang up" % ("Y" if pad_used else "N")
+		text = "Waiting for a partner   ·   %s   Hang up" % ("Y" if pad_used else "N")
 	elif message and Time.get_ticks_msec() < _until:
 		text = message
 	else:
-		text += "   ·   Both press at this telephone"
+		text += "   ·   Both use the same phone"
 	bill.plate(Rect2(top - Vector2(264, 10), Vector2(528, 44)))
 	bill.line(top + Vector2.DOWN * 12, text, bill.CREAM, 17, 504)
 	return true

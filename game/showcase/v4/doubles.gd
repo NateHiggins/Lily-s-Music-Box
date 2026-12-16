@@ -109,29 +109,29 @@ func locked():
 func caption():
 	var key = "X" if pool.pad else "F9"
 	var leave = (
-		"X   Practice   /   B   Put down" if pool.pad else "F9   Practice   /   Esc   Put down"
+		"X   Play alone   /   B   Drop cue" if pool.pad else "F9   Play alone   /   Esc   Drop cue"
 	)
 	if not invitation:
 		return (
-			key + ("   Join partner’s rack" if not incoming.is_empty() else "   Invite to doubles")
+			key + ("   Join game" if not incoming.is_empty() else "   Ask a friend to play")
 		)
 	if not active:
-		return "Waiting for partner to pick up the cue and press F9 or X\n" + leave
-	var tip = "Your turn   •   Aim and hold to shoot"
+		return "Your friend picks up a cue, then presses F9 or X.\n" + leave
+	var tip = "Your turn   •   " + ("Aim   Hold A" if pool.pad else "Aim   Hold left click")
 	if frozen:
 		tip = "Partner paused"
 	elif pool.rolling:
-		tip = "Balls in motion"
+		tip = "Wait for the balls to stop"
 	elif pool.count == 4:
-		tip = "Rack cleared together!   •   Lucky Eight in F5"
+		tip = "You got all 4!   •   F5   Lucky Eight"
 	elif pending:
 		tip = "Sending shot…"
 	elif watching():
-		tip = ("Moon" if turn == 0 else "Sun") + " at the cue"
+		tip = ("Moon" if turn == 0 else "Sun") + "’s turn"
 	elif pool.drawing:
-		tip = "Release to strike   •   %d%%" % roundi(pool.power * 100.)
+		tip = "Let go to hit   •   %d%%" % roundi(pool.power * 100.)
 	return (
-		"Doubles   •   %d / 4 pocketed   •   %d strokes\n%s   /   %s"
+		"Doubles   •   %d / 4 in   •   %d shots\n%s   /   %s"
 		% [pool.count, shots, tip, leave]
 	)
 

@@ -297,7 +297,7 @@ func animate(w, p):
 			if not piano.pending.is_empty():
 				var instrument = "Bower bells" if run == keys else "The Orchestrion"
 				piano.notice = (
-					"%s   •   Walk a tune to take it with you   %d / 5"
+					"%s   •   Step on 5 keys   %d / 5"
 					% [instrument, piano.pending.size()]
 				)
 			strike(w, playing)

@@ -170,15 +170,15 @@ func refresh():
 	receipt = link.receipt
 	match link.reply:
 		2:
-			say("From the top", 3)
+			say("Start again", 3)
 		3:
 			say("Booked   +1¢", 2, 3.)
 		4:
 			say("Encore booked", 2, 3.)
 		5:
-			say("Line busy • try AIR again", 0)
+			say("Line busy   •   Try AIR again", 0)
 		6:
-			say("Check the new call", 0)
+			say("Check the new letters", 0)
 
 
 func payslip():
@@ -205,7 +205,7 @@ func local_press(key):
 		done += 1
 	else:
 		done = 0
-		say("From the top", 3)
+		say("Start again", 3)
 
 
 func hit(key):
@@ -217,7 +217,7 @@ func hit(key):
 	if key == 5:
 		play(packed_call(), clock, false)
 	elif (key == 4) != (done == 4):
-		say("Press AIR" if done == 4 else "Answer all four first", 0)
+		say("Press AIR" if done == 4 else "Play all 4 letters first", 0)
 		return
 	else:
 		if link and not link.strike(key):
@@ -288,16 +288,16 @@ func headline():
 		return "STAND BY   %ds" % ceili(air - clock)
 	if notes.is_empty():
 		return "WORN   •   215"
-	return "PRESS AIR" if done == 4 else "REPEAT THE CALL"
+	return "PRESS AIR" if done == 4 else "COPY THE LETTERS"
 
 
 func prompt():
 	if not on_desk:
-		return "WORN   •   " + ROSTER[shift] + " on duty   •   Answer the station call"
+		return "WORN   •   " + ROSTER[shift] + "   •   Step up to the keys"
 	if town.stand.dedicated and not link:
-		return "WORN   •   Rejoin the club or choose solo on F4"
+		return "WORN   •   F4   Rejoin or play solo"
 	if link and town.stand.jam.tuned:
-		return "WORN   •   Turn off your receiver with B to work the desk"
+		return "WORN   •   B   Put the radio away"
 	if notes.is_empty():
 		return "WORN   •   Waiting for a free line"
 	return desk_prompt()
@@ -305,9 +305,9 @@ func prompt():
 
 func desk_prompt():
 	if on_air or (tune and clock < air):
-		var line = "Broadcasting to the club" if link else "Local monitor"
+		var line = "Playing for the club" if link else "Playing here"
 		if not on_air:
-			line = "The next break is booked"
+			line = "You’re on next"
 		var fee = "   •   " + status if life > 0. and mood == 2 else ""
 		return "WORN   •   " + line + fee
 	var bag = town.errands
@@ -320,11 +320,15 @@ func desk_prompt():
 	elif bag.finished.has(payslip()) or not bag.memory.writable:
 		wage = "Encore"
 	if done == 4:
-		var action = "Send the call to club listeners" if link else "Play both parts"
-		return "AIR   •   " + action + "   •   " + wage
+		var action = "Play for the club" if link else "Play both parts"
+		return Device.pick("E / click", "A") + "   AIR   •   " + action + "   •   " + wage
+	var sequence = PackedStringArray()
+	for i in notes.size():
+		var letter = panel.LETTERS[notes[i]]
+		sequence.append("[" + letter + "]" if i == done else letter)
 	return (
-		Device.pick("Aim and E / click", "D-pad ← →   A")
-		+ "   •   Echo the four letters   •   "
+		Device.pick("E / click", "D-pad ← →   A")
+		+ "   Copy " + " → ".join(sequence) + "   •   "
 		+ wage
 	)
 

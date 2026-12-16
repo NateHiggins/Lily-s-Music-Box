@@ -216,10 +216,10 @@ func floor_movement_hint() -> String:
 		return ""
 	var direction := player.global_basis.inverse() * gap
 	if direction.z > absf(direction.x):
-		return "Something is moving across the floor behind you"
+		return "Turn around and look down"
 	if absf(direction.x) > absf(direction.z):
-		return "Movement on the floor to your left" if direction.x < 0 else "Movement on the floor to your right"
-	return "Something is moving across the floor ahead"
+		return "Look down to your left" if direction.x < 0 else "Look down to your right"
+	return "Look down just ahead"
 
 func aim_target() -> String:
 	if not is_instance_valid(player) or is_open():
@@ -265,7 +265,7 @@ func interact() -> void:
 	print("SHOWCASE CREATURE INSPECT ", focused)
 
 func refresh_input_hint(pad: bool) -> void:
-	caption.text = "%s\n%s" % [focused, "B to return" if pad else "Esc, E or click to return"]
+	caption.text = "%s\n%s" % [focused, "B   Back" if pad else "Esc, E or click   Back"]
 
 func _clear_tardi_view(at: Vector3, centre: Vector3) -> bool:
 	var space := get_world_3d().direct_space_state

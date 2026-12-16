@@ -104,7 +104,7 @@ func toggle(event, demo):
 
 
 func offer():
-	return Device.pick("P", "LB") + "   Songpost walk   ·   Loading Yard / Night Market"
+	return Device.pick("P", "LB") + "   Songpost walk   ·   Loading Yard → Night Market"
 
 
 func advance(desk, p, delta):
@@ -163,7 +163,7 @@ func advance(desk, p, delta):
 	detour = path.is_empty()
 	if detour:
 		if zone == "arcade":
-			leg = "Central aisle   ·   take the west arch"
+			leg = "Main aisle   ·   Take the west arch"
 		elif p.y > 1.:
 			leg = "Take the stairs marked STREET"
 		else:
@@ -187,7 +187,7 @@ func advance(desk, p, delta):
 	if p.y > 1.:
 		leg = "Downstairs" if ahead.y < p.y - .25 else "Street exit"
 	elif ahead == ARCADE[3]:
-		leg = "Right at the west arch" if remaining < 9. else "Through Vantry"
+		leg = "Right at the west arch" if remaining < 9. else "Walk through Vantry Arcade"
 	elif ahead == ARCADE[4]:
 		leg = "West arch"
 	draw_notes(p)
@@ -206,7 +206,7 @@ func caption(desk, pinned):
 		return "Eastern Plaza   ·   " + offer()
 	var zone = demo.district()
 	if zone == "overlook":
-		return NAMES[stop] + "   ·   Board for Eastern Plaza"
+		return NAMES[stop] + "   ·   Take the train to Eastern Plaza"
 	if zone == "arcade":
 		var arcade = demo.bar_scene.post.encore
 		# In the aisle the directory and visiting-machine list are passive.
@@ -241,7 +241,7 @@ func caption(desk, pinned):
 	elif leg:
 		text += leg
 	else:
-		text += "Finding the footpath" if cursor < tail else "Return to the street"
+		text += "Finding the path" if cursor < tail else "Go back to the street"
 	if zone == "street" and (pinned or desk.active or platform):
 		text += (
 			"   ·   " + Device.pick("P", "LB") + ("   Night Market" if stop == 1 else "   End walk")

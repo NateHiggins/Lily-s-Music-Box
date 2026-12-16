@@ -1,5 +1,6 @@
 extends RefCounted
 ## A pocket concert programme. It can be folded without leaving the queue.
+const Sign = preload("res://showcase/v4/park_signs.gd")
 const Town = preload("res://showcase/v4/across_town.gd")
 const Score = preload("res://showcase/v4/outing_score.gd")
 const Cast = preload("res://showcase/v4/closet.gd")
@@ -101,7 +102,7 @@ func _seal():
 	_stamped = _album.save(_path) == OK
 	if not _stamped:
 		_retry_save = 15.
-		notify("Postmark could not be saved")
+		notify("Stamp did not save.")
 
 
 func notify(words):
@@ -141,11 +142,11 @@ func _read(c, jam):
 	if other and other != peer:
 		notify("Player %d will meet you at %s" % [other, page.spot])
 	elif peer and not other and phase != 4:
-		notify("Your partner stepped away. Finish alone or pair again.")
+		notify("Your pal left. Play on or find a pal.")
 	elif (data[6] > _queue_count and not other and data[4] in [0, 5]
 			and jam.age >= _ring_after):
 		_ring_after = jam.age + 45.
-		notify("Someone is looking for a duet at " + page.spot)
+		notify("Play with a friend at " + page.spot)
 	_queue_count = data[6]
 	var previous = step
 	var connected = peer == other
@@ -160,8 +161,8 @@ func _read(c, jam):
 	if phase in [4, 5]:
 		_seal()
 	if jam.latest != _last_issue and data[11]:
-		notify(["", "Try the highlighted note", "Finish the tune at the meeting spot",
-			"Wait for the other part"][data[11]])
+		notify(["", "Try the arrow in the ring.", "Go back to finish the song.",
+			"Wait for your turn."][data[11]])
 	_last_issue = jam.latest
 
 
@@ -292,7 +293,7 @@ func handle(c, event):
 		elif pitch == notes[step]:
 			_solo_note(c)
 		else:
-			notify("Try the highlighted note")
+			notify("Try the arrow in the ring.")
 	if button and not c.demo.stand.jam.daily_key:
 		c.demo.stand.jam.daily_key = button
 	return true
@@ -301,37 +302,32 @@ func handle(c, event):
 # gdlint: disable=max-returns
 func _cue(c):
 	var action = "A" if _pad else "Enter"
-	if _left > 0. and (_alert.begins_with("Try") or _alert.begins_with("Postmark")):
+	if _left > 0. and (_alert.begins_with("Try") or _alert.begins_with("Stamp")):
 		return _alert
-	if phase == 4:
-		return "Duet filed    ·    %s   Fold" % action
-	if phase == 5:
-		return "Filed in your album    ·    %s   Fold" % action
-	if phase == 2 and flags & 1:
-		return "Waiting for the return wave"
+	if phase in [4, 5]:
+		return action + "   Close"
 	if phase == 2 and arrival == 2:
-		return action + "   Wave to player %d" % peer
+		return "Wait for a wave." if flags & 1 else action + "   Wave to Player %d" % peer
 	if not arrival:
 		if c.demo.district() != PLACES[page.place]:
-			return action + "   Fold and head to " + STOPS[page.place]
-		var camera = c.demo.player.camera
+			return "Close now. Open this ticket at the spot."
 		var v = page.target - c.demo.player.global_position
-		var local = camera.global_basis.inverse() * v
-		var way = "Ahead"
+		var local = c.demo.player.camera.global_basis.inverse() * v
+		var way = "Go ahead"
 		if local.z > 0.:
-			way = "Behind"
+			way = "Turn around"
 		elif absf(local.x) > absf(local.z) * .3:
-			way = "Left" if local.x < 0. else "Right"
-		return "%s   ·   %d m     /     %s   Fold" % [way, ceili(v.length()), action]
+			way = "Go left" if local.x < 0. else "Go right"
+		if absf(v.y) > 2.5 and Vector2(v.x, v.z).length() < 3.:
+			way = "Go up" if v.y > 0. else "Go down"
+		return "%s   •   %d m" % [way, ceili(v.length())]
 	if peer and arrival < 2:
-		return "Meet player %d here   ·   Stand within four metres" % peer
+		return "Wait here for Player %d." % peer
 	if step == 8:
-		if flags & 4:
-			return "Waiting for your partner’s postmark"
-		return action + "   Stamp this date"
+		return "Wait for your pal." if flags & 4 else action + "   Get your stamp"
 	if turn == 2:
-		return ("Player %d" % peer if peer else _singer) + " answers"
-	return ("D-pad" if _pad else "Arrow keys") + "    ·    Play the highlighted note"
+		return ("Player %d" % peer if peer else _singer) + " plays now."
+	return ("D-pad" if _pad else "Arrow keys") + "    •    Tap the arrow in the ring."
 
 
 # gdlint: enable=max-returns
@@ -361,48 +357,88 @@ func paint(c):
 		Town.paint(self, c, at)
 		c.draw_set_transform_matrix(Transform2D.IDENTITY)
 		return
-	_line(c, Vector2(0, -124), page.chapter.to_upper(), LACQUER, 17, 550)
-	_line(c, Vector2(0, -98), page.story, INK, 17, 562)
+	var done = phase in [4, 5]
+	var play = arrival and (not peer or arrival == 2) and phase != 2
+	var title = STOPS[page.place]
+	if c.demo.district() != PLACES[page.place]:
+		title = "Go to " + title
+	var task = page.invitation
+	var tip = page.lead
+	var sign = page.sign
+	if done:
+		title = "You did it!"
+		task = "You got a stamp."
+		tip = "Come back for a new song."
+		sign = "stamp"
+	elif play:
+		title = "Your turn!" if turn == 1 else "Listen!"
+		task = "Match the arrow." if turn == 1 else "Wait for your turn."
+		tip = "%d of 8 notes" % step
+		sign = "note"
+		if step == 8:
+			title = "Song done!"
+			task = "Get your stamp."
+			tip = "Stay here till you both stamp." if peer else "Save it in your book."
+			sign = "stamp"
+	elif arrival:
+		title = "You’re here!"
+		task = "Wave to start." if arrival == 2 else "Stay at this spot."
+		tip = "You both need to wave." if arrival == 2 else "Stand close to your pal."
+		sign = "pal"
+	Sign.new(c, Vector2(-211, -72), 56.).paint(sign)
+	_line(c, Vector2(64, -104), title, TEAL, 25, 417)
+	_line(c, Vector2(64, -69), task, INK, 21, 417)
+	_line(c, Vector2(64, -37), tip, INK, 18, 423)
 	for i in 37:
-		c.draw_circle(Vector2(-288 + i*16, -80), 1.35, LACQUER)
-	_line(c, Vector2(0, -50), STOPS[page.place] + "    /    " + page.spot, TEAL, 21, 570)
-	_line(c, Vector2(0, -23), page.lead, INK, 16, 568)
-	_line(c, Vector2(0, 1), page.invitation, INK, 16, 568)
-	var cast = "Guest musician    ·    " + _singer
+		c.draw_circle(Vector2(-288 + i * 16, 1), 1.35, LACQUER)
+	var cast = "Guest    •    " + _singer
 	if peer:
-		cast = ("First meeting" if flags & 16 else "Reunion") + "    /    Player %d" % peer
+		cast = "Your pal    •    Player %d" % peer
 	elif phase == 1:
-		cast = "Looking for a partner    ·    Solo play stays open"
+		cast = "Finding a pal…   You can play now."
 	elif _live:
-		cast = "Play solo or invite someone from the club"
-		if _queue_count:
-			cast = "Someone is waiting to play    ·    Join for a duet"
-	elif c.demo.stand.jam.net or c.table.mode > 1:
-		cast = "Local guest    ·    " + _singer
+		cast = "A pal wants to play!" if _queue_count else "Play alone or with a pal."
 	_line(c, Vector2(0, 31), cast, TEAL, 17, 554)
+	if not play or done:
+		_route(c, done)
+	else:
+		_notes(c)
+	_line(c, Vector2(0, 124), _cue(c), LACQUER, 19, 565)
+	c.draw_line(Vector2(-280, 141), Vector2(280, 141), INK)
+	var keys = ("B" if _pad else "End") + "   Close"
+	if _live:
+		var join = "Leave" if phase in [1, 2, 3, 4] else "Find a pal"
+		keys = ("X" if _pad else "J") + "   " + join + "     ·     " + keys
+		if peer:
+			keys = ("Y" if _pad else "N") + "   New pal     ·     " + keys
+	keys = ("RB" if _pad else "Tab") + "   Flip     ·     " + keys
+	_line(c, Vector2(0, 175), keys, INK, 17, 568)
+	c.draw_set_transform_matrix(Transform2D.IDENTITY)
+
+
+func _route(c, done):
+	var labels = ["Go", "Play", "Stamp"]
+	for i in 3:
+		var x = -196 + i * 174
+		if i:
+			var start = Vector2(x-55, 73)
+			c.draw_line(start, start + Vector2(18,0), LACQUER, 2.)
+			c.draw_polyline([start+Vector2(12,-6), start+Vector2(18,0),
+				start+Vector2(12,6)], LACQUER, 2.)
+		Sign.new(c, Vector2(x, 73), 21.).paint(["arrow", "note", "stamp"][i])
+		var active = (i == 2 if done else i == 0)
+		_line(c, Vector2(x+57, 80), labels[i], LACQUER if active else INK, 18, 72)
+
+
+func _notes(c):
 	for i in 8:
 		var p = Vector2((i - 3.5)*62., 74)
 		var color = TEAL if i < step else LACQUER if i == step else INK
 		if i < step or i == step and turn:
 			c.draw_circle(p, 21., color)
-		if i == step:
+		if i == step and turn == 1:
 			c.draw_arc(p, 25., 0., TAU, 40, color, 1.8, true)
-		if i == step-1 and _bounce:
+		if i == step-1 and _bounce and turn != 1:
 			c.draw_arc(p, 30. - 18.*_bounce, 0., TAU, 40, TEAL, 1.5, true)
 		c.line(p + Vector2.DOWN * 7., ARROWS[notes[i]],
 			PAPER if i < step or i == step and turn else color, 24, 42)
-	_line(c, Vector2(0, 124), _cue(c), LACQUER, 17, 565)
-	c.draw_line(Vector2(-280, 141), Vector2(280, 141), INK)
-	var keys = ("B" if _pad else "End") + "   Fold"
-	if _live:
-		var join = "Leave" if phase in [1, 2, 3, 4] else "Find a partner"
-		keys = ("X" if _pad else "J") + "   " + join + "     ·     " + keys
-		if peer:
-			keys = ("Y" if _pad else "N") + "   New partner     ·     " + keys
-	else:
-		keys = "F4   Open House     ·     " + keys
-	keys = ("RB" if _pad else "Tab") + "   Across town     ·     " + keys
-	_line(c, Vector2(0, 165), keys, INK, 16, 568)
-	var stamp = "POSTMARKED" if _stamped else "NO. %03d" % (day + 1)
-	_line(c, Vector2(0, 189), "VANTRY   •   " + stamp + "   •   EASTERN PLAZA", TEAL, 13, 544)
-	c.draw_set_transform_matrix(Transform2D.IDENTITY)

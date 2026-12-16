@@ -204,7 +204,7 @@ func _bounce(_delta: float) -> void:
 	player.set_physics_process(true)
 	patch.restore_carriageway()
 	phase = Phase.WALK
-	hint.text = "VANTRY ARCADE   /   Teal arch      •      HARUKIYA   /   Red lantern"
+	hint.text = "Arcade   •   Blue-green arch      Bar   •   Red lantern"
 
 func _walk(delta: float) -> void:
 	if subway.update(delta):return
@@ -287,11 +287,11 @@ func _walk(delta: float) -> void:
 		else:
 			hint.text = stop.title + "   •   " + calls.guide.direction()
 	elif calls.nearby:
-		var offer := "Help wanted   2¢"
+		var offer := "Job pays 2¢"
 		if calls.paid.has(calls.nearby.key):
-			offer = "Encore" if calls.nearby.kind == 10 else "Return job   •   For pleasure"
+			offer = "Encore" if calls.nearby.kind == 10 else "Play again   •   No pay"
 		if calls.nearby.venue >= 0:
-			offer = "Come in   •   Free"
+			offer = "Free"
 		if calls.nearby == calls.letter_to:
 			offer = "Deliver a note   1¢"
 		hint.text = InputDevice.pick("E / click","A")+"   Enter "+calls.nearby.title+"   •   "+offer
@@ -310,17 +310,18 @@ func _walk(delta: float) -> void:
 	elif not calls.letter_to and calls.guide.band<0 and not calls.trail.is_empty() and player.global_position.distance_to(house.gate)>30. and not shopping:
 		hint.text=calls.trail+"    /    "+_home_bearing(local)
 	elif house.door:
-		hint.text = InputDevice.pick("E / click","A")+"   Enter the Orison    •    Night desk"
+		hint.text = InputDevice.pick("E / click","A")+"   Go to the Orison night desk"
 	elif shopping or grocery.close_by:
 		hint.text = grocery.prompt()
 	elif _reading_bill():
 		var id := str(poster.get_meta("performance"))
 		var first: bool = get_parent().booked_show == ""
-		var controls := InputDevice.pick("E / click   "+("Visit" if first else "Next")+"    •    Wheel / ← →   Cycle",
-			"A   "+("Visit" if first else "Next")+"    •    D-pad   Cycle")
+		var action := "Set show date" if first else "Next show"
+		var controls := InputDevice.pick("E / click   " + action + "    •    Wheel / ← →   Pick a show",
+			"A   " + action + "    •    D-pad ← →   Pick a show")
 		hint.text = Shows.billing(id)+"\n"+controls
 	elif outward and local.z >= 27.8 and local.x >= STAIR.position.x and local.x <= STAIR.end.x:
-		hint.text = "STREET   /   Up the steps and right to Vantry Arcade"
+		hint.text = "Up the steps   •   Turn right for Vantry Arcade"
 	elif _near_arcade():
 		hint.text = "VANTRY ARCADE    •    Walk in or press " + InputDevice.pick("E", "A")
 	elif near:
@@ -330,11 +331,11 @@ func _walk(delta: float) -> void:
 		if Input.is_action_pressed("move_forward") and forward.dot(toward.normalized()) > .6 and forward.dot(-bar.global_basis.x) > .5:
 			_request_entry(true)
 	elif local.z >= 27.8 and local.z<35.4 and absf(local.x-5.1)<2.1:
-		hint.text = "HARUKIYA   /   Down the neon stair. Turn right at the red door."
+		hint.text = "Harukiya   •   Go down the steps. Turn right at the red door."
 	else:
 		hint.text = calls.guide_hint() if calls.guide.band>=0 else (calls.post_hint() if calls.letter_to else _landmark(local))
 	if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
-		hint.text = InputDevice.pick("Click to resume   /   Esc opens the menu", "A to resume   /   Start opens the menu")
+		hint.text = InputDevice.pick("Click   Play   •   Esc   Menu", "A   Play   •   Start   Menu")
 
 func _reading_bill() -> bool:
 	if not is_instance_valid(poster) or Input.mouse_mode != Input.MOUSE_MODE_CAPTURED: return false
@@ -379,7 +380,7 @@ func _landmark(local: Vector3) -> String:
 	var facing := Vector2(look.x, look.z).normalized()
 	var origin_2d := Vector2(local.x, local.z)
 	var best := .80
-	var clue := "Sticks move and look" if pad_hints else "WASD to walk"
+	var clue := "Left stick   Walk   •   Right stick   Look" if pad_hints else "WASD   Walk"
 	var home=bar.to_local(house.gate)
 	if origin_2d.distance_to(Vector2(home.x,home.z))>30.:
 		return _home_bearing(local)
@@ -387,7 +388,7 @@ func _landmark(local: Vector3) -> String:
 	if kiosk.z>.45 and kiosk.z<12. and absf(kiosk.x)<6.:
 		var to_stairs := player.global_position.direction_to(subway.entrance.global_position)
 		if -player.global_basis.z.dot(to_stairs)>.94:
-			return "TOON TOWN SUBWAY   •   Walk down to the viewing platform"
+			return "Toon Town Subway   •   Go down to watch the trains"
 	var places := [Vector2(home.x,home.z),Vector2(gateway.x, gateway.z), Vector2(STAIR.get_center().x, STAIR.position.y),
 		Vector2(grocery.front.x, grocery.front.z)]
 	var signs := ["The Orison   •   Night desk and residents","Vantry Arcade   ·   Through the arch", "Harukiya   ·   Down the red lantern steps",
@@ -400,13 +401,13 @@ func _landmark(local: Vector3) -> String:
 	if clue not in signs.slice(1) and not house.has_visited and not zoom and local.distance_to(bar.to_local(landing))<4.5 and _walk_time<13.:
 		var bearing=origin_2d.direction_to(places[0])
 		var direction="straight ahead" if facing.dot(bearing)>.78 else ("behind you" if facing.dot(bearing)<-.78 else ("to your left" if facing.cross(bearing)<0. else "to your right"))
-		return "Call for the night desk    •    Orison entrance "+direction+"    /    2A   Mina Vale"
+		return "Help Mina Vale in 2A   •   Orison door "+direction
 	# A first visitor faces the bar on landing. Give the off-axis shop a bearing.
 	if not grocery_found and not zoom and local.distance_to(bar.to_local(landing)) < 3.5 and clue != signs[3]:
 		var toward := origin_2d.direction_to(places[3])
 		var turn := "left" if facing.cross(toward) < 0. else "right"
 		return clue + "    •    Turn " + turn + " for Half Baked’s green OPEN sign"
-	return clue + ("    •    Hold RT to look closer" if pad_hints else "    •    Hold right mouse to look closer")
+	return clue + ("    •    Hold RT   Zoom" if pad_hints else "    •    Hold right mouse   Zoom")
 
 # Layer 19 carries camera-relative precipitation. Keep the outside
 # world visible through the stair mouth while sheltering the visitor.

@@ -299,13 +299,16 @@ func _read() -> void:
 		weigh=-1. if menu_slot==0 else 1.
 		till.emote("sly" if menu_slot==0 else "worried",9.)
 		story.text="You look like trouble." if menu_slot==0 else "I just had that drawer fixed."
-		slip.text="TALLY   /   NIGHT CLERK\n"+("> Sort ledger    Ring up a fright" if menu_slot==0 else "  Sort ledger  > Ring up a fright")
+		slip.text = (
+			"TALLY   /   NIGHT CLERK\n"
+			+ ("> Sort boxes    Pop drawer" if menu_slot == 0 else "  Sort boxes  > Pop drawer")
+		)
 	elif mode==Mode.SORT:
 		weigh=menu_slot-1.
 		var tabs := PackedStringArray()
 		for i in 3: tabs.append("["+inventory[i]+"]" if i==menu_slot else " "+inventory[i]+" ")
 		slip.text="DELIVERY   %d / 3    •    %s\n%s"%[sorted_count+1,inventory[order[sorted_count]]," ".join(tabs)]
-		story.text="Match each delivery to its shelf."
+		story.text="Pick the shelf with the same name."
 
 func _credit() -> void:
 	_freeze(Mode.PLAY)
@@ -314,7 +317,7 @@ func _credit() -> void:
 	till.show_face()
 	till.display_board(game.levels(true))
 	ledger.hide()
-	story.text="WYRM-STACK    •    RECEIPT CALIBRATION"
+	story.text="WYRM STACK    •    Fill a column to clear it"
 	move_age=0.
 	drift_age=0.
 	weigh=0.
@@ -668,14 +671,45 @@ func prompt() -> String:
 	var use := Device.pick("E","A")
 	var back := Device.pick("Q","B")
 	var wake := Device.pick("F","Y")
-	if not inside: return "HALF BAKED GROCERY    /    Walk in"
+	if not inside: return "Half Baked Grocery   •   Walk in"
 	match mode:
-		Mode.TALK,Mode.SORT: return Device.pick("A / D or wheel","D-pad")+"   Choose     •     "+Device.pick("E or click","A")+"   Confirm     •     "+back+"   Step away"
-		Mode.PLAY: return Device.pick("WASD","D-pad")+"   Steer     •     "+use+"   Pulse     •     "+back+"   Leave"
+		Mode.TALK,Mode.SORT:
+			return (
+				Device.pick("A / D or wheel", "D-pad")
+				+ "   Pick   •   "
+				+ Device.pick("E or click", "A")
+				+ "   OK   •   "
+				+ back
+				+ "   Back"
+			)
+		Mode.PLAY:
+			return (
+				Device.pick("WASD", "D-pad")
+				+ "   Steer   •   "
+				+ use
+				+ "   Turn and drop   •   "
+				+ back
+				+ "   Leave"
+			)
 		Mode.RESULT: return use+"   Play again     •     "+back+"   Leave"
-	var names := {"counter":"Talk to Tally","quart":"Take milk","brush":"Take feather duster","drop":"Put down duster" if loose==brush else "Put down milk","ice":"Inspect ice slip","broom":"Bother Whiskers","phone":"Listen","radiator":"Tap pipe","gus":"Ask Gus","milk":"Eavesdrop"}
-	var text := "%s    %s"%[use,names[action]] if action in names else "HALF BAKED    /    Ask the register about the night shift"
+	var names := {
+		"counter": "Talk to Tally",
+		"quart": "Take milk",
+		"brush": "Take feather duster",
+		"drop": "Put down duster" if loose == brush else "Put down milk",
+		"ice": "Read the ice slip",
+		"broom": "Tap the broom",
+		"phone": "Listen to the phone",
+		"radiator": "Tap pipe",
+		"gus": "Ask Gus",
+		"milk": "Listen to the milk"
+	}
+	var text := (
+		"%s    %s" % [use, names[action]]
+		if action in names
+		else "Look at the till   •   " + use + "   Ask Tally for a job"
+	)
 	if carrying and action!="drop": text+="    •    "+back+"   Put down"
 	if thought_time>0.: text=thought+"     •     "+text
-	if sleep>.68: text+="     •     "+wake+"   Slap cheeks to wake"
+	if sleep>.68: text+="     •     "+wake+"   Tap cheeks to wake up"
 	return text

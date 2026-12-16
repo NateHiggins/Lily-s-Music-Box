@@ -35,7 +35,7 @@ func guide(link, price):
 	var back = _button("Esc   Back", "B   Back")
 	if not link or not link.active():
 		if _short > 0.:
-			return "Earn a penny for solo play    ·    " + back
+			return "You need 1¢ to play alone    ·    " + back
 		var line = _button("Space   Solo", "A   Solo") + (" 1¢" if price else "")
 		if link:
 			var start = link.billing(_pad)
@@ -50,7 +50,7 @@ func guide(link, price):
 	var action = "Calling Vantry…"
 	var leave = _button("F10", "Y") if _watching else _button("F9", "X")
 	if link.phase in [1, 2]:
-		action = link.lobby() + "   ·   1,000 points, both flips, one return"
+		action = link.lobby() + "   ·   Use both sides. Hit the ball back. Score 1,000."
 	elif link.phase == 3:
 		match link.role:
 			1:
@@ -58,17 +58,17 @@ func guide(link, price):
 			2:
 				action = _button("D / → or click right", "RB") + "   Right flipper"
 				if link.team == 2 and link.state.get("waiting", false):
-					action = _button("Hold Space or click, release to launch", "Hold A, release to launch")
+					action = _button("Hold Space / mouse. Let go to launch.", "Hold A. Let go to launch.")
 			4:
-				action = _button("Hold Space then release", "Hold A then release") + "   Spring"
+				action = _button("Hold Space / mouse", "Hold A") + ". Let go to launch."
 			5:
 				action = _button("← →   Nudge", "LB / RB   Nudge")
 				if link.state.nudge:
-					action += "   ·   Cooling"
+					action += "   ·   Wait"
 			3:
 				action = "Watching   ·   %d points" % link.state.get("points", 0)
 	elif link.phase >= 4:
-		action = ["Shift complete!", "Shift over", "Round ended"][link.phase - 4]
+		action = ["You did it!", "Time’s up", "Game over"][link.phase - 4]
 		if link.paid and link.role != 3:
 			action += "   ·   +1¢ in the club"
 	return "%s    ·    %s   Leave round    ·    %s" % [action, leave, back]
@@ -192,28 +192,28 @@ func _status(link, s):
 		1:
 			return "PARTNER WANTED   ·   %ds" % link.seconds
 		2:
-			var job = ["LEFT", "RIGHT", "WATCHING", "SPRING", "NUDGE"][link.role - 1]
+			var job = ["LEFT", "RIGHT", "WATCHING", "LAUNCH", "NUDGE"][link.role - 1]
 			if link.role == 2 and link.team == 2:
-				job += " + SPRING"
+				job += " + LAUNCH"
 			return "%s   ·   START IN %d" % [job, link.seconds]
 		3:
 			return _objective(s, link.team)
 		4:
-			return "SHIFT COMPLETE"
+			return "YOU WIN!"
 		_:
-			return "CLOCKED OUT"
+			return "GAME OVER"
 
 
 func _objective(s, team):
 	if s.pulling:
-		return "SPRING   %d%%" % (s.charge * 100.)
+		return "POWER   %d%%" % (s.charge * 100.)
 	if s.waiting:
 		return "RIGHT PLAYER   ·   LAUNCH" if team == 2 else "PLAYER 3   ·   LAUNCH"
 	if s.flips != 3:
 		return ["USE BOTH FLIPPERS", "TRY RIGHT FLIPPER", "TRY LEFT FLIPPER"][s.flips]
 	if not s.returns:
-		return "RETURN THE BALL"
-	return "FILE 1,000 POINTS"
+		return "HIT THE BALL BACK"
+	return "SCORE 1,000 POINTS"
 
 
 func _move(m, s, delta):
@@ -281,9 +281,9 @@ func update(link, m, seated, delta):
 	if s.won:
 		m.stamp = "PAPERS FILED"
 		m.bonus = 1.
-		m.club_header = "DOUBLE SHIFT   •   COMPLETE"
+		m.club_header = "TEAM WIN   •   1,000"
 		return
-	var label = "PAIR" if link.team == 2 else "%dP" % link.team
+	var label = "TEAM" if link.team == 2 else "%dP" % link.team
 	m.club_header = label + "   1,000    •    BALLS  %d" % s.balls
 	if sounding:
 		m.club_header = label + "   1,000    •    %ds    •    BALLS  %d" % [link.seconds, s.balls]

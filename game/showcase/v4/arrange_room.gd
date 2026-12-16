@@ -109,11 +109,11 @@ func advance(town, delta):
 	hint = ""
 	if held >= 0:
 		var axis = "↕" if absf(direction.y) > absf(direction.x) else "↔"
-		var act = Device.pick("Move   ·   Click to fit   ·   Right click to undo",
-			"D-pad   ·   A to fit   ·   B to undo")
+		var act = Device.pick("Move   ·   Click to place   ·   Right click to undo",
+			"D-pad   Move   ·   A   Place   ·   B   Undo")
 		hint = "%s   %d / 15   ·   %s" % [axis, index + 1, act]
 	elif hover >= 0:
-		var text = Device.pick("Click to slide", "A to slide") if allowed(jam) else "Host adjusts"
+		var text = Device.pick("Click to slide", "A to slide") if allowed(jam) else "Host moves it"
 		hint = "%s   ·   %s" % [jam.ITEMS[hover].capitalize(), text]
 
 

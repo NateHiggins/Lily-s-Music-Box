@@ -300,10 +300,17 @@ func interact() -> void:
 	_show_page(0)
 
 func refresh_input_hint(pad: bool) -> void:
-	var pages := "D-pad: turn pages   ·   " if pad else "← → turn pages   ·   "
+	var pages := "D-pad   Turn page   ·   " if pad else "← →   Turn page   ·   "
 	if page_count() == 1:
 		pages = ""
-	_tip.text = pages + ("LB/RB zoom   ·   Stick pans   ·   B closes" if pad else "Scroll to zoom   ·   Drag to pan   ·   Esc closes")
+	_tip.text = (
+		pages
+		+ (
+			"LB / RB   Zoom   ·   Left stick   Move page   ·   B   Close"
+			if pad
+			else "Wheel   Zoom   ·   Drag   Move page   ·   Esc   Close"
+		)
+	)
 
 func is_open() -> bool:
 	return current >= 0
@@ -403,7 +410,7 @@ func _build_reader() -> void:
 	_button("Close", _close)
 	_tip = Label.new()
 	_tip.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_tip.text = "Scroll to magnify   ·   Drag to pan   ·   ← → turn pages   ·   Esc to put down"
+	_tip.text = "← →   Turn page   ·   Wheel   Zoom   ·   Drag   Move page   ·   Esc   Close"
 	_tip.add_theme_font_size_override("font_size", 13)
 	column.add_child(_tip)
 	_layer.hide()

@@ -343,25 +343,25 @@ func listen():
 	preview_tune = code_on_roll()
 	play(preview_tune)
 	if active == 2 and not preview_id:
-		say("House demonstration   ·   No card for sale")
+		say("House tune   ·   Not for sale")
 
 
 func transact():
 	if active == 1 and not my_id() and not Link.valid(draft):
-		say("Punch at least two notes first")
+		say("Set at least 2 notes first")
 		return
 	if active == 2:
 		if not sample_id():
-			say("No postcard here   ·   Cut one in the yard")
+			say("No card   ·   Make one in the Loading Yard")
 			return
 		if preview_id != sample_id() or preview_tune != sample():
-			say("Press Play to hear this card first")
+			say("Press Play to hear the card first")
 			return
 		if sample() == fitted():
-			say("Already playing in your 4B")
+			say("This song is in 4B already")
 			return
 		if link and town.stand.jam.coins < 1:
-			say("You need one club penny")
+			say("You need 1¢ in the club")
 			return
 	if armed <= 0. or order != command():
 		order = command()
@@ -370,13 +370,13 @@ func transact():
 	armed = 0.
 	if link:
 		if not link.submit(town.stand.jam, order[0], order[1]):
-			say("Finish your current offer first")
+			say("Finish your trade first")
 	elif active == 1:
 		var recalling = private_sample != 0
 		if store(0 if recalling else draft, private_album):
-			say("Recalled" if recalling else "Filed   ·   Pick it up at the market")
+			say("Recalled" if recalling else "Filed   ·   Pick it up at Night Market")
 	elif store(private_sample, sample()):
-		say("Delivered to your personal 4B")
+		say("Card sent to 4B")
 
 
 # Looking at the case is enough to find a key. The player can still walk away.
@@ -467,14 +467,14 @@ func use(event):
 			play(fitted())
 			say("Your last postcard")
 		else:
-			say("Pick up a postcard at the market")
+			say("Pick up a card at Night Market")
 	elif i == 8:
 		listen()
 	elif i == 10:
 		transact()
 	elif active == 1:
 		if my_id():
-			say("Recall the filed tune to edit")
+			say("Press RECALL to edit your tune")
 		elif i == 9:
 			draft = 0
 			for j in 8:
@@ -515,54 +515,54 @@ func line():
 			else "Songpost   ·   Club offline"
 		)
 	if link and link.pending:
-		return "Sending to the night clerk"
+		return "Sending your card"
 	if armed > 0.:
 		if active == 2:
 			if not link:
-				return tap + "Confirm for 4B   ·   Free"
-			return tap + ("Replace last tune   ·   Pay 1¢" if fitted() else "Confirm   ·   Pay 1¢")
+				return tap + "Take it to 4B   ·   Free"
+			return tap + ("Swap your tune   ·   Pay 1¢" if fitted() else "Pay 1¢ for this card")
 		if my_id():
-			return tap + "Confirm withdrawal"
-		return tap + ("Confirm sale listing   ·   1¢" if link else "Confirm filing for the market")
+			return tap + "Take it off sale"
+		return tap + ("Put it on sale for 1¢" if link else "Send to Night Market")
 	match key:
 		8:
-			return tap + "Listen to the roll"
+			return tap + "Play the tune"
 		9:
-			return tap + ("Roll a tune" if active == 1 else "Next sheet or sample")
+			return tap + ("Pick a random tune" if active == 1 else "Next page or card")
 		10:
 			if active == 2:
 				if not sample_id():
-					return "No card here   ·   Try the yard"
+					return "No card   ·   Try the Loading Yard"
 				return (
 					tap
 					+ (
-						"Buy for 1¢   ·   %d¢ in purse" % town.stand.jam.coins
+						"Buy for 1¢   ·   You have %d¢" % town.stand.jam.coins
 						if link
 						else "Take home for free"
 					)
 				)
 			if my_id():
-				return tap + "Withdraw from sale"
+				return tap + "Take it off sale"
 			return (
 				tap
 				+ (
-					"List for 1¢   ·   Stays on sale while away"
+					"Sell for 1¢   ·   Stays on sale while away"
 					if link
-					else "File for collection at the market"
+					else "Send to Night Market"
 				)
 			)
 		11:
-			return tap + "Play last postcard"
+			return tap + "Play your last card"
 	if key >= 0 and key < 8:
 		if active == 2:
 			return tap + ("Hear card A" if key < 4 else "Hear card B")
 		if my_id():
-			return "Filed   ·   Recall before editing"
-		return tap + "Beat %d   ·   %s" % [key + 1, NOTES[(draft >> (3 * key)) & 7]]
+			return "Filed   ·   Press RECALL to edit"
+		return tap + "Beat %d   ·   %s   ·   Change note" % [key + 1, NOTES[(draft >> (3 * key)) & 7]]
 	return (
-		"Songpost   ·   Choose a card to hear"
+		"Songpost   ·   Pick a card to hear"
 		if active == 2
-		else "Songpost   ·   Aim at the eight ivory keys"
+		else "Songpost   ·   Aim at the 8 white keys"
 	)
 
 
@@ -576,7 +576,7 @@ func refresh(delta):
 			draft = link.own_tune
 	if armed > 0. and (not available() or order != command()):
 		armed = 0.
-		say("The list changed   ·   Check the roll")
+		say("New list   ·   Check the card again")
 	if active == 2 and link and preview_id and preview_id != sample_id():
 		preview_id = 0
 		stop()
@@ -599,11 +599,11 @@ func refresh(delta):
 		return
 	if key >= 0 and InputDevice.is_pad() and available() and not (link and link.pending):
 		if key == 13:
-			hint = "D-pad ← →   Choose a key   ·   A   Select"
+			hint = "D-pad ← →   Pick a key   ·   A   Use"
 		elif armed > 0.:
 			hint += "   ·   B   Cancel"
 		elif life <= 0.:
-			hint += "   ·   D-pad ← →   Choose" + ("   ·   B   Back" if pad_key >= 0 else "")
+			hint += "   ·   D-pad ← →   Pick" + ("   ·   B   Back" if pad_key >= 0 else "")
 	var booth = booths[active - 1]
 	var message = "EIGHT BEATS"
 	var action = "FILE"
@@ -619,7 +619,7 @@ func refresh(delta):
 		message = "FILED   •   1¢" if link else "AT THE MARKET"
 		action = "RECALL"
 	if armed > 0.:
-		message = "ONCE MORE TO CONFIRM"
+		message = "PRESS AGAIN TO CONFIRM"
 	var roll = playing if playing else code_on_roll()
 	booth.set_caption(message)
 	booth.set_action(action)

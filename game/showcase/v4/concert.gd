@@ -110,9 +110,9 @@ func read(data, capacity):
 		else:
 			intent = Request.OBSERVE
 			if Bill.public_number(booked):
-				report("Seats closed   ·   Watch for the next bill")
+				report("Seats closed   ·   Try the next show")
 			else:
-				report("Booking closed   ·   " + Bill.button("H", "D-pad up") + "   Try again")
+				report("Seats closed   ·   " + Bill.button("H", "D-pad up") + "   Try again")
 	participant = (
 		intent in [Request.PRESENT, Request.READY]
 		and data[6]
@@ -123,9 +123,9 @@ func read(data, capacity):
 	if not participant and intent in [Request.PRESENT, Request.READY]:
 		if not is_instance_valid(stage):
 			if Bill.public_number(booked):
-				report("Seat released")
+				report("You left your seat")
 			else:
-				report("No second listener   ·   " + Bill.button("F", "Y") + "   Play solo")
+				report("No one joined   ·   " + Bill.button("F", "Y") + "   Play solo")
 		leave()
 	return true
 
@@ -160,10 +160,10 @@ func open_floor(demo, allow_encore = true):
 func toggle(demo, jam, scheduled = false):
 	if intent == Request.JOIN or (participant and not is_instance_valid(stage)):
 		if scheduled != Bill.public_number(booked):
-			report("Release the current seat first")
+			report("Leave your seat first")
 			return true
 		leave()
-		report("Seat released")
+		report("You left your seat")
 		return true
 	if (
 		intent != Request.OBSERVE
@@ -199,16 +199,16 @@ func hint(demo, pinned, arrival):
 	var key = Bill.button("H", "D-pad up")
 	if intent == Request.JOIN:
 		var cancel = Bill.button("M", "RB") if Bill.public_number(booked) else key
-		return "Reserving a seat   ·   " + cancel + "   Cancel"
+		return "Saving your seat   ·   " + cancel + "   Cancel"
 	if participant and Bill.public_number(booked):
 		return public_bill.line(now, true)
 	if demo.bar_scene.act == demo.bar_scene.Act.EXPLORE:
 		return public_bill.line(now)
 	if phase == BOARDING and not Bill.public_number(generation):
 		var title = Calendar.arrangement(Calendar.ORDER[song]).title
-		var action = key + "   Join the audience"
+		var action = key + "   Join the show"
 		if participant:
-			var status = "Waiting for company" if count == 1 else "%d seats taken" % count
+			var status = "Waiting for a guest" if count == 1 else "%d seats taken" % count
 			action = status + "   ·   " + key + "   Leave"
 		return title + "   ·   " + action
 	if pinned or arrival < 5.:
@@ -258,7 +258,7 @@ func update(demo, jam, paused):
 		var scheduled = Bill.public_number(booked)
 		if scheduled and (phase != PLAYING or song_clock() >= Bill.DURATION[choice] - Bill.CLOSING):
 			leave()
-			report("Seats closed   ·   Watch for the next bill")
+			report("Seats closed   ·   Try the next show")
 			return
 		stage = demo.bar_scene
 		# Keep the previous evening intact while deciding whether to come
@@ -300,7 +300,7 @@ func update(demo, jam, paused):
 			leave()
 			if not scheduled:
 				room._back_to_bar()
-			report("The set ended while you were away")
+			report("The show ended while you were away")
 		else:
 			stage.align_curtain(elapsed)
 		intermission = false

@@ -171,10 +171,16 @@ func _desk() -> void:
 		header = "BEST  %06d     •     BALLS  %d" % [m.best, m.balls]
 	_text("best",self,Vector3(0,1380,-264),header,29.)
 	_text("stamp",table,_p(Vector2(337,278),3),m.stamp if m.bonus>0 else "N • W • C   +1000",26.,"#991932",290.)
-	var hint:String = "OVERTIME ×2  %.1f"%m.overtime if m.overtime>0 else "GOLD → N   +500" if m.waiting or m.skill else "FILE ALL THREE"
+	var hint := "GOLD → N   +500" if m.waiting or m.skill else "LIGHT ALL 3"
+	if m.overtime > 0.:
+		hint = "DOUBLE POINTS  %.1f" % m.overtime
 	if not m.club_footer.is_empty(): hint = m.club_footer
 	_text("hint",table,_p(Vector2(337,300),3),hint,21.,"#123c49",272.)
-	var msg:String = m.notice if m.notice!="" else "SHIFT OVER" if m.phase==m.BELL else "SPRING   %d%%"%(m.charge*100) if m.pulling else "HOLD   •   RELEASE" if m.waiting else "MIND THE GAP"
+	var msg: String = m.notice
+	if not msg:
+		if m.phase == m.BELL: msg = "SHIFT OVER"
+		elif m.pulling: msg = "POWER   %d%%" % (m.charge * 100)
+		else: msg = "HOLD   •   LET GO" if m.waiting else "KEEP IT UP!"
 	_text("status",table,Vector3(-46,-429,5),msg,27.,"#ffd197" if not m.skill else "#56ffca",435.)
 
 
@@ -285,7 +291,7 @@ func _relay_rail(t) -> void:
 	var at := Vector3(0, 1480, 295)
 	_tile("banner", self, at, Vector3(478, 42, 8), "ink").show()
 	_text("cue", self, Vector3(0, 1480, 302), m.notice, 30. if m.club_go else 26., tint, 455.)
-	var score := "CLEAR  %02d / 12     •     NOTES  %02d     •     TICKETS  %d"
+	var score := "JUMPS  %02d / 12     •     NOTES  %02d     •     TICKETS  %d"
 	_text("score", self, Vector3(0, 1080, 291), score % [t.cleared, t.notes, t.tickets], 24., "#ffe7bb", 558.)
 	# Speed-compensated takeoff mark. The centre detent tracks a leap to
 	# the top of the arc even as the clockwork winds faster.
@@ -313,7 +319,8 @@ func _street(dt:float) -> void:
 			var target := 1.54 if m.grid & (1<<i) else 0.
 			door.rotation.x = move_toward(door.rotation.x,-target,dt*10.)
 		_tile("select",self,_face(249+m.dial%4*74,160+m.dial/4*74,301),Vector3(54,9,6),"rose")
-	_text("rule",self,Vector3(0,1490,285),"BRAKE AT THE LIT STOP" if kind=="tram" else "PUT THE BLOCK TO SLEEP",30.)
+	var tip := "STOP ON THE LIGHT" if kind=="tram" else "TURN ALL LIGHTS OFF"
+	_text("rule",self,Vector3(0,1490,285),tip,30.)
 	var info:String = "%d / %d    •    %d MOVES    •    BEST  %d"%[m.stage+1,m.entry.rounds.size(),m.moves,m.best]
 	_text("round",self,Vector3(0,1080,287),m.notice if m.phase==m.BELL else info,25.)
 

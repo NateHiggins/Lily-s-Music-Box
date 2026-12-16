@@ -102,7 +102,9 @@ func _ready() -> void:
 	controls.hide()
 	roof_button = _button(stack, "Restart on roof", _return_roof)
 	roof_button.tooltip_text = "Start a new visit. Current matches and session scores reset."
-	quit_button = _button(stack, "Quit showcase", _quit_or_confirm)
+	quit_button = _button(stack, "Quit game", _quit_or_confirm)
+	if get_parent().has_method("add_park_book"):
+		get_parent().call("add_park_book", self)
 	hide()
 
 func _slider(caption: String, low: int, high: int, initial: int) -> HSlider:
@@ -228,14 +230,14 @@ func _layout(ask: bool) -> void:
 	resume_button.show()
 	quit_button.show()
 	confirming = ask
-	title.text = "Leave the Orison?" if ask else "Intermission"
+	title.text = "Quit the game?" if ask else "Take a break"
 	resume_button.text = "Stay here" if ask else "Resume"
 	roof_button.visible = not ask
 	skip_button.visible = not ask and skip_action.is_valid()
 	curtain_button.visible = not ask and curtain_call.is_valid()
 	curtain_button.text = curtain_label
 	curtain_button.tooltip_text = "Leave the performance for the credits." if curtain_label == "Skip to credits" else curtain_label
-	quit_button.text = "Quit to desktop" if ask else "Quit showcase"
+	quit_button.text = "Quit now" if ask else "Quit game"
 	resume_button.grab_focus()
 
 func _back() -> void:

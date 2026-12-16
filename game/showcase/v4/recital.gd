@@ -122,7 +122,7 @@ func advance(desk, p, enabled, delta):
 					title += "   ·   House tune if none"
 			hint = Device.pick("E / click", "A") + "   " + title
 			if waiting > 0.:
-				hint = "Waiting for the downbeat"
+				hint = "Wait for the first beat"
 		return
 	waiting = 0.
 	if artist != id or current != start or tune != score:

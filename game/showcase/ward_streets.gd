@@ -1124,14 +1124,14 @@ func tip_ready():
 
 
 func tip_text(calls):
-	var extra = "   /   Post held for "+calls.letter_to.address if calls.letter_to else ""
+	var extra = "   •   Note for "+calls.letter_to.address if calls.letter_to else ""
 	if listing:
 		if listing.has("at"):return castings.caption(listing,calls)
 		return "Follow   ·   "+listing_text(calls, listing)+extra
 	if neighbour == dancer and dancer >= 0:
 		extra += "   /   Sidestep to dance"
 	var site = suggestion
-	var offer = "2¢ shift" if not calls.paid.has(site.key) else "Play again"
+	var offer = "Job pays 2¢" if not calls.paid.has(site.key) else "Play again"
 	if site.venue >= 0:
 		offer = "Free music"
 		var tune = ward.galleries.piano.phrase

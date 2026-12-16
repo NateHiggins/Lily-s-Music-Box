@@ -273,21 +273,34 @@ func _process(delta: float) -> void:
 func _club_hint(link):
 	var leave = "RB" if _pad else "F9"
 	if not link or not link.role:
-		return "Calling the ring…"
+		return "Joining…"
 	var seat = "Watching" if link.role == 3 else NAMES[_cursor]
 	if link.phase in [1, 2]:
 		return "%s   ·   %s   ·   %s leave" % [seat, link.lobby(), leave]
 	if link.phase >= 4 or phase == BELL:
 		return "Final bell   ·   %s leave" % leave
 	if link.role == 3:
-		return "Ringside   ·   %s leave" % leave
-	return seat + "   ·   " + _moves() + "   ·   " + leave + " leave"
+		return "Watching   ·   %s leave" % leave
+	var tip = _rescue_tip()
+	return (tip if tip else seat) + "   ·   " + _moves() + "   ·   " + leave + " leave"
+
+
+func _rescue_tip():
+	# Help is only possible next to a downed teammate. Don't cycle prompts
+	# on a timer while players try to learn the controls.
+	if bout.s.mask & (bout.s.mask - 1):
+		for hero in bout.s.heroes:
+			if not hero.hp and bout.s.mask & (1 << hero.id):
+				return "Stand close. Hold hit to help."
+	return ""
 
 
 func _moves():
 	if _pad:
-		return "Stick   X combo   A jump   Y special   L3 zoom"
-	return "WASD   J combo   K jump   L special   Q zoom"
+		return "Stick move   X hit   A jump   Y power   L3 zoom"
+	if _slots.has(-2) and not _slots.has(-1):
+		return "Arrows move   U hit   I jump   O power   Q zoom"
+	return "WASD move   J hit   K jump   L power   Q zoom"
 
 
 func hint() -> String:
@@ -297,13 +310,20 @@ func hint() -> String:
 	if phase == BELL:
 		return "X   Replay    B   Back" if _pad else "J   Replay    Esc   Back"
 	if phase == PLAY:
-		var tip = "Arrows + U I O   ·   X on pads to join"
-		if bout.s.tick % 450 > 285:
-			tip = "Hold attack near a fallen ally to rescue"
+		var tip = _rescue_tip()
+		if not tip:
+			if not _pad and _slots.has(-1) and _slots.has(-2):
+				tip = "Arrows move   U hit   I jump   O power"
+			elif _slots.size() < 4:
+				tip = "Join   X on a pad"
+				if not _slots.has(-1): tip += " or J"
+				elif not _slots.has(-2): tip += " or U"
+			else:
+				tip = "Fill the bar for power"
 		return _moves() + "    ·    " + tip
 	if _fade > 0.:
-		return "Earn a penny for local play"
-	var text = ("X" if _pad else "J") + "   Local 1–4"
+		return "You need 1¢ to play here"
+	var text = ("X" if _pad else "J") + "   Play here   1–4"
 	if counter.solo_credit.is_valid():
 		text += " 1¢"
 	if link:

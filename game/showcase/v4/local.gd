@@ -91,12 +91,12 @@ func clock():
 
 func prompt():
 	if ticket < 0:
-		return "Walk aboard   •   Free local   /   Step back to cancel"
+		return "Free train   •   Walk on   •   Step back to cancel"
 	if ticket != service[0] or service[1] >= DWELL:
-		return "Local called   •   Wait here for the next car"
+		return "Train called   •   Wait here"
 	if service[1] < 0.:
-		return "Calling the local…"
-	return "Leaving in %d   •   Step back to cancel" % ceili(DWELL - service[1])
+		return "Calling the train…"
+	return "Leaving in %ds   •   Step back to cancel" % ceili(DWELL - service[1])
 
 
 func advance(rail, delta):

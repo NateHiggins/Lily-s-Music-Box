@@ -206,7 +206,7 @@ func _draw():
 	draw_ellipse_shadow(at + Vector2(0, 171))
 	draw_texture_rect(view.get_texture(), Rect2(-358, -213, 336, 420), false)
 	label_at(-190, 206, form[1], 23, c.CREAM, 356)
-	label_at(-190, 237, "Drag or Q / E to turn", 15, c.JADE, 356)
+	label_at(-190, 237, "Turn   ·   Drag or Q / E", 15, c.JADE, 356)
 	var options = [
 		Closet.GROUP[form[2]],
 		form[1],
@@ -252,12 +252,12 @@ func _draw():
 	label_at(
 		185,
 		215,
-		"Enter    /    Wear this look" if open_form else "Preview only",
+		"Enter   Wear this look" if open_form else "Preview only",
 		19,
 		c.INK if open_form else c.CREAM,
 		337
 	)
-	label_at(185, 254, "Arrows to change    •    Esc to cancel", 15, c.CREAM, 355)
+	label_at(185, 254, "↑ ↓   Row   •   ← →   Change   •   Esc   Cancel", 15, c.CREAM, 355)
 	draw_set_transform(Vector2.ZERO, 0., Vector2.ONE)
 
 

@@ -66,9 +66,9 @@ func _aisle(data):
 		2, 3:
 			display = "Live   ·   %d / 5" % data[6]
 		4:
-			display = "House beaten!"
+			display = "Team wins!"
 		_:
-			display = "Round ended"
+			display = "Game over"
 	return true
 
 

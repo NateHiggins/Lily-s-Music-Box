@@ -649,9 +649,9 @@ func update(delta):
 func refresh_prompt(spot):
 	var player = road.player
 	if at_reader() and refused<=0.:
-		road.hint.text = Device.pick("E / click","A")+"   Check travel pass    •    Viewing area open"
+		road.hint.text = Device.pick("E / click","A")+"   Check pass   •   Watch the trains here"
 	elif spot.z<2.26:
-		road.hint.text = "TOON TOWN    •    No travel authorization    /    Viewing only"
+		road.hint.text = "Toon Town   •   You can watch but cannot ride"
 	elif spot.z>12. and player.global_basis.z.z<0.:
 		road.hint.text = "↑    Return to 41st Avenue"
 	else:

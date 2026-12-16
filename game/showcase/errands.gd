@@ -176,7 +176,7 @@ func pay(which):
 	if which == 1:
 		return true
 	if pennies < 1:
-		tell("Out of pennies. Ask a passerby for an errand.")
+		tell("No pennies left. Ask someone for a job.")
 		return false
 	pennies -= 1
 	return true
@@ -194,9 +194,9 @@ func visit():
 		elif client != nearby or address != location:
 			tell("First help " + client + " in " + PLACES[address] + ".")
 		elif not fetched:
-			tell("Collect " + Bag.NAMES[order] + " at " + shop(order) + " on my account.")
+			tell("Get " + Bag.NAMES[order] + " at " + shop(order) + ". I paid for it.")
 		elif selected != order:
-			tell("Pick " + Bag.NAMES[order] + " out of your carpetbag first.")
+			tell("Open the carpetbag. Take " + Bag.NAMES[order] + ".")
 		else:
 			pennies += 3
 			finished[client] = int(finished.get(client, 0)) + 1
@@ -218,7 +218,7 @@ func visit():
 		elif has_good(merchant):
 			tell("Already in your carpetbag.")
 		elif pennies < 1:
-			tell("An errand pays 3¢. Look for a neighbour.")
+			tell("Ask a neighbour for a job. Earn 3¢.")
 		else:
 			pennies -= 1
 			owned[merchant] = true
@@ -229,10 +229,10 @@ func objective():
 	if client == "":
 		return ""
 	if not fetched:
-		return shop(order) + "   ·   Collect " + Bag.NAMES[order] + " for " + client
+		return shop(order) + "   ·   Get " + Bag.NAMES[order] + " for " + client
 	if selected != order:
-		return "Carpetbag   ·   Select " + Bag.NAMES[order] + " for " + client
-	return "Deliver to " + client + "   ·   " + PLACES[address]
+		return "Carpetbag   ·   Take " + Bag.NAMES[order] + " for " + client
+	return "Take it to " + client + "   ·   " + PLACES[address]
 
 
 func area():
@@ -516,7 +516,7 @@ func _process(delta):
 			+ nearby
 			+ "   ·   "
 			+ (
-				"Ask for work   +3¢"
+				"Ask for a job   +3¢"
 				if client == ""
 				else ("Deliver" if fetched and nearby == client and location == address else "Talk")
 			)
@@ -527,9 +527,9 @@ func _process(delta):
 			+ "   "
 			+ Bag.NAMES[merchant]
 			+ (
-				"   ·   Collect free"
+				"   ·   Take for free"
 				if merchant == order and not fetched
-				else ("   ·   Packed" if has_good(merchant) else "   ·   Buy 1¢")
+				else ("   ·   In bag" if has_good(merchant) else "   ·   Buy for 1¢")
 			)
 		)
 	elif selected >= 0:
@@ -547,7 +547,7 @@ func _process(delta):
 		elif memory.greetings.has(part.name):
 			action = "Talk to "
 			if not memory.helped.has(part.name) and int(memory.greetings[part.name]) % 2 == 1:
-				action = "Ask for a clue   ·   "
+				action = "Ask for a hint   ·   "
 		prompt = Device.pick("E", "A") + "   " + action + part.name
 		todo = ""
 	if news and news.focus:
@@ -574,8 +574,8 @@ func display_bag():
 	if not has_good(bag.focus):
 		nameplate += "   ·   " + shop(bag.focus)
 	var how = Device.pick(
-		"Arrows / mouse   ·   Enter to take   ·   R stow   ·   I close",
-		"D-pad   ·   A to take   ·   Y stow   ·   B close"
+		"Arrows / mouse   Pick   ·   Enter   Take   ·   R   Put back   ·   I   Close",
+		"D-pad   Pick   ·   A   Take   ·   Y   Put back   ·   B   Close"
 	)
 	if news and not news.archives.is_empty():
 		if bag.grab < 0.:
@@ -604,7 +604,7 @@ func display_bag():
 		+ (
 			goal
 			if goal != ""
-			else Device.pick("G", "D-pad ↓") + "   Ask a neighbour for work   +3¢"
+			else Device.pick("G", "D-pad ↓") + "   Ask a neighbour for a job   +3¢"
 		)
 	)
 	strip.reset_size()

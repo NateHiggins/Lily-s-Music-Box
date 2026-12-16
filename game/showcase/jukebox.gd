@@ -22,7 +22,11 @@ func _sync_guest() -> void:
 	pressing.poll()
 	guest.visible = pressing.stream!=null
 	if guest.visible:
-		guest.text = "9   Your pressing   ·   "+pressing.label+("   · playing" if current==tracks.size() else "")
+		guest.text = (
+			"9   Your record   ·   "
+			+ pressing.label
+			+ ("   · playing" if current == tracks.size() else "")
+		)
 
 
 func _process(_delta: float) -> void:
@@ -135,7 +139,7 @@ func _build_selector() -> void:
 	column.add_theme_constant_override("separation", 10)
 	panel.add_child(column)
 	var title := Label.new()
-	title.text = "Harukiya Nickel Phonograph"
+	title.text = "Harukiya   •   Pick a record"
 	title.add_theme_font_override("font", FACE)
 	title.add_theme_font_size_override("font_size", 30)
 	title.modulate = Color("#ffced5")
@@ -185,7 +189,7 @@ func _refresh() -> void:
 		var following = next_month[0] if next_month else tracks[(selected + 1) % tracks.size() if selected < tracks.size() else 0]
 		status.text = "%s  ·  Up next   %s" % [row.title, cabinet._jukebox_catalog[following].title]
 	else:
-		status.text = "House pick   ·   "+str(cabinet._jukebox_catalog[tracks[0]].title)
+		status.text = "Try this record   ·   "+str(cabinet._jukebox_catalog[tracks[0]].title)
 	# The record on the turntable is marked in the list, apart from focus.
 	for index in choices.size():
 		var record: Dictionary = cabinet._jukebox_catalog[tracks[index]]
@@ -203,7 +207,15 @@ func is_open() -> bool:
 
 
 func refresh_input_hint(pad: bool) -> void:
-	controls.text = "D-pad to choose   ·   A to play   ·   B to leave" if pad else ("Click or press 1–9 to play   ·   Esc to leave" if guest.visible else "Click or press 1–8 to play   ·   Esc to leave")
+	controls.text = (
+		"D-pad   Pick   ·   A   Play   ·   B   Leave"
+		if pad
+		else (
+			"Click or press 1–9 to play   ·   Esc   Leave"
+			if guest.visible
+			else "Click or press 1–8 to play   ·   Esc   Leave"
+		)
+	)
 
 
 func interact() -> void:

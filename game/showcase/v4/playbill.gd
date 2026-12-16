@@ -230,7 +230,7 @@ func _draw():
 		heading(mid + Vector2.UP * 132, "A Nickel’s Worth of Trouble")
 		line(
 			mid + Vector2.UP * 100,
-			"E A S T E R N   P L A Z A     /     OPEN HOUSE     •     V4",
+			"E A S T E R N   P L A Z A",
 			JADE,
 			14
 		)
@@ -240,9 +240,9 @@ func _draw():
 			line(
 				mid + Vector2.UP * 46,
 				(
-					"Enter the host’s eight-digit invitation"
+					"Type the 8 digits from your host."
 					if entering_code
-					else "Enter the host’s local IPv4 address"
+					else "Type the numbers for the host PC."
 				)
 			)
 			var digits = "•".repeat(code.length()) if entering_code else address
@@ -257,12 +257,12 @@ func _draw():
 					mid + Vector2(0, -74 + 21 * i),
 					[
 						"1     Play alone",
-						"2     Host a private pair on this network",
-						"3     Join a neighbour by address",
-						"4     Host a street jam   /   up to 16",
-						"5     Join a street jam",
-						"6     Join a private music club",
-						"8     Open House   •   Meet and play"
+						"2     Play with a friend here",
+						"3     Join a friend here",
+						"4     Start a band   •   Up to 16",
+						"5     Join a band",
+						"6     Join a club",
+						"8     Open House   •   Meet new pals"
 					][i],
 					JADE if i == 6 else CREAM,
 					17
@@ -270,14 +270,15 @@ func _draw():
 			line(
 				mid + Vector2.DOWN * 78,
 				("7   Negative 215    ·    Pad A   Solo    ·    Trusted networks only" if demo.roof_active
-				else "Use a trusted LAN. Ask the host for the invitation digits."),
+				else "Use a safe network. Ask your host for the code."),
 				JADE,
 				15
 			)
 			line(
 				mid + Vector2.DOWN * 107,
 				(
-					"F1 Guide   ·   Z View   ·   F5 Cast   ·   I Bag   ·   F7 Play   ·   F4 Close"
+					Device.pick("/   How to play    ·    F5   My look    ·    I   Bag    ·    F4   Close",
+						"Y   How to play     ·     A   Play alone")
 					+ ("   •   0   Leave" if table.mode or demo.stand.jam.net or demo.stand.offline()
 						else "")
 				),
@@ -477,9 +478,9 @@ func _objective():
 	if table.waiting_for_update():
 		return "Waiting for your partner’s signal"
 	if table.away:
-		return "Partner paused   •   Train and duet on hold"
+		return "Your pal took a break."
 	if not table.connected:
-		return "Waiting for a partner   •   F4 to change tables"
+		return "Waiting for a pal   •   F4   Menu"
 	if demo.memorial.hint != "":
 		return demo.memorial.hint
 	var s = table.state
@@ -489,47 +490,47 @@ func _objective():
 			if zone == "roof":
 				return "Jump to the street and find Half Baked"
 			if table.can_lift(table.seat):
-				return "F7   Pick up the loose milk"
-			return "Find the loose milk at Half Baked" + bearing
+				return "F7   Take the milk"
+			return "Find the milk at Half Baked" + bearing
 		1:
 			if not mine:
-				return "Come close to receive the quart"
-			return "F7   Pass the quart" if table.paired("shop", 2.75) else "Meet your partner at Half Baked"
+				return "Go to your pal for the milk"
+			return "F7   Pass the milk" if table.paired("shop", 2.75) else "Meet your partner at Half Baked"
 		2:
 			if not mine:
-				return "Escort the delivery to the register"
+				return "Walk to the till with your pal"
 			if table.can_deliver(table.seat):
-				return "F7   Deliver the quart"
-			return "Bring the quart to the register" + bearing
+				return "F7   Give the milk"
+			return "Take the milk to the till" + bearing
 		3:
 			if zone == "arcade" and not table.paired("arcade"):
-				return "Penny relay   ·   Stand near your partner"
+				return "Stand by your pal"
 			return (
 				("Penny relay   •   " + turn(s.turn))
 				if zone == "arcade"
-				else "Meet inside Vantry Arcade   •   One penny per pair" + bearing
+				else "Go to Vantry Arcade   •   1¢ for two" + bearing
 			)
 		4:
 			return (
 				("F7   Check in" if table.paired("overlook", 14.) else "Meet your partner on the Overlook")
 				if zone == "overlook"
-				else "Ride the Eastern Plaza local to the Overlook" + bearing
+				else "Take the train to the Overlook" + bearing
 			)
 		5:
 			if actionable():
-				return "F7   Pocket the tune"
+				return "F7   Save the song"
 			if zone == "overlook" and not table.paired("overlook", 14.):
 				return "Meet your partner on the Overlook"
-			return "Walk all five floor keys on the Overlook"
+			return "Step on all 5 keys at the Overlook"
 		6:
 			if zone == "bar" and not table.paired("bar", 3.):
 				return "Dance   •   Come closer to your partner"
 			if s.beat & (1 << table.seat):
 				return "Waiting for your partner   •   Step away to cancel"
 			if s.beat:
-				return "F7   Accept the dance   •   Step away to decline"
+				return "F7   Dance   •   Walk away to say no"
 			return (
-				"F7   Invite a dance"
+				"F7   Ask for a dance"
 				if zone == "bar"
 				else "Meet inside Harukiya for a dance" + bearing
 			)
@@ -549,7 +550,7 @@ func _objective():
 				return "F7   Answer together   •   " + DREAM.PEOPLE[phone]
 			if box_near:
 				if s.stock >= 6:
-					return "4B   •   Your miniature neighbourhood is complete"
+					return "4B   •   You built the whole town!"
 				return (
 					("F7   Add " if table.seat == 0 else "Moon can add ")
 					+ preload("res://showcase/v4/souvenir.gd").STOCK[s.stock]
@@ -576,7 +577,7 @@ func _objective():
 
 func turn(who):
 	if not table.state.duo or table.seat == who:
-		return "F7   Strike your light"
+		return "F7   Tap your light"
 	return "Wait for your partner’s light"
 
 
@@ -605,6 +606,13 @@ func _input(event):
 	# buttons at a shared machine. Leave them for the normal arcade input path.
 	if demo.stand.dedicated and demo.stand.jam.at_cabinet():
 		return
+	if menu and not input_ip and not demo.stand.jam.desk.state and event.is_pressed() and not event.is_echo():
+		if ((event is InputEventKey and event.keycode == KEY_SLASH)
+				or (event is InputEventJoypadButton and event.button_index == JOY_BUTTON_Y)):
+			Device.observe(event)
+			demo.show_park_guide()
+			get_viewport().set_input_as_handled()
+			return
 	if demo.stand.dedicated and demo.stand.jam.dreams.action(event, self, demo.stand.jam):
 		Device.observe(event)
 		get_viewport().set_input_as_handled()
@@ -939,7 +947,7 @@ func draw_jam(top):
 			return
 	if band.dedicated and jam.workshop and not jam.direction and not jam.shelf and not jam.message and not (jam.notice and jam.age < jam.until_time):
 		plate(Rect2(top - Vector2(216, 10), Vector2(432, 43)))
-		line(top + Vector2.DOWN * 11, "Enamel Works   •   %d¢   •   Fit a plate beside your shadow box" % jam.coins, JADE, 15, 406)
+		line(top + Vector2.DOWN * 11, "Enamel Works   •   %d¢   •   Make a sign for 4B" % jam.coins, JADE, 15, 406)
 		return
 	if band.dedicated and jam.seat and not jam.message and jam.kind in [jam.BELLS, jam.RING]:
 		bell_score(top, jam, band.selected)
@@ -1125,7 +1133,7 @@ func draw_jam(top):
 			if band.selected and not jam.muted.has(band.selected):
 				tip = "Seat %d   •   J Night Freight   •   V Visit   •   Shift ] Block" % band.selected
 			elif not band.selected:
-				tip = "[ Select a freight partner   •   F8 Collection   •   %d¢" % jam.coins
+				tip = "[ Pick a pal   •   F8 Collection   •   %d¢" % jam.coins
 		if jam.kind in [jam.PITCH, jam.PRESS]:
 			tip = "Night Edition   •   2¢ each   •   10 minutes   •   N Cancel"
 			if jam.kind == jam.PITCH:

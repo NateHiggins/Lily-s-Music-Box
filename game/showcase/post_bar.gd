@@ -60,11 +60,11 @@ func setup(runtime: OrisonV2RuntimeRoot, viewer: PlayerController) -> void:
 	if is_instance_valid(darts) and darts.equipped:
 		waypoints["Rainbow Round darts by the stairs"] = darts.ledge.global_position
 	if is_instance_valid(readables) and readables.anchors.size() == 3:
-		waypoints["Editions at the counter"] = readables.anchors[1].global_position
+		waypoints["Read a comic at the counter"] = readables.anchors[1].global_position
 	if is_instance_valid(jukebox) and is_instance_valid(jukebox.cabinet):
-		waypoints["Records at the nickel phonograph"] = jukebox.aim_point()
+		waypoints["Play music at the jukebox"] = jukebox.aim_point()
 	if is_instance_valid(creatures):
-		waypoints["Look along the stage apron"] = room.to_global(creatures.CELL_FLOOR)
+		waypoints["Look down by the stage"] = room.to_global(creatures.CELL_FLOOR)
 	_light_gallery()
 	_period_counter_lamps()
 	_stair_sconce()
@@ -489,21 +489,36 @@ func _refresh_prompt() -> void:
 	song_hint.visible = not on_stage and banter.quiet() and (not escort or not escort.speaking())
 	song_hint.text = "LB   Arcade" if pad_mode else "Q   Arcade"
 	if before_show:
-		song_hint.text = ("Y   " if pad_mode else "F   ")+"Start live set   ·   "+str(get_parent().selection())+( "    •    ←/→   Change show    •    " if pad_mode else  "    •    T   Next show    •    ")+song_hint.text
+		song_hint.text = (
+			("Y   " if pad_mode else "F   ")
+			+ "Start show   ·   "
+			+ str(get_parent().selection())
+			+ (
+				"    •    ← →   Pick show    •    "
+				if pad_mode
+				else "    •    T   Next show    •    "
+			)
+			+ song_hint.text
+		)
 	reticle.visible = pad_mode or Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
 	if not reticle.visible:
-		hint.text = "Click to resume   ·   Esc for the menu"
+		hint.text = "Click   Play   ·   Esc   Menu"
 		return
 	if _at_exit(room.to_local(player.global_position)):
 		song_hint.hide()
-		hint.text = "Street   •   Up the steps to Vantry Arcade"
+		hint.text = "Up the steps   •   Turn right for Vantry Arcade"
 		return
 	for exhibit: Node3D in exhibits:
 		var label := _target_label(exhibit)
 		if not label.is_empty():
 			song_hint.modulate.a = .74
 			aimed_exhibit = exhibit
-			hint.text = ("A   ·   " if pad_mode else "E or click   ·   ") + label
+			var action := label
+			if label == "Harukiya nickel phonograph":
+				action = "Play a record"
+			elif label in ["Tardi", "Waking cell"]:
+				action = "Look at " + label
+			hint.text = ("A   " if pad_mode else "E / click   ") + action
 			if is_instance_valid(escort):
 				var quip: String = "vantry_readables" if label.begins_with("Read ") else str(_vantry_quips.get(label, ""))
 				escort.comment(quip, "curious")
@@ -513,27 +528,27 @@ func _refresh_prompt() -> void:
 		return
 	var listener: String = banter.aimed_name() if is_instance_valid(banter) else ""
 	if not listener.is_empty():
-		hint.text = listener + ("   ·   Start for the menu" if pad_mode else "   ·   Esc for the menu")
+		hint.text = listener + ("   ·   Start   Menu" if pad_mode else "   ·   Esc   Menu")
 		return
 	if room.to_local(player.global_position).y > -.45:
-		hint.text = "Harukiya gallery" + ("   ·   Start for the menu" if pad_mode else "   ·   Esc for the menu")
+		hint.text = "Harukiya gallery" + ("   ·   Start   Menu" if pad_mode else "   ·   Esc   Menu")
 		return
 	if is_instance_valid(creatures):
 		var movement: String = creatures.floor_movement_hint()
 		if not movement.is_empty():
-			hint.text = movement + ("   ·   Start for the menu" if pad_mode else "   ·   Esc for the menu")
+			hint.text = movement + ("   ·   Start   Menu" if pad_mode else "   ·   Esc   Menu")
 			return
 	if not has_opened_exhibit:
-		hint.text = ("Face Akane by the jukebox   ·   A to ask for a game" if pad_mode else "Face Akane by the jukebox   ·   E to ask for a game") + (" · Start for the menu" if pad_mode else " · Esc for the menu")
+		hint.text = "Find Akane by the jukebox   ·   " + ("A" if pad_mode else "E") + "   Ask to play"
 		return
 	var nearest := 3.2 * 3.2
-	var guide := "Explore Harukiya"
+	var guide := "Look at a game or a book"
 	for name: String in waypoints:
 		var distance := player.global_position.distance_squared_to(waypoints[name])
 		if distance < nearest:
 			nearest = distance
 			guide = name
-	hint.text = guide + ("   ·   Start for the menu" if pad_mode else "   ·   Esc for the menu")
+	hint.text = guide + ("   ·   Start   Menu" if pad_mode else "   ·   Esc   Menu")
 
 
 # A challenge has its own temporary board. Exit restores practice, but

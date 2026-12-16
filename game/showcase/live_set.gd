@@ -165,7 +165,7 @@ func sample(seconds: float) -> void:
 	invitation.visible = walking and ((seasonal and index == _first_floor()) or start<10. or is_equal_approx(start,58.2)) and seconds < start + 3.8
 	if invitation.visible:
 		var menu := "Start" if preload("res://showcase/input_device.gd").is_pad() else "Esc"
-		invitation.text = "Walk the room   ·   %s for intermission" % menu
+		invitation.text = "Walk around   ·   %s   Pause" % menu
 		invitation.modulate.a = smoothstep(.18, .5, seconds - start) * (1.0 - smoothstep(2.6, 3.8, seconds - start))
 	# Dip briefly at a control handoff, cut on the beat within each phrase.
 	var from_floor: bool = index > 0 and cuts[index - 1][1] == "floor"

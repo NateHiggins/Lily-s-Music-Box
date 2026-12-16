@@ -28,7 +28,18 @@ def copy_play_guide(destination):
     guide = (folder / "V4.md").read_text(encoding="utf8")
     controls = guide.split("## How to play\n", 1)[1].split("## Build and verification", 1)[0]
     text = controls.replace("**", "").replace("### ", "").strip()
-    (destination / "How to play.txt").write_text(text + "\n", encoding="utf-8-sig")
+    (destination / "Club and control reference.txt").write_text(text + "\n", encoding="utf-8-sig")
+    cards = json.loads((ROOT / "game/showcase/v4/park_rides.json").read_text(encoding="utf8"))
+    lines = ["ORISON    •    HOW TO PLAY", "", "Pick 1 to play alone. Press / at the main menu for pictures.",
+             "In town, press Esc or Start. Pick How to play.", "Use the arrow keys or the pad to turn the page.",
+             "These are the start keys. You can change keys in Settings.", ""]
+    for n, (title, *signs) in enumerate(cards, 1):
+        lines.append(f"{n:02d}   {title}")
+        for _, name, first, second in signs:
+            lines.extend(["", "   " + name, "   " + first, "   " + second])
+        lines.extend(["", ""])
+    lines.append("For more keys and club rules, see Club and control reference.txt.")
+    (destination / "How to play.txt").write_text("\n".join(lines) + "\n", encoding="utf-8-sig")
 
 
 def counted(stream):
@@ -51,6 +62,7 @@ V4_SCRIPTS = (
     "handset.gd", "phone.gd", "switchboard.gd", "wyrm_link.gd",
     "cabinet_link.gd", "paper_link.gd", "paper_deck.gd", "midway_link.gd", "midway_deck.gd", "orbit_link.gd",
     "daybook.gd", "outing_score.gd", "outing_stops.json", "daily.gd", "across_town.gd",
+    "park_signs.gd", "park_guide.gd", "park_rides.json",
     "relevo_link.gd", "open_line.gd", "open_marquee.gd", "sit_in.gd", "sit_in_bill.gd",
     "dream_link.gd", "walk_link.gd",
     "traffic_timetable.gd", "shared_avenue.gd",

@@ -172,11 +172,16 @@ func _notification(what: int) -> void:
 		if waiting: ball = SERVE
 
 func hint() -> String:
-	if phase==BELL: return Device.pick("Space / click   Reapply     Esc   Leave","A   Reapply     B   Leave")
-	if bonus > 0.: return stamp + "   ·   %d balls"%balls
-	if waiting: return "Light all 3 bumpers twice in overtime for a bonus ball   ·   "+Device.pick("Hold Space to launch","Hold A to launch")
-	return Device.pick("A / D or click sides   Flip     Space or drag down   Launch     Esc   Leave",
-		"LB / RB   Flippers     Hold & release A   Launch     B   Leave")
+	var back := Device.pick("   ·   Esc   Leave", "   ·   B   Leave")
+	if phase == BELL:
+		return Device.pick("Space / click", "A") + "   Play again" + back
+	if waiting:
+		return Device.pick("Hold Space or drag down", "Hold A") + ". Let go to launch." + back
+	var flip := Device.pick("A / D or click sides", "LB / RB") + "   Flip"
+	var goal := "Light all 3 bumpers"
+	if overtime > 0.:
+		goal = "Light all 3 again for " + ("+3,000" if rescued else "a free ball!")
+	return flip + "   ·   " + goal + back
 
 func handle(event: InputEvent, pos: Vector2) -> void:
 	if event.is_echo() or phase==CARD: return

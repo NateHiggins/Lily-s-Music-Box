@@ -98,7 +98,8 @@ func handle(event: InputEvent, pos: Vector2) -> void:
 	elif phase!=CARD: begin()
 
 func hint() -> String:
-	return Device.pick("Space / click","A")+("   Jump" if phase==PLAY else "   Start   ·   Tap again to jump obstacles")+Device.pick("     Esc   Leave","     B   Leave")
+	var action := "   Jump" if phase == PLAY else "   Start   ·   Tap again to jump the drums"
+	return Device.pick("Space / click","A") + action + Device.pick(" · Esc   Leave"," · B  Leave")
 
 func _process(delta: float) -> void:
 	if phase==BELL:

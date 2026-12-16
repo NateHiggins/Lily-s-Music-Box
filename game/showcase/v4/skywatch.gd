@@ -255,11 +255,11 @@ func hint(d):
 		return ""
 	var key = d.bill.sky_key()
 	if personal:
-		return key + ("   Rejoin shared time" if session else "   Return to local time")
+		return key + ("   Back to club time" if session else "   Back to today")
 	if following:
 		return _shared_title(d) + direction(d) + "   ·   " + key + "   Leave host’s tour"
 	if not d.stand.dedicated:
-		return "Shared time   ·   " + key + "   Follow host’s sky and posters"
+		return "Shared time   ·   " + key + "   Join the host’s sky tour"
 	var line = ""
 	if watching:
 		line = "Skywatch   ·   %s%s   ·   %s   Leave" % [title, direction(d), key]

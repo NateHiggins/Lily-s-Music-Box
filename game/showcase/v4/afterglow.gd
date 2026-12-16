@@ -439,7 +439,7 @@ func update(demo, p, club_walk = null):
 	if nearest >= 0:
 		hint = Trail.PLACE[nearest]
 		if nearest == 0 and not (s.visits & 1):
-			hint += "   •   Stay still for four seconds"
+			hint += "   •   Stand still for 4 seconds"
 		elif nearest in [3, 4]:
 			hint += (
 				"   •   F8   Stand"
@@ -447,28 +447,28 @@ func update(demo, p, club_walk = null):
 				else (
 					"   •   F8   Sit down"
 					if roots[nearest].to_local(p[1]).z >= .21
-					else "   •   Take a seat in front"
+					else "   •   Walk to the front of the seat"
 				)
 			)
 		elif s.visits & (1 << nearest):
 			hint += "   •   %d / 6 found" % count
 	if touring and (nearest < 0 or (s.visits & (1 << nearest) and nearest not in [3, 4])):
 		if next < 0:
-			hint = "%d / 6 found   •   F8   Close walk" % count
+			hint = "%d / 6 found   •   F8   End walk" % count
 		elif Trail.ZONE[next] == p[0]:
 			hint = (
 				Trail.PLACE[next]
 				+ demo.distance_label(roots[next].global_position)
-				+ "   •   F8   End"
+				+ "   •   F8   End walk"
 			)
 		elif p[0] == "street":
 			var entrance = (
 				demo.street_scene.bar.to_global(demo.street_scene.gateway)
 				if club_walk else table.anchors.arcade
 			)
-			hint = "Vantry Arcade" + demo.distance_label(entrance) + "   •   F8   End"
+			hint = "Vantry Arcade" + demo.distance_label(entrance) + "   •   F8   End walk"
 		else:
-			hint = "Return to the street   •   F8   End"
+			hint = "Back to the street   •   F8   End walk"
 
 
 func animate(s):

@@ -92,6 +92,7 @@ func setup(world: OrisonV2RuntimeRoot, viewer: PlayerController) -> void:
 	panel.layer = 116
 	add_child(panel)
 	panel.add_child(help)
+	help.draw.connect(_draw_stroke)
 	# Keep the grip, cue stroke and score in separate parts of the frame.
 	help.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
 	help.offset_top = 18
@@ -191,23 +192,68 @@ func _open() -> void:
 func is_open() -> bool:
 	return held
 
+# A pocket, two balls and a moving cue. Keep the sign clear of scores
+# and never cover the first-person sight line on small windows.
+func _draw_stroke() -> void:
+	if opponent or finished or count == 4 or (pair and pair.invitation):
+		return
+	var width := help.get_theme_font("font").get_string_size(
+		help.text.get_slice("\n", 0), HORIZONTAL_ALIGNMENT_LEFT, -1,
+		help.get_theme_font_size("font_size")
+	).x
+	if help.size.x - width < 330.:
+		return
+	var ink := Color("130f1df0")
+	var gold := Color("f8c777")
+	var mint := Color("64e4cc")
+	var pull := power if drawing else 0.
+	help.draw_rect(Rect2(15, -5, 132, 29), ink)
+	help.draw_line(Vector2(34 - pull * 13, 7), Vector2(60 - pull * 13, 7), gold, 3.)
+	help.draw_circle(Vector2(69, 7), 5., Color("fff6dc"), true, -1., true)
+	help.draw_circle(Vector2(85, 7), 5., Color("ef725e"), true, -1., true)
+	help.draw_line(Vector2(94, 7), Vector2(114, 7), mint, 2.)
+	for side in [-1, 1]:
+		help.draw_line(Vector2(109, 7 + 4 * side), Vector2(114, 7), mint, 2., true)
+	help.draw_arc(Vector2(128, 7), 7., 0., TAU, 20, gold, 2., true)
+	help.draw_rect(Rect2(22, 18, 117, 3), Color("635454"))
+	if drawing:
+		help.draw_rect(Rect2(22, 18, 117 * pull, 3), mint)
+
+
 func refresh_input_hint(use_pad: bool) -> void:
 	pad = use_pad
-	var instruction := "Stick aims   ·   Hold A for power, release to strike   ·   B puts cue down" if pad else "Mouse aims   ·   Hold for power or drag back   ·   Release to strike   ·   E or Esc puts cue down"
+	help.queue_redraw()
+	var instruction := (
+		"Right stick   Aim   ·   Hold A for power   ·   Let go to shoot   ·   B   Leave"
+		if pad else
+		"Mouse   Aim   ·   Hold left click for power   ·   Let go to shoot   ·   E / Esc   Leave"
+	)
 	if count == 4 and not rolling:
-		instruction = "A to rack again   ·   B puts cue down" if pad else "Click to rack again   ·   E or Esc puts cue down"
-	if not versus: instruction += "   ·   Start pauses" if pad else "   ·   P pauses"
-	help.text = "%s   ·   %d / 4 pocketed\n%s" % ["Scratch" if drops[0] > 0 else "Pool",count,instruction]
+		instruction = (
+			"A   Play again   ·   B   Leave"
+			if pad
+			else "Click   Play again   ·   E / Esc   Leave"
+		)
+	if not versus: instruction += "   ·   Start   Pause" if pad else "   ·   P   Pause"
+	help.text = (
+		"%s   ·   %d / 4\n%s"
+		% ["White ball went in" if drops[0] > 0 else "Sink all 4 balls", count, instruction]
+	)
 	if versus:
 		var status := "Your turn" if not opponent else "Akane’s turn"
 		if finished:
 			status = "You win" if points[0]>=3 else "Akane wins"
 			instruction = get_parent().games.invitation() if points[0]>=3 else "Akane   “Again sometime. I’ll still be better.”"
-			instruction += "   ·   X games / B exit" if pad else "   ·   R games / Esc exit"
+			instruction += (
+				"   ·   X   Games   ·   B   Leave" if pad else "   ·   R   Games   ·   Esc   Leave"
+			)
 		elif opponent:
-			instruction = "Take turns. First to three balls wins. A scratch cancels the shot."
-		if not finished: instruction += "   ·   Start pauses" if pad else "   ·   P pauses"
-		help.text = "You  %d     ·     Akane  %d     ·     First to 3     ·     %s\n%s" % [points[0],points[1],status,instruction]
+			instruction = "Take turns. If the white ball goes in, the shot scores 0."
+		if not finished: instruction += "   ·   Start   Pause" if pad else "   ·   P   Pause"
+		help.text = (
+			"You  %d    ·    Akane  %d    ·    Sink 3 to win    ·    %s\n%s"
+			% [points[0], points[1], status, instruction]
+		)
 	if drawing:
 		help.text += "   %d%%" % roundi(power * 100.)
 	if pair and not versus:

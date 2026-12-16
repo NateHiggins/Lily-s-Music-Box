@@ -89,7 +89,7 @@ func reply(c, reel):
 		else "← →   Choose     Space   Answer     Esc   Later"
 	)
 	if reel.reconsider:
-		hint = "The line is still open. Try the other reply."
+		hint = "Try the other answer. The call is still open."
 	c.line(Vector2(0, 144), hint, TEAL, 16, 666)
 
 
@@ -108,7 +108,7 @@ func paint(c, d, seat, waiting):
 		cue[1] = retry
 	c.line(Vector2(144, 93), c.pair_text(cue[0]), GOLD, 18, 363)
 	c.line(Vector2(144, 119), c.pair_text(cue[1]), TEAL, 16, 363)
-	c.line(Vector2(144, 153), "Step away to leave the call", PAPER, 15, 350)
+	c.line(Vector2(144, 153), "Walk away to hang up", PAPER, 15, 350)
 	c.draw_set_transform(placement[0] + Vector2(-324, 72) * k, 0., Vector2.ONE * k)
 	var t = maxf(0., d.age)
 	var helper = d.holds[1 - d.lead]
@@ -169,7 +169,7 @@ func _retry(d, seat):
 		if d.id == 4 and seat == d.lead and d.progress < .57:
 			return "Missed   ·   Watch the next piece"
 		if d.id == 5 and not d.count:
-			return "Shutter closed   ·   Try again"
+			return "Missed   ·   Try together"
 	return ""
 
 
@@ -192,7 +192,7 @@ func _cue(d, seat):
 func _clock_cue(d, main, helper):
 	if d.count == 3:
 		var rest = "Let go together" if true in d.holds else "Stay quiet"
-		return ["Both release F7", "%s   ·   %d s" % [rest, ceili(4. * (1. - d.progress))]]
+		return ["Both let go of F7", "%s   ·   %d s" % [rest, ceili(4. * (1. - d.progress))]]
 	if not main:
 		return ["Hold F7 to stop the clock", "Keep holding" if helper else "The clock is running"]
 	var ready = helper and d.age >= d.count * .84
@@ -203,32 +203,32 @@ func _clock_cue(d, main, helper):
 func _post_cue(d, main):
 	var fold = _bridge_up(d)
 	if main:
-		return ["F7   Jump the forms", "Jump now" if fold else "Wait for a flat bridge"]
+		return ["F7   Jump across", "Jump now" if fold else "Wait for a flat bridge"]
 	return ["F7   Fold the paper", "Wait for the jump" if d.progress > 0. else "Fold now"]
 
 
 func _signal_cue(d, main):
 	if main:
-		return ["Hold F7 to tune up", "Release to tune down   ·   Stay centred"]
+		return ["Hold F7 to tune up", "Let go to tune down   ·   Stay in gold"]
 	return [
-		"Hold F7 between the posts", "Hold now" if d.gold() else "Release until the signal returns"
+		"Hold F7 between the posts", "Hold now" if d.gold() else "Let go until the dot is in gold"
 	]
 
 
 func _groove_cue(d, main, helper):
 	if d.count:
 		return [
-			"Listen to the rain" if main else "Hold F7 to fade in the street",
+			"Listen to the rain" if main else "Hold F7 to hear the street",
 			"Fading" if helper else "Needle set"
 		]
 	if main:
-		return ["F7   Stop the record", "Tap now" if d.gold() else "Wait for the needle to line up"]
-	return ["Wait for the needle to stop", "Then hold F7 to let the street in"]
+		return ["F7   Stop the record", "Tap now" if d.gold() else "Wait for the needle to hit gold"]
+	return ["Wait for the needle to stop", "Then hold F7 for 2 seconds"]
 
 
 func _china_cue(d, main, helper):
 	if not main:
-		var aim = "Release to recenter" if helper else "Wait for the centre"
+		var aim = "Let go until it’s in the middle" if helper else "Wait for the centre"
 		return [
 			"Hold F7 to steady the saucer",
 			("Keep holding" if helper else "Hold now") if d.gold() else aim
@@ -240,13 +240,13 @@ func _china_cue(d, main, helper):
 
 func _prints_cue(d, seat):
 	if d.count & (1 << seat):
-		return ["Your shutter is open", "Waiting for the other photograph"]
+		return ["Your shutter is open", "Wait for the other photo"]
 	return [
 		"Both tap F7 together",
 		(
-			"Expose now"
+			"Tap now"
 			if d.count
-			else "You have the left picture" if seat == 0 else "You have the right picture"
+			else "Take the left photo" if seat == 0 else "Take the right photo"
 		)
 	]
 

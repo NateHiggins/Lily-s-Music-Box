@@ -427,7 +427,7 @@ func update(delta):
 
 func direction():
 	if not ready_path:
-		return "Finding the footpath"
+		return "Finding a path…"
 	var v = calls.viewer.to_local(ward.to_global(ahead))
 	var turn = "left" if v.x<0 else "right"
 	if absf(v.z)>absf(v.x)*1.35:

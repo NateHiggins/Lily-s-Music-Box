@@ -99,7 +99,7 @@ func build():
 	for side in [-1., 1.]:
 		part(self, Vector3(side * 2.036, 1.56, -10.12), Vector3(.047, 1.108, .065), GOLD)
 		meter(side)
-	caption = sign_at(self, "REPEAT THE CALL", Vector3(0, 1.962, -10.095), .121)
+	caption = sign_at(self, "COPY THE LETTERS", Vector3(0, 1.962, -10.095), .121)
 	for i in 6:
 		var x = XS[i]
 		var wide = i >= 4

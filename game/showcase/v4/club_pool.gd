@@ -48,25 +48,25 @@ func caption():
 		if playing.size():
 			return "%s   Watch seats %d and %d" % [key, playing[0], playing[1]]
 		if sender:
-			return "%s   Accept doubles with seat %d" % [key, sender]
+			return "%s   Play doubles with seat %d" % [key, sender]
 		if selected:
 			return (
-				"%s   Invite seat %d to doubles   •   %s   Change seat"
+				"%s   Ask seat %d to play   •   %s   Next seat"
 				% [key, selected, "Y" if pool.pad else "Tab"]
 			)
 		return "Bring a neighbour to the table"
 	if not active:
 		return "Waiting for seat %d   •   %s   Cancel" % [opponent, key]
 	if view_only or watching() and pool.count < 4:
-		var status = "Seat %d at the cue" % aiming
+		var status = "Seat %d is aiming" % aiming
 		if frozen:
 			status = "Table paused"
 		elif pool.rolling:
-			status = "Balls in motion"
+			status = "Balls rolling"
 		elif pool.count == 4:
 			status = "Rack cleared!"
 		return (
-			"Seats %d and %d   •   %d / 4 pocketed   •   %d strokes\n%s   /   %s   Leave"
+			"Seats %d and %d   •   %d / 4 in   •   %d shots\n%s   /   %s   Leave"
 			% [playing[0], playing[1], pool.count, shots, status, key]
 		)
 	return super.caption()

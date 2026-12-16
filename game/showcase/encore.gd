@@ -522,7 +522,7 @@ func walk(delta: float) -> void:
 			if link.display:
 				hint += "   ·   " + link.display + "   ·   Step up free"
 			else:
-				hint += "   ·   Club 2–4 free   ·   Local 1¢"
+				hint += "   ·   Team of 2–4 free   ·   Play here 1¢"
 		elif target!=Counter.RECORDS and post.get_parent().get_parent().get("errands")!=null: hint+="   ·   1¢"
 	elif post.creatures.aim_target() == "Tardi":
 		hint = Device.pick("E or click","A")+"   ·   Tardi"

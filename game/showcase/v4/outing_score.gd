@@ -123,6 +123,7 @@ static func page(day: int) -> Dictionary:
 	return {
 		"place": place,
 		"spot": stop.spot,
+		"sign": stop.sign,
 		"lead": stop.lead,
 		"invitation": stop.invitation,
 		"target": Vector3(target[0], target[1], target[2]),

@@ -39,11 +39,11 @@ func _aisle(data):
 		1:
 			display = "Partner wanted"
 		2, 3:
-			display = "Relay   ·   %d / 12" % state.cleared
+			display = "Jumps   ·   %d / 12" % state.cleared
 		4:
-			display = "Relay complete!"
+			display = "12 jumps!"
 		_:
-			display = "Curtain"
+			display = "Game over"
 	return true
 
 

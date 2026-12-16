@@ -8,7 +8,7 @@ const TRADES = [
 		"Funeral Parlour",
 		38.6,
 		44.2,
-		"Turn the register",
+		"Open the guest book",
 		"Service at 2:15. The space for a name is still warm.",
 		"wring",
 		-.8,
@@ -19,7 +19,7 @@ const TRADES = [
 		"Shoe Rebuilding",
 		44.2,
 		50.3,
-		"Run the finisher",
+		"Shine a shoe",
 		"Size 8½. Mud in the arcade matches the left sole. No right prints.",
 		"punch",
 		.6,
@@ -30,7 +30,7 @@ const TRADES = [
 		"Keys Cut",
 		50.3,
 		54.4,
-		"Grind a blank",
+		"Cut a key",
 		"Two copies after hours. One went to Otis. Who took the other?",
 		"dab",
 		.3,
@@ -52,7 +52,7 @@ const TRADES = [
 		"Photo Supplies",
 		38.6,
 		44.6,
-		"Squeeze the bulb",
+		"Take a photo",
 		"Negative 215. Eleven clerks sat for this portrait. Twelve came out.",
 		"dab",
 		.4,
@@ -63,7 +63,7 @@ const TRADES = [
 		"Otis & Son",
 		44.6,
 		50.1,
-		"Draw a soda",
+		"Pour a soda",
 		"Poison cupboard key missing. Both copies still on the ring.",
 		"press",
 		.8,
@@ -74,7 +74,7 @@ const TRADES = [
 		"Radio Service",
 		50.1,
 		53.8,
-		"Tune the horn",
+		"Tune the radio",
 		"2:15 a.m. A voice between stations reads the funeral register backwards.",
 		"slash",
 		.5,
@@ -96,7 +96,7 @@ const TRADES = [
 		"Model Laundry",
 		1.,
 		9.65,
-		"Feed the mangle",
+		"Turn the rollers",
 		"Ticket 215. A clean collar came back with a muddy shoeprint.",
 		"wring",
 		0.,
@@ -517,20 +517,20 @@ func walk(at: Vector3, delta: float):
 				pending = false
 				trail_age = 0.
 			elif hint == "":
-				hint = "Eleven ledgers   ·   Look down outside the Funeral Parlour"
+				hint = "11 books read   ·   Look down by the Funeral Parlour"
 		if hint == "" and twelfth and trail_age >= 0. and not pending and at.z < 51.:
-			hint = "The other shoe walks back to the cobbler."
+			hint = "Follow the prints to Shoe Rebuilding."
 		if hint != "":
 			return
 		if at.z > 57.7:
 			hint = "Model Laundry     ·     Hardware & Paint     ·     Luncheonette"
 		elif at.z > 53.7 and absf(at.x - 14.) < 1.55 and hall.player.global_basis.z.dot(global_basis.z) < -.6:
-			hint = "Straight to Hardware   ·   Red runner to Harukiya"
+			hint = "Straight ahead for Hardware   ·   Red rug to the bar"
 		return
-	hint = TRADES[here][1] + "   ·   Night ledgers   %d / 11" % notes.size()
+	hint = TRADES[here][1] + "   ·   Shop books   %d / 11" % notes.size()
 	if focus >= 0:
 		pose = "point"
-		var action = TRADES[here][4] + "   /   Read ledger"
+		var action = TRADES[here][4] + "   ·   Read shop book"
 		if notes.has(here):
 			action = "Read again" + ("   /   Replay footsteps" if twelfth and here == 0 else "")
 		hint = Device.pick("E or click", "A") + "   ·   " + action
@@ -563,6 +563,6 @@ func walk(at: Vector3, delta: float):
 			_stamp(here)
 		hint = "Ledger %02d   ·   %s" % [here + 1, TRADES[here][5]]
 		if notes.size() == 11 and elapsed > 6.:
-			hint = "Eleven ledgers   ·   Look down outside the Funeral Parlour"
+			hint = "11 books read   ·   Look down by the Funeral Parlour"
 	else:
 		reading = -1

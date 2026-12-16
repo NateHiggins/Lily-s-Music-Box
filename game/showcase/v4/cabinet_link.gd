@@ -53,8 +53,8 @@ func pick(key, button):
 func billing(pad):
 	var call = "X" if pad else "F9"
 	if display == "Partner wanted":
-		return "%s   Join %d/%d" % [call, filled, team]
-	return "%s   Free %dP    %s   Size" % [call, requested, "LB" if pad else "Tab"]
+		return "%s   Join free   %d/%d" % [call, filled, team]
+	return "%s   Team of %d free   ·   %s   Team size" % [call, requested, "LB" if pad else "Tab"]
 
 
 func lobby():
@@ -65,7 +65,7 @@ func join(watch):
 	if active():
 		return
 	if not _can_play:
-		report("Finish your other club activity first")
+		report("Finish your other game first")
 		return
 	var offer = JOIN if display == "Partner wanted" else [JOIN, 11, 12][requested - 2]
 	_clear_window()
@@ -124,7 +124,7 @@ func update(jam, place, paused):
 		_clear_window()
 	if active() and not _can_play:
 		leave()
-		report("Shift ended")
+		report("Game over")
 
 
 func request(packet, command):
@@ -174,12 +174,12 @@ func receive(data):
 		return true
 	var host_id = data.decode_u32(0)
 	if not host_id:
-		var message = "No game to watch" if _intent == WATCH else "No free controls"
+		var message = "No game to watch" if _intent == WATCH else "Game full"
 		var was_playing = generation != 0
 		var complete = phase >= 4
 		leave()
 		if not complete:
-			report("Partner left the cabinet" if was_playing else message)
+			report("Your partner left" if was_playing else message)
 		return true
 	if (
 		(generation and generation != host_id) or (role and role != data[5])

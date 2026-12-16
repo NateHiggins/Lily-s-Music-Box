@@ -213,21 +213,21 @@ const ERRORS = [
 	"Already owned",
 	"Record at a new venue for 2¢",
 	"Only the host can furnish 4B",
-	"Both pieces must be packed and new to the recipient",
+	"Pack both toys. Swap for a new one.",
 	"Blocked for future visits • Shift [ to undo",
 	"Block removed",
 	"Block changed • Try again",
 	"Seat no longer available",
-	"Press cooling • Five minutes between paid editions per reporter",
+	"Wait 5 min to earn more from papers.",
 	"One purse is full • Spend some pennies first",
 	"Check your assignment and return to the street to print",
 	"Already filed • Meet your partner on the street",
-	"Both residents need an installed music mechanism",
-	"Five minutes between paid bell shifts per player",
+	"Both homes need a music box.",
+	"Bells pay once every 5 min.",
 	"Meet on the Orison roof",
 	"Meet at Left Luggage or the Conservatory",
-	"Five minutes between paid freight shifts per worker",
-	"Check the station, signal and counter before trying again",
+	"Wait 5 min to earn more.",
+	"Check the sign. Try the right desk.",
 	"Step closer to the enamel press",
 	"Stamp a plate before you share it",
 	"Step up to the correct Songpost counter",
@@ -544,12 +544,12 @@ func shipment():
 	var place = "Left Luggage" if working_porter() else "Conservatory"
 	if kind == FREIGHT:
 		if direction == 2:
-			return "Work at %s with seat %d?   •   Y Join   N Decline" % [place, partner]
-		return "Offered a shift to seat %d   •   N Cancel" % partner
+			return "Help at %s with %d?   •   Y Yes   N No" % [place, partner]
+		return "Asked player %d   •   N Stop" % partner
 	if withdrawing:
-		return "Returning the waybill"
+		return "Job ends now"
 	if where != freight_hall():
-		return ("Follow the notes to " if where == "street" else "Cross the tracks to ") + place
+		return ("Follow the notes to " if where == "street" else "Go to ") + place
 	if not shared:
 		return "Waiting for your partner at " + ("the Conservatory" if working_porter() else "Left Luggage")
 	var flower = FLOWERS[decor]
@@ -585,7 +585,7 @@ func control(k, selected, shifted = false):
 		if selected and not muted.has(selected):
 			ask(FREIGHT, selected)
 		else:
-			notice = "[   Choose a freight partner in this hall"
+			notice = "[   Pick a pal in this room"
 			until_time = age + 3.
 		return true
 	if music_key(k):
@@ -700,7 +700,7 @@ func caption(selected):
 		for i in 8:
 			if (pattern ^ decor) & (1 << i):
 				keys += "  %d" % (i + 1)
-		return "Toggle these beats" + keys
+		return "Press these keys" + keys
 	if kind == PITCH:
 		if direction == 2:
 			return "Seat %d needs a bar critic • 2¢ each • Y Join   N Decline" % partner
@@ -771,7 +771,7 @@ func caption(selected):
 		return "Visit 4B to install"
 	if selected:
 		var terms = "Gift" if request < 0 else "For " + ITEMS[request]
-		return "%s   •   F2 Terms   F3 Offer to %d" % [terms, selected]
+		return "%s   •   F2 Pick trade   F3 Ask player %d" % [terms, selected]
 	return "Visit 4B to install   •   [ Select a neighbour for a gift"
 
 
@@ -1046,10 +1046,10 @@ func snapshot(data):
 			return false
 		if badges == 3:
 			freight_pay += 1
-			notice = "Night Freight   •   Three trunks away   •   2¢ each"
+			notice = "3 bags sent!   •   2¢ each"
 			until_time = age + 4.
 		elif prev_kind in [FREIGHT, DISPATCH] and status <= 1:
-			notice = "Night Freight   •   Shift closed"
+			notice = "Night Freight   •   Job done"
 			until_time = age + 3.
 		elif badges == 2:
 			notice = "Roof bells   ·   Paid 2¢ each"

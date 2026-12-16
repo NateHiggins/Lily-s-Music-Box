@@ -564,7 +564,7 @@ func advance(delta):
 		and inside.z > (-2.94 if at_far else -4.8)
 	):
 		hint = (
-			"Walk aboard   •   " + ("Eastern Plaza" if at_far else "The Overlook") + "   /   Free"
+			"Walk in to ride to " + ("Eastern Plaza" if at_far else "The Overlook") + "   •   Free"
 		)
 		var approach = player.global_basis * Vector3(move.x, 0., move.y)
 		if shared:
@@ -579,22 +579,22 @@ func advance(delta):
 		sing(delta, inside)
 		hint = ward.galleries.piano.notice
 		if ward.v4_streets and inside.x >= 4. and hint.is_empty():
-			hint = "ROOFTOP GARDENS   •   Beyond the piano keys"
+			hint = "Walk past the piano keys to the garden"
 		if inside.x < -4.:
-			hint = "NORTH END   •   Hold right mouse or RT for a closer look"
+			hint = "North end   •   Hold right mouse or RT to zoom"
 		if hint.is_empty():
-			hint = "THE OVERLOOK   •   Walk the five keys   /   Board at the canopy to return"
+			hint = "Step on all 5 keys   •   Ride back under the roof"
 	elif point.y < 1. and point.distance_to(Vector3(31., 0, -4.2)) < 7.:
-		hint = "EASTERN PLAZA   •   Climb for the free observation car"
+		hint = "Eastern Plaza   •   Go up for a free train ride"
 	elif point.y > 2. and point.x > 28. and point.x < 104. and point.z > -7. and point.z < 24.:
 		if point.y < 8.:
-			hint = "MEZZANINE   •   First platform stairs for the local"
+			hint = "Take the first stairs to the free train"
 		elif point.z > 12.:
-			hint = "SOUTH GALLERY   •   Return to the mezzanine for the local"
+			hint = "Go back to the landing for the free train"
 		elif point.y < 15.:
-			hint = "LOWER PLATFORM   •   Next stairs at the middle of the platform"
+			hint = "Take the stairs in the middle of the platform"
 		else:
-			hint = "UPPER PLATFORM   •   Board at the Overlook sign"
+			hint = "Walk onto the train at the Overlook sign"
 
 
 func progress_at(seconds):

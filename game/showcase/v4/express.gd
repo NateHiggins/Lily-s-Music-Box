@@ -21,8 +21,8 @@ func prompt():
 	if is_zero_approx(wait):
 		wait = LEG * 2.
 	if ticket == side:
-		return "Boarding in %d s   •   Step back to cancel" % ceili(wait)
-	return "Walk aboard   •   Free local in %d s" % ceili(wait)
+		return "Board in %ds   •   Step back to cancel" % ceili(wait)
+	return "Walk on   •   Free train in %ds" % ceili(wait)
 
 
 func advance(rail, delta):

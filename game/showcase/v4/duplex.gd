@@ -156,34 +156,34 @@ func direction(seat):
 	match id:
 		0:
 			if count == 3:
-				return "Both release F7   •   Four seconds of quiet"
+				return "Both let go of F7   •   Wait 4 seconds"
 			return (
-				"F7   Erase each mark as it appears"
+				"F7   Erase each mark"
 				if main
-				else "Hold F7   •   Keep the clock still"
+				else "Hold F7 to stop the clock"
 			)
 		1:
 			return (
-				"F7   Jump while the paper is folded"
+				"F7   Jump when the paper folds"
 				if main
-				else "F7   Fold a bridge for each jump"
+				else "F7   Fold the paper for each jump"
 			)
 		2:
 			return (
-				"Hold F7 to tune up   •   Release to tune down"
+				"Hold F7 to tune up   •   Let go to tune down"
 				if main
-				else "Hold F7 only while Juno’s light is gold"
+				else "Hold F7 while Juno’s light is gold"
 			)
 		3:
 			if count:
-				return "Let the street in…" if main else "Hold F7   •   Fade in the street"
-			return "F7   Stop the record in gold" if main else "Wait for the needle to stop"
+				return "Let the street in…" if main else "Hold F7   •   Play the street sounds"
+			return "F7   Stop the needle on gold" if main else "Wait for the needle to stop"
 		4:
 			return (
-				"F7   Catch each low piece over gold"
+				"F7   Catch 3 pieces on the saucer"
 				if main
-				else "Hold F7   •   Steady the saucer in gold"
+				else "Hold F7 to keep the saucer on gold"
 			)
 		5:
-			return "Both tap F7 together   •   Expose both photographs"
+			return "Tap F7 together to take both photos"
 	return ""

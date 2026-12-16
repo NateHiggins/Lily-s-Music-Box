@@ -457,11 +457,11 @@ func _toolbar(leaf):
 		_edge.draw_string(FACE, p + Vector2.DOWN * font_size * 1.18, labels[i],
 			HORIZONTAL_ALIGNMENT_CENTER, rect.size.x, font_size, color)
 		p.x += rect.size.x
-	var tip = "Scroll or drag  ·  ← → Turn  ·  , . Issues  ·  + − Type  ·  Esc Fold"
+	var tip = "Scroll or drag  ·  ← → Page  ·  , . Issue  ·  + − Size  ·  Esc Fold"
 	if _pad:
-		tip = "Stick to scroll   ·   D-pad to turn   ·   LB RB Issues   ·   Y Reset size"
+		tip = "Stick   Scroll  ·  D-pad ← → Page  ·  LB RB Issue  ·  Y Reset size"
 	elif _desk.size.x < 635:
-		tip = "Scroll    ·    ← → Turn    ·    , . Issues    ·    Esc Fold"
+		tip = "Scroll    ·    ← → Page    ·    , . Issue    ·    Esc Fold"
 	if paper_id == "night" and not _pad:
 		tip = tip.replace("Esc Fold", "K Fold")
 	_edge.draw_string(FACE, Vector2(0, _desk.size.y - 8. * _unit), tip,

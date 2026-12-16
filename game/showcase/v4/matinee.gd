@@ -89,7 +89,7 @@ static func button(key, pad):
 func line(clock, mine = false):
 	var k = button("M", "RB")
 	if mine:
-		return title + "   ·   " + label(start - clock) + "   ·   " + k + "   Release seat"
+		return title + "   ·   " + label(start - clock) + "   ·   " + k + "   Leave seat"
 	if not open:
 		return following + "   ·   Next in " + label(next_start - clock)
 	var verb = "Join now" if live else "Take a seat"

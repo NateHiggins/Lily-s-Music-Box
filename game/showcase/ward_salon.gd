@@ -43,17 +43,17 @@ var daybreak = 0.
 
 
 func welcome():
-	if singer:return "A singing reply from "+address.reply.from+"   •   Look for the envelope on the right."
-	if lindy:return "High Heels on Polished Oak   •   Approach the little stage on the left."
+	if singer:return "Song from "+address.reply.from+"   •   Find the letter on the right."
+	if lindy:return "High Heels on Polished Oak   •   Walk to the stage on the left."
 	if not pocket.is_empty() and address.get("tune",[])!=pocket:
-		var use = "Rest and restart" if address.voices & 2 else "Start"
-		return use+" the "+PARTS[style][1]+" to play your pavement tune."
+		var use = "Stop and start" if address.voices & 2 else "Start"
+		return use+" the "+PARTS[style][1]+" to play your street tune."
 	if address.voices:
-		return "You left the room playing.   •   Pick up where you left off."
-	return ["Wake the plants. Each one keeps a different beat.",
-		"Three instruments. Nobody has to take the lead.",
-		"The presses are waiting for a downbeat.",
-		"Run the little city. Three switches, one silent picture."][style]
+		return "Your song is still playing. Add a sound."
+	return ["Wake the garden. Try all 3 beats.",
+		"Play all 3 instruments together.",
+		"Play all 3 parts of the press.",
+		"Flip 3 switches to start the little city."][style]
 
 
 func nearest(pos, aim):
@@ -83,13 +83,13 @@ func prompt(which, pad):
 	var use = "A   " if pad else "E / click   "
 	if which == 5:return use+"Play the reply from "+address.reply.from+" on "+PARTS[style][1]
 	if which == 3:
-		return use+("Stop the record" if lindy.music.playing else "High Heels on Polished Oak")
+		return use+("Stop the record" if lindy.music.playing else "Play High Heels on Polished Oak")
 	if which == 4:
-		return use + "Return to street   •   " + address.address
+		return use + "Go outside   •   " + address.address
 	if which < 0:
 		var invitation = "Walk up to a switch" if style==3 else "Walk up to an instrument"
 		return NAMES[style] + "   •   " + address.address + "   /   " + invitation
-	var verb = "Rest " if address.voices & (1 << which) else "Play "
+	var verb = "Stop " if address.voices & (1 << which) else "Play "
 	if which==1 and not pocket.is_empty() and not (address.voices & 2):
 		return use+"Play your tune on the "+PARTS[style][1]
 	return use + verb + PARTS[style][which]

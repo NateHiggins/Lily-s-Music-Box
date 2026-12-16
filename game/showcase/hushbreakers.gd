@@ -181,15 +181,15 @@ func guide_for(state: String, pad: bool) -> String:
 
 
 func _menu(pad: bool, accept: String, leave: String) -> String:
-	var choose := "D-pad  Choose" if pad else "↑ ↓  Choose"
+	var choose := "D-pad  Move" if pad else "↑ ↓  Move"
 	var menu := choose + "   " + accept + "  Select   •   " + leave
 	if not relay_enabled:
 		return menu
 	var size_hint := "LB" if pad else "Tab"
-	var roster := "Solo" if seats == 1 else "%dP relay" % seats
+	var roster := "Solo" if seats == 1 else "%dP   25s each" % seats
 	if passing:
-		return "Pass to P%d/%d    •    %s    •    %s  Seats" % [seat + 1, seats, menu, size_hint]
-	return "%s   %s  Seats    •    %s" % [roster, size_hint, menu]
+		return "Pass to P%d/%d    •    %s    •    %s  Players" % [seat + 1, seats, menu, size_hint]
+	return "%s   %s  Players    •    %s" % [roster, size_hint, menu]
 
 
 func _exit_tree() -> void:

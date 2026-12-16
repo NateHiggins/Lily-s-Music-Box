@@ -261,32 +261,32 @@ func club_prompt(key):
 	if jam.message or not jam.seat:
 		return "WORN   ·   Club offline"
 	if jam.tuned:
-		return "B   Put the receiver away to use the studio"
+		return "B   Put the radio away to play"
 	if not jam.studio.ready:
 		return "WORN   ·   Tuning the studio"
 	if on_air:
 		return "On air   ·   %d listening" % jam.audience
 	if jam.studio.state == Link.State.QUEUED:
 		return (
-			key + "   Withdraw your spot on WORN"
+			key + "   Cancel your spot on WORN"
 			if feeling == 2
-			else "Stay by the console   ·   Cancel to withdraw"
+			else "Stay by the radio   ·   CANCEL to leave"
 		)
 	return ""
 
 
 func cue_prompt(key):
 	if not jam:
-		return key + "   Rehearse locally   ·   Join a club to go on air"
+		return key + "   Practice   ·   Join a club to go on air"
 	if not tune_here():
-		return "File your tune at the Loading Yard first"
+		return "Go to the Loading Yard   ·   Press FILE first"
 	if jam.studio.state == Link.State.BUSY:
-		return "Next spot taken   ·   Try after the station break"
+		return "Spot taken   ·   Try after the break"
 	if jam.studio.state == Link.State.REST:
-		return "One record between turns   ·   Listen to the next act"
+		return "Wait one song for your next turn"
 	if armed > 0.:
-		return key + "   Confirm   ·   Play your card for WORN listeners"
-	return key + "   Cue your card for the next WORN station break"
+		return key + "   Press again to play on WORN"
+	return key + "   Book the next break on WORN"
 
 
 func prompt():
@@ -296,13 +296,13 @@ func prompt():
 		return line
 	if feeling == 0:
 		var user_card = jam.studio.tune if jam else town.street_scene.songpost.private_sample
-		return key + ("   Preview your card" if user_card else "   Hear the house tune")
+		return key + ("   Hear your card" if user_card else "   Hear the house tune")
 	if feeling == 2:
 		return key + "   Stop the preview"
 	if feeling == 1:
 		return cue_prompt(key)
 	return Device.pick(
-		"Radio Service   ·   Aim at the brass keys", "D-pad left or right   ·   Choose a key"
+		"Radio Service   ·   Aim at the brass keys", "D-pad ← →   Pick a key"
 	)
 
 

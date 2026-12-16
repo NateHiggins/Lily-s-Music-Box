@@ -60,7 +60,7 @@ func _finish_round() -> void:
 		return
 	set_process(false)
 	phase = BELL
-	notice = "Journey complete" if track else "Good night, Queens"
+	notice = "Last stop!" if track else "Good night, Queens"
 	if hotseat.count > 1:
 		hotseat.finish_guest(self, true)
 		return
@@ -104,7 +104,8 @@ func handle(event: InputEvent, pos: Vector2) -> void:
 func hint() -> String:
 	var action := Device.pick("Enter / click","A")
 	if phase==PLAY:
-		action += "   Brake" if track else Device.pick("   Switch   ·   Arrows   Choose","   Switch   ·   D-pad   Choose")
-	else: action += "   Play"
+		action += "   Stop on the light" if track else Device.pick(
+			"   Flip a cross of lights   ·   Arrows   Pick","   Flip a cross of lights   ·   D-pad   Pick")
+	else: action += "   Start"
 	var line := action+Device.pick("   ·   Esc   Leave","   ·   B   Leave")
 	return hotseat.guide(self, line, Device.is_pad(), false, true)

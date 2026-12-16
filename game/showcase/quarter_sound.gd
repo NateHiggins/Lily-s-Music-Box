@@ -111,7 +111,7 @@ func answer(i, resident, bag):
 		bag.tell("%s   ·   +1¢   ·   %d / %d favours" % [part.name, memory.helped.size(), rows.size()])
 	elif take == 0 and not memory.helped.has(part.name):
 		var key_hint = preload("res://showcase/input_device.gd").pick("E", "A")
-		bag.tell(key_hint + "   Ask " + part.name + " for a clue", 2.6)
+		bag.tell(key_hint + "   Ask " + part.name + " for a hint", 2.6)
 	elif take == 1:
 		var item = int(part.item)
 		var hint = "Carpetbag" if bag.has_good(item) else bag.shop(item)

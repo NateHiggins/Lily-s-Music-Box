@@ -9,8 +9,8 @@ const FRONT_Z := -12.35
 const FRONT_JUMP_ZONE_Z := -10.5
 const SCOPE_AT := Vector3(-1.5, 19.355, -10.2)
 const SPEEDS := [-3600.0, -60.0, 0.0, 1.0, 12.0, 60.0, 3600.0, 86400.0]
-const SPEED_LABELS := ["Reverse: an hour per second", "Reverse: a minute per second", "Paused",
-	"Real time", "12 seconds per second", "A minute per second", "An hour per second", "A day per second"]
+const SPEED_LABELS := ["Back 1 hour each second", "Back 1 minute each second", "Stop time",
+	"Normal speed", "12× faster", "1 minute each second", "1 hour each second", "1 day each second"]
 const TOUR_SECONDS := 9.0
 const OPENING_MINUTE := 18 * 60 + 10
 # The guided programme mixes actual calendar weather, optics and astronomy.
@@ -186,7 +186,7 @@ void fragment() {
 	box.add_theme_constant_override("separation", 7)
 	scroll.add_child(box)
 	var title := Label.new()
-	title.text = "VANTRY   /   ROOFTOP OBSERVATORY"
+	title.text = "VANTRY    •    SKY TOUR"
 	title.add_theme_color_override("font_color", Color("#8ef4e2"))
 	box.add_child(title)
 	label = Label.new()
@@ -201,9 +201,9 @@ void fragment() {
 	travel.custom_minimum_size.x = 202
 	columns.add_child(travel)
 	var calendar_label := Label.new()
-	calendar_label.text = "Local date and time"
+	calendar_label.text = "Pick a day and time"
 	calendar_label.tooltip_text = "From November 10, 1928 to November 9, 1929"
-	travel.add_child(calendar_label)
+	_sky_heading(travel, calendar_label, true)
 	var date_range := Label.new()
 	date_range.text = "10 Nov 1928 — 9 Nov 1929"
 	date_range.add_theme_color_override("font_color", Color("#adbabc"))
@@ -232,21 +232,21 @@ void fragment() {
 	_period.add_item("AM")
 	_period.add_item("PM")
 	clock_row.add_child(_period)
-	_date_button = _add_button(travel, "Travel to date and time", _apply_date)
+	_date_button = _add_button(travel, "Go to this time", _apply_date)
 	var speed_label := Label.new()
-	speed_label.text = "Clock speed"
+	speed_label.text = "How fast should time go?"
 	travel.add_child(speed_label)
 	_speed_picker = OptionButton.new()
 	for description: String in SPEED_LABELS:
 		_speed_picker.add_item(description)
-	_speed_picker.tooltip_text = "Passage of time"
+	_speed_picker.tooltip_text = "Go back, stop or speed up."
 	_speed_picker.select(SPEEDS.find(1.0))
 	travel.add_child(_speed_picker)
 	_speed_picker.item_selected.connect(func(i: int): _sky_speed = SPEEDS[i])
-	_tour_button = _add_button(travel, "Take the guided sky tour", _begin_tour)
+	_tour_button = _add_button(travel, "Start the sky tour", _begin_tour)
 	var hub := _add_button(travel, "Visit Vantry Arcade", _visit_hub)
 	hub.tooltip_text = programme.edition+"   ·   Harukiya and the arcade"
-	_tour_button.tooltip_text = "Fifteen sights in about three minutes, then the rest of the calendar."
+	_tour_button.tooltip_text = "See 15 skies in about 3 minutes. You can stop at any time."
 	var tour_skin := StyleBoxFlat.new()
 	tour_skin.bg_color = Color("#acdcd4")
 	tour_skin.content_margin_top = 5
@@ -257,9 +257,9 @@ void fragment() {
 	var sky := VBoxContainer.new()
 	columns.add_child(sky)
 	var catalogue_label := Label.new()
-	catalogue_label.text = "Weather and astronomy"
-	sky.add_child(catalogue_label)
-	preview_tip.text = "Choose a sky. Press Enter or View to travel."
+	catalogue_label.text = "Pick a sky"
+	_sky_heading(sky, catalogue_label, false)
+	preview_tip.text = "Enter or View   •   Go there"
 	preview_tip.add_theme_font_size_override("font_size", 14)
 	preview_tip.add_theme_color_override("font_color", Color("#adbabc"))
 	sky.add_child(preview_tip)
@@ -268,27 +268,65 @@ void fragment() {
 	_sky_picker.custom_minimum_size = Vector2(302, 158)
 	_sky_picker.focus_mode = Control.FOCUS_ALL
 	_sky_picker.allow_reselect = true
-	_sky_picker.tooltip_text = "Select a phenomenon and travel to its date. Esc or B returns to the roof."
+	_sky_picker.tooltip_text = "Pick a sky to see it. Esc or B takes you back."
 	for stop: Dictionary in _stops:
 		_sky_picker.add_item(stop.title)
 	sky.add_child(_sky_picker)
 	_sky_picker.select(0)
 	_sky_picker.item_activated.connect(_view_weather)
 	_view_stop = Button.new()
-	_view_stop.text = "View selected phenomenon"
+	_view_stop.text = "View this sky"
 	sky.add_child(_view_stop)
 	_view_stop.pressed.connect(_view_selected_weather)
-	var actions := HBoxContainer.new()
+	var actions := HFlowContainer.new()
 	box.add_child(actions)
-	_add_button(actions, "Return to rooftop", _return_to_roof)
+	_add_button(actions, "Back to roof", _return_to_roof)
 	var gap := Control.new()
 	gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	actions.add_child(gap)
+	if has_method("show_park_guide"):
+		_add_button(actions, "How to play", Callable(self, "show_park_guide"))
 	_add_button(actions, "Settings", Callable(self, "show_controls"))
-	_add_button(actions, "Quit showcase", Callable(self, "confirm_quit"))
+	_add_button(actions, "Quit game", Callable(self, "confirm_quit"))
 	_roof_panel.hide()
 	get_viewport().size_changed.connect(_fit_roof_menu)
 	_fit_roof_menu.call_deferred()
+
+# Painted signs for the two ways to travel. The narrow layout keeps
+# each sign with its own column when the columns stack.
+func _sky_heading(parent: Control, caption: Label, clock: bool) -> void:
+	var row := HBoxContainer.new()
+	parent.add_child(row)
+	var sign := Control.new()
+	sign.custom_minimum_size = Vector2(34, 26)
+	sign.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(sign)
+	row.add_child(caption)
+	sign.draw.connect(_paint_sky_sign.bind(sign, clock))
+
+
+func _paint_sky_sign(sign: Control, clock: bool) -> void:
+	var centre := Vector2(16., sign.size.y * .5)
+	var gold := Color("ffce75")
+	var mint := Color("8ef4e2")
+	var ink := Color("122333")
+	if clock:
+		sign.draw_circle(centre, 11., gold, true, -1., true)
+		sign.draw_circle(centre, 9., ink, true, -1., true)
+		for i in 4:
+			sign.draw_circle(centre + Vector2.UP.rotated(i * PI * .5) * 7., 1., mint)
+		sign.draw_line(centre, centre + Vector2(0, -5), gold, 2., true)
+		sign.draw_line(centre, centre + Vector2(5, 3), gold, 2., true)
+		return
+	var sun := centre + Vector2(-6, -3)
+	for i in 8:
+		var ray := Vector2.UP.rotated(i * PI * .25)
+		sign.draw_line(sun + ray * 7., sun + ray * 9., gold, 1.5, true)
+	sign.draw_circle(sun, 5., gold, true, -1., true)
+	for puff in [Vector3(-5, 5, 4), Vector3(2, 2, 7), Vector3(10, 5, 4)]:
+		sign.draw_circle(centre + Vector2(puff.x, puff.y), puff.z, mint, true, -1., true)
+	sign.draw_rect(Rect2(centre + Vector2(-5, 4), Vector2(15, 5)), mint)
+
 
 func _fit_roof_menu() -> void:
 	var visible_size := get_viewport().get_visible_rect().size
@@ -981,33 +1019,48 @@ func _update_hint() -> void:
 		_tour_title.text = "%02d / %02d     %s\n%s" % [_sky_index+1,_tour_length(),_stops[_sky_index].title,_stop_when]
 		var elapsed := _tour_duration-_tour_left
 		_tour_title.modulate.a = 1.-smoothstep(5.2,6.1,elapsed)
-	preview_tip.text = "Choose a sky. Press A to travel." if _pad_hints else "Choose a sky. Press Enter or View to travel."
+	preview_tip.text = "A   •   Go there" if _pad_hints else "Enter or View   •   Go there"
 	if _roof_panel.visible:
 		_roof_hint.text = ""
 	elif _travel_waiting:
-		_roof_hint.text = "Vantry   /   Setting the clock"
+		_roof_hint.text = "Vantry is setting the clock…"
 	elif _travel_age >= 0.0:
 		_roof_hint.text = _stops[_travel_stop].title if _touring and _travel_stop>=0 else _when_text()
 	elif _scoping:
-		var lead := "" if _remarks != null and _remarks.identified() else "Hold steady to identify   •   "
-		_roof_hint.text = lead + "%s   •   %s to leave" % [
-			"Right stick to aim   •   LB / RB to zoom" if _pad_hints else "Mouse to aim   •   Wheel to zoom", back]
+		var lead := "" if _remarks != null and _remarks.identified() else "Hold still for a hint   •   "
+		_roof_hint.text = lead + "%s   •   %s   Back" % [
+			"Right stick   Aim   •   LB / RB   Zoom" if _pad_hints else "Mouse   Aim   •   Wheel   Zoom",
+			back]
 	elif _touring and _tour_done and _tour_all:
-		_roof_hint.text = "All %d skies   •   %s return to the roof" % [_stops.size(), back]
+		_roof_hint.text = "All %d skies seen   •   %s   Back to roof" % [_stops.size(), back]
 	elif _touring and _tour_done:
-		_roof_hint.text = "Tour complete\n%s   See all %d skies   •   %s back to the roof" % [use, _stops.size(), back]
+		_roof_hint.text = (
+			"Tour over\n%s   See all %d skies   •   %s   Back to roof"
+			% [use, _stops.size(), back]
+		)
 	elif _touring:
-		_roof_hint.text = "%s previous / next   •   %s leave tour" % ["LB / RB" if _pad_hints else "← / →",back] if _tour_duration-_tour_left<4.5 else ""
+		_roof_hint.text = (
+			"%s   Change sky   •   %s   End tour" % ["LB / RB" if _pad_hints else "← / →", back]
+			if _tour_duration - _tour_left < 4.5
+			else ""
+		)
 	else:
 		var place: Vector3 = world.adapter.root.to_local(player.global_position)
 		var sky := "Start" if _pad_hints else "Esc"
 		var move := "Y" if _pad_hints else "Space"
-		var action := "%s   Vantry sky menu"%sky
+		var action := "%s   Pick a sky"%sky
 		_hint_target = _aimed_instrument()
 		if _hint_target==_scope: action += "    •    %s   Telescope"%use
-		elif _hint_target==_bot: action = "%s / %s   Change sky with Vantry"%[use,sky]
+		elif _hint_target==_bot: action = "%s / %s   Ask Vantry to change the sky"%[use,sky]
 		elif _stop_holds(): action = str(_stops[_sky_index].title)+"    •    "+action
-		_roof_hint.text = action + ("    •    Walk forward or %s to jump"%move if place.z<FRONT_JUMP_ZONE_Z else "    •    Follow STREET to jump")
+		_roof_hint.text = (
+			action
+			+ (
+				"    •    Walk off or press %s to jump" % move
+				if place.z < FRONT_JUMP_ZONE_Z
+				else "    •    Jump by the STREET sign"
+			)
+		)
 
 func _guide_jump(pos: Vector3) -> void:
 	_jump_beacon.hide()

@@ -136,8 +136,8 @@ func caption(box,c):
 	var place = box.site.title+"  "+box.site.address
 	if box.music:
 		return ("Listen in" if c.roost.sessions.has(box.site.key) else "Find free music")+"   ·   "+place
-	if c.outbox.has(box.site.key):return "Collect a letter at "+place
-	return ("Return shift" if c.paid.has(box.site.key) else "2¢ shift")+"   ·   "+place
+	if c.outbox.has(box.site.key):return "Pick up a note at "+place
+	return ("Play again" if c.paid.has(box.site.key) else "Job pays 2¢")+"   ·   "+place
 
 
 func dial(b,box,c):

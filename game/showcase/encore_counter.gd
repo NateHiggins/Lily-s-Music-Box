@@ -3,6 +3,7 @@ extends CanvasLayer
 const Device := preload("res://showcase/input_device.gd")
 const Board := preload("res://scripts/device/wyrm_stack_board.gd")
 const Timing := preload("res://scripts/device/wyrm_stack_play.gd")
+const Midway := preload("res://showcase/lily_midway.gd")
 const WYRM_INKS := [
 	Color("#332636"), Color("#fccc90"), Color("#ec8497"), Color("#ffe053"),
 	Color("#60dfc9"), Color.WHITE, Color("#4b3843")
@@ -76,6 +77,7 @@ var _club_pad := false
 var _showing_round := false
 var _last_cells := PackedByteArray()
 var _short_change := 0.
+var _stamp := ArcadeStamp.new()
 
 func setup(post: Node) -> void:
 	layer = 180
@@ -110,6 +112,9 @@ func setup(post: Node) -> void:
 	guide.add_theme_stylebox_override("normal",strip)
 	guide.add_theme_constant_override("outline_size",0)
 	guide.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	_stamp.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_stamp.size = Vector2(58, 28)
+	guide.add_child(_stamp)
 	# Reflow the pinned pack's first-run warning at viewport resolution.
 	# The shell still owns acknowledgement and accessibility settings.
 	add_child(notice)
@@ -117,7 +122,8 @@ func setup(post: Node) -> void:
 	notice.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	notice.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	notice.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	notice.text = "Before you play\n\nThis game has moving and flashing images.\nReduce flashing is on. Change it in Settings.\nNothing is sent anywhere."
+	notice.text = ("Before you play\n\nPictures move and flash in this game.\n"
+		+ "Reduce flashing is on. Change it in Settings.\nNothing is sent anywhere.")
 	var card := strip.duplicate() as StyleBoxFlat
 	card.bg_color = Color("211a28")
 	card.set_border_width_all(2)
@@ -127,6 +133,133 @@ func setup(post: Node) -> void:
 	get_viewport().size_changed.connect(_layout)
 	_layout()
 	hide()
+
+# A tiny showcard inside the existing control strip. It rides with
+# the label, including when a photograph hides the entire strip.
+class ArcadeStamp:
+	extends Control
+
+	const PAPER := Color("fff1ce")
+	const GOLD := Color("ffc66a")
+	const MINT := Color("73e4cf")
+	const ROSE := Color("ff88a3")
+	const INK := Color("181225")
+	var picture := ""
+
+	func _ink(x1, y1, x2, y2, tint := MINT, width := 2.0):
+		draw_line(Vector2(x1, y1), Vector2(x2, y2), tint, width, true)
+
+	func _dot(x, y, r, tint := GOLD):
+		draw_circle(Vector2(x, y), r, tint, true, -1., true)
+
+	func _note(x, y):
+		_dot(x, y, 3)
+		_ink(x + 2, y, x + 2, y - 10, GOLD)
+		_ink(x + 2, y - 10, x + 6, y - 8, GOLD)
+
+	func _jump():
+		for n in 9:
+			var t := n / 8.
+			_dot(4 + 42 * t, 21 - 60 * t * (1 - t), 1.35, MINT)
+		_ink(41, 20, 47, 22)
+		_ink(47, 22, 48, 16)
+
+	func _draw() -> void:
+		_ink(57, 2, 57, 26, Color("906d49"), 1.)
+		match picture:
+			"wyrm":
+				for i in 4:
+					draw_rect(Rect2(2 + 7*i, 17 if i < 2 else 10, 7, 7), MINT)
+				draw_rect(Rect2(26, 9, 10, 10), PAPER)
+				_dot(33, 12, 1.6, INK)
+				_dot(46, 14, 4)
+			"record":
+				_dot(15, 14, 12, MINT)
+				_dot(15, 14, 10, INK)
+				_dot(15, 14, 5)
+				_dot(15, 14, 1.5, INK)
+				_note(38, 20)
+			"photo":
+				draw_rect(Rect2(9, 7, 33, 18), MINT)
+				draw_rect(Rect2(17, 3, 13, 5), MINT)
+				_dot(25, 16, 7, INK)
+				_dot(25, 16, 4, PAPER)
+				_ink(41, 5, 45, 1, GOLD)
+				_ink(45, 9, 51, 9, GOLD)
+			"organ":
+				for i in 5:
+					draw_rect(Rect2(4 + 9*i, 4, 8, 20), GOLD if i == 1 else PAPER)
+					if i in [1, 2, 4]:
+						draw_rect(Rect2(1 + 9*i, 4, 5, 12), INK)
+			"maze":
+				_dot(6, 6, 4, PAPER)
+				_ink(6, 12, 6, 22)
+				_ink(6, 22, 21, 22)
+				_ink(21, 22, 21, 9)
+				_ink(21, 9, 32, 9)
+				_dot(43, 9, 7)
+				_dot(43, 9, 4, INK)
+				_dot(43, 9, 2)
+			"puzzle":
+				draw_colored_polygon(PackedVector2Array([
+					Vector2(5, 23), Vector2(5, 4), Vector2(27, 23)]), MINT)
+				draw_colored_polygon(PackedVector2Array([
+					Vector2(20, 4), Vector2(42, 4), Vector2(42, 23)]), GOLD)
+			"pairs":
+				for x in [4, 30]:
+					draw_rect(Rect2(x, 3, 16, 22), PAPER)
+					_dot(x + 8, 14, 6, INK)
+					_dot(x + 8, 14, 3)
+			"lift":
+				draw_rect(Rect2(4, 3, 21, 22), MINT, false, 2.)
+				_dot(14, 10, 3, PAPER)
+				_ink(14, 15, 14, 22, PAPER, 6.)
+				_ink(39, 25, 39, 4, GOLD)
+				_ink(32, 11, 39, 4, GOLD)
+				_ink(39, 4, 46, 11, GOLD)
+			"mail":
+				draw_rect(Rect2(6, 2, 36, 18), PAPER)
+				_ink(6, 2, 24, 14, INK)
+				_ink(24, 14, 42, 2, INK)
+				_ink(2, 25, 46, 25, GOLD, 3.)
+			"tram":
+				draw_rect(Rect2(14, 2, 24, 16), GOLD)
+				for x in [17, 25, 33]:
+					draw_rect(Rect2(x, 5, 4, 6), INK)
+				_dot(19, 19, 3, PAPER)
+				_dot(33, 19, 3, PAPER)
+				_ink(9, 25, 43, 25, MINT, 3.)
+			"lights":
+				for i in 9:
+					var tint := GOLD if i % 3 == 1 or i / 3 == 1 else MINT
+					draw_rect(Rect2(13 + i%3 * 9, 1 + i/3 * 9, 7, 7), tint)
+				_dot(25.5, 13.5, 2, INK)
+			"pinball":
+				_ink(4, 15, 19, 24, MINT, 5.)
+				_ink(48, 15, 33, 24, MINT, 5.)
+				_dot(37, 14, 4, PAPER)
+				_ink(30, 12, 20, 2, GOLD)
+				_ink(20, 2, 20, 9, GOLD)
+				_ink(20, 2, 27, 2, GOLD)
+			"jump":
+				_jump()
+				draw_rect(Rect2(18, 15, 14, 10), ROSE)
+				_ink(18, 16, 32, 16, GOLD)
+				_note(46, 11)
+			"mask":
+				_dot(25, 14, 13, MINT)
+				_ink(16, 9, 23, 12, INK, 4.)
+				_ink(34, 9, 27, 12, INK, 4.)
+				_ink(21, 20, 29, 20, INK, 3.)
+				for side in [-1, 1]:
+					_ink(25 + 15*side, 14, 25 + 24*side, 8, GOLD)
+			"rings":
+				for i in 5:
+					_dot(4 + i*5, 20 - i*3, 1.5, MINT)
+				_ink(37, 5, 37, 25, PAPER, 4.)
+				_ink(27, 25, 47, 25, PAPER)
+				draw_set_transform(Vector2(37, 12), 0., Vector2(1., .45))
+				draw_arc(Vector2.ZERO, 11, 0., TAU, 28, GOLD, 3., true)
 
 func mount_skills(screens: Dictionary) -> void:
 	for i in 3:
@@ -168,7 +301,7 @@ func _layout() -> void:
 			var margin := .263 if machine.zoom else .496
 			var wide := .44 if machine.zoom else .552
 			distance = maxf(margin, wide * size.y / size.x) / tan(deg_to_rad(camera.fov * .5)) + .025
-		if machine.get_script() == preload("res://showcase/lily_midway.gd"):
+		if machine.get_script() == Midway:
 			centre = 1.302
 			distance = maxf(.381, .522 * size.y / size.x) / tan(deg_to_rad(camera.fov * .5))
 		camera.global_transform = machine.box.global_transform * Transform3D(Basis.IDENTITY,Vector3(0,centre,.295+distance))
@@ -407,40 +540,40 @@ func _club_guide(back: String) -> void:
 	var role: int = link.role
 	var exit_key := _keys("F10", "Y") if role == 3 else _keys("F9", "X")
 	var action := ""
-	var line := "Calling Vantry…"
+	var line := "Joining…"
 	var hint := ""
 	if stage == 1:
 		var waiting := "Watching" if role == 3 else "Waiting for a partner"
 		line = waiting + "   ·   " + link.lobby()
-		hint = "Score 5 together and slam pink once"
+		hint = "Score 5 as a team. Slam pink left once."
 	elif stage in [2, 3]:
 		var part := "Watching"
 		if role == link.slammer() and link.team > 2:
-			part = "You slam"
-			action = _keys("Space   Slam pink", "A   Slam pink")
+			part = "You slam pink"
+			action = _keys("Space   Slam left", "A   Slam left")
 		elif role == link.stacker() and link.team > 2:
-			part = "You shift"
-			action = _keys("↑ ↓   Shift pink", "D-pad ↑ ↓   Shift pink")
+			part = "You move pink"
+			action = _keys("↑ ↓   Move pink", "D-pad ↑ ↓   Move pink")
 		elif link.team == 4 and role in [1, 2]:
-			part = "You steer vertically" if role == 1 else "You steer horizontally"
+			part = "You steer up and down" if role == 1 else "You steer left and right"
 			action = "↑ ↓   Steer" if role == 1 else "← →   Steer"
 		elif role == 1:
 			part = "You steer"
 			action = _keys("Arrows or WASD   Steer", "D-pad   Steer")
 		elif role == 2:
-			part = "You stack"
-			action = _keys("↑ ↓   Shift pink    Space   Slam", "D-pad ↑ ↓   Shift pink    A   Slam")
+			part = "You move the pink blocks"
+			action = _keys("↑ ↓   Move pink    Space   Slam", "D-pad ↑ ↓   Move pink    A   Slam")
 		if stage == 2:
 			line = "%s    ·    Start in %d" % [part, link.seconds]
-			hint = "Score 5 together and slam pink once"
+			hint = "Score 5 as a team. Slam pink left once."
 		else:
 			line = "%s    ·    %d / 5    ·    %ds" % [part, link.score, link.seconds]
-			var slam := "Slam done" if link.slams else "Slam needed"
+			var slam := "Slam done!" if link.slams else "Slam pink once"
 			hint = "%s    ·    %d watching" % [slam, link.audience]
 			if role != 3 and not link.cells.has(2):
-				hint = "Eat gold to bring more pink" if role == 1 else "Gold brings more pink"
+				hint = "Eat gold to get more pink blocks" if role == 1 else "Gold brings more pink blocks"
 	elif stage >= 4:
-		line = ["House beaten!", "Wyrm crashed", "Well full", "Round ended"][stage - 4]
+		line = ["You win!", "Wyrm crashed", "Stack full", "Game over"][stage - 4]
 		if link.paid and role != 3:
 			line += "    ·    +1¢ in the club"
 		var points := "1 point" if link.score == 1 else "%d points" % link.score
@@ -530,16 +663,53 @@ func _process(delta: float) -> void:
 			_paint()
 	_refresh()
 
+func _picture() -> String:
+	if mode < MOTH:
+		return "" if mode < 0 else ["wyrm", "record", "photo", "organ"][mode]
+	if mode in [relevo_mode, ring_mode]:
+		return "mask" if mode == relevo_mode else "rings"
+	var machine := machines[mode - MOTH]
+	if machine.deck:
+		return "pinball"
+	if machine.get_script() == Midway:
+		return "jump"
+	if machine.get_script() == preload("res://showcase/guest_cabinet.gd"):
+		return "tram" if machine.get("track") else "lights"
+	return ["maze", "puzzle", "pairs", "lift", "mail"][machine.choice]
+
+
 func _fit_guide() -> void:
 	var size := get_viewport().get_visible_rect().size
+	var unit := minf(size.x/960.,size.y/540.)
+	var strip := guide.get_theme_stylebox("normal") as StyleBoxFlat
+	strip.content_margin_left = roundf(73. * unit)
+	strip.content_margin_right = roundf(11. * unit)
+	strip.content_margin_top = roundf(5. * unit)
+	strip.content_margin_bottom = strip.content_margin_top
+	# Size with the actual face, including extra players and the longest pad prompts.
+	var font := guide.get_theme_font("font")
+	var points := maxi(1, roundi(17. * unit))
+	var room := size.x - 110. * unit
+	var wide := font.get_string_size(guide.text, HORIZONTAL_ALIGNMENT_LEFT, -1, points).x
+	if wide > room and room > 0.:
+		points = maxi(1, floori(points * room / wide))
+	guide.add_theme_font_size_override("font_size",points)
 	guide.reset_size()
 	var top := size.y*.012 if mode==HUSH else size.y*.988-guide.size.y
 	guide.position=Vector2((size.x-guide.size.x)*.5,top).round()
+	var scale := minf(unit, guide.size.y / 31.)
+	_stamp.scale = Vector2.ONE * scale
+	_stamp.position = Vector2(8. * unit, (guide.size.y - 28. * scale) * .5).round()
+	var picture := _picture()
+	if picture != _stamp.picture:
+		_stamp.picture = picture
+		_stamp.queue_redraw()
 
 func _refresh() -> void:
 	var old := guide.text
 	_refresh_text()
-	if old!=guide.text:_fit_guide()
+	if old != guide.text or (mode == MOTH and _stamp.picture != _picture()):
+		_fit_guide()
 
 func _refresh_text() -> void:
 	if mode != HUSH: notice.hide()
@@ -572,11 +742,14 @@ func _refresh_text() -> void:
 			if _shared_board:
 				_club_guide(back)
 				return
-			detail.text = "Beat Vantry at 5\nEat gold +1   ·   Carve pink +1   ·   Clear +3"
-			if running: detail.text = "Best %d\nEat gold or carve +1  ·  Clear column +3" % best
-			if not board.over.is_empty(): detail.text = ("You beat Vantry!" if score >= 5 else "The house wins") + "    ·    Best %d" % best
+			detail.text = "Get 5 points!\nEat gold or pink   +1   ·   Fill a column   +3"
+			if running: detail.text = "Best %d\nEat gold or pink   +1   ·   Fill a column   +3" % best
+			if not board.over.is_empty():
+				detail.text = "You beat Vantry!" if score >= 5 else "Try again!"
+				detail.text += "    ·    Best %d" % best
 			detail.text = "%d / 5    •    "%score+detail.text
-			guide.text = Device.pick("Arrows or WASD   Steer     Space   ","D-pad   Steer     A   ") + ("Pulse pink left" if running else "Play") + "       " + back
+			var move := Device.pick("Arrows or WASD   Steer    ·    Space", "D-pad   Steer    ·    A")
+			guide.text = move + ("   Slam pink left" if running else "   Play") + "    ·    " + back
 			if not running and (club_wyrm or solo_credit.is_valid()):
 				var price := " 1¢" if solo_credit.is_valid() else ""
 				var solo := _keys("Space   Solo", "A   Solo") + price
@@ -593,13 +766,17 @@ func _refresh_text() -> void:
 					if club_wyrm.note:
 						detail.text = club_wyrm.note
 				if _short_change > 0.:
-					detail.text = "Earn a penny for solo play"
+					detail.text = "You need 1¢ to play alone"
 		RECORDS:
-			guide.text = Device.pick("↑ ↓   Select      Enter   Play or stop","D-pad   Select      A   Play or stop")+"       "+back
+			guide.text = Device.pick(
+				"↑ ↓   Pick a song   ·   Enter   Play or stop",
+				"D-pad   Pick a song   ·   A   Play or stop") + "   ·   " + back
 		PHOTO:
 			title.text = "Vantry Arcade    •    " + PRINTS[negative]
 			detail.text = result
-			guide.text = Device.pick("Mouse   Frame     ← →   Filter     Enter   Save postcard","Right stick   Frame     D-pad   Filter     A   Save postcard")+"       "+back
+			guide.text = Device.pick(
+				"Mouse   Aim   ·   ← →   Pick a look   ·   Enter   Save photo",
+				"Right stick   Aim   ·   D-pad   Pick a look   ·   A   Save photo") + "   ·   " + back
 
 func _pan(turn: Vector2) -> void:
 	var camera := player.camera
@@ -665,7 +842,7 @@ func handle(event: InputEvent) -> void:
 			if m==MOUSE_BUTTON_LEFT and Rect2(0,0,720,510).has_point(pos):
 				controls.tap()
 				dir = pos-Vector2(360,255)
-			if k in [KEY_ENTER,KEY_SPACE] or b==JOY_BUTTON_A or (k==KEY_UP and machine.get_script()==preload("res://showcase/lily_midway.gd")):
+			if k in [KEY_ENTER,KEY_SPACE] or b==JOY_BUTTON_A or (k==KEY_UP and machine.get_script()==Midway):
 				controls.tap()
 			controls.steer(dir)
 		machine.handle(event,pos)

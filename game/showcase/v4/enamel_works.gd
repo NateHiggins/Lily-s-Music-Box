@@ -278,7 +278,7 @@ func prompted():
 		return notice
 	if feeling >= 5 and feeling < 9:
 		var seat = makers[feeling - 5]
-		return use_key + ("   Try seat %d’s sample" % seat if seat else "   Try a house sample")
+		return use_key + ("   Try seat %d’s sample" % seat if seat else "   Try a sample")
 	return die_label(use_key)
 
 
@@ -287,14 +287,14 @@ func die_label(use_key):
 		0:
 			return use_key + "   Change ink   •   " + Plate.HUES[(design - 1) & 7]
 		1:
-			return use_key + "   Change emblem   •   " + Plate.MOTIFS[((design - 1) >> 3) & 7]
+			return use_key + "   Change picture   •   " + Plate.MOTIFS[((design - 1) >> 3) & 7]
 		2:
 			return use_key + "   Change border   •   " + Plate.BORDERS[(design - 1) >> 6]
 		3:
 			return order_label(use_key)
 		4:
 			return sample_label(use_key)
-	return "Enamel Works   •   Aim at a button or a sample"
+	return "Enamel Works   •   Aim at a key or sample"
 
 
 func order_label(use_key):
@@ -302,17 +302,17 @@ func order_label(use_key):
 	if design == owned():
 		return "This plate hangs in 4B"
 	if armed > 0.:
-		return use_key + "   Confirm 1¢   •   Fit this plate in 4B"
-	return use_key + "   Stamp for 4B   •   1¢   /   %d¢ in purse" % cash
+		return use_key + "   Pay 1¢ and hang it in 4B"
+	return use_key + "   Stamp for 4B   •   1¢   •   You have %d¢" % cash
 
 
 func sample_label(use_key):
 	if not service:
 		return use_key + "   Surprise me"
 	if service.pinned:
-		return use_key + "   Take my plate off the sample rail"
+		return use_key + "   Take my sample down"
 	return (
-		use_key + "   Share my fitted plate in this shop"
+		use_key + "   Hang my plate here as a sample"
 		if owned()
 		else "Stamp a plate for 4B first"
 	)
@@ -364,7 +364,7 @@ func use():
 	elif k == 4:
 		if service:
 			if not service.pinned and design != owned():
-				say("Stamp this design before pinning it")
+				say("Stamp this plate before you pin it")
 			elif not service.commission(service.PIN, 0 if service.pinned else owned()):
 				say("The press is busy   •   Try again")
 		else:

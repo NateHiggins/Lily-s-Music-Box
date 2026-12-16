@@ -91,7 +91,7 @@ func hint():
 	if encore:
 		return "Moonflower chorus   •   Three beds in bloom"
 	if receiving > 0.:
-		return "Club duet   •   Tend all three beds with a friend in 18 seconds"
+		return "With a friend   •   Grow 3 flowers in 18 seconds"
 	return ""
 
 

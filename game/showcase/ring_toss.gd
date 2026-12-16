@@ -298,14 +298,14 @@ func _board():
 
 func hint() -> String:
 	var back := Device.pick("    ·    Esc  Back", "    ·    B  Back")
-	var hand := Device.pick("Hold Space or click, release", "Hold A, release")
+	var hand := Device.pick("Hold Space / mouse. Let go to toss.", "Hold A. Let go to toss.")
 	if phase == READY:
-		var seats := Device.pick("↑ ↓   Players    ·    ← →   Aim", "D-pad  Seats ↑↓  Aim ←→")
+		var seats := Device.pick("↑ ↓   Players    ·    ← →   Aim", "↑ ↓   Players    ·    ← →   Aim")
 		return seats + "   ·   " + hand + back
 	if phase == BELL:
 		return Device.pick("Space   Another round", "A   Another round") + back
 	if airborne:
-		return ("One ring each   ·   Closest wins" if tie else "A lit ×2 peg pays double") + back
+		return ("One ring each   ·   Closest wins" if tie else "Lit peg   ×2 points") + back
 	return Device.pick("← →   Aim", "D-pad  Aim") + "    ·    " + hand + back
 
 
@@ -448,7 +448,7 @@ func _touch():
 		scores[seat] += points
 		notice = "P%d    •    " % (seat + 1)
 		if not points:
-			notice += "JUST OUTSIDE"
+			notice += "SO CLOSE!"
 		else:
 			notice += ("DOUBLE    " if _result == star else "") + "+%d" % points
 	_board()

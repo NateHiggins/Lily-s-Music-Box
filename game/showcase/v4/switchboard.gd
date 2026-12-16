@@ -1,6 +1,7 @@
 extends RefCounted
 ## The desk never announces who is trying to call. Each neighbour picks
 ## a visible partner independently, then confirms that seat by number.
+const Sign = preload("res://showcase/v4/park_signs.gd")
 var pad = false
 
 
@@ -13,7 +14,7 @@ func choices(jam):
 func review(jam, band):
 	var seats = choices(jam)
 	if not seats or (band.selected and not seats.has(band.selected)):
-		jam.notice = "Choose a free neighbour within 12 metres   ·   [   Next seat"
+		jam.notice = "Find a free player within 12 m   ·   [   Next seat"
 		jam.until_time = jam.age + 3.
 		return
 	jam.phone.reviewing = band.selected if band.selected else seats[0]
@@ -84,17 +85,20 @@ func paint(bill, jam):
 	if phone.reviewing:
 		bill.draw_rect(Rect2(Vector2.ZERO, bill.size), Color("08051985"))
 		bill.plate(Rect2(mid - Vector2(299, 145), Vector2(598, 290)))
+		for side in [-1, 1]:
+			Sign.new(bill, mid + Vector2(250 * side, -96), 21.).paint("phone")
 		bill.heading(mid + Vector2.UP * 94, "Vantry   /   Service Radiophone")
 		bill.line(
 			mid + Vector2.UP * 56,
 			"Your seat   %02d      ·      ‹   Call seat   %02d   ›" % [jam.seat, phone.reviewing],
 			bill.JADE, 20
 		)
-		bill.line(mid + Vector2.UP * 20, "Both of you must agree. Stay within 12 metres.")
-		bill.line(mid + Vector2.DOWN * 6, "You’ll hear their voice. Your mic stays off until you hold")
-		bill.line(mid + Vector2.DOWN * 30, "the left bumper." if pad else "the backslash key.")
+		bill.line(mid + Vector2.UP * 20, "Pick each other’s seats. Both agree. Stay within 12 m.")
+		bill.line(mid + Vector2.DOWN * 6, "You’ll hear their voice. Your mic starts off.")
+		var talk = "Hold LB to talk." if pad else "Hold \\ to talk."
+		bill.line(mid + Vector2.DOWN * 30, talk + " Let go to mute.")
 		bill.line(
-			mid + Vector2.DOWN * 60, "Unencrypted voice via the club host. Use a trusted network.",
+			mid + Vector2.DOWN * 60, "The host relays unencrypted voice. Use a trusted network.",
 			bill.CORAL, 15
 		)
 		bill.line(

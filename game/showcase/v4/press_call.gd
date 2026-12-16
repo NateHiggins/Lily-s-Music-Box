@@ -106,7 +106,7 @@ func _job(c, key):
 		if jam.press_street() and _near(jam, jam.partner):
 			jam.control(KEY_J, band.selected)
 		else:
-			_notice(jam, "Meet on the street within 4 m of each other")
+			_notice(jam, "Stand within 4 m of each other on the street")
 	elif not _filed(jam) and jam.where == _location(jam):
 		jam.control(key, band.selected)
 
@@ -159,7 +159,7 @@ func _invite(band, seats):
 	if other:
 		band.jam.control(KEY_J, other)
 	else:
-		var words = "Select a nearby reporter first" if seats else "Meet a reporter within 4 m"
+		var words = "Pick a reporter nearby" if seats else "Meet a reporter within 4 m"
 		_notice(band.jam, words)
 
 
@@ -205,10 +205,10 @@ func handle(c, event):
 func _assignment_text(jam, first, other):
 	if jam.kind == jam.PITCH:
 		if jam.direction == 2:
-			return "Seat %d asks you to review Harukiya   ·   %s Join   %s Decline" % [
+			return "Seat %d needs a Harukiya story   ·   %s Join   %s Decline" % [
 				jam.partner, first, other
 			]
-		return "Asked seat %d to cover Harukiya   ·   %s Cancel" % [jam.partner, other]
+		return "Asked seat %d for a Harukiya story   ·   %s Cancel" % [jam.partner, other]
 	return _task(jam, first, other)
 
 
@@ -216,13 +216,13 @@ func _task(jam, first, other):
 	if _finished(jam):
 		if jam.press_street() and _near(jam, jam.partner):
 			return "Both stories in   ·   %s Print together" % first
-		return "Meet seat %d on the street within 4 m   ·   Try the EXTRA stand" % jam.partner
+		return "Meet seat %d on the street   ·   Within 4 m   ·   Try EXTRA" % jam.partner
 	if _filed(jam):
-		return "Filed   ·   Meet seat %d back on the street" % jam.partner
+		return "Story sent   ·   Meet seat %d on the street" % jam.partner
 	if jam.where != _location(jam):
-		return "Enter Vantry Arcade for a story" if jam.direction == 1 else "Review Harukiya inside"
-	return ("%s Clock strike   %s Penny revolt" if jam.direction == 1
-		else "%s Encore   %s Dancing tables") % [first, other]
+		return "Go inside Vantry Arcade" if jam.direction == 1 else "Go inside Harukiya"
+	return ("Pick   ·   %s Clock strike   %s Penny revolt" if jam.direction == 1
+		else "Pick   ·   %s Encore   %s Dancing tables") % [first, other]
 
 
 func progress(jam):
@@ -258,7 +258,7 @@ func _advert(band, bill, primary, other, choose):
 	if jam.edition:
 		tail = "   ·   %s %s" % [other, "Fold" if jam.paper_until > jam.age else "Read"]
 	if not jam.press_street():
-		return "Night Edition   ·   Meet at the EXTRA stand on the street" + tail if bill else ""
+		return "Night Edition   ·   Meet at the EXTRA stand" + tail if bill else ""
 	var seats = candidates(band)
 	var pick = _target(band, seats)
 	if pick:
@@ -267,4 +267,4 @@ func _advert(band, bill, primary, other, choose):
 		]
 	if seats:
 		return "Night Edition   ·   %s Pick a reporter" % choose + tail
-	return "Night Edition   ·   Two reporters within 4 m" + tail
+	return "Night Edition   ·   Find a partner within 4 m" + tail

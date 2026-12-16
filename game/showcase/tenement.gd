@@ -730,9 +730,9 @@ func update(delta):
 		+ Dream.UNIT[target] + "   " + Dream.PEOPLE[target]
 		if target < 6
 		else (
-			"All six lines answered"
+			"All 6 calls done"
 			if address == 6
-			else "All six lines answered    •    Return to 4B"
+			else "All 6 calls done   •   Go back to 4B"
 		)
 	)
 	var dest = FLATS[target]
@@ -744,7 +744,7 @@ func update(delta):
 		else (
 			"behind you"
 			if relative.z > absf(relative.x) * 1.8
-			else ("to your left" if relative.x < 0. else "to your right")
+			else ("on the left" if relative.x < 0. else "on the right")
 		)
 	)
 	var route = ("Door " if n == dest[0] else "Lift ") + direction
@@ -754,33 +754,32 @@ func update(delta):
 		var rise = H * dest[0] - here.y
 		if absf(rise) > .21:
 			route = ("Up" if rise > 0. else "Down") + " to floor " + str(dest[0] + 1)
-	var line = "Floor %d    •    %s    /    %s" % [n + 1, task, route]
+	var line = "Floor %d   •   %s   •   %s" % [n + 1, task, route]
 	if near_lift:
 		line = (
 			"Lift    "
 			+ ("D-pad" if shop.pad_hints else "← → / wheel")
-			+ "   To floor "
+			+ "   Pick floor "
 			+ str(stops + 1)
 			+ "     "
-			+ use
-			+ ("   Ride     •     " if stops != n else "   Already here     •     ")
+			+ (use + "   Ride   •   " if stops != n else "You are here   •   ")
 			+ task
 		)
 	elif door:
-		line = use + "   Return to street   •   " + task
+		line = use + "   Go outside   •   " + task
 	elif address == 6:
 		line = (
 			"4B    •    "
 			+ memories[open_case]
 			+ "    /    "
 			+ task
-			+ "\nReplay    •    "
+			+ "\nPlay again   •   "
 			+ ("D-pad" if shop.pad_hints else "← → / wheel")
 			+ "   "
 			+ Dream.PEOPLE[rehearsal]
 			+ "     "
 			+ use
-			+ "   Practice"
+			+ "   Start"
 		)
 	elif address >= 0:
 		line = Dream.PEOPLE[address] + "   /   "
@@ -796,7 +795,7 @@ func update(delta):
 				next_stop = route + "   •   " + task
 			line = next_stop if hold > 0. else Dream.AFTER[address] + "    /    " + next_stop
 		else:
-			line += "Line quiet   •   " + task
+			line += "No call here   •   " + task
 	shop.hint.text = (
 		line + ("\n" + message if hold > 0 and address != 6 and not line.contains("\n") else "")
 	)

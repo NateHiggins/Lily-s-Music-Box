@@ -44,7 +44,18 @@ var skywatch = preload("res://showcase/v4/skywatch.gd").new()
 var daybook = preload("res://showcase/v4/daybook.gd").new()
 
 
+var park_guide = preload("res://showcase/v4/park_guide.gd").new()
 var avenue = preload("res://showcase/v4/shared_avenue.gd").new()
+
+
+func add_park_book(card):
+	park_guide.mount(card)
+
+
+func show_park_guide():
+	if is_instance_valid(pause_card) and not pause_card.visible:
+		show_pause_menu()
+		park_guide.browse(true)
 
 
 func civil_minute():

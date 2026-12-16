@@ -404,9 +404,11 @@ func _draw_menu() -> void:
 	elif wins.has("darts"): line = "Three cards and you think you know me. Try the table."
 	if unlocked(): line = "Pool and darts. Fine. One last game. First splash loses."
 	_text(Vector2(640,404),line,26,CREAM,Body)
-	var options := ["Pool    ·    First to three", "Darts    ·    Three cards", "Keep the Change"]
-	if get_parent().pool.rolling: options[0] = "Pool    ·    Waiting for the balls to stop"
-	if not unlocked(): options[2] = "Win both games to unlock my last challenge"
+	var options := [
+		"Pool    ·    Sink 3 balls to win", "Darts    ·    Play 3 cards", "Keep the Change"
+	]
+	if get_parent().pool.rolling: options[0] = "Pool    ·    Wait for the balls to stop"
+	if not unlocked(): options[2] = "Beat Akane at pool and darts to play Keep the Change"
 	for i in 3:
 		var rect := _row(i)
 		var muted := i==2 and not unlocked()
@@ -417,7 +419,17 @@ func _draw_menu() -> void:
 			caption = str(i+1)+"     "+caption
 			if (i==0 and wins.has("pool")) or (i==1 and wins.has("darts")): caption += "    ·    WON"
 		_text(rect.get_center()+Vector2(0,8),caption,21,INK if active else Color("bc9b9f") if muted else CREAM)
-	_text(Vector2(640,654),"D-pad to choose    ·    A to play    ·    B to leave" if pad else "Click or press 1–3 to play    ·    Esc to leave",21,MINT,Body)
+	_text(
+		Vector2(640, 654),
+		(
+			"D-pad   Pick    ·    A   Play    ·    B   Leave"
+			if pad
+			else "Click or press 1–3 to play    ·    Esc   Leave"
+		),
+		21,
+		MINT,
+		Body
+	)
 
 func _draw() -> void:
 	if not talking: hud.draw_rect(Rect2(Vector2.ZERO,hud.size),INK)
@@ -488,23 +500,40 @@ func _draw() -> void:
 	_text(Vector2(196,234),status,28,GOLD if (winner if phase==Phase.OVER else player_turn) else MINT)
 	_coin(Vector2(196,314),winner if phase==Phase.OVER else player_turn)
 	_text(Vector2(196,398),"%d / 7 placed" % board.size(),23,CREAM)
-	_text(Vector2(196,451),"Last dry penny wins.",24,CREAM,Body)
+	_text(Vector2(196,451),"Last safe coin wins.",24,CREAM,Body)
 	_text(Vector2(1080,234),"BALANCE",27,GOLD)
-	_text(Vector2(1080,290),"Watch the ripple.",25,CREAM,Body)
-	_text(Vector2(1080,321),"Counter the tilt.",25,CREAM,Body)
+	_text(Vector2(1080,290),"Watch the bar.",25,CREAM,Body)
+	_text(Vector2(1080,321),"Keep it green.",25,CREAM,Body)
 	hud.draw_rect(Rect2(955,359,250,14),Color("553140"))
 	var tint := ROSE if load_now>=1. else MINT
 	hud.draw_rect(Rect2(955,359,250.*clampf(load_now/1.25,0.,1.),14),tint)
 	hud.draw_line(Vector2(1155,347),Vector2(1155,385),CREAM,3.)
 	_text(Vector2(1080,430),"TIPPING" if load_now>=1. else "SAFE" if preview else "WEIGHT",23,tint)
-	var tip := "Drag a penny onto a circle and release when safe." if not pad else "Aim with the right stick. Hold A, then release when safe."
+	var tip := (
+		"Drag a penny to a circle. Let go on SAFE."
+		if not pad
+		else "Hold A. Aim with the right stick. Let go on SAFE."
+	)
 	if phase == Phase.OVER:
 		tip = ("Akane   “Keep the change.”" if winner else "Akane   “Another round?”") + ("     A to replay" if pad else "     Click to replay")
-	elif phase == Phase.THINK: tip = "Akane is choosing where to put her penny."
+	elif phase == Phase.THINK: tip = "Akane is placing a penny."
 	if player_turn and phase==Phase.PLAYER and carried:
 		var grab := (_spot(choice) if choice>=0 else Vector2(196,314)) if pad else pointer
 		_penny_grip(grab,0.)
 	elif player_turn and phase==Phase.SETTLE and age<.23:
 		var release := smoothstep(0.,.23,age)
 		_penny_grip(_spot(last)+Vector2(61.,386.)*release,release)
-	_text(Vector2(640,680),tip + ("   ·   Start pauses   ·   B exits" if pad else "   ·   P pauses   ·   Esc exits"),24,CREAM,Body)
+	_text(
+		Vector2(640, 680),
+		(
+			tip
+			+ (
+				"   ·   Start   Pause   ·   B   Leave"
+				if pad
+				else "   ·   P   Pause   ·   Esc   Leave"
+			)
+		),
+		24,
+		CREAM,
+		Body
+	)

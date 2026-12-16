@@ -50,7 +50,7 @@ const CARDS = [
 		"BIAS CUT",
 		"356d58",
 		["Pin", "Cut", "Stitch"],
-		"Fit the keeper",
+		"Dress the keeper",
 		"Two sleeves. Three arms.",
 		"Tailor",
 		[0, 1, 2]
@@ -104,7 +104,7 @@ const CARDS = [
 		"LEFT LUGGAGE",
 		"3e5e52",
 		["Pier 9", "Pier 2", "Pier 5"],
-		"Dispatch the trunk",
+		"Send the trunk",
 		"One passenger. Sixteen hats.",
 		"Route",
 		[0, 1]
@@ -112,7 +112,7 @@ const CARDS = [
 ]
 const BOTANIST = [
 	"THE CONSERVATORY", "28564b", ["Iris", "Marigold", "Moonflower"],
-	"Show your cuttings to the gardener", "Three blooms for the last local.", "Tend", [0, 1, 2]
+	"Show the gardener your flowers", "Three blooms for the last local.", "Tend", [0, 1, 2]
 ]
 var garden
 var public_hall = false
@@ -742,8 +742,8 @@ func keeper():
 
 func task(step, progress):
 	if step == 3:
-		return "Return to the keeper"
-	return "%s   %d/%d   •   %s" % [card[5], progress + 1, order.size(), items[step]]
+		return "Go back to the keeper"
+	return "%s   %d/%d   •   Next   %s" % [card[5], progress + 1, order.size(), items[step]]
 
 
 func operate(j):

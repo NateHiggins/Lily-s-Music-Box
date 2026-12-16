@@ -437,7 +437,8 @@ func _physics_process(delta: float) -> void:
 			_seat_trio(at)
 	_fade_walk_on_title(delta)
 	intermission_hint.visible = act==Act.LIVE and director.walking and not director.seasonal and not director.invitation.visible and not get_tree().paused
-	if intermission_hint.visible: intermission_hint.text = InputDevice.pick("Esc","Start")+"   ·   Intermission"
+	if intermission_hint.visible:
+		intermission_hint.text = InputDevice.pick("Esc", "Start") + "   ·   Pause show"
 	match act:
 		Act.HOUSE:
 			elapsed += delta
@@ -634,7 +635,13 @@ func _fade_walk_on_title(delta: float) -> void:
 	if walk_on_title == null:
 		return
 	if act in [Act.HOUSE, Act.APPROACH]:
-		walk_on_details.text = "Live set   ·   %s   ·   Walk between shots   ·   %s for Intermission" % ["%d:%02d" % [floori(director.duration/60.),roundi(director.duration)%60], InputDevice.pick("Esc", "Start")]
+		walk_on_details.text = (
+			"Live show   ·   %s   ·   Walk between shots   ·   %s   Pause"
+			% [
+				"%d:%02d" % [floori(director.duration / 60.), roundi(director.duration) % 60],
+				InputDevice.pick("Esc", "Start")
+			]
+		)
 		walk_on_time += delta
 		walk_on_title.modulate.a = smoothstep(.6, 1.6, walk_on_time) * (1.0 - smoothstep(8.0, 9.2, walk_on_time))
 	else:
@@ -845,7 +852,7 @@ func _show_credits(problem := "", return_to_floor := false) -> void:
 		controls.add_child(encore_button)
 	var replay := Button.new()
 	replay.text = "Restart on roof"
-	replay.tooltip_text = "Return to the rooftop and restart the demo."
+	replay.tooltip_text = "Start again on the roof."
 	replay.pressed.connect(func(): replay_requested.emit(), CONNECT_ONE_SHOT)
 	controls.add_child(replay)
 	var exit_button := Button.new()

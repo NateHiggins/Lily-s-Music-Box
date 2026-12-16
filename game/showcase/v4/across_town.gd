@@ -9,55 +9,55 @@ const JADE = Color("115851")
 const CREAM = Color("f9e4b7")
 const CALLS = [
 	[
-		["Signal after dark", "Ride to the Overlook and trace a call at the WORN tower."],
-		["Brass Orbit", "Opposite Shoes, aim for the star. Closest ring breaks the tie."],
-		["A little light", "On the Orison roof, get Vantry to find the aurora."],
-		["House of glass", "Visit the Municipal Baths. Find the cake of soap in a crown."],
-		["Late delivery", "At the Night Market, look for the brass Songpost."],
-		["The fourth wall", "Stop in Photo Supplies to watch Negative 215."],
-		["Last orders", "Pocket a ball in Harukiya. Leave your guest a tricky angle."],
-		["Silver lining", "Play a record on the jukebox and follow the bar lights."]
+		["Signal after dark", "Go to WORN. Copy the four bells."],
+		["Brass Orbit", "Toss a ring at the star by the shoe shop."],
+		["A little light", "Ask Vantry for the sky lights."],
+		["House of glass", "Find the soap with a crown at the baths."],
+		["Late delivery", "Find the music box at the Night Market."],
+		["The fourth wall", "Watch the film at Photo Supplies."],
+		["Last orders", "Sink a ball at Harukiya."],
+		["Silver lining", "Play a song. Watch the bar lights."]
 	],
 	[
-		["First edition", "Look for the Borough Record at a stand. A copy costs 2¢."],
-		["Three beds", "Work the Conservatory. Tend every variety before you leave."],
-		["Loose change", "Take a neighbour’s errand and spend the penny in the arcade."],
-		["Under the tracks", "Sort the luggage, then ask the keeper for the return letter."],
-		["Overlook gardens", "Pick three notes in the flower boxes and tie a bouquet."],
-		["Breakfast score", "Ask the till at Half Baked for a game of WYRM-STACK."],
-		["Footwork", "Walk the five courtyard bells and play them backwards."],
-		["Long lens", "Find the skyline through the telescope. Give Vantry a listen."]
+		["First edition", "Buy the Borough Record for 2¢."],
+		["Three beds", "Help grow three kinds of plants."],
+		["Loose change", "Help a pal. Earn 1¢ for a game."],
+		["Under the tracks", "Sort the bags. Ask for a note."],
+		["Overlook gardens", "Pick three flowers at the Overlook."],
+		["Breakfast score", "Play Wyrm Stack at the cash desk."],
+		["Footwork", "Walk on the bells. Play them in reverse."],
+		["Long lens", "Look through the big lens on the roof."]
 	],
 	[
-		["The Enamel Works", "Make a badge with the press inside Hardware & Paint."],
-		["On the run", "At ¡Relevo! bring the payroll home with up to four players."],
-		["Two staplers", "Take the Paper Jam controls and beat the rush."],
-		["Lily’s Midway", "Try alternating feet on the belt. Let a friend take the jump."],
-		["Out of tune", "Find the five piano keys at the Overlook. Play a reply."],
-		["Blue chalk", "Find Akane. See how much of the pool table she leaves you."],
-		["Open air", "Ride up from Eastern Plaza and look for the last bench."],
-		["The green machine", "Look for WYRM-STACK near Keys Cut. Try for the gold dot."]
+		["The Enamel Works", "Make a sign at Hardware & Paint."],
+		["On the run", "Get the pay back. Bring up to 3 pals."],
+		["Two staplers", "Use both arms. Keep the ball in play."],
+		["Lily’s Midway", "Jump when your number hits the mark."],
+		["Out of tune", "Find the five floor keys. Play a tune."],
+		["Blue chalk", "Ask Akane to play pool."],
+		["Open air", "Ride the train. Find the last bench."],
+		["The green machine", "Eat the gold dots by the key shop."]
 	],
 	[
-		["At the stage", "Pick a spot at Harukiya before the first downbeat."],
-		["On the record", "Play a number from this month’s jukebox before the show."],
-		["Second edition", "Look for the Loud Speaker at the stand. Bring a penny."],
-		["Night train", "At the elevated station, ride out and listen for the canary."],
-		["Something sharp", "Ask Akane about darts and play a round at the bar."],
-		["Front row", "Read the playbill at the door, then head down to Harukiya."],
-		["Light opera", "Walk the organ pedals. Watch the windows across the court."],
-		["On the house", "Visit Half Baked and catch the bottles talking to each other."]
+		["At the stage", "Find a spot to watch the band."],
+		["On the record", "Pick a song on the jukebox."],
+		["Second edition", "Buy the Loud Speaker for 1¢."],
+		["Night train", "Ride the train. Listen for the bird."],
+		["Something sharp", "Play darts with Akane."],
+		["Front row", "Pick a show on the poster by the bar."],
+		["Light opera", "Step on the pedals. Watch the lights."],
+		["On the house", "Listen to the milk at Half Baked."]
 	]
 ]
 const CLUB = [
-	["Street Chorus", "Home opens the bill. Join the next sixteen-arrow race."],
-	["Night Edition", "Meet by the EXTRA stand. Press J and write an issue together."],
-	["First freight", "Meet at the luggage hall. Offer a joint shift with J."],
-	["Two parts", "Take opposite ends of the Bower. Walk bells against pedals."],
-	["Skywatch", "On the roof press L for the club’s shared sky tour."],
-	["A garden chorus", "Split the three Conservatory beds and tend them in 18 seconds."],
-	["In the round", "Look for an open machine on the Home bill. F9 joins at the glass."],
-	["A night together", "Check the live music timetable outside Harukiya."]
+	["Street Chorus", "Press Home. Try the arrow race."],
+	["Night Edition", "Meet at EXTRA. Tap J to ask a pal."],
+	["First freight", "Meet by the bags. Tap J to ask a pal."],
+	["Two parts", "Play the bells. Let a pal play the keys."],
+	["Skywatch", "Tap L on the roof to join the tour."],
+	["A garden chorus", "Tend three beds in 18 seconds."],
+	["In the round", "Press Home. Find a game. Join with F9."],
+	["A night together", "Check the show times by the bar."]
 ]
 
 
@@ -73,7 +73,7 @@ static func paint(d, c, at):
 	var active = floori(minute / 360.)
 	var time = "%02d:%02d" % [floori(minute / 60.), minute % 60]
 	var show = Programme.arrangement(Programme.ORDER[d.page.month - 1]).title
-	var label = "Venue" if d._live else "Local"
+	var label = "Club" if d._live else "Now"
 	d._line(c, Vector2(0, -124), label + "   " + time + "     /     Harukiya   •   " + show,
 		RED, 18, 555)
 	var public_house = d._live and c.demo.stand.jam.open_house
@@ -85,7 +85,7 @@ static func paint(d, c, at):
 		d._line(c, Vector2(-215, y + 10.), HOURS[i], CREAM if i == active else RED, 17, 110)
 		d._line(c, Vector2(64, y), call[0], CREAM if i == active else JADE, 16, 407)
 		d._line(c, Vector2(64, y + 20.), call[1], CREAM if i == active else INK, 15, 420)
-	d._line(c, Vector2(0, 111), "YOUR MONTH    /    Gold for a duet, green for a solo visit",
+	d._line(c, Vector2(0, 111), "My stamps     •     Gold with a pal     •     Green on my own",
 		INK, 14, 540)
 	var first = d.day - d.page.date + 1
 	var ends = preload("res://showcase/v4/daybook.gd").MONTH_START
@@ -97,8 +97,8 @@ static func paint(d, c, at):
 		c.draw_circle(spot, 5., ink, mark != 0, -1. if mark else 1., true)
 		if n == d.page.date - 1:
 			c.draw_arc(spot, 8., 0., TAU, 26, RED, 1.5, true)
-	var back = "RB   Duet     ·     B   Fold" if d._pad else "Tab   Duet     ·     End   Fold"
-	d._line(c, Vector2(0, 164), back, INK, 16, 550)
+	d._line(c, Vector2(0, 159), d.page.story, INK, 15, 560)
 	var next = preload("res://showcase/v4/outing_score.gd").page(d.day + 1)
-	d._line(c, Vector2(0, 189), "Tomorrow    /    " + d.STOPS[next.place] + "    ·    " + next.spot,
+	d._line(c, Vector2(0, 189), ("RB" if d._pad else "Tab") + "  Flip     •     Tomorrow    "
+		+ d.STOPS[next.place] + "   ·   " + next.spot,
 		JADE, 15, 552)

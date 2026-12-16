@@ -116,12 +116,12 @@ func receipt(jam, status):
 	result_no += 1
 	if status == 1:
 		result = {
-			FILE: "Filed for sale   ·   1¢",
-			RECALL: "Withdrawn from sale",
-			BUY: "1¢ paid   ·   Play it at home in 4B"
+			FILE: "On sale   ·   1¢",
+			RECALL: "Off sale",
+			BUY: "Paid 1¢   ·   Play it in 4B"
 		}[pending]
 	elif status == 6:
-		result = "You need one club penny"
+		result = "You need 1¢ in the club"
 	elif status > 1 and status < jam.ERRORS.size():
 		result = jam.ERRORS[status]
 	else:

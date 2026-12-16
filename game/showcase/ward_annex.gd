@@ -272,9 +272,9 @@ func point(camera):
 
 
 func hint(which,pad):
-	var text = "Face a player   •   1 left, 2 centre, 3 right"
+	var text = "Face a musician   •   1 left, 2 middle, 3 right"
 	if which>=6:
-		text = ("A   " if pad else "E / click   ") + str(which-5) + "   " + CAST[house][which-6]
+		text = ("A   " if pad else "E / click   ") + "Play " + str(which-5) + "   " + CAST[house][which-6]
 	return text + "    /    Next   " + CAST[house][melody[played]] + ("\n"+response if time_left>0. else "")
 
 
@@ -290,7 +290,7 @@ func play_note(i):
 	flashes[i] = 1.
 	bells[i].play()
 	if melody[played]!=i:
-		response = "A blue note. Keep your place."
+		response = "Try again. Play the next note on the sign."
 		time_left = 1.3
 		return
 	played += 1

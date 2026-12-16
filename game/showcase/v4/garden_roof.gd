@@ -122,13 +122,13 @@ func choose(key):
 	if waiting or (key < 3 and not plants.ripe(key)):
 		return
 	if key < 3 and Link.full(draft):
-		say("Take the flowers to the basket at the far end")
+		say("Take all 3 to the basket")
 		return
 	if key == 3 and not draft:
 		say("Pick a flower first")
 		return
 	if (key == 4 or key == 5 and link) and not Link.full(draft):
-		say("Pick three flowers at the boxes first")
+		say("Pick 3 flowers from the boxes")
 		return
 	# The network may have advanced since the player saw the table.
 	var action = 6 if key == 5 and shown_offer else key
@@ -157,7 +157,7 @@ func personal(key):
 	else:
 		var bag = town.errands
 		if not bag.memory.writable:
-			say("Carpetbag unavailable   •   Your flowers are still here")
+			say("Can’t save   •   Your flowers are still here")
 			return
 		var count = completed()
 		var match_order = draft == order
@@ -186,7 +186,7 @@ func completed():
 func wrapped(paid):
 	joy = 1.
 	bell(Bench.COUNTER, 3)
-	say("For the desk in 4B" + ("   •   +1¢" if paid else ""), 3.)
+	say("Flowers on your desk in 4B" + ("   •   +1¢" if paid else ""), 3.)
 
 
 func club_reply():
@@ -197,45 +197,45 @@ func club_reply():
 		3, 4:
 			wrapped(link.reply == 4)
 		5:
-			say("Trade open   •   Stay by the table")
+			say("Swap open   •   Stay by the table")
 		6:
-			say("Trade closed")
+			say("Swap closed")
 		7:
 			joy = 1.
 			bell(Bench.COUNTER, 3)
-			say("Centres traded   •   Check your flowers before you wrap", 3.)
+			say("Middle flower swapped   •   Check before you wrap", 3.)
 		8:
-			say("Come closer to the flowers or the table")
+			say("Move closer to the flowers or table")
 		9:
-			say("The order has changed   •   Check your flowers")
+			say("New order   •   Check your flowers")
 
 
 func describe(code):
 	var words = PackedStringArray()
 	for i in Link.stems(code):
 		words.append(Bench.TYPES[i])
-	return " · ".join(words)
+	return " → ".join(words)
 
 
 func order_line():
 	var fee = ""
 	if link:
 		if link.cooldown:
-			fee = "   •   Next fee in %ds" % link.cooldown
+			fee = "   •   Next pay in %ds" % link.cooldown
 		elif town.stand.jam.coins < 240:
-			fee = "   •   1¢"
+			fee = "   •   Earn 1¢"
 	elif completed() < Link.WISHES.size() and town.errands.memory.writable:
-		fee = "   •   1¢"
+		fee = "   •   Earn 1¢"
 	return "Order   •   " + describe(order) + fee
 
 
 func hint():
 	if waiting:
 		if not link:
-			return "Rejoin the club or choose solo on F4"
+			return "F4   Rejoin the club or play solo"
 		if town.stand.jam.tuned:
-			return "Put the receiver away with B to pick flowers"
-		return "Waiting for the florist   •   Finish any open offer first"
+			return "B   Put the radio away to pick flowers"
+		return "Wait for the florist   •   Finish any open trade"
 	return bench_hint()
 
 
@@ -243,26 +243,29 @@ func bench_hint():
 	if life > 0.:
 		return status
 	if link and link.seconds:
-		return "Centre trade open   •   %ds   •   STOP to withdraw" % link.seconds
+		return "Swap open   •   %ds   •   STOP to cancel" % link.seconds
 	var use_key = Device.pick("E / click", "A")
 	if focus >= 3:
 		var label = bench.labels[focus].text
 		var act = Device.pick("E / click", "D-pad ← →   A") + "   •   " + label + "   •   "
 		if focus == 5 and link:
-			return act + "Exchange the middle flower with any gardener   •   15s"
+			return act + "Swap middle flowers   •   15s"
 		if focus == 4 and Link.full(draft):
-			return act + "Keep in 4B" + ("   •   Order matched" if draft == order else "")
-		return act + order_line()
+			return act + "Send to 4B" + ("   •   Order matched" if draft == order else "")
+		return act + ("Put back the last flower" if focus == 3 else order_line())
 	return pick_hint(use_key)
 
 
 func pick_hint(use_key):
 	if Link.full(draft):
-		return describe(draft) + "   •   Wrap at the basket table"
+		if draft != order:
+			return describe(draft) + "   •   Basket   →   UNDO or WRAP"
+		return describe(draft) + "   •   Basket   →   WRAP"
 	if focus >= 0:
 		var next = Link.stems(draft).size() + 1
-		return "%s   •   %d/3 %s   •   %s" % [use_key, next, Bench.TYPES[focus], order_line()]
-	return order_line() + ("   •   Pick any three" if not draft else "   /   " + describe(draft))
+		return "%s   Pick %d/3   %s   •   %s" % [use_key, next, Bench.TYPES[focus], order_line()]
+	var count = Link.stems(draft).size()
+	return order_line() + "   •   Pick %d more" % (3 - count)
 
 
 func advance(delta):

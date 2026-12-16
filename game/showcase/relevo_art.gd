@@ -292,7 +292,7 @@ func _print_hit(e, x):
 			ring(0, 0, 19. + 146. * t, glow, 9. - 8. * t)
 			glass.draw_set_transform_matrix(Transform2D.IDENTITY)
 		"heal", "rescue", "coin":
-			var words = {"coin": "+50", "heal": "+ HP", "rescue": "¡VIVA!"}[e.kind]
+			var words = {"coin": "+50", "heal": "HEAL", "rescue": "¡VIVA!"}[e.kind]
 			label(x + 2, y - 22 - t * 29, words, 22, INK)
 			label(x, y - 24 - t * 29, words, 22, LIME)
 
@@ -351,7 +351,7 @@ func _score(s, time):
 	if s.chain >= 2:
 		label(480, 61, "%d HITS" % s.chain, 17, BRASS)
 	else:
-		label(480, 61, "TAGS   %d" % s.lives, 15, BRASS)
+		label(480, 61, "LIVES   %d" % s.lives, 15, BRASS)
 	if s.go:
 		var x = 848 + 6 * sin(time * 8.)
 		plane(Transform2D.IDENTITY, x, 145)

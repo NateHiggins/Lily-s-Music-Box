@@ -132,13 +132,13 @@ func press_valve(button):
 	if not cancel and (board.solved == 3 or hall.to_local(town.player.global_position).y > .41):
 		return
 	if button < 2 and board.role and board.role != button + 2:
-		say("Ring STOP to work alone" if board.role == 1 else "Your neighbour has that wheel")
+		say("STOP   Play alone" if board.role == 1 else "That’s your partner’s wheel")
 		return
 	if town.stand.dedicated:
 		if not board.choose(3 if cancel else button, panel.shown_ticket):
 			return
 	elif button == 2:
-		say("Try one turn of the " + panel.NAMES[board.tip()] + " wheel")
+		say("Turn the " + panel.NAMES[board.tip()] + " wheel once")
 	else:
 		board.spin(button)
 		if board.solved == 3:
@@ -176,16 +176,16 @@ func finish():
 
 func prompt():
 	if not near:
-		return "Municipal Baths   •   Turn the brass wheels at the front of the pool"
+		return "Municipal Baths   •   Turn the wheels by the pool"
 	var club = town.stand.dedicated
 	if club and (board == idle or not board.active):
 		return (
-			"Put the receiver away with B to take a pool shift"
+			"B   Put the radio away to play"
 			if town.stand.jam.tuned
-			else "Step closer to the valve board"
+			else "Step closer to the wheels"
 		)
 	if party > 0.:
-		return "All three marks   •   Water ballet" + ("   •   +1¢" if board.paid else "")
+		return "3 of 3   •   Water ballet" + ("   •   +1¢" if board.paid else "")
 	if tip_left > 0.:
 		return status
 	if club and not board.nonce:
@@ -195,23 +195,23 @@ func prompt():
 
 func dial_prompt(club):
 	if board.role == 1:
-		return "Waiting for another keeper   •   %ds   •   STOP to withdraw" % board.seconds
-	var task = "Dial %d   →   %d    •    %d/3" % [board.level, board.target(), board.solved]
+		return "Finding a partner   •   %ds   •   STOP to cancel" % board.seconds
+	var task = "Dial %d → Goal %d   •   %d/3" % [board.level, board.target(), board.solved]
 	var use_key = Device.pick("E / click", "D-pad ← →   A")
 	if board.role >= 2:
-		return "%s   •   You have %s   •   %s" % [task, panel.NAMES[board.role - 2], use_key]
+		return "%s   •   Turn %s   •   %s" % [task, panel.NAMES[board.role - 2], use_key]
 	if focus == 2:
 		if club:
-			return use_key + "   •   Ring PAIR for a fresh shift with another keeper   •   20s"
-		return use_key + "   •   Ask for a hint"
+			return use_key + "   PAIR   •   Find a partner   •   20s"
+		return use_key + "   TIP   •   Show a hint"
 	var wage = ""
 	if club:
 		if board.cooldown:
-			wage = "   •   Next fee in %ds" % board.cooldown
+			wage = "   •   Next pay in %ds" % board.cooldown
 		elif town.stand.jam.coins < 240:
-			wage = "   •   1¢"
+			wage = "   •   Earn 1¢"
 	elif board.total < Link.ORDERS.size() and town.errands.memory.writable:
-		wage = "   •   1¢"
+		wage = "   •   Earn 1¢"
 	return task + "   •   Cold −2   Hot +3   •   " + use_key + wage
 
 

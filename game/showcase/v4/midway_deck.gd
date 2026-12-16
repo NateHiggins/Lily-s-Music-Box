@@ -34,7 +34,7 @@ func guide(link, price):
 	var back = _button("Esc   Back", "B   Back")
 	if not link or not link.active():
 		if _short > 0.:
-			return "Earn a penny for solo play    ·    " + back
+			return "You need 1¢ to play alone    ·    " + back
 		var line = _button("Space   Solo", "A   Solo") + (" 1¢" if price else "")
 		if link:
 			var start = link.billing(_pad)
@@ -49,18 +49,21 @@ func guide(link, price):
 	var prompt = "Calling Vantry…"
 	var leave = _button("F10", "Y") if _watching else _button("F9", "X")
 	if link.phase in [1, 2]:
-		prompt = link.lobby() + "    ·    Take turns clearing 12"
+		prompt = link.lobby() + "    ·    Take turns. Make 12 jumps!"
 	elif link.phase == 3:
 		prompt = CHAIRS[link.role]
 		if link.role == 3:
 			prompt += "    ·    %d notes" % link.state.notes
 		else:
-			prompt += _button("    ·    Space or click", "    ·    A") + " on your mark"
+			if link.role == link.state.turn:
+				prompt += _button("   ·   Space / click", "   ·   A") + " when you see JUMP!"
+			else:
+				prompt += "   ·   Wait for your number"
 	elif link.phase >= 4:
-		prompt = ["Curtain call!", "Out of tickets", "Relay ended"][link.phase - 4]
+		prompt = ["You did it!", "Out of tickets", "Game over"][link.phase - 4]
 		if link.paid and link.role != 3:
 			prompt += "    ·    +1¢ in the club"
-	return "%s    ·    %s   Leave relay    ·    %s" % [prompt, leave, back]
+	return "%s    ·    %s   Leave game    ·    %s" % [prompt, leave, back]
 
 
 func handle(counter, machine, event, pos):
@@ -167,11 +170,11 @@ func _cue(m, s):
 			var part = CHAIRS[m.club_role] if m.club_role else "GET READY"
 			return "%s    •    START IN %d" % [part, s.seconds]
 		4:
-			return "BRAVO   •   12 CLEARED"
+			return "BRAVO   •   12 JUMPS"
 		5:
 			return "OUT OF TICKETS"
 		6:
-			return "RELAY ENDED"
+			return "GAME OVER"
 	return _turn_cue(m)
 
 
@@ -187,7 +190,7 @@ func _turn_cue(m):
 	if m.club_go:
 		return cue + "    •    JUMP!"
 	if m.track.airtime > 0. and lead < .76:
-		return cue + ("    •    BRAVO!" if m.chime > 0. else "    •    IN FLIGHT")
+		return cue + ("    •    BRAVO!" if m.chime > 0. else "    •    IN THE AIR")
 	return cue + "    •    READY"
 
 

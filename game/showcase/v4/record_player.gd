@@ -65,9 +65,9 @@ func release(jam):
 	held = -1
 	arm_age = .34
 	if progress < .96:
-		note(jam, "Returned to the rack" if side != 7 else "Still on the record")
+		note(jam, "Back on the shelf" if side != 7 else "Needle still down")
 	elif not jam.pressings.choose(jam, side):
-		note(jam, "Wait for the turntable, then try again")
+		note(jam, "Wait a moment, then try again")
 	else:
 		note(jam, "Lifting the needle" if side == 7 else "Changing sides")
 	automatic = false
@@ -135,15 +135,15 @@ func stroke(jam, event, hit):
 		return true
 	var index = preferred if Device.is_use(event) and preferred >= 0 else hit
 	if jam.kind == jam.VISIT and jam.direction == 2:
-		note(jam, "Visiting   ·   Your host changes the record")
+		note(jam, "Your host picks the record")
 	elif not album.can_choose(jam):
 		note(jam, "Waiting for the cabinet")
 	elif index == 7 and album.active < 0:
-		note(jam, "Choose a sleeve below the turntable")
+		note(jam, "Pick a record from the shelf below")
 	elif index == album.active:
-		note(jam, "Already spinning   ·   Lift the tonearm to stop")
+		note(jam, "Lift the needle to stop the music")
 	elif index < 7 and (album.mask & (1 << index)) == 0:
-		note(jam, "Cut a record together at " + jam.STATIONS[index] + "   ·   F9")
+		note(jam, "Make a record together at " + jam.STATIONS[index] + "   ·   F9")
 	else:
 		until_time = 0.
 		held = index
@@ -161,12 +161,12 @@ func caption(jam):
 	if held >= 0:
 		if automatic:
 			return "Lifting the needle" if held == 7 else jam.STATIONS[held]
-		var move = "Right to park" if held == 7 else "Up to the platter"
-		return "Click to set down" if progress >= .96 else move + "   ·   Click to release"
+		var move = "Move right →" if held == 7 else "Move up ↑"
+		return "Click to set it down" if progress >= .96 else move + "   ·   Click to let go"
 	if until_time > jam.age:
 		return message
 	if jam.kind == jam.VISIT and jam.direction == 2:
-		return "Visiting   ·   Your host changes the record   ·   P   Local sound"
+		return "Your host picks the record   ·   P   Sound on/off"
 	if jam.age - album.updated > 1.5:
 		return "Waiting for the cabinet"
 	return instructions(jam, album)
@@ -175,22 +175,22 @@ func caption(jam):
 func instructions(jam, album):
 	if hover == 7:
 		if album.active < 0:
-			return "The sleeves below keep your latest cut from each venue"
+			return "Pick a record below. Each place keeps your last song."
 		return (
 			jam.STATIONS[album.active]
 			+ "   ·   "
-			+ Device.pick("Click and move right", "A")
+			+ Device.pick("Click → Move right → Click", "A")
 			+ "   Lift needle   ·   P   Sound"
 		)
 	var title = jam.STATIONS[hover]
 	if (album.mask & (1 << hover)) == 0:
-		return title + "   ·   Empty   ·   Offer two parts with F9 at this venue"
+		return title + "   ·   Empty   ·   Both play a part there and press F9"
 	if hover == album.active:
-		return title + "   ·   Now playing   ·   P   Local sound"
+		return title + "   ·   Playing   ·   P   Sound on/off"
 	return (
 		title
 		+ "   ·   "
-		+ Device.pick("Click, lift, click    /    E   Play", "D-pad   Choose    A   Play")
+		+ Device.pick("Click → Move up → Click   /   E   Play", "D-pad   Pick    A   Play")
 	)
 
 

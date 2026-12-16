@@ -36,9 +36,9 @@ func collect(run, pitch):
 		phrase = pending.duplicate()
 		seeking = true
 		pending.clear()
-		notice = "Five notes in your pocket   •   Ask a passer-by for a music room"
+		notice = "5 notes saved   •   Ask someone for a music room"
 	else:
-		notice = "Pavement piano   •   Walk a tune to take it with you   %d / 5" % pending.size()
+		notice = "Step on 5 piano keys   •   %d / 5" % pending.size()
 
 
 func pause_phrase():

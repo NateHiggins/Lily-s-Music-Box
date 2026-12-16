@@ -10,9 +10,10 @@ signal print_solved(print_id: String)
 
 const PRINTS := ["cat_alone","cat_tins","frost","graf","lightning","pack_ice"]
 const TITLES := ["The Velvet Labyrinth","The Mutoscope","Sand-Glass Memory","Run the Car","The Postmaster’s Trial"]
-const RULES := ["Roll the marble to the gilded door.","Tilt the pieces until they settle in the frame.",
-	"Turn two cards. Find all eight pairs.","Collect callers, then stop at the floors they need.",
-	"Match names to flats. Send the unlisted to Dead Letters."]
+const RULES := ["Tilt the maze. Roll the ball to the gold ring.",
+	"Tilt the board. Slide each piece into place.",
+	"Flip 2 cards. Find 8 matching pairs.","Pick up riders. Take them to their floors.",
+	"Find the name. No match? Pick the DEAD box."]
 const GOLD := Color("#f1c376")
 const CREAM := Color("#fff2cf")
 const INK := Color("#171325")
@@ -187,15 +188,17 @@ func _process(delta: float) -> void:
 			hotseat.finish(self, done)
 			queue_redraw()
 			return
-		notice = (["Door reached","Picture complete","Eight pairs"][choice] if done and choice<3 else "Time")
+		notice = "Time’s up!"
+		if done and choice < 3:
+			notice = ["Ball in!", "Picture complete", "8 pairs!"][choice]
 		if choice == 1 and done and last_print in PRINTS:
 			print_solved.emit(last_print)
 		if choice == 2 and done:
 			memory_best = minf(memory_best,LIMIT-left)
 			notice = "%d moves   ·   %.1fs   ·   Best %.1fs"%[game.moves,LIMIT-left,memory_best]
-		if choice == 3: notice = "%d delivered   ·   %d missed" % [game.delivered,game.gave_up]
+		if choice == 3: notice = "%d rides   ·   %d missed" % [game.delivered,game.gave_up]
 		if choice == 4:
-			notice = "%d correct   ·   %d misfiled   ·   %d processed" % [game.filed,game.missed,game.at]
+			notice = "%d right   ·   %d wrong   ·   %d sent" % [game.filed,game.missed,game.at]
 			if game.filed==game.tray.size(): best_seconds = minf(best_seconds,LIMIT-left)
 	queue_redraw()
 
@@ -267,7 +270,7 @@ func handle(event: InputEvent, pos: Vector2) -> void:
 			if not result.right: corrections.append(label+"  →  "+str(result.belonged).to_upper())
 			stroke = .44
 			correct = result.right
-			notice = "Correct" if result.right else "Missed · belongs in "+str(result.belonged).to_upper()
+			notice = "Right!" if result.right else "Right box   "+str(result.belonged).to_upper()
 			if game.done(): _process(0.)
 
 func hint() -> String:
@@ -276,11 +279,14 @@ func hint() -> String:
 	var text := play+"   Play"
 	if phase == PLAY:
 		match choice:
-			0,1: text = Device.pick("Hold arrows / WASD or drag   Tilt","Stick / D-pad   Tilt")
-			2: text = Device.pick("Arrows   Choose   ·   Enter / click   Turn","D-pad   Choose   ·   A   Turn")
-			3: text = Device.pick("↑ ↓ / wheel   Floor   ·   Enter / click   Send","D-pad   Floor   ·   A   Send")
-			4: text = Device.pick("Arrows   Choose   ·   Enter / click   File","D-pad   Choose   ·   A   File")
-	if choice < 3 and phase != PLAY: text += Device.pick("   ·   Q / E   Dial","   ·   LB / RB   Dial")
+			0,1: text = Device.pick(
+				"Arrows, WASD or drag   Tilt   ·   Enter   Level",
+				"Stick or D-pad   Tilt   ·   A   Level")
+			2: text = Device.pick("Arrows", "D-pad") + "   Pick a card   ·   " + play + "   Flip"
+			3: text = Device.pick("↑ ↓ / wheel", "D-pad") + "   Pick a floor   ·   " + play + "   Go"
+			4: text = Device.pick("Arrows", "D-pad") + "   Pick a box   ·   " + play + "   Send"
+	if choice < 3 and phase != PLAY:
+		text += Device.pick("   ·   Q / E   Pick game","   ·   LB / RB   Pick game")
 	return hotseat.guide(self, text+"   ·   "+back, Device.is_pad(), choice < 3)
 
 func _line(words: String, y: float, height:=24, color:=CREAM, x:=0., width:=720., ornate:=false) -> void:
@@ -300,9 +306,9 @@ func _draw() -> void:
 		if choice==3:
 			_line("RUN THE CAR",143,34,GOLD,30,215,true)
 			_line("VANTRY   •   LIFT",207,22,JADE,30,215)
-			_line("Collect callers",162,26,CREAM,370,315)
-			_line("Deliver them to",209,24,CREAM,370,315)
-			_line("their chosen floor",247,24,CREAM,370,315)
+			_line("1   Pick up riders",162,26,CREAM,370,315)
+			_line("2   Take them to",209,24,CREAM,370,315)
+			_line("their floors",247,24,CREAM,370,315)
 			_line("TWO MINUTES" if hotseat.count == 1 else "PENNY CUP",296,28,GOLD,370,315,true)
 			if hotseat.count > 1: _line(hotseat.rule(choice),336,21,CREAM,362,325)
 			_line(("%d PLAYERS  ·  60s EACH" % hotseat.count) if hotseat.count > 1 else ("PLAY" if phase==READY else "TRY IT"),368,29,JADE,370,315)
@@ -310,18 +316,18 @@ func _draw() -> void:
 		var caption: String = ["THE GILDED MOTH","RUN THE CAR","POSTMASTER’S TRIAL"][maxi(0,choice-2)]
 		_line("✦     V A N T R Y     ✦",83,26,JADE)
 		_line(caption,174,36,GOLD,0,550 if choice==4 else 720,true)
-		_line(TITLES[choice] if choice<3 else "A test of skill",219,29)
+		_line(TITLES[choice] if choice<3 else "Sort 8 letters",219,29)
 		if choice < 3:
 			for i in 3:
 				draw_rect(Rect2(32+i*220,251,216,64),GOLD if i==choice else Color("#503044"))
-				_line(["LABYRINTH","PICTURE","MEMORY"][i],292,23,INK if i==choice else CREAM,32+i*220,216)
+				_line(["MAZE","PICTURE","MEMORY"][i],292,23,INK if i==choice else CREAM,32+i*220,216)
 		else:
 			for i in 7:
 				var x := 144.+i*72.
 				draw_rect(Rect2(x-26,253,52,62),GOLD if i==3 else JADE,false,3.)
 				draw_polyline(PackedVector2Array([Vector2(x-25,268),Vector2(x,289),Vector2(x+25,268)]),GOLD,3.)
 		_line(RULES[choice],368,23)
-		var footer := "PENNY ON THE HOUSE" if phase==CARD else "PLAY   •   TWO MINUTES"
+		var footer := "STEP UP TO PLAY" if phase==CARD else "PLAY   •   TWO MINUTES"
 		if choice==4 and is_finite(best_seconds): footer = "PERFECT TRAY   ·   BEST %.1f s"%best_seconds
 		if choice==2 and is_finite(memory_best): footer = "EIGHT PAIRS   ·   BEST %.1f s"%memory_best
 		if hotseat.count > 1:
@@ -334,11 +340,11 @@ func _draw() -> void:
 		_line("PERFECT DELIVERY" if perfect else ("TRAY COMPLETE" if game.done() else "TIME UP"),196,37,GOLD,30,650,true)
 		_line(notice,265,26,CREAM,30,660)
 		if perfect:
-			_line("Time %.1f s    ·    Session best %.1f s" % [LIMIT-left,best_seconds],328,24,JADE)
+			_line("Time %.1f s    ·    Best this visit %.1f s" % [LIMIT-left,best_seconds],328,24,JADE)
 		elif corrections.is_empty():
-			_line("Finish all eight before the bell.",328,23,JADE)
+			_line("Send all 8 before the bell.",328,23,JADE)
 		else:
-			_line("CORRECTIONS",309,21,JADE)
+			_line("THE RIGHT BOXES",309,21,JADE)
 			for i in corrections.size():
 				_line(corrections[i],348+34*(i/2),21,CREAM,30+(i%2)*330,316)
 		return
@@ -409,12 +415,12 @@ func _lift() -> void:
 		_line(game.label_of(i),y+33,25,INK if i==dial else CREAM,50,80)
 	draw_rect(Rect2(255,67,106,417),Color("#32202e"))
 	_line("Waiting   %d" % game.waiting.size(),119,24,Color("#ef805d"),358,320)
-	_line("Rider destinations",200,23,GOLD,358,320)
+	_line("Go to these floors",200,23,GOLD,358,320)
 	var stops := PackedStringArray()
 	for rider in game.aboard: stops.append(game.label_of(int(rider.to)))
 	_line("   ".join(stops) if stops.size() else "—",255,32,JADE,358,320)
-	_line("Delivered   %d" % game.delivered,308,24,CREAM,358,320)
-	_line("Car target   "+game.label_of(game.target),358,24,GOLD,358,320)
+	_line("Rides   %d" % game.delivered,308,24,CREAM,358,320)
+	_line("Going to   "+game.label_of(game.target),358,24,GOLD,358,320)
 
 func _mail() -> void:
 	if not game.done():
@@ -436,8 +442,9 @@ func _mail() -> void:
 		var ink := INK if i==dial else CREAM
 		_line(unit.to_upper(),y+21,19,ink,x,136)
 		var names: Array = game.names_at(unit)
-		var nameplate: String = DIRECTORY.get(unit," / ".join(names) if names.size() else "Unlisted")
+		var nameplate: String = DIRECTORY.get(unit," / ".join(names) if names.size() else "No name")
 		_line(nameplate,y+43,19,ink,x,136)
 	if phase==BELL: return
 	var response := notice+"    ·    " if notice!="" else ""
-	_line(response+"%d / %d processed    ·    %d correct"%[game.at,game.tray.size(),game.filed],473,22,JADE if correct else GOLD,24,672)
+	var tally := "%d / %d sent    ·    %d right" % [game.at,game.tray.size(),game.filed]
+	_line(response + tally,473,22,JADE if correct else GOLD,24,672)

@@ -162,7 +162,7 @@ func update(city, jam):
 	var key = "RB" if using_pad else "O"
 	walk.hint = walk.hint.replace("F8", key)
 	if here in [3, 4] and now < _denied:
-		walk.hint = "Both places taken   •   Try again in a moment"
+		walk.hint = "Both spots are full   •   Try again soon"
 
 
 func guiding(city, jam):

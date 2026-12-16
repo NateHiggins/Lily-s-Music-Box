@@ -44,12 +44,12 @@ const TITLES = [
 	"KEEP BOTH"
 ]
 const RULES = [
-	"Erase three stray marks. Leave the blank alone.",
-	"Leap over two stacks of forms.",
-	"Hold to tune up. Release to tune down. Stay in gold.",
-	"Stop the record inside the gold arc.",
-	"Move the tray under three falling fragments.",
-	"Follow each gold arrow, from left to right."
+	"Erase 3 marks. Skip the blank page.",
+	"Jump over 2 piles of paper.",
+	"Hold to go up. Let go to go down. Stay in gold.",
+	"Stop the record in the gold band.",
+	"Catch 3 pieces on the tray.",
+	"Copy the gold arrows from left to right."
 ]
 const PAPER = Color("f8e6be")
 const GOLD = Color("ffb951")
@@ -301,7 +301,7 @@ func _draw():
 	words(TITLES[id] if stage != "end" else "ON THE LINE", 132, 48)
 	var pad = preload("res://showcase/input_device.gd").is_pad()
 	var action = "A" if pad else "Click / Space"
-	var move = "D-pad" if pad else "← →   /   Wheel up = left, down = right"
+	var move = "D-pad" if pad else "← →   /   Wheel up goes left, down goes right"
 	if stage == "listen":
 		words(VOICE[id], 224, 22)
 		words(RULES[id], 312, 25, JADE)
@@ -320,7 +320,7 @@ func _draw():
 	elif stage == "reply":
 		words(PROMPT[id], 212, 29)
 		if reconsider:
-			words("The line is still open. Try the other reply.", 254, 20, JADE)
+			words("Try the other answer.", 254, 20, JADE)
 		for j in 2:
 			words(OPTIONS[id][j], 310 + j * 48, 23, GOLD if j == choice else PAPER)
 		words(
@@ -336,9 +336,9 @@ func _draw():
 		tile(100, 449, 760 * (1. - time / 6.), 5, GOLD)
 		words(
 			[
-				action + "   Tap once per mark",
+				action + "   Tap each mark",
 				action + "   Jump",
-				action + "   Hold to tune",
+				action + "   Hold to go up",
 				action + "   Stop",
 				move + "   Move tray",
 				move + "   Follow   " + str(score) + "/4"
@@ -402,4 +402,4 @@ func _draw():
 						x + 4, 239, 132, 109, JADE if j < score else (GOLD if j == score else PAPER)
 					)
 					words("✓" if j < score else ["←", "→", "→", "←"][j], 316, 59, INK, x + 4, 132)
-	words(("B" if pad else "Right click / Esc") + "   Wake", 502, 18, GOLD)
+	words(("B" if pad else "Right click / Esc") + "   Wake up", 502, 18, GOLD)
