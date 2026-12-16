@@ -1212,7 +1212,7 @@ var tap_actor:Node3D
 var tap_spot:=Vector3.ZERO
 var tap_surface:Node3D
 var tap_local:=Vector3.ZERO
-var tap_sound:=AudioStreamPlayer.new()
+var tap_sound: AudioStreamPlayer
 
 func _unhandled_input(event:InputEvent):
 	try_touch(event)
@@ -1306,7 +1306,10 @@ func _advance_tap(dt:float,eye:Camera3D)->bool:
 	var before:=tap_age
 	tap_age+=dt
 	if before<.23 and tap_age>=.23:
-		if not tap_sound.is_inside_tree():add_child(tap_sound)
+		# Allocate and parent together. A city can close without a single tap.
+		if not is_instance_valid(tap_sound):
+			tap_sound = AudioStreamPlayer.new()
+			add_child(tap_sound)
 		if is_instance_valid(tap_actor) and tap_actor.has_meta("quarter_socket"):
 			demo.orchestra.neighbours.greet(tap_actor)
 			return true
