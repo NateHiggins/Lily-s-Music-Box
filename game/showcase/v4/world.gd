@@ -680,6 +680,9 @@ func lettering():
 		if not shops.press:
 			shops.press = preload("res://showcase/v4/enamel_works.gd").new()
 			shops.press.install(shops, self)
+		if not shops.studio:
+			shops.studio = preload("res://showcase/v4/worn_studio.gd").new()
+			shops.studio.install(shops, self)
 	if not is_instance_valid(street_scene) or not is_instance_valid(street_scene.house):
 		return
 	var house = street_scene.house

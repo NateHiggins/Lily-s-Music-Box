@@ -15,6 +15,8 @@ const GARDEN = 1 << 27
 const WORKSHOP = 1 << 26
 const Songpost = preload("res://showcase/v4/songpost_link.gd")
 var post = Songpost.new()
+const Station = preload("res://showcase/v4/worn_link.gd")
+var studio = Station.new()
 const ENAMEL = 27
 const PIN = 28
 var workshop = false
@@ -88,6 +90,8 @@ func house_theme():
 
 
 func air_score(beat):
+	if source == Station.JINGLE:
+		return Station.score(serial, bool(beat & 8))
 	if slot < 0 or source != 255:
 		return broadcast
 	return theme[(beat >> 3) % 16]
@@ -109,7 +113,10 @@ func read_station(data):
 	if source == 255:
 		house_theme()
 	return (
-		(source == 255 or source < 7)
+		(
+			source == 255 or source < 7
+			or (source == Station.JINGLE and Songpost.valid(serial))
+		)
 		and (favourite == 255 or favourite < 7)
 		and audience <= CAP
 		and votes <= audience
@@ -645,6 +652,7 @@ func connect_club(address, invite):
 
 func stop():
 	post = Songpost.new()
+	studio = Station.new()
 	footfalls.clear()
 	flowers = 0
 	tending = -1
@@ -659,6 +667,7 @@ func stop():
 
 func fail():
 	post = Songpost.new()
+	studio = Station.new()
 	footfalls.clear()
 	flowers = 0
 	tending = -1
@@ -840,6 +849,10 @@ func snapshot(data):
 			tracks.clear()
 		return post.receive(data)
 	voices = 0
+	if studio.waiting:
+		record = 0
+		tracks.clear()
+		return zone == PLACES.find("arcade") and studio.receive(data.decode_u32(8))
 	if waiting_for_shop and zone == PLACES.find("arcade"):
 		return read_press(data)
 	if home and zone in [254, 255]:
@@ -895,7 +908,8 @@ func step(delta, pose, look, _time, paused = false):
 		samples.clear()
 	if pose[0] not in PLACES or pose[0] in HALLS or workshop or post.booth:
 		dial_off()
-	if workshop or post.booth or post.audience:
+	studio.update(pose[0], pos, paused, tuned)
+	if workshop or post.booth or post.audience or studio.active:
 		offer = false
 		playback = false
 	var public_place = pose[0] in PLACES or pose[0] == "flat"
@@ -905,7 +919,7 @@ func step(delta, pose, look, _time, paused = false):
 		pose[2] if public_place else 0.,
 		pose[3] and not paused,
 		look,
-		0 if tuned or concert.reserved() else pattern,
+		0 if tuned or concert.reserved() or studio.active else pattern,
 		dancing and not paused,
 		paused,
 		instrument
@@ -984,6 +998,8 @@ func step(delta, pose, look, _time, paused = false):
 		var postal_dial = post.request(self)
 		if postal_dial:
 			packet.encode_u32(0, postal_dial)
+		elif studio.active:
+			packet.encode_u32(0, studio.request(slot))
 		elif workshop:
 			packet.encode_u32(0, WORKSHOP)
 		elif home:
@@ -992,7 +1008,9 @@ func step(delta, pose, look, _time, paused = false):
 			packet.encode_u32(0, GARDEN | (tending + 1))
 			tending = -1
 		elif tuned and not paused and slot >= 0:
-			packet.encode_u32(0, (1 << 31) | ((1 << 30) if choice == slot else 0) | slot)
+			# ROOM alongside TUNED opts this receiver into Songpost introductions.
+			var dial = (1 << 31) | ROOM | ((1 << 30) if choice == slot else 0)
+			packet.encode_u32(0, dial | (slot & (ROOM - 1)))
 		elif where == "street" and not paused and not tuned:
 			packet.encode_u32(0, BOWER)
 		if offer and where != "flat":

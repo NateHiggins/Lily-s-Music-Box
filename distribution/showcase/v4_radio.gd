@@ -110,3 +110,24 @@ func duet():
 	)
 	await press(KEY_F10)
 	verify(jam.playback and not jam.tuned, "local disc still works")
+
+
+func _save_checks():
+	var receipt = FileAccess.open(folder + "/runtime_contract.json", FileAccess.WRITE)
+	receipt.store_string(
+		JSON.stringify(
+			{
+				"schema_version": 2,
+				"kind": "runtime_contract",
+				"selector": "v4",
+				"production_runtime": false,
+				"suite": "v4_radio",
+				"scope": "Club radio, local partner and late listener on loopback",
+				"source": {"probe": FileAccess.get_sha256(get_script().resource_path)},
+				"checks": checks,
+				"status": "PASS" if not failures else "FAIL"
+			},
+			"  "
+		)
+	)
+	receipt.close()

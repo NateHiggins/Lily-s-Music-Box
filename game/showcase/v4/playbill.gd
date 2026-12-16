@@ -704,7 +704,9 @@ func bell_score(top, jam, selected):
 func draw_jam(top):
 	var band = demo.stand
 	var jam = band.jam
-	if band.dedicated and jam.seat and (jam.post.booth or jam.post.audience):
+	if band.dedicated and jam.seat and (
+		jam.post.booth or jam.post.audience or (jam.studio.active and not cues.pinned)
+	):
 		if not (jam.direction or jam.shelf or jam.message or jam.notice and jam.age < jam.until_time):
 			return
 	if (
@@ -782,7 +784,9 @@ func draw_jam(top):
 	var radio = band.dedicated and jam.tuned
 	if radio:
 		var title = (
-			"The Last Local"
+			"Songpost   ·   Station break"
+			if jam.source == jam.Station.JINGLE
+			else "The Last Local"
 			if jam.source == 255
 			else jam.STATIONS[jam.source] + " #%d" % jam.serial
 		)

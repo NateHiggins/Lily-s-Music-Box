@@ -140,6 +140,7 @@ const WINDOW_LINES = [
 ]
 var windows
 var press
+var studio
 var hall
 var hours
 var doors := []
@@ -362,6 +363,8 @@ func admit():
 
 
 func depart():
+	if studio:
+		studio.walk(0., false)
 	if press:
 		press.walk(0., false)
 	_restore()
@@ -412,6 +415,8 @@ func _focus(i: int) -> bool:
 
 
 func button() -> Vector3:
+	if studio and studio.moving():
+		return studio.touch()
 	if press and press.moving():
 		return press.touch()
 	if reading < 0 or reading >= castings.size():
@@ -423,6 +428,9 @@ func use() -> bool:
 	var i = room(to_local(hall.player.global_position))
 	if i < 0:
 		return false
+	if i == 6 and studio and not kneel and studio.use():
+		reading = -1
+		return true
 	if i == 9 and press and not kneel and press.use():
 		reading = -1
 		return true
@@ -482,6 +490,11 @@ func walk(at: Vector3, delta: float):
 		reading = -1
 		last_room = here
 	focus = here if _focus(here) else -1
+	if studio and studio.walk(delta, here == 6 and not kneel):
+		hint = studio.hint
+		pose = "shop_tap" if studio.moving() else "point"
+		reading = -1
+		return
 	if press and press.walk(delta, here == 9 and not kneel):
 		hint = press.hint
 		pose = "shop_tap" if press.moving() else "point"

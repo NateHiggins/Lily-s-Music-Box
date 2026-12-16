@@ -21,6 +21,8 @@ from club_house import (
     House,
     FLAT,
     STREET,
+    ARCADE,
+    POSE_EPS,
     in_workshop,
     songpost_at,
     SONGPOST_OPS,
@@ -84,6 +86,9 @@ SONGPOST = 1 << 25  # Exact prefix + uint16 page. ROOM | SONGPOST reads only 4B.
 SHELL = 1 << 24  # Listen at North Court. Only the low bit requests a performance.
 SHELL_CARD = struct.Struct("<Id20x")
 SHELL_THEME = 2765103
+STUDIO = 1 << 23  # Prefix + low 21 slot bits + 0 monitor, 1 cue or 2 cancel.
+STUDIO_SLOT = (1 << 21) - 1
+JINGLE = 254  # WORN source for listeners who advertise TUNED | ROOM.
 PINNED = 1 << 10
 RAIL = struct.Struct("<II")  # Session seat and design, never an account key.
 LIMIT = 16
@@ -285,6 +290,92 @@ class Show:
         )
 
 
+class Studio:
+    """One anonymous four-second station ID. Called under the club lock."""
+
+    def __init__(self):
+        self.monitors = {}  # seat -> (contact time, listing read on a neutral poll)
+        self.queued = None  # (slot, seat, (listing, tune))
+        self.live = None
+        self.rest = None  # (air slot, household), independent of reconnects
+
+    @staticmethod
+    def at_console(row):
+        x, y, z = row[1:4]
+        return (
+            row[5] == ARCADE
+            and not row[6] & 4
+            and 17.4 - POSE_EPS <= x <= 22.65 + POSE_EPS
+            and -0.35 - POSE_EPS <= y <= 0.65 + POSE_EPS
+            and 40.42 - POSE_EPS <= z <= 43.82 + POSE_EPS
+        )
+
+    @staticmethod
+    def listing(house, seat):
+        return house.db.execute(
+            "SELECT listing,tune FROM songpost WHERE seller=?", (house.people[seat],)
+        ).fetchone()
+
+    def leave(self, seat):
+        self.monitors.pop(seat, None)
+        if self.queued and self.queued[1] == seat:
+            self.queued = None
+        if self.live and self.live[1] == seat:
+            self.live = None
+
+    def exchange(self, club, seat, dial, now, radio, console, allow_cue):
+        slot, house = radio[0], club.house
+        elapsed = now - club.start - slot * SLOT
+        op = dial & 3
+        seen = (dial >> 2) & STUDIO_SLOT
+        current = seen == slot & STUDIO_SLOT
+        card = self.listing(house, seat) if console else None
+        stamp, preview = self.monitors.pop(seat, (-math.inf, None))
+        fresh = now - stamp < 1.5
+        if console:
+            self.monitors[seat] = now, card if op == 0 else None
+        # A late heartbeat must not bring an expired reservation back to life.
+        # A sale or recall also ends consent, even for a newly identical tune.
+        if self.queued:
+            due, maker, booked = self.queued
+            if maker == seat:
+                cancel = op == 2 and seen == (due - 1) & STUDIO_SLOT
+                present = console and fresh and not cancel
+            else:
+                present = now - self.monitors[maker][0] < 1.5
+            if not present or due < slot or self.listing(house, maker) != booked:
+                self.queued = None
+            elif due == slot:
+                self.live, self.queued = self.queued, None
+                self.rest = slot, house.people[maker]
+        if self.live:
+            air, maker, booked = self.live
+            if air != slot or elapsed >= 4 or self.listing(house, maker) != booked:
+                self.live = None
+            elif (
+                (console or (dial & TUNED and dial & ROOM and seat in club.listeners))
+                and seat in house.people
+                and not house.apart(seat, maker)
+            ):
+                # Substitute only this listener's copy. Keep the station's
+                # selected disc and every listener's vote intact.
+                radio = (slot, booked[1], JINGLE, *radio[3:6], SILENCE)
+        if not card:
+            return 0, radio
+        if self.live and self.live[1] == seat:
+            state = 4
+        elif self.rest == (slot, house.people[seat]):
+            state = 5
+        elif self.queued:
+            state = 2 if self.queued[1] == seat else 3
+        elif op == 1 and current and allow_cue and fresh and preview == card:
+            self.queued = slot + 1, seat, card
+            state = 2
+        else:
+            state = 1
+        return (state << 24) | card[1], radio
+
+
 class Club:
     """The clock and seats are transient. Homes and venue records persist."""
 
@@ -305,6 +396,7 @@ class Club:
         self.last = {}
         self.start = time.monotonic()
         self.listeners = {}
+        self.studio = Studio()
         self.bower = {}  # Seat -> (held key, latest pending strike per neighbour)
         self.struck = {}
         self.recital = None  # (seat, eight notes, club-relative downbeat)
@@ -357,6 +449,7 @@ class Club:
             self.spent.discard(seat)
             self.last.pop(seat, None)
             self.listeners.pop(seat, None)
+            self.studio.leave(seat)
             self.leave_bower(seat)
             self.struck.pop(seat, None)
             self.garden.pop(seat, None)
@@ -533,7 +626,7 @@ class Club:
         top = max(eligible, key=votes.__getitem__, default=HIDDEN)
         return len(active), top, votes[top] if top != HIDDEN else 0
 
-    def broadcast(self, seat, row, raw, now):
+    def broadcast(self, seat, row, dial, now, console):
         slot = int(max(0, now - self.start) // SLOT)
         if slot != self.slot:
             if slot != self.slot + 1:
@@ -548,10 +641,11 @@ class Club:
             }
         # The outbound row's seat field is otherwise unused. The server
         # supplies the actual seat, so the radio controls never reach peers.
-        dial = int.from_bytes(raw[:4], "little")
         zone = row[5]
-        if dial & TUNED and zone < 7 and not row[6] & 4:
-            requested = dial & REQUEST and dial & (REQUEST - 1) == slot
+        if console:
+            self.listeners[seat] = (now, HIDDEN)
+        elif dial & TUNED and zone < 7 and not row[6] & 4:
+            requested = dial & REQUEST and dial & (ROOM - 1) == slot
             self.listeners[seat] = (
                 now,
                 zone if requested and self.discs[zone][0] else HIDDEN,
@@ -681,11 +775,13 @@ class Club:
         page = dial & 0xFFFF
         postcard = dial == ROOM | SONGPOST
         shell = dial in (SHELL, SHELL | 1)
+        studio = dial & ~(STUDIO - 1) == STUDIO
         if (
             tuned
             or action != OBSERVING
             or dial & SONGPOST
             or shell
+            or studio
             or (command is not None and command[0] in SONGPOST_OPS)
         ):
             # Radio, performances and Songpost must not leak into a jam.
@@ -713,7 +809,13 @@ class Club:
             listening = shell and seat in self.house.people and north_court(row)
             if self.recital or listening:
                 self.band_shell(row, dial, listening, now)
-            radio = self.broadcast(seat, row, raw, now)
+            console = (
+                studio
+                and dial & 3 != 3
+                and seat in self.house.people
+                and self.studio.at_console(row)
+            )
+            radio = self.broadcast(seat, row, dial, now, console)
             self.rows[seat] = row
             if self.house.pending:
                 self.house.check_freight(self, now)
@@ -792,7 +894,25 @@ class Club:
                     visible.append(ROW.pack(*other))
             serial, tracks = self.discs.get(zone, (0, SILENCE))
             flowers = self.tend_garden(row, dial, now)
-            if shell:
+            if (
+                studio
+                or self.studio.queued
+                or self.studio.live
+                or seat in self.studio.monitors
+            ):
+                # Apply sales and blocks first. A mixed packet may monitor
+                # but an explicit cue is the only action that can put a card on air.
+                alone = (
+                    (command is None or not command[0])
+                    and (cue is None or cue == IDLE)
+                    and action == OBSERVING
+                )
+                studio_card, radio = self.studio.exchange(
+                    self, seat, dial, now, radio, console, alone
+                )
+            if studio:
+                serial, tracks = studio_card, SILENCE
+            elif shell:
                 # Resolve visibility after any block or undo in this packet.
                 serial, tracks = 0, SILENCE
                 if listening and self.recital:

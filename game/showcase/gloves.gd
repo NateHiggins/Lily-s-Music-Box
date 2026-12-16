@@ -648,6 +648,8 @@ func _animate(i: int, delta: float, walk: float) -> void:
 					var row = demo.bar_scene.post.encore.shops
 					mark = row.button()
 					tapping = row.press.age if row.press and row.press.moving() else row.elapsed
+					if row.studio and row.studio.moving():
+						tapping = row.studio.age
 				var eye: Camera3D=demo.player.camera
 				if mark.is_finite() and not eye.is_position_behind(mark):
 					var at:=eye.unproject_position(mark)/eye.get_viewport().get_visible_rect().size

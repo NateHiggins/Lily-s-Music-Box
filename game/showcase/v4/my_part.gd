@@ -46,6 +46,7 @@ func prepare(gloves, delta):
 				jam.tuned
 				or jam.kind == jam.DISPATCH
 				or jam.workshop
+				or jam.studio.active
 				or jam.post.booth
 				or jam.post.audience
 				or jam.playback

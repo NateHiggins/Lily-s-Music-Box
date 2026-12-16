@@ -518,6 +518,7 @@ func handle(event: InputEvent) -> bool:
 		player.apply_look(event.screen_relative*Preferences.gain())
 		return true
 	if not event.is_pressed() or event.is_echo(): return false
+	if shops.studio and shops.studio.navigate(event): return true
 	if Device.is_escape(event):
 		pause()
 	elif _street_open() and (event is InputEventKey and event.physical_keycode == KEY_Q or event is InputEventJoypadButton and event.button_index == JOY_BUTTON_Y):
