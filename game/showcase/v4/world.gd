@@ -345,6 +345,7 @@ func _process(delta):
 		if not street_scene.songpost and w and is_instance_valid(w.blocks) and w.blocks.is_inside_tree():
 			street_scene.songpost = preload("res://showcase/v4/songpost.gd").new()
 			street_scene.songpost.install(self, w)
+			preload("res://showcase/v4/photo_facade.gd").new().install(w)
 		if street_scene.songpost:
 			street_scene.songpost.advance(delta)
 			refresh_matinee(w, delta)
