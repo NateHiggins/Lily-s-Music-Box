@@ -191,6 +191,7 @@ func printing():
 		return
 	var a = demo.stand.jam
 	var b = sun.stand.jam
+	await north_court(a, b)
 	press_a = await approach(demo)
 	var press_b = await approach(sun)
 	if not press_a or not press_b:
@@ -280,6 +281,38 @@ func printing():
 	await tap(root, KEY_1)
 	verify(await until(func(): return not demo.stand.dedicated and showing(demo, 74), 4.), "return to solo restores personal sign")
 	await together("return")
+
+
+func north_court(maker, listener):
+	var first = demo.street_scene.songpost.stage
+	var second = sun.street_scene.songpost.stage
+	for city in [demo, sun]:
+		var w = city.street_scene.house.exterior
+		var at = Vector3(49., .28, -139.) if city == demo else Vector3(57.1, .07, -139.)
+		locate(city, w, at)
+	await face_each_other()
+	var live = await until(func(): return first.stage and listener.post.audience and sun.stand.nearby.has(maker.seat), 5.)
+	verify(live and not first.tune and not second.tune, "North Court audience silent by default")
+	if not live:
+		return
+	await tap(root, KEY_E)
+	var start = await until(func(): return first.step >= 0 and second.step >= 0, 2.)
+	verify(start and listener.post.artist == maker.seat, "both cities hear the same performer")
+	if not start:
+		return
+	verify(first.current == second.current and first.tune == second.tune and absi(first.step - second.step) <= 1, "same arrangement and downbeat")
+	await together("recital")
+	sun.stand.selected = maker.seat
+	sun.stand.toggle_mute()
+	await create_timer(.22).timeout
+	verify(not second.tune and second.shell._hit == -1 and first.tune, "personal mute stops sound and lights for the listener")
+	sun.stand.toggle_mute()
+	sun.stand.selected = 0
+	var joined = await until(func(): return second.step >= 8 and first.step >= 8, 2.6)
+	verify(joined and absi(first.step - second.step) <= 1, "listener rejoins the answer on time")
+	await together("reply")
+	verify(await until(func(): return not first.tune and not second.tune, 3.), "two players finish without looping")
+	verify(maker.coins == 4 and listener.coins == 4, "no admission fee")
 
 
 func _save_checks():

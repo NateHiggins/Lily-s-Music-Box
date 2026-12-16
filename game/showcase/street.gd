@@ -7,6 +7,7 @@ signal arcade_entered
 
 var counter_strip := StyleBoxFlat.new()
 const Shows := preload("res://showcase/programme.gd")
+var songpost
 var poster: Sprite3D
 var gateway: Vector3
 var street_mask: int
@@ -465,6 +466,9 @@ func _input(event: InputEvent) -> void:
 		return
 	InputDevice.observe(event)
 	pad_hints = InputDevice.is_pad()
+	if songpost and songpost.use(event):
+		get_viewport().set_input_as_handled()
+		return
 	if subway.check_pass(event) or house.handle(event):
 		get_viewport().set_input_as_handled()
 		return

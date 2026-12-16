@@ -108,6 +108,11 @@ func walking(d, zone):
 				words = words.split("   ·   Esc for")[0].split("   ·   Start for")[0]
 	elif is_instance_valid(d.street_scene):
 		words = suppress(d.street_scene.hint)
+		var postal = d.street_scene.songpost
+		if postal and postal.hint:
+			return postal.hint
+		if postal and pinned and zone == "street":
+			words += "\n" + postal.guide(true)
 		var house = d.street_scene.house
 		# A passive lead used to restart the fade at every metre. Keep the
 		# moving distances and the return bearing on the pinned guide.
@@ -228,6 +233,10 @@ func _process(dt):
 		and d.cinema.notice <= 0.
 	):
 		words = ""
+	var desk = d.street_scene.songpost if is_instance_valid(d.street_scene) else null
+	if desk and desk.hint and not playing_box:
+		words = desk.hint
+		keep = true
 	# Five seconds to join. Don't let a jam close-up hide a live invitation.
 	if zone == "bar" and d.stand.dedicated and jam.seat and "click" not in words:
 		var booking = jam.concert

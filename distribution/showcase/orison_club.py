@@ -22,6 +22,8 @@ from club_house import (
     FLAT,
     STREET,
     in_workshop,
+    songpost_at,
+    SONGPOST_OPS,
     ENAMEL,
     PIN,
     BLOCK,
@@ -60,6 +62,10 @@ BOWER = 1 << 28  # Exact opt-in dial, never combined with a radio request.
 KEYS = tuple(((112, -0.02, 38 + i * 2), (88.4, -0.02, 35 + i * 3)) for i in range(5))
 TEND = 1 << 27
 WORKSHOP = 1 << 26
+SONGPOST = 1 << 25  # Exact prefix + uint16 page. ROOM | SONGPOST reads only 4B.
+SHELL = 1 << 24  # Listen at North Court. Only the low bit requests a performance.
+SHELL_CARD = struct.Struct("<Id20x")
+SHELL_THEME = 2765103
 PINNED = 1 << 10
 RAIL = struct.Struct("<II")  # Session seat and design, never an account key.
 LIMIT = 16
@@ -107,6 +113,15 @@ def normalize(raw, seat):
     elif zone in (CONSERVATORY, LUGGAGE):
         flags &= ~8  # Live instruments only in these shared workrooms.
     return (seat, x, y, z, yaw, zone, flags, score, *look)
+
+
+def north_court(row):
+    return (
+        row[5] == STREET
+        and not row[6] & 4
+        and abs(row[2]) < 1.1
+        and math.hypot(row[1] - 49, row[3] + 139) <= 15
+    )
 
 
 def bower_key(row):
@@ -249,6 +264,7 @@ class Club:
         self.listeners = {}
         self.bower = {}  # Seat -> (held key, latest pending strike per neighbour)
         self.struck = {}
+        self.recital = None  # (seat, eight notes, club-relative downbeat)
         self.slot = -1
         self.on_air = (HIDDEN, 0, SILENCE)
         self.discs = {}
@@ -302,6 +318,31 @@ class Club:
             self.struck.pop(seat, None)
             self.garden.pop(seat, None)
             self.pins.pop(seat, None)
+            if self.recital and self.recital[0] == seat:
+                self.recital = None
+
+    def band_shell(self, row, dial, listening, now):
+        """Expire against the previous heartbeat, even on a returning soloist's poll."""
+        seat = row[0]
+        if self.recital:
+            maker, _, downbeat = self.recital
+            if (
+                now >= self.last[maker] + 0.85
+                or now >= self.start + (downbeat + 16 * 0.24)
+                or (seat == maker and not listening)
+            ):
+                self.recital = None
+        if (
+            listening
+            and dial == SHELL | 1
+            and not self.recital
+            and 47.65 <= row[1] <= 50.98
+            and abs(row[3] + 139) < 3.25
+        ):
+            # Only a purchased keepsake or the house tune. Neither the
+            # public jam pattern nor the seller's live listing can substitute.
+            tune = self.house.keepsake(self.house.people[seat]) or SHELL_THEME
+            self.recital = (seat, tune, now - self.start + 0.38)
 
     def rail(self, seat):
         design = self.house.plate(seat)
@@ -570,8 +611,19 @@ class Club:
         dial = int.from_bytes(raw[:4], "little")
         tuned = bool(dial & TUNED)
         workshop = dial == WORKSHOP and in_workshop(row)
-        if tuned or action in (JOIN, ACTIVE, READY):
-            # Radio and the staged show must not leak into the public jam.
+        browsing = dial & ~0xFFFF == SONGPOST
+        booth = songpost_at(row) if browsing else 0
+        page = dial & 0xFFFF
+        postcard = dial == ROOM | SONGPOST
+        shell = dial in (SHELL, SHELL | 1)
+        if (
+            tuned
+            or action in (JOIN, ACTIVE, READY)
+            or dial & SONGPOST
+            or shell
+            or (command is not None and command[0] in SONGPOST_OPS)
+        ):
+            # Radio, performances and Songpost must not leak into a jam.
             row = (*row[:6], row[6] & ~8, 0, *row[8:])
         elif dial == WORKSHOP or (command is not None and command[0] in (ENAMEL, PIN)):
             # A press stroke must never opt the maker into cutting a record.
@@ -593,10 +645,19 @@ class Club:
                         maker == seat and not workshop
                     ):
                         del self.pins[maker]
+            listening = shell and seat in self.house.people and north_court(row)
+            if self.recital or listening:
+                self.band_shell(row, dial, listening, now)
             radio = self.broadcast(seat, row, raw, now)
             self.rows[seat] = row
             if self.house.pending:
                 self.house.check_freight(self, now)
+            private_card = (
+                postcard
+                and row[5] in (HIDDEN, FLAT)
+                and not self.house.visit(seat)
+                and (command is None or not command[0])
+            )
             self.last[seat] = now
             # A block takes precedence over a recording on the same tick.
             blocking = command is not None and command[0] == BLOCK
@@ -627,7 +688,14 @@ class Club:
                 command, cue = self.quiet_offers(groups, seat, command, cue)
             if command is not None and not blocking:
                 extra = self.house.command(
-                    self, seat, command, now, in_room, workshop=(dial == WORKSHOP)
+                    self,
+                    seat,
+                    command,
+                    now,
+                    in_room,
+                    workshop=(dial == WORKSHOP),
+                    booth=booth,
+                    page=page,
                 )
             if cue is not None:
                 extra += (
@@ -659,7 +727,18 @@ class Club:
                     visible.append(ROW.pack(*other))
             serial, tracks = self.discs.get(zone, (0, SILENCE))
             flowers = self.tend_garden(row, dial, now)
-            if workshop:
+            if shell:
+                # Resolve visibility after any block or undo in this packet.
+                serial, tracks = 0, SILENCE
+                if listening and self.recital:
+                    maker, tune, downbeat = self.recital
+                    if not self.house.apart(seat, maker):
+                        serial, tracks = maker, SHELL_CARD.pack(tune, downbeat)
+            elif browsing or postcard:
+                serial, tracks = 0, SILENCE
+                if seat in self.house.people and (booth or private_card):
+                    serial, tracks = self.house.song_card(seat, booth or 3, page)
+            elif workshop:
                 serial, tracks = self.rail(seat)
             elif zone == CONSERVATORY:
                 serial = flowers

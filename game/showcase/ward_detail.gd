@@ -25,6 +25,7 @@ const TRADE = [
 	"STORAGE",
 	"PARCELS"
 ]
+var v4_streets := false
 var garden = {}
 var transplants = []
 var trimmed = 0
@@ -64,6 +65,8 @@ var last_pool = Vector3(900, 0, 0)
 
 
 func install(entrance, body, conductor):
+	# V4 owns a session table even on a solo evening. Do not depend on a live seat.
+	v4_streets = conductor.demo.get("table") != null
 	frame = entrance
 	viewer = body
 	frame.add_child(self)
@@ -371,6 +374,19 @@ func visiting_card(base,site):
 			site.sign = label
 
 
+func shutter_trade(at, normal, ident):
+	if not v4_streets:
+		return ident % TRADE.size()
+	# Shop centres are six metres apart. Walk all twelve trades along each
+	# street rather than using the even bit that already selected a shutter.
+	var along = at.z if absf(normal.x) > .5 else at.x
+	var bay = floori(along / 6.)
+	if normal.x < -.99 and absf(at.x - 133.54) < .06 and bay >= -12 and bay <= -9:
+		# Spine & Son's delivery bays, in order beneath the painted gable.
+		return [2, 8, 9, 10][bay + 12]
+	return posmod(5 * bay + 7 * roundi(at.dot(normal)), TRADE.size())
+
+
 func frontage(at, normal, ident, lot = -1, venue = -1):
 	var base = Transform3D(Basis(Vector3.UP, atan2(normal.x, normal.z)), at)
 	if not on_route(at, normal):
@@ -409,9 +425,18 @@ func frontage(at, normal, ident, lot = -1, venue = -1):
 		mark(base, 1.33 * side, 2.25, .342, .152, .31, .122, 4)
 	for j in 6:
 		mark(base, -1.01 + j * .405, 2.55, .164, .35, .46, .042, 4 if (ident + j) % 5 < 2 else 6)
+	var trade = shutter_trade(at, normal, ident) if kind == 0 else 0
 	if kind == 0:
+		var finish = [2, 0, 6][trade % 3] if v4_streets else 2
 		for j in 13:
-			mark(base, 0, .12 + j * .17, .165, 2.36, .15, .064, 2)
+			mark(base, 0, .12 + j * .17, .165, 2.36, .15, .064, finish)
+		if v4_streets:
+			# Corrugated doors with edge rails, a kick strip and paired brass pulls.
+			mark(base, 0, .109, .21, 2.36, .123, .033, 0)
+			for side in [-1, 1]:
+				mark(base, side * 1.118, 1.101, .207, .073, 2.2, .031, 0)
+				mark(base, side * .559, .567, .21, .319, .108, .032, 0)
+				mark(base, side * .559, .592, .247, .259, .031, .057, 1)
 	elif kind == 1:
 		for s in [-1, 1]:
 			mark(base, s * .57, 1.15, .17, 1.09, 2.19, .06, 6)
@@ -430,7 +455,7 @@ func frontage(at, normal, ident, lot = -1, venue = -1):
 	label.text = (
 		site.title
 		if site
-		else (TRADE[ident % TRADE.size()] if kind == 0 else "№  " + str(ident % 498 + 11))
+		else (TRADE[trade] if kind == 0 else "№  " + str(ident % 498 + 11))
 	)
 	label.font = preload("res://assets/fonts/limelight/Limelight-Regular.ttf")
 	label.modulate = Color("ffdc95")

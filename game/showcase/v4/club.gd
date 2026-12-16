@@ -13,6 +13,8 @@ const BOWER = 1 << 28
 var footfalls = {}
 const GARDEN = 1 << 27
 const WORKSHOP = 1 << 26
+const Songpost = preload("res://showcase/v4/songpost_link.gd")
+var post = Songpost.new()
 const ENAMEL = 27
 const PIN = 28
 var workshop = false
@@ -174,7 +176,12 @@ const ERRORS = [
 	"Five minutes between paid freight shifts per worker",
 	"Check the station, signal and counter before trying again",
 	"Step closer to the enamel press",
-	"Stamp a plate before you share it"
+	"Stamp a plate before you share it",
+	"Step up to the correct Songpost counter",
+	"Punch at least two notes",
+	"Recall your current tune first",
+	"This tune is no longer for sale",
+	"This is your latest tune already"
 ]
 var secret
 var revision = 0
@@ -414,7 +421,7 @@ func shipment():
 
 
 func control(k, selected, shifted = false):
-	if workshop and k in [KEY_B, KEY_F9, KEY_F10]:
+	if (workshop or post.booth or post.audience) and k in [KEY_B, KEY_F9, KEY_F10]:
 		return true
 	if kind in [FREIGHT, DISPATCH]:
 		if k == KEY_N:
@@ -637,6 +644,7 @@ func connect_club(address, invite):
 
 
 func stop():
+	post = Songpost.new()
 	footfalls.clear()
 	flowers = 0
 	tending = -1
@@ -650,6 +658,7 @@ func stop():
 
 
 func fail():
+	post = Songpost.new()
 	footfalls.clear()
 	flowers = 0
 	tending = -1
@@ -717,8 +726,10 @@ func snapshot(data):
 	placed = household[6]
 	stamps = household[7]
 	var status = household[8]
+	var postal_order = processing_order and post.pending != 0
 	if processing_order:
 		processing_order = false
+		post.receipt(self, status)
 		if striking:
 			result_no += 1
 			press_status = "Check your plate at the press"
@@ -730,7 +741,7 @@ func snapshot(data):
 			elif status > 1 and status < ERRORS.size():
 				press_status = ERRORS[status]
 			striking = 0
-	if status > 1 and status < ERRORS.size():
+	if status > 1 and status < ERRORS.size() and not postal_order:
 		notice = ERRORS[status]
 		until_time = age + 2.
 	direction = household[9]
@@ -822,6 +833,12 @@ func snapshot(data):
 	var target = seconds + minf(.15, (age - sent) * .5)
 	clock = target if latest < 0 or absf(clock - target) > .35 else lerpf(clock, target, .2)
 	latest += 1
+	if post.waiting:
+		if post.waiting != 3:
+			voices = 0
+			record = 0
+			tracks.clear()
+		return post.receive(data)
 	voices = 0
 	if waiting_for_shop and zone == PLACES.find("arcade"):
 		return read_press(data)
@@ -866,6 +883,7 @@ func step(delta, pose, look, _time, paused = false):
 	if pose[0] != "conservatory" or paused:
 		tending = -1
 	var pos = pose[1]
+	post.update(pose[0], pos, paused, home and kind != VISIT, tuned)
 	workshop = (
 		pose[0] == "arcade" and not paused
 		and pos.x >= 10.25 and pos.x <= 18.10 and pos.z >= 51.12 and pos.z <= 55.20
@@ -875,9 +893,9 @@ func step(delta, pose, look, _time, paused = false):
 		plate_ready = false
 		pinned = false
 		samples.clear()
-	if pose[0] not in PLACES or pose[0] in HALLS or workshop:
+	if pose[0] not in PLACES or pose[0] in HALLS or workshop or post.booth:
 		dial_off()
-	if workshop:
+	if workshop or post.booth or post.audience:
 		offer = false
 		playback = false
 	var public_place = pose[0] in PLACES or pose[0] == "flat"
@@ -963,7 +981,10 @@ func step(delta, pose, look, _time, paused = false):
 	if not pending and (latest < 0 or age - sent >= .075):
 		var packet = pack_rows({1: here})
 		waiting_for_shop = workshop
-		if workshop:
+		var postal_dial = post.request(self)
+		if postal_dial:
+			packet.encode_u32(0, postal_dial)
+		elif workshop:
 			packet.encode_u32(0, WORKSHOP)
 		elif home:
 			packet.encode_u32(0, ROOM)

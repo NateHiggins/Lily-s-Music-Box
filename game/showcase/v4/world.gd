@@ -324,6 +324,12 @@ func _process(delta):
 	bill.show()
 	if is_instance_valid(street_scene) and is_instance_valid(street_scene.house):
 		track_calls(street_scene.house)
+		var w = street_scene.house.exterior
+		if not street_scene.songpost and w and is_instance_valid(w.blocks) and w.blocks.is_inside_tree():
+			street_scene.songpost = preload("res://showcase/v4/songpost.gd").new()
+			street_scene.songpost.install(self, w)
+		if street_scene.songpost:
+			street_scene.songpost.advance(delta)
 	if calls_dirty and Time.get_ticks_msec() >= retry_calls_at:
 		save_calls()
 	book.timer = maxf(0., book.timer - delta)

@@ -27,6 +27,15 @@ PUNCH, HARMONY = 21, 22
 BELLS, RING = 23, 24
 FREIGHT, DISPATCH = 25, 26
 ENAMEL, PIN = 27, 28
+CONSIGN, WITHDRAW, COLLECT = SONGPOST_OPS = (29, 30, 31)
+SONGPOSTS = ((-33, -0.18, 43), (-161, -2, 175))
+SONG_CARD = struct.Struct("<8I")
+# Filter before counting or paging. Seat caches cannot cover an offline maker.
+CATALOGUE = """
+    FROM songpost s WHERE seller != :me
+    AND NOT EXISTS (SELECT 1 FROM separation WHERE owner=:me AND other=s.seller)
+    AND NOT EXISTS (SELECT 1 FROM separation WHERE owner=s.seller AND other=:me)
+"""
 # Rendering an unfamiliar room can delay the next heartbeat. Keep the job
 # reserved briefly, but don't transact against a stale partner's position.
 FREIGHT_GRACE = 5.0
@@ -42,6 +51,17 @@ DETAIL = struct.Struct("<BBBB")
 
 # Poses cross the wire as float32. Preserve exact decimal edges after rounding.
 POSE_EPS = 1e-5
+
+
+def songpost_at(row):
+    if row[5] == STREET and not row[6] & 4:
+        for booth, (x, y, z) in enumerate(SONGPOSTS, 1):
+            if (
+                abs(row[2] - y) <= 0.9 + POSE_EPS
+                and math.hypot(row[1] - x, row[3] - z) <= 3.4 + POSE_EPS
+            ):
+                return booth
+    return 0
 
 
 def in_workshop(row):
@@ -90,6 +110,11 @@ class House:
                 owner BLOB NOT NULL, other BLOB NOT NULL, UNIQUE(owner,other));
             CREATE TABLE IF NOT EXISTS enamel(
                 owner BLOB PRIMARY KEY, design INTEGER NOT NULL CHECK(design BETWEEN 1 AND 512));
+            CREATE TABLE IF NOT EXISTS songpost(
+                listing INTEGER PRIMARY KEY AUTOINCREMENT, seller BLOB NOT NULL UNIQUE,
+                tune INTEGER NOT NULL CHECK(tune BETWEEN 1 AND 16777215));
+            CREATE TABLE IF NOT EXISTS keepsake(
+                owner BLOB PRIMARY KEY, tune INTEGER NOT NULL CHECK(tune BETWEEN 1 AND 16777215));
             CREATE TABLE IF NOT EXISTS music_roll(
                 owner BLOB PRIMARY KEY, score BLOB NOT NULL CHECK(length(score)=16));
             CREATE TABLE IF NOT EXISTS resident(
@@ -275,6 +300,122 @@ class House:
             "INSERT INTO enamel VALUES(?,?) ON CONFLICT(owner) "
             "DO UPDATE SET design=excluded.design",
             (owner, target),
+        )
+        return 1
+
+    def keepsake(self, owner):
+        row = self.db.execute(
+            "SELECT tune FROM keepsake WHERE owner=?", (owner,)
+        ).fetchone()
+        return row[0] if row else 0
+
+    def catalogue(self, owner, page):
+        count = self.db.execute(
+            "SELECT COUNT(*) " + CATALOGUE, {"me": owner}
+        ).fetchone()[0]
+        pages = max(1, (count + 1) // 2)
+        if page >= pages:
+            page = 0
+        samples = self.db.execute(
+            "SELECT listing, tune "
+            + CATALOGUE
+            + " ORDER BY listing LIMIT 2 OFFSET :skip",
+            {"me": owner, "skip": page * 2},
+        ).fetchall()
+        return pages, page, samples
+
+    def song_card(self, seat, booth, page):
+        owner = self.people[seat]
+        last = self.keepsake(owner)
+        if booth == 3:
+            # Private 4B display, never a feed or a change to the punched roll.
+            return 3, SONG_CARD.pack(0, 0, last, 0, 0, 0, 0, 0)
+        own = self.db.execute(
+            "SELECT listing,tune FROM songpost WHERE seller=?", (owner,)
+        ).fetchone()
+        pages, page, offers = self.catalogue(owner, page)
+        pairs = offers + [(0, 0)] * (2 - len(offers))
+        return booth | (pages << 8), SONG_CARD.pack(
+            *(own or (0, 0)), last, page, *pairs[0], *pairs[1]
+        )
+
+    def song_trade(self, seat, op, item, rev, target, booth, page, pending):
+        if item:
+            return 2
+        if (
+            not booth
+            or (op == CONSIGN and booth != 1)
+            or (op == COLLECT and booth != 2)
+        ):
+            return 25
+        if pending:
+            return 3
+        # Start the write transaction before the recheck, including if another
+        # process opens the same club. House.command commits all changes together.
+        if not self.db.in_transaction:
+            self.db.execute("BEGIN IMMEDIATE")
+        owner = self.people[seat]
+        version, pennies, *_ = self.stats(seat)
+        if rev != version:
+            return 2
+        if op == CONSIGN:
+            if (
+                target >= 1 << 24
+                or sum(bool((target >> shift) & 7) for shift in range(0, 24, 3)) < 2
+            ):
+                return 26
+            if self.db.execute(
+                "SELECT 1 FROM songpost WHERE seller=?", (owner,)
+            ).fetchone():
+                return 27
+            # Never reuse an old withdrawal ticket or overflow the wire/page index.
+            if (
+                self.db.execute(
+                    "SELECT 1 FROM sqlite_sequence WHERE name='songpost' AND seq>=4294967295"
+                ).fetchone()
+                or self.db.execute("SELECT COUNT(*) FROM songpost").fetchone()[0]
+                >= 2 * 65536
+            ):
+                return 28
+            self.db.execute(
+                "INSERT INTO songpost(seller,tune) VALUES(?,?)", (owner, target)
+            )
+        elif op == WITHDRAW:
+            if (
+                self.db.execute(
+                    "DELETE FROM songpost WHERE listing=? AND seller=?", (target, owner)
+                ).rowcount
+                != 1
+            ):
+                return 28
+        else:
+            # Use the same visibility and pagination as the postcard. A stale
+            # click can't silently substitute the next item on the shelf.
+            _, _, samples = self.catalogue(owner, page)
+            tune = dict(samples).get(target)
+            if not tune:
+                return 28
+            if self.keepsake(owner) == tune:
+                return 29
+            if not pennies:
+                return 6
+            # Leave 14 cents for any venue royalties still to come.
+            credit = self.db.execute(
+                "UPDATE resident SET pennies=pennies+1,rev=rev+1 "
+                "WHERE id=(SELECT seller FROM songpost WHERE listing=?) AND pennies<240",
+                (target,),
+            )
+            if credit.rowcount != 1:
+                return 14
+            self.db.execute("DELETE FROM songpost WHERE listing=?", (target,))
+            self.db.execute(
+                "INSERT INTO keepsake VALUES(?,?) ON CONFLICT(owner) "
+                "DO UPDATE SET tune=excluded.tune",
+                (owner, tune),
+            )
+        self.db.execute(
+            "UPDATE resident SET pennies=pennies-?,rev=rev+1 WHERE id=?",
+            (int(op == COLLECT), owner),
         )
         return 1
 
@@ -473,7 +614,9 @@ class House:
             )
         return 1
 
-    def command(self, club, seat, raw, now, in_room=False, workshop=False):
+    def command(
+        self, club, seat, raw, now, in_room=False, workshop=False, booth=0, page=0
+    ):
         op, i, rev, target = ACTION.unpack(raw)
         gift = self.pending.get(seat)
         zone = club.rows[seat][5]
@@ -502,7 +645,11 @@ class House:
             result = self.listen(club, gift, now)
         if op:
             with self.db:
-                if op in (ENAMEL, PIN):
+                if op in SONGPOST_OPS:
+                    result = self.song_trade(
+                        seat, op, i, rev, target, booth, page, gift
+                    )
+                elif op in (ENAMEL, PIN):
                     result = self.enamel(
                         seat, club.rows[seat], op, i, rev, target, workshop, gift
                     )

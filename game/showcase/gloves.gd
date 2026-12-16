@@ -182,6 +182,7 @@ func _action() -> String:
 			if street.subway.refused>1.35:return "push"
 			if street.subway.refused>.35:return "wilt"
 			return "inspect" if street.zoom else "idle"
+		if street.songpost and street.songpost.moving():return "shop_tap"
 		if street.house.reel.visible:return "listen"
 		if street.house.travel>=0.:return "push"
 		if street.house.exterior.calls.room:
@@ -637,13 +638,20 @@ func _animate(i: int, delta: float, walk: float) -> void:
 								touch=weight
 		"shop_tap":
 			if i==1:
-				var row=demo.bar_scene.post.encore.shops
+				var postal = demo.street_scene.songpost if is_instance_valid(demo.street_scene) else null
+				var mark := Vector3.INF
+				var tapping := 0.
+				if postal and postal.moving():
+					mark = postal.contact
+					tapping = postal.age
+				elif is_instance_valid(demo.bar_scene) and demo.bar_scene.post.encore:
+					var row = demo.bar_scene.post.encore.shops
+					mark = row.button()
+					tapping = row.press.age if row.press and row.press.moving() else row.elapsed
 				var eye: Camera3D=demo.player.camera
-				var mark: Vector3=row.button()
 				if mark.is_finite() and not eye.is_position_behind(mark):
 					var at:=eye.unproject_position(mark)/eye.get_viewport().get_visible_rect().size
 					if Rect2(.08,.06,.84,.87).has_point(at):
-						var tapping = row.press.age if row.press and row.press.moving() else row.elapsed
 						touch=smoothstep(.02,.22,tapping)*(1.-smoothstep(.34,.4,tapping))
 						contact=at
 						pos=pos.lerp(Vector2(1.-at.x-.08,at.y+.105),touch)

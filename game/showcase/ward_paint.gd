@@ -28,7 +28,10 @@ const WALLS = [
 	[121.696, 6.58, 161.827, 0.0, -1.0],
 ]
 
+# West face of the print works opposite N21. The east return has its own sign.
+const BINDERY = [133.54, 6.58, -63., -1., 0.]
 var panels = []
+var bindery: MeshInstance3D
 
 
 func mount(ward, city):
@@ -38,13 +41,14 @@ func mount(ward, city):
 	art.generate_mipmaps()
 	var sheet = ImageTexture.create_from_image(art)
 	var paints = {}
-	for i in WALLS.size():
-		var spot = WALLS[i]
+	var walls = WALLS + [BINDERY] if ward.v4_streets else WALLS
+	for i in walls.size():
+		var spot = walls[i]
 		var p = ward.to_local(city.to_global(Vector3(spot[0],spot[1],spot[2])))
 		var normal = Vector3(spot[3],0,spot[4])
 		var pose = Transform3D(Basis(Vector3.UP,atan2(normal.x,normal.z)),p)
 		if not clear(ward,pose):continue
-		var design = posmod(i*7,16)
+		var design = 2 if spot == BINDERY else posmod(i*7,16)
 		if not paints.has(design):
 			var paint = StandardMaterial3D.new()
 			paint.albedo_texture = sheet
@@ -65,6 +69,26 @@ func mount(ward, city):
 		panel.visibility_range_end = 79.
 		ward.add_child(panel)
 		panels.append(panel)
+		if spot == BINDERY:
+			bindery = panel
+			picture_lights(ward, pose)
+
+
+func picture_lights(w, f):
+	# Two enamel shades on braced iron outriggers above the painted brick.
+	# Borrow one socket from the ward's fixed pool for the whole sign.
+	for s in [-1, 1]:
+		var x = s * 2.12
+		w.mark(f, x, 2.01, .084, .234, .433, .145, 0)
+		w.mark(f, x, 2.124, .669, .059, .067, 1.162, 0)
+		var brace = f * Transform3D(Basis(Vector3.RIGHT, -.433), Vector3(x, 1.967, .451))
+		w.mark(brace, 0, 0, 0, .051, .052, .77, 1)
+		w.mark(f, x, 2.055, 1.192, .182, .119, .143, 1)
+		w.mark(f, x, 1.968, 1.192, .65, .114, .312, 6)
+		w.mark(f, x, 1.894, 1.192, .791, .041, .39, 1)
+		w.mark(f, x, 1.848, 1.192, .614, .063, .218, 4)
+	w.sockets.append(f * Vector3(0, 1.31, 1.19))
+	w.flush(79.)
 
 
 func clear(ward,pose):

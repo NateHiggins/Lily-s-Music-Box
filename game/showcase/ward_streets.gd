@@ -93,12 +93,20 @@ const SIDE_RIGHT = [
 	Vector2i(110, -58), Vector2i(-192, 138), Vector2i(-72, 138), Vector2i(190, 94),
 	Vector2i(-26, -182), Vector2i(-44, -32), Vector2i(40, 238), Vector2i(-138, 194),
 ]
+# Surveyed hard paving outside both Songposts, the work box and the terrace.
+const APRONS = [
+	Rect2(-40.8, 36., 13.3, 15.9),
+	Rect2(-167.6, 169.1, 13.2, 11.8),
+	Rect2(-102.3, -205., 12.6, 16.),
+	Rect2(-81., 178., 30., 10.)
+]
 const EXTRAS = [25, 27, 22, 21, 26, 28, 29]
 var ward
 var green
 var crook
 var stations = {}
 var paving = {}
+var swept := 0
 var posts = []
 var tall_fittings = []
 var obstacles = []
@@ -390,7 +398,43 @@ func stand(base, style):
 			ward.mark(base, i*.56, rise+.17, .252, .039, .18, .01, 0)
 
 
+# Native undergrowth predates the added sidewalks and motor routes.
+func _hardstanding(at):
+	var point = Vector2(at.x, at.z)
+	for apron in APRONS:
+		if apron.has_point(point):
+			return true
+	for lane in MOTORS:
+		if absf(at.x - lane[0]) < 3.1 and at.z > lane[1] - 3. and at.z < lane[2] + 3.:
+			return true
+	var key = Vector2i(roundi(at.x), roundi(at.z))
+	for dx in [-1, 0, 1]:
+		for dz in [-1, 0, 1]:
+			if paving.has(key + Vector2i(dx, dz)):
+				return true
+	return false
+
+
+func _sweep(tile):
+	# Six-metre garden buckets divide a streamed tile exactly. Only the
+	# local draw changes. A later shop can still claim the original shrub
+	# for its window box in tend_sill. Trees and planted beds are separate.
+	for x in range(tile.x * 4, tile.x * 4 + 4):
+		for z in range(tile.y * 4, tile.y * 4 + 4):
+			for spec in ward.garden.get(Vector2i(x, z), []):
+				if not _hardstanding(spec[2].origin):
+					continue
+				var batch = spec[0].multimesh
+				var root = batch.get_instance_transform(spec[1])
+				root.origin.y -= .06
+				root.basis = root.basis.scaled(Vector3.ONE * .001)
+				batch.set_instance_transform(spec[1], root)
+				swept += 1
+
+
 func dress(tile):
+	if ward.v4_streets:
+		_sweep(tile)
 	avenue(tile)
 	for piece in castings.stock.get(tile, []):
 		castings.fit(ward,piece[0],piece[1])

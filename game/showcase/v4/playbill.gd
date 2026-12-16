@@ -643,6 +643,9 @@ func bell_score(top, jam, selected):
 func draw_jam(top):
 	var band = demo.stand
 	var jam = band.jam
+	if band.dedicated and jam.seat and (jam.post.booth or jam.post.audience):
+		if not (jam.direction or jam.shelf or jam.message or jam.notice and jam.age < jam.until_time):
+			return
 	if (
 		band.dedicated
 		and jam.home
