@@ -5,9 +5,9 @@ Evidence class: **INERT**. Lily requested a canon overhaul and newspapers for sa
 
 ## What should happen on the first walk
 
-Buy the evening paper for a penny. A rooftop repairman points to his kitchen in a photograph. Turn the sheet over and find the letter a delivery hand said was printed at bottom left. Later, recognise the same window above the shop. Tomorrow, the morning paper quietly corrects the address. A person who skips the introduction, plays alone, or never collects a second issue should still get the first little surprise.
+Buy the evening paper for a penny. A rooftop repairman points to his kitchen in a photograph. Open the local foldout and find the letter a delivery hand said was printed at bottom left. Later, recognise the same window above the shop. Tomorrow, a card in the window quietly corrects the credit. A person who skips the introduction, plays alone, or never collects a second issue should still get the first little surprise.
 
-Lead with the ordinary pleasures, grievances and working lives of a mixed neighbourhood. A publicist might count eleven paid jobs. A reader cares who actually carried the scenery upstairs. Let those accounts disagree through composition, omissions and corrections. The company can sell optimism. The paper needn't endorse it. Give ink residents agency, work, leisure, authorship and tastes. Never make their confinement the punchline.
+Lead with the ordinary pleasures, grievances and working lives of a mixed neighbourhood. A publicist might count eleven paid jobs. A reader cares who actually carried the scenery upstairs. Let those accounts disagree through composition, omissions and corrections. The company can sell optimism. The paper needn't endorse it. Give ink residents agency, work, leisure, authorship and tastes. No paper may mention or depict the confinement.
 
 ## Start from what players can see
 
@@ -18,18 +18,18 @@ Lead with the ordinary pleasures, grievances and working lives of a mixed neighb
 
 ## First proof • two ordinary days and a Sunday
 
-Use 24–26 May 1929. Preserve the rent case, Party Line's stool, Saturday's Grail column and Sunday's existing stories. Fit the new work around them. Prove both fronts, both backs and supplements at play size before commissioning the rest of the year.
+Use 24–26 May 1929. Add the pilot as a separate foldout. Preserve the existing issue pages. Preserve the rent case, Party Line's stool, Saturday's Grail column and Sunday's existing stories. Fit the new work around them. Prove both titles, the ad backs and supplements at play size before commissioning the rest of the year.
 
 | When and where | Proposed treatment | Reader payoff |
 | --- | --- | --- |
 | Friday morning, Borough Record | Keep the real back-page notice for *Mind the Teacup* and the existing original Fremont halftone. Bramble above Calder, 21 minutes, Saturday 2 p.m. sold out, 10 a.m. added, 35¢ adult and 15¢ child. | A reader who cannot afford a ticket can still recognise the work. |
-| Friday evening, Loud Speaker | Keep the lead. Add a small illustrated trade item, **TWO REELS AND A SAUCER**. A property hand requests matching cups back by ten. Place Cap Stan's letter at the actual bottom left of a separate neighbourhood leaf. | News & Cigars wraps a tangible evening insert with the paper. Show its corner folded in the bag. |
-| Saturday | Preserve *A dinner for a dear and silent art*. Run a classified for a relief property hand, then a three-still Photo Drama about a cup, two sets of hands and an empty saucer. | A spectator can reconstruct the timing without hearing a lecture. No one identifies an unknown face. |
-| Sunday | Use the Speaker's sepia Brown Section for the crew after work. A correction credits the worker who returned the cups. Keep four aligned pictures and short captions. | A small act receives a printed credit. Change the Photo Supplies window to the corrected card only once published. |
+| Friday evening, Loud Speaker | Keep the lead and its existing columns. Try an illustrated item on a separate local foldout about a loan of cups for a live Harukiya bill. The Ditmars only exhibits the film. Reserve bottom left for the existing letter cue. | News & Cigars wraps a tangible evening insert with the paper. Show its corner folded in the bag. |
+| Saturday | Keep *A dinner for a dear and silent art* and the existing *Grandpa’s Record* Photo Drama. There is no spare classified slot. Put a three-drawing pantomime of the handoff on the local foldout only. | A spectator can reconstruct the timing without hearing a lecture. No one identifies an unknown face. |
+| Sunday | Retain the four Decoration Day plates and captions in the Brown Section. A corrected credit for returning the cups can appear on a local window card. Reserve any crew pictures for a later, cleared slot. | A small act receives a printed credit. Change the Photo Supplies window to the corrected card only once published. |
 
-**Test insert, provisional copy.** “Sir, the box at the west door takes the evening bundle. The east door takes the morning sun. Yesterday it got both. — Cap Stan.” Check the doors and sightline before lettering. Never add directions to a place the player cannot find.
+**After Claude’s first read.** The proposed letter about two doors is withdrawn. Check the actual counter before drafting. Keep names here as internal references only until cleared for print. Frame any window tightly at its verified façade. No long sightline, no photograph of the mime's wall. Moss can follow borough scores. Stage any local game within the walkable streets. Keep WORN in its club context, off WORS and WLBQ spreads.
 
-**Four promises already voiced** in `quarter_lines.json` for item 3. Give Kip Washer a recognisable window in a photograph, Orlo Ream a spare packing sheet for his sleeve, Moss a sports column, Cap Stan his letter. A reusable undated neighbourhood foldout can accompany any evening issue and hold these four details, including on days without a photograph. A third page for the errand client can be a loose local dedication slip, separate from the dated paper. Preserve Page Three Rag, showing versus handing over, one-time favour payments and the existing 3¢ delivery. No new resident names in the canonical dailies.
+**Four promises already voiced** in `quarter_lines.json` for item 3. Give Kip Washer a recognisable window in a photograph, Orlo Ream a spare packing sheet for his sleeve, Moss a sports column, Cap Stan his letter. A reusable undated neighbourhood foldout can accompany any evening issue and hold these four details, including on days without a photograph. Any new supporting names require clearance before print. A third page for the errand client can be a loose local dedication slip, separate from the dated paper. Preserve Page Three Rag, showing versus handing over, one-time favour payments and the existing 3¢ delivery. Use only cleared names in the dailies.
 
 ## Editorial desks
 
@@ -60,7 +60,9 @@ Give every week one connected incident with a public account, a different partic
 
 ## Production and handoff
 
-**Claude • editorial lead requested.** Start with an adversarial read. Return a conflict list with file/date/page, the May proofs as a marked copy deck, the foldout with a page-three mock-up, one strip beat sheet and a cross-media cue list. Mark all new material as proposed. For each item log date, edition, page, slot, source, witness, evidence available by deadline, spoken or visual return, word budget, asset, rights, fallback and test. Use an isolated draft under `distribution/showcase/reviews/`. Ask for review before a bulk rewrite. Keep this separate from the live purchase work.
+**Claude • editorial lead requested.** Start with an adversarial read. Return a conflict list with file/date/page, the May proofs as a marked copy deck, the foldout with a page-three mock-up, **After Claude’s first read.** Withdraw the proposed letter about two doors. The east pair opens to customers. The west door opens to stock. Neither has a letter box. The counter breaks the low sightline. Blue Note at 163WS exists, but Kip’s upstairs-left window needs a matching detail before a reader can find it. Frame the window tightly. No long sightline or photograph of the mime's wall. Keep WORN in its club context, off WORS and WLBQ spreads.
+
+**Lily’s decisions, 16 December.** The papers may place a named resident anywhere in Queens without explaining how they got there. Moss and Cap Stan are cleared by name. Hold the other 22 supporting names. Claude may draft marked proposals under `distribution/showcase/reviews/`. Lily must read and approve the material before it enters game data. Mark all new material as proposed. For each item log date, edition, page, slot, source, witness, evidence available by deadline, spoken or visual return, word budget, asset, rights, fallback and test. Use an isolated draft under `distribution/showcase/reviews/`. Ask for review before a bulk rewrite. Keep this separate from the live purchase work.
 
 **Codex • playable delivery.** Implement V4 street outlets and News & Cigars with visible stock, clear prices, no repeat charge and readable kept copies. Use the dated calendar and existing 06:00 Record, 17:00 Speaker and extraordinary issue rules. Preserve errands, bar copies, campaign saves, V3 and Build 25. Index approved strip and page assets atomically with `distribution/showcase/build.py`. Only authored material ships. No generative runtime.
 
