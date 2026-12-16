@@ -127,7 +127,7 @@ func walking(d, zone):
 		var postal = d.street_scene.songpost
 		if postal and postal.hint:
 			return postal.hint
-		if postal and pinned and zone == "street":
+		if postal and pinned and not postal.walk.stop and zone == "street":
 			words += "\n" + postal.guide(true)
 		var house = d.street_scene.house
 		# A passive lead used to restart the fade at every metre. Keep the
@@ -257,6 +257,12 @@ func _process(dt):
 	):
 		words = ""
 	var desk = d.street_scene.songpost if is_instance_valid(d.street_scene) else null
+	if desk and not playing_box and not desk.hint and d.cinema.notice <= 0.:
+		var direction = desk.walk.caption(desk, pinned)
+		if direction:
+			words = direction
+			keep = true
+			booking_visible = true
 	if desk and desk.hint and not playing_box:
 		words = desk.hint
 		keep = true

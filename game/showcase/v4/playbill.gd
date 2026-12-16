@@ -468,6 +468,12 @@ func _input(event):
 			demo.negative.first_visit()
 		get_viewport().set_input_as_handled()
 		return
+	if is_instance_valid(demo.street_scene) and demo.street_scene.songpost:
+		var desk = demo.street_scene.songpost
+		if desk.walk.toggle(event, demo):
+			consult = 0.
+			get_viewport().set_input_as_handled()
+			return
 	if event is InputEventJoypadButton and event.pressed and not menu and not tucked():
 		if event.button_index in [JOY_BUTTON_DPAD_UP, JOY_BUTTON_RIGHT_SHOULDER]:
 			var band = demo.stand

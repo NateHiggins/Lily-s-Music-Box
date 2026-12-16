@@ -14,6 +14,7 @@ const NOTES = ["Rest", "Low G", "Low B", "D", "E", "G", "B", "High D"]
 const START = 11299161
 const PRESET = 2765103
 var stage = preload("res://showcase/v4/recital.gd").new()
+var walk = preload("res://showcase/v4/market_walk.gd").new()
 var market = preload("res://showcase/v4/night_market.gd").new()
 var town
 var ward
@@ -87,6 +88,8 @@ func install(demo, w):
 		glow.append(lamp)
 	market.install(w)
 	stage.shell.install(w)
+	preload("res://showcase/v4/market_blades.gd").new().install(w)
+	walk.install(w.calls)
 
 
 func idle(i):
@@ -646,6 +649,7 @@ func advance(delta):
 		refresh(delta)
 	else:
 		hint = stage.hint
+	walk.advance(self, p, delta)
 
 
 func guide(pinned):
@@ -653,12 +657,4 @@ func guide(pinned):
 		return hint
 	if stage.shell.installed and fitted() and not active:
 		return "Songpost   ·   Music Shell" + town.distance_label(ward.to_global(stage.ANCHOR))
-	var route = 1 if my_id() else 0
-	if active == 2:
-		route = 0
-	elif active == 1:
-		route = 1
-	return (
-		("Songpost   ·   Postal market" if route else "Songpost   ·   Loading yard")
-		+ town.distance_label(booths[route].global_position)
-	)
+	return walk.offer()

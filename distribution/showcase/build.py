@@ -36,7 +36,8 @@ V4_SCRIPTS = (
     "enamel_works.gd", "local.gd", "duplex.gd", "line_art.gd", "atelier.gd",
     "closet.gd", "costume.gd", "trail.gd", "afterglow.gd", "plaza.gd",
     "pit.gd", "musician.gd", "my_part.gd", "bandstand.gd", "club.gd",
-    "express.gd", "doubles.gd", "club_pool.gd", "night_market.gd", "songpost_cabinet.gd",
+    "express.gd", "doubles.gd", "club_pool.gd", "night_market.gd", "market_walk.gd", "market_blades.gd",
+    "songpost_cabinet.gd",
     "songpost_link.gd", "songpost.gd", "band_shell.gd", "recital.gd", "matinee.gd", "matinee_board.gd", "photo_facade.gd",
 )
 

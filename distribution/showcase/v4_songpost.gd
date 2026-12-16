@@ -113,6 +113,165 @@ func approach(n, label):
 	return ok
 
 
+# Input goes through Street._input and observes the real last-used device.
+# Do not call the desk controller directly or move its cursor in the fixture.
+func pad(button):
+	for held in [true, false]:
+		var event = InputEventJoypadButton.new()
+		event.button_index = button
+		event.pressed = held
+		Input.parse_input_event(event)
+		await process_frame
+	await create_timer(.09).timeout
+
+
+func face_panel():
+	var booth = desk.booths[desk.active - 1]
+	aim(booth, Vector3(0, 1.73, .58))
+	verify(
+		await until(func(): return desk.aimed() == 13 and desk.key == 13, 1.5),
+		"aimed at case above keys"
+	)
+
+
+func pad_select(button, index):
+	await pad(button)
+	var booth = desk.booths[desk.active - 1]
+	verify(
+		(
+			desk.aimed() == 13
+			and desk.key == index
+			and desk.pad_key == index
+			and booth._selection == index
+			and "D-pad" in desk.hint
+		),
+		"physical key highlighted without precision aim " + str(index)
+	)
+
+
+func pad_purchase_key():
+	# From the case, or from the first key, wrap backwards past LAST.
+	await pad_select(JOY_BUTTON_DPAD_LEFT, 11)
+	await pad_select(JOY_BUTTON_DPAD_LEFT, 10)
+
+
+func pad_back():
+	await pad(JOY_BUTTON_B)
+	verify(
+		(
+			desk.pad_key == -1
+			and desk.key == 13
+			and not desk.armed
+			and desk.booths[desk.active - 1]._selection == -1
+			and not paused
+		),
+		"back clears selection and confirmation without pausing"
+	)
+
+
+func pad_yard():
+	await face_panel()
+	await pad(JOY_BUTTON_A)
+	verify(
+		desk.pad_key == 0 and desk.draft == desk.START and "Beat 1" in desk.hint,
+		"use on the case selects without punching"
+	)
+	await pad_select(JOY_BUTTON_DPAD_RIGHT, 1)
+	await shot("padBeat")
+	await pad(JOY_BUTTON_X)
+	verify(
+		(
+			desk.draft == desk.START + 8
+			and desk.pressed == 1
+			and desk.contact.is_equal_approx(desk.button(1))
+		),
+		"X alias punches selected beat at the glove"
+	)
+	await pad_back()
+	await pad_purchase_key()
+	await pad(JOY_BUTTON_A)
+	verify(
+		desk.armed > 0. and "Cancel" in desk.hint and not desk.private_sample,
+		"controller filing needs explicit confirmation"
+	)
+	await pad_back()
+	verify(not desk.private_sample, "back rejected the filing")
+	await pad_select(JOY_BUTTON_DPAD_RIGHT, 0)
+	aim(desk.booths[0], Vector3(4., 1.65, .58))
+	verify(
+		await until(func(): return desk.key < 0 and desk.pad_key < 0, 1.2),
+		"turning away releases controller focus"
+	)
+	await pad(JOY_BUTTON_DPAD_RIGHT)
+	verify(
+		desk.pad_key == -1 and desk.draft == desk.START + 8,
+		"sideways view ignores booth navigation"
+	)
+
+
+func pad_market():
+	await face_panel()
+	await pad_purchase_key()
+	await pad(JOY_BUTTON_A)
+	verify(
+		not desk.armed and not desk.private_album and "Play" in desk.hint,
+		"cannot take a card before hearing it"
+	)
+	await pad_back()
+	await pad_select(JOY_BUTTON_DPAD_RIGHT, 0)
+	await pad_select(JOY_BUTTON_DPAD_RIGHT, 4)
+	await pad(JOY_BUTTON_A)
+	verify(desk.selected == 1 and desk.playing == desk.PRESET, "second bank previews side B")
+	await pad_select(JOY_BUTTON_DPAD_LEFT, 0)
+	await pad(JOY_BUTTON_A)
+	verify(
+		desk.selected == 0 and desk.preview_tune == desk.private_sample,
+		"first bank previews side A"
+	)
+	await pad_purchase_key()
+	await pad(JOY_BUTTON_A)
+	verify(desk.armed > 0. and "Free" in desk.hint, "armed a free pickup")
+	var booth = desk.booths[1]
+	var outside = block.to_local(booth.to_global(Vector3(0, 0, 3.94)))
+	await walk_to(block, Vector2(outside.x, outside.z))
+	verify(
+		(
+			not desk.active
+			and desk.pad_key == -1
+			and booth._selection == -1
+			and not desk.armed
+			and desk.order.is_empty()
+			and not desk.playing
+			and not desk.private_album
+		),
+		"walking away clears the pending pickup, sound and selector"
+	)
+
+
+func jam_playback():
+	# A private street jam still uses the personal postcard, not club money.
+	var band = demo.stand
+	var started = band.begin(demo, true, "", "", 32564, "127.0.0.1") == OK
+	verify(started, "loopback street jam")
+	if started:
+		await process_frame
+		await face_panel()
+		await pad_select(JOY_BUTTON_DPAD_LEFT, 11)
+		await pad(JOY_BUTTON_A)
+		verify(
+			(
+				not band.dedicated
+				and band.jam.hosting
+				and not desk.link
+				and desk.playing == desk.private_album
+				and desk.fitted() == desk.START + 8
+			),
+			"street jam plays local card with controller"
+		)
+		await pad_back()
+	band.clear()
+
+
 func look(i):
 	aim(block, block.to_local(desk.button(i)))
 	await create_timer(.17).timeout
@@ -136,7 +295,7 @@ func solo():
 	await stage_play(desk.PRESET)
 	if not await approach(1, "yard"):
 		return
-	await tap(1)
+	await pad_yard()
 	var solo_code = desk.draft
 	verify(solo_code != desk.START, "solo changes one beat")
 	await tap(10)
@@ -146,11 +305,16 @@ func solo():
 	verify(desk.private_sample == solo_code, "solo filing")
 	if not await approach(2, "market"):
 		return
+	await pad_market()
+	if not await approach(2, ""):
+		return
 	await tap(0)
+	verify("E / click" in desk.hint and desk.pad_key < 0, "direct keyboard aim restored")
 	await twice()
 	verify(
 		desk.private_album == solo_code and demo.errands.pennies == purse, "personal roll is free"
 	)
+	await jam_playback()
 
 
 func roll(i, label):
@@ -169,9 +333,14 @@ func file_song():
 		not jam.post.own_id and jam.coins == 4 and not jam.post.last,
 		"fresh household ignores personal demo"
 	)
-	await tap(0)
-	await tap(2)
+	await face_panel()
+	await pad_select(JOY_BUTTON_DPAD_RIGHT, 0)
+	await pad(JOY_BUTTON_A)
+	await pad_select(JOY_BUTTON_DPAD_RIGHT, 1)
+	await pad_select(JOY_BUTTON_DPAD_RIGHT, 2)
+	await pad(JOY_BUTTON_A)
 	verify(desk.draft == score, "made a new roll on two keys")
+	await pad_back()
 	await roll(8, "compose")
 	await twice()
 	verify(
@@ -181,8 +350,16 @@ func file_song():
 	var first_id = jam.post.own_id
 	await tap(0)
 	verify(desk.draft == score, "cannot change listed score")
-	await twice()
+	await face_panel()
+	await pad_purchase_key()
+	await pad(JOY_BUTTON_A)
+	verify(
+		desk.armed > 0. and jam.post.own_id == first_id and not jam.post.pending,
+		"first press cannot withdraw the listing"
+	)
+	await pad(JOY_BUTTON_A)
 	verify(await until(func(): return not jam.post.own_id, 4.), "withdrew offer")
+	await pad_back()
 	await twice()
 	verify(
 		await until(func(): return jam.post.own_id > first_id and jam.post.own_tune == score, 4.),
@@ -208,7 +385,28 @@ func collect():
 	await shot("confirm")
 	await look(9)
 	verify(not desk.armed and jam.coins == 4, "look away cancels sale")
-	await twice()
+	await face_panel()
+	await pad_select(JOY_BUTTON_DPAD_RIGHT, 0)
+	await pad(JOY_BUTTON_X)
+	verify(
+		desk.preview_id == desk.sample_id() and desk.preview_tune == score,
+		"controller previews the listed card"
+	)
+	await pad_purchase_key()
+	await pad(JOY_BUTTON_A)
+	verify(
+		desk.armed > 0. and "Cancel" in desk.hint and "1¢" in desk.hint,
+		"price and back control shown before payment"
+	)
+	await shot("padConfirm")
+	await pad_back()
+	verify(
+		not jam.post.pending and not jam.post.last and jam.coins == 4, "cancel sends no purchase"
+	)
+	await pad_purchase_key()
+	await pad(JOY_BUTTON_A)
+	verify(desk.armed > 0. and not jam.post.pending, "fresh confirmation after back")
+	await pad(JOY_BUTTON_A)
 	var ok = await until(
 		func(): return jam.post.last == score and jam.coins == 3 and not desk.sample_id(), 4.
 	)
@@ -217,6 +415,7 @@ func collect():
 		print("BUY ", desk.hint, " ", jam.post.result, " coins ", jam.coins)
 		return
 	await shot("sold")
+	await pad_back()
 	await roll(11, "last")
 	await stage_play(score)
 	await home()

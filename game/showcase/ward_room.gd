@@ -548,7 +548,7 @@ func station_minute():
 	var stand = demo.get("stand")
 	if stand:
 		var jam = stand.jam
-		if jam.net and jam.seat and jam.latest >= 0 and not jam.message:
+		if jam.net and jam.seat and (jam.hosting or jam.latest >= 0) and not jam.message:
 			return fposmod(jam.minute, 1440.)
 		var table = demo.table
 		if table.connected and table.mode != table.SOLO and table.packet_count > 0:
