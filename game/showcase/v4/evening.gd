@@ -1,6 +1,7 @@
 extends RefCounted
 ## Shared playbill for one private table. Only the host advances the story.
-const VERSION = 12
+const VERSION = 13
+const HostSky = preload("res://showcase/v4/skywatch.gd")
 const Doubles = preload("res://showcase/v4/doubles.gd")
 var doubles = Doubles.new()
 const Trail = preload("res://showcase/v4/trail.gd")
@@ -37,6 +38,7 @@ var remote = 0
 var tick = 0.
 
 var minute = 0.
+var sky_cue = 0
 var players = [[], []]
 var anchors = {}
 var save_path = SAVE
@@ -64,6 +66,7 @@ static func fresh_state():
 		"stock": 0,
 		"visits": 0,
 		"echo": [-1., -1., -1., -1., -1., -1.],
+		"sky_cue": 0,
 		"minute": 0.
 	}
 
@@ -133,6 +136,7 @@ func stop():
 	remote = 0
 	players = [[], []]
 	state = fresh_state()
+	sky_cue = 0
 	age = 0.
 
 	tick = 0.
@@ -152,7 +156,7 @@ func proof(who):
 	return Crypto.new().hmac_digest(
 		HashingContext.HASH_SHA256,
 		invite.to_utf8_buffer(),
-		nonce + ("pair12" + who).to_utf8_buffer()
+		nonce + ("pair%d" % VERSION + who).to_utf8_buffer()
 	)
 
 
@@ -482,6 +486,7 @@ func receive():
 					ok = false
 			if (
 				not ok
+				or not HostSky.valid_cue(snapshot.sky_cue)
 				or not is_finite(snapshot.minute)
 				or snapshot.minute < 0.
 				or snapshot.minute > 530000.
@@ -544,6 +549,7 @@ func step(delta, p):
 		trains.delay = minf(.2, trains.delay + delta)
 	if mode != GUEST and connected and not trains.hold:
 		state.minute = minute
+		state.sky_cue = sky_cue
 		if trail.advance(delta, self):
 			remember()
 		if mode == HOST and line.id >= 0:

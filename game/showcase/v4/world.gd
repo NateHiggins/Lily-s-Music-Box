@@ -33,18 +33,29 @@ var skywatch = preload("res://showcase/v4/skywatch.gd").new()
 
 
 func _request_travel(target: float, stop: int, press: bool) -> void:
-	skywatch.take_back()
+	skywatch.take_back(self)
 	super(target, stop, press)
 
 
 func _return_to_roof() -> void:
 	if _sky_speed != _menu_speed:
-		skywatch.take_back()
+		skywatch.take_back(self)
+	super()
+
+
+# Calendar observations include seconds but the manager normally caches
+# each civil minute. A reverse poster transition can first enter e.g.
+# 07:12 at :31 and settle at :00. Re-sample on exact minute arrivals so a
+# late guest and the host both display the authored weather for the show.
+func refresh_weather() -> void:
+	var at = preview_clock.position_minutes
+	if at != _published_position and at == floorf(at) and manager.source == "campaign-calendar":
+		manager._calendar_minute = ""
 	super()
 
 
 func book_show(id: String) -> void:
-	skywatch.take_back()
+	skywatch.take_back(self, true)
 	super(id)
 
 
@@ -439,7 +450,11 @@ func _process(delta):
 			table.doubles.bind(pool, table.seat, gloves)
 	elif table.doubles.pool != null:
 		table.doubles.detach()
-	table.minute = preview_clock.position_minutes
+	table.minute = (
+		skywatch.publish(self, table)
+		if table.mode == SessionTable.HOST
+		else preview_clock.position_minutes
+	)
 	table.appearance = book.outfit
 	var previous_chapter = table.state.chapter
 	var previous_stock = table.state.stock

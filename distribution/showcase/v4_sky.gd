@@ -22,7 +22,14 @@ func duet():
 	demo.player.camera.rotation.x = .46
 	await process_frame
 	var facing = demo.player.camera.global_basis
-	await press(KEY_L)
+	for held in [true, false]:
+		var pad = InputEventJoypadButton.new()
+		pad.button_index = JOY_BUTTON_DPAD_UP
+		pad.pressed = held
+		Input.parse_input_event(pad)
+		await process_frame
+	await create_timer(.28).timeout
+	verify(s.watching and "D-pad Up" in s.hint(demo), "club D-pad Up and matching control hint")
 	verify(
 		await until(
 			func():
@@ -127,3 +134,20 @@ func duet():
 		),
 		"solo keeps previous local sky"
 	)
+
+
+func _save_checks():
+	var report = FileAccess.open(folder + "/runtime_contract.json", FileAccess.WRITE)
+	var result = {
+		"schema_version": 2,
+		"kind": "runtime_contract",
+		"selector": "v4",
+		"production_runtime": false,
+		"suite": "v4_sky",
+		"scope": "Club Skywatch, one city and a second listener on the packaged server",
+		"source": {"probe": FileAccess.get_sha256(get_script().resource_path)},
+		"checks": checks,
+		"status": "FAIL" if failures else "PASS"
+	}
+	report.store_string(JSON.stringify(result, "  "))
+	report.close()

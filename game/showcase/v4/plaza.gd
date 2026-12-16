@@ -4,7 +4,8 @@ extends RefCounted
 const Closet = preload("res://showcase/v4/closet.gd")
 const PORT = 29441
 const CAP = 16
-const VERSION = 4
+const VERSION = 5
+const HostSky = preload("res://showcase/v4/skywatch.gd")
 # Workrooms share a physical scene origin. Never transmit a generic
 # "room" pose. Only the two public halls below have distinct club seats.
 const HALLS = ["conservatory", "luggage"]
@@ -20,6 +21,7 @@ var roster = {}
 var muted = {}
 var clock = 0.
 var minute = 0.
+var sky_cue = 0
 var age = 0.
 var tick = 0.
 var seq = 0
@@ -46,6 +48,7 @@ func stop():
 	age = 0.
 	clock = 0.
 	minute = 0.
+	sky_cue = 0
 	tick = 0.
 	seq = 0
 	latest = -1
@@ -107,6 +110,7 @@ func depart(id):
 		peers.erase(id)
 	if not hosting and id == 1:
 		seat = 0
+		sky_cue = 0
 		roster.clear()
 		message = "Jam closed or invitation declined   •   F4"
 
@@ -261,7 +265,7 @@ func receive():
 		var data = bytes_to_var(raw)
 		if (
 			not data is Array
-			or data.size() != (2 if hosting else 6)
+			or data.size() != (2 if hosting else 7)
 			or not data[0] is int
 			or data[0] <= p.seq
 		):
@@ -287,6 +291,7 @@ func receive():
 				or not data[5] is int
 				or data[5] < 1
 				or data[5] > CAP
+				or not HostSky.valid_cue(data[6])
 			):
 				continue
 			data[1] = expand_rows(data[1])
@@ -306,6 +311,7 @@ func receive():
 			)
 			minute = data[4]
 			count = data[5]
+			sky_cue = data[6]
 			latest = data[0]
 		p.seq = data[0]
 		p.last = age
@@ -363,7 +369,7 @@ func step(delta, pose, look, time, paused = false):
 				send(
 					id,
 					var_to_bytes(
-						[seq, pack_rows(nearby(roster[number])), number, clock, minute, count]
+						[seq, pack_rows(nearby(roster[number])), number, clock, minute, count, sky_cue]
 					)
 				)
 	elif peers.has(1) and peers[1].seat:

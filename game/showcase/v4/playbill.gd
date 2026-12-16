@@ -77,6 +77,12 @@ func private_card(reel):
 	)
 
 
+func sky_key():
+	if demo.skywatch.pad_available(demo):
+		return preload("res://showcase/input_device.gd").pick("L", "D-pad Up")
+	return "L"
+
+
 func shared_card():
 	return table.line.ready == 3 and not table.line.done and table.joint_call() >= 0
 
@@ -451,6 +457,23 @@ func turn(who):
 	return "Wait for your partner’s light"
 
 
+func try_sky_pad(event):
+	if (
+		event.button_index != JOY_BUTTON_DPAD_UP
+		or not visible
+		or get_tree().paused
+		or menu
+		or tucked()
+		or not demo.skywatch.pad_available(demo)
+		or demo.cinema.gameplay_binding(event)
+		or not demo.skywatch.toggle(demo)
+	):
+		return false
+	preload("res://showcase/input_device.gd").observe(event)
+	consult = 0.
+	return true
+
+
 func _input(event):
 	if (
 		event is InputEventKey
@@ -475,6 +498,9 @@ func _input(event):
 			get_viewport().set_input_as_handled()
 			return
 	if event is InputEventJoypadButton and event.pressed and not menu and not tucked():
+		if try_sky_pad(event):
+			get_viewport().set_input_as_handled()
+			return
 		if event.button_index in [JOY_BUTTON_DPAD_UP, JOY_BUTTON_RIGHT_SHOULDER]:
 			var band = demo.stand
 			if band.dedicated and band.jam.seat and not demo.cinema.gameplay_binding(event):
@@ -572,7 +598,12 @@ func _input(event):
 				demo.stand.select_next()
 			else:
 				return
-		elif k == KEY_L and demo.skywatch.toggle(demo):
+		elif (
+			k == KEY_L
+			and (event.ctrl_pressed or not demo.cinema.gameplay_binding(event))
+			and demo.skywatch.toggle(demo)
+		):
+			preload("res://showcase/input_device.gd").observe(event)
 			consult = 0.
 			get_viewport().set_input_as_handled()
 			return

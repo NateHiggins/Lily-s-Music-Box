@@ -230,7 +230,17 @@ func _process(dt):
 	if pinned or d.skywatch.announce > 0.:
 		var sky = d.skywatch.hint(d)
 		if sky and not "to resume" in words:
-			words = sky + ("\n" + words if pinned and words else "")
+			# Keep the actual title, date and cycle controls in view while
+			# reading a poster. The borrowed tour only needs its exit key.
+			if zone == "street" and d.street_scene._reading_bill():
+				words = d.street_scene.hint.text
+				if d.skywatch.following:
+					var key = bill.sky_key()
+					words += "    •    " + key + "   Leave tour"
+				else:
+					words += "\n" + sky
+			else:
+				words = sky + ("\n" + words if pinned and words else "")
 			keep = true
 	if (
 		not pinned

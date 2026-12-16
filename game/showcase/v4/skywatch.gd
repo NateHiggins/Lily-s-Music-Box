@@ -1,6 +1,11 @@
 extends RefCounted
 ## Derive the programme from the same authoritative slot as the club radio.
-## No time or camera instructions are sent by other audience members.
+## A private host can also offer a Vantry stop and a seasonal bill.
+## No audience member moves another player's body or camera.
+const Calendar = preload("res://showcase/programme.gd")
+const STOP = 255
+const HELD = 256
+const BILL = 512
 const PROGRAMME = ["aurora", "Snow", "halo_22", "Rain", "mammatus", "moon", "nacreous", "rainbow"]
 const OUTDOORS = ["roof", "street", "shop", "overlook", "car"]
 const CUT = 2.
@@ -14,6 +19,100 @@ var title = ""
 var announce = 0.
 var due = 0.
 var fresh = true
+var following = false
+var last_cue = -1
+var borrowed_bill = {}
+var advertised = 0
+
+
+# One bounded integer. Zero in either field means no selection. Both
+# sides resolve the stop and poster against the same packaged repertoire.
+static func valid_cue(value):
+	return (
+		value is int
+		and value >= 0
+		and value < (Calendar.ORDER.size() + 1) * BILL
+		and (not (value & HELD) or (value & STOP) != 0)
+	)
+
+
+func publish(d, peer):
+	# A local live set borrows a different date just for its exterior cuts.
+	var before = d.borrowed_sky
+	var index = before.get("index", d._sky_index)
+	var effects = before.get("effects", d.manager.forced_phenomena)
+	var cue = (Calendar.ORDER.find(d.booked_show) + 1) * BILL
+	if index >= 0 and index < mini(STOP, d._stops.size()):
+		cue |= index + 1
+		var key = d._stops[index].get("id", "")
+		if key != "emergence" and effects.has(key):
+			cue |= HELD
+	peer.sky_cue = cue
+	return before.get("at", d.preview_clock.position_minutes)
+
+
+func _venue_for(d):
+	return d.bar_scene if is_instance_valid(d.bar_scene) else d.parked_bar
+
+
+func _print_bill(d, show, booked):
+	var venue = _venue_for(d)
+	if is_instance_valid(venue) and venue.act == venue.Act.BEFORE_SHOW and venue.show_id != show:
+		venue.choose_show(show)
+	var face = d.world.bar_region.find_child("StreetShowbill", true, false)
+	if face:
+		face.get_parent().reprint(show)
+	d.booked_show = booked
+
+
+func _release_bill(d):
+	if not borrowed_bill.is_empty():
+		_print_bill(d, borrowed_bill.show, borrowed_bill.booked)
+		borrowed_bill.clear()
+
+
+func _follow_bill(d, cue):
+	var month = (cue >> 9) - 1
+	if month < 0:
+		_release_bill(d)
+		return
+	var venue = _venue_for(d)
+	if not is_instance_valid(venue) or venue.act != venue.Act.BEFORE_SHOW:
+		return
+	var show = Calendar.ORDER[month]
+	if show == d.booked_show and show == venue.show_id:
+		return
+	if borrowed_bill.is_empty():
+		borrowed_bill = {"show": venue.show_id, "booked": d.booked_show}
+	_print_bill(d, show, show)
+
+
+func _stop_index(d, cue):
+	var index = (cue & STOP) - 1
+	return index if index < d._stops.size() else -1
+
+
+func _receive_stop(d, cue):
+	var index = _stop_index(d, cue)
+	d._sky_index = index
+	d._sky_flash_left = 0.
+	d._sky_picker.select(maxi(0, index))
+	d._sky_picker.ensure_current_is_visible()
+	if index < 0:
+		return
+	var stop = d._stops[index]
+	# Do not call _visit_stop. It also frames the camera and moves the player.
+	if cue & HELD and stop.has("id") and stop.id != "emergence":
+		d.manager.force_phenomenon(stop.id, 1., rad_to_deg(float(stop.bearing)))
+
+
+func _shared_title(d):
+	var index = _stop_index(d, last_cue)
+	if index >= 0 and d._stop_holds():
+		return d._stops[index].title
+	if last_cue >= BILL:
+		return Calendar.arrangement(Calendar.ORDER[(last_cue >> 9) - 1]).title
+	return "Following host"
 
 
 func collect(d):
@@ -34,7 +133,14 @@ func remember(d):
 	}
 
 
-func take_back():
+func take_back(d, posting = false):
+	if posting:
+		# select_performance has just printed the new local bill.
+		borrowed_bill.clear()
+	else:
+		_release_bill(d)
+	following = false
+	last_cue = -1
 	personal = true
 	watching = false
 	active = -1
@@ -43,6 +149,10 @@ func take_back():
 
 
 func leave(d):
+	_release_bill(d)
+	following = false
+	last_cue = -1
+	advertised = 0
 	if not original.is_empty():
 		if not d.borrowed_sky.is_empty():
 			d.borrowed_sky = original.duplicate(true)
@@ -53,6 +163,8 @@ func leave(d):
 			d.preview_clock.seek(original.at)
 			d._published_position = INF
 			d.refresh_weather()
+		d._sky_picker.select(maxi(original.index, 0))
+		d._sky_picker.ensure_current_is_visible()
 		d._sky_speed = original.speed
 		d._speed_picker.select(d.SPEEDS.find(original.speed))
 	original.clear()
@@ -100,6 +212,10 @@ func toggle(d):
 		and shows.size() == PROGRAMME.size()
 	):
 		watching = not watching
+	elif not d.stand.dedicated:
+		following = not following
+		if not following:
+			_release_bill(d)
 	else:
 		return false
 	title = "Shared time"
@@ -108,16 +224,41 @@ func toggle(d):
 	return true
 
 
+# Other venues use Up for local actions. On the street the player
+# has to be looking at the poster. Leave an active dispatch alone.
+func pad_available(d):
+	if not session:
+		return false
+	if d.district() == "roof":
+		return true
+	if d.district() != "street":
+		return false
+	var street = d.street_scene
+	return (
+		street.phase == street.Phase.WALK
+		and not street.zoom
+		and not street.subway.inside
+		and street._reading_bill()
+		and not street.house.exterior.calls.shipment()
+	)
+
+
 func hint(d):
 	if not session or not free_view(d):
 		return ""
+	var key = d.bill.sky_key()
 	if personal:
-		return "L   Rejoin shared time"
+		return key + "   Rejoin shared time"
+	if following:
+		return _shared_title(d) + direction(d) + "   ·   " + key + "   Leave host’s tour"
+	if not d.stand.dedicated:
+		return "Shared time   ·   " + key + "   Follow host’s sky and posters"
+	var line = ""
 	if watching:
-		return "Skywatch   ·   %s%s   ·   L   Leave" % [title, direction(d)]
-	if d.stand.dedicated and d.stand.jam.net and shows.size() == PROGRAMME.size():
-		return "Shared time   ·   L   Skywatch"
-	return ""
+		line = "Skywatch   ·   %s%s   ·   %s   Leave" % [title, direction(d), key]
+	elif d.stand.jam.net and shows.size() == PROGRAMME.size():
+		line = "Shared time   ·   " + key + "   Skywatch"
+	return line
 
 
 func tick(d, dt):
@@ -137,18 +278,35 @@ func tick(d, dt):
 				or d._sky_speed != 1.
 				or d.booked_show != ""
 			)
-	if not session or personal or not free_view(d):
+	if not session or personal:
 		return
 	var jam = d.stand.jam
 	var at = 0.
+	var offer = 0
 	if jam.net:
 		if not jam.seat or jam.latest < 0:
 			return
 		at = jam.minute
+		if not d.stand.dedicated:
+			offer = jam.sky_cue
 	else:
 		if d.table.packet_count < 1 or not d.table.connected:
 			return
 		at = d.table.state.minute
+		offer = d.table.state.sky_cue
+	if offer != advertised:
+		advertised = offer
+		if offer and not following:
+			announce = 4.
+	if following and d.borrowed_sky.is_empty() and d.bill_elapsed < 0.:
+		_follow_bill(d, offer)
+	if not free_view(d):
+		return
+	var cue = offer if following else 0
+	if cue != last_cue:
+		fresh = true
+		if following and cue:
+			announce = 4.
 	due -= dt
 	if not fresh and due > 0.:
 		return
@@ -166,7 +324,8 @@ func tick(d, dt):
 	if fresh or active != next:
 		active = next
 		d.manager.forced_phenomena.clear()
-		d._sky_index = -1
+		last_cue = cue
+		_receive_stop(d, cue)
 		d._sky_speed = 1.
 		d._speed_picker.select(d.SPEEDS.find(1.))
 		if watching:
@@ -200,19 +359,24 @@ func sample(index, phase, seconds):
 
 # Short stage directions from the live ephemeris. Never steer the lens.
 func sightline(d):
-	if active < 0 or active >= shows.size():
+	var stop
+	if following:
+		var index = _stop_index(d, last_cue)
+		if index < 0 or not d._stop_holds():
+			return Vector3.ZERO
+		stop = d._stops[index]
+	elif active >= 0 and active < shows.size():
+		stop = shows[active]
+	else:
 		return Vector3.ZERO
-	var stop = shows[active]
-	match PROGRAMME[active]:
-		"moon":
+	match stop.get("id", stop.get("subject", stop.title)):
+		"moon", "lunar":
 			return d.manager.sky.get_shader_parameter("moon_direction")
 		"halo_22", "nacreous", "rainbow":
 			var sun: Vector3 = d.manager.sky.get_shader_parameter("sun_direction")
-			return (
-				Vector3(-sun.x, .33, -sun.z).normalized() if PROGRAMME[active] == "rainbow" else sun
-			)
-		"Snow", "Rain":
-			return Vector3.ZERO
+			return Vector3(-sun.x, .33, -sun.z).normalized() if stop.id == "rainbow" else sun
+	if not stop.has("bearing"):
+		return Vector3.ZERO
 	var bearing = float(stop.bearing)
 	return Vector3(sin(bearing), .58, -cos(bearing)).normalized()
 

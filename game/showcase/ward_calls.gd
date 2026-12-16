@@ -584,6 +584,10 @@ func handle(event):
 		event is InputEventJoypadButton and event.button_index == JOY_BUTTON_DPAD_UP)
 	if music and shipment():
 		return true
+	# A V4 poster shares Up with the street guide. Route it before
+	# choosing a band, even when the street receives input first.
+	if music and bill and event is InputEventJoypadButton and bill.try_sky_pad(event):
+		return true
 	if music and not shop.get_parent().errands.bag.visible and Input.mouse_mode==Input.MOUSE_MODE_CAPTURED:
 		if room and focus==4 and new_record and not letter_to and guide.band<0:
 			guide.lead_to_bar()

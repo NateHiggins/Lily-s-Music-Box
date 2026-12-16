@@ -157,7 +157,10 @@ func update(demo, delta, paused):
 	if p[0] == "car" and not cab:
 		p[0] = ""
 	var paid = jam.freight_pay if dedicated else 0
-	jam.step(delta, p, demo.book.outfit, demo.preview_clock.position_minutes, paused)
+	var minute = demo.preview_clock.position_minutes
+	if jam.hosting and not dedicated:
+		minute = demo.skywatch.publish(demo, jam)
+	jam.step(delta, p, demo.book.outfit, minute, paused)
 	if dedicated and jam.freight_pay > paid and p[0] in jam.HALLS:
 		var station = demo.street_scene.house.exterior.calls
 		station.room.celebrate()
