@@ -30,6 +30,7 @@ def field(data):
 
 
 V4_SCRIPTS = (
+    "negative.gd", "negative_stage.gd", "negative_car.gd", "negative_audio.gd", "negative_tableaux.gd",
     "evening.gd", "cinema.gd", "concert.gd", "neighbour.gd", "playbill.gd",
     "subtitles.gd", "skywatch.gd", "world.gd", "souvenir.gd", "enamel_plate.gd",
     "enamel_works.gd", "local.gd", "duplex.gd", "line_art.gd", "atelier.gd",
@@ -405,6 +406,14 @@ def build(base_dir, destination, exhibits, hushbreakers, wardrobe_project=None, 
             for name in V4_SCRIPTS:
                 with (scene_dir / "v4" / name).open("rb") as resource:
                     put("showcase/v4/" + name, resource)
+            reels = ("car mirror company work home improvement freedom portrait revisions "
+                     "collection phone roof bell clack tap shutter wind stamp ring lift "
+                     "vantry1 vantry2 bird price host1 host2 host3 corridor1 corridor2 "
+                     "mirror_line improv_line freedom_line portrait_line")
+            for stem in reels.split():
+                name = f"v4/negative/{stem}.ogg"
+                with (scene_dir / name).open("rb") as resource:
+                    put("showcase/" + name, resource)
         pack_cabinet_media(scene_dir, put)
         scope_lines = json.loads((scene_dir / "scope_lines.json").read_bytes())
         encounters = json.loads((scene_dir / "patron_vantry_lines.json").read_bytes())

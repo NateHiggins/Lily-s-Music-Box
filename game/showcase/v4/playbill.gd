@@ -180,7 +180,8 @@ func _draw():
 				)
 			line(
 				mid + Vector2.DOWN * 78,
-				"Use a trusted LAN. Ask the host for the invitation digits.",
+				("7   Negative 215    ·    Pad A   Solo    ·    Trusted networks only" if demo.roof_active
+				else "Use a trusted LAN. Ask the host for the invitation digits."),
 				JADE,
 				15
 			)
@@ -459,6 +460,14 @@ func _input(event):
 		table.held = false
 	if not visible or get_tree().paused:
 		return
+	if menu and not input_ip and event is InputEventJoypadButton and event.pressed and event.button_index==JOY_BUTTON_A:
+		preload("res://showcase/input_device.gd").observe(event)
+		demo.stand.clear()
+		menu = table.start(table.SOLO) != OK
+		if not menu:
+			demo.negative.first_visit()
+		get_viewport().set_input_as_handled()
+		return
 	if event is InputEventJoypadButton and event.pressed and not menu and not tucked():
 		if event.button_index in [JOY_BUTTON_DPAD_UP, JOY_BUTTON_RIGHT_SHOULDER]:
 			var band = demo.stand
@@ -508,6 +517,8 @@ func _input(event):
 								)
 							if not menu:
 								entering_code = false
+								if not joining_jam:
+									demo.negative.first_visit()
 						else:
 							code = ""
 							entering_code = true
@@ -521,6 +532,8 @@ func _input(event):
 					and address.length() < 15
 				):
 					address += String.chr(event.unicode)
+			elif k == KEY_7 and demo.roof_active and not tucked():
+				demo.negative.begin()
 			elif k == KEY_4:
 				menu = demo.stand.begin(demo, true) != OK
 			elif k in [KEY_3, KEY_5, KEY_6]:
@@ -530,6 +543,8 @@ func _input(event):
 			elif k == KEY_1 or k == KEY_2:
 				demo.stand.clear()
 				menu = table.start(table.SOLO if k == KEY_1 else table.HOST) != OK
+				if not menu:
+					demo.negative.first_visit()
 			elif k == KEY_0:
 				demo.stand.clear()
 				table.stop()

@@ -11,6 +11,7 @@ const HOUSE_MARKS = {
 var table = SessionTable.new()
 var cinema = preload("res://showcase/v4/cinema.gd").new()
 var matinee_board
+var negative = preload("res://showcase/v4/negative.gd").new()
 var bill = preload("res://showcase/v4/playbill.gd").new()
 var neighbour
 var house_sign
@@ -107,6 +108,12 @@ func _reveal_roof(curtain: CanvasLayer) -> void:
 	tag.position = Vector3(0, 0, -1.)
 	player.camera.add_child(tag)
 	await super(curtain)
+	if not _closing and is_instance_valid(player):
+		var projector = CanvasLayer.new()
+		projector.layer = 217
+		add_child(projector)
+		projector.add_child(negative)
+		negative.mount(self)
 	if is_instance_valid(tag):
 		tag.hide()
 		tag.queue_free()
@@ -185,6 +192,8 @@ func sample_player():
 	var zone = district()
 	bill.zone = zone
 	table.room = str(street_scene.house.exterior.calls.current.address) if zone == "room" else ""
+	if negative.visible and zone == "roof":
+		table.room = negative.local_signal
 	var done = personal
 	if is_instance_valid(street_scene):
 		var store = street_scene.grocery
@@ -338,7 +347,7 @@ func _process(delta):
 		or not (ready_for_input or is_instance_valid(street_scene) or is_instance_valid(bar_scene))
 	):
 		return
-	bill.show()
+	bill.visible = not negative.visible
 	if is_instance_valid(street_scene) and is_instance_valid(street_scene.house):
 		track_calls(street_scene.house)
 		var w = street_scene.house.exterior

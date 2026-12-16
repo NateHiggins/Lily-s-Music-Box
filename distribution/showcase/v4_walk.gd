@@ -196,6 +196,9 @@ func press(k):
 	e.pressed = false
 	Input.parse_input_event(e)
 	await create_timer(.32).timeout
+	# Existing route fixtures exercise the real first-frame skip on a fresh profile.
+	if k == KEY_1 and demo.get("negative") and demo.negative.visible and demo.negative.beat=="car":
+		await press(KEY_ESCAPE)
 
 
 func route(street, w, c):

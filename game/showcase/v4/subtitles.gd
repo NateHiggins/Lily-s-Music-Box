@@ -49,6 +49,22 @@ func tag(e):
 		"%d/12 KEEPSAKES   ·   %d¢   ·   %d/45 FAVOURS"
 		% [e.owned.size(), e.pennies, e.memory.helped.size()]
 	)
+	var film = bill.demo.negative
+	if not film.print_data.is_empty():
+		receipt.pixel_size=.00047
+		receipt.text += "    •    " + preload("res://showcase/input_device.gd").pick("F2", "RB") + "   PHOTO 215"
+		if not e.bag.has_meta("negative"):
+			var flap = e.bag.shells[0]
+			var sleeve = e.bag.joint(flap, Vector3(.228, .039, .016))
+			e.bag.set_meta("negative", true)
+			e.bag.box(sleeve,0,0,0,.113,.069,.004,e.bag.WHITE)
+			e.bag.box(sleeve,0,.005,.003,.105,.051,.002,e.bag.NAVY)
+			for row in 2:
+				for col in 6:
+					var x = (col-2.5)*.016
+					var y = row*.019-.005
+					e.bag.roundel(sleeve,x,y,.006,.010,.012,.003,e.bag.GOLD if col==2 and row==1 else e.bag.WHITE)
+					e.bag.box(sleeve,x,y-.007,.006,.013,.005,.003,e.bag.LEATHER)
 	# The remaining line is the current favour or the first work hint.
 	e.strip.text = e.strip.text.get_slice("\n", 1)
 	e.strip.reset_size()
@@ -255,6 +271,8 @@ func _process(dt):
 				keep = true
 	if zone == "performance" and not pinned and d.cinema.notice <= 0.:
 		words = ""
+	if zone == "arcade" and d.negative.in_shop() and not playing_box:
+		words += ("\n" if words else "") + preload("res://showcase/input_device.gd").pick("F2", "RB") + "   View Negative 215"
 	if words != previous:
 		previous = words
 		# Each tick changes the countdown text. Keep its ink at full opacity.
