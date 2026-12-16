@@ -73,6 +73,8 @@ func hang_up(was_live):
 			"identity": jam.confirmed_id
 		}
 		reason = "Club line dropped   •   F4   Rejoin"
+		if jam.desk.result == -1 or jam.desk.state == jam.desk.POSTING:
+			reason = "Report unconfirmed   •   Check your block on rejoining"
 	elif not retry.is_empty() and reason.begins_with("Club offline"):
 		reason = "No answer   •   F4   Retry or use a new invitation"
 	# Retire even on a paused heartbeat. Never carry a visitor's belongings,

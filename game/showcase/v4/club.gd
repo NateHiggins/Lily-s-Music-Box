@@ -25,6 +25,7 @@ const Pressings = preload("res://showcase/v4/pressings.gd")
 var pressings = Pressings.new()
 var resting = false
 const Station = preload("res://showcase/v4/worn_link.gd")
+var desk = preload("res://showcase/v4/incident.gd").new()
 var baths = BathLink.new()
 var florist = GardenLink.new()
 var room_bouquet = 0
@@ -681,6 +682,7 @@ func connect_club(address, invite):
 
 
 func stop():
+	desk.disconnect()
 	host_ip = ""
 	secret = null
 	challenge = null
@@ -708,6 +710,7 @@ func stop():
 
 
 func fail():
+	desk.disconnect()
 	post = Songpost.new()
 	pressings = Pressings.new()
 	studio = Station.new()
@@ -785,6 +788,7 @@ func snapshot(data):
 	placed = household[6]
 	stamps = household[7]
 	var status = household[8]
+	desk.reply(status)
 	var postal_order = processing_order and post.pending != 0
 	if processing_order:
 		processing_order = false
@@ -892,6 +896,7 @@ func snapshot(data):
 	footfalls = strikes
 	count = data[4]
 	roster = rows
+	desk.observe(rows, seat)
 	minute = calendar
 	var target = seconds + minf(.15, (age - sent) * .5)
 	clock = target if latest < 0 or absf(clock - target) > .35 else lerpf(clock, target, .2)
@@ -1103,7 +1108,7 @@ func step(delta, pose, look, _time, paused = false):
 		baths.reset()
 		roster.clear()
 		# A cancellation must still reach the server on recovery.
-		if not command.is_empty() and command[0] != 6:
+		if not command.is_empty() and command[0] not in [6, desk.REPORT]:
 			command.clear()
 		if kind == VISIT:
 			shared = false
@@ -1144,6 +1149,7 @@ func step(delta, pose, look, _time, paused = false):
 		if not processing_order:
 			command.resize(10)
 			command.fill(0)
+		desk.in_flight = command[0] == desk.REPORT
 		packet.append_array(command)
 		packet.append_array(billiards.wire())
 		packet.append_array(concert.wire())

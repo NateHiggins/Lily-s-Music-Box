@@ -10,6 +10,8 @@ import sqlite3
 import struct
 import time
 
+import club_desk
+
 # op, item, expected personal revision, target seat or exact offer id
 ACTION = struct.Struct("<BBII")
 # revision, wallet, owned, installed, stamp mask, result, direction, item, peer, offer
@@ -20,6 +22,8 @@ BUY, PLACE, PACK, GIVE, ACCEPT, CANCEL = range(1, 7)
 
 SWAP, INVITE, VISIT = 7, 13, 14
 BLOCK, RESTORE = 15, 16
+FILE_REPORT = 37
+RECENT_SECONDS = 90.0
 PITCH, PRESS, ALTERNATE, PRINT = 17, 18, 19, 20
 STREET, ARCADE, BAR = 1, 3, 4
 ISSUES = (5, 6, 9, 10)
@@ -159,6 +163,9 @@ class House:
             self.db.execute(
                 "INSERT OR IGNORE INTO club VALUES(1,?)", (secrets.token_bytes(16),)
             )
+        with self.db:
+            club_desk.install(self.db)
+        self.recent = {}
         self.salt = self.db.execute("SELECT salt FROM club WHERE id=1").fetchone()[0]
         self.people = {}
         self.pending = {}
@@ -191,6 +198,8 @@ class House:
                 )
         elif not hmac.compare_digest(hmac.digest(key, nonce, "sha256"), answer):
             raise ValueError("return")
+        if club_desk.suspended(self.db, identity):
+            raise ValueError("admission declined")
         self.people[seat] = identity
         copy = self.db.execute(
             "SELECT story FROM edition WHERE owner=?", (identity,)
@@ -230,15 +239,63 @@ class House:
             return 10
         if target == seat or target not in self.people or self.apart(seat, target):
             return 12
-        other = self.people[target]
-        receipt = self.db.execute(
-            "INSERT INTO separation(owner,other) VALUES(?,?)", (owner, other)
-        ).lastrowid
-        self.blocks[seat][other] = receipt
+        self.protect(club, seat, self.people[target])
+        return 9
+
+    def protect(self, club, seat, other):
+        # A departed seat may already have rejoined under another number.
+        # Match the same household even if it blocked the reporter first.
+        owner = self.people[seat]
+        target = next((n for n, who in self.people.items() if who == other), None)
+        if other not in self.blocks[seat]:
+            receipt = self.db.execute(
+                "INSERT INTO separation(owner,other) VALUES(?,?)", (owner, other)
+            ).lastrowid
+            self.blocks[seat][other] = receipt
+        if target is None:
+            return
         if self.pending.get(seat) and self.pending[seat] == self.pending.get(target):
             self.cancel(seat)
         club.billiards.separate(seat, target)
-        return 9
+        for a, b in ((target, seat), (seat, target)):
+            if a in club.bower:
+                club.bower[a][1].pop(b, None)
+        if seat in club.baths.active and target in club.baths.active[seat].team:
+            club.baths.leave(seat)
+
+    def remember(self, seat, target, zone, now):
+        # Only a row actually selected for this viewer counts. No raw poses,
+        # no inferred neighbours from admission, aggregate totals or broadcasts.
+        if seat == target or seat not in self.people or target not in self.people:
+            return
+        seen = self.recent.setdefault(seat, {})
+        seen.pop(target, None)
+        seen[target] = (self.people[target], zone, now)
+        while len(seen) > 64:
+            del seen[next(iter(seen))]
+
+    def forget_old(self, seat, now):
+        seen = self.recent.get(seat)
+        while seen:
+            first = next(iter(seen))
+            if now - seen[first][2] < RECENT_SECONDS:
+                break
+            del seen[first]
+
+    def file_report(self, club, seat, reason, rev, target, now):
+        if not 1 <= reason <= 4 or rev or not target or seat == target:
+            return 34
+        snapshot = self.recent.get(seat, {}).get(target)
+        if not snapshot or not 0 <= now - snapshot[2] < RECENT_SECONDS:
+            return 33
+        other, zone, _ = snapshot
+        owner = self.people[seat]
+        if other == owner:
+            return 34
+        outcome = club_desk.submit(self.db, owner, other, seat, target, reason, zone)
+        # A full inbox or earlier report must never prevent personal protection.
+        self.protect(club, seat, other)
+        return {"filed": 30, "duplicate": 31, "limit": 32}[outcome]
 
     def stats(self, seat):
         return self.db.execute(
@@ -850,13 +907,15 @@ class House:
             if now >= gift.expires:
                 self.cancel(seat)
         result = 0
-        if op and gift and gift.kind == RING:
+        if op and op != FILE_REPORT and gift and gift.kind == RING:
             self.ringing.pop(gift.sender, None)
         if not op and gift and gift.kind == RING and seat in self.pending:
             result = self.listen(club, gift, now)
         if op:
             with self.db:
-                if op in PRESSING_OPS or (pressings is not None and op != BLOCK):
+                if op == FILE_REPORT:
+                    result = self.file_report(club, seat, i, rev, target, now)
+                elif op in PRESSING_OPS or (pressings is not None and op != BLOCK):
                     result = (
                         self.turntable(seat, op, i, rev, target, gift)
                         if pressings and op in PRESSING_OPS

@@ -36,7 +36,7 @@ V4_SCRIPTS = (
     "enamel_works.gd", "local.gd", "duplex.gd", "line_art.gd", "party_button.gd", "atelier.gd",
     "gramophone.gd", "pressings.gd", "record_player.gd",
     "closet.gd", "costume.gd", "trail.gd", "afterglow.gd", "plaza.gd",
-    "pit.gd", "musician.gd", "my_part.gd", "bandstand.gd", "club.gd",
+    "pit.gd", "musician.gd", "my_part.gd", "bandstand.gd", "club.gd", "incident.gd",
     "express.gd", "doubles.gd", "club_pool.gd", "night_market.gd", "market_walk.gd", "market_blades.gd",
     "bath_link.gd", "bath_panel.gd", "bath_hall.gd", "bath_bathers.gd", "bath_walk.gd",
     "bath_water.gd", "baths.gd",
@@ -456,7 +456,7 @@ def build(base_dir, destination, exhibits, hushbreakers, wardrobe_project=None, 
         shutil.copyfile(hushbreakers / name, destination / name)
     os.replace(temporary, destination_pack)
     if v4:
-        for helper in ("orison_club.py", "club_house.py", "club_pool.py"):
+        for helper in ("orison_club.py", "club_house.py", "club_pool.py", "club_desk.py"):
             shutil.copyfile(Path(__file__).with_name(helper), destination / helper)
     shutil.copyfile(base_dir / "PleaseRemainOnTheLine.exe", destination / "Orison.exe")
     shutil.copyfile(Path(__file__).with_name("employment-contact.txt"), destination / "employment-contact.txt")

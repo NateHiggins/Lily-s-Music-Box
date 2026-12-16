@@ -173,6 +173,9 @@ func _draw():
 	if not visible:
 		return
 	var mid = size * .5
+	if demo.stand.dedicated and demo.stand.jam.desk.state:
+		demo.stand.jam.desk.paint(self)
+		return
 	if menu:
 		draw_rect(Rect2(Vector2.ZERO, size), Color("080519a5"))
 		plate(Rect2(mid - Vector2(306, 185), Vector2(612, 370)))
@@ -231,11 +234,15 @@ func _draw():
 				15
 			)
 		var status = table.message
+		if demo.stand.dedicated and demo.stand.jam.seat and not input_ip:
+			status = "R   Steward’s desk    •    Report and block a recent player    •    Pad X"
 		if demo.stand.offline() and not input_ip:
 			status = (
 				"R   Rejoin club   ·   Pad X   Rejoin   ·   6   New invitation"
 				if demo.stand.can_redial() else demo.stand.jam.message
 			)
+			if demo.stand.jam.message.begins_with("Report unconfirmed"):
+				status = "Report unconfirmed   •   R   Rejoin to check your block"
 		line(mid + Vector2.DOWN * 145, status, CORAL, 15)
 		return
 	if is_instance_valid(demo.street_scene) and private_card(demo.street_scene.house.reel):
@@ -524,6 +531,9 @@ func try_sky_pad(event):
 func _input(event):
 	party.release(event, table)
 	if not visible or get_tree().paused:
+		return
+	if demo.stand.dedicated and demo.stand.jam.desk.handle(event, self, demo.stand):
+		get_viewport().set_input_as_handled()
 		return
 	if menu and not input_ip and demo.stand.can_redial():
 		var pad = (
@@ -953,7 +963,7 @@ func draw_jam(top):
 	if band.dedicated:
 		if band.selected and not jam.direction and not jam.muted.has(band.selected):
 			tip = (
-				"Seat %d   •   V Invite   •   F8 Collection   •   ] Hide   •   Shift ] Block"
+				"Seat %d   •   V Invite   •   ] Hide   •   Shift ] Block   •   Ctrl ] Report"
 				% band.selected
 			)
 		if not band.selected:

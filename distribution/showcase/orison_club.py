@@ -15,6 +15,7 @@ import struct
 import threading
 import time
 
+import club_desk
 from club_pool import BAR, Table, CUE, EMPTY, IDLE
 from club_house import (
     ACTION,
@@ -34,6 +35,7 @@ from club_house import (
     ENAMEL,
     PIN,
     BLOCK,
+    FILE_REPORT,
     GIVE,
     HARMONY,
     SWAP,
@@ -736,9 +738,10 @@ class Club:
     def __init__(self, path):
         self.path = Path(path)
         self.path.mkdir(parents=True, exist_ok=True)
-        self.lock = threading.Lock()
+        self.lock = threading.RLock()  # Local desk removals use the same leave path.
         self.code = f"{secrets.randbelow(100000000):08d}"
         self.house = House(self.path)
+        self.connections = {}
         self.rows = {}
         self.billiards = Table()
         self.shows = {}
@@ -789,6 +792,8 @@ class Club:
 
     def leave(self, seat):
         with self.lock:
+            if seat not in self.rows:
+                return
             self.billiards.disconnect(seat)
             for number, show in list(self.shows.items()):
                 show.leave(seat)
@@ -796,6 +801,8 @@ class Club:
                     del self.shows[number]
             self.house.cancel(seat)
             self.house.blocks.pop(seat, None)
+            self.house.recent.pop(seat, None)
+            self.connections.pop(seat, None)
             self.house.paid.discard(seat)
             self.house.wages.discard(seat)
             self.house.freight_paid.discard(seat)
@@ -1203,6 +1210,9 @@ class Club:
             row = (*row[:6], row[6] & ~8, *row[7:])
         with self.lock:
             now = time.monotonic()
+            if seat not in self.rows:
+                raise ValueError("admission declined")
+            self.house.forget_old(seat, now)
             gap = now - self.last.get(seat, now)
             if gap > 0.65:
                 self.offers.pop(seat, None)
@@ -1264,7 +1274,7 @@ class Club:
             )
             self.last[seat] = now
             # A block takes precedence over a recording on the same tick.
-            blocking = command is not None and command[0] == BLOCK
+            blocking = command is not None and command[0] in (BLOCK, FILE_REPORT)
             if not blocking:
                 self.cut(row, now)
             zone = row[5]
@@ -1274,10 +1284,6 @@ class Club:
             if blocking:
                 extra = self.house.command(self, seat, command, now, in_room)
                 self.offers.pop(seat, None)
-                # Do not resurrect a pending accent if a block is undone.
-                target = ACTION.unpack(command)[3]
-                if target in self.bower and self.house.apart(seat, target):
-                    self.bower[target][1].pop(seat, None)
             available = not (in_room or tuned or seat in self.billiards.players)
             status = self.concert(row, request, now - self.start, available)
             # A walkable verse is a private audience in the same physical bar.
@@ -1387,6 +1393,7 @@ class Club:
                         accent = (heard[number] + 1) << 5
                         other = (*other[:5], STREET | accent, *other[6:])
                     visible.append(ROW.pack(*other))
+                    self.house.remember(seat, number, zone, now)
             serial, tracks = self.discs.get(zone, (0, SILENCE))
             flowers = self.tend_garden(row, dial, now)
             if (
@@ -1476,6 +1483,7 @@ class Player(socketserver.BaseRequestHandler):
             answer = read_exact(conn, 32)
             with club.lock:
                 club.house.register(seat, identity, answer, challenge)
+                club.connections[seat] = conn
             conn.settimeout(12)
             while True:
                 packet = read_exact(conn, ROW.size)
@@ -1499,6 +1507,26 @@ class Player(socketserver.BaseRequestHandler):
 class Server(socketserver.ThreadingTCPServer):
     daemon_threads = True
     request_queue_size = 24
+
+    def service_actions(self):
+        # The host desk edits the private database locally. Drop only the
+        # matching household, even if its client stopped sending heartbeats.
+        club = self.club
+        closing = []
+        with club.lock:
+            for seat, conn in list(club.connections.items()):
+                if club_desk.suspended(club.house.db, club.house.people[seat]):
+                    # On Windows a blocked receive can outlive socket shutdown.
+                    # Revoke the seat before waiting for any further input.
+                    club.leave(seat)
+                    closing.append(conn)
+        for conn in closing:
+            try:
+                conn.shutdown(socket.SHUT_RDWR)
+            except OSError:
+                pass  # The player already left.
+            finally:
+                conn.close()
 
     def __init__(self, club, address="127.0.0.1", port=PORT):
         ip = ipaddress.IPv4Address(address)
