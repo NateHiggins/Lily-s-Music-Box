@@ -114,7 +114,7 @@ func _process(dt: float) -> void:
 	global_transform = camera.global_transform if photo else box.global_transform
 	var aim := left * smoothstep(0.,.12,pulse.x)
 	var drive := Vector2(smoothstep(0.,.12,pulse.x),smoothstep(0.,.14,pulse.y))
-	if machine and mode==counter.MOTH and machine.choice<2:
+	if machine and mode==counter.MOTH and machine.choice<2 and not machine.club_face:
 		aim = machine.tilt / 22.
 		drive.x = aim.length()
 	var desk: bool = machine and machine.deck != null

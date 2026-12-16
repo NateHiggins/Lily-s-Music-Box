@@ -81,8 +81,11 @@ func _notify(words, lower = false):
 	notice.text = words
 	notice.reset_size()
 	var space = get_viewport_rect().size - notice.size
-	# The club's live bill and invitations occupy the first 56 pixels.
-	var top = 70. if city.stand.dedicated else 18.
+	# The bill yields to the live glass. Use that space so a receipt
+	# doesn't fall across the cabinet's score or the revealed print.
+	var top = 18.
+	if city.stand.dedicated:
+		top = 70. if not city.stand.jam.watching_cabinet() else 6.
 	notice.position = Vector2(space.x * .5, space.y - 18. if lower else top)
 	notice.show()
 	left = 4.
@@ -135,6 +138,9 @@ func tick(delta):
 			booth.setup(hall, self)
 			hall.prize_booth = booth
 			hall.counter.ticket_balance = _ticket_balance
+			hall.counter.bonus = preload("res://showcase/v4/ticket_sides.gd").new()
+			hall.counter.add_child(hall.counter.bonus)
+			hall.counter.bonus.started.connect(notice.hide)
 			if not hall.counter.tickets_won.is_connected(earn):
 				hall.counter.tickets_won.connect(earn)
 	if is_instance_valid(city.street_scene) and is_instance_valid(city.street_scene.house):

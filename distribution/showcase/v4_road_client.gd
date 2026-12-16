@@ -48,6 +48,8 @@ func run():
 	check(link.avenue_data.size() == (292 if main else 0), "negotiate main avenue")
 	var cards = main and not FileAccess.file_exists(folder + "/no_cards")
 	check(link.cards_ready == cards, "negotiate card album")
+	var moth = cards and not FileAccess.file_exists(folder + "/no_memory")
+	check(link.memory_enabled == moth, "negotiate shared Memory")
 	var seat = link.seat
 	for visit in [["street", true], ["arcade", false], ["street", false],
 			["flat", false], ["street", false]]:
@@ -62,6 +64,7 @@ func run():
 			name_tag + " has the right avenue state")
 		check(link.seat == seat and link.outing.size() == 12, name_tag + " keeps its seat and card")
 	link.stop()
+	check(not link.memory_enabled and not link.memory_opening, "leave clears Memory")
 	check(not link.cards_ready and link.card_counts.is_empty(), "leave clears private cards")
 	check(link.avenue_data.is_empty(), "leave clears main avenue")
 	check(link.traffic.is_empty() and link.traffic_at < 0., "leave clears road state")

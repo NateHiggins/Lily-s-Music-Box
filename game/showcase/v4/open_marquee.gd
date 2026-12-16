@@ -1,8 +1,12 @@
 extends RefCounted
 ## Open House is a voluntary bill, tucked away when a player is busy.
 ## The club supplies the score and filters attendance for each visitor.
-const BOOTHS = ["WYRM-STACK", "Paper Jam", "Lily’s Midway", "¡Relevo!", "Brass Orbit"]
-const LOCATION = ["West • Keys", "West • front", "East • Otis", "West • shoes", "East • shoes"]
+const BOOTHS = [
+	"WYRM-STACK", "Paper Jam", "Lily’s Midway", "¡Relevo!", "Brass Orbit", "Sand-Glass Memory"
+]
+const LOCATION = [
+	"West • Keys", "West • front", "East • Otis", "West • shoes", "East • shoes", "East • Moth"
+]
 const HOUSE = "open-house.txt"
 var showing = false
 var gigs = preload("res://showcase/v4/sit_in_bill.gd").new()
@@ -13,6 +17,7 @@ var until = 0.
 var _owner
 var _last = PackedByteArray()
 var _rings = 0
+var _moths = 0
 var _pad = false
 var _down = 0
 var _echo = 0.
@@ -66,7 +71,7 @@ func edit(c, event, key):
 func invitation(c, mid):
 	c.line(mid + Vector2.UP * 65, "OPEN HOUSE     /     1–16", c.JADE, 19)
 	c.line(mid + Vector2.UP * 34, "Meet new players   •   No code   •   Voice off")
-	c.line(mid + Vector2.UP * 6, "Type the club address. Leave it blank for a local game.", c.CREAM, 15)
+	c.line(mid + Vector2.UP * 6, "Type the club address or leave it blank to play here.", c.CREAM, 15)
 	var label = host.right(42) + "_" if host else "Local club on this PC"
 	c.line(mid + Vector2.DOWN * 35, label, c.JADE, 20)
 	c.line(mid + Vector2.DOWN * 77, "Enter   Join     •     Backspace   Edit     •     Esc   Back")
@@ -95,6 +100,7 @@ func update(band):
 		waiting = false
 		_last.clear()
 		_rings = 0
+		_moths = 0
 		until = 0.
 	if not band.dedicated or not jam.open_house or jam.social.size() != 32:
 		return
@@ -117,6 +123,9 @@ func update(band):
 	if jam.orbit_opening and not _rings:
 		_announce(jam, "Brass Orbit   •   %s   •   Home   Arcade bill" % _chairs(jam.orbit_opening))
 	_rings = jam.orbit_opening
+	if jam.memory_opening and not _moths:
+		_announce(jam, "Gilded Moth   •   %s   •   Home   Arcade bill" % _chairs(jam.memory_opening))
+	_moths = jam.memory_opening
 	if not jam.social_key:
 		waiting = jam.queued_chorus
 	var alert = gigs.update(jam)
@@ -214,9 +223,9 @@ func paint(c, top):
 	c.heading(Vector2(0, -168), "Vantry   •   Open House")
 	c.line(Vector2(0, -140), "%d here    •    You are %d    •    F4 then %s   Report or block" % [
 		s[4], jam.seat, "X" if _pad else "R"], c.JADE, 16)
-	for i in (5 if jam.orbit_enabled else 4):
-		var y = -111 + i * 21
-		var seats = s[i] if i < 4 else jam.orbit_opening
+	for i in (6 if jam.memory_enabled else (5 if jam.orbit_enabled else 4)):
+		var y = -116 + i * 19
+		var seats = s[i] if i < 4 else (jam.orbit_opening if i == 4 else jam.memory_opening)
 		var info = _chairs(seats) if seats else "—"
 		c.line(Vector2(-181, y), BOOTHS[i], c.CREAM, 17, 208)
 		c.line(Vector2(26, y), LOCATION[i], c.CORAL, 15, 173)

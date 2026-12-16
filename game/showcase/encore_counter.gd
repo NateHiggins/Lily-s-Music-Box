@@ -37,11 +37,15 @@ var board := Board.new()
 # These are supplied by the V4 arcade on arrival. A normal arcade has
 # neither a network dependency nor a second charge at the play key.
 var ticket_balance: Callable
+var bonus
 var club_wyrm
 var club_paper
 var club_relevo
 var relevo_mode := -1
 var ring_mode := -1
+var club_memory
+var memory_solo := false
+var _memory_deck
 var club_orbit
 var orbit_solo := false
 var _orbit_deck
@@ -335,6 +339,7 @@ func midway_slot() -> int:
 
 
 func bind_club(club, target: int) -> void:
+	club_memory = club.memory if club and club.memory_enabled else null
 	club_orbit = club.orbit if club and club.orbit_enabled else null
 	club_relevo = club.relevo if club else null
 	club_paper = club.paper if club else null
@@ -346,6 +351,8 @@ func bind_club(club, target: int) -> void:
 	link.at_glass = mode >= 0
 	if mode < 0:
 		link.facing = true
+	elif mode == MOTH:
+		link.facing = not memory_solo
 	elif mode == WYRM:
 		link.facing = not running and board.over.is_empty()
 	elif mode == relevo_mode:
@@ -359,6 +366,8 @@ func bind_club(club, target: int) -> void:
 
 
 func club_game(which: int):
+	if which == MOTH:
+		return club_memory
 	if which >= MOTH and which == relevo_mode:
 		return club_relevo
 	if which == WYRM:
@@ -397,7 +406,12 @@ func open(which: int) -> void:
 		if not cabinet.local_prize.is_connected(_pay_cabinet):
 			cabinet.local_prize.connect(_pay_cabinet)
 		cabinet.reset(true)
-		if mode == paper_mode:
+		if mode == MOTH:
+			memory_solo = not club_memory
+			if club_memory:
+				_memory_deck = club_memory.deck
+				_memory_deck.step_up(Device.is_pad())
+		elif mode == paper_mode:
 			paper_solo = not club_paper
 			if club_paper:
 				_paper_deck = club_paper.deck
@@ -437,10 +451,17 @@ func open(which: int) -> void:
 
 func close() -> void:
 	if mode < 0: return
+	if bonus:
+		bonus.clear()
 	var link = club_game(mode)
 	if link and link.active():
 		link.leave()
-	if mode == paper_mode:
+	if mode == MOTH:
+		if _memory_deck:
+			_memory_deck.detach(machines[0])
+			_memory_deck.clear()
+		memory_solo = false
+	elif mode == paper_mode:
 		if _paper_deck:
 			_paper_deck.clear()
 		paper_solo = false
@@ -667,6 +688,8 @@ func _present_guest(slot: int, link, previous, delta: float):
 
 
 func _process(delta: float) -> void:
+	if not memory_solo and not machines.is_empty() and (_memory_deck or club_memory):
+		_memory_deck = _present_guest(MOTH, club_memory, _memory_deck, delta)
 	if paper_mode >= MOTH and not paper_solo:
 		_paper_deck = _present_guest(paper_mode, club_paper, _paper_deck, delta)
 	if ring_mode >= MOTH and not orbit_solo:
@@ -688,6 +711,8 @@ func _process(delta: float) -> void:
 			if shutter==0.: _print()
 		var turn := Input.get_vector("look_left","look_right","look_up","look_down")
 		_pan(turn*delta*1.5)
+	if bonus and mode in [PHOTO, RECORDS]:
+		bonus.tick(delta)
 	if mode == WYRM and not running:
 		_short_change = maxf(0., _short_change - delta)
 		_display_club_board()
@@ -714,6 +739,8 @@ func _process(delta: float) -> void:
 	_refresh()
 
 func _picture() -> String:
+	if mode == MOTH and not memory_solo and _memory_deck:
+		return "pairs"
 	if mode < MOTH:
 		return "" if mode < 0 else ["wyrm", "record", "photo", "organ"][mode]
 	if mode in [relevo_mode, ring_mode]:
@@ -763,6 +790,9 @@ func _refresh() -> void:
 
 func _refresh_text() -> void:
 	if mode != HUSH: notice.hide()
+	if mode == MOTH and not memory_solo and _memory_deck:
+		guide.text = _memory_deck.guide(club_memory, solo_credit.is_valid())
+		return
 	if mode == paper_mode and not paper_solo and _paper_deck:
 		guide.text = _paper_deck.guide(club_paper, solo_credit.is_valid())
 		return
@@ -832,6 +862,8 @@ func _refresh_text() -> void:
 			guide.text = Device.pick(
 				"Mouse   Aim   ·   ← →   Pick a look   ·   Enter   Save photo",
 				"Right stick   Aim   ·   D-pad   Pick a look   ·   A   Save photo") + "   ·   " + back
+	if bonus and mode in [PHOTO, RECORDS]:
+		guide.text = bonus.guide(guide.text, Device.is_pad())
 
 func _pan(turn: Vector2) -> void:
 	var camera := player.camera
@@ -873,6 +905,9 @@ func handle(event: InputEvent) -> void:
 		var pos := Vector2.ZERO
 		if event is InputEventMouse:
 			pos = machine.pointer(player.camera,event.position)
+		if mode == MOTH and not memory_solo and _memory_deck:
+			_memory_deck.handle(self, machine, event, pos)
+			return
 		if mode == ring_mode:
 			if not orbit_solo and _orbit_deck:
 				_orbit_deck.handle(self, machine, event, pos)
@@ -930,6 +965,8 @@ func handle(event: InputEvent) -> void:
 	if code in [KEY_A,KEY_LEFT] or pad == JOY_BUTTON_DPAD_LEFT: direction = Vector2i.LEFT
 	if code in [KEY_D,KEY_RIGHT] or pad == JOY_BUTTON_DPAD_RIGHT: direction = Vector2i.RIGHT
 	var accept := code in [KEY_ENTER,KEY_SPACE,KEY_E] or pad == JOY_BUTTON_A
+	if bonus and mode in [PHOTO, RECORDS] and bonus.handle(code, pad, accept):
+		return
 	if mode == WYRM and not running:
 		_club_pad = pad >= 0
 		# Never charge a solo credit for a pulse while a lost line is

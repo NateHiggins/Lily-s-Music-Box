@@ -61,6 +61,8 @@ V4_SCRIPTS = (
     "pit.gd", "musician.gd", "my_part.gd", "bandstand.gd", "club.gd", "incident.gd",
     "handset.gd", "phone.gd", "switchboard.gd", "wyrm_link.gd",
     "cabinet_link.gd", "paper_link.gd", "paper_deck.gd", "midway_link.gd", "midway_deck.gd", "orbit_link.gd",
+    "memory_link.gd", "memory_deck.gd", "memory_glass.gd",
+    "ticket_sides.gd", "record_beats.gd",
     "daybook.gd", "outing_score.gd", "outing_stops.json", "daily.gd", "across_town.gd",
     "park_signs.gd", "park_guide.gd", "park_rides.json",
     "ticket_book.gd", "midway_prizes.gd", "prize_booth.gd", "prize_display.gd",
@@ -524,7 +526,7 @@ def build(base_dir, destination, exhibits, hushbreakers, wardrobe_project=None, 
             "club_voice.py", "club_wyrm.py", "club_paper.py", "paper_physics.py", "club_dreams.py",
             "club_walk.py", "club_midway.py", "club_relevo.py", "club_open.py", "club_sets.py",
             "club_orbit.py", "club_outings.py", "club_calendar.py", "club_traffic.py",
-            "club_avenue.py",
+            "club_avenue.py", "club_memory.py",
         ):
             shutil.copyfile(Path(__file__).with_name(helper), destination / helper)
     shutil.copyfile(base_dir / "PleaseRemainOnTheLine.exe", destination / "Orison.exe")

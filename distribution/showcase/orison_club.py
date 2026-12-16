@@ -24,6 +24,7 @@ import club_paper
 import club_midway
 import club_relevo
 import club_orbit
+import club_memory
 import club_calendar
 import club_traffic
 import club_avenue
@@ -71,6 +72,7 @@ LIVE_QUERY = ACTION.pack(0, 0x50, 0, 0)
 ROAD_QUERY = ACTION.pack(0, 0x51, 0, 0)
 AVENUE_QUERY = ACTION.pack(0, 0x52, 0, 0)
 CARD_QUERY = ACTION.pack(0, 0x53, 0, 0)
+MEMORY_QUERY = ACTION.pack(0, 0x54, 0, 0)
 ROW = struct.Struct("<IffffBBB5B")
 # After the local record: radio slot, serial, origin, audience, leading
 # venue, number of requests for it and the frozen on-air arrangement.
@@ -843,6 +845,7 @@ class Club:
         self.midway = club_midway.Cabinet(self.house)
         self.relevo = club_relevo.Cabinet(self.house)
         self.orbit = club_orbit.Cabinet(self.house)
+        self.memory = club_memory.Cabinet(self.house)
         self.dreams = club_dreams.Switchboard(self.house)
         self.walk = club_walk.Walk(self.house)
         self.cabinets = {
@@ -851,6 +854,7 @@ class Club:
             club_midway.MIDWAY: self.midway,
             club_relevo.RELEVO: self.relevo,
             club_orbit.ORBIT: self.orbit,
+            club_memory.MEMORY: self.memory,
         }
         if open_house:
             for machine in self.cabinets.values():
@@ -1385,11 +1389,12 @@ class Club:
         return (0x4C << 24) | (self.house.honors(seat) << 12)
 
     def exchange(self, seat, raw, command=None, cue=None, ticket=None, pcm=b"", social=0,
-                 daily=None, roads=False, avenue=False, cards=False):
+                 daily=None, roads=False, avenue=False, cards=False, memory=False):
         # Bit 7 asks for a Sit In insert after this reply's 32-byte bill.
         # Only the exact no-op query gets a capability bit. Orbit-aware
         # clients can then request a fifth opening inside the same 32 bytes.
-        card_query = command == CARD_QUERY
+        memory_query = command == MEMORY_QUERY
+        card_query = memory_query or command == CARD_QUERY
         avenue_query = card_query or command == AVENUE_QUERY
         road_query = avenue_query or command == ROAD_QUERY
         street_reply = roads and raw[20] == STREET
@@ -1891,6 +1896,10 @@ class Club:
                             flags |= ((capacity - 2) * 4 + filled) << 1
                     board = board[:7] + bytes([flags]) + board[8:] + insert
             book = self.card_book(seat, now) if cards else b""
+            # The sixth opening follows the private book in opted-in public
+            # sessions only. Keep the 32-byte bill intact for every reader.
+            if memory and self.open_house:
+                book += bytes([club_open.opening(self.memory, self, seat)])
             spark = self.sky_prizes(row, command, groups, now) if avenue else b""
             header = HEADER.pack(
                 seat,
@@ -1899,7 +1908,7 @@ class Club:
                 zone,
                 int(seat in self.spent) | (128 if orbit_query else 0)
                 | (64 if road_query else 0) | (32 if avenue_query else 0)
-                | (16 if spark else 0) | (8 if card_query else 0),
+                | (16 if spark else 0) | (8 if card_query else 0) | (4 if memory_query else 0),
                 serial,
                 elapsed,
                 minute,
@@ -1947,7 +1956,7 @@ class Player(socketserver.BaseRequestHandler):
                 club.house.register(seat, identity, answer, challenge, created=fresh)
                 club.connections[seat] = conn
             conn.settimeout(12)
-            live = roads = avenue = cards = False
+            live = roads = avenue = cards = memory = False
             while True:
                 deadline = time.monotonic() + 12. if club.open_house else None
                 packet = read_exact(conn, ROW.size, deadline)
@@ -1963,9 +1972,10 @@ class Player(socketserver.BaseRequestHandler):
                 social = read_exact(conn, 1, deadline)[0] if club.open_house else 0
                 daily = read_exact(conn, 1, deadline)[0] if live else None
                 conn.sendall(club.exchange(seat, packet, command, cue, ticket, pcm,
-                                           social, daily, roads, avenue, cards))
+                                           social, daily, roads, avenue, cards, memory))
                 # Change framing only after replying to the exact capability probe.
-                cards = cards or command == CARD_QUERY
+                memory = memory or command == MEMORY_QUERY
+                cards = cards or memory or command == CARD_QUERY
                 avenue = avenue or cards or command == AVENUE_QUERY
                 roads = roads or avenue or command == ROAD_QUERY
                 live = live or roads or command == LIVE_QUERY

@@ -42,6 +42,7 @@ var drag := false
 var mouse_tilt := Vector2.ZERO
 var tilt := Vector2.ZERO
 var view: SubViewport
+var club_face
 
 var box: Node3D
 var deck: Node3D
@@ -146,6 +147,7 @@ func _penny_tickets(done: bool) -> int:
 
 
 func reset(active: bool) -> void:
+	club_face = null
 	earned_tickets = -1
 	if not active: hotseat.reset()
 	phase = READY if active else CARD
@@ -335,6 +337,9 @@ func _line(words: String, y: float, height:=24, color:=CREAM, x:=0., width:=720.
 	draw_string(font,Vector2(x,y),words,HORIZONTAL_ALIGNMENT_CENTER,width,points,color)
 
 func _draw() -> void:
+	if club_face:
+		club_face.paint(self)
+		return
 	draw_rect(Rect2(0,0,720,510),INK)
 	for i in [7,14]: draw_rect(Rect2(i,i,720-2*i,510-2*i),GOLD,false,2.)
 	if phase == BELL and hotseat.count > 1:
