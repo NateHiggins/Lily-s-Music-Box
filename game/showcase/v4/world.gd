@@ -110,6 +110,12 @@ func refresh_weather() -> void:
 	super()
 
 
+func _draw_sky_motion() -> void:
+	# Skywatch presents its own fractional sample after the network tick.
+	if not skywatch.session or skywatch.personal or not skywatch.free_view(self):
+		super()
+
+
 func book_show(id: String) -> void:
 	skywatch.take_back(self, true)
 	super(id)

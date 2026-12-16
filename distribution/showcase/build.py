@@ -394,6 +394,8 @@ def build(base_dir, destination, exhibits, hushbreakers, wardrobe_project=None, 
         for script in ("scripts/building/orison_v2_gateway_ashlar_arch.gd",
                        "scripts/building/orison_v2_fitting_collision_cache.gd",
                        "scripts/building/orison_v2_bar_region.gd",
+                       "scripts/building/WeatherManager.gd",
+                       "scripts/game/prologue_death_skyline.gd", "scripts/game/prologue_temporal_sky.gd",
                        "scripts/building/orison_v2_photo_portraits.gd",
                        "scripts/building/orison_v2_passage_region.gd", "scripts/generated/material_sets.gd",
                        "scripts/player/first_person_hose_arm.gd", "scripts/building/roof_weather_preview.gd", "scripts/building/orison_v2_bar_gallery.gd",
@@ -416,7 +418,9 @@ def build(base_dir, destination, exhibits, hushbreakers, wardrobe_project=None, 
         atlas = "assets/props/harukiya_prints.webp"
         with (ROOT / "game" / atlas).open("rb") as resource:
             put(atlas, resource)
-        for shader in ("shaders/skywatch_stars.gdshaderinc", "shaders/queens_weather_sky.gdshader"):
+        for shader in ("shaders/skywatch_stars.gdshaderinc", "shaders/queens_weather_sky.gdshader",
+                       "shaders/sky_spectacle.gdshaderinc", "shaders/cel_style.compute",
+                       "shaders/comic_world.compute"):
             with (ROOT / "game" / shader).open("rb") as resource:
                 put(shader, resource)
         for path in sorted((ROOT / "game/showcase").iterdir()):

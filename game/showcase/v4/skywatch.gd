@@ -18,6 +18,7 @@ var active = -1
 var title = ""
 var announce = 0.
 var due = 0.
+var visual_minute = INF
 var fresh = true
 var following = false
 var last_cue = -1
@@ -308,8 +309,6 @@ func tick(d, dt):
 		if following and cue:
 			announce = 4.
 	due -= dt
-	if not fresh and due > 0.:
-		return
 	if original.is_empty():
 		original = remember(d)
 	var target = {}
@@ -320,7 +319,19 @@ func tick(d, dt):
 		target = shows[next]
 		phase = clampf(jam.clock - jam.slot * jam.SLOT, 0., float(jam.SLOT))
 		at = sample(next, phase, jam.SLOT)
-	due = .075 if watching and phase < CUT else .15
+	# The club programme already has a compensated musical clock. For
+	# private tables ease only small packet steps, never a deliberate seek.
+	var jump = fresh or next != active or not is_finite(visual_minute)
+	var gap = 0. if jump else wrapf(at - visual_minute, -262800., 262800.)
+	if jump or watching or absf(gap) > 2. or absf(gap) < .000001:
+		visual_minute = at
+	else:
+		visual_minute = fposmod(visual_minute + gap * (1. - exp(-dt * 14.)), 525600.)
+	var crossing = watching and phase < CUT
+	if not jump and not crossing and due > 0.:
+		d.manager.present_sky_motion(visual_minute * 60.)
+		return
+	due = .15
 	if fresh or active != next:
 		active = next
 		d.manager.forced_phenomena.clear()
@@ -343,6 +354,8 @@ func tick(d, dt):
 		d._published_position = INF
 	d.preview_clock.seek(at)
 	d.refresh_weather()
+	if visual_minute != at:
+		d.manager.present_sky_motion(visual_minute * 60.)
 	# The roof's own refresh can resume as soon as the player takes over.
 	d.tick_left = .2
 

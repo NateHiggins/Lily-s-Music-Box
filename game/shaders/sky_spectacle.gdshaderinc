@@ -1,7 +1,6 @@
 // Bounded stroke coordinates avoid float precision loss late in the campaign.
 uniform float electrical_seed = 0.0;
 uniform float electrical_age = 0.0;
-// Shared scheduled phenomena; extracted without arithmetic changes from main2b7bf3db.
 // Spectacle (data/weather/phenomena.json via WeatherManager): one intensity
 // and one bearing per phenomenon slot. Zero costs a uniform branch, no node.
 uniform float spectacle[43];
@@ -13,6 +12,9 @@ uniform float star_god_line = 0.0;     // phase C: thinned to one bright line
 uniform vec3 star_god_centre = vec3(0.0, 0.1, -1.0);
 uniform float star_god_size = 0.07;    // radians, half-height of the figure
 uniform float star_god_afterglow = 0.0; // the violet night after
+// Fractional clock seconds modulo 1000, reduced on CPU before conversion
+// to float. A year of seconds in a float can lose two seconds per update.
+// Motion must join across 1000 -> 0, including during reverse playback.
 uniform float spectacle_time = 0.0;
 // V2 derives these from the existing weather/observer owner. The retained
 // seasonal renderer keeps its original presentation when this switch is off.
@@ -63,6 +65,17 @@ const int S_STAR_GOD = 42; // drawn from star_god.gd uniforms; the slot dates it
 
 
 // --- Spectacle helpers ---------------------------------------------------------
+// Integer turns close the loop for angular motion. Repeat-enabled noise
+// textures can instead advance a whole number of texture lengths per loop.
+float spectacle_angle(float turns) {
+    return (2.0*PI)*fract((spectacle_time*.001)*turns);
+}
+// Sample non-tileable noise on a closed path with constant speed. Its
+// tangent at the seam is the requested drift in texture units per second.
+vec2 spectacle_drift(vec2 velocity) {
+    float a=spectacle_angle(1.0);
+    return (velocity*sin(a)+vec2(-velocity.y,velocity.x)*(1.0-cos(a)))*(1000.0/(2.0*PI));
+}
 vec3 bearing_axis(int s) {
     float a=spectacle_bearing[s];
     return vec3(sin(a),0.0,-cos(a));
@@ -76,6 +89,18 @@ float vnoise(vec2 p) {
     vec2 i=floor(p); vec2 f=fract(p); f=f*f*(3.0-2.0*f);
     return mix(mix(hash12(i),hash12(i+vec2(1.0,0.0)),f.x),
         mix(hash12(i+vec2(0.0,1.0)),hash12(i+vec2(1.0,1.0)),f.x),f.y);
+}
+// The rays travel one way. Wrap both lattice neighbours so the last
+// cell interpolates back into the first.
+float flowing_noise(float x,float y,float cells) {
+    vec2 p=vec2(x+spectacle_time*(cells*.001),y);
+    vec2 i=floor(p);
+    vec2 f=fract(p);
+    f=f*f*(3.0-2.0*f);
+    float a=mod(i.x,cells);
+    float b=mod(i.x+1.0,cells);
+    return mix(mix(hash12(vec2(a,i.y)),hash12(vec2(b,i.y)),f.x),
+        mix(hash12(vec2(a,i.y+1.0)),hash12(vec2(b,i.y+1.0)),f.x),f.y);
 }
 float fbm2(vec2 p) {
     float v=0.0; float a=.5;
@@ -134,7 +159,7 @@ float asperitas_shift(vec3 p) {
     // A chaotic sea surface on the cloud base: crossed swells warped by noise.
     vec2 w=p.xz-wind_offset.xz*.2;
     float n=textureLod(cloud_noise,vec3(w*.35,spectacle_time*.002),0.0).r;
-    return sin(w.x*1.9+n*5.0+spectacle_time*.03)*cos(w.y*1.4-n*4.0)*.30;
+    return sin(w.x*1.9+n*5.0+spectacle_angle(5.0))*cos(w.y*1.4-n*4.0)*.30;
 }
 float virga(vec3 p) {
     if (p.y>1.28 || p.y<.35) return 0.0;
@@ -167,8 +192,8 @@ float vortex(vec3 p,int s,inout vec3 albedo) {
     if (q.y<0.0 || q.y>1.32) return 0.0;
     float h=q.y/1.25;
     // The funnel snakes: its axis is a slow sine in height and time.
-    q.x-=(spout?.06:.16)*sin(h*2.6+spectacle_time*.35)*h;
-    q.z-=(spout?.04:.10)*cos(h*2.1+spectacle_time*.27)*h;
+    q.x-=(spout?.06:.16)*sin(h*2.6+spectacle_angle(56.0))*h;
+    q.z-=(spout?.04:.10)*cos(h*2.1+spectacle_angle(43.0))*h;
     float radius=mix(spout?.025:.05,spout?.30:.48,pow(h,2.4));
     float radial=length(q.xz);
     float angle=atan(q.z,q.x);
@@ -177,7 +202,7 @@ float vortex(vec3 p,int s,inout vec3 albedo) {
     if (!spout) {
         // Multiple vortices: a central cylinder and three orbiting suction cylinders.
         for (int i=0;i<3;i++) {
-            float a=spectacle_time*2.4+float(i)*2.094+h*1.7;
+            float a=spectacle_angle(382.0)+float(i)*2.094+h*1.7;
             vec2 c=vec2(cos(a),sin(a))*(.16+.10*h);
             float sub=1.0-smoothstep(.022+.03*h,.05+.04*h,length(q.xz-c));
             d=max(d,sub*(1.0-smoothstep(.45,.75,h)));
@@ -241,7 +266,7 @@ float morning_glory(vec3 p,inout vec3 albedo) {
         // Long rolling cylinders across x; the noise turns about each tube axis.
         vec2 c=vec2(q.z-(-1.5+float(i)*1.8),q.y-.85);
         float r=.30-float(i)*.06;
-        float roll=spectacle_time*.08+float(i);
+        float roll=spectacle_angle(13.0)+float(i);
         vec2 rc=mat2(vec2(cos(roll),sin(roll)),vec2(-sin(roll),cos(roll)))*c;
         float n=textureLod(cloud_noise,vec3(q.x*.25,rc*2.4),0.0).r;
         d=max(d,1.0-smoothstep(r*.8,r*(1.1+.25*n),length(c)));
@@ -258,8 +283,10 @@ float microburst(vec3 p,inout vec3 albedo) {
     float flare=mix(1.0,1.9,1.0-smoothstep(0.0,.35,q.y));
     float n=textureLod(cloud_noise,vec3(q.x*1.6,q.y*.25-spectacle_time*.05,q.z*1.6),0.0).r;
     float shaft=1.0-smoothstep(.30*flare,.65*flare,radial+(n-.5)*.5);
-    float ring=.55+.7*fract(spectacle_time*.05);
+    float age=fract(spectacle_time*.05);
+    float ring=.55+.7*age;
     float curl=1.0-smoothstep(.06,.14,length(vec2(radial-ring,q.y-.08)));
+    curl*=smoothstep(0.0,.12,age)*(1.0-smoothstep(.8,1.0,age));
     albedo=vec3(.42,.45,.50);
     return max(shaft*(.45+.55*n),curl*.7);
 }
@@ -284,7 +311,7 @@ float supercell(vec3 p,inout vec3 albedo) {
     vec3 q=object_frame(p,S_SUPERCELL,8.0);
     float radial=length(q.xz); float a=atan(q.z,q.x);
     // A banded mesocyclone: stacked flaring plates turning about the updraft.
-    float band=sin(q.y*13.0+a-spectacle_time*.03);
+    float band=sin(q.y*13.0+a-spectacle_angle(5.0));
     float n=textureLod(cloud_noise,vec3(a*.5,q.y*.9,radial*.4),0.0).r;
     float r=2.2+.25*band+.35*(q.y-.7);
     float body=(1.0-smoothstep(r-.15,r+.25+.2*n,radial))*smoothstep(.65,.85,q.y)*(1.0-smoothstep(3.4,3.7,q.y));
@@ -341,12 +368,12 @@ float pyrocumulonimbus(vec3 p,inout vec3 albedo,inout vec3 glow) {
     // Black-brown oil smoke below, condensing into white cumulus above.
     float condensed=smoothstep(.38,.62,h+(n-.5)*.25);
     albedo=mix(vec3(.10,.075,.055),vec3(.88,.86,.84),condensed);
-    float flicker=.6+.4*sin(spectacle_time*9.0+n*12.0)*sin(spectacle_time*5.3+q.x*20.0);
+    float flicker=.6+.4*sin(spectacle_angle(1432.0)+n*12.0)*sin(spectacle_angle(844.0)+q.x*20.0);
     glow+=vec3(1.0,.42,.10)*(1.0-smoothstep(0.0,.35,q.y))*flicker*1.6*plume;
     if (spectacle[S_PLUME_LIGHTNING]>0.0) {
         // Lightning in the ash: a branching flash inside the plume.
         float branch=1.0-smoothstep(0.0,.035,abs(textureLod(cloud_noise,
-            q*vec3(1.4,.5,1.4)+vec3(floor(spectacle_time*3.0)),0.0).g-.5));
+            q*vec3(1.4,.5,1.4)+vec3(fract(electrical_seed*.1031)),0.0).g-.5));
         glow+=vec3(.85,.85,1.0)*branch*spectacle[S_PLUME_LIGHTNING]*6.0*smoothstep(.15,.5,h)*(1.0-smoothstep(.6,.8,h));
     }
     return plume*(.55+.6*n);
@@ -467,7 +494,7 @@ vec3 noctilucent(vec3 dir) {
     vec3 sun=normalize(sun_direction);
     float facing=.35+.65*pow(max(0.0,dot(normalize(dir.xz),normalize(sun.xz+vec2(1e-4)))),1.2);
     float band=smoothstep(.02,.08,dir.y)*(1.0-smoothstep(.30,.55,dir.y));
-    vec2 uv=dir.xz/max(dir.y,.05)*.55+vec2(spectacle_time*.0015,0.0);
+    vec2 uv=dir.xz/max(dir.y,.05)*.55+spectacle_drift(vec2(.0015,0.0));
     float wisps=texture(cirrus_tex,uv).r;
     // Fine billows ("herringbone") across the bands.
     float billow=.6+.4*sin(dot(uv,vec2(38.0,11.0))+vnoise(uv*6.0)*4.0);
@@ -481,7 +508,7 @@ vec3 nacreous(vec3 dir) {
     float near=.25+.75*pow(max(0.0,dot(normalize(dir.xz),normalize(sun.xz+vec2(1e-4)))),2.0);
     float band=smoothstep(.03,.10,dir.y)*(1.0-smoothstep(.28,.50,dir.y));
     vec2 uv=dir.xz/max(dir.y,.05)*vec2(.25,.6);
-    float lens=smoothstep(.40,.72,fbm2(uv*3.0+vec2(spectacle_time*.002,0.0)));
+    float lens=smoothstep(.40,.72,fbm2(uv*3.0+spectacle_drift(vec2(.002,0.0))));
     float thickness=fbm2(uv*7.0+3.1);
     // Thin-film colours: phase grows with crystal path. Mother-of-pearl.
     vec3 film=.65+.35*cos(6.2832*(thickness*.7+vec3(0.0,.33,.67)));
@@ -494,22 +521,30 @@ vec3 aurora(vec3 dir) {
     float az=wrap_pi(azimuth_of(dir)-spectacle_bearing[S_AURORA]);
     if (abs(az)>1.75) return vec3(0.0);
     vec3 total=vec3(0.0);
+    vec2 field=spectacle_drift(vec2(0.0,.012));
+    float sweep=spectacle_angle(4.0);
+    float fold=spectacle_angle(7.0);
     for (int k=0;k<3;k++) {
         float fk=float(k);
-        // Domain warp, then panning sines: the folds drift along the arc.
-        float w=az*2.0+fbm2(vec2(az*3.0+fk*7.0,spectacle_time*.03))*1.4;
-        float base=7.0+fk*6.0+5.0*sin(w*1.3+spectacle_time*.05+fk)+3.0*sin(w*3.1-spectacle_time*.08);
+        // Keep fine motion independent of the large folds. Multiplying
+        // the full warp by the ray frequency made it strobe on the tour.
+        float w=az*2.0+fbm2(vec2(az*3.0+fk*7.0,0.0)+field)*1.4;
+        float base=7.0+fk*6.0+5.0*sin(w*1.3+sweep+fk)+3.0*sin(w*3.1-fold);
         float above=e-base;
-        if (above<-2.0) continue;
-        float lower_edge=smoothstep(-1.2,.4,above);
-        float height=exp(-max(above,0.0)/(9.0+4.0*fk));
-        float rays=.35+.65*pow(vnoise(vec2(w*24.0+spectacle_time*.6,fk*13.0)),1.6);
-        float curtain=lower_edge*height*rays*(1.0-smoothstep(1.2,1.75,abs(az)));
-        vec3 colour=mix(vec3(.10,1.0,.35),vec3(.95,.18,.62),smoothstep(4.0,16.0,above));
-        colour=mix(colour,vec3(.50,.25,.95),smoothstep(14.0,26.0,above));
+        if (above<-4.0) continue; // Include the full .45 degree ray displacement.
+        float rays=flowing_noise(az*30.0+w*6.0,fk*13.0,230.0+fk*34.0);
+        // Soft lower fringe with overlapping green, rose and violet
+        // emissions. Let the vertical shafts disperse with altitude.
+        float fringe=smoothstep(-3.5,1.5,above+.9*(rays-.5));
+        float rise=.5*(above+sqrt(above*above+4.0));
+        float height=exp(-rise/(9.0+4.0*fk));
+        float light=mix(.38+.66*rays*rays,.63,smoothstep(6.0,34.0,above));
+        float curtain=fringe*height*light*(1.0-smoothstep(1.2,1.75,abs(az)));
+        vec3 colour=mix(vec3(.10,1.0,.35),vec3(.95,.18,.62),smoothstep(2.0,17.0,above));
+        colour=mix(colour,vec3(.50,.25,.95),smoothstep(13.0,28.0,above));
         total+=colour*curtain*(1.0-fk*.25);
     }
-    return total*.9;
+    return total*.9*smoothstep(0.0,.045,dir.y);
 }
 vec3 steve(vec3 dir) {
     if (dir.y<0.0) return vec3(0.0);
@@ -521,13 +556,14 @@ vec3 steve(vec3 dir) {
     vec3 n=normalize(cross(r,top));
     float d=dot(dir,n);
     float along=dot(dir,r);
-    float flow=.7+.3*vnoise(vec2(along*30.0-spectacle_time*2.5,0.0));
+    float flow=.7+.3*flowing_noise(-along*30.0,0.0,500.0);
     float core=exp(-pow(d/.010,2.0))*flow;
     float halo=exp(-pow(d/.03,2.0))*.25;
     float below=d*sign(dot(-f,n));
-    float pickets=step(.5,fract(along*55.0+.5*vnoise(vec2(along*9.0,spectacle_time*.3))))
+    float bars=along*55.0+.5*flowing_noise(0.0,along*9.0,125.0);
+    float pickets=smoothstep(-.68,.68,-sin(2.0*PI*bars))
         *smoothstep(.012,.02,below)*(1.0-smoothstep(.04,.06,below))
-        *(.5+.5*vnoise(vec2(along*80.0,spectacle_time*.5)));
+        *(.5+.5*flowing_noise(0.0,along*80.0,200.0));
     return (vec3(.78,.34,1.0)*(core*1.5+halo)+vec3(.25,1.0,.45)*pickets)*smoothstep(0.0,.12,dir.y);
 }
 vec3 transient_luminous(vec3 dir) {
@@ -739,9 +775,9 @@ vec3 fata_morgana(vec3 dir,vec3 base) {
     float duct=5.5;
     float m=abs(e-duct);
     float jit=hash12(vec2(floor(x*2.2),2.0));
-    float shimmer=sin(spectacle_time*1.7+x*.9)*.15+sin(spectacle_time*3.1+x*2.3)*.08;
-    float tower=(.4+2.1*pow(jit,1.6))*(.75+.25*sin(x*.4+spectacle_time*.2));
-    float wall=step(m,tower+shimmer)*step(1.0,e)*(1.0-smoothstep(duct+2.2,duct+2.7,e));
+    float shimmer=sin(spectacle_angle(271.0)+x*.9)*.15+sin(spectacle_angle(493.0)+x*2.3)*.08;
+    float tower=(.4+2.1*pow(jit,1.6))*(.75+.25*sin(x*.4+spectacle_angle(32.0)));
+    float wall=smoothstep(m-.08,m+.08,tower+shimmer)*smoothstep(.95,1.05,e)*(1.0-smoothstep(duct+2.2,duct+2.7,e));
     float slab=1.0-smoothstep(.5,.9,m);
     float fade=1.0-smoothstep(24.0,32.0,abs(x));
     vec3 shore=fog_horizon_color*.45+vec3(.03,.04,.06);
@@ -768,10 +804,11 @@ vec3 rainbow(vec3 dir,vec3 colour) {
     float s=(theta-50.4)/3.2;
     float secondary=smoothstep(-.1,.1,s)*(1.0-smoothstep(.9,1.1,s));
     vec3 bow=spectral(1.0-clamp(p,0.0,1.0))*primary*.85+spectral(clamp(s,0.0,1.0))*secondary*.38;
-    float fringe=step(theta,40.6)*(1.0-smoothstep(0.0,2.6,40.6-theta));
+    float inner_arc=1.0-smoothstep(40.44,40.76,theta);
+    float fringe=inner_arc*(1.0-smoothstep(0.0,2.6,40.6-theta));
     bow+=mix(vec3(.6,1.0,.6),vec3(1.0,.6,.8),.5+.5*sin((40.6-theta)*7.5))*fringe*.18;
-    float inside=step(theta,40.6)*.10;
-    float dark=step(42.4,theta)*step(theta,50.4)*.12;
+    float inside=inner_arc*.10;
+    float dark=smoothstep(42.2,42.6,theta)*(1.0-smoothstep(50.1,50.7,theta))*.12;
     colour*=1.0+(inside-dark)*level;
     return colour+bow*level*(.6+.4*dot(colour,vec3(.333)));
 }
@@ -805,7 +842,7 @@ vec3 dust_wall(vec3 dir,vec3 colour) {
     // An advancing wall: it climbs (comes nearer) with the envelope, its boiling
     // crest from 2D noise, and it wraps the horizon as it arrives.
     float height=level*22.0*(.45+.55*exp(-x*x*(1.6-level*1.4)));
-    float crest=height+6.0*(fbm2(vec2(x*3.0+spectacle_time*.02,spectacle_time*.01))-.5)*level;
+    float crest=height+6.0*(fbm2(vec2(x*3.0,0.0)+spectacle_drift(vec2(.02,.01)))-.5)*level;
     float wall=1.0-smoothstep(crest-3.0,crest+1.0,e);
     vec3 ochre=mix(vec3(.62,.44,.24),vec3(.36,.24,.13),smoothstep(crest-14.0,crest,e)*.6+fbm2(vec2(x*8.0,e*.3))*.4);
     colour=mix(colour,ochre*(.55+.45*smoothstep(-.1,.3,normalize(sun_direction).y)),wall*clamp(level*1.4,0.0,1.0));
@@ -825,10 +862,10 @@ vec3 emergence(vec3 dir,vec3 colour) {
     vec3 up=cross(c,side);
     float size=radians(mix(1.6,4.0,smoothstep(0.0,.3,p))*mix(1.0,.03,smoothstep(.62,1.0,p)));
     vec2 q=vec2(dot(dir,side),dot(dir,up))/max(size,1e-4);
-    float t=spectacle_time*.04;
+    float t=spectacle_angle(6.0);
     float x=abs(q.x);
     float beat=sin(t*3.0)*.12;
-    float rough=(fbm2(q*5.0+vec2(t*.3,0.0))-.5)*.14;
+    float rough=(fbm2(q*5.0+spectacle_drift(vec2(.012,0.0)))-.5)*.14;
     float head=1.0-smoothstep(.34,.37,length((q-vec2(0.0,.62))*vec2(1.0,.82))+rough);
     float torso=1.0-smoothstep(.5,.53,length((q-vec2(0.0,-.1))*vec2(1.0,.68))+rough);
     float top=.62+beat+.38*sin(x*2.6)-.42*x;
@@ -862,7 +899,7 @@ vec3 star_god(vec3 dir) {
     // The line: everything drawn in to one vertical stroke.
     q.x/=mix(1.0,.03,star_god_line);
     q.y/=mix(1.0,2.4,star_god_line);
-    float t=spectacle_time*.05;
+    float t=spectacle_angle(8.0);
     float r=length(q);
     float phi=atan(q.x,q.y); // 0 straight up
     float reach=star_god_entity*1.35+star_god_line;

@@ -78,6 +78,30 @@ func press_sky_pad():
 	await create_timer(.28).timeout
 
 
+# Check the visual clock between weather publications on both sides of
+# the connection, including packets that arrive between rendered frames.
+func observe_motion():
+	var phases = []
+	for i in 25:
+		await RenderingServer.frame_post_draw
+		phases.append([
+			demo.manager.sky.get_shader_parameter("spectacle_time"),
+			sun.manager.sky.get_shader_parameter("spectacle_time")
+		])
+	for side in 2:
+		var moving = 0
+		var total = 0.
+		var largest = 0.
+		for i in range(1, phases.size()):
+			var step = wrapf(phases[i][side] - phases[i - 1][side], -500., 500.)
+			if step > .00001:
+				moving += 1
+			total += step
+			largest = maxf(largest, absf(step))
+		print("SKY MOTION ", side, " advances ", moving, "/24 seconds ", total, " peak ", largest)
+		verify(moving >= 22 and total > 0. and largest < total * .4, "smooth sky " + str(side))
+
+
 func on_roof():
 	var watch = sun.skywatch
 	var aurora = sun._stops.find(watch.shows[0])
@@ -140,6 +164,7 @@ func on_roof():
 	sun.player.global_rotation.y = -sun._stops[aurora].bearing
 	sun.player.camera.rotation.x = .43
 	await together("aurora")
+	await observe_motion()
 	log_view("aurora")
 	verify("D-pad Up   Leave" in watch.hint(sun), "controller caption follows input")
 	await press_sky_pad()

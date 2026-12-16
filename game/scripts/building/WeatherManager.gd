@@ -53,6 +53,7 @@ var _phenomena_left := 0.0
 var _spectacle_levels := PackedFloat32Array()
 var _spectacle_bearings := PackedFloat32Array()
 var _spectacle_time := 0.0
+var _sky_epoch := float(Time.get_unix_time_from_datetime_string("1928-11-10T00:00:00"))
 var _emergence_progress := 0.0
 var _tle_frames := 0
 var _tle_slot := -1
@@ -295,8 +296,7 @@ func seasonal_mode() -> bool:
 func _update_phenomena(delta: float) -> void:
 	_spectacle_time+=delta
 	if source=="campaign-calendar":
-		var date:=clock.local_datetime()
-		_spectacle_time=float(Time.get_unix_time_from_datetime_dict(date))-float(Time.get_unix_time_from_datetime_string("1928-11-10T00:00:00"))
+		_spectacle_time = Calendar.clock_seconds(clock) - _sky_epoch
 	_phenomena_left-=delta
 	if _phenomena_left<=0.0:
 		_phenomena_left=.25
@@ -386,6 +386,43 @@ static func moon_name_amount(campaign_seconds: float) -> float:
 static func moon_scale(campaign_seconds: float) -> float:
 	return MOON_SCALE_START*pow(MOON_SCALE_END/MOON_SCALE_START,clampf(campaign_seconds/MOON_SCALE_SECONDS,0.0,1.0))
 
+# Draw the moving sky between condition samples. The preview clock may be
+# paused, reversed or following a host. Never step precipitation, lightning,
+# wet surfaces or the city calendar just to move a cloud.
+func present_sky_motion(seconds: float) -> void:
+	if source != "campaign-calendar" or sky == null or not is_finite(seconds):
+		return
+	if RenderingServer.get_current_rendering_method() != "forward_plus":
+		return
+	_present_optics(seconds)
+	if extreme_weather == null or atmosphere_state.is_empty():
+		return
+	var stamp := _sky_epoch + seconds
+	var transport := Calendar.cloud_transport_at(stamp)
+	if transport.size() != 2:
+		return
+	var offset := Vector2(transport[0], transport[1])
+	LivingSky.move_fields(atmosphere_state, {}, offset, transport, seconds)
+	LivingSky.publish(sky, atmosphere_state)
+	sky.set_shader_parameter("wind_offset", Vector3(offset.x, 0., offset.y))
+	extreme_weather.move_calendar_fields(stamp, transport)
+	var weights: Vector4 = sky.get_shader_parameter("season_weights")
+	extreme_weather.set_transport(transport, lerpf(.30, .16, weights.z))
+	var camera := get_viewport().get_camera_3d()
+	var position_m := camera.global_position if camera != null else Vector3.ZERO
+	var motion: Dictionary = extreme_weather.sky_parameters(position_m)
+	for key: String in ["wx_phase", "wx_texture_phase", "wx_fluctus_phase", "wx_cyclone_phase",
+			"wx_cloud_drift", "wx_asperitas_drift", "wx_cirrus_drift", "wx_camera_km"]:
+		sky.set_shader_parameter(key, motion[key])
+
+func _present_optics(seconds: float) -> void:
+	# Keep fractional seconds in double precision until the last reduction.
+	# The Moon's seasonal scale and inscription still use the entire year.
+	sky.set_shader_parameter("spectacle_time", fposmod(seconds, 1000.0))
+	if director.has_method("set_mirage_spectacle"):
+		director.call("set_mirage_spectacle", float(_spectacle_levels[40]),
+				float(_spectacle_bearings[40]), seconds)
+
 func _push_spectacle() -> void:
 	_spectacle_levels.fill(0.0)
 	var corona := 0.0; var burst := 0.0
@@ -405,17 +442,10 @@ func _push_spectacle() -> void:
 		_publish_vortex()
 		sky.set_shader_parameter("spectacle",_spectacle_levels)
 		sky.set_shader_parameter("spectacle_bearing",_spectacle_bearings)
-		sky.set_shader_parameter("spectacle_time",_spectacle_time)
+		_present_optics(_spectacle_time)
 		sky.set_shader_parameter("emergence_progress",_emergence_progress)
 		sky.set_shader_parameter("moon_name_amount",moon_name_amount(_spectacle_time) if source=="campaign-calendar" else 0.0)
 		if source=="campaign-calendar": sky.set_shader_parameter("moon_visual_scale",moon_scale(_spectacle_time))
-		if director.has_method("set_mirage_spectacle"):
-			# The existing schedule is second-granular; optical shimmer must follow
-			# the same clock continuously, including pause and reverse travel.
-			var mirage_time := _spectacle_time
-			if source=="campaign-calendar":
-				mirage_time+=fposmod(Calendar.clock_seconds(clock),1.0)
-			director.call("set_mirage_spectacle",float(_spectacle_levels[40]),float(_spectacle_bearings[40]),mirage_time)
 	if absf(corona-_corona)>.01 and is_inside_tree():
 		_corona=corona
 		get_tree().call_group("st_elmo_corona","set_corona",corona)

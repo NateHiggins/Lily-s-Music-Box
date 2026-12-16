@@ -132,10 +132,8 @@ void fragment() {
 	float tick = (1.0 - smoothstep(0.0007, 0.0017, min(a.x, a.y)))
 			* smoothstep(0.005, 0.007, r) * (1.0 - smoothstep(0.012, 0.014, r));
 	vec3 brass = vec3(0.66, 0.55, 0.36);
-	// Lift shadow detail only inside the optic. Leave highlights intact.
-	vec3 scene = texture(city_view, SCREEN_UV).rgb;
-	vec3 lifted = pow(max(scene,vec3(0.0)),vec3(.65,.57,.54));
-	vec3 image = mix(scene,lifted,1.0-smoothstep(.13,.72,max(scene.r,max(scene.g,scene.b))));
+	// The glass magnifies without tinting the night sky.
+	vec3 image = texture(city_view, SCREEN_UV).rgb;
 	vec3 housing = mix(vec3(0.012,0.014,0.018), vec3(0.32,0.23,0.13), rim);
 	COLOR = vec4(mix(mix(image,housing,edge),brass,tick*.64),1.0);
 }"""
@@ -1177,6 +1175,9 @@ func _finish_roof(arcade := false) -> void:
 	if arcade: arcade_requested.emit()
 	else: drop_requested.emit()
 
+func _draw_sky_motion() -> void:
+	manager.present_sky_motion(preview_clock.position_minutes * 60.)
+
 func _process(delta: float) -> void:
 	if bill_elapsed>=0. and not _closing: _advance_bill(delta)
 	if not ready_for_input or not roof_active or _closing:
@@ -1226,10 +1227,12 @@ func _process(delta: float) -> void:
 		preview_clock.seek(_stops[_sky_index].hold_until)
 	_update_fog(delta)
 	tick_left -= delta
-	var refresh := tick_left <= 0.0
+	var refresh := tick_left <= 0.0 or _travel_age >= 0.0
 	if refresh:
-		tick_left = .04 if _travel_age >= 0.0 else .15
+		tick_left = .15
 		refresh_weather()
+	if not refresh and preview_clock.position_minutes != _published_position:
+		_draw_sky_motion()
 	if refresh or (not _roof_panel.visible and not _scoping and not _touring and _aimed_instrument()!=_hint_target):
 		_update_hint()
 	if _sky_index >= 0 and bool(_stops[_sky_index].get("flash", false)):

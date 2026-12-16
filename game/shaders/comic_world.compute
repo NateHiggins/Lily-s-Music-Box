@@ -95,6 +95,12 @@ void main() {
 #ifdef COPY_IMAGE
 	imageStore(output_image, pixel, original);
 #else
+	// Forward+ clears reversed depth to zero. Leave sky radiance alone,
+	// including the clear pixels immediately beside skyline silhouettes.
+	if (texelFetch(scene_depth, pixel, 0).r == 0.0) {
+		imageStore(output_image, pixel, original);
+		return;
+	}
 	vec2 uv = (vec2(pixel) + 0.5) / vec2(size);
 	// Adela's aura: the real render, round her on screen, soft to the comic.
 	float aspect = p.frame.y;

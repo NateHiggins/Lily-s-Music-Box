@@ -187,7 +187,7 @@ func _publish() -> void:
 	var conditions := Weather.Service.presentation(weather_sample)
 	_manager.sky.set_shader_parameter("spectacle", levels)
 	_manager.sky.set_shader_parameter("spectacle_bearing", bearings)
-	_manager.sky.set_shader_parameter("spectacle_time", moment_utc - TemporalSky.State.LOOP_START_UTC)
+	_manager.sky.set_shader_parameter("spectacle_time", fposmod(moment_utc - TemporalSky.State.LOOP_START_UTC, 1000.0))
 	conditions.season_weights = Weather.season_weights(int(date.month), int(date.day))
 	Living.publish(_manager.sky, Living.sample(date, conditions, _manager._seed_value()))
 	var transport := Calendar.cloud_transport_at(moment_utc - 18000)

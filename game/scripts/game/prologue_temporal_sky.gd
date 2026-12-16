@@ -313,7 +313,7 @@ func _publish() -> void:
 	var conditions:=Weather.Service.presentation(weather_sample)
 	manager.sky.set_shader_parameter("spectacle", _spectacle_levels)
 	manager.sky.set_shader_parameter("spectacle_bearing", _spectacle_bearings)
-	manager.sky.set_shader_parameter("spectacle_time", sampled_utc - State.LOOP_START_UTC)
+	manager.sky.set_shader_parameter("spectacle_time", fposmod(sampled_utc - State.LOOP_START_UTC, 1000.0))
 	# Every detached sample is in the authored year; no modern-year weather proxy.
 	conditions.season_weights=Weather.season_weights(int(date.month),int(date.day))
 	var shape:=Living.sample(date,conditions,manager._seed_value())
