@@ -22,6 +22,7 @@ var songs = {}
 var chime
 var nearest = -1
 var seated = -1
+var side = 0
 var old_place
 var old_offset = 0.
 var touring = false
@@ -316,6 +317,8 @@ func stand(demo):
 		player.velocity = Vector3.ZERO
 		player.reset_physics_interpolation()
 	seated = -1
+	if demo.stand.dedicated:
+		demo.stand.jam.walk.request_seat = 0
 
 
 func use(demo):
@@ -332,6 +335,12 @@ func use(demo):
 		return
 	if roots[nearest].to_local(player.global_position).z < .21:
 		return
+	sit(demo, demo.table.seat)
+
+
+func sit(demo, slot):
+	var player = demo.player
+	side = slot
 	old_place = player.global_position
 	old_offset = player.camera.v_offset
 	seated = nearest
@@ -339,7 +348,7 @@ func use(demo):
 	player.global_rotation.y = roots[nearest].global_rotation.y + PI
 	player.camera.rotation.x = -.14
 	player.camera.v_offset = old_offset - .42
-	player.global_position = sitting_at(seated, demo.table.seat)
+	player.global_position = sitting_at(seated, side)
 	player.reset_physics_interpolation()
 
 
@@ -351,9 +360,12 @@ func move(demo):
 	if seated < 0:
 		return
 	var player = demo.player
+	var keep = demo.table.connected and demo.table.state.cases > seated
+	if demo.stand.dedicated:
+		var jam = demo.stand.jam
+		keep = jam.net and jam.walk.request_seat == seated
 	if (
-		not demo.table.connected
-		or demo.table.state.cases <= seated
+		not keep
 		or demo.district() != "street"
 		or Input.get_vector("move_left", "move_right", "move_forward", "move_back").length() > .15
 		or demo.errands.bag.visible
@@ -361,18 +373,20 @@ func move(demo):
 		stand(demo)
 		return
 	player.velocity = Vector3.ZERO
-	player.global_position = sitting_at(seated, demo.table.seat)
+	player.global_position = sitting_at(seated, side)
 
 
-func update(demo, p):
+func update(demo, p, club_walk = null):
 	hint = ""
 	nearest = -1
 	var table = demo.table
-	var s = table.state
+	var s = club_walk.state if club_walk else table.state
 	if roots.is_empty():
 		return
-	var display = table.mode != 0 and not p.is_empty()
+	var display = (club_walk != null or table.mode != 0) and not p.is_empty()
 	var active = display and table.connected and not table.away and not table.resting
+	if club_walk:
+		active = display and club_walk.available(demo.stand.jam)
 	for i in 6:
 		var n = roots[i]
 		var revealed = display and i < s.cases and p[0] == Trail.ZONE[i]
@@ -448,7 +462,11 @@ func update(demo, p):
 				+ "   •   F8   End"
 			)
 		elif p[0] == "street":
-			hint = "Vantry Arcade" + demo.distance_label(table.anchors.arcade) + "   •   F8   End"
+			var entrance = (
+				demo.street_scene.bar.to_global(demo.street_scene.gateway)
+				if club_walk else table.anchors.arcade
+			)
+			hint = "Vantry Arcade" + demo.distance_label(entrance) + "   •   F8   End"
 		else:
 			hint = "Return to the street   •   F8   End"
 

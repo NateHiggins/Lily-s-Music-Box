@@ -566,6 +566,9 @@ func _input(event):
 		Device.observe(event)
 		get_viewport().set_input_as_handled()
 		return
+	if demo.stand.dedicated and demo.stand.jam.walk.action(event, self, demo.stand.jam):
+		get_viewport().set_input_as_handled()
+		return
 	if demo.stand.dedicated and radio_call.handle(event, self, demo.stand):
 		get_viewport().set_input_as_handled()
 		return
@@ -821,6 +824,9 @@ func bell_score(top, jam, selected):
 func draw_jam(top):
 	var band = demo.stand
 	var jam = band.jam
+	# In walking mode the lower caption carries the route and any new form.
+	if band.dedicated and jam.walk.guiding(demo, jam):
+		return
 	if band.dedicated and jam.seat and (
 		jam.post.booth or jam.post.audience or (jam.studio.active and not cues.pinned)
 	):
@@ -1051,6 +1057,9 @@ func draw_jam(top):
 			info = caption
 		elif demo.book.timer > 0.:
 			info = demo.book.toast
+		var direction = jam.walk.prompt(demo, jam)
+		if direction and (not band.selected or demo.memorial.hint):
+			tip = direction
 	line(top + Vector2.DOWN * 55, tip, CREAM, 14, 545)
 	line(top + Vector2.DOWN * 76, info, CORAL, 14, 545)
 

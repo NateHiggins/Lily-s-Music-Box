@@ -127,6 +127,50 @@ func _route_phones():
 		verify(h.address == -1, "walk out of the final apartment")
 	verify(quiet() and a.net and b.net, "both players still in club after hanging up")
 	await _capture("hall")
+	await _walk_home()
+
+
+func _walk_home():
+	# Keep the real answers, purses and connections from the six calls.
+	# Stage the doorway and walk the final metres to Peter's green post.
+	for city in [demo, sun]:
+		city.street_scene.house.exit_house()
+	verify(
+		await until(
+			func():
+				return (
+					demo.memorial.roots.size() == 6 and sun.memorial.roots.size() == 6
+					and a.walk.state.cases == 6 and b.walk.state.cases == 6
+					and a.where == "street" and b.where == "street"
+				),
+			5.
+		),
+		"last answer opens the full walk on both live connections"
+	)
+	if failures:
+		return
+	verify(not a.walk.state.visits and not b.walk.state.visits, "no automatic stamps for answers")
+	for city in [demo, sun]:
+		var post = city.memorial.roots[1]
+		locate(city, post, Vector3(-.52 if city == demo else .52, .085, 3.54))
+		look_from(city, post.to_global(Vector3(0., 1.52, 0.)))
+	await create_timer(.48).timeout
+	await reach(demo, demo.memorial.roots[1], Vector2(-.48, 1.68))
+	verify(
+		await until(func(): return a.walk.state.visits == 2 and b.walk.state.visits == 2, 5.),
+		"the same club witnesses Peter’s letter"
+	)
+	verify(demo.book.owns(37) and not sun.book.owns(37), "only Moon has reached the letter")
+	await reach(sun, sun.memorial.roots[1], Vector2(.48, 1.68))
+	verify(await until(func(): return sun.book.owns(37), 3.), "Sun walks in for Letter pigeon")
+	verify(
+		a == demo.stand.jam and b == sun.stand.jam and a.net and b.net
+		and a.coins == 22 and b.coins == 22 and not demo.bill.menu and not sun.bill.menu,
+		"walk after calls keeps both connections, rewards and control"
+	)
+	for city in [demo, sun]:
+		look_from(city, city.memorial.roots[1].to_global(Vector3(0., 1.55, .08)))
+	await _capture("postscript")
 
 
 func quiet():

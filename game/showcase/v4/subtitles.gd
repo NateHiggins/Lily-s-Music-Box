@@ -249,6 +249,12 @@ func _process(dt):
 	):
 		words = d.book.toast
 		keep = true
+	if d.stand.dedicated and jam.walk.guiding(d, jam):
+		var route = d.memorial.hint
+		if route and (d.memorial.touring or bill.consult > 0.):
+			words = route + ("\n" + d.book.toast if d.book.timer > 0. else "")
+			keep = true
+			booking_visible = true
 	if d.cinema.notice > 0. and not playing_box and not d._scoping:
 		words = d.cinema.caption
 		keep = true

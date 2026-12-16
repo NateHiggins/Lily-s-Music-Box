@@ -488,9 +488,10 @@ func _process(delta):
 			var dreams = stand.jam.dreams
 			dreams.finish(self)
 			mix_call(dreams.line.ready == 3 and not dreams.line.done, dreams.line)
+			stand.jam.walk.update(self, stand.jam)
 		else:
 			mix_call(false)
-		memorial.update(self, [])
+			memorial.update(self, [])
 		if stand.dedicated and stand.jam.seat and street_scene and street_scene.house.active:
 			var house = street_scene.house
 			if not keepsake:

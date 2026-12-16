@@ -20,6 +20,7 @@ import club_voice
 import club_wyrm
 import club_paper
 import club_dreams
+import club_walk
 from club_pool import BAR, Table, CUE, EMPTY, IDLE
 from club_house import (
     ACTION,
@@ -118,7 +119,7 @@ MAX_LOOK = (45, 8, 7, 6, 6)
 
 
 def proof(code, challenge, role):
-    return hmac.digest(code.encode(), challenge + b"club24" + role, "sha256")
+    return hmac.digest(code.encode(), challenge + b"club25" + role, "sha256")
 
 
 def read_exact(sock, size):
@@ -768,6 +769,7 @@ class Club:
         self.wyrm = club_wyrm.Cabinet(self.house)
         self.paper = club_paper.Cabinet(self.house)
         self.dreams = club_dreams.Switchboard(self.house)
+        self.walk = club_walk.Walk(self.house)
         self.cabinets = {club_wyrm.WYRM: self.wyrm, club_paper.PAPER: self.paper}
         self.rows = {}
         self.billiards = Table()
@@ -825,6 +827,7 @@ class Club:
             for cabinet in self.cabinets.values():
                 cabinet.leave(seat)
             self.dreams.leave(seat)
+            self.walk.leave(seat)
             self.billiards.disconnect(seat)
             for number, show in list(self.shows.items()):
                 show.leave(seat)
@@ -1160,6 +1163,23 @@ class Club:
         return command, cue
 
     def exchange(self, seat, raw, command=None, cue=None, ticket=None, pcm=b""):
+        walk = None
+        if command and command[0] == club_walk.OP:
+            # A visit can accompany the usual street footsteps. It cannot
+            # book a show, operate a machine or buy something in the same turn.
+            dial = int.from_bytes(raw[:4], "little")
+            walking = (
+                dial in (0, BOWER) and raw[20] in (STREET, ARCADE)
+                and (not dial or raw[20] == STREET)
+                and cue in (None, IDLE) and ticket in (None, OBSERVE)
+            )
+            walk, command = command, NONE
+            if not walking:
+                raw = bytes(4) + raw[4:]
+                if cue is not None:
+                    cue = IDLE
+                if ticket is not None:
+                    ticket = OBSERVE
         dream = None
         if command and command[0] == club_dreams.OP:
             authorised = (
@@ -1376,6 +1396,12 @@ class Club:
             # The shared cabinet owns this turn. Credit both partners
             # before building the wallet bytes for this same snapshot.
             glass = b""
+            if walk is not None and walking and seat in self.house.people and seat not in groups:
+                glass = self.walk.answer(self, seat, row, walk, now)
+            else:
+                self.walk.leave(seat)
+                if walk is not None:
+                    glass = club_walk.OFF
             if dream is not None:
                 if (
                     authorised and seat in self.house.people
@@ -1625,6 +1651,8 @@ class Server(socketserver.ThreadingTCPServer):
                 cabinet.prune(club, time.monotonic())
             if club.dreams.active:
                 club.dreams.prune(club, time.monotonic())
+            if club.walk.active:
+                club.walk.prune(club, time.monotonic())
             if club.lines.ends:
                 club.lines.trim(club, time.monotonic())
             for seat, conn in list(club.connections.items()):

@@ -1,5 +1,6 @@
 extends "res://showcase/v4/plaza.gd"
 ## Independent private server. One outstanding request bounds queued snapshots.
+const Walk = preload("res://showcase/v4/walk_link.gd")
 const BathLink = preload("res://showcase/v4/bath_link.gd")
 const GardenLink = preload("res://showcase/v4/garden_link.gd")
 const Tower = preload("res://showcase/v4/tower_link.gd")
@@ -27,6 +28,7 @@ var resting = false
 const Station = preload("res://showcase/v4/worn_link.gd")
 var wyrm = preload("res://showcase/v4/wyrm_link.gd").new()
 var dreams = preload("res://showcase/v4/dream_link.gd").new()
+var walk = Walk.new()
 var paper = preload("res://showcase/v4/paper_link.gd").new()
 var phone = preload("res://showcase/v4/phone.gd").new()
 var desk = preload("res://showcase/v4/incident.gd").new()
@@ -245,7 +247,7 @@ var until_time = 0.
 
 func proof(n, role):
 	return Crypto.new().hmac_digest(
-		HashingContext.HASH_SHA256, code.to_utf8_buffer(), n + ("club24" + role).to_utf8_buffer()
+		HashingContext.HASH_SHA256, code.to_utf8_buffer(), n + ("club25" + role).to_utf8_buffer()
 	)
 
 
@@ -690,6 +692,7 @@ func stop():
 	wyrm.reset()
 	paper.reset()
 	dreams.reset()
+	walk = Walk.new()
 	desk.disconnect()
 	host_ip = ""
 	secret = null
@@ -722,6 +725,7 @@ func fail():
 	wyrm.reset()
 	paper.reset()
 	dreams.reset()
+	walk = Walk.new()
 	desk.disconnect()
 	post = Songpost.new()
 	pressings = Pressings.new()
@@ -1053,6 +1057,8 @@ func step(delta, pose, look, _time, paused = false):
 	var cabinet = paper if paper.waiting else (wyrm if wyrm.waiting else null)
 	if dreams.waiting:
 		cabinet = dreams
+	elif walk.waiting:
+		cabinet = walk
 	if paused or not pattern:
 		offer = false
 	net.poll()
@@ -1140,6 +1146,7 @@ func step(delta, pose, look, _time, paused = false):
 			pending = false
 	if stale:
 		dreams.release()
+		walk.clear()
 		if wyrm.active():
 			wyrm.leave()
 		if paper.active():
@@ -1208,6 +1215,8 @@ func step(delta, pose, look, _time, paused = false):
 				paper.request(packet, command)
 			else:
 				wyrm.request(packet, command)
+				if not wyrm.waiting:
+					walk.request(self, packet, command)
 		desk.in_flight = command[0] == desk.REPORT
 		packet.append_array(command)
 		packet.append_array(billiards.wire())

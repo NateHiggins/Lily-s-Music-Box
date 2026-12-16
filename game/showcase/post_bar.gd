@@ -562,6 +562,12 @@ func _pause_challenge(opened: Node3D) -> bool:
 
 func _input(event: InputEvent) -> void:
 	if event.is_echo(): return
+	# F4 opens the V4 playbill over the venue. Its rejoin key (R) also
+	# leaves the arcade, and its controller buttons can start a machine.
+	if encore != null or active:
+		var playbill = get_parent().get_parent().get("bill")
+		if is_instance_valid(playbill) and playbill.visible and playbill.menu:
+			return
 	if encore != null:
 		if encore.handle(event): get_viewport().set_input_as_handled()
 		return

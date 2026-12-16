@@ -183,6 +183,7 @@ func update(demo, delta, paused):
 			jam.billiards.detach()
 		jam.home = false
 		jam.dreams.locate(demo, p[0], paused)
+		jam.walk.locate(demo, p[0], paused)
 		if p[0] == "orison":
 			var house = demo.street_scene.house
 			var pos = house.to_local(p[1])
@@ -336,9 +337,15 @@ func update(demo, delta, paused):
 		if gap < .48 or (near_game and gap < 5.):
 			puppet.hide()
 		else:
+			var bench = -1
+			if dedicated and p[0] == "street":
+				bench = jam.walk.bench_of(number, demo.memorial, row[1])
+			if bench >= 0:
+				puppet.bench_yaw = demo.memorial.roots[bench].global_rotation.y
 			puppet.play(row, jam.clock)
-			puppet.follow(delta, row, false, dance_clock if row[6] else -1., false, -1., lead_step)
-			if row[6] and not lead_step:
+			var dancing = row[6] and bench < 0
+			puppet.follow(delta, row, false, dance_clock if dancing else -1., bench >= 0, -1., lead_step)
+			if dancing and not lead_step:
 				lead_step = puppet
 		if cab:
 			puppet.set_meta(
