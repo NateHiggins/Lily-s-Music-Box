@@ -118,6 +118,7 @@ func _try_settle() -> void:
 		push_warning("SHOWCASE STACY kept her stage look: %s" % stacy.get("last_refusal"))
 		stacy.set_active(true)
 		return
+	preload("res://showcase/stage_couture.gd").retire(stacy)
 	stacy._show_drapes(false)
 	var spot := room.to_global(GameBoot.b2g([WORK_AT[0], WORK_AT[1], 0.0]))
 	stacy.global_position = Vector3(spot.x, float(cast.get("_floor_y")), spot.z)

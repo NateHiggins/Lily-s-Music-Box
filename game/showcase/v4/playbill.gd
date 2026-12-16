@@ -48,8 +48,27 @@ func _ready():
 	add_child(cues)
 
 
+var _bill_index = -1
+
+
+# Viewport routes presses back to front. Temporary priority prevents the bag,
+# venue or a nearby machine from acting on the same Tab, A, X or Y as the bill.
+func _bill_priority():
+	var layer = get_parent()
+	if marquee.showing and visible and marquee.ready(self):
+		if _bill_index < 0:
+			_bill_index = layer.get_index()
+		if layer.get_index() != demo.get_child_count() - 1:
+			demo.move_child(layer, demo.get_child_count() - 1)
+	elif _bill_index >= 0:
+		marquee.showing = false
+		demo.move_child(layer, mini(_bill_index, demo.get_child_count() - 1))
+		_bill_index = -1
+
+
 func _process(dt):
 	marquee.update(demo.stand)
+	_bill_priority()
 	consult = maxf(0., consult - dt)
 	if not visible or menu:
 		return
@@ -581,6 +600,7 @@ func _input(event):
 		get_viewport().set_input_as_handled()
 		return
 	if marquee.handle(self, event):
+		_bill_priority()
 		Device.observe(event)
 		get_viewport().set_input_as_handled()
 		return

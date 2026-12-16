@@ -366,6 +366,9 @@ func _prepare_cast() -> bool:
 
 
 func _prepare_set() -> bool:
+	for id in ORDER:
+		preload("res://showcase/human_skin.gd").apply(actors[id])
+		preload("res://showcase/stage_couture.gd").apply(actors[id])
 	session = Session.new()
 	cast.add_child(session)
 	if not session.prepare(room, actors):

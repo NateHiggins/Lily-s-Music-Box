@@ -72,9 +72,11 @@ class OpenTests(unittest.TestCase):
         host.read_exact(sock, DETAIL.size + FELT.size + host.SHOW.size)
         host.read_exact(sock, header[2] * host.ROW.size)
         reply = host.read_exact(sock, tail)
-        social = host.read_exact(sock, 32)
-        self.assertEqual(header[1], social[4])
-        return header[0], wallet, reply, social
+        board = host.read_exact(sock, 32)
+        self.assertEqual(header[1], board[4])
+        if social & 128:
+            host.read_exact(sock, 6 * 24)
+        return header[0], wallet, reply, board
 
     def wait_leave(self, seat):
         deadline = time.monotonic() + 3.
@@ -179,6 +181,84 @@ class OpenTests(unittest.TestCase):
         new = self.exchange(late)[3]
         self.assertEqual(new[5:10], bytes([1, 15, 1, 1, 0]))
         self.assertEqual(self.exchange(late, LEAVE)[3][5:16], bytes(11))
+
+    def test_hidden_chorus_sends_neither_countdown_nor_tune(self):
+        a, b = self.login(1), self.login(2)
+        seat = self.exchange(a)[0]
+        self.assertEqual(self.exchange(b, command=ACTION.pack(BLOCK, 0, 0, seat))[1][5], 9)
+        self.exchange(a, ENROL)
+        self.assertEqual(self.exchange(b)[3][5:], bytes(27))
+        with self.club.lock:
+            self.club.chorus.deadline = time.monotonic()
+        self.assertEqual(self.exchange(a)[3][5], club_open.PLAY)
+        self.assertEqual(self.exchange(b, ENROL)[3][5:], bytes(27))
+        with self.club.lock:
+            self.club.chorus.deadline = time.monotonic()
+        self.assertEqual(self.exchange(b)[3][5:], bytes(27))
+        with self.club.lock:
+            self.club.chorus.deadline = time.monotonic()
+        self.assertEqual(self.exchange(b)[3][5:9], bytes([1, 15, 1, 1]))
+        self.assertEqual(self.exchange(a)[3][5:], bytes(27))
+
+    def test_finale_survives_queue_cancellation_and_disconnect_but_respects_blocks(self):
+        a, b, c, d = (self.login(n) for n in range(1, 5))
+        winner = self.exchange(a, ENROL)[0]
+        other = self.exchange(b, ENROL)[0]
+        spectator = self.exchange(c)[0]
+        self.exchange(d, command=ACTION.pack(BLOCK, 0, 0, winner))
+        self.exchange(a, command=ACTION.pack(BLOCK, 0, 0, spectator))
+        with self.club.lock:
+            game = self.club.chorus
+            game.advance(game.deadline)
+            game.scores.update({winner: 16, other: 4})
+            game.deadline = time.monotonic()
+        final = self.exchange(b)[3]
+        self.assertEqual(final[5:12], bytes([3, 7, 1, 2, 4, 16, 1]))
+        self.assertEqual(int.from_bytes(final[12:16], "little"), winner)
+        self.exchange(a, ENROL)
+        self.exchange(a, LEAVE)
+        self.assertEqual(self.exchange(b)[3][7:], final[7:])
+        a.close()
+        self.wait_leave(winner)
+        self.assertEqual(self.exchange(b)[3][7:], final[7:])
+        for observer in (c, d):
+            hidden = self.exchange(observer)[3]
+            self.assertEqual(hidden[8:12], bytes([1, 0, 4, 0]))
+            self.assertEqual(int.from_bytes(hidden[12:16], "little"), other)
+        # A report filed against a departed visitor must also hide their result.
+        report = ACTION.pack(FILE_REPORT, 1, 0, winner)
+        self.assertEqual(self.exchange(b, command=report)[3][8:12], bytes([1, 4, 4, 0]))
+        with self.club.lock:
+            game.deadline = time.monotonic()
+        self.assertEqual(self.exchange(b)[3][5:], bytes(27))
+
+    def test_private_queue_disclosure_and_returning_singer(self):
+        a, b, c = self.login(1), self.login(2), self.login(3)
+        winner = self.exchange(a, ENROL)[0]
+        self.exchange(b, command=ACTION.pack(BLOCK, 0, 0, winner))
+        guest = self.exchange(c)[0]
+        with self.club.lock:
+            self.club.chorus.deadline = time.monotonic()
+        self.assertEqual(self.exchange(a)[3][5], club_open.PLAY)
+        extended = 128
+        queued = self.exchange(b, extended | ENROL)[3]
+        self.assertEqual(queued[5:], bytes([0, 0, 128]) + bytes(24))
+        self.assertEqual(self.exchange(c, extended)[3][7], 0)
+        self.assertEqual(self.exchange(b, extended | LEAVE)[3][5:], bytes(27))
+        with self.club.lock:
+            self.club.chorus.deadline = time.monotonic()
+        # The first event after the round boundary may be a disconnect.
+        a.close()
+        self.wait_leave(winner)
+        self.assertEqual(self.exchange(c)[3][5], club_open.RESULTS)
+        self.assertEqual(self.exchange(b)[3][5:], bytes(27))
+        back = self.login(1, returning=True)
+        new_seat = self.exchange(back, command=ACTION.pack(BLOCK, 0, 0, guest))[0]
+        self.assertNotEqual(winner, new_seat)
+        self.assertEqual(self.exchange(c)[3][5:], bytes(27))
+        back.close()
+        self.wait_leave(new_seat)
+        self.assertEqual(self.exchange(c)[3][5:], bytes(27))
 
     def test_tls_loopback(self):
         exe = shutil.which("openssl")

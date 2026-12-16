@@ -4,6 +4,8 @@ const OpenLine = preload("res://showcase/v4/open_line.gd")
 var open_house = false
 var social = PackedByteArray()
 var social_key = 0
+var queued_chorus = false
+var sets = preload("res://showcase/v4/sit_in.gd").new()
 const Walk = preload("res://showcase/v4/walk_link.gd")
 const BathLink = preload("res://showcase/v4/bath_link.gd")
 const GardenLink = preload("res://showcase/v4/garden_link.gd")
@@ -481,6 +483,10 @@ func shipment():
 
 
 func control(k, selected, shifted = false):
+	if open_house and sets.mine >= 0 and k in [KEY_B, KEY_F9, KEY_F10, KEY_J]:
+		notice = "Finish the set or press Home then Backspace to leave"
+		until_time = age + 3.
+		return true
 	if open_house and (k == KEY_V or shelf and k in [KEY_F2, KEY_F3]):
 		notice = "Gifts, trades and visits are for private clubs"
 		until_time = age + 3.
@@ -731,6 +737,8 @@ func connect_club(address, invite):
 func stop():
 	social.clear()
 	social_key = 0
+	queued_chorus = false
+	sets.reset(self)
 	phone.reset()
 	for link in cabinets:
 		link.reset()
@@ -766,6 +774,8 @@ func stop():
 func fail():
 	social.clear()
 	social_key = 0
+	queued_chorus = false
+	sets.reset(self)
 	phone.reset()
 	for link in cabinets:
 		link.reset()
@@ -1131,7 +1141,7 @@ func step(delta, pose, look, _time, paused = false):
 		if cabinet:
 			extra += cabinet.BYTES
 		if open_house:
-			extra += OpenLine.SOCIAL_BYTES
+			extra += OpenLine.SOCIAL_BYTES + sets.BYTES
 		if buffer.size() + n > HEADER + 28 * CAP + extra:
 			fail()
 			return
@@ -1186,13 +1196,17 @@ func step(delta, pose, look, _time, paused = false):
 			fail()
 			return
 		var tail = cabinet.BYTES if cabinet else phone.response_size
-		var suffix = OpenLine.SOCIAL_BYTES if open_house else 0
+		var suffix = OpenLine.SOCIAL_BYTES + sets.BYTES if open_house else 0
 		if buffer.size() >= size + tail + suffix:
-			if open_house and not OpenLine.valid_board(
-				buffer.slice(size + tail, size + tail + suffix), CAP
-			):
-				fail()
-				return
+			if open_house:
+				var status_byte = size + tail + 7
+				queued_chorus = bool(buffer[status_byte] & 128)
+				buffer[status_byte] &= 127
+				if not OpenLine.valid_board(
+					buffer.slice(size + tail, size + tail + OpenLine.SOCIAL_BYTES), CAP
+				):
+					fail()
+					return
 			if not snapshot(take(size)):
 				fail()
 				return
@@ -1203,7 +1217,10 @@ func step(delta, pose, look, _time, paused = false):
 				fail()
 				return
 			if open_house:
-				social = take(suffix)
+				social = take(OpenLine.SOCIAL_BYTES)
+				if not sets.receive(self, take(sets.BYTES)):
+					fail()
+					return
 			if not expected_id.is_empty():
 				expected_id = PackedByteArray()
 				notice = "Back in the club   •   %d¢   •   F8   Your collection" % coins
@@ -1212,6 +1229,8 @@ func step(delta, pose, look, _time, paused = false):
 	if stale:
 		social.clear()
 		social_key = 0
+		queued_chorus = false
+		sets.reset(self)
 		dreams.release()
 		walk.clear()
 		for link in cabinets:
@@ -1290,7 +1309,7 @@ func step(delta, pose, look, _time, paused = false):
 		packet.append_array(concert.wire())
 		packet.append_array(audio)
 		if open_house:
-			packet.append(social_key if not paused and social_key in [1, 2, 3, 4] else 0)
+			packet.append(sets.request(social_key, paused))
 			social_key = 0
 		command.clear()
 		if net.put_data(packet) != OK:

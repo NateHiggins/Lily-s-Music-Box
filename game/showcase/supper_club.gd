@@ -48,6 +48,7 @@ const LOOKS={
 }
 
 static func dress(cast):
+	preload("res://showcase/human_skin.gd").apply(cast)
 	var id=cast.person_id
 	if not LOOKS.has(id) or cast.has_meta("club_dressed"):return
 	cast.set_meta("club_dressed",true)

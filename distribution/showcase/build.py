@@ -49,7 +49,7 @@ V4_SCRIPTS = (
     "pit.gd", "musician.gd", "my_part.gd", "bandstand.gd", "club.gd", "incident.gd",
     "handset.gd", "phone.gd", "switchboard.gd", "wyrm_link.gd",
     "cabinet_link.gd", "paper_link.gd", "paper_deck.gd", "midway_link.gd", "midway_deck.gd",
-    "relevo_link.gd", "open_line.gd", "open_marquee.gd",
+    "relevo_link.gd", "open_line.gd", "open_marquee.gd", "sit_in.gd", "sit_in_bill.gd",
     "dream_link.gd", "walk_link.gd",
     "traffic_timetable.gd", "shared_avenue.gd",
     "express.gd", "doubles.gd", "club_pool.gd", "night_market.gd", "market_walk.gd", "market_blades.gd",
@@ -104,6 +104,8 @@ def project_settings(original, v4=False):
     }.items():
         values[setting.encode()] = struct.pack("<II", 2, value)
     if v4:
+        key = b"rendering/environment/subsurface_scattering/subsurface_scattering_quality"
+        values[key] = struct.pack("<II", 2, 3)
         # Allow up to 240 animated neighbours across sixteen simultaneous views.
         values[b"rendering/limits/global_shader_variables/buffer_size"] = struct.pack("<II", 2, 524288)
     values[b"audio/driver/enable_input"] = struct.pack("<II", 1, 0)
@@ -357,6 +359,9 @@ def build(base_dir, destination, exhibits, hushbreakers, wardrobe_project=None, 
                 "scope_commentary.gd", "scope_city_sights.gd", "scope_sky_sights.gd", "scope_lines.json")
     if v4:
         required += private_payload(scene_dir)
+        required += ("human_skin.gd", "skin_response.png", "skin_grain.png",
+                     "stage_couture.gd", "stage_silk.gdshader", "midnight_adela_voss.stage",
+                     "midnight_lily.stage", "midnight_stacy.stage")
         from receiver.build import verify_dll
         receiver = verify_dll()
         descriptor = Path(__file__).with_name("receiver") / "orison_voice_input.gdextension"
@@ -497,7 +502,7 @@ def build(base_dir, destination, exhibits, hushbreakers, wardrobe_project=None, 
         for helper in (
             "orison_club.py", "club_house.py", "club_pool.py", "club_desk.py",
             "club_voice.py", "club_wyrm.py", "club_paper.py", "paper_physics.py", "club_dreams.py",
-            "club_walk.py", "club_midway.py", "club_relevo.py", "club_open.py",
+            "club_walk.py", "club_midway.py", "club_relevo.py", "club_open.py", "club_sets.py",
         ):
             shutil.copyfile(Path(__file__).with_name(helper), destination / helper)
     shutil.copyfile(base_dir / "PleaseRemainOnTheLine.exe", destination / "Orison.exe")

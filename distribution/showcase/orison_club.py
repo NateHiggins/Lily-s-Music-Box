@@ -17,6 +17,7 @@ import time
 
 import club_desk
 import club_open
+import club_sets
 import club_voice
 import club_wyrm
 import club_paper
@@ -770,6 +771,7 @@ class Club:
     def __init__(self, path, *, open_house=False):
         self.open_house = open_house
         self.chorus = club_open.StreetChorus() if open_house else None
+        self.sets = club_sets.Sessions() if open_house else None
         self.path = club_open.directory(Path(path)) if open_house else Path(path)
         self.path.mkdir(parents=True, exist_ok=True)
         self.lock = threading.RLock()  # Local desk removals use the same leave path.
@@ -846,6 +848,7 @@ class Club:
                 return
             if self.chorus:
                 self.chorus.leave(seat)
+                self.sets.leave(seat)
             self.lines.hang_up(seat)
             for cabinet in self.cabinets.values():
                 cabinet.leave(seat)
@@ -1186,8 +1189,15 @@ class Club:
         return command, cue
 
     def exchange(self, seat, raw, command=None, cue=None, ticket=None, pcm=b"", social=0):
+        # Bit 7 asks for a Sit In insert after this reply's 32-byte bill.
+        # Plain Open House clients always receive their original frame length.
+        extended = self.open_house and 128 <= social <= 159
+        session_action = 0
+        if extended:
+            session_action, social = divmod(social & 31, 8)
         if self.open_house:
-            if social not in range(5) or pcm or (command and command[0] == club_voice.VOICE):
+            if (social not in range(5) or (session_action and social)
+                    or pcm or (command and command[0] == club_voice.VOICE)):
                 raise ValueError("unsupported Open House input")
             if command and command[0] in club_open.RESTRICTED:
                 # Unknown item and operation: normal refusal, never create an
@@ -1400,7 +1410,11 @@ class Club:
             self.last[seat] = now
             # A block takes precedence over a recording on the same tick.
             blocking = command is not None and command[0] in (BLOCK, FILE_REPORT)
-            if not blocking:
+            if self.sets and (session_action or seat in self.sets.members()):
+                # Playing a part never counts as consent to cut a public record.
+                self.spent.discard(seat)
+                self.offers.pop(seat, None)
+            elif not blocking:
                 self.cut(row, now)
             zone = row[5]
             # A solo flat still sends a hidden pose. Visitors already use FLAT.
@@ -1421,6 +1435,11 @@ class Club:
             }
             # A visit offer must not pull either hand off a live cabinet.
             busy = set(groups).union(self.dreams.active, *(c.roles for c in self.cabinets.values()))
+            if self.sets:
+                if dial not in (0, 1, BOWER) or machine is not None:
+                    self.sets.leave(seat)
+                    session_action = 0
+                busy.update(self.sets.members())
             if busy:
                 command, cue = self.quiet_offers(busy, seat, command, cue)
             # The shared cabinet owns this turn. Credit both partners
@@ -1603,7 +1622,14 @@ class Club:
                 )
             elapsed = now - self.start
             # One real second advances one city minute, from 7pm on opening night.
-            board = self.chorus.board(self, seat, social, now) if self.chorus else b""
+            board = b""
+            if self.chorus:
+                board = self.chorus.board(self, seat, social, now)
+                insert = self.sets.board(self, seat, session_action, now)
+                if extended:
+                    if seat in self.chorus.next:
+                        board = board[:7] + bytes([board[7] | 128]) + board[8:]
+                    board += insert
             header = HEADER.pack(
                 seat,
                 board[4] if board else len(self.rows),

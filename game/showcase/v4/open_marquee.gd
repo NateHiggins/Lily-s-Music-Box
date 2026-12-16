@@ -5,6 +5,7 @@ const BOOTHS = ["WYRM-STACK", "Paper Jam", "Lily’s Midway", "¡Relevo!"]
 const LOCATION = ["West • Keys", "West • front", "East • Otis", "West • shoes"]
 const HOUSE = "open-house.txt"
 var showing = false
+var gigs = preload("res://showcase/v4/sit_in_bill.gd").new()
 var waiting = false
 var host = ""
 var flash = ""
@@ -88,6 +89,7 @@ func update(band):
 	var jam = band.jam
 	if jam != _owner:
 		_owner = jam
+		gigs = gigs.get_script().new()
 		showing = false
 		waiting = false
 		_last.clear()
@@ -110,8 +112,11 @@ func update(band):
 	for i in 4:
 		if now[i] and (_last.is_empty() or not _last[i]):
 			_announce(jam, "%s   •   %s   •   Home   Arcade bill" % [BOOTHS[i], _chairs(now[i])])
-	if (now[7] and now[5] != 3) or now[5] == 0:
-		waiting = false
+	if not jam.social_key:
+		waiting = jam.queued_chorus
+	var alert = gigs.update(jam)
+	if alert:
+		_announce(jam, alert)
 	_last = now.duplicate()
 
 
@@ -159,12 +164,15 @@ func handle(c, event):
 		return key != KEY_F4
 	var jam = c.demo.stand.jam
 	var s = jam.social
-	if jam.social_key:
+	if gigs.handle(jam, key, pad) or jam.social_key or jam.sets.action:
 		return true
 	if key in [KEY_ENTER, KEY_KP_ENTER] or pad == JOY_BUTTON_A:
-		var cancel = waiting or (s[7] and s[5] in [1, 2])
-		jam.social_key = 2 if cancel else 1
-		waiting = not cancel and s[5] in [2, 3]
+		if jam.sets.mine >= 0:
+			gigs.page = true
+		else:
+			var cancel = waiting or (s[7] and s[5] in [1, 2])
+			jam.social_key = 2 if cancel else 1
+			waiting = not cancel and s[5] in [2, 3]
 	elif s[7] and s[5] == 2:
 		if key == KEY_LEFT or pad == JOY_BUTTON_DPAD_LEFT:
 			jam.social_key = 3
@@ -178,10 +186,12 @@ func paint(c, top):
 		return false
 	var jam = c.demo.stand.jam
 	var s = jam.social
+	if jam.sets.mine >= 0 and (not showing or gigs.page) and (showing or not c.cues.pinned):
+		gigs.live(c, jam, _pad, showing)
+		return true
 	if not showing:
-		if c.cues.pinned or jam.direction or jam.notice and jam.age < jam.until_time:
-			return false
-		if jam.age >= until:
+		if (c.cues.pinned or jam.direction or jam.age >= until
+				or jam.notice and jam.age < jam.until_time):
 			return false
 		c.plate(Rect2(top - Vector2(259, 10), Vector2(518, 42)))
 		c.line(top + Vector2.DOWN * 17, flash, c.JADE, 16, 492)
@@ -190,6 +200,10 @@ func paint(c, top):
 	var scale = minf(1.22, minf(c.size.x / 675., c.size.y / 464.))
 	c.draw_set_transform(center, 0., Vector2.ONE * scale)
 	c.plate(Rect2(-312, -211, 624, 422))
+	if gigs.page and jam.sets.data.size() == jam.sets.BYTES and jam.sets.mine < 0:
+		gigs.directory(c, jam, _pad)
+		c.draw_set_transform_matrix(Transform2D.IDENTITY)
+		return true
 	c.heading(Vector2(0, -168), "Vantry   •   Open House")
 	c.line(Vector2(0, -140), "%d here    /    You are player %d    /    F4  R   Steward" % [
 		s[4], jam.seat], c.JADE, 16)
@@ -235,6 +249,6 @@ func _chorus(c, jam, s):
 		act = "Queued • Cancel"
 	elif s[7] and s[5] != 3:
 		act = "Leave round"
-	var buttons = ("A   %s      ← →   Play      B   Back" if _pad
-		else "Enter   %s      ← →   Play      Home   Back")
-	c.line(Vector2(0, 165), buttons % act, c.CREAM, 17)
+	var buttons = ("A   %s    ← →   Play    RB   Sit In    B   Back" if _pad
+		else "Enter   %s    ← →   Play    Tab   Sit In    Home   Back")
+	c.line(Vector2(0, 165), buttons % act, c.CREAM, 16, 566)

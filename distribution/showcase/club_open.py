@@ -102,10 +102,19 @@ class StreetChorus:
         self.scores = {}
         self.struck = {}
         self.next = set()
+        self.singers = {}
 
     def leave(self, seat):
+        # A disconnect can be the first event after the closing bell.
+        self.advance(time.monotonic())
+        self.withdraw(seat)
+
+    def withdraw(self, seat):
         self.next.discard(seat)
+        if self.phase == RESULTS:
+            return  # The finale is settled. Only the next booking can change.
         self.scores.pop(seat, None)
+        self.singers.pop(seat, None)
         self.struck.pop(seat, None)
         if not self.scores:
             self.phase = 0
@@ -114,6 +123,7 @@ class StreetChorus:
         while self.phase and now >= self.deadline:
             if self.phase == RESULTS:
                 self.scores.clear()
+                self.singers.clear()
                 self.struck.clear()
                 self.phase = 0
             else:
@@ -135,7 +145,7 @@ class StreetChorus:
                 self.next.add(seat)
                 self.advance(now)
         elif kind == WITHDRAW:
-            self.leave(seat)
+            self.withdraw(seat)
             self.advance(now)
         elif kind in (LEFT, RIGHT) and self.phase == PLAY and seat in self.scores:
             score = self.scores[seat]
@@ -143,6 +153,27 @@ class StreetChorus:
                 return
             self.struck[seat] = now
             self.scores[seat] = score + 1 if kind - 2 == self.notes[score] else max(score - 1, 0)
+
+    def standings(self, house, seat):
+        # A singer may leave during the seven-second finale. Retain their
+        # block list until it ends, honour reports about departed singers,
+        # and prefer a returning singer's new list over the old reference.
+        scores = {}
+        for n, score in self.scores.items():
+            if n in house.people:
+                self.singers[n] = house.people[n], house.blocks[n]
+                if not house.apart(seat, n):
+                    scores[n] = score
+            elif n in self.singers:
+                owner, blocks = self.singers[n]
+                for chair, visitor in house.people.items():
+                    if visitor == owner:
+                        blocks = house.blocks[chair]
+                        self.singers[n] = owner, blocks
+                        break
+                if owner not in house.blocks[seat] and house.people[seat] not in blocks:
+                    scores[n] = score
+        return scores
 
     def board(self, club, seat, kind, now):
         self.action(seat, kind, now)
@@ -153,7 +184,9 @@ class StreetChorus:
         }
         visible.add(seat)
         # Opting into the chorus shares a result but never a private position.
-        scores = {n: v for n, v in self.scores.items() if not club.house.apart(seat, n)}
+        scores = self.standings(club.house, seat)
+        # No glimpses of a hidden solo through a countdown, new call or tune.
+        phase = self.phase if scores else 0
         best = max(scores.values(), default=0)
         leaders = [n for n, score in scores.items() if best and score == best]
         leader = leaders[0] if len(leaders) == 1 else 0
@@ -161,7 +194,7 @@ class StreetChorus:
         machines = (club.wyrm, club.paper, club.midway, club.relevo)
         offers = [opening(c, club, seat) for c in machines]
         return BOARD.pack(
-            *offers, len(visible), self.phase, max(0, math.ceil(self.deadline - now)) if self.phase else 0,
+            *offers, len(visible), phase, max(0, math.ceil(self.deadline - now)) if phase else 0,
             int(seat in scores), len(scores), scores.get(seat, 0), best, goal, leader,
-            self.notes if self.phase in (PLAY, RESULTS) else bytes(16),
+            self.notes if phase in (PLAY, RESULTS) else bytes(16),
         )
