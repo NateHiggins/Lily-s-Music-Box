@@ -16,6 +16,7 @@ import threading
 import time
 
 import club_desk
+import club_voice
 from club_pool import BAR, Table, CUE, EMPTY, IDLE
 from club_house import (
     ACTION,
@@ -742,6 +743,7 @@ class Club:
         self.code = f"{secrets.randbelow(100000000):08d}"
         self.house = House(self.path)
         self.connections = {}
+        self.lines = club_voice.Lines()
         self.rows = {}
         self.billiards = Table()
         self.shows = {}
@@ -794,6 +796,7 @@ class Club:
         with self.lock:
             if seat not in self.rows:
                 return
+            self.lines.hang_up(seat)
             self.billiards.disconnect(seat)
             for number, show in list(self.shows.items()):
                 show.leave(seat)
@@ -1128,8 +1131,15 @@ class Club:
             cue = IDLE
         return command, cue
 
-    def exchange(self, seat, raw, command=None, cue=None, ticket=None):
+    def exchange(self, seat, raw, command=None, cue=None, ticket=None, pcm=b""):
         row = normalize(raw, seat)
+        voice = None
+        if command and command[0] == club_voice.VOICE:
+            voice = ACTION.unpack(command)
+            club_voice.validate(pcm)
+            command = NONE
+        elif pcm:
+            raise ValueError("voice frame without a channel")
         request = TICKET.unpack(ticket if ticket is not None else OBSERVE)
         action, song, reserved, _ = request
         if reserved or song >= 12 or action > LEAVE:
@@ -1212,6 +1222,10 @@ class Club:
             now = time.monotonic()
             if seat not in self.rows:
                 raise ValueError("admission declined")
+            if self.lines.ends:
+                self.lines.trim(self, now)
+                if not voice:
+                    self.lines.hang_up(seat)
             self.house.forget_old(seat, now)
             gap = now - self.last.get(seat, now)
             if gap > 0.65:
@@ -1457,7 +1471,10 @@ class Club:
                 tracks,
                 *radio,
             )
-            return header + extra + b"".join(visible)
+            if self.lines.ends:
+                self.lines.trim(self, now)
+            audio = self.lines.route(self, seat, voice, pcm, now) if voice else b""
+            return header + extra + b"".join(visible) + audio
 
 
 class Player(socketserver.BaseRequestHandler):
@@ -1487,15 +1504,15 @@ class Player(socketserver.BaseRequestHandler):
             conn.settimeout(12)
             while True:
                 packet = read_exact(conn, ROW.size)
-                conn.sendall(
-                    club.exchange(
-                        seat,
-                        packet,
-                        read_exact(conn, ACTION.size),
-                        read_exact(conn, CUE.size),
-                        read_exact(conn, TICKET.size),
-                    )
+                command = read_exact(conn, ACTION.size)
+                cue = read_exact(conn, CUE.size)
+                ticket = read_exact(conn, TICKET.size)
+                pcm = (
+                    club_voice.read_frame(conn, read_exact)
+                    if command[0] == club_voice.VOICE else b""
                 )
+                conn.sendall(club.exchange(seat, packet, command, cue, ticket, pcm))
+                del pcm
                 time.sleep(0.025)
         except (EOFError, OSError, ValueError):
             pass
@@ -1514,6 +1531,8 @@ class Server(socketserver.ThreadingTCPServer):
         club = self.club
         closing = []
         with club.lock:
+            if club.lines.ends:
+                club.lines.trim(club, time.monotonic())
             for seat, conn in list(club.connections.items()):
                 if club_desk.suspended(club.house.db, club.house.people[seat]):
                     # On Windows a blocked receive can outlive socket shutdown.

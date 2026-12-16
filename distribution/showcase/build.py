@@ -37,6 +37,7 @@ V4_SCRIPTS = (
     "gramophone.gd", "pressings.gd", "record_player.gd",
     "closet.gd", "costume.gd", "trail.gd", "afterglow.gd", "plaza.gd",
     "pit.gd", "musician.gd", "my_part.gd", "bandstand.gd", "club.gd", "incident.gd",
+    "handset.gd", "phone.gd", "switchboard.gd",
     "express.gd", "doubles.gd", "club_pool.gd", "night_market.gd", "market_walk.gd", "market_blades.gd",
     "bath_link.gd", "bath_panel.gd", "bath_hall.gd", "bath_bathers.gd", "bath_walk.gd",
     "bath_water.gd", "baths.gd",
@@ -342,6 +343,9 @@ def build(base_dir, destination, exhibits, hushbreakers, wardrobe_project=None, 
                 "scope_commentary.gd", "scope_city_sights.gd", "scope_sky_sights.gd", "scope_lines.json")
     if v4:
         required += private_payload(scene_dir)
+        from receiver.build import verify_dll
+        receiver = verify_dll()
+        descriptor = Path(__file__).with_name("receiver") / "orison_voice_input.gdextension"
     missing = [name for name in required if not (scene_dir / name).is_file()]
     if missing:
         raise FileNotFoundError(", ".join(missing))
@@ -357,6 +361,14 @@ def build(base_dir, destination, exhibits, hushbreakers, wardrobe_project=None, 
         project = originals["res://project.binary"]
         src.seek(project.offset)
         settings = project_settings(read_exact(src, project.size), v4=v4)
+        if v4:
+            extension_list = ".godot/extension_list.cfg"
+            member = originals["res://" + extension_list]
+            src.seek(member.offset)
+            entries = read_exact(src, member.size).splitlines()
+            entry = ("res://native/receiver/" + descriptor.name).encode()
+            if entry not in entries:
+                entries.append(entry)
         originals = copy_showcase_base(src, out, members, base)
         supplemental = outfits.copy()
         def put(name, resource):
@@ -364,6 +376,9 @@ def build(base_dir, destination, exhibits, hushbreakers, wardrobe_project=None, 
             if name.endswith((".gd", ".tscn")):
                 supplemental.append((name, ROOT / "game" / name))
         put("project.binary", io.BytesIO(settings))
+        if v4:
+            put(extension_list, io.BytesIO(b"\n".join(entries) + b"\n"))
+            put("native/receiver/" + descriptor.name, io.BytesIO(descriptor.read_bytes()))
         # Use the preview's current world factory with the original imported
         # engine resources. The standard inspector still selects the V2 world.
         for path, source in outfits:
@@ -456,7 +471,8 @@ def build(base_dir, destination, exhibits, hushbreakers, wardrobe_project=None, 
         shutil.copyfile(hushbreakers / name, destination / name)
     os.replace(temporary, destination_pack)
     if v4:
-        for helper in ("orison_club.py", "club_house.py", "club_pool.py", "club_desk.py"):
+        shutil.copyfile(receiver, destination / receiver.name)
+        for helper in ("orison_club.py", "club_house.py", "club_pool.py", "club_desk.py", "club_voice.py"):
             shutil.copyfile(Path(__file__).with_name(helper), destination / helper)
     shutil.copyfile(base_dir / "PleaseRemainOnTheLine.exe", destination / "Orison.exe")
     shutil.copyfile(Path(__file__).with_name("employment-contact.txt"), destination / "employment-contact.txt")

@@ -1,0 +1,6 @@
+# Inputs to the Windows receiver's offline build manifest.
+*.cpp -text
+*.hpp -text
+*.gdextension -text
+build.py -text
+build_manifest.json -text

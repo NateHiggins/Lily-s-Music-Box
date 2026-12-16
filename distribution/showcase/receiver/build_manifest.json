@@ -1,0 +1,24 @@
+{
+  "schema": "orison.voice-input.v1",
+  "sdk_commit": "27d9dd23c83871e0619fca5dc2cddfbfd69e926a",
+  "sdk_library_sha256": "59b8493474f9a5bac6760a5f59ef90ae2ab35edc35adce6cdb18e955a170c05e",
+  "zig_sha256": "086ce9d47ba42f33a514e1a6e04eb1d4a8fa1d75e0868e0213caad447c91e864",
+  "sources": {
+    "build.py": "b53a1984d108d2d8a88349c26b880dc15c5eecb2177353c74f9f4ee6cf4fedf9",
+    "orison_voice_input.cpp": "40d0f3a22364bfb42c97ab54070020bc68489602df61c10959e7dc5a40e7f280",
+    "orison_voice_input.gdextension": "6e9e861e2d09107996040c968585b4a903dd29d9e95b501ce080ce0a4623b30b",
+    "pcm_window.hpp": "dd583943969ab40cdc1beff6b54707a4f2326cf686c769bde0c2cf87e2bb9382",
+    "test_pcm.cpp": "af2d9245d8c9aa313694cf7e60bed3eb226ff4eb7b3f87150c96dbbb7608c9e7"
+  },
+  "binary_sha256": "3f23c019297b08b12672f8e8f213a1d74a375d2d5dca60ecd9c21e2dd183b98f",
+  "imports": [
+    "api-ms-win-crt-heap-l1-1-0.dll",
+    "api-ms-win-crt-math-l1-1-0.dll",
+    "api-ms-win-crt-private-l1-1-0.dll",
+    "api-ms-win-crt-runtime-l1-1-0.dll",
+    "api-ms-win-crt-stdio-l1-1-0.dll",
+    "api-ms-win-crt-string-l1-1-0.dll",
+    "kernel32.dll",
+    "winmm.dll"
+  ]
+}

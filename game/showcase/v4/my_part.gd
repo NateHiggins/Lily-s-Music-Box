@@ -2,6 +2,7 @@ extends "res://showcase/v4/musician.gd"
 ## Reframe the shared instrument and its two grip marks in the glove viewport.
 const Hose = preload("res://scripts/player/first_person_hose_arm.gd")
 var entry = 0.
+var handset = preload("res://showcase/v4/handset.gd").new()
 
 
 func mount(gloves, city):
@@ -10,6 +11,7 @@ func mount(gloves, city):
 	gloves.camera.add_child(self)
 	gloves.jam_part = self
 	add_child(troupe)
+	add_child(handset)
 	troupe.add_child(troupe.music)
 	var marks = [Node3D.new(), Node3D.new()]
 	for mark in marks:
@@ -27,10 +29,9 @@ func prepare(gloves, delta):
 	var demo = gloves.demo
 	var stand = demo.stand
 	var jam = stand.jam
-	var active = (
+	var available = (
 		jam.net
 		and jam.seat
-		and jam.pattern
 		and jam.message == ""
 		and jam.here.size()
 		and jam.here[0] != ""
@@ -56,7 +57,14 @@ func prepare(gloves, delta):
 			)
 		)
 	)
-	if not active:
+	if available and stand.dedicated and jam.phone.linked():
+		show()
+		troupe.hide()
+		entry = 0.
+		handset.carry(gloves, jam.phone, delta)
+		return
+	handset.stow()
+	if not available or not jam.pattern:
 		hide()
 		entry = 0.
 		return
@@ -64,6 +72,7 @@ func prepare(gloves, delta):
 		assemble(jam.instrument)
 		entry = 0.
 	show()
+	troupe.show()
 	mask = jam.pattern
 	pulse_at = jam.clock / jam.STEP
 	perform()
@@ -107,10 +116,13 @@ func prepare(gloves, delta):
 
 
 func uses(i):
-	return visible and (i == 1 or voice != 0)
+	return visible and (i == 1 or (not handset.visible and voice != 0))
 
 
 func hold(gloves, arm, i, delta):
+	if handset.visible:
+		handset.hold(arm, delta)
+		return
 	var side = 2 * i - 1
 	var grip = actor.hands[i].global_position
 	var axis = rig.global_basis.y.normalized()

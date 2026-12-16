@@ -15,6 +15,7 @@ var state_key = []
 var opportunity = false
 var last_landmark = -1
 var rearm = 0.
+var radio_call = preload("res://showcase/v4/switchboard.gd").new()
 var party = preload("res://showcase/v4/party_button.gd").new()
 
 
@@ -22,9 +23,13 @@ func _notification(what):
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and table:
 		party.reset(table)
 		demo.turntable.cancel()
+		if demo.stand.dedicated:
+			demo.stand.jam.phone.hang_up()
 
 
 func _pad_changed(id, attached):
+	if not attached and demo and demo.stand.dedicated:
+		demo.stand.jam.phone.hang_up()
 	if not attached and party.source == id:
 		party.reset(table)
 
@@ -245,6 +250,11 @@ func _draw():
 				status = "Report unconfirmed   •   R   Rejoin to check your block"
 		line(mid + Vector2.DOWN * 145, status, CORAL, 15)
 		return
+	if demo.stand.dedicated:
+		var phone = demo.stand.jam.phone
+		if phone.reviewing or phone.target:
+			radio_call.paint(self, demo.stand.jam)
+			return
 	if is_instance_valid(demo.street_scene) and private_card(demo.street_scene.house.reel):
 		art.reply(self, demo.street_scene.house.reel)
 		return
@@ -531,6 +541,9 @@ func try_sky_pad(event):
 func _input(event):
 	party.release(event, table)
 	if not visible or get_tree().paused:
+		return
+	if demo.stand.dedicated and radio_call.handle(event, self, demo.stand):
+		get_viewport().set_input_as_handled()
 		return
 	if demo.stand.dedicated and demo.stand.jam.desk.handle(event, self, demo.stand):
 		get_viewport().set_input_as_handled()
@@ -1006,6 +1019,9 @@ func draw_jam(top):
 			tip = "Night Edition   •   2¢ each   •   10 minutes   •   N Cancel"
 		if jam.edition and jam.paper_until > jam.age and not jam.shelf:
 			edition_card(jam)
+		if not jam.shelf and not jam.direction and jam.count > 1 and not jam.pattern:
+			if not band.selected or jam.phone.nearby(jam, band.selected):
+				info = "Alt V   /   L3   ·   Radiophone   ·   Both neighbours choose a seat"
 		var caption = jam.caption(band.selected)
 		if caption != "":
 			info = caption

@@ -145,11 +145,17 @@ func toggle_mute():
 			jam.muted.erase(selected)
 		else:
 			jam.muted[selected] = true
+			if dedicated and selected == jam.phone.target:
+				jam.phone.hang_up()
 
 
 func update(demo, delta, paused):
 	if dedicated:
 		jam.concert.update(demo, jam, paused)
+		jam.phone.mount = self
+		if (jam.phone.target or jam.phone.reviewing) and demo.bill is Control:
+			if demo.bill.menu or not demo.bill.visible or demo.bill.tucked():
+				jam.phone.hang_up()
 	var quiet = dedicated and jam.concert.screening()
 	# A personal set keeps its audience private on floor cuts as well.
 	var room = demo.bar_scene

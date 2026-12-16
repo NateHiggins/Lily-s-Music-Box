@@ -25,6 +25,7 @@ const Pressings = preload("res://showcase/v4/pressings.gd")
 var pressings = Pressings.new()
 var resting = false
 const Station = preload("res://showcase/v4/worn_link.gd")
+var phone = preload("res://showcase/v4/phone.gd").new()
 var desk = preload("res://showcase/v4/incident.gd").new()
 var baths = BathLink.new()
 var florist = GardenLink.new()
@@ -682,6 +683,7 @@ func connect_club(address, invite):
 
 
 func stop():
+	phone.reset()
 	desk.disconnect()
 	host_ip = ""
 	secret = null
@@ -710,6 +712,7 @@ func stop():
 
 
 func fail():
+	phone.reset()
 	desk.disconnect()
 	post = Songpost.new()
 	pressings = Pressings.new()
@@ -1030,6 +1033,7 @@ func step(delta, pose, look, _time, paused = false):
 		offer = false
 		record = 0
 		tracks.clear()
+	phone.update(self, paused)
 	if paused or not pattern:
 		offer = false
 	net.poll()
@@ -1043,7 +1047,8 @@ func step(delta, pose, look, _time, paused = false):
 		return
 	var n = net.get_available_bytes()
 	if n > 0:
-		if buffer.size() + n > HEADER + 28 * CAP:
+		var extra = phone.LIMIT + phone.HEADER if phone.waiting else 0
+		if buffer.size() + n > HEADER + 28 * CAP + extra:
 			fail()
 			return
 		var read = net.get_data(n)
@@ -1093,8 +1098,14 @@ func step(delta, pose, look, _time, paused = false):
 		if size > HEADER + 28 * CAP:
 			fail()
 			return
-		if buffer.size() >= size:
+		if not phone.measure(buffer, size):
+			fail()
+			return
+		if buffer.size() >= size + phone.response_size:
 			if not snapshot(take(size)):
+				fail()
+				return
+			if phone.waiting and not phone.receive(take(phone.response_size), self):
 				fail()
 				return
 			if not expected_id.is_empty():
@@ -1115,7 +1126,7 @@ func step(delta, pose, look, _time, paused = false):
 			decor = 0
 			badges = 0
 		_quiet_flat()
-	if not pending and (latest < 0 or age - sent >= .075):
+	if not pending and (latest < 0 or age - sent >= (.04 if phone.target else .075)):
 		var packet = pack_rows({1: here})
 		waiting_for_shop = workshop
 		var postal_dial = post.request(self)
@@ -1149,10 +1160,17 @@ func step(delta, pose, look, _time, paused = false):
 		if not processing_order:
 			command.resize(10)
 			command.fill(0)
+		var audio = PackedByteArray()
+		if phone.target:
+			if processing_order:
+				phone.hang_up()
+			else:
+				audio = phone.request(command)
 		desk.in_flight = command[0] == desk.REPORT
 		packet.append_array(command)
 		packet.append_array(billiards.wire())
 		packet.append_array(concert.wire())
+		packet.append_array(audio)
 		command.clear()
 		if net.put_data(packet) != OK:
 			fail()

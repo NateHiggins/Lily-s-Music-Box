@@ -1,0 +1,8 @@
+[configuration]
+entry_symbol = "orison_voice_input_init"
+compatibility_minimum = "4.5"
+reloadable = false
+
+[libraries]
+windows.debug.x86_64 = "res://native/receiver/bin/orison_voice_input.windows.x86_64.dll"
+windows.release.x86_64 = "res://native/receiver/bin/orison_voice_input.windows.x86_64.dll"
