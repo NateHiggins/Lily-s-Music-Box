@@ -275,6 +275,97 @@ var layout_at = -10.
 var fitting_order = false
 
 
+# Shelf order is PrizeDisplay.IDS. A mask describes the visible toys only.
+const GALLERY_TAG = 0x4c
+var displayed_toys = 0
+var borrowed_toys = 0
+var room_pins = 0
+var gallery_at = -10.
+var gallery_visit = 0
+var gallery_turn = false
+var gallery_pending = false
+var requested_visit = 0
+var ring_request = 0
+var ring_number = 0
+var last_ring = 0
+var ring_event = 0
+
+
+func visit_key():
+	if not open_house and layout_identity() >= 0 and kind == VISIT and shared:
+		return ticket
+	return 0
+
+
+func clear_gallery():
+	borrowed_toys = 0
+	room_pins = 0
+	gallery_at = -10.
+	gallery_visit = 0
+	ring_request = 0
+	last_ring = 0
+	ring_event = 0
+
+
+func admire(slot):
+	if (
+		layout_identity() <= 0 or not gallery_visit or gallery_visit != visit_key()
+		or age - gallery_at >= 1.5 or slot < 0 or slot >= 12
+		or not (borrowed_toys & (1 << slot)) or ring_request
+	):
+		return
+	ring_number = ring_number % 65535 + 1
+	ring_request = (ring_number << 16) | ((slot + 1) << 12)
+
+
+func gallery_poll():
+	# Alternate with the original fitting request for older clubs.
+	gallery_turn = not gallery_turn
+	if not gallery_turn and not ring_request:
+		command[1] = FITTING_TAG
+		return
+	gallery_pending = true
+	command[1] = GALLERY_TAG
+	requested_visit = visit_key()
+	if requested_visit:
+		command.encode_u32(6, requested_visit)
+		command.encode_u32(2, displayed_toys if direction == 1 else ring_request)
+	ring_request = 0
+
+
+func read_gallery(score):
+	var card = 0
+	for i in 16:
+		card |= (score[i + 16] >> 6) << (2 * i)
+		score[i + 16] &= 63
+	if not card:
+		return true
+	var tag = card >> 24
+	var note = (card >> 17) & 15
+	var toys = card & 0xfff
+	if tag < GALLERY_TAG or tag > GALLERY_TAG + 2 or note > 12:
+		return false
+	if (note and not (toys & (1 << (note - 1)))) or (not note and card & 0xe00000):
+		return false
+	if tag == GALLERY_TAG and (note or toys):
+		return false
+	# Discard the old answer if a pause or the visit ended while in flight.
+	if layout_identity() < 0 or requested_visit != visit_key():
+		return true
+	var expected = GALLERY_TAG + ((3 - direction) if requested_visit else 0)
+	if tag != expected:
+		clear_gallery()
+		return true
+	gallery_visit = requested_visit
+	gallery_at = age
+	borrowed_toys = toys
+	room_pins = (card >> 12) & 31
+	if note and last_ring != ((card >> 17) & 127):
+		ring_event = note
+	last_ring = (card >> 17) & 127
+	return true
+
+
 func layout_identity():
 	if not home or resting or not seat or message:
 		return -1
@@ -284,6 +375,7 @@ func layout_identity():
 
 
 func clear_rails():
+	clear_gallery()
 	room_owner = -1
 	furnishings = CENTRED
 	layout_at = -10.
@@ -317,6 +409,8 @@ func read_rails(score):
 	for i in 6:
 		if ((word >> (4 * i)) & 15) == 15:
 			return false
+	if gallery_pending and not read_gallery(score):
+		return false
 	if layout_identity() >= 0:
 		room_owner = layout_identity()
 		furnishings = word & 0xffffff
@@ -993,6 +1087,8 @@ func snapshot(data):
 	shared = bool(household[20])
 	if room_owner != layout_identity():
 		clear_rails()
+	elif gallery_visit != visit_key():
+		clear_gallery()
 	if was_sharing and (not shared or kind != VISIT or partner != previous_visitor):
 		# A turntable poll can report a departure before the next piano score.
 		# Invalidate the borrowed roll and sign even on that intervening frame.
@@ -1163,6 +1259,8 @@ func step(delta, pose, look, _time, paused = false):
 	resting = paused
 	if room_owner != layout_identity() or age - layout_at >= 1.5:
 		clear_rails()
+	elif age - gallery_at >= 1.5 or gallery_visit != visit_key():
+		clear_gallery()
 	pressings.refresh(self, paused)
 	if not home or paused:
 		room_bouquet = 0
@@ -1456,9 +1554,9 @@ func step(delta, pose, look, _time, paused = false):
 		if open_house and OpenLine.restricted(command[0]):
 			command.fill(0)
 			processing_order = false
+		gallery_pending = false
 		if room_poll and not command[0]:
-			# The no-op query leaves older clubs and all other dials intact.
-			command[1] = FITTING_TAG
+			gallery_poll()
 		if not _probed and not processing_order and not command[0] and not command[1]:
 			# The exact no-op advertises live dates, outings and a fifth arcade seat list.
 			command.fill(0)

@@ -60,6 +60,7 @@ class Track:
         self.obstacles = []
         self.tickets = 3
         self.notes = self.cleared = 0
+        self.clearers = set()
         self.distance = self.height = self.airtime = self.buffer = 0.
         self.speed = 244.
         self.next = 620.
@@ -110,6 +111,7 @@ class Track:
             if dx < -extent:
                 item.passed = True
                 self.cleared += 1
+                self.clearers.add(item.role)
             elif dx < extent and self.height < item.top() - 3.:
                 item.hit = True
                 self.tickets -= 1
@@ -124,6 +126,7 @@ class Track:
 
 class Cabinet(SharedCabinet):
     action = MIDWAY
+    honor = 1 << 2
     ledger = "midway_prize"
     off = OFF
     abandoned = 6
@@ -152,7 +155,7 @@ class Cabinet(SharedCabinet):
             self.ticks += 1
             self.track.step()
             if self.track.cleared == GOAL:
-                self.settle(house)
+                self.settle(house, self.track.clearers)
                 self.finish(WIN, now)
                 return
             if not self.track.tickets:

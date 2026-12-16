@@ -127,6 +127,8 @@ func printing():
 		observer.stop()
 	if not failures:
 		await _practice()
+	if not failures:
+		await _inspect_honors()
 
 
 func _approach_pier(city, offset):
@@ -429,6 +431,48 @@ func _practice():
 	await tap(root, KEY_ESCAPE)
 	verify(counters[0].mode < 0 and local.phase == local.CARD and not a.orbit.at_glass,
 		"Escape retires practice and restores attract mode")
+
+
+func _inspect_honors():
+	# No seeded honors. The two scoring seats should each have earned bit four.
+	var cities = [demo, sun]
+	var balances = _tickets()
+	for city in cities:
+		var house = city.street_scene.house
+		house.next_practice = 99999.
+		verify(city.district() == "arcade", "walk away from the cabinet before going home")
+		await enter_flat(city)  # Q to the street, then the ordinary 4B entry.
+		if failures:
+			return
+		locate(city, house, Vector3(4.58, 10.28, -3.60))
+		var jam = city.stand.jam
+		var shelf = city.midway_prizes.shelf
+		var earned = func():
+			return (jam.home and not jam.shared and jam.room_pins == 16
+				and shelf.is_visible_in_tree() and not shelf.visiting and shelf.honors == 16)
+		verify(await until(earned, 6.), "only the earned Orbit pin in this player's 4B")
+		if failures:
+			return
+		var point = shelf.honor_at(4)
+		verify(point != Vector3.ZERO, "Orbit pin mounted on the rail")
+		look_from(city, point)
+		var aiming = func():
+			return shelf.pin_focus(city.player) == 4 and "Brass Orbit" in house.shop.hint.text
+		verify(await until(aiming, 2.), "Orbit pin under the cursor with a readable hint")
+		if failures:
+			return
+	stats["honors"] = [a.room_pins, b.room_pins]
+	for city in cities:
+		await tap(city.get_viewport(), KEY_E)
+		var notice = city.midway_prizes.notice
+		verify(not paused and not city.street_scene.house.reel.visible
+			and notice.is_visible_in_tree() and "Brass Orbit" in notice.text
+			and "ring" in notice.text.to_lower(), "E explains the pin without starting a call")
+		if failures:
+			return
+	await together("orbit-honor")
+	verify(_tickets() == balances and _cash() == stats.practice,
+		"inspecting the honors spends and awards nothing")
 
 
 func _save_checks():

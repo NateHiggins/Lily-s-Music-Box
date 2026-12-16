@@ -134,6 +134,8 @@ class House:
         self.db.execute("PRAGMA synchronous=FULL")
         self.db.executescript("""
             CREATE TABLE IF NOT EXISTS club(id INTEGER PRIMARY KEY, salt BLOB);
+            CREATE TABLE IF NOT EXISTS midway_honor(
+                owner BLOB PRIMARY KEY, flags INTEGER NOT NULL CHECK(flags BETWEEN 1 AND 31));
             CREATE TABLE IF NOT EXISTS freight_shift(
                 owner BLOB PRIMARY KEY, shifts INTEGER NOT NULL, paid REAL NOT NULL);
             CREATE TABLE IF NOT EXISTS bath_shift(
@@ -340,6 +342,23 @@ class House:
             "SELECT rev,pennies,owned,placed,stamps FROM resident WHERE id=?",
             (self.people[seat],),
         ).fetchone()
+
+    def honors(self, seat):
+        # Never infer participation from an old team payout. A returning
+        # identity earns its first pin on a newly completed round.
+        row = self.db.execute(
+            "SELECT flags FROM midway_honor WHERE owner=?", (self.people.get(seat),)
+        ).fetchone()
+        return row[0] if row else 0
+
+    def add_honor(self, seats, flag):
+        """Called inside the cabinet's settlement transaction, under the club lock."""
+        self.db.executemany(
+            "INSERT INTO midway_honor(owner,flags) VALUES(?,?) ON CONFLICT(owner) DO UPDATE "
+            "SET flags=midway_honor.flags | excluded.flags "
+            "WHERE (midway_honor.flags & excluded.flags)=0",
+            ((self.people[seat], flag) for seat in seats),
+        )
 
     def royalty(self, group, zone, disc=None):
         # The household earns once per venue. Each new take still changes the

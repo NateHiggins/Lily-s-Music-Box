@@ -773,6 +773,46 @@ class Tower:
         return radio
 
 
+class Display:
+    """Transient show-and-tell for one invitation. Never an ownership record."""
+
+    def __init__(self, visit):
+        self.visit = visit
+        self.toys = self.seq = self.note = self.event = 0
+        self.updated = self.rung = -math.inf
+
+    def poll(self, club, seat, value, now):
+        host = self.visit.sender
+        if seat == host and value <= 0xfff:
+            self.toys, self.updated = value, now
+            if self.note and not self.has(self.note):
+                self.note = 0
+        fresh = now - self.updated < 1.5
+        if seat != host and value and not value & 0xfff:
+            # Consume an attempt even on a miss. Later movement or unpacking
+            # the toy must never replay a rejected tap.
+            sequence, which = value >> 16, (value >> 12) & 15
+            if sequence > self.seq:
+                self.seq = sequence
+                row = club.rows[seat]
+                if (
+                    fresh and self.has(which) and now - self.rung >= .75
+                    and math.hypot(row[1] - 4.84, row[3] + 2.13) <= 3.
+                ):
+                    self.event = (self.event + 1) % 8
+                    self.rung, self.note = now, which
+        word = (0x4E if seat == host else 0x4D) << 24
+        word |= club.house.honors(host) << 12
+        if fresh:
+            word |= self.toys
+            if self.note and now - self.rung < .75:
+                word |= (self.note << 17) | (self.event << 21)
+        return word
+
+    def has(self, note):
+        return 1 <= note <= 12 and self.toys & (1 << (note - 1))
+
+
 class Club:
     """The clock and seats are transient. Homes and venue records persist."""
 
@@ -785,6 +825,7 @@ class Club:
         self.lock = threading.RLock()  # Local desk removals use the same leave path.
         self.code = club_open.CODE if open_house else f"{secrets.randbelow(100000000):08d}"
         self.house = House(self.path)
+        self.displays = {}
         self.calendar = club_calendar.Almanac(self)
         self.connections = {}
         self.lines = club_voice.Lines()
@@ -871,6 +912,8 @@ class Club:
                 show.leave(seat)
                 if not show.members:
                     del self.shows[number]
+            visit = self.house.visit(seat)
+            self.displays.pop(visit.sender if visit else seat, None)
             self.house.cancel(seat)
             self.house.blocks.pop(seat, None)
             self.house.recent.pop(seat, None)
@@ -1200,6 +1243,25 @@ class Club:
             cue = IDLE
         return command, cue
 
+    def gallery(self, seat, query, now):
+        _, _, value, key = ACTION.unpack(query)
+        visit = self.house.visit(seat)
+        if (
+            key and visit and not self.open_house and key == visit.ticket
+            and now < visit.expires and not self.house.apart(visit.sender, visit.receiver)
+            and all(
+                self.house.visit(n) == visit and n in self.house.people
+                and self.rows.get(n) and in_flat(self.rows[n])
+                for n in (visit.sender, visit.receiver)
+            )
+            and self.house.sharing(self, visit, now)
+        ):
+            wall = self.displays.get(visit.sender)
+            if not wall or wall.visit != visit:
+                wall = self.displays[visit.sender] = Display(visit)
+            return wall.poll(self, seat, value, now)
+        return (0x4C << 24) | (self.house.honors(seat) << 12)
+
     def exchange(self, seat, raw, command=None, cue=None, ticket=None, pcm=b"", social=0, daily=None):
         # Bit 7 asks for a Sit In insert after this reply's 32-byte bill.
         # Only the exact no-op query gets a capability bit. Orbit-aware
@@ -1440,9 +1502,10 @@ class Club:
             zone = row[5]
             # A solo flat still sends a hidden pose. Visitors already use FLAT.
             in_room = zone in (HIDDEN, FLAT) and dial in (ROOM, ROOM | FLORIST)
+            gallery_query = command if command and command[:2] == b"\x00\x4c" else None
             layout = (
                 in_room and dial == ROOM | FLORIST
-                and command is not None and (command == FITTING_QUERY or command[0] == ARRANGE)
+                and command is not None and (gallery_query or command == FITTING_QUERY or command[0] == ARRANGE)
                 and cue in (None, IDLE) and ticket in (None, OBSERVE)
                 and not row[6] & 8
             )
@@ -1561,6 +1624,15 @@ class Club:
                     pressings=pressings,
                     layout=layout and seat not in busy and seat not in self.billiards.players,
                 )
+            # Expire a projection on interruption, even if the interruption
+            # was sent on another dial. Keep its last input sequence until
+            # cancellation, so a retransmission cannot ring after resume.
+            for host, wall in tuple(self.displays.items()):
+                pair = (host, wall.visit.receiver)
+                if any(self.house.visit(n) != wall.visit for n in pair):
+                    del self.displays[host]
+                elif seat in pair and (gap >= 1.5 or not in_flat(row)):
+                    wall.updated, wall.note = -math.inf, 0
             if self.baths.active and self.house.pending:
                 for member in self.house.pending:
                     self.baths.leave(member)
@@ -1657,7 +1729,16 @@ class Club:
                         note | (((word >> (2 * i)) & 3) << 6)
                         for i, note in enumerate(tracks[:16])
                     )
-                    tracks = lead + tracks[16:]
+                    tail = tracks[16:]
+                    # Only opted-in receivers read the second half. The
+                    # underlying harmony is still the same 16 six-bit chords.
+                    if gallery_query and seat not in busy and seat not in self.billiards.players:
+                        card = self.gallery(seat, gallery_query, now)
+                        tail = bytes(
+                            note | (((card >> (2 * i)) & 3) << 6)
+                            for i, note in enumerate(tail)
+                        )
+                    tracks = lead + tail
             elapsed = now - self.start
             # Older receivers retain opening night. A live receiver follows the
             # venue's civil clock, even after a restart or a personal sky tour.

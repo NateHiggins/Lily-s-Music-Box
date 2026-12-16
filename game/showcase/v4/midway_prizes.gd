@@ -13,6 +13,15 @@ const SEA = Color("086456")
 const RED = Color("97332a")
 const GOLD = Color("ffca62")
 const BOOK_SIZE = Vector2(702, 484)
+const PINS = [
+	["WYRM-STACK", "Help stack the blocks and win!"],
+	["Paper Jam", "Play the ball and win!"],
+	["Lily’s Midway", "Clear a jump and win!"],
+	["¡Relevo!", "Finish a run with your team!"],
+	["Brass Orbit", "Score a ring and finish the game!"],
+]
+var local_mask = 0
+var wall_state = -1
 var bank = Bank.new()
 var city
 var card
@@ -127,10 +136,57 @@ func tick(delta):
 				shelf.queue_free()
 			shelf = Shelf.new()
 			shelf.setup(city)
+			wall_state = -1
 			observed = -1
-		if observed != bank.revision:
-			shelf.set_owned(bank.room())
-			observed = bank.revision
+		_update_wall(jam)
+
+
+func _update_wall(jam):
+	if observed != bank.revision:
+		local_mask = 0
+		for id in bank.room():
+			local_mask |= 1 << Shelf.IDS.find(id)
+		observed = bank.revision
+	var mask = local_mask
+	var pins = 0
+	shelf.visiting = false
+	if city.stand.dedicated:
+		jam.displayed_toys = local_mask
+		if jam.layout_identity() >= 0:
+			shelf.visiting = jam.layout_identity() > 0
+			var live = jam.gallery_visit == jam.visit_key() and jam.age - jam.gallery_at < 1.5
+			if live:
+				pins = jam.room_pins
+			if shelf.visiting:
+				mask = jam.borrowed_toys if live else 0
+	var state = mask | (pins << 12)
+	if state != wall_state:
+		wall_state = state
+		var toys = []
+		for slot in Shelf.IDS.size():
+			if mask & (1 << slot):
+				toys.append(Shelf.IDS[slot])
+		shelf.set_owned(toys, pins)
+	if city.stand.dedicated and jam.ring_event:
+		var slot = jam.ring_event - 1
+		jam.ring_event = 0
+		if jam.visit_key() and jam.visit_key() == jam.gallery_visit and mask & (1 << slot):
+			var id = Shelf.IDS[slot]
+			shelf.pulse(id)
+			_chime(slot % 4)
+			_notify("♪   " + Bank.LIST[id][0] + "   ♪")
+
+
+func admire(id):
+	if shelf.visiting and city.stand.dedicated:
+		city.stand.jam.admire(Shelf.IDS.find(id))
+
+
+func show_pin(index):
+	if index >= 0 and index < PINS.size() and shelf.honors & (1 << index):
+		shelf.pulse("pin" + str(index))
+		_chime(index % 4)
+		_notify(PINS[index][0] + "   •   " + PINS[index][1])
 
 
 func find_friend():

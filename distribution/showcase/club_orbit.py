@@ -22,6 +22,7 @@ OFF = bytes(REPLY.size)
 
 class Cabinet(SharedCabinet):
     action = ORBIT
+    honor = 1 << 4
     ledger = None
     off = OFF
 
@@ -116,6 +117,12 @@ class Cabinet(SharedCabinet):
             if now >= self.deadline:
                 self.reset_ring()
                 self.next_ring(now)
+                if self.phase == WIN:
+                    # A ranked finish plus at least one scoring throw.
+                    # A tie-break hit alone adds no points.
+                    scorers = {PLAYERS[i] for i, score in enumerate(self.scores) if score}
+                    with house.db:
+                        self.stamp(house, scorers)
         elif now >= self.deadline:
             self.reset_ring()
             self.finish(self.abandoned, now)

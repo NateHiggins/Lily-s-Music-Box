@@ -306,6 +306,14 @@ func _process(dt):
 		words = d.turntable.hint
 		keep = true
 		playing_box = true
+	# Aiming at a shelf is more specific than the visit status or today's outing.
+	# Keep the actual use key visible, even on a long look.
+	elif zone == "orison" and d.street_scene.house.prize_hint and not (
+		d.stand.dedicated and (jam.editing or jam.shelf)
+	):
+		words = d.street_scene.house.prize_hint
+		keep = true
+		playing_box = true
 	if not playing_box and not booking_visible and (pinned or not keep):
 		var daily = bill.daily.hint(bill)
 		if daily:

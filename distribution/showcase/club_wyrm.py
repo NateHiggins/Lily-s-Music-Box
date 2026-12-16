@@ -301,7 +301,14 @@ class SharedCabinet:
                     self.press(role, kind, club.house, now)
         return self.snapshot(now, seat)
 
-    def settle(self, house):
+    def stamp(self, house, active_roles):
+        # Only a participating player still in this generation can earn a
+        # pin. Audience seats never qualify, even on a winning team.
+        seats = (seat for seat, role in self.roles.items()
+                 if role in PLAYERS and role in active_roles)
+        house.add_honor(seats, self.honor)
+
+    def settle(self, house, active_roles):
         # All purses and cooldowns live in one transaction. Rematches
         # remain playable while individual households wait to earn again.
         paid = set()
@@ -324,11 +331,14 @@ class SharedCabinet:
                         (owner,),
                     )
                     paid.add(seat)
+            # Independent of the payout cap and five-minute cooldown.
+            self.stamp(house, active_roles)
         self.paid = paid
 
 
 class Cabinet(SharedCabinet):
     action = WYRM
+    honor = 1 << 0
     ledger = "wyrm_prize"
     reached = staticmethod(reached)
     off = OFF
@@ -336,12 +346,14 @@ class Cabinet(SharedCabinet):
     def new_game(self):
         self.board = Board()
         self.drifts = 0
+        self.engaged = set()
+        self.pilot = None
 
     def check(self, house, now):
         if self.board.loss:
             self.finish(self.board.loss, now)
         elif self.board.score >= 5 and self.board.slams:
-            self.settle(house)
+            self.settle(house, self.engaged)
             self.finish(WIN, now)
 
     def advance(self, house, now):
@@ -359,6 +371,8 @@ class Cabinet(SharedCabinet):
                 break
             if step <= drift:
                 self.ticks += 1
+                if self.board.turn != self.board.heading:
+                    self.engaged.add(self.pilot)
                 self.board.step()
             else:
                 self.drifts += 1
@@ -379,9 +393,13 @@ class Cabinet(SharedCabinet):
     def press(self, role, kind, house, now):
         if role == STEER or (role == OPERATOR and self.capacity == 4):
             if abs(kind - self.board.heading) != 2:
+                self.pilot = role
                 self.board.turn = kind
         else:
+            before = self.board.piece
             self.board.operate(kind)
+            if self.board.piece != before:
+                self.engaged.add(role)
             self.check(house, now)
 
     def snapshot(self, now, seat=None):

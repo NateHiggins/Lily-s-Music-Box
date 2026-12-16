@@ -17,6 +17,7 @@ HELD = 128
 CLOSED, TIMEOUT = 4, 5
 HZ, LIMIT = 30, 18000
 HISTORY = 64
+WINDOW = 2 * HZ
 # Generation, phase, role, seconds, audience, player mask, finished mask,
 # row count, last tick and up to 64 rows in oldest-first order. Each row
 # is four bytes in player order (roles 1, 2, 4, 5), padded with zeroes.
@@ -26,6 +27,7 @@ OFF = bytes(REPLY.size)
 
 class Cabinet(SharedCabinet):
     action = RELEVO
+    honor = 1 << 3
     ledger = "relevo_prize"
     off = OFF
     abandoned = 6
@@ -56,6 +58,19 @@ class Cabinet(SharedCabinet):
         self.held = bytearray(4)
         self.pending = [deque() for _ in PLAYERS]
         self.players = self.finished = 0
+        self.active = [0] * 4
+        self.actions = [0] * 4
+
+    def contributors(self):
+        # The tape can certify finishing together, never victory. Require at
+        # least 8 seconds and fresh presses in half the two-second windows
+        # (minimum three), including action buttons in two separate windows.
+        windows = (self.ticks + WINDOW - 1) // WINDOW
+        return {
+            role for i, role in enumerate(PLAYERS)
+            if self.ticks >= 8 * HZ and self.active[i].bit_count() >= max(3, (windows + 1) // 2)
+            and self.actions[i].bit_count() >= 2
+        }
 
     def advance(self, house, now):
         if self.phase == COUNTDOWN and now >= self.start:
@@ -67,7 +82,16 @@ class Cabinet(SharedCabinet):
         while self.ticks < end:
             for i, queue in enumerate(self.pending):
                 if queue:
-                    self.held[i] = queue.popleft()
+                    # Only rising edges committed to the actual tape.
+                    # Polls, repeats and a single held button do not count.
+                    mask = queue.popleft()
+                    pressed = mask & ~self.held[i]
+                    if pressed:
+                        window = 1 << (self.ticks // WINDOW)
+                        self.active[i] |= window
+                        if pressed & 0x70:
+                            self.actions[i] |= window
+                    self.held[i] = mask
             self.tape.append(bytes(self.held))
             self.ticks += 1
         if self.ticks == LIMIT:
@@ -87,6 +111,8 @@ class Cabinet(SharedCabinet):
             queue.clear()
             self.held[index] = 0
             if self.finished == self.players:
+                with house.db:
+                    self.stamp(house, self.contributors())
                 self.finish(CLOSED, now)
             return
         mask = kind & 127

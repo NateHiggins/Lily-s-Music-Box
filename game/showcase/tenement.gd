@@ -23,6 +23,7 @@ var cell: Node3D
 var rings = []
 var shop
 var prize_wall
+var prize_hint = ""
 var reel = Dream.new()
 var rehearsal = 0
 var open_case = 0
@@ -654,6 +655,7 @@ func advance_trip(delta):
 
 
 func update(delta):
+	prize_hint = ""
 	clock += delta
 	hold -= delta
 	if built:
@@ -769,7 +771,13 @@ func update(delta):
 	elif door:
 		line = use + "   Go outside   •   " + task
 	elif address == 6 and is_instance_valid(prize_wall) and prize_wall.focus(player) != "":
-		line = use + "   My prizes   •   " + prize_wall.title_for(player)
+		var act = "Ring" if prize_wall.visiting else "My prizes"
+		line = use + "   " + act + "   •   " + prize_wall.title_for(player)
+		prize_hint = line
+	elif address == 6 and is_instance_valid(prize_wall) and prize_wall.pin_focus(player) >= 0:
+		var pin = prize_wall.pin_focus(player)
+		line = use + "   See pin   •   " + prize_wall.kiosk.PINS[pin][0]
+		prize_hint = line
 	elif address == 6:
 		line = (
 			"4B    •    "
@@ -834,6 +842,10 @@ func handle(e):
 			return true
 		return false
 	if address == 6:
+		if is_instance_valid(prize_wall) and prize_wall.pin_focus(player) >= 0:
+			if use:
+				prize_wall.kiosk.show_pin(prize_wall.pin_focus(player))
+			return use
 		if is_instance_valid(prize_wall) and prize_wall.focus(player) != "":
 			if use:
 				prize_wall.open_toy(player)

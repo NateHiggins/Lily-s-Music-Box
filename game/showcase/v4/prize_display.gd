@@ -37,7 +37,14 @@ const PINK := Color("ff8ca4")
 const COCOA := Color("bf7142")
 
 var owned: Array = []
+var honors := 0
+var visiting := false
 var kiosk
+var _panel := Transform3D(Basis(Vector3.RIGHT, -PI / 15.), Vector3(0, -.916, .20))
+var _laying := false
+var _glints := {}
+var _lights := {}
+var _tag := ""
 var _marks := {}
 var _stock := {}
 var _parts := {}
@@ -58,18 +65,22 @@ func setup(demo) -> void:
 	kiosk = demo.midway_prizes
 	house.prize_wall = self
 	transform = Transform3D(Basis(Vector3.UP, PI), PLACE)
-	visible = not owned.is_empty()
+	visible = not owned.is_empty() or honors != 0
 
 
-func set_owned(ids: Array) -> void:
+func set_owned(ids: Array, pins: int = 0) -> void:
 	var picked := []
 	for id in IDS:
 		if id in ids:
 			picked.append(id)
-	if picked == owned:
+	var earned := maxi(0, pins) & 31
+	if picked == owned and earned == honors:
 		return
 	owned = picked
-	visible = not owned.is_empty()
+	honors = earned
+	_glints.clear()
+	_lights.clear()
+	visible = not owned.is_empty() or honors != 0
 	_marks.clear()
 	_running.clear()
 	_pivot.clear()
@@ -77,6 +88,8 @@ func set_owned(ids: Array) -> void:
 	_joint = ""
 	if visible:
 		_casework()
+		if honors:
+			_honor_rail()
 		for index in IDS.size():
 			var id: String = IDS[index]
 			if id in owned:
@@ -88,6 +101,65 @@ func set_owned(ids: Array) -> void:
 
 func prize_at(id: String) -> Vector3:
 	return to_global(_marks[id]) if _marks.has(id) else Vector3.ZERO
+
+
+# A shallow sloping ledge picks up the light from the washstand. Positions
+# and hit tests use its own frame so the outer pins still work at an angle.
+func honor_at(index: int) -> Vector3:
+	if index < 0 or index >= 5 or not (honors & (1 << index)):
+		return Vector3.ZERO
+	return to_global(_panel * Vector3((index - 2) * .315, 0., .074))
+
+
+func pin_focus(player) -> int:
+	if not honors or not is_visible_in_tree():
+		return -1
+	var inverse := (global_transform * _panel).affine_inverse()
+	var eye: Vector3 = inverse * player.camera.global_position
+	var ray: Vector3 = inverse.basis * -player.camera.global_basis.z
+	if ray.z > -.10 or eye.z <= .074:
+		return -1
+	var distance := (.074 - eye.z) / ray.z
+	if distance > 2.65:
+		return -1
+	var hit := eye + distance * ray
+	for index in 5:
+		if not (honors & (1 << index)):
+			continue
+		if absf(hit.x - (index - 2) * .315) <= .125 and absf(hit.y) <= .125:
+			return index
+	return -1
+
+
+## Called only on an acknowledged visit. Each pulse owns just its trim,
+## leaving the moving toys and any other greetings running independently.
+func pulse(id: String) -> void:
+	if not _lights.has(id):
+		return
+	_glints[id] = 0.
+	set_process(true)
+
+
+func _gleam(delta: float) -> void:
+	for id in _glints.keys():
+		var t: float = minf(1., _glints[id] + delta / 1.6)
+		_glints[id] = t
+		var amount := smoothstep(0., .09, t) * (1. - smoothstep(.63, 1., t))
+		for part in _lights[id]:
+			var mesh: MultiMesh = part[0]
+			var paint: Color = part[3]
+			var origin: Transform3D = part[2]
+			var beat := .5 + .5 * cos(t * TAU * 2. - origin.origin.x * 6.)
+			var shine := IVORY.lerp(JADE, .65 * beat)
+			mesh.set_instance_color(part[1], paint.lerp(shine, amount))
+			if part[4] == BOX and origin.basis.x.length() < .03:
+				var flare := 1. + amount * (.8 + beat)
+				origin.basis = origin.basis * Basis.from_scale(Vector3(flare, flare, 1.))
+				mesh.set_instance_transform(part[1], origin)
+		if t >= 1.:
+			_glints.erase(id)
+	if _glints.is_empty() and _running.is_empty():
+		set_process(false)
 
 
 func focus(player) -> String:
@@ -116,6 +188,9 @@ func title_for(player) -> String:
 func open_toy(player) -> void:
 	var key := focus(player)
 	if key:
+		if visiting:
+			kiosk.admire(key)
+			return
 		kiosk.tab = 0 if key in Book.STALLS[0] else 1
 		kiosk.picked = Book.STALLS[kiosk.tab].find(key)
 		kiosk.browse(false, true)
@@ -134,12 +209,14 @@ static func miniature(id: String, parent: Node3D) -> Node3D:
 
 
 func _p(shape, paint, x, y, z, width, height, depth, angles = Vector3.ZERO):
-	var turn = Basis.from_euler(angles * (PI / 180.))
+	var turn = angles if angles is Basis else Basis.from_euler(angles * (PI / 180.))
 	var at = (_origin + Vector3(x, y, z)) * .001
 	var frame = Transform3D(turn * Basis.from_scale(Vector3(width, height, depth) * .001), at)
 	if not _parts.has(shape):
 		_parts[shape] = []
-	_parts[shape].append([frame, paint, _joint])
+	if _laying:
+		frame = _panel * frame
+	_parts[shape].append([frame, paint, _joint, _tag])
 
 
 func _drive(id: String, centre: Vector3):
@@ -202,6 +279,10 @@ func _finish(reach: float) -> void:
 			var bit: Array = _parts[shape][i]
 			mesh.set_instance_transform(i, bit[0])
 			mesh.set_instance_color(i, bit[1])
+			if bit[3] != "":
+				if not _lights.has(bit[3]):
+					_lights[bit[3]] = []
+				_lights[bit[3]].append([mesh, i, bit[0], bit[1], shape])
 			if bit[2] != "":
 				_running.append([mesh, i, bit[0], bit[2]])
 	_parts.clear()
@@ -209,6 +290,8 @@ func _finish(reach: float) -> void:
 
 
 func _process(delta: float) -> void:
+	if not _glints.is_empty():
+		_gleam(delta)
 	if not is_visible_in_tree():
 		return
 	var eye := get_viewport().get_camera_3d()
@@ -269,12 +352,15 @@ func _casework():
 					12
 				)
 				_p(BARREL, INK, x, y - 195, 47, 314, 6, 314, Vector3(90, 0, 0))
+				var id: String = IDS[i * 4 + j]
+				_tag = id if id in owned else ""
 				_p(RIM, GOLD, x, y - 195, 53, 315, 72, 315, Vector3(90, 0, 0))
 				for s in [-1, 1]:
 					_p(BOX, GOLD, x + s * 166, y - 52, 48, 18, 18, 7, Vector3(0, 0, 45))
 					_p(BOX, LIGHT, x + s * 166, y - 52, 54, 6, 6, 6, Vector3(0, 0, 45))
 				_p(BARREL, INK, x, y - 401, 159, 286, 8, 249)
 				_p(BARREL, GOLD, x, y - 395, 159, 276, 5, 237)
+				_tag = ""
 	for s in [-1, 1]:
 		_p(BOX, INK, 0, s * 667, 155, 1810, 45, 282)
 		_p(BOX, GOLD, 0, s * 674, 298, 1810, 11, 8)
@@ -294,6 +380,185 @@ func _casework():
 			Vector3(0, 0, -i * 15)
 		)
 	_p(BARREL, JADE, 0, 664, 314, 45, 12, 45, Vector3(90, 0, 0))
+
+
+func _honor_rail():
+	# Two deep corbels tie the walnut backing into the case and the wall.
+	for s in [-1, 1]:
+		_p(BOX, WALNUT, s * 812, -838, 92, 81, 403, 221)
+		_p(BOX, INK, s * 812, -842, 198, 69, 386, 51)
+		_p(BOX, GOLD, s * 812, -786, 226, 41, 198, 11)
+	_laying = true
+	_p(BOX, INK, 0, 0, -40, 1726, 296, 120)
+	_p(BOX, WALNUT, 0, 0, 22, 1690, 270, 10)
+	_p(BOX, VELVET, 0, 0, 28, 1572, 241, 6)
+	for s in [-1, 1]:
+		_p(BOX, GOLD, 0, s * 135, 26, 1700, 14, 15)
+		_p(BOX, LIGHT, 0, s * 133, 35, 1700, 3, 4)
+		for k in 3:
+			_p(BOX, GOLD, s * (802 + 18 * k), 0, 34, 9, 194 - 45 * k, 15)
+		for y in [-105, 105]:
+			_disc(s * 824, y, 39, 18, LIGHT)
+			_p(BOX, WALNUT, s * 824, y, 43, 13, 3, 4, Vector3(0, 0, 23 * s))
+	for i in 5:
+		_origin = Vector3((i - 2) * 315, 0, 0)
+		_disc(0, 0, 33, 225, INK)
+		_p(RIM, COCOA, 0, 0, 37, 220, 61, 220, Vector3(90, 0, 0))
+		if not (honors & (1 << i)):
+			# A recessed catch and brass ferrule are all an empty socket shows.
+			_disc(0, 0, 39, 32, COCOA)
+			_disc(0, 0, 43, 19, INK)
+			continue
+		_tag = "pin" + str(i)
+		_p(RIM, LIGHT, 0, 0, 42, 230, 70, 230, Vector3(90, 0, 0))
+		for s in [-1, 1]:
+			_p(BOX, GOLD, s * 130, 0, 40, 16, 16, 19, Vector3(0, 0, 45))
+		_tag = ""
+		_disc(0, 0, 39, 188, GOLD)
+		match i:
+			0:
+				_wyrm()
+			1:
+				_paper()
+			2:
+				_midway()
+			3:
+				_relevo()
+			4:
+				_orbit()
+	_origin = Vector3.ZERO
+	_laying = false
+
+
+func _disc(x, y, z, diameter, paint):
+	# Seat the raised enamel in the back plate, including the small rivets.
+	var rear = minf(z - 3, 44)
+	_p(
+		BARREL,
+		paint,
+		x,
+		y,
+		(rear + z + 3) * .5,
+		diameter,
+		z + 3 - rear,
+		diameter,
+		Vector3(90, 0, 0)
+	)
+
+
+func _wyrm():
+	# A jade serpent climbing a staircase of rose tiles to the gold morsel.
+	_disc(0, 0, 44, 184, Color("073848"))
+	for j in 3:
+		for k in 3 - j:
+			var x = 46 - 30 * k
+			var y = -54 + 30 * j
+			_p(BOX, GOLD, x, y, 51, 29, 29, 10)
+			_p(BOX, RUBY, x, y, 57, 22, 22, 6)
+			_p(BOX, PINK, x, y + 7, 61, 18, 4, 3)
+	var beads = [
+		Vector2(-56, -49),
+		Vector2(-66, -28),
+		Vector2(-51, -10),
+		Vector2(-27, -5),
+		Vector2(-15, 13),
+		Vector2(-35, 30),
+		Vector2(-36, 49)
+	]
+	for i in beads.size():
+		var centre: Vector2 = beads[i]
+		_disc(centre.x, centre.y, 57 + i, 22 + i * 2, GOLD)
+		_disc(centre.x, centre.y, 64 + i, 15 + i * 2, JADE)
+	_p(BALL, JADE, -11, 54, 70, 61, 42, 26)
+	_p(BALL, IVORY, -6, 63, 79, 19, 20, 12)
+	_p(BALL, INK, -2, 63, 85, 10, 11, 5)
+	_p(BOX, PINK, 26, 48, 74, 22, 6, 6)
+	_disc(52, 48, 62, 30, GOLD)
+	_disc(48, 53, 66, 12, LIGHT)
+
+
+func _paper():
+	# Letterpress red bumpers, dropped flippers and a bright steel ball.
+	_p(BOX, GOLD, 0, 0, 48, 147, 191, 16)
+	_p(BOX, IVORY, 0, 0, 57, 135, 180, 8)
+	_p(BOX, INK, 0, -5, 62, 113, 146, 5)
+	_p(BOX, RUBY, 0, 79, 64, 94, 8, 6)
+	for dot in [Vector2(-30, 37), Vector2(30, 37), Vector2(0, 0)]:
+		_disc(dot.x, dot.y, 68, 42, GOLD)
+		_disc(dot.x, dot.y, 73, 34, RUBY)
+		_disc(dot.x - 3, dot.y + 5, 77, 19, PINK)
+	for side in [-1, 1]:
+		_p(BALL, ORANGE, side * 31, -52, 74, 56, 16, 13, Vector3(0, 0, side * 26))
+		_disc(side * 50, -42, 78, 13, LIGHT)
+	_p(BALL, Color("bcd5ed"), -23, -29, 82, 31, 31, 27)
+	_p(BALL, IVORY, -29, -21, 92, 11, 11, 9)
+
+
+func _midway():
+	# A winged scarlet shoe over a striped hurdle. The note comes from
+	# the high part of a jump, just as on Lily's running belt.
+	_disc(0, 0, 44, 185, BLUE)
+	for s in [-1, 1]:
+		_p(BOX, GOLD, s * 50, -59, 54, 13, 39, 17)
+		_p(BOX, LIGHT, s * 50, -79, 56, 35, 8, 14)
+	_p(BOX, IVORY, 0, -40, 56, 144, 17, 14)
+	for i in range(-2, 3):
+		_p(BOX, RUBY, i * 26, -40, 65, 12, 17, 5, Vector3(0, 0, -18))
+	for j in 3:
+		_p(
+			BALL,
+			IVORY,
+			-58 + j * 6,
+			38 - j * 13,
+			57 + j * 4,
+			78 - j * 9,
+			19,
+			18,
+			Vector3(0, 0, -34)
+		)
+	_p(BOX, RUBY, -11, 18, 66, 46, 62, 17, Vector3(0, 0, 16))
+	_p(BALL, RUBY, 14, 2, 72, 111, 41, 19)
+	_p(BOX, LIGHT, 12, -13, 79, 106, 10, 10)
+	_p(BOX, IVORY, -14, 43, 79, 49, 11, 9, Vector3(0, 0, 16))
+	_p(BALL, GOLD, 38, 44, 65, 27, 19, 12, Vector3(0, 0, 22))
+	_p(BOX, LIGHT, 49, 61, 65, 6, 38, 10)
+	_p(BOX, GOLD, 59, 75, 65, 24, 10, 8, Vector3(0, 0, -19))
+
+
+func _relevo():
+	# Two runners linked at the hands. The little sun and crescent are
+	# heraldic marks for the club's Sol and Luna seats.
+	_disc(0, 0, 44, 185, Color("672764"))
+	_disc(0, 66, 52, 36, GOLD)
+	_disc(4, 69, 56, 32, IVORY)
+	_disc(10, 73, 60, 26, Color("672764"))
+	for s in [-1, 1]:
+		var ink = PINK if s < 0 else JADE
+		_p(BALL, ink, 34 * s, 0, 59, 28, 58, 21, Vector3(0, 0, -s * 23))
+		_disc(43 * s, 40, 58, 36, LIGHT)
+		_disc(43 * s, 40, 64, 26, ink)
+		_p(BALL, ink, s * 17, 19, 61, 48, 13, 13, Vector3(0, 0, -s * 34))
+		_p(BALL, ink, s * 61, 6, 61, 53, 13, 13, Vector3(0, 0, -s * 21))
+		_p(BALL, ink, s * 47, -32, 61, 63, 15, 13, Vector3(0, 0, -s * 24))
+		_p(BALL, ink, s * 16, -47, 61, 60, 15, 13, Vector3(0, 0, s * 71))
+		_p(BALL, IVORY, s * 13, -73, 66, 24, 11, 12)
+	_disc(0, 31, 70, 17, IVORY)
+
+
+func _orbit():
+	# A broad foreshortened hoop sits over the post. Its gold line
+	# crosses the blue ball, vanishing and returning at the far shoulder.
+	_disc(0, 0, 44, 184, Color("132563"))
+	for star in [Vector2(-48, 48), Vector2(37, -56), Vector2(-17, -71), Vector2(67, 21)]:
+		_p(BOX, IVORY, star.x, star.y, 52, 12, 12, 8, Vector3(0, 0, 45))
+	_p(BALL, WATER, 0, 0, 55, 97, 98, 39)
+	_p(BALL, JADE, -14, 23, 70, 37, 17, 8, Vector3(0, 0, 34))
+	_p(BOX, RUBY, 0, 13, 80, 23, 101, 14)
+	_p(BALL, IVORY, 0, 64, 80, 25, 18, 14)
+	var hoop := Basis(Vector3.BACK, .38) * Basis(Vector3.RIGHT, 1.17)
+	_p(RIM, GOLD, 0, -6, 85, 206, 178, 69, hoop)
+	_p(RIM, LIGHT, 0, -6, 91, 195, 96, 58, hoop)
+	_p(BALL, LIGHT, 82, 27, 92, 26, 26, 18)
 
 
 func _toy(id: String):

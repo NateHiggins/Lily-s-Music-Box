@@ -27,6 +27,7 @@ def dial(value, maximum=1.):
 
 class Cabinet(SharedCabinet):
     action = PAPER
+    honor = 1 << 1
     ledger = "paper_prize"
     off = OFF
     abandoned = 6
@@ -45,6 +46,7 @@ class Cabinet(SharedCabinet):
         self.table = Table()
         self.buttons = self.flips = 0
         self.nudge_end = self.nudge_flag = 0
+        self.engaged = set()
 
     def advance(self, house, now):
         if self.phase == COUNTDOWN and now >= self.start:
@@ -56,12 +58,20 @@ class Cabinet(SharedCabinet):
         board = self.table
         while self.ticks < end:
             self.ticks += 1
+            # Count switch edges the physics actually sees, not keyboard
+            # packets superseded before a tick or a nudge on a resting ball.
+            if self.buttons & 1 and not board.held[0]:
+                self.engaged.add(STEER)
+            if self.buttons & 2 and not board.held[1]:
+                self.engaged.add(OPERATOR)
+            if board.pulling and not self.buttons & 4:
+                self.engaged.add(THIRD if self.capacity > 2 else OPERATOR)
             board.tick(bool(self.buttons & 1), bool(self.buttons & 2), bool(self.buttons & 4))
             self.flips |= self.buttons & 3
             # A full launch can light all three bumpers before a player has
             # made a single save. At least one rising stapler has to connect.
             if board.points >= 1000 and self.flips == 3 and board.returns:
-                self.settle(house)
+                self.settle(house, self.engaged)
                 self.curtain(now)
                 self.finish(WIN, now)
                 return
@@ -134,6 +144,7 @@ class Cabinet(SharedCabinet):
                 t.vx += -165. if kind == NUDGE_LEFT else 165.
                 t.vy -= 115.
                 t._limit()
+                self.engaged.add(role)
                 self.nudge_end = self.ticks + HZ
                 self.nudge_flag = 64 if kind == NUDGE_LEFT else 128
         elif role == THIRD:
