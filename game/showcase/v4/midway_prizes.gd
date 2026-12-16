@@ -13,13 +13,7 @@ const SEA = Color("086456")
 const RED = Color("97332a")
 const GOLD = Color("ffca62")
 const BOOK_SIZE = Vector2(702, 484)
-const PINS = [
-	["WYRM-STACK", "Help stack the blocks and win!"],
-	["Paper Jam", "Play the ball and win!"],
-	["Lily’s Midway", "Clear a jump and win!"],
-	["¡Relevo!", "Finish a run with your team!"],
-	["Brass Orbit", "Score a ring and finish the game!"],
-]
+const PINS = preload("res://showcase/v4/card_album.gd").PINS
 var local_mask = 0
 var wall_state = -1
 var bank = Bank.new()
@@ -27,6 +21,7 @@ var city
 var card
 var button
 var shelf
+var card_frame
 var booth
 var notice
 var left = 0.
@@ -151,6 +146,15 @@ func tick(delta):
 			wall_state = -1
 			observed = -1
 		_update_wall(jam)
+		var identity = jam.layout_identity() if city.stand.dedicated and jam.cards_ready else -1
+		var shown = 0
+		if identity >= 0:
+			shown = jam.card_view if identity else jam.card_display
+		if shown and not is_instance_valid(card_frame):
+			card_frame = preload("res://showcase/v4/card_frame.gd").new()
+			city.street_scene.house.add_child(card_frame)
+		if is_instance_valid(card_frame):
+			card_frame.hang(shown)
 
 
 func _update_wall(jam):

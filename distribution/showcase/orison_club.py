@@ -33,6 +33,7 @@ from club_pool import BAR, Table, CUE, EMPTY, IDLE
 from club_house import (
     ACTION,
     ARRANGE,
+    CARD_OFFERS,
     NONE,
     CANCEL,
     RESTORE,
@@ -62,13 +63,14 @@ from club_house import (
     BENCHES,
 )
 
-DIRECT = {GIVE, PITCH, BELLS, FREIGHT, *range(SWAP, INVITE + 1)}
+DIRECT = {*CARD_OFFERS, GIVE, PITCH, BELLS, FREIGHT, *range(SWAP, INVITE + 1)}
 
 PORT = 29442
 ORBIT_QUERY = ACTION.pack(0, 0x4F, 0, 0)
 LIVE_QUERY = ACTION.pack(0, 0x50, 0, 0)
 ROAD_QUERY = ACTION.pack(0, 0x51, 0, 0)
 AVENUE_QUERY = ACTION.pack(0, 0x52, 0, 0)
+CARD_QUERY = ACTION.pack(0, 0x53, 0, 0)
 ROW = struct.Struct("<IffffBBB5B")
 # After the local record: radio slot, serial, origin, audience, leading
 # venue, number of requests for it and the frozen on-air arrangement.
@@ -854,6 +856,7 @@ class Club:
             for machine in self.cabinets.values():
                 machine.wait_seconds = 90.
         self.rows = {}
+        self.card_seats = set()
         self.billiards = Table()
         self.shows = {}
         self.garden = {}
@@ -935,6 +938,7 @@ class Club:
             self.house.freight_paid.discard(seat)
             self.house.archives.pop(seat, None)
             self.house.copies.pop(self.house.people.pop(seat, None), None)
+            self.card_seats.discard(seat)
             self.rows.pop(seat, None)
             self.offers.pop(seat, None)
             self.spent.discard(seat)
@@ -1350,11 +1354,17 @@ class Club:
             del self.fleets[key]
             self.avenues.pop(key, None)
 
-    def gallery(self, seat, query, now):
-        _, _, value, key = ACTION.unpack(query)
+    def card_book(self, seat, now):
+        # Only the visitor can see the host's framed card. Stocks stay private.
         visit = self.house.visit(seat)
-        if (
-            key and visit and not self.open_house and key == visit.ticket
+        shown = 0
+        if visit and seat == visit.receiver and self.together_in_flat(visit, now):
+            shown = self.house.cards(visit.sender)[5]
+        return self.house.cards(seat) + bytes([shown])
+
+    def together_in_flat(self, visit, now):
+        return (
+            visit and not self.open_house
             and now < visit.expires and not self.house.apart(visit.sender, visit.receiver)
             and all(
                 self.house.visit(n) == visit and n in self.house.people
@@ -1362,7 +1372,12 @@ class Club:
                 for n in (visit.sender, visit.receiver)
             )
             and self.house.sharing(self, visit, now)
-        ):
+        )
+
+    def gallery(self, seat, query, now):
+        _, _, value, key = ACTION.unpack(query)
+        visit = self.house.visit(seat)
+        if key and visit and key == visit.ticket and self.together_in_flat(visit, now):
             wall = self.displays.get(visit.sender)
             if not wall or wall.visit != visit:
                 wall = self.displays[visit.sender] = Display(visit)
@@ -1370,11 +1385,12 @@ class Club:
         return (0x4C << 24) | (self.house.honors(seat) << 12)
 
     def exchange(self, seat, raw, command=None, cue=None, ticket=None, pcm=b"", social=0,
-                 daily=None, roads=False, avenue=False):
+                 daily=None, roads=False, avenue=False, cards=False):
         # Bit 7 asks for a Sit In insert after this reply's 32-byte bill.
         # Only the exact no-op query gets a capability bit. Orbit-aware
         # clients can then request a fifth opening inside the same 32 bytes.
-        avenue_query = command == AVENUE_QUERY
+        card_query = command == CARD_QUERY
+        avenue_query = card_query or command == AVENUE_QUERY
         road_query = avenue_query or command == ROAD_QUERY
         street_reply = roads and raw[20] == STREET
         orbit_query = road_query or command in (ORBIT_QUERY, LIVE_QUERY)
@@ -1524,6 +1540,8 @@ class Club:
             now = time.monotonic()
             if seat not in self.rows:
                 raise ValueError("admission declined")
+            if card_query:
+                self.card_seats.add(seat)
             if self.lines.ends:
                 self.lines.trim(self, now)
                 if not voice:
@@ -1872,6 +1890,7 @@ class Club:
                             capacity, filled = divmod(opening, 16)
                             flags |= ((capacity - 2) * 4 + filled) << 1
                     board = board[:7] + bytes([flags]) + board[8:] + insert
+            book = self.card_book(seat, now) if cards else b""
             spark = self.sky_prizes(row, command, groups, now) if avenue else b""
             header = HEADER.pack(
                 seat,
@@ -1879,7 +1898,8 @@ class Club:
                 len(visible),
                 zone,
                 int(seat in self.spent) | (128 if orbit_query else 0)
-                | (64 if road_query else 0) | (32 if avenue_query else 0) | (16 if spark else 0),
+                | (64 if road_query else 0) | (32 if avenue_query else 0)
+                | (16 if spark else 0) | (8 if card_query else 0),
                 serial,
                 elapsed,
                 minute,
@@ -1890,7 +1910,7 @@ class Club:
                 self.lines.trim(self, now)
             audio = self.lines.route(self, seat, voice, pcm, now) if voice else b""
             traffic = self.street_fleet(seat, groups, now, avenue, minute) if street_reply else b""
-            return header + extra + b"".join(visible) + audio + glass + board + outing + traffic + spark
+            return header + extra + b"".join(visible) + audio + glass + board + outing + traffic + spark + book
 
 
 class Player(socketserver.BaseRequestHandler):
@@ -1927,7 +1947,7 @@ class Player(socketserver.BaseRequestHandler):
                 club.house.register(seat, identity, answer, challenge, created=fresh)
                 club.connections[seat] = conn
             conn.settimeout(12)
-            live = roads = avenue = False
+            live = roads = avenue = cards = False
             while True:
                 deadline = time.monotonic() + 12. if club.open_house else None
                 packet = read_exact(conn, ROW.size, deadline)
@@ -1943,9 +1963,10 @@ class Player(socketserver.BaseRequestHandler):
                 social = read_exact(conn, 1, deadline)[0] if club.open_house else 0
                 daily = read_exact(conn, 1, deadline)[0] if live else None
                 conn.sendall(club.exchange(seat, packet, command, cue, ticket, pcm,
-                                           social, daily, roads, avenue))
+                                           social, daily, roads, avenue, cards))
                 # Change framing only after replying to the exact capability probe.
-                avenue = avenue or command == AVENUE_QUERY
+                cards = cards or command == CARD_QUERY
+                avenue = avenue or cards or command == AVENUE_QUERY
                 roads = roads or avenue or command == ROAD_QUERY
                 live = live or roads or command == LIVE_QUERY
                 del pcm

@@ -62,7 +62,8 @@ var _road_offset = 0.
 var _road_sent = 0.
 var _road_service = false
 var _road_pending = false
-var _next_probe = 0x52
+var _next_probe = 0x53
+var _cards_enabled = false
 var outing = PackedByteArray()
 var daily_key = 0
 const DAILY_BYTES = 12
@@ -267,6 +268,18 @@ var partner = 0
 var ticket = 0
 var command = PackedByteArray()
 var processing_order = false
+const Album = preload("res://showcase/v4/card_album.gd")
+const CARD_GIVE = 60
+const CARD_SWAP = 61
+const CARD_SHOW = 66
+var cards_ready = false
+var cards_open = false
+var card_item = 0
+var card_request = -1
+var card_order = 0
+var card_counts = PackedByteArray()
+var card_display = 0
+var card_view = 0
 var shelf = false
 var item = 0
 var home = false
@@ -493,6 +506,39 @@ func identity():
 	return net.put_data(confirmed_id) == OK
 
 
+func _reset_cards():
+	if cards_open:
+		shelf = false
+	cards_open = false
+	cards_ready = false
+	card_counts.clear()
+	card_display = 0
+	card_view = 0
+	card_item = 0
+	card_request = -1
+	card_order = 0
+
+
+func card_offer():
+	return kind >= CARD_GIVE and kind < CARD_SHOW
+
+
+func _read_book(data):
+	if data[5] > 5 or data[6] > 5 or (data[5] and not data[data[5] - 1]):
+		return false
+	for i in 5:
+		if data[i] > 99:
+			return false
+		if cards_ready and data[i] > card_counts[i]:
+			notice = "+1   %s   •   F8 then Tab for cards" % Album.Art.TITLES[i]
+			until_time = age + 4.
+	card_counts = data.slice(0, 5)
+	card_display = data[5]
+	card_view = data[6] if kind == VISIT and shared and direction == 2 else 0
+	cards_ready = true
+	return true
+
+
 func ask(op, target = 0):
 	if open_house and OpenLine.restricted(op):
 		return
@@ -501,7 +547,10 @@ func ask(op, target = 0):
 	command.resize(10)
 	command[0] = op
 	command[1] = gift_item if op in [5, 6] else item
-	if op == PUNCH:
+	if op >= CARD_GIVE and op <= CARD_SHOW:
+		card_order = op
+		command[1] = 5 if op == CARD_SHOW and card_display == card_item + 1 else card_item
+	elif op == PUNCH:
 		command[1] = column
 	elif op == HARMONY:
 		command[1] = int(not (voices & direction))
@@ -701,6 +750,8 @@ func control(k, selected, shifted = false):
 			notice = "[   Pick a pal in this room"
 			until_time = age + 3.
 		return true
+	if shelf and cards_ready and not card_offer() and Album.control(self, k, selected):
+		return true
 	if music_key(k):
 		return true
 	if kind == RING and k in [KEY_B, KEY_F8, KEY_F9, KEY_F10, KEY_9]:
@@ -727,6 +778,9 @@ func control(k, selected, shifted = false):
 			until_time = age + 2.
 	elif k == KEY_F8:
 		shelf = not shelf
+		cards_open = false
+		card_item = 0
+		card_request = -1
 		notice = ""
 	elif k in [KEY_J, KEY_K] and kind == PRESS:
 		if where == "street" and k == KEY_J:
@@ -794,6 +848,8 @@ func control(k, selected, shifted = false):
 
 
 func caption(selected):
+	if card_offer():
+		return Album.terms(self)
 	if not editing and kind != VISIT and (processing_order or command.size()):
 		return "Waiting for the club…"
 	if notice != "" and age < until_time:
@@ -944,7 +1000,9 @@ func stop():
 	_avenue_service = false
 	_sky_request.clear()
 	sky_prize.clear()
-	_next_probe = 0x52
+	_next_probe = 0x53
+	_cards_enabled = false
+	_reset_cards()
 	_clear_traffic()
 	outing.clear()
 	daily_key = 0
@@ -996,7 +1054,9 @@ func fail():
 	_avenue_service = false
 	_sky_request.clear()
 	sky_prize.clear()
-	_next_probe = 0x52
+	_next_probe = 0x53
+	_cards_enabled = false
+	_reset_cards()
 	_clear_traffic()
 	outing.clear()
 	daily_key = 0
@@ -1156,6 +1216,11 @@ func snapshot(data):
 	if status > 1 and status < ERRORS.size() and not postal_order:
 		notice = ERRORS[status]
 		until_time = age + 2.
+	if card_order and command.is_empty():
+		if status > 1:
+			notice = Album.failure(status)
+			until_time = age + 3.
+		card_order = 0
 	direction = household[9]
 	gift_item = household[10]
 	partner = household.decode_u32(11)
@@ -1190,7 +1255,11 @@ func snapshot(data):
 		request = -1
 	if direction and muted.has(partner):
 		ask(6, ticket)
-	if kind == PRESS:
+	if card_offer():
+		if (not _cards_enabled or gift_item >= 5 or kind == CARD_SWAP + gift_item or shared
+				or direction not in [1, 2] or not ticket or not partner or partner == number):
+			return false
+	elif kind == PRESS:
 		if (gift_item & 3) > 2 or gift_item >> 2 > 2:
 			return false
 	elif gift_item >= 6:
@@ -1241,7 +1310,7 @@ func snapshot(data):
 				until_time = age + 3.
 	else:
 		paper_until = -1.
-	if direction > 2 or (kind > VISIT and kind not in [PITCH, PRESS, BELLS, RING, FREIGHT, DISPATCH]):
+	if direction > 2 or (kind > VISIT and not card_offer() and kind not in [PITCH, PRESS, BELLS, RING, FREIGHT, DISPATCH]):
 		return false
 	if not billiards.read(data.slice(POOL_START, CURTAIN), number, muted):
 		return false
@@ -1443,6 +1512,8 @@ func step(delta, pose, look, _time, paused = false):
 			extra += ROAD_BYTES + (AVENUE_BYTES if _avenue_service else 0)
 		if _avenue_service:
 			extra += 15
+		if _cards_enabled:
+			extra += 7
 		if buffer.size() + n > HEADER + 28 * CAP + extra:
 			fail()
 			return
@@ -1503,6 +1574,9 @@ func step(delta, pose, look, _time, paused = false):
 			suffix += DAILY_BYTES
 		if _road_pending:
 			suffix += ROAD_BYTES + (AVENUE_BYTES if _avenue_service else 0)
+		var book = _cards_enabled
+		if book:
+			suffix += 7
 		var spark = _avenue_service and bool(buffer[7] & 16)
 		if spark:
 			suffix += 15
@@ -1529,11 +1603,12 @@ func step(delta, pose, look, _time, paused = false):
 			if _probe_orbit:
 				orbit_enabled = bool(response[7] & 128)
 				_road_service = orbit_enabled and _next_probe >= 0x51 and bool(response[7] & 64)
-				_avenue_service = _road_service and _next_probe == 0x52 and bool(response[7] & 32)
+				_avenue_service = _road_service and _next_probe >= 0x52 and bool(response[7] & 32)
+				_cards_enabled = _avenue_service and _next_probe == 0x53 and bool(response[7] & 8)
 				if not orbit_enabled and _next_probe > 0x50:
 					_next_probe -= 1
 					_probed = false
-				response[7] &= 31
+				response[7] &= 7
 				_probe_orbit = false
 			if not snapshot(response):
 				fail()
@@ -1572,6 +1647,9 @@ func step(delta, pose, look, _time, paused = false):
 						and event.decode_u16(13) < 600):
 					sky_prize = event
 					sky_received = age - minf(.15, (age - sent) * .5)
+			if book and not _read_book(take(7)):
+				fail()
+				return
 			if not expected_id.is_empty():
 				expected_id = PackedByteArray()
 				notice = "Back in the club   •   %d¢   •   F8   Your collection" % coins
@@ -1581,6 +1659,7 @@ func step(delta, pose, look, _time, paused = false):
 			if not stale and cabinet in cabinets:
 				cabinet.claim_tickets(award_tickets)
 	if stale:
+		_reset_cards()
 		_sky_request.clear()
 		sky_prize.clear()
 		_clear_traffic()
@@ -1689,7 +1768,7 @@ func step(delta, pose, look, _time, paused = false):
 		if room_poll and not command[0]:
 			gallery_poll()
 		if not _probed and not processing_order and not command[0] and not command[1]:
-			# Try the avenue, then outer roads, then the live calendar.
+			# Try cards, then the avenue, outer roads and the live calendar.
 			# A legacy club answers unknown no-ops with its ordinary reply.
 			command.fill(0)
 			command[1] = _next_probe

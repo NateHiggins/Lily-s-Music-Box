@@ -25,6 +25,8 @@ SWAP, INVITE, VISIT = 7, 13, 14
 BLOCK, RESTORE = 15, 16
 FILE_REPORT = 37
 ARRANGE = 45
+CARD_GIVE, CARD_SWAP, CARD_SHOW = 60, 61, 66
+CARD_OFFERS = range(CARD_GIVE, CARD_SHOW)
 # X/Z centres of the six 4B rails in the same order as souvenir.gd.
 # The four metre reach includes the travel from either end to the centre.
 FITTINGS = (
@@ -136,6 +138,20 @@ class House:
             CREATE TABLE IF NOT EXISTS club(id INTEGER PRIMARY KEY, salt BLOB);
             CREATE TABLE IF NOT EXISTS midway_honor(
                 owner BLOB PRIMARY KEY, flags INTEGER NOT NULL CHECK(flags BETWEEN 1 AND 31));
+            CREATE TABLE IF NOT EXISTS midway_card(
+                owner BLOB PRIMARY KEY,
+                wyrm INTEGER NOT NULL CHECK(wyrm BETWEEN 0 AND 99),
+                paper INTEGER NOT NULL CHECK(paper BETWEEN 0 AND 99),
+                midway INTEGER NOT NULL CHECK(midway BETWEEN 0 AND 99),
+                relevo INTEGER NOT NULL CHECK(relevo BETWEEN 0 AND 99),
+                orbit INTEGER NOT NULL CHECK(orbit BETWEEN 0 AND 99),
+                display INTEGER NOT NULL DEFAULT 0 CHECK(display BETWEEN 0 AND 5),
+                CHECK(CASE display WHEN 1 THEN wyrm WHEN 2 THEN paper WHEN 3 THEN midway
+                    WHEN 4 THEN relevo WHEN 5 THEN orbit ELSE 1 END > 0));
+            -- A zero-count row is a receipt. Never recreate a card given away.
+            INSERT OR IGNORE INTO midway_card(owner,wyrm,paper,midway,relevo,orbit)
+                SELECT owner,flags & 1,(flags >> 1) & 1,(flags >> 2) & 1,
+                       (flags >> 3) & 1,(flags >> 4) & 1 FROM midway_honor;
             CREATE TABLE IF NOT EXISTS freight_shift(
                 owner BLOB PRIMARY KEY, shifts INTEGER NOT NULL, paid REAL NOT NULL);
             CREATE TABLE IF NOT EXISTS bath_shift(
@@ -353,12 +369,83 @@ class House:
 
     def add_honor(self, seats, flag):
         """Called inside the cabinet's settlement transaction, under the club lock."""
+        owners = [self.people[n] for n in dict.fromkeys(seats)]
         self.db.executemany(
             "INSERT INTO midway_honor(owner,flags) VALUES(?,?) ON CONFLICT(owner) DO UPDATE "
             "SET flags=midway_honor.flags | excluded.flags "
             "WHERE (midway_honor.flags & excluded.flags)=0",
-            ((self.people[seat], flag) for seat in seats),
+            ((owner, flag) for owner in owners),
         )
+        # Each eligible play earns another copy, independent of money and
+        # of whether the permanent pin was already earned. No wallet edit.
+        award = tuple((flag >> i) & 1 for i in range(5))
+        self.db.executemany(
+            "INSERT INTO midway_card(owner,wyrm,paper,midway,relevo,orbit) VALUES(?,?,?,?,?,?) "
+            "ON CONFLICT(owner) DO UPDATE SET wyrm=min(99,wyrm+excluded.wyrm),"
+            "paper=min(99,paper+excluded.paper),midway=min(99,midway+excluded.midway),"
+            "relevo=min(99,relevo+excluded.relevo),orbit=min(99,orbit+excluded.orbit)",
+            ((owner, *award) for owner in owners),
+        )
+
+    def cards(self, seat):
+        row = self.db.execute(
+            "SELECT wyrm,paper,midway,relevo,orbit,display FROM midway_card WHERE owner=?",
+            (self.people.get(seat),),
+        ).fetchone()
+        return bytes(row) if row else bytes(6)
+
+    @staticmethod
+    def card_pair(club, sender, receiver):
+        return (not club.open_house and sender in club.card_seats
+                and receiver in club.card_seats)
+
+    def display_card(self, club, seat, item, target, in_room, pending):
+        row = club.rows[seat]
+        # A solo 4B reports HIDDEN, normalized to a blank pose with flag 4.
+        # Only check bounds and pause for an actual, visible FLAT pose.
+        if (seat not in club.card_seats or item > 5 or target or not in_room
+                or (row[5] != 255 and not in_flat(row))):
+            return 2
+        if pending and (pending.kind != VISIT or pending.sender != seat):
+            return 7
+        stock = self.cards(seat)
+        display = 0 if item == 5 else item + 1
+        if display == stock[5] or (display and not stock[item]):
+            return 2
+        owner = self.people[seat]
+        self.db.execute("UPDATE midway_card SET display=? WHERE owner=?", (display, owner))
+        self.db.execute("UPDATE resident SET rev=rev+1 WHERE id=?", (owner,))
+        return 1
+
+    def card_trade(self, sender, receiver, item, kind, *, settle=False):
+        # Validate again on consent, not just at the proposal. A card kept
+        # on display remains there even when the owner gives away a spare.
+        a, b = bytearray(self.cards(sender)), bytearray(self.cards(receiver))
+        if item >= 5 or a[item] <= int(a[5] == item + 1):
+            return 2
+        if b[item] >= 99:
+            return 5
+        if kind != CARD_GIVE:
+            want = kind - CARD_SWAP
+            if want == item or b[want] <= int(b[5] == want + 1):
+                return 8
+            if a[want] >= 99:
+                return 5
+            a[want] += 1
+            b[want] -= 1
+        if settle:
+            a[item] -= 1
+            b[item] += 1
+            for seat, cards in ((sender, a), (receiver, b)):
+                owner = self.people[seat]
+                self.db.execute(
+                    "INSERT INTO midway_card VALUES(?,?,?,?,?,?,?) "
+                    "ON CONFLICT(owner) DO UPDATE SET wyrm=excluded.wyrm,paper=excluded.paper,"
+                    "midway=excluded.midway,relevo=excluded.relevo,orbit=excluded.orbit",
+                    (owner, *cards),
+                )
+                self.db.execute("UPDATE resident SET rev=rev+1 WHERE id=?", (owner,))
+        return 0
 
     def royalty(self, group, zone, disc=None):
         # The household earns once per venue. Each new take still changes the
@@ -1026,6 +1113,8 @@ class House:
                         gift.kind == PITCH
                         and not self.press_street(club, (gift.sender, gift.receiver))
                     )
+                    or (gift.kind in CARD_OFFERS
+                        and not self.card_pair(club, gift.sender, gift.receiver))
                     or (gift.kind in (BELLS, RING) and zone != 0)
                 )
             ):
@@ -1039,6 +1128,12 @@ class House:
             result = self.listen(club, gift, now)
         if op:
             with self.db:
+                # Lock before checking revisions and both stocks, including
+                # when another server process shares this home database.
+                if (op in CARD_OFFERS or op == CARD_SHOW
+                        or (op == ACCEPT and gift and gift.kind in CARD_OFFERS)):
+                    if not self.db.in_transaction:
+                        self.db.execute("BEGIN IMMEDIATE")
                 if op == FILE_REPORT:
                     result = self.file_report(club, seat, i, rev, target, now)
                 elif op in PRESSING_OPS or (pressings is not None and op != BLOCK):
@@ -1070,6 +1165,8 @@ class House:
                 else:
                     club.pins.pop(seat, None)
             # Publish to both screens only after both account writes commit.
+            if result == 1 and op == ACCEPT and gift and gift.kind in CARD_OFFERS:
+                self.cancel(seat)
             if result == 1 and op == DISPATCH and gift and gift.item == 5:
                 self.freight_paid.update((gift.sender, gift.receiver))
                 self.cancel(seat)
@@ -1221,6 +1318,8 @@ class House:
                 "UPDATE resident SET rev=rev+1 WHERE id=?", (self.people[seat],)
             )
             return 1
+        if op == CARD_SHOW:
+            return self.display_card(club, seat, i, target, in_room, gift)
         if op == PUNCH:
             if not in_room or i >= 16 or target > 63 or not placed & MECHANISM:
                 return 2
@@ -1256,6 +1355,12 @@ class House:
             and gift.kind not in (VISIT, RING)
         ):
             sender = gift.sender
+            if gift.kind in CARD_OFFERS:
+                error = self.card_trade(sender, seat, i, gift.kind, settle=True)
+                if error:
+                    self.cancel(seat)
+                    return error
+                return 1
             if gift.kind == BELLS:
                 job = gift._replace(kind=RING, expires=now + 180)
                 self.pending[sender] = self.pending[seat] = job
@@ -1292,7 +1397,7 @@ class House:
             return 1
         elif gift and (gift.kind != VISIT or op not in (BUY, PLACE, PACK)):
             return 3
-        elif op in (GIVE, PITCH, BELLS, FREIGHT) or SWAP <= op <= INVITE:
+        elif op in (GIVE, PITCH, BELLS, FREIGHT) or SWAP <= op <= INVITE or op in CARD_OFFERS:
             if (
                 seat == target
                 or target not in self.people
@@ -1302,7 +1407,13 @@ class House:
             ):
                 return 20 if op == FREIGHT else 4
             bill = None
-            if op == FREIGHT:
+            if op in CARD_OFFERS:
+                if not self.card_pair(club, seat, target):
+                    return 4
+                error = self.card_trade(seat, target, i, op)
+                if error:
+                    return error
+            elif op == FREIGHT:
                 hall = club.rows[seat][5]
                 if hall not in (CONSERVATORY, LUGGAGE):
                     return 20

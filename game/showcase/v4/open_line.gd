@@ -23,7 +23,7 @@ class NoPhone:
 
 static func restricted(op):
 	# Give, barter, flat invitation/visit, shared rolls or private microphone.
-	return op == 4 or (op >= 7 and op <= 14) or op == 22 or op == NoPhone.ACTION
+	return (op >= 60 and op < 66) or op == 4 or (op >= 7 and op <= 14) or op == 22 or op == NoPhone.ACTION
 
 
 static func valid_board(data, capacity):

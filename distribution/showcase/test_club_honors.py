@@ -16,10 +16,16 @@ import test_club_wyrm as glass
 
 
 class Honors(glass.ClubSockets, unittest.TestCase):
-    def pins(self, *clients):
+    def pins(self, *clients, copies=1):
+        # In these fresh, single-game clubs nobody trades. Compare all five
+        # stacks, even on a loss, an abandoned run or a spectator's socket.
         club = self.server.club
         with club.lock:
-            return [club.house.honors(c.seat) for c in clients]
+            earned = [club.house.honors(c.seat) for c in clients]
+            for player, flags in zip(clients, earned):
+                stacks = bytes(copies if flags & (1 << n) else 0 for n in range(5))
+                self.assertEqual(club.house.cards(player.seat), stacks + bytes(1))
+            return earned
 
 
 class WyrmHonors(Honors):
@@ -87,7 +93,7 @@ class MidwayHonors(Honors):
         watcher = self.connect(3)
         for paid in (1, 0):
             midway.RelayTests.win(self, watcher, paid)
-            self.assertEqual(self.pins(self.a, self.b, watcher), [4, 4, 0])
+            self.assertEqual(self.pins(self.a, self.b, watcher, copies=2 - paid), [4, 4, 0])
             self.assertEqual((self.a.coins, self.a.revision), (5, 1))
 
 

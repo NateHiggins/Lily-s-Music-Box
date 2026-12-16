@@ -159,6 +159,21 @@ func _flat():
 	await create_timer(.3).timeout
 	verify(not paused and prizes.shelf.owned.size() == 11, "room updates when you pack a toy")
 	await shot("prize-packed")
+	var wallet = bank.balance
+	for trip in 2:
+		h.exit_house()
+		verify(await until(func(): return demo.district() == "street", 3.),
+			"step outside after packing a prize")
+		await create_timer(1.3).timeout
+		verify(not prizes.shelf.is_visible_in_tree() and not prizes.visible and not paused,
+			"no prize controls or shelf left on the street")
+		h.enter(true)
+		await create_timer(1.3).timeout
+		verify(prizes.shelf.is_visible_in_tree() and prizes.shelf.owned.size() == 11
+			and bank.hidden.has("duck") and bank.balance == wallet,
+			"return to 4B with the same shelf and ticket book")
+	h.exit_house()
+	await create_timer(1.3).timeout
 
 
 func _resume():

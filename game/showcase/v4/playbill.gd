@@ -7,6 +7,7 @@ const INK = Color("100e1aee")
 const FONT = preload("res://assets/fonts/limelight/Limelight-Regular.ttf")
 const Device = preload("res://showcase/input_device.gd")
 const DREAM = preload("res://showcase/dream_reel.gd")
+var card_consent = 0
 var table
 var menu = true
 var cues = preload("res://showcase/v4/subtitles.gd").new()
@@ -62,7 +63,10 @@ func _bill_priority():
 	# let the reporter file first. Leave exhibits and cabinets in charge.
 	if marquee.showing and not board:
 		marquee.showing = false
-	if daily.showing or board or (visible and newsroom.priority(self)):
+	var jam = demo.stand.jam
+	var album = (visible and not menu and demo.stand.dedicated and jam.cards_ready
+		and (jam.shelf or jam.card_offer()) and not tucked())
+	if album or daily.showing or board or (visible and newsroom.priority(self)):
 		if _bill_index < 0:
 			_bill_index = layer.get_index()
 		if layer.get_index() != demo.get_child_count() - 1:
@@ -213,6 +217,7 @@ func heading(at, text):
 
 
 func _draw():
+	card_consent = 0
 	if not visible:
 		return
 	var mid = size * .5
@@ -340,6 +345,14 @@ func _draw():
 		if demo.stand.dedicated and demo.stand.jam.dreams.draw(self, top):
 			return
 		if marquee.paint(self, top):
+			return
+		var visitor = demo.stand.jam
+		if demo.stand.dedicated and visitor.cards_ready and (
+			visitor.card_offer() or visitor.shelf and visitor.cards_open
+		):
+			visitor.Album.paint(self, visitor, demo.stand.selected)
+			if visitor.card_offer():
+				card_consent = visitor.ticket
 			return
 		draw_jam(top)
 		return
@@ -820,6 +833,10 @@ func _input(event):
 			if demo.stand.dedicated and not jam.seat:
 				return
 			if demo.stand.dedicated and jam.seat:
+				# Never accept an unseen card trade or a new one in an old offer's place.
+				if k == KEY_Y and (jam.card_offer() or card_consent):
+					if not jam.card_offer() or card_consent != jam.ticket or tucked() or not is_visible_in_tree():
+						return
 				var press_key = (
 					(k in [KEY_J, KEY_K] and (jam.where == "street" or jam.kind == jam.PRESS))
 					or (k in [KEY_Y, KEY_N] and jam.kind in [jam.PITCH, jam.PRESS])
@@ -842,7 +859,8 @@ func _input(event):
 				and jam.seat
 				and jam.control(k, demo.stand.selected, event.shift_pressed)
 			):
-				pass
+				if k == KEY_F8:
+					_bill_priority()
 			elif demo.stand.dedicated and k == KEY_F9 and jam.seat and jam.where != "" and jam.where not in jam.HALLS:
 				if jam.pattern:
 					jam.dial_off()
@@ -1116,6 +1134,8 @@ func draw_jam(top):
 				"4B   /   %d¢      <    %s    >      %d / 6    •    F8 Close"
 				% [jam.coins, jam.ITEMS[jam.item], jam.item + 1]
 			)
+			if jam.cards_ready:
+				tip += "   •   Tab Cards"
 		if jam.direction and jam.kind >= 7 and jam.kind < jam.INVITE:
 			tip = "Trade with seat %d" % jam.partner
 		if not jam.shelf and not jam.direction and jam.press_street():

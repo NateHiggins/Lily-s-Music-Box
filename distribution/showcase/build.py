@@ -64,6 +64,7 @@ V4_SCRIPTS = (
     "daybook.gd", "outing_score.gd", "outing_stops.json", "daily.gd", "across_town.gd",
     "park_signs.gd", "park_guide.gd", "park_rides.json",
     "ticket_book.gd", "midway_prizes.gd", "prize_booth.gd", "prize_display.gd",
+    "midway_card_art.gd", "card_album.gd", "card_frame.gd",
     "prize_fireworks.gd", "prize_spark.gdshader",
     "relevo_link.gd", "open_line.gd", "open_marquee.gd", "sit_in.gd", "sit_in_bill.gd",
     "dream_link.gd", "walk_link.gd",

@@ -337,6 +337,12 @@ func _play():
 	verify(await until(repeated, 2.) and _both(4) and observer.orbit.phase == 4,
 		"all three clients read repeated final scorecards")
 	_ticket_receipt("repeat_tickets", [3, 2])
+	var earned = PackedByteArray([0, 0, 0, 0, 1])
+	verify(a.cards_ready and b.cards_ready and a.card_counts == earned and b.card_counts == earned,
+		"one Orbit card per player after repeated end screens")
+	verify(observer.cards_ready and observer.card_counts == PackedByteArray([0, 0, 0, 0, 0]),
+		"watching the last ring earns no cards")
+	stats["cards"] = [Array(a.card_counts), Array(b.card_counts), Array(observer.card_counts)]
 	stats["watch_prizes"] = spectator_prizes
 	verify(spectator_prizes.is_empty(), "spectator receives no tickets")
 	verify(practice_prizes.is_empty(), "club win never fires a local practice prize")
@@ -471,6 +477,8 @@ func _inspect_honors():
 		if failures:
 			return
 	await together("orbit-honor")
+	verify(a.card_counts == b.card_counts and b.card_counts == PackedByteArray([0, 0, 0, 0, 1]),
+		"local practice and looking at the pin never add a club card")
 	verify(_tickets() == balances and _cash() == stats.practice,
 		"inspecting the honors spends and awards nothing")
 
