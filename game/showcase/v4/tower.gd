@@ -386,6 +386,6 @@ func advance(delta):
 	var card = _display_call()
 	var progress = 0 if is_same(card, booked) else done
 	panel.display(card, progress, focus, down, age, cursor, headline(), clock)
-	if active and pos.z < -5.85 and not town.bill.menu:
+	if active and absf(pos.x) < 4.7 and pos.z < -5.85 and not town.bill.menu:
 		rail.hint = prompt()
 		town.street_scene.hint.text = rail.hint

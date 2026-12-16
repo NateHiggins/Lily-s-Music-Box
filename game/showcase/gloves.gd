@@ -183,6 +183,8 @@ func _action() -> String:
 			if street.subway.refused>.35:return "wilt"
 			return "inspect" if street.zoom else "idle"
 		var tower = street.songpost.tower if street.songpost else null
+		var garden = street.songpost.gardens if street.songpost else null
+		if is_instance_valid(garden) and garden.moving():return "shop_tap"
 		if is_instance_valid(tower) and tower.moving():return "shop_tap"
 		if street.songpost and (street.songpost.moving() or demo.turntable.reaching()):return "shop_tap"
 		if street.house.reel.visible:return "listen"
@@ -553,6 +555,7 @@ func _animate(i: int, delta: float, walk: float) -> void:
 	var index := 0.
 	var spread := 0.
 	var drum := 0.
+	var petal_pinch := 0.
 	var key_finger := -1
 	var accent := 0.
 	var drawing := 1.
@@ -646,6 +649,11 @@ func _animate(i: int, delta: float, walk: float) -> void:
 				if postal and demo.turntable.reaching():
 					mark = demo.turntable.contact
 					tapping = demo.turntable.arm_age
+				elif postal and is_instance_valid(postal.gardens) and postal.gardens.moving():
+					mark = postal.gardens.contact
+					tapping = postal.gardens.age
+					if postal.gardens.pressed < 3:
+						petal_pinch = smoothstep(.12, .245, tapping) * (1. - smoothstep(.32, .4, tapping))
 				elif postal and is_instance_valid(postal.tower) and postal.tower.moving():
 					mark = postal.tower.contact
 					tapping = postal.tower.age
@@ -666,8 +674,9 @@ func _animate(i: int, delta: float, walk: float) -> void:
 						contact=at
 						pos=pos.lerp(Vector2(1.-at.x-.08,at.y+.105),touch)
 						scale=lerpf(.76,.48,touch)
-						grip=.91
-						index=1.
+						grip = .91 - .24 * petal_pinch
+						index = 1. - .52 * petal_pinch
+						tilt -= .33 * petal_pinch
 						blend=1.
 		"self_wake":
 			var slap := sin(PI*clampf(age/.49,0.,1.))
@@ -1000,6 +1009,10 @@ func _animate(i: int, delta: float, walk: float) -> void:
 	var pinch_prop := gesture=="wind" or (i==1 and gesture in ["inspect","umbrella"])
 	if not pinch_prop:
 		rig.set_bone_pose_rotation(arm._thumbs[1],rig.get_bone_rest(arm._thumbs[1]).basis.get_rotation_quaternion())
+	if petal_pinch > 0.:
+		var thumb := arm._thumbs[1]
+		var bind := rig.get_bone_rest(thumb).basis.get_rotation_quaternion()
+		rig.set_bone_pose_rotation(thumb, bind * Quaternion(Vector3.RIGHT, -.56 * petal_pinch))
 	if pinch_prop:
 		# Keep the three tips closed over the shaft, with the thumb
 		# opposed to the index. Ease out with the normal palm roll.

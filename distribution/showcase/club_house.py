@@ -118,6 +118,9 @@ class House:
             CREATE TABLE IF NOT EXISTS club(id INTEGER PRIMARY KEY, salt BLOB);
             CREATE TABLE IF NOT EXISTS freight_shift(
                 owner BLOB PRIMARY KEY, shifts INTEGER NOT NULL, paid REAL NOT NULL);
+            CREATE TABLE IF NOT EXISTS florist(
+                owner BLOB PRIMARY KEY, bouquet INTEGER NOT NULL CHECK(bouquet BETWEEN 13 AND 39),
+                requested INTEGER NOT NULL CHECK(requested BETWEEN 0 AND 5), paid REAL);
             CREATE TABLE IF NOT EXISTS tower_shift(
                 owner BLOB PRIMARY KEY, paid REAL NOT NULL);
             CREATE TABLE IF NOT EXISTS bell_shift(
@@ -524,7 +527,7 @@ class House:
             for n in (visit.sender, visit.receiver)
         )
 
-    def room_music(self, club, seat, now):
+    def room_music(self, club, seat, now, flowers=False):
         # Private return channel only. The second roll needs two live consents.
         visit = self.visit(seat)
         flags = 4
@@ -537,11 +540,45 @@ class House:
         # Keep the three consent bits independent of the displayed plate.
         # Until both residents arrive the caller sees only their own room.
         plate = self.plate(owner) << 3
+        if flowers:
+            plate |= self.flower_order(owner)[0] << 13
         if not self.stats(owner)[3] & MECHANISM:
             return 4 | plate, BLANK * 2
         return flags | plate, self.score(owner) + (
             self.score(visit.receiver) if flags == 7 else BLANK
         )
+
+    def flower_order(self, seat):
+        row = self.db.execute(
+            "SELECT bouquet,requested,paid FROM florist WHERE owner=?", (self.people[seat],)
+        ).fetchone()
+        if not row:
+            return 0, 0, 0
+        saved, order, paid = row
+        wait = max(0, min(300, math.ceil(paid + 300 - time.time()))) if paid is not None else 0
+        return saved, order, wait
+
+    def wrap_flowers(self, seat, bouquet, wishes):
+        with self.db:
+            if not self.db.in_transaction:
+                self.db.execute("BEGIN IMMEDIATE")
+            owner = self.people[seat]
+            _, order, wait = self.flower_order(seat)
+            match = bouquet == wishes[order]
+            paid = match and not wait and self.stats(seat)[1] < 240
+            if match:
+                order = (order + 1) % len(wishes)
+            self.db.execute(
+                "INSERT INTO florist VALUES(?,?,?,?) ON CONFLICT(owner) DO UPDATE SET "
+                "bouquet=excluded.bouquet, requested=excluded.requested, "
+                "paid=COALESCE(excluded.paid,florist.paid)",
+                (owner, bouquet, order, time.time() if paid else None),
+            )
+            self.db.execute(
+                "UPDATE resident SET rev=rev+1,pennies=pennies+? WHERE id=?",
+                (int(paid), owner),
+            )
+            return paid
 
     def tower_wait(self, seat):
         last = self.db.execute(

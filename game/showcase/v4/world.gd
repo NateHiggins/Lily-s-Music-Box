@@ -1,6 +1,8 @@
 extends "res://showcase/main.gd"
 ## Opt-in entry point. V3 owns all venue transitions and personal decisions.
 const SessionTable = preload("res://showcase/v4/evening.gd")
+const GardenLink = preload("res://showcase/v4/garden_link.gd")
+const GardenArt = preload("res://showcase/v4/garden_blooms.gd")
 # Keep regulars in the wings or behind balcony seats, clear of the stage.
 const HOUSE_MARKS = {
 	2: Vector3(1.12, -2.8, 30.17),
@@ -14,6 +16,8 @@ var matinee_board
 var negative = preload("res://showcase/v4/negative.gd").new()
 var bill = preload("res://showcase/v4/playbill.gd").new()
 var neighbour
+var flower_vase
+var flower_code = 0
 var house_sign
 var enamel_path = "user://v4_enamel.cfg"
 var personal_sign = -1
@@ -178,7 +182,7 @@ func district():
 	var rail = house.exterior.railway
 	if rail.riding:
 		return "car"
-	if rail.at_far and rail.deck.to_local(player.global_position).length() < 14.:
+	if is_instance_valid(rail) and rail.on_overlook(player.global_position):
 		return "overlook"
 	return "street"
 
@@ -686,6 +690,20 @@ func fit_private_plate(design):
 	return true
 
 
+func place_flowers(house, code):
+	if not GardenLink.full(code):
+		code = 0
+	if flower_code == code and (not code or is_instance_valid(flower_vase)):
+		return
+	flower_code = code
+	if is_instance_valid(flower_vase):
+		flower_vase.hide()
+		flower_vase.queue_free()
+	if code:
+		flower_vase = GardenArt.bouquet(house, GardenLink.stems(code))
+		flower_vase.position = Vector3(3.84, 3 * house.H + .831, -6.18)
+
+
 func lettering():
 	if is_instance_valid(bar_scene) and bar_scene.post and bar_scene.post.encore:
 		var shops = bar_scene.post.encore.shops
@@ -699,16 +717,22 @@ func lettering():
 		return
 	var house = street_scene.house
 	if not house.active:
+		if flower_code:
+			place_flowers(house, 0)
 		return
 	# The club supplies the host's sign only inside a mutually visited room.
 	# Local and private-table games each see their own personal plate.
 	var code = 0
+	var flowers = 0
 	if stand.dedicated:
 		var jam = stand.jam
 		if jam.net and jam.seat and not jam.message and jam.home:
 			code = jam.room_plate
+			flowers = jam.room_bouquet
 	else:
 		code = private_plate()
+		flowers = int(errands.finished.get("Gardens.vase", 0))
+	place_flowers(house, flowers)
 	if code and not is_instance_valid(house_sign):
 		house_sign = preload("res://showcase/v4/enamel_plate.gd").new()
 		house.add_child(house_sign)

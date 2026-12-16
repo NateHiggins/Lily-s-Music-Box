@@ -96,6 +96,8 @@ STUDIO = 1 << 23  # Prefix + low 21 slot bits + 0 monitor, 1 cue or 2 cancel.
 STUDIO_SLOT = (1 << 21) - 1
 PRESSINGS = 1 << 22  # ROOM | PRESSINGS reads a private 4B record collection.
 TOWER = 1 << 21  # Exact dial, never a bit test inside a studio or WORN slot.
+FLORIST = 1 << 20  # A separate exact dial. ROOM | FLORIST opts into 4B flowers.
+CUT = 35
 ECHO = 34  # Notes 0..3, then an explicit SEND on 4.
 JINGLE = 254  # WORN source for listeners who advertise TUNED | ROOM.
 PINNED = 1 << 10
@@ -385,6 +387,122 @@ class Studio:
         return (state << 24) | card[1], radio
 
 
+class Florist:
+    """A draft remains on this roof until its owner presses WRAP at the desk."""
+
+    CARD = struct.Struct("<BBBBHBB24x")
+    POSITIONS = ((14, -8.8), (16.5, -8.8), (19, -8.8), (20.7, -5.5))
+    WISHES = (18, 20, 24, 28, 32, 34)
+
+    def __init__(self):
+        self.drafts = {}
+        self.counter = secrets.randbits(32)
+
+    class Draft:
+        def __init__(self, ticket):
+            self.ticket = ticket
+            self.stems = 0
+            self.until = 0
+            self.trades = 0
+
+    def nonce(self):
+        self.counter = (self.counter + 1) & 0xFFFFFFFF or 1
+        return self.counter
+
+    @staticmethod
+    def on_roof(row):
+        x, y, z = row[3] - 129, row[2] - 16.68, 145.668 - row[1]
+        return (
+            row[5] == 5
+            and not row[6] & (4 | 8)
+            and 10.38 <= x <= 22.4
+            and -12 <= z <= -1.5
+            and -0.48 <= y <= 0.83  # A normal jump must not destroy a draft.
+        )
+
+    def close(self, row, index):
+        x, z = self.POSITIONS[index]
+        dx = row[3] - 129 - x
+        dz = 145.668 - row[1] - z
+        return abs(row[2] - 16.68) <= 0.48 and 0.45 <= dz <= 2.78 and math.hypot(dx, dz) <= 2.83
+
+    @staticmethod
+    def middle(code):
+        return (code - 13) // 3 % 3
+
+    def trade(self, club, seat, draft, now):
+        if draft.until > now:
+            return 5
+        # Both gardeners explicitly open their completed drafts to a trade.
+        # Only a provisional middle flower moves. Neither home is modified.
+        for member, other in self.drafts.items():
+            if (
+                member == seat
+                or other.until <= now
+                or now - club.last[member] >= 1.5
+                or member in club.house.pending
+                or member in club.billiards.players
+                or club.house.apart(seat, member)
+                or not self.close(club.rows[member], 3)
+            ):
+                continue
+            change = 3 * (self.middle(other.stems) - self.middle(draft.stems))
+            if change:
+                draft.stems += change
+                other.stems -= change
+                for arrangement in (draft, other):
+                    arrangement.until = 0
+                    arrangement.trades = (arrangement.trades + 1) & 255
+                # A WRAP in flight for the old draft must never file this one.
+                other.ticket = self.nonce()
+                return 7
+        draft.until = now + 15
+        return 5
+
+    def press(self, club, seat, key, draft, now):
+        row = club.rows[seat]
+        if key < 3 and draft.stems < 13 and self.close(row, key):
+            draft.stems = draft.stems * 3 + key + 1
+            return 1
+        if key == 6:  # Withdrawal is idempotent even after the 15-second timeout.
+            draft.until = 0
+            return 6
+        if key == 3 and draft.stems:
+            draft.stems = (draft.stems - 1) // 3
+            draft.until = 0
+            return 2
+        if draft.stems >= 13 and self.close(row, 3):
+            if key == 4:
+                paid = club.house.wrap_flowers(seat, draft.stems, self.WISHES)
+                draft.stems = draft.until = 0
+                return 4 if paid else 3
+            if key == 5:
+                return self.trade(club, seat, draft, now)
+        return 8
+
+    def answer(self, club, seat, command, now):
+        house = club.house
+        op, key, version, ticket = ACTION.unpack(command)
+        draft = self.drafts.get(seat)
+        if draft is None:
+            if op:
+                return 0, SILENCE
+            draft = self.drafts[seat] = self.Draft(self.nonce())
+        if not self.close(club.rows[seat], 3):
+            draft.until = 0
+        result = 0
+        if op:
+            result = 9
+            if ticket == draft.ticket and (key == 6 or version == house.stats(seat)[0]):
+                draft.ticket = self.nonce()
+                result = self.press(club, seat, key, draft, now)
+        saved, order, wait = house.flower_order(seat)
+        return draft.ticket, self.CARD.pack(
+            draft.stems, self.WISHES[order], saved, result, wait,
+            max(0, math.ceil(draft.until - now)), draft.trades,
+        )
+
+
 class Tower:
     """One four-note answer per operator and one anonymous WORN break."""
 
@@ -508,6 +626,7 @@ class Club:
         self.listeners = {}
         self.studio = Studio()
         self.tower = Tower()
+        self.florist = Florist()
         self.bower = {}  # Seat -> (held key, latest pending strike per neighbour)
         self.struck = {}
         self.recital = None  # (seat, eight notes, club-relative downbeat)
@@ -562,6 +681,7 @@ class Club:
             self.listeners.pop(seat, None)
             self.studio.leave(seat)
             self.tower.leave(seat)
+            self.florist.drafts.pop(seat, None)
             self.leave_bower(seat)
             self.struck.pop(seat, None)
             self.garden.pop(seat, None)
@@ -881,6 +1001,16 @@ class Club:
             raise ValueError("concert ticket")
         dial = int.from_bytes(raw[:4], "little")
         tuned = bool(dial & TUNED)
+        florist = dial == FLORIST
+        cut = command is not None and command[0] == CUT
+        gardening = (
+            florist
+            and self.florist.on_roof(row)
+            and command is not None
+            and (not command[0] or cut)
+            and cue in (None, IDLE)
+            and ticket in (None, OBSERVE)
+        )
         tower = dial == TOWER
         echo = command is not None and command[0] == ECHO
         at_desk = (
@@ -917,6 +1047,8 @@ class Club:
             tuned
             or action != OBSERVING
             or tower
+            or florist
+            or cut
             or echo
             or pressings is not None
             or dial & SONGPOST
@@ -946,6 +1078,8 @@ class Club:
                     self.house.cancel(seat)
             # Leaving, pausing and blocking invalidate only the operator’s
             # own answer. Other seats cannot reset their neighbour’s controls.
+            if not gardening or gap >= 1.5:
+                self.florist.drafts.pop(seat, None)
             if not at_desk or gap >= 1.5:
                 self.tower.attempts.pop(seat, None)
             if gap >= 1.5:
@@ -991,7 +1125,7 @@ class Club:
                 self.cut(row, now)
             zone = row[5]
             # A solo flat still sends a hidden pose. Visitors already use FLAT.
-            in_room = zone in (HIDDEN, FLAT) and dial == ROOM
+            in_room = zone in (HIDDEN, FLAT) and dial in (ROOM, ROOM | FLORIST)
             extra = b""
             if blocking:
                 extra = self.house.command(self, seat, command, now, in_room)
@@ -1012,6 +1146,22 @@ class Club:
             }
             if groups:
                 command, cue = self.quiet_offers(groups, seat, command, cue)
+            flower_card = (0, SILENCE)
+            if florist:
+                if (
+                    gardening
+                    and seat in self.house.people
+                    and seat not in self.house.pending
+                    and seat not in groups
+                    and seat not in self.billiards.players
+                ):
+                    flower_card = self.florist.answer(self, seat, command, now)
+                else:
+                    self.florist.drafts.pop(seat, None)
+                if command and command[0] not in (BLOCK, RESTORE, CANCEL):
+                    command = NONE
+            elif cut:
+                command = NONE
             if self.tower.booking:
                 radio = self.tower.transmit(self, seat, now - self.start, dial, radio)
             if tower:
@@ -1040,6 +1190,9 @@ class Club:
                     page=page,
                     pressings=pressings,
                 )
+            if self.florist.drafts and self.house.pending:
+                for member in self.house.pending:
+                    self.florist.drafts.pop(member, None)
             if self.tower.attempts and self.house.pending:
                 for member in self.house.pending:
                     self.tower.attempts.pop(member, None)
@@ -1089,7 +1242,9 @@ class Club:
                 studio_card, radio = self.studio.exchange(
                     self, seat, dial, now, radio, console, alone
                 )
-            if tower:
+            if florist:
+                serial, tracks = flower_card
+            elif tower:
                 serial, tracks = tower_card
             elif pressings is not None:
                 serial, tracks = 0, SILENCE
@@ -1113,7 +1268,9 @@ class Club:
             elif zone == CONSERVATORY:
                 serial = flowers
             elif in_room and command is not None:
-                serial, tracks = self.house.room_music(self, seat, now)
+                serial, tracks = self.house.room_music(
+                    self, seat, now, flowers=dial == ROOM | FLORIST
+                )
             elapsed = now - self.start
             # One real second advances one city minute, from 7pm on opening night.
             header = HEADER.pack(

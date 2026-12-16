@@ -1,5 +1,6 @@
 extends "res://showcase/v4/plaza.gd"
 ## Independent private server. One outstanding request bounds queued snapshots.
+const GardenLink = preload("res://showcase/v4/garden_link.gd")
 const Tower = preload("res://showcase/v4/tower_link.gd")
 const Billiards = preload("res://showcase/v4/club_pool.gd")
 const MUSIC_END = 28 + 32
@@ -23,6 +24,8 @@ const Pressings = preload("res://showcase/v4/pressings.gd")
 var pressings = Pressings.new()
 var resting = false
 const Station = preload("res://showcase/v4/worn_link.gd")
+var florist = GardenLink.new()
+var room_bouquet = 0
 var relay = Tower.new()
 var studio = Station.new()
 const ENAMEL = 27
@@ -686,6 +689,8 @@ func stop():
 	post = Songpost.new()
 	pressings = Pressings.new()
 	studio = Station.new()
+	florist = GardenLink.new()
+	room_bouquet = 0
 	relay = Tower.new()
 	footfalls.clear()
 	flowers = 0
@@ -703,6 +708,8 @@ func fail():
 	post = Songpost.new()
 	pressings = Pressings.new()
 	studio = Station.new()
+	florist = GardenLink.new()
+	room_bouquet = 0
 	relay = Tower.new()
 	footfalls.clear()
 	flowers = 0
@@ -895,6 +902,10 @@ func snapshot(data):
 			tracks.clear()
 		return post.receive(data)
 	voices = 0
+	if florist.waiting:
+		record = 0
+		tracks.clear()
+		return zone == PLACES.find("overlook") and florist.receive(data)
 	if relay.waiting:
 		record = 0
 		tracks.clear()
@@ -907,10 +918,12 @@ func snapshot(data):
 		return read_press(data)
 	if home and zone in [254, 255]:
 		var flags = data.decode_u32(8)
-		var design = flags >> 3
+		var design = (flags >> 3) & 1023
+		var flowers_at_home = flags >> 13
 		flags &= 7
-		if design > 512:
+		if design > 512 or (flowers_at_home and not GardenLink.full(flowers_at_home)):
 			return false
+		room_bouquet = flowers_at_home if flags >= 4 and not resting else 0
 		room_plate = design if flags >= 4 else 0
 		if flags >= 4 and flags <= 7:
 			voices = flags
@@ -936,6 +949,7 @@ func snapshot(data):
 
 
 func _quiet_flat():
+	room_bouquet = 0
 	voices = 0
 	room_plate = 0
 	roll.clear()
@@ -951,6 +965,8 @@ func step(delta, pose, look, _time, paused = false):
 	clock += delta
 	resting = paused
 	pressings.refresh(self, paused)
+	if not home or paused:
+		room_bouquet = 0
 	if not home:
 		room_plate = 0
 		editing = false
@@ -973,7 +989,8 @@ func step(delta, pose, look, _time, paused = false):
 		dial_off()
 	studio.update(pose[0], pos, paused, tuned)
 	relay.update(pose[0], pos, paused, tuned)
-	if workshop or post.booth or post.audience or studio.active or relay.active:
+	florist.update(pose[0], pos, paused, tuned)
+	if workshop or post.booth or post.audience or studio.active or relay.active or florist.active:
 		offer = false
 		playback = false
 	var public_place = pose[0] in PLACES or pose[0] == "flat"
@@ -1070,6 +1087,7 @@ func step(delta, pose, look, _time, paused = false):
 			pending = false
 	if stale:
 		relay.reset()
+		florist.clear()
 		roster.clear()
 		# A cancellation must still reach the server on recovery.
 		if not command.is_empty() and command[0] != 6:
@@ -1085,6 +1103,8 @@ func step(delta, pose, look, _time, paused = false):
 		var postal_dial = post.request(self)
 		if postal_dial:
 			packet.encode_u32(0, postal_dial)
+		elif florist.poll(self):
+			packet.encode_u32(0, GardenLink.DIAL)
 		elif relay.poll(self):
 			packet.encode_u32(0, Tower.DIAL)
 		elif studio.active:
@@ -1093,7 +1113,7 @@ func step(delta, pose, look, _time, paused = false):
 			packet.encode_u32(0, WORKSHOP)
 		elif home:
 			if not pressings.route(self, pose, packet):
-				packet.encode_u32(0, ROOM)
+				packet.encode_u32(0, ROOM | GardenLink.DIAL)
 		elif where == "conservatory" and tending in [0, 1, 2]:
 			packet.encode_u32(0, GARDEN | (tending + 1))
 			tending = -1

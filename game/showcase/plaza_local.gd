@@ -207,9 +207,10 @@ func build_deck():
 		block(.5 * j - 10.25, .002, -3.87, .023, .007, 4.74, 0)
 	for side in [-1, 1]:
 		block(0, -.46, -3.87 + side * 1.82, 21., .51, .24, 0)
-		solid(deck, Vector3(side * 10.42, 1., -3.87), Vector3(.16, 2., 4.74))
-		for y in [.28, .72, 1.16]:
-			block(side * 10.42, y, -3.87, .065, .068, 4.74, 1)
+		if side < 0 or not ward.v4_streets:
+			solid(deck, Vector3(side * 10.42, 1., -3.87), Vector3(.16, 2., 4.74))
+			for y in [.28, .72, 1.16]:
+				block(side * 10.42, y, -3.87, .065, .068, 4.74, 1)
 		for z in [-1.59, -6.14]:
 			block(side * 5.9, .56, z, 9., .035, .074, 1)
 			block(side * 5.9, 1.14, z, 9., .067, .085, 6)
@@ -290,6 +291,18 @@ func perch():
 	echo = ink.chime(bird, 523.25)
 	echo.volume_db = -13.
 	echo.max_polyphony = 3
+
+
+func on_overlook(point):
+	if not at_far or riding:
+		return false
+	var pos = deck.to_local(point)
+	if pos.length_squared() < 196.:
+		return true
+	return (
+		ward.v4_streets and absf(pos.y) < 3.
+		and pos.x > 10.2 and pos.x < 22.7 and pos.z < -1.2 and pos.z > -12.2
+	)
 
 
 func sing(delta, here):
@@ -557,9 +570,11 @@ func advance(delta):
 				return
 			depart()
 			return
-	elif at_far and deck.to_local(player.global_position).length() < 14.:
+	elif on_overlook(player.global_position):
 		sing(delta, inside)
 		hint = ward.galleries.piano.notice
+		if ward.v4_streets and inside.x >= 4. and hint.is_empty():
+			hint = "ROOFTOP GARDENS   •   Beyond the piano keys"
 		if inside.x < -4.:
 			hint = "NORTH END   •   Hold right mouse or RT for a closer look"
 		if hint.is_empty():
