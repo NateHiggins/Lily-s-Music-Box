@@ -61,6 +61,65 @@ class Stage:
 
 var stages = []
 var stands = []
+var intervals = {}
+
+
+## Keep capture, logging and setup outside the monotonic interval samples.
+## The camera-off section is a diagnostic only. Each club socket, actor,
+## pose, note and district stays active, then all 16 views draw again.
+func measure(tag, seconds):
+	await create_timer(.45).timeout
+	var count = stands.size()
+	var music = []
+	for stand in stands:
+		music.append(stand.played)
+	var us = []
+	var draws = []
+	var vertices = []
+	await process_frame
+	var first = Time.get_ticks_usec()
+	var prior = first
+	while prior - first < seconds * 1000000.:
+		await process_frame
+		var t = Time.get_ticks_usec()
+		us.append(t - prior)
+		prior = t
+		draws.append(int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)))
+		vertices.append(int(Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)))
+	var playing = 0
+	for i in count:
+		if stands[i].played > music[i]:
+			playing += 1
+	verify(full(count) and playing == count, "all seats active " + tag)
+	intervals[tag] = {
+		"dt_us": us,
+		"draws": draws,
+		"primitives": vertices,
+		"elapsed_us": prior - first,
+		"rosters": count,
+		"playing": playing,
+		"root_size": str(root.size),
+		"camera": str(root.get_camera_3d().global_transform),
+		"minute": demo.preview_clock.position_minutes,
+		"fps_cap": Engine.max_fps,
+		"vsync": DisplayServer.window_get_vsync_mode(),
+		"nodes": int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT)),
+		"objects": int(Performance.get_monitor(Performance.OBJECT_COUNT))
+	}
+	var line = us.duplicate()
+	line.sort()
+	print(
+		"TIMED ",
+		tag,
+		" frames ",
+		us.size(),
+		" median us ",
+		line[line.size() >> 1],
+		" draws ",
+		draws[0],
+		" nodes ",
+		intervals[tag].nodes
+	)
 
 
 func full(n):
@@ -116,6 +175,14 @@ func group(n):
 				seen += 1
 		verify(seen == n - 1 and b.played > music[i], "dance and music %d seat %d" % [n, i])
 	verify(tags(demo.stand) == 0, "quiet frame %d" % n)
+	await measure("band%d" % n, 4.)
+	if n == 16:
+		for stage in stages:
+			stage.get_viewport().render_target_update_mode = SubViewport.UPDATE_DISABLED
+		await measure("city_only", 3.)
+		for stage in stages:
+			stage.get_viewport().render_target_update_mode = SubViewport.UPDATE_ALWAYS
+		await measure("return16", 4.)
 	await shot("band%d" % n)
 	if n == 16:
 		for voice in [0, 2, 3, 1]:
@@ -191,6 +258,7 @@ func _save_checks():
 		"suite": "v4_ensemble",
 		"scope": "One full city, 15 small stages, one renderer, separate sockets.",
 		"source": {"probe": FileAccess.get_sha256(get_script().resource_path)},
+		"intervals": intervals,
 		"checks": checks,
 		"status": "PASS" if not failures else "FAIL"
 	}

@@ -10,6 +10,9 @@ var pulse_at = 0.
 var playing = false
 var mask = 0
 var pending = {}
+var badge_key = -1
+var strings = []
+var vibrating = -1
 
 
 func fit(city, role, look = []):
@@ -17,7 +20,7 @@ func fit(city, role, look = []):
 	# Costume embellishments are rigid within their local pivot. Leave the
 	# original moving eyes, tails, wings, mitts and sleeves on their own nodes.
 	var stock = primitives()
-	for base in [actor.head, actor.torso]:
+	for base in [actor.head, actor.torso] + trim_pivots:
 		for pivot in base.get_children():
 			if not pivot.visible or pivot.get_child_count() != 1:
 				continue
@@ -134,6 +137,8 @@ func assemble(kind):
 		rig.hide()
 		rig.queue_free()
 	tools.clear()
+	strings.clear()
+	vibrating = -1
 	voice = kind
 	rig = Node3D.new()
 	rig.name = "Instrument"
@@ -160,15 +165,18 @@ func assemble(kind):
 				oval(side * .085, .044, .072, .012, .075, .009, "Gold", -side * .24)
 				for k in 2:
 					oval(side * .036, .51 + k * .032, .055, .032, .019, .014, "Pearl")
+			# Each bass string has two straight sections meeting at the pluck.
+			for mesh in conductor.parts.StemPearl:
+				var batch = MultiMesh.new()
+				batch.transform_format = MultiMesh.TRANSFORM_3D
+				batch.mesh = mesh
+				batch.instance_count = 8
+				var group = MultiMeshInstance3D.new()
+				group.multimesh = batch
+				rig.add_child(group)
+				strings.append(batch)
 			for j in 4:
-				var x = (j - 1.5) * .009
-				var upper = bar(
-					rig, Vector3(x, .084, .091), Vector3(x * .61, .53, .088), .0035, "Pearl"
-				)
-				var string = bar(
-					rig, Vector3(x, -.11, .091), Vector3(x, .084, .091), .0035, "Pearl"
-				)
-				tools.append([string, upper])
+				bend_string(j, 0.)
 		2:
 			# Extend the mouthpiece back past the lower edge of the glove viewport.
 			if first_person:
@@ -213,6 +221,21 @@ func assemble(kind):
 		flush(handle)
 
 
+func bend_string(index: int, bend: float):
+	var x := (index - 1.5) * .009
+	var finger := Vector3(x + bend, .084, .091)
+	string_section(2 * index, Vector3(x, -.11, .091), finger)
+	string_section(2 * index + 1, finger, Vector3(x * .61, .53, .088))
+
+
+func string_section(index: int, a: Vector3, b: Vector3):
+	var axis := b - a
+	var frame := Basis(Quaternion(Vector3.UP, axis.normalized()))
+	var pose := Transform3D(frame * Basis.from_scale(Vector3(.0035, axis.length(), .0035)), a)
+	for batch in strings:
+		batch.set_instance_transform(index, pose)
+
+
 func play(row, seconds):
 	playing = row[5] != 0 and not row[7] and not row[3]
 	if playing and voice != row[8]:
@@ -245,12 +268,12 @@ func perform():
 		1:
 			rig.position = Vector3(-.05, -.012, .249)
 			rig.rotation.z = .38
-			for i in tools.size():
-				var bend = .005 * strike * sin(phase * TAU * 3.) if i == step % 4 else 0.
-				var x = (i - 1.5) * .009
-				var finger = Vector3(x + bend, .084, .091)
-				connect_ends(tools[i][0], Vector3(x, -.11, .091), finger, .0035)
-				connect_ends(tools[i][1], finger, Vector3(x * .61, .53, .088), .0035)
+			var active = step % 4 if strike > 0. else -1
+			if vibrating != active and vibrating >= 0:
+				bend_string(vibrating, 0.)
+			vibrating = active
+			if active >= 0:
+				bend_string(active, .005 * strike * sin(phase * TAU * 3.))
 			hands[0].position = (
 				rig.transform * Vector3(0, .347 + .035 * sin(pulse_at * 1.7), .092)
 			)

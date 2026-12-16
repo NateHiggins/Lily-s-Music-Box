@@ -3,6 +3,7 @@ extends "res://showcase/ink_stage.gd"
 var troupe = preload("res://showcase/ward_lindy.gd").new()
 var actor
 var parcel
+var trim_pivots = []
 var stride = 0.
 var seat = -1
 
@@ -19,11 +20,13 @@ func fit(city, role, look = []):
 	troupe.band = self
 	troupe.add_child(troupe.music)
 	var dress = seat == 1 if look.is_empty() else look[3] == 1
-	actor = troupe.make_partner(1 if dress else -1)
+	actor = troupe.make_partner(1 if dress else -1, not look.is_empty())
 	actor.side = -1 if seat == 0 else 1
 	troupe.scale = Vector3.ONE * 1.31
 	if not look.is_empty():
-		preload("res://showcase/v4/costume.gd").new().fit(self, actor, look)
+		var costume = preload("res://showcase/v4/costume.gd").new()
+		costume.fit(self, actor, look)
+		trim_pivots = costume.trim_pivots
 	parcel = Node3D.new()
 	actor.hands[0].add_child(parcel)
 	parcel.scale = Vector3.ONE * 2.6
@@ -33,7 +36,7 @@ func fit(city, role, look = []):
 	hide()
 
 
-func follow(delta, p, holding, music_time, sitting = false, local_speed = -1.):
+func follow(delta, p, holding, music_time, sitting = false, local_speed = -1., lead_step = null):
 	var dest = p[1]
 	var distance = global_position.distance_to(dest)
 	var walk = clampf(distance * 4., 0., 1.)
@@ -51,17 +54,28 @@ func follow(delta, p, holding, music_time, sitting = false, local_speed = -1.):
 	glance = lerpf(glance, clampf(turn, -1.57, 1.57), weight)
 	rotation.y = bench_yaw if sitting else lerp_angle(rotation.y, facing, weight)
 	stride += walk * delta * 3.1
-	# Walking must never progress into the Lindy aerials.
-	troupe.count = fposmod(stride, 8.)
 	if music_time >= 0.:
 		troupe.clock = music_time
-		for j in range(1, troupe.CUES.size()):
-			var l = troupe.CUES[j - 1]
-			var r = troupe.CUES[j]
-			troupe.count = lerpf(l[1], r[1], clampf((music_time - l[0]) / (r[0] - l[0]), 0., 1.))
-			if music_time < r[0]:
-				break
-	troupe.pose(actor)
+		if lead_step:
+			troupe.count = lead_step.troupe.count
+		else:
+			for j in range(1, troupe.CUES.size()):
+				var l = troupe.CUES[j - 1]
+				var r = troupe.CUES[j]
+				troupe.count = lerpf(
+					l[1], r[1], clampf((music_time - l[0]) / (r[0] - l[0]), 0., 1.)
+				)
+				if music_time < r[0]:
+					break
+		troupe.pose(actor, lead_step.actor if lead_step else null)
+	else:
+		# The walk below supplies both hands and the entire stride. Only
+		# the opening sway survives from the dance. Reset spins on exit.
+		troupe.count = fposmod(stride, 8.)
+		var lean = .07 * sin(age * 2. + actor.side)
+		actor.root.rotation.z = 0.
+		actor.torso.rotation = Vector3(0., 0., lean)
+		actor.head.rotation.z = -.47 * lean
 	actor.head.rotation.y = .67 * glance
 	if sitting:
 		actor.torso.rotation = Vector3(0., .33 * glance, 0.)

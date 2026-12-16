@@ -92,7 +92,9 @@ func finish():
 
 
 func _exit_tree():
-	if is_instance_valid(band) and is_instance_valid(band.conductor):
+	# Only the mounted tabletop pair owns the street mix. A departing
+	# player uses this rig too, even during someone else's live show.
+	if not pair.is_empty() and is_instance_valid(band) and is_instance_valid(band.conductor):
 		band.conductor.lindy_live=false
 
 
@@ -103,40 +105,44 @@ func pivot(parent,at):
 	return node
 
 
-func make_partner(side):
+func make_partner(side, fitted=false):
 	var root=pivot(self,Vector3.ZERO)
 	var torso=pivot(root,Vector3(0,-.192,0))
 	var sun=side>0
 	var head=pivot(torso,Vector3(0,.486,0))
-	band.ball(head,0,0,0,.43,.43,.31,"Black")
-	band.ball(head,0,0,.024,.386,.384,.31)
+	if not fitted:
+		band.ball(head,0,0,0,.43,.43,.31,"Black")
+		band.ball(head,0,0,.024,.386,.384,.31)
 	if sun:
-		for j in 13:
-			var ray=pivot(head,Vector3.ZERO)
-			ray.rotation.z=j*TAU/13.
-			band.box(ray,0,.204,0,.09,.09,.056,"Gold").rotation.z=PI*.25
-		band.ball(head,0,.104,.127,.359,.043,.075,"Black")
+		if not fitted:
+			for j in 13:
+				var ray=pivot(head,Vector3.ZERO)
+				ray.rotation.z=j*TAU/13.
+				band.box(ray,0,.204,0,.09,.09,.056,"Gold").rotation.z=PI*.25
+			band.ball(head,0,.104,.127,.359,.043,.075,"Black")
 		for j in 9:
 			band.ball(torso,(j-4)*.029,.24+.003*(j-4)*(j-4),.102,.03,.03,.03)
 		for j in 8:
 			band.ball(torso,0,.019*j,0,.456-.037*j,.086,.279-.013*j,"Black")
 		band.ball(torso,0,-.021,0,.444,.038,.261,"Gold")
 	else:
-		band.ball(head,-.043,0,.041,.332,.349,.296,"Black")
-		band.ball(head,.026,0,.061,.32,.346,.291)
-		var hat=pivot(head,Vector3(-.03,.178,0))
-		hat.rotation.z=.22
-		band.ball(hat,0,0,0,.406,.046,.31,"Black")
-		band.box(hat,0,.066,0,.24,.144,.22)
-		band.box(hat,0,.041,0,.249,.044,.23,"Gold")
+		if not fitted:
+			band.ball(head,-.043,0,.041,.332,.349,.296,"Black")
+			band.ball(head,.026,0,.061,.32,.346,.291)
+			var hat=pivot(head,Vector3(-.03,.178,0))
+			hat.rotation.z=.22
+			band.ball(hat,0,0,0,.406,.046,.31,"Black")
+			band.box(hat,0,.066,0,.24,.144,.22)
+			band.box(hat,0,.041,0,.249,.044,.23,"Gold")
 		band.box(torso,0,.173,.012,.13,.238,.19,"Gold")
 		for d in [-1,1]:
 			band.ball(torso,d*.056,.267,.133,.11,.067,.041,"Black").rotation.z=d*.28
 		for i in 3:band.ball(torso,0,.081+i*.051,.116,.024,.024,.021)
-	band.face(head,0,.005,.208 if not sun else .18,2.22)
-	band.ball(head,0,-.079,.185,.113,.062,.032,"Black")
-	band.ball(head,0,-.088,.201,.064,.017,.009,"Gold")
-	band.ball(head,0,-.044,.209,.041,.028,.043,"Black")
+	if not fitted:
+		band.face(head,0,.005,.208 if not sun else .18,2.22)
+		band.ball(head,0,-.079,.185,.113,.062,.032,"Black")
+		band.ball(head,0,-.088,.201,.064,.017,.009,"Gold")
+		band.ball(head,0,-.044,.209,.041,.028,.043,"Black")
 	band.ball(torso,0,.16,0,.25,.36,.192,"Black")
 	var hands=[]
 	var shoes=[]
@@ -186,7 +192,7 @@ func animate(delta):
 			dancer.hands[index].global_position=to_global(hand+Vector3(.029*dancer.side*signf(dx),0,0))
 
 
-func pose(d):
+func pose(d, footwork=null):
 	var q=count
 	var u=fposmod(q,16.)
 	var t=fposmod(q,8.)
@@ -246,6 +252,13 @@ func pose(d):
 	for i in 2:
 		var dir=2*i-1
 		d.hands[i].position=Vector3(dir*(.314+.045*sin(q*PI*.5)),.131+.13*dir*sin(q*PI*.5)+.43*wave,.109)
+		# A band on one clock shares footwork in rig space. The caller
+		# supplies a dancer from this frame, before any floor offsets.
+		if footwork != null:
+			d.shoes[i].transform=footwork.shoes[i].transform
+			for j in 3:
+				d.legs[i][j].transform=footwork.legs[i][j].transform
+			continue
 		var kick=maxf(0.,sin(PI*clampf((t-4.*i)/1.94,0.,1.)))*(1.-split)
 		if clock<2.378 and music.playing:kick=.37*maxf(0.,sin((clock-.108)*PI/.38))*i
 		var air=clampf(jump*4.,0.,1.)

@@ -54,10 +54,10 @@ func title(parent, words, at, width):
 	label.position=at
 	return label
 
-func face(parent,x,y,z,size:=1.) -> Node3D:
+func face(parent,x,y,z,size:=1.,prior_cues:=0) -> Node3D:
 	var pair=cast(parent,"Eyes",Vector3(x,y,z),size)
 	pair.add_to_group("orison_ink_faces")
-	var offset=cues.size()*.67
+	var offset=(cues.size()+prior_cues)*.67
 	var home=pair.position
 	cues.append(func():
 		var lid=smoothstep(.012,.102,absf(fposmod(age+offset,4.3)-.12))

@@ -7,6 +7,7 @@ const G = "Gold"
 var stage
 var head
 var body
+var trim_pivots = []
 
 
 func b(x, y, z, w, h, d, shade = W, angle = 0.):
@@ -50,8 +51,6 @@ func fit(s, a, look):
 	s.troupe.scale = Vector3.ONE * [.76, .93, 1.06, 1.18, 1.31, 1.44, 1.58, 1.72][look[1]]
 	body.scale = Vector3(breadth, 1., sqrt(breadth))
 	head.scale = Vector3(1. / breadth, 1., 1. / sqrt(breadth))
-	for node in head.get_children():
-		node.hide()
 	tailor(look[3], look[4])
 	silhouette(name)
 	if name == "inkwell":
@@ -411,7 +410,8 @@ func fit(s, a, look):
 				eye(0, .012, .191, .225)
 				disc(-.148, .1, .171, .058, G)
 	if name not in ["frog", "owl", "cyclops", "camera", "magnet", "projector"]:
-		stage.face(head, 0, .017, .211, 2.1)
+		# Keep the original blink phase after omitting the stock face.
+		stage.face(head, 0, .017, .211, 2.1, 1)
 	if name not in ["owl", "camera", "elephant", "dragon", "projector", "pigeon", "magnet"]:
 		b(0, -.088, .205, .115 if name != "frog" else .279, .049, .025, K)
 		b(0, -.095, .218, .061, .014, .008, G)
@@ -427,6 +427,7 @@ func silhouette(kind):
 		in ["cat", "fox", "imp", "dragon", "stag", "unicorn", "sphinx", "hare", "bear", "panda"]
 	):
 		var tail = Node3D.new()
+		trim_pivots.append(tail)
 		body.add_child(tail)
 		tail.position = Vector3(0, .058, -.076)
 		if kind in ["hare", "bear", "panda"]:
@@ -452,6 +453,7 @@ func silhouette(kind):
 	if kind in ["bee", "bat", "seraph", "dragon", "owl"]:
 		for d in [-1, 1]:
 			var wing = Node3D.new()
+			trim_pivots.append(wing)
 			body.add_child(wing)
 			wing.position = Vector3(.071 * d, .211, -.111)
 			for i in 3:
@@ -527,6 +529,7 @@ func inkwell():
 	b(0, -.088, .204, .136, .051, .017, W, .14)
 	b(-.009, -.074, .21, .143, .032, .012, K, .14)
 	var pen = Node3D.new()
+	trim_pivots.append(pen)
 	head.add_child(pen)
 	pen.position = Vector3(.014, .204, 0)
 	stage.bar(pen, Vector3.ZERO, Vector3(0, .341, 0), .016, G)
@@ -557,6 +560,7 @@ func newspaper():
 		for j in 3:
 			rect(d * .154, -.082 - .024 * j, .09, .085, .009, .01)
 		var leaf = Node3D.new()
+		trim_pivots.append(leaf)
 		head.add_child(leaf)
 		leaf.position = Vector3(d * .21, .042, -.026)
 		for j in 3:

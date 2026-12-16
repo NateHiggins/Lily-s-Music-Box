@@ -190,6 +190,10 @@ func update(demo, delta, paused):
 		beat = clampi(beat, jam.slot * length, (jam.slot + 1) * length - 1)
 	var pitches = {}
 	var arrivals = 0
+	# One sync group for this view and frame only. Do not carry over
+	# any transforms after a cut, disconnect, new outfit or clock step.
+	var lead_step = null
+	var dance_clock = fmod(jam.clock, 16.)
 	var greetings = []
 	var guide = []
 	for number in rows:
@@ -218,6 +222,7 @@ func update(demo, delta, paused):
 		# Keep faces clear while wandering. A wave briefly identifies its sender.
 		var focus = selected == number
 		var crowded = rows.size() > 8
+		var eligible = true
 		if (
 			quiet
 			or (
@@ -227,6 +232,7 @@ func update(demo, delta, paused):
 				and not demo.bill.cues.pinned
 			)
 		):
+			eligible = false
 			badge.hide()
 		elif focus:
 			greetings.push_front(badge)
@@ -235,18 +241,22 @@ func update(demo, delta, paused):
 		elif demo.bill.cues.pinned and (not crowded or gap < 5.):
 			guide.append(badge)
 		else:
+			eligible = false
 			badge.hide()
-		var part = ("► %d" if focus else "♪ %d") % number
-		if row[5] and not row[7]:
-			part += "  " + Pit.label(row[8], number)
-		if badge.text != part:
+		# A seat keeps its number for this puppet's life. Only selection or
+		# voice changes alter its text. Hidden names still identify partners.
+		var badge_key = (8 if focus else 0) + (row[8] + 1 if row[5] and not row[7] else 0)
+		if puppet.badge_key != badge_key:
+			var part = ("► %d" if focus else "♪ %d") % number
+			if row[5] and not row[7]:
+				part += "  " + Pit.label(row[8], number)
 			badge.text = part
-		var sounding = not row[7] and row[5] & (1 << (beat % 8))
-		badge.modulate = Color("ffd083") if sounding else Color.WHITE
-		badge.position = Vector3.ZERO
-		badge.position.y = (
-			2.48 + (.09 * (1. - fposmod(jam.clock / jam.STEP, 1.)) if sounding else 0.)
-		)
+			puppet.badge_key = badge_key
+		if eligible:
+			var sounding = not row[7] and row[5] & (1 << (beat % 8))
+			badge.modulate = Color("ffd083") if sounding else Color.WHITE
+			var rise = .09 * (1. - fposmod(jam.clock / jam.STEP, 1.)) if sounding else 0.
+			badge.position = Vector3(0, 2.48 + rise, 0)
 		# Carry the actor with the cab before smoothing their relative motion.
 		if cab:
 			if puppet.has_meta("cab_pose"):
@@ -260,7 +270,9 @@ func update(demo, delta, paused):
 			puppet.hide()
 		else:
 			puppet.play(row, jam.clock)
-			puppet.follow(delta, row, false, fmod(jam.clock, 16.) if row[6] else -1.)
+			puppet.follow(delta, row, false, dance_clock if row[6] else -1., false, -1., lead_step)
+			if row[6] and not lead_step:
+				lead_step = puppet
 		if cab:
 			puppet.set_meta(
 				"cab_pose", cab.global_transform.affine_inverse() * puppet.global_transform
