@@ -1,8 +1,8 @@
 extends RefCounted
 ## Open House is a voluntary bill, tucked away when a player is busy.
 ## The club supplies the score and filters attendance for each visitor.
-const BOOTHS = ["WYRM-STACK", "Paper Jam", "Lily’s Midway", "¡Relevo!"]
-const LOCATION = ["West • Keys", "West • front", "East • Otis", "West • shoes"]
+const BOOTHS = ["WYRM-STACK", "Paper Jam", "Lily’s Midway", "¡Relevo!", "Brass Orbit"]
+const LOCATION = ["West • Keys", "West • front", "East • Otis", "West • shoes", "East • shoes"]
 const HOUSE = "open-house.txt"
 var showing = false
 var gigs = preload("res://showcase/v4/sit_in_bill.gd").new()
@@ -12,6 +12,7 @@ var flash = ""
 var until = 0.
 var _owner
 var _last = PackedByteArray()
+var _rings = 0
 var _pad = false
 var _down = 0
 var _echo = 0.
@@ -93,6 +94,7 @@ func update(band):
 		showing = false
 		waiting = false
 		_last.clear()
+		_rings = 0
 		until = 0.
 	if not band.dedicated or not jam.open_house or jam.social.size() != 32:
 		return
@@ -112,6 +114,9 @@ func update(band):
 	for i in 4:
 		if now[i] and (_last.is_empty() or not _last[i]):
 			_announce(jam, "%s   •   %s   •   Home   Arcade bill" % [BOOTHS[i], _chairs(now[i])])
+	if jam.orbit_opening and not _rings:
+		_announce(jam, "Brass Orbit   •   %s   •   Home   Arcade bill" % _chairs(jam.orbit_opening))
+	_rings = jam.orbit_opening
 	if not jam.social_key:
 		waiting = jam.queued_chorus
 	var alert = gigs.update(jam)
@@ -209,13 +214,14 @@ func paint(c, top):
 	c.heading(Vector2(0, -168), "Vantry   •   Open House")
 	c.line(Vector2(0, -140), "%d here    /    You are player %d    /    F4  R   Steward" % [
 		s[4], jam.seat], c.JADE, 16)
-	for i in 4:
-		var y = -105 + i * 25
-		var info = _chairs(s[i]) if s[i] else "—"
+	for i in (5 if jam.orbit_enabled else 4):
+		var y = -111 + i * 21
+		var seats = s[i] if i < 4 else jam.orbit_opening
+		var info = _chairs(seats) if seats else "—"
 		c.line(Vector2(-181, y), BOOTHS[i], c.CREAM, 17, 208)
 		c.line(Vector2(26, y), LOCATION[i], c.CORAL, 15, 173)
 		c.line(Vector2(196, y), info, c.JADE, 16, 152)
-	c.line(Vector2(0, 1), "Meet at the machine    •    E step up    •    F9 join", c.JADE, 15)
+	c.line(Vector2(0, 4), "Meet at the machine    •    E step up    •    F9 join", c.JADE, 15)
 	c.draw_line(Vector2(-273, 16), Vector2(273, 16), Color("b98351"), 1.)
 	_chorus(c, jam, s)
 	var byline = c.newsroom.line(c, true, _pad)

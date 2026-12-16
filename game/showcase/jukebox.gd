@@ -4,6 +4,7 @@ extends Node3D
 const Cabinet := preload("res://scripts/props/harukiya_jukebox.gd")
 const FACE := preload("res://assets/fonts/limelight/Limelight-Regular.ttf")
 var tracks: Array
+var next_month: Array = []
 # The house eight are shared with the arcade. Keep the guest side local
 # and request-only. It leads back to record one when the side runs out.
 var pressing
@@ -181,7 +182,8 @@ func _refresh() -> void:
 	var selected := pending if pending >= 0 else current
 	if selected >= 0:
 		var row: Dictionary = _side(selected)
-		status.text = "%s  ·  Up next   %s" % [row.title, cabinet._jukebox_catalog[tracks[0 if selected==tracks.size() else (selected+1)%tracks.size()]].title]
+		var following = next_month[0] if next_month else tracks[(selected + 1) % tracks.size() if selected < tracks.size() else 0]
+		status.text = "%s  ·  Up next   %s" % [row.title, cabinet._jukebox_catalog[following].title]
 	else:
 		status.text = "House pick   ·   "+str(cabinet._jukebox_catalog[tracks[0]].title)
 	# The record on the turntable is marked in the list, apart from focus.
@@ -269,6 +271,8 @@ func _change_record(index: int) -> void:
 	current = -1
 	pending = -1
 	if index < 0:
+		if next_month:
+			restock(next_month)
 		cabinet._return_jukebox_coin()
 		_idle_sign()
 		_refresh()
@@ -294,9 +298,27 @@ func _change_record(index: int) -> void:
 	_refresh()
 
 
+func restock(sides: Array) -> void:
+	# A side in progress owns its title and index until the needle lifts.
+	if current >= 0 or changing:
+		next_month = sides
+		if status:
+			_refresh()
+		return
+	tracks = sides
+	next_month = []
+	if status:
+		_refresh()
+
+
 func _finished() -> void:
 	# An explicit stop or selection during the fade always wins.
 	if changing: return
+	if next_month:
+		current = -1
+		restock(next_month)
+		_change_record(0)
+		return
 	if current >= 0:
 		_change_record(0 if current==tracks.size() else (current + 1) % tracks.size())
 		return

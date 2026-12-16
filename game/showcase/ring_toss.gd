@@ -15,6 +15,9 @@ const DROPS := [.160, .000, -.160]
 const PEG_TOP := .068
 const SPEED := .43
 
+# Negative means local (including attract). The shared glass sets this
+# before applying a snapshot so the local referee never advances that card.
+var club_role := -1
 var players := 1
 var scores := [0, 0, 0, 0]
 var seat := 0
@@ -197,6 +200,7 @@ func _rack():
 
 
 func reset(active: bool) -> void:
+	club_role = -1
 	phase = READY if active else CARD
 	players = 1
 	_device_reset()
@@ -243,6 +247,10 @@ func _new_target():
 	star = [1, 4, 6][round_no - 1] if not tie else -1
 	if phase == CARD:
 		star = [0, 4, 5][int(_clock / 2.) % 3]
+	_prizes()
+
+
+func _prizes():
 	for i in _field.size():
 		var peg = _field[i]
 		peg.position.x = PINS[i].x
@@ -367,7 +375,8 @@ func _press(key: int, pad: int, click: int, device: int, down: bool, at: float):
 		_board()
 	elif not down and _button == source:
 		_button = ""
-		_launch()
+		if club_role < 0:
+			_launch()
 
 
 func _notification(what: int):
@@ -397,7 +406,20 @@ func _launch():
 	_aim_left = false
 	_aim_right = false
 	if phase == PLAY:
-		_knock.pitch_scale = 1.6
+		_throw_sound()
+
+
+func _throw_sound():
+	_knock.pitch_scale = 1.6
+	_knock.play()
+
+
+func _landing_sound():
+	if _result >= 0:
+		_bell.pitch_scale = 1. + .17 * _lane() + (.42 if _result == star else 0.)
+		_bell.play()
+	else:
+		_knock.pitch_scale = .7
 		_knock.play()
 
 
@@ -419,11 +441,7 @@ func _touch():
 	var points = 0
 	if _result >= 0:
 		points = _value(_result) * (2 if _result == star else 1)
-		_bell.pitch_scale = 1. + .17 * _lane() + (.42 if _result == star else 0.)
-		_bell.play()
-	else:
-		_knock.pitch_scale = .7
-		_knock.play()
+	_landing_sound()
 	if tie:
 		notice = "P%d    •    %.1f MM FROM CENTRE" % [seat + 1, accuracy[seat] * .1]
 	else:
@@ -516,12 +534,12 @@ func _ring():
 			_hoop.rotation = Vector3(.42 * sin(t * PI), 0., 0.)
 
 
-func _present():
+func _present(can_aim := true):
 	_ring()
 	_hoop.visible = phase != BELL
 	_hoop.material_override = _paint[SEAT_INK[seat]]
 	_needle.position.x = (charge - .5) * .514
-	_sight.visible = phase in [READY, PLAY] and not airborne
+	_sight.visible = can_aim and phase in [READY, PLAY] and not airborne
 	_sight.position = _where() + Vector3.UP * .011
 	_sight.rotation.x = .32
 	var aligned = false
@@ -558,14 +576,7 @@ func _track_aim(dt):
 		aim = clampf(aim + dx * SPEED * dt, -.30, .30)
 
 
-func _process(delta: float) -> void:
-	if phase == CARD:
-		_idle += delta
-		if _idle < 1. / 12.:
-			return
-		delta = _idle
-		_idle = 0.
-	_clock += delta
+func _drift():
 	# The brass orbit drifts in later rounds. Every contender gets a
 	# stationary field in the sudden-death precision contest.
 	if round_no > 1 and not tie:
@@ -573,6 +584,19 @@ func _process(delta: float) -> void:
 			var pin = PINS[i]
 			var sway = .018 if round_no == 2 else .036
 			_field[i].position.x = pin.x + sway * sin(_clock * 2.2 + pin.y)
+
+
+func _process(delta: float) -> void:
+	if club_role >= 0:
+		return
+	if phase == CARD:
+		_idle += delta
+		if _idle < 1. / 12.:
+			return
+		delta = _idle
+		_idle = 0.
+	_clock += delta
+	_drift()
 	if airborne:
 		var previous = _elapsed
 		_elapsed += delta

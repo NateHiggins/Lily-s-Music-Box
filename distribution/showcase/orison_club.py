@@ -23,6 +23,8 @@ import club_wyrm
 import club_paper
 import club_midway
 import club_relevo
+import club_orbit
+import club_calendar
 import club_dreams
 import club_walk
 from club_pool import BAR, Table, CUE, EMPTY, IDLE
@@ -61,6 +63,8 @@ from club_house import (
 DIRECT = {GIVE, PITCH, BELLS, FREIGHT, *range(SWAP, INVITE + 1)}
 
 PORT = 29442
+ORBIT_QUERY = ACTION.pack(0, 0x4F, 0, 0)
+LIVE_QUERY = ACTION.pack(0, 0x50, 0, 0)
 ROW = struct.Struct("<IffffBBB5B")
 # After the local record: radio slot, serial, origin, audience, leading
 # venue, number of requests for it and the frozen on-air arrangement.
@@ -781,12 +785,14 @@ class Club:
         self.lock = threading.RLock()  # Local desk removals use the same leave path.
         self.code = club_open.CODE if open_house else f"{secrets.randbelow(100000000):08d}"
         self.house = House(self.path)
+        self.calendar = club_calendar.Almanac(self)
         self.connections = {}
         self.lines = club_voice.Lines()
         self.wyrm = club_wyrm.Cabinet(self.house)
         self.paper = club_paper.Cabinet(self.house)
         self.midway = club_midway.Cabinet(self.house)
         self.relevo = club_relevo.Cabinet(self.house)
+        self.orbit = club_orbit.Cabinet(self.house)
         self.dreams = club_dreams.Switchboard(self.house)
         self.walk = club_walk.Walk(self.house)
         self.cabinets = {
@@ -794,6 +800,7 @@ class Club:
             club_paper.PAPER: self.paper,
             club_midway.MIDWAY: self.midway,
             club_relevo.RELEVO: self.relevo,
+            club_orbit.ORBIT: self.orbit,
         }
         if open_house:
             for machine in self.cabinets.values():
@@ -850,6 +857,7 @@ class Club:
         with self.lock:
             if seat not in self.rows:
                 return
+            self.calendar.drop(seat)
             if self.chorus:
                 self.chorus.leave(seat)
                 self.sets.leave(seat)
@@ -1192,10 +1200,14 @@ class Club:
             cue = IDLE
         return command, cue
 
-    def exchange(self, seat, raw, command=None, cue=None, ticket=None, pcm=b"", social=0):
+    def exchange(self, seat, raw, command=None, cue=None, ticket=None, pcm=b"", social=0, daily=None):
         # Bit 7 asks for a Sit In insert after this reply's 32-byte bill.
-        # Plain Open House clients always receive their original frame length.
-        extended = self.open_house and 128 <= social <= 159
+        # Only the exact no-op query gets a capability bit. Orbit-aware
+        # clients can then request a fifth opening inside the same 32 bytes.
+        orbit_query = command in (ORBIT_QUERY, LIVE_QUERY)
+        civil = daily is not None or command == LIVE_QUERY
+        orbit_board = self.open_house and 192 <= social <= 223
+        extended = orbit_board or (self.open_house and 128 <= social <= 159)
         session_action = 0
         if extended:
             session_action, social = divmod(social & 31, 8)
@@ -1353,6 +1365,11 @@ class Club:
                     self.dreams.leave(seat)
             self.house.forget_old(seat, now)
             gap = now - self.last.get(seat, now)
+            if daily is not None and (row[5] >= FLAT or row[6] & 4 or gap >= (
+                club_calendar.outings.TRAVEL_GRACE if self.calendar.book.partner(seat)
+                else club_calendar.outings.STALE
+            )):
+                self.calendar.drop(seat)
             if gap > 0.65:
                 self.offers.pop(seat, None)
                 self.leave_bower(seat)
@@ -1642,31 +1659,43 @@ class Club:
                     )
                     tracks = lead + tracks[16:]
             elapsed = now - self.start
-            # One real second advances one city minute, from 7pm on opening night.
+            # Older receivers retain opening night. A live receiver follows the
+            # venue's civil clock, even after a restart or a personal sky tour.
+            minute = (1140 + elapsed) % 525600
+            outing = b""
+            if civil:
+                local = self.calendar.local()
+                minute = club_calendar.minute_at(local)
+                if daily is not None:
+                    outing = self.calendar.play(self, seat, daily, local.date(), now)
             board = b""
             if self.chorus:
                 board = self.chorus.board(self, seat, social, now)
                 insert = self.sets.board(self, seat, session_action, now)
                 if extended:
-                    if seat in self.chorus.next:
-                        board = board[:7] + bytes([board[7] | 128]) + board[8:]
-                    board += insert
+                    flags = board[7] | (128 if seat in self.chorus.next else 0)
+                    if orbit_board:
+                        opening = club_open.opening(self.orbit, self, seat)
+                        if opening:
+                            capacity, filled = divmod(opening, 16)
+                            flags |= ((capacity - 2) * 4 + filled) << 1
+                    board = board[:7] + bytes([flags]) + board[8:] + insert
             header = HEADER.pack(
                 seat,
                 board[4] if board else len(self.rows),
                 len(visible),
                 zone,
-                int(seat in self.spent),
+                int(seat in self.spent) | (128 if orbit_query else 0),
                 serial,
                 elapsed,
-                (1140 + elapsed) % 525600,
+                minute,
                 tracks,
                 *radio,
             )
             if self.lines.ends:
                 self.lines.trim(self, now)
             audio = self.lines.route(self, seat, voice, pcm, now) if voice else b""
-            return header + extra + b"".join(visible) + audio + glass + board
+            return header + extra + b"".join(visible) + audio + glass + board + outing
 
 
 class Player(socketserver.BaseRequestHandler):
@@ -1703,6 +1732,7 @@ class Player(socketserver.BaseRequestHandler):
                 club.house.register(seat, identity, answer, challenge, created=fresh)
                 club.connections[seat] = conn
             conn.settimeout(12)
+            live = False
             while True:
                 deadline = time.monotonic() + 12. if club.open_house else None
                 packet = read_exact(conn, ROW.size, deadline)
@@ -1716,7 +1746,10 @@ class Player(socketserver.BaseRequestHandler):
                     if command[0] == club_voice.VOICE else b""
                 )
                 social = read_exact(conn, 1, deadline)[0] if club.open_house else 0
-                conn.sendall(club.exchange(seat, packet, command, cue, ticket, pcm, social))
+                daily = read_exact(conn, 1, deadline)[0] if live else None
+                conn.sendall(club.exchange(seat, packet, command, cue, ticket, pcm, social, daily))
+                # Change framing only after replying to the exact capability probe.
+                live = live or command == LIVE_QUERY
                 del pcm
                 time.sleep(0.025)
         except (EOFError, OSError, ValueError):

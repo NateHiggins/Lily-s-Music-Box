@@ -153,7 +153,7 @@ func request(packet, command):
 
 
 func _attendance(data):
-	var index = 11 if action_code == 39 else 8
+	var index = 11 if action_code == 39 else (7 if action_code == 46 else 8)
 	var group = data[index] >> 4
 	if group not in [0, 4, 5, 6, 7, 8, 9, 10, 11, 12]:
 		return false

@@ -245,7 +245,7 @@ func cast():
 		return
 	var same = await until(aligned, 25.)
 	verify(first.shifts.hour == second.shifts.hour and first.shifts.hour ==
-		posmod(floori(demo.neighbourhood_seconds() / 120.), 24), "work shifts independent of sky")
+		posmod(floori(a.minute / 60.), 24), "work shifts independent of sky")
 	for i in 2:
 		var x = first.passers[i]
 		var y = second.passers[i]

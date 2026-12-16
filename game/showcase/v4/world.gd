@@ -41,9 +41,19 @@ var held_keys = {}
 var turntable = preload("res://showcase/v4/record_player.gd").new()
 var arranger = preload("res://showcase/v4/arrange_room.gd").new()
 var skywatch = preload("res://showcase/v4/skywatch.gd").new()
+var daybook = preload("res://showcase/v4/daybook.gd").new()
 
 
 var avenue = preload("res://showcase/v4/shared_avenue.gd").new()
+
+
+func civil_minute():
+	return daybook.civil(self)
+
+
+func local_train_seconds():
+	# Preserve real headways below the roof, even when the sky moves at 1:1.
+	return daybook.local_minute() * 60.
 
 
 func neighbourhood_seconds():
@@ -86,6 +96,8 @@ func public_minute(station = false):
 		return fposmod(jam.minute, 1440.)
 	if table.connected and table.mode != SessionTable.SOLO and table.packet_count > 0:
 		return fposmod(table.state.minute, 1440.)
+	if not skywatch.personal:
+		return fposmod(daybook.local_minute(), 1440.)
 	var minute = preview_clock.minute_of_day()
 	return fposmod(minute + errands.shifts.elapsed * .5, 1440.) if station else minute
 
@@ -178,6 +190,7 @@ func _ready():
 # Let the first billboard pipeline draw under the existing opaque marquee.
 # Retire the sample before input, even if the first visit is solo.
 func _reveal_roof(curtain: CanvasLayer) -> void:
+	daybook.start(self)
 	var tag = stand.player_tag()
 	tag.text = "♪ 2  Bass B"
 	tag.position = Vector3(0, 0, -1.)
@@ -436,6 +449,8 @@ func _refresh_matinee(w, delta):
 
 
 func _process(delta):
+	if ready_for_input or is_instance_valid(street_scene) or is_instance_valid(bar_scene):
+		daybook.advance(self, delta)
 	super(delta)
 	if (
 		_closing
@@ -493,6 +508,7 @@ func _process(delta):
 	turntable.advance(self, delta)
 	lettering()
 	skywatch.tick(self, delta)
+	daybook.update_bill(self)
 	# Resolve the final shot before awarding or accepting a return to practice.
 	if is_instance_valid(bar_scene) and bar_scene.post and is_instance_valid(bar_scene.post.pool):
 		var rack = bar_scene.post.pool

@@ -163,11 +163,12 @@ class SharedCabinet:
     wait_seconds = 20.
 
     def __init__(self, house):
-        with house.db:
-            house.db.execute(
-                f"CREATE TABLE IF NOT EXISTS {self.ledger}("
-                "owner BLOB PRIMARY KEY, paid REAL NOT NULL)"
-            )
+        if self.ledger is not None:  # Free exhibitions have no claim or wallet table.
+            with house.db:
+                house.db.execute(
+                    f"CREATE TABLE IF NOT EXISTS {self.ledger}("
+                    "owner BLOB PRIMARY KEY, paid REAL NOT NULL)"
+                )
         self.generation = secrets.randbits(32)
         self.roles = {}
         self.touched = {}

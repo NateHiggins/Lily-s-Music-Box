@@ -35,6 +35,8 @@ static func shared_seconds(demo):
 
 
 static func local_seconds(demo):
+	if demo is Object and demo.has_method("local_train_seconds"):
+		return demo.local_train_seconds()
 	return demo.preview_clock.minute_of_day() * 2. + demo.errands.shifts.elapsed
 
 

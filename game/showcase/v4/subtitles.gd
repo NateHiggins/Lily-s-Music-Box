@@ -167,7 +167,7 @@ func _clear_prompt():
 
 
 func _process(dt):
-	if not bill.visible or not bill.demo or bill.demo._closing:
+	if not bill.visible or not bill.demo or bill.demo._closing or bill.daily.showing:
 		hide()
 		return
 	var d = bill.demo
@@ -306,6 +306,14 @@ func _process(dt):
 		words = d.turntable.hint
 		keep = true
 		playing_box = true
+	if not playing_box and not booking_visible and (pinned or not keep):
+		var daily = bill.daily.hint(bill)
+		if daily:
+			if pinned and words and not "\n" in words:
+				words += "\n" + daily
+			elif not pinned or not words:
+				words = daily
+			keep = true
 	if words != previous:
 		previous = words
 		# Each tick changes the countdown text. Keep its ink at full opacity.

@@ -38,7 +38,15 @@ var walk = Walk.new()
 var paper = preload("res://showcase/v4/paper_link.gd").new()
 var midway = preload("res://showcase/v4/midway_link.gd").new()
 var relevo = preload("res://showcase/v4/relevo_link.gd").new()
-var cabinets = [wyrm, paper, midway, relevo]
+var orbit = preload("res://showcase/v4/orbit_link.gd").new()
+var cabinets = [wyrm, paper, midway, relevo, orbit]
+var orbit_enabled = false
+var orbit_opening = 0
+var _probe_orbit = false
+var _probed = false
+var outing = PackedByteArray()
+var daily_key = 0
+const DAILY_BYTES = 12
 var phone = preload("res://showcase/v4/phone.gd").new()
 var desk = preload("res://showcase/v4/incident.gd").new()
 var baths = BathLink.new()
@@ -814,6 +822,12 @@ func stop():
 	social_key = 0
 	queued_chorus = false
 	sets.reset(self)
+	orbit_enabled = false
+	orbit_opening = 0
+	_probe_orbit = false
+	_probed = false
+	outing.clear()
+	daily_key = 0
 	phone.reset()
 	for link in cabinets:
 		link.reset()
@@ -853,6 +867,12 @@ func fail():
 	social_key = 0
 	queued_chorus = false
 	sets.reset(self)
+	orbit_enabled = false
+	orbit_opening = 0
+	_probe_orbit = false
+	_probed = false
+	outing.clear()
+	daily_key = 0
 	phone.reset()
 	for link in cabinets:
 		link.reset()
@@ -1232,6 +1252,8 @@ func step(delta, pose, look, _time, paused = false):
 			extra += cabinet.BYTES
 		if open_house:
 			extra += OpenLine.SOCIAL_BYTES + sets.BYTES
+		if orbit_enabled:
+			extra += DAILY_BYTES
 		if buffer.size() + n > HEADER + 28 * CAP + extra:
 			fail()
 			return
@@ -1287,17 +1309,32 @@ func step(delta, pose, look, _time, paused = false):
 			return
 		var tail = cabinet.BYTES if cabinet else phone.response_size
 		var suffix = OpenLine.SOCIAL_BYTES + sets.BYTES if open_house else 0
+		var live = orbit_enabled
+		if live:
+			suffix += DAILY_BYTES
 		if buffer.size() >= size + tail + suffix:
 			if open_house:
 				var status_byte = size + tail + 7
 				queued_chorus = bool(buffer[status_byte] & 128)
 				buffer[status_byte] &= 127
+				if live:
+					var group = buffer[status_byte] >> 1
+					if group not in [0, 1, 5, 6, 9, 10, 11]:
+						fail()
+						return
+					orbit_opening = ((2 + (group >> 2)) << 4) | (group & 3) if group else 0
+					buffer[status_byte] &= 1
 				if not OpenLine.valid_board(
 					buffer.slice(size + tail, size + tail + OpenLine.SOCIAL_BYTES), CAP
 				):
 					fail()
 					return
-			if not snapshot(take(size)):
+			var response = take(size)
+			if _probe_orbit:
+				orbit_enabled = bool(response[7] & 128)
+				response[7] &= 127
+				_probe_orbit = false
+			if not snapshot(response):
 				fail()
 				return
 			if cabinet and not cabinet.receive(take(tail)):
@@ -1311,12 +1348,21 @@ func step(delta, pose, look, _time, paused = false):
 				if not sets.receive(self, take(sets.BYTES)):
 					fail()
 					return
+			if live:
+				outing = take(DAILY_BYTES)
+				if (outing[4] > 5 or outing[5] > 31 or outing[6] > CAP or outing[8] > 8
+						or outing[9] > 2 or outing[10] > 3 or outing[11] > 3):
+					fail()
+					return
 			if not expected_id.is_empty():
 				expected_id = PackedByteArray()
 				notice = "Back in the club   •   %d¢   •   F8   Your collection" % coins
 				until_time = age + 4.
 			pending = false
 	if stale:
+		orbit_opening = 0
+		daily_key = 0
+		outing.clear()
 		social.clear()
 		social_key = 0
 		queued_chorus = false
@@ -1409,14 +1455,23 @@ func step(delta, pose, look, _time, paused = false):
 		if room_poll and not command[0]:
 			# The no-op query leaves older clubs and all other dials intact.
 			command[1] = FITTING_TAG
+		if not _probed and not processing_order and not command[0] and not command[1]:
+			# The exact no-op advertises live dates, outings and a fifth arcade seat list.
+			command.fill(0)
+			command[1] = 0x50
+			_probed = true
+			_probe_orbit = true
 		desk.in_flight = command[0] == desk.REPORT
 		packet.append_array(command)
 		packet.append_array(billiards.wire())
 		packet.append_array(concert.wire())
 		packet.append_array(audio)
 		if open_house:
-			packet.append(sets.request(social_key, paused))
+			packet.append(sets.request(social_key, paused) | (64 if orbit_enabled else 0))
 			social_key = 0
+		if orbit_enabled:
+			packet.append(0 if paused else daily_key)
+			daily_key = 0
 		command.clear()
 		if net.put_data(packet) != OK:
 			fail()

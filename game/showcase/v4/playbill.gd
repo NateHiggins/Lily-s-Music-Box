@@ -16,6 +16,7 @@ var opportunity = false
 var last_landmark = -1
 var rearm = 0.
 var radio_call = preload("res://showcase/v4/switchboard.gd").new()
+var daily = preload("res://showcase/v4/daily.gd").new()
 var party = preload("res://showcase/v4/party_button.gd").new()
 
 
@@ -61,7 +62,7 @@ func _bill_priority():
 	# let the reporter file first. Leave exhibits and cabinets in charge.
 	if marquee.showing and not board:
 		marquee.showing = false
-	if board or (visible and newsroom.priority(self)):
+	if daily.showing or board or (visible and newsroom.priority(self)):
 		if _bill_index < 0:
 			_bill_index = layer.get_index()
 		if layer.get_index() != demo.get_child_count() - 1:
@@ -73,6 +74,7 @@ func _bill_priority():
 
 
 func _process(dt):
+	daily.update(self, dt)
 	marquee.update(demo.stand)
 	_bill_priority()
 	consult = maxf(0., consult - dt)
@@ -214,6 +216,9 @@ func _draw():
 	if not visible:
 		return
 	var mid = size * .5
+	if daily.showing:
+		daily.paint(self)
+		return
 	if demo.stand.dedicated and demo.stand.jam.at_cabinet():
 		return
 	if demo.stand.dedicated and demo.stand.jam.desk.state:
@@ -280,6 +285,8 @@ func _draw():
 				15
 			)
 		var status = table.message
+		if not status and not input_ip and not daily.page.is_empty():
+			status = "Today   ·   " + daily.page.spot + "   ·   End or LB + Y   Daily duet"
 		if demo.stand.dedicated and demo.stand.jam.seat and not input_ip:
 			status = "R   Steward’s desk    •    Report and block a recent player    •    Pad X"
 		if demo.stand.offline() and not input_ip:
@@ -603,6 +610,11 @@ func _input(event):
 		get_viewport().set_input_as_handled()
 		return
 	if demo.stand.dedicated and demo.stand.jam.walk.action(event, self, demo.stand.jam):
+		Device.observe(event)
+		get_viewport().set_input_as_handled()
+		return
+	if daily.handle(self, event):
+		_bill_priority()
 		Device.observe(event)
 		get_viewport().set_input_as_handled()
 		return

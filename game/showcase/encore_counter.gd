@@ -8,6 +8,7 @@ const WYRM_INKS := [
 	Color("#60dfc9"), Color.WHITE, Color("#4b3843")
 ]
 var tracks: Array
+var next_month: Array = []
 const Face := preload("res://assets/fonts/limelight/Limelight-Regular.ttf")
 const PRINTS := ["Cel", "Sunday comic", "Midnight noir"]
 const WYRM := 0
@@ -37,6 +38,9 @@ var club_paper
 var club_relevo
 var relevo_mode := -1
 var ring_mode := -1
+var club_orbit
+var orbit_solo := false
+var _orbit_deck
 var club_midway
 var midway_mode := -1
 var midway_solo := false
@@ -189,6 +193,7 @@ func midway_slot() -> int:
 
 
 func bind_club(club, target: int) -> void:
+	club_orbit = club.orbit if club and club.orbit_enabled else null
 	club_relevo = club.relevo if club else null
 	club_paper = club.paper if club else null
 	club_midway = club.midway if club else null
@@ -205,6 +210,8 @@ func bind_club(club, target: int) -> void:
 		link.facing = machines[mode - MOTH].phase == Penny.READY
 	elif mode == paper_mode:
 		link.facing = not paper_solo
+	elif mode == ring_mode:
+		link.facing = not orbit_solo
 	else:
 		link.facing = not midway_solo
 
@@ -218,13 +225,17 @@ func club_game(which: int):
 		return club_paper
 	if which >= MOTH and which == midway_mode:
 		return club_midway
+	if which >= MOTH and which == ring_mode:
+		return club_orbit
 	return null
 
 
 func _notification(what: int) -> void:
 	if what in [NOTIFICATION_PAUSED, NOTIFICATION_APPLICATION_FOCUS_OUT]:
 		var link = club_game(mode)
-		if link and link.active():
+		if mode >= MOTH and mode == ring_mode and _orbit_deck and not orbit_solo:
+			_orbit_deck.blur(link, machines[mode - MOTH])
+		elif link and link.active():
 			link.leave()
 
 
@@ -246,6 +257,11 @@ func open(which: int) -> void:
 			if club_paper:
 				_paper_deck = club_paper.deck
 				_paper_deck.step_up(Device.is_pad())
+		elif mode == ring_mode:
+			orbit_solo = not club_orbit
+			if club_orbit:
+				_orbit_deck = club_orbit.deck
+				_orbit_deck.step_up(Device.is_pad())
 		elif mode == midway_mode:
 			midway_solo = not club_midway
 			if club_midway:
@@ -287,6 +303,10 @@ func close() -> void:
 		if _midway_deck:
 			_midway_deck.clear()
 		midway_solo = false
+	elif mode == ring_mode:
+		if _orbit_deck:
+			_orbit_deck.clear()
+		orbit_solo = false
 	if mode>=MOTH:
 		machines[mode-MOTH].reset(false)
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
@@ -471,6 +491,8 @@ func _present_guest(slot: int, link, previous, delta: float):
 func _process(delta: float) -> void:
 	if paper_mode >= MOTH and not paper_solo:
 		_paper_deck = _present_guest(paper_mode, club_paper, _paper_deck, delta)
+	if ring_mode >= MOTH and not orbit_solo:
+		_orbit_deck = _present_guest(ring_mode, club_orbit, _orbit_deck, delta)
 	if midway_mode >= MOTH and not midway_solo:
 		_midway_deck = _present_guest(midway_mode, club_midway, _midway_deck, delta)
 	if mode < 0: return
@@ -523,6 +545,9 @@ func _refresh_text() -> void:
 	if mode != HUSH: notice.hide()
 	if mode == paper_mode and not paper_solo and _paper_deck:
 		guide.text = _paper_deck.guide(club_paper, solo_credit.is_valid())
+		return
+	if mode == ring_mode and not orbit_solo and _orbit_deck:
+		guide.text = _orbit_deck.guide(club_orbit, solo_credit.is_valid())
 		return
 	if mode == midway_mode and not midway_solo and _midway_deck:
 		guide.text = _midway_deck.guide(club_midway, solo_credit.is_valid())
@@ -617,7 +642,10 @@ func handle(event: InputEvent) -> void:
 		if event is InputEventMouse:
 			pos = machine.pointer(player.camera,event.position)
 		if mode == ring_mode:
-			machine.handle(event, pos)
+			if not orbit_solo and _orbit_deck:
+				_orbit_deck.handle(self, machine, event, pos)
+			else:
+				machine.handle(event, pos)
 			return
 		if mode == paper_mode and not paper_solo and _paper_deck:
 			_paper_deck.handle(self, machine, event, pos)
@@ -704,14 +732,32 @@ func handle(event: InputEvent) -> void:
 			if accept and shutter==0.: shutter=.10
 
 
-func _advance_record() -> void:
+func restock(sides: Array) -> void:
 	if current >= 0:
+		next_month = sides
+	else:
+		tracks = sides
+		next_month = []
+		if mode == RECORDS:
+			_refresh()
+
+
+func _advance_record() -> void:
+	if next_month:
+		current = -1
+		restock(next_month)
+		_play_record(0)
+		if mode == RECORDS:
+			_refresh()
+	elif current >= 0:
 		_play_record((current + 1) % tracks.size())
 		if mode == RECORDS: _refresh()
 
 func _play_record(index: int) -> void:
 	music.stop()
 	current = index
+	if index < 0 and next_month:
+		restock(next_month)
 	if index >= 0:
 		music.stream = load(str(catalog[tracks[index]].path))
 		if music.stream == null:

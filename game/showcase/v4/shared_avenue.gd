@@ -13,10 +13,12 @@ var walkers: Array[Vector3] = []
 var rebuild_ms = 0
 var _random_state = 0
 var _dispatch = {}
+var _civil = -1.
 
 
 func publish(demo):
 	now = demo.neighbourhood_seconds()
+	_civil = demo.civil_minute() if demo.has_method("civil_minute") else -1.
 	walkers.clear()
 	if now < 0. or demo.district() != "street":
 		return
@@ -29,12 +31,17 @@ func publish(demo):
 # Roll exactly once per departure slot. A local horn, a trolley spark or
 # a longer queue must not consume a later cab's colour or destination.
 func dispatch(road, second):
-	var civil = floori(second / 2.)
+	var live = _civil >= 0.
+	var civil = floori(_civil + (second - now) / 60.) if live else floori(second / 2.)
 	if _dispatch.get("elapsed", -1) != civil:
+		# November 10, 1928 was a Saturday. A reconstruction uses the hour
+		# of each departure, even when the last two minutes cross midnight.
+		var date = floori(civil / 1440.)
 		_dispatch = {
 			"elapsed": civil,
-			"day": DAYS[posmod(floori(civil / 1440.), DAYS.size())],
-			"minute_of_day": posmod(civil, 1440), "month": 11
+			"day": DAYS[posmod(date + (5 if live else 0), DAYS.size())],
+			"minute_of_day": posmod(civil, 1440),
+			"month": preload("res://showcase/v4/daybook.gd").month_for(date) if live else 11
 		}
 	var personal = road._now
 	road._now = _dispatch

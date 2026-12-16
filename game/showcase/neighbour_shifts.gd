@@ -49,6 +49,7 @@ var waiting := {}
 var pending_id := ""
 var current_ids := []
 var previous_hour := -1
+var previous_day := -1
 var previous_client := ""
 var previous_address := -1
 var refused := {}
@@ -152,14 +153,20 @@ func advance(bag, delta):
 		elapsed = 0.
 	elapsed += delta
 	var scene_time = shared_seconds if shared_seconds >= 0. else sky.minute_of_day() * 2. + elapsed
-	hour = posmod(floori(scene_time / 120.), 24)
+	var civil = -1.
+	if bag.demo is Object and bag.demo.has_method("civil_minute"):
+		civil = bag.demo.civil_minute()
+	var day = floori(civil / 1440.) if civil >= 0. else 0
+	hour = posmod(floori(civil / 60. if civil >= 0. else scene_time / 120.), 24)
 	# Dress the offstage promenade while a new arrival is still on the roof.
 	if bag.location < 0 or (bag.location > 3 and (shared_seconds < 0. or bag.location != 4)):
 		return
-	if current_ids.is_empty() or previous_client != bag.client or previous_address != bag.address or hour != previous_hour:
+	if current_ids.is_empty() or previous_client != bag.client or previous_address != bag.address or hour != previous_hour or previous_day != day:
 		previous_client = bag.client
 		previous_address = bag.address
-		current_ids = roster(hour, bag.client, bag.address)
+		# Stagger the rota so a regular visitor at the same hour sees new faces.
+		previous_day = day
+		current_ids = roster(hour + 5 * day, bag.client, bag.address)
 		previous_hour = hour
 	var active = current_ids.slice(2) if bag.location == 3 else current_ids.slice(0,2)
 	if pending_id != "" and pending_id not in active:

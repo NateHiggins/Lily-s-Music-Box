@@ -49,7 +49,8 @@ V4_SCRIPTS = (
     "closet.gd", "costume.gd", "trail.gd", "afterglow.gd", "plaza.gd",
     "pit.gd", "musician.gd", "my_part.gd", "bandstand.gd", "club.gd", "incident.gd",
     "handset.gd", "phone.gd", "switchboard.gd", "wyrm_link.gd",
-    "cabinet_link.gd", "paper_link.gd", "paper_deck.gd", "midway_link.gd", "midway_deck.gd",
+    "cabinet_link.gd", "paper_link.gd", "paper_deck.gd", "midway_link.gd", "midway_deck.gd", "orbit_link.gd",
+    "daybook.gd", "outing_score.gd", "outing_stops.json", "daily.gd", "across_town.gd",
     "relevo_link.gd", "open_line.gd", "open_marquee.gd", "sit_in.gd", "sit_in_bill.gd",
     "dream_link.gd", "walk_link.gd",
     "traffic_timetable.gd", "shared_avenue.gd",
@@ -499,11 +500,13 @@ def build(base_dir, destination, exhibits, hushbreakers, wardrobe_project=None, 
     os.replace(temporary, destination_pack)
     if v4:
         copy_play_guide(destination)
+        shutil.copyfile(scene_dir / "v4/outing_stops.json", destination / "outing_stops.json")
         shutil.copyfile(receiver, destination / receiver.name)
         for helper in (
             "orison_club.py", "club_house.py", "club_pool.py", "club_desk.py",
             "club_voice.py", "club_wyrm.py", "club_paper.py", "paper_physics.py", "club_dreams.py",
             "club_walk.py", "club_midway.py", "club_relevo.py", "club_open.py", "club_sets.py",
+            "club_orbit.py", "club_outings.py", "club_calendar.py",
         ):
             shutil.copyfile(Path(__file__).with_name(helper), destination / helper)
     shutil.copyfile(base_dir / "PleaseRemainOnTheLine.exe", destination / "Orison.exe")

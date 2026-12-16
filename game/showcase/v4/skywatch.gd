@@ -170,7 +170,7 @@ func leave(d):
 		d._speed_picker.select(d.SPEEDS.find(original.speed))
 	original.clear()
 	session = 0
-	personal = false
+	# An explicitly chosen personal visit survives a disconnect.
 	watching = false
 	fresh = true
 	active = -1
@@ -187,9 +187,12 @@ func current(d):
 
 
 func free_view(d):
+	return d.district() in OUTDOORS and _free_clock(d)
+
+
+func _free_clock(d):
 	return (
-		d.district() in OUTDOORS
-		and d.borrowed_sky.is_empty()
+		d.borrowed_sky.is_empty()
 		and d.bill_elapsed < 0.
 		and not d._roof_panel.visible
 		and not d._touring
@@ -199,11 +202,14 @@ func free_view(d):
 
 
 func toggle(d):
-	if not session or not free_view(d) or d.bill.tucked():
+	if (not session and not personal) or not free_view(d) or d.bill.tucked():
 		return false
 	var jam = d.stand.jam
 	if personal:
 		personal = false
+		d.daybook.resume(d)
+		if not session:
+			return true
 		original = remember(d)
 	elif (
 		d.stand.dedicated
@@ -228,7 +234,7 @@ func toggle(d):
 # Other venues use Up for local actions. On the street the player
 # has to be looking at the poster. Leave an active dispatch alone.
 func pad_available(d):
-	if not session:
+	if not session and not personal:
 		return false
 	if d.district() == "roof":
 		return true
@@ -245,11 +251,11 @@ func pad_available(d):
 
 
 func hint(d):
-	if not session or not free_view(d):
+	if (not session and not personal) or not free_view(d):
 		return ""
 	var key = d.bill.sky_key()
 	if personal:
-		return key + "   Rejoin shared time"
+		return key + ("   Rejoin shared time" if session else "   Return to local time")
 	if following:
 		return _shared_title(d) + direction(d) + "   ·   " + key + "   Leave host’s tour"
 	if not d.stand.dedicated:
@@ -272,7 +278,8 @@ func tick(d, dt):
 		if id:
 			collect(d)
 			personal = (
-				d._sky_index >= 0
+				personal
+				or d._sky_index >= 0
 				or d._touring
 				or d._travel_waiting
 				or d._travel_age >= 0.
@@ -301,8 +308,16 @@ func tick(d, dt):
 			announce = 4.
 	if following and d.borrowed_sky.is_empty() and d.bill_elapsed < 0.:
 		_follow_bill(d, offer)
-	if not free_view(d):
+	# Keep the clock and the city outside interior windows moving together.
+	# An active concert or a personal trip retains its own sky.
+	var live = d.daybook.club_live(d) and not watching
+	if not _free_clock(d) or (not live and d.district() not in OUTDOORS):
 		return
+	if live:
+		# Advance fractions between packets, never the server's release date.
+		var age = clampf(jam.age - jam.press_snapshot, 0., .25)
+		at = minf((floorf(at / 1440.) + 1.) * 1440. - .000001, at + age / 60.)
+		d.preview_clock.seek(at)
 	var cue = offer if following else 0
 	if cue != last_cue:
 		fresh = true
