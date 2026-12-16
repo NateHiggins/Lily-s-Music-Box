@@ -1,6 +1,10 @@
 extends "res://showcase/v4/neighbour.gd"
 ## Only jam neighbours use this rig. Grips are expressed in the instrument's
 ## frame and resolved before the existing rubber sleeves reach the gloves.
+const UPPER = -.121
+const LOWER = -.247
+const KEY_PITCH = .026
+const SKIN = .0909  # .0885 drum surface plus the wire radius.
 var rig
 var first_person = false
 var voice = -1
@@ -13,6 +17,13 @@ var pending = {}
 var badge_key = -1
 var strings = []
 var vibrating = -1
+var clapper
+var keys = []
+var fingers = []
+var key_down = [0., 0., 0., 0., 0., 0.]
+var stopped = [0., 0., 0.]
+var pluck = Vector3.ZERO
+var release = 0.
 
 
 func fit(city, role, look = []):
@@ -94,17 +105,15 @@ func make_grips():
 		# Cuff outboard, palm behind the shaft, three padded fingers wrapping in.
 		oval(.062 * side, 0, -.012, .038, .108, .09, "Pearl", side * .12)
 		oval(.034 * side, 0, -.012, .088, .112, .081, "Pearl")
-		for j in 3:
-			oval(
-				.006 * side,
-				(j - 1) * .031,
-				.032,
-				.079 - .006 * abs(j - 1),
-				.037,
-				.044,
-				"Pearl",
-				side * (j - 1) * .08
-			)
+		# Three finger pads share one draw, even on a full bandstand.
+		var pads = MultiMesh.new()
+		pads.transform_format = MultiMesh.TRANSFORM_3D
+		pads.mesh = conductor.parts.BallPearl[0]
+		pads.instance_count = 3
+		fingers.append(pads)
+		var draw = MultiMeshInstance3D.new()
+		draw.multimesh = pads
+		glove.add_child(draw)
 		oval(-.029 * side, .032, .007, .04, .065, .047, "Pearl", side * .52)
 		for j in 3:
 			oval(.042 * side, (j - 1) * .018, .029, .02, .005, .007, "Black", side * (j - 1) * .1)
@@ -122,12 +131,42 @@ func pose_grips():
 			for draw in hand.get_children():
 				if draw is MeshInstance3D:
 					draw.visible = not gripping
-			# The sleeve solver reads the wrist on the negative local X side.
-			hand.rotation.y = PI if gripping else 0.
-		hand.rotation.z = rig.rotation.z if gripping and voice != 3 else 0.
-		if gripping:
-			grips[i].position = hand.position
-			grips[i].rotation.z = rig.rotation.z if voice != 3 else (.42 if i == 0 else -.42)
+			if not gripping:
+				hand.basis = Basis.from_scale(Vector3.ONE * .38)
+		if not gripping:
+			continue
+		var frame = rig.basis
+		if voice == 3:
+			var along = -(frame * tools[i].basis.y).normalized()
+			var across = along.cross(Vector3.BACK).normalized()
+			frame = Basis(across, along, across.cross(along))
+		# The hose ends on negative local X. Keep that point under the
+		# rolled cuff even for a tilted reed and during a snare rebound.
+		hand.basis = frame * Basis(Vector3.UP, PI) * Basis.from_scale(Vector3.ONE * .38)
+		grips[i].transform = Transform3D(frame, hand.position)
+		var side = 2 * i - 1
+		for j in 3:
+			var at = Vector3(.006 * side, (1 - j) * .031, .032)
+			var size = Vector3(.076, .037, .044)
+			if voice == 2:
+				at.y = (1 - j) * KEY_PITCH
+				at.z = keys[3 * i + j].position.z + .023
+				size = Vector3(.069, .029, .039)
+			elif voice == 1 and i == 1:
+				# Extend the index down to the string. The other two curl
+				# alongside it, clear of the bridge and the soundboard.
+				at = Vector3(.005 + .019 * j, .031 - .029 * j, -.043 + .014 * j)
+				size = Vector3(.053, .03, .042)
+			elif voice == 1:
+				at.y = (j - 1) * .036
+				at.z = .061 - .005 * stopped[j]
+				# Reach behind the fingertip to join the palm, keeping
+				# the pad just above the line of the strings.
+				size = Vector3(.075, .037, .054)
+				at.x = -.009
+			elif voice == 3:
+				at.z = .028
+			fingers[i].set_instance_transform(j, Transform3D(Basis.from_scale(size), at))
 
 
 func assemble(kind):
@@ -137,6 +176,8 @@ func assemble(kind):
 		rig.hide()
 		rig.queue_free()
 	tools.clear()
+	keys.clear()
+	clapper = null
 	strings.clear()
 	vibrating = -1
 	voice = kind
@@ -151,7 +192,9 @@ func assemble(kind):
 			oval(0, -.044, 0, .16, .162, .16)
 			oval(0, -.096, 0, .22, .066, .22)
 			oval(0, -.11, 0, .207, .049, .207, "Black")
-			oval(0, -.126, 0, .056, .058, .056, "Pearl")
+			clapper = Node3D.new()
+			rig.add_child(clapper)
+			clapper.position.y = -.07
 		1:
 			# Short-scale upright, brass purfling, f holes, bridge and four strings.
 			for lobe in [[-.04, .32, .304], [.125, .265, .202]]:
@@ -185,8 +228,13 @@ func assemble(kind):
 			rod(Vector3.ZERO, Vector3(0, -.381, 0), .046)
 			for y in [-.061, -.195, -.318]:
 				oval(0, y, 0, .054, .015, .054)
-			for i in 8:
-				oval(.021 * (1 if i % 2 else -1), -.085 - i * .031, .021, .024, .016, .014, "Pearl")
+			for i in 2:
+				for j in 3:
+					var key = Node3D.new()
+					key.position.y = (UPPER if i == 0 else LOWER) + KEY_PITCH * (1 - j)
+					rig.add_child(key)
+					keys.append(key)
+					oval(0, key.position.y, .021, .029, .022, .005)
 			oval(0, -.375, 0, .084, .125, .084, "Black")
 			oval(0, -.419, 0, .12, .036, .12)
 			oval(0, -.427, 0, .105, .03, .105, "Black")
@@ -212,10 +260,16 @@ func assemble(kind):
 				rig.add_child(handle)
 				tools.append(handle)
 	flush(rig)
-	if voice != 3:
-		return
+	if clapper:
+		rod(Vector3.ZERO, Vector3.DOWN * .074, .009, "Gold")
+		oval(0, -.075, 0, .05, .049, .05, "Pearl")
+		flush(clapper)
+	for key in keys:
+		oval(0, 0, 0, .023, .018, .007, "Pearl")
+		flush(key)
 	for handle in tools:
-		rod(Vector3.ZERO, Vector3.UP * .13, .019)
+		rod(Vector3.DOWN * .058, Vector3.UP * .13, .019)
+		oval(0, -.056, 0, .024, .013, .024, "Gold")
 		for i in 5:
 			rod(Vector3.UP * .125, Vector3((i - 2) * .014, .209, 0), .005, "Black")
 		flush(handle)
@@ -256,42 +310,99 @@ func tick(delta: float):
 func perform():
 	var step = floori(pulse_at)
 	var phase = pulse_at - step
-	var strike = float(bool(mask & (1 << (step % 8)))) * exp(-phase * 4.)
-	var lift_next = float(bool(mask & (1 << ((step + 1) % 8)))) * smoothstep(.55, 1., phase)
-	var hit = strike - lift_next * .63
+	# Work in the score's clock. Reach the stop *on* the note, even across
+	# the eighth-step wrap, and carry the motion on through a short release.
+	var sounding = bool(mask & (1 << (step % 8)))
+	var coming = bool(mask & (1 << ((step + 1) % 8)))
+	var strike = 1. - smoothstep(.055, .49, phase) if sounding else 0.
+	var approach = smoothstep(.78, 1., phase) if coming else 0.
+	var windup = smoothstep(.43, .78, phase) * (1. - approach) if coming else 0.
+	var hit = strike + approach - windup * .48
 	var hands = actor.hands
 	match voice:
 		0:
 			rig.position = Vector3(.203, .178 + .037 * hit, .24)
 			rig.rotation.z = .18 + .76 * hit
+			var swing = sin(phase * TAU) * (1. - smoothstep(.06, .58, phase)) if sounding else 0.
+			clapper.rotation.z = -.63 * hit + .44 * swing
 			hands[1].position = rig.transform * Vector3(0, .068, 0)
 		1:
 			rig.position = Vector3(-.05, -.012, .249)
 			rig.rotation.z = .38
-			var active = step % 4 if strike > 0. else -1
-			if vibrating != active and vibrating >= 0:
-				bend_string(vibrating, 0.)
-			vibrating = active
-			if active >= 0:
-				bend_string(active, .005 * strike * sin(phase * TAU * 3.))
+			bass_stroke(step, phase, sounding, coming)
+			for j in 3:
+				stopped[j] = strike if (step % 8) % 3 == j else 0.
+				if ((step + 1) % 8) % 3 == j:
+					stopped[j] += approach
 			hands[0].position = (
-				rig.transform * Vector3(0, .347 + .035 * sin(pulse_at * 1.7), .092)
+				rig.transform * Vector3(0, .347 + .035 * sin(pulse_at * PI / 2.), .057)
 			)
-			hands[1].position = rig.transform * Vector3(.026 + .036 * hit, .073, .107)
+			hands[1].position = rig.transform * (pluck + Vector3(-.005, -.031, .066))
 		2:
-			rig.position = actor.head.transform * Vector3(0, -.083, .205)
+			rig.position = actor.head.transform * Vector3(0, -.088, .213)
 			rig.rotation = Vector3(-.79 - .12 * hit, 0, .24)
-			hands[0].position = rig.transform * Vector3(-.013, -.125, .012)
-			hands[1].position = rig.transform * Vector3(.013, -.248, .012)
+			hands[0].position = rig.transform * Vector3(0, UPPER, 0)
+			hands[1].position = rig.transform * Vector3(0, LOWER, 0)
+			# Change fingering into each attack. Both hands sit over the
+			# same six cups on the model in all three camera modes.
+			for j in 6:
+				var press = strike if plays_key(step, j) else 0.
+				if plays_key(step + 1, j):
+					press += approach
+				key_down[j] = press
+				keys[j].position.z = .0195 + .005 * (1. - press)
 		3:
 			rig.position = Vector3(0, -.015, .299)
 			rig.rotation.x = .14
 			for i in 2:
-				var side = i * 2 - 1
-				var stroke = strike if step % 2 == i else -lift_next
-				var grip = Vector3(.223 * side, .202 - .027 * stroke, -.045)
-				var tip = Vector3(.052 * side, .15 - .061 * stroke, .039)
-				tools[i].transform = Transform3D(
-					Basis(Quaternion(Vector3.UP, (tip - grip).normalized())), grip
-				)
-				hands[i].position = rig.transform * grip
+				var down = strike if step % 2 == i else approach
+				var up = windup if step % 2 != i else 0.
+				sweep(i, down, up)
+
+
+func plays_key(step, finger):
+	# Even a sparse backbeat alternates the two inside fingers.
+	return (step % 8 + (1 if finger >= 3 else 0)) % 3 != (finger % 3)
+
+
+func bass_stroke(step, phase, sounding, coming):
+	# Come to rest on the next string before drawing it sideways. On
+	# release the index follows through while the string rings on its own.
+	var prepare = smoothstep(.53, .82, phase) if coming else 0.
+	var pull = smoothstep(.82, 1., phase) if coming else 0.
+	var right = 1. - smoothstep(.14, .52, phase) if sounding else 0.
+	var through = smoothstep(.05, .22, phase) * right
+	var active = -1
+	var bend = 0.
+	if prepare > 0.:
+		active = (step + 1) % 4
+		bend = .0035 * pull
+	elif right > 0.:
+		active = step % 4
+		bend = .0035 * cos(phase * TAU * 4.) * exp(-phase * 6.) * right
+	if vibrating != active and vibrating >= 0:
+		bend_string(vibrating, 0.)
+	vibrating = active
+	if active >= 0:
+		bend_string(active, bend)
+	release = 1. - right - prepare
+	var x = .026 * release + (active - 1.5) * .009 * (right + prepare)
+	x += .0035 * (right + pull) + .017 * through
+	pluck = Vector3(x, .084, .093 + .017 * release + .009 * through)
+
+
+func sweep(i, down, up):
+	var side = 2 * i - 1
+	var facing = -1. if first_person else 1.
+	var tip = Vector3(
+		side * (.058 + .017 * up - .011 * down),
+		lerpf(.118, SKIN, down) + .032 * up,
+		facing * (.023 + .016 * down)
+	)
+	# Derive the handle from the landing, with the fan across the skin.
+	# A shortest-arc rotation also rolls it, burying one of the outer wires.
+	var axis = Vector3(-.79 * side, -.46 + .08 * up, .405 * facing).normalized()
+	var across = axis.cross(Vector3.UP).normalized()
+	var grip = tip - axis * .209
+	tools[i].transform = Transform3D(Basis(across, axis, across.cross(axis)), grip)
+	actor.hands[i].position = rig.transform * grip
