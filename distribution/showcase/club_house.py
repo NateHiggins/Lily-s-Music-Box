@@ -2,6 +2,7 @@
 
 from array import array
 from contextlib import closing
+from itertools import combinations
 from typing import NamedTuple
 import hashlib
 import hmac
@@ -27,6 +28,8 @@ FILE_REPORT = 37
 ARRANGE = 45
 CARD_GIVE, CARD_SWAP, CARD_SHOW = 60, 61, 66
 CARD_OFFERS = range(CARD_GIVE, CARD_SHOW)
+GATHER = 67
+PARTY, WAITING = 0x80, 0x08  # Only INVITE/VISIT items, low bits count the host too.
 # X/Z centres of the six 4B rails in the same order as souvenir.gd.
 # The four metre reach includes the travel from either end to the centre.
 FITTINGS = (
@@ -204,6 +207,7 @@ class House:
         self.salt = self.db.execute("SELECT salt FROM club WHERE id=1").fetchone()[0]
         self.people = {}
         self.pending = {}
+        self._next_ticket = secrets.randbelow(0xFFFFFFFF)
         self.copies = {}
         self.archives = {}
         self.paid = set()
@@ -310,7 +314,15 @@ class House:
             self.blocks[seat][other] = receipt
         if target is None:
             return
-        if self.pending.get(seat) and self.pending[seat] == self.pending.get(target):
+        left, right = self.pending.get(seat), self.pending.get(target)
+        if self.party(left) and self.party(right) and left.sender == right.sender:
+            # Decline an outstanding addition first. For two accepted guests
+            # the blocker leaves. A host can remove a single guest.
+            if left.kind == INVITE or right.kind == INVITE:
+                self.decline_pending(left.sender)
+            else:
+                self.cancel(target if seat == left.sender else seat)
+        elif left and left == right:
             self.cancel(seat)
         club.billiards.separate(seat, target)
         for a, b in ((target, seat), (seat, target)):
@@ -501,6 +513,7 @@ class House:
             host = visit.sender
             if (
                 now >= visit.expires
+                or (self.party(visit) and not self.in_room(club, seat, now))
                 or not {host, seat} <= self.arrived
                 or self.apart(seat, host)
                 or now - club.last[host] >= 1.5
@@ -522,8 +535,153 @@ class House:
                 tracks = score
         return bits, tracks
 
+    @staticmethod
+    def party(offer):
+        return bool(offer and offer.kind in (INVITE, VISIT) and offer.item & PARTY)
+
+    def members(self, visit):
+        # A guest's copy points back to the owner. Never treat an unanswered
+        # invitation as a member, even if it has the same sender.
+        if not visit or visit.kind != VISIT:
+            return frozenset()
+        return frozenset(
+            seat for seat, active in self.pending.items()
+            if active.kind == VISIT and active.sender == visit.sender
+            and active.ticket == visit.ticket
+        )
+
+    def in_room(self, club, seat, now):
+        """Seats this viewer can see in an occupied, live private room."""
+        visit = self.visit(seat)
+        if not visit or club.open_house or now >= visit.expires:
+            return frozenset()
+        members = self.members(visit)
+        if self.party(visit) and not members <= club.parlour:
+            return frozenset()
+        present = frozenset(
+            n for n in members if n in self.arrived and n in self.people
+            and now - club.last[n] < 1.5 and in_flat(club.rows[n])
+        )
+        if (seat not in present or visit.sender not in present or len(present) < 2
+                or any(self.apart(a, b) for a, b in combinations(members, 2))):
+            return frozenset()
+        return present
+
+    def _ticket(self):
+        # A late Y/N must never act on the next invitation, or on the room
+        # itself. One sequence for both, independent of the residents' wallets.
+        self._next_ticket = self._next_ticket % 0xFFFFFFFF + 1
+        return self._next_ticket
+
+    def _invitation(self, host):
+        return next((offer for offer in self.pending.values()
+                     if offer.sender == host and offer.kind == INVITE
+                     and self.party(offer)), None)
+
+    def _refresh_party(self, host):
+        # Only the prospective guest holds the additional INVITE. The host
+        # and all accepted guests keep their stable room id and expiry.
+        visit = self.visit(host)
+        guests = [n for n, offer in self.pending.items()
+                  if n != host and offer.sender == host and offer.kind == VISIT]
+        item = PARTY | (1 + len(guests)) | (WAITING if self._invitation(host) else 0)
+        for n in [host, *guests]:
+            self.pending[n] = visit._replace(item=item, receiver=guests[0] if n == host else n)
+
+    def decline_pending(self, host):
+        invite = self._invitation(host)
+        if invite:
+            self.cancel(invite.receiver)
+
+    def _leave_party(self, seat, offer):
+        host = offer.sender
+        # A size change invalidates an unanswered invitation. A guest leaving
+        # must not end the evening for the other guests.
+        removed = {seat}
+        invite = self._invitation(host)
+        if invite:
+            removed.add(invite.receiver)
+        members = self.members(self.visit(host))
+        if seat == host or len(members - removed) < 2:
+            removed.update(members)
+            removed.add(host)
+        for n in removed:
+            self.pending.pop(n, None)
+        self.harmony.difference_update(removed)
+        self.arrived.difference_update(removed)
+        if host not in removed:
+            self._refresh_party(host)
+
+    def _can_invite(self, club, host, target, now):
+        if (club.open_house or host == target or target not in self.people
+                or host in club.billiards.players or target in club.billiards.players
+                or target in self.freight_paid or not self.near(club, host, target, now)):
+            return False
+        members = self.members(self.visit(host)) or {host}
+        group = members | {target}
+        return (
+            len(group) <= 4 and group <= club.parlour and not self.arrived & group
+            and all(club.rows[n][5] < FLAT for n in group)
+            and not any(self.apart(a, b) for a, b in combinations(group, 2))
+        )
+
+    def _gather(self, club, host, target, now):
+        existing = self.pending.get(host)
+        if existing and (not self.party(existing) or existing.kind != VISIT
+                         or existing.sender != host or existing.item & WAITING):
+            return 3
+        if target in self.pending or not self._can_invite(club, host, target, now):
+            return 4
+        count = len(self.members(existing)) + 1 if existing else 2
+        invite = Offer(host, target, PARTY | count, self._ticket(), now + 20, INVITE)
+        self.pending[target] = invite
+        if existing:
+            self._refresh_party(host)
+        else:
+            self.pending[host] = invite
+        return 1
+
+    def _admit(self, club, seat, invite, item, ticket, now):
+        if (invite.kind != INVITE or seat != invite.receiver
+                or invite.ticket != ticket or invite.item != item):
+            return 2
+        host = invite.sender
+        visit = self.visit(host)
+        if (now >= invite.expires or not self._can_invite(club, host, seat, now)
+                or self._invitation(host) != invite):
+            self.cancel(seat)
+            return 4
+        if visit:
+            self.pending[seat] = visit._replace(receiver=seat)
+            self._refresh_party(host)
+        else:
+            active = invite._replace(kind=VISIT, ticket=self._ticket(), expires=now + 1200)
+            self.pending[host] = self.pending[seat] = active
+        return 1
+
+    def _update_party(self, club, seat, offer, now):
+        host = offer.sender
+        visit = self.visit(host)
+        if visit and now >= visit.expires:
+            self.cancel(host)
+            return
+        if offer.kind == VISIT:
+            if club.rows[seat][5] == FLAT:
+                self.arrived.add(seat)
+            elif seat in self.arrived:
+                self.cancel(seat)
+                return
+        invite = self._invitation(host)
+        if invite and (now >= invite.expires
+                       or not self._can_invite(club, host, invite.receiver, now)):
+            self.cancel(invite.receiver)
+
     def cancel(self, seat):
-        gift = self.pending.pop(seat, None)
+        gift = self.pending.get(seat)
+        if self.party(gift):
+            self._leave_party(seat, gift)
+            return
+        self.pending.pop(seat, None)
         if gift:
             self.ringing.pop(gift.sender, None)
             self.pending.pop(
@@ -728,7 +886,11 @@ class House:
         )
         return 1
 
-    def sharing(self, club, visit, now):
+    def sharing(self, club, visit, now, seat=None):
+        if self.party(visit):
+            return visit.kind == VISIT and bool(
+                self.in_room(club, visit.receiver if seat is None else seat, now)
+            )
         # An accepted visit can wait for a room to load or a pause to end.
         # Only two live players in the flat can exchange decor, music or pins.
         return visit.kind == VISIT and all(
@@ -765,7 +927,7 @@ class House:
 
     def layout_card(self, club, seat, now):
         # HIDDEN (255) can read its own positions without publishing a pose.
-        # Only a valid two-way visit inside the flat shares the host's layout.
+        # Only live visits inside the flat share the host's layout.
         row = club.rows.get(seat)
         if seat not in self.people or not row or (row[5] != 255 and not in_flat(row)):
             return DEFAULT_LAYOUT.to_bytes(4, "little")
@@ -774,7 +936,7 @@ class House:
             host = visit.sender
             if (
                 now < visit.expires
-                and self.visit(host) == visit
+                and (self.party(visit) or self.visit(host) == visit)
                 and host in self.people
                 and not self.apart(seat, host)
                 and in_flat(row)
@@ -798,11 +960,12 @@ class House:
         visit = self.visit(seat)
         flags = 4
         owner = seat
-        if visit and self.sharing(club, visit, now):
+        if visit and self.sharing(club, visit, now, seat):
             owner = visit.sender
-            flags |= int(owner in self.harmony) | (
-                int(visit.receiver in self.harmony) << 1
-            )
+            if not self.party(visit):
+                flags |= int(owner in self.harmony) | (
+                    int(visit.receiver in self.harmony) << 1
+                )
         # Keep the three consent bits independent of the displayed plate.
         # Until both residents arrive the caller sees only their own room.
         plate = self.plate(owner) << 3
@@ -1097,7 +1260,10 @@ class House:
             return empty + bytes(DETAIL.size)
         gift = self.pending.get(seat)
         zone = club.rows[seat][5]
-        if gift:
+        if self.party(gift):
+            self._update_party(club, seat, gift, now)
+            gift = self.pending.get(seat)
+        elif gift:
             if gift.kind == VISIT:
                 if zone == FLAT:
                     self.arrived.add(seat)
@@ -1136,6 +1302,9 @@ class House:
                         self.db.execute("BEGIN IMMEDIATE")
                 if op == FILE_REPORT:
                     result = self.file_report(club, seat, i, rev, target, now)
+                elif op == CANCEL and self.party(gift):
+                    # Leaving a group still works with the turntable open.
+                    result = self.apply(club, seat, op, i, rev, target, now, in_room)
                 elif op in PRESSING_OPS or (pressings is not None and op != BLOCK):
                     result = (
                         self.turntable(seat, op, i, rev, target, gift)
@@ -1200,7 +1369,7 @@ class House:
             )
         outgoing = seat == gift.sender
         peer = gift.receiver if outgoing else gift.sender
-        shared = self.sharing(club, gift, now)
+        shared = self.sharing(club, gift, now, seat)
         placed, stamps = self.stats(gift.sender)[3:] if shared else (0, 0)
         if gift.freight:
             shared = self.at_work(club, gift, now)
@@ -1279,13 +1448,22 @@ class House:
         gift = self.pending.get(seat)
         # A royalty may arrive between the last snapshot and a withdrawal.
         # Only the matching job can be stopped, and no funds change hands.
-        if gift and gift.kind in (PITCH, PRESS) and op == CANCEL:
+        if gift and (gift.kind in (PITCH, PRESS) or self.party(gift)) and op == CANCEL:
             if target != gift.ticket:
                 return 2
             self.cancel(seat)
             return 1
         if rev != version:
             return 2
+        if op == GATHER:
+            return self._gather(club, seat, target, now) if i < 6 else 2
+        if self.party(gift):
+            if op == ACCEPT:
+                return self._admit(club, seat, gift, i, target, now)
+            if op == HARMONY:
+                return 2
+            if op == BUY and gift.kind == VISIT and gift.sender != seat:
+                return 7
         if gift and gift.freight:
             return self.dispatch(club, seat, gift, op, i, target, now)
         if op == DISPATCH:

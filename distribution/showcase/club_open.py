@@ -9,11 +9,11 @@ import struct
 import threading
 import time
 
-from club_house import CARD_OFFERS, GIVE, SWAP, INVITE, VISIT, HARMONY, FLAT
+from club_house import CARD_OFFERS, GATHER, GIVE, SWAP, INVITE, VISIT, HARMONY, FLAT
 from club_wyrm import WAITING, AUDIENCE
 
 CODE = "open-house-v1"
-RESTRICTED = {*CARD_OFFERS, GIVE, *range(SWAP, INVITE + 1), VISIT, HARMONY}
+RESTRICTED = {*CARD_OFFERS, GATHER, GIVE, *range(SWAP, INVITE + 1), VISIT, HARMONY}
 LAN = tuple(map(ipaddress.IPv4Network, ("10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16")))
 BOARD = struct.Struct("<12BI16s")
 ENROL, WITHDRAW, LEFT, RIGHT = range(1, 5)

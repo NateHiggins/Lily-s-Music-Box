@@ -42,6 +42,7 @@ var relevo = preload("res://showcase/v4/relevo_link.gd").new()
 var orbit = preload("res://showcase/v4/orbit_link.gd").new()
 var memory = preload("res://showcase/v4/memory_link.gd").new()
 var memory_enabled = false
+var parlour_enabled = false
 var memory_opening = 0
 var cabinets = [wyrm, paper, midway, relevo, orbit, memory]
 var orbit_enabled = false
@@ -65,7 +66,7 @@ var _road_offset = 0.
 var _road_sent = 0.
 var _road_service = false
 var _road_pending = false
-var _next_probe = 0x54
+var _next_probe = 0x55
 var _cards_enabled = false
 var outing = PackedByteArray()
 var daily_key = 0
@@ -199,6 +200,9 @@ var undo_until = -1.
 var undo_ticket = 0
 const INVITE = 13
 const VISIT = 14
+const GATHER = 67
+const PARTY = 0x80
+const WAITING_GUEST = 8
 const BELLS = 23
 const RING = 24
 const FREIGHT = 25
@@ -553,6 +557,8 @@ func ask(op, target = 0):
 	if op >= CARD_GIVE and op <= CARD_SHOW:
 		card_order = op
 		command[1] = 5 if op == CARD_SHOW and card_display == card_item + 1 else card_item
+	elif op == GATHER:
+		command[1] = 0
 	elif op == PUNCH:
 		command[1] = column
 	elif op == HARMONY:
@@ -649,7 +655,7 @@ func music_key(k):
 		shelf = false
 		notice = ""
 		return true
-	if home and voices and k == KEY_U and shared:
+	if home and voices and k == KEY_U and shared and not gathering():
 		ask(HARMONY, ticket)
 		return true
 	if home and k == KEY_P and (
@@ -722,6 +728,29 @@ func shipment():
 	if freight_turn():
 		return ("Pack the %s for %s" % [flower, pier]) if working_porter() else "Pick the " + flower
 	return ("Waiting for " + flower) if working_porter() else "Sent to the porter   •   " + pier
+
+
+func gathering():
+	return kind in [INVITE, VISIT] and (gift_item & PARTY) != 0
+
+
+func _invite_guest(selected):
+	if not parlour_enabled:
+		notice = "This club only has visits for two."
+	elif direction and not (kind == VISIT and gathering() and direction == 1):
+		notice = "Finish this visit or trade first."
+	elif direction and (gift_item & WAITING_GUEST):
+		notice = "Wait for your pal to answer."
+	elif direction and (gift_item & 7) == 4:
+		notice = "All four spots are full!"
+	elif home:
+		notice = "Meet outside 4B to ask friends over."
+	elif not selected or muted.has(selected) or (direction and partner == selected):
+		notice = "[   Pick another pal nearby."
+	else:
+		ask(GATHER, selected)
+		return
+	until_time = age + 3.
 
 
 func control(k, selected, shifted = false):
@@ -805,6 +834,8 @@ func control(k, selected, shifted = false):
 	elif k == KEY_K and not direction and edition:
 		reading = edition
 		paper_until = -1. if paper_until > age else age + 12.
+	elif k == KEY_V and shifted:
+		_invite_guest(selected)
 	elif k == KEY_V and selected and not direction and not muted.has(selected):
 		ask(INVITE, selected)
 	elif (
@@ -848,6 +879,25 @@ func control(k, selected, shifted = false):
 	else:
 		return false
 	return true
+
+
+func _party_caption():
+	if kind == INVITE:
+		if direction == 2:
+			return "Seat %d invites you to 4B   •   Up to 4   •   Y Join   N Pass" % partner
+		return "Asked seat %d to join a group in 4B   •   N Cancel" % partner
+	var size = gift_item & 7
+	if direction == 2:
+		var status = "With" if shared else "Meet"
+		return "%s seat %d in 4B   •   %d of 4   •   N Leave" % [status, partner, size]
+	var action = "Meet in 4B"
+	if shared:
+		action = "P Sound" if voices and decor & 32 else "Show your toys"
+	elif gift_item & WAITING_GUEST:
+		action = "Waiting for a reply"
+	elif size < 4 and not home:
+		action = "[ Pick   Shift V Add   •   Go to 4B"
+	return "4B   •   %d of 4   •   %s   •   N End" % [size, action]
 
 
 func caption(selected):
@@ -898,6 +948,8 @@ func caption(selected):
 		)
 	if editing:
 		return "1–6   Punch or lift   ·   0   Clear beat   ·   , .   Move   ·   H   Done"
+	if gathering():
+		return _party_caption()
 	if kind == VISIT:
 		if shared and voices and decor & 32:
 			var state = (
@@ -1003,9 +1055,10 @@ func stop():
 	_avenue_service = false
 	_sky_request.clear()
 	sky_prize.clear()
-	_next_probe = 0x54
+	_next_probe = 0x55
 	_cards_enabled = false
 	memory_enabled = false
+	parlour_enabled = false
 	memory_opening = 0
 	_reset_cards()
 	_clear_traffic()
@@ -1059,9 +1112,10 @@ func fail():
 	_avenue_service = false
 	_sky_request.clear()
 	sky_prize.clear()
-	_next_probe = 0x54
+	_next_probe = 0x55
 	_cards_enabled = false
 	memory_enabled = false
+	parlour_enabled = false
 	memory_opening = 0
 	_reset_cards()
 	_clear_traffic()
@@ -1192,7 +1246,7 @@ func snapshot(data):
 	var household = data.slice(RADIO_END, POOL_START)
 	var prev_kind = kind
 	var was_sharing = shared and kind == VISIT
-	var previous_visitor = partner
+	var previous_ticket = ticket
 	revision = household.decode_u32(0)
 	coins = household[4]
 	owned = household[5]
@@ -1240,7 +1294,7 @@ func snapshot(data):
 		clear_rails()
 	elif gallery_visit != visit_key():
 		clear_gallery()
-	if was_sharing and (not shared or kind != VISIT or partner != previous_visitor):
+	if was_sharing and (not shared or kind != VISIT or ticket != previous_ticket):
 		# A turntable poll can report a departure before the next piano score.
 		# Invalidate the borrowed roll and sign even on that intervening frame.
 		_quiet_flat()
@@ -1268,6 +1322,15 @@ func snapshot(data):
 			return false
 	elif kind == PRESS:
 		if (gift_item & 3) > 2 or gift_item >> 2 > 2:
+			return false
+	elif gathering():
+		if (not parlour_enabled or open_house or direction not in [1, 2]
+				or not ticket or not partner or partner == number):
+			return false
+		var size = gift_item & 7
+		var waiting = gift_item & WAITING_GUEST
+		if (gift_item != (PARTY | waiting | size) or size < 2 or size > 4
+				or (waiting and (kind == INVITE or size == 4)) or (shared and kind == INVITE)):
 			return false
 	elif gift_item >= 6:
 		return false
@@ -1613,11 +1676,12 @@ func step(delta, pose, look, _time, paused = false):
 				_road_service = orbit_enabled and _next_probe >= 0x51 and bool(response[7] & 64)
 				_avenue_service = _road_service and _next_probe >= 0x52 and bool(response[7] & 32)
 				_cards_enabled = _avenue_service and _next_probe >= 0x53 and bool(response[7] & 8)
-				memory_enabled = _cards_enabled and _next_probe == 0x54 and bool(response[7] & 4)
+				memory_enabled = _cards_enabled and _next_probe >= 0x54 and bool(response[7] & 4)
+				parlour_enabled = memory_enabled and _next_probe == 0x55 and bool(response[7] & 2)
 				if not orbit_enabled and _next_probe > 0x50:
 					_next_probe -= 1
 					_probed = false
-				response[7] &= 3
+				response[7] &= 1
 				_probe_orbit = false
 			if not snapshot(response):
 				fail()

@@ -1176,6 +1176,9 @@ func draw_jam(top):
 			tip = tip.replace("V Visit", "Home Bill").replace("V Invite", "Home Bill")
 			if not band.selected and not jam.ticket:
 				tip = "Home / L3   Open House    •    F6 Wave    •    F7 Dance    •    [ Select"
+		if (jam.parlour_enabled and not jam.open_house and not jam.shelf and not jam.direction
+				and band.selected and not jam.muted.has(band.selected)):
+			tip = tip.replace("V Visit", "V Pair   Shift V Group").replace("V Invite", "V Pair   Shift V Group")
 		var caption = jam.caption(band.selected)
 		if jam.kind in [jam.PITCH, jam.PRESS]:
 			caption = newsroom.progress(jam)

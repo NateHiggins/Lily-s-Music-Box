@@ -35,6 +35,7 @@ from club_house import (
     ACTION,
     ARRANGE,
     CARD_OFFERS,
+    GATHER,
     NONE,
     CANCEL,
     RESTORE,
@@ -64,7 +65,7 @@ from club_house import (
     BENCHES,
 )
 
-DIRECT = {*CARD_OFFERS, GIVE, PITCH, BELLS, FREIGHT, *range(SWAP, INVITE + 1)}
+DIRECT = {*CARD_OFFERS, GATHER, GIVE, PITCH, BELLS, FREIGHT, *range(SWAP, INVITE + 1)}
 
 PORT = 29442
 ORBIT_QUERY = ACTION.pack(0, 0x4F, 0, 0)
@@ -73,6 +74,7 @@ ROAD_QUERY = ACTION.pack(0, 0x51, 0, 0)
 AVENUE_QUERY = ACTION.pack(0, 0x52, 0, 0)
 CARD_QUERY = ACTION.pack(0, 0x53, 0, 0)
 MEMORY_QUERY = ACTION.pack(0, 0x54, 0, 0)
+PARLOUR_QUERY = ACTION.pack(0, 0x55, 0, 0)
 ROW = struct.Struct("<IffffBBB5B")
 # After the local record: radio slot, serial, origin, audience, leading
 # venue, number of requests for it and the frozen on-air arrangement.
@@ -786,7 +788,8 @@ class Display:
 
     def __init__(self, visit):
         self.visit = visit
-        self.toys = self.seq = self.note = self.event = 0
+        self.toys = self.note = self.event = 0
+        self.sequences = {}
         self.updated = self.rung = -math.inf
 
     def poll(self, club, seat, value, now):
@@ -800,8 +803,8 @@ class Display:
             # Consume an attempt even on a miss. Later movement or unpacking
             # the toy must never replay a rejected tap.
             sequence, which = value >> 16, (value >> 12) & 15
-            if sequence > self.seq:
-                self.seq = sequence
+            if sequence > self.sequences.get(seat, 0):
+                self.sequences[seat] = sequence
                 row = club.rows[seat]
                 if (
                     fresh and self.has(which) and now - self.rung >= .75
@@ -861,6 +864,7 @@ class Club:
                 machine.wait_seconds = 90.
         self.rows = {}
         self.card_seats = set()
+        self.parlour = set()
         self.billiards = Table()
         self.shows = {}
         self.garden = {}
@@ -932,8 +936,10 @@ class Club:
                 if not show.members:
                     del self.shows[number]
             visit = self.house.visit(seat)
-            self.displays.pop(visit.sender if visit else seat, None)
             self.house.cancel(seat)
+            self.parlour.discard(seat)
+            if visit and not self.house.visit(visit.sender):
+                self.displays.pop(visit.sender, None)
             self.house.blocks.pop(seat, None)
             self.house.recent.pop(seat, None)
             self.connections.pop(seat, None)
@@ -1254,6 +1260,7 @@ class Club:
         # Resolve the audience before any acceptance on the walk-on tick.
         # Only unaccepted offers expire. An assigned press story survives.
         for listener in groups:
+            self.house.decline_pending(listener)
             gift = self.house.pending.get(listener)
             if gift and gift.kind in DIRECT:
                 self.house.cancel(listener)
@@ -1362,11 +1369,13 @@ class Club:
         # Only the visitor can see the host's framed card. Stocks stay private.
         visit = self.house.visit(seat)
         shown = 0
-        if visit and seat == visit.receiver and self.together_in_flat(visit, now):
+        if visit and seat == visit.receiver and self.together_in_flat(visit, now, seat):
             shown = self.house.cards(visit.sender)[5]
         return self.house.cards(seat) + bytes([shown])
 
-    def together_in_flat(self, visit, now):
+    def together_in_flat(self, visit, now, seat):
+        if self.house.party(visit):
+            return bool(self.house.in_room(self, seat, now))
         return (
             visit and not self.open_house
             and now < visit.expires and not self.house.apart(visit.sender, visit.receiver)
@@ -1381,9 +1390,9 @@ class Club:
     def gallery(self, seat, query, now):
         _, _, value, key = ACTION.unpack(query)
         visit = self.house.visit(seat)
-        if key and visit and key == visit.ticket and self.together_in_flat(visit, now):
+        if key and visit and key == visit.ticket and self.together_in_flat(visit, now, seat):
             wall = self.displays.get(visit.sender)
-            if not wall or wall.visit != visit:
+            if not wall or wall.visit.ticket != visit.ticket:
                 wall = self.displays[visit.sender] = Display(visit)
             return wall.poll(self, seat, value, now)
         return (0x4C << 24) | (self.house.honors(seat) << 12)
@@ -1393,7 +1402,8 @@ class Club:
         # Bit 7 asks for a Sit In insert after this reply's 32-byte bill.
         # Only the exact no-op query gets a capability bit. Orbit-aware
         # clients can then request a fifth opening inside the same 32 bytes.
-        memory_query = command == MEMORY_QUERY
+        parlour_query = command == PARLOUR_QUERY
+        memory_query = parlour_query or command == MEMORY_QUERY
         card_query = memory_query or command == CARD_QUERY
         avenue_query = card_query or command == AVENUE_QUERY
         road_query = avenue_query or command == ROAD_QUERY
@@ -1545,6 +1555,8 @@ class Club:
             now = time.monotonic()
             if seat not in self.rows:
                 raise ValueError("admission declined")
+            if parlour_query and not self.open_house:
+                self.parlour.add(seat)
             if card_query:
                 self.card_seats.add(seat)
             if self.lines.ends:
@@ -1575,6 +1587,7 @@ class Club:
             # this packet can refresh it and accept a lapsed invitation.
             # Freight has its own cross-district grace period.
             if gap >= 1.0:
+                self.house.decline_pending(seat)
                 offer = self.house.pending.get(seat)
                 if offer and offer.kind in DIRECT and not offer.freight:
                     self.house.cancel(seat)
@@ -1762,10 +1775,12 @@ class Club:
             # was sent on another dial. Keep its last input sequence until
             # cancellation, so a retransmission cannot ring after resume.
             for host, wall in tuple(self.displays.items()):
-                pair = (host, wall.visit.receiver)
-                if any(self.house.visit(n) != wall.visit for n in pair):
+                current = self.house.visit(host)
+                if not current or current.sender != host or current.ticket != wall.visit.ticket:
                     del self.displays[host]
-                elif seat in pair and (gap >= 1.5 or not in_flat(row)):
+                elif (seat == host or (not self.house.party(current) and seat == current.receiver)) and (
+                    gap >= 1.5 or not in_flat(row)
+                ):
                     wall.updated, wall.note = -math.inf, 0
             if self.baths.active and self.house.pending:
                 for member in self.house.pending:
@@ -1785,6 +1800,7 @@ class Club:
             if ticket is not None:
                 extra += status
             visit = self.house.visit(seat)
+            room = self.house.in_room(self, seat, now) if zone == FLAT and self.house.party(visit) else None
             heard = self.footsteps(row, dial, now)
             visible = []
             for number, other in self.rows.items():
@@ -1794,7 +1810,8 @@ class Club:
                     and zone != HIDDEN
                     and other[5] == zone
                     and groups.get(seat) == groups.get(number)
-                    and (zone != FLAT or (visit and self.house.visit(number) == visit))
+                    and (zone != FLAT or (number in room if room is not None else
+                                          visit and self.house.visit(number) == visit))
                     and now - self.last[number] < 1.5
                     and math.dist(row[1:4], other[1:4]) < 58
                 ):
@@ -1908,7 +1925,8 @@ class Club:
                 zone,
                 int(seat in self.spent) | (128 if orbit_query else 0)
                 | (64 if road_query else 0) | (32 if avenue_query else 0)
-                | (16 if spark else 0) | (8 if card_query else 0) | (4 if memory_query else 0),
+                | (16 if spark else 0) | (8 if card_query else 0) | (4 if memory_query else 0)
+                | (2 if parlour_query else 0),
                 serial,
                 elapsed,
                 minute,
@@ -1974,7 +1992,7 @@ class Player(socketserver.BaseRequestHandler):
                 conn.sendall(club.exchange(seat, packet, command, cue, ticket, pcm,
                                            social, daily, roads, avenue, cards, memory))
                 # Change framing only after replying to the exact capability probe.
-                memory = memory or command == MEMORY_QUERY
+                memory = memory or command in (MEMORY_QUERY, PARLOUR_QUERY)
                 cards = cards or memory or command == CARD_QUERY
                 avenue = avenue or cards or command == AVENUE_QUERY
                 roads = roads or avenue or command == ROAD_QUERY
