@@ -1,5 +1,6 @@
 extends "res://showcase/v4/plaza.gd"
 ## Independent private server. One outstanding request bounds queued snapshots.
+const BathLink = preload("res://showcase/v4/bath_link.gd")
 const GardenLink = preload("res://showcase/v4/garden_link.gd")
 const Tower = preload("res://showcase/v4/tower_link.gd")
 const Billiards = preload("res://showcase/v4/club_pool.gd")
@@ -24,6 +25,7 @@ const Pressings = preload("res://showcase/v4/pressings.gd")
 var pressings = Pressings.new()
 var resting = false
 const Station = preload("res://showcase/v4/worn_link.gd")
+var baths = BathLink.new()
 var florist = GardenLink.new()
 var room_bouquet = 0
 var relay = Tower.new()
@@ -689,6 +691,7 @@ func stop():
 	post = Songpost.new()
 	pressings = Pressings.new()
 	studio = Station.new()
+	baths = BathLink.new()
 	florist = GardenLink.new()
 	room_bouquet = 0
 	relay = Tower.new()
@@ -708,6 +711,7 @@ func fail():
 	post = Songpost.new()
 	pressings = Pressings.new()
 	studio = Station.new()
+	baths = BathLink.new()
 	florist = GardenLink.new()
 	room_bouquet = 0
 	relay = Tower.new()
@@ -902,6 +906,10 @@ func snapshot(data):
 			tracks.clear()
 		return post.receive(data)
 	voices = 0
+	if baths.waiting:
+		record = 0
+		tracks.clear()
+		return zone == PLACES.find("overlook") and baths.receive(data)
 	if florist.waiting:
 		record = 0
 		tracks.clear()
@@ -990,7 +998,11 @@ func step(delta, pose, look, _time, paused = false):
 	studio.update(pose[0], pos, paused, tuned)
 	relay.update(pose[0], pos, paused, tuned)
 	florist.update(pose[0], pos, paused, tuned)
-	if workshop or post.booth or post.audience or studio.active or relay.active or florist.active:
+	baths.update(pose[0], pos, paused, tuned)
+	if (
+		workshop or post.booth or post.audience or studio.active
+		or relay.active or florist.active or baths.active
+	):
 		offer = false
 		playback = false
 	var public_place = pose[0] in PLACES or pose[0] == "flat"
@@ -1088,6 +1100,7 @@ func step(delta, pose, look, _time, paused = false):
 	if stale:
 		relay.reset()
 		florist.clear()
+		baths.reset()
 		roster.clear()
 		# A cancellation must still reach the server on recovery.
 		if not command.is_empty() and command[0] != 6:
@@ -1103,6 +1116,8 @@ func step(delta, pose, look, _time, paused = false):
 		var postal_dial = post.request(self)
 		if postal_dial:
 			packet.encode_u32(0, postal_dial)
+		elif baths.poll(self):
+			packet.encode_u32(0, BathLink.DIAL)
 		elif florist.poll(self):
 			packet.encode_u32(0, GardenLink.DIAL)
 		elif relay.poll(self):

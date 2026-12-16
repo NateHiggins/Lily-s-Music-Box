@@ -207,7 +207,7 @@ func build_deck():
 		block(.5 * j - 10.25, .002, -3.87, .023, .007, 4.74, 0)
 	for side in [-1, 1]:
 		block(0, -.46, -3.87 + side * 1.82, 21., .51, .24, 0)
-		if side < 0 or not ward.v4_streets:
+		if not ward.v4_streets:
 			solid(deck, Vector3(side * 10.42, 1., -3.87), Vector3(.16, 2., 4.74))
 			for y in [.28, .72, 1.16]:
 				block(side * 10.42, y, -3.87, .065, .068, 4.74, 1)
@@ -297,6 +297,11 @@ func on_overlook(point):
 	if not at_far or riding:
 		return false
 	var pos = deck.to_local(point)
+	if (
+		ward.v4_streets and pos.x < -10.12 and pos.x > -32.65
+		and pos.z > -12.1 and pos.z < -1.25 and pos.y > -.6 and pos.y < 6.
+	):
+		return true
 	if pos.length_squared() < 196.:
 		return true
 	return (

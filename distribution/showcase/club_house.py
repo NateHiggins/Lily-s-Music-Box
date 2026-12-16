@@ -118,6 +118,8 @@ class House:
             CREATE TABLE IF NOT EXISTS club(id INTEGER PRIMARY KEY, salt BLOB);
             CREATE TABLE IF NOT EXISTS freight_shift(
                 owner BLOB PRIMARY KEY, shifts INTEGER NOT NULL, paid REAL NOT NULL);
+            CREATE TABLE IF NOT EXISTS bath_shift(
+                owner BLOB PRIMARY KEY, shifts INTEGER NOT NULL, paid REAL);
             CREATE TABLE IF NOT EXISTS florist(
                 owner BLOB PRIMARY KEY, bouquet INTEGER NOT NULL CHECK(bouquet BETWEEN 13 AND 39),
                 requested INTEGER NOT NULL CHECK(requested BETWEEN 0 AND 5), paid REAL);
@@ -579,6 +581,37 @@ class House:
                 (int(paid), owner),
             )
             return paid
+
+    def bath_status(self, seat):
+        row = self.db.execute(
+            "SELECT shifts,paid FROM bath_shift WHERE owner=?", (self.people[seat],)
+        ).fetchone()
+        if row is None:
+            return 0, 0
+        count, paid = row
+        return count, min(300, max(0, math.ceil(paid + 300 - time.time()))) if paid is not None else 0
+
+    def finish_bath(self, team):
+        # Settle the whole performance once, with independent purse limits.
+        earned = set()
+        with self.db:
+            if not self.db.in_transaction:
+                self.db.execute("BEGIN IMMEDIATE")
+            for seat in team:
+                owner = self.people[seat]
+                count, wait = self.bath_status(seat)
+                paid = not wait and self.stats(seat)[1] < 240
+                self.db.execute(
+                    "INSERT INTO bath_shift VALUES(?,?,?) ON CONFLICT(owner) DO UPDATE SET "
+                    "shifts=excluded.shifts, paid=COALESCE(excluded.paid,bath_shift.paid)",
+                    (owner, (count + 1) % 1000000002, time.time() if paid else None),
+                )
+                if paid:
+                    earned.add(seat)
+                    self.db.execute(
+                        "UPDATE resident SET pennies=pennies+1,rev=rev+1 WHERE id=?", (owner,)
+                    )
+        return earned
 
     def tower_wait(self, seat):
         last = self.db.execute(

@@ -934,7 +934,9 @@ func draw_jam(top):
 				]
 			)
 		)
-	if band.dedicated and jam.florist.active:
+	if band.dedicated and jam.baths.active:
+		info = "Step back from the pool to record"
+	elif band.dedicated and jam.florist.active:
 		info = "Back across the five piano keys to record"
 	elif band.dedicated and jam.relay.active:
 		info = "Step away from the desk to record with a neighbour"

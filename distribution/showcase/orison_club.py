@@ -97,6 +97,8 @@ STUDIO_SLOT = (1 << 21) - 1
 PRESSINGS = 1 << 22  # ROOM | PRESSINGS reads a private 4B record collection.
 TOWER = 1 << 21  # Exact dial, never a bit test inside a studio or WORN slot.
 FLORIST = 1 << 20  # A separate exact dial. ROOM | FLORIST opts into 4B flowers.
+BATHS = 1 << 19  # Exact opt-in. Do not interpret a station or record slot as a bath.
+TURN = 36
 CUT = 35
 ECHO = 34  # Notes 0..3, then an explicit SEND on 4.
 JINGLE = 254  # WORN source for listeners who advertise TUNED | ROOM.
@@ -387,6 +389,130 @@ class Studio:
         return (state << 24) | card[1], radio
 
 
+class Baths:
+    """Separate boards until two keepers ring the same bell. A move invalidates
+    both views of the old board. No consent or open valve survives a departure.
+    """
+
+    CARD = struct.Struct("<8BHHdIII")
+    ORDERS = ((7, 3, 6), (2, 5, 1), (5, 1, 7), (3, 8, 2), (8, 4, 1), (1, 6, 3))
+
+    class Pool:
+        def __init__(self, owner, order):
+            self.team = [owner]
+            self.order = order
+            self.level = 4
+            self.solved = self.serial = self.last = 0
+            self.offer = self.finale = 0
+            self.paid = set()
+
+    def __init__(self):
+        self.active = {}
+        self.tickets = {}
+        self.counter = secrets.randbits(32)
+
+    def refresh(self, pool):
+        for seat in pool.team:
+            self.counter = (self.counter + 1) & 0xffffffff or 1
+            self.tickets[seat] = self.counter
+            self.active[seat] = pool
+
+    @staticmethod
+    def reached(row):
+        # Only from the promenade, at floor height, facing side of the pool.
+        return (
+            row[5] == 5 and not row[6] & 12 and 148.98 <= row[1] <= 151.28
+            and 20.64 <= row[2] <= 21.92 and abs(row[3] - 102.6) <= 2.22
+        )
+
+    def leave(self, seat):
+        board = self.active.get(seat)
+        if board:
+            for player in board.team:
+                self.active.pop(player, None)
+                self.tickets.pop(player, None)
+
+    def prune(self, club, now):
+        for player in tuple(self.active):
+            if (now - club.last[player] >= 1.5 or player in club.house.pending
+                    or player in club.billiards.players):
+                self.leave(player)
+
+    def ring(self, club, seat, pool, now):
+        if len(pool.team) > 1 or pool.offer:
+            return 7
+        for other, candidate in self.active.items():
+            if other == seat or candidate.offer <= now or club.house.apart(seat, other):
+                continue
+            # The waiting keeper takes cold, the answering keeper hot.
+            joined = self.Pool(other, candidate.order)
+            joined.team.append(seat)
+            self.refresh(joined)
+            return 5
+        pool.offer = now + 20
+        return 4
+
+    def turn(self, club, seat, pool, key, now):
+        if key == 3:
+            self.leave(seat)
+            return 6
+        if pool.finale or club.rows[seat][2] > 21.52:
+            return 9
+        if key == 2:
+            return self.ring(club, seat, pool, now)
+        if key not in (0, 1) or pool.offer:
+            return 7
+        if len(pool.team) == 2 and seat != pool.team[key]:
+            return 8
+        level = max(0, min(8, pool.level + (-2 if key == 0 else 3)))
+        if level == pool.level:
+            return 7
+        pool.serial = (pool.serial + 1) & 65535
+        pool.last = key + 1
+        pool.level = level
+        if level != self.ORDERS[pool.order][pool.solved]:
+            return key + 1
+        pool.solved += 1
+        if pool.solved == 3:
+            pool.paid = club.house.finish_bath(pool.team)
+            pool.finale = now + 4
+        return 3
+
+    def answer(self, club, seat, command, now):
+        op, key, version, ticket = ACTION.unpack(command)
+        house = club.house
+        pool = self.active.get(seat)
+        if pool and pool.finale and pool.finale <= now:
+            self.leave(seat)
+            pool = None
+        if not pool:
+            if op:
+                return 0, SILENCE
+            pool = self.Pool(seat, house.bath_status(seat)[0] % len(self.ORDERS))
+            self.refresh(pool)
+        if pool.offer and pool.offer <= now:
+            pool.offer = 0
+            self.refresh(pool)
+        result = 0
+        if op:
+            result = 7
+            if ticket == self.tickets[seat] and (key == 3 or version == house.stats(seat)[0]):
+                result = self.turn(club, seat, pool, key, now)
+                if seat not in self.active:
+                    return 0, SILENCE
+                pool = self.active[seat]
+                self.refresh(pool)
+        total, wait = house.bath_status(seat)
+        pair = len(pool.team) == 2
+        role = 2 + pool.team.index(seat) if pair else int(bool(pool.offer))
+        return self.tickets[seat], self.CARD.pack(
+            pool.level, pool.order, pool.solved, role, result,
+            max(0, math.ceil(pool.offer - now)), pool.last, int(seat in pool.paid),
+            wait, pool.serial, pool.finale - club.start if pool.finale else 0,
+            pool.team[3 - role] if pair else 0, total, 0
+        )
+
+
 class Florist:
     """A draft remains on this roof until its owner presses WRAP at the desk."""
 
@@ -627,6 +753,7 @@ class Club:
         self.studio = Studio()
         self.tower = Tower()
         self.florist = Florist()
+        self.baths = Baths()
         self.bower = {}  # Seat -> (held key, latest pending strike per neighbour)
         self.struck = {}
         self.recital = None  # (seat, eight notes, club-relative downbeat)
@@ -681,6 +808,7 @@ class Club:
             self.listeners.pop(seat, None)
             self.studio.leave(seat)
             self.tower.leave(seat)
+            self.baths.leave(seat)
             self.florist.drafts.pop(seat, None)
             self.leave_bower(seat)
             self.struck.pop(seat, None)
@@ -1001,6 +1129,16 @@ class Club:
             raise ValueError("concert ticket")
         dial = int.from_bytes(raw[:4], "little")
         tuned = bool(dial & TUNED)
+        baths = dial == BATHS
+        turn = command is not None and command[0] == TURN
+        working = (
+            baths
+            and self.baths.reached(row)
+            and command is not None
+            and (not command[0] or turn)
+            and cue in (None, IDLE)
+            and ticket in (None, OBSERVE)
+        )
         florist = dial == FLORIST
         cut = command is not None and command[0] == CUT
         gardening = (
@@ -1047,6 +1185,8 @@ class Club:
             tuned
             or action != OBSERVING
             or tower
+            or baths
+            or turn
             or florist
             or cut
             or echo
@@ -1078,6 +1218,10 @@ class Club:
                     self.house.cancel(seat)
             # Leaving, pausing and blocking invalidate only the operator’s
             # own answer. Other seats cannot reset their neighbour’s controls.
+            if self.baths.active:
+                self.baths.prune(self, now)
+                if not working:
+                    self.baths.leave(seat)
             if not gardening or gap >= 1.5:
                 self.florist.drafts.pop(seat, None)
             if not at_desk or gap >= 1.5:
@@ -1146,6 +1290,22 @@ class Club:
             }
             if groups:
                 command, cue = self.quiet_offers(groups, seat, command, cue)
+            bath_card = (0, SILENCE)
+            if baths:
+                if (
+                    working
+                    and seat in self.house.people
+                    and seat not in groups
+                    and seat not in self.billiards.players
+                    and seat not in self.house.pending
+                ):
+                    bath_card = self.baths.answer(self, seat, command, now)
+                else:
+                    self.baths.leave(seat)
+                if command and command[0] not in (BLOCK, RESTORE, CANCEL):
+                    command = NONE
+            elif turn:
+                command = NONE
             flower_card = (0, SILENCE)
             if florist:
                 if (
@@ -1190,6 +1350,9 @@ class Club:
                     page=page,
                     pressings=pressings,
                 )
+            if self.baths.active and self.house.pending:
+                for member in self.house.pending:
+                    self.baths.leave(member)
             if self.florist.drafts and self.house.pending:
                 for member in self.house.pending:
                     self.florist.drafts.pop(member, None)
@@ -1242,7 +1405,9 @@ class Club:
                 studio_card, radio = self.studio.exchange(
                     self, seat, dial, now, radio, console, alone
                 )
-            if florist:
+            if baths:
+                serial, tracks = bath_card
+            elif florist:
                 serial, tracks = flower_card
             elif tower:
                 serial, tracks = tower_card

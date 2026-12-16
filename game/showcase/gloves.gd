@@ -183,6 +183,8 @@ func _action() -> String:
 			if street.subway.refused>.35:return "wilt"
 			return "inspect" if street.zoom else "idle"
 		var tower = street.songpost.tower if street.songpost else null
+		var baths = street.songpost.baths if street.songpost else null
+		if is_instance_valid(baths) and baths.moving():return "shop_tap"
 		var garden = street.songpost.gardens if street.songpost else null
 		if is_instance_valid(garden) and garden.moving():return "shop_tap"
 		if is_instance_valid(tower) and tower.moving():return "shop_tap"
@@ -555,6 +557,7 @@ func _animate(i: int, delta: float, walk: float) -> void:
 	var index := 0.
 	var spread := 0.
 	var drum := 0.
+	var valve_roll := 0.
 	var petal_pinch := 0.
 	var key_finger := -1
 	var accent := 0.
@@ -649,6 +652,10 @@ func _animate(i: int, delta: float, walk: float) -> void:
 				if postal and demo.turntable.reaching():
 					mark = demo.turntable.contact
 					tapping = demo.turntable.arm_age
+				elif postal and is_instance_valid(postal.baths) and postal.baths.moving():
+					mark = postal.baths.contact
+					tapping = postal.baths.age
+					valve_roll = postal.baths.panel.turn
 				elif postal and is_instance_valid(postal.gardens) and postal.gardens.moving():
 					mark = postal.gardens.contact
 					tapping = postal.gardens.age
@@ -676,7 +683,7 @@ func _animate(i: int, delta: float, walk: float) -> void:
 						scale=lerpf(.76,.48,touch)
 						grip = .91 - .24 * petal_pinch
 						index = 1. - .52 * petal_pinch
-						tilt -= .33 * petal_pinch
+						tilt += valve_roll * touch - .33 * petal_pinch
 						blend=1.
 		"self_wake":
 			var slap := sin(PI*clampf(age/.49,0.,1.))

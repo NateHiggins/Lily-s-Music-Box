@@ -13,6 +13,7 @@ const STEP = .24
 const NOTES = ["Rest", "Low G", "Low B", "D", "E", "G", "B", "High D"]
 const START = 11299161
 const PRESET = 2765103
+var baths
 var gardens
 var tower
 var stage = preload("res://showcase/v4/recital.gd").new()
@@ -398,6 +399,8 @@ func pad_move(hit, direction):
 
 
 func use(event):
+	if is_instance_valid(baths) and baths.use(event):
+		return true
 	if is_instance_valid(gardens) and gardens.use(event):
 		return true
 	if is_instance_valid(tower) and tower.use(event):
@@ -631,6 +634,11 @@ func advance(delta):
 		gardens = preload("res://showcase/v4/garden_roof.gd").new()
 		ward.railway.deck.add_child(gardens)
 		gardens.install(town, ward.railway)
+		baths = preload("res://showcase/v4/baths.gd").new()
+		ward.railway.deck.add_child(baths)
+		baths.install(town, ward.railway)
+	if is_instance_valid(baths):
+		baths.advance(delta)
 	if is_instance_valid(gardens):
 		gardens.advance(delta)
 	if is_instance_valid(tower):
