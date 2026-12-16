@@ -55,6 +55,7 @@ var silent := false
 var spin := 0.
 var stamp := ""
 var trail := PackedVector2Array()
+var _returned := false
 
 func _audio(id: String, path: String, level: float) -> AudioStreamPlayer:
 	var sound := AudioStreamPlayer.new()
@@ -129,6 +130,7 @@ func reset(active: bool) -> void:
 	balls = credit
 	points = 0
 	shift = 0
+	_returned = false
 	lights = 0
 	timer = 0.
 	bonus = 0.
@@ -321,7 +323,9 @@ func _step() -> void:
 		var old: float = lift[i]
 		lift[i] = move_toward(old,1. if held[i] else 0.,DT*(14. if held[i] else 10.))
 		var omega := (float(lift[i])-old)*-.865*(1-2*i)/DT
-		if not waiting: _bounce(HINGES[i],_tip(i),16.,omega,.49)
+		if not waiting and _bounce(HINGES[i], _tip(i), 16., omega, .49):
+			if held[i] and omega != 0.:
+				_returned = true
 	if waiting:
 		if pulling and not manual: charge = minf(1.,charge+DT*1.45)
 		ball.y = SERVE.y+charge*20.
@@ -363,6 +367,8 @@ func _step() -> void:
 		_message("POSITION ELIMINATED")
 		if balls==0:
 			phase = BELL
+			if club_role < 0 and _returned:
+				_finish_tickets("Paper Jam", ticket_tier(points, 100, 1000, 3000))
 			set_process(false)
 			waltz.stop()
 		return

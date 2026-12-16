@@ -9,6 +9,10 @@ var booths = []
 var observer
 var perch
 var wallets = []
+var opening_tickets = []
+var spectator_prizes = []
+var previous_lobby_frame = 0
+var practice_prizes = []
 var stats = {"throws": [], "pressure": [0., 0., 0., 0.], "worst_pad_mm": 0.}
 
 
@@ -60,6 +64,27 @@ func _cash():
 	return [demo.errands.pennies, sun.errands.pennies, a.coins, b.coins]
 
 
+func _tickets():
+	return [demo.midway_prizes.bank.balance, sun.midway_prizes.bank.balance]
+
+
+func _ticket_receipt(label, earned):
+	var live = _tickets()
+	var disk = []
+	var expected = []
+	var cities = [demo, sun]
+	for i in 2:
+		var city = cities[i]
+		var book = city.midway_prizes.bank.get_script().new()
+		book.restore(city.book.file.get_basename() + "_tickets.cfg")
+		disk.append(book.balance)
+		expected.append(opening_tickets[i] + earned[i])
+		verify(book.can_save and book.best.get("Brass Orbit", 0) >= 3 - i,
+			"%s P%d restored the Orbit prize" % [label, i + 1])
+	stats[label] = {"live": live, "disk": disk}
+	verify(live == expected and disk == expected, label + " balances match after reload")
+
+
 func printing():
 	if not await sign_in(demo) or not await sign_in(sun):
 		return
@@ -67,6 +92,18 @@ func printing():
 	b = sun.stand.jam
 	wallets = _cash()
 	stats["before"] = wallets
+	opening_tickets = _tickets()
+	stats["opening_tickets"] = opening_tickets
+	var moon = demo.midway_prizes.bank
+	var guest_bank = sun.midway_prizes.bank
+	verify(moon != guest_bank and moon.path != guest_bank.path, "independent ticket books")
+	for city in [demo, sun]:
+		var bank = city.midway_prizes.bank
+		verify(bank.can_save and bank.path == city.book.file.get_basename() + "_tickets.cfg",
+			"ticket save follows this city's closet")
+		verify(city.stand.jam.award_tickets == city.midway_prizes.earn, "club pays this city")
+	if failures:
+		return
 	verify(a.seat != b.seat and a.confirmed_id != b.confirmed_id, "two distinct club members")
 	verify(a.coins == 4 and b.coins == 4 and wallets[0] > 0, "fresh club and personal wallets")
 	for city in [demo, sun]:
@@ -117,6 +154,8 @@ func _approach_pier(city, offset):
 		"step to the glass with both player gloves")
 	verify(c.club_orbit == city.stand.jam.orbit and not c.orbit_solo and c.solo_credit.is_valid(),
 		"correct member link and unused practice credit")
+	verify(c.tickets_won.is_connected(city.midway_prizes.earn), "local prize path connected")
+	c.tickets_won.connect(func(machine, amount): practice_prizes.append([machine, amount]))
 	counters.append(c)
 	booths.append(c.machines[slot - c.MOTH])
 
@@ -140,7 +179,23 @@ func _both(phase):
 	return a.orbit.phase == phase and b.orbit.phase == phase
 
 
+func _lobby_gap():
+	var current = Time.get_ticks_msec()
+	if previous_lobby_frame:
+		var delay = current - previous_lobby_frame
+		stats["lobby_gap_ms"] = maxi(stats.get("lobby_gap_ms", 0), delay)
+		if delay >= 500:
+			print("ORBIT lobby gap ", delay, " ms")
+	previous_lobby_frame = current
+
+
 func _lobby():
+	process_frame.connect(_lobby_gap)
+	await _invite()
+	process_frame.disconnect(_lobby_gap)
+
+
+func _invite():
 	await tap(root, KEY_TAB)
 	verify(a.orbit.requested == 3 and b.orbit.requested == 2, "Tab adds a third chair locally")
 	await tap(root, KEY_TAB)
@@ -152,6 +207,7 @@ func _lobby():
 		"F9 opens a two-seat table")
 	if failures:
 		return
+	var original = a.orbit.generation
 	if a.open_house:
 		verify(await until(func(): return b.orbit_opening == 33, 4.), "fifth machine on the bill")
 	await _click(JOY_BUTTON_Y)
@@ -160,8 +216,13 @@ func _lobby():
 	if failures:
 		return
 	await together("orbit-watching")
+	verify(a.orbit.phase == 1 and a.orbit.generation == original and a.orbit.role == 1
+		and b.orbit.role == 3 and b.orbit.generation == original, "same host and spectator")
+	if failures:
+		return
 	await _click(JOY_BUTTON_Y)
-	verify(await until(func(): return not b.orbit.active() and not a.orbit.audience, 3.),
+	verify(await until(func(): return (not b.orbit.active() and not a.orbit.audience
+		and a.orbit.phase == 1 and a.orbit.role == 1 and a.orbit.generation == original), 3.),
 		"Y gives up the view and keeps the invitation open")
 	if failures:
 		return
@@ -182,6 +243,7 @@ func _observe():
 
 func _watch():
 	observer = Witness.new()
+	observer.award_tickets = func(machine, amount): spectator_prizes.append([machine, amount])
 	perch = demo.player.global_position + Vector3(-.2, 0., -.18)
 	var code = FileAccess.get_file_as_string(folder + "/invite").strip_edges()
 	observer.open_house = a.open_house
@@ -264,7 +326,18 @@ func _play():
 	verify(scores[0] > scores[1] and scores[1] > 0, "both score and the first player wins")
 	verify(stats.pressure.min() > .25, "both hands drive their own caps on both screens")
 	verify(_cash() == wallets and observer.coins == 4, "no club prize or private charge")
+	_ticket_receipt("club_tickets", [3, 2])
+	var received = [a.latest, b.latest, observer.latest]
 	await together("orbit-final")
+	var repeated = func():
+		return (a.latest >= received[0] + 2 and b.latest >= received[1] + 2
+			and observer.latest >= received[2] + 2)
+	verify(await until(repeated, 2.) and _both(4) and observer.orbit.phase == 4,
+		"all three clients read repeated final scorecards")
+	_ticket_receipt("repeat_tickets", [3, 2])
+	stats["watch_prizes"] = spectator_prizes
+	verify(spectator_prizes.is_empty(), "spectator receives no tickets")
+	verify(practice_prizes.is_empty(), "club win never fires a local practice prize")
 
 
 func _ring(round_id, who, hand):
@@ -273,6 +346,7 @@ func _ring(round_id, who, hand):
 	verify(ready, "R%d P%d ring %d" % [round_id, who + 1, hand + 1])
 	if not ready:
 		return
+	verify(_tickets() == opening_tickets, "no advance tickets before the last landing")
 	var link = a.orbit if who == 0 else b.orbit
 	var token = link.tick
 	var before = link.state.scores.duplicate()
@@ -325,14 +399,33 @@ func _practice():
 	verify(not a.orbit.active() and not b.orbit.active(), "F9 and X leave the finished match")
 	await _click(JOY_BUTTON_B)
 	verify(counters[1].mode < 0 and _cash() == wallets, "guest returns to aisle for free")
-	await tap(root, KEY_SPACE)
 	var local = booths[0]
-	verify(counters[0].orbit_solo and local.phase == local.PLAY and local.players == 1,
-		"Space starts the original practice game")
+	# The centre peg on the nearest row stays put in all three rounds.
+	for ring in 6:
+		await send_key(root, KEY_SPACE, true)
+		var held = await until(func(): return local.charge >= .15 and local.charge <= .25, 3.5)
+		await send_key(root, KEY_SPACE, false)
+		verify(held and local.airborne, "practice ring %d released over the near row" % (ring + 1))
+		if ring == 0:
+			verify(counters[0].orbit_solo and local.phase == local.PLAY and local.players == 1,
+				"Space starts the original practice game")
+		if failures:
+			return
+		verify(await until(func(): return not local.airborne, 3.), "practice ring settled")
+		verify(local.scores[0] == (ring + 1) * 10, "each practice throw hits the centre peg")
+		if ring < 5:
+			verify(practice_prizes.is_empty(), "no local prize before the last ring")
+		if failures:
+			return
+	verify(local.phase == local.BELL, "practice card completed")
 	verify(_cash() == [wallets[0] - 1, wallets[1], wallets[2], wallets[3]],
 		"one personal practice penny, both club balances unchanged")
 	stats["practice"] = _cash()
 	await shot("orbit-practice")
+	await create_timer(.4).timeout
+	stats["practice_prizes"] = practice_prizes
+	verify(practice_prizes == [["Brass Orbit", 2]], "one local signal for a 60-point card")
+	_ticket_receipt("practice_tickets", [5, 2])
 	await tap(root, KEY_ESCAPE)
 	verify(counters[0].mode < 0 and local.phase == local.CARD and not a.orbit.at_glass,
 		"Escape retires practice and restores attract mode")

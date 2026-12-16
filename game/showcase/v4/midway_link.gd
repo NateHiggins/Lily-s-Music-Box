@@ -9,6 +9,12 @@ var state = {}
 
 func _init():
 	action_code = 43
+	machine_name = "Lily’s Midway"
+
+
+func _ticket_count():
+	# Jump is the only numbered command. Each seat has to clear its share.
+	return 3 if _sequence and state.cleared == 12 else 0
 
 
 func _clear_board():

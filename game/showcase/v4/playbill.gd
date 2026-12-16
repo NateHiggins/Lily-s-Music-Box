@@ -621,6 +621,13 @@ func _input(event):
 		Device.observe(event)
 		get_viewport().set_input_as_handled()
 		return
+	if (event is InputEventKey and event.is_pressed() and not event.is_echo()
+			and event.keycode == KEY_INSERT and not event.ctrl_pressed and not event.alt_pressed
+			and not daily.showing and daily.available(self) and not demo.cinema.gameplay_binding(event)):
+		Device.observe(event)
+		demo.midway_prizes.browse(false, true)
+		get_viewport().set_input_as_handled()
+		return
 	if daily.handle(self, event):
 		_bill_priority()
 		Device.observe(event)

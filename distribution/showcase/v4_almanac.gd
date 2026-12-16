@@ -62,7 +62,7 @@ func run():
 func _book():
 	var card_menu = demo.pause_card
 	var guide = demo.park_guide
-	verify(guide.pages.size() == 30 and not guide.visible and not paused, "park book ready")
+	verify(guide.pages.size() == 36 and not guide.visible and not paused, "park book ready")
 	await press(KEY_SLASH)
 	verify(guide.is_visible_in_tree() and paused and not card_menu.stack.visible, "open from menu")
 	if not guide.visible:
@@ -85,7 +85,7 @@ func _book():
 			root.size = Vector2i(1600, 720)
 			await process_frame
 			await process_frame
-		if i in [2, 9, 14, 28]:
+		if i in [2, 9, 14, 28, 30, 33]:
 			await shot("guide-%02d" % (i+1))
 		await _book_key(KEY_RIGHT)
 	verify(guide.page == 0, "book wraps")

@@ -9,15 +9,25 @@ const STAMPS = [
 var deck = preload("res://showcase/v4/paper_deck.gd").new()
 var state = {}
 var _contacts = 0
+var _nudged = false
 
 
 func _init():
 	action_code = 40
+	machine_name = "Paper Jam"
+
+
+func _ticket_count():
+	if not _sequence or state.points < 1000 or state.flips != 3 or not state.returns:
+		return 0
+	# A win requires both flippers and a launch. A fourth seat only nudges.
+	return 3 if role != 5 or _nudged else 0
 
 
 func _clear_board():
 	state = {}
 	_contacts = 0
+	_nudged = false
 
 
 func _clear_window():
@@ -90,6 +100,8 @@ func _read_round(data):
 	paid = data[7]
 	audience = data[8]
 	tick = step
+	if role == 5 and state.nudge:
+		_nudged = true
 	if phase != 3:
 		_queue.clear()
 		_contacts = 0

@@ -9,7 +9,7 @@ const INK = Color("211c37")
 const JADE = Color("076456")
 const RED = Color("9b352e")
 const GOLD = Color("ffc65d")
-const TABS = ["Start", "Games", "Town", "Club", "Home"]
+const TABS = ["Start", "Games", "Town", "Club", "Home", "Prizes"]
 const SIZE = Vector2(744, 556)
 const PER_TAB = 6
 var pages = []
@@ -71,7 +71,7 @@ func _input(event):
 			jump = 1
 		elif event.button_index == MOUSE_BUTTON_LEFT:
 			if Rect2(32,75,680,40).has_point(pos):
-				page = floori((pos.x-32.)/136.) * PER_TAB
+				page = floori((pos.x-32.)/(680. / TABS.size())) * PER_TAB
 			elif Rect2(32,491,680,52).has_point(pos):
 				if pos.x < 243.:
 					jump = -1
@@ -95,7 +95,7 @@ func _input(event):
 			jump = -PER_TAB
 		elif key == KEY_DOWN or joy in [JOY_BUTTON_DPAD_DOWN, JOY_BUTTON_RIGHT_SHOULDER]:
 			jump = PER_TAB
-		elif key in [KEY_1, KEY_2, KEY_3, KEY_4, KEY_5]:
+		elif key in [KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6]:
 			page = (key - KEY_1) * PER_TAB
 	else:
 		return
@@ -125,11 +125,11 @@ func _draw():
 	_label(135,59,leaf[0],PAPER,25,474,true,true)
 	_label(612,58,"%d / %d" % [page+1, pages.size()],GOLD,18,91,true)
 	for i in TABS.size():
-		var x = 32 + i*136
+		var x = 32 + i*(680. / TABS.size())
 		var active = floori(float(page) / PER_TAB) == i
-		draw_rect(Rect2(x,78,136,34),JADE if active else Color("f5d691"))
+		draw_rect(Rect2(x,78,680. / TABS.size(),34),JADE if active else Color("f5d691"))
 		var prefix = "" if pad else str(i+1) + "   "
-		_label(x+2,101,prefix + TABS[i],PAPER if active else INK,18,130,true)
+		_label(x+2,101,prefix + TABS[i],PAPER if active else INK,17,680. / TABS.size() - 5.,true)
 	for i in 4:
 		var row = leaf[i+1]
 		var y = 120 + i * 92

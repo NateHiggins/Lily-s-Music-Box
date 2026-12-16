@@ -44,12 +44,14 @@ var skywatch = preload("res://showcase/v4/skywatch.gd").new()
 var daybook = preload("res://showcase/v4/daybook.gd").new()
 
 
+var midway_prizes = preload("res://showcase/v4/midway_prizes.gd").new()
 var park_guide = preload("res://showcase/v4/park_guide.gd").new()
 var avenue = preload("res://showcase/v4/shared_avenue.gd").new()
 
 
 func add_park_book(card):
 	park_guide.mount(card)
+	midway_prizes.mount(self, card)
 
 
 func show_park_guide():
@@ -472,6 +474,7 @@ func _process(delta):
 	if is_instance_valid(world.period_traffic):
 		world.period_traffic.timetable = avenue
 		avenue.publish(self)
+	midway_prizes.tick(delta)
 	bill.visible = not negative.visible
 	if is_instance_valid(street_scene) and is_instance_valid(street_scene.house):
 		track_calls(street_scene.house)

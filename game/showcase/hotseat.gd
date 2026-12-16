@@ -8,6 +8,7 @@ const PAPER = Color("fff1cf")
 const INK = Color("211827")
 var count = 1
 var scores = []
+var best_hand_tickets := 0
 var seed_value = 0
 var picture = ""
 var paper = []
@@ -17,6 +18,7 @@ var remaining = 0.
 func reset(players = 1):
 	count = players
 	scores.clear()
+	best_hand_tickets = 0
 	seed_value = 0
 	picture = ""
 	paper.clear()

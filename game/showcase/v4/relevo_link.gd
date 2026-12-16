@@ -6,10 +6,18 @@ var frames = []
 var players = 0
 var sent = -1
 var closing = false
+var _won = false
+var _played = false
 
 
 func _init():
 	action_code = 44
+	machine_name = "¡Relevo!"
+
+
+func _ticket_count():
+	# A final bell confirms all players finished. A defeat also rings that bell.
+	return 5 if _won and _played else 0
 
 
 func _clear_board():
@@ -17,6 +25,8 @@ func _clear_board():
 	players = 0
 	sent = -1
 	closing = false
+	_won = false
+	_played = false
 
 
 func buttons(bits):
@@ -28,9 +38,10 @@ func buttons(bits):
 	_queue.append(128 | bits)
 
 
-func finish():
+func finish(won = false):
 	if phase == 3 and role != 3 and not closing:
 		closing = true
+		_won = won
 		_queue.clear()
 		_queue.append(13)
 
@@ -52,6 +63,7 @@ func _read_round(data):
 		data[4] not in range(1, 7) or data[9] > 15 or data[10] > 15
 		or end < tick or end > 18000 or count > 64 or count > end
 		or (data[4] in [2, 3, 4, 5] and data[9] != (1 << team) - 1)
+		or (data[4] == 4 and data[10] != data[9])
 	):
 		return false
 	if tick < end - count:
@@ -71,6 +83,9 @@ func _read_round(data):
 			if data[pos + i] > 127:
 				return false
 			controls.append(data[pos + i])
+		# Use confirmed actions from our own seat, ignoring stick drift and idle frames.
+		if role in SEATS and controls[SEATS.find(role)] & 112:
+			_played = true
 		frames.append(controls)
 	tick = end
 	return true

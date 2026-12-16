@@ -8,15 +8,29 @@ const CANCEL = 7
 var deck = preload("res://showcase/orbit_glass.gd").new()
 var state = {}
 var _moves = []
+var _released = false
 
 
 func _init():
 	action_code = 46
+	machine_name = "Brass Orbit"
+
+
+func _ticket_count():
+	var index = SEATS.find(role)
+	if not _released or index < 0 or not state.scores[index]:
+		return 0
+	var ranks = state.ranks.slice(0, team)
+	for seat in team:
+		if seat not in ranks:
+			return 0
+	return maxi(1, 3 - ranks.find(index))
 
 
 func _clear_board():
 	state = {}
 	_moves.clear()
+	_released = false
 	_sequence = 0
 
 
@@ -63,6 +77,8 @@ func request(packet, command):
 	var move = _moves.pop_front()
 	_sequence += 1
 	command[1] = move[0]
+	if move[0] == RELEASE:
+		_released = true
 	command.encode_u32(6, (tick << 20) | (_sequence << 10) | (clampi(move[1], -300, 300) + 300))
 
 

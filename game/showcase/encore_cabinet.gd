@@ -1,6 +1,8 @@
 extends Control
 ## One glass plate per penny machine. Idle plates draw once. Each credit owns
 ## fresh logic and can use only the six bundled newspaper illustrations.
+signal local_prize(cabinet: Control, machine: String, amount: int)
+
 const Device := preload("res://showcase/input_device.gd")
 const Face := preload("res://assets/fonts/limelight/Limelight-Regular.ttf")
 const Games := [preload("res://scripts/phoneos/cart_maze.gd"),
@@ -22,6 +24,7 @@ const FRAME := Rect2(36,60,648,432)
 const LIMIT := 120.
 enum { CARD, READY, PLAY, BELL }
 var phase := CARD
+var earned_tickets := -1
 var hotseat = preload("res://showcase/hotseat.gd").new()
 var choice := 0
 var game
@@ -110,7 +113,40 @@ func mount(parent: Node, glass: MeshInstance3D, index: int) -> void:
 	glass.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	set_process(false)
 
+static func ticket_tier(value: int, first: int, second: int, third: int) -> int:
+	return int(value >= first) + int(value >= second) + int(value >= third)
+
+
+# Only the transition to the local result pays. Drawing that result, changing
+# controls or resuming a paused cabinet must never mint another set.
+func _finish_tickets(machine: String, amount: int) -> void:
+	if phase != BELL or earned_tickets >= 0:
+		return
+	earned_tickets = amount
+	if hotseat.count > 1:
+		hotseat.best_hand_tickets = maxi(hotseat.best_hand_tickets, amount)
+		earned_tickets = hotseat.best_hand_tickets if hotseat.complete() else 0
+	if earned_tickets > 0:
+		local_prize.emit(self, machine, earned_tickets)
+
+
+func _penny_tickets(done: bool) -> int:
+	match choice:
+		0, 1:
+			if done:
+				var elapsed: float = (hotseat.TURN if hotseat.count > 1 else LIMIT) - left
+				return 3 if elapsed < 45. else 2
+		2:
+			if done:
+				return 3 if game.moves <= 12 else 2
+			return int(game.matched >= 4)
+		3: return ticket_tier(game.delivered, 1, 3, 6)
+		4: return ticket_tier(game.filed, 4, 6, 8)
+	return 0
+
+
 func reset(active: bool) -> void:
+	earned_tickets = -1
 	if not active: hotseat.reset()
 	phase = READY if active else CARD
 	game = null
@@ -186,6 +222,8 @@ func _process(delta: float) -> void:
 		view.render_target_update_mode = SubViewport.UPDATE_ONCE
 		if hotseat.count > 1:
 			hotseat.finish(self, done)
+		_finish_tickets(TITLES[choice], _penny_tickets(done))
+		if hotseat.count > 1:
 			queue_redraw()
 			return
 		notice = "Time’s up!"

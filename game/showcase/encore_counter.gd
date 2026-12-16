@@ -1,5 +1,7 @@
 extends CanvasLayer
 ## A flip-tile challenge, listening counter and photographic viewfinder.
+signal tickets_won(machine: String, amount: int)
+
 const Device := preload("res://showcase/input_device.gd")
 const Board := preload("res://scripts/device/wyrm_stack_board.gd")
 const Timing := preload("res://scripts/device/wyrm_stack_play.gd")
@@ -78,6 +80,10 @@ var _showing_round := false
 var _last_cells := PackedByteArray()
 var _short_change := 0.
 var _stamp := ArcadeStamp.new()
+var _turned := false
+var _wyrm_tickets := 0
+var _hush_paid := 0
+var _hush_tickets := 0
 
 func setup(post: Node) -> void:
 	layer = 180
@@ -111,6 +117,8 @@ func setup(post: Node) -> void:
 	strip.content_margin_bottom=3
 	guide.add_theme_stylebox_override("normal",strip)
 	guide.add_theme_constant_override("outline_size",0)
+	# The stamp needs the entire left inset, including on long score cards.
+	guide.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	guide.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	_stamp.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_stamp.size = Vector2(58, 28)
@@ -384,7 +392,10 @@ func open(which: int) -> void:
 	paper.material = null
 	if mode>=MOTH:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-		machines[mode-MOTH].reset(true)
+		var cabinet := machines[mode - MOTH]
+		if not cabinet.local_prize.is_connected(_pay_cabinet):
+			cabinet.local_prize.connect(_pay_cabinet)
+		cabinet.reset(true)
 		if mode == paper_mode:
 			paper_solo = not club_paper
 			if club_paper:
@@ -465,7 +476,36 @@ func close() -> void:
 	player.set_physics_process(true)
 	hide()
 
+func _pay_cabinet(source: Control, machine: String, amount: int) -> void:
+	if mode >= MOTH and machines[mode - MOTH] == source:
+		tickets_won.emit(machine, amount)
+
+
+func _settle_hush() -> void:
+	# The pack keeps a paused game alive between visits. Pay only the
+	# local body when the whole match has ended, once per match host.
+	if not is_instance_valid(hush.shell) or hush.shell.get("state") != "ended":
+		return
+	var match_node = hush.shell.get("game")
+	if not is_instance_valid(match_node) or _hush_paid == match_node.host.get_instance_id():
+		return
+	_hush_paid = match_node.host.get_instance_id()
+	var bodies: Dictionary = match_node.host.snapshot().get("bodies", {})
+	var row: Dictionary = bodies.get(match_node.player_seat.body_id, {})
+	_hush_tickets = Penny.ticket_tier(int(row.get("true_strikes", 0)), 1, 3, 6)
+	if _hush_tickets > 0:
+		tickets_won.emit("Hushbreakers", _hush_tickets)
+
+
+func _receipt(amount: int) -> String:
+	if amount < 1:
+		return ""
+	return ("You won 1 ticket" if amount == 1 else "You won %d tickets" % amount) + "   ·   "
+
+
 func _reset() -> void:
+	_turned = false
+	_wyrm_tickets = 0
 	_last_cells.clear()
 	board.reset(1929)
 	step = 0.
@@ -631,6 +671,7 @@ func _process(delta: float) -> void:
 	if mode < 0: return
 	if mode == HUSH:
 		hush.advance(delta)
+		_settle_hush()
 	if mode == HUSH and organ_action != &"" and InputMap.has_action(organ_action) and Input.is_action_pressed(organ_action):
 		# A held direction keeps its valve down for as long as the game moves.
 		organ_strike = maxf(organ_strike,.62)
@@ -652,6 +693,7 @@ func _process(delta: float) -> void:
 			if step >= Timing.STEP:
 				step = fmod(step,Timing.STEP)
 				board.step()
+				_turned = _turned or board.heading != Vector2i.RIGHT
 			if drift >= Timing.DRIFT:
 				drift = fmod(drift,Timing.DRIFT)
 				board.drift()
@@ -659,7 +701,12 @@ func _process(delta: float) -> void:
 				if action in ["eat","carve","clear"]: score += 3 if action == "clear" else 1
 			best = maxi(score,best)
 			board.events.clear()
-			if not board.over.is_empty(): running = false
+			if not board.over.is_empty():
+				running = false
+				if _turned:
+					_wyrm_tickets = Penny.ticket_tier(score, 2, 5, 10)
+					if _wyrm_tickets > 0:
+						tickets_won.emit("Wyrm Stack", _wyrm_tickets)
 			_paint()
 	_refresh()
 
@@ -723,7 +770,9 @@ func _refresh_text() -> void:
 		guide.text = _midway_deck.guide(club_midway, solo_credit.is_valid())
 		return
 	if mode>=MOTH:
-		guide.text = machines[mode-MOTH].hint()
+		var cabinet := machines[mode - MOTH]
+		var award := cabinet.earned_tickets if cabinet.phase == Penny.BELL else 0
+		guide.text = _receipt(award) + cabinet.hint()
 		return
 	var back := Device.pick("Esc   Back","B   Back")
 	match mode:
@@ -734,7 +783,8 @@ func _refresh_text() -> void:
 			# Only advertise moves after the visitor has made those choices.
 			var state := str(hush.shell.get("state")) if is_instance_valid(hush.shell) else ""
 			notice.visible = state == "notice"
-			guide.text = hush.guide_for(state, Device.is_pad())
+			var award := _hush_tickets if state == "ended" else 0
+			guide.text = _receipt(award) + hush.guide_for(state, Device.is_pad())
 		WYRM:
 			title.text = ""
 			if club_wyrm:
@@ -767,6 +817,8 @@ func _refresh_text() -> void:
 						detail.text = club_wyrm.note
 				if _short_change > 0.:
 					detail.text = "You need 1¢ to play alone"
+			if _wyrm_tickets > 0:
+				guide.text = _receipt(_wyrm_tickets) + guide.text
 		RECORDS:
 			guide.text = Device.pick(
 				"↑ ↓   Pick a song   ·   Enter   Play or stop",

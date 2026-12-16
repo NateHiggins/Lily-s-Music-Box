@@ -8,6 +8,7 @@ var team = 2
 var filled = 0
 var requested = 2
 var action_code
+var machine_name = ""
 var waiting = false
 var generation = 0
 var phase = 0
@@ -30,6 +31,7 @@ var _visit = 0
 var _sent_visit = -1
 var _can_play = false
 var _needs_reset = false
+var _prize_checked = false
 
 
 func active():
@@ -79,6 +81,7 @@ func leave():
 	# packet retires that session before any new request can be sent.
 	_needs_reset = _needs_reset or active()
 	_visit += 1
+	_prize_checked = false
 	_intent = IDLE
 	generation = 0
 	phase = 0
@@ -187,6 +190,24 @@ func receive(data):
 	):
 		return false
 	return _read_round(data)
+
+
+# The club's paid flag is for its penny ledger. Tickets stay on this device.
+# A link has one generation per visit. Leave clears it and rejects late replies.
+func claim_tickets(award: Callable):
+	if (
+		_prize_checked or not active() or not _can_play or phase != 4
+		or not generation or role not in SEATS or not award.is_valid()
+	):
+		return
+	_prize_checked = true
+	var amount = _ticket_count()
+	if amount > 0:
+		award.call(machine_name, amount)
+
+
+func _ticket_count():
+	return 0
 
 
 func _clear_board():

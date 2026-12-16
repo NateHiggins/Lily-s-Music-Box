@@ -10,6 +10,12 @@ var window = PackedByteArray()
 
 func _init():
 	action_code = 39
+	machine_name = "Wyrm Stack"
+
+
+func _ticket_count():
+	# Only a steering, stacking or slam input can advance this seat's sequence.
+	return 3 if _sequence and score >= 5 and slams else 0
 
 
 func _clear_board():

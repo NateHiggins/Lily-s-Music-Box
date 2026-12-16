@@ -52,6 +52,72 @@ func paint(shape):
 	for x in [-25, 25]:
 		dot(x, 0, 1.3, SUN)
 	match shape:
+		"ticket":
+			block(-19,-12,38,24,RED)
+			for x in [-19,19]:
+				dot(x,0,4,INK)
+			for y in [-9,9]:
+				block(-15,y,30,1,FOAM)
+			for i in 5:
+				dot(8,i*4-8,1,FOAM)
+			path([-5,-7, -3,-2, 3,-2, -2,1, 0,7, -5,4, -10,7, -8,1, -13,-2, -7,-2], SUN)
+		"bear", "cat":
+			for x in [-12,12]:
+				if shape == "bear":
+					dot(x,-11,7,SUN)
+					dot(x,-11,4,RED)
+				else:
+					path([x*1.22,-20, x*1.22,0, 0,-7],MINT)
+			dot(0,1,16,SUN if shape == "bear" else MINT)
+			eyes(-2)
+			dot(0,7,7,FOAM)
+			path([-4,4,4,4,0,9],INK)
+		"petals", "stars":
+			for i in 8:
+				var axis = Vector2.from_angle(i*PI/4.)
+				path([axis.x*6,axis.y*6,axis.x*16,axis.y*16], [RED,SUN][i%2],3)
+				dot(axis.x*20,axis.y*20,2,MINT if shape == "petals" else SUN)
+			dot(0,0,4,FOAM)
+		"rocket":
+			path([-13,14, -9,-8, 0,-21, 9,-8, 13,14, 0,8], FOAM)
+			path([-6,10, 6,10, 0,22], RED)
+			dot(0,-4,6,MINT)
+			dot(0,-4,4,INK)
+		"globe":
+			dot(0,-3,17,MINT)
+			path([-14,5, -5,-7, 0,-2, 6,-11, 14,5],FOAM)
+			block(-14,11,28,6,RED)
+			for i in 4:
+				dot(-9+i*5,-10-i%2*4,1.5,FOAM)
+		"circus", "crown":
+			if shape == "crown":
+				path([-19,-12,-8,-3,0,-16,8,-3,19,-12,14,9,-14,9],SUN)
+				block(-14,11,28,3,RED)
+				dot(0,1,4,RED)
+			else:
+				block(-15,-4,30,21,FOAM)
+				for i in 3:
+					block(i*12-15,-6,6,23,RED)
+				path([-21,-3,0,-19,21,-3],SUN)
+				path([-5,17,0,2,5,17],INK)
+		"balloons":
+			for i in 3:
+				var x = (i-1)*11
+				path([0,20,x,-6],FOAM,1.5)
+				dot(x,-6-i%2*6,8,[RED,SUN,MINT][i])
+				dot(x-3,-9-i%2*6,2,FOAM)
+		"gift":
+			block(-16,-8,32,25,RED)
+			block(-18,-10,36,6,MINT)
+			block(-3,-10,6,27,SUN)
+			for x in [-6,6]:
+				dot(x,-14,6,SUN)
+				dot(x,-14,3,INK)
+		"candy":
+			for x in [-18,18]:
+				path([x,-11,x,11,0,0],MINT)
+			dot(0,0,11,FOAM)
+			path([-9,-4,4,9,9,4,-4,-9],RED)
 		"milk":
 			path([-7,-18, 7,-18, 7,-9, 13,0, 13,18, -13,18, -13,0, -7,-9], FOAM)
 			block(-9,-20,18,5,RED)

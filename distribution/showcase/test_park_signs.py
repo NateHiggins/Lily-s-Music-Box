@@ -19,8 +19,8 @@ class ParkSigns(unittest.TestCase):
                      for shape in re.findall(r'"([a-z]+)"', line)}
 
     def test_book(self):
-        self.assertEqual(len(self.pages), 30)
-        self.assertEqual(len(set(p[0] for p in self.pages)), 30)
+        self.assertEqual(len(self.pages), 36)
+        self.assertEqual(len(set(p[0] for p in self.pages)), 36)
         for page, *rows in self.pages:
             with self.subTest(page=page):
                 self.assertEqual(len(rows), 4)
@@ -31,6 +31,25 @@ class ParkSigns(unittest.TestCase):
                         self.assertTrue(words.strip())
                         self.assertLessEqual(len(words), 44)
                         self.assertLessEqual(len(words.split()), 12)
+
+    def test_prize_book(self):
+        # The booth, picture book, pocket and shelf must agree on prices,
+        # pictures and the key. C is already bound to crouch.
+        data = (self.base / "ticket_book.gd").read_text("utf8")
+        shelf = (self.base / "prize_display.gd").read_text("utf8")
+        groups = json.loads(data.split("const STALLS = ", 1)[1].split("#", 1)[0])
+        toys = json.loads(data.split("const LIST = ", 1)[1].split("const MAX_COUNT", 1)[0])
+        slots = json.loads(shelf.split("const IDS := ", 1)[1].split("const BOX", 1)[0])
+        self.assertEqual([len(group) for group in groups], [6, 6, 4, 3])
+        self.assertCountEqual([key for group in groups for key in group], toys.keys())
+        self.assertCountEqual(slots, groups[0] + groups[1])
+        for name, price, art in toys.values():
+            self.assertTrue(name.strip())
+            self.assertIn(art, self.signs)
+            self.assertGreater(price, 0)
+        signs = json.dumps(self.pages[-6:])
+        self.assertNotIn("Press C.", signs)
+        self.assertEqual(signs.count("Press Insert"), 3)
 
     def test_directions(self):
         points = [s for place in self.stops for s in place]

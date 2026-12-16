@@ -220,6 +220,7 @@ func _device_reset():
 
 
 func _new_card():
+	earned_tickets = -1
 	seat = 0
 	round_no = 1
 	toss = 0
@@ -502,6 +503,8 @@ func _settle():
 	if leaders.size() == 1:
 		phase = BELL
 		seat = top
+		if club_role < 0:
+			_finish_tickets("Brass Orbit", ticket_tier(scores[top], 10, 50, 100))
 	else:
 		tie = true
 		_throw_order = leaders

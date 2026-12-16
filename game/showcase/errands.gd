@@ -84,6 +84,7 @@ func hear_back():
 		return
 
 var nearby := ""
+var nearby_actor: Node3D
 var location := -1
 var merchant := -1
 var route_clock := 0.
@@ -469,6 +470,7 @@ func find_target():
 			merchant = -1
 		else:
 			nearby = ""
+	nearby_actor = actors.get(nearby)
 
 
 func _exit_tree():

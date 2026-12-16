@@ -126,6 +126,8 @@ func _process(delta: float) -> void:
 	if track.tickets==0:
 		_save()
 		phase = BELL
+		if club_role < 0:
+			_finish_tickets("Lily’s Midway", ticket_tier(track.cleared, 3, 6, 12))
 		chime = 0.
 		landing = 0.
 

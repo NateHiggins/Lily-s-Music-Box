@@ -51,6 +51,7 @@ func _process(delta: float) -> void:
 			set_process(false)
 			phase = BELL
 			hotseat.finish_guest(self, false)
+			_finish_tickets(entry.get("title", "Tram" if track else "Lights"), 0)
 
 func _finish_round() -> void:
 	bell.pitch_scale = 1.55
@@ -63,6 +64,10 @@ func _finish_round() -> void:
 	notice = "Last stop!" if track else "Good night, Queens"
 	if hotseat.count > 1:
 		hotseat.finish_guest(self, true)
+	var par := int(entry.rounds.size()) * (1 if track else 4)
+	var award := 1 + int(moves <= par * 2) + int(moves <= par)
+	_finish_tickets(entry.get("title", "Tram" if track else "Lights"), award)
+	if hotseat.count > 1:
 		return
 	if best==0 or moves<best:
 		best = moves

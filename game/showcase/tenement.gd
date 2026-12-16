@@ -22,6 +22,7 @@ var lots = {}
 var cell: Node3D
 var rings = []
 var shop
+var prize_wall
 var reel = Dream.new()
 var rehearsal = 0
 var open_case = 0
@@ -767,6 +768,8 @@ func update(delta):
 		)
 	elif door:
 		line = use + "   Go outside   •   " + task
+	elif address == 6 and is_instance_valid(prize_wall) and prize_wall.focus(player) != "":
+		line = use + "   My prizes   •   " + prize_wall.title_for(player)
 	elif address == 6:
 		line = (
 			"4B    •    "
@@ -831,6 +834,11 @@ func handle(e):
 			return true
 		return false
 	if address == 6:
+		if is_instance_valid(prize_wall) and prize_wall.focus(player) != "":
+			if use:
+				prize_wall.open_toy(player)
+				return true
+			return false
 		if key in [KEY_LEFT, KEY_RIGHT] or pad in [JOY_BUTTON_DPAD_LEFT, JOY_BUTTON_DPAD_RIGHT]:
 			rehearsal = posmod(
 				rehearsal + (-1 if key == KEY_LEFT or pad == JOY_BUTTON_DPAD_LEFT else 1),

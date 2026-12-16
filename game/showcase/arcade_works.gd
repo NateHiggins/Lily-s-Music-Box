@@ -259,7 +259,8 @@ func _midway() -> void:
 	if pieces.has("banner"):
 		for key in ["banner", "pedal", "detent"]:
 			pieces[key].hide()
-	_text("score",self,Vector3(0,1080,291),"%06d     •     NOTES  %02d     •     TICKETS  %d     •     BEST  %06d"%[t.score(),t.notes,t.tickets,m.best],22.)
+	var row := "%06d     •     NOTES  %02d     •     TRIES  %d     •     BEST  %06d"
+	_text("score", self, Vector3(0,1080,291), row % [t.score(), t.notes, t.tickets, m.best], 22.)
 	var msg:String = "JUMP THE DRUMS    •    CATCH THE NOTES" if m.phase!=m.PLAY else ""
 	if m.phase==m.BELL: msg = "CURTAIN   •   "+m.notice
 	_text("cue",self,Vector3(0,1480,302),msg,23.,"#ffedce",514.)

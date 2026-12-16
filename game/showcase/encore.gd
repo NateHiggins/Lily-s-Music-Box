@@ -22,6 +22,7 @@ var home: Transform3D
 var eye: Transform3D
 var counter: Counter
 var ink_hall: Node
+var prize_booth
 var shops = preload("res://showcase/shop_row.gd").new()
 var target := -1
 var sign_index := -1
@@ -542,6 +543,11 @@ func walk(delta: float) -> void:
 			if at.distance_to(MARKS[slot])<at.distance_to(MARKS[nearby]): nearby = slot
 		var toward: Vector3 = player.camera.to_local(to_global(MARKS[nearby]+Vector3.UP*1.31))
 		hint = "Visiting   •   "+TITLES[nearby]+"    "+("behind you" if toward.z>0 else ("to your left" if toward.x<0 else "to your right"))
+	if is_instance_valid(prize_booth) and prize_booth.focused(player):
+		var count: int = prize_booth.kiosk.bank.balance
+		var total := "1 ticket" if count == 1 else "%d tickets" % count
+		hint = Device.pick("E","A") + "   Pick a prize   ·   " + total
+		house_bill.hide()
 	post.hint.text = shops.hint if shops.hint != "" else hint
 
 func pause() -> void:
@@ -592,6 +598,9 @@ func handle(event: InputEvent) -> bool:
 	elif event is InputEventKey and event.physical_keycode == KEY_R or event is InputEventJoypadButton and event.button_index==JOY_BUTTON_LEFT_SHOULDER:
 		leave()
 	elif Device.is_use(event) or event.is_action_pressed("interact") or event is InputEventKey and event.physical_keycode == KEY_E or event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		if is_instance_valid(prize_booth) and prize_booth.focused(player):
+			prize_booth.kiosk.browse(true)
+			return true
 		if shops.use(): return true
 		target = _aim()
 		if target >= 0:

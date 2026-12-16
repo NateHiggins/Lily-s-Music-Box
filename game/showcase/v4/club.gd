@@ -2,6 +2,7 @@ extends "res://showcase/v4/plaza.gd"
 ## One outstanding request bounds queued snapshots in both club modes.
 const OpenLine = preload("res://showcase/v4/open_line.gd")
 var open_house = false
+var award_tickets = Callable()
 var social = PackedByteArray()
 var social_key = 0
 var queued_chorus = false
@@ -1359,6 +1360,9 @@ func step(delta, pose, look, _time, paused = false):
 				notice = "Back in the club   •   %d¢   •   F8   Your collection" % coins
 				until_time = age + 4.
 			pending = false
+			# Wait for the entire response to pass validation, including its public suffix.
+			if not stale and cabinet in cabinets:
+				cabinet.claim_tickets(award_tickets)
 	if stale:
 		orbit_opening = 0
 		daily_key = 0

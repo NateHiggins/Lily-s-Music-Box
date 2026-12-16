@@ -47,6 +47,7 @@ func stage(host, cabinet, works):
 
 
 func reset(active: bool) -> void:
+	earned_tickets = -1
 	score.quiet()
 	phase = READY if active else CARD
 	_remote = false
@@ -205,8 +206,11 @@ func _tick(bits, players):
 	if bout.s.phase != "play":
 		phase = BELL
 		_fade = .9
+		if not _remote:
+			var cleared := int(bout.s.wave) + int(bout.s.go)
+			_finish_tickets("¡Relevo!", 5 if bout.s.phase == "won" else ticket_tier(cleared, 1, 5, 10))
 		if _remote:
-			counter.club_relevo.finish()
+			counter.club_relevo.finish(bout.s.phase == "won")
 
 
 func _online():
