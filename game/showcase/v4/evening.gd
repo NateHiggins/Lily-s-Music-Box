@@ -1,6 +1,8 @@
 extends RefCounted
 ## Shared playbill for one private table. Only the host advances the story.
 const VERSION = 13
+const SAVE_WARNING = "Could not save the evening"
+const HOME_KEYS = ["chapter", "purse", "cases", "tour", "stock", "visits"]
 const HostSky = preload("res://showcase/v4/skywatch.gd")
 const Doubles = preload("res://showcase/v4/doubles.gd")
 var doubles = Doubles.new()
@@ -42,6 +44,8 @@ var sky_cue = 0
 var players = [[], []]
 var anchors = {}
 var save_path = SAVE
+var pending_homes = {}
+var retry_home_in = 0.
 var state = fresh_state()
 var age = 0.
 var last_action = [-1., -1.]
@@ -82,10 +86,7 @@ func start(role, address = "127.0.0.1", port = PORT, bind_ip = "*", code = ""):
 	mode = role
 	seat = 1 if role == GUEST else 0
 	if role != GUEST:
-		var file = ConfigFile.new()
-		if save_path != "" and file.load(save_path) == OK:
-			for key in ["chapter", "purse", "cases", "tour", "stock", "visits"]:
-				state[key] = int(file.get_value("party", key, 0))
+		_load_home()
 		state.chapter = clampi(state.chapter, 0, 8)
 		if state.chapter in [1, 2]:
 			state.chapter = 0
@@ -111,6 +112,7 @@ func start(role, address = "127.0.0.1", port = PORT, bind_ip = "*", code = ""):
 
 
 func stop():
+	_flush_home()
 	doubles.detach()
 	trail.reset()
 	line.clear()
@@ -229,14 +231,87 @@ func peer_out(_id):
 	message = ("" if mode == HOST else "Check invite or reopen with F4")
 
 
-func remember():
+# Keep a failed checkpoint separate from the session. A guest borrows the
+# host's state, and that state must never enter a local retry or a local save.
+func _load_home():
 	if save_path == "":
 		return
 	var file = ConfigFile.new()
-	for key in ["chapter", "purse", "cases", "tour", "stock", "visits"]:
+	if pending_homes.has(save_path):
+		file = pending_homes[save_path]
+		message = SAVE_WARNING
+		retry_home_in = 0.
+	elif FileAccess.file_exists(save_path):
+		if file.load(save_path) != OK:
+			message = SAVE_WARNING
+			return
+	elif FileAccess.file_exists(save_path + ".bak"):
+		# The host stopped between the two sides of Windows file replacement.
+		# Ignore a half-written .tmp. Restore only a previously committed file.
+		if file.load(save_path + ".bak") != OK or not file.has_section("party"):
+			message = SAVE_WARNING
+			return
+		for key in HOME_KEYS:
+			file.set_value("party", key, int(file.get_value("party", key, 0)))
+		pending_homes[save_path] = file
+		_flush_home()
+	for key in HOME_KEYS:
+		state[key] = int(file.get_value("party", key, 0))
+
+
+func remember():
+	if save_path == "" or mode not in [SOLO, HOST]:
+		return
+	var file = ConfigFile.new()
+	for key in HOME_KEYS:
 		file.set_value("party", key, state[key])
-	if file.save(save_path) != OK:
-		message = "Could not save the evening"
+	pending_homes[save_path] = file
+	_flush_home()
+
+
+func _flush_home():
+	if mode not in [SOLO, HOST] or not pending_homes.has(save_path):
+		return
+	if _replace_home(pending_homes[save_path]):
+		pending_homes.erase(save_path)
+		if message == SAVE_WARNING:
+			message = ""
+	else:
+		retry_home_in = 3.
+		if message == "":
+			message = SAVE_WARNING
+
+
+func _replace_home(file):
+	var temp = save_path + ".tmp"
+	if DirAccess.dir_exists_absolute(temp) or file.save(temp) != OK:
+		return false
+	var check = ConfigFile.new()
+	if check.load(temp) != OK:
+		return false
+	for key in HOME_KEYS:
+		if (
+			not check.has_section_key("party", key)
+			or check.get_value("party", key) != file.get_value("party", key)
+		):
+			return false
+	# Windows can remove the destination during rename. Keep verified prior
+	# bytes until another generation commits, even if the process dies.
+	var backup = save_path + ".bak"
+	if FileAccess.file_exists(save_path):
+		var digest = FileAccess.get_sha256(save_path)
+		if (
+			digest == ""
+			or DirAccess.dir_exists_absolute(backup)
+			or DirAccess.copy_absolute(save_path, backup) != OK
+			or FileAccess.get_sha256(backup) != digest
+		):
+			return false
+	if DirAccess.rename_absolute(temp, save_path) == OK:
+		return true
+	if not FileAccess.file_exists(save_path) and FileAccess.file_exists(backup):
+		DirAccess.rename_absolute(backup, save_path)
+	return false
 
 
 func change(chapter):
@@ -528,6 +603,12 @@ func step(delta, p):
 	if not mode:
 		return
 	age += delta
+	if mode in [SOLO, HOST] and pending_homes.has(save_path):
+		if not message:
+			message = SAVE_WARNING
+		retry_home_in -= delta
+		if retry_home_in <= 0.:
+			_flush_home()
 	players[seat] = p
 	line.holds[seat] = held
 	if net:

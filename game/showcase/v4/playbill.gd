@@ -12,10 +12,27 @@ var cues = preload("res://showcase/v4/subtitles.gd").new()
 var consult = 0.
 var state_key = []
 var opportunity = false
+var last_landmark = -1
 var rearm = 0.
+var party = preload("res://showcase/v4/party_button.gd").new()
+
+
+func _notification(what):
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and table:
+		party.reset(table)
+
+
+func _pad_changed(id, attached):
+	if not attached and party.source == id:
+		party.reset(table)
+
+
+func pair_text(text):
+	return party.label(text, demo)
 
 
 func _ready():
+	Input.joy_connection_changed.connect(_pad_changed)
 	cues.bill = self
 	add_child(cues)
 
@@ -38,6 +55,13 @@ func _process(dt):
 		state_key = key
 		consult = 5.
 		rearm = 0.
+	var walk = demo.memorial
+	if walk.touring and not walk.hint.is_empty():
+		consult = maxf(consult, 1.)
+	if walk.nearest != last_landmark:
+		last_landmark = walk.nearest
+		if last_landmark >= 0:
+			consult = maxf(consult, 5.)
 	var ready_now = not jam.net and table.connected and actionable()
 	if ready_now:
 		if not opportunity and rearm <= 0.:
@@ -308,7 +332,7 @@ func _draw():
 			else (
 				demo.book.toast
 				if demo.book.timer > 0. and table.connected and table.line.id < 0
-				else peer_hint
+				else pair_text(peer_hint)
 			)
 		),
 		CORAL,
@@ -351,6 +375,10 @@ func scoreboard(at, s, n):
 
 
 func objective():
+	return pair_text(_objective())
+
+
+func _objective():
 	if zone == "performance":
 		return "Harukiya   •   Rejoin the table after the set"
 	if table.waiting_for_update():
@@ -401,6 +429,8 @@ func objective():
 				return "Meet your partner on the Overlook"
 			return "Walk all five floor keys on the Overlook"
 		6:
+			if zone == "bar" and not table.paired("bar", 3.):
+				return "Dance   •   Come closer to your partner"
 			if s.beat & (1 << table.seat):
 				return "Waiting for your partner   •   Step away to cancel"
 			if s.beat:
@@ -475,12 +505,7 @@ func try_sky_pad(event):
 
 
 func _input(event):
-	if (
-		event is InputEventKey
-		and not event.pressed
-		and (event.keycode == KEY_F7 or event.physical_keycode == KEY_F7)
-	):
-		table.held = false
+	party.release(event, table)
 	if not visible or get_tree().paused:
 		return
 	if menu and not input_ip and event is InputEventJoypadButton and event.pressed and event.button_index==JOY_BUTTON_A:
@@ -498,7 +523,7 @@ func _input(event):
 			get_viewport().set_input_as_handled()
 			return
 	if event is InputEventJoypadButton and event.pressed and not menu and not tucked():
-		if try_sky_pad(event):
+		if party.press(event, self) or try_sky_pad(event):
 			get_viewport().set_input_as_handled()
 			return
 		if event.button_index in [JOY_BUTTON_DPAD_UP, JOY_BUTTON_RIGHT_SHOULDER]:
@@ -517,6 +542,7 @@ func _input(event):
 		elif k == KEY_F5:
 			demo.atelier.open()
 		elif k == KEY_F4:
+			party.reset(table)
 			menu = not menu
 			input_ip = false
 			entering_code = false
@@ -667,11 +693,11 @@ func _input(event):
 			if table.mode or demo.stand.jam.seat:
 				demo.book.award(1)
 		elif k == KEY_F7:
-			if is_instance_valid(demo.street_scene) and demo.street_scene.house.reel.visible:
+			if tucked():
 				return
-			table.replay = event.shift_pressed and table.seat == 0 and table.state.chapter == 8
-			table.action = true
-			table.held = not table.replay
+			preload("res://showcase/input_device.gd").observe(event)
+			var reset = event.shift_pressed and table.seat == 0 and table.state.chapter == 8
+			party.strike(table, party.KEYBOARD, reset)
 		else:
 			return
 		if k != KEY_F1 and not menu:

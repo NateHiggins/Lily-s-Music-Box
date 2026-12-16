@@ -27,6 +27,7 @@ var rehearsal = 0
 var open_case = 0
 var partner_case = -1
 var at_both_phones = false
+var partner_key = "F7"
 var manual_stop = false
 var has_visited = false
 var call_lights = []
@@ -781,7 +782,7 @@ func update(delta):
 	elif address >= 0:
 		line = Dream.PEOPLE[address] + "   /   "
 		if address == partner_case:
-			line += "F7   Answer together" if at_both_phones else "Waiting for your partner"
+			line += partner_key + "   Answer together" if at_both_phones else "Waiting for your partner"
 			if address == open_case:
 				line += "   •   " + use + "   Answer alone"
 		elif address == open_case:

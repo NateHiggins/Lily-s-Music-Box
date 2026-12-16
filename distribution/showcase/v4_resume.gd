@@ -3,6 +3,7 @@ extends "v4_walk.gd"
 ## The game plays Sun, a second ENet endpoint plays Moon on a separate save.
 const HOST_FILE = "user://qa_moon.cfg"
 const PORT = 32425
+var returning = false
 
 
 func run() -> void:
@@ -13,7 +14,8 @@ func run() -> void:
 	if not await until(func(): return demo.get("ready_for_input") == true, 810):
 		quit(3)
 		return
-	var returning = FileAccess.file_exists(HOST_FILE)
+	returning = FileAccess.file_exists(HOST_FILE)
+	verify(returning == FileAccess.file_exists(demo.CALLS), "matching pair of saves")
 	await press(KEY_1)
 	demo._finish_roof(false)
 	await create_timer(6.5).timeout
@@ -170,3 +172,21 @@ func resume_question(h):
 		"no duplicate after host restart"
 	)
 	await shot("rejoined")
+
+
+func _save_checks():
+	var file = FileAccess.open(folder + "/runtime_contract.json", FileAccess.WRITE)
+	var data = {
+		"schema_version": 2,
+		"kind": "runtime_contract",
+		"selector": "v4",
+		"production_runtime": false,
+		"suite": "v4_resume",
+		"scope": "Two Windows launches. A scripted local host disconnects at Mina's question.",
+		"source": {"probe": FileAccess.get_sha256(get_script().resource_path)},
+		"checks": checks,
+		"returning": returning,
+		"status": "FAIL" if failures else "PASS"
+	}
+	file.store_string(JSON.stringify(data, "  "))
+	file.close()

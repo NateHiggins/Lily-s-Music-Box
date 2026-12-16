@@ -207,6 +207,8 @@ func dress(delta, zone, speed):
 		if table.mode == table.SOLO and is_instance_valid(demo.neighbour):
 			var toward = demo.neighbour.global_position - player.global_position
 			row[2] = atan2(-toward.x, -toward.z)
+	if demo.memorial.seated >= 0:
+		body.bench_yaw = demo.memorial.roots[demo.memorial.seated].global_rotation.y
 	body.follow(delta, row, false, dance, demo.memorial.seated >= 0, speed)
 	body.scale.y = .72 if player.crouched else 1.
 

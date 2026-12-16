@@ -144,13 +144,23 @@ func clock(n):
 	var face = pivot(n, Vector3(0, 2.24, 0))
 	for j in 4:
 		var r = 1.42 - j * .064
-		part(face, Vector3(0, 0, j * .043), Vector3(r, r, .29), [INK, BRASS, INK, PAPER][j], true)
+		# A planar enamel dial keeps the graduations flush even from the pavement.
+		var disk = CylinderMesh.new()
+		disk.radial_segments = 64
+		disk.rings = 0
+		disk.height = .26 if j == 0 else .045
+		disk.top_radius = r * .5
+		disk.bottom_radius = r * .5
+		var z = 0. if j == 0 else .15 + (j - 1) * .044
+		var layer = part(face, Vector3(0, 0, z), Vector3.ONE, [INK, BRASS, INK, PAPER][j])
+		layer.mesh = disk
+		layer.rotation.x = PI * .5
 	for j in 60:
 		var arm = pivot(face, Vector3.ZERO)
 		arm.rotation.z = -j * TAU / 60.
 		part(
 			arm,
-			Vector3(0, .548, .268),
+			Vector3(0, .534, .265),
 			Vector3(.029 if j % 5 == 0 else .011, .101 if j % 5 == 0 else .04, .011),
 			INK
 		)

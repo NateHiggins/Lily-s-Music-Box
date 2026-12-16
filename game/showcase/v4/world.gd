@@ -136,11 +136,12 @@ func pause_heartbeat():
 	if not _closing and stand.jam.net and get_tree().paused and is_instance_valid(player):
 		stand.update(self, get_process_delta_time(), true)
 	if get_tree().paused:
+		bill.party.reset(table)
 		held_keys.clear()
 	if _closing or not table.net:
 		return
-	table.resting = get_tree().paused
-	if table.resting and not table.players[table.seat].is_empty():
+	table.resting = get_tree().paused or (bill.menu and table.line.id >= 0)
+	if get_tree().paused and not table.players[table.seat].is_empty():
 		table.action = false
 		table.step(get_process_delta_time(), table.players[table.seat])
 
@@ -461,6 +462,8 @@ func _process(delta):
 	var following = table.connected and (table.mode == table.SOLO or table.packet_count > 0)
 	table.step(delta, p)
 	if is_instance_valid(street_scene) and is_instance_valid(street_scene.house):
+		if table.next_call() >= 0:
+			street_scene.house.partner_key = bill.pair_text("F7")
 		street_scene.house.guide_partner(table.next_call(), table.joint_call() >= 0)
 	court_music()
 	if following and table.connected:
@@ -552,6 +555,7 @@ func _process(delta):
 			and not memorial.roots.is_empty()
 		):
 			var bench = int(table.partner_room.right(1))
+			neighbour.bench_yaw = memorial.roots[bench].global_rotation.y
 			sitting = (
 				s.cases > bench
 				and other[1].distance_to(memorial.sitting_at(bench, 1 - table.seat)) < .45

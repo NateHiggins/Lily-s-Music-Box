@@ -33,7 +33,7 @@ V4_SCRIPTS = (
     "negative.gd", "negative_stage.gd", "negative_car.gd", "negative_audio.gd", "negative_tableaux.gd",
     "evening.gd", "cinema.gd", "concert.gd", "neighbour.gd", "playbill.gd",
     "subtitles.gd", "skywatch.gd", "world.gd", "souvenir.gd", "enamel_plate.gd",
-    "enamel_works.gd", "local.gd", "duplex.gd", "line_art.gd", "atelier.gd",
+    "enamel_works.gd", "local.gd", "duplex.gd", "line_art.gd", "party_button.gd", "atelier.gd",
     "closet.gd", "costume.gd", "trail.gd", "afterglow.gd", "plaza.gd",
     "pit.gd", "musician.gd", "my_part.gd", "bandstand.gd", "club.gd",
     "express.gd", "doubles.gd", "club_pool.gd", "night_market.gd", "market_walk.gd", "market_blades.gd",

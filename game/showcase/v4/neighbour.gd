@@ -7,6 +7,8 @@ var stride = 0.
 var seat = -1
 
 var appearance = []
+var bench_yaw = 0.
+var glance = 0.
 
 
 func fit(city, role, look = []):
@@ -42,7 +44,12 @@ func follow(delta, p, holding, music_time, sitting = false, local_speed = -1.):
 		snap_now = true
 	show()
 	global_position = dest if snap_now else global_position.lerp(dest, 1. - exp(-14. * delta))
-	rotation.y = lerp_angle(rotation.y, p[2] + PI, 1. if snap_now else 1. - exp(-16. * delta))
+	# The seat supports the hips. Turn the shoulders and head toward a companion.
+	var facing = p[2] + PI
+	var turn = wrapf(facing - bench_yaw, -PI, PI) if sitting else 0.
+	var weight = 1. if snap_now else 1. - exp(-16. * delta)
+	glance = lerpf(glance, clampf(turn, -1.57, 1.57), weight)
+	rotation.y = bench_yaw if sitting else lerp_angle(rotation.y, facing, weight)
 	stride += walk * delta * 3.1
 	# Walking must never progress into the Lindy aerials.
 	troupe.count = fposmod(stride, 8.)
@@ -55,6 +62,9 @@ func follow(delta, p, holding, music_time, sitting = false, local_speed = -1.):
 			if music_time < r[0]:
 				break
 	troupe.pose(actor)
+	actor.head.rotation.y = .67 * glance
+	if sitting:
+		actor.torso.rotation = Vector3(0., .33 * glance, 0.)
 	actor.root.position.x = 0.
 	actor.root.position.z = 0.
 	if music_time < 0.:
@@ -80,6 +90,8 @@ func follow(delta, p, holding, music_time, sitting = false, local_speed = -1.):
 			actor.hands[i].position = Vector3(
 				dir * .233, .024 + .02 * sin(age * 3.), .052 - swing * .156
 			)
+			if sitting:
+				actor.hands[i].position = Vector3(dir * .124, -.078 + .008 * sin(age * 3.), .20)
 	if p[3]:
 		actor.hands[1].position = Vector3(.31 + .086 * sin(age * 17.), .51, .154)
 	parcel.visible = holding
