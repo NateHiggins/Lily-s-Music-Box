@@ -45,6 +45,17 @@ var orbit_enabled = false
 var orbit_opening = 0
 var _probe_orbit = false
 var _probed = false
+# Roads opt in per connection. A 73-era club can still supply the daily duet.
+const ROAD_BYTES = 64
+var traffic = PackedByteArray()
+var traffic_at = -1.
+var traffic_now = -1.
+var _road_offset = 0.
+var _road_sent = 0.
+var _road_service = false
+var _road_pending = false
+var _road_probe = false
+var _road_tried = false
 var outing = PackedByteArray()
 var daily_key = 0
 const DAILY_BYTES = 12
@@ -921,6 +932,11 @@ func stop():
 	orbit_opening = 0
 	_probe_orbit = false
 	_probed = false
+	_road_service = false
+	_road_pending = false
+	_road_probe = false
+	_road_tried = false
+	_clear_traffic()
 	outing.clear()
 	daily_key = 0
 	phone.reset()
@@ -966,6 +982,11 @@ func fail():
 	orbit_opening = 0
 	_probe_orbit = false
 	_probed = false
+	_road_service = false
+	_road_pending = false
+	_road_probe = false
+	_road_tried = false
+	_clear_traffic()
 	outing.clear()
 	daily_key = 0
 	phone.reset()
@@ -1001,6 +1022,38 @@ func take(n):
 	var data = buffer.slice(0, n)
 	buffer = buffer.slice(n)
 	return data
+
+
+func _clear_traffic():
+	traffic.clear()
+	traffic_at = -1.
+	traffic_now = -1.
+
+
+func _read_traffic(frame, at):
+	if frame[0] == 0:
+		if frame.count(0) != ROAD_BYTES:
+			return false
+		_clear_traffic()
+		return true
+	if frame[0] != 1:
+		return false
+	for i in 21:
+		if frame.decode_u16(1 + 3 * i) > 41437 or (frame[3 + 3 * i] & 63) > 56:
+			return false
+	var stamp = Time.get_ticks_usec() * .000001
+	var elapsed = stamp - _road_sent
+	if where == "street" and not resting and elapsed >= 0. and elapsed < .55:
+		# The engine caps simulation time on slow frames. A capped clock
+		# used to lag, then jump ahead, independently on each street.
+		# Fit the club stamp to this PC's steady timer instead. Filter
+		# round-trip jitter without stretching the time between ticks.
+		var offset = at + minf(.15, elapsed * .5) - stamp
+		_road_offset = offset if traffic_at < 0. else lerpf(_road_offset, offset, .1)
+		traffic_now = stamp + _road_offset
+		traffic = frame
+		traffic_at = at
+	return true
 
 
 func snapshot(data):
@@ -1317,6 +1370,10 @@ func step(delta, pose, look, _time, paused = false):
 		offer = false
 		record = 0
 		tracks.clear()
+	if traffic_at >= 0.:
+		traffic_now = Time.get_ticks_usec() * .000001 + _road_offset
+		if where != "street" or paused or traffic_now - traffic_at >= .55:
+			_clear_traffic()
 	if not open_house:
 		phone.update(self, paused)
 	# The previous request owns its exact reply length, including when the
@@ -1353,6 +1410,8 @@ func step(delta, pose, look, _time, paused = false):
 			extra += OpenLine.SOCIAL_BYTES + sets.BYTES
 		if orbit_enabled:
 			extra += DAILY_BYTES
+		if _road_pending:
+			extra += ROAD_BYTES
 		if buffer.size() + n > HEADER + 28 * CAP + extra:
 			fail()
 			return
@@ -1411,6 +1470,8 @@ func step(delta, pose, look, _time, paused = false):
 		var live = orbit_enabled
 		if live:
 			suffix += DAILY_BYTES
+		if _road_pending:
+			suffix += ROAD_BYTES
 		if buffer.size() >= size + tail + suffix:
 			if open_house:
 				var status_byte = size + tail + 7
@@ -1431,7 +1492,11 @@ func step(delta, pose, look, _time, paused = false):
 			var response = take(size)
 			if _probe_orbit:
 				orbit_enabled = bool(response[7] & 128)
-				response[7] &= 127
+				if _road_probe:
+					_road_service = orbit_enabled and bool(response[7] & 64)
+					_probed = orbit_enabled
+					_road_probe = false
+				response[7] &= 63
 				_probe_orbit = false
 			if not snapshot(response):
 				fail()
@@ -1453,6 +1518,11 @@ func step(delta, pose, look, _time, paused = false):
 						or outing[9] > 2 or outing[10] > 3 or outing[11] > 3):
 					fail()
 					return
+			if _road_pending:
+				_road_pending = false
+				if not _read_traffic(take(ROAD_BYTES), response.decode_double(12)):
+					fail()
+					return
 			if not expected_id.is_empty():
 				expected_id = PackedByteArray()
 				notice = "Back in the club   •   %d¢   •   F8   Your collection" % coins
@@ -1462,6 +1532,7 @@ func step(delta, pose, look, _time, paused = false):
 			if not stale and cabinet in cabinets:
 				cabinet.claim_tickets(award_tickets)
 	if stale:
+		_clear_traffic()
 		orbit_opening = 0
 		daily_key = 0
 		outing.clear()
@@ -1549,7 +1620,9 @@ func step(delta, pose, look, _time, paused = false):
 				dreams.request(packet, command)
 			elif looking:
 				looking.request(packet, command)
-			else:
+			elif _probed:
+				# Even a returning resident with six finished calls needs
+				# one free poll before the landmark walk claims this dial.
 				walk.request(self, packet, command)
 		if open_house and OpenLine.restricted(command[0]):
 			command.fill(0)
@@ -1558,11 +1631,17 @@ func step(delta, pose, look, _time, paused = false):
 		if room_poll and not command[0]:
 			gallery_poll()
 		if not _probed and not processing_order and not command[0] and not command[1]:
-			# The exact no-op advertises live dates, outings and a fifth arcade seat list.
+			# Start with the latest no-op. Fall back to live dates once
+			# if a legacy club returns its ordinary response.
 			command.fill(0)
-			command[1] = 0x50
+			_road_probe = not _road_tried
+			command[1] = 0x51 if _road_probe else 0x50
+			_road_tried = true
 			_probed = true
 			_probe_orbit = true
+		# Capture this request's zone. The player can move or pause before
+		# the reply, which must still consume exactly its own tail.
+		_road_pending = _road_service and packet[20] == PLACES.find("street")
 		desk.in_flight = command[0] == desk.REPORT
 		packet.append_array(command)
 		packet.append_array(billiards.wire())
@@ -1575,6 +1654,8 @@ func step(delta, pose, look, _time, paused = false):
 			packet.append(0 if paused else daily_key)
 			daily_key = 0
 		command.clear()
+		if _road_pending:
+			_road_sent = Time.get_ticks_usec() * .000001
 		if net.put_data(packet) != OK:
 			fail()
 			return

@@ -520,7 +520,7 @@ def build(base_dir, destination, exhibits, hushbreakers, wardrobe_project=None, 
             "orison_club.py", "club_house.py", "club_pool.py", "club_desk.py",
             "club_voice.py", "club_wyrm.py", "club_paper.py", "paper_physics.py", "club_dreams.py",
             "club_walk.py", "club_midway.py", "club_relevo.py", "club_open.py", "club_sets.py",
-            "club_orbit.py", "club_outings.py", "club_calendar.py",
+            "club_orbit.py", "club_outings.py", "club_calendar.py", "club_traffic.py",
         ):
             shutil.copyfile(Path(__file__).with_name(helper), destination / helper)
     shutil.copyfile(base_dir / "PleaseRemainOnTheLine.exe", destination / "Orison.exe")

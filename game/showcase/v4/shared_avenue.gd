@@ -96,7 +96,12 @@ func advance(road, delta):
 		road._live.clear()
 		road._cross.clear()
 		walkers = []
-		tick = target - HISTORY * HZ
+		# Use the same first dispatch for arrivals in the same two-minute
+		# window. A sliding start could admit an extra trolley whose queue
+		# changes every following turn. Centre a window on the opening bell.
+		# Keep at least two minutes of history, with under four to replay.
+		var window = HISTORY * HZ
+		tick = target - posmod(target + (window >> 1), window) - window
 	road._shove_cooldown = maxf(0., road._shove_cooldown - delta)
 	while tick < target:
 		tick += 1

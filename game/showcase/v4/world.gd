@@ -72,6 +72,8 @@ func local_train_seconds():
 func neighbourhood_seconds():
 	var jam = stand.jam
 	if jam.net and jam.seat and (jam.hosting or jam.latest >= 0) and not jam.message:
+		if stand.dedicated and jam.traffic_at >= 0.:
+			return OPENING_BELL + jam.traffic_now
 		return OPENING_BELL + jam.clock
 	if table.mode == SessionTable.HOST or (
 		table.mode == SessionTable.GUEST and table.connected and table.newest >= 0

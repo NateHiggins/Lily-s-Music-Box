@@ -693,7 +693,11 @@ func _show_motor(m, p, remaining):
 	for i in m.spec.wheels.size():
 		var wheel = m.spec.wheels[i]
 		var steer = .42 if remaining<=0. and wheel.at[0]>.2 else 0.
-		car.get_child(i+1).rotation = Vector3(0.,steer,-m.travel/wheel.radius)
+		var roll = m.travel / wheel.radius
+		if timetable and timetable.authoritative:
+			# Keep the wheel phase precise even in a club that has run for days.
+			roll = fposmod(roll, TAU)
+		car.get_child(i+1).rotation = Vector3(0.,steer,-roll)
 	m.signal = "stop" if m.brake or m.queued else ("left" if remaining<6. else "")
 	m.arm.visible = m.signal!=""
 	if m.arm.visible:m.arm.rotation.x = m.traffic.SIGNAL_POSES[m.signal]
@@ -885,7 +889,10 @@ func advance(delta, p):
 			visitors.append(to_local(person))
 		if not timetable:
 			timetable = load("res://showcase/v4/traffic_timetable.gd").new(self)
-		timetable.advance(self, now, p, visitors)
+		if demo.stand.dedicated:
+			timetable.advance_club(self, now, p, visitors, demo.stand.jam)
+		else:
+			timetable.advance(self, now, p, visitors)
 	else:
 		timetable = null
 	for m in motors:
