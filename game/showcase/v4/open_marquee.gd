@@ -2,10 +2,10 @@ extends RefCounted
 ## Open House is a voluntary bill, tucked away when a player is busy.
 ## The club supplies the score and filters attendance for each visitor.
 const BOOTHS = [
-	"WYRM-STACK", "Paper Jam", "Lily’s Midway", "¡Relevo!", "Brass Orbit", "Sand-Glass Memory", "Postmaster’s Trial"
+	"WYRM-STACK", "Paper Jam", "Lily’s Midway", "¡Relevo!", "Brass Orbit", "Sand-Glass Memory", "Postmaster’s Trial", "Run the Car"
 ]
 const LOCATION = [
-	"West • Keys", "West • front", "East • Otis", "West • shoes", "East • shoes", "East • Moth", "West • Mail"
+	"West • Keys", "West • front", "East • Otis", "West • shoes", "East • shoes", "East • Moth", "West • Mail", "East • Pawn"
 ]
 const HOUSE = "open-house.txt"
 var showing = false
@@ -19,6 +19,7 @@ var _last = PackedByteArray()
 var _rings = 0
 var _moths = 0
 var _post = 0
+var _lifts = 0
 var _pad = false
 var _down = 0
 var _echo = 0.
@@ -103,6 +104,7 @@ func update(band):
 		_rings = 0
 		_moths = 0
 		_post = 0
+		_lifts = 0
 		until = 0.
 	if not band.dedicated or not jam.open_house or jam.social.size() != 32:
 		return
@@ -131,6 +133,9 @@ func update(band):
 	if jam.post_opening and not _post:
 		_announce(jam, "Postmaster   •   %s   •   Home   Arcade bill" % _chairs(jam.post_opening))
 	_post = jam.post_opening
+	if jam.lift_opening and not _lifts:
+		_announce(jam, "Run the Car   •   %s   •   Home   Arcade bill" % _chairs(jam.lift_opening))
+	_lifts = jam.lift_opening
 	if not jam.social_key:
 		waiting = jam.queued_chorus
 	var alert = gigs.update(jam)
@@ -235,13 +240,15 @@ func paint(c, top):
 		openings.append(jam.memory_opening)
 	if jam.post_enabled:
 		openings.append(jam.post_opening)
+	if jam.lift_enabled:
+		openings.append(jam.lift_opening)
 	for i in openings.size():
-		var y = -119 + i * 17
+		var y = -120 + i * (15 if openings.size() == 8 else 17)
 		var seats = openings[i]
 		var info = _chairs(seats) if seats else "—"
-		c.line(Vector2(-181, y), BOOTHS[i], c.CREAM, 17, 208)
+		c.line(Vector2(-181, y), BOOTHS[i], c.CREAM, 15, 208)
 		c.line(Vector2(26, y), LOCATION[i], c.CORAL, 15, 173)
-		c.line(Vector2(196, y), info, c.JADE, 16, 152)
+		c.line(Vector2(196, y), info, c.JADE, 15, 152)
 	c.line(Vector2(0, 4), "A   Play     •     X   Join   (RB for ¡Relevo!)" if _pad else
 		"E   Play     •     F9   Join", c.JADE, 15)
 	c.draw_line(Vector2(-273, 16), Vector2(273, 16), Color("b98351"), 1.)
