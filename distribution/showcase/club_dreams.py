@@ -2,6 +2,7 @@
 
 import math
 import secrets
+import sqlite3
 import struct
 
 from club_house import ACTION
@@ -22,7 +23,7 @@ class Dream:
     def __init__(self, episode, seat, helper, generation, now):
         self.episode = episode
         self.seats = [seat]
-        self.helper = helper
+        self.helpers = [helper]
         self.generation = generation
         self.previous = 0
         self.expiry = now + WAIT
@@ -38,12 +39,13 @@ class Dream:
 
     def pair(self, seat, helper, generation, now):
         self.seats.append(seat)
+        self.helpers.append(helper)
         self.last.append(now)
         self.sequence.append(1)
         self.paused.append(False)
         self.previous, self.generation = self.generation, generation
         # The player who needs this call leads. Alternate when tied.
-        self.lead = 1 if self.helper else (0 if helper else self.episode % 2)
+        self.lead = 1 if self.helpers[0] else (0 if helper else self.episode % 2)
         self.age = -1.25
         self.dial = .5 if self.episode == 4 else 0.
         self.clock = now
@@ -163,16 +165,25 @@ class Switchboard:
 
     def __init__(self, house):
         self.active = {}
-        self.generation = secrets.randbits(32)
         with house.db:
             house.db.execute(
                 "CREATE TABLE IF NOT EXISTS dream_prize("
                 "owner BLOB NOT NULL, episode INTEGER NOT NULL CHECK(episode BETWEEN 0 AND 5),"
                 "PRIMARY KEY(owner, episode))"
             )
+            # One slot per resident and phone. Keep its high-water mark after
+            # delivery so even an old ACK replayed across a restart is harmless.
+            house.db.execute(
+                "CREATE TABLE IF NOT EXISTS dream_delivery("
+                "owner BLOB NOT NULL, episode INTEGER NOT NULL CHECK(episode BETWEEN 0 AND 5),"
+                "generation INTEGER NOT NULL CHECK(generation BETWEEN 1 AND 4294967295),"
+                "pending INTEGER NOT NULL CHECK(pending IN (0,1)), PRIMARY KEY(owner,episode))"
+            )
+            latest, = house.db.execute("SELECT MAX(generation) FROM dream_delivery").fetchone()
+            self.generation = latest or secrets.randbits(31)
 
     def number(self):
-        self.generation = (self.generation + 1) & 0xffffffff or 1
+        self.generation += 1
         return self.generation
 
     def leave(self, seat):
@@ -205,7 +216,7 @@ class Switchboard:
         # use a tenant's telephone without seeing or steering other calls.
         for other, line in self.active.items():
             if (len(line.seats) == 1 and line.episode == episode
-                    and not (helper and line.helper) and not line.frozen(now)
+                    and not (helper and line.helpers[0]) and not line.frozen(now)
                     and not house.apart(seat, other)):
                 line.pair(seat, helper, self.number(), now)
                 return line
@@ -218,10 +229,19 @@ class Switchboard:
             if not house.db.in_transaction:
                 house.db.execute("BEGIN IMMEDIATE")
             for role, seat in enumerate(line.seats):
+                owner = house.people[seat]
+                # The private answer is owed even if the purse is full or the
+                # one-time prize was claimed on a previous visit.
+                if not line.helpers[role]:
+                    house.db.execute(
+                        "INSERT INTO dream_delivery(owner,episode,generation,pending) VALUES(?,?,?,1) "
+                        "ON CONFLICT(owner,episode) DO UPDATE SET generation=excluded.generation,pending=1 "
+                        "WHERE excluded.generation > dream_delivery.generation",
+                        (owner, line.episode, line.generation),
+                    )
                 price = min(3, 240 - house.stats(seat)[1])
                 if price <= 0:
                     continue
-                owner = house.people[seat]
                 claim = house.db.execute(
                     "INSERT INTO dream_prize(owner,episode) VALUES(?,?) "
                     "ON CONFLICT(owner,episode) DO NOTHING", (owner, line.episode)
@@ -236,15 +256,48 @@ class Switchboard:
         line.holds[:] = False, False
         line.expiry = now + RECEIPT
 
+    @staticmethod
+    def delivery(house, seat, episode, generation):
+        # Sequence zero is out of band. This never joins, plays, pays, or
+        # touches a partner's line. Only a durable local save should ACK.
+        key = house.people[seat], episode
+        try:
+            row = house.db.execute(
+                "SELECT generation FROM dream_delivery WHERE owner=? AND episode=? AND pending=1", key
+            ).fetchone()
+        except sqlite3.Error as exc:
+            # A failed read cannot truthfully report that nothing was owed.
+            raise OSError("Unable to read telephone delivery") from exc
+        if row is None:
+            return OFF
+        if generation == row[0]:
+            try:
+                with house.db:
+                    house.db.execute(
+                        "UPDATE dream_delivery SET pending=0 WHERE owner=? AND episode=? AND generation=?",
+                        (*key, generation),
+                    )
+                return OFF
+            except sqlite3.Error:
+                # Commit failed. Leave the receipt visible for a retry.
+                pass
+        return REPLY.pack(row[0], episode, 3, 0, 0, 0, 4, 0, 1, 0., 0., 0.)
+
     def answer(self, club, seat, command, now):
         self.prune(club, now)
         op, bits, generation, seq = ACTION.unpack(command)
         episode = bits & 7
-        if op != OP or episode >= 6 or seat not in club.house.people or not seq:
+        if op != OP or episode >= 6 or seat not in club.house.people:
             return OFF
+        if not seq:
+            if bits != (PAUSE | HELD | STRIKE | episode):
+                return OFF
+            return self.delivery(club.house, seat, episode, generation)
         line = self.active.get(seat)
         if bits & JOIN:
-            if line or generation or seq != 1 or bits & (HELD | STRIKE | PAUSE):
+            # Never wrap into a generation an older client could still ACK.
+            if (self.generation >= 0xffffffff or line or generation
+                    or seq != 1 or bits & (HELD | STRIKE | PAUSE)):
                 return OFF
             line = self.join(club.house, seat, episode, bool(bits & HELPER), now)
             self.active[seat] = line
@@ -266,5 +319,12 @@ class Switchboard:
             bits &= ~(HELD | STRIKE)
         line.input(role, bits, now)
         if line.done:
-            self.settle(club.house, line, now)
+            try:
+                self.settle(club.house, line, now)
+            except sqlite3.Error:
+                # input marked both seats done before the transaction began.
+                # Discard both final frames if either half failed to commit.
+                line.done = False
+                self.leave(seat)
+                return OFF
         return line.reply(role, now)

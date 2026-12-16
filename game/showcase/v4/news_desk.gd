@@ -162,12 +162,25 @@ func _tag(paper):
 	return key + "Buy %d¢" % COST[paper]
 
 
+# The bill and the shop are added in different orders on street and arcade
+# entry. A modal owns the whole gesture, even if it ignores that mouse button.
+func _covered():
+	var bill = demo.bill
+	if bill.menu or bill.marquee.showing or demo.negative.visible or demo.atelier.visible:
+		return true
+	if not demo.stand.dedicated:
+		return false
+	var club = demo.stand.jam
+	return club.desk.state != 0 or club.shelf or club.phone.reviewing != 0 or club.at_cabinet()
+
+
 func _free():
-	return (not demo.bill.menu and not demo.negative.visible and not demo.atelier.visible
-		and wallet.area() in [0, 2] and not get_tree().paused)
+	return not get_tree().paused and not _covered() and wallet.area() in [0, 2]
 
 
 func hint(paper):
+	if _covered():
+		return ""
 	var day = _stock[paper]
 	if not day:
 		return "Next delivery pending"
@@ -221,6 +234,9 @@ func _browse(direction):
 
 
 func buy(paper):
+	# G / D-pad down at the merchant also arrives here through errands.visit().
+	if not _free():
+		return
 	_refresh()
 	var day = _stock[paper]
 	if not day:
@@ -244,8 +260,8 @@ func buy(paper):
 		return
 	if not _show_copy(key):
 		wallet.tell("This copy is incomplete. No charge.")
-		return
-	_keep(key, paper)
+	else:
+		_keep(key, paper)
 
 
 func _keep(key, paper):
@@ -277,7 +293,7 @@ func _input(event):
 	var use = key == KEY_E or pad == JOY_BUTTON_A or event.is_action_pressed("interact")
 	var bag = wallet.bag
 	if bag.visible:
-		if (bag.focus != SLOT or bag.closing or bag.grab >= 0. or bag.elapsed < 1.35
+		if (_covered() or bag.focus != SLOT or bag.closing or bag.grab >= 0. or bag.elapsed < 1.35
 			or archives.is_empty()):
 			return
 		if key == KEY_F or pad == JOY_BUTTON_X or (

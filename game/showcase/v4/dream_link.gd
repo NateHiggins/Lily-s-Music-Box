@@ -3,6 +3,9 @@ extends RefCounted
 ## illustration. A tenant's answer is always handled by the local reel.
 const BYTES = 24
 const OP = 41
+# A sequence-zero control is distinct from a strike, a join or a poll.
+# Older clubs return OFF, which continues to an ordinary invitation.
+const RECEIPT = 112
 const NO_DEVICE = -3
 const KEYBOARD = -2
 var line = preload("res://showcase/v4/duplex.gd").new()
@@ -24,6 +27,13 @@ var _rest = false
 var _discard = false
 var _withdraw = false
 var _pos = Vector3.ZERO
+var _probe = false
+var _delivery = 0
+var _retry_at = 0
+var _receipt_case = -1
+var _ack_ready = false
+var _sent_ack = false
+var _sent_probe = false
 
 
 func active():
@@ -41,6 +51,7 @@ func leave(note = ""):
 	if active():
 		_withdraw = true
 	_calling = -1
+	_probe = false
 	_generation = 0
 	_sequence = 0
 	paid = 0
@@ -57,11 +68,29 @@ func reset():
 	waiting = false
 	_discard = false
 	_withdraw = false
+	_delivery = 0
+	_retry_at = 0
+	_receipt_case = -1
+	_ack_ready = false
+	_sent_ack = false
+	_sent_probe = false
 
 
 func locate(city, place, resting):
 	room = -1
+	_ack_ready = false
 	_rest = resting or city.bill.menu
+	# Only confirm delivery after a durable personal save. The case and
+	# server generation are all that ever go back to this telephone.
+	if _delivery and place == "orison" and not _rest and not city.calls_dirty:
+		var house = city.street_scene.house
+		if (
+			house.address == _receipt_case and house.travel < 0.
+			and Time.get_ticks_msec() >= _retry_at and not active()
+			and (city.pending_reply == _receipt_case or city.personal > _receipt_case)
+		):
+			_ack_ready = true
+			_pos = city.player.global_position
 	if _rest:
 		release()
 	if place == "orison" and not city.bill.tucked():
@@ -109,6 +138,7 @@ func action(event, bill, club):
 			leave("Finish the other club activity first")
 		else:
 			_calling = room
+			_probe = not helper
 			message = ""
 	elif line.ready == 3 and not paused and _device == NO_DEVICE:
 		_device = device
@@ -116,8 +146,8 @@ func action(event, bill, club):
 	return true
 
 
-func withdrawing():
-	return _withdraw
+func needs_update():
+	return active() or _withdraw or _ack_ready
 
 
 func request(packet, command):
@@ -125,14 +155,23 @@ func request(packet, command):
 	if _withdraw:
 		_withdraw = false
 		return
-	if not active() or (_rest and not _generation):
+	if not _ack_ready and (not active() or line.done or (_rest and not _generation)):
 		return
-	_sequence += 1
 	packet.fill(0)
 	for i in 3:
 		packet.encode_float(4 + 4 * i, _pos[i])
 	packet[20] = 253
 	command[0] = OP
+	waiting = true
+	if _ack_ready or _probe:
+		_sent_ack = _ack_ready
+		_sent_probe = not _sent_ack
+		command[1] = RECEIPT | (_receipt_case if _sent_ack else _calling)
+		command.encode_u32(2, _delivery if _sent_ack else 0)
+		command.encode_u32(6, 0)
+		_ack_ready = false
+		return
+	_sequence += 1
 	var bits = _calling | (8 if helper else 0)
 	if not _generation:
 		bits |= 128
@@ -144,14 +183,61 @@ func request(packet, command):
 	command.encode_u32(2, _generation)
 	command.encode_u32(6, _sequence)
 	_pressed = false
-	waiting = true
+
+
+func _receipt(data, episode):
+	if not data.decode_u32(0):
+		return data.decode_u64(4) == 0 and data.decode_u64(12) == 0 and data.decode_u32(20) == 0
+	return (
+		data[4] == episode and data[5] == 3 and data[6] == 0 and data[7] == 0
+		and data[8] == 0 and data[9] == 4 and data[10] == 0 and data[11] == 1
+		and data.decode_u64(12) == 0 and data.decode_u32(20) == 0
+	)
 
 
 func receive(data):
+	if data.size() != BYTES:
+		return false
 	waiting = false
+	var was_probe = _sent_probe
+	var was_ack = _sent_ack
+	_sent_probe = false
+	_sent_ack = false
+	if was_ack:
+		return _acknowledged(data)
 	if _discard:
 		_discard = false
 		return true
+	return _resume_call(data) if was_probe else _receive_frame(data)
+
+
+func _acknowledged(data):
+	_discard = false
+	if not _receipt(data, _receipt_case):
+		return false
+	_ack_ready = false
+	# A matching echo means the server could not commit the ACK yet.
+	# Back off without blocking the private reply or other club controls.
+	if data.decode_u32(0) == _delivery:
+		_retry_at = Time.get_ticks_msec() + 3000
+	else:
+		_delivery = 0
+		_receipt_case = -1
+	return true
+
+
+func _resume_call(data):
+	_probe = false
+	if not active() or helper or not _receipt(data, _calling):
+		return false
+	var serial = data.decode_u32(0)
+	if not serial:
+		return true  # No prior delivery. Proceed to JOIN on the next poll.
+	_generation = serial
+	return line.accept([_calling, 3, 0, 0., 0, 0., 0., true, serial, false, false])
+
+
+func _receive_frame(data):
 	var serial = data.decode_u32(0)
 	if not serial:
 		leave("Line closed   ·   Try again together")
@@ -187,17 +273,23 @@ func finish(city):
 			return
 		house.reel.end_game(true)
 		city.track_calls(house)
+		if city.pending_reply == _calling and not helper:
+			_delivery = _generation
+			_retry_at = 0
+			_receipt_case = _calling
 	leave("Call complete" + ("   ·   +%d¢ in the club" % paid if paid else ""))
 
 
 func draw(bill, top):
 	if room < 0:
 		return false
-	if active() and line.ready == 3:
+	if active() and line.ready == 3 and not line.done:
 		bill.art.paint(bill, line, role, "Partner paused" if paused else "")
 		return true
 	var text = bill.pair_text("F7   Help with this call" if helper else "F7   Answer together")
-	if active():
+	if active() and _probe:
+		text = "Checking for an unfinished call…"
+	elif active():
 		text = "Waiting at the telephone   ·   %s   Hang up" % ("Y" if pad_used else "N")
 	elif message and Time.get_ticks_msec() < _until:
 		text = message

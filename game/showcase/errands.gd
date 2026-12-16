@@ -553,7 +553,10 @@ func _process(delta):
 	if news and news.focus:
 		prompt = Device.pick("E", "A") + "   " + news.hint(news.focus)
 		todo = ""
-	elif news and merchant == 3 and nearby == "" and change.target < 0 and not is_instance_valid(neighbour):
+	elif (
+		news and merchant == 3 and nearby == "" and change.target < 0
+		and not is_instance_valid(neighbour) and news._free()
+	):
 		prompt = key + "   " + news.hint("speaker")
 	var line = "%d¢    %s   Carpetbag" % [pennies, Device.pick("I", "R3")]
 	if remaining > 0.:

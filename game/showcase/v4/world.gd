@@ -212,10 +212,21 @@ func pause_heartbeat():
 		held_keys.clear()
 	if _closing or not table.net:
 		return
-	table.resting = get_tree().paused or (bill.menu and table.line.id >= 0)
+	# A reader stays put, but the other player may still pick up the bottle
+	# or catch the train. An actual pause and joint cues hold both clocks.
+	var browsing = (
+		get_tree().paused and not bill.menu and is_instance_valid(errands)
+		and (press.active() or errands.bag.visible)
+		and table.line.id < 0 and table.state.chapter != 7
+		and district() in ["street", "shop", "arcade", "roof"]
+	)
+	table.resting = (get_tree().paused and not browsing) or (bill.menu and table.line.id >= 0)
 	if get_tree().paused and not table.players[table.seat].is_empty():
 		table.action = false
-		table.step(get_process_delta_time(), table.players[table.seat])
+		var pose = table.players[table.seat]
+		if browsing:
+			pose[3] = false  # A wave ends even if the reader stays on this page.
+		table.step(get_process_delta_time(), pose)
 
 
 func _exit_tree():

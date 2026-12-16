@@ -46,6 +46,9 @@ class Caller(glass.CabinetClient):
         here = dict(zone=ROOM, x=x, y=-84 + floor * 3.4 + .02, z=-5.)
         return self.exchange(ACTION.pack(CALL, selector, generation, seq), **(here | pose))
 
+    def delivery(self, number, generation=0, **pose):
+        return self.call(112 | number, generation, 0, **pose)
+
     def join(self, number, helper=False):
         self.selector = number | (HELPER if helper else 0)
         self.seq = 1
@@ -64,6 +67,10 @@ class Caller(glass.CabinetClient):
 
 class DreamTests(glass.ClubSockets, unittest.TestCase):
     client = Caller
+
+    @staticmethod
+    def receipt(number, generation):
+        return OFF._replace(generation=generation, case=number, ready=3, flags=DONE, reserved=1)
 
     def pair(self, number, helper=None):
         waiting = self.a.join(number, helper == 0)
@@ -160,6 +167,9 @@ class DreamTests(glass.ClubSockets, unittest.TestCase):
                 self.assertEqual(self.b.poll(), final._replace(role=1))
                 self.b.ordinary()
                 self.assertEqual((self.a.coins, self.b.coins), (7 + 3 * case,) * 2)
+                receipt = self.receipt(case, final.generation)
+                self.assertEqual(self.a.delivery(case), OFF if case < 3 else receipt)
+                self.assertEqual(self.b.delivery(case), receipt)
         outsider.ordinary()
         self.assertEqual(outsider.coins, 4)
 
@@ -266,12 +276,15 @@ class DreamTests(glass.ClubSockets, unittest.TestCase):
         self.disconnect(self.a)
         self.assertEqual(self.b.poll(), OFF)
         self.a = self.connect(1, returning=True)
+        self.assertEqual(self.a.delivery(5), OFF)
+        self.assertEqual(self.b.delivery(5), OFF)
         self.assertEqual(self.a.call(5 | STRIKE, old, 60), OFF)
         self.assertEqual(self.a.coins, 4)
         self.pair(5)
         self.assertNotEqual(old, self.a.frame.generation)
         self.a.tap()
         self.assertTrue(self.b.tap().flags & DONE)
+        original_token = self.b.frame.generation
         self.disconnect(self.b)
         self.assertEqual(self.a.poll().paid, 3)
         self.a.ordinary()
@@ -283,16 +296,12 @@ class DreamTests(glass.ClubSockets, unittest.TestCase):
         self.assertTrue(self.b.tap().flags & DONE)
         self.assertEqual((self.a.poll().paid, self.b.poll().paid), (0, 0))
         self.assertEqual((self.a.revision, self.b.revision), original)
+        # Helping on a later call neither grants a result nor overwrites an older one.
+        self.assertEqual(self.b.delivery(5), self.receipt(5, original_token))
+        self.assertEqual(self.a.delivery(5, original_token), self.receipt(5, self.a.frame.generation))
         self.assertEqual((self.a.coins, self.b.coins), (7, 7))
 
-    def test_server_restart_keeps_payments_and_drops_unfinished_calls(self):
-        self.pair(5)
-        self.a.tap()
-        self.b.tap()
-        self.a.ordinary()
-        self.b.ordinary()
-        unclaimed = self.a.join(1)
-        self.assertEqual(unclaimed.ready, 1)
+    def restart(self):
         self.disconnect(self.a)
         self.disconnect(self.b)
         previous = self.server
@@ -310,6 +319,17 @@ class DreamTests(glass.ClubSockets, unittest.TestCase):
         self.addCleanup(worker.join)
         self.addCleanup(self.server.shutdown)
         self.a, self.b = self.connect(1, returning=True), self.connect(2, returning=True)
+
+    def test_server_restart_keeps_payments_and_drops_unfinished_calls(self):
+        self.pair(5)
+        self.a.tap()
+        self.b.tap()
+        self.a.ordinary()
+        self.b.ordinary()
+        unclaimed = self.a.join(1)
+        self.assertEqual(unclaimed.ready, 1)
+        self.restart()
+        self.assertEqual(self.a.delivery(1), OFF)
         self.assertEqual((self.a.coins, self.b.coins), (7, 7))
         self.assertEqual(self.a.call(1, unclaimed.generation, 2), OFF)
         self.pair(5)
@@ -317,6 +337,91 @@ class DreamTests(glass.ClubSockets, unittest.TestCase):
         self.assertTrue(self.b.tap().flags & DONE)
         self.assertEqual((self.a.poll().paid, self.b.poll().paid), (0, 0))
         self.assertEqual((self.a.coins, self.b.coins), (7, 7))
+
+    def test_private_result_survives_missed_final_frame_restart_and_stale_ack(self):
+        self.pair(5)
+        token = self.a.tap().generation
+        self.assertEqual(self.a.delivery(5), OFF)
+        self.assertTrue(self.b.tap().flags & DONE)
+        self.assertFalse(self.a.frame.flags & DONE)  # Goes offline before the final poll.
+        self.restart()
+        previous = self.receipt(5, token)
+        self.assertEqual(self.a.delivery(5), previous)
+        self.assertEqual(self.a.delivery(5, token - 1), previous)
+        self.assertEqual(self.a.delivery(5, token), OFF)
+        self.assertEqual(self.a.delivery(5, token), OFF)
+        self.assertEqual(self.b.delivery(5), previous)
+        self.assertEqual(self.b.delivery(5, token), OFF)
+        self.restart()
+        self.assertEqual(self.a.delivery(5), OFF)
+        self.assertEqual(self.b.delivery(5), OFF)
+        self.pair(5, helper=1)
+        fresh = self.a.tap().generation
+        self.assertNotEqual(fresh, token)
+        self.assertTrue(self.b.tap().flags & DONE)
+        self.assertEqual(self.b.delivery(5), OFF)
+        self.assertEqual(self.a.delivery(5, token), self.receipt(5, fresh))
+        self.assertEqual(self.a.delivery(5, fresh), OFF)
+        self.assertEqual(self.a.delivery(5), OFF)
+        self.assertEqual((self.a.coins, self.b.coins), (7, 7))
+
+    def test_delivery_requires_own_phone_and_exact_controls_even_after_block(self):
+        self.pair(5)
+        token = self.a.tap().generation
+        self.b.tap()
+        self.a.ordinary(ACTION.pack(BLOCK, 0, 0, self.b.seat))
+        self.assertEqual(self.a.result, 9)
+        stranger = self.connect(3)
+        self.assertEqual(stranger.delivery(5), OFF)
+        self.assertEqual(stranger.delivery(5, token), OFF)
+        for pose in (dict(zone=STREET), dict(x=-3), dict(z=-1), dict(dial=1),
+                     dict(ticket=glass.host.TICKET.pack(glass.host.JOIN, 0, 0, 0))):
+            with self.subTest(pose=pose):
+                self.assertEqual(self.a.delivery(5, **pose), OFF)
+                self.assertEqual(self.a.delivery(5, token, **pose), OFF)
+        self.assertEqual(self.a.delivery(4, token), OFF)
+        for bits in (HELPER | 112, ASK | 112, HOLD | STRIKE, PAUSE, 0):
+            self.assertEqual(self.a.call(bits | 5, token, 0), OFF)
+        self.assertEqual(self.a.call(112 | 5, token, 1), OFF)
+        self.assertEqual(self.a.delivery(5), self.receipt(5, token))
+        self.assertEqual(self.a.delivery(5, token), OFF)
+        self.assertEqual(self.b.delivery(5), self.receipt(5, token))
+        self.assertEqual(self.b.delivery(5, token), OFF)
+
+    def test_failed_durable_writes_do_not_report_completion_or_ack(self):
+        club = self.server.club
+        with club.lock, club.house.db as db:
+            db.execute(
+                "CREATE TRIGGER interrupt_call BEFORE INSERT ON dream_delivery "
+                "WHEN (SELECT COUNT(*) FROM dream_delivery)=1 "
+                "BEGIN SELECT RAISE(ABORT,'second delivery failed'); END"
+            )
+        self.pair(5)
+        self.a.tap()
+        self.assertEqual(self.b.poll(STRIKE | HOLD), OFF)
+        self.assertEqual(self.a.poll(), OFF)
+        self.assertEqual(self.a.delivery(5), OFF)
+        self.assertEqual(self.b.delivery(5), OFF)
+        self.assertEqual((self.a.coins, self.b.coins), (4, 4))
+        with club.lock, club.house.db as db:
+            self.assertEqual(db.execute("SELECT COUNT(*) FROM dream_prize").fetchone(), (0,))
+            db.execute("DROP TRIGGER interrupt_call")
+        self.pair(5)
+        token = self.a.tap().generation
+        self.assertTrue(self.b.tap().flags & DONE)
+        self.assertEqual(self.a.poll().paid, 3)
+        self.assertEqual((self.a.coins, self.b.coins), (7, 7))
+        with club.lock, club.house.db as db:
+            db.execute(
+                "CREATE TRIGGER interrupt_ack BEFORE UPDATE ON dream_delivery "
+                "BEGIN SELECT RAISE(ABORT,'ack failed'); END"
+            )
+        self.assertEqual(self.a.delivery(5, token), self.receipt(5, token))
+        with club.lock, club.house.db as db:
+            db.execute("DROP TRIGGER interrupt_ack")
+        self.assertEqual(self.a.delivery(5), self.receipt(5, token))
+        self.assertEqual(self.a.delivery(5, token), OFF)
+        self.assertEqual(self.b.delivery(5), self.receipt(5, token))
 
     def test_waiting_generation_cannot_steer_the_duet(self):
         pending = self.a.join(5)
@@ -348,6 +453,7 @@ class DreamTests(glass.ClubSockets, unittest.TestCase):
         self.a.tap()
         self.b.tap()
         self.assertEqual((self.a.poll().paid, self.b.poll().paid), (1, 0))
+        self.assertEqual(self.b.delivery(5), self.receipt(5, self.b.frame.generation))
         self.assertEqual((self.a.coins, self.b.coins), (240, 240))
         self.a.ordinary()
         self.b.ordinary(ACTION.pack(BUY, 0, self.b.revision, 0))

@@ -1383,7 +1383,7 @@ func step(delta, pose, look, _time, paused = false):
 			else:
 				audio = phone.request(command)
 		elif not processing_order:
-			if dreams.active() or dreams.withdrawing():
+			if dreams.needs_update():
 				dreams.request(packet, command)
 			elif looking:
 				looking.request(packet, command)
