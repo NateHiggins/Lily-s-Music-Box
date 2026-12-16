@@ -163,6 +163,8 @@ func prepare(host: Node, from_street := false) -> bool:
 		var guest
 		if bill.machines[i].game=="lily":
 			guest = preload("res://showcase/lily_midway.gd").new()
+			if bill.machines[i].bay == "east":
+				counter.midway_mode = Counter.MOTH + counter.machines.size()
 			theatres.append(guest)
 		elif bill.machines[i].game=="pinball":
 			guest = preload("res://showcase/paper_jam.gd").new()

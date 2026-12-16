@@ -19,6 +19,7 @@ import club_desk
 import club_voice
 import club_wyrm
 import club_paper
+import club_midway
 import club_dreams
 import club_walk
 from club_pool import BAR, Table, CUE, EMPTY, IDLE
@@ -768,9 +769,14 @@ class Club:
         self.lines = club_voice.Lines()
         self.wyrm = club_wyrm.Cabinet(self.house)
         self.paper = club_paper.Cabinet(self.house)
+        self.midway = club_midway.Cabinet(self.house)
         self.dreams = club_dreams.Switchboard(self.house)
         self.walk = club_walk.Walk(self.house)
-        self.cabinets = {club_wyrm.WYRM: self.wyrm, club_paper.PAPER: self.paper}
+        self.cabinets = {
+            club_wyrm.WYRM: self.wyrm,
+            club_paper.PAPER: self.paper,
+            club_midway.MIDWAY: self.midway,
+        }
         self.rows = {}
         self.billiards = Table()
         self.shows = {}

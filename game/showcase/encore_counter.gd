@@ -34,6 +34,10 @@ var board := Board.new()
 # neither a network dependency nor a second charge at the play key.
 var club_wyrm
 var club_paper
+var club_midway
+var midway_mode := -1
+var midway_solo := false
+var _midway_deck
 var paper_mode := -1
 var paper_solo := false
 var solo_credit = Callable()
@@ -149,7 +153,13 @@ func _layout() -> void:
 			var reach := maxf(.837,.49*size.y/size.x)/tan(deg_to_rad(camera.fov*.5))
 			camera.global_transform = machine.box.global_transform * Transform3D(angle,aim+angle.z*reach)
 			return
-		camera.global_transform = machine.box.global_transform * Transform3D(Basis.IDENTITY,Vector3(0,1.277,.295+distance))
+		# The Midway's proscenium sits above the other upright marquees.
+		# Keep its full title in frame and the two pedals above the guide.
+		var centre := 1.277
+		if machine.get_script() == preload("res://showcase/lily_midway.gd"):
+			centre = 1.302
+			distance = maxf(.381, .522 * size.y / size.x) / tan(deg_to_rad(camera.fov * .5))
+		camera.global_transform = machine.box.global_transform * Transform3D(Basis.IDENTITY,Vector3(0,centre,.295+distance))
 
 	elif mode==RECORDS and signal_boxes.size()>mode:
 		var eye := player.camera
@@ -166,18 +176,43 @@ func paper_slot() -> int:
 	return paper_mode
 
 
+func midway_slot() -> int:
+	return midway_mode
+
+
+func bind_club(club, target: int) -> void:
+	club_paper = club.paper if club else null
+	club_midway = club.midway if club else null
+	club_wyrm = club.wyrm if club else null
+	var link = club_game(mode if mode >= 0 else target)
+	if not link:
+		return
+	link.at_glass = mode >= 0
+	if mode < 0:
+		link.facing = true
+	elif mode == WYRM:
+		link.facing = not running and board.over.is_empty()
+	elif mode == paper_mode:
+		link.facing = not paper_solo
+	else:
+		link.facing = not midway_solo
+
+
 func club_game(which: int):
 	if which == WYRM:
 		return club_wyrm
 	if which >= MOTH and which == paper_mode:
 		return club_paper
+	if which >= MOTH and which == midway_mode:
+		return club_midway
 	return null
 
 
 func _notification(what: int) -> void:
 	if what in [NOTIFICATION_PAUSED, NOTIFICATION_APPLICATION_FOCUS_OUT]:
-		if club_paper and club_paper.active():
-			club_paper.leave()
+		var link = club_game(mode)
+		if link and link.active():
+			link.leave()
 
 
 func open(which: int) -> void:
@@ -198,6 +233,11 @@ func open(which: int) -> void:
 			if club_paper:
 				_paper_deck = club_paper.deck
 				_paper_deck.step_up(Device.is_pad())
+		elif mode == midway_mode:
+			midway_solo = not club_midway
+			if club_midway:
+				_midway_deck = club_midway.deck
+				_midway_deck.step_up(Device.is_pad())
 	result = ""
 	if mode == HUSH:
 		music.stream_paused = music.playing
@@ -222,12 +262,17 @@ func open(which: int) -> void:
 
 func close() -> void:
 	if mode < 0: return
+	var link = club_game(mode)
+	if link and link.active():
+		link.leave()
 	if mode == paper_mode:
-		if club_paper and club_paper.active():
-			club_paper.leave()
 		if _paper_deck:
 			_paper_deck.clear()
 		paper_solo = false
+	elif mode == midway_mode:
+		if _midway_deck:
+			_midway_deck.clear()
+		midway_solo = false
 	if mode>=MOTH:
 		machines[mode-MOTH].reset(false)
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
@@ -241,8 +286,6 @@ func close() -> void:
 	organ_action = &""
 	controls.reset()
 	layer = 180
-	if mode == WYRM and club_wyrm and club_wyrm.active():
-		club_wyrm.leave()
 	if mode == WYRM:
 		running = false
 	mode = -1
@@ -394,15 +437,20 @@ func _club_key(code: int, pad: int, direction: Vector2i, accept: bool) -> bool:
 	return true
 
 
+# A dropped club still owes the mechanism one reset. While the player
+# remains seated keep that deck alive to offer a paid local credit.
+func _present_guest(slot: int, link, previous, delta: float):
+	var deck = link.deck if link else previous
+	if deck:
+		deck.update(link, machines[slot - MOTH], mode == slot, delta)
+	return deck if link or mode == slot else null
+
+
 func _process(delta: float) -> void:
 	if paper_mode >= MOTH and not paper_solo:
-		if club_paper:
-			_paper_deck = club_paper.deck
-		if _paper_deck:
-			var machine := machines[paper_mode - MOTH]
-			_paper_deck.update(club_paper, machine, mode == paper_mode, delta)
-			if not club_paper and mode != paper_mode:
-				_paper_deck = null
+		_paper_deck = _present_guest(paper_mode, club_paper, _paper_deck, delta)
+	if midway_mode >= MOTH and not midway_solo:
+		_midway_deck = _present_guest(midway_mode, club_midway, _midway_deck, delta)
 	if mode < 0: return
 	if mode == HUSH and organ_action != &"" and InputMap.has_action(organ_action) and Input.is_action_pressed(organ_action):
 		# A held direction keeps its valve down for as long as the game moves.
@@ -451,6 +499,9 @@ func _refresh_text() -> void:
 	if mode != HUSH: notice.hide()
 	if mode == paper_mode and not paper_solo and _paper_deck:
 		guide.text = _paper_deck.guide(club_paper, solo_credit.is_valid())
+		return
+	if mode == midway_mode and not midway_solo and _midway_deck:
+		guide.text = _midway_deck.guide(club_midway, solo_credit.is_valid())
 		return
 	if mode>=MOTH:
 		guide.text = machines[mode-MOTH].hint()
@@ -549,6 +600,9 @@ func handle(event: InputEvent) -> void:
 			pos = machine.pointer(player.camera,event.position)
 		if mode == paper_mode and not paper_solo and _paper_deck:
 			_paper_deck.handle(self, machine, event, pos)
+			return
+		if mode == midway_mode and not midway_solo and _midway_deck:
+			_midway_deck.handle(self, machine, event, pos)
 			return
 		if event.is_pressed() and not event.is_echo() and not machine.deck:
 			var k: int = event.physical_keycode if event is InputEventKey else 0

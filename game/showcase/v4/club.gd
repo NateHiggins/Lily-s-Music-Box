@@ -30,6 +30,8 @@ var wyrm = preload("res://showcase/v4/wyrm_link.gd").new()
 var dreams = preload("res://showcase/v4/dream_link.gd").new()
 var walk = Walk.new()
 var paper = preload("res://showcase/v4/paper_link.gd").new()
+var midway = preload("res://showcase/v4/midway_link.gd").new()
+var cabinets = [wyrm, paper, midway]
 var phone = preload("res://showcase/v4/phone.gd").new()
 var desk = preload("res://showcase/v4/incident.gd").new()
 var baths = BathLink.new()
@@ -677,6 +679,20 @@ var tracks = PackedByteArray()
 var where = ""
 
 
+func at_cabinet():
+	for link in cabinets:
+		if link.at_glass:
+			return true
+	return false
+
+
+func watching_cabinet():
+	for link in cabinets:
+		if link.facing:
+			return true
+	return false
+
+
 func connect_club(address, invite):
 	host_ip = address
 	code = invite
@@ -689,8 +705,8 @@ func connect_club(address, invite):
 
 func stop():
 	phone.reset()
-	wyrm.reset()
-	paper.reset()
+	for link in cabinets:
+		link.reset()
 	dreams.reset()
 	walk = Walk.new()
 	desk.disconnect()
@@ -722,8 +738,8 @@ func stop():
 
 func fail():
 	phone.reset()
-	wyrm.reset()
-	paper.reset()
+	for link in cabinets:
+		link.reset()
 	dreams.reset()
 	walk = Walk.new()
 	desk.disconnect()
@@ -1014,7 +1030,7 @@ func step(delta, pose, look, _time, paused = false):
 		plate_ready = false
 		pinned = false
 		samples.clear()
-	var seated = wyrm.at_glass or paper.at_glass
+	var seated = at_cabinet()
 	if seated and (phone.target or phone.reviewing):
 		phone.hang_up()
 	if pose[0] not in PLACES or pose[0] in HALLS or workshop or post.booth or seated:
@@ -1050,11 +1066,16 @@ func step(delta, pose, look, _time, paused = false):
 		record = 0
 		tracks.clear()
 	phone.update(self, paused)
-	wyrm.update(self, pose[0], paused)
-	paper.update(self, pose[0], paused)
 	# The previous request owns its exact reply length, including when the
 	# player has already stepped away or turned toward another cabinet.
-	var cabinet = paper if paper.waiting else (wyrm if wyrm.waiting else null)
+	var cabinet = null
+	var looking = null
+	for link in cabinets:
+		link.update(self, pose[0], paused)
+		if link.waiting:
+			cabinet = link
+		if link.at_glass or link.facing:
+			looking = link
 	if dreams.waiting:
 		cabinet = dreams
 	elif walk.waiting:
@@ -1147,10 +1168,9 @@ func step(delta, pose, look, _time, paused = false):
 	if stale:
 		dreams.release()
 		walk.clear()
-		if wyrm.active():
-			wyrm.leave()
-		if paper.active():
-			paper.leave()
+		for link in cabinets:
+			if link.active():
+				link.leave()
 		relay.reset()
 		florist.clear()
 		baths.reset()
@@ -1166,7 +1186,7 @@ func step(delta, pose, look, _time, paused = false):
 	var interval = .04 if phone.target or wyrm.active() else .075
 	if dreams.active():
 		interval = .025
-	if paper.active() or paper.facing:
+	if looking and looking != wyrm and (looking.active() or looking.facing):
 		interval = .016
 	if not pending and (latest < 0 or age - sent >= interval):
 		var packet = pack_rows({1: here})
@@ -1211,12 +1231,10 @@ func step(delta, pose, look, _time, paused = false):
 		elif not processing_order:
 			if dreams.active() or dreams.withdrawing():
 				dreams.request(packet, command)
-			elif paper.at_glass or paper.facing:
-				paper.request(packet, command)
+			elif looking:
+				looking.request(packet, command)
 			else:
-				wyrm.request(packet, command)
-				if not wyrm.waiting:
-					walk.request(self, packet, command)
+				walk.request(self, packet, command)
 		desk.in_flight = command[0] == desk.REPORT
 		packet.append_array(command)
 		packet.append_array(billiards.wire())

@@ -232,6 +232,7 @@ func _midway() -> void:
 		if not ob.visible: continue
 		var item:Dictionary = t.obstacles[i]
 		ob.position = _face(item.x,364,258)*.001
+		_relay_badge(ob, id, item)
 		var h:float = m.Track.top(item)*(1.-.91*item.compression)
 		var pair:bool = item.kind==2
 		for j in 2:
@@ -246,10 +247,52 @@ func _midway() -> void:
 		pieces[id+"note"].visible = not (item.hit or item.taken or item.passed)
 		pieces[id+"note"].rotation.y = .75*sin(run*.033)
 	_tile("rail",self,Vector3(0,1080,283),Vector3(698,39,10),"ink")
+	if m.club_role >= 0:
+		_relay_rail(t)
+		return
+	if pieces.has("banner"):
+		for key in ["banner", "pedal", "detent"]:
+			pieces[key].hide()
 	_text("score",self,Vector3(0,1080,291),"%06d     •     NOTES  %02d     •     TICKETS  %d     •     BEST  %06d"%[t.score(),t.notes,t.tickets,m.best],22.)
 	var msg:String = "JUMP THE DRUMS    •    CATCH THE NOTES" if m.phase!=m.PLAY else ""
 	if m.phase==m.BELL: msg = "CURTAIN   •   "+m.notice
 	_text("cue",self,Vector3(0,1480,302),msg,23.,"#ffedce",514.)
+
+func _relay_badge(ob: Node3D, id: String, item: Dictionary) -> void:
+	var mark := id + "badge"
+	if m.club_role < 0 or item.hit or item.passed or item.x < m.Track.RUNNER + 53.:
+		if pieces.has(mark):
+			pieces[mark].hide()
+		return
+	var gold: bool = item.role == 1
+	var badge := _tile(mark, ob, Vector3(0, 117, 22), Vector3(36, 36, 6), "lamp" if gold else "mint")
+	badge.show()
+	_text(mark + "number", badge, Vector3(0, 0, 9), str(item.role), 8., "#20112b")
+	pieces[mark + "number"].outline_size = 0
+
+
+func _relay_rail(t) -> void:
+	var tint := "#ffe8c0"
+	if m.club_turn == 1:
+		tint = "#ffcf6c"
+	elif m.club_turn == 2:
+		tint = "#70ffdf"
+	var at := Vector3(0, 1480, 295)
+	_tile("banner", self, at, Vector3(478, 42, 8), "ink").show()
+	_text("cue", self, Vector3(0, 1480, 302), m.notice, 30. if m.club_go else 26., tint, 455.)
+	var score := "CLEAR  %02d / 12     •     NOTES  %02d     •     TICKETS  %d"
+	_text("score", self, Vector3(0, 1080, 291), score % [t.cleared, t.notes, t.tickets], 24., "#ffe7bb", 558.)
+	# Speed-compensated takeoff mark. The centre detent tracks a leap to
+	# the top of the arc even as the clockwork winds faster.
+	var lead: float = (m.CUE_OPEN + m.CUE_CLOSE) * .5
+	var x: float = m.Track.RUNNER - 360. + t.speed * lead
+	var span: float = t.speed * (m.CUE_OPEN - m.CUE_CLOSE)
+	var metal := "lamp" if m.club_turn == 1 else "mint"
+	var glow := metal if m.club_go else ("gold" if m.club_turn == 1 else "jade")
+	_tile("pedal", self, Vector3(x, 1179, 291), Vector3(span, 10, 7), glow).visible = m.club_turn > 0
+	var pin := _tile("detent", self, Vector3(x, 1179, 298), Vector3(13, 13, 4), metal)
+	pin.rotation.z = PI / 4.
+	pin.visible = m.club_turn > 0
 
 func _street(dt:float) -> void:
 	var idle:bool = m.phase==m.CARD

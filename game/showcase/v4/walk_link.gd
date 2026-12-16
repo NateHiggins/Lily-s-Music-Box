@@ -3,7 +3,6 @@ extends RefCounted
 ## visitor can move a camera, select directions or unlock a costume by touch.
 const BYTES = 44
 const OP = 42
-const Device = preload("res://showcase/input_device.gd")
 var state = {"cases": 0, "visits": 0, "minute": 0., "echo": [-1., -1., -1., -1., -1., -1.]}
 var slots = [0, 0, 0, 0]
 var waiting = false
@@ -30,7 +29,7 @@ func available(jam):
 	return (
 		_open and jam.net and jam.seat and state.cases and not jam.resting
 		and not jam.phone.target and not jam.phone.reviewing and not jam.tuned
-		and not jam.paper.at_glass and not jam.wyrm.at_glass and not jam.studio.active
+		and not jam.at_cabinet() and not jam.studio.active
 		and not jam.workshop and not jam.post.booth and not jam.post.audience
 	)
 
@@ -118,7 +117,6 @@ func action(event, bill, club):
 	):
 		return false
 	using_pad = pad
-	Device.observe(event)
 	var walk = city.memorial
 	_denied = 0
 	if walk.seated >= 0 or request_seat:

@@ -2,6 +2,8 @@ extends "res://showcase/encore_cabinet.gd"
 ## A paper theatre on a continuous chain. No world input polling or timers
 ## outside an active credit. The promenade drives a silent 12 Hz exhibition.
 const Track := preload("res://showcase/midway_track.gd")
+const CUE_OPEN := .56
+const CUE_CLOSE := .39
 const BOOK := "user://vantry_records.cfg"
 var credit := 3
 var best := 0
@@ -14,6 +16,10 @@ var demo_lag := 0.
 var chime := 0.
 var landing := 0.
 var bow := 0.
+# -1 belongs to the local game. The aisle is 0 and the relay seats are 1..3.
+var club_role := -1
+var club_turn := 0
+var club_go := false
 var pedal := AudioStreamPlayer.new()
 var bell := AudioStreamPlayer.new()
 
@@ -37,7 +43,7 @@ func read_record() -> void:
 	if book.load(record_path)==OK: best = maxi(0,int(book.get_value("best",record_key,0)))
 
 func _save() -> void:
-	if phase!=PLAY or not track or track.score()<=best: return
+	if club_role >= 0 or phase!=PLAY or not track or track.score()<=best: return
 	var book := ConfigFile.new()
 	if book.load(record_path) in [OK,ERR_FILE_NOT_FOUND]:
 		best = maxi(track.score(),int(book.get_value("best",record_key,0)))
@@ -51,6 +57,9 @@ func _exit_tree() -> void:
 func reset(active: bool) -> void:
 	_save()
 	super(active)
+	club_role = -1
+	club_turn = 0
+	club_go = false
 	pedal.stop()
 	landing = 0.
 	bow = 0.
@@ -110,10 +119,21 @@ func _process(delta: float) -> void:
 		var flying := track.airtime>0.
 		track.step()
 		if flying and track.airtime<=0.:
-			landing = .12
-			pedal.pitch_scale = 1.28
-			pedal.play()
+			land()
 		lag -= Track.STEP
+	score_sound(old_notes, old_tickets)
+	if track.tickets==0:
+		_save()
+		phase = BELL
+		chime = 0.
+		landing = 0.
+
+func land() -> void:
+	landing = .12
+	pedal.pitch_scale = 1.28
+	pedal.play()
+
+func score_sound(old_notes: int, old_tickets: int) -> void:
 	if old_tickets!=track.tickets:
 		bump = .28
 		pedal.pitch_scale = .64
@@ -123,8 +143,3 @@ func _process(delta: float) -> void:
 		chime = .28
 		bell.pitch_scale = [1.,1.189,1.335,1.498,1.782][(track.notes-1)%5]
 		bell.play()
-	if track.tickets==0:
-		_save()
-		phase = BELL
-		chime = 0.
-		landing = 0.

@@ -10,6 +10,9 @@ var points := [Vector3.ZERO, Vector3.ZERO]
 var pressure := Vector2.ZERO
 var grip := 0.
 var key_x := [-.192, .192]
+var relay_rings := [[], []]
+var relay_lamps := [[], []]
+var relay_shown := false
 
 func install(c, stock) -> void:
 	counter = c
@@ -25,7 +28,10 @@ func install(c, stock) -> void:
 		cap.scale = Vector3(.86,.86,1.)
 		for mesh in cap.get_children():
 			if mesh.material_override == works.finishes.jade:
+				relay_rings[i].append(mesh)
 				mesh.material_override = works.finishes["jade" if i==0 else "red"]
+			elif mesh.material_override == works.finishes.lamp:
+				relay_lamps[i].append(mesh)
 	reset()
 
 func reset() -> void:
@@ -48,8 +54,51 @@ func steer(v: Vector2) -> void:
 		left = v.normalized()
 		pulse.x = .17
 
-func tap() -> void:
-	pulse.y = .18
+func tap(side := 1) -> void:
+	pulse[side] = .18
+
+
+# Pick the same cap that supplies the fingertip target. The glass plane
+# behind the controls stops short of the outer half of each button.
+func cap_at(where: Vector2) -> int:
+	var camera: Camera3D = counter.player.camera
+	for i in 2:
+		var mount := caps[i]
+		var plane := Plane(mount.global_basis.z, points[i])
+		var hit = plane.intersects_ray(camera.global_position, camera.project_ray_normal(where))
+		if hit != null and hit.distance_to(points[i]) < .051:
+			return i
+	return -1
+
+
+func _relay_lights(machine, showing: bool) -> void:
+	if not showing and not relay_shown:
+		return
+	relay_shown = showing
+	for i in 2:
+		var badge := "relay%d" % i
+		var colour := "lamp" if i == 0 else "mint"
+		var base := "gold" if i == 0 else "jade"
+		var live: bool = showing and machine.club_turn == i + 1
+		var go: bool = live and (machine.club_go or pressure[i] > .2)
+		var rim: Node3D = works.pieces["rim%d" % i]
+		rim.get_child(0).material_override = works.finishes[colour if go else "gold"]
+		if showing:
+			works._tile(badge, caps[i], Vector3(0, 75, 0), Vector3(47, 49, 14), colour if live else "ink").show()
+			works._text(badge + "digit", caps[i], Vector3(0, 75, 10), str(i + 1), 38.,
+				"#191725" if live else "#ffedce")
+			works.pieces[badge + "digit"].outline_size = 0
+			works.pieces[badge + "digit"].show()
+		elif works.pieces.has(badge):
+			works.pieces[badge].hide()
+			works.pieces[badge + "digit"].hide()
+		var normal := "jade" if i == 0 else "red"
+		for mesh in relay_rings[i]:
+			mesh.material_override = works.finishes[base if showing else normal]
+		var light := colour if go else base
+		for mesh in relay_lamps[i]:
+			mesh.material_override = works.finishes[light if showing else "lamp"]
+
 
 func _process(dt: float) -> void:
 	var mode: int = counter.mode
@@ -77,6 +126,8 @@ func _process(dt: float) -> void:
 				goal = 0.
 		grip = goal if dt==0. or machine.held[1] else move_toward(grip,goal,dt*7.)
 	pressure = pressure.lerp(drive,1.-exp(-dt*38.))
+	var relay: bool = machine and mode == counter.midway_mode and machine.club_role >= 0
+	_relay_lights(machine, relay)
 	for i in 2:
 		var side := 2.*i-1.
 		var mount := caps[i]
@@ -104,7 +155,7 @@ func _process(dt: float) -> void:
 		if i==0 and not desk:
 			cap.position += Vector3(aim.x,-aim.y,0)*.022
 		for mesh in cap.get_children():
-			if mesh.material_override in [works.finishes.lamp, works.finishes.mint, works.finishes.rose]:
+			if not relay and mesh.material_override in [works.finishes.lamp, works.finishes.mint, works.finishes.rose]:
 				mesh.material_override = works.finishes.lamp if pressure[i]<.25 else (works.finishes.mint if i==0 else works.finishes.rose)
 		# The sloping pinball deck meets the pad farther back from the tip.
 		var pad := .016

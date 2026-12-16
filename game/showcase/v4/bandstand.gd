@@ -333,7 +333,7 @@ func update(demo, delta, paused):
 			row[2] += cab.global_rotation.y
 		elif puppet.has_meta("cab_pose"):
 			puppet.remove_meta("cab_pose")
-		var near_game = dedicated and (jam.billiards.active or jam.wyrm.at_glass or jam.paper.at_glass)
+		var near_game = dedicated and (jam.billiards.active or jam.at_cabinet())
 		if gap < .48 or (near_game and gap < 5.):
 			puppet.hide()
 		else:

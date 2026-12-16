@@ -185,7 +185,7 @@ func _draw():
 	if not visible:
 		return
 	var mid = size * .5
-	if demo.stand.dedicated and (demo.stand.jam.wyrm.at_glass or demo.stand.jam.paper.at_glass):
+	if demo.stand.dedicated and demo.stand.jam.at_cabinet():
 		return
 	if demo.stand.dedicated and demo.stand.jam.desk.state:
 		demo.stand.jam.desk.paint(self)
@@ -292,7 +292,7 @@ func _draw():
 			return
 		if (
 			demo.stand.dedicated and not cues.pinned
-			and (demo.stand.jam.wyrm.facing or demo.stand.jam.paper.facing)
+			and demo.stand.jam.watching_cabinet()
 		):
 			return
 		if demo.stand.dedicated and demo.stand.jam.dreams.draw(self, top):
@@ -559,14 +559,15 @@ func _input(event):
 	if not visible or get_tree().paused:
 		return
 	# The counter owns both directions, the action key and the invitation
-	# buttons at either shared machine. Leave them for the normal arcade input path.
-	if demo.stand.dedicated and (demo.stand.jam.wyrm.at_glass or demo.stand.jam.paper.at_glass):
+	# buttons at a shared machine. Leave them for the normal arcade input path.
+	if demo.stand.dedicated and demo.stand.jam.at_cabinet():
 		return
 	if demo.stand.dedicated and demo.stand.jam.dreams.action(event, self, demo.stand.jam):
 		Device.observe(event)
 		get_viewport().set_input_as_handled()
 		return
 	if demo.stand.dedicated and demo.stand.jam.walk.action(event, self, demo.stand.jam):
+		Device.observe(event)
 		get_viewport().set_input_as_handled()
 		return
 	if demo.stand.dedicated and radio_call.handle(event, self, demo.stand):

@@ -63,10 +63,11 @@ def countdown(first, generation, enter, home, signup):
 def exercise(build, game, paired=False):
     sys.path.insert(0, str(build))
     import orison_club as server
+    from test_club_midway import RunnerClient
     from test_club_paper import PinballClient
     from test_club_wyrm import CabinetClient, JOIN, POLL, WATCH
     assert Path(server.__file__).parent == build
-    client = PinballClient if game == "paper" else CabinetClient
+    client = {"paper": PinballClient, "wyrm": CabinetClient, "midway": RunnerClient}[game]
     with tempfile.TemporaryDirectory() as home:
         host = server.Club(home)
         hub = server.Server(host, "127.0.0.1", 0)
@@ -104,11 +105,11 @@ def exercise(build, game, paired=False):
                     db.execute("BEGIN IMMEDIATE")
                     late = pool.submit(enter, True)
                     assert signup.wait(4.)
-                    joined = time.monotonic()
+                    joined = time.perf_counter()
                     lag = []
                     time.sleep(.12)
-                    while time.monotonic() - joined < duration:
-                        start = time.monotonic()
+                    while time.perf_counter() - joined < duration:
+                        start = time.perf_counter()
                         with ThreadPoolExecutor(max_workers=1) as reader:
                             msg = reader.submit(first.send, POLL, frame.generation)
                             try:
@@ -116,7 +117,7 @@ def exercise(build, game, paired=False):
                             except TimeoutError:
                                 db.rollback()
                                 received = msg.result(timeout=4.)
-                            lag.append((time.monotonic() - start) * 1000.)
+                            lag.append((time.perf_counter() - start) * 1000.)
                         if not received.phase:
                             break
                         time.sleep(.04)
@@ -125,7 +126,7 @@ def exercise(build, game, paired=False):
             spectator = other.send(WATCH)
             origin = first.send(POLL, frame.generation)
             return dict(game=game, release=str(build), hold_seconds=duration,
-                        registration_ms=round((time.monotonic()-joined)*1000.),
+                        registration_ms=round((time.perf_counter()-joined)*1000.),
                         count=len(lag), maximum_ms=round(max(lag), 2),
                         operator=origin.role, spectator=spectator.role,
                         intact=(origin.generation==frame.generation and origin.role==1
@@ -144,4 +145,4 @@ def exercise(build, game, paired=False):
 if __name__ == "__main__":
     build = Path(sys.argv[1]).resolve()
     print(json.dumps([exercise(build, name, "--paired" in sys.argv[2:])
-                      for name in ("paper", "wyrm")]))
+                      for name in ("paper", "wyrm", "midway")]))
