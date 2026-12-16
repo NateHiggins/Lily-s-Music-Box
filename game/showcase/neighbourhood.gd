@@ -4,18 +4,22 @@ const PATH = "user://orison_neighbourhood.json"
 var save_path := PATH
 var greetings := {}
 var helped := {}
+var papers := []
 var previous := ""
 var writable := true
 var timer := 0.
 
 
 func snapshot(bag):
-	return JSON.stringify({
+	var data = {
 		"version": 1, "coins": bag.pennies, "goods": bag.owned.keys(),
 		"client": bag.client, "order": bag.order, "address": bag.address,
 		"fetched": bag.fetched, "finished": bag.finished,
 		"greetings": greetings, "helped": helped.keys()
-	})
+	}
+	if papers:
+		data.papers = papers
+	return JSON.stringify(data)
 
 
 func restore(bag):
@@ -36,6 +40,11 @@ func restore(bag):
 		for id in data.goods:
 			if id is float and int(id) in range(12):
 				bag.owned[int(id)] = true
+		papers.clear()
+		if data.get("papers") is Array:
+			for key in data.papers.slice(0, 730):
+				if key is String and valid_paper(key) and key not in papers:
+					papers.append(key)
 		for key in data.greetings:
 			if data.greetings[key] is float:
 				greetings[key] = clampi(int(data.greetings[key]), 0, 999999)
@@ -55,6 +64,20 @@ func restore(bag):
 		if path == save_path:
 			previous = snapshot(bag)
 		return
+
+
+func valid_paper(key: String) -> bool:
+	if key.get_slice(":", 0) not in ["record", "speaker"] or key.count(":") != 1:
+		return false
+	var day := key.get_slice(":", 1)
+	if day < "1928-11-10" or day > "1929-11-09" or not day.match("????-??-??"):
+		return false
+	if not day.replace("-", "").is_valid_int():
+		return false
+	var month := int(day.substr(5, 2))
+	var number := int(day.right(2))
+	var limits := [0, 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
+	return month in range(1, 13) and number >= 1 and number <= limits[month]
 
 
 func tick(bag, delta):

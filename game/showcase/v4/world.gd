@@ -14,6 +14,7 @@ const HOUSE_MARKS = {
 # Opening is 7pm. One neighbourhood hour takes 120 real seconds. Do not
 # wrap at midnight: wheels, passenger itineraries and handovers span days.
 const OPENING_BELL = 19. * 120.
+var press = preload("res://showcase/v4/news_desk.gd").new()
 var table = SessionTable.new()
 var cinema = preload("res://showcase/v4/cinema.gd").new()
 var matinee_board
@@ -188,6 +189,8 @@ func _reveal_roof(curtain: CanvasLayer) -> void:
 		add_child(projector)
 		projector.add_child(negative)
 		negative.mount(self)
+		add_child(press)
+		press.mount(self)
 	if is_instance_valid(tag):
 		tag.hide()
 		tag.queue_free()

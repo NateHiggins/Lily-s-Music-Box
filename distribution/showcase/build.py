@@ -45,6 +45,7 @@ V4_SCRIPTS = (
     "subtitles.gd", "skywatch.gd", "world.gd", "souvenir.gd", "arrange_room.gd", "enamel_plate.gd",
     "enamel_works.gd", "local.gd", "duplex.gd", "line_art.gd", "party_button.gd", "atelier.gd",
     "gramophone.gd", "pressings.gd", "record_player.gd",
+    "news_desk.gd", "news_stands.gd", "news_reader.gd",
     "closet.gd", "costume.gd", "trail.gd", "afterglow.gd", "plaza.gd",
     "pit.gd", "musician.gd", "my_part.gd", "bandstand.gd", "club.gd", "incident.gd",
     "handset.gd", "phone.gd", "switchboard.gd", "wyrm_link.gd",

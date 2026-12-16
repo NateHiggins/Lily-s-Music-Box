@@ -26,6 +26,7 @@ const JOBS = [11, 2, 1, 3, 4, 5, 6, 7, 8, 9, 10, 0]
 var demo
 var bag = Bag.new()
 var change = preload("res://showcase/loose_change.gd").new()
+var news
 var pennies := 3
 var owned := {}
 var selected := -1
@@ -208,7 +209,9 @@ func visit():
 			selected = -1
 			fetched = false
 	elif merchant >= 0:
-		if order == merchant and not fetched:
+		if news and merchant == 3:
+			news.buy("speaker")
+		elif order == merchant and not fetched:
 			fetched = true
 			selected = -1
 			tell("Paid by " + client + "   ·   " + Bag.NAMES[order] + " packed")
@@ -475,6 +478,8 @@ func _exit_tree():
 
 func _process(delta):
 	memory.tick(self, delta)
+	if news and news.active():
+		return
 	if bag.visible:
 		bag.pose(delta)
 		if bag.visible:
@@ -545,6 +550,11 @@ func _process(delta):
 				action = "Ask for a clue   ·   "
 		prompt = Device.pick("E", "A") + "   " + action + part.name
 		todo = ""
+	if news and news.focus:
+		prompt = Device.pick("E", "A") + "   " + news.hint(news.focus)
+		todo = ""
+	elif news and merchant == 3 and nearby == "" and change.target < 0 and not is_instance_valid(neighbour):
+		prompt = key + "   " + news.hint("speaker")
 	var line = "%d¢    %s   Carpetbag" % [pennies, Device.pick("I", "R3")]
 	if remaining > 0.:
 		line += "\n" + toast
@@ -564,6 +574,14 @@ func display_bag():
 		"Arrows / mouse   ·   Enter to take   ·   R stow   ·   I close",
 		"D-pad   ·   A to take   ·   Y stow   ·   B close"
 	)
+	if news and not news.archives.is_empty():
+		if bag.grab < 0.:
+			bag.models[3].show()
+		if bag.focus == 3:
+			nameplate = "Newspapers   ·   " + str(news.archives.size()) + " kept"
+			how = Device.pick("F   Read   ·   I   Close", "X   Read   ·   B   Close")
+			if has_good(3):
+				how += Device.pick("   ·   Enter   Take evening paper", "   ·   A   Take evening paper")
 	var requests = PackedStringArray()
 	for part in demo.orchestra.neighbours.sound.rows:
 		if (int(part.item) == bag.focus and memory.greetings.has(part.name)
