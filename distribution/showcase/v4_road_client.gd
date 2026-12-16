@@ -1,6 +1,6 @@
 extends SceneTree
 ## The same packaged club client can join the current or the previous club.
-## Run with radio_fixture.py. Put a file called "legacy" in a 73 test folder.
+## With radio_fixture.py mark build 73 as "legacy" and 74 as "outer_only".
 const Link = preload("res://showcase/v4/club.gd")
 const LOOK = [1, 1, 1, 1, 1]
 var folder = OS.get_environment("ORISON_SHOWCASE_QA")
@@ -39,11 +39,13 @@ func pump(place, paused, count):
 
 func run():
 	var legacy = FileAccess.file_exists(folder + "/legacy")
+	var main = not legacy and not FileAccess.file_exists(folder + "/outer_only")
 	var invite = FileAccess.get_file_as_string(folder + "/invite").strip_edges()
 	check(link.connect_club("127.0.0.1", invite) == OK, "private loopback")
 	check(await pump("street", false, 8), "steady street replies")
 	check(link.seat > 0 and link.orbit_enabled and link.outing.size() == 12, "daily duet intact")
 	check(link.traffic.size() == (0 if legacy else 64), "traffic only on current server")
+	check(link.avenue_data.size() == (292 if main else 0), "negotiate main avenue")
 	var seat = link.seat
 	for visit in [["street", true], ["arcade", false], ["street", false],
 			["flat", false], ["street", false]]:
@@ -54,8 +56,11 @@ func run():
 		check(await pump(visit[0], visit[1], 5), name_tag + " keeps receiving")
 		check(link.traffic.size() == (64 if street else 0) and (link.traffic_at >= 0.) == street,
 			name_tag + " has the right road state")
+		check(link.avenue_data.size() == (292 if main and street else 0),
+			name_tag + " has the right avenue state")
 		check(link.seat == seat and link.outing.size() == 12, name_tag + " keeps its seat and card")
 	link.stop()
+	check(link.avenue_data.is_empty(), "leave clears main avenue")
 	check(link.traffic.is_empty() and link.traffic_at < 0., "leave clears road state")
 	var file = FileAccess.open(folder + "/runtime_contract.json", FileAccess.WRITE)
 	file.store_string(JSON.stringify({

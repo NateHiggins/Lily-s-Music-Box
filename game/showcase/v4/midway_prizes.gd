@@ -86,9 +86,15 @@ func _notify(words, lower = false):
 	notice.text = words
 	notice.reset_size()
 	var space = get_viewport_rect().size - notice.size
-	notice.position = Vector2(space.x * .5, space.y - 18. if lower else 18.)
+	# The club's live bill and invitations occupy the first 56 pixels.
+	var top = 70. if city.stand.dedicated else 18.
+	notice.position = Vector2(space.x * .5, space.y - 18. if lower else top)
 	notice.show()
 	left = 4.
+
+
+func _ticket_balance() -> int:
+	return bank.balance
 
 
 func earn(machine: String, amount: int):
@@ -119,6 +125,11 @@ func tick(delta):
 		if left <= 0.:
 			notice.hide()
 	var jam = city.stand.jam
+	if city.stand.dedicated and not jam.sky_prize.is_empty():
+		var event = jam.sky_prize
+		jam.sky_prize = PackedByteArray()
+		if outdoor() and not jam.muted.has(event.decode_u32(0)):
+			Fireworks.new().watch(city, event, jam.age - jam.sky_received)
 	if city.stand.dedicated and not jam.award_tickets.is_valid():
 		jam.award_tickets = earn
 	var venue = city.skywatch._venue_for(city)
@@ -128,6 +139,7 @@ func tick(delta):
 			booth = Booth.new()
 			booth.setup(hall, self)
 			hall.prize_booth = booth
+			hall.counter.ticket_balance = _ticket_balance
 			if not hall.counter.tickets_won.is_connected(earn):
 				hall.counter.tickets_won.connect(earn)
 	if is_instance_valid(city.street_scene) and is_instance_valid(city.street_scene.house):

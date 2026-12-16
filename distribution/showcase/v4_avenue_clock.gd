@@ -59,8 +59,59 @@ func inventory(road):
 		var nameplate = str(road._kinds[car.kind].id)
 		if car.kind == road.rail.kind_index:
 			seen_rail = true
-		cars[str(car.id)] = [nameplate, car.paint.to_html(), pose[0], pose[1], car.phase]
-	return cars
+		cars[str(car.id)] = [
+			nameplate,
+			car.paint.to_html(),
+			pose[0],
+			pose[1],
+			car.phase,
+			pose[2],
+			car.coat.to_html(),
+			car.speed
+		]
+	# Stock cross journeys have no ID. The native driver retains departure order.
+	# Keep every car, even two identical models on the same branch.
+	var side = {}
+	for car in road._cross:
+		var key = str(car.get("id", side.size()))
+		side[key] = [
+			str(road._kinds[car.kind].id),
+			car.paint.to_html(),
+			car.x,
+			car.z,
+			car.get("phase", "cross"),
+			car.heading,
+			car.coat.to_html(),
+			car.speed
+		]
+	return {
+		"cars": cars,
+		"cross": road._cross.size(),
+		"side": side,
+		"rebuild_ms": road.timetable.rebuild_ms
+	}
+
+
+func advance(road, second, delta):
+	var clock = road.timetable
+	clock.now = EPOCH + second
+	clock._civil = 705. + (second - 141.) / 60.
+	return clock.advance(road, delta) and clock.active
+
+
+func record(road, key, active):
+	var result = inventory(road)
+	metrics[key] = result
+	check(
+		(
+			active
+			and not result.cars.is_empty()
+			and result.cars.size() == road._live.size()
+			and result.side.size() == road._cross.size()
+		),
+		key + " has traffic and distinct journey IDs"
+	)
+	return result
 
 
 func replay(join_second, end_second, fps):
@@ -68,46 +119,139 @@ func replay(join_second, end_second, fps):
 	if not road:
 		check(false, "Traffic and rail tables configured")
 		return {}
-	var clock = road.timetable
 	var active = true
 	for i in range(1 + (end_second - join_second) * fps):
 		var second = join_second + float(i) / fps
-		clock.now = EPOCH + second
-		clock._civil = 705. + (second - 141.) / 60.
-		if not clock.advance(road, 1. / fps):
+		if not advance(road, second, 1. / fps):
 			active = false
 	var key = "%d_to_%d_at_%d" % [join_second, end_second, fps]
-	var cars = inventory(road)
-	metrics[key] = {"cars": cars, "cross": road._cross.size(), "rebuild_ms": clock.rebuild_ms}
-	check(
-		active and clock.active and not cars.is_empty() and cars.size() == road._live.size(),
-		key + " has traffic and distinct journey IDs"
-	)
+	var result = record(road, key, active)
 	road.rail.free()
 	road.free()
-	return cars
+	return result
 
 
 func compare(first, other, label):
+	if first.is_empty() or other.is_empty():
+		check(false, label + " both inventories available")
+		return
+	compare_cars(first.cars, other.cars, label)
+	compare_cars(first.side, other.side, label + " cross streets", true)
+
+
+func compare_cars(first, other, label, side = false):
 	var count = 0
 	var wrong = []
 	var max_gap = 0.
+	var max_speed_gap = 0.
+	var max_turn = 0.
 	for id in first:
 		if not other.has(id):
 			continue
 		count += 1
 		var a = first[id]
 		var b = other[id]
-		if a[0] != b[0] or a[1] != b[1] or a[4] != b[4]:
+		if a[0] != b[0] or a[1] != b[1] or a[4] != b[4] or a[6] != b[6]:
 			wrong.append(id)
 		max_gap = maxf(max_gap, Vector2(a[2], a[3]).distance_to(Vector2(b[2], b[3])))
-	metrics[label] = {"common": count, "different": wrong, "max_gap_m": max_gap}
+		max_turn = maxf(max_turn, absf(angle_difference(a[5], b[5])))
+		max_speed_gap = maxf(max_speed_gap, absf(a[7] - b[7]))
+	metrics[label] = {
+		"common": count,
+		"different": wrong,
+		"max_gap_m": max_gap,
+		"max_turn_rad": max_turn,
+		"max_speed_gap_mps": max_speed_gap
+	}
+	var required = side or count > 0
 	check(
-		count > 0 and count == first.size() and count == other.size(),
-		label + " identical journey IDs"
+		required and count == first.size() and count == other.size(),
+		label + (" same departures" if side else " identical journey IDs")
 	)
-	check(count > 0 and wrong.is_empty(), label + " identical kinds, paints and phases")
-	check(count > 0 and max_gap <= .01, label + " same road positions within a centimetre")
+	check(required and wrong.is_empty(), label + " identical kinds, paints, coats and phases")
+	check(
+		required and max_gap <= .01 and max_turn <= .001 and max_speed_gap <= .01,
+		label + " positions within 1 cm and matching headings and speeds"
+	)
+
+
+# Count actual passages at the centre, not just nonempty arrays or wheel speeds.
+func service(road, previous, stats):
+	var moving = false
+	var current = {}
+	for car in road._live:
+		if car.phase != "street":
+			continue
+		current[car.id] = car.p
+		if not previous.has(car.id):
+			continue
+		if car.p > previous[car.id] + .2:
+			moving = true
+		if previous[car.id] < 0. and car.p >= 0.:
+			stats.passages[int(car.lane_west)] += 1
+			if car.kind == road.rail.kind_index:
+				stats.trams += 1
+	for car in road._cross:
+		if absf(car.z - road.data.junctions.center_z) < 7. and car.speed > .2:
+			stats.branch_samples[int(car.x > 0.) * 2 + int(car.heading > 0.)] += 1
+	stats.quiet = 0 if moving else stats.quiet + 1
+	stats.longest_quiet_s = maxi(stats.quiet, stats.longest_quiet_s)
+	return current
+
+
+# A one-second update runs all 30 native substeps and stays below the resync gap.
+# Reuse the same unbroken early session to cover multiple late joiners cheaply.
+func windows(begin, joins, monitor = false):
+	var road = street(901 + begin)
+	if not road:
+		check(false, "Street configured for boundary playback")
+		return
+	var stats = {
+		"passages": [0, 0],
+		"trams": 0,
+		"branch_samples": [0, 0, 0, 0],
+		"quiet": 0,
+		"longest_quiet_s": 0
+	}
+	var previous = {}
+	var active = true
+	var late
+	var joined = -1
+	for second in range(begin, joins.back() + 4):
+		if not advance(road, second, 1.):
+			active = false
+		if monitor:
+			previous = service(road, previous, stats)
+		if second in joins:
+			joined = second
+			late = street(1928 + joined)
+			if not late:
+				check(false, "Late road configured at %d" % joined)
+				break
+		if not is_instance_valid(late):
+			continue
+		if not advance(late, second, 1.):
+			active = false
+		if second == joined or second == joined + 3:
+			var first = record(road, "%d_to_%d_at_1" % [begin, second], active)
+			var other = record(late, "%d_to_%d_at_1" % [joined, second], active)
+			compare(first, other, "%d and %d meet at %d" % [begin, joined, second])
+		if second == joined + 3:
+			late.rail.free()
+			late.free()
+	road.rail.free()
+	road.free()
+	if monitor:
+		metrics.service = stats
+		check(
+			stats.passages.min() > 0 and stats.trams > 0,
+			"Both directions pass the centre, including trolleys"
+		)
+		check(
+			stats.branch_samples.min() > 0,
+			"Both T junctions have moving trade in each direction"
+		)
+		check(stats.longest_quiet_s <= 45, "No 45-second standstill across the hour")
 
 
 func start():
@@ -126,6 +270,9 @@ func start():
 		compare(early, replay(141, 141, 30), "Fresh join at 141")
 		compare(replay(100, 153, 18), replay(151, 153, 60), "Both see 2430 tram departure")
 		compare(replay(180, 252, 60), replay(237, 252, 18), "Long session and late join at 252")
+		windows(59, [61, 301, 3601], true)
+		windows(179, [181])
+		windows(500, [1600])
 		check(seen_rail, "At least one trolley played on the shared road")
 	var file = FileAccess.open(folder + "/runtime_contract.json", FileAccess.WRITE)
 	if not file:

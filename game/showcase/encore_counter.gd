@@ -36,6 +36,7 @@ var mode := -1
 var board := Board.new()
 # These are supplied by the V4 arcade on arrival. A normal arcade has
 # neither a network dependency nor a second charge at the play key.
+var ticket_balance: Callable
 var club_wyrm
 var club_paper
 var club_relevo
@@ -476,10 +477,16 @@ func close() -> void:
 	player.set_physics_process(true)
 	hide()
 
+# V4 saves on the signal. Print only what reached the book.
+func _award(machine: String, amount: int) -> int:
+	if amount <= 0: return 0
+	var before := int(ticket_balance.call()) if ticket_balance.is_valid() else -1
+	tickets_won.emit(machine, amount)
+	return amount if before < 0 else int(ticket_balance.call()) - before
+
 func _pay_cabinet(source: Control, machine: String, amount: int) -> void:
 	if mode >= MOTH and machines[mode - MOTH] == source:
-		tickets_won.emit(machine, amount)
-
+		machines[mode - MOTH].earned_tickets = _award(machine, amount)
 
 func _settle_hush() -> void:
 	# The pack keeps a paused game alive between visits. Pay only the
@@ -492,10 +499,8 @@ func _settle_hush() -> void:
 	_hush_paid = match_node.host.get_instance_id()
 	var bodies: Dictionary = match_node.host.snapshot().get("bodies", {})
 	var row: Dictionary = bodies.get(match_node.player_seat.body_id, {})
-	_hush_tickets = Penny.ticket_tier(int(row.get("true_strikes", 0)), 1, 3, 6)
-	if _hush_tickets > 0:
-		tickets_won.emit("Hushbreakers", _hush_tickets)
-
+	var amount := Penny.ticket_tier(int(row.get("true_strikes", 0)), 1, 3, 6)
+	_hush_tickets = _award("Hushbreakers", amount)
 
 func _receipt(amount: int) -> String:
 	if amount < 1:
@@ -704,9 +709,7 @@ func _process(delta: float) -> void:
 			if not board.over.is_empty():
 				running = false
 				if _turned:
-					_wyrm_tickets = Penny.ticket_tier(score, 2, 5, 10)
-					if _wyrm_tickets > 0:
-						tickets_won.emit("Wyrm Stack", _wyrm_tickets)
+					_wyrm_tickets = _award("Wyrm Stack", Penny.ticket_tier(score, 2, 5, 10))
 			_paint()
 	_refresh()
 

@@ -60,7 +60,7 @@ func guide(link, price):
 			else:
 				prompt += "   ·   Wait for your number"
 	elif link.phase >= 4:
-		prompt = ["You did it!", "Out of tickets", "Game over"][link.phase - 4]
+		prompt = ["You did it!", "Out of tries", "Game over"][link.phase - 4]
 		if link.paid and link.role != 3:
 			prompt += "    ·    +1¢ in the club"
 	return "%s    ·    %s   Leave game    ·    %s" % [prompt, leave, back]
@@ -172,7 +172,7 @@ func _cue(m, s):
 		4:
 			return "BRAVO   •   12 JUMPS"
 		5:
-			return "OUT OF TICKETS"
+			return "OUT OF TRIES"
 		6:
 			return "GAME OVER"
 	return _turn_cue(m)

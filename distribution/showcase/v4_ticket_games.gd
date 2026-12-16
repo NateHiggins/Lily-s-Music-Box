@@ -38,6 +38,8 @@ func run() -> void:
 		await test.call()
 	if not failures:
 		verify(claimed == 15 and earned == 38 and _unchanged(), "15 awards, 38 tickets")
+	if not failures:
+		_receipt_limits()
 	_finish()
 
 
@@ -104,6 +106,37 @@ func _file_tray(m):
 			_tap(KEY_RIGHT)
 		_tap(KEY_ENTER)
 	verify(m.phase == m.BELL and m.game.filed == 8, "all eight letters filed correctly")
+
+
+# Keep the 38-ticket playthrough intact. Use separate disposable books for
+# the last available ticket, a full book and a book that cannot be written.
+func _receipt_limits():
+	var kiosk = demo.midway_prizes
+	var capped = bank.get_script().new()
+	capped.restore(folder + "/ticket_limit.cfg")
+	capped.balance = capped.LIMIT - 1
+	kiosk.bank = capped
+	counter.open(counter.MOTH + 2)
+	var m = counter.machines[2]
+	for i in 3:
+		if i == 2:
+			kiosk.bank = bank.get_script().new()  # can_save defaults to false
+		_tap(KEY_ENTER)
+		_file_tray(m)
+		counter._refresh()
+		if i == 0:
+			var saved = bank.get_script().new()
+			saved.restore(capped.path)
+			verify(saved.balance == capped.LIMIT and m.earned_tickets == 1
+				and "You won 1 ticket" in counter.guide.text
+				and "+1 ticket" in kiosk.notice.text, "partial award agrees on disk and glass")
+		else:
+			var message = "Ticket book full" if i == 1 else "Could not save tickets"
+			verify(m.earned_tickets == 0 and "You won" not in counter.guide.text
+				and message in kiosk.notice.text, message + " shows no receipt")
+	counter.close()
+	kiosk.bank = bank
+	verify(bank.balance == earned, "limit checks leave personal book alone")
 
 
 func _post():
@@ -275,6 +308,21 @@ func _runner():
 	m._process(.05)
 	verify(m.phase == m.BELL, "last drum ends a six-jump run")
 	await _win("Lily’s Midway", 2)
+	# A club miss costs a try, never a ticket. Exercise the real board and guide.
+	var link = load("res://showcase/v4/midway_link.gd").new()
+	link._can_play = true
+	link.join(false)
+	link.phase = 5
+	link.role = 1
+	m.notice = link.deck._cue(m, {"phase": 5})
+	verify("Out of tries" in link.deck.guide(link, false) and m.notice == "OUT OF TRIES",
+		"relay loss names tries in guide and banner")
+	var labelled = false
+	for part in m.box.get_children():
+		if part.has_method("_relay_rail"):
+			part._relay_rail(m.track)
+			labelled = "TRIES  0" in part.pieces.score.text
+	verify(labelled and _unchanged(), "relay rail shows remaining tries separately from tickets")
 	await _leave()
 
 

@@ -47,6 +47,14 @@ var _probe_orbit = false
 var _probed = false
 # Roads opt in per connection. A 73-era club can still supply the daily duet.
 const ROAD_BYTES = 64
+const AVENUE_BYTES = 292
+var avenue_data = PackedByteArray()
+var _avenue_service = false
+var _sky_request = PackedByteArray()
+var _sky_expiry = -1.
+var _sky_start = -1.
+var sky_prize = PackedByteArray()
+var sky_received = -1.
 var traffic = PackedByteArray()
 var traffic_at = -1.
 var traffic_now = -1.
@@ -54,8 +62,7 @@ var _road_offset = 0.
 var _road_sent = 0.
 var _road_service = false
 var _road_pending = false
-var _road_probe = false
-var _road_tried = false
+var _next_probe = 0x52
 var outing = PackedByteArray()
 var daily_key = 0
 const DAILY_BYTES = 12
@@ -934,8 +941,10 @@ func stop():
 	_probed = false
 	_road_service = false
 	_road_pending = false
-	_road_probe = false
-	_road_tried = false
+	_avenue_service = false
+	_sky_request.clear()
+	sky_prize.clear()
+	_next_probe = 0x52
 	_clear_traffic()
 	outing.clear()
 	daily_key = 0
@@ -984,8 +993,10 @@ func fail():
 	_probed = false
 	_road_service = false
 	_road_pending = false
-	_road_probe = false
-	_road_tried = false
+	_avenue_service = false
+	_sky_request.clear()
+	sky_prize.clear()
+	_next_probe = 0x52
 	_clear_traffic()
 	outing.clear()
 	daily_key = 0
@@ -1024,13 +1035,27 @@ func take(n):
 	return data
 
 
+func offer_sky(request: PackedByteArray):
+	if net and seat and _avenue_service and where in ["roof", "street"] and request.size() == 10:
+		_sky_request = request
+		_sky_start = age
+		_sky_expiry = age + .44
+
+
 func _clear_traffic():
+	avenue_data.clear()
 	traffic.clear()
 	traffic_at = -1.
 	traffic_now = -1.
 
 
-func _read_traffic(frame, at):
+func _read_traffic(frame, at, avenue):
+	if _avenue_service:
+		if frame[0] == 0:
+			if avenue.count(0) != AVENUE_BYTES:
+				return false
+		elif avenue[0] != 1 or avenue[1] > 12 or avenue[2] > 12 or avenue[3]:
+			return false
 	if frame[0] == 0:
 		if frame.count(0) != ROAD_BYTES:
 			return false
@@ -1052,6 +1077,7 @@ func _read_traffic(frame, at):
 		_road_offset = offset if traffic_at < 0. else lerpf(_road_offset, offset, .1)
 		traffic_now = stamp + _road_offset
 		traffic = frame
+		avenue_data = avenue
 		traffic_at = at
 	return true
 
@@ -1362,6 +1388,9 @@ func step(delta, pose, look, _time, paused = false):
 		paused,
 		instrument
 	]
+	if paused or where != here[0]:
+		sky_prize.clear()
+		_sky_request.clear()
 	if where != here[0]:
 		flowers = 0
 		choice = -1
@@ -1411,7 +1440,9 @@ func step(delta, pose, look, _time, paused = false):
 		if orbit_enabled:
 			extra += DAILY_BYTES
 		if _road_pending:
-			extra += ROAD_BYTES
+			extra += ROAD_BYTES + (AVENUE_BYTES if _avenue_service else 0)
+		if _avenue_service:
+			extra += 15
 		if buffer.size() + n > HEADER + 28 * CAP + extra:
 			fail()
 			return
@@ -1471,7 +1502,10 @@ func step(delta, pose, look, _time, paused = false):
 		if live:
 			suffix += DAILY_BYTES
 		if _road_pending:
-			suffix += ROAD_BYTES
+			suffix += ROAD_BYTES + (AVENUE_BYTES if _avenue_service else 0)
+		var spark = _avenue_service and bool(buffer[7] & 16)
+		if spark:
+			suffix += 15
 		if buffer.size() >= size + tail + suffix:
 			if open_house:
 				var status_byte = size + tail + 7
@@ -1490,13 +1524,16 @@ func step(delta, pose, look, _time, paused = false):
 					fail()
 					return
 			var response = take(size)
+			if spark:
+				response[7] &= 239
 			if _probe_orbit:
 				orbit_enabled = bool(response[7] & 128)
-				if _road_probe:
-					_road_service = orbit_enabled and bool(response[7] & 64)
-					_probed = orbit_enabled
-					_road_probe = false
-				response[7] &= 63
+				_road_service = orbit_enabled and _next_probe >= 0x51 and bool(response[7] & 64)
+				_avenue_service = _road_service and _next_probe == 0x52 and bool(response[7] & 32)
+				if not orbit_enabled and _next_probe > 0x50:
+					_next_probe -= 1
+					_probed = false
+				response[7] &= 31
 				_probe_orbit = false
 			if not snapshot(response):
 				fail()
@@ -1520,9 +1557,21 @@ func step(delta, pose, look, _time, paused = false):
 					return
 			if _road_pending:
 				_road_pending = false
-				if not _read_traffic(take(ROAD_BYTES), response.decode_double(12)):
+				var outer = take(ROAD_BYTES)
+				var avenue = take(AVENUE_BYTES) if _avenue_service else PackedByteArray()
+				if not _read_traffic(outer, response.decode_double(12), avenue):
 					fail()
 					return
+			if spark:
+				var event = take(15)
+				var sender = event.decode_u32(0)
+				var peer = roster.get(sender)
+				if (not stale and not paused and age - sent < .45 and sender != seat
+						and not muted.has(sender) and peer and peer[0] == where and not peer[7]
+						and where in ["roof","street"] and event[4] in [0x61,0x62,0x63]
+						and event.decode_u16(13) < 600):
+					sky_prize = event
+					sky_received = age - minf(.15, (age - sent) * .5)
 			if not expected_id.is_empty():
 				expected_id = PackedByteArray()
 				notice = "Back in the club   •   %d¢   •   F8   Your collection" % coins
@@ -1532,6 +1581,8 @@ func step(delta, pose, look, _time, paused = false):
 			if not stale and cabinet in cabinets:
 				cabinet.claim_tickets(award_tickets)
 	if stale:
+		_sky_request.clear()
+		sky_prize.clear()
 		_clear_traffic()
 		orbit_opening = 0
 		daily_key = 0
@@ -1620,6 +1671,13 @@ func step(delta, pose, look, _time, paused = false):
 				dreams.request(packet, command)
 			elif looking:
 				looking.request(packet, command)
+			elif (not _sky_request.is_empty() and not paused
+					and age >= _sky_start + .16 and age <= _sky_expiry):
+				# Let the first pose after the prize menu rejoin the crowd.
+				# Report the elapsed part of the rise in sixteenths of a second.
+				command = _sky_request.duplicate()
+				command[1] += clampi(roundi((age - _sky_start) * 16.), 0, 7) << 2
+				_sky_request.clear()
 			elif _probed:
 				# Even a returning resident with six finished calls needs
 				# one free poll before the landmark walk claims this dial.
@@ -1631,12 +1689,10 @@ func step(delta, pose, look, _time, paused = false):
 		if room_poll and not command[0]:
 			gallery_poll()
 		if not _probed and not processing_order and not command[0] and not command[1]:
-			# Start with the latest no-op. Fall back to live dates once
-			# if a legacy club returns its ordinary response.
+			# Try the avenue, then outer roads, then the live calendar.
+			# A legacy club answers unknown no-ops with its ordinary reply.
 			command.fill(0)
-			_road_probe = not _road_tried
-			command[1] = 0x51 if _road_probe else 0x50
-			_road_tried = true
+			command[1] = _next_probe
 			_probed = true
 			_probe_orbit = true
 		# Capture this request's zone. The player can move or pause before

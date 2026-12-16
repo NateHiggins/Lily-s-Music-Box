@@ -8,6 +8,7 @@ const CORAL := Color("ff4365")
 const MINT := Color("4affd3")
 const BLUE := Color("5a96ff")
 const PINK := Color("ff54c4")
+const PATTERNS = ["star", "bloom", "comet"]
 const BURST := 1
 const RISE := 2
 const COMET := 3
@@ -22,10 +23,54 @@ var _age := 0.
 var _end := 0.
 
 
+# Share the chosen point in the real city. The second camera must never
+# run its own raycast or consume a prize from the guest's collection.
+func _message() -> PackedByteArray:
+	var packet = PackedByteArray()
+	packet.resize(10)
+	packet[1] = 0x61 + PATTERNS.find(kind)
+	for axis in 3:
+		var cm = roundi(global_position[axis] * 100.)
+		if absi(cm) > 32767:
+			return PackedByteArray()
+		packet.encode_s16(2 + 2 * axis, cm)
+	var view = -_basis.z
+	var yaw = posmod(roundi(atan2(view.x, view.z) * 64. / TAU), 64)
+	var lift = clampi(roundi((asin(view.y) - .15) / .086), 0, 15)
+	packet.encode_u16(8, yaw << 10 | lift << 6 | clampi(roundi(_radius * 5.), 1, 61))
+	return packet
+
+
+func watch(demo, event: PackedByteArray, delay: float) -> void:
+	var centre = Vector3.ZERO
+	for axis in 3:
+		centre[axis] = event.decode_s16(5 + axis * 2) * .01
+	var shape := event.decode_u16(11)
+	_radius = (shape & 63) * .2
+	var yaw = (shape >> 10) * TAU / 64.
+	var pitch = ((shape >> 6) & 15) * .086 + .15
+	var facing = Vector3(sin(yaw) * cos(pitch), sin(pitch), cos(yaw) * cos(pitch))
+	var right = facing.cross(Vector3.UP).normalized()
+	var range_m = centre.distance_to(demo.player.camera.global_position)
+	_age = delay + event.decode_u16(13) * .001
+	if _age >= .65 or _radius < .2 or _radius > 12.21 or range_m > 104. or (
+			range_m < maxf(3., _radius * 1.6)):
+		queue_free()
+		return
+	_basis = Basis(right, right.cross(facing), -facing)
+	_begin(demo, PATTERNS[event[4] - 0x61], true)
+	global_position = centre
+	_draw_sky()
+
+
 func launch(demo, choice: String) -> void:
+	_begin(demo, choice, false)
+
+
+func _begin(demo, choice: String, guest: bool) -> void:
 	if not get_parent():
 		demo.add_child(self)
-	if choice not in ["star", "bloom", "comet"] or not is_inside_tree():
+	if choice not in PATTERNS or not is_inside_tree():
 		queue_free()
 		return
 	name = "MidwaySky_" + choice
@@ -42,13 +87,13 @@ func launch(demo, choice: String) -> void:
 		var note := AudioStreamPlayer.new()
 		note.stream = demo.bells[cue[1]].stream
 		note.bus = demo.bells[cue[1]].bus
-		note.volume_db = -14.
+		note.volume_db = -23. if guest else -14.
 		add_child(note)
-		create_tween().tween_callback(note.play).set_delay(cue[0])
+		create_tween().tween_callback(note.play).set_delay(maxf(0., cue[0] - _age))
 	# Ask physics for a clear patch of sky once. The view can turn freely
 	# from then on. An upper storey can still hide the show from another street.
 	set_process(false)
-	set_physics_process(true)
+	set_physics_process(not guest)
 
 
 func _physics_process(_delta: float) -> void:
@@ -57,6 +102,13 @@ func _physics_process(_delta: float) -> void:
 		queue_free()
 		return
 	_place()
+	var demo = get_parent()
+	if "stand" in demo and demo.stand.dedicated:
+		demo.stand.jam.offer_sky(_message())
+	_draw_sky()
+
+
+func _draw_sky():
 	match kind:
 		"star":
 			_star()
@@ -65,6 +117,7 @@ func _physics_process(_delta: float) -> void:
 		"comet":
 			_comets()
 	_publish()
+	_paint.set_shader_parameter("age", _age)
 	set_process(true)
 
 

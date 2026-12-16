@@ -67,7 +67,7 @@ V4_SCRIPTS = (
     "prize_fireworks.gd", "prize_spark.gdshader",
     "relevo_link.gd", "open_line.gd", "open_marquee.gd", "sit_in.gd", "sit_in_bill.gd",
     "dream_link.gd", "walk_link.gd",
-    "traffic_timetable.gd", "shared_avenue.gd",
+    "traffic_timetable.gd", "shared_avenue.gd", "avenue_service.gd",
     "express.gd", "doubles.gd", "club_pool.gd", "night_market.gd", "market_walk.gd", "market_blades.gd",
     "bath_link.gd", "bath_panel.gd", "bath_hall.gd", "bath_bathers.gd", "bath_walk.gd",
     "bath_water.gd", "baths.gd",
@@ -515,12 +515,15 @@ def build(base_dir, destination, exhibits, hushbreakers, wardrobe_project=None, 
     if v4:
         copy_play_guide(destination)
         shutil.copyfile(scene_dir / "v4/outing_stops.json", destination / "outing_stops.json")
+        for table in ("street_traffic.json", "street_trams.json"):
+            shutil.copyfile(ROOT / "game/data/orison_v2/exterior" / table, destination / table)
         shutil.copyfile(receiver, destination / receiver.name)
         for helper in (
             "orison_club.py", "club_house.py", "club_pool.py", "club_desk.py",
             "club_voice.py", "club_wyrm.py", "club_paper.py", "paper_physics.py", "club_dreams.py",
             "club_walk.py", "club_midway.py", "club_relevo.py", "club_open.py", "club_sets.py",
             "club_orbit.py", "club_outings.py", "club_calendar.py", "club_traffic.py",
+            "club_avenue.py",
         ):
             shutil.copyfile(Path(__file__).with_name(helper), destination / helper)
     shutil.copyfile(base_dir / "PleaseRemainOnTheLine.exe", destination / "Orison.exe")

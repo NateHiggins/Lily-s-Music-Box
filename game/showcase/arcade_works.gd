@@ -292,7 +292,7 @@ func _relay_rail(t) -> void:
 	var at := Vector3(0, 1480, 295)
 	_tile("banner", self, at, Vector3(478, 42, 8), "ink").show()
 	_text("cue", self, Vector3(0, 1480, 302), m.notice, 30. if m.club_go else 26., tint, 455.)
-	var score := "JUMPS  %02d / 12     •     NOTES  %02d     •     TICKETS  %d"
+	var score := "JUMPS  %02d / 12     •     NOTES  %02d     •     TRIES  %d"
 	_text("score", self, Vector3(0, 1080, 291), score % [t.cleared, t.notes, t.tickets], 24., "#ffe7bb", 558.)
 	# Speed-compensated takeoff mark. The centre detent tracks a leap to
 	# the top of the arc even as the clockwork winds faster.

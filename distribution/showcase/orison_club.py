@@ -26,6 +26,7 @@ import club_relevo
 import club_orbit
 import club_calendar
 import club_traffic
+import club_avenue
 import club_dreams
 import club_walk
 from club_pool import BAR, Table, CUE, EMPTY, IDLE
@@ -67,6 +68,7 @@ PORT = 29442
 ORBIT_QUERY = ACTION.pack(0, 0x4F, 0, 0)
 LIVE_QUERY = ACTION.pack(0, 0x50, 0, 0)
 ROAD_QUERY = ACTION.pack(0, 0x51, 0, 0)
+AVENUE_QUERY = ACTION.pack(0, 0x52, 0, 0)
 ROW = struct.Struct("<IffffBBB5B")
 # After the local record: radio slot, serial, origin, audience, leading
 # venue, number of requests for it and the frozen on-air arrangement.
@@ -829,6 +831,7 @@ class Club:
         self.house = House(self.path)
         self.displays = {}
         self.fleets = {}
+        self.avenues = {}
         self.viewers = {}
         self.calendar = club_calendar.Almanac(self)
         self.connections = {}
@@ -867,6 +870,9 @@ class Club:
         self.baths = Baths()
         self.bower = {}  # Seat -> (held key, latest pending strike per neighbour)
         self.struck = {}
+        self.sky_mail = {}
+        self.last_show = {}
+        self.last_view = {}
         self.recital = None  # (seat, eight notes, club-relative downbeat)
         self.slot = -1
         self.on_air = (HIDDEN, 0, SILENCE)
@@ -940,6 +946,12 @@ class Club:
             self.florist.drafts.pop(seat, None)
             self.leave_bower(seat)
             self.struck.pop(seat, None)
+            self.sky_mail.pop(seat, None)
+            self.last_show.pop(seat, None)
+            self.last_view.pop(seat, None)
+            for viewer, event in list(self.sky_mail.items()):
+                if event[0] == seat:
+                    self.sky_mail.pop(viewer)
             self.garden.pop(seat, None)
             self.pins.pop(seat, None)
             if self.recital and self.recital[0] == seat:
@@ -1249,22 +1261,71 @@ class Club:
             cue = IDLE
         return command, cue
 
-    def street_fleet(self, seat, groups, now):
+    def sky_prizes(self, row, command, groups, now):
+        """A cosmetic only. Never send inventory, move money or replay old shows."""
+        seat, zone = row[0], row[5]
+        pending = self.sky_mail.pop(seat, None)
+        if zone not in (0, STREET) or row[6] & 4 or (zone == STREET and row[2] < -.85):
+            return b""
+
+        def together(other):
+            peer = self.rows.get(other)
+            return (
+                peer and peer[5] == zone and not peer[6] & 4
+                and groups.get(seat) == groups.get(other)
+                and now - self.last[other] < .55
+                and math.dist(row[1:4], peer[1:4]) < 48
+                and not self.house.apart(seat, other)
+                and (zone != STREET or peer[2] >= -.85)
+            )
+
+        if (command and not command[0] and 0x61 <= command[1] <= 0x7f and command[1] & 3
+                and now - self.last_show.get(seat, -math.inf) >= 3.):
+            # Only an existing sky pattern above its owner and at the
+            # game's own size. Reject distant, ground-level or giant effects.
+            x, y, z, shape = struct.unpack_from("<hhhH", command, 2)
+            centre = x / 100., y / 100., z / 100.
+            radius = (shape & 63) * .2
+            distance = math.dist(row[1:4], centre)
+            if (row[2] + .5 < centre[1] and 2. < distance <= 52.
+                    and .2 <= radius <= 12.2 and abs(distance * .29 - radius) < 2.5):
+                self.last_show[seat] = now
+                for other in self.rows:
+                    if (other != seat and together(other)
+                            and now - self.last_view.get(other, -math.inf) >= 2.):
+                        pattern = bytes([0x60 | (command[1] & 3)]) + command[2:]
+                        at = now - ((command[1] >> 2) & 7) / 16.
+                        self.sky_mail[other] = seat, zone, at, pattern, centre, radius
+        if pending:
+            sender, stage, at, packet, centre, radius = pending
+            if (zone == stage and now - at < .60 and together(sender)
+                    and math.dist(row[1:4], centre) > max(3., radius * 1.6)):
+                self.last_view[seat] = now
+                return struct.pack("<I9sH", sender, packet, int((now - at) * 1000))
+        return b""
+
+    def street_fleet(self, seat, groups, now, avenue, minute):
         """Run each shared set of drivers once. No passenger IDs or positions on this channel."""
         # The ordinary street keeps its queues as people arrive and leave.
         # A block or a separate audience gets an independent view with no
         # contributions from that viewer's excluded players.
         if self.rows[seat][5] != STREET or self.rows[seat][6] & 4:
-            return bytes(64)
+            return bytes(64 + (292 if avenue else 0))
         group = groups.get(seat)
         excluded = frozenset(n for n in self.rows if self.house.apart(seat, n))
         key = group, excluded
+        previous, seen = self.viewers.get(seat, (None, 0.))
+        split = previous is not None and previous[0] == group and now - seen < .55
         if key not in self.fleets:
-            previous, seen = self.viewers.get(seat, (None, 0.))
-            if previous in self.fleets and previous[0] == group and now - seen < .55:
+            if split and previous in self.fleets:
                 self.fleets[key] = self.fleets[previous].fork()
             else:
                 self.fleets[key] = club_traffic.Fleet()
+        if avenue and key not in self.avenues:
+            if split and previous in self.avenues:
+                self.avenues[key] = self.avenues[previous].fork()
+            else:
+                self.avenues[key] = club_avenue.Avenue()
         self.viewers[seat] = (key, now)
         self.trim_fleets(now)
         # StreetBoundaries is registered at the world threshold. Shops,
@@ -1276,12 +1337,18 @@ class Club:
             and now - self.last[n] < .55 and abs(row[2]) <= 2.2
             and row[1] ** 2 + row[3] ** 2 < 250. ** 2
         ]
-        return self.fleets[key].sample(now - self.start, walkers)
+        outer = self.fleets[key].sample(now - self.start, walkers)
+        if not avenue:
+            return outer
+        # STREET_ORISON_01 uses the same frame as the street poses.
+        surface = [p for p in walkers if -.85 <= p[1] <= 1.2]
+        return outer + self.avenues[key].sample(now - self.start, surface, minute)
 
     def trim_fleets(self, now):
         used = {key for key, at in self.viewers.values() if now - at < 1.5}
         for key in self.fleets.keys() - used:
             del self.fleets[key]
+            self.avenues.pop(key, None)
 
     def gallery(self, seat, query, now):
         _, _, value, key = ACTION.unpack(query)
@@ -1303,14 +1370,15 @@ class Club:
         return (0x4C << 24) | (self.house.honors(seat) << 12)
 
     def exchange(self, seat, raw, command=None, cue=None, ticket=None, pcm=b"", social=0,
-                 daily=None, roads=False):
+                 daily=None, roads=False, avenue=False):
         # Bit 7 asks for a Sit In insert after this reply's 32-byte bill.
         # Only the exact no-op query gets a capability bit. Orbit-aware
         # clients can then request a fifth opening inside the same 32 bytes.
-        road_query = command == ROAD_QUERY
+        avenue_query = command == AVENUE_QUERY
+        road_query = avenue_query or command == ROAD_QUERY
         street_reply = roads and raw[20] == STREET
-        orbit_query = command in (ORBIT_QUERY, LIVE_QUERY, ROAD_QUERY)
-        civil = daily is not None or command in (LIVE_QUERY, ROAD_QUERY)
+        orbit_query = road_query or command in (ORBIT_QUERY, LIVE_QUERY)
+        civil = daily is not None or road_query or command == LIVE_QUERY
         orbit_board = self.open_house and 192 <= social <= 223
         extended = orbit_board or (self.open_house and 128 <= social <= 159)
         session_action = 0
@@ -1804,12 +1872,14 @@ class Club:
                             capacity, filled = divmod(opening, 16)
                             flags |= ((capacity - 2) * 4 + filled) << 1
                     board = board[:7] + bytes([flags]) + board[8:] + insert
+            spark = self.sky_prizes(row, command, groups, now) if avenue else b""
             header = HEADER.pack(
                 seat,
                 board[4] if board else len(self.rows),
                 len(visible),
                 zone,
-                int(seat in self.spent) | (128 if orbit_query else 0) | (64 if road_query else 0),
+                int(seat in self.spent) | (128 if orbit_query else 0)
+                | (64 if road_query else 0) | (32 if avenue_query else 0) | (16 if spark else 0),
                 serial,
                 elapsed,
                 minute,
@@ -1819,8 +1889,8 @@ class Club:
             if self.lines.ends:
                 self.lines.trim(self, now)
             audio = self.lines.route(self, seat, voice, pcm, now) if voice else b""
-            traffic = self.street_fleet(seat, groups, now) if street_reply else b""
-            return header + extra + b"".join(visible) + audio + glass + board + outing + traffic
+            traffic = self.street_fleet(seat, groups, now, avenue, minute) if street_reply else b""
+            return header + extra + b"".join(visible) + audio + glass + board + outing + traffic + spark
 
 
 class Player(socketserver.BaseRequestHandler):
@@ -1857,7 +1927,7 @@ class Player(socketserver.BaseRequestHandler):
                 club.house.register(seat, identity, answer, challenge, created=fresh)
                 club.connections[seat] = conn
             conn.settimeout(12)
-            live = roads = False
+            live = roads = avenue = False
             while True:
                 deadline = time.monotonic() + 12. if club.open_house else None
                 packet = read_exact(conn, ROW.size, deadline)
@@ -1872,9 +1942,11 @@ class Player(socketserver.BaseRequestHandler):
                 )
                 social = read_exact(conn, 1, deadline)[0] if club.open_house else 0
                 daily = read_exact(conn, 1, deadline)[0] if live else None
-                conn.sendall(club.exchange(seat, packet, command, cue, ticket, pcm, social, daily, roads))
+                conn.sendall(club.exchange(seat, packet, command, cue, ticket, pcm,
+                                           social, daily, roads, avenue))
                 # Change framing only after replying to the exact capability probe.
-                roads = roads or command == ROAD_QUERY
+                avenue = avenue or command == AVENUE_QUERY
+                roads = roads or avenue or command == ROAD_QUERY
                 live = live or roads or command == LIVE_QUERY
                 del pcm
                 time.sleep(0.025)
