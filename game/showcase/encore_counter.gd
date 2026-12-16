@@ -3,6 +3,10 @@ extends CanvasLayer
 const Device := preload("res://showcase/input_device.gd")
 const Board := preload("res://scripts/device/wyrm_stack_board.gd")
 const Timing := preload("res://scripts/device/wyrm_stack_play.gd")
+const WYRM_INKS := [
+	Color("#332636"), Color("#fccc90"), Color("#ec8497"), Color("#ffe053"),
+	Color("#60dfc9"), Color.WHITE, Color("#4b3843")
+]
 var tracks: Array
 const Face := preload("res://assets/fonts/limelight/Limelight-Regular.ttf")
 const PRINTS := ["Cel", "Sunday comic", "Midnight noir"]
@@ -26,6 +30,10 @@ var hush := preload("res://showcase/hushbreakers.gd").new()
 var controls := preload("res://showcase/arcade_hands.gd").new()
 var mode := -1
 var board := Board.new()
+# These are supplied by the V4 arcade on arrival. A normal arcade has
+# neither a network dependency nor a second charge at the play key.
+var club_wyrm
+var solo_credit = Callable()
 var running := false
 var step := 0.
 var drift := 0.
@@ -48,6 +56,11 @@ var notice := Label.new()
 var dots := Image.create(32,12,false,Image.FORMAT_RGB8)
 var catalog: Dictionary
 var player: PlayerController
+var _shared_board := false
+var _club_pad := false
+var _showing_round := false
+var _last_cells := PackedByteArray()
+var _short_change := 0.
 
 func setup(post: Node) -> void:
 	layer = 180
@@ -173,6 +186,7 @@ func open(which: int) -> void:
 		# Look back down the nave from the photo counter.
 		player.camera.look_at(get_parent().to_global(Vector3(14,2.5,54)),Vector3.UP)
 	elif mode == WYRM:
+		_club_pad = Device.is_pad()
 		_reset()
 	_refresh()
 	_layout()
@@ -194,13 +208,22 @@ func close() -> void:
 	organ_action = &""
 	controls.reset()
 	layer = 180
+	if mode == WYRM and club_wyrm and club_wyrm.active():
+		club_wyrm.leave()
+	if mode == WYRM:
+		running = false
 	mode = -1
+	solo_credit = Callable()
+	_short_change = 0.
+	_shared_board = false
+	_last_cells.clear()
 	player.camera.fov = home_fov
 	player.camera.transform = camera_home
 	player.set_physics_process(true)
 	hide()
 
 func _reset() -> void:
+	_last_cells.clear()
 	board.reset(1929)
 	step = 0.
 	drift = 0.
@@ -212,16 +235,131 @@ func _paint() -> void:
 	paint_board(board,dots)
 
 static func paint_board(game: RefCounted, image: Image) -> void:
-	image.fill(Color("#332636"))
+	image.fill(WYRM_INKS[0])
 	for y in Board.ROWS:
 		for x in Board.COLS:
 			var cell := Vector2i(x,y)
-			if x <= Board.WELL_LAST: image.set_pixelv(cell,Color("#4b3843"))
-			if game.solid(cell): image.set_pixelv(cell, Color("#fccc90"))
-	for v in game.piece: image.set_pixelv(v,Color("#ec8497"))
-	for v in game.wyrm: image.set_pixelv(v,Color("#60dfc9"))
-	image.set_pixelv(game.wyrm[0],Color.WHITE)
-	if game.inside(game.pellet): image.set_pixelv(game.pellet,Color("#ffe053"))
+			if x <= Board.WELL_LAST: image.set_pixelv(cell,WYRM_INKS[6])
+			if game.solid(cell): image.set_pixelv(cell, WYRM_INKS[1])
+	for v in game.piece: image.set_pixelv(v,WYRM_INKS[2])
+	for v in game.wyrm: image.set_pixelv(v,WYRM_INKS[4])
+	image.set_pixelv(game.wyrm[0],WYRM_INKS[5])
+	if game.inside(game.pellet): image.set_pixelv(game.pellet,WYRM_INKS[3])
+
+# A shared round paints only the host's cells into the existing 32 × 12
+# mechanical display. Keep board and its local best exclusively for solo.
+func _display_club_board() -> void:
+	if not club_wyrm or not club_wyrm.active():
+		if _shared_board:
+			_shared_board = false
+			_last_cells.clear()
+			_reset()
+		return
+	_shared_board = true
+	_paint_club_tiles(club_wyrm.cells)
+
+
+func show_from_aisle() -> bool:
+	if (
+		club_wyrm and not _shared_board and not club_wyrm.active() and not running
+		and mode in [-1, WYRM] and club_wyrm.window.size() == Board.COLS * Board.ROWS
+	):
+		_showing_round = true
+		_paint_club_tiles(club_wyrm.window)
+		return true
+	if _showing_round:
+		_showing_round = false
+		_last_cells.clear()
+		if mode == WYRM and not _shared_board:
+			_paint()
+	return false
+
+
+func _paint_club_tiles(cells: PackedByteArray) -> void:
+	if cells.size() != Board.COLS * Board.ROWS or cells == _last_cells:
+		return
+	_last_cells = cells.duplicate()
+	for y in Board.ROWS:
+		for x in Board.COLS:
+			var tile := cells[y * Board.COLS + x]
+			if tile == 0:
+				tile = 6 if x <= Board.WELL_LAST else 0
+			dots.set_pixel(x, y, WYRM_INKS[tile])
+
+
+func _keys(key: String, pad: String) -> String:
+	return pad if _club_pad else key
+
+
+func _club_guide(back: String) -> void:
+	var link = club_wyrm
+	var stage: int = link.phase
+	var role: int = link.role
+	var exit_key := _keys("F10", "Y") if role == 3 else _keys("F9", "X")
+	var action := ""
+	var line := "Calling Vantry…"
+	var hint := ""
+	if stage == 1:
+		var waiting := "Watching" if role == 3 else "Waiting for a partner"
+		line = waiting + "   ·   %ds" % link.seconds
+		hint = "Score 5 together and slam pink once"
+	elif stage in [2, 3]:
+		var part := "Watching"
+		if role == 1:
+			part = "You steer"
+			action = _keys("Arrows or WASD   Steer", "D-pad   Steer")
+		elif role == 2:
+			part = "You stack"
+			action = _keys("↑ ↓   Shift pink    Space   Slam", "D-pad ↑ ↓   Shift pink    A   Slam")
+		if stage == 2:
+			line = "%s    ·    Start in %d" % [part, link.seconds]
+			hint = "Score 5 together and slam pink once"
+		else:
+			line = "%s    ·    %d / 5    ·    %ds" % [part, link.score, link.seconds]
+			var slam := "Slam done" if link.slams else "Slam needed"
+			hint = "%s    ·    %d watching" % [slam, link.audience]
+			if role != 3 and not link.cells.has(2):
+				hint = "Eat gold to bring more pink" if role == 1 else "Gold brings more pink"
+	elif stage >= 4:
+		line = ["House beaten!", "Wyrm crashed", "Well full", "Round ended"][stage - 4]
+		if link.paid and role != 3:
+			line += "    ·    +1¢ in the club"
+		var points := "1 point" if link.score == 1 else "%d points" % link.score
+		var slams := "1 slam" if link.slams == 1 else "%d slams" % link.slams
+		hint = points + "    ·    " + slams
+	detail.text = line + "\n" + hint
+	if action:
+		action += "     ·     "
+	guide.text = action + exit_key + "   Leave round     ·     " + back
+
+
+func _club_key(code: int, pad: int, direction: Vector2i, accept: bool) -> bool:
+	var pair := code == KEY_F9 or pad == JOY_BUTTON_X
+	var watch := code == KEY_F10 or pad == JOY_BUTTON_Y
+	if pair or watch:
+		_short_change = 0.
+		controls.tap()
+		if club_wyrm.active():
+			club_wyrm.leave()
+		else:
+			club_wyrm.join(watch)
+		_display_club_board()
+		return true
+	if not club_wyrm.active():
+		return false
+	# Neither spectator inputs nor the other player's controls should
+	# depress a key on this player's cabinet or start a local game.
+	if club_wyrm.phase == 3:
+		if club_wyrm.role == 1 and direction != Vector2i.ZERO:
+			controls.steer(direction)
+			club_wyrm.act(direction, false)
+		elif club_wyrm.role == 2 and (direction.y != 0 or accept):
+			controls.steer(direction)
+			if accept:
+				controls.tap()
+			club_wyrm.act(direction, accept)
+	return true
+
 
 func _process(delta: float) -> void:
 	if mode < 0: return
@@ -236,6 +374,9 @@ func _process(delta: float) -> void:
 			if shutter==0.: _print()
 		var turn := Input.get_vector("look_left","look_right","look_up","look_down")
 		_pan(turn*delta*1.5)
+	if mode == WYRM and not running:
+		_short_change = maxf(0., _short_change - delta)
+		_display_club_board()
 	if mode == WYRM and running:
 		step += delta
 		drift += delta
@@ -289,11 +430,35 @@ func _refresh_text() -> void:
 					"Stick  Move   B  Swing   X  Swap   Y  Tool   A  Use   Start  Menu") + "   •   " + leave
 		WYRM:
 			title.text = ""
+			if club_wyrm:
+				back = _keys("Esc   Back", "B   Back")
+			if _shared_board:
+				_club_guide(back)
+				return
 			detail.text = "Beat Vantry at 5\nEat gold +1   ·   Carve pink +1   ·   Clear +3"
 			if running: detail.text = "Best %d\nEat gold or carve +1  ·  Clear column +3" % best
 			if not board.over.is_empty(): detail.text = ("You beat Vantry!" if score >= 5 else "The house wins") + "    ·    Best %d" % best
 			detail.text = "%d / 5    •    "%score+detail.text
 			guide.text = Device.pick("Arrows or WASD   Steer     Space   ","D-pad   Steer     A   ") + ("Pulse pink left" if running else "Play") + "       " + back
+			if not running and (club_wyrm or solo_credit.is_valid()):
+				var price := " 1¢" if solo_credit.is_valid() else ""
+				var solo := _keys("Space   Solo", "A   Solo") + price
+				guide.text = solo + "     ·     " + back
+				if club_wyrm:
+					var other := _keys(
+						"F9   Free co-op    F10   Watch free", "X   Free co-op    Y   Watch free"
+					)
+					if club_wyrm.display:
+						detail.text = club_wyrm.display
+						if club_wyrm.display == "Partner wanted":
+							other = _keys("F9   Join free    F10   Watch", "X   Join free    Y   Watch")
+						else:
+							other = _keys("F10   Watch free", "Y   Watch free")
+					guide.text = solo + "     ·     " + other + "     ·     " + back
+					if club_wyrm.note:
+						detail.text = club_wyrm.note
+				if _short_change > 0.:
+					detail.text = "Earn a penny for solo play"
 		RECORDS:
 			guide.text = Device.pick("↑ ↓   Select      Enter   Play or stop","D-pad   Select      A   Play or stop")+"       "+back
 		PHOTO:
@@ -383,6 +548,18 @@ func handle(event: InputEvent) -> void:
 	if code in [KEY_A,KEY_LEFT] or pad == JOY_BUTTON_DPAD_LEFT: direction = Vector2i.LEFT
 	if code in [KEY_D,KEY_RIGHT] or pad == JOY_BUTTON_DPAD_RIGHT: direction = Vector2i.RIGHT
 	var accept := code in [KEY_ENTER,KEY_SPACE,KEY_E] or pad == JOY_BUTTON_A
+	if mode == WYRM and not running:
+		_club_pad = pad >= 0
+		# Never charge a solo credit for a pulse while a lost line is
+		# still being shown on the mechanical plate.
+		if _shared_board and (not club_wyrm or not club_wyrm.active()):
+			_display_club_board()
+			return
+		if club_wyrm and _club_key(code, pad, direction, accept):
+			return
+		if accept and solo_credit.is_valid() and not solo_credit.call():
+			_short_change = 2.
+			return
 	controls.steer(direction)
 	if accept: controls.tap()
 	match mode:

@@ -184,8 +184,18 @@ func duet():
 	await create_timer(9.).timeout
 	var h = demo.street_scene.house
 	h.next_practice = 99999.
+	verify(
+		not h.built and not h.cell and not h.cabin and not h.shade,
+		"apartment props wait for first visit"
+	)
 	h.enter(true)
+	verify(
+		h.built and h.cell.get_parent() == h and h.cabin.get_parent() == h
+		and h.shade.get_parent() == h.cues_layer and not h.cabin.visible,
+		"first entry attaches waking cell, lift and fade"
+	)
 	await create_timer(1.).timeout
+	verify(h.shade.color.a == 0., "lift shade clears after arrival")
 	await place(h, Vector3(1.98, 10.29, -2.61), Vector3(.18, 11.51, -3.15))
 	verify(
 		await until(

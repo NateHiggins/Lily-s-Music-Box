@@ -468,7 +468,12 @@ func walk(delta: float) -> void:
 	var hint := "Vantry Arcade   ·   %s   ·   %d machines" % [bill.edition, MARKS.size()]
 	if target >= 0:
 		hint = Device.pick("E or click   ·   ","A   ·   ")+TITLES[target]
-		if target!=Counter.RECORDS and post.get_parent().get_parent().get("errands")!=null: hint+="   ·   1¢"
+		if target == Counter.WYRM and counter.club_wyrm:
+			if counter.club_wyrm.display:
+				hint += "   ·   " + counter.club_wyrm.display + "   ·   Step up free"
+			else:
+				hint += "   ·   Club pair or watch free   ·   Solo 1¢"
+		elif target!=Counter.RECORDS and post.get_parent().get_parent().get("errands")!=null: hint+="   ·   1¢"
 	elif post.creatures.aim_target() == "Tardi":
 		hint = Device.pick("E or click","A")+"   ·   Tardi"
 	elif is_instance_valid(ink_hall) and ink_hall.offered():
@@ -498,6 +503,14 @@ func pause() -> void:
 		demo.pause_card.previous_mouse = Input.MOUSE_MODE_VISIBLE
 	else:
 		demo.pause_card.previous_mouse = Input.MOUSE_MODE_CAPTURED
+
+# Club guests can step up to the glass without buying a solo credit.
+# Once paid, retries during the same visit remain free as in normal play.
+func _solo_wyrm(purse: Node) -> bool:
+	if not purse.pay(Counter.WYRM):
+		return false
+	counter.solo_credit = Callable()
+	return true
 
 func handle(event: InputEvent) -> bool:
 	Device.observe(event)
@@ -533,7 +546,10 @@ func handle(event: InputEvent) -> bool:
 		target = _aim()
 		if target >= 0:
 			var purse = post.get_parent().get_parent().get("errands")
-			if purse == null or purse.pay(target):
+			if target == Counter.WYRM and counter.club_wyrm and purse != null:
+				counter.solo_credit = _solo_wyrm.bind(purse)
+				counter.open(target)
+			elif purse == null or purse.pay(target):
 				counter.open(target)
 				if purse != null and target==Counter.HUSH and counter.result!="": purse.pennies+=1
 		elif post.creatures.aim_target() == "Tardi": post.creatures.interact()

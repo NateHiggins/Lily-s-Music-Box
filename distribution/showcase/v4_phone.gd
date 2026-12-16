@@ -6,6 +6,7 @@ var left
 var right
 var meter
 var bus_index
+var stills = {}
 
 
 class Synthetic:
@@ -124,6 +125,10 @@ func duet():
 	left.hang_up()
 	mate.stop()
 	AudioServer.remove_bus(bus_index)
+	for label in stills:
+		var path = folder + "/" + label + ".jpg"
+		verify(stills[label].save_jpg(path, .9) == OK, "save handset image " + label)
+	stills.clear()
 
 
 func cards():
@@ -152,7 +157,24 @@ func cards():
 		prop.grip.global_position.distance_to(demo.gloves.arms[1]._target) < .002,
 		"grip within two millimetres"
 	)
-	await shot("connected")
+	await call_frame("connected")
+
+
+# Keep JPEG encoding and disk writes outside the live consent heartbeat.
+func call_frame(label):
+	await RenderingServer.frame_post_draw
+	stills[label] = root.get_texture().get_image()
+
+
+func trace_line(label):
+	var now = Time.get_ticks_msec()
+	print(
+		"LINE ", label, " at ", now, " linked ", left.linked(), "/", right.linked(),
+		" reply age ms ", now - left.last_reply, "/", now - right.last_reply,
+		" pending ", left.waiting, "/", right.waiting,
+		" live send ", left.talking, "/", right.talking,
+		" roster ", lead.roster.size(), "/", mate.roster.size()
+	)
 
 
 func round_trip():
@@ -165,21 +187,26 @@ func round_trip():
 	verify(left.talking and left.microphone.opened and left.microphone.opens == 1, "held to send")
 	verify(prop.talking and prop.bar.position.x > rest + .003, "moving bar and live lamp")
 	verify(not left.hearing and not right.microphone.opens, "no echo or automatic reply")
-	await shot("talk")
+	await call_frame("talk")
+	trace_line("outbound")
 	button(KEY_BACKSLASH, false)
 	verify(not left.talking and not left.microphone.opened, "immediate stop on release")
 	verify(await until(func(): return not right.speaker, 1.), "tail emptied")
 	verify(not prop.talking and prop.pressure == 0., "bar released")
 	mix("guest")
+	trace_line("tail")
 	meter.clear_buffer()
 	right.press(right.KEYBOARD)
+	trace_line("return press")
 	verify(await until(func(): return left.hearing, 2.), "return tone reaches city")
+	trace_line("return audio")
 	await create_timer(.5).timeout
 	verify(prop.hearing and not prop.talking and not left.microphone.opened, "receive lamp only")
-	await shot("listen")
+	await call_frame("listen")
 	right.release()
 	verify(await until(func(): return not left.speaker, 1.), "city goes quiet")
 	mix("city")
+	trace_line("end")
 	button(KEY_BACKSLASH, true)
 	verify(await until(func(): return right.hearing, 2.), "second fresh press")
 	demo.bill.set_process_input(false)

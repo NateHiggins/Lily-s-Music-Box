@@ -17,6 +17,7 @@ import time
 
 import club_desk
 import club_voice
+import club_wyrm
 from club_pool import BAR, Table, CUE, EMPTY, IDLE
 from club_house import (
     ACTION,
@@ -744,6 +745,7 @@ class Club:
         self.house = House(self.path)
         self.connections = {}
         self.lines = club_voice.Lines()
+        self.wyrm = club_wyrm.Cabinet(self.house)
         self.rows = {}
         self.billiards = Table()
         self.shows = {}
@@ -797,6 +799,7 @@ class Club:
             if seat not in self.rows:
                 return
             self.lines.hang_up(seat)
+            self.wyrm.leave(seat)
             self.billiards.disconnect(seat)
             for number, show in list(self.shows.items()):
                 show.leave(seat)
@@ -1134,6 +1137,9 @@ class Club:
     def exchange(self, seat, raw, command=None, cue=None, ticket=None, pcm=b""):
         row = normalize(raw, seat)
         voice = None
+        machine = None
+        if command and command[0] == club_wyrm.WYRM:
+            machine, command = command, NONE
         if command and command[0] == club_voice.VOICE:
             voice = ACTION.unpack(command)
             club_voice.validate(pcm)
@@ -1145,6 +1151,13 @@ class Club:
         if reserved or song >= 12 or action > LEAVE:
             raise ValueError("concert ticket")
         dial = int.from_bytes(raw[:4], "little")
+        at_glass = (
+            machine is not None
+            and dial == club_wyrm.DIAL
+            and cue in (None, IDLE)
+            and ticket in (None, OBSERVE)
+            and club_wyrm.reached(row)
+        )
         tuned = bool(dial & TUNED)
         baths = dial == BATHS
         turn = command is not None and command[0] == TURN
@@ -1201,6 +1214,7 @@ class Club:
         if (
             tuned
             or action != OBSERVING
+            or machine is not None
             or tower
             or baths
             or turn
@@ -1226,6 +1240,9 @@ class Club:
                 self.lines.trim(self, now)
                 if not voice:
                     self.lines.hang_up(seat)
+            self.wyrm.prune(self, now)
+            if not at_glass:
+                self.wyrm.leave(seat, now)
             self.house.forget_old(seat, now)
             gap = now - self.last.get(seat, now)
             if gap > 0.65:
@@ -1308,8 +1325,25 @@ class Club:
                 if show.state != BOARDING
                 for member in show.members
             }
-            if groups:
-                command, cue = self.quiet_offers(groups, seat, command, cue)
+            if groups or self.wyrm.roles:
+                # A visit offer must not pull either hand off a live cabinet.
+                busy = groups.keys() | self.wyrm.roles.keys()
+                command, cue = self.quiet_offers(busy, seat, command, cue)
+            # The shared cabinet owns this turn. Credit both partners
+            # before building the wallet bytes for this same snapshot.
+            glass = b""
+            if machine is not None:
+                if (
+                    at_glass
+                    and seat in self.house.people
+                    and seat not in self.house.pending
+                    and seat not in groups
+                    and seat not in self.billiards.players
+                ):
+                    glass = self.wyrm.answer(self, seat, machine, now)
+                else:
+                    self.wyrm.leave(seat, now)
+                    glass = club_wyrm.OFF
             bath_card = (0, SILENCE)
             if baths:
                 if (
@@ -1474,7 +1508,7 @@ class Club:
             if self.lines.ends:
                 self.lines.trim(self, now)
             audio = self.lines.route(self, seat, voice, pcm, now) if voice else b""
-            return header + extra + b"".join(visible) + audio
+            return header + extra + b"".join(visible) + audio + glass
 
 
 class Player(socketserver.BaseRequestHandler):
@@ -1531,6 +1565,7 @@ class Server(socketserver.ThreadingTCPServer):
         club = self.club
         closing = []
         with club.lock:
+            club.wyrm.prune(club, time.monotonic())
             if club.lines.ends:
                 club.lines.trim(club, time.monotonic())
             for seat, conn in list(club.connections.items()):

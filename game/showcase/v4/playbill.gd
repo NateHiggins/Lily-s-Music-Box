@@ -178,6 +178,8 @@ func _draw():
 	if not visible:
 		return
 	var mid = size * .5
+	if demo.stand.dedicated and demo.stand.jam.wyrm.at_glass:
+		return
 	if demo.stand.dedicated and demo.stand.jam.desk.state:
 		demo.stand.jam.desk.paint(self)
 		return
@@ -280,6 +282,8 @@ func _draw():
 			and is_instance_valid(demo.stand.jam.billiards.pool)
 			and demo.stand.jam.billiards.pool.held
 		):
+			return
+		if demo.stand.dedicated and demo.stand.jam.wyrm.facing and not cues.pinned:
 			return
 		draw_jam(top)
 		return
@@ -541,6 +545,10 @@ func try_sky_pad(event):
 func _input(event):
 	party.release(event, table)
 	if not visible or get_tree().paused:
+		return
+	# The counter owns both directions, the action key and the invitation
+	# buttons while at WYRM. Leave them for the normal arcade input path.
+	if demo.stand.dedicated and demo.stand.jam.wyrm.at_glass:
 		return
 	if demo.stand.dedicated and radio_call.handle(event, self, demo.stand):
 		get_viewport().set_input_as_handled()

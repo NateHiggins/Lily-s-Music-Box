@@ -376,7 +376,8 @@ func _signal_room(dt:float) -> void:
 	# Let go over roughly five mechanical ticks, independent of display rate.
 	counter.organ_strike = maxf(0.,counter.organ_strike-clock*3.15)
 	clock = 0.
-	var active:bool = counter.mode==0
+	var passing: bool = counter.show_from_aisle()
+	var active:bool = counter.mode==0 or passing
 	var image:Image = counter.dots if active else pilot.pixels
 	var data := image.get_data()
 	if data!=last_tiles:

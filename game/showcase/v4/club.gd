@@ -25,6 +25,7 @@ const Pressings = preload("res://showcase/v4/pressings.gd")
 var pressings = Pressings.new()
 var resting = false
 const Station = preload("res://showcase/v4/worn_link.gd")
+var wyrm = preload("res://showcase/v4/wyrm_link.gd").new()
 var phone = preload("res://showcase/v4/phone.gd").new()
 var desk = preload("res://showcase/v4/incident.gd").new()
 var baths = BathLink.new()
@@ -684,6 +685,7 @@ func connect_club(address, invite):
 
 func stop():
 	phone.reset()
+	wyrm.reset()
 	desk.disconnect()
 	host_ip = ""
 	secret = null
@@ -713,6 +715,7 @@ func stop():
 
 func fail():
 	phone.reset()
+	wyrm.reset()
 	desk.disconnect()
 	post = Songpost.new()
 	pressings = Pressings.new()
@@ -1001,7 +1004,9 @@ func step(delta, pose, look, _time, paused = false):
 		plate_ready = false
 		pinned = false
 		samples.clear()
-	if pose[0] not in PLACES or pose[0] in HALLS or workshop or post.booth:
+	if wyrm.at_glass and (phone.target or phone.reviewing):
+		phone.hang_up()
+	if pose[0] not in PLACES or pose[0] in HALLS or workshop or post.booth or wyrm.at_glass:
 		dial_off()
 	studio.update(pose[0], pos, paused, tuned)
 	relay.update(pose[0], pos, paused, tuned)
@@ -1009,7 +1014,7 @@ func step(delta, pose, look, _time, paused = false):
 	baths.update(pose[0], pos, paused, tuned)
 	if (
 		workshop or post.booth or post.audience or studio.active
-		or relay.active or florist.active or baths.active
+		or relay.active or florist.active or baths.active or wyrm.at_glass
 	):
 		offer = false
 		playback = false
@@ -1020,7 +1025,7 @@ func step(delta, pose, look, _time, paused = false):
 		pose[2] if public_place else 0.,
 		pose[3] and not paused,
 		look,
-		0 if tuned or concert.reserved() or studio.active else pattern,
+		0 if tuned or concert.reserved() or studio.active or wyrm.at_glass else pattern,
 		dancing and not paused,
 		paused,
 		instrument
@@ -1034,6 +1039,7 @@ func step(delta, pose, look, _time, paused = false):
 		record = 0
 		tracks.clear()
 	phone.update(self, paused)
+	wyrm.update(self, pose[0], paused)
 	if paused or not pattern:
 		offer = false
 	net.poll()
@@ -1048,6 +1054,8 @@ func step(delta, pose, look, _time, paused = false):
 	var n = net.get_available_bytes()
 	if n > 0:
 		var extra = phone.LIMIT + phone.HEADER if phone.waiting else 0
+		if wyrm.waiting:
+			extra += wyrm.BYTES
 		if buffer.size() + n > HEADER + 28 * CAP + extra:
 			fail()
 			return
@@ -1101,11 +1109,15 @@ func step(delta, pose, look, _time, paused = false):
 		if not phone.measure(buffer, size):
 			fail()
 			return
-		if buffer.size() >= size + phone.response_size:
+		var tail = wyrm.BYTES if wyrm.waiting else phone.response_size
+		if buffer.size() >= size + tail:
 			if not snapshot(take(size)):
 				fail()
 				return
-			if phone.waiting and not phone.receive(take(phone.response_size), self):
+			if wyrm.waiting and not wyrm.receive(take(tail)):
+				fail()
+				return
+			if phone.waiting and not phone.receive(take(tail), self):
 				fail()
 				return
 			if not expected_id.is_empty():
@@ -1114,6 +1126,8 @@ func step(delta, pose, look, _time, paused = false):
 				until_time = age + 4.
 			pending = false
 	if stale:
+		if wyrm.active():
+			wyrm.leave()
 		relay.reset()
 		florist.clear()
 		baths.reset()
@@ -1126,7 +1140,8 @@ func step(delta, pose, look, _time, paused = false):
 			decor = 0
 			badges = 0
 		_quiet_flat()
-	if not pending and (latest < 0 or age - sent >= (.04 if phone.target else .075)):
+	var interval = .04 if phone.target or wyrm.active() else .075
+	if not pending and (latest < 0 or age - sent >= interval):
 		var packet = pack_rows({1: here})
 		waiting_for_shop = workshop
 		var postal_dial = post.request(self)
@@ -1166,6 +1181,8 @@ func step(delta, pose, look, _time, paused = false):
 				phone.hang_up()
 			else:
 				audio = phone.request(command)
+		elif not processing_order:
+			wyrm.request(packet, command)
 		desk.in_flight = command[0] == desk.REPORT
 		packet.append_array(command)
 		packet.append_array(billiards.wire())

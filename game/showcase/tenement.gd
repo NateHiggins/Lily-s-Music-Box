@@ -19,7 +19,7 @@ const STOCK = [
 	"645744"
 ]
 var lots = {}
-var cell = Node3D.new()
+var cell: Node3D
 var rings = []
 var shop
 var reel = Dream.new()
@@ -202,6 +202,7 @@ func build():
 	for k in 21:
 		block(-5.18 + k % 7 * .25, 1.35 + floori(k / 7.) * .24, -1.52, .21, .196, .12, 11)
 		block(-5.18 + k % 7 * .25, 1.39 + floori(k / 7.) * .24, -1.45, .14, .022, .02, 2)
+	cell = Node3D.new()
 	add_child(cell)
 	cell.position = Vector3(3., H * 3 + 1.4, -6.05)
 	for i in 7:
@@ -469,8 +470,8 @@ func flat(i, x, y):
 				)
 
 
-var cabin = Node3D.new()
-var shade = ColorRect.new()
+var cabin: Node3D
+var shade: ColorRect
 var fade = 0.
 var next_practice = 95.
 var ride_duration = 1.
@@ -486,6 +487,7 @@ var memories = [
 
 
 func prepare_car():
+	cabin = Node3D.new()
 	add_child(cabin)
 	for side in [-1, 1]:
 		box(cabin, 1.14 * side, 1.5, 0, .09, 3., 2.25, "Black")
@@ -497,6 +499,7 @@ func prepare_car():
 	for y in [.18, .9, 2.6]:
 		box(cabin, 0, y, -1.09, 2.23, .039, .065, "Pearl")
 	cabin.hide()
+	shade = ColorRect.new()
 	cues_layer.add_child(shade)
 	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)

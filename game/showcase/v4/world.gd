@@ -705,7 +705,20 @@ func place_flowers(house, code):
 
 
 func lettering():
+	var cabinet = null
+	if stand.dedicated and stand.jam.net and stand.jam.seat:
+		cabinet = stand.jam.wyrm
+		cabinet.at_glass = false
+		cabinet.facing = false
 	if is_instance_valid(bar_scene) and bar_scene.post and bar_scene.post.encore:
+		var counter = bar_scene.post.encore.counter
+		counter.club_wyrm = cabinet
+		if cabinet:
+			cabinet.at_glass = counter.mode == counter.WYRM
+			cabinet.facing = (
+				(counter.mode < 0 and bar_scene.post.encore.target == counter.WYRM)
+				or (cabinet.at_glass and not counter.running and counter.board.over.is_empty())
+			)
 		var shops = bar_scene.post.encore.shops
 		if not shops.press:
 			shops.press = preload("res://showcase/v4/enamel_works.gd").new()
