@@ -254,6 +254,66 @@ var notice = ""
 var until_time = 0.
 
 
+# Furniture positions are household preferences. An invited visitor borrows
+# the host's positions only while both profiles agree on the active room.
+const ARRANGE = 45
+const CENTRED = 0x777777
+const FITTING_TAG = 0x4b
+var furnishings = CENTRED
+var room_owner = -1
+var layout_at = -10.
+var fitting_order = false
+
+
+func layout_identity():
+	if not home or resting or not seat or message:
+		return -1
+	if kind == VISIT and shared and direction == 2:
+		return partner
+	return 0
+
+
+func clear_rails():
+	room_owner = -1
+	furnishings = CENTRED
+	layout_at = -10.
+	if not command.is_empty() and command[0] == ARRANGE:
+		command.clear()
+
+
+func save_stop(piece, stop, expected):
+	if (
+		room_owner != 0 or layout_identity() != 0 or age - layout_at >= 1.5
+		or processing_order or not command.is_empty() or revision != expected
+		or piece < 0 or piece >= 6 or stop < 0 or stop > 14
+		or not (placed & (1 << piece)) or (direction and (kind != VISIT or direction != 1))
+	):
+		return false
+	ask(ARRANGE, stop)
+	command[1] = piece
+	return true
+
+
+func read_rails(score):
+	var word = 0
+	for i in 16:
+		word |= (score[i] >> 6) << (2 * i)
+		score[i] &= 63
+	if not word:
+		# Normal, older club roll or a separate non-furniture command.
+		return true
+	if word >> 24 != FITTING_TAG:
+		return false
+	for i in 6:
+		if ((word >> (4 * i)) & 15) == 15:
+			return false
+	if layout_identity() >= 0:
+		room_owner = layout_identity()
+		furnishings = word & 0xffffff
+		layout_at = age
+	return true
+
+
 func proof(n, role):
 	if open_house:
 		var domain = OpenLine.DOMAIN.to_utf8_buffer()
@@ -735,6 +795,8 @@ func connect_club(address, invite):
 
 
 func stop():
+	clear_rails()
+	fitting_order = false
 	social.clear()
 	social_key = 0
 	queued_chorus = false
@@ -772,6 +834,8 @@ func stop():
 
 
 func fail():
+	clear_rails()
+	fitting_order = false
 	social.clear()
 	social_key = 0
 	queued_chorus = false
@@ -865,6 +929,11 @@ func snapshot(data):
 	var postal_order = processing_order and post.pending != 0
 	if processing_order:
 		processing_order = false
+		if fitting_order:
+			fitting_order = false
+			if status == 1 and home and not resting:
+				notice = "4B   ·   Fitted"
+				until_time = age + 1.3
 		post.receipt(self, status)
 		if striking:
 			result_no += 1
@@ -888,6 +957,8 @@ func snapshot(data):
 	if open_house and (OpenLine.restricted(kind) or (direction and not kind)):
 		return false
 	shared = bool(household[20])
+	if room_owner != layout_identity():
+		clear_rails()
 	if was_sharing and (not shared or kind != VISIT or partner != previous_visitor):
 		# A turntable poll can report a departure before the next piano score.
 		# Invalidate the borrowed roll and sign even on that intervening frame.
@@ -1016,6 +1087,8 @@ func snapshot(data):
 		if flags >= 4 and flags <= 7:
 			voices = flags
 			roll = data.slice(28, MUSIC_END)
+			if not read_rails(roll):
+				return false
 			for chord in roll:
 				if chord > 63:
 					return false
@@ -1037,6 +1110,7 @@ func snapshot(data):
 
 
 func _quiet_flat():
+	clear_rails()
 	room_bouquet = 0
 	voices = 0
 	room_plate = 0
@@ -1052,6 +1126,8 @@ func step(delta, pose, look, _time, paused = false):
 	age += delta
 	clock += delta
 	resting = paused
+	if room_owner != layout_identity() or age - layout_at >= 1.5:
+		clear_rails()
 	pressings.refresh(self, paused)
 	if not home or paused:
 		room_bouquet = 0
@@ -1255,6 +1331,7 @@ func step(delta, pose, look, _time, paused = false):
 		interval = .016
 	if not pending and (latest < 0 or age - sent >= interval):
 		var packet = pack_rows({1: here})
+		var room_poll = false
 		waiting_for_shop = workshop
 		var postal_dial = post.request(self)
 		if postal_dial:
@@ -1272,6 +1349,7 @@ func step(delta, pose, look, _time, paused = false):
 		elif home:
 			if not pressings.route(self, pose, packet):
 				packet.encode_u32(0, ROOM | GardenLink.DIAL)
+				room_poll = not paused
 		elif where == "conservatory" and tending in [0, 1, 2]:
 			packet.encode_u32(0, GARDEN | (tending + 1))
 			tending = -1
@@ -1283,6 +1361,17 @@ func step(delta, pose, look, _time, paused = false):
 			packet.encode_u32(0, BOWER)
 		if offer and where != "flat":
 			packet[21] |= 8
+		fitting_order = not command.is_empty() and command[0] == ARRANGE
+		if fitting_order:
+			if room_poll and layout_identity() == 0:
+				# As with the record player, send the real position on use.
+				# Passive updates in a solo apartment stay hidden.
+				packet[20] = 254
+				for axis in 3:
+					packet.encode_float(4 + axis * 4, pose[1][axis])
+			else:
+				command.clear()
+				fitting_order = false
 		processing_order = not command.is_empty()
 		if not processing_order:
 			command.resize(10)
@@ -1303,6 +1392,9 @@ func step(delta, pose, look, _time, paused = false):
 		if open_house and OpenLine.restricted(command[0]):
 			command.fill(0)
 			processing_order = false
+		if room_poll and not command[0]:
+			# The no-op query leaves older clubs and all other dials intact.
+			command[1] = FITTING_TAG
 		desk.in_flight = command[0] == desk.REPORT
 		packet.append_array(command)
 		packet.append_array(billiards.wire())

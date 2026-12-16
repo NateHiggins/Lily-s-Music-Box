@@ -28,6 +28,7 @@ import club_walk
 from club_pool import BAR, Table, CUE, EMPTY, IDLE
 from club_house import (
     ACTION,
+    ARRANGE,
     NONE,
     CANCEL,
     RESTORE,
@@ -93,6 +94,9 @@ SLOT = 32
 TUNED = 1 << 31
 REQUEST = 1 << 30
 ROOM = 1 << 29
+# A no-op with the 4B marker requests the six furniture stops. Keep the
+# legacy room, private turntable, voice and Open House frame sizes intact.
+FITTING_QUERY = ACTION.pack(0, 0x4B, 0, 0)
 BOWER = 1 << 28  # Exact opt-in dial, never combined with a radio request.
 # StreetBoundaries is the front door frame, independent of Harukiya's
 # offset. Each pitch links a Bower bell with its answering pipe.
@@ -1419,6 +1423,12 @@ class Club:
             zone = row[5]
             # A solo flat still sends a hidden pose. Visitors already use FLAT.
             in_room = zone in (HIDDEN, FLAT) and dial in (ROOM, ROOM | FLORIST)
+            layout = (
+                in_room and dial == ROOM | FLORIST
+                and command is not None and (command == FITTING_QUERY or command[0] == ARRANGE)
+                and cue in (None, IDLE) and ticket in (None, OBSERVE)
+                and not row[6] & 8
+            )
             extra = b""
             if blocking:
                 extra = self.house.command(self, seat, command, now, in_room)
@@ -1532,6 +1542,7 @@ class Club:
                     booth=booth,
                     page=page,
                     pressings=pressings,
+                    layout=layout and seat not in busy and seat not in self.billiards.players,
                 )
             if self.baths.active and self.house.pending:
                 for member in self.house.pending:
@@ -1620,6 +1631,16 @@ class Club:
                 serial, tracks = self.house.room_music(
                     self, seat, now, flowers=dial == ROOM | FLORIST
                 )
+                if layout:
+                    # Each note is six pitches. Use the two spare bits on
+                    # the first 16 beats for 6 stops plus the 4B format tag.
+                    positions = self.house.layout_card(self, seat, now)
+                    word = int.from_bytes(positions, "little") | (0x4B << 24)
+                    lead = bytes(
+                        note | (((word >> (2 * i)) & 3) << 6)
+                        for i, note in enumerate(tracks[:16])
+                    )
+                    tracks = lead + tracks[16:]
             elapsed = now - self.start
             # One real second advances one city minute, from 7pm on opening night.
             board = b""

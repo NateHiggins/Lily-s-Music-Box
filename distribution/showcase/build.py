@@ -42,7 +42,7 @@ def field(data):
 V4_SCRIPTS = (
     "negative.gd", "negative_stage.gd", "negative_car.gd", "negative_audio.gd", "negative_tableaux.gd",
     "evening.gd", "cinema.gd", "concert.gd", "neighbour.gd", "playbill.gd",
-    "subtitles.gd", "skywatch.gd", "world.gd", "souvenir.gd", "enamel_plate.gd",
+    "subtitles.gd", "skywatch.gd", "world.gd", "souvenir.gd", "arrange_room.gd", "enamel_plate.gd",
     "enamel_works.gd", "local.gd", "duplex.gd", "line_art.gd", "party_button.gd", "atelier.gd",
     "gramophone.gd", "pressings.gd", "record_player.gd",
     "closet.gd", "costume.gd", "trail.gd", "afterglow.gd", "plaza.gd",

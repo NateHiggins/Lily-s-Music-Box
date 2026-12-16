@@ -38,6 +38,7 @@ var deck_count = -1
 var found_song = false
 var held_keys = {}
 var turntable = preload("res://showcase/v4/record_player.gd").new()
+var arranger = preload("res://showcase/v4/arrange_room.gd").new()
 var skywatch = preload("res://showcase/v4/skywatch.gd").new()
 
 
@@ -204,6 +205,7 @@ func pause_heartbeat():
 	if get_tree().paused:
 		bill.party.reset(table)
 		turntable.cancel()
+		arranger.cancel()
 		held_keys.clear()
 	if _closing or not table.net:
 		return
@@ -505,7 +507,9 @@ func _process(delta):
 				keepsake.mount(house)
 			keepsake.show()
 			keepsake.wind(delta, stand.jam.household())
+			arranger.advance(self, delta)
 		else:
+			arranger.cancel()
 			if stand.dedicated:
 				stand.jam.home = false
 			if keepsake and keepsake.visible:

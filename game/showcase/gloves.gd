@@ -188,7 +188,7 @@ func _action() -> String:
 		var garden = street.songpost.gardens if street.songpost else null
 		if is_instance_valid(garden) and garden.moving():return "shop_tap"
 		if is_instance_valid(tower) and tower.moving():return "shop_tap"
-		if street.songpost and (street.songpost.moving() or demo.turntable.reaching()):return "shop_tap"
+		if street.songpost and (street.songpost.moving() or demo.turntable.reaching() or demo.arranger.reaching()):return "shop_tap"
 		if street.house.reel.visible:return "listen"
 		if street.house.travel>=0.:return "push"
 		if street.house.exterior.calls.room:
@@ -649,7 +649,11 @@ func _animate(i: int, delta: float, walk: float) -> void:
 				var postal = demo.street_scene.songpost if is_instance_valid(demo.street_scene) else null
 				var mark := Vector3.INF
 				var tapping := 0.
-				if postal and demo.turntable.reaching():
+				if postal and demo.arranger.reaching():
+					mark = demo.arranger.contact
+					tapping = demo.arranger.arm_age
+					petal_pinch = smoothstep(.11, .23, tapping) * (1. - smoothstep(.31, .39, tapping))
+				elif postal and demo.turntable.reaching():
 					mark = demo.turntable.contact
 					tapping = demo.turntable.arm_age
 				elif postal and is_instance_valid(postal.baths) and postal.baths.moving():

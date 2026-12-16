@@ -405,7 +405,7 @@ func use(event):
 		return true
 	if is_instance_valid(tower) and tower.use(event):
 		return true
-	if town.turntable.use(town, event):
+	if town.arranger.use(town, event) or town.turntable.use(town, event):
 		return true
 	if (
 		town.bill.menu

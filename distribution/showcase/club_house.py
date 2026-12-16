@@ -24,6 +24,14 @@ BUY, PLACE, PACK, GIVE, ACCEPT, CANCEL = range(1, 7)
 SWAP, INVITE, VISIT = 7, 13, 14
 BLOCK, RESTORE = 15, 16
 FILE_REPORT = 37
+ARRANGE = 45
+# X/Z centres of the six 4B rails in the same order as souvenir.gd.
+# The four metre reach includes the travel from either end to the centre.
+FITTINGS = (
+    (3., -6.95), (.75, -7.08), (3., -7.025),
+    (4.78, -4.02), (1.49, -4.72), (5.49, -3.975),
+)
+DEFAULT_LAYOUT = 0x777777  # Six four-bit stops, centred on 7.
 RECENT_SECONDS = 90.0
 PITCH, PRESS, ALTERNATE, PRINT = 17, 18, 19, 20
 STREET, ARCADE, BAR = 1, 3, 4
@@ -154,6 +162,9 @@ class House:
                 owner BLOB PRIMARY KEY, tune INTEGER NOT NULL CHECK(tune BETWEEN 1 AND 16777215));
             CREATE TABLE IF NOT EXISTS music_roll(
                 owner BLOB PRIMARY KEY, score BLOB NOT NULL CHECK(length(score)=16));
+            CREATE TABLE IF NOT EXISTS household_layout(
+                owner BLOB NOT NULL, item INTEGER NOT NULL CHECK(item BETWEEN 0 AND 5),
+                stop INTEGER NOT NULL CHECK(stop BETWEEN 0 AND 14), PRIMARY KEY(owner,item));
             CREATE TABLE IF NOT EXISTS pressing(
                 owner BLOB NOT NULL, venue INTEGER NOT NULL CHECK(venue BETWEEN 0 AND 6),
                 serial INTEGER NOT NULL, tracks BLOB NOT NULL CHECK(length(tracks)=32),
@@ -613,6 +624,60 @@ class House:
             for n in (visit.sender, visit.receiver)
         )
 
+    def arrange(self, seat, row, item, rev, stop, pending):
+        if item >= len(FITTINGS) or stop > 14 or not in_flat(row):
+            return 2
+        if pending and (pending.kind != VISIT or pending.sender != seat):
+            return 7
+        x, z = FITTINGS[item]
+        if math.hypot(row[1] - x, row[3] - z) > 4.0 + POSE_EPS:
+            return 2
+        # Compare and spend the revision in the same transaction as the
+        # placement. Replaying a release after reconnect cannot move it again.
+        owner = self.people[seat]
+        changed = self.db.execute(
+            "UPDATE resident SET rev=rev+1 WHERE id=? AND rev=? AND (placed & ?) != 0",
+            (owner, rev, 1 << item),
+        )
+        if not changed.rowcount:
+            return 2
+        self.db.execute(
+            "INSERT INTO household_layout(owner,item,stop) VALUES(?,?,?) "
+            "ON CONFLICT(owner,item) DO UPDATE SET stop=excluded.stop",
+            (owner, item, stop),
+        )
+        return 1
+
+    def layout_card(self, club, seat, now):
+        # HIDDEN (255) can read its own positions without publishing a pose.
+        # Only a valid two-way visit inside the flat shares the host's layout.
+        row = club.rows.get(seat)
+        if seat not in self.people or not row or (row[5] != 255 and not in_flat(row)):
+            return DEFAULT_LAYOUT.to_bytes(4, "little")
+        visit = self.visit(seat)
+        if visit and visit.receiver == seat:
+            host = visit.sender
+            if (
+                now < visit.expires
+                and self.visit(host) == visit
+                and host in self.people
+                and not self.apart(seat, host)
+                and in_flat(row)
+                and in_flat(club.rows[host])
+                and self.sharing(club, visit, now)
+            ):
+                seat = host
+        # The household remembers a packed piece's rail, but neither that
+        # position nor the previous owner's setting accompanies a trade.
+        card = DEFAULT_LAYOUT
+        for item, stop in self.db.execute(
+            "SELECT item,stop FROM household_layout JOIN resident ON owner=id "
+            "WHERE owner=? AND (placed & (1 << item)) != 0",
+            (self.people[seat],),
+        ):
+            card += (stop - 7) << (4 * item)
+        return card.to_bytes(4, "little")
+
     def room_music(self, club, seat, now, flowers=False):
         # Private return channel only. The second roll needs two live consents.
         visit = self.visit(seat)
@@ -908,6 +973,8 @@ class House:
         booth=0,
         page=0,
         pressings=None,
+        *,
+        layout=False,
     ):
         op, i, rev, target = ACTION.unpack(raw)
         if seat not in self.people:
@@ -946,6 +1013,12 @@ class House:
                     result = (
                         self.turntable(seat, op, i, rev, target, gift)
                         if pressings and op in PRESSING_OPS
+                        else 2
+                    )
+                elif op == ARRANGE:
+                    result = (
+                        self.arrange(seat, club.rows[seat], i, rev, target, gift)
+                        if layout and in_room
                         else 2
                     )
                 elif op in SONGPOST_OPS:

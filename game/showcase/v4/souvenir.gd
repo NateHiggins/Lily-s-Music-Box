@@ -9,6 +9,17 @@ const STOCK = [
 	"moon and stars",
 	"music mechanism"
 ]
+# The six room ornaments run on fitted stops. Distances are in floor-local
+# metres. Stop seven is the original mounting point for every household.
+const GRIP = [
+	Vector3(0, 1.08, -6.95), Vector3(-2.25, 2.03, -7.08), Vector3(0, 2.884, -7.025),
+	Vector3(1.78, 1.11, -4.02), Vector3(-1.51, 2.74, -4.72), Vector3(2.49, 1.05, -3.975)
+]
+const NOTCH = [
+	Vector3(.05, 0, 0), Vector3(0, .05, 0), Vector3(.12, 0, 0),
+	Vector3(.011, 0, .015), Vector3(.1, 0, .1), Vector3(0, 0, .009)
+]
+const PICK = [.23, .28, .24, .21, .23, .22]
 var modules = []
 var car
 var headlamp
@@ -41,6 +52,14 @@ var ivory
 var brass
 var jade
 var dark
+var _mounts: Array[Vector3] = []
+var _stops := 0x777777
+var _focus := -1
+var _gripped := false
+var _mark: Node3D
+var _bead: MeshInstance3D
+var _honey: StandardMaterial3D
+var _mint: StandardMaterial3D
 
 
 func enamel(tone):
@@ -268,6 +287,98 @@ func flat_details(h):
 	h.ball(disc, .036, .161, 0, .024, .009, .024, "Gold")
 	h.bar(deck, Vector3(.17, .19, -.15), Vector3(.09, .166, .07), .021, "Gold")
 
+	# Moving ledge and wall returns carry the window lights. Keep the
+	# illustrated miniatures in the shadow box itself where they were.
+	h.box(accents[0], 0, .975, -7.004, 1.80, .03, .127, "Gold")
+	for side in [-1, 1]:
+		h.box(accents[0], side * .73, .957, -7.25, .043, .025, .536, "Black")
+	h.box(clock, 0, -.23, -.17, .094, .55, .17, "Gold")
+	h.ball(plant, 0, -.005, 0, .112, .022, .112, "Black")
+	for dx in [-.168, .168]:
+		h.box(deck, dx, .006, 0, .042, .034, .356, "Gold")
+	for group in accents:
+		_mounts.append(group.position)
+
+
+# Keep the heavy desk, its collision and the large record player fixed.
+# Only the installed accents move. Use all six stops from one revision.
+func set_stops(packed: int) -> void:
+	if packed == _stops or packed < 0 or packed > 0xffffff or _mounts.size() != 6:
+		return
+	for i in 6:
+		if ((packed >> (i * 4)) & 15) == 15:
+			return
+	_stops = packed
+	for i in 6:
+		var shift := ((packed >> (i * 4)) & 15) - 7
+		accents[i].position = _mounts[i] + NOTCH[i] * shift
+		if i == 3:
+			# Turn the widest leaf away from the lamp stem as the bowl
+			# comes forward. The brass foot and bowl are round.
+			accents[i].rotation.y = clampf(-.16 * shift, -.31, 0.)
+	if _focus >= 0:
+		_move_mark()
+
+
+func grip_at(item: int, stop: int) -> Vector3:
+	if item < 0 or item >= accents.size():
+		return Vector3.ZERO
+	return accents[item].get_parent().to_global(GRIP[item] + NOTCH[item] * (clampi(stop, 0, 14) - 7))
+
+
+func grip_radius(item: int) -> float:
+	return PICK[item] if item >= 0 and item < PICK.size() else 0.
+
+
+func focus_grip(item: int, held: bool) -> void:
+	if item < 0 or item >= accents.size() or not accents[item].visible:
+		if _focus != -1:
+			_focus = -1
+			_mark.hide()
+		return
+	if item == _focus and held == _gripped:
+		return
+	if not _mark:
+		_fit_mark()
+	_focus = item
+	_gripped = held
+	_bead.material_override = _mint if held else _honey
+	_mark.show()
+	_move_mark()
+
+
+func _fit_mark() -> void:
+	# One in-world thumb ring, reused across all six grips. The rim reads
+	# against both the pale clock face and the dark turntable cabinet.
+	_mark = Node3D.new()
+	_mark.name = "FittingRing"
+	accents[0].get_parent().add_child(_mark)
+	_honey = enamel("ffbf53")
+	_mint = enamel("37ffd1")
+	for i in 2:
+		var bead := MeshInstance3D.new()
+		var rim := TorusMesh.new()
+		rim.inner_radius = .032 if i else .026
+		rim.outer_radius = .045 if i else .051
+		rim.rings = 24
+		rim.ring_segments = 8
+		bead.mesh = rim
+		bead.rotation.x = PI * .5
+		bead.position.z = .01 * i
+		bead.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_mark.add_child(bead)
+		if i:
+			_bead = bead
+		else:
+			bead.material_override = enamel("181016")
+
+
+func _move_mark() -> void:
+	var slot := (_stops >> (4 * _focus)) & 15
+	_mark.position = GRIP[_focus] + NOTCH[_focus] * (slot - 7)
+	_mark.position.z += .03
+	_mark.scale = Vector3.ONE * (1.18 if _gripped else 1.)
+
 
 func mechanism(h):
 	player_box = Node3D.new()
@@ -420,6 +531,8 @@ func wind(delta, s):
 	displayed = bits
 	for j in accents.size():
 		accents[j].visible = s.has("installed") and bool(bits & (1 << j))
+	if _focus >= 0 and not accents[_focus].visible:
+		focus_grip(-1, false)
 	pendulum.rotation.z = .22 * sin(phase * 3.)
 	mobile.rotation.y = phase * .55
 	engine.position.x = .65 * sin(phase * .77)
