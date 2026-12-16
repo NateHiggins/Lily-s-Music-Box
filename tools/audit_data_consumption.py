@@ -824,9 +824,11 @@ ENTRY_RECORD_CONTRACT = (
     ("game/scripts/building/harukiya_entry_retirement.gd", "apply",
      "\tif FileAccess.get_file_as_string(CELL)",
      "126f6615083b0383fee08fdfd9cfccb4508647dab04c78aa21c313b574209d96"),
+    # The gallery's world_scope suffix belongs to its local room proxy.
+    # Entry.mount_cell still receives the original F01 layout.
     ("game/scripts/building/orison_v2_bar_region.gd", "_ready",
      "\tadd_child(geometry)",
-     "38923c298f01e5592082480cee25b61d5124d2dad10dfc5638e9ed4432a8a02c"),
+     "f07ff4d5acb09d92fab21df7b777557a801ac9e049f934b392bc3aead07fb641"),
     ("game/scripts/building/orison_v2_bar_entry.gd", "mount_cell", None,
      "1db08a550a9c32a1a72fef0df890a1de2d826ae6bf76773a25c4f0d046cd6b54"),
     ("game/scripts/building/harukiya_entry_retirement.gd", "_fail", None,

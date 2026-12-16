@@ -342,6 +342,8 @@ class DataConsumptionTests(unittest.TestCase):
                 ("game/scripts/building/harukiya_entry_retirement.gd", "data.source_records != spec.get(\"source_records\", [])", "false"),
                 ("game/scripts/building/harukiya_entry_retirement.gd", "FileAccess.get_file_as_string(DATA)", "FileAccess.get_file_as_string(ENTRY_DATA)"),
                 ("game/scripts/building/orison_v2_bar_region.gd", "source_layout = layout", "source_layout = {}"),
+                ("game/scripts/building/orison_v2_bar_region.gd", "var host_world := get_world_3d()",
+                 "source_layout.clear()\n\tvar host_world := get_world_3d()"),
                 ("game/scripts/building/orison_v2_bar_region.gd", "Entry.mount_cell(geometry, source_layout)", "Entry.mount_cell(geometry, {})"),
                 ("game/scripts/building/orison_v2_bar_region.gd", "res://data/building_layout.json", "res://data/unrelated.json"),
             ]
