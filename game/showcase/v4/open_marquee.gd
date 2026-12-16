@@ -115,6 +115,8 @@ func update(band):
 	if not jam.social_key:
 		waiting = jam.queued_chorus
 	var alert = gigs.update(jam)
+	if jam.kind == jam.PITCH and jam.direction:
+		gigs.page = false
 	if alert:
 		_announce(jam, alert)
 	_last = now.duplicate()
@@ -216,6 +218,9 @@ func paint(c, top):
 	c.line(Vector2(0, 1), "Meet at the machine    •    E step up    •    F9 join", c.JADE, 15)
 	c.draw_line(Vector2(-273, 16), Vector2(273, 16), Color("b98351"), 1.)
 	_chorus(c, jam, s)
+	var byline = c.newsroom.line(c, true, _pad)
+	if byline:
+		c.line(Vector2(0, 190), byline, c.JADE, 15, 578)
 	c.draw_set_transform_matrix(Transform2D.IDENTITY)
 	return true
 

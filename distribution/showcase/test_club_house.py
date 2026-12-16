@@ -53,11 +53,11 @@ class TestHouse(unittest.TestCase):
         self.h.register(seat, ident, answer, challenge)
         return seat
 
-    def send(self, seat, op=0, index=0, target=0, rev=None, zone=0, x=0):
+    def send(self, seat, op=0, index=0, target=0, rev=None, zone=0, x=0, y=0, flags=0):
         if rev is None:
             rev = self.h.stats(seat)[0]
         cmd = ACTION.pack(op, index, rev, target)
-        row = ROW.pack(0, x, 0, 0, 0, zone, 0, 0, 255, 0, 0, 0, 0)
+        row = ROW.pack(0, x, y, 0, 0, zone, flags, 0, 255, 0, 0, 0, 0)
         return HOME.unpack_from(self.club.exchange(seat, row, cmd), HEADER.size)
 
     def music(self, seat, op=0, i=0, target=0, zone=255, rev=None, flag=ROOM):
@@ -447,6 +447,115 @@ class TestHouse(unittest.TestCase):
         self.assertEqual(self.send(self.b, PRESS, target=ticket, zone=4)[7], 6)
         self.send(self.b, zone=1)
         return ticket
+
+    def test_edition_pitch_requires_two_surface_poses_but_visits_do_not(self):
+        a, b = self.a, self.b
+        for y, other in [(-168., -168.), (-163.77, -163.77), (16.68, 16.68),
+                         (-4.001, -4.), (4., 4.001), (4.001, 4.), (-4., -4.001)]:
+            with self.subTest(y=y, other=other):
+                self.send(b, zone=1, y=other)
+                self.assertEqual(self.send(a, PITCH, target=b, zone=1, y=y)[5], 15)
+                self.assertFalse(self.h.pending)
+        for edge in (-4., 4.):
+            self.send(b, zone=1, y=edge)
+            ticket = self.send(a, PITCH, target=b, zone=1, y=edge)[9]
+            self.assertTrue(ticket)
+            self.assertEqual(self.send(b, ACCEPT, target=ticket, zone=1, y=edge)[5], 1)
+            self.assertEqual(self.send(a, CANCEL, target=ticket, zone=1, y=edge)[5], 1)
+        self.send(b, zone=1, y=-168.)
+        ticket = self.send(a, INVITE, target=b, zone=1, y=-168.)[9]
+        self.assertTrue(ticket)
+        self.assertEqual(self.send(b, ACCEPT, target=ticket, zone=1, y=-168.)[5], 1)
+        self.assertEqual(self.h.pending[a].kind, VISIT)
+
+    def test_edition_recheck_both_reporters_at_acceptance(self):
+        a, b = self.a, self.b
+        for mover in (a, b):
+            for change in (dict(y=-4.001), dict(y=-4., flags=4)):
+                with self.subTest(mover=mover, change=change):
+                    self.send(b, zone=1, y=-4.)
+                    ticket = self.send(a, PITCH, target=b, zone=1, y=-4.)[9]
+                    self.assertTrue(ticket)
+                    if mover == a:
+                        self.send(a, zone=1, **change)
+                    pose = change if mover == b else dict(y=-4.)
+                    result = self.send(b, ACCEPT, target=ticket, zone=1, **pose)
+                    self.assertNotEqual(result[5], 1)
+                    self.assertFalse(self.h.pending)
+        self.send(b, zone=1)
+        ticket = self.send(a, PITCH, target=b, zone=1)[9]
+        self.club.last[a] -= 1.
+        self.assertNotEqual(self.send(b, ACCEPT, target=ticket, zone=1)[5], 1)
+        self.assertFalse(self.h.pending)
+
+    def test_edition_royalty_fills_purse_before_accept(self):
+        a, b = self.a, self.b
+        with self.h.db:
+            self.h.db.execute("UPDATE resident SET pennies=238 WHERE id=?", (self.h.people[a],))
+        self.send(b, zone=1)
+        ticket = self.send(a, PITCH, target=b, zone=1)[9]
+        self.assertTrue(ticket)
+        self.h.royalty([a], 1)
+        self.assertEqual(self.send(b, ACCEPT, target=ticket, zone=1)[5], 14)
+        self.assertFalse(self.h.pending)
+
+    def test_edition_decline_survives_royalty_and_cannot_cancel_later_job(self):
+        a, b = self.a, self.b
+        self.send(b, zone=1)
+        old = self.send(a, PITCH, target=b, zone=1)[9]
+        self.assertTrue(old)
+        rev = self.h.stats(b)[0]
+        self.h.royalty([b], 1)
+        self.assertNotEqual(self.h.stats(b)[0], rev)
+        self.assertEqual(self.send(b, CANCEL, target=old, rev=rev, zone=1)[5], 1)
+        self.assertFalse(self.h.pending)
+        new = self.assignment()
+        self.assertEqual(self.send(b, CANCEL, target=old, rev=rev, zone=1)[5], 2)
+        self.assertEqual(self.h.pending[b].ticket, new)
+
+    def test_edition_cancel_survives_royalty_before_print(self):
+        a, b = self.a, self.b
+        ticket = self.file_both()
+        rev = self.h.stats(b)[0]
+        self.h.royalty([b], 1)
+        self.assertNotEqual(self.h.stats(b)[0], rev)
+        self.assertEqual(self.send(b, CANCEL, 6, target=ticket, rev=rev, zone=1)[5], 1)
+        self.assertFalse(self.h.pending)
+        self.assertNotEqual(self.send(a, PRINT, target=ticket, zone=1)[5], 1)
+        self.assertEqual([self.h.stats(n)[1] for n in (a, b)], [4, 6])  # royalty only
+        self.assertFalse(self.h.paid)
+
+    def test_edition_hold_copy_until_both_reporters_reach_surface(self):
+        ticket = self.file_both()
+        a, b = self.a, self.b
+        job = self.h.pending[a]
+        for y, other, flags, peer_flags in [
+            (-168., -168., 0, 0), (-163.77, -163.77, 0, 0), (16.68, 16.68, 0, 0),
+            (-4., -4.001, 0, 0), (4.001, 4., 0, 0), (0., 0., 4, 0), (0., 0., 0, 4)
+        ]:
+            with self.subTest(y=y, other=other, flags=flags, peer_flags=peer_flags):
+                self.send(b, zone=1, y=other, flags=peer_flags)
+                result = self.send(a, PRINT, target=ticket, zone=1, y=y, flags=flags)
+                self.assertNotEqual(result[5], 1)
+                self.assertEqual(self.h.pending, {a: job, b: job})
+        self.send(b, zone=1)
+        self.club.last[b] -= 1.
+        self.assertEqual(self.send(a, PRINT, target=ticket, zone=1)[5], 4)
+        self.assertFalse(self.h.paid)
+        self.assertEqual(self.h.archives, {a: 0, b: 0})
+        for table in ("back_issue", "edition"):
+            self.assertEqual(self.h.db.execute(f"SELECT count(*) FROM {table}").fetchone(), (0,))
+        for reporter in (a, b):
+            self.assertEqual(self.h.stats(reporter)[1], 4)
+        # The bar's exit deposits the critic on the lower approach.
+        self.send(b, zone=1, y=-2.8)
+        self.assertEqual(self.send(a, PRINT, target=ticket, zone=1, y=-2.8, x=4.)[5], 1)
+        self.assertEqual(self.h.archives, {a: 2, b: 2})
+        self.assertFalse(self.h.pending)
+        self.assertEqual(self.send(b, PRINT, target=ticket, zone=1)[5], 2)
+        for reporter in (a, b):
+            self.assertEqual(self.h.stats(reporter)[1], 6)
+            self.assertEqual(self.h.copies[self.h.people[reporter]], 6)
 
     def test_edition_commit_replay_and_reopen(self):
         t = self.file_both()

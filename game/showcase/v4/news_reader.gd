@@ -4,6 +4,7 @@ extends CanvasLayer
 signal closed
 signal browse(direction: int)
 
+const Night = preload("res://showcase/v4/night_edition.gd")
 const BASE = "res://data/newspapers/"
 const FACE = preload("res://assets/fonts/eb_garamond/EBGaramond[wght].ttf")
 const SLANT = preload("res://assets/fonts/eb_garamond/EBGaramond-Italic[wght].ttf")
@@ -31,6 +32,7 @@ var page_text = ""
 var zoom = 1.
 var scroll_y = 0.
 var max_scroll = 0.
+var _night = Night.new()
 var _desk = Control.new()
 var _clip = Control.new()
 var _print = Control.new()
@@ -111,6 +113,28 @@ func open_issue(paper: String, issue_date: String, data: Dictionary) -> bool:
 				_extras[group] = entry
 				break
 	_accent = RED if paper == "speaker" else INK
+	return _unfold()
+
+
+func open_night(issue: int, archive: int) -> bool:
+	var index = Night.ISSUES.find(issue)
+	if index < 0 or archive < 1 or archive > 15 or not (archive & (1 << index)):
+		return false
+	if not is_open():
+		_mouse_before = Input.mouse_mode
+	paper_id = "night"
+	date = ""
+	_stamp = ""
+	_meta = {}
+	_copy = {}
+	_extras = {}
+	_accent = RED
+	issue_count = _night.set_issue(index, archive)
+	return _unfold()
+
+
+func _unfold() -> bool:
+	_drag = false
 	page_index = 0
 	zoom = 1.
 	scroll_y = 0.
@@ -164,6 +188,15 @@ func _layout():
 	_font_px = maxf(18., 22. * _unit) * zoom
 	_runs.clear()
 	page_text = ""
+	var y = _night.typeset(self) if paper_id == "night" else _daily()
+	_print.size = Vector2(_clip.size.x, y + _margin)
+	max_scroll = maxf(0., _print.size.y - _clip.size.y)
+	_scroll(progress * max_scroll)
+	_print.queue_redraw()
+	_desk.queue_redraw()
+
+
+func _daily():
 	var y = _masthead(18. * _unit)
 	match page_index:
 		0:
@@ -175,12 +208,7 @@ func _layout():
 			for photo in _extras.sections.pictures:
 				y = _plate(photo, y)
 	y = _rule(y)
-	y = _text(_meta.name + "     •     " + _stamp, y, .82, SLANT, SECOND, true)
-	_print.size = Vector2(_clip.size.x, y + _margin)
-	max_scroll = maxf(0., _print.size.y - _clip.size.y)
-	_scroll(progress * max_scroll)
-	_print.queue_redraw()
-	_desk.queue_redraw()
+	return _text(_meta.name + "     •     " + _stamp, y, .82, SLANT, SECOND, true)
 
 
 # Typeset and draw from the same shaped lines. Narrow windows and large text
@@ -332,6 +360,8 @@ func _impression():
 	for item in _runs:
 		if item[0] == null:
 			_print.draw_rect(item[1], item[2])
+		elif item[0] is int:
+			_night.imprint(_print, item[0], item[1], FAT)
 		elif item[0] is Texture2D:
 			_print.draw_texture_rect(item[0], item[1], false, item[2])
 		else:
@@ -432,6 +462,8 @@ func _toolbar(leaf):
 		tip = "Stick to scroll   ·   D-pad to turn   ·   LB RB Issues   ·   Y Reset size"
 	elif _desk.size.x < 635:
 		tip = "Scroll    ·    ← → Turn    ·    , . Issues    ·    Esc Fold"
+	if paper_id == "night" and not _pad:
+		tip = tip.replace("Esc Fold", "K Fold")
 	_edge.draw_string(FACE, Vector2(0, _desk.size.y - 8. * _unit), tip,
 		HORIZONTAL_ALIGNMENT_CENTER, _desk.size.x, maxi(13, roundi(16. * _unit)), PAPER)
 
@@ -508,6 +540,9 @@ func _input(event):
 		_pad = false
 		_edge.queue_redraw()
 		match event.physical_keycode if event.physical_keycode else event.keycode:
+			KEY_K:
+				if paper_id == "night" and not event.echo:
+					close_issue()
 			KEY_ESCAPE, KEY_E:
 				if not event.echo:
 					close_issue()

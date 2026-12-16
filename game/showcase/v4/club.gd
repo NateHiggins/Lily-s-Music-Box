@@ -187,6 +187,7 @@ var archive = 0
 var reading = 0
 var edition = 0
 var paper_until = -1.
+var press_snapshot = -10.
 var paid_until = -1.
 var kind = 0
 var shared = false
@@ -447,6 +448,14 @@ func privacy(k, selected):
 		until_time = undo_until
 
 
+func current_paper():
+	return seat and not message and latest >= 0 and age - press_snapshot < 1.5
+
+
+func press_street():
+	return where == "street" and here.size() > 1 and absf(here[1].y) <= 4.
+
+
 func leaf(dir):
 	var index = ISSUES.find(reading)
 	for j in ISSUES.size():
@@ -600,10 +609,14 @@ func control(k, selected, shifted = false):
 		notice = ""
 	elif k in [KEY_J, KEY_K] and kind == PRESS:
 		if where == "street" and k == KEY_J:
-			ask(PRINT, ticket)
+			if press_street():
+				ask(PRINT, ticket)
+			else:
+				notice = "Meet on the street above the station"
+				until_time = age + 3.
 		else:
 			ask(PRESS if k == KEY_J else ALTERNATE, ticket)
-	elif k == KEY_J and not direction and where == "street":
+	elif k == KEY_J and not direction and press_street():
 		if selected and not muted.has(selected):
 			ask(PITCH, selected)
 		else:
@@ -1047,6 +1060,7 @@ func snapshot(data):
 	var target = seconds + minf(.15, (age - sent) * .5)
 	clock = target if latest < 0 or absf(clock - target) > .35 else lerpf(clock, target, .2)
 	latest += 1
+	press_snapshot = sent
 	pressings.refresh(self, resting)
 	if pressings.waiting:
 		return pressings.receive(data, self, status)

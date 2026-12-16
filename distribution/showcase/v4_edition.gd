@@ -97,7 +97,9 @@ func report():
 	await press(KEY_K)
 	verify(jam.paper_until < jam.age, "fold")
 	await press(KEY_K)
-	verify(jam.paper_until > jam.age, "reopen")
+	verify(jam.paper_until > jam.age and paused, "reopen")
+	await press(KEY_K)
+	verify(not paused and jam.paper_until < jam.age, "return to street")
 	if not b.selected:
 		await press(KEY_BRACKETLEFT)
 	verify(b.selected == 2, "reselect critic after splitting up")

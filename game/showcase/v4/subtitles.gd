@@ -115,6 +115,8 @@ func walking(d, zone):
 				and d.stand.jam.seat
 				and "click" not in words
 			):
+				if bill.newsroom.reviewing(bill):
+					return words
 				var concert = d.stand.jam.concert.hint(d, pinned, arrival)
 				if concert:
 					return concert
@@ -283,7 +285,8 @@ func _process(dt):
 		words = desk.hint
 		keep = true
 	# Five seconds to join. Don't let a jam close-up hide a live invitation.
-	if zone == "bar" and d.stand.dedicated and jam.seat and "click" not in words:
+	if (zone == "bar" and d.stand.dedicated and jam.seat and "click" not in words
+		and not bill.newsroom.reviewing(bill)):
 		var booking = jam.concert
 		if booking.phase == booking.BOARDING or booking.reserved() or booking.now < booking.expires or arrival < 6. or pinned:
 			var notice = booking.hint(d, pinned, arrival)

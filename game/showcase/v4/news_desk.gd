@@ -21,6 +21,7 @@ var _last_minute = -1
 var _bookmark = ""
 var _bag_open = false
 var _area = ""
+var _night_club
 var _legacy = false
 var _glove_mode = Node.PROCESS_MODE_INHERIT
 var _gloves_visible = true
@@ -112,9 +113,18 @@ func _refresh():
 	var minute = floori(demo.preview_clock.position_minutes)
 	var jam = demo.stand.jam
 	var table = demo.table
-	if jam.net and jam.seat and (jam.hosting or jam.latest >= 0) and not jam.message:
+	if jam.net:
+		var waiting = not jam.seat or jam.message or (not jam.hosting and jam.latest < 0)
+		if demo.stand.dedicated and not waiting:
+			waiting = not jam.current_paper()
+		if waiting:
+			_clear_rack()
+			return
 		minute = floori(jam.minute)
-	elif table.connected and table.mode != table.SOLO and table.packet_count > 0:
+	elif table.connected and table.mode != table.SOLO:
+		if not table.packet_count or table.age - table.last_frame >= 1.5:
+			_clear_rack()
+			return
 		minute = floori(table.state.minute)
 	if _last_minute == minute:
 		return
@@ -131,7 +141,19 @@ func _refresh():
 		_legacy = false
 
 
+func _clear_rack():
+	_last_minute = -1
+	_stock.record = ""
+	_stock.speaker = ""
+	stands.update_stock("", "")
+
+
 func _process(_delta):
+	if _night_club and (
+		demo.stand.jam != _night_club or not _night_club.net
+		or _night_club.message or _night_club.direction
+	):
+		reader.close_issue()
 	if active() or not is_instance_valid(demo.player) or demo._closing:
 		return
 	var zone = demo.district()
@@ -148,7 +170,10 @@ func _process(_delta):
 	var aimed = stands.target(demo.player.camera, zone)
 	if aimed and _free():
 		focus = aimed
-	stands.tag(_tag(focus) if focus else "")
+	var cue = ""
+	if focus and zone == "street" and demo.stand.dedicated and demo.stand.jam.net:
+		cue = demo.bill.newsroom.line(demo.bill, false, Device.is_pad())
+	stands.tag(_tag(focus) if focus else "", cue)
 
 
 func _tag(paper):
@@ -202,8 +227,27 @@ func _show_copy(key):
 		return false
 	_bookmark = key
 	reader.issue_count = archives.size()
-	if turning:
-		return true
+	if not turning:
+		_hold()
+	return true
+
+
+func open_club(jam):
+	# A joint print belongs to this club identity. Never append a personal
+	# receipt, charge the errand purse or change the dated paper bookmark.
+	if (active() or _covered() or get_tree().paused or jam != demo.stand.jam
+		or not jam.current_paper() or jam.direction or not jam.edition):
+		return false
+	if not reader.open_night(jam.edition, jam.archive):
+		return false
+	_night_club = jam
+	jam.reading = jam.edition
+	jam.paper_until = INF
+	_hold()
+	return true
+
+
+func _hold():
 	_bag_open = wallet.bag.visible
 	_wallet_visible = wallet.layer.visible
 	_glove_mode = demo.gloves.process_mode
@@ -214,10 +258,12 @@ func _show_copy(key):
 	stands.tag("")
 	wallet.layer.hide()
 	get_tree().paused = true
-	return true
 
 
 func _resume():
+	if _night_club:
+		_night_club.paper_until = -1.
+		_night_club = null
 	wallet.layer.visible = _wallet_visible
 	demo.gloves.process_mode = _glove_mode
 	demo.gloves.visible = _gloves_visible
@@ -227,6 +273,11 @@ func _resume():
 
 
 func _browse(direction):
+	if _night_club:
+		_night_club.leaf(direction)
+		_night_club.paper_until = INF
+		reader.open_night(_night_club.reading, _night_club.archive)
+		return
 	if archives.size() < 2:
 		return
 	var index = archives.find(_bookmark)

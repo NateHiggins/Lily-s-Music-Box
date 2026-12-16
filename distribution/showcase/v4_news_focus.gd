@@ -20,6 +20,7 @@ class Buyer:
 	var pennies = 0
 	var order = -1
 	var attempts = 0
+	var reply = ""
 	var memory = {"papers": []}
 	var owned = {}
 	var news
@@ -27,7 +28,8 @@ class Buyer:
 	func area():
 		return 0
 
-	func tell(_words):
+	func tell(words):
+		reply = words
 		attempts += 1
 
 
@@ -69,6 +71,7 @@ func run():
 	eye.position = Vector3(.225, 0, 1.8)
 	await physics_frame
 	probe("uncovered", true)
+	delivery_checks()
 	var jam = city.stand.jam
 	for pair in [
 		[city.bill, "menu"], [city.bill.marquee, "showing"], [city.negative, "visible"],
@@ -83,6 +86,46 @@ func run():
 	probe("solo", true)
 	print("NEWS FOCUS failures ", failures)
 	quit(0 if failures.is_empty() else 1)
+
+
+func delivery_checks():
+	# Simulate yesterday on the player's clock while the host is already
+	# selling the following evening. Recheck freshness again on purchase.
+	var original = city.stand
+	var club = load("res://showcase/v4/club.gd").new()
+	club.net = StreamPeerTCP.new()
+	club.minute = 2640.
+	city.stand = {"dedicated": true, "jam": club}
+	_expect_stock("", "waiting for first club packet")
+	club.seat = 1
+	club.latest = 0
+	club.age = 4.
+	club.press_snapshot = 3.
+	_expect_stock("1928-11-11", "host date")
+	club.age += .5
+	desk.buy("speaker")
+	if city.player.reply != "Next delivery pending.":
+		failures.append("sale on expired club clock")
+	club.press_snapshot = club.age
+	_expect_stock("1928-11-11", "resumed within same club minute")
+	club.message = "offline"
+	_expect_stock("", "lost connection")
+	city.stand = original
+	city.table = {"connected": true, "mode": 1, "SOLO": 0, "packet_count": 0,
+		"age": 9., "last_frame": 8., "state": {"minute": 2640.}}
+	_expect_stock("", "waiting for private table")
+	city.table.packet_count = 1
+	_expect_stock("1928-11-11", "private table date")
+	city.table.age = 9.5
+	_expect_stock("", "expired private table clock")
+	city.table.connected = false
+	_expect_stock("1928-11-10", "solo date restored")
+
+
+func _expect_stock(day, label):
+	desk._refresh()
+	if desk._stock.speaker != day or desk._stock.record != day:
+		failures.append([label, desk._stock.duplicate()])
 
 
 func probe(label, enabled):

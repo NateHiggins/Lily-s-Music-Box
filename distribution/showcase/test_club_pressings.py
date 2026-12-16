@@ -146,13 +146,15 @@ class PressingTests(unittest.TestCase):
         return serial, score
 
     def agree(self, op):
+        # The default location is the private apartment sofa, 73.8 m below grade.
+        pavement = dict(zone=STREET, dial=0, pos=(0., .02, 0.))
         for n in (self.a, self.b):
-            self.send(n, zone=STREET, dial=0)
-        invitation = self.send(self.a, op, target=self.b, zone=STREET, dial=0)
+            self.send(n, **pavement)
+        invitation = self.send(self.a, op, target=self.b, **pavement)
         self.assertEqual(invitation.status, 1)
         self.assertTrue(invitation.ticket)
         acceptance = self.send(
-            self.b, ACCEPT, target=invitation.ticket, zone=STREET, dial=0
+            self.b, ACCEPT, target=invitation.ticket, **pavement
         )
         self.assertEqual(acceptance.status, 1)
         return invitation.ticket

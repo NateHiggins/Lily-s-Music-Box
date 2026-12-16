@@ -21,6 +21,7 @@ var _pages: Array[QuadMesh] = []
 var _back: BoxMesh
 var _aim: Node3D
 var _ticket: Label3D
+var _press: Label3D
 
 
 func setup(demo):
@@ -38,10 +39,15 @@ func setup(demo):
 	_ticket.hide()
 	_ticket.outline_modulate = Color("171019")
 	_ticket.outline_size = 16
+	_press = _letter(self, "", SERIF, 0., .87, Color("ffebbc"))
+	_press.outline_modulate = Color("171019")
+	_press.outline_size = 16
+	_press.hide()
 	_install()
 
 
-func tag(words):
+func tag(words, job = ""):
+	_press.hide()
 	if not words or not is_instance_valid(_aim):
 		_ticket.hide()
 		return
@@ -49,6 +55,11 @@ func tag(words):
 		_typeset(_ticket, words, .36)
 	_ticket.global_transform = _aim.global_transform.translated_local(Vector3(0, -.30, .014))
 	_ticket.show()
+	if job:
+		if job != _press.text:
+			_typeset(_press, job, .91)
+		_press.global_transform = _aim.global_transform.translated_local(Vector3(0, .30, .02))
+		_press.show()
 
 
 func _install():

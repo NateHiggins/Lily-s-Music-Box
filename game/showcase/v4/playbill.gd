@@ -56,7 +56,12 @@ var _bill_index = -1
 # venue or a nearby machine from acting on the same Tab, A, X or Y as the bill.
 func _bill_priority():
 	var layer = get_parent()
-	if marquee.showing and visible and marquee.ready(self):
+	var board = marquee.showing and visible and marquee.ready(self)
+	# Harukiya also uses the arrows to change songs. During a commission
+	# let the reporter file first. Leave exhibits and cabinets in charge.
+	if marquee.showing and not board:
+		marquee.showing = false
+	if board or (visible and newsroom.priority(self)):
 		if _bill_index < 0:
 			_bill_index = layer.get_index()
 		if layer.get_index() != demo.get_child_count() - 1:
@@ -160,6 +165,7 @@ func tucked():
 var address = ""
 var code = ""
 var open_form = false
+var newsroom = preload("res://showcase/v4/press_call.gd").new()
 var marquee = preload("res://showcase/v4/open_marquee.gd").new()
 var joining_jam = false
 var club = false
@@ -600,6 +606,11 @@ func _input(event):
 		Device.observe(event)
 		get_viewport().set_input_as_handled()
 		return
+	if newsroom.handle(self, event):
+		_bill_priority()
+		Device.observe(event)
+		get_viewport().set_input_as_handled()
+		return
 	if marquee.handle(self, event):
 		_bill_priority()
 		Device.observe(event)
@@ -782,7 +793,13 @@ func _input(event):
 			if demo.stand.dedicated and not jam.seat:
 				return
 			if demo.stand.dedicated and jam.seat:
-				var shift_key = (k == KEY_J and jam.where in jam.HALLS) or (
+				var press_key = (
+					(k in [KEY_J, KEY_K] and (jam.where == "street" or jam.kind == jam.PRESS))
+					or (k in [KEY_Y, KEY_N] and jam.kind in [jam.PITCH, jam.PRESS])
+				)
+				if press_key and (demo.negative.visible or jam.shelf or jam.desk.state):
+					return
+				var shift_key = press_key or (k == KEY_J and jam.where in jam.HALLS) or (
 					k in [KEY_Y, KEY_N] and jam.kind in [jam.FREIGHT, jam.DISPATCH]
 				)
 				if shift_key and (tucked() or (not event.ctrl_pressed and demo.cinema.gameplay_binding(event))):
@@ -1074,7 +1091,7 @@ func draw_jam(top):
 			)
 		if jam.direction and jam.kind >= 7 and jam.kind < jam.INVITE:
 			tip = "Trade with seat %d" % jam.partner
-		if not jam.shelf and not jam.direction and jam.where == "street":
+		if not jam.shelf and not jam.direction and jam.press_street():
 			if not band.selected:
 				tip = "[ Select a reporter   •   F8 Collection   •   %d¢" % jam.coins
 			elif not jam.muted.has(band.selected):
@@ -1099,6 +1116,10 @@ func draw_jam(top):
 				tip = "[ Select a freight partner   •   F8 Collection   •   %d¢" % jam.coins
 		if jam.kind in [jam.PITCH, jam.PRESS]:
 			tip = "Night Edition   •   2¢ each   •   10 minutes   •   N Cancel"
+			if jam.kind == jam.PITCH:
+				tip = "Night Edition   •   2¢ each   •   Reply within 20 seconds"
+			elif Device.is_pad():
+				tip = "Night Edition   •   2¢ each   •   10 minutes   •   B Cancel"
 		if jam.edition and jam.paper_until > jam.age and not jam.shelf:
 			edition_card(jam)
 		if not jam.shelf and not jam.direction and jam.count > 1 and not jam.pattern:
@@ -1109,6 +1130,8 @@ func draw_jam(top):
 			if not band.selected and not jam.ticket:
 				tip = "Home / L3   Open House    •    F6 Wave    •    F7 Dance    •    [ Select"
 		var caption = jam.caption(band.selected)
+		if jam.kind in [jam.PITCH, jam.PRESS]:
+			caption = newsroom.progress(jam)
 		if caption != "":
 			info = caption
 		elif demo.book.timer > 0.:
@@ -1183,7 +1206,7 @@ func edition_card(jam):
 		(
 			("Paid 2¢    •    " if jam.age < jam.paid_until and jam.reading == jam.edition else "")
 			+ (
-				"Issue %d    •    ,  .  Back issues    •    K Fold"
+				Device.pick("Issue %d    •    K Fold   ·   K again to read", "Issue %d    •    ← Fold   ·   Read at a stand")
 				% (jam.ISSUES.find(jam.reading) + 1)
 			)
 		),

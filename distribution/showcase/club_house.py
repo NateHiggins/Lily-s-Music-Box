@@ -440,6 +440,15 @@ class House:
             and math.dist(left[1:4], right[1:4]) <= 4.0
         )
 
+    @staticmethod
+    def press_street(club, pair):
+        # STREET also reports the Ink Local below ground and the elevated
+        # station. Allow sloping pavements and Harukiya's lower landing (-2.8).
+        # This is additional to near(), never a restriction on ordinary visits.
+        return all(
+            club.rows[n][5] == STREET and -4.0 <= club.rows[n][2] <= 4.0 for n in pair
+        )
+
     def visit(self, seat):
         offer = self.pending.get(seat)
         return offer if offer and offer.kind == VISIT else None
@@ -993,7 +1002,11 @@ class House:
                 and gift.kind != PRESS
                 and (
                     not self.near(club, gift.sender, gift.receiver, now)
-                    or (gift.kind == PITCH and zone != STREET)
+                    # Validate both ends of a pitch on each update, including ACCEPT.
+                    or (
+                        gift.kind == PITCH
+                        and not self.press_street(club, (gift.sender, gift.receiver))
+                    )
                     or (gift.kind in (BELLS, RING) and zone != 0)
                 )
             ):
@@ -1122,6 +1135,8 @@ class House:
             return 15
         if not self.near(club, *pair, now):
             return 4
+        if not self.press_street(club, pair):
+            return 15
         stamp = time.time()
         error = self.available(pair, stamp)
         if error:
@@ -1146,6 +1161,13 @@ class House:
             return self.separate(club, seat, op, target)
         version, coins, owned, placed, _ = self.stats(seat)
         gift = self.pending.get(seat)
+        # A royalty may arrive between the last snapshot and a withdrawal.
+        # Only the matching job can be stopped, and no funds change hands.
+        if gift and gift.kind in (PITCH, PRESS) and op == CANCEL:
+            if target != gift.ticket:
+                return 2
+            self.cancel(seat)
+            return 1
         if rev != version:
             return 2
         if gift and gift.freight:
@@ -1155,9 +1177,6 @@ class House:
         if gift and gift.kind == PRESS:
             if target != gift.ticket:
                 return 2
-            if op == CANCEL:
-                self.cancel(seat)
-                return 1
             if op in (PRESS, ALTERNATE, PRINT):
                 return self.report(club, seat, gift, op, now)
             return 3
@@ -1223,6 +1242,11 @@ class House:
                 self.pending[sender] = self.pending[seat] = job
                 return 1
             if gift.kind == PITCH:
+                # A royalty can fill either purse while the invitation is open.
+                error = self.available((sender, seat), time.time())
+                if error:
+                    self.cancel(seat)
+                    return error
                 job = gift._replace(kind=PRESS, expires=now + 600)
                 self.pending[sender] = self.pending[seat] = job
                 return 1
@@ -1281,7 +1305,7 @@ class House:
                     return error
                 i = 0
             elif op == PITCH:
-                if club.rows[seat][5] != STREET:
+                if not self.press_street(club, (seat, target)):
                     return 15
                 error = self.available((seat, target), time.time())
                 if error:
