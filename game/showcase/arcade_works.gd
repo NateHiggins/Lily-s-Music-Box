@@ -368,7 +368,7 @@ func _penny(dt:float) -> void:
 				var y:int = 165+i/5*54
 				_tile("slot%d"%i,field,_face(x,y,300),Vector3(134,4,11),"gold")
 				_tile("post%d"%i,field,_face(x-67,y+27,300),Vector3(4,53,11),"oak")
-	field.visible = m.phase==m.PLAY
+	field.visible = m.phase==m.PLAY or (m.choice==4 and m.club_face and m.club_face.sorting())
 	if not field.visible: return
 	var game = m.game
 	match m.choice:

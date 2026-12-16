@@ -25,6 +25,7 @@ import club_midway
 import club_relevo
 import club_orbit
 import club_memory
+import club_post
 import club_calendar
 import club_traffic
 import club_avenue
@@ -75,6 +76,7 @@ AVENUE_QUERY = ACTION.pack(0, 0x52, 0, 0)
 CARD_QUERY = ACTION.pack(0, 0x53, 0, 0)
 MEMORY_QUERY = ACTION.pack(0, 0x54, 0, 0)
 PARLOUR_QUERY = ACTION.pack(0, 0x55, 0, 0)
+POST_QUERY = ACTION.pack(0, 0x56, 0, 0)
 ROW = struct.Struct("<IffffBBB5B")
 # After the local record: radio slot, serial, origin, audience, leading
 # venue, number of requests for it and the frozen on-air arrangement.
@@ -849,6 +851,7 @@ class Club:
         self.relevo = club_relevo.Cabinet(self.house)
         self.orbit = club_orbit.Cabinet(self.house)
         self.memory = club_memory.Cabinet(self.house)
+        self.post_sort = club_post.Cabinet(self.house)
         self.dreams = club_dreams.Switchboard(self.house)
         self.walk = club_walk.Walk(self.house)
         self.cabinets = {
@@ -858,6 +861,7 @@ class Club:
             club_relevo.RELEVO: self.relevo,
             club_orbit.ORBIT: self.orbit,
             club_memory.MEMORY: self.memory,
+            club_post.POST: self.post_sort,
         }
         if open_house:
             for machine in self.cabinets.values():
@@ -1398,11 +1402,13 @@ class Club:
         return (0x4C << 24) | (self.house.honors(seat) << 12)
 
     def exchange(self, seat, raw, command=None, cue=None, ticket=None, pcm=b"", social=0,
-                 daily=None, roads=False, avenue=False, cards=False, memory=False):
+                 daily=None, roads=False, avenue=False, cards=False, memory=False, post=False):
         # Bit 7 asks for a Sit In insert after this reply's 32-byte bill.
         # Only the exact no-op query gets a capability bit. Orbit-aware
         # clients can then request a fifth opening inside the same 32 bytes.
-        parlour_query = command == PARLOUR_QUERY
+        # An exact .56 probe reuses the .55 capabilities. Earlier servers
+        # return an ordinary reply so the client can retry with .55.
+        parlour_query = command in (PARLOUR_QUERY, POST_QUERY)
         memory_query = parlour_query or command == MEMORY_QUERY
         card_query = memory_query or command == CARD_QUERY
         avenue_query = card_query or command == AVENUE_QUERY
@@ -1917,6 +1923,8 @@ class Club:
             # sessions only. Keep the 32-byte bill intact for every reader.
             if memory and self.open_house:
                 book += bytes([club_open.opening(self.memory, self, seat)])
+                if post:
+                    book += bytes([club_open.opening(self.post_sort, self, seat)])
             spark = self.sky_prizes(row, command, groups, now) if avenue else b""
             header = HEADER.pack(
                 seat,
@@ -1974,7 +1982,7 @@ class Player(socketserver.BaseRequestHandler):
                 club.house.register(seat, identity, answer, challenge, created=fresh)
                 club.connections[seat] = conn
             conn.settimeout(12)
-            live = roads = avenue = cards = memory = False
+            live = roads = avenue = cards = memory = post = False
             while True:
                 deadline = time.monotonic() + 12. if club.open_house else None
                 packet = read_exact(conn, ROW.size, deadline)
@@ -1990,9 +1998,10 @@ class Player(socketserver.BaseRequestHandler):
                 social = read_exact(conn, 1, deadline)[0] if club.open_house else 0
                 daily = read_exact(conn, 1, deadline)[0] if live else None
                 conn.sendall(club.exchange(seat, packet, command, cue, ticket, pcm,
-                                           social, daily, roads, avenue, cards, memory))
+                                           social, daily, roads, avenue, cards, memory, post))
                 # Change framing only after replying to the exact capability probe.
-                memory = memory or command in (MEMORY_QUERY, PARLOUR_QUERY)
+                post = post or command == POST_QUERY
+                memory = memory or post or command in (MEMORY_QUERY, PARLOUR_QUERY)
                 cards = cards or memory or command == CARD_QUERY
                 avenue = avenue or cards or command == AVENUE_QUERY
                 roads = roads or avenue or command == ROAD_QUERY

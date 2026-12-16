@@ -19,6 +19,7 @@ const RECORDS := 1
 const PHOTO := 2
 const HUSH := 3
 const MOTH := 4
+const POSTMAN := 6
 const Penny := preload("res://showcase/encore_cabinet.gd")
 var machines: Array[Penny] = []
 var home_fov: float
@@ -43,6 +44,9 @@ var club_paper
 var club_relevo
 var relevo_mode := -1
 var ring_mode := -1
+var club_post
+var post_solo := false
+var _post_deck
 var club_memory
 var memory_solo := false
 var _memory_deck
@@ -339,6 +343,7 @@ func midway_slot() -> int:
 
 
 func bind_club(club, target: int) -> void:
+	club_post = club.post_sort if club and club.post_enabled else null
 	club_memory = club.memory if club and club.memory_enabled else null
 	club_orbit = club.orbit if club and club.orbit_enabled else null
 	club_relevo = club.relevo if club else null
@@ -351,6 +356,8 @@ func bind_club(club, target: int) -> void:
 	link.at_glass = mode >= 0
 	if mode < 0:
 		link.facing = true
+	elif mode == POSTMAN:
+		link.facing = not post_solo
 	elif mode == MOTH:
 		link.facing = not memory_solo
 	elif mode == WYRM:
@@ -366,6 +373,8 @@ func bind_club(club, target: int) -> void:
 
 
 func club_game(which: int):
+	if which == POSTMAN:
+		return club_post
 	if which == MOTH:
 		return club_memory
 	if which >= MOTH and which == relevo_mode:
@@ -406,7 +415,12 @@ func open(which: int) -> void:
 		if not cabinet.local_prize.is_connected(_pay_cabinet):
 			cabinet.local_prize.connect(_pay_cabinet)
 		cabinet.reset(true)
-		if mode == MOTH:
+		if mode == POSTMAN:
+			post_solo = not club_post
+			if club_post:
+				_post_deck = club_post.deck
+				_post_deck.step_up(Device.is_pad())
+		elif mode == MOTH:
 			memory_solo = not club_memory
 			if club_memory:
 				_memory_deck = club_memory.deck
@@ -456,7 +470,12 @@ func close() -> void:
 	var link = club_game(mode)
 	if link and link.active():
 		link.leave()
-	if mode == MOTH:
+	if mode == POSTMAN:
+		if _post_deck:
+			_post_deck.detach(machines[POSTMAN - MOTH])
+			_post_deck.clear()
+		post_solo = false
+	elif mode == MOTH:
 		if _memory_deck:
 			_memory_deck.detach(machines[0])
 			_memory_deck.clear()
@@ -688,6 +707,8 @@ func _present_guest(slot: int, link, previous, delta: float):
 
 
 func _process(delta: float) -> void:
+	if not post_solo and machines.size() > POSTMAN - MOTH and (_post_deck or club_post):
+		_post_deck = _present_guest(POSTMAN, club_post, _post_deck, delta)
 	if not memory_solo and not machines.is_empty() and (_memory_deck or club_memory):
 		_memory_deck = _present_guest(MOTH, club_memory, _memory_deck, delta)
 	if paper_mode >= MOTH and not paper_solo:
@@ -790,6 +811,9 @@ func _refresh() -> void:
 
 func _refresh_text() -> void:
 	if mode != HUSH: notice.hide()
+	if mode == POSTMAN and not post_solo and _post_deck:
+		guide.text = _post_deck.guide(club_post, solo_credit.is_valid())
+		return
 	if mode == MOTH and not memory_solo and _memory_deck:
 		guide.text = _memory_deck.guide(club_memory, solo_credit.is_valid())
 		return
@@ -905,6 +929,9 @@ func handle(event: InputEvent) -> void:
 		var pos := Vector2.ZERO
 		if event is InputEventMouse:
 			pos = machine.pointer(player.camera,event.position)
+		if mode == POSTMAN and not post_solo and _post_deck:
+			_post_deck.handle(self, machine, event, pos)
+			return
 		if mode == MOTH and not memory_solo and _memory_deck:
 			_memory_deck.handle(self, machine, event, pos)
 			return

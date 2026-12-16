@@ -62,6 +62,7 @@ V4_SCRIPTS = (
     "handset.gd", "phone.gd", "switchboard.gd", "wyrm_link.gd",
     "cabinet_link.gd", "paper_link.gd", "paper_deck.gd", "midway_link.gd", "midway_deck.gd", "orbit_link.gd",
     "memory_link.gd", "memory_deck.gd", "memory_glass.gd",
+    "post_link.gd", "post_deck.gd", "post_glass.gd",
     "ticket_sides.gd", "record_beats.gd",
     "daybook.gd", "outing_score.gd", "outing_stops.json", "daily.gd", "across_town.gd",
     "park_signs.gd", "park_guide.gd", "park_rides.json",
@@ -518,6 +519,7 @@ def build(base_dir, destination, exhibits, hushbreakers, wardrobe_project=None, 
     if v4:
         copy_play_guide(destination)
         shutil.copyfile(scene_dir / "v4/outing_stops.json", destination / "outing_stops.json")
+        shutil.copyfile(ROOT / "game/data/dead_letters.json", destination / "dead_letters.json")
         for table in ("street_traffic.json", "street_trams.json"):
             shutil.copyfile(ROOT / "game/data/orison_v2/exterior" / table, destination / table)
         shutil.copyfile(receiver, destination / receiver.name)
@@ -526,7 +528,7 @@ def build(base_dir, destination, exhibits, hushbreakers, wardrobe_project=None, 
             "club_voice.py", "club_wyrm.py", "club_paper.py", "paper_physics.py", "club_dreams.py",
             "club_walk.py", "club_midway.py", "club_relevo.py", "club_open.py", "club_sets.py",
             "club_orbit.py", "club_outings.py", "club_calendar.py", "club_traffic.py",
-            "club_avenue.py", "club_memory.py",
+            "club_avenue.py", "club_memory.py", "club_post.py",
         ):
             shutil.copyfile(Path(__file__).with_name(helper), destination / helper)
     shutil.copyfile(base_dir / "PleaseRemainOnTheLine.exe", destination / "Orison.exe")

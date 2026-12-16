@@ -44,7 +44,10 @@ var memory = preload("res://showcase/v4/memory_link.gd").new()
 var memory_enabled = false
 var parlour_enabled = false
 var memory_opening = 0
-var cabinets = [wyrm, paper, midway, relevo, orbit, memory]
+var post_sort = preload("res://showcase/v4/post_link.gd").new()
+var post_enabled = false
+var post_opening = 0
+var cabinets = [wyrm, paper, midway, relevo, orbit, memory, post_sort]
 var orbit_enabled = false
 var orbit_opening = 0
 var _probe_orbit = false
@@ -66,7 +69,7 @@ var _road_offset = 0.
 var _road_sent = 0.
 var _road_service = false
 var _road_pending = false
-var _next_probe = 0x55
+var _next_probe = 0x56
 var _cards_enabled = false
 var outing = PackedByteArray()
 var daily_key = 0
@@ -1055,11 +1058,13 @@ func stop():
 	_avenue_service = false
 	_sky_request.clear()
 	sky_prize.clear()
-	_next_probe = 0x55
+	_next_probe = 0x56
 	_cards_enabled = false
 	memory_enabled = false
 	parlour_enabled = false
+	post_enabled = false
 	memory_opening = 0
+	post_opening = 0
 	_reset_cards()
 	_clear_traffic()
 	outing.clear()
@@ -1112,11 +1117,13 @@ func fail():
 	_avenue_service = false
 	_sky_request.clear()
 	sky_prize.clear()
-	_next_probe = 0x55
+	_next_probe = 0x56
 	_cards_enabled = false
 	memory_enabled = false
 	parlour_enabled = false
+	post_enabled = false
 	memory_opening = 0
+	post_opening = 0
 	_reset_cards()
 	_clear_traffic()
 	outing.clear()
@@ -1583,7 +1590,7 @@ func step(delta, pose, look, _time, paused = false):
 		if _avenue_service:
 			extra += 15
 		if _cards_enabled:
-			extra += 7 + int(open_house and memory_enabled)
+			extra += 7 + int(open_house and memory_enabled) + int(open_house and post_enabled)
 		if buffer.size() + n > HEADER + 28 * CAP + extra:
 			fail()
 			return
@@ -1646,8 +1653,9 @@ func step(delta, pose, look, _time, paused = false):
 			suffix += ROAD_BYTES + (AVENUE_BYTES if _avenue_service else 0)
 		var book = _cards_enabled
 		var moth_bill = memory_enabled and open_house
+		var post_bill = post_enabled and open_house
 		if book:
-			suffix += 7 + int(moth_bill)
+			suffix += 7 + int(moth_bill) + int(post_bill)
 		var spark = _avenue_service and bool(buffer[7] & 16)
 		if spark:
 			suffix += 15
@@ -1677,7 +1685,8 @@ func step(delta, pose, look, _time, paused = false):
 				_avenue_service = _road_service and _next_probe >= 0x52 and bool(response[7] & 32)
 				_cards_enabled = _avenue_service and _next_probe >= 0x53 and bool(response[7] & 8)
 				memory_enabled = _cards_enabled and _next_probe >= 0x54 and bool(response[7] & 4)
-				parlour_enabled = memory_enabled and _next_probe == 0x55 and bool(response[7] & 2)
+				parlour_enabled = memory_enabled and _next_probe >= 0x55 and bool(response[7] & 2)
+				post_enabled = parlour_enabled and _next_probe == 0x56
 				if not orbit_enabled and _next_probe > 0x50:
 					_next_probe -= 1
 					_probed = false
@@ -1728,6 +1737,11 @@ func step(delta, pose, look, _time, paused = false):
 				if memory_opening not in [0, 0x21, 0x31, 0x32, 0x41, 0x42, 0x43]:
 					fail()
 					return
+			if post_bill:
+				post_opening = take(1)[0]
+				if post_opening not in [0, 0x21, 0x31, 0x32, 0x41, 0x42, 0x43]:
+					fail()
+					return
 			if not expected_id.is_empty():
 				expected_id = PackedByteArray()
 				notice = "Back in the club   •   %d¢   •   F8   Your collection" % coins
@@ -1743,6 +1757,7 @@ func step(delta, pose, look, _time, paused = false):
 		_clear_traffic()
 		orbit_opening = 0
 		memory_opening = 0
+		post_opening = 0
 		daily_key = 0
 		outing.clear()
 		social.clear()
@@ -1847,7 +1862,7 @@ func step(delta, pose, look, _time, paused = false):
 		if room_poll and not command[0]:
 			gallery_poll()
 		if not _probed and not processing_order and not command[0] and not command[1]:
-			# Try Memory, cards, the avenue, outer roads, then the live calendar.
+			# Try the mail room, visits, Memory, cards, roads, then the live calendar.
 			# A legacy club answers unknown no-ops with its ordinary reply.
 			command.fill(0)
 			command[1] = _next_probe
