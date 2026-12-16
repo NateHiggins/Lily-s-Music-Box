@@ -6,6 +6,7 @@ const Device := preload("res://showcase/input_device.gd")
 const Preferences := preload("res://showcase/preferences.gd")
 const Counter := preload("res://showcase/encore_counter.gd")
 const Walker := preload("res://scripts/characters/orison_v2_resident_presentation.gd")
+const Shifts := preload("res://showcase/neighbour_shifts.gd")
 const START := Vector3(15.02,.05,56.8)
 var MARKS := [Vector3(12.38,0,51.48),Vector3(15.62,0,50.84),Vector3(15.62,0,39.88),Vector3(12.38,0,47.53),
 	Vector3(15.62,0,45.34),Vector3(15.62,0,55.38),Vector3(12.38,0,41.12)]
@@ -325,11 +326,19 @@ func enter(from_street := false) -> void:
 
 func _passers(delta: float) -> void:
 	age += delta
+	var demo = post.get_parent().get_parent()
+	var shared := Shifts.shared_time(demo)
+	var visitors = demo.neighbourhood_walkers("arcade") if shared >= 0. else []
 	for i in walkers.size():
 		var actor := walkers[i]
 		var chat := bool(actor.get_meta("shift_chat",false))
 		var clock := float(actor.get_meta("promenade",age-delta))
-		if not chat:
+		if shared >= 0.:
+			if delta == 0. or not actor.has_meta("promenade"):
+				clock = shared
+			elif not chat:
+				clock = Shifts.rejoin(clock, shared, 28., delta)
+		elif not chat:
 			clock += delta
 		actor.set_meta("promenade",clock)
 		var cycle := fmod(clock+3.+i*14.,28.)
@@ -340,15 +349,22 @@ func _passers(delta: float) -> void:
 		var side := -1. if i==0 else 1.
 		var base := 14.+.86*side
 		var viewer := to_local(player.global_position)
-		var gap := absf(viewer.z-z)
+		var passing := Shifts.closest(
+			to_global(Vector3(base, 0., z)), player.global_position, visitors
+		)
+		var nearest := to_local(passing)
+		var gap := absf(nearest.z - z)
 		var toward := global_basis.inverse()*-player.camera.global_basis.z
 		# Yield before entering the player's view of the cabinet, including
 		# when the visitor stops to read the marquee without taking a seat.
-		var pass_by := 1.-smoothstep(1.05,1.65,absf(viewer.x-base))
+		var pass_by := 1.-smoothstep(1.05,1.65,absf(nearest.x-base))
 		var looking := smoothstep(.42,.88,toward.x*side)*smoothstep(-.95,-.4,(viewer.x-14.)*side)
-		var avoid := maxf(pass_by,looking)*(1.-smoothstep(1.15,2.65,gap))
-		var lane := clampf(viewer.x-side*1.55,13.11,14.89)
+		var avoid := pass_by * (1. - smoothstep(1.15, 2.65, gap))
+		var lane := clampf(nearest.x-side*1.55,13.11,14.89)
 		var target_x := lerpf(base,lane,avoid)
+		var clear_lens := looking * (1. - smoothstep(1.15, 2.65, absf(viewer.z - z)))
+		if clear_lens > avoid:
+			target_x = lerpf(base, clampf(viewer.x-side*1.55,13.11,14.89), clear_lens)
 		if side<0. and is_instance_valid(ink_hall):
 			# Yield to the companion's whole walking oval and macro lens.
 			var around := 1.-smoothstep(.84,1.94,absf(z-45.47))
@@ -372,7 +388,7 @@ func _passers(delta: float) -> void:
 		if chat:
 			actor.rotation.y = last_yaw
 		actor.set_route_motion(t<12. and not chat,0.,.95)
-		preload("res://showcase/neighbour_shifts.gd").gesture(actor,t<12. and not chat,chat,"gallery",player.global_position,delta)
+		Shifts.gesture(actor,t<12. and not chat,chat,"gallery",player.global_position,delta)
 
 func _street_open() -> bool:
 	return is_instance_valid(post.get_parent().get_parent().street_scene)

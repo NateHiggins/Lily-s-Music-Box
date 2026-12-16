@@ -500,7 +500,12 @@ func joinery(w,f,n,shop):
 
 
 func wind(w,pos):
-	var time=w.row.conductor.demo.preview_clock.minute_of_day()
+	var demo = w.row.conductor.demo
+	var time = (
+		demo.public_minute() if demo.has_method("public_minute") else demo.preview_clock.minute_of_day()
+	)
+	var public_time = demo.neighbourhood_seconds() if demo.has_method("neighbourhood_seconds") else -1.
+	var beat = public_time if public_time >= 0. else w.row.age
 	for clock in clocks:
 		var body=clock.body
 		var close=pos.distance_squared_to(body.position)<26.*26. and body.basis.z.dot(pos-body.position)>0.
@@ -510,7 +515,7 @@ func wind(w,pos):
 			clock.stamp=time
 			clock.hands[0].rotation.z=-time*TAU/720.
 			clock.hands[1].rotation.z=-time*TAU/60.
-		clock.rod.rotation.z=.374*sin(w.row.age*PI+clock.phase)
+		clock.rod.rotation.z=.374*sin(beat*PI+clock.phase)
 
 # Two corner hydrants were directly in front of the new single doors.
 # Shift only their local V3 instances. The original batches and shape

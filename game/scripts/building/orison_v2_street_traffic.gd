@@ -67,6 +67,8 @@ const SIGN_RANGE_M := 45.0
 var data: Dictionary = {}
 var startup_failed := false
 var frozen := false
+# V4 can supply a shared dispatch clock. Solo and V3 retain the native driver.
+var timetable: RefCounted
 ## Tests may pin the schedule instead of reading the campaign clock.
 var clock_override: Dictionary = {}
 var _player: Node3D
@@ -332,7 +334,8 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if startup_failed or frozen:
 		return
-	_step(delta)
+	if not timetable or not timetable.advance(self, delta):
+		_step(delta)
 	_write_instances(delta)
 	_voice_nearest()
 	_check_shove()
@@ -838,7 +841,15 @@ func _lane_mouth_clear(v: Dictionary, kind: Dictionary) -> bool:
 func _person_ahead(v: Dictionary, kind: Dictionary, front: float) -> float:
 	if _player == null or not is_inside_tree():
 		return INF
-	var here := to_local(_player.global_position)
+	if timetable and timetable.active:
+		var gap := INF
+		for at: Vector3 in timetable.walkers:
+			gap = minf(gap, _person_gap(v, kind, front, at))
+		return gap
+	return _person_gap(v, kind, front, to_local(_player.global_position))
+
+
+func _person_gap(v: Dictionary, kind: Dictionary, front: float, here: Vector3) -> float:
 	var site: Dictionary = data.site
 	if not _shares_road_level(here):
 		return INF

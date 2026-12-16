@@ -43,6 +43,7 @@ const DAY = [
 const REGULARS = ["cam_ortiz","juno_kells","lena_ortiz","evelyn_marsh","peter_wren"]
 var hour := -1
 var elapsed := 0.
+var shared_seconds := -1.
 var stamp := INF
 var waiting := {}
 var pending_id := ""
@@ -110,9 +111,39 @@ static func roster(h, client, address):
 	return ids
 
 
+static func shared_time(demo) -> float:
+	if demo and demo.has_method("neighbourhood_seconds"):
+		return demo.neighbourhood_seconds()
+	return -1.
+
+
+# A conversation holds only this player's copy of the walker. Catch up on
+# foot afterwards, taking the short way around the loop without reversing.
+static func rejoin(previous: float, target: float, period: float, delta: float) -> float:
+	var gap := wrapf(target - previous, -.5 * period, .5 * period)
+	if gap < 0. and gap > -.1:
+		return previous
+	if gap >= 0. and gap <= delta * 1.65:
+		return target
+	return previous + delta * (.4 if gap < 0. else 1.65)
+
+
+# Resolve close passes in world space. Use coordinate order to break ties
+# so that a pair standing either side of an aisle see the same decision.
+static func closest(point: Vector3, viewer: Vector3, visitors: Array) -> Vector3:
+	var pickup := viewer
+	var best := point.distance_squared_to(viewer)
+	for guest: Vector3 in visitors:
+		var gap := point.distance_squared_to(guest)
+		if gap < best or (gap == best and guest < pickup):
+			best = gap
+			pickup = guest
+	return pickup
+
+
 func advance(bag, delta):
 	var sky = bag.demo.preview_clock
-	if bag.demo.bill_elapsed >= 0.:
+	if bag.demo.bill_elapsed >= 0. and shared_seconds < 0.:
 		return
 	# The sky holds a composed instant below the roof. Give the neighbours
 	# a compressed day there, anchored anew whenever the poster changes.
@@ -120,8 +151,10 @@ func advance(bag, delta):
 		stamp = sky.position_minutes
 		elapsed = 0.
 	elapsed += delta
-	hour = posmod(floori((sky.minute_of_day() + elapsed * .5) / 60.), 24)
-	if bag.location < 0 or bag.location > 3:
+	var scene_time = shared_seconds if shared_seconds >= 0. else sky.minute_of_day() * 2. + elapsed
+	hour = posmod(floori(scene_time / 120.), 24)
+	# Dress the offstage promenade while a new arrival is still on the roof.
+	if bag.location < 0 or (bag.location > 3 and (shared_seconds < 0. or bag.location != 4)):
 		return
 	if current_ids.is_empty() or previous_client != bag.client or previous_address != bag.address or hour != previous_hour:
 		previous_client = bag.client

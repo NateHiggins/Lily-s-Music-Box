@@ -101,6 +101,7 @@ const APRONS = [
 	Rect2(-81., 178., 30., 10.)
 ]
 const EXTRAS = [25, 27, 22, 21, 26, 28, 29]
+const Shifts = preload("res://showcase/neighbour_shifts.gd")
 var ward
 var green
 var crook
@@ -124,6 +125,7 @@ var suggestion
 var recent_tips = []
 var visited = {}
 var motors = []
+var timetable
 var clock = 0.
 var refresh = 0.
 var beds = 0
@@ -616,7 +618,7 @@ func road_pose(line,travel):
 	return Transform3D(Basis(Vector3.UP,(-PI*.5 if sign_>0. else PI*.5)+turn),Vector3(x,0,z))
 
 
-func drive(m, delta, p):
+func drive(m, delta, p, shared = false):
 	var line = m.line
 	var car = m.car
 	var voice = m.voice
@@ -633,8 +635,8 @@ func drive(m, delta, p):
 	var radius = lane_radius(line)
 	var span = line[2]-line[1]
 	var remaining = span-fposmod(m.travel,span+PI*radius)
-	var brake = false
-	if absf(p.y)<2.2 and before.origin.distance_squared_to(p)<49.:
+	var brake = m.brake if shared else false
+	if not shared and absf(p.y)<2.2 and before.origin.distance_squared_to(p)<49.:
 		if remaining>5.:
 			brake = gap.x>0. and gap.x<front+3.6 and absf(gap.z)<1.62
 		else:
@@ -643,13 +645,16 @@ func drive(m, delta, p):
 				if future.x>0. and future.x<front+.44 and absf(future.z)<1.62:
 					brake = true
 					break
-	if brake and not m.warned and m.speed>1.:
+	if brake and not m.warned and m.speed>1. and (not shared or gap.length_squared()<81.):
 		var policy = get_node_or_null("/root/AudioPolicy")
 		if policy and policy.has_method("present_3d"):
 			var cue = m.traffic._classes[m.spec["class"]].warning
 			policy.present_3d(StringName(cue),to_global(before.origin+Vector3.UP),.54,StringName("outer_car_%d"%m.index))
 		m.warned = true
 	if gap.length_squared()>81.:m.warned=false
+	if shared:
+		_show_motor(m, p, remaining)
+		return
 	m.brake = brake
 	var target = 0. if brake else clampf(2.+remaining*.48,2.,5.)
 	# Use distance along the circuit, so a vehicle in the opposite lane
@@ -664,7 +669,13 @@ func drive(m, delta, p):
 	target = minf(target,maxf(0.,room*1.34))
 	m.speed = move_toward(m.speed,target,delta*(7. if brake or m.queued else 2.))
 	m.travel += minf(m.speed*delta,maxf(0.,room))
-	var pose = road_pose(line,m.travel)
+	_show_motor(m, p, remaining)
+
+
+func _show_motor(m, p, remaining):
+	var car = m.car
+	var voice = m.voice
+	var pose = road_pose(m.line,m.travel)
 	var distance = p.distance_to(pose.origin)
 	var hit = ground(pose.origin) if distance<64. else {}
 	car.visible = not hit.is_empty()
@@ -683,7 +694,7 @@ func drive(m, delta, p):
 		var wheel = m.spec.wheels[i]
 		var steer = .42 if remaining<=0. and wheel.at[0]>.2 else 0.
 		car.get_child(i+1).rotation = Vector3(0.,steer,-m.travel/wheel.radius)
-	m.signal = "stop" if brake or m.queued else ("left" if remaining<6. else "")
+	m.signal = "stop" if m.brake or m.queued else ("left" if remaining<6. else "")
 	m.arm.visible = m.signal!=""
 	if m.arm.visible:m.arm.rotation.x = m.traffic.SIGNAL_POSES[m.signal]
 	if distance<36.:
@@ -866,20 +877,43 @@ func advance(delta, p):
 		last = p
 		crowd(p)
 		flowers.tend(green)
+	var demo = ward.row.conductor.demo
+	var now = demo.neighbourhood_seconds() if ward.v4_streets else -1.
+	var visitors = []
+	if now >= 0.:
+		for person in demo.neighbourhood_walkers():
+			visitors.append(to_local(person))
+		if not timetable:
+			timetable = load("res://showcase/v4/traffic_timetable.gd").new(self)
+		timetable.advance(self, now, p, visitors)
+	else:
+		timetable = null
 	for m in motors:
-		drive(m, delta, p)
+		drive(m, delta, p, now >= 0.)
 	var roost = ward.calls.roost
 	hear_session(roost,delta,p)
 	for i in walkers:
 		var a = walkers[i]
+		# Streamed-in residents take the same leg of the walk regardless
+		# of when someone got here. Keep direct greetings and dances local.
+		var scheduled = now + i * 7.28
+		var arriving = now >= 0. and not a.get("scheduled", false)
+		a.scheduled = now >= 0.
+		if arriving:
+			a.time = scheduled
 		var close = i == neighbour or a.reply > 0.
-		if not close and i != dancer:
-			close = wait_for_gap(a, routes[i][1], p, delta)
+		var waiting_for = p
+		if not close and i != dancer and not arriving:
+			waiting_for = Shifts.closest(a.node.position, p, visitors)
+			close = wait_for_gap(a, routes[i][1], waiting_for, delta)
 		if a.reply > 0.:
 			a.reply = maxf(0., a.reply - delta)
 			a.draw.set_instance_shader_parameter("response", a.reply / 1.45)
 		a.speed = move_toward(a.speed, 0. if close or i==dancer else 1., delta * 4.)
-		a.time += delta * a.speed
+		if now >= 0. and a.speed == 1.:
+			a.time = Shifts.rejoin(a.time, scheduled, 36., delta)
+		else:
+			a.time += delta * a.speed
 		var phase = fposmod(a.time, 36.)
 		var direction = routes[i][1] * (1. if phase < 18. else -1.)
 		var u = fposmod(phase, 18.)
@@ -891,11 +925,12 @@ func advance(delta, p):
 			continue
 		var centre = hit.position
 		var side = routes[i][1].cross(Vector3.UP)
-		var gap = centre.distance_squared_to(p)
+		var near = Shifts.closest(centre, p, visitors)
+		var gap = centre.distance_squared_to(near)
 		if gap>4.41:
 			a.yield_to = 0.
-		elif gap<2.56 and a.yield_to==0. and i!=dancer and absf(side.dot(p-centre))<.63:
-			a.yield_to = passing_side(centre,side,p)
+		elif gap<2.56 and a.yield_to==0. and i!=dancer and absf(side.dot(near-centre))<.63:
+			a.yield_to = passing_side(centre,side,near)
 			# A narrow dead end has no safe sidestep. Avoid repeated queries.
 			if a.yield_to==0.:a.yield_to=.001
 		a.slide = move_toward(a.slide,a.yield_to,delta*3.1)
@@ -910,7 +945,7 @@ func advance(delta, p):
 			a.node.hide()
 			continue
 		if close:
-			direction = p - at
+			direction = waiting_for - at
 		elif i==dancer:
 			direction = dancing_at.base.origin-at
 		elif window_gaze.has(i) and minf(u, 18. - u) < .83:
@@ -922,8 +957,8 @@ func advance(delta, p):
 		var pace = smoothstep(.8, 1.3, minf(u, 18. - u)) * a.speed
 		a.node.position.y += .04 * absf(sin(a.time * 9.)) * pace
 		var stride = sin(a.time * 9.) * pace
-		if absf(a.slide-a.yield_to)>.02:stride = .6*sin(clock*16.)
-		var cadence = clock
+		var cadence = now if now >= 0. else clock
+		if absf(a.slide-a.yield_to)>.02:stride = .6*sin(cadence*16.)
 		if i==dancer:
 			cadence = last_beat
 			var sway = sin(PI*cadence)

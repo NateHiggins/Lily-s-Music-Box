@@ -38,6 +38,7 @@ V4_SCRIPTS = (
     "closet.gd", "costume.gd", "trail.gd", "afterglow.gd", "plaza.gd",
     "pit.gd", "musician.gd", "my_part.gd", "bandstand.gd", "club.gd", "incident.gd",
     "handset.gd", "phone.gd", "switchboard.gd", "wyrm_link.gd",
+    "traffic_timetable.gd", "shared_avenue.gd",
     "express.gd", "doubles.gd", "club_pool.gd", "night_market.gd", "market_walk.gd", "market_blades.gd",
     "bath_link.gd", "bath_panel.gd", "bath_hall.gd", "bath_bathers.gd", "bath_walk.gd",
     "bath_water.gd", "baths.gd",
@@ -424,6 +425,9 @@ def build(base_dir, destination, exhibits, hushbreakers, wardrobe_project=None, 
                 with path.open("rb") as resource:
                     put("showcase/" + path.name, resource)
         if v4:
+            traffic = "scripts/building/orison_v2_street_traffic.gd"
+            with (ROOT / "game" / traffic).open("rb") as resource:
+                put(traffic, resource)
             for name in V4_SCRIPTS:
                 with (scene_dir / "v4" / name).open("rb") as resource:
                     put("showcase/v4/" + name, resource)

@@ -10,6 +10,10 @@ const HOUSE_MARKS = {
 	41: Vector3(-3.83, 0., 31.48),
 	42: Vector3(-2.68, 0., 31.48)
 }
+# This is elapsed service time from the table, never a player's preview sky.
+# Opening is 7pm. One neighbourhood hour takes 120 real seconds. Do not
+# wrap at midnight: wheels, passenger itineraries and handovers span days.
+const OPENING_BELL = 19. * 120.
 var table = SessionTable.new()
 var cinema = preload("res://showcase/v4/cinema.gd").new()
 var matinee_board
@@ -35,6 +39,53 @@ var found_song = false
 var held_keys = {}
 var turntable = preload("res://showcase/v4/record_player.gd").new()
 var skywatch = preload("res://showcase/v4/skywatch.gd").new()
+
+
+var avenue = preload("res://showcase/v4/shared_avenue.gd").new()
+
+
+func neighbourhood_seconds():
+	var jam = stand.jam
+	if jam.net and jam.seat and (jam.hosting or jam.latest >= 0) and not jam.message:
+		return OPENING_BELL + jam.clock
+	if table.mode == SessionTable.HOST or (
+		table.mode == SessionTable.GUEST and table.connected and table.newest >= 0
+	):
+		return OPENING_BELL + table.street_age
+	return -1.
+
+
+func neighbourhood_walkers(place = "street"):
+	var walkers = []
+	if neighbourhood_seconds() < 0.:
+		return walkers
+	if place == "bodega":
+		place = "shop"
+	var jam = stand.jam
+	if jam.net:
+		for number in jam.roster:
+			if number == jam.seat or jam.muted.has(number):
+				continue
+			var row = jam.roster[number]
+			if row[0] == place and not row[7]:
+				walkers.append(row[1])
+	elif table.connected and not table.away and not table.waiting_for_update():
+		var partner = table.players[1 - table.seat]
+		if not partner.is_empty() and partner[0] == place:
+			walkers.append(partner[1])
+	return walkers
+
+
+# The public clock faces agree with station duty. Looking at a different
+# season on one's own roof must never move the hands on a neighbour's clock.
+func public_minute(station = false):
+	var jam = stand.jam
+	if jam.net and jam.seat and (jam.hosting or jam.latest >= 0) and not jam.message:
+		return fposmod(jam.minute, 1440.)
+	if table.connected and table.mode != SessionTable.SOLO and table.packet_count > 0:
+		return fposmod(table.state.minute, 1440.)
+	var minute = preview_clock.minute_of_day()
+	return fposmod(minute + errands.shifts.elapsed * .5, 1440.) if station else minute
 
 
 func _request_travel(target: float, stop: int, press: bool) -> void:
@@ -345,7 +396,7 @@ func court_music():
 	held_keys = contacts
 
 
-func refresh_matinee(w, delta):
+func _refresh_matinee(w, delta):
 	var jam = stand.jam
 	if not stand.dedicated or not jam.seat or jam.latest < 0 or jam.message:
 		if matinee_board:
@@ -369,6 +420,9 @@ func _process(delta):
 		or not (ready_for_input or is_instance_valid(street_scene) or is_instance_valid(bar_scene))
 	):
 		return
+	if is_instance_valid(world.period_traffic):
+		world.period_traffic.timetable = avenue
+		avenue.publish(self)
 	bill.visible = not negative.visible
 	if is_instance_valid(street_scene) and is_instance_valid(street_scene.house):
 		track_calls(street_scene.house)
@@ -379,7 +433,7 @@ func _process(delta):
 			preload("res://showcase/v4/photo_facade.gd").new().install(w)
 		if street_scene.songpost:
 			street_scene.songpost.advance(delta)
-			refresh_matinee(w, delta)
+			_refresh_matinee(w, delta)
 	if calls_dirty and Time.get_ticks_msec() >= retry_calls_at:
 		save_calls()
 	book.timer = maxf(0., book.timer - delta)

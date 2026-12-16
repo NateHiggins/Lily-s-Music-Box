@@ -90,8 +90,11 @@ func pair():
 		sun.state.minute == 1200. and sun.state.sky_cue == 257 and moon.state == sun.state,
 		"Sun follows Moon's held phenomenon instead of sending a local cue"
 	)
+	check(moon.street_age > 0. and absf(sun.street_age - moon.street_age) < .1,
+		"street time agrees after a staggered start")
 	sun.resting = true
 	pair_steps()
+	var frozen = moon.street_age
 	var received = sun.packet_count
 	moon.minute = 34245.
 	moon.sky_cue = 6144
@@ -106,8 +109,12 @@ func pair():
 		),
 		"guest pause holds date and cue together while packets continue"
 	)
+	check(moon.street_age == frozen and absf(sun.street_age - frozen) < .01,
+		"guest pause holds live traffic and shift changes")
 	sun.resting = false
 	pair_steps()
+	check(moon.street_age > frozen and absf(moon.street_age - sun.street_age) < .1,
+		"guest resume keeps the route across a poster change")
 	check(
 		sun.state.minute == 34245. and sun.state.sky_cue == 6144,
 		"resuming publishes the new poster and date"
@@ -120,12 +127,14 @@ func pair():
 		sun.away and sun.state.minute == 34245. and sun.state.sky_cue == 6144,
 		"host pause holds the same poster and date"
 	)
+	check(absf(sun.street_age - moon.street_age) < .01, "host pause holds both street clocks")
 	moon.resting = false
 	pair_steps()
 	check(sun.state.minute == 245. and sun.state.sky_cue == 3, "unforced stop after resume")
 	moon.sky_cue = 0
 	pair_steps()
 	check(sun.state.sky_cue == 0 and sun.state.minute == 245., "same-minute release")
+	var previous = moon.street_age
 	sun.stop()
 	pair_steps(80)
 	if not check(not moon.connected, "host sees Sun leave"):
@@ -139,12 +148,16 @@ func pair():
 		"new invitation supplies the current show without a new selection"
 	):
 		return
+	check(sun.street_age > previous and absf(moon.street_age - sun.street_age) < .1,
+		"rejoining picks up the host street without restarting the day")
 	test_pair_envelope()
 	moon.stop()
 	pair_steps(540)
 	check(not sun.connected and sun.state == Table.fresh_state(), "disconnect clears borrowed sky")
 	sun.start(Table.SOLO)
 	check(sun.state.sky_cue == 0, "no borrowed cue in a new solo household")
+	check(sun.street_age == 0. and sun.state.street == 0. and not "street" in Table.HOME_KEYS,
+		"street age is transient and leaves no guest household state")
 
 
 # Deliver an invalid newer packet and a valid older one in order on the same
@@ -156,11 +169,17 @@ func test_pair_envelope():
 	balls.fill(0.)
 	balls[0] = 1.
 	var room = "a".repeat(32)
-	for bad in INVALID:
+	var malformed = INVALID + [NAN, INF, -1., 315576001., 1, moon.state.street - .5]
+	for index in malformed.size():
+		var bad = malformed[index]
+		var timing = index >= INVALID.size()
 		var frame = moon.frame_id + 1
 		moon.frame_id += 2
 		var state = moon.state.duplicate(true)
-		state.sky_cue = bad
+		if timing:
+			state.street = bad
+		else:
+			state.sky_cue = bad
 		state.minute = 606.
 		var data = [
 			Table.VERSION,
@@ -175,6 +194,7 @@ func test_pair_envelope():
 			balls
 		]
 		moon.send_packet(data, true)
+		state.street = moon.state.street
 		state.sky_cue = 257
 		state.minute = 700. + frame
 		data[3] = frame
@@ -194,7 +214,8 @@ func test_pair_envelope():
 				and sun.partner_room == room
 				and sun.doubles.incoming == balls
 			),
-			"private pair rejects invalid host cue " + str(bad)
+			("reject invalid street age " if timing else "private pair rejects invalid host cue ")
+			+ str(bad)
 		)
 	check(sizes.pair <= 1600, "full pool packet and room within the pair byte limit")
 

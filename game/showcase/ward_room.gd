@@ -545,14 +545,8 @@ func decor():
 # The solo clock below the roof is the same one the street residents use.
 func station_minute():
 	var demo = conductor.demo
-	var stand = demo.get("stand")
-	if stand:
-		var jam = stand.jam
-		if jam.net and jam.seat and (jam.hosting or jam.latest >= 0) and not jam.message:
-			return fposmod(jam.minute, 1440.)
-		var table = demo.table
-		if table.connected and table.mode != table.SOLO and table.packet_count > 0:
-			return fposmod(table.state.minute, 1440.)
+	if demo.has_method("public_minute"):
+		return demo.public_minute(true)
 	return fposmod(demo.preview_clock.minute_of_day() + demo.errands.shifts.elapsed * .5, 1440.)
 
 

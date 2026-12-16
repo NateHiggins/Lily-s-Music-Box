@@ -12,6 +12,7 @@ var train: Node3D
 var road
 var inside = false
 var age = 0.
+var heard_through = 0.
 var plates = {}
 var dies = {}
 var doors = []
@@ -465,7 +466,7 @@ func check_pass(event):
 		sound(CLICK,Vector3(0,1.,.48),.62,1.)
 	return true
 
-func service(delta):
+func service(delta, cue_span = -1.):
 	refused = maxf(0.,refused-delta)
 	flag.visible = refused>0.
 	if flag.visible:
@@ -506,8 +507,10 @@ func service(delta):
 		mouth.scale.x = 1. if run==0 else .56+.145*sin(6.*t)
 	dial.rotation.z = -TAU*floor(age)/60.
 	signal_lamp.visible = open<.95 or fmod(t,.48)<.29
+	if cue_span == 0.:
+		last_click = floori(x * 1.25)
 	for cue in [6.85,7.32,16.8,17.12,18.95]:
-		if t >= cue and t-delta < cue:
+		if t >= cue and t - (delta if cue_span < 0. else cue_span) < cue:
 			sound(AIR if cue==7.32 or cue==18.95 else BELL,Vector3(1,1,-3),.81 if cue<17. else 1.18,-5.)
 	var beat = floori(x*1.25)
 	if beat!=last_click and x> -15. and x<25.:
@@ -581,9 +584,23 @@ func build():
 func _process(delta):
 	if not road or road.phase!=3: return
 	var previous = age
-	age = Commute.seconds(road.get_parent())
-	# A held clock must not retrigger a bell or whistle every frame.
-	if inside and previous!=age:service(clampf(age-previous,0.,maxf(.2,delta)))
+	var demo = road.get_parent()
+	var shared = Commute.shared_seconds(demo)
+	age = shared if shared >= 0. else Commute.local_seconds(demo)
+	if not inside:
+		return
+	if shared < 0.:
+		heard_through = age
+		if previous != age:
+			service(clampf(age - previous, 0., maxf(.2, delta)))
+		return
+	# The pass reader belongs to this visitor. Its response keeps moving
+	# while the train holds. Never replay bells after a clock correction.
+	if absf(age - previous) > maxf(.25, delta * 2.):
+		heard_through = age
+	if previous != age or refused > 0. or flag.visible:
+		service(delta, maxf(0., age - heard_through))
+	heard_through = maxf(age, heard_through)
 
 func enter():
 	if not is_instance_valid(station):build()
@@ -598,6 +615,7 @@ func enter():
 	inside = true
 	exit_ready = false
 	age = Commute.seconds(road.get_parent())
+	heard_through = age
 	service(0.)
 
 func leave():

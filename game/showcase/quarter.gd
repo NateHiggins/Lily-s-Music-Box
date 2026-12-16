@@ -144,6 +144,7 @@ instance uniform float variation : instance_index(6);
 instance uniform float speech : instance_index(8);
 instance uniform float stride : instance_index(7);
 instance uniform float cadence : instance_index(5);
+instance uniform float street_time : instance_index(9);
 
 """
 const MOTION = """
@@ -162,7 +163,7 @@ const MOTION = """
         VERTEX=vec3(0.,centre.y,0.)+transpose(basis)*(VERTEX-vec3(0.,centre.y,0.));
         NORMAL=transpose(basis)*NORMAL;
     }
-    float step_time = floor(TIME*12.)/12.;
+    float step_time = street_time > 0. ? street_time : floor(TIME*12.)/12.;
     float swing = sin(step_time*3.1 + manner*2.7);
     float t = response;
     float nod = sin(t*3.14159);
@@ -430,6 +431,8 @@ var pose_timer = 0.
 var demo
 var clock_time = 0.
 var route_time = 0.
+var local_route_time = 0.
+var shared_drawing = -1
 var outer
 var sound = preload("res://showcase/quarter_sound.gd").new()
 
@@ -592,6 +595,7 @@ func populate(zone, parent):
 			"base": at,
 			"yaw": yaw,
 			"time": -1.,
+			"curb": 0.,
 			"type": k,
 			"zone": zone
 		}
@@ -636,7 +640,7 @@ const PARTNERS = [
 	[38,39], [1,41], [2,42], [13,41], [43,44]
 ]
 
-func exchange(i, a, now):
+func exchange(i, a, now, shared):
 	for pair in PARTNERS:
 		if i not in pair:continue
 		var phase = fposmod(now+pair[0]*7.31,24.+pair[1]%7)
@@ -644,8 +648,15 @@ func exchange(i, a, now):
 		var other = pair[1] if i==pair[0] else pair[0]
 		if not actors.has(other):continue
 		var friend = actors[other]
-		if friend.travelling or not is_instance_valid(friend.node) or not friend.node.is_visible_in_tree():continue
-		var gap = friend.node.position-a.node.position
+		if not is_instance_valid(friend.node):
+			continue
+		if shared:
+			# Camera culling and seat iteration order are local to each player.
+			if a.home != friend.home or trips.ticket(other, now).x != Commute.HOME:
+				continue
+		elif friend.travelling or not friend.node.is_visible_in_tree():
+			continue
+		var gap = friend.base - a.base if shared else friend.node.position - a.node.position
 		if gap.length_squared()>26.:continue
 		var beat = phase-(.64 if i==pair[0] else 2.65)
 		if beat>=0. and beat<1.45:
@@ -661,14 +672,25 @@ func _process(delta):
 	if not is_instance_valid(demo.player):
 		return
 	clock_time += delta
-	pose_timer -= delta
-	if pose_timer > 0.:
-		return
+	var shared = Commute.shared_seconds(demo)
+	var linked = shared >= 0.
+	if linked:
+		# Lock the drawing to the service clock even when a second city
+		# finishes loading mid-stride. Personal greetings still age on holds.
+		var drawing = floori(shared * 12.)
+		if drawing == shared_drawing and clock_time < 1. / 12.:
+			return
+		shared_drawing = drawing
+		shared = drawing / 12.
+		pose_timer = 0.
+	else:
+		shared_drawing = -1
+		pose_timer -= delta
+		if pose_timer > 0.:
+			return
+		pose_timer = maxf(0., pose_timer + .083333)
 	var elapsed = clock_time
 	clock_time = 0.
-	pose_timer += .083333
-	if pose_timer < 0.:
-		pose_timer = 0.
 	var road = demo.street_scene
 	var venue = demo.bar_scene if is_instance_valid(demo.bar_scene) else demo.parked_bar
 	if is_instance_valid(road) and road.house.exterior.is_inside_tree() and not actors.has(3):
@@ -698,16 +720,17 @@ func _process(delta):
 	if not eye:
 		return
 	var scheduled = is_instance_valid(road) and is_instance_valid(demo.errands)
-	var now = Commute.seconds(demo) if scheduled else 0.
-	var hour = posmod(floori(now/120.),24) if scheduled else int(demo.preview_clock.local_datetime().hour)
-	route_time += elapsed
+	var now = shared if linked else (Commute.local_seconds(demo) if scheduled else 0.)
+	var hour = posmod(floori(now / 120.), 24) if scheduled or linked else int(demo.preview_clock.local_datetime().hour)
+	local_route_time += elapsed
+	route_time = shared if linked else local_route_time
 	for i in actors:
 		var a = actors[i]
 		var n = a.node
 		if not is_instance_valid(n):
 			continue
 		var duty = shift(i, hour)
-		var trip = trips.update(self,i,a,road,now) if scheduled else Commute.HOME
+		var trip = trips.update(self, i, a, road, now, linked) if scheduled else Commute.HOME
 		if trip==Commute.AWAY:continue
 		if trip==Commute.HOME and a.home==self:
 			n.hide()
@@ -742,6 +765,9 @@ func _process(delta):
 			if a.time > 1.45:
 				a.time = -1.
 		var t = maxf(0., a.time / 1.45)
+		if linked and a.travelling and a.time < 0. and sound.index != i:
+			t = a.curb
+		a.draw.set_instance_shader_parameter("street_time", shared if linked else 0.)
 		a.draw.set_instance_shader_parameter("response", t)
 		a.draw.set_instance_shader_parameter(
 			"cadence", floor(conductor.beat * 12.) / 12. if duty or i >= 21 else 0.
@@ -752,7 +778,7 @@ func _process(delta):
 		var look = n.get_parent().to_local(eye.global_position) - n.position
 		var yaw = a.yaw
 		if scheduled and distance>2.8 and a.time<0. and sound.index!=i and i!=6:
-			yaw = exchange(i,a,now)
+			yaw = exchange(i, a, now, linked)
 		elif distance < 3.8 and i not in [6, 7, 8]:
 			yaw = atan2(look.x, look.z)
 		n.rotation.y = lerp_angle(n.rotation.y, yaw, minf(1., elapsed * 7.))

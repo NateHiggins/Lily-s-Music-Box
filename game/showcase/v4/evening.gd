@@ -1,6 +1,6 @@
 extends RefCounted
 ## Shared playbill for one private table. Only the host advances the story.
-const VERSION = 13
+const VERSION = 14
 const SAVE_WARNING = "Could not save the evening"
 const HOME_KEYS = ["chapter", "purse", "cases", "tour", "stock", "visits"]
 const HostSky = preload("res://showcase/v4/skywatch.gd")
@@ -47,6 +47,7 @@ var save_path = SAVE
 var pending_homes = {}
 var retry_home_in = 0.
 var state = fresh_state()
+var street_age = 0.
 var age = 0.
 var last_action = [-1., -1.]
 var last_frame = 0.
@@ -71,6 +72,7 @@ static func fresh_state():
 		"visits": 0,
 		"echo": [-1., -1., -1., -1., -1., -1.],
 		"sky_cue": 0,
+		"street": 0.,
 		"minute": 0.
 	}
 
@@ -139,6 +141,7 @@ func stop():
 	players = [[], []]
 	state = fresh_state()
 	sky_cue = 0
+	street_age = 0.
 	age = 0.
 
 	tick = 0.
@@ -218,6 +221,7 @@ func peer_out(_id):
 		# The household was borrowed. Retire the snapshot and its timetable
 		# without loading, saving or replacing Sun's own household on disk.
 		state = fresh_state()
+		street_age = 0.
 		invite = ""
 		trains = Local.new()
 		trail.reset()
@@ -562,6 +566,9 @@ func receive():
 			if (
 				not ok
 				or not HostSky.valid_cue(snapshot.sky_cue)
+				or not is_finite(snapshot.street)
+				or snapshot.street < state.street
+				or snapshot.street > 315576000.
 				or not is_finite(snapshot.minute)
 				or snapshot.minute < 0.
 				or snapshot.minute > 530000.
@@ -580,6 +587,11 @@ func receive():
 				continue
 			if not line.accept(data[7]):
 				continue
+			# Snap on joining, pausing or resuming after a stalled connection.
+			if newest < 0 or resting or data[6] or absf(snapshot.street - street_age) > .24:
+				street_age = snapshot.street
+			else:
+				street_age = lerpf(street_age, snapshot.street, .24)
 			state = snapshot
 			trains.accept(data[4])
 			players[0] = data[1]
@@ -622,6 +634,8 @@ func step(delta, p):
 	if connected and mode != SOLO:
 		doubles.sync(paired("bar", 6.) and near(0, "pool", 4.) and near(1, "pool", 4.), trains.hold)
 	trains.available = mode != SOLO and connected and newest >= 0
+	if not trains.hold and (mode == HOST or (mode == GUEST and connected and newest >= 0)):
+		street_age += delta
 	if mode == HOST:
 		trains.waiting[0] = trains.ticket
 		if not trains.hold:
@@ -659,6 +673,8 @@ func step(delta, p):
 	if net and connected and (tick <= 0 or action):
 		tick = .067
 		frame_id += 1
+		if mode == HOST:
+			state.street = street_age
 		var command = cue() if action and not trains.hold else -1
 		send_packet(
 			[

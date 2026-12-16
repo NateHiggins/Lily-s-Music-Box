@@ -295,9 +295,13 @@ func animate(w, p):
 		return
 	var close = p.distance_squared_to(CLOCK) < 54. * 54.
 	pendulum.visible = close
+	var demo = w.row.conductor.demo
 	if close:
-		pendulum.rotation.z = sin(w.row.age * PI) * .183
-	var clock = w.row.conductor.demo.preview_clock.minute_of_day()
+		var time = demo.neighbourhood_seconds() if demo.has_method("neighbourhood_seconds") else -1.
+		pendulum.rotation.z = sin((time if time >= 0. else w.row.age) * PI) * .183
+	var clock = (
+		demo.public_minute() if demo.has_method("public_minute") else demo.preview_clock.minute_of_day()
+	)
 	for pair in dials:
 		if pair[0].visible != close:
 			for hand in pair:

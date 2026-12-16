@@ -1,0 +1,147 @@
+extends RefCounted
+## The 21 outer drivers have a continuous timetable, even off camera.
+## A pedestrian can hold a car, then the rest of its circuit queues behind it.
+## Drivers catch up after a stop without teleporting or crossing the centre line.
+const CRUISE = 5.
+const BEND = 2.
+const RAMP = 1.5
+const RUN = (BEND + CRUISE) * RAMP * .5
+const RELEASE = 2.8
+const DECEL = 7.
+const CLEARANCE = 1.1
+const WIDTH = 1.62
+
+var _last = -1.
+
+
+func _init(blocks):
+	for car in blocks.motors:
+		var line = car.line
+		var span = line[2] - line[1]
+		var turn = PI * blocks.lane_radius(line)
+		var straight = 2. * RAMP + (span - 2. * RUN) / CRUISE
+		car.straight = straight
+		car.half_time = straight + turn / BEND
+		car.half_road = span + turn
+		# Original service order, using fixed indices rather than local mileage.
+		var slot = 0
+		for other in car.peers:
+			if other < car.index:
+				slot += 1
+		car.departure = RAMP + (.36 * span - RUN) / CRUISE
+		car.departure += 2. * car.half_time * slot / (1 + car.peers.size())
+
+
+# Each straight starts at 2 m/s, gains 2 m/s each second until cruising,
+# then mirrors the ramp exactly at the far bend. Never accumulate frame time.
+func scheduled(car, now):
+	var t = now + car.departure
+	var distance = floorf(t / car.half_time) * car.half_road
+	t = fposmod(t, car.half_time)
+	var span = car.line[2] - car.line[1]
+	if t >= car.straight:
+		return distance + span + (t - car.straight) * BEND
+	if t < RAMP:
+		return distance + t * (BEND + t)
+	var back = car.straight - t
+	if back < RAMP:
+		return distance + span - back * (BEND + back)
+	return distance + RUN + (t - RAMP) * CRUISE
+
+
+func _stop_room(blocks, car, before, person, remaining):
+	if absf(person.y) > 2.2 or before.origin.distance_squared_to(person) > 81.:
+		return INF
+	var front = car.spec.extent[1]
+	if remaining > 5.:
+		var gap = before.inverse() * person
+		if gap.x > 0. and absf(gap.z) < WIDTH:
+			return maxf(0., gap.x - front - CLEARANCE)
+		return INF
+	# Sample the swept nose where the lane turns back on itself.
+	for i in 13:
+		var pose = blocks.road_pose(car.line, car.travel + i * .42)
+		var ahead = pose.inverse() * person
+		if ahead.x > 0. and ahead.x < front + CLEARANCE and absf(ahead.z) < WIDTH:
+			return maxf(0., (i - 1) * .42)
+	return INF
+
+
+func _occupied(car, pose, person):
+	if absf(person.y) > 2.2 or pose.origin.distance_squared_to(person) > 25.:
+		return false
+	var at = pose.inverse() * person
+	return (
+		absf(at.z) < WIDTH and at.x > car.spec.extent[0] - .45
+		and at.x < car.spec.extent[1] + CLEARANCE
+	)
+
+
+func _seed(blocks, car, now, player, visitors):
+	car.travel = scheduled(car, now)
+	car.speed = (car.travel - scheduled(car, now - .05)) * 20.
+	car.warned = false
+	# A late guest can first see a crossing that is already occupied.
+	# Pull back the unseen car before the first draw, never while driving.
+	for i in 24:
+		var pose = blocks.road_pose(car.line, car.travel)
+		var occupied = _occupied(car, pose, player)
+		for other in visitors:
+			if _occupied(car, pose, other):
+				occupied = true
+				break
+		if not occupied:
+			break
+		car.travel -= .42
+		car.speed = 0.
+
+
+func _drive(blocks, car, now, dt, player, visitors):
+	var pose = blocks.road_pose(car.line, car.travel)
+	var along = fposmod(car.travel, car.half_road)
+	var remaining = car.line[2] - car.line[1] - along
+	var stop = _stop_room(blocks, car, pose, player, remaining)
+	for person in visitors:
+		stop = minf(stop, _stop_room(blocks, car, pose, person, remaining))
+	car.brake = stop < 4.
+	# Keep opposite traffic out of the queue. Only the next car ahead matters.
+	var room = INF
+	for i in car.peers:
+		var lead = blocks.motors[i]
+		var pitch = fposmod(lead.travel - car.travel, car.half_road * 2.)
+		room = minf(room, pitch - car.spec.extent[1] + lead.spec.extent[0] - 1.65)
+	car.queued = room < 3.6
+	if dt <= 0.:
+		return
+	var allowance = maxf(0., minf(room, stop))
+	var want = scheduled(car, now) - car.travel
+	# Recover a delayed departure on the straights, at most 2 m/s above
+	# regular speed. After a long wait shed whole laps without changing pose.
+	if want > car.half_road * 2.:
+		want = fposmod(want, car.half_road * 2.)
+		car.travel = scheduled(car, now) - want
+	var clear = maxf(0., minf(along, remaining))
+	var limit = minf(7., sqrt(BEND * BEND + 8. * clear) + .3)
+	var step = minf(maxf(0., want), minf(limit, car.speed + RELEASE * dt) * dt)
+	if allowance < 6.:
+		# Integral of the safe speed down to the stop point. A frame longer
+		# than the remaining braking time can never run past a crossing.
+		var halt = sqrt(2. * allowance / DECEL)
+		var t = minf(dt, halt)
+		step = minf(step, DECEL * t * (halt - .5 * t))
+	car.travel += step
+	car.speed = step / dt
+
+
+func advance(blocks, now, player, visitors):
+	# Seed *every* car before reading the adjacent bumpers, even on a late join.
+	var reset = _last < 0. or now - _last > .8 or now < _last - .35
+	if reset:
+		for car in blocks.motors:
+			_seed(blocks, car, now, player, visitors)
+	elif now <= _last:
+		return
+	var dt = 0. if reset else now - _last
+	for car in blocks.motors:
+		_drive(blocks, car, now, dt, player, visitors)
+	_last = now

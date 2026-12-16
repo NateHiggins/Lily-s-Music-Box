@@ -26,9 +26,22 @@ func _init():
 		var seat = MANIFEST[slot]
 		if not slots.has(seat): slots[seat] = slot
 
+# Posters and sky tours can move one player's preview by months. A linked
+# train and its riders instead share a continuous two-minutes-per-hour day.
+static func shared_seconds(demo):
+	if demo is Object and demo.has_method("neighbourhood_seconds"):
+		return demo.neighbourhood_seconds()
+	return -1.
+
+
+static func local_seconds(demo):
+	return demo.preview_clock.minute_of_day() * 2. + demo.errands.shifts.elapsed
+
+
 static func seconds(demo):
-	var day = demo.errands.shifts
-	return demo.preview_clock.minute_of_day()*2. + day.elapsed
+	var shared = shared_seconds(demo)
+	return shared if shared >= 0. else local_seconds(demo)
+
 
 # Skip needs the full eight hours plus the walk back. Trade return
 # seats with the following rider so every train still takes one home.
@@ -114,11 +127,18 @@ func pavement(i,road,t,side):
 		pose.w = PI + .53*sin((t+i)*1.68)
 	var fade = minf(smoothstep(0.,.51,t),smoothstep(0.,.79,length-t))
 	if crossing:fade = minf(fade,smoothstep(0.,.48,absf(t-14.)))
-	return [pose,waiting,fade]
+	# A late arrival sees the remainder of a curbside gesture. On the way
+	# back the route runs in reverse, so the far edge begins the hold.
+	var start = 14. if t >= 14. else pause
+	var end = 19. if t >= 14. else pause + 3.
+	var gesture = (t - start if side > 0. else end - t) if waiting else 0.
+	return [pose, waiting, fade, gesture]
 
-func update(owner,i,a,road,now):
+
+func update(owner, i, a, road, now, shared = false):
 	var trip = ticket(i,now)
 	var n = a.node
+	a.curb = 0.
 	if trip.x==HOME:
 		if a.travelling:
 			if is_instance_valid(a.home):
@@ -156,6 +176,8 @@ func update(owner,i,a,road,now):
 		pose = sample[0]
 		waiting = sample[1]
 		fade = sample[2]
+		if shared and sample[3] < 1.45:
+			a.curb = sample[3] / 1.45
 	var stride = 0. if waiting else sin(now*10.+i)
 	# Fold wide outlines at the doors. Nell travels pocket-sized and
 	# returns to her full skyline silhouette at her outdoor haunt.
@@ -170,6 +192,6 @@ func update(owner,i,a,road,now):
 	n.global_position = frame.to_global(Vector3(pose.x,pose.y+.04*absf(stride),pose.z))
 	n.global_rotation.y = frame.global_rotation.y+pose.w
 	a.draw.set_instance_shader_parameter("stride",stride)
-	if waiting and not a.waiting: owner.call_on(i)
+	if waiting and not a.waiting and not shared: owner.call_on(i)
 	a.waiting = waiting
 	return trip.x

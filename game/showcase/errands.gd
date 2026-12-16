@@ -287,6 +287,7 @@ func _aisle(delta):
 		if is_instance_valid(mina):
 			mina.hide()
 		return
+	var entering = not is_instance_valid(mina) or not mina.visible
 	if mina == null:
 		mina = preload("res://scripts/characters/orison_v2_resident_presentation.gd").new()
 		mina.owns_resident_interaction = false
@@ -307,12 +308,23 @@ func _aisle(delta):
 	# Walk the public aisle between the banquettes and the apron.
 	var at = bar.room.to_local(demo.player.global_position)
 	var stop = nearby == mina.display_name and remaining > 0.
-	if not stop:
+	if shifts.shared_seconds >= 0.:
+		if entering:
+			bar_age = shifts.shared_seconds
+		elif not stop:
+			bar_age = Shifts.rejoin(bar_age, shifts.shared_seconds, 16., delta)
+	elif not stop:
 		bar_age += delta
 	var cycle = fposmod(bar_age, 16.)
 	var leg = fposmod(cycle, 8.)
 	var t = clampf(leg / 6., 0., 1.)
 	var x = lerpf(-4., .93, t if cycle < 8. else 1. - t)
+	if shifts.shared_seconds >= 0.:
+		var centre = bar.room.to_global(Vector3(x, -2.8, 33.9))
+		var nearest = Shifts.closest(
+			centre, demo.player.global_position, demo.neighbourhood_walkers("bar")
+		)
+		at = bar.room.to_local(nearest)
 	var side = 1. if at.z < 33.9 else -1.
 	var avoid = (
 		(1. - smoothstep(.48, 1.48, absf(x - at.x)))
@@ -344,7 +356,8 @@ func _walkers(delta):
 	if passers.is_empty():
 		return
 	var outside = not is_instance_valid(demo.bar_scene) and is_instance_valid(demo.street_scene)
-	if outside != world_route:
+	var entering = outside != world_route
+	if entering:
 		world_route = outside
 		for person in passers:
 			person.reparent(self if outside else hall, false)
@@ -367,9 +380,17 @@ func _walkers(delta):
 		var span = leg + 1.4 + clampf(float(dwell[1]) / 125., .25, 2.)
 		var elapsed = float(person.get_meta("walk_time",i*4.))
 		var speaking = nearby == person.display_name and remaining > 0.
-		if not speaking:
+		var guests = []
+		if shifts.shared_seconds >= 0.:
+			var goal = shifts.shared_seconds + i * 4.
+			if entering or not person.has_meta("walk_time"):
+				elapsed = goal
+			elif not speaking:
+				elapsed = Shifts.rejoin(elapsed, goal, 2. * span, delta)
+			guests = demo.neighbourhood_walkers("shop" if shopkeeper else "street")
+		elif not speaking:
 			elapsed += delta
-			person.set_meta("walk_time",elapsed)
+		person.set_meta("walk_time",elapsed)
 		var u = fposmod(elapsed,2.*span)
 		var phase = fposmod(u,span)
 		var t = minf(phase/leg,1.)
@@ -379,7 +400,8 @@ func _walkers(delta):
 			if shopkeeper
 			else Vector3(-6. + 9. * t, .02, 23.92)
 		)
-		var viewer = node.to_local(demo.player.global_position)
+		var closest = Shifts.closest(node.to_global(point), demo.player.global_position, guests)
+		var viewer = node.to_local(closest)
 		var dist = Vector2(point.x - viewer.x, point.z - viewer.z).length()
 		var shift = (.63 if shopkeeper else .82) * (1. - smoothstep(.45, 1.85, dist))
 		var lane = move_toward(float(person.get_meta("yield_lane",0.)),shift,delta*1.2)
@@ -461,6 +483,7 @@ func _process(delta):
 	if get_tree().paused:
 		strip.hide()
 		return
+	shifts.shared_seconds = Shifts.shared_time(demo)
 	_aisle(delta)
 	_walkers(delta)
 	location = area()
