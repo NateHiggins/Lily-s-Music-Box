@@ -111,6 +111,7 @@ func _ready() -> void:
 		geometry.free()
 		_fail("static bar pets or exact counter recess could not be mounted")
 		return
+	_fit_bar_finishes(geometry)
 	surface_pass = Surface.new()
 	surface_pass.apply({"shop_bar": geometry})
 	preload("res://scripts/building/orison_v2_bar_furniture.gd").calibrate(geometry)
@@ -189,6 +190,46 @@ func _ready() -> void:
 	# above; do not construct game screens, interaction targets or audio actors.
 	add_to_group("orison_v2_bar_region")
 	print("[V2 BAR] retained cell; ", seen.size(), " registered markers; ", doors.size(), " doors")
+
+# Fit the visible finishes after the source-cell checks and before building
+# the wall occluders. Keep the original collision, the till's bearing height
+# and the meshes shared by other views of the same room.
+static func _fit_bar_finishes(cell: Node3D) -> void:
+	for finish: String in ["common_brick", "countertop"]:
+		var draw := cell.get_node("F01_OWN_SHOP_BAR_retail_bar_" + finish) as MeshInstance3D
+		var source := draw.mesh as ArrayMesh
+		var fitted := ArrayMesh.new()
+		for surface in source.get_surface_count():
+			var arrays := source.surface_get_arrays(surface)
+			var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+			var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+			var uv: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
+			for i in points.size():
+				var p := points[i]
+				if finish == "common_brick":
+					# Both the wood plinth and the concrete band above the
+					# door finish at 28.32. The shutter sits behind at 28.34.
+					if absf(p.z - 28.32) < .002:
+						points[i].z = 28.33
+				else:
+					# Stone butts against the two inside edges of the red
+					# lacquer surround. Keep its 1.2 m texture pitch.
+					var inset := Vector3(maxf(p.x, -5.08), p.y, minf(p.z, 30.28))
+					var delta := inset - p
+					points[i] = inset
+					var normal := normals[i].abs()
+					if normal.y > .9:
+						uv[i] += Vector2(delta.x, delta.z) / 1.2
+					elif normal.x > .9:
+						uv[i].x -= delta.z / 1.2
+					else:
+						uv[i].x += delta.x / 1.2
+			arrays[Mesh.ARRAY_VERTEX] = points
+			arrays[Mesh.ARRAY_TEX_UV] = uv
+			fitted.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+			fitted.surface_set_material(surface, source.surface_get_material(surface))
+			fitted.surface_set_name(surface, source.surface_get_name(surface))
+		draw.mesh = fitted
 
 func _mount_marker(marker: Dictionary) -> bool:
 	var prop: Node3D
