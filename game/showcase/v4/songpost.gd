@@ -5,6 +5,10 @@ const Cabinet = preload("res://showcase/v4/songpost_cabinet.gd")
 const Link = preload("res://showcase/v4/songpost_link.gd")
 const Pit = preload("res://showcase/v4/pit.gd")
 const InputDevice = preload("res://showcase/input_device.gd")
+# The coloured banks at the market duplicate their four keys. A controller
+# stops just once per bank, then passes the four handles below the keyboard.
+const YARD_KEYS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+const MARKET_KEYS = [0, 4, 8, 9, 10, 11]
 const STEP = .24
 const NOTES = ["Rest", "Low G", "Low B", "D", "E", "G", "B", "High D"]
 const START = 11299161
@@ -26,6 +30,7 @@ var selected = 0
 var preview_id = 0
 var preview_tune = 0
 var key = -1
+var pad_key = -1
 var age = 1.
 var pressed = -1
 var contact = Vector3.INF
@@ -222,6 +227,7 @@ func reset():
 	active = 0
 	hint = ""
 	key = -1
+	pad_key = -1
 	pressed = -1
 	age = 1.
 	life = 0.
@@ -367,10 +373,31 @@ func transact():
 		say("Delivered to your personal 4B")
 
 
+# Looking at the case is enough to find a key. The player can still walk away.
+func select_key(next, hit):
+	pad_key = next
+	key = next if next >= 0 else hit
+	armed = 0.
+	life = 0.
+
+
+func pad_move(hit, direction):
+	var keys = YARD_KEYS if active == 1 else MARKET_KEYS
+	var current = pad_key if pad_key >= 0 else hit
+	if active == 2 and current < 8:
+		current = 0 if current < 4 else 4
+	var index = keys.find(current)
+	if index < 0:
+		index = -1 if direction > 0 else 0
+	select_key(keys[posmod(index + direction, keys.size())], hit)
+
+
 func use(event):
 	if (
 		town.bill.menu
 		or town.bill.tucked()
+		or town.bill.shared_card()
+		or town.street_scene.zoom
 		or not (active or stage.stage)
 		or not event.is_pressed()
 		or event.is_echo()
@@ -378,13 +405,39 @@ func use(event):
 		return false
 	var click = event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT
 	var e = event is InputEventKey and (event.keycode == KEY_E or event.physical_keycode == KEY_E)
-	if not (click or e or InputDevice.is_use(event) or event.is_action_pressed("interact")):
-		return false
 	if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 		return false
-	if stage.ask(self):
+	var use_key = click or e or InputDevice.is_use(event) or event.is_action_pressed("interact")
+	var pad = event as InputEventJoypadButton
+	if not use_key and not pad:
+		return false
+	if use_key and stage.ask(self):
 		return true
 	var i = aimed()
+	if active in [1, 2] and i >= 0:
+		if town.street_scene._reading_bill():
+			return false
+		if pad and InputDevice.is_pad_back(pad):
+			if pad_key < 0 and armed <= 0.:
+				return false
+			select_key(-1, i)
+			return true
+		if pad and not use_key and pad.button_index in [JOY_BUTTON_DPAD_LEFT, JOY_BUTTON_DPAD_RIGHT]:
+			if town.cinema.gameplay_binding(pad):
+				return false
+			if available() and not (link and link.pending):
+				pad_move(i, 1 if pad.button_index == JOY_BUTTON_DPAD_RIGHT else -1)
+			return true
+		if pad and use_key and pad_key >= 0:
+			i = pad_key
+		elif pad and use_key and i == 13:
+			if available() and not (link and link.pending):
+				select_key(8 if active == 1 and my_id() else 0, i)
+			return true
+		elif not pad and pad_key >= 0:
+			select_key(-1, i)
+	if not use_key:
+		return false
 	if i < 0 or i > 12:
 		return false
 	if key != i or (i != 12 and not available()) or (link and link.pending):
@@ -518,6 +571,11 @@ func refresh(delta):
 	life = maxf(0., life - delta)
 	tick(delta)
 	var next = aimed()
+	if pad_key >= 0:
+		if next < 0 or not InputDevice.is_pad() or Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+			select_key(-1, next)
+		else:
+			next = pad_key
 	if key != next:
 		armed = 0.
 		life = 0.
@@ -525,6 +583,13 @@ func refresh(delta):
 	hint = line() if key != -1 else ""
 	if active == 3:
 		return
+	if key >= 0 and InputDevice.is_pad() and available() and not (link and link.pending):
+		if key == 13:
+			hint = "D-pad ← →   Choose a key   ·   A   Select"
+		elif armed > 0.:
+			hint += "   ·   B   Cancel"
+		elif life <= 0.:
+			hint += "   ·   D-pad ← →   Choose" + ("   ·   B   Back" if pad_key >= 0 else "")
 	var booth = booths[active - 1]
 	var message = "EIGHT BEATS"
 	var action = "FILE"
@@ -544,7 +609,7 @@ func refresh(delta):
 	var roll = playing if playing else code_on_roll()
 	booth.set_caption(message)
 	booth.set_action(action)
-	booth.display(roll, beat, pressed if age < .26 and age > .09 else -1, armed > 0.)
+	booth.display(roll, beat, pressed if age < .26 and age > .09 else -1, armed > 0., pad_key)
 
 
 func advance(delta):

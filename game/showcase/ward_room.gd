@@ -116,6 +116,17 @@ const BOTANIST = [
 ]
 var garden
 var public_hall = false
+# The clerk changes. Work, letters, flower beds and freight belong to the desk.
+var duty = -1
+var duty_minute = 0.
+var duty_card
+var handover = 0.
+var _clerks = {}
+var _clerk_cues = []
+const RELIEF_SECONDS = 1.1
+const HOURS = ["06–14", "14–22", "22–06"]
+const GARDENERS = ["Sprout", "Watering Can", "Moonflower"]
+const PORTERS = ["Trunk", "Hatbox", "Mailbag"]
 var freight
 var marks = [
 	Vector3(-2.78, 1.28, 1.32),
@@ -269,7 +280,10 @@ func build(site):
 			preload("res://showcase/ward_porter.gd").dress(self)
 		for j in marks.size():
 			counter(j)
-		keeper()
+		if conductor.demo.get("stand"):
+			_staff_station()
+		else:
+			keeper()
 		if garden:
 			garden.mount(self)
 		freight = preload("res://showcase/ward_freight.gd").new()
@@ -527,6 +541,154 @@ func decor():
 					block(x - .293, .96 + j * .61, .46 + k * .18, .026, .047, .158, 2)
 
 
+# Use the shared civil time even if this player is watching a personal sky.
+# The solo clock below the roof is the same one the street residents use.
+func station_minute():
+	var demo = conductor.demo
+	var stand = demo.get("stand")
+	if stand:
+		var jam = stand.jam
+		if jam.net and jam.seat and jam.latest >= 0 and not jam.message:
+			return fposmod(jam.minute, 1440.)
+		var table = demo.table
+		if table.connected and table.mode != table.SOLO and table.packet_count > 0:
+			return fposmod(table.state.minute, 1440.)
+	return fposmod(demo.preview_clock.minute_of_day() + demo.errands.shifts.elapsed * .5, 1440.)
+
+
+func _watch():
+	return floori(fposmod(duty_minute - 360., 1440.) / 480.)
+
+
+func _staff_station():
+	# A sliding enamel tablet between the counter wings. Keep the stamp,
+	# desk bell, envelope and punched job ticket clear.
+	var p = marks[3]
+	block(p.x, .707, p.z + .488, 1.323, .248, .096, 2)
+	block(p.x, .707, p.z + .543, 1.268, .205, .024, 0)
+	duty_card = signboard("", Vector3(p.x, .707, p.z + .561), 1.14)
+	duty_card.name = "OnDuty"
+	duty_minute = station_minute()
+	_take_duty(_watch())
+
+
+func _take_duty(index):
+	if actor:
+		actor.hide()
+	duty = index
+	# Build each relief only if the visitor stays to see it. Off-duty
+	# puppets keep their rig but neither draw nor run their animation cues.
+	var worker = GARDENERS[duty] if garden else PORTERS[duty]
+	if not _clerks.has(duty):
+		var room_cues = cues
+		cues = []
+		hands = []
+		if duty == 0:
+			keeper()
+		else:
+			_relief()
+		actor.name = worker.replace(" ", "")
+		_clerks[duty] = [actor, moving, hands, cues]
+		cues = room_cues
+	var rig = _clerks[duty]
+	actor = rig[0]
+	moving = rig[1]
+	hands = rig[2]
+	_clerk_cues = rig[3]
+	actor.show()
+	duty_card.text = worker.to_upper() + "   •   " + HOURS[duty]
+	duty_card.pixel_size = 1.14 / (64. * .72 * duty_card.text.length())
+
+
+func _change_watch(delta):
+	duty_minute = station_minute()
+	var next = _watch()
+	if handover == 0. and duty != next:
+		handover = RELIEF_SECONDS
+	if handover > 0.:
+		var half = RELIEF_SECONDS * .5
+		var before = handover
+		handover = maxf(0., handover - delta)
+		if before > half and handover <= half and next != duty:
+			_take_duty(next)
+		var u = handover / RELIEF_SECONDS
+		duty_card.scale.y = maxf(.02, smoothstep(.02, .24, absf(u - .5)))
+
+
+func _clerk_pose():
+	for i in range(_clerk_cues.size() - 1, -1, -1):
+		_clerk_cues[i].call()
+	# A bow, a duck through the counter and a spring up at the same mark.
+	# The new clerk immediately inherits the pointing hand and any applause.
+	var u = handover / RELIEF_SECONDS
+	var height = smoothstep(.0, .385, absf(u - .5))
+	var pop = .12 * sin(PI * clampf((.25 - u) * 4., 0., 1.))
+	actor.scale = Vector3(1. + .14 * (1. - height), .04 + .96 * height + pop, 1.)
+	actor.position.y = lerpf(.94, actor.position.y, height) + pop * .4
+	actor.rotation.x = .34 * sin(TAU * (1. - u)) if handover > 0. else 0.
+	if duty == 1:
+		actor.rotation.z += .095 * sin(age * 2.4)
+	elif duty == 2:
+		actor.rotation.y = .21 * sin(age * 1.31)
+		moving.rotation.z += .14 * sin(age * 1.78)
+
+
+func _relief():
+	actor = Node3D.new()
+	add_child(actor)
+	actor.position = marks[3]
+	moving = Node3D.new()
+	actor.add_child(moving)
+	var depth = .295
+	if garden and duty == 1:
+		# Watering can with a black loop handle and tilting brass rose.
+		box(actor, 0, .045, 0, .612, .62, .473, "Pearl")
+		depth = .251
+		for y in [-.256, .352]:
+			box(actor, 0, y, 0, .665, .048, .501)
+		moving.position = Vector3(-.271, -.034, 0)
+		bar(moving, Vector3.ZERO, Vector3(-.309, .505, 0), .115)
+		ball(moving, -.309, .505, 0, .241, .116, .19, "Gold").rotation.z = .55
+		for y in [.02, .292]:
+			bar(actor, Vector3(.30, y, 0), Vector3(.495, y, 0), .061)
+		bar(actor, Vector3(.495, .02, 0), Vector3(.495, .292, 0), .061)
+	elif garden:
+		# The night gardener opens like the flowers in the third bed.
+		moving.position = Vector3(0, .129, -.087)
+		for i in 8:
+			var angle = i * TAU / 8.
+			var petal = Vector3.UP.rotated(Vector3.BACK, angle) * .349
+			ball(moving, petal.x, petal.y, 0, .257, .36, .175).rotation.z = angle
+		ball(actor, 0, .129, 0, .646, .654, .491, "Black")
+		ball(actor, 0, .129, .068, .581, .576, .427)
+		for s in [-1, 1]:
+			ball(actor, .167 * s, -.222, 0, .429, .152, .24, "Black").rotation.z = s * .38
+	elif duty == 1:
+		# The porter's round hatbox wears a lid wider than its shoulders.
+		ball(actor, 0, .04, 0, .864, .685, .59)
+		ball(actor, 0, -.213, 0, .835, .108, .517, "Black")
+		moving.position.y = .333
+		ball(moving, 0, 0, 0, .98, .123, .669, "Black")
+		ball(moving, 0, .091, 0, .608, .168, .416, "Gold")
+		ball(moving, 0, .186, 0, .113, .084, .095, "Black")
+	else:
+		# Bulging night mail with tied ears, drawstring and a sealed letter.
+		ball(actor, 0, .042, 0, .681, .798, .594)
+		moving.position.y = .416
+		for s in [-1, 1]:
+			ball(moving, s * .108, .12, 0, .156, .33, .208).rotation.z = -.705 * s
+		ball(moving, 0, 0, 0, .4, .093, .397, "Black")
+		box(actor, 0, -.178, .256, .252, .154, .025)
+		box(actor, 0, -.178, .276, .225, .127, .021, "Pearl")
+		for s in [-1, 1]:
+			box(actor, s * .054, -.158, .291, .138, .013, .012).rotation.z = .57 * s
+		ball(actor, 0, -.188, .303, .056, .056, .015, "Gold")
+	face(actor, 0, .139, depth, 2.13)
+	cast(actor, "Lip", Vector3(0, -.014, depth), .294)
+	for s in [-1, 1]:
+		hands.append(arm(actor, Vector3(s * .29, .017, .08), s, .78))
+
+
 func keeper():
 	actor = Node3D.new()
 	add_child(actor)
@@ -601,6 +763,8 @@ func operate(j):
 
 
 func perform(delta, step, focus, shipment = null):
+	if duty_card:
+		_change_watch(delta)
 	tick(delta)
 	if freight:
 		freight.update(shipment, delta)
@@ -627,6 +791,8 @@ func perform(delta, step, focus, shipment = null):
 	for i in hands.size():
 		var point = step < 3 and (i == 0) == (marks[step].x < 0)
 		hands[i].position.y = .1 + (.25 if point else 0.) + .062 * sin(age * 3. + i) + joy * .32
+	if duty_card:
+		_clerk_pose()
 	for i in signals.size():
 		signals[i].scale = Vector3.ONE * (.16 + .03 * pulse if i == step else .061)
 		if i == 3:

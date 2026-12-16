@@ -39,6 +39,7 @@ var _stroke: Tween
 var _tune := -1
 var _beat := -2
 var _down := -1
+var _selection := -1
 var _armed := false
 var _wheel := 0.
 var _from := Vector2.ZERO
@@ -335,17 +336,25 @@ func _press(index: int, down: bool):
 		_titles[index - 8].position.z = .579 + travel
 
 
-func display(tune: int, beat: int, pushed: int, armed: bool) -> void:
+func display(tune: int, beat: int, pushed: int, armed: bool, selection: int = -1) -> void:
 	if not _caption:
 		return
 	if pushed != _down:
 		_press(_down, false)
 		_down = pushed if pushed >= 0 and pushed < 12 else -1
 		_press(_down, true)
-	if armed != _armed:
+	if armed != _armed or selection != _selection:
 		_armed = armed
+		_selection = selection
 		_parts.set_instance_color(_signal[0], SEA if armed else PAPER)
-		_parts.set_instance_color(_keys[10][0], SEA if armed else BRASS)
+		for i in 12:
+			var lit := i == selection
+			if _market and i < 8 and selection in [0, 4]:
+				lit = (i < 4) == (selection == 0)
+			var rim := SEA if lit else BRASS
+			if i == 10 and armed:
+				rim = LEMON if lit else SEA
+			_parts.set_instance_color(_keys[i][0], rim)
 	var moved := beat != _beat
 	if not moved and tune == _tune:
 		return

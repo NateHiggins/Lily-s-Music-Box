@@ -178,10 +178,8 @@ static func clock(r):
 	r.ball(r, 0, centre.y, centre.z + .373, .113, .113, .061, "Gold")
 	r.cues.append(
 		func():
-			# The sky holds its composition indoors. Follow the neighbourhood
-			# timetable just like the commuters and their trains.
-			var demo = r.conductor.demo
-			var minute = demo.preview_clock.minute_of_day() + demo.errands.shifts.elapsed * .5
+			# The public clock and the relief roster always use the same minute.
+			var minute = r.duty_minute if r.duty_card else r.station_minute()
 			hands[0].rotation.z = -TAU * minute / 720.
 			hands[1].rotation.z = -TAU * minute / 60.
 	)
