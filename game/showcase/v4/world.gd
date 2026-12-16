@@ -330,10 +330,11 @@ func distance_label(target):
 	return "   •   %dm %s" % [roundi(gap.length()), direction]
 
 
-func mix_call(active):
+func mix_call(active, club_line = null):
+	var call = club_line if club_line else table.line
 	if street_scene and is_instance_valid(street_scene.hint):
 		street_scene.hint.self_modulate.a = 0. if active else 1.
-	if not active or table.line.id != 3 or table.away:
+	if not active or call.id != 3 or (not club_line and table.away):
 		if sunday.playing or rain.playing:
 			sunday.stop()
 			rain.stop()
@@ -345,7 +346,7 @@ func mix_call(active):
 		)
 	if not sunday.stream or not rain.stream:
 		return
-	var mix = table.line.progress * PI * .5
+	var mix = call.progress * PI * .5
 	sunday.volume_db = -12. + linear_to_db(maxf(.001, cos(mix)))
 	rain.volume_db = -7. + linear_to_db(maxf(.001, sin(mix)))
 	if not sunday.playing:
@@ -483,7 +484,12 @@ func _process(delta):
 	if not table.mode:
 		if is_instance_valid(street_scene) and is_instance_valid(street_scene.house):
 			street_scene.house.guide_partner(-1)
-		mix_call(false)
+		if stand.dedicated and stand.jam.net:
+			var dreams = stand.jam.dreams
+			dreams.finish(self)
+			mix_call(dreams.line.ready == 3 and not dreams.line.done, dreams.line)
+		else:
+			mix_call(false)
 		memorial.update(self, [])
 		if stand.dedicated and stand.jam.seat and street_scene and street_scene.house.active:
 			var house = street_scene.house

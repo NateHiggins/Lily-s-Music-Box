@@ -25,16 +25,20 @@ func _notification(what):
 		demo.turntable.cancel()
 		if demo.stand.dedicated:
 			demo.stand.jam.phone.hang_up()
+			demo.stand.jam.dreams.release()
 
 
 func _pad_changed(id, attached):
 	if not attached and demo and demo.stand.dedicated:
 		demo.stand.jam.phone.hang_up()
+		demo.stand.jam.dreams.release()
 	if not attached and party.source == id:
 		party.reset(table)
 
 
 func pair_text(text):
+	if demo.stand.dedicated and demo.stand.jam.dreams.active():
+		return text.replace("F7", "RB") if demo.stand.jam.dreams.pad_used else text
 	return party.label(text, demo)
 
 
@@ -117,6 +121,9 @@ func sky_key():
 
 
 func shared_card():
+	if demo.stand.dedicated:
+		var dreams = demo.stand.jam.dreams
+		return dreams.active() and dreams.line.ready == 3
 	return table.line.ready == 3 and not table.line.done and table.joint_call() >= 0
 
 
@@ -287,6 +294,8 @@ func _draw():
 			demo.stand.dedicated and not cues.pinned
 			and (demo.stand.jam.wyrm.facing or demo.stand.jam.paper.facing)
 		):
+			return
+		if demo.stand.dedicated and demo.stand.jam.dreams.draw(self, top):
 			return
 		draw_jam(top)
 		return
@@ -552,6 +561,10 @@ func _input(event):
 	# The counter owns both directions, the action key and the invitation
 	# buttons at either shared machine. Leave them for the normal arcade input path.
 	if demo.stand.dedicated and (demo.stand.jam.wyrm.at_glass or demo.stand.jam.paper.at_glass):
+		return
+	if demo.stand.dedicated and demo.stand.jam.dreams.action(event, self, demo.stand.jam):
+		Device.observe(event)
+		get_viewport().set_input_as_handled()
 		return
 	if demo.stand.dedicated and radio_call.handle(event, self, demo.stand):
 		get_viewport().set_input_as_handled()

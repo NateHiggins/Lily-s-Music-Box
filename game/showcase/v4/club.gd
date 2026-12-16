@@ -26,6 +26,7 @@ var pressings = Pressings.new()
 var resting = false
 const Station = preload("res://showcase/v4/worn_link.gd")
 var wyrm = preload("res://showcase/v4/wyrm_link.gd").new()
+var dreams = preload("res://showcase/v4/dream_link.gd").new()
 var paper = preload("res://showcase/v4/paper_link.gd").new()
 var phone = preload("res://showcase/v4/phone.gd").new()
 var desk = preload("res://showcase/v4/incident.gd").new()
@@ -244,7 +245,7 @@ var until_time = 0.
 
 func proof(n, role):
 	return Crypto.new().hmac_digest(
-		HashingContext.HASH_SHA256, code.to_utf8_buffer(), n + ("club23" + role).to_utf8_buffer()
+		HashingContext.HASH_SHA256, code.to_utf8_buffer(), n + ("club24" + role).to_utf8_buffer()
 	)
 
 
@@ -688,6 +689,7 @@ func stop():
 	phone.reset()
 	wyrm.reset()
 	paper.reset()
+	dreams.reset()
 	desk.disconnect()
 	host_ip = ""
 	secret = null
@@ -719,6 +721,7 @@ func fail():
 	phone.reset()
 	wyrm.reset()
 	paper.reset()
+	dreams.reset()
 	desk.disconnect()
 	post = Songpost.new()
 	pressings = Pressings.new()
@@ -1048,6 +1051,8 @@ func step(delta, pose, look, _time, paused = false):
 	# The previous request owns its exact reply length, including when the
 	# player has already stepped away or turned toward another cabinet.
 	var cabinet = paper if paper.waiting else (wyrm if wyrm.waiting else null)
+	if dreams.waiting:
+		cabinet = dreams
 	if paused or not pattern:
 		offer = false
 	net.poll()
@@ -1134,6 +1139,7 @@ func step(delta, pose, look, _time, paused = false):
 				until_time = age + 4.
 			pending = false
 	if stale:
+		dreams.release()
 		if wyrm.active():
 			wyrm.leave()
 		if paper.active():
@@ -1151,6 +1157,8 @@ func step(delta, pose, look, _time, paused = false):
 			badges = 0
 		_quiet_flat()
 	var interval = .04 if phone.target or wyrm.active() else .075
+	if dreams.active():
+		interval = .025
 	if paper.active() or paper.facing:
 		interval = .016
 	if not pending and (latest < 0 or age - sent >= interval):
@@ -1194,7 +1202,9 @@ func step(delta, pose, look, _time, paused = false):
 			else:
 				audio = phone.request(command)
 		elif not processing_order:
-			if paper.at_glass or paper.facing:
+			if dreams.active() or dreams.withdrawing():
+				dreams.request(packet, command)
+			elif paper.at_glass or paper.facing:
 				paper.request(packet, command)
 			else:
 				wyrm.request(packet, command)

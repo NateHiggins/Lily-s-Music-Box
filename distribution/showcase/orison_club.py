@@ -19,6 +19,7 @@ import club_desk
 import club_voice
 import club_wyrm
 import club_paper
+import club_dreams
 from club_pool import BAR, Table, CUE, EMPTY, IDLE
 from club_house import (
     ACTION,
@@ -117,7 +118,7 @@ MAX_LOOK = (45, 8, 7, 6, 6)
 
 
 def proof(code, challenge, role):
-    return hmac.digest(code.encode(), challenge + b"club23" + role, "sha256")
+    return hmac.digest(code.encode(), challenge + b"club24" + role, "sha256")
 
 
 def read_exact(sock, size):
@@ -128,6 +129,24 @@ def read_exact(sock, size):
             raise EOFError
         buf.extend(part)
     return bytes(buf)
+
+
+# Telephone positions from tenement.gd. Only an explicit invitation or
+# current call sends these coordinates. Never install them in the roster.
+PHONES = ((1, -3), (3, -3), (1, 3), (4, 3), (2, 3), (5, 3))
+RECEIVER = 253
+
+
+def at_phone(raw, case):
+    dial, x, y, z, yaw, zone, flags, *_ = ROW.unpack(raw)
+    if case >= len(PHONES) or zone != RECEIVER or dial or flags or not math.isfinite(yaw):
+        return False
+    floor, centre = PHONES[case]
+    return (
+        abs(x - centre) < 2.65 - POSE_EPS
+        and abs(y + 84 - floor * 3.4) < 1.5 - POSE_EPS
+        and -7.55 + POSE_EPS < z < -2.1 - POSE_EPS
+    )
 
 
 def normalize(raw, seat):
@@ -748,6 +767,7 @@ class Club:
         self.lines = club_voice.Lines()
         self.wyrm = club_wyrm.Cabinet(self.house)
         self.paper = club_paper.Cabinet(self.house)
+        self.dreams = club_dreams.Switchboard(self.house)
         self.cabinets = {club_wyrm.WYRM: self.wyrm, club_paper.PAPER: self.paper}
         self.rows = {}
         self.billiards = Table()
@@ -804,6 +824,7 @@ class Club:
             self.lines.hang_up(seat)
             for cabinet in self.cabinets.values():
                 cabinet.leave(seat)
+            self.dreams.leave(seat)
             self.billiards.disconnect(seat)
             for number, show in list(self.shows.items()):
                 show.leave(seat)
@@ -1139,6 +1160,19 @@ class Club:
         return command, cue
 
     def exchange(self, seat, raw, command=None, cue=None, ticket=None, pcm=b""):
+        dream = None
+        if command and command[0] == club_dreams.OP:
+            authorised = (
+                at_phone(raw, command[1] & 7) and cue in (None, IDLE)
+                and ticket in (None, OBSERVE)
+            )
+            dream, command = command, NONE
+            # Mixed requests cannot operate other systems, even on rejection.
+            raw = ROW.pack(0, 0, 0, 0, 0, HIDDEN, 4, 0, 255, 0, 0, 0, 0)
+            if cue is not None:
+                cue = IDLE
+            if ticket is not None:
+                ticket = OBSERVE
         row = normalize(raw, seat)
         voice = None
         machine = None
@@ -1249,6 +1283,10 @@ class Club:
                 cabinet.prune(self, now)
                 if not at_glass or cabinet is not selected:
                     cabinet.leave(seat, now)
+            if self.dreams.active:
+                self.dreams.prune(self, now)
+                if dream is None:
+                    self.dreams.leave(seat)
             self.house.forget_old(seat, now)
             gap = now - self.last.get(seat, now)
             if gap > 0.65:
@@ -1332,12 +1370,22 @@ class Club:
                 for member in show.members
             }
             # A visit offer must not pull either hand off a live cabinet.
-            busy = set(groups).union(*(c.roles for c in self.cabinets.values()))
+            busy = set(groups).union(self.dreams.active, *(c.roles for c in self.cabinets.values()))
             if busy:
                 command, cue = self.quiet_offers(busy, seat, command, cue)
             # The shared cabinet owns this turn. Credit both partners
             # before building the wallet bytes for this same snapshot.
             glass = b""
+            if dream is not None:
+                if (
+                    authorised and seat in self.house.people
+                    and seat not in self.house.pending and seat not in groups
+                    and seat not in self.billiards.players
+                ):
+                    glass = self.dreams.answer(self, seat, dream, now)
+                else:
+                    self.dreams.leave(seat)
+                    glass = club_dreams.OFF
             if machine is not None:
                 if (
                     at_glass
@@ -1575,6 +1623,8 @@ class Server(socketserver.ThreadingTCPServer):
         with club.lock:
             for cabinet in club.cabinets.values():
                 cabinet.prune(club, time.monotonic())
+            if club.dreams.active:
+                club.dreams.prune(club, time.monotonic())
             if club.lines.ends:
                 club.lines.trim(club, time.monotonic())
             for seat, conn in list(club.connections.items()):

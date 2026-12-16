@@ -182,6 +182,7 @@ func update(demo, delta, paused):
 		elif jam.billiards.pool != null:
 			jam.billiards.detach()
 		jam.home = false
+		jam.dreams.locate(demo, p[0], paused)
 		if p[0] == "orison":
 			var house = demo.street_scene.house
 			var pos = house.to_local(p[1])
