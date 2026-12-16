@@ -14,6 +14,8 @@ var last = -1
 var selected = 0
 var nearby = []
 var played = 0
+# Volatile, scoped to one successfully joined private club. No retry on launch.
+var redial = {}
 
 
 func player_tag():
@@ -28,10 +30,12 @@ func player_tag():
 
 
 func clear():
+	redial = {}
 	dedicated = false
 	express.available = false
 	express = Express.new()
 	jam.stop()
+	jam = Plaza.new()
 	for actor in actors.values():
 		actor.queue_free()
 	actors.clear()
@@ -44,7 +48,45 @@ func clear():
 	last = -1
 
 
-func begin(demo, host, address = "", invite = "", port = 29441, bind_ip = "*", club = false):
+func offline():
+	return dedicated and not jam.net and not jam.message.is_empty()
+
+
+func can_redial():
+	return offline() and not redial.is_empty()
+
+
+func rejoin(demo):
+	if not can_redial():
+		return ERR_UNAVAILABLE
+	return begin(demo, false, redial.host, redial.invite, 29442, "*", true, redial)
+
+
+func hang_up(was_live):
+	var retry = redial
+	var reason = jam.message
+	if was_live and not jam.confirmed_id.is_empty():
+		retry = {
+			"host": jam.host_ip,
+			"invite": jam.code,
+			"profile": jam.household_key_path(),
+			"identity": jam.confirmed_id
+		}
+		reason = "Club line dropped   •   F4   Rejoin"
+	elif not retry.is_empty() and reason.begins_with("Club offline"):
+		reason = "No answer   •   F4   Retry or use a new invitation"
+	# Retire even on a paused heartbeat. Never carry a visitor's belongings,
+	# queued purchases, approvals, active booth, cab ticket or score forward.
+	clear()
+	dedicated = true
+	jam = Club.new()
+	jam.message = reason
+	redial = retry
+
+
+func begin(
+	demo, host, address = "", invite = "", port = 29441, bind_ip = "*", club = false, retry = {}
+):
 	clear()
 	demo.table.stop()
 	if not demo.gloves.jam_part:
@@ -69,12 +111,19 @@ func begin(demo, host, address = "", invite = "", port = 29441, bind_ip = "*", c
 			add_child(channel)
 			receiver.append(channel)
 	dedicated = club
-	jam = Club.new() if club else Plaza.new()
+	if club:
+		jam = Club.new()
+		if not retry.is_empty():
+			redial = retry
+			jam.key_file = retry.profile
+			jam.expected_id = retry.identity
 	var err = (
 		jam.connect_club(address, invite)
 		if club
 		else jam.start(host, address, invite, port, bind_ip)
 	)
+	if club and err != OK:
+		hang_up(false)
 	demo.table.message = jam.message
 	return err
 
@@ -160,7 +209,13 @@ func update(demo, delta, paused):
 	var minute = demo.preview_clock.position_minutes
 	if jam.hosting and not dedicated:
 		minute = demo.skywatch.publish(demo, jam)
+	var was_live = dedicated and jam.seat > 0 and jam.latest >= 0
 	jam.step(delta, p, demo.book.outfit, minute, paused)
+	if dedicated and not jam.message.is_empty():
+		hang_up(was_live)
+		return
+	if dedicated and jam.seat and not redial.is_empty():
+		redial = {}
 	if dedicated and jam.freight_pay > paid and p[0] in jam.HALLS:
 		var station = demo.street_scene.house.exterior.calls
 		station.room.celebrate()
@@ -168,9 +223,12 @@ func update(demo, delta, paused):
 		station.sound.play()
 	if garden and dedicated and jam.seat:
 		garden.listen(jam.flowers, jam.clock)
-	if paused:
+	# Keep the pause marker in the roster, but never project a partner
+	# over a private room while the two clients are showing different flats.
+	var private_room = dedicated and jam.home and (paused or not jam.shared)
+	if paused and not private_room:
 		return
-	var rows = jam.nearby(jam.here)
+	var rows = {} if private_room else jam.nearby(jam.here)
 	nearby = rows.keys()
 	if not jam.roster.has(selected):
 		selected = 0
@@ -182,6 +240,8 @@ func update(demo, delta, paused):
 		):
 			actors[number].queue_free()
 			actors.erase(number)
+	if paused:
+		return
 	var beat = floori(jam.clock / jam.STEP)
 	# The clock can cross a song boundary one snapshot before its music.
 	# Hold the last step until the first packet of the new slot arrives.

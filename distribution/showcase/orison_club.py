@@ -32,6 +32,7 @@ from club_house import (
     PIN,
     BLOCK,
     GIVE,
+    HARMONY,
     SWAP,
     INVITE,
     PITCH,
@@ -810,13 +811,28 @@ class Club:
             row = (*row[:6], row[6] & ~8, *row[7:])
         with self.lock:
             now = time.monotonic()
-            if now - self.last.get(seat, now) > 0.65:
+            gap = now - self.last.get(seat, now)
+            if gap > 0.65:
                 self.offers.pop(seat, None)
                 self.leave_bower(seat)
                 if seat in self.house.pending:
                     self.house.ringing.pop(self.house.pending[seat].sender, None)
-            if now - self.last.get(seat, now) >= 1.5:
+            # Check the returning player's *previous* heartbeat before
+            # this packet can refresh it and accept a lapsed invitation.
+            # Freight has its own cross-district grace period.
+            if gap >= 1.0:
+                offer = self.house.pending.get(seat)
+                if offer and offer.kind in DIRECT and not offer.freight:
+                    self.house.cancel(seat)
+            if gap >= 1.5:
                 self.garden.pop(seat, None)
+                visit = self.house.visit(seat)
+                if visit:
+                    self.house.harmony.difference_update((visit.sender, visit.receiver))
+                    # Reject a queued opt-in with the usual invalid-ticket
+                    # response. A withdrawal can still take effect.
+                    if command and command[0] == HARMONY and command[1]:
+                        command = ACTION.pack(HARMONY, 1, 0, 0)
             # Expire against the previous heartbeat, including on the
             # maker's first packet after a stall. Reposting needs a new PIN.
             if self.pins:
@@ -952,7 +968,7 @@ class Club:
             elif zone == CONSERVATORY:
                 serial = flowers
             elif in_room and command is not None:
-                serial, tracks = self.house.room_music(seat)
+                serial, tracks = self.house.room_music(self, seat, now)
             elapsed = now - self.start
             # One real second advances one city minute, from 7pm on opening night.
             header = HEADER.pack(

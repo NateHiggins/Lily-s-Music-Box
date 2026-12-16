@@ -136,6 +136,10 @@ func _reveal_roof(curtain: CanvasLayer) -> void:
 func pause_heartbeat():
 	if not _closing and stand.jam.net and get_tree().paused and is_instance_valid(player):
 		stand.update(self, get_process_delta_time(), true)
+		if stand.offline():
+			turntable.quiet()
+			if keepsake:
+				keepsake.roll_music(null)
 	if get_tree().paused:
 		bill.party.reset(table)
 		turntable.cancel()
@@ -433,7 +437,8 @@ func _process(delta):
 		else:
 			if stand.dedicated:
 				stand.jam.home = false
-			if keepsake:
+			if keepsake and keepsake.visible:
+				keepsake.roll_music(null)
 				keepsake.hide()
 		if neighbour:
 			neighbour.hide()

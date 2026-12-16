@@ -11,6 +11,9 @@ const HEADER = CURTAIN + Concert.BYTES
 # listeners tuned to WORN continue to get plain public poses.
 const BOWER = 1 << 28
 var footfalls = {}
+var host_ip = ""
+var confirmed_id = PackedByteArray()
+var expected_id = PackedByteArray()
 const GARDEN = 1 << 27
 const WORKSHOP = 1 << 26
 const Songpost = preload("res://showcase/v4/songpost_link.gd")
@@ -247,6 +250,9 @@ func identity():
 		local = FileAccess.get_file_as_bytes(path)
 		if local.size() != 32:
 			return false
+	elif not expected_id.is_empty():
+		# A redial can recover an existing home only. Never replace a missing key.
+		return false
 	else:
 		local = Crypto.new().generate_random_bytes(32)
 		var f = FileAccess.open(path, FileAccess.WRITE)
@@ -260,7 +266,10 @@ func identity():
 	var hash = HashingContext.new()
 	hash.start(HashingContext.HASH_SHA256)
 	hash.update(secret)
-	return net.put_data(hash.finish()) == OK
+	confirmed_id = hash.finish()
+	if not expected_id.is_empty() and confirmed_id != expected_id:
+		return false
+	return net.put_data(confirmed_id) == OK
 
 
 func ask(op, target = 0):
@@ -647,6 +656,7 @@ var where = ""
 
 
 func connect_club(address, invite):
+	host_ip = address
 	code = invite
 	net = StreamPeerTCP.new()
 	var err = net.connect_to_host(address, 29442)
@@ -656,6 +666,13 @@ func connect_club(address, invite):
 
 
 func stop():
+	host_ip = ""
+	secret = null
+	challenge = null
+	confirmed_id = PackedByteArray()
+	expected_id = PackedByteArray()
+	command.clear()
+	buffer.clear()
 	post = Songpost.new()
 	pressings = Pressings.new()
 	studio = Station.new()
@@ -736,6 +753,8 @@ func snapshot(data):
 		return false
 	var household = data.slice(RADIO_END, POOL_START)
 	var prev_kind = kind
+	var was_sharing = shared and kind == VISIT
+	var previous_visitor = partner
 	revision = household.decode_u32(0)
 	coins = household[4]
 	owned = household[5]
@@ -766,6 +785,10 @@ func snapshot(data):
 	ticket = household.decode_u32(15)
 	kind = household[19]
 	shared = bool(household[20])
+	if was_sharing and (not shared or kind != VISIT or partner != previous_visitor):
+		# A turntable poll can report a departure before the next piano score.
+		# Invalidate the borrowed roll and sign even on that intervening frame.
+		_quiet_flat()
 	decor = household[21]
 	badges = household[22]
 	if kind in [FREIGHT, DISPATCH]:
@@ -895,6 +918,14 @@ func snapshot(data):
 	return true
 
 
+func _quiet_flat():
+	voices = 0
+	room_plate = 0
+	roll.clear()
+	editing = false
+	pressings.refresh(self, true)
+
+
 func step(delta, pose, look, _time, paused = false):
 	footfalls.clear()
 	if message != "":
@@ -986,6 +1017,10 @@ func step(delta, pose, look, _time, paused = false):
 		stage = 2
 	if stage == 2 and buffer.size() >= 1:
 		var fresh = take(1)[0]
+		if fresh and not expected_id.is_empty():
+			fail()
+			message = "No matching 4B household   •   F4"
+			return
 		var reply = (
 			secret
 			if fresh
@@ -997,6 +1032,10 @@ func step(delta, pose, look, _time, paused = false):
 		stage = 3
 	if stage != 3:
 		return
+	# At the same heartbeat limit as the server, stop presenting an old
+	# visit. Let a late reply settle any committed payment, but wait for a
+	# fresh one before showing a partner, their home or their score again.
+	var stale = pending and age - sent >= 1.5
 	if pending and buffer.size() >= HEADER:
 		var size = HEADER + 28 * int(buffer[5])
 		if size > HEADER + 28 * CAP:
@@ -1006,7 +1045,21 @@ func step(delta, pose, look, _time, paused = false):
 			if not snapshot(take(size)):
 				fail()
 				return
+			if not expected_id.is_empty():
+				expected_id = PackedByteArray()
+				notice = "Back in the club   •   %d¢   •   F8   Your collection" % coins
+				until_time = age + 4.
 			pending = false
+	if stale:
+		roster.clear()
+		# A cancellation must still reach the server on recovery.
+		if not command.is_empty() and command[0] != 6:
+			command.clear()
+		if kind == VISIT:
+			shared = false
+			decor = 0
+			badges = 0
+		_quiet_flat()
 	if not pending and (latest < 0 or age - sent >= .075):
 		var packet = pack_rows({1: here})
 		waiting_for_shop = workshop

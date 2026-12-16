@@ -511,12 +511,23 @@ class House:
         )
         return 1
 
-    def room_music(self, seat):
+    def sharing(self, club, visit, now):
+        # An accepted visit can wait for a room to load or a pause to end.
+        # Only two live players in the flat can exchange decor, music or pins.
+        return visit.kind == VISIT and all(
+            n in self.arrived
+            and now - club.last[n] < 1.5
+            and club.rows[n][5] == FLAT
+            and not club.rows[n][6] & 4
+            for n in (visit.sender, visit.receiver)
+        )
+
+    def room_music(self, club, seat, now):
         # Private return channel only. The second roll needs two live consents.
         visit = self.visit(seat)
         flags = 4
         owner = seat
-        if visit and {visit.sender, visit.receiver} <= self.arrived:
+        if visit and self.sharing(club, visit, now):
             owner = visit.sender
             flags |= int(owner in self.harmony) | (
                 int(visit.receiver in self.harmony) << 1
@@ -805,7 +816,7 @@ class House:
             )
         outgoing = seat == gift.sender
         peer = gift.receiver if outgoing else gift.sender
-        shared = gift.kind == VISIT and seat in self.arrived and peer in self.arrived
+        shared = self.sharing(club, gift, now)
         placed, stamps = self.stats(gift.sender)[3:] if shared else (0, 0)
         if gift.freight:
             shared = self.at_work(club, gift, now)
@@ -902,6 +913,7 @@ class House:
                 or target != gift.ticket
                 or i > 1
                 or not {gift.sender, gift.receiver} <= self.arrived
+                or (i and not self.sharing(club, gift, now))
             ):
                 return 2
             if i:

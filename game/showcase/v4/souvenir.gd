@@ -325,6 +325,10 @@ func roll_music(jam):
 		mechanism(get_parent())
 	player_box.visible = bool(enabled)
 	if not enabled:
+		if struck >= 0:
+			for pair in bells:
+				for bell in pair:
+					bell.stop()
 		struck = -1
 		for key in keys:
 			key.position.y = -.292

@@ -5,6 +5,7 @@ const JADE = Color("87e1c5")
 const CORAL = Color("ff916e")
 const INK = Color("100e1aee")
 const FONT = preload("res://assets/fonts/limelight/Limelight-Regular.ttf")
+const Device = preload("res://showcase/input_device.gd")
 const DREAM = preload("res://showcase/dream_reel.gd")
 var table
 var menu = true
@@ -52,6 +53,8 @@ func _process(dt):
 			key.append_array(
 				[jam.direction, jam.kind, jam.billiards.sender, jam.record, jam.edition]
 			)
+	elif demo.stand.offline():
+		key = ["lost", jam.message]
 	if key != state_key:
 		state_key = key
 		consult = 5.
@@ -104,7 +107,7 @@ func private_card(reel):
 
 func sky_key():
 	if demo.skywatch.pad_available(demo):
-		return preload("res://showcase/input_device.gd").pick("L", "D-pad Up")
+		return Device.pick("L", "D-pad Up")
 	return "L"
 
 
@@ -189,7 +192,8 @@ func _draw():
 					else "Enter the host’s local IPv4 address"
 				)
 			)
-			line(mid + Vector2.DOWN * 7, (code if entering_code else address) + "_", JADE, 24)
+			var digits = "•".repeat(code.length()) if entering_code else address
+			line(mid + Vector2.DOWN * 7, digits + "_", JADE, 24)
 			line(
 				mid + Vector2.DOWN * 55,
 				"Enter   Connect       •       Backspace   Edit       •       Esc   Back"
@@ -220,12 +224,19 @@ func _draw():
 				mid + Vector2.DOWN * 107,
 				(
 					"F1 Guide   ·   Z View   ·   F5 Cast   ·   I Bag   ·   F7 Play   ·   F4 Close"
-					+ ("   •   0   Leave" if table.mode or demo.stand.jam.net else "")
+					+ ("   •   0   Leave" if table.mode or demo.stand.jam.net or demo.stand.offline()
+						else "")
 				),
 				CREAM,
 				15
 			)
-		line(mid + Vector2.DOWN * 145, table.message, CORAL, 15)
+		var status = table.message
+		if demo.stand.offline() and not input_ip:
+			status = (
+				"R   Rejoin club   ·   Pad X   Rejoin   ·   6   New invitation"
+				if demo.stand.can_redial() else demo.stand.jam.message
+			)
+		line(mid + Vector2.DOWN * 145, status, CORAL, 15)
 		return
 	if is_instance_valid(demo.street_scene) and private_card(demo.street_scene.house.reel):
 		art.reply(self, demo.street_scene.house.reel)
@@ -241,6 +252,11 @@ func _draw():
 			if bar.post and bar.post._open_exhibit():
 				return
 	var top = Vector2(mid.x, 24)
+	if demo.stand.offline():
+		if reading():
+			plate(Rect2(top - Vector2(251, 10), Vector2(502, 45)))
+			line(top + Vector2.DOWN * 12, demo.stand.jam.message, CORAL, 16, 477)
+		return
 	if demo.stand.jam.net:
 		if (
 			demo.stand.dedicated
@@ -500,7 +516,7 @@ func try_sky_pad(event):
 		or not demo.skywatch.toggle(demo)
 	):
 		return false
-	preload("res://showcase/input_device.gd").observe(event)
+	Device.observe(event)
 	consult = 0.
 	return true
 
@@ -509,8 +525,21 @@ func _input(event):
 	party.release(event, table)
 	if not visible or get_tree().paused:
 		return
+	if menu and not input_ip and demo.stand.can_redial():
+		var pad = (
+			event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_X
+		)
+		var key = event is InputEventKey and event.pressed and not event.echo and (
+			(event.keycode if event.keycode else event.physical_keycode) == KEY_R
+		)
+		if key or pad:
+			Device.observe(event)
+			menu = demo.stand.rejoin(demo) != OK
+			consult = 5.
+			get_viewport().set_input_as_handled()
+			return
 	if menu and not input_ip and event is InputEventJoypadButton and event.pressed and event.button_index==JOY_BUTTON_A:
-		preload("res://showcase/input_device.gd").observe(event)
+		Device.observe(event)
 		demo.stand.clear()
 		menu = table.start(table.SOLO) != OK
 		if not menu:
@@ -530,7 +559,7 @@ func _input(event):
 		if event.button_index in [JOY_BUTTON_DPAD_UP, JOY_BUTTON_RIGHT_SHOULDER]:
 			var band = demo.stand
 			if band.dedicated and band.jam.seat and not demo.cinema.gameplay_binding(event):
-				preload("res://showcase/input_device.gd").observe(event)
+				Device.observe(event)
 				if band.jam.concert.toggle(demo, band.jam, event.button_index == JOY_BUTTON_RIGHT_SHOULDER):
 					consult = 0.
 					get_viewport().set_input_as_handled()
@@ -545,11 +574,13 @@ func _input(event):
 		elif k == KEY_F4:
 			party.reset(table)
 			menu = not menu
+			code = ""
 			input_ip = false
 			entering_code = false
 		elif menu:
 			if k == KEY_ESCAPE:
 				if entering_code:
+					code = ""
 					entering_code = false
 				elif input_ip:
 					input_ip = false
@@ -564,6 +595,10 @@ func _input(event):
 				elif k in [KEY_ENTER, KEY_KP_ENTER]:
 					if address.is_valid_ip_address() and not ":" in address:
 						if entering_code:
+							if code.length() != 8 or not code.is_valid_int():
+								table.message = "Enter all eight invitation digits."
+								get_viewport().set_input_as_handled()
+								return
 							if joining_jam:
 								menu = (
 									demo.stand.begin(demo, false, address, code, 29441, "*", club)
@@ -574,7 +609,9 @@ func _input(event):
 								menu = (
 									table.start(table.GUEST, address, table.PORT, "*", code) != OK
 								)
+							code = ""
 							if not menu:
+								input_ip = false
 								entering_code = false
 								if not joining_jam:
 									demo.negative.first_visit()
@@ -597,6 +634,10 @@ func _input(event):
 				menu = demo.stand.begin(demo, true) != OK
 			elif k in [KEY_3, KEY_5, KEY_6]:
 				club = k == KEY_6
+				if club and demo.stand.can_redial():
+					address = demo.stand.redial.host
+				table.message = ""
+				code = ""
 				joining_jam = k != KEY_3
 				input_ip = true
 			elif k == KEY_1 or k == KEY_2:
@@ -630,12 +671,14 @@ func _input(event):
 			and (event.ctrl_pressed or not demo.cinema.gameplay_binding(event))
 			and demo.skywatch.toggle(demo)
 		):
-			preload("res://showcase/input_device.gd").observe(event)
+			Device.observe(event)
 			consult = 0.
 			get_viewport().set_input_as_handled()
 			return
 		elif demo.stand.jam.net and k != KEY_F6:
 			var jam = demo.stand.jam
+			if demo.stand.dedicated and not jam.seat:
+				return
 			if demo.stand.dedicated and jam.seat:
 				var shift_key = (k == KEY_J and jam.where in jam.HALLS) or (
 					k in [KEY_Y, KEY_N] and jam.kind in [jam.FREIGHT, jam.DISPATCH]
@@ -696,7 +739,7 @@ func _input(event):
 		elif k == KEY_F7:
 			if tucked():
 				return
-			preload("res://showcase/input_device.gd").observe(event)
+			Device.observe(event)
 			var reset = event.shift_pressed and table.seat == 0 and table.state.chapter == 8
 			party.strike(table, party.KEYBOARD, reset)
 		else:
