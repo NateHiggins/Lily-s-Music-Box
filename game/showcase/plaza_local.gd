@@ -35,7 +35,9 @@ func install(w):
 		return
 	w.add_child(self)
 	global_transform = station.global_transform
-	far_end = train._track_end(0) - 33.
+	# The old landing cut through the upper floor of the brick factory.
+	# V4 stops twelve metres further along, over the low shop roofs.
+	far_end = train._track_end(0) - (21. if ward.v4_streets else 33.)
 	train.set_process(false)
 	train.multimesh.custom_aabb = train.multimesh.custom_aabb.expand(
 		Vector3(41., train._rail_top, -4.)
@@ -218,13 +220,15 @@ func build_deck():
 			block(side * 3.1, 1.62, z, .13, 3.24, .13, 6)
 			block(side * 3.1, 2.87, z, .26, .24, .26, 4)
 	solid(deck, Vector3(0, 1., -1.51), Vector3(2.85, 2., .08))
-	block(0, 1.14, -6.14, 2.83, .067, .085, 6)
-	solid(deck, Vector3(0, 1., -6.14), Vector3(2.84, 2., .105))
+	if not ward.v4_streets:
+		block(0, 1.14, -6.14, 2.83, .067, .085, 6)
+		solid(deck, Vector3(0, 1., -6.14), Vector3(2.84, 2., .105))
 	block(0, 3.25, -3.96, 7.1, .15, 4.57, 6)
 	block(0, 2.63, -1.96, 4., .49, .11, 0)
 	words(deck, "RETURN  •  PLAZA", Vector3(0, 2.63, -2.03), 3.74, PI)
 	block(0, 2.66, -5.91, 5.1, .61, .12, 0)
-	words(deck, "THE OVERLOOK", Vector3(0, 2.67, -5.84), 4.36)
+	var placard = "THE OVERLOOK  •  WORN" if ward.v4_streets else "THE OVERLOOK"
+	words(deck, placard, Vector3(0, 2.67, -5.84), 4.36)
 	words(deck, "EASTERN PLAZA", Vector3(0, 2.67, -5.98), 4.36, PI)
 	for j in [-1, 1]:
 		ward.sockets.append(ward.to_local(deck.to_global(Vector3(j * 3., 2.64, -4.))))

@@ -118,6 +118,8 @@ class House:
             CREATE TABLE IF NOT EXISTS club(id INTEGER PRIMARY KEY, salt BLOB);
             CREATE TABLE IF NOT EXISTS freight_shift(
                 owner BLOB PRIMARY KEY, shifts INTEGER NOT NULL, paid REAL NOT NULL);
+            CREATE TABLE IF NOT EXISTS tower_shift(
+                owner BLOB PRIMARY KEY, paid REAL NOT NULL);
             CREATE TABLE IF NOT EXISTS bell_shift(
                 owner BLOB PRIMARY KEY, shifts INTEGER NOT NULL, paid REAL NOT NULL);
             CREATE TABLE IF NOT EXISTS edition(
@@ -540,6 +542,30 @@ class House:
         return flags | plate, self.score(owner) + (
             self.score(visit.receiver) if flags == 7 else BLANK
         )
+
+    def tower_wait(self, seat):
+        last = self.db.execute(
+            "SELECT paid FROM tower_shift WHERE owner=?", (self.people[seat],)
+        ).fetchone()
+        if not last:
+            return 0
+        return min(300, max(0, math.ceil(last[0] + 300 - time.time())))
+
+    def tower_pay(self, seat):
+        # Keep room in the purse for royalties. An unpaid take can still air.
+        with self.db:
+            if not self.db.in_transaction:
+                self.db.execute("BEGIN IMMEDIATE")
+            if self.tower_wait(seat) or self.stats(seat)[1] >= 240:
+                return False
+            owner = self.people[seat]
+            self.db.execute(
+                "INSERT OR REPLACE INTO tower_shift VALUES(?,?)", (owner, time.time())
+            )
+            self.db.execute(
+                "UPDATE resident SET pennies=pennies+1,rev=rev+1 WHERE id=?", (owner,)
+            )
+            return True
 
     def bell_open(self, pair):
         for n in pair:

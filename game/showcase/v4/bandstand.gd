@@ -243,11 +243,8 @@ func update(demo, delta, paused):
 	if paused:
 		return
 	var beat = floori(jam.clock / jam.STEP)
-	# The clock can cross a song boundary one snapshot before its music.
-	# Hold the last step until the first packet of the new slot arrives.
 	if dedicated and jam.tuned and jam.slot >= 0:
-		var length = int(jam.SLOT / jam.STEP)
-		beat = clampi(beat, jam.slot * length, (jam.slot + 1) * length - 1)
+		beat = jam.radio_beat()
 	var pitches = {}
 	var arrivals = 0
 	# One sync group for this view and frame only. Do not carry over

@@ -182,6 +182,8 @@ func _action() -> String:
 			if street.subway.refused>1.35:return "push"
 			if street.subway.refused>.35:return "wilt"
 			return "inspect" if street.zoom else "idle"
+		var tower = street.songpost.tower if street.songpost else null
+		if is_instance_valid(tower) and tower.moving():return "shop_tap"
 		if street.songpost and (street.songpost.moving() or demo.turntable.reaching()):return "shop_tap"
 		if street.house.reel.visible:return "listen"
 		if street.house.travel>=0.:return "push"
@@ -644,6 +646,9 @@ func _animate(i: int, delta: float, walk: float) -> void:
 				if postal and demo.turntable.reaching():
 					mark = demo.turntable.contact
 					tapping = demo.turntable.arm_age
+				elif postal and is_instance_valid(postal.tower) and postal.tower.moving():
+					mark = postal.tower.contact
+					tapping = postal.tower.age
 				elif postal and postal.moving():
 					mark = postal.contact
 					tapping = postal.age

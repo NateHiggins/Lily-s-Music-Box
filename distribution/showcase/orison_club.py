@@ -18,6 +18,9 @@ import time
 from club_pool import BAR, Table, CUE, EMPTY, IDLE
 from club_house import (
     ACTION,
+    NONE,
+    CANCEL,
+    RESTORE,
     House,
     FLAT,
     STREET,
@@ -92,6 +95,8 @@ SHELL_THEME = 2765103
 STUDIO = 1 << 23  # Prefix + low 21 slot bits + 0 monitor, 1 cue or 2 cancel.
 STUDIO_SLOT = (1 << 21) - 1
 PRESSINGS = 1 << 22  # ROOM | PRESSINGS reads a private 4B record collection.
+TOWER = 1 << 21  # Exact dial, never a bit test inside a studio or WORN slot.
+ECHO = 34  # Notes 0..3, then an explicit SEND on 4.
 JINGLE = 254  # WORN source for listeners who advertise TUNED | ROOM.
 PINNED = 1 << 10
 RAIL = struct.Struct("<II")  # Session seat and design, never an account key.
@@ -380,6 +385,107 @@ class Studio:
         return (state << 24) | card[1], radio
 
 
+class Tower:
+    """One four-note answer per operator and one anonymous WORN break."""
+
+    CARD = struct.Struct("<4sBBHdI12x")
+    CALLS = (
+        bytes([0, 1, 2, 0]),
+        bytes([3, 2, 1, 0]),
+        bytes([1, 0, 2, 3]),
+        bytes([2, 3, 1, 2]),
+        bytes([0, 2, 3, 1]),
+        bytes([3, 0, 1, 2]),
+    )
+
+    def __init__(self):
+        self.attempts = {}  # Seat -> single-use ticket, four notes, number answered
+        self.counter = secrets.randbits(32)
+        self.booking = None  # Start on the club clock, seat, packed Songpost tune
+
+    def next_ticket(self):
+        self.counter = (self.counter + 1) & 0xFFFFFFFF or 1
+        return self.counter
+
+    @staticmethod
+    def at_desk(row):
+        # Overlook deck origin (145.668, 16.68, 129), facing world +X.
+        x, y, z = row[1:4]
+        return (
+            row[5] == 5
+            and not row[6] & (4 | 8)
+            and 152.80 - POSE_EPS <= x <= 155.95 + POSE_EPS
+            and 16.4 - POSE_EPS <= y <= 17.13 + POSE_EPS
+            and 126.4 - POSE_EPS <= z <= 131.6 + POSE_EPS
+        )
+
+    def leave(self, seat):
+        self.attempts.pop(seat, None)
+        if self.booking and self.booking[1] == seat:
+            self.booking = None
+
+    def reserve(self, house, seat, phrase, elapsed):
+        start = 4 * math.ceil((elapsed + 0.35) / 4)
+        if start % SLOT == 0:  # The arcade studio owns the opening bar.
+            start += 4
+        tune = sum((2 * pitch + 1) << (6 * i) for i, pitch in enumerate(phrase))
+        paid = house.tower_pay(seat)
+        self.booking = start, seat, tune
+        return 3 if paid else 4
+
+    def answer(self, house, seat, action, elapsed, ready):
+        if not ready or seat not in house.people or seat in house.pending:
+            self.attempts.pop(seat, None)
+            return 0, self.CARD.pack(b"", 0, 6, 0, 0, 0)
+        op, key, rev, target = ACTION.unpack(action)
+        result = 0
+        if seat not in self.attempts:
+            # A neutral poll has to deal the call before we accept a key.
+            if op:
+                return 0, self.CARD.pack(b"", 0, 6, 0, 0, 0)
+            self.attempts[seat] = self.next_ticket(), secrets.choice(self.CALLS), 0
+        ticket, phrase, progress = self.attempts[seat]
+        if op:
+            result = 6
+            if target == ticket and rev == house.stats(seat)[0]:
+                ticket = self.next_ticket()
+                if key < 4 and progress < 4:
+                    if key == phrase[progress]:
+                        result, progress = 1, progress + 1
+                    else:
+                        result, progress = 2, 0
+                elif key == progress == 4:
+                    if self.booking:
+                        result = 5
+                    else:
+                        result = self.reserve(house, seat, phrase, elapsed)
+                        phrase = secrets.choice([p for p in self.CALLS if p != phrase])
+                        progress = 0
+                self.attempts[seat] = ticket, phrase, progress
+        start = tune = 0
+        if self.booking and not house.apart(seat, self.booking[1]):
+            start, _, tune = self.booking
+        return ticket, self.CARD.pack(
+            phrase, progress, result, house.tower_wait(seat), start, tune
+        )
+
+    def transmit(self, club, seat, elapsed, dial, radio):
+        if self.booking:
+            start, maker, tune = self.booking
+            if elapsed >= start + 4:
+                self.booking = None
+            elif (
+                elapsed >= start
+                and dial & TUNED
+                and dial & ROOM
+                and seat in club.listeners
+                and seat in club.house.people
+                and not club.house.apart(seat, maker)
+            ):
+                return (radio[0], tune, JINGLE, *radio[3:6], SILENCE)
+        return radio
+
+
 class Club:
     """The clock and seats are transient. Homes and venue records persist."""
 
@@ -401,6 +507,7 @@ class Club:
         self.start = time.monotonic()
         self.listeners = {}
         self.studio = Studio()
+        self.tower = Tower()
         self.bower = {}  # Seat -> (held key, latest pending strike per neighbour)
         self.struck = {}
         self.recital = None  # (seat, eight notes, club-relative downbeat)
@@ -454,6 +561,7 @@ class Club:
             self.last.pop(seat, None)
             self.listeners.pop(seat, None)
             self.studio.leave(seat)
+            self.tower.leave(seat)
             self.leave_bower(seat)
             self.struck.pop(seat, None)
             self.garden.pop(seat, None)
@@ -773,6 +881,16 @@ class Club:
             raise ValueError("concert ticket")
         dial = int.from_bytes(raw[:4], "little")
         tuned = bool(dial & TUNED)
+        tower = dial == TOWER
+        echo = command is not None and command[0] == ECHO
+        at_desk = (
+            tower
+            and self.tower.at_desk(row)
+            and command is not None
+            and (not command[0] or echo)
+            and cue in (None, IDLE)
+            and ticket in (None, OBSERVE)
+        )
         workshop = dial == WORKSHOP and in_workshop(row)
         browsing = dial & ~0xFFFF == SONGPOST
         booth = songpost_at(row) if browsing else 0
@@ -798,6 +916,8 @@ class Club:
         if (
             tuned
             or action != OBSERVING
+            or tower
+            or echo
             or pressings is not None
             or dial & SONGPOST
             or shell
@@ -824,6 +944,10 @@ class Club:
                 offer = self.house.pending.get(seat)
                 if offer and offer.kind in DIRECT and not offer.freight:
                     self.house.cancel(seat)
+            # Leaving, pausing and blocking invalidate only the operator’s
+            # own answer. Other seats cannot reset their neighbour’s controls.
+            if not at_desk or gap >= 1.5:
+                self.tower.attempts.pop(seat, None)
             if gap >= 1.5:
                 self.garden.pop(seat, None)
                 visit = self.house.visit(seat)
@@ -888,6 +1012,22 @@ class Club:
             }
             if groups:
                 command, cue = self.quiet_offers(groups, seat, command, cue)
+            if self.tower.booking:
+                radio = self.tower.transmit(self, seat, now - self.start, dial, radio)
+            if tower:
+                tower_card = self.tower.answer(
+                    self.house,
+                    seat,
+                    command,
+                    now - self.start,
+                    at_desk
+                    and seat not in groups
+                    and seat not in self.billiards.players,
+                )
+                # A single physical key cannot also purchase a miniature or
+                # accept a gift. Cancellation and privacy controls always work.
+                if command and command[0] not in (BLOCK, RESTORE, CANCEL):
+                    command = NONE
             if command is not None and not blocking:
                 extra = self.house.command(
                     self,
@@ -900,6 +1040,9 @@ class Club:
                     page=page,
                     pressings=pressings,
                 )
+            if self.tower.attempts and self.house.pending:
+                for member in self.house.pending:
+                    self.tower.attempts.pop(member, None)
             if cue is not None:
                 extra += (
                     EMPTY
@@ -946,7 +1089,9 @@ class Club:
                 studio_card, radio = self.studio.exchange(
                     self, seat, dial, now, radio, console, alone
                 )
-            if pressings is not None:
+            if tower:
+                serial, tracks = tower_card
+            elif pressings is not None:
                 serial, tracks = 0, SILENCE
                 if pressings and seat in self.house.people:
                     serial, tracks = self.house.pressings(self, seat, now)

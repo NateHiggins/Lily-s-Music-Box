@@ -854,7 +854,11 @@ func draw_jam(top):
 	var radio = band.dedicated and jam.tuned
 	if radio:
 		var title = (
-			"Songpost   ·   Station break"
+			(
+				"Songpost   ·   Station break"
+				if jam.radio_bar * 4 == jam.slot * jam.SLOT
+				else "Overlook   ·   Station call"
+			)
 			if jam.source == jam.Station.JINGLE
 			else "The Last Local"
 			if jam.source == 255
@@ -881,14 +885,15 @@ func draw_jam(top):
 		160
 	)
 	var display = jam.pattern
+	var beat = jam.radio_beat() if radio else floori(jam.clock / jam.STEP)
 	if radio:
 		display = 0
-		for mask in jam.air_score(floori(jam.clock / jam.STEP)):
+		for mask in jam.air_score(beat):
 			display |= mask
 	for i in 8:
 		var p = at + Vector2((i - 3.5) * 22, -5)
 		draw_circle(p, 7., CORAL if display & (1 << i) else Color("584351"))
-		if floori(jam.clock / jam.STEP) % 8 == i:
+		if beat % 8 == i:
 			draw_arc(p, 9., 0., TAU, 24, JADE, 2.)
 	var tip = (
 		"F5 Look   •   F6 Wave   •   F7 " + ("Rest" if jam.dancing else "Dance") + "   •   [ Select"
@@ -929,7 +934,9 @@ func draw_jam(top):
 				]
 			)
 		)
-	if band.dedicated and jam.billiards.sender:
+	if band.dedicated and jam.relay.active:
+		info = "Step away from the desk to record with a neighbour"
+	elif band.dedicated and jam.billiards.sender:
 		info = "Seat %d wants to play doubles   •   Pick up cue and press F9" % jam.billiards.sender
 	elif band.dedicated and jam.billiards.playing.size():
 		info = "Pool in progress   •   Pick up cue and press F9 to watch"

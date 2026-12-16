@@ -1,5 +1,6 @@
 extends "res://showcase/v4/plaza.gd"
 ## Independent private server. One outstanding request bounds queued snapshots.
+const Tower = preload("res://showcase/v4/tower_link.gd")
 const Billiards = preload("res://showcase/v4/club_pool.gd")
 const MUSIC_END = 28 + 32
 const RADIO_END = MUSIC_END + 44
@@ -22,6 +23,7 @@ const Pressings = preload("res://showcase/v4/pressings.gd")
 var pressings = Pressings.new()
 var resting = false
 const Station = preload("res://showcase/v4/worn_link.gd")
+var relay = Tower.new()
 var studio = Station.new()
 const ENAMEL = 27
 const PIN = 28
@@ -51,6 +53,7 @@ const SLOT = 32
 var tuned = false
 var choice = -1
 var slot = -1
+var radio_bar = 0
 var source = 255
 var serial = 0
 var audience = 0
@@ -93,6 +96,13 @@ func house_theme():
 			var reed = bar >= 4 and (bar < 8 or (bar + int(step / 4)) % 2 == 0)
 			score[(16 if reed else 0) + note] |= 1 << step
 		theme.append(score)
+
+
+# An Overlook call can replace the disc every four seconds, including
+# mid-slot. Do not spend its first beat on the previous packet's score.
+func radio_beat():
+	var span = int(4. / STEP)
+	return clampi(floori(clock / STEP), radio_bar * span, (radio_bar + 1) * span - 1)
 
 
 func air_score(beat):
@@ -676,6 +686,7 @@ func stop():
 	post = Songpost.new()
 	pressings = Pressings.new()
 	studio = Station.new()
+	relay = Tower.new()
 	footfalls.clear()
 	flowers = 0
 	tending = -1
@@ -692,6 +703,7 @@ func fail():
 	post = Songpost.new()
 	pressings = Pressings.new()
 	studio = Station.new()
+	relay = Tower.new()
 	footfalls.clear()
 	flowers = 0
 	tending = -1
@@ -749,6 +761,7 @@ func snapshot(data):
 	var number = data.decode_u32(0)
 	if not number or (seat and number != seat):
 		return false
+	radio_bar = floori(seconds / 4.)
 	if not read_station(data):
 		return false
 	var household = data.slice(RADIO_END, POOL_START)
@@ -882,6 +895,10 @@ func snapshot(data):
 			tracks.clear()
 		return post.receive(data)
 	voices = 0
+	if relay.waiting:
+		record = 0
+		tracks.clear()
+		return zone == PLACES.find("overlook") and relay.receive(data)
 	if studio.waiting:
 		record = 0
 		tracks.clear()
@@ -955,7 +972,8 @@ func step(delta, pose, look, _time, paused = false):
 	if pose[0] not in PLACES or pose[0] in HALLS or workshop or post.booth:
 		dial_off()
 	studio.update(pose[0], pos, paused, tuned)
-	if workshop or post.booth or post.audience or studio.active:
+	relay.update(pose[0], pos, paused, tuned)
+	if workshop or post.booth or post.audience or studio.active or relay.active:
 		offer = false
 		playback = false
 	var public_place = pose[0] in PLACES or pose[0] == "flat"
@@ -1051,6 +1069,7 @@ func step(delta, pose, look, _time, paused = false):
 				until_time = age + 4.
 			pending = false
 	if stale:
+		relay.reset()
 		roster.clear()
 		# A cancellation must still reach the server on recovery.
 		if not command.is_empty() and command[0] != 6:
@@ -1066,6 +1085,8 @@ func step(delta, pose, look, _time, paused = false):
 		var postal_dial = post.request(self)
 		if postal_dial:
 			packet.encode_u32(0, postal_dial)
+		elif relay.poll(self):
+			packet.encode_u32(0, Tower.DIAL)
 		elif studio.active:
 			packet.encode_u32(0, studio.request(slot))
 		elif workshop:

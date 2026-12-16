@@ -13,6 +13,7 @@ const STEP = .24
 const NOTES = ["Rest", "Low G", "Low B", "D", "E", "G", "B", "High D"]
 const START = 11299161
 const PRESET = 2765103
+var tower
 var stage = preload("res://showcase/v4/recital.gd").new()
 var walk = preload("res://showcase/v4/market_walk.gd").new()
 var market = preload("res://showcase/v4/night_market.gd").new()
@@ -396,6 +397,8 @@ func pad_move(hit, direction):
 
 
 func use(event):
+	if is_instance_valid(tower) and tower.use(event):
+		return true
 	if town.turntable.use(town, event):
 		return true
 	if (
@@ -618,6 +621,12 @@ func refresh(delta):
 
 
 func advance(delta):
+	if not is_instance_valid(tower) and is_instance_valid(ward.railway.deck):
+		tower = preload("res://showcase/v4/tower.gd").new()
+		ward.railway.deck.add_child(tower)
+		tower.install(town, ward.railway)
+	if is_instance_valid(tower):
+		tower.advance(delta)
 	if booths.size() != 2:
 		return
 	var street = town.district() == "street"

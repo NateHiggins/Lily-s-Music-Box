@@ -9,7 +9,7 @@ var waiting = [-1, -1]
 # live scene replaces these surveyed transforms on installation.
 var stops = [
 	Transform3D(Basis.IDENTITY, Vector3(79., 16.68, -.595)),
-	Transform3D(Basis(Vector3.UP, -PI * .5), Vector3(145.668, 16.68, 117.))
+	Transform3D(Basis(Vector3.UP, -PI * .5), Vector3(145.668, 16.68, 129.))
 ]
 var local_seat = 0
 var service = [0, -1., 0, 0]  # departure end, time since bell, passenger mask, run
