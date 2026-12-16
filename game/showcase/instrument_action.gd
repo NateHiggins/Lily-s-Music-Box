@@ -10,8 +10,10 @@ var original: Array[MeshInstance3D] = []
 var keyboard: Node3D
 var hands := {}
 var wires := []
+var pluck_position := .70
 var channels := {}
 var active := {}
+var _fitted_piano: bool = ProjectSettings.get_setting("application/run/main_scene") == "res://showcase/v4.tscn"
 
 var kit_trim: Node3D
 var registers_by_type := {}
@@ -97,6 +99,7 @@ func pedal(amount: float) -> void:
 const FINISH := {"Nickel":"nickel_plated","Pearl":"porcelain","Black":"bakelite_black","Gold":"brass"}
 
 func fit(c: RefCounted) -> bool:
+	pluck_position = c.pluck_position
 	frame = c.piano_frame
 	var stock: Node = c.bar.destination.get_parent().get_node("BarFurniture")
 	var doc := GLTFDocument.new()
@@ -172,8 +175,22 @@ func fit(c: RefCounted) -> bool:
 
 	return true
 
+# Adela plays with the index pad. Lift the thumb from its root and arch
+# the other fingers clear of adjacent keys during the 12 mm white-key dip.
+func piano_curl(finger: String, joint: int, press: float) -> float:
+	if not _fitted_piano:
+		return 4. if finger == "Thumb" else 9.
+	match finger:
+		"Thumb": return -10. - 10. * press if joint == 1 else 4.
+		"Middle": return 6. - 8. * press if joint == 1 else 8.
+		"Ring": return 5. - 4. * press if joint == 1 else 8.
+		_: return 7. if joint == 1 else (10. if joint == 2 else 9.)
+
 func _target(midi: int, press: float) -> Vector3:
-	return keys[midi].rest + Vector3.UP * (.036*(1.-press) - float(keys[midi].travel)*smoothstep(.65,1.,press))
+	# Finish the approach before the key starts moving. Follow the key
+	# through its full travel and lift only after it has returned to rest.
+	var approach := smoothstep(0., .65, press) if _fitted_piano else press
+	return keys[midi].rest + Vector3.UP * (.036*(1.-approach) - float(keys[midi].travel)*smoothstep(.65,1.,press))
 
 func piano(side: String, seconds: float) -> Dictionary:
 	var seq: Array = channels[side]
@@ -263,7 +280,7 @@ func _bend(i: int, stop: float, pull: float, wave: float) -> void:
 	for j in range(1,SEGMENTS+1):
 		var t:=float(j)/SEGMENTS
 		var f:=clampf((t-stop)/(1.-stop),0.,1.)
-		var triangular:=maxf(0.,minf((t-stop)/(.70-stop),(1.-t)/.30))
+		var triangular:=maxf(0.,minf((t-stop)/(pluck_position-stop),(1.-t)/(1.-pluck_position)))
 		var point:=start.lerp(end,t)
 		point.x+=pull*triangular+wave*sin(PI*f)
 		if stop>0.: point.z-=.003*minf(t/stop,1.-f)
@@ -292,4 +309,11 @@ func sound(note: Dictionary, now: float) -> Vector3:
 		row.age=elapsed
 		row.offset=pull+wave
 		_bend(i,float(row.stop),pull,wave)
+	# Follow the same point of the stopped string as the wire mesh, including
+	# its depth towards the fingerboard and the decaying fundamental.
+	if pluck_position != .70:
+		var f := (pluck_position - float(current.stop)) / (1. - float(current.stop))
+		var bend := float(current.offset) * (sin(PI*f) if current.age >= 0. else 1.)
+		var depth := -.003 * (1. - f) if current.stop > 0. else 0.
+		return Vector3(bend,0.,depth) * float(note.pull)
 	return Vector3(float(current.offset)*float(note.pull),0.,0.)

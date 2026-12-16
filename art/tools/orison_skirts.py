@@ -123,7 +123,10 @@ class Cut:
             reach += smooth(.40, .96, depth) * (.037 - .024*np.cos(a) + .032*fold)
         elif self.name == "lily":
             pleats = np.cos(12 * (a + .32 * depth))
-            reach += smooth(.16, .51, depth) * (.034 + .027 * pleats) * (.55 if self.seated else 1.)
+            # Let the train open behind her, but taper the front pleats
+            # at the lower bout so the bias trim follows the playing hip.
+            flare = .55 if self.seated else 1. - .64 * smooth(.48, .96, np.cos(a - .14))
+            reach += smooth(.16, .51, depth) * (.034 + .027 * pleats) * flare
         else:
             reach += smooth(.14, .42, depth) * (.010 + .009 * np.cos(16*a))
         reach += rise

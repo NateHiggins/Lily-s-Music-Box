@@ -26,7 +26,7 @@ const GRIP_SPLAY_DEG := 24.0
 const GRIP_DEPTH_M := .024
 const CONTACT_SKIN_WEIGHT := .35
 const BASS_SCALE := .88
-const PLUCK_POSITION := .70
+var pluck_position := .70
 const STRINGS := [
 	{"open_midi": 28, "nut": [-0.018, 1.665, 0.157], "bridge": [-0.069, 0.62, 0.245]},
 	{"open_midi": 33, "nut": [-0.006, 1.665, 0.161], "bridge": [-0.023, 0.62, 0.265]},
@@ -57,10 +57,24 @@ const UNDERHAND := {"Thumb":[16.,24.,18.], "Index":[31.,50.,25.], "Middle":[38.,
 const OVERHAND := {"Thumb":[12.,23.,17.], "Index":[45.,64.,34.], "Middle":[56.,71.,39.],
 	"Ring":[61.,72.,40.], "Pinky":[63.,70.,39.]}
 
+# V4 traditional brush hold. Each row gives the three flexions and the
+# spread at the first knuckle. The left fans out over the ring finger,
+# the right pinches the shaft between the index pad and opposing thumb.
+const BRUSH_CLOSURE := {
+	"Left": {"Thumb": [5., -11., 21., -35.], "Index": [59., 49., 29., -7.],
+		"Middle": [32., 38., 24., 8.], "Ring": [50., 70., 34., -3.], "Pinky": [17., 35., 30., -4.]},
+	"Right": {"Thumb": [-1., -11., 18., -41.], "Index": [26., 51., 25., 11.],
+		"Middle": [26., 49., 25., 0.], "Ring": [37., 79., 31., 7.], "Pinky": [45., 56., 32., -8.]},
+}
+var _fit_brushes := false
+var _brush_sockets := {}
+
 # The snare sits left of the bass drum. Aim the whole seated pose and
 # brush handles together, leaving both pedal targets and the score intact.
 func face_snare() -> void:
 	_traditional = true
+	_fit_brushes = ProjectSettings.get_setting("application/run/main_scene") == "res://showcase/v4.tscn"
+	_brush_sockets.clear()
 	var support := _contact("seat") + kit.global_basis * Vector3(-.09, 0., -.017)
 	var toward := _contact("Snare") - support
 	toward.y = 0.
@@ -110,14 +124,25 @@ func prepare(room: OrisonV2BarRegion, performers: Dictionary, score: RefCounted)
 	audience_eyeline = bar.to_global(score.anchors.audience_eyeline)
 	var yaw := Basis(Vector3.UP, deg_to_rad(175.0))
 	var base := bass_at + yaw * Vector3(-.30, 0, -.33)
-	player_frame = bar.global_transform * Transform3D(Basis(Vector3.UP, deg_to_rad(225.0)), base)
+	var stance := Basis(Vector3.UP, deg_to_rad(225.0))
+	var angle := Basis(Vector3.FORWARD, .10) * yaw * Basis(Vector3.RIGHT, -.32)
+	if ProjectSettings.get_setting("application/run/main_scene") == "res://showcase/v4.tscn":
+		# Present the narrow rib beside Lily's hip. The old front-on lean
+		# put the upper bout through her waist. Keep the pin on the boards,
+		# angle the neck over her left shoulder and pluck at the fingerboard.
+		stance = Basis(Vector3.UP, deg_to_rad(223.0))
+		bass_at += Vector3(-.166, 0, -.074)
+		base = bass_at - stance * Vector3(.05, 0, .742)
+		angle = stance * Basis(Vector3.UP, -1.24) * Basis(Vector3.BACK, .365) * Basis(Vector3.RIGHT, -.326)
+		pluck_position = 18.0 / 32.0
+	player_frame = bar.global_transform * Transform3D(stance, base)
 	placements["lily"] = player_frame
 	bass = BassVisual.instantiate(BASS_SCALE)
 	if bass == null:
 		return false
 	bar.add_child(bass)
 	bass.global_transform = bar.global_transform * Transform3D(
-		(Basis(Vector3.FORWARD, .10) * yaw * Basis(Vector3.RIGHT, -.32)).scaled(Vector3.ONE * BASS_SCALE), bass_at)
+		angle.scaled(Vector3.ONE * BASS_SCALE), bass_at)
 	bass.visible = false
 	return bind_notes(score)
 
@@ -265,7 +290,7 @@ func _piano(driver: Node) -> void:
 			target = strike.point
 			press = strike.press
 		var basis := _hand_basis(body, side, piano_frame.basis*Vector3.BACK)
-		var finger_map := _finger_map(body, side, basis, 12.0 + press*5.0)
+		var finger_map := _finger_map(body, side, basis, 12.0 + press*5.0, press)
 		var index_bone := body.find_bone(side+"HandIndex3")
 		var finger: Transform3D = finger_map[index_bone]
 		var tip_local: Vector3 = seated[str(driver.person_id)].fingertips[side].bone_local_point
@@ -339,18 +364,27 @@ func _brush_stroke(side: String) -> Dictionary:
 	if side == "Left":
 		var turn := -TAU * at / 2.0
 		var radius := .042 if _traditional else SWEEP_RADIUS
-		return {"at": SWEEP_CENTRE + Vector3(cos(turn), 0.0, sin(turn)) * radius, "lift": 0.0, "turn": turn}
+		var centre := SWEEP_CENTRE
+		# The two wire fans are 108 mm wide. Leave their tips separate
+		# when both land on the downbeat without riding the snare rim.
+		if _fit_brushes:
+			centre.x = -.052
+			radius = .037
+		return {"at": centre + Vector3(cos(turn), 0.0, sin(turn)) * radius, "lift": 0.0, "turn": turn}
+	var pickup := DRAG_FROM
+	if _fit_brushes:
+		pickup.x = .046
 	var u := fposmod(at, 2.0)
 	var peak := .035 + .045 * level
 	if u < .5:
-		return {"at": DRAG_FROM.lerp(DRAG_TO, smoothstep(0.0, .5, u)), "lift": 0.0, "turn": 0.0}
+		return {"at": pickup.lerp(DRAG_TO, smoothstep(0.0, .5, u)), "lift": 0.0, "turn": 0.0}
 	if u < 1.0:
 		var k := (u - .5) / .5
 		return {"at": DRAG_TO.lerp(TAP_AT, smoothstep(0.0, 1.0, k)), "lift": peak * sin(PI * k), "turn": 0.0}
 	if u < 1.12:
 		return {"at": TAP_AT, "lift": 0.0, "turn": 0.0}
 	var k2 := (u - 1.12) / .88
-	return {"at": TAP_AT.lerp(DRAG_FROM, smoothstep(0.0, 1.0, k2)), "lift": peak * .7 * sin(PI * k2), "turn": 0.0}
+	return {"at": TAP_AT.lerp(pickup, smoothstep(0.0, 1.0, k2)), "lift": peak * .7 * sin(PI * k2), "turn": 0.0}
 
 
 ## The brush's world frame: +Z from the butt to the fan, +Y its back, with
@@ -361,8 +395,10 @@ func _brush_frame(side: String, stroke: Dictionary) -> Transform3D:
 	if _traditional:
 		lean = Vector3(.61 if side == "Left" else -.59, -.38, -.66)
 	var axis := (kb * lean).normalized()
-	# The wrist turns the fan a little through the circle.
-	axis = axis.rotated(Vector3.UP, _snare_yaw + .22 * sin(float(stroke.turn))).normalized()
+	# Keep the left elbow soft at the far side of the circle, even when
+	# the scored sway brings that shoulder back. The fan path stays fixed.
+	var wrist_turn := .08 if _fit_brushes else .22
+	axis = axis.rotated(Vector3.UP, _snare_yaw + wrist_turn * sin(float(stroke.turn))).normalized()
 	var lift := float(stroke.lift)
 	if lift > 0.0:
 		# The wrist cocks the fan up as it leaves the head.
@@ -371,8 +407,31 @@ func _brush_frame(side: String, stroke: Dictionary) -> Transform3D:
 	var back := (Vector3.UP - axis * axis.dot(Vector3.UP)).normalized()
 	var basis := Basis(back.cross(axis).normalized(), back, axis)
 	var fan: Vector3 = _v(brushes[side].get_meta("contacts").fan_contact.position)
-	var place: Vector3 = _contact("Snare") + kb * (stroke.at as Vector3) + Vector3.UP * (.003 + lift)
+	# The longest wire projects 0.9 mm below fan_contact at the playing angle.
+	var clearance := .00091 if _fit_brushes else .003
+	var place: Vector3 = _contact("Snare") + kb * (stroke.at as Vector3) + Vector3.UP * (clearance + lift)
 	return Transform3D(basis, place - basis * fan)
+
+
+## Brush socket in hand-bone space, measured against the 6.5 mm radius
+## shaft. Keep the same diagonal through the fingers as the brush lifts.
+func _brush_socket(body: Skeleton3D, side: String) -> Transform3D:
+	if not _brush_sockets.has(side):
+		var hand := body.get_bone_global_rest(body.find_bone(side+"Hand"))
+		var index := body.get_bone_global_rest(body.find_bone(side+"HandIndex1")).origin
+		var middle := body.get_bone_global_rest(body.find_bone(side+"HandMiddle1")).origin
+		var pinky := body.get_bone_global_rest(body.find_bone(side+"HandPinky1")).origin
+		var left := side == "Left"
+		var forward := (middle - hand.origin).normalized()
+		var across := (index - pinky).slide(forward).normalized()
+		var palm := forward.cross(across) * (1. if left else -1.)
+		var shaft := (forward * 1.33 - across - palm * .20 if left
+			else forward * 1.24 + across + palm * .09).normalized()
+		var at := hand.origin + forward * (.0753 if left else .0806) + palm * (.0299 if left else .0281)
+		var back := palm.slide(shaft).normalized()
+		var cradle := Basis(back.cross(shaft), back, shaft)
+		_brush_sockets[side] = hand.affine_inverse() * Transform3D(cradle, at)
+	return _brush_sockets[side]
 
 
 ## Palm down, the hand's long axis turned off the handle toward the little
@@ -380,6 +439,11 @@ func _brush_frame(side: String, stroke: Dictionary) -> Transform3D:
 func _brush_hand_basis(body: Skeleton3D, side: String, handle: Vector3) -> Basis:
 	var splay := deg_to_rad(GRIP_SPLAY_DEG) * (-1.0 if side == "Left" else 1.0)
 	var up := (body.global_basis.inverse() * Vector3.UP).normalized()
+	if _fit_brushes:
+		var shaft := handle.normalized()
+		var back := (up if side == "Left" else -up).slide(shaft).normalized()
+		back = back.rotated(shaft, deg_to_rad(5. if side == "Left" else -14.))
+		return Basis(back.cross(shaft), back, shaft) * _brush_socket(body, side).basis.inverse()
 	if _traditional:
 		# A thumb-up cradle on the left, the right fingers over the shaft.
 		# Keep the wrist flatter than the handle as it dips toward the head.
@@ -393,6 +457,8 @@ func _brush_hand_basis(body: Skeleton3D, side: String, handle: Vector3) -> Basis
 ## The handle's place in the hand, in hand-bone space: between the first
 ## knuckles and the heel, pressed toward the palm.
 func _brush_grip_local(body: Skeleton3D, side: String) -> Vector3:
+	if _fit_brushes:
+		return _brush_socket(body, side).origin
 	var hand := body.get_bone_global_rest(body.find_bone(side+"Hand"))
 	var index := body.get_bone_global_rest(body.find_bone(side+"HandIndex1")).origin
 	var middle := body.get_bone_global_rest(body.find_bone(side+"HandMiddle1")).origin
@@ -424,9 +490,14 @@ func _grip_fingers(body: Skeleton3D, side: String, hand_basis: Basis) -> Diction
 	if _traditional: palm = -palm
 	# Bend so a fingertip travels toward the palm side.
 	var bend := knuckles if forward.rotated(knuckles, .1).dot(palm) > 0.0 else -knuckles
+	if _fit_brushes:
+		bend = forward.cross(palm).normalized()
 	for finger: String in ["Thumb","Index","Middle","Ring","Pinky"]:
 		var angles: Array = BRUSH_GRIP[finger]
-		if _traditional: angles = UNDERHAND[finger] if side=="Left" else OVERHAND[finger]
+		if _fit_brushes:
+			angles = BRUSH_CLOSURE[side][finger]
+		elif _traditional:
+			angles = UNDERHAND[finger] if side=="Left" else OVERHAND[finger]
 		for number in range(1, 4):
 			var bone := body.find_bone(side+"Hand"+finger+str(number))
 			if bone < 0:
@@ -434,10 +505,15 @@ func _grip_fingers(body: Skeleton3D, side: String, hand_basis: Basis) -> Diction
 			var parent := body.get_bone_parent(bone)
 			var parent_pose: Transform3D = result.get(parent, Transform3D(hand_basis, Vector3.ZERO))
 			var pose := parent_pose * body.get_bone_rest(bone)
-			if finger == "Thumb" and number == 1:
+			if _fit_brushes and number == 1:
+				var spread := deg_to_rad(float(angles[3])) * (1. if side == "Left" else -1.)
+				pose.basis = Basis(palm, spread) * pose.basis
+			elif finger == "Thumb" and number == 1:
 				# The thumb lies along the handle, folded in toward the index side.
 				pose.basis = Basis(palm, deg_to_rad(-42.0 if _traditional else 18.0) * (1.0 if side == "Left" else -1.0)) * pose.basis
 			pose.basis = Basis(bend, deg_to_rad(float(angles[number - 1]))) * pose.basis
+			if _fit_brushes and side == "Left" and finger == "Thumb" and number == 1:
+				pose.basis = Basis(forward, deg_to_rad(-20.)) * pose.basis
 			result[bone] = pose
 	result.erase(hand)
 	return result
@@ -522,7 +598,7 @@ func _grip_local(body: Skeleton3D, side: String) -> Vector3:
 ## so fingertip targeting needs neither a second skeletal writer nor iteration.
 
 
-func _finger_map(body: Skeleton3D, side: String, hand_basis: Basis, curl_degrees: float) -> Dictionary:
+func _finger_map(body: Skeleton3D, side: String, hand_basis: Basis, curl_degrees: float, press := 0.0) -> Dictionary:
 	var hand := body.find_bone(side+"Hand")
 	var result := {hand:Transform3D(hand_basis,Vector3.ZERO)}
 	var rest_hand := body.get_bone_global_rest(hand)
@@ -540,7 +616,7 @@ func _finger_map(body: Skeleton3D, side: String, hand_basis: Basis, curl_degrees
 			var pose := parent_pose*body.get_bone_rest(bone)
 			var amount := curl_degrees*(.35 if finger=="Thumb" else 1.0)
 			if action and finger!="Index":
-				amount = 4. if finger=="Thumb" else 9.
+				amount = action.piano_curl(finger, number, press)
 			pose.basis = Basis(across.normalized(),deg_to_rad(amount))*pose.basis
 			result[bone] = pose
 	result.erase(hand); return result
@@ -671,7 +747,7 @@ func _bass_pull(age: float) -> float:
 
 
 func _bass_right_target(note: Dictionary,age: float) -> Vector3:
-	var target:=_string_point(int(note.string),PLUCK_POSITION)
+	var target:=_string_point(int(note.string),pluck_position)
 	var strength:=sqrt(clampf(float(note.velocity),.12,1.0))
 	var follow:=0.0
 	if age>=0.0:
