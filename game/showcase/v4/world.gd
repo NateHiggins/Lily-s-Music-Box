@@ -10,6 +10,7 @@ const HOUSE_MARKS = {
 }
 var table = SessionTable.new()
 var cinema = preload("res://showcase/v4/cinema.gd").new()
+var matinee_board
 var bill = preload("res://showcase/v4/playbill.gd").new()
 var neighbour
 var house_sign
@@ -313,6 +314,22 @@ func court_music():
 	held_keys = contacts
 
 
+func refresh_matinee(w, delta):
+	var jam = stand.jam
+	if not stand.dedicated or not jam.seat or jam.latest < 0 or jam.message:
+		if matinee_board:
+			matinee_board.visible = false
+		return
+	if not matinee_board:
+		matinee_board = preload("res://showcase/v4/matinee_board.gd").new()
+		matinee_board.install(w)
+	var bill_now = jam.concert.public_bill
+	bill_now.follow(jam.clock)
+	matinee_board.visible = true
+	matinee_board.update(w, w.to_local(player.global_position), bill_now.title.to_upper(),
+		bill_now.following.to_upper(), bill_now.status, bill_now.live, delta)
+
+
 func _process(delta):
 	super(delta)
 	if (
@@ -330,6 +347,7 @@ func _process(delta):
 			street_scene.songpost.install(self, w)
 		if street_scene.songpost:
 			street_scene.songpost.advance(delta)
+			refresh_matinee(w, delta)
 	if calls_dirty and Time.get_ticks_msec() >= retry_calls_at:
 		save_calls()
 	book.timer = maxf(0., book.timer - delta)

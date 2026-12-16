@@ -52,6 +52,24 @@ OBSERVE = bytes(TICKET.size)
 NO_SHOW = bytes(SHOW.size)
 OBSERVING, JOIN, ACTIVE, READY, LEAVE = range(5)
 BOARDING, STAGING, PLAYING = range(1, 4)
+# Subtracting a long-running host clock can put a decimal cutoff a few ns late.
+CLOCK_EPS = 1e-8
+MATINEE = 1 << 31  # Generation namespace only. No additional ticket bytes.
+# Calendar.ORDER, January through December, in seconds of recorded music.
+SONG_LENGTHS = (
+    30.8,
+    30.8,
+    28.4,
+    30.8,
+    30.8,
+    30.8,
+    30.8,
+    30.8,
+    30.8,
+    30.8,
+    29.4,
+    182.13733333333334,
+)
 SLOT = 32
 TUNED = 1 << 31
 REQUEST = 1 << 30
@@ -197,25 +215,45 @@ class Garden:
         return mask
 
 
+def matinee(now):
+    """Public programme on the club clock, independent of seats or bookings."""
+    cycle, local = divmod(now, 1230)
+    month = 0 if local < 240 else 1 + int((local - 240) // 90)
+    ordinal = int(cycle) * 12 + month
+    opening = cycle * 1230 + (0 if month == 0 else 240 + (month - 1) * 90)
+    return MATINEE | (ordinal + 1), (ordinal + 11) % 12, opening + 45
+
+
 class Show:
     """One voluntary walk-on. Called only while Club.lock is held."""
 
-    def __init__(self, song, now):
+    def __init__(self, song, now, scheduled=0.0):
         self.song = song
         self.state = BOARDING
-        self.deadline = now + 5
+        self.scheduled = scheduled
+        self.deadline = scheduled + SONG_LENGTHS[song] + 4 if scheduled else now + 5
         self.downbeat = 0.0
         self.members = {}
         self.ready = set()
+        if scheduled:
+            self.advance(now)  # Late admission still gets the original downbeat.
 
     def leave(self, seat):
         self.members.pop(seat, None)
         self.ready.discard(seat)
 
     def advance(self, now):
+        timeout = 1.5 if self.state == BOARDING and not self.scheduled else 5
         for seat, stamp in list(self.members.items()):
-            if now - stamp >= (1.5 if self.state == BOARDING else 5):
+            if now - stamp >= timeout:
                 self.leave(seat)
+        if self.scheduled:
+            if now + CLOCK_EPS >= self.deadline:
+                self.members.clear()
+            elif now >= self.scheduled - 22:
+                self.state = PLAYING
+                self.downbeat = self.scheduled
+            return
         if self.state == BOARDING and now >= self.deadline:
             if len(self.members) < 2:
                 self.members.clear()
@@ -235,10 +273,15 @@ class Show:
             self.members.clear()
 
     def visible(self, club, row):
-        return self.state == BOARDING and all(
-            not club.house.apart(row[0], other)
-            and math.dist(row[1:4], club.rows[other][1:4]) < 58
-            for other in self.members
+        # Public programme information never doubles as a private invitation.
+        return (
+            not self.scheduled
+            and self.state == BOARDING
+            and all(
+                not club.house.apart(row[0], other)
+                and math.dist(row[1:4], club.rows[other][1:4]) < 58
+                for other in self.members
+            )
         )
 
 
@@ -529,14 +572,19 @@ class Club:
         for number, show in list(self.shows.items()):
             if seat in show.members:
                 # Directed shots hide the pose. They never grant admission.
-                attending = on_floor or (
-                    available and show.state != BOARDING and zone in (BAR, HIDDEN)
+                attending = (
+                    on_floor
+                    or (available and show.state != BOARDING and zone in (BAR, HIDDEN))
+                    or (show.scheduled and available and zone == BAR)
                 )
                 if (
                     not attending
                     or action == OBSERVING
                     or (action == LEAVE and number == generation)
-                    or any(self.house.apart(seat, n) for n in show.members)
+                    or (
+                        not show.scheduled
+                        and any(self.house.apart(seat, n) for n in show.members)
+                    )
                 ):
                     show.leave(seat)
             # A doubles match can have been accepted by the other player
@@ -561,25 +609,42 @@ class Club:
             elif on_floor and not booking and show.visible(self, row):
                 booking = number
 
-        if not current and on_floor and action == JOIN and generation == booking:
-            if not booking:
-                booking = secrets.randbelow(0xFFFFFFFF) + 1
-                while booking in self.shows:
-                    booking = secrets.randbelow(0xFFFFFFFF) + 1
-                self.shows[booking] = Show(song, now)
-            if song == self.shows[booking].song:
-                self.shows[booking].members[seat] = now
-                current = booking
+        if not current and on_floor and action == JOIN:
+            if generation & MATINEE:
+                event, selection, start = matinee(now)
+                if (
+                    generation == event
+                    and song == selection
+                    and now + CLOCK_EPS < start + SONG_LENGTHS[selection] - 8
+                ):
+                    if event not in self.shows:
+                        self.shows[event] = Show(selection, now, start)
+                    current = event
+            elif generation == booking:
+                if not booking:
+                    booking = secrets.randbelow(MATINEE - 1) + 1
+                    while booking in self.shows:
+                        booking = secrets.randbelow(MATINEE - 1) + 1
+                    self.shows[booking] = Show(song, now)
+                if song == self.shows[booking].song:
+                    current = booking
+            if current:
+                self.shows[current].members[seat] = now
         number = current or booking
         if not number:
             return NO_SHOW
         show = self.shows[number]
+        # Separation hides both attendance and poses without giving a blocked
+        # seat a veto over anyone else's admission to a public performance.
+        count = len(show.members)
+        if show.scheduled:
+            count = sum(not self.house.apart(seat, other) for other in show.members)
         return SHOW.pack(
             number,
             show.song,
             show.state,
             int(bool(current)),
-            len(show.members),
+            count,
             show.downbeat,
         )
 
@@ -618,7 +683,7 @@ class Club:
         shell = dial in (SHELL, SHELL | 1)
         if (
             tuned
-            or action in (JOIN, ACTIVE, READY)
+            or action != OBSERVING
             or dial & SONGPOST
             or shell
             or (command is not None and command[0] in SONGPOST_OPS)

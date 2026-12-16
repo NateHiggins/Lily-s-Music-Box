@@ -36,7 +36,7 @@ V4_SCRIPTS = (
     "closet.gd", "costume.gd", "trail.gd", "afterglow.gd", "plaza.gd",
     "pit.gd", "musician.gd", "my_part.gd", "bandstand.gd", "club.gd",
     "express.gd", "doubles.gd", "club_pool.gd", "night_market.gd", "songpost_cabinet.gd",
-    "songpost_link.gd", "songpost.gd", "band_shell.gd", "recital.gd",
+    "songpost_link.gd", "songpost.gd", "band_shell.gd", "recital.gd", "matinee.gd", "matinee_board.gd",
 )
 
 
@@ -374,6 +374,8 @@ def build(base_dir, destination, exhibits, hushbreakers, wardrobe_project=None, 
                        "scripts/building/orison_v2_passage_region.gd", "scripts/generated/material_sets.gd",
                        "scripts/player/first_person_hose_arm.gd", "scripts/building/roof_weather_preview.gd", "scripts/building/orison_v2_bar_gallery.gd",
                        "scripts/characters/harukiya_show_contacts.gd",
+                       "scripts/characters/harukiya_show_session.gd",
+                       "scripts/characters/harukiya_show_transport.gd",
                        "scripts/characters/face_controller.gd", "scripts/characters/harukiya_show_pose.gd",
                        "scripts/characters/harukiya_staff_profile_binding.gd",
                        "scripts/game/resident_conversations.gd",

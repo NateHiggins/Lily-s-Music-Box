@@ -169,6 +169,23 @@ func join_avenue():
 	for x in [-20,-18,-16,26,28]:
 		check_link(Vector2i(x,4),1)
 		check_link(Vector2i(x,6),3)
+	# The survey omits the entire strip at z14 in front of the arcade.
+	# Bridge just the four metres east of the steps. Restore the original
+	# graph unless the whole crossing is clear in both directions.
+	var mid = (128 + 7) * 256 + 128 + 11
+	if links[mid] == 0:
+		var north = links[mid - 256]
+		var south = links[mid + 256]
+		links[mid] = 16
+		for z in [12, 14]:
+			check_link(Vector2i(22, z), 1)
+			check_link(Vector2i(22, z + 2), 3)
+		if (links[mid] & 10) != 10 or not (links[mid - 256] & 2 and links[mid + 256] & 8):
+			links[mid] = 0
+			links[mid - 256] = north
+			links[mid + 256] = south
+			for i in [mid - 256, mid, mid + 256]:
+				kerbs.erase(cell_position(i))
 
 
 func check_link(start_cell,k):
@@ -185,7 +202,10 @@ func check_link(start_cell,k):
 	pose.origin.y+=.30
 	if calls.viewer.test_move(pose,ward.global_basis*(b.position-a.position)):return
 	links[start] |= 1<<k
-	kerbs[cell_position(start)] = cell_position(dest)
+	var origin = cell_position(start)
+	if not kerbs.has(origin):
+		kerbs[origin] = []
+	kerbs[origin].append(cell_position(dest))
 
 
 # The baked two-metre street survey predates the market and garden fittings.
@@ -293,7 +313,7 @@ func follow(at):
 	ahead = route[0]
 	# A protruding kerbstone can obstruct a low sweep in either direction.
 	# Once lined up with the tested crossing, stay on that edge until over it.
-	if route.size()>1 and kerbs.get(ahead)==route[1]:
+	if route.size()>1 and kerbs.has(ahead) and route[1] in kerbs[ahead]:
 		var along = ahead.direction_to(route[1])
 		var offset = Vector3(at.x-ahead.x,0,at.z-ahead.z)
 		if offset.dot(along)>=-.32 and absf(offset.dot(along.cross(Vector3.UP)))<.28:

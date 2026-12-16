@@ -459,6 +459,15 @@ func _input(event):
 		table.held = false
 	if not visible or get_tree().paused:
 		return
+	if event is InputEventJoypadButton and event.pressed and not menu and not tucked():
+		if event.button_index in [JOY_BUTTON_DPAD_UP, JOY_BUTTON_RIGHT_SHOULDER]:
+			var band = demo.stand
+			if band.dedicated and band.jam.seat and not demo.cinema.gameplay_binding(event):
+				preload("res://showcase/input_device.gd").observe(event)
+				if band.jam.concert.toggle(demo, band.jam, event.button_index == JOY_BUTTON_RIGHT_SHOULDER):
+					consult = 0.
+					get_viewport().set_input_as_handled()
+					return
 	if event is InputEventKey and event.pressed and not event.echo:
 		var k = event.keycode if event.keycode else event.physical_keycode
 		if k == KEY_F1 and not menu:
@@ -554,7 +563,7 @@ func _input(event):
 				)
 				if shift_key and (tucked() or (not event.ctrl_pressed and demo.cinema.gameplay_binding(event))):
 					return
-				if k == KEY_H and jam.concert.toggle(demo, jam):
+				if k in [KEY_H, KEY_M] and (event.ctrl_pressed or not demo.cinema.gameplay_binding(event)) and jam.concert.toggle(demo, jam, k == KEY_M):
 					consult = 0.
 					get_viewport().set_input_as_handled()
 					return

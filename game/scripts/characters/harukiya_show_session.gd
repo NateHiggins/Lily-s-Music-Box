@@ -21,6 +21,7 @@ var _performing := false
 var _room: OrisonV2BarRegion
 var _standing := {}
 var _transition := 0
+var _mix_clock := Callable()
 var _progress := 0.0
 var _timing := Timing.new()
 var _feel := Feel.new()
@@ -85,8 +86,12 @@ func route(id: String) -> PackedVector3Array:
 	return result
 
 
-func start() -> bool:
+# Signed time at the audio mixer. Negative values leave all or part of
+# the physical transfer to play. A score in progress needs contact now.
+func start(mix_seconds: float = -TRANSFER_SECONDS, clock := Callable()) -> bool:
 	if _contacts == null or _performing or _transition != 0:
+		return false
+	if not is_finite(mix_seconds) or mix_seconds >= _transport.score.duration:
 		return false
 	for id: String in PERFORMERS:
 		var actor: Node3D = _poses[id].actor
@@ -100,8 +105,16 @@ func start() -> bool:
 		_standing[id] = pose.actor.global_transform
 		pose.acquire(_transport.score.voices.get(id, []))
 	_transition = 1
-	_progress = 0.0
+	_mix_clock = clock
+	_progress = clampf(1.0 + mix_seconds / TRANSFER_SECONDS, 0.0, 1.0)
 	_contacts.bass.show()
+	if mix_seconds >= 0.0:
+		for id: String in PERFORMERS:
+			var actor: Node3D = _poses[id].actor
+			actor.global_transform = _contacts.placements[id]
+			actor.reset_physics_interpolation()
+		_play(mix_seconds)
+		return _performing
 	return true
 
 
@@ -130,6 +143,15 @@ func _physics_process(delta: float) -> void:
 	if _transition == 0:
 		return
 	_progress = clampf(_progress + float(_transition) * delta / TRANSFER_SECONDS, 0.0, 1.0)
+	# During a local pause the club keeps playing. Sample its mixer time
+	# before the first audible buffer, even halfway through a transfer.
+	var mix := 0.0
+	if _transition == 1 and _mix_clock.is_valid():
+		mix = _mix_clock.call()
+		if not is_finite(mix) or mix >= _transport.score.duration:
+			_on_end()
+			return
+		_progress = clampf(1.0 + mix / TRANSFER_SECONDS, 0.0, 1.0)
 	var weight := smoothstep(0.0, 1.0, _progress)
 	for id: String in PERFORMERS:
 		var origin: Transform3D = _standing[id]
@@ -137,18 +159,19 @@ func _physics_process(delta: float) -> void:
 		pose.actor.global_transform = origin.interpolate_with(_contacts.placements[id], weight)
 		pose.settle(weight, _contacts.state_for(id))
 	if _transition == 1 and _progress >= 1.0:
-		_play()
+		_play(maxf(0.0, mix))
 	elif _transition == -1 and _progress <= 0.0:
 		_finish()
 
 
-func _play() -> void:
+func _play(mix_seconds := 0.0) -> void:
 	_transition = 0
 	for pose: SkeletonModifier3D in _poses.values():
 		pose.contact = _contacts.apply
 	_performing = true
-	_seek(0.0)
-	if not _transport.start():
+	if mix_seconds == 0.0:
+		_seek(0.0)
+	if not _transport.start(mix_seconds):
 		_on_end()
 
 

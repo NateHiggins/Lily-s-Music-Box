@@ -34,8 +34,10 @@ func prepare() -> bool:
 	return score.duration > 0.0 or score.load_score()
 
 
-func start() -> bool:
+func start(mix_seconds := 0.0) -> bool:
 	if _running or not is_instance_valid(_player) or not prepare():
+		return false
+	if not is_finite(mix_seconds) or mix_seconds < 0.0 or mix_seconds >= score.duration:
 		return false
 	_running = true
 	_movie = not Engine.get_write_movie_path().is_empty()
@@ -51,10 +53,17 @@ func start() -> bool:
 		if _fps <= 0:
 			_running = false
 			return false
-	_seconds = 0.0
+		_frame = roundi(mix_seconds * _fps)
 	_latency = 0.0 if _movie else AudioServer.get_output_latency()
-	_player.play()
+	_seconds = maxf(0.0, mix_seconds - _latency)
+	# Queue the correct sample directly. A play-then-seek can leak the opening
+	# through the audio thread and sample the first camera and mouth cues.
+	_player.play(mix_seconds)
 	set_process(true)
+	if mix_seconds > 0.0:
+		played_at.emit(_seconds)
+		if not _movie:
+			_captions.update(_seconds, _heard())
 	return true
 
 

@@ -139,6 +139,15 @@ func walking(d, zone):
 	return words
 
 
+func _clear_prompt():
+	# After a voice line or menu the next shot can be wordless. Reset
+	# both the cache and the rendered label before making it visible again.
+	hide()
+	previous = ""
+	text = ""
+	age = 0.
+
+
 func _process(dt):
 	if not bill.visible or not bill.demo or bill.demo._closing:
 		hide()
@@ -176,18 +185,16 @@ func _process(dt):
 		or bill.shared_card()
 		or (zone == "bar" and bill.table.state.chapter == 7 and bill.table.connected and not pinned)
 	):
-		hide()
-		previous = ""
+		_clear_prompt()
 		return
 	if shopping or d.atelier.visible or bill.menu or (zone == "roof" and d._roof_panel.visible):
-		hide()
-		previous = ""
+		_clear_prompt()
 		return
 	# Existing voice captions honour player-selected placement and font size.
 	if voice_active(d):
-		hide()
-		previous = ""
+		_clear_prompt()
 		return
+	var booking_visible = false
 	var keep = pinned or "to resume" in words
 	var playing_box = false
 	var jam = d.stand.jam
@@ -240,16 +247,18 @@ func _process(dt):
 	# Five seconds to join. Don't let a jam close-up hide a live invitation.
 	if zone == "bar" and d.stand.dedicated and jam.seat and "click" not in words:
 		var booking = jam.concert
-		if booking.phase == booking.BOARDING or booking.reserved() or booking.now < booking.expires:
+		if booking.phase == booking.BOARDING or booking.reserved() or booking.now < booking.expires or arrival < 6. or pinned:
 			var notice = booking.hint(d, pinned, arrival)
 			if notice:
 				words = notice
+				booking_visible = true
 				keep = true
 	if zone == "performance" and not pinned and d.cinema.notice <= 0.:
 		words = ""
 	if words != previous:
 		previous = words
-		age = .14 if playing_box else 0.
+		# Each tick changes the countdown text. Keep its ink at full opacity.
+		age = .14 if playing_box or booking_visible else 0.
 		text = words.replace("•", "·").strip_edges()
 	age += dt
 	var screen = get_viewport_rect().size

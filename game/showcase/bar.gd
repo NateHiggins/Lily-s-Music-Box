@@ -38,6 +38,11 @@ var walking: Walk
 var performer := 0
 # Optional club cue. Solo performances go straight from the aisle to the stage.
 var shared_curtain := Callable()
+# Set only for a scheduled club set. An ordinary private invitation still
+# waits for its partner, then plays from the top with the usual entrance.
+var shared_time := Callable()
+var _scheduled_set := false
+var _partial_set := false
 var director: LiveSet
 var ink_band := preload("res://showcase/ink_band.gd").new()
 var visitor_layer := -1
@@ -214,7 +219,53 @@ func selection() -> String:
 	return Calendar.arrangement(show_id).title
 
 
+# Admission can arrive midway through any of the twelve scores. Prepare the
+# same room, lights and arrangement, but skip the three staggered aisle walks.
+func join_live_set(song_seconds: float) -> bool:
+	if act != Act.BEFORE_SHOW or not is_finite(song_seconds):
+		return false
+	if not shared_curtain.is_valid() or not shared_time.is_valid():
+		return false
+	_cue_band()
+	if act != Act.HOUSE:
+		return false
+	if song_seconds >= director.duration:
+		_back_to_bar()
+		return false
+	_partial_set = song_seconds > 0.0
+	_seat_trio(song_seconds)
+	return true
+
+
+func _seat_trio(song_seconds: float) -> void:
+	# A pause can span the walk-on. Release any borrowed walkers before
+	# moving the actors to the same contact checks used for late arrivals.
+	if walking != null:
+		walking.release()
+		walking = null
+	for entrance: Walk in house_walks.values():
+		entrance.release()
+	house_walks.clear()
+	entrances.clear()
+	for id: String in ORDER:
+		var actor: Node3D = actors[id]
+		var path := session.route(id)
+		var heading := path[-1] - path[-2]
+		actor.attention.ensemble_target = null
+		actor.global_transform = Transform3D(Basis(Vector3.UP, atan2(heading.x, heading.z)), path[-1])
+		actor.reset_physics_interpolation()
+	performer = ORDER.size()
+	act = Act.APPROACH
+	director.walk_on(1.0)
+	# The transfer sweep belongs in physics. Cover this one frame on a
+	# mid-song cut until the first played_at selects the actual camera.
+	if song_seconds >= 0.0:
+		director.veil.modulate.a = 1.0
+		director.veil.show()
+
+
 func _cue_band() -> void:
+	_scheduled_set = not shared_time.is_null()
 	post.suspend()
 	if show_id != "pull_up_a_chair":
 		if not preload("res://showcase/cloudburst.gd").arrange(session,director,show_id):
@@ -370,6 +421,17 @@ func _mark(id: String, target: Vector3, expression: String, strength: float) -> 
 
 
 func _physics_process(delta: float) -> void:
+	# Losing the reservation while waiting must not launch a solo replay.
+	if _scheduled_set and act in [Act.HOUSE, Act.APPROACH, Act.DOWNBEAT]:
+		if not shared_time.is_valid() or not shared_curtain.is_valid():
+			_back_to_bar()
+			return
+		var at: float = shared_time.call()
+		if at >= director.duration:
+			_back_to_bar()
+			return
+		if act in [Act.HOUSE, Act.APPROACH] and performer < ORDER.size() and at >= -curtain_lead():
+			_seat_trio(at)
 	_fade_walk_on_title(delta)
 	intermission_hint.visible = act==Act.LIVE and director.walking and not director.seasonal and not director.invitation.visible and not get_tree().paused
 	if intermission_hint.visible: intermission_hint.text = InputDevice.pick("Esc","Start")+"   ·   Intermission"
@@ -444,12 +506,20 @@ func _play_note(seconds: float) -> void:
 
 func _song_ended() -> void:
 	if act == Act.LIVE and is_inside_tree() and screen.is_inside_tree():
+		if _partial_set:
+			# A late listener hears the coda and then regains the room. Keep
+			# both the whole-song rewards and the next full booking intact.
+			_back_to_bar()
+			return
 		whole_song_heard = true
 		_show_credits()
 
 
 func _clear_curtain() -> void:
 	shared_curtain = Callable()
+	shared_time = Callable()
+	_scheduled_set = false
+	_partial_set = false
 	_curtain_latency = -1.0
 	_next_alignment = 0.0
 
@@ -478,9 +548,20 @@ func align_curtain(song_seconds: float) -> bool:
 	var heard := maxf(float(transport._seconds), mix - latency)
 	if song_seconds - heard < .2 or song_seconds + latency >= transport.score.duration:
 		return false
+	# Routine drift correction should not revoke a full listener's bow.
+	if _scheduled_set and song_seconds - heard >= .75:
+		_partial_set = true
 	source.seek(song_seconds + latency)
 	_next_alignment = song_seconds + .5
 	return true
+
+
+func _club_mix() -> float:
+	if not shared_time.is_valid() or not shared_curtain.is_valid():
+		return INF
+	var heard: float = shared_time.call()
+	_partial_set = _partial_set or heard >= .75
+	return heard + _curtain_latency
 
 
 func _next_leg() -> void:
@@ -493,6 +574,15 @@ func _next_leg() -> void:
 				return
 			if not shared_curtain.call() or act != Act.APPROACH:
 				return
+		var mix_seconds := -Session.TRANSFER_SECONDS
+		if _scheduled_set:
+			# Sample again after score loading and any wait for the club gate.
+			# The audio device must be fed its output latency ahead of the room.
+			curtain_lead()
+			mix_seconds = _club_mix()
+			if not is_finite(mix_seconds) or mix_seconds >= director.duration:
+				_back_to_bar()
+				return
 		if is_instance_valid(room.hours):
 			for fixture: LightFixtureProp in room.hours._fixtures():
 				var gain: float = fixture._state_gain
@@ -501,10 +591,11 @@ func _next_leg() -> void:
 				dimmers.append(fade)
 				fade.tween_method(fixture.set_state_gain, gain, gain * .46, 1.1)
 		session.set_listeners(Audience.collect(world))
-		if not session.start():
+		# An already seated trio can emit played_at synchronously.
+		act = Act.DOWNBEAT
+		if not session.start(mix_seconds, _club_mix if _scheduled_set else Callable()):
 			_stage_fault("instrument transfer refused")
 			return
-		act = Act.DOWNBEAT
 		print("SHOWCASE BAR TRIO IN PLACE")
 		return
 	var id: String = ORDER[performer]
@@ -655,6 +746,9 @@ func pause_show() -> void:
 
 
 func _back_to_bar() -> void:
+	# The reservation can also post a deferred cancellation in this frame.
+	if act == Act.BEFORE_SHOW:
+		return
 	_show_credits("",true)
 
 func _show_credits(problem := "", return_to_floor := false) -> void:
