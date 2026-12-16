@@ -1,4 +1,4 @@
-"""Private Orison music server. Python 3.10+, standard library only."""
+"""Orison music server, private unless --open-house is selected. Python 3.10+, standard library only."""
 
 from collections import Counter
 from itertools import combinations
@@ -16,10 +16,12 @@ import threading
 import time
 
 import club_desk
+import club_open
 import club_voice
 import club_wyrm
 import club_paper
 import club_midway
+import club_relevo
 import club_dreams
 import club_walk
 from club_pool import BAR, Table, CUE, EMPTY, IDLE
@@ -120,12 +122,18 @@ MAX_LOOK = (45, 8, 7, 6, 6)
 
 
 def proof(code, challenge, role):
-    return hmac.digest(code.encode(), challenge + b"club25" + role, "sha256")
+    protocol = club_open.CODE.encode() if code == club_open.CODE else b"club25"
+    return hmac.digest(code.encode(), challenge + protocol + role, "sha256")
 
 
-def read_exact(sock, size):
+def read_exact(sock, size, deadline=None):
     buf = bytearray()
     while len(buf) < size:
+        if deadline is not None:
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                raise TimeoutError("incomplete club packet")
+            sock.settimeout(remaining)
         part = sock.recv(size - len(buf))
         if not part:
             raise EOFError
@@ -759,24 +767,31 @@ class Tower:
 class Club:
     """The clock and seats are transient. Homes and venue records persist."""
 
-    def __init__(self, path):
-        self.path = Path(path)
+    def __init__(self, path, *, open_house=False):
+        self.open_house = open_house
+        self.chorus = club_open.StreetChorus() if open_house else None
+        self.path = club_open.directory(Path(path)) if open_house else Path(path)
         self.path.mkdir(parents=True, exist_ok=True)
         self.lock = threading.RLock()  # Local desk removals use the same leave path.
-        self.code = f"{secrets.randbelow(100000000):08d}"
+        self.code = club_open.CODE if open_house else f"{secrets.randbelow(100000000):08d}"
         self.house = House(self.path)
         self.connections = {}
         self.lines = club_voice.Lines()
         self.wyrm = club_wyrm.Cabinet(self.house)
         self.paper = club_paper.Cabinet(self.house)
         self.midway = club_midway.Cabinet(self.house)
+        self.relevo = club_relevo.Cabinet(self.house)
         self.dreams = club_dreams.Switchboard(self.house)
         self.walk = club_walk.Walk(self.house)
         self.cabinets = {
             club_wyrm.WYRM: self.wyrm,
             club_paper.PAPER: self.paper,
             club_midway.MIDWAY: self.midway,
+            club_relevo.RELEVO: self.relevo,
         }
+        if open_house:
+            for machine in self.cabinets.values():
+                machine.wait_seconds = 90.
         self.rows = {}
         self.billiards = Table()
         self.shows = {}
@@ -829,6 +844,8 @@ class Club:
         with self.lock:
             if seat not in self.rows:
                 return
+            if self.chorus:
+                self.chorus.leave(seat)
             self.lines.hang_up(seat)
             for cabinet in self.cabinets.values():
                 cabinet.leave(seat)
@@ -1168,7 +1185,14 @@ class Club:
             cue = IDLE
         return command, cue
 
-    def exchange(self, seat, raw, command=None, cue=None, ticket=None, pcm=b""):
+    def exchange(self, seat, raw, command=None, cue=None, ticket=None, pcm=b"", social=0):
+        if self.open_house:
+            if social not in range(5) or pcm or (command and command[0] == club_voice.VOICE):
+                raise ValueError("unsupported Open House input")
+            if command and command[0] in club_open.RESTRICTED:
+                # Unknown item and operation: normal refusal, never create an
+                # offer. Keep the rest of the reply framed for this player.
+                command = ACTION.pack(255, 255, 0, 0)
         walk = None
         if command and command[0] == club_walk.OP:
             # A visit can accompany the usual street footsteps. It cannot
@@ -1579,9 +1603,10 @@ class Club:
                 )
             elapsed = now - self.start
             # One real second advances one city minute, from 7pm on opening night.
+            board = self.chorus.board(self, seat, social, now) if self.chorus else b""
             header = HEADER.pack(
                 seat,
-                len(self.rows),
+                board[4] if board else len(self.rows),
                 len(visible),
                 zone,
                 int(seat in self.spent),
@@ -1594,7 +1619,7 @@ class Club:
             if self.lines.ends:
                 self.lines.trim(self, now)
             audio = self.lines.route(self, seat, voice, pcm, now) if voice else b""
-            return header + extra + b"".join(visible) + audio + glass
+            return header + extra + b"".join(visible) + audio + glass + board
 
 
 class Player(socketserver.BaseRequestHandler):
@@ -1605,19 +1630,26 @@ class Player(socketserver.BaseRequestHandler):
         try:
             conn.settimeout(5)
             conn.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
+            # Handshake in the bounded worker, never on the accept thread.
+            if self.server.tls:
+                conn = self.server.tls.wrap_socket(conn, server_side=True)
+            deadline = time.monotonic() + 5. if club.open_house else None
             challenge = club.house.salt + secrets.token_bytes(24)
             conn.sendall(challenge)
             if not hmac.compare_digest(
-                read_exact(conn, 32), proof(club.code, challenge, b"visitor")
+                read_exact(conn, 32, deadline), proof(club.code, challenge, b"visitor")
             ):
                 return
-            seat = club.join()
+            if not club.open_house:
+                seat = club.join()
             conn.sendall(proof(club.code, challenge, b"band"))
-            identity = read_exact(conn, 32)
+            identity = read_exact(conn, 32, deadline)
             with club.lock:
                 fresh = club.house.key(identity) is None
             conn.sendall(bytes([int(fresh)]))
-            answer = read_exact(conn, 32)
+            answer = read_exact(conn, 32, deadline)
+            if club.open_house:
+                seat = club.join()
             if fresh:
                 club.house.enrol(identity, answer)
             with club.lock:
@@ -1625,15 +1657,19 @@ class Player(socketserver.BaseRequestHandler):
                 club.connections[seat] = conn
             conn.settimeout(12)
             while True:
-                packet = read_exact(conn, ROW.size)
-                command = read_exact(conn, ACTION.size)
-                cue = read_exact(conn, CUE.size)
-                ticket = read_exact(conn, TICKET.size)
+                deadline = time.monotonic() + 12. if club.open_house else None
+                packet = read_exact(conn, ROW.size, deadline)
+                command = read_exact(conn, ACTION.size, deadline)
+                if club.open_house and command[0] == club_voice.VOICE:
+                    return
+                cue = read_exact(conn, CUE.size, deadline)
+                ticket = read_exact(conn, TICKET.size, deadline)
                 pcm = (
                     club_voice.read_frame(conn, read_exact)
                     if command[0] == club_voice.VOICE else b""
                 )
-                conn.sendall(club.exchange(seat, packet, command, cue, ticket, pcm))
+                social = read_exact(conn, 1, deadline)[0] if club.open_house else 0
+                conn.sendall(club.exchange(seat, packet, command, cue, ticket, pcm, social))
                 del pcm
                 time.sleep(0.025)
         except (EOFError, OSError, ValueError):
@@ -1641,6 +1677,8 @@ class Player(socketserver.BaseRequestHandler):
         finally:
             if seat is not None:
                 club.leave(seat)
+            if conn is not self.request:
+                conn.close()
 
 
 class Server(socketserver.ThreadingTCPServer):
@@ -1675,10 +1713,35 @@ class Server(socketserver.ThreadingTCPServer):
             finally:
                 conn.close()
 
-    def __init__(self, club, address="127.0.0.1", port=PORT):
+    def process_request(self, request, client_address):
+        # Admission runs before ThreadingTCPServer allocates a worker.
+        if self.admission and not self.admission.reserve(client_address[0]):
+            self.shutdown_request(request)
+            return
+        try:
+            super().process_request(request, client_address)
+        except Exception:
+            if self.admission:
+                self.admission.release(client_address[0])
+            raise
+
+    def process_request_thread(self, request, client_address):
+        try:
+            super().process_request_thread(request, client_address)
+        finally:
+            if self.admission:
+                self.admission.release(client_address[0])
+
+    def __init__(self, club, address="127.0.0.1", port=PORT, *, tls=None):
         ip = ipaddress.IPv4Address(address)
         if not ip.is_private or ip.is_unspecified or ip.is_multicast:
             raise ValueError("Choose the host's private LAN IPv4 address")
+        if club.open_house:
+            club_open.check_bind(ip, tls)
+        elif tls is not None:
+            raise ValueError("TLS options require --open-house")
+        self.tls = tls
+        self.admission = club_open.Admission() if club.open_house else None
         self.club = club
         super().__init__((address, port), Player)
 
@@ -1687,10 +1750,23 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--bind", default="127.0.0.1", help="private LAN IPv4")
     parser.add_argument("--records", type=Path, default=Path.home() / "OrisonClub")
+    parser.add_argument("--open-house", action="store_true",
+                        help="invitation-free local club with separate records")
+    parser.add_argument("--cert", type=Path, help="Open House TLS certificate chain")
+    parser.add_argument("--key", type=Path, help="Open House TLS private key")
     args = parser.parse_args()
-    club = Club(args.records)
-    with Server(club, args.bind) as server:
-        print(f"Orison  /  {args.bind}  /  invitation {club.code}", flush=True)
+    if not args.open_house and (args.cert or args.key):
+        parser.error("--cert and --key require --open-house")
+    try:
+        tls = club_open.context(args.cert, args.key)
+        if args.open_house:
+            club_open.check_bind(ipaddress.IPv4Address(args.bind), tls)
+    except (ValueError, OSError) as exc:
+        parser.error(str(exc))
+    club = Club(args.records, open_house=args.open_house)
+    with Server(club, args.bind, tls=tls) as server:
+        label = "Open House" if club.open_house else f"invitation {club.code}"
+        print(f"Orison  /  {args.bind}  /  {label}", flush=True)
         try:
             server.serve_forever()
         except KeyboardInterrupt:

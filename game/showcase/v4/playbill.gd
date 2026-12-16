@@ -49,6 +49,7 @@ func _ready():
 
 
 func _process(dt):
+	marquee.update(demo.stand)
 	consult = maxf(0., consult - dt)
 	if not visible or menu:
 		return
@@ -138,6 +139,8 @@ func tucked():
 
 var address = ""
 var code = ""
+var open_form = false
+var marquee = preload("res://showcase/v4/open_marquee.gd").new()
 var joining_jam = false
 var club = false
 var entering_code = false
@@ -196,11 +199,13 @@ func _draw():
 		heading(mid + Vector2.UP * 132, "A Nickel’s Worth of Trouble")
 		line(
 			mid + Vector2.UP * 100,
-			"E A S T E R N   P L A Z A     /     PRIVATE PREVIEW     •     V4",
+			"E A S T E R N   P L A Z A     /     OPEN HOUSE     •     V4",
 			JADE,
 			14
 		)
-		if input_ip:
+		if input_ip and open_form:
+			marquee.invitation(self, mid)
+		elif input_ip:
 			line(
 				mid + Vector2.UP * 46,
 				(
@@ -216,19 +221,20 @@ func _draw():
 				"Enter   Connect       •       Backspace   Edit       •       Esc   Back"
 			)
 		else:
-			for i in 6:
+			for i in 7:
 				line(
-					mid + Vector2(0, -72 + 25 * i),
+					mid + Vector2(0, -74 + 21 * i),
 					[
 						"1     Play alone",
 						"2     Host a private pair on this network",
 						"3     Join a neighbour by address",
 						"4     Host a street jam   /   up to 16",
 						"5     Join a street jam",
-						"6     Join a dedicated music club"
+						"6     Join a private music club",
+						"8     Open House   •   Meet and play"
 					][i],
-					CREAM,
-					19
+					JADE if i == 6 else CREAM,
+					17
 				)
 			line(
 				mid + Vector2.DOWN * 78,
@@ -255,6 +261,8 @@ func _draw():
 				"R   Rejoin club   ·   Pad X   Rejoin   ·   6   New invitation"
 				if demo.stand.can_redial() else demo.stand.jam.message
 			)
+			if demo.stand.can_redial() and demo.stand.redial.get("open", false):
+				status = "R   Rejoin Open House   ·   Pad X   Rejoin   ·   8   Change venue"
 			if demo.stand.jam.message.begins_with("Report unconfirmed"):
 				status = "Report unconfirmed   •   R   Rejoin to check your block"
 		line(mid + Vector2.DOWN * 145, status, CORAL, 15)
@@ -296,6 +304,8 @@ func _draw():
 		):
 			return
 		if demo.stand.dedicated and demo.stand.jam.dreams.draw(self, top):
+			return
+		if marquee.paint(self, top):
 			return
 		draw_jam(top)
 		return
@@ -570,7 +580,13 @@ func _input(event):
 		Device.observe(event)
 		get_viewport().set_input_as_handled()
 		return
-	if demo.stand.dedicated and radio_call.handle(event, self, demo.stand):
+	if marquee.handle(self, event):
+		Device.observe(event)
+		get_viewport().set_input_as_handled()
+		return
+	if (demo.stand.dedicated and not demo.stand.jam.open_house
+		and radio_call.handle(event, self, demo.stand)):
+		Device.observe(event)
 		get_viewport().set_input_as_handled()
 		return
 	if demo.stand.dedicated and demo.stand.jam.desk.handle(event, self, demo.stand):
@@ -625,11 +641,14 @@ func _input(event):
 		elif k == KEY_F4:
 			party.reset(table)
 			menu = not menu
+			open_form = false
 			code = ""
 			input_ip = false
 			entering_code = false
 		elif menu:
-			if k == KEY_ESCAPE:
+			if input_ip and open_form:
+				marquee.edit(self, event, k)
+			elif k == KEY_ESCAPE:
 				if entering_code:
 					code = ""
 					entering_code = false
@@ -679,13 +698,24 @@ func _input(event):
 					and address.length() < 15
 				):
 					address += String.chr(event.unicode)
+			elif k == KEY_8:
+				if demo.stand.dedicated and demo.stand.jam.open_house and demo.stand.jam.seat:
+					menu = false
+					marquee.showing = true
+				else:
+					table.message = ""
+					input_ip = true
+					entering_code = false
+					open_form = true
+					marquee.preferred()
 			elif k == KEY_7 and demo.roof_active and not tucked():
 				demo.negative.begin()
 			elif k == KEY_4:
 				menu = demo.stand.begin(demo, true) != OK
 			elif k in [KEY_3, KEY_5, KEY_6]:
+				open_form = false
 				club = k == KEY_6
-				if club and demo.stand.can_redial():
+				if club and demo.stand.can_redial() and not demo.stand.redial.get("open", false):
 					address = demo.stand.redial.host
 				table.message = ""
 				code = ""
@@ -1051,8 +1081,12 @@ func draw_jam(top):
 		if jam.edition and jam.paper_until > jam.age and not jam.shelf:
 			edition_card(jam)
 		if not jam.shelf and not jam.direction and jam.count > 1 and not jam.pattern:
-			if not band.selected or jam.phone.nearby(jam, band.selected):
+			if not jam.open_house and (not band.selected or jam.phone.nearby(jam, band.selected)):
 				info = "Alt V   /   L3   ·   Radiophone   ·   Both neighbours choose a seat"
+		if jam.open_house and not jam.direction and not jam.shelf:
+			tip = tip.replace("V Visit", "Home Bill").replace("V Invite", "Home Bill")
+			if not band.selected and not jam.ticket:
+				tip = "Home / L3   Open House    •    F6 Wave    •    F7 Dance    •    [ Select"
 		var caption = jam.caption(band.selected)
 		if caption != "":
 			info = caption

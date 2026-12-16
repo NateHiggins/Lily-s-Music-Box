@@ -2,7 +2,7 @@ extends RefCounted
 ## One mechanical theatre, driven by the club. The display follows the belt
 ## between replies. Only the server resolves jumps, contact and payment.
 const Track = preload("res://showcase/midway_track.gd")
-const CHAIRS = ["", "1 GOLD", "2 JADE", "WATCHING"]
+const CHAIRS = ["", "1 GOLD", "2 JADE", "WATCHING", "3 ROSE", "4 SKY"]
 var _pad = false
 var _watching = false
 var _joined = false
@@ -37,10 +37,8 @@ func guide(link, price):
 			return "Earn a penny for solo play    ·    " + back
 		var line = _button("Space   Solo", "A   Solo") + (" 1¢" if price else "")
 		if link:
-			var start = _button("F9   Free relay", "X   Free relay")
-			if link.display == "Partner wanted":
-				start = _button("F9   Join free", "X   Join free")
-			elif link.display:
+			var start = link.billing(_pad)
+			if link.display and link.display != "Partner wanted":
 				start = ""
 			if link.note:
 				start = link.note
@@ -51,7 +49,7 @@ func guide(link, price):
 	var prompt = "Calling Vantry…"
 	var leave = _button("F10", "Y") if _watching else _button("F9", "X")
 	if link.phase in [1, 2]:
-		prompt = "Alternate jumps    ·    Clear 12 together    ·    3 tickets"
+		prompt = link.lobby() + "    ·    Take turns clearing 12"
 	elif link.phase == 3:
 		prompt = CHAIRS[link.role]
 		if link.role == 3:
@@ -79,6 +77,8 @@ func handle(counter, machine, event, pos):
 	elif not click or not _aimed(counter, link, event.position, pos):
 		return
 	_pad = pad >= 0
+	if link and link.pick(key, pad):
+		return
 	var watch = key == KEY_F10 or pad == JOY_BUTTON_Y
 	if link and (watch or key == KEY_F9 or pad == JOY_BUTTON_X):
 		if link.active():
@@ -95,8 +95,8 @@ func handle(counter, machine, event, pos):
 	if not click and key not in [KEY_SPACE, KEY_ENTER, KEY_UP] and pad != JOY_BUTTON_A:
 		return
 	if link and link.active():
-		if link.phase == 3 and link.role in [1, 2] and link.state.turn == link.role:
-			counter.controls.tap(link.role - 1)
+		if link.phase == 3 and link.role in link.SEATS and link.state.turn == link.role:
+			counter.controls.tap(link.SEATS.find(link.role) % 2)
 			link.jump()
 		return
 	_solo(counter, machine, event, pos)
@@ -106,7 +106,7 @@ func _aimed(counter, link, pointer, glass):
 	if link and link.active():
 		var cap = counter.controls.cap_at(pointer)
 		if cap >= 0:
-			return link.role == cap + 1
+			return link.role in link.SEATS and link.SEATS.find(link.role) % 2 == cap
 	return Rect2(0, 0, 720, 510).has_point(glass)
 
 

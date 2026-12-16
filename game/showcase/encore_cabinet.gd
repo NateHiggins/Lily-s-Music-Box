@@ -21,6 +21,7 @@ const FRAME := Rect2(36,60,648,432)
 const LIMIT := 120.
 enum { CARD, READY, PLAY, BELL }
 var phase := CARD
+var hotseat = preload("res://showcase/hotseat.gd").new()
 var choice := 0
 var game
 var dial := 0
@@ -109,6 +110,7 @@ func mount(parent: Node, glass: MeshInstance3D, index: int) -> void:
 	set_process(false)
 
 func reset(active: bool) -> void:
+	if not active: hotseat.reset()
 	phase = READY if active else CARD
 	game = null
 	drag = false
@@ -128,25 +130,28 @@ func _print_art(id: String) -> Texture2D:
 
 func begin() -> void:
 	reset(true)
-	left = LIMIT
+	hotseat.start()
+	left = hotseat.TURN if hotseat.count > 1 else LIMIT
 	dial = 0
 	game = Games[choice].new()
 	corrections.clear()
 	if choice < 3:
 		var available := PRINTS.duplicate()
 		available.erase(last_print)
+		if hotseat.picture: available = [hotseat.picture]
 		game.start(available,_print_art)
 		if choice != 2: game.layout(FRAME)
+		hotseat.layout(self)
 	elif choice == 3:
 		if not game.load_data(): return
-		# A two-minute shift without the campaign's knowledge-granting quirk.
-		game.rules.shift_seconds = LIMIT
-		game.start(0,[])
+		# A timed shift without the campaign's knowledge-granting quirk.
+		game.rules.shift_seconds = left
+		game.start(hotseat.seed_value,[])
 		dial = 1
 	else:
 		if not game.load_deck(): return
 		game.gone.clear() # No campaign knowledge on a public practice tray.
-		game.start()
+		game.start(hotseat.seed_value)
 		bins = game.units()
 		bins.append(game.DEAD)
 	phase = PLAY
@@ -178,6 +183,10 @@ func _process(delta: float) -> void:
 		phase = BELL
 		set_process(stroke>0.)
 		view.render_target_update_mode = SubViewport.UPDATE_ONCE
+		if hotseat.count > 1:
+			hotseat.finish(self, done)
+			queue_redraw()
+			return
 		notice = (["Door reached","Picture complete","Eight pairs"][choice] if done and choice<3 else "Time")
 		if choice == 1 and done and last_print in PRINTS:
 			print_solved.emit(last_print)
@@ -191,6 +200,7 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 func handle(event: InputEvent, pos: Vector2) -> void:
+	if hotseat.select_hand(self, event, choice < 3): return
 	if event is InputEventMouseMotion:
 		if drag: mouse_tilt = ((pos-FRAME.get_center())/170.).limit_length()
 		return
@@ -213,6 +223,8 @@ func handle(event: InputEvent, pos: Vector2) -> void:
 	var accept := key in [KEY_ENTER,KEY_SPACE] or pad == JOY_BUTTON_A
 	if click and not Rect2(0,0,720,510).has_point(pos): return
 	if choice < 3 and turn and phase != PLAY:
+		if hotseat.passing(): return
+		hotseat.reset(hotseat.count)
 		choice = posmod(choice+turn,3)
 		reset(true)
 		return
@@ -268,8 +280,8 @@ func hint() -> String:
 			2: text = Device.pick("Arrows   Choose   ·   Enter / click   Turn","D-pad   Choose   ·   A   Turn")
 			3: text = Device.pick("↑ ↓ / wheel   Floor   ·   Enter / click   Send","D-pad   Floor   ·   A   Send")
 			4: text = Device.pick("Arrows   Choose   ·   Enter / click   File","D-pad   Choose   ·   A   File")
-	if choice < 3: text += Device.pick("   ·   Q / E   Dial","   ·   LB / RB   Dial")
-	return text+"   ·   "+back
+	if choice < 3 and phase != PLAY: text += Device.pick("   ·   Q / E   Dial","   ·   LB / RB   Dial")
+	return hotseat.guide(self, text+"   ·   "+back, Device.is_pad(), choice < 3)
 
 func _line(words: String, y: float, height:=24, color:=CREAM, x:=0., width:=720., ornate:=false) -> void:
 	var font: Font = Face if ornate else ThemeDB.fallback_font
@@ -281,6 +293,9 @@ func _line(words: String, y: float, height:=24, color:=CREAM, x:=0., width:=720.
 func _draw() -> void:
 	draw_rect(Rect2(0,0,720,510),INK)
 	for i in [7,14]: draw_rect(Rect2(i,i,720-2*i,510-2*i),GOLD,false,2.)
+	if phase == BELL and hotseat.count > 1:
+		hotseat.draw(self)
+		return
 	if phase == CARD or phase == READY:
 		if choice==3:
 			_line("RUN THE CAR",143,34,GOLD,30,215,true)
@@ -288,8 +303,9 @@ func _draw() -> void:
 			_line("Collect callers",162,26,CREAM,370,315)
 			_line("Deliver them to",209,24,CREAM,370,315)
 			_line("their chosen floor",247,24,CREAM,370,315)
-			_line("TWO MINUTES",320,28,GOLD,370,315,true)
-			_line("PLAY" if phase==READY else "TRY IT",368,29,JADE,370,315)
+			_line("TWO MINUTES" if hotseat.count == 1 else "PENNY CUP",296,28,GOLD,370,315,true)
+			if hotseat.count > 1: _line(hotseat.rule(choice),336,21,CREAM,362,325)
+			_line(("%d PLAYERS  ·  60s EACH" % hotseat.count) if hotseat.count > 1 else ("PLAY" if phase==READY else "TRY IT"),368,29,JADE,370,315)
 			return
 		var caption: String = ["THE GILDED MOTH","RUN THE CAR","POSTMASTER’S TRIAL"][maxi(0,choice-2)]
 		_line("✦     V A N T R Y     ✦",83,26,JADE)
@@ -304,10 +320,13 @@ func _draw() -> void:
 				var x := 144.+i*72.
 				draw_rect(Rect2(x-26,253,52,62),GOLD if i==3 else JADE,false,3.)
 				draw_polyline(PackedVector2Array([Vector2(x-25,268),Vector2(x,289),Vector2(x+25,268)]),GOLD,3.)
-		_line(RULES[choice],377,23)
+		_line(RULES[choice],368,23)
 		var footer := "PENNY ON THE HOUSE" if phase==CARD else "PLAY   •   TWO MINUTES"
 		if choice==4 and is_finite(best_seconds): footer = "PERFECT TRAY   ·   BEST %.1f s"%best_seconds
 		if choice==2 and is_finite(memory_best): footer = "EIGHT PAIRS   ·   BEST %.1f s"%memory_best
+		if hotseat.count > 1:
+			_line(hotseat.rule(choice),411,20,GOLD)
+			footer = "PENNY CUP   ·   %d PLAYERS   ·   60s EACH" % hotseat.count
 		_line(footer,450,28,JADE,0,720,true)
 		return
 	if phase==BELL and choice==4:

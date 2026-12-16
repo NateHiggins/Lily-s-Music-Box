@@ -1,8 +1,12 @@
 extends RefCounted
-## Two controls, one round and a public view from the aisle.
+## Two to four controls, one round and a public view from the aisle.
 ## A watcher never inherits an empty control when a partner leaves.
 enum { IDLE, JOIN, WATCH, POLL, UP, RIGHT, DOWN, LEFT, PULSE, LEAVE, LOOK }
 const DIAL = 1 << 18
+const SEATS = [1, 2, 4, 5] # 3 is the old spectator channel.
+var team = 2
+var filled = 0
+var requested = 2
 var action_code
 var waiting = false
 var generation = 0
@@ -37,14 +41,35 @@ func report(words):
 	_show_until = Time.get_ticks_msec() + 2600
 
 
+func pick(key, button):
+	if active():
+		return false
+	if button == JOY_BUTTON_LEFT_SHOULDER or key == KEY_TAB:
+		requested = 2 if requested == 4 else requested + 1
+		return true
+	return false
+
+
+func billing(pad):
+	var call = "X" if pad else "F9"
+	if display == "Partner wanted":
+		return "%s   Join %d/%d" % [call, filled, team]
+	return "%s   Free %dP    %s   Size" % [call, requested, "LB" if pad else "Tab"]
+
+
+func lobby():
+	return "%d/%d players   ·   %ds" % [filled, team, seconds]
+
+
 func join(watch):
 	if active():
 		return
 	if not _can_play:
 		report("Finish your other club activity first")
 		return
+	var offer = JOIN if display == "Partner wanted" else [JOIN, 11, 12][requested - 2]
 	_clear_window()
-	_intent = WATCH if watch else JOIN
+	_intent = WATCH if watch else offer
 	note = ""
 	_sequence = 0
 
@@ -127,8 +152,21 @@ func request(packet, command):
 	waiting = true
 
 
+func _attendance(data):
+	var index = 11 if action_code == 39 else 8
+	var group = data[index] >> 4
+	if group not in [0, 4, 5, 6, 7, 8, 9, 10, 11, 12]:
+		return false
+	team = 4 if group >= 8 else (3 if group else 2)
+	filled = group - (team - 2) * 4 if group else (1 if data[4] == 1 else 2)
+	data[index] &= 15
+	return data[5] in [0, 3] or data[5] in SEATS.slice(0, team)
+
+
 func receive(data):
 	waiting = false
+	if not _attendance(data):
+		return false
 	if _asked:
 		_asked = false
 		return _aisle(data)
@@ -145,7 +183,7 @@ func receive(data):
 		return true
 	if (
 		(generation and generation != host_id) or (role and role != data[5])
-		or data[4] < phase or data[5] not in [1, 2, 3] or (_intent == WATCH) != (data[5] == 3)
+		or data[4] < phase or not data[5] or (_intent == WATCH) != (data[5] == 3)
 	):
 		return false
 	return _read_round(data)

@@ -39,11 +39,18 @@ func _load_round() -> void:
 
 func begin() -> void:
 	reset(true)
+	hotseat.start()
 	phase = PLAY
-	set_process(track)
+	set_process(track or hotseat.count > 1)
 
 func _process(delta: float) -> void:
-	left = fmod(left + delta*(2.4+stage*.28),16.)
+	if track: left = fmod(left + delta*(2.4+stage*.28),16.)
+	if hotseat.count > 1 and phase == PLAY:
+		hotseat.remaining = maxf(0., hotseat.remaining - delta)
+		if not hotseat.remaining:
+			set_process(false)
+			phase = BELL
+			hotseat.finish_guest(self, false)
 
 func _finish_round() -> void:
 	bell.pitch_scale = 1.55
@@ -54,6 +61,9 @@ func _finish_round() -> void:
 	set_process(false)
 	phase = BELL
 	notice = "Journey complete" if track else "Good night, Queens"
+	if hotseat.count > 1:
+		hotseat.finish_guest(self, true)
+		return
 	if best==0 or moves<best:
 		best = moves
 		var book := ConfigFile.new()
@@ -63,6 +73,7 @@ func _finish_round() -> void:
 
 func handle(event: InputEvent, pos: Vector2) -> void:
 	if not event.is_pressed() or event.is_echo(): return
+	if hotseat.select_hand(self, event, false): return
 	var key: int = event.physical_keycode if event is InputEventKey else 0
 	var pad: int = event.button_index if event is InputEventJoypadButton else -1
 	var click: bool = event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT
@@ -95,4 +106,5 @@ func hint() -> String:
 	if phase==PLAY:
 		action += "   Brake" if track else Device.pick("   Switch   ·   Arrows   Choose","   Switch   ·   D-pad   Choose")
 	else: action += "   Play"
-	return action+Device.pick("   ·   Esc   Leave","   ·   B   Leave")
+	var line := action+Device.pick("   ·   Esc   Leave","   ·   B   Leave")
+	return hotseat.guide(self, line, Device.is_pad(), false, true)

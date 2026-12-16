@@ -31,8 +31,17 @@ func flip(held):
 		_press(1, held)
 
 
+func launcher():
+	return 2 if team == 2 else 4
+
+
+func nudge(right):
+	if phase == 3 and role == 5 and not state.waiting and not state.nudge and not _queue:
+		_queue.append(21 if right else 20)
+
+
 func pull(held):
-	if phase == 3 and role == 2:
+	if phase == 3 and role == launcher():
 		_press(2, held)
 
 
@@ -93,7 +102,8 @@ func _read_table(data):
 	var flags = data[9]
 	if (
 		data[4] not in range(1, 7) or data[6] > 120 or data[8] > 15
-		or flags > 63 or data[10] > 15 or data[11] > 4 or data.decode_u32(12) > 28800
+		or (flags >> 6) == 3 or (team < 4 and flags > 63)
+		or data[10] > 15 or data[11] > 4 or data.decode_u32(12) > 28800
 		or not ball.is_finite() or not velocity.is_finite() or velocity.length() > 1101.
 		or not Rect2(160, 0, 400, 520).has_point(ball)
 		or data[46] >= STAMPS.size() or data[47] > 7
@@ -104,7 +114,7 @@ func _read_table(data):
 		"ball": ball, "speed": velocity, "points": data.decode_u32(16), "balls": data[11],
 		"held": [bool(flags & 16), bool(flags & 32)], "waiting": bool(flags & 1),
 		"pulling": bool(flags & 2), "gate_open": bool(flags & 4), "skill": bool(flags & 8),
-		"flips": data[10] & 3, "returns": data[10] >> 2, "charge": data[36] / 255.,
+		"nudge": flags >> 6, "flips": data[10] & 3, "returns": data[10] >> 2, "charge": data[36] / 255.,
 		"lift": [data[37] / 255., data[38] / 255.],
 		"flash": [data[39] * .16 / 255., data[40] * .16 / 255., data[41] * .16 / 255.],
 		"sling": [data[42] * .18 / 255., data[43] * .18 / 255.],

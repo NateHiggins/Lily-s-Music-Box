@@ -1,4 +1,4 @@
-"""The Vantry two-seat WYRM-STACK cabinet, driven by the club's clock and lock."""
+"""The Vantry WYRM-STACK cabinet, driven by the club's clock and lock."""
 
 import math
 import random
@@ -13,7 +13,10 @@ WYRM = 39
 JOIN, WATCH, POLL, UP, RIGHT, DOWN, LEFT, PULSE, LEAVE = range(1, 10)
 LOOK = 10  # Read the physical glass from the aisle, without reserving a place.
 WAITING, COUNTDOWN, PLAYING, WIN, CRASH, OVERFLOW, ABANDONED = range(1, 8)
-STEER, OPERATOR, AUDIENCE = range(1, 4)
+STEER, OPERATOR, AUDIENCE, THIRD, FOURTH = range(1, 6)
+PLAYERS = (STEER, OPERATOR, THIRD, FOURTH)
+JOIN3, JOIN4 = 11, 12
+TEAM_SIZE = {JOIN: 2, JOIN3: 3, JOIN4: 4}
 # Generation, phase, role, score, slams, seconds, paid, heading, audience,
 # completed steps and the 32 x 12 face. No account or seat identifiers.
 REPLY = struct.Struct("<I8BI384s")
@@ -41,7 +44,7 @@ def reached(row):
 
 
 class Board:
-    """Port of wyrm_stack_board.gd. This duet opens with a piece already in play."""
+    """Port of wyrm_stack_board.gd. Club play opens with a piece already in play."""
 
     def __init__(self):
         self.random = random.Random(1929)
@@ -153,10 +156,11 @@ class Board:
         return cells
 
 
-class TwoHands:
+class SharedCabinet:
     """Shared waiting list, spectator exclusions, heartbeat and prize transaction."""
 
     abandoned = ABANDONED
+    wait_seconds = 20.
 
     def __init__(self, house):
         with house.db:
@@ -170,6 +174,15 @@ class TwoHands:
         self.sequence = {}
         self.paid = set()
         self.phase = 0
+        self.capacity = 2
+
+    def attendance(self, public=False):
+        # Low nibble remains the original private audience count. The high
+        # nibble advertises a trio (4 + players) or quartet (8 + players).
+        watchers = sum(role == AUDIENCE for role in self.roles.values())
+        occupied = len(self.roles) - watchers
+        group = 0 if self.capacity == 2 else 4 * (self.capacity - 2) + occupied
+        return group << 4 | (0 if public else watchers)
 
     def finish(self, phase, now):
         self.phase = phase
@@ -208,6 +221,10 @@ class TwoHands:
                 self.leave(seat, now)
 
     def join(self, house, seat, kind, now):
+        # Plain JOIN fills any open control. An explicit trio or quartet
+        # request cannot resize another player's lobby or steal a control.
+        if self.phase and kind in (JOIN3, JOIN4) and self.capacity != TEAM_SIZE[kind]:
+            return False
         if seat in self.roles:
             return (self.roles[seat] == AUDIENCE) == (kind == WATCH)
         if kind == WATCH:
@@ -217,24 +234,27 @@ class TwoHands:
                 return False
             role = AUDIENCE
         elif not self.phase:
+            self.capacity = TEAM_SIZE[kind]
             self.generation = (self.generation + 1) & 0xffffffff or 1
             self.ticks = 0
             self.new_game()
             self.paid.clear()
             self.phase = WAITING
-            self.deadline = now + 20.
+            self.deadline = now + self.wait_seconds
             role = STEER
         elif self.phase == WAITING:
             excluded = [other for other in self.roles if house.apart(seat, other)]
-            if any(self.roles[other] == STEER for other in excluded):
+            if any(self.roles[other] != AUDIENCE for other in excluded):
                 return False
-            # A spectator cannot prevent a valid partner from joining.
+            # A spectator cannot prevent a valid player from joining.
             for other in excluded:
                 self.leave(other, now)
-            role = OPERATOR
-            self.phase = COUNTDOWN
-            self.start = now + 3.
-            self.deadline = self.start
+            occupied = sum(r != AUDIENCE for r in self.roles.values())
+            role = PLAYERS[occupied]
+            if occupied + 1 == self.capacity:
+                self.phase = COUNTDOWN
+                self.start = now + 3.
+                self.deadline = self.start
         else:
             return False
         self.roles[seat] = role
@@ -242,9 +262,47 @@ class TwoHands:
         self.sequence[seat] = 0
         return True
 
+    def answer(self, club, seat, command, now):
+        # Club.lock is held and prune() checked the previous heartbeat.
+        op, kind, generation, seq = ACTION.unpack(command)
+        if op != self.action:
+            return self.off
+        if kind == LOOK:
+            # A passer-by cannot advance play, renew a lease, or learn the
+            # turn token, prize status, audience count or player identities.
+            if generation or seq or not self.phase or seat in self.roles:
+                return self.off
+            if any(club.house.apart(seat, member) for member in self.roles):
+                return self.off
+            return self.snapshot(now)
+        if kind == WATCH or kind in TEAM_SIZE:
+            if generation or seq or not self.join(club.house, seat, kind, now):
+                return self.off
+        elif generation != self.generation or seat not in self.roles:
+            return self.off
+        elif kind in (POLL, LEAVE):
+            if seq:
+                return self.off
+            if kind == LEAVE:
+                self.leave(seat, now)
+                return self.off
+        elif not seq or self.roles[seat] == AUDIENCE or not self.allowed(self.roles[seat], kind):
+            return self.off
+        self.touched[seat] = now
+        role = self.roles[seat]
+        if role != AUDIENCE:
+            # Finish elapsed motion before applying a new press. Even an
+            # early tap consumes its serial, so replay cannot fire it later.
+            self.advance(club.house, now)
+            if seq > self.sequence[seat]:
+                self.sequence[seat] = seq
+                if self.phase == PLAYING:
+                    self.press(role, kind, club.house, now)
+        return self.snapshot(now, seat)
+
     def settle(self, house):
-        # Both purses and both cooldowns live in one transaction. Rematches
-        # remain playable while either household waits to earn again.
+        # All purses and cooldowns live in one transaction. Rematches
+        # remain playable while individual households wait to earn again.
         paid = set()
         stamp = time.time()
         with house.db:
@@ -268,7 +326,8 @@ class TwoHands:
         self.paid = paid
 
 
-class Cabinet(TwoHands):
+class Cabinet(SharedCabinet):
+    action = WYRM
     ledger = "wyrm_prize"
     reached = staticmethod(reached)
     off = OFF
@@ -305,49 +364,30 @@ class Cabinet(TwoHands):
                 self.board.drift()
             self.check(house, now)
 
-    def answer(self, club, seat, command, now):
-        # Called under Club.lock after prune() checked the previous heartbeat.
-        op, kind, generation, seq = ACTION.unpack(command)
-        if op == WYRM and kind == LOOK:
-            if generation or seq or not self.phase or seat in self.roles:
-                return OFF
-            if any(club.house.apart(seat, actor) for actor in self.roles):
-                return OFF
-            # No player numbers, turn token, payment, heartbeat refresh,
-            # score advance or audience count for someone walking past.
-            return REPLY.pack(
-                0, self.phase, 0, min(255, self.board.score), self.board.slams,
-                max(0, math.ceil(self.deadline - now)), 0, self.board.heading,
-                0, self.ticks, self.board.face(),
-            )
-        if op != WYRM or kind not in range(JOIN, LEAVE + 1):
-            return OFF
-        if kind in (JOIN, WATCH):
-            if generation or seq or not self.join(club.house, seat, kind, now):
-                return OFF
-        elif generation != self.generation or seat not in self.roles:
-            return OFF
-        elif kind in (LEAVE, POLL) and seq:
-            return OFF
-        elif kind == LEAVE:
-            self.leave(seat, now)
-            return OFF
-        self.touched[seat] = now
-        role = self.roles[seat]
-        if role != AUDIENCE:
-            self.advance(club.house, now)
-            if seq > self.sequence[seat]:
-                self.sequence[seat] = seq
-                if self.phase == PLAYING:
-                    if role == STEER:
-                        if kind in VECTORS and abs(kind - self.board.heading) != 2:
-                            self.board.turn = kind
-                    else:
-                        self.board.operate(kind)
-                        self.check(club.house, now)
+    def allowed(self, role, kind):
+        if role == STEER:
+            return kind in ((UP, DOWN) if self.capacity == 4 else VECTORS)
+        if role == OPERATOR and self.capacity == 4:
+            return kind in (LEFT, RIGHT)
+        if self.capacity == 2:
+            return kind in (UP, DOWN, PULSE)
+        if role == PLAYERS[self.capacity - 1]:
+            return kind == PULSE
+        return kind in (UP, DOWN)
+
+    def press(self, role, kind, house, now):
+        if role == STEER or (role == OPERATOR and self.capacity == 4):
+            if abs(kind - self.board.heading) != 2:
+                self.board.turn = kind
+        else:
+            self.board.operate(kind)
+            self.check(house, now)
+
+    def snapshot(self, now, seat=None):
+        public = seat is None
         return REPLY.pack(
-            self.generation, self.phase, role, min(255, self.board.score),
-            self.board.slams, max(0, math.ceil(self.deadline - now)),
-            int(seat in self.paid), self.board.heading,
-            sum(r == AUDIENCE for r in self.roles.values()), self.ticks, self.board.face(),
+            0 if public else self.generation, self.phase, self.roles.get(seat, 0),
+            min(255, self.board.score), self.board.slams,
+            max(0, math.ceil(self.deadline - now)), int(seat in self.paid), self.board.heading,
+            self.attendance(public), self.ticks, self.board.face(),
         )

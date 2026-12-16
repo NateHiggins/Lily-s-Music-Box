@@ -23,7 +23,7 @@ func _clear_window():
 
 func jump():
 	# Repeated taps within one network frame cannot queue up a later turn.
-	if phase == 3 and role in [1, 2] and role == state.get("turn", 0) and not _queue:
+	if phase == 3 and role in SEATS and role == state.get("turn", 0) and not _queue:
 		_queue.append(JUMP)
 
 
@@ -72,7 +72,7 @@ func _read_belt(data):
 	var height = data.decode_float(24)
 	var flight = data.decode_float(28)
 	if (
-		data[4] not in range(1, 7) or data[6] > 30 or data[8] > 15
+		data[4] not in range(1, 7) or data[6] > (90 if data[4] == 1 else 30) or data[8] > 15
 		or data[9] > 3 or data[10] > 15 or data[11] > 12 or data.decode_u32(12) > 3600
 		or not Vector4(distance, speed, height, flight).is_finite()
 		or distance < 0. or distance > 12600. or speed < 244. or speed > 420.
@@ -91,7 +91,7 @@ func _read_belt(data):
 		var owner = data[at + 7]
 		if (
 			not is_finite(x) or x < -84. or x > 801. or kind > 2
-			or flags > 7 or owner not in [1, 2]
+			or flags > 7 or owner not in SEATS.slice(0, team)
 			or (not rack.is_empty() and x <= rack.back().x)
 		):
 			return false

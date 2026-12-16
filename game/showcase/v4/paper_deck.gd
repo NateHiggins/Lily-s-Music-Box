@@ -38,9 +38,7 @@ func guide(link, price):
 			return "Earn a penny for solo play    ·    " + back
 		var line = _button("Space   Solo", "A   Solo") + (" 1¢" if price else "")
 		if link:
-			var start = _button("F9   Free pair", "X   Free pair")
-			if link.display == "Partner wanted":
-				start = _button("F9   Join free", "X   Join free")
+			var start = link.billing(_pad)
 			if link.display and link.display != "Partner wanted":
 				start = ""
 			if link.note:
@@ -52,15 +50,21 @@ func guide(link, price):
 	var action = "Calling Vantry…"
 	var leave = _button("F10", "Y") if _watching else _button("F9", "X")
 	if link.phase in [1, 2]:
-		action = "Score 1,000   ·   Flip both sides   ·   Return the ball once"
+		action = link.lobby() + "   ·   1,000 points, both flips, one return"
 	elif link.phase == 3:
 		match link.role:
 			1:
 				action = _button("A / ← or click left", "LB") + "   Left flipper"
 			2:
 				action = _button("D / → or click right", "RB") + "   Right flipper"
-				if link.state.get("waiting", false):
+				if link.team == 2 and link.state.get("waiting", false):
 					action = _button("Hold Space or click, release to launch", "Hold A, release to launch")
+			4:
+				action = _button("Hold Space then release", "Hold A then release") + "   Spring"
+			5:
+				action = _button("← →   Nudge", "LB / RB   Nudge")
+				if link.state.nudge:
+					action += "   ·   Cooling"
 			3:
 				action = "Watching   ·   %d points" % link.state.get("points", 0)
 	elif link.phase >= 4:
@@ -94,6 +98,8 @@ func handle(counter, machine, event, pos):
 		return
 	if down:
 		_pad = pad >= 0
+		if link and link.pick(key, pad):
+			return
 	var watch = key == KEY_F10 or pad == JOY_BUTTON_Y
 	if link and down and (watch or key == KEY_F9 or pad == JOY_BUTTON_X):
 		if link.active():
@@ -108,7 +114,7 @@ func handle(counter, machine, event, pos):
 		return
 	var launch = key in [KEY_SPACE, KEY_ENTER] or pad == JOY_BUTTON_A
 	if link and link.active():
-		if link.phase == 3 and link.role in [1, 2]:
+		if link.phase == 3 and link.role in link.SEATS:
 			_operate(link, key, pad, source, down, launch, pos)
 		return
 	if down and (launch or source == "mouse"):
@@ -133,7 +139,7 @@ func _operate(link, key, pad, source, down, launch, pos):
 		# A release keeps the meaning of its press even off the glass.
 		launch = link.state.get("waiting", false) if down else _puller == source
 	if launch:
-		if link.role != 2:
+		if link.role != link.launcher():
 			return
 		if down and not _puller and link.state.get("waiting", false):
 			_puller = source
@@ -147,6 +153,11 @@ func _operate(link, key, pad, source, down, launch, pos):
 	if source == "mouse":
 		left = pos.x < 337.
 		right = not left
+	if link.role == 5 and down and (left or right):
+		link.nudge(right)
+		return
+	if link.role not in [1, 2]:
+		return
 	if down and (left if link.role == 1 else right):
 		if _keys.is_empty():
 			link.flip(true)
@@ -181,21 +192,23 @@ func _status(link, s):
 		1:
 			return "PARTNER WANTED   ·   %ds" % link.seconds
 		2:
-			var job = ["LEFT", "RIGHT + SPRING", "WATCHING"][link.role - 1]
+			var job = ["LEFT", "RIGHT", "WATCHING", "SPRING", "NUDGE"][link.role - 1]
+			if link.role == 2 and link.team == 2:
+				job += " + SPRING"
 			return "%s   ·   START IN %d" % [job, link.seconds]
 		3:
-			return _objective(s)
+			return _objective(s, link.team)
 		4:
 			return "SHIFT COMPLETE"
 		_:
 			return "CLOCKED OUT"
 
 
-func _objective(s):
+func _objective(s, team):
 	if s.pulling:
 		return "SPRING   %d%%" % (s.charge * 100.)
 	if s.waiting:
-		return "RIGHT PLAYER   ·   LAUNCH"
+		return "RIGHT PLAYER   ·   LAUNCH" if team == 2 else "PLAYER 3   ·   LAUNCH"
 	if s.flips != 3:
 		return ["USE BOTH FLIPPERS", "TRY RIGHT FLIPPER", "TRY LEFT FLIPPER"][s.flips]
 	if not s.returns:
@@ -270,6 +283,7 @@ func update(link, m, seated, delta):
 		m.bonus = 1.
 		m.club_header = "DOUBLE SHIFT   •   COMPLETE"
 		return
-	m.club_header = "PAIR   1,000    •    BALLS  %d" % s.balls
+	var label = "PAIR" if link.team == 2 else "%dP" % link.team
+	m.club_header = label + "   1,000    •    BALLS  %d" % s.balls
 	if sounding:
-		m.club_header = "PAIR   1,000    •    %ds    •    BALLS  %d" % [link.seconds, s.balls]
+		m.club_header = label + "   1,000    •    %ds    •    BALLS  %d" % [link.seconds, s.balls]

@@ -264,10 +264,11 @@ func _relay_badge(ob: Node3D, id: String, item: Dictionary) -> void:
 		if pieces.has(mark):
 			pieces[mark].hide()
 		return
-	var gold: bool = item.role == 1
-	var badge := _tile(mark, ob, Vector3(0, 117, 22), Vector3(36, 36, 6), "lamp" if gold else "mint")
+	var number: int = item.role if item.role < 3 else item.role - 1
+	var face: String = ["lamp", "mint", "rose", "silver"][number - 1]
+	var badge := _tile(mark, ob, Vector3(0, 117, 22), Vector3(36, 36, 6), face)
 	badge.show()
-	_text(mark + "number", badge, Vector3(0, 0, 9), str(item.role), 8., "#20112b")
+	_text(mark + "number", badge, Vector3(0, 0, 9), str(number), 8., "#20112b")
 	pieces[mark + "number"].outline_size = 0
 
 
@@ -277,6 +278,10 @@ func _relay_rail(t) -> void:
 		tint = "#ffcf6c"
 	elif m.club_turn == 2:
 		tint = "#70ffdf"
+	elif m.club_turn == 4:
+		tint = "#ff7683"
+	elif m.club_turn == 5:
+		tint = "#a7e2ff"
 	var at := Vector3(0, 1480, 295)
 	_tile("banner", self, at, Vector3(478, 42, 8), "ink").show()
 	_text("cue", self, Vector3(0, 1480, 302), m.notice, 30. if m.club_go else 26., tint, 455.)
@@ -287,8 +292,8 @@ func _relay_rail(t) -> void:
 	var lead: float = (m.CUE_OPEN + m.CUE_CLOSE) * .5
 	var x: float = m.Track.RUNNER - 360. + t.speed * lead
 	var span: float = t.speed * (m.CUE_OPEN - m.CUE_CLOSE)
-	var metal := "lamp" if m.club_turn == 1 else "mint"
-	var glow := metal if m.club_go else ("gold" if m.club_turn == 1 else "jade")
+	var metal: String = ["gold", "lamp", "mint", "ink", "rose", "silver"][m.club_turn]
+	var glow: String = metal if m.club_go else ["gold", "gold", "jade", "ink", "red", "blue"][m.club_turn]
 	_tile("pedal", self, Vector3(x, 1179, 291), Vector3(span, 10, 7), glow).visible = m.club_turn > 0
 	var pin := _tile("detent", self, Vector3(x, 1179, 298), Vector3(13, 13, 4), metal)
 	pin.rotation.z = PI / 4.

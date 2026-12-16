@@ -34,6 +34,9 @@ var board := Board.new()
 # neither a network dependency nor a second charge at the play key.
 var club_wyrm
 var club_paper
+var club_relevo
+var relevo_mode := -1
+var ring_mode := -1
 var club_midway
 var midway_mode := -1
 var midway_solo := false
@@ -156,6 +159,11 @@ func _layout() -> void:
 		# The Midway's proscenium sits above the other upright marquees.
 		# Keep its full title in frame and the two pedals above the guide.
 		var centre := 1.277
+		if mode == relevo_mode:
+			centre = 1.3 if machine.zoom else 1.287
+			var margin := .263 if machine.zoom else .496
+			var wide := .44 if machine.zoom else .552
+			distance = maxf(margin, wide * size.y / size.x) / tan(deg_to_rad(camera.fov * .5)) + .025
 		if machine.get_script() == preload("res://showcase/lily_midway.gd"):
 			centre = 1.302
 			distance = maxf(.381, .522 * size.y / size.x) / tan(deg_to_rad(camera.fov * .5))
@@ -181,6 +189,7 @@ func midway_slot() -> int:
 
 
 func bind_club(club, target: int) -> void:
+	club_relevo = club.relevo if club else null
 	club_paper = club.paper if club else null
 	club_midway = club.midway if club else null
 	club_wyrm = club.wyrm if club else null
@@ -192,6 +201,8 @@ func bind_club(club, target: int) -> void:
 		link.facing = true
 	elif mode == WYRM:
 		link.facing = not running and board.over.is_empty()
+	elif mode == relevo_mode:
+		link.facing = machines[mode - MOTH].phase == Penny.READY
 	elif mode == paper_mode:
 		link.facing = not paper_solo
 	else:
@@ -199,6 +210,8 @@ func bind_club(club, target: int) -> void:
 
 
 func club_game(which: int):
+	if which >= MOTH and which == relevo_mode:
+		return club_relevo
 	if which == WYRM:
 		return club_wyrm
 	if which >= MOTH and which == paper_mode:
@@ -241,6 +254,7 @@ func open(which: int) -> void:
 	result = ""
 	if mode == HUSH:
 		music.stream_paused = music.playing
+		hush.relay_enabled = relevo_mode >= MOTH
 		if not hush.play(): result = "Hushbreakers unavailable   ·   Check the game pack"
 		elif hush_panel and idle_picture:
 			hush.hide()
@@ -377,11 +391,20 @@ func _club_guide(back: String) -> void:
 	var hint := ""
 	if stage == 1:
 		var waiting := "Watching" if role == 3 else "Waiting for a partner"
-		line = waiting + "   ·   %ds" % link.seconds
+		line = waiting + "   ·   " + link.lobby()
 		hint = "Score 5 together and slam pink once"
 	elif stage in [2, 3]:
 		var part := "Watching"
-		if role == 1:
+		if role == link.slammer() and link.team > 2:
+			part = "You slam"
+			action = _keys("Space   Slam pink", "A   Slam pink")
+		elif role == link.stacker() and link.team > 2:
+			part = "You shift"
+			action = _keys("↑ ↓   Shift pink", "D-pad ↑ ↓   Shift pink")
+		elif link.team == 4 and role in [1, 2]:
+			part = "You steer vertically" if role == 1 else "You steer horizontally"
+			action = "↑ ↓   Steer" if role == 1 else "← →   Steer"
+		elif role == 1:
 			part = "You steer"
 			action = _keys("Arrows or WASD   Steer", "D-pad   Steer")
 		elif role == 2:
@@ -410,6 +433,8 @@ func _club_guide(back: String) -> void:
 
 
 func _club_key(code: int, pad: int, direction: Vector2i, accept: bool) -> bool:
+	if club_wyrm.pick(code, pad):
+		return true
 	var pair := code == KEY_F9 or pad == JOY_BUTTON_X
 	var watch := code == KEY_F10 or pad == JOY_BUTTON_Y
 	if pair or watch:
@@ -426,14 +451,11 @@ func _club_key(code: int, pad: int, direction: Vector2i, accept: bool) -> bool:
 	# Neither spectator inputs nor the other player's controls should
 	# depress a key on this player's cabinet or start a local game.
 	if club_wyrm.phase == 3:
-		if club_wyrm.role == 1 and direction != Vector2i.ZERO:
+		var kind = club_wyrm.act(direction, accept)
+		if kind == club_wyrm.PULSE:
+			controls.tap()
+		elif kind:
 			controls.steer(direction)
-			club_wyrm.act(direction, false)
-		elif club_wyrm.role == 2 and (direction.y != 0 or accept):
-			controls.steer(direction)
-			if accept:
-				controls.tap()
-			club_wyrm.act(direction, accept)
 	return true
 
 
@@ -452,6 +474,8 @@ func _process(delta: float) -> void:
 	if midway_mode >= MOTH and not midway_solo:
 		_midway_deck = _present_guest(midway_mode, club_midway, _midway_deck, delta)
 	if mode < 0: return
+	if mode == HUSH:
+		hush.advance(delta)
 	if mode == HUSH and organ_action != &"" and InputMap.has_action(organ_action) and Input.is_action_pressed(organ_action):
 		# A held direction keeps its valve down for as long as the game moves.
 		organ_strike = maxf(organ_strike,.62)
@@ -514,15 +538,8 @@ func _refresh_text() -> void:
 			# The cabinet pack owns its warning, title menu and in-game pause.
 			# Only advertise moves after the visitor has made those choices.
 			var state := str(hush.shell.get("state")) if is_instance_valid(hush.shell) else ""
-			var leave := Device.pick("E  Leave","Back  Leave")
 			notice.visible = state == "notice"
-			if notice.visible:
-				guide.text = Device.pick("Enter  Continue","A  Continue") + "     •     " + leave
-			elif state == "title" or state == "pause" or state == "":
-				guide.text = Device.pick("↑ ↓  Choose    Enter  Select","D-pad  Choose    A  Select") + "     •     " + leave
-			else:
-				guide.text = Device.pick("WASD  Move   Space  Swing   J  Swap   K  Tool   L  Use   Esc  Menu",
-					"Stick  Move   B  Swing   X  Swap   Y  Tool   A  Use   Start  Menu") + "   •   " + leave
+			guide.text = hush.guide_for(state, Device.is_pad())
 		WYRM:
 			title.text = ""
 			if club_wyrm:
@@ -540,13 +557,11 @@ func _refresh_text() -> void:
 				var solo := _keys("Space   Solo", "A   Solo") + price
 				guide.text = solo + "     ·     " + back
 				if club_wyrm:
-					var other := _keys(
-						"F9   Free co-op    F10   Watch free", "X   Free co-op    Y   Watch free"
-					)
+					var other: String = club_wyrm.billing(_club_pad) + _keys("    F10   Watch", "    Y   Watch")
 					if club_wyrm.display:
 						detail.text = club_wyrm.display
 						if club_wyrm.display == "Partner wanted":
-							other = _keys("F9   Join free    F10   Watch", "X   Join free    Y   Watch")
+							detail.text = "Join %d/%d" % [club_wyrm.filled, club_wyrm.team]
 						else:
 							other = _keys("F10   Watch free", "Y   Watch free")
 					guide.text = solo + "     ·     " + other + "     ·     " + back
@@ -595,9 +610,15 @@ func handle(event: InputEvent) -> void:
 			close()
 			return
 		var machine := machines[mode-MOTH]
+		if mode == relevo_mode:
+			machine.handle(event, Vector2.ZERO)
+			return
 		var pos := Vector2.ZERO
 		if event is InputEventMouse:
 			pos = machine.pointer(player.camera,event.position)
+		if mode == ring_mode:
+			machine.handle(event, pos)
+			return
 		if mode == paper_mode and not paper_solo and _paper_deck:
 			_paper_deck.handle(self, machine, event, pos)
 			return

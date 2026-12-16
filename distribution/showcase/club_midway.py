@@ -1,14 +1,13 @@
-"""Lily's Midway relay. The club drives one belt and alternates the jump pedal."""
+"""Lily's Midway relay. The club drives one belt and hands off the jump pedal."""
 
 from dataclasses import dataclass
+from itertools import cycle
 import math
 import random
 import struct
 
-from club_house import ACTION, ARCADE, POSE_EPS
-from club_wyrm import (
-    AUDIENCE, COUNTDOWN, JOIN, LEAVE, LOOK, PLAYING, POLL, WATCH, WIN, TwoHands,
-)
+from club_house import ARCADE, POSE_EPS
+from club_wyrm import COUNTDOWN, PLAYERS, PLAYING, WIN, SharedCabinet
 
 MIDWAY = 43
 JUMP = 16
@@ -56,7 +55,7 @@ class Obstacle:
 
 
 class Track:
-    def __init__(self, course):
+    def __init__(self, course, players=2):
         self.rng = random.Random(course)
         self.obstacles = []
         self.tickets = 3
@@ -64,7 +63,7 @@ class Track:
         self.distance = self.height = self.airtime = self.buffer = 0.
         self.speed = 244.
         self.next = 620.
-        self.next_role = 1
+        self.pedals = cycle(PLAYERS[:players])
         self.feed()
 
     def feed(self):
@@ -73,8 +72,7 @@ class Track:
             kind = DRUM if self.next == 620. else self.rng.randint(
                 DRUM, JACK if self.next < 4200. else PAIR
             )
-            self.obstacles.append(Obstacle(self.next - self.distance, kind, self.next_role))
-            self.next_role = 3 - self.next_role
+            self.obstacles.append(Obstacle(self.next - self.distance, kind, next(self.pedals)))
             self.next += self.rng.uniform(1.14, 1.48) * min(420., self.speed + 24.)
 
     @property
@@ -124,7 +122,8 @@ class Track:
         self.feed()
 
 
-class Cabinet(TwoHands):
+class Cabinet(SharedCabinet):
+    action = MIDWAY
     ledger = "midway_prize"
     off = OFF
     abandoned = 6
@@ -140,7 +139,7 @@ class Cabinet(TwoHands):
         )
 
     def new_game(self):
-        self.track = Track(self.generation)
+        self.track = Track(self.generation, self.capacity)
 
     def advance(self, house, now):
         if self.phase == COUNTDOWN and now >= self.start:
@@ -170,41 +169,13 @@ class Cabinet(TwoHands):
         return REPLY.pack(
             0 if public else self.generation, self.phase, self.roles.get(seat, 0),
             max(0, math.ceil(self.deadline - now)), int(seat in self.paid),
-            0 if public else sum(role == AUDIENCE for role in self.roles.values()),
+            self.attendance(public),
             track.tickets, track.notes, track.cleared, self.ticks, track.distance,
             track.speed, track.height, track.airtime, *(n for rack in racks for n in rack),
         )
 
-    def answer(self, club, seat, command, now):
-        op, kind, generation, seq = ACTION.unpack(command)
-        if op != MIDWAY:
-            return OFF
-        if kind == LOOK:
-            if generation or seq or not self.phase or seat in self.roles:
-                return OFF
-            if any(club.house.apart(seat, member) for member in self.roles):
-                return OFF
-            return self.snapshot(now)
-        if kind in (JOIN, WATCH):
-            if generation or seq or not self.join(club.house, seat, kind, now):
-                return OFF
-        elif generation != self.generation or seat not in self.roles:
-            return OFF
-        elif kind in (POLL, LEAVE):
-            if seq:
-                return OFF
-            if kind == LEAVE:
-                self.leave(seat, now)
-                return OFF
-        elif kind != JUMP or not seq or self.roles[seat] == AUDIENCE:
-            return OFF
-        self.touched[seat] = now
-        role = self.roles[seat]
-        if role != AUDIENCE:
-            # Resolve every contact before deciding whose pedal is live.
-            self.advance(club.house, now)
-            if seq > self.sequence[seat]:
-                self.sequence[seat] = seq
-                if self.phase == PLAYING:
-                    self.track.jump(role)
-        return self.snapshot(now, seat)
+    def allowed(self, role, kind):
+        return kind == JUMP
+
+    def press(self, role, kind, house, now):
+        self.track.jump(role)

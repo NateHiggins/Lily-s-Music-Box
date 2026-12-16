@@ -1,5 +1,9 @@
 extends "res://showcase/v4/plaza.gd"
-## Independent private server. One outstanding request bounds queued snapshots.
+## One outstanding request bounds queued snapshots in both club modes.
+const OpenLine = preload("res://showcase/v4/open_line.gd")
+var open_house = false
+var social = PackedByteArray()
+var social_key = 0
 const Walk = preload("res://showcase/v4/walk_link.gd")
 const BathLink = preload("res://showcase/v4/bath_link.gd")
 const GardenLink = preload("res://showcase/v4/garden_link.gd")
@@ -31,7 +35,8 @@ var dreams = preload("res://showcase/v4/dream_link.gd").new()
 var walk = Walk.new()
 var paper = preload("res://showcase/v4/paper_link.gd").new()
 var midway = preload("res://showcase/v4/midway_link.gd").new()
-var cabinets = [wyrm, paper, midway]
+var relevo = preload("res://showcase/v4/relevo_link.gd").new()
+var cabinets = [wyrm, paper, midway, relevo]
 var phone = preload("res://showcase/v4/phone.gd").new()
 var desk = preload("res://showcase/v4/incident.gd").new()
 var baths = BathLink.new()
@@ -248,13 +253,18 @@ var until_time = 0.
 
 
 func proof(n, role):
+	if open_house:
+		var domain = OpenLine.DOMAIN.to_utf8_buffer()
+		return Crypto.new().hmac_digest(
+			HashingContext.HASH_SHA256, domain, n + domain + role.to_utf8_buffer()
+		)
 	return Crypto.new().hmac_digest(
 		HashingContext.HASH_SHA256, code.to_utf8_buffer(), n + ("club25" + role).to_utf8_buffer()
 	)
 
 
 func household_key_path():
-	return key_file
+	return OpenLine.PROFILE if open_house and key_file == "user://v4_house.key" else key_file
 
 
 func household():
@@ -286,7 +296,10 @@ func identity():
 		f.close()
 		if FileAccess.get_file_as_bytes(path) != local:
 			return false
-	secret = Crypto.new().hmac_digest(HashingContext.HASH_SHA256, local, challenge.slice(0, 16))
+	var salt = challenge.slice(0, 16)
+	if open_house:
+		salt = OpenLine.DOMAIN.to_utf8_buffer() + salt
+	secret = Crypto.new().hmac_digest(HashingContext.HASH_SHA256, local, salt)
 	var hash = HashingContext.new()
 	hash.start(HashingContext.HASH_SHA256)
 	hash.update(secret)
@@ -297,6 +310,8 @@ func identity():
 
 
 func ask(op, target = 0):
+	if open_house and OpenLine.restricted(op):
+		return
 	if command.size() or processing_order or not seat:
 		return
 	command.resize(10)
@@ -466,6 +481,10 @@ func shipment():
 
 
 func control(k, selected, shifted = false):
+	if open_house and (k == KEY_V or shelf and k in [KEY_F2, KEY_F3]):
+		notice = "Gifts, trades and visits are for private clubs"
+		until_time = age + 3.
+		return true
 	if (workshop or post.booth or post.audience) and k in [KEY_B, KEY_F9, KEY_F10]:
 		return true
 	if kind in [FREIGHT, DISPATCH]:
@@ -661,6 +680,8 @@ func caption(selected):
 		return "Enter   Pack away" if home else "Installed at 4B"
 	if home:
 		return "Enter   Install in your room"
+	if open_house:
+		return "Visit 4B to install"
 	if selected:
 		var terms = "Gift" if request < 0 else "For " + ITEMS[request]
 		return "%s   •   F2 Terms   F3 Offer to %d" % [terms, selected]
@@ -695,8 +716,12 @@ func watching_cabinet():
 
 func connect_club(address, invite):
 	host_ip = address
-	code = invite
-	net = StreamPeerTCP.new()
+	code = "" if open_house else invite
+	if open_house:
+		phone.reset()
+		phone = OpenLine.NoPhone.new()
+	# Only an explicit loopback address qualifies for local cleartext testing.
+	net = OpenLine.new() if open_house and address != "127.0.0.1" else StreamPeerTCP.new()
 	var err = net.connect_to_host(address, 29442)
 	if err != OK:
 		fail()
@@ -704,6 +729,8 @@ func connect_club(address, invite):
 
 
 func stop():
+	social.clear()
+	social_key = 0
 	phone.reset()
 	for link in cabinets:
 		link.reset()
@@ -737,6 +764,8 @@ func stop():
 
 
 func fail():
+	social.clear()
+	social_key = 0
 	phone.reset()
 	for link in cabinets:
 		link.reset()
@@ -758,6 +787,8 @@ func fail():
 	billiards.detach()
 	net.disconnect_from_host()
 	message = "Club offline, full or invitation declined   •   F4"
+	if open_house:
+		message = "Open House unavailable   /   F4"
 	roster.clear()
 	seat = 0
 	playback = false
@@ -844,6 +875,8 @@ func snapshot(data):
 	partner = household.decode_u32(11)
 	ticket = household.decode_u32(15)
 	kind = household[19]
+	if open_house and (OpenLine.restricted(kind) or (direction and not kind)):
+		return false
 	shared = bool(household[20])
 	if was_sharing and (not shared or kind != VISIT or partner != previous_visitor):
 		# A turntable poll can report a departure before the next piano score.
@@ -1065,7 +1098,8 @@ func step(delta, pose, look, _time, paused = false):
 		offer = false
 		record = 0
 		tracks.clear()
-	phone.update(self, paused)
+	if not open_house:
+		phone.update(self, paused)
 	# The previous request owns its exact reply length, including when the
 	# player has already stepped away or turned toward another cabinet.
 	var cabinet = null
@@ -1096,6 +1130,8 @@ func step(delta, pose, look, _time, paused = false):
 		var extra = phone.LIMIT + phone.HEADER if phone.waiting else 0
 		if cabinet:
 			extra += cabinet.BYTES
+		if open_house:
+			extra += OpenLine.SOCIAL_BYTES
 		if buffer.size() + n > HEADER + 28 * CAP + extra:
 			fail()
 			return
@@ -1150,7 +1186,13 @@ func step(delta, pose, look, _time, paused = false):
 			fail()
 			return
 		var tail = cabinet.BYTES if cabinet else phone.response_size
-		if buffer.size() >= size + tail:
+		var suffix = OpenLine.SOCIAL_BYTES if open_house else 0
+		if buffer.size() >= size + tail + suffix:
+			if open_house and not OpenLine.valid_board(
+				buffer.slice(size + tail, size + tail + suffix), CAP
+			):
+				fail()
+				return
 			if not snapshot(take(size)):
 				fail()
 				return
@@ -1160,12 +1202,16 @@ func step(delta, pose, look, _time, paused = false):
 			if phone.waiting and not phone.receive(take(tail), self):
 				fail()
 				return
+			if open_house:
+				social = take(suffix)
 			if not expected_id.is_empty():
 				expected_id = PackedByteArray()
 				notice = "Back in the club   •   %d¢   •   F8   Your collection" % coins
 				until_time = age + 4.
 			pending = false
 	if stale:
+		social.clear()
+		social_key = 0
 		dreams.release()
 		walk.clear()
 		for link in cabinets:
@@ -1223,7 +1269,7 @@ func step(delta, pose, look, _time, paused = false):
 			command.resize(10)
 			command.fill(0)
 		var audio = PackedByteArray()
-		if phone.target:
+		if phone.target and not open_house:
 			if processing_order:
 				phone.hang_up()
 			else:
@@ -1235,11 +1281,17 @@ func step(delta, pose, look, _time, paused = false):
 				looking.request(packet, command)
 			else:
 				walk.request(self, packet, command)
+		if open_house and OpenLine.restricted(command[0]):
+			command.fill(0)
+			processing_order = false
 		desk.in_flight = command[0] == desk.REPORT
 		packet.append_array(command)
 		packet.append_array(billiards.wire())
 		packet.append_array(concert.wire())
 		packet.append_array(audio)
+		if open_house:
+			packet.append(social_key if not paused and social_key in [1, 2, 3, 4] else 0)
+			social_key = 0
 		command.clear()
 		if net.put_data(packet) != OK:
 			fail()

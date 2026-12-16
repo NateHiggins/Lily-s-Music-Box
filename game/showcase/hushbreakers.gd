@@ -6,11 +6,20 @@ signal returned
 const CANVAS := Vector2i(768,448)
 const SHA256 := "60447dc2cdd97fa989056ea472b980fb0c2f7aa4dcb7e9eff82449fc53f6b0b4"
 const SETTINGS := "user://hushbreakers/settings.cfg"
+const SHIFT := 25.
 static var mounted := false
 var view: SubViewport
 var shell: Node
 var controls: Node
 var generation := 0
+
+# A seat is local to one organ and one shared pack session. No guest seat,
+# settings edit or second copy of the match. Use its native pause to pass.
+var relay_enabled := false
+var seats := 1
+var seat := 0
+var seconds := SHIFT
+var passing := false
 
 func _ready() -> void:
 	expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -86,12 +95,102 @@ func hold() -> void:
 	controls.take_buttons()
 
 func handle(event: InputEvent) -> void:
+	if not shell:
+		var escape: bool = event is InputEventKey and (
+			event.physical_keycode in [KEY_E, KEY_ESCAPE] or event.keycode in [KEY_E, KEY_ESCAPE])
+		var leave: bool = event is InputEventJoypadButton and (
+			event.button_index in [JOY_BUTTON_B, JOY_BUTTON_BACK, JOY_BUTTON_START])
+		if (escape or leave) and event.is_pressed() and not event.is_echo():
+			returned.emit()
+		return
+	if _roster(event):
+		return
 	if event.is_pressed() and not event.is_echo():
-		if (event is InputEventKey and event.physical_keycode == KEY_E) or (event is InputEventJoypadButton and event.button_index == JOY_BUTTON_BACK):
+		if (event is InputEventKey and event.physical_keycode == KEY_E) or (
+			event is InputEventJoypadButton and event.button_index == JOY_BUTTON_BACK):
 			returned.emit()
 			return
 	if shell and shell.process_mode != Node.PROCESS_MODE_DISABLED:
 		controls.feed(event)
+
+func _roster(event: InputEvent) -> bool:
+	if not relay_enabled or shell.state not in ["title", "pause", "paused"]:
+		return false
+	var tab: bool = event is InputEventKey and (
+		event.physical_keycode == KEY_TAB or event.keycode == KEY_TAB)
+	var shoulder: bool = event is InputEventJoypadButton and (
+		event.button_index == JOY_BUTTON_LEFT_SHOULDER)
+	if not tab and not shoulder:
+		return false
+	if event.is_pressed() and not event.is_echo():
+		seats = seats % 4 + 1
+		_reset_shift()
+	return true
+
+
+func _reset_shift() -> void:
+	seat = 0
+	seconds = SHIFT
+	passing = false
+
+
+func advance(delta: float) -> void:
+	if seats == 1 or not shell or shell.process_mode == Node.PROCESS_MODE_DISABLED:
+		return
+	if shell.state in ["title", "ended"]:
+		_reset_shift()
+		return
+	if shell.state != "playing":
+		return
+	passing = false
+	var game = shell.game
+	if not is_instance_valid(game) or game.held:
+		return
+	if game.end_screen and not game.end_screen.shown().is_empty():
+		return
+	seconds = maxf(0., seconds - delta)
+	if seconds > 0.:
+		return
+	controls.take_buttons()
+	shell.pause()
+	if shell.state in ["pause", "paused"]:
+		passing = true
+		seat = (seat + 1) % seats
+		seconds = SHIFT
+
+
+func guide_for(state: String, pad: bool) -> String:
+	var leave := "Back  Leave" if pad else "E  Leave"
+	var accept := "A" if pad else "Enter"
+	if state == "":
+		return leave
+	if state == "notice":
+		return accept + "  Continue     •     " + leave
+	if state in ["title", "pause", "paused"]:
+		return _menu(pad, accept, leave)
+	if state == "ended":
+		return accept + "  Replay     •     " + leave
+	if state == "playing" and seats > 1:
+		var moves := "Stick Move  B Swing  X Swap  Y Tool  A Use  Start Menu" if pad else (
+			"WASD Move  Space Swing  J Swap  K Tool  L Use  Esc Menu")
+		return "P%d/%d   %02ds  →  P%d   •   %s   •   %s" % [
+			seat + 1, seats, ceili(seconds), (seat + 1) % seats + 1, moves, leave]
+	var solo := "Stick  Move   B  Swing   X  Swap   Y  Tool   A  Use   Start  Menu" if pad else (
+		"WASD  Move   Space  Swing   J  Swap   K  Tool   L  Use   Esc  Menu")
+	return solo + "   •   " + leave
+
+
+func _menu(pad: bool, accept: String, leave: String) -> String:
+	var choose := "D-pad  Choose" if pad else "↑ ↓  Choose"
+	var menu := choose + "   " + accept + "  Select   •   " + leave
+	if not relay_enabled:
+		return menu
+	var size_hint := "LB" if pad else "Tab"
+	var roster := "Solo" if seats == 1 else "%dP relay" % seats
+	if passing:
+		return "Pass to P%d/%d    •    %s    •    %s  Seats" % [seat + 1, seats, menu, size_hint]
+	return "%s   %s  Seats    •    %s" % [roster, size_hint, menu]
+
 
 func _exit_tree() -> void:
 	if is_instance_valid(controls): controls.queue_free()

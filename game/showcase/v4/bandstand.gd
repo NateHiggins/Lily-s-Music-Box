@@ -59,15 +59,19 @@ func can_redial():
 func rejoin(demo):
 	if not can_redial():
 		return ERR_UNAVAILABLE
-	return begin(demo, false, redial.host, redial.invite, 29442, "*", true, redial)
+	return begin(
+		demo, false, redial.host, redial.invite, 29442, "*", true, redial, redial.get("open", false)
+	)
 
 
 func hang_up(was_live):
 	var retry = redial
+	var public_line = jam.open_house
 	var reason = jam.message
 	if was_live and not jam.confirmed_id.is_empty():
 		retry = {
 			"host": jam.host_ip,
+			"open": public_line,
 			"invite": jam.code,
 			"profile": jam.household_key_path(),
 			"identity": jam.confirmed_id
@@ -82,13 +86,19 @@ func hang_up(was_live):
 	clear()
 	dedicated = true
 	jam = Club.new()
+	jam.open_house = public_line
 	jam.message = reason
 	redial = retry
 
 
 func begin(
-	demo, host, address = "", invite = "", port = 29441, bind_ip = "*", club = false, retry = {}
+	demo, host, address = "", invite = "", port = 29441, bind_ip = "*",
+	club = false, retry = {}, open_house = false
 ):
+	if not retry.is_empty() and retry.get("open", false) != open_house:
+		return ERR_INVALID_PARAMETER
+	if open_house:
+		club = true
 	clear()
 	demo.table.stop()
 	if not demo.gloves.jam_part:
@@ -115,6 +125,7 @@ func begin(
 	dedicated = club
 	if club:
 		jam = Club.new()
+		jam.open_house = open_house
 		if not retry.is_empty():
 			redial = retry
 			jam.key_file = retry.profile

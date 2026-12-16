@@ -24,18 +24,27 @@ func _clear_window():
 	window.clear()
 
 
+func stacker():
+	return 4 if team == 4 else 2
+
+
+func slammer():
+	return SEATS[team - 1]
+
+
 func act(direction, pulse):
 	if phase != 3 or role == 3 or _queue.size() >= 3:
 		return
 	var kind = IDLE
-	if role == 2 and pulse:
+	if role == slammer() and pulse:
 		kind = PULSE
-	elif direction.y:
+	elif direction.y and role in [1, stacker()]:
 		kind = UP if direction.y < 0 else DOWN
-	elif role == 1 and direction.x:
+	elif direction.x and role == (2 if team == 4 else 1):
 		kind = LEFT if direction.x < 0 else RIGHT
 	if kind:
 		_queue.append(kind)
+	return kind
 
 
 func _aisle(data):

@@ -47,10 +47,18 @@ func build():
 	add_child(guards)
 	for at in [bank.position,lead.position]:
 		room.post._wall(guards,at+Vector3.UP,Vector3(.73,2.,1.48 if at.x>14. else .79))
-	for i in room.FAMILIES.size()+room.bill.machines.size():
-		var name_tag=room.FAMILIES[i] if i<7 else "Guest_"+room.bill.machines[i-7].id
+	for i in room.MARKS.size():
+		var name_tag
+		if i == counter.relevo_mode:
+			name_tag = "Relevo"
+		elif i == counter.ring_mode:
+			name_tag = "Orbit"
+		else:
+			name_tag = room.FAMILIES[i] if i < 7 else "Guest_" + room.bill.machines[i-7].id
 		var machine=room.get_node(name_tag)
-		var cap=act(name_tag,machine.position+Vector3.UP*(room.HEIGHTS[i] if i<7 else 1.72),1.,machine.rotation.y)
+		var height = room.HEIGHTS[i] if i<7 else (2.03 if i==counter.relevo_mode else 1.72)
+		if i == counter.ring_mode: height = 1.93
+		var cap=act(name_tag,machine.position+Vector3.UP*height,1.,machine.rotation.y)
 		anchors.append(cap)
 		var sleeves=cast(cap,"Sleeves",Vector3.ZERO)
 		for side in [-1,1]:
@@ -236,6 +244,10 @@ func _won(i):
 			3:return game.game.delivered>0 and game.game.gave_up==0
 			4:return game.game.filed>0 and game.game.missed==0
 			_:return game.game.state==game.game.State.WON
+	if i == counter.relevo_mode:
+		return game.bout.s.phase == "won"
+	if i == counter.ring_mode:
+		return game.phase == game.BELL and game.scores.max() > 0
 	match get_parent().bill.machines[i-7].game:
 		"pinball":return game.bonus>0. and game.points>0
 		"lily":return game.phase==game.PLAY and game.track!=null and game.track.cleared>=12

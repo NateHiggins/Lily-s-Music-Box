@@ -752,6 +752,13 @@ func _process(delta):
 		n.visible = (
 			distance < a.draw.visibility_range_end and (a.travelling or a.zone != 0 or conductor.deck.visible)
 		)
+		# The machine camera sits in the promenade. Keep a passing ink
+		# resident out of the narrow gap between the lens and the glass.
+		if n.visible and a.zone == 3 and is_instance_valid(conductor.hall):
+			var desk = conductor.hall.counter
+			if desk and desk.mode >= 0 and desk.mode != desk.PHOTO:
+				var offset = eye.to_local(n.global_position)
+				n.visible = not (absf(offset.x) < 1.05 and offset.z > -1.68 and offset.z < .52)
 		if not n.visible or not n.is_visible_in_tree():
 			continue
 		if sound.index == i:

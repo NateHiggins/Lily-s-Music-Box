@@ -21,6 +21,16 @@ ROOT = Path(__file__).resolve().parents[2]
 CHUNK = 4 * 1024 * 1024
 
 
+def copy_play_guide(destination):
+    folder = Path(__file__).parent
+    launcher = "Open House rehearsal.cmd"
+    shutil.copyfile(folder / launcher, destination / launcher)
+    guide = (folder / "V4.md").read_text(encoding="utf8")
+    controls = guide.split("## How to play\n", 1)[1].split("## Build and verification", 1)[0]
+    text = controls.replace("**", "").replace("### ", "").strip()
+    (destination / "How to play.txt").write_text(text + "\n", encoding="utf-8-sig")
+
+
 def counted(stream):
     return read_exact(stream, UINT32.unpack(read_exact(stream, 4))[0])
 
@@ -39,6 +49,7 @@ V4_SCRIPTS = (
     "pit.gd", "musician.gd", "my_part.gd", "bandstand.gd", "club.gd", "incident.gd",
     "handset.gd", "phone.gd", "switchboard.gd", "wyrm_link.gd",
     "cabinet_link.gd", "paper_link.gd", "paper_deck.gd", "midway_link.gd", "midway_deck.gd",
+    "relevo_link.gd", "open_line.gd", "open_marquee.gd",
     "dream_link.gd", "walk_link.gd",
     "traffic_timetable.gd", "shared_avenue.gd",
     "express.gd", "doubles.gd", "club_pool.gd", "night_market.gd", "market_walk.gd", "market_blades.gd",
@@ -481,11 +492,12 @@ def build(base_dir, destination, exhibits, hushbreakers, wardrobe_project=None, 
         shutil.copyfile(hushbreakers / name, destination / name)
     os.replace(temporary, destination_pack)
     if v4:
+        copy_play_guide(destination)
         shutil.copyfile(receiver, destination / receiver.name)
         for helper in (
             "orison_club.py", "club_house.py", "club_pool.py", "club_desk.py",
             "club_voice.py", "club_wyrm.py", "club_paper.py", "paper_physics.py", "club_dreams.py",
-            "club_walk.py", "club_midway.py",
+            "club_walk.py", "club_midway.py", "club_relevo.py", "club_open.py",
         ):
             shutil.copyfile(Path(__file__).with_name(helper), destination / helper)
     shutil.copyfile(base_dir / "PleaseRemainOnTheLine.exe", destination / "Orison.exe")
@@ -501,5 +513,5 @@ if __name__ == "__main__":
     parser.add_argument("--exhibits", type=Path, required=True)
     parser.add_argument("--hushbreakers", type=Path, required=True)
     parser.add_argument("--wardrobe-project", type=Path, help="Godot project containing matching stage top imports")
-    parser.add_argument("--v4", action="store_true", help="Opt in to the isolated private multiplayer preview")
+    parser.add_argument("--v4", action="store_true", help="Opt in to the V4 multiplayer preview")
     build(**vars(parser.parse_args()))

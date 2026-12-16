@@ -79,13 +79,18 @@ func _relay_lights(machine, showing: bool) -> void:
 		var badge := "relay%d" % i
 		var colour := "lamp" if i == 0 else "mint"
 		var base := "gold" if i == 0 else "jade"
-		var live: bool = showing and machine.club_turn == i + 1
+		var number := i + 1
+		if showing and machine.club_turn == i + 4:
+			number += 2
+			colour = "rose" if i == 0 else "silver"
+			base = "red" if i == 0 else "blue"
+		var live: bool = showing and machine.club_turn in [i + 1, i + 4]
 		var go: bool = live and (machine.club_go or pressure[i] > .2)
 		var rim: Node3D = works.pieces["rim%d" % i]
 		rim.get_child(0).material_override = works.finishes[colour if go else "gold"]
 		if showing:
 			works._tile(badge, caps[i], Vector3(0, 75, 0), Vector3(47, 49, 14), colour if live else "ink").show()
-			works._text(badge + "digit", caps[i], Vector3(0, 75, 10), str(i + 1), 38.,
+			works._text(badge + "digit", caps[i], Vector3(0, 75, 10), str(number), 38.,
 				"#191725" if live else "#ffedce")
 			works.pieces[badge + "digit"].outline_size = 0
 			works.pieces[badge + "digit"].show()
@@ -117,13 +122,17 @@ func _process(dt: float) -> void:
 		drive = Vector2(machine.lift[0], machine.lift[1])
 		var goal := 1. if machine.waiting and machine.phase!=machine.BELL and not machine.held[1] else 0.
 		# Both staplers move on the table, but the other player's button
-		# must not animate this player's fingers. Only the right seat pulls.
+		# must not animate this player's fingers. The spring can have its own seat.
 		if machine.club_role >= 0:
 			if machine.club_role != 1:
 				drive.x = 0.
 			if machine.club_role != 2:
 				drive.y = 0.
+			if counter.club_paper and machine.club_role != counter.club_paper.launcher():
 				goal = 0.
+			if machine.club_role == 5 and counter.club_paper:
+				var hit: int = counter.club_paper.state.get("nudge", 0)
+				if hit: drive[hit - 1] = .72
 		grip = goal if dt==0. or machine.held[1] else move_toward(grip,goal,dt*7.)
 	pressure = pressure.lerp(drive,1.-exp(-dt*38.))
 	var relay: bool = machine and mode == counter.midway_mode and machine.club_role >= 0
@@ -132,6 +141,20 @@ func _process(dt: float) -> void:
 		var side := 2.*i-1.
 		var mount := caps[i]
 		var cap: Node3D = works.pieces["keycap%d"%i]
+		if mode == counter.relevo_mode and machine:
+			mount.hide()
+			var seat: int = machine.hand_slot()
+			var panel = machine.panel
+			var bits: int = machine.held[seat]
+			pressure[0] = .65
+			pressure[1] = .94 if bits & 112 else .15
+			if i == 0:
+				points[i] = panel.sticks[seat].to_global(Vector3(0, .084, 0))
+			else:
+				var bank = panel.jumps if bits & 32 else panel.buttons
+				if bits & 64: bank = panel.specials
+				points[i] = bank[seat].to_global(Vector3(0, 0, .014))
+			continue
 		mount.visible = mode != counter.HUSH
 		if mode==counter.HUSH:
 			if counter.organ_key>=0 and (counter.organ_key<6)==(i==0):

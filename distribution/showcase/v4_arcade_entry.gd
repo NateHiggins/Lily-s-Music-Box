@@ -190,7 +190,7 @@ func run():
 			hall.shops.doors.size() == 11 and hall.shops.castings.size() == 11,
 			"eleven shops stocked"
 		)
-		verify(hall.MARKS.size() == 9, "seven permanent stations and two guest stations")
+		verify(hall.MARKS.size() == 11, "nine permanent stations and two guest stations")
 		verify(hall.walkers.size() >= 2, "promenade has walkers")
 		print("CARTS ", region.finish.pushcarts.size())
 		for i in hall.MARKS.size():

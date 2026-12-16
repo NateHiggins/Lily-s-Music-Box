@@ -1,17 +1,18 @@
-"""Paper Jam doubles. The club alone advances the physical playfield and pays the pair."""
+"""Paper Jam. The club advances one physical playfield and pays the team."""
 
 from copy import deepcopy
 import math
 import struct
 
-from club_house import ACTION, ARCADE, POSE_EPS
+from club_house import ARCADE, POSE_EPS
 from club_wyrm import (
-    AUDIENCE, COUNTDOWN, JOIN, LEAVE, LOOK, OPERATOR, PLAYING, POLL, WATCH, WIN, TwoHands,
+    COUNTDOWN, FOURTH, OPERATOR, PLAYING, STEER, THIRD, WIN, SharedCabinet,
 )
 from paper_physics import HZ, Table
 
 PAPER = 40
-BUTTONS = 16  # bit 0 is one's own flipper, bit 1 is the right player's spring
+BUTTONS = 16  # bit 0 is one's own flipper, bit 1 is the spring
+NUDGE_LEFT, NUDGE_RIGHT = 20, 21
 DRAINED = 5
 # Generation, phase, role, seconds, prize, spectators, switch bits, contributions,
 # balls remaining, simulation tick, score, centre and velocity, then 12 dial readings.
@@ -24,7 +25,8 @@ def dial(value, maximum=1.):
     return min(255, max(0, round(value * 255 / maximum)))
 
 
-class Cabinet(TwoHands):
+class Cabinet(SharedCabinet):
+    action = PAPER
     ledger = "paper_prize"
     off = OFF
     abandoned = 6
@@ -42,6 +44,7 @@ class Cabinet(TwoHands):
     def new_game(self):
         self.table = Table()
         self.buttons = self.flips = 0
+        self.nudge_end = self.nudge_flag = 0
 
     def advance(self, house, now):
         if self.phase == COUNTDOWN and now >= self.start:
@@ -79,6 +82,10 @@ class Cabinet(TwoHands):
                 break
             self.reel.append((sample.x, sample.y, sample.vx, sample.vy, *sample.lift))
             sample.tick(*sample.held, False)
+        apex = min(range(len(self.reel)), key=lambda i: self.reel[i][1])
+        # Finish lifting both bats even if a very close bumper cut the arc short.
+        final = self.reel[apex][:4] + self.reel[-1][4:]
+        self.reel = self.reel[:apex] + [final]
 
     def snapshot(self, now, seat=None):
         t = self.table
@@ -86,17 +93,22 @@ class Cabinet(TwoHands):
             int(t.waiting) | int(t.pulling) << 1 | int(t.gate_open) << 2
             | int(t.skill) << 3 | ((self.buttons & 3) << 4)
         )
+        if self.phase == PLAYING and self.ticks < self.nudge_end:
+            flags |= self.nudge_flag
         x, y, vx, vy, left, right = t.x, t.y, t.vx, t.vy, *t.lift
         lights = t.lights
         if self.phase == WIN:
-            frame = max(0, int((now - self.strike) * HZ / 4))
+            # A return can ricochet straight back off the lowest bumper.
+            # Hold the real contact briefly, then freeze the winning arc at
+            # its apex so every spectator can read it after all lamps light.
+            frame = max(0, int((now - self.strike - .12) * HZ / 4))
             x, y, vx, vy, left, right = self.reel[min(frame, len(self.reel) - 1)]
             lights = (1, 3, 7)[min(2, frame // 18)]
         public = seat is None
         return REPLY.pack(
             0 if public else self.generation, self.phase, self.roles.get(seat, 0),
             max(0, math.ceil(self.deadline - now)), int(seat in self.paid),
-            0 if public else sum(role == AUDIENCE for role in self.roles.values()),
+            self.attendance(public),
             flags, self.flips | (t.returns << 2), t.balls,
             self.ticks, t.points, x, y, vx, vy,
             dial(t.charge), dial(left), dial(right), *(dial(v, .16) for v in t.flash),
@@ -104,43 +116,30 @@ class Cabinet(TwoHands):
             t.stamp, lights,
         )
 
-    def answer(self, club, seat, command, now):
-        op, kind, generation, seq = ACTION.unpack(command)
-        if op != PAPER:
-            return OFF
-        if kind == LOOK:
-            if generation or seq or not self.phase or seat in self.roles:
-                return OFF
-            if any(club.house.apart(seat, member) for member in self.roles):
-                return OFF
-            return self.snapshot(now)
-        if kind in (JOIN, WATCH):
-            if generation or seq or not self.join(club.house, seat, kind, now):
-                return OFF
-        elif generation != self.generation or seat not in self.roles:
-            return OFF
-        elif kind in (POLL, LEAVE):
-            if seq:
-                return OFF
-            if kind == LEAVE:
-                self.leave(seat, now)
-                return OFF
-        elif (
-            kind not in range(BUTTONS, BUTTONS + 4) or not seq
-            or self.roles[seat] == AUDIENCE or (kind & 2 and self.roles[seat] != OPERATOR)
-        ):
-            return OFF
-        self.touched[seat] = now
-        role = self.roles[seat]
-        if role != AUDIENCE:
-            # Never backdate a button change into the part of the trajectory
-            # that elapsed while the command was in flight.
-            self.advance(club.house, now)
-            if seq > self.sequence[seat]:
-                self.sequence[seat] = seq
-                if self.phase == PLAYING:
-                    if role == OPERATOR:
-                        self.buttons = (self.buttons & 1) | ((kind & 3) << 1)
-                    else:
-                        self.buttons = (self.buttons & 6) | (kind & 1)
-        return self.snapshot(now, seat)
+    def allowed(self, role, kind):
+        if role == FOURTH:
+            return kind in (NUDGE_LEFT, NUDGE_RIGHT)
+        if role == THIRD:
+            return kind in (BUTTONS, BUTTONS | 2)
+        if role == OPERATOR and self.capacity == 2:
+            return BUTTONS <= kind < BUTTONS + 4
+        return kind in (BUTTONS, BUTTONS | 1)
+
+    def press(self, role, kind, house, now):
+        if role == FOURTH:
+            # Nudge only the moving ball, at most once per second. A shove
+            # can rescue a drain but never scores or counts as a return.
+            t = self.table
+            if not t.waiting and self.ticks >= self.nudge_end:
+                t.vx += -165. if kind == NUDGE_LEFT else 165.
+                t.vy -= 115.
+                t._limit()
+                self.nudge_end = self.ticks + HZ
+                self.nudge_flag = 64 if kind == NUDGE_LEFT else 128
+        elif role == THIRD:
+            self.buttons = (self.buttons & 3) | ((kind & 2) << 1)
+        elif role == OPERATOR and self.capacity == 2:
+            self.buttons = (self.buttons & 1) | ((kind & 3) << 1)
+        else:
+            mask = 1 if role == STEER else 2
+            self.buttons = (self.buttons & ~mask) | (mask if kind & 1 else 0)

@@ -175,6 +175,35 @@ func prepare(host: Node, from_street := false) -> bool:
 		counter.machines.append(guest)
 		guest.install(counter,screens[FAMILIES.size()+i],bill.machines[i])
 		works.attach(guest,bill.machines[i].game,bill.machines[i].title)
+	if post.get_parent().get_parent().get("stand") != null:
+		var at := Vector3(12.38, 0, 50.22)
+		var cabinet := Node3D.new()
+		cabinet.name = "Relevo"
+		add_child(cabinet)
+		cabinet.position = at
+		cabinet.rotation.y = PI * .5
+		post._wall(guards, at + Vector3(.07, 1.02, 0), Vector3(.78, 2.04, .96))
+		_light(cabinet, Vector3(0, 1.53, .79), Color("#ffdeb2"), .76, 1.85)
+		var ring := preload("res://showcase/relevo.gd").new()
+		counter.relevo_mode = MARKS.size()
+		MARKS.append(at)
+		TITLES.append("¡Relevo!   ·   Lucha libre   ·   1–4")
+		counter.machines.append(ring)
+		ring.stage(counter, cabinet, works)
+		var pier := Vector3(15.62, 0, 49.45)
+		var booth := Node3D.new()
+		booth.name = "Orbit"
+		add_child(booth)
+		booth.position = pier
+		booth.rotation.y = -PI * .5
+		post._wall(guards, pier + Vector3.UP, Vector3(.68, 2., .9))
+		_light(booth, Vector3(0, 1.65, .63), Color("#ffe4bc"), .8, 1.8)
+		var orbit := preload("res://showcase/ring_toss.gd").new()
+		counter.ring_mode = MARKS.size()
+		MARKS.append(pier)
+		TITLES.append("Brass Orbit   ·   Ring toss   ·   1–4")
+		counter.machines.append(orbit)
+		orbit.stage(counter, booth, works)
 	add_child(attract)
 	attract.setup(counter,screens)
 	works.signals(counter,screens,boxes,attract)
@@ -493,7 +522,7 @@ func walk(delta: float) -> void:
 			if link.display:
 				hint += "   ·   " + link.display + "   ·   Step up free"
 			else:
-				hint += "   ·   Club pair or watch free   ·   Solo 1¢"
+				hint += "   ·   Club 2–4 free   ·   Local 1¢"
 		elif target!=Counter.RECORDS and post.get_parent().get_parent().get("errands")!=null: hint+="   ·   1¢"
 	elif post.creatures.aim_target() == "Tardi":
 		hint = Device.pick("E or click","A")+"   ·   Tardi"
@@ -509,7 +538,7 @@ func walk(delta: float) -> void:
 		hint = str(counter.catalog[counter.tracks[counter.current]].title)
 	elif absf(at.x-14.)<1.2 and absf(heading)>.8 and not arrivals.is_empty() and not house_bill.visible and at.z>37. and at.z<55. and player.camera.global_basis.z.y<.45:
 		var nearby := 7
-		for slot in range(8,MARKS.size()):
+		for slot in range(8, 7 + bill.machines.size()):
 			if at.distance_to(MARKS[slot])<at.distance_to(MARKS[nearby]): nearby = slot
 		var toward: Vector3 = player.camera.to_local(to_global(MARKS[nearby]+Vector3.UP*1.31))
 		hint = "Visiting   •   "+TITLES[nearby]+"    "+("behind you" if toward.z>0 else ("to your left" if toward.x<0 else "to your right"))
