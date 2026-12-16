@@ -1,5 +1,6 @@
 """Persistent, server-owned 4B collections. The club lock serializes commands."""
 
+from array import array
 from typing import NamedTuple
 import hashlib
 import hmac
@@ -28,6 +29,7 @@ BELLS, RING = 23, 24
 FREIGHT, DISPATCH = 25, 26
 ENAMEL, PIN = 27, 28
 CONSIGN, WITHDRAW, COLLECT = SONGPOST_OPS = (29, 30, 31)
+PLAY_SIDE, LIFT_NEEDLE = PRESSING_OPS = (32, 33)
 SONGPOSTS = ((-33, -0.18, 43), (-161, -2, 175))
 SONG_CARD = struct.Struct("<8I")
 # Filter before counting or paging. Seat caches cannot cover an offline maker.
@@ -51,6 +53,24 @@ DETAIL = struct.Struct("<BBBB")
 
 # Poses cross the wire as float32. Preserve exact decimal edges after rounding.
 POSE_EPS = 1e-5
+# Round the limits once to the same float32 as the wire so exact door,
+# floor and ceiling edges stay outside 4B, as they do in Bandstand.update.
+FLAT_X0, FLAT_X1, FLAT_Y0, FLAT_Y1, FLAT_Z0, FLAT_Z1 = array(
+    "f", [0.15, 5.9, -75.3, -72.3, -7.55, -1.9]
+)
+
+
+def in_flat(row):
+    # Same open bounds as Bandstand.update, expressed in wire coordinates.
+    # HIDDEN deliberately has no position and can never operate the player.
+    x, y, z = row[1:4]
+    return (
+        row[5] == FLAT
+        and not row[6] & 4
+        and FLAT_X0 < x < FLAT_X1
+        and FLAT_Y0 < y < FLAT_Y1
+        and FLAT_Z0 < z < FLAT_Z1
+    )
 
 
 def songpost_at(row):
@@ -117,6 +137,12 @@ class House:
                 owner BLOB PRIMARY KEY, tune INTEGER NOT NULL CHECK(tune BETWEEN 1 AND 16777215));
             CREATE TABLE IF NOT EXISTS music_roll(
                 owner BLOB PRIMARY KEY, score BLOB NOT NULL CHECK(length(score)=16));
+            CREATE TABLE IF NOT EXISTS pressing(
+                owner BLOB NOT NULL, venue INTEGER NOT NULL CHECK(venue BETWEEN 0 AND 6),
+                serial INTEGER NOT NULL, tracks BLOB NOT NULL CHECK(length(tracks)=32),
+                PRIMARY KEY(owner,venue));
+            CREATE TABLE IF NOT EXISTS needle(
+                owner BLOB PRIMARY KEY, venue INTEGER NOT NULL CHECK(venue BETWEEN 0 AND 6));
             CREATE TABLE IF NOT EXISTS resident(
                 id BLOB PRIMARY KEY, secret BLOB NOT NULL, rev INTEGER DEFAULT 0,
                 pennies INTEGER DEFAULT 4 CHECK(pennies>=0), owned INTEGER DEFAULT 0,
@@ -213,14 +239,80 @@ class House:
             (self.people[seat],),
         ).fetchone()
 
-    def royalty(self, group, zone):
+    def royalty(self, group, zone, disc=None):
+        # The household earns once per venue. Each new take still changes the
+        # sleeve and revision, so an order for a previous take cannot play it.
         with self.db:
             for seat in group:
-                if seat in self.people:
+                if seat not in self.people:
+                    continue
+                owner = self.people[seat]
+                if disc is not None:
                     self.db.execute(
-                        "UPDATE resident SET pennies=pennies+2, stamps=stamps|?, rev=rev+1 WHERE id=? AND (stamps & ?)=0",
-                        (1 << zone, self.people[seat], 1 << zone),
+                        "INSERT INTO pressing VALUES(?,?,?,?) ON CONFLICT(owner,venue) "
+                        "DO UPDATE SET serial=excluded.serial, tracks=excluded.tracks",
+                        (owner, zone, *disc),
                     )
+                self.db.execute(
+                    "UPDATE resident SET pennies=pennies+CASE WHEN stamps&:bit THEN 0 ELSE 2 END,"
+                    " stamps=stamps|:bit, rev=rev+1 WHERE id=:owner AND (:cut OR (stamps&:bit)=0)",
+                    {"owner": owner, "bit": 1 << zone, "cut": disc is not None},
+                )
+
+    def turntable(self, seat, op, venue, rev, target, pending):
+        if pending and pending.kind != VISIT:
+            return 3
+        if pending and seat != pending.sender:
+            return 7
+        if target or venue > 6 or (op == LIFT_NEEDLE and venue):
+            return 2
+        if not self.db.in_transaction:
+            self.db.execute("BEGIN IMMEDIATE")
+        if rev != self.stats(seat)[0]:
+            return 2
+        owner = self.people[seat]
+        if op == PLAY_SIDE:
+            change = self.db.execute(
+                "INSERT INTO needle SELECT owner,venue FROM pressing WHERE owner=? AND venue=? "
+                "ON CONFLICT(owner) DO UPDATE SET venue=excluded.venue "
+                "WHERE needle.venue<>excluded.venue",
+                (owner, venue),
+            )
+        else:
+            change = self.db.execute("DELETE FROM needle WHERE owner=?", (owner,))
+        if not change.rowcount:
+            return 2
+        self.db.execute("UPDATE resident SET rev=rev+1 WHERE id=?", (owner,))
+        return 1
+
+    def pressings(self, club, seat, now):
+        # A visitor gets no host payload during approach, pause or a stall.
+        # Never route these bytes via the venue disc, WORN or another flat.
+        visit = self.visit(seat)
+        if visit and seat == visit.receiver:
+            host = visit.sender
+            if (
+                now >= visit.expires
+                or not {host, seat} <= self.arrived
+                or self.apart(seat, host)
+                or now - club.last[host] >= 1.5
+                or not in_flat(club.rows[host])
+            ):
+                return 0, BLANK * 2
+            seat = host
+        # 7 sleeve bits, 3 for the selected venue + 1, 16 serial bits.
+        # Bit 30 distinguishes a valid empty shelf from an unavailable player.
+        bits, tracks = 1 << 30, BLANK * 2
+        for venue, serial, score, playing in self.db.execute(
+            "SELECT p.venue,p.serial,p.tracks,p.venue=n.venue FROM pressing p "
+            "LEFT JOIN needle n ON n.owner=p.owner WHERE p.owner=?",
+            (self.people[seat],),
+        ):
+            bits |= 1 << venue
+            if playing:
+                bits |= ((venue + 1) << 7) | ((serial & 0xFFFF) << 10)
+                tracks = score
+        return bits, tracks
 
     def cancel(self, seat):
         gift = self.pending.pop(seat, None)
@@ -615,9 +707,21 @@ class House:
         return 1
 
     def command(
-        self, club, seat, raw, now, in_room=False, workshop=False, booth=0, page=0
+        self,
+        club,
+        seat,
+        raw,
+        now,
+        in_room=False,
+        workshop=False,
+        booth=0,
+        page=0,
+        pressings=None,
     ):
         op, i, rev, target = ACTION.unpack(raw)
+        if seat not in self.people:
+            empty = HOME.pack(0, 0, 0, 0, 0, 2 if op else 0, 0, 0, 0, 0)
+            return empty + bytes(DETAIL.size)
         gift = self.pending.get(seat)
         zone = club.rows[seat][5]
         if gift:
@@ -645,7 +749,13 @@ class House:
             result = self.listen(club, gift, now)
         if op:
             with self.db:
-                if op in SONGPOST_OPS:
+                if op in PRESSING_OPS or (pressings is not None and op != BLOCK):
+                    result = (
+                        self.turntable(seat, op, i, rev, target, gift)
+                        if pressings and op in PRESSING_OPS
+                        else 2
+                    )
+                elif op in SONGPOST_OPS:
                     result = self.song_trade(
                         seat, op, i, rev, target, booth, page, gift
                     )

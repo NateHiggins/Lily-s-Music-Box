@@ -182,7 +182,7 @@ func _action() -> String:
 			if street.subway.refused>1.35:return "push"
 			if street.subway.refused>.35:return "wilt"
 			return "inspect" if street.zoom else "idle"
-		if street.songpost and street.songpost.moving():return "shop_tap"
+		if street.songpost and (street.songpost.moving() or demo.turntable.reaching()):return "shop_tap"
 		if street.house.reel.visible:return "listen"
 		if street.house.travel>=0.:return "push"
 		if street.house.exterior.calls.room:
@@ -641,7 +641,10 @@ func _animate(i: int, delta: float, walk: float) -> void:
 				var postal = demo.street_scene.songpost if is_instance_valid(demo.street_scene) else null
 				var mark := Vector3.INF
 				var tapping := 0.
-				if postal and postal.moving():
+				if postal and demo.turntable.reaching():
+					mark = demo.turntable.contact
+					tapping = demo.turntable.arm_age
+				elif postal and postal.moving():
 					mark = postal.contact
 					tapping = postal.age
 				elif is_instance_valid(demo.bar_scene) and demo.bar_scene.post.encore:

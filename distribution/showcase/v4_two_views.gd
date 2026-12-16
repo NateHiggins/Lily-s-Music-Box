@@ -203,11 +203,27 @@ func duet():
 	if failures:
 		return
 	verify(not sun_client.stand.actors[1].get_node("PlayerTag").visible, "no idle visitor label")
+	var tag = sun_client.stand.actors[1].get_node("PlayerTag")
+	var eye = sun_client.eye
+	var native_point = eye.unproject_position(tag.global_position)
+	print(
+		"4B tag before wave ",
+		native_point,
+		" head ",
+		eye.unproject_position(sun_client.stand.actors[1].actor.head.global_position)
+	)
 	await press(KEY_F6)
+	verify(other.roster.has(1) and other.roster[1][3], "wave reaches visitor")
 	verify(
 		await until(func(): return sun_client.stand.actors[1].get_node("PlayerTag").visible, 2.),
 		"wave identifies host"
 	)
+	var at = eye.unproject_position(tag.global_position)
+	print("4B greeting in pixels ", at)
+	verify(
+		eye.get_viewport().get_visible_rect().grow(-12.).has_point(at), "wave label inside image"
+	)
+	await pair("greeting")
 	sun_client.bill.signal_time = 1.6
 	await press(KEY_F8)
 	await press(KEY_ENTER)
@@ -307,3 +323,20 @@ func duet():
 	)
 	await pair("return")
 	returning.stop()
+
+
+func _save_checks():
+	var file = FileAccess.open(folder + "/runtime_contract.json", FileAccess.WRITE)
+	var result = {
+		"schema_version": 2,
+		"kind": "runtime_contract",
+		"selector": "v4",
+		"production_runtime": false,
+		"suite": "v4_two_views",
+		"scope": "One city and one apartment view in one process, two connections.",
+		"source": {"probe": FileAccess.get_sha256(get_script().resource_path)},
+		"checks": checks,
+		"status": "PASS" if not failures else "FAIL"
+	}
+	file.store_string(JSON.stringify(result, "  "))
+	file.close()

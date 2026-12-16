@@ -20,6 +20,7 @@ var party = preload("res://showcase/v4/party_button.gd").new()
 func _notification(what):
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and table:
 		party.reset(table)
+		demo.turntable.cancel()
 
 
 func _pad_changed(id, attached):

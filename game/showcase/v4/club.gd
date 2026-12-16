@@ -15,6 +15,9 @@ const GARDEN = 1 << 27
 const WORKSHOP = 1 << 26
 const Songpost = preload("res://showcase/v4/songpost_link.gd")
 var post = Songpost.new()
+const Pressings = preload("res://showcase/v4/pressings.gd")
+var pressings = Pressings.new()
+var resting = false
 const Station = preload("res://showcase/v4/worn_link.gd")
 var studio = Station.new()
 const ENAMEL = 27
@@ -357,7 +360,9 @@ func music_key(k):
 	if home and voices and k == KEY_U and shared:
 		ask(HARMONY, ticket)
 		return true
-	if home and voices and k == KEY_P and (decor if shared and kind == VISIT else placed) & 32:
+	if home and k == KEY_P and (
+		pressings.active >= 0 or voices and (decor if shared and kind == VISIT else placed) & 32
+	):
 		listening = not listening
 		return true
 	if not editing:
@@ -652,6 +657,7 @@ func connect_club(address, invite):
 
 func stop():
 	post = Songpost.new()
+	pressings = Pressings.new()
 	studio = Station.new()
 	footfalls.clear()
 	flowers = 0
@@ -667,6 +673,7 @@ func stop():
 
 func fail():
 	post = Songpost.new()
+	pressings = Pressings.new()
 	studio = Station.new()
 	footfalls.clear()
 	flowers = 0
@@ -842,6 +849,9 @@ func snapshot(data):
 	var target = seconds + minf(.15, (age - sent) * .5)
 	clock = target if latest < 0 or absf(clock - target) > .35 else lerpf(clock, target, .2)
 	latest += 1
+	pressings.refresh(self, resting)
+	if pressings.waiting:
+		return pressings.receive(data, self, status)
 	if post.waiting:
 		if post.waiting != 3:
 			voices = 0
@@ -878,6 +888,9 @@ func snapshot(data):
 		record = data.decode_u32(8)
 		tracks = data.slice(28, MUSIC_END)
 		if data[7]:
+			if offer and zone < STATIONS.size():
+				notice = STATIONS[zone] + "   ·   Your copy is waiting on the gramophone in 4B"
+				until_time = age + 5.
 			offer = false
 	return true
 
@@ -888,6 +901,8 @@ func step(delta, pose, look, _time, paused = false):
 		return
 	age += delta
 	clock += delta
+	resting = paused
+	pressings.refresh(self, paused)
 	if not home:
 		room_plate = 0
 		editing = false
@@ -1003,7 +1018,8 @@ func step(delta, pose, look, _time, paused = false):
 		elif workshop:
 			packet.encode_u32(0, WORKSHOP)
 		elif home:
-			packet.encode_u32(0, ROOM)
+			if not pressings.route(self, pose, packet):
+				packet.encode_u32(0, ROOM)
 		elif where == "conservatory" and tending in [0, 1, 2]:
 			packet.encode_u32(0, GARDEN | (tending + 1))
 			tending = -1

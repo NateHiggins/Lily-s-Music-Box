@@ -24,6 +24,8 @@ from club_house import (
     ARCADE,
     POSE_EPS,
     in_workshop,
+    in_flat,
+    PRESSING_OPS,
     songpost_at,
     SONGPOST_OPS,
     ENAMEL,
@@ -88,6 +90,7 @@ SHELL_CARD = struct.Struct("<Id20x")
 SHELL_THEME = 2765103
 STUDIO = 1 << 23  # Prefix + low 21 slot bits + 0 monitor, 1 cue or 2 cancel.
 STUDIO_SLOT = (1 << 21) - 1
+PRESSINGS = 1 << 22  # ROOM | PRESSINGS reads a private 4B record collection.
 JINGLE = 254  # WORN source for listeners who advertise TUNED | ROOM.
 PINNED = 1 << 10
 RAIL = struct.Struct("<II")  # Session seat and design, never an account key.
@@ -608,7 +611,7 @@ class Club:
         temp.write_bytes(struct.pack("<I32s", serial, tracks))
         os.replace(temp, file)
         self.discs[zone] = (serial, bytes(tracks))
-        self.house.royalty(members, zone)
+        self.house.royalty(members, zone, self.discs[zone])
         for number in members:
             self.spent.add(number)
             del self.offers[number]
@@ -776,9 +779,25 @@ class Club:
         postcard = dial == ROOM | SONGPOST
         shell = dial in (SHELL, SHELL | 1)
         studio = dial & ~(STUDIO - 1) == STUDIO
+        # Studio and radio slots may use bit 22 as data. Other combinations
+        # reserve the turntable but cannot return records or operate furniture.
+        pressings = None
+        alternate = (studio or tuned) and row[5] not in (FLAT, HIDDEN)
+        if (dial & PRESSINGS and not alternate) or (
+            command is not None and command[0] in PRESSING_OPS
+        ):
+            pressings = (
+                dial == ROOM | PRESSINGS
+                and in_flat(row)
+                and not row[6] & 8
+                and cue in (None, IDLE)
+                and ticket in (None, OBSERVE)
+                and (command is None or not command[0] or command[0] in PRESSING_OPS)
+            )
         if (
             tuned
             or action != OBSERVING
+            or pressings is not None
             or dial & SONGPOST
             or shell
             or studio
@@ -863,6 +882,7 @@ class Club:
                     workshop=(dial == WORKSHOP),
                     booth=booth,
                     page=page,
+                    pressings=pressings,
                 )
             if cue is not None:
                 extra += (
@@ -910,7 +930,11 @@ class Club:
                 studio_card, radio = self.studio.exchange(
                     self, seat, dial, now, radio, console, alone
                 )
-            if studio:
+            if pressings is not None:
+                serial, tracks = 0, SILENCE
+                if pressings and seat in self.house.people:
+                    serial, tracks = self.house.pressings(self, seat, now)
+            elif studio:
                 serial, tracks = studio_card, SILENCE
             elif shell:
                 # Resolve visibility after any block or undo in this packet.

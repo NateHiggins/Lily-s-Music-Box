@@ -289,6 +289,10 @@ func _process(dt):
 		words = ""
 	if zone == "arcade" and d.negative.in_shop() and not playing_box:
 		words += ("\n" if words else "") + preload("res://showcase/input_device.gd").pick("F2", "RB") + "   View Negative 215"
+	if zone == "orison" and d.turntable.hint:
+		words = d.turntable.hint
+		keep = true
+		playing_box = true
 	if words != previous:
 		previous = words
 		# Each tick changes the countdown text. Keep its ink at full opacity.

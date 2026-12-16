@@ -306,8 +306,19 @@ class TestHouse(unittest.TestCase):
             )
 
     def test_restart_keeps_item_with_sender(self):
-        self.send(self.a, BUY, 4)
-        ticket = self.send(self.a, GIVE, 4, self.b)[-1]
+        self.assertEqual(self.send(self.a, BUY, 4)[5], 1)
+        # Disk latency during the purchase is unrelated to the one-second
+        # consent window. Exercise both sides against explicit guest heartbeats.
+        with patch("orison_club.time.monotonic", return_value=100.0) as now:
+            self.send(self.b)
+            now.return_value = 101.0
+            stale = self.send(self.a, GIVE, 4, self.b)
+            self.assertEqual((stale[5], stale[-1]), (4, 0))
+            self.send(self.b)
+            now.return_value = 101.999
+            offer = self.send(self.a, GIVE, 4, self.b)
+            self.assertEqual(offer[5], 1)
+            ticket = offer[-1]
         self.assertTrue(ticket)
         self.club = Club(self.club.path)
         self.h = self.club.house

@@ -361,7 +361,11 @@ func roll_music(jam):
 			for n in 6:
 				for part in 2:
 					pegs[(i * 6 + n) * 2 + part].visible = bool(jam.roll[i + 16 * part] & (1 << n))
-	var quiet = not jam.listening or (jam.shared and jam.muted.has(jam.partner))
+	var quiet = (
+		not jam.listening
+		or (jam.shared and jam.muted.has(jam.partner))
+		or (jam.pressings.active >= 0 and not jam.editing and jam.voices != 7)
+	)
 	for n in 6:
 		var down = false
 		for part in 2:

@@ -396,6 +396,8 @@ func pad_move(hit, direction):
 
 
 func use(event):
+	if town.turntable.use(town, event):
+		return true
 	if (
 		town.bill.menu
 		or town.bill.tucked()

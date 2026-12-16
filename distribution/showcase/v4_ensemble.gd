@@ -179,3 +179,20 @@ func duet():
 		await until(func(): return demo.stand.jam.count == 1 and demo.stand.actors.is_empty(), 7.),
 		"solo again"
 	)
+
+
+func _save_checks():
+	var file = FileAccess.open(folder + "/runtime_contract.json", FileAccess.WRITE)
+	var result = {
+		"schema_version": 2,
+		"kind": "runtime_contract",
+		"selector": "v4",
+		"production_runtime": false,
+		"suite": "v4_ensemble",
+		"scope": "One full city, 15 small stages, one renderer, separate sockets.",
+		"source": {"probe": FileAccess.get_sha256(get_script().resource_path)},
+		"checks": checks,
+		"status": "PASS" if not failures else "FAIL"
+	}
+	file.store_string(JSON.stringify(result, "  "))
+	file.close()

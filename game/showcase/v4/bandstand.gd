@@ -243,6 +243,7 @@ func update(demo, delta, paused):
 			badge.text = part
 		var sounding = not row[7] and row[5] & (1 << (beat % 8))
 		badge.modulate = Color("ffd083") if sounding else Color.WHITE
+		badge.position = Vector3.ZERO
 		badge.position.y = (
 			2.48 + (.09 * (1. - fposmod(jam.clock / jam.STEP, 1.)) if sounding else 0.)
 		)
@@ -292,6 +293,38 @@ func update(demo, delta, paused):
 	last = maxi(last, beat)
 
 
+# A close wave can put the name above the top of the picture while the
+# musician is still visible. Bring it inside the lens beside the head.
+# Do not introduce an edge marker for musicians entirely out of shot.
+func frame_tag(camera, badge):
+	var point = badge.global_position
+	if camera.is_position_behind(point):
+		return false
+	var lens = camera.get_viewport().get_visible_rect()
+	var center = camera.unproject_position(point)
+	var right = camera.global_basis.x
+	var scale_px = center.distance_to(camera.unproject_position(point + right))
+	var width = badge.font_size * badge.pixel_size * (.62 * badge.text.length() + 1.5)
+	var margin = Vector2(width, .31) * (.5 * scale_px) + Vector2.ONE * 6.
+	var safe = Rect2(lens.position + margin, lens.size - 2. * margin)
+	if not safe.has_area():
+		return false
+	if not safe.has_point(center):
+		var head = badge.get_parent().actor.head.global_position
+		if not camera.is_position_in_frustum(head):
+			return false
+		var face = camera.unproject_position(head)
+		center = center.clamp(safe.position, safe.end)
+		var space = scale_px * .43
+		if absf(center.y - face.y) < space + margin.y:
+			var nudge = 1. if face.x < safe.get_center().x else -1.
+			center.x = face.x + nudge * (space + margin.x)
+			if center.x < safe.position.x or center.x > safe.end.x:
+				return false
+		badge.global_position = camera.project_position(center, -camera.to_local(point).z)
+	return Rect2(center - margin, margin * 2.)
+
+
 # Selection takes priority over greetings, then the optional walking guide.
 # Keep the order stable across frames as players move and instruments bounce.
 func arrange_tags(labels):
@@ -301,16 +334,10 @@ func arrange_tags(labels):
 		if not camera or not badge.get_parent().is_visible_in_tree() or occupied.size() >= 3:
 			badge.hide()
 			continue
-		var point = badge.global_position
-		if not camera.is_position_in_frustum(point):
+		var box = frame_tag(camera, badge)
+		if not box is Rect2:
 			badge.hide()
 			continue
-		var center = camera.unproject_position(point)
-		var right = camera.global_basis.x
-		var scale_px = center.distance_to(camera.unproject_position(point + right))
-		var width = badge.font_size * badge.pixel_size * (.62 * badge.text.length() + 1.5)
-		var size = Vector2(width, .31) * scale_px
-		var box = Rect2(center - size * .5, size)
 		var clear_space = true
 		for other in occupied:
 			if box.intersects(other):

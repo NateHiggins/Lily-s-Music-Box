@@ -29,6 +29,7 @@ var atelier = preload("res://showcase/v4/atelier.gd").new()
 var deck_count = -1
 var found_song = false
 var held_keys = {}
+var turntable = preload("res://showcase/v4/record_player.gd").new()
 var skywatch = preload("res://showcase/v4/skywatch.gd").new()
 
 
@@ -137,6 +138,7 @@ func pause_heartbeat():
 		stand.update(self, get_process_delta_time(), true)
 	if get_tree().paused:
 		bill.party.reset(table)
+		turntable.cancel()
 		held_keys.clear()
 	if _closing or not table.net:
 		return
@@ -403,6 +405,7 @@ func _process(delta):
 				book.award(22)
 	elif not table.mode:
 		held_keys.clear()
+	turntable.advance(self, delta)
 	lettering()
 	skywatch.tick(self, delta)
 	# Resolve the final shot before awarding or accepting a return to practice.
