@@ -1,0 +1,747 @@
+{
+ "batch": 32,
+ "status": "draft",
+ "theme": "Mrs. Grieve's capsule sealed for 1978 with an empty sleeve numbered 23; the Hollander valves sold by the gross; Pruett tried and convicted, the first conviction under section 14; Justice Lowry's ruling that 'the vote is the mark', which makes Dolan the nominee by 38; Hoover's farm bill; the dawn chorus at Alley Pond on the longest day; and the June heat (89 on 19 June by the weather calendar). Weekly incident: sleeping on the roofs. The Record's public account: 2,206 night calls between 10 p.m. and 2 a.m., most asking that roof sleepers be quieted (20 June lead). The participants' view: the Speaker's man on the roof (19 June lead), and on the 20th the operator's account of the calls, which ends with a tank mender keeping the sleepers off his platform until his five o'clock round. Route detail: the water-tank platform on the roof, where the washers are mended 05:00-09:00 (TOON_QUARTER). The mender is unnamed.",
+ "notes": "**Edition-time fixes.**\n\n- **18 June, Speaker lead and wire.** 'At ten past five the court found Mr. Pruett guilty' and the wire's fine 'paid at the window' were in a 17:00 paper. The lead now ends with the justices still out, and the wire keeps the waiting. The conviction and the 250-dollar fine stay in the 19 June Record lead and the Speaker col1 that evening ('paid... in silver'), both kept.\n- **21 June, Speaker col1 and wire.** 'from four until half past five' and 'spent the whole of it waiting' were in a 17:00 paper. Both now stop at press time.\n- **20 June, Record lead, an E1/E3 slip of the year sweep, not timing.** The house rules set the 19 June heat at 89 by the weather calendar, and the body says 89, but the headline still read '91' and the deck 'Hottest day of the year' (May 28-29 reached 91 and 92). The headline and deck now agree with the body. The body is unchanged.\n\n**Timing hits read and kept:**\n- 15 June Record col3: left at 5 p.m. *yesterday*. This agrees with the batch 31 fix to the 14 June Speaker.\n- 19 June Record lead: 11:06 a.m. yesterday.\n- 21 June Record col3: playgrounds from 9 p.m. tonight, a preview.\n\n**Names:** none this week. The tank mender on the 20th is unnamed.\n\n**Moss hold:** Moss is not printed in this batch (coordinator, 16 Dec).\n\n**Carry-over out of the range:** none. The seam into batch 33 (22 June) is unchecked from this side. The Appellate recess of 28 June, Strand's sailing on 3 July and the Pruett 30-day licence order all run on unchanged.\n\n**Souvenir layer (17 Dec, writer w2732s).**\n\n- ADD slots: advice x1, corner x3, inkaffairs x1, inkwell x1, interview x1, notice x2, riddle x7, serial x1, strip x1 (18 in all). Ledger, hooks, photos and in-play checks are tagged in this file's lists.\n- **Names:** Delia Plume (15 June Ink Well) and Sol Pendle (21 June interview), once each. The tank mender (19 June letter) is unnamed, as the batch's incident already keeps him. Strip: Sylvie Loop, Nibs Kiln.\n- **Moss hold superseded:** Lily ruled press_moss_name_collision_20261216 (SHARED.md): the resident may be printed, always as 'Moss of the roof garden'. The hold line above is historical.\n- **Carry-over into batch 33:** the 22 June riddle answer is 'The morning bundle on the news stoop.' (ledger). Serial 3 resumes at chapter 7 (the rushes) on 25 June. The arbitration award is reserved until after the summer (Labor Day, b43). The hat's last sighting before the protected stretch is 20 June.",
+ "decisions": [
+  {
+   "slot": "1929-06-15/record/col1",
+   "status": "PROTECT",
+   "reason": "A lady in gloves reads the deed's schedule and asks the fee for a copy. Rent case carrier; no identification."
+  },
+  {
+   "slot": "1929-06-15/record/col2",
+   "status": "KEEP",
+   "reason": "Licence count 279 / 1,881; the ferry ruled 'a building, afloat' (plan: licence counts)."
+  },
+  {
+   "slot": "1929-06-15/record/col3",
+   "status": "PROTECT",
+   "reason": "Party Line's eleventh Friday; nine children left at 5 p.m. yesterday (TIMING hit, kept). Agrees with the 14 June Speaker as fixed in batch 31."
+  },
+  {
+   "slot": "1929-06-15/record/ear",
+   "status": "KEEP",
+   "reason": "Weather."
+  },
+  {
+   "slot": "1929-06-15/record/lead",
+   "status": "KEEP",
+   "reason": "Capsule sealed at 11 a.m. today (preview): 38 records and an empty sleeve numbered 23, to be opened 15 June 1978."
+  },
+  {
+   "slot": "1929-06-15/record/wire",
+   "status": "KEEP",
+   "reason": "WORS's thirty-eighth night (E8)."
+  },
+  {
+   "slot": "1929-06-15/speaker/col1",
+   "status": "KEEP",
+   "reason": "Real event: Hoover signs the Agricultural Marketing Act on 15 June 1929; the pen on the White House machine."
+  },
+  {
+   "slot": "1929-06-15/speaker/col2",
+   "status": "KEEP",
+   "reason": "Night count down in Queens, up on Brooklyn's door; Rastin's forty-one."
+  },
+  {
+   "slot": "1929-06-15/speaker/col3",
+   "status": "KEEP",
+   "reason": "Ask the Operator on Abbot's one line; 'rather the point'."
+  },
+  {
+   "slot": "1929-06-15/speaker/drama",
+   "status": "KEEP",
+   "reason": "'The Bride Wore Static': a couple who want not to be heard. The June weddings theme; one of the 52 Saturdays."
+  },
+  {
+   "slot": "1929-06-15/speaker/ear",
+   "status": "KEEP",
+   "reason": "'Set an alarm.'"
+  },
+  {
+   "slot": "1929-06-15/speaker/editorial",
+   "status": "PROTECT",
+   "reason": "Saturday Editor's Chair: the beach censor in the costume of 1890, measured by the crowd. One of Grail's 53; kept whole."
+  },
+  {
+   "slot": "1929-06-15/speaker/lead",
+   "status": "KEEP",
+   "reason": "The sealing at eleven that morning; Abbot at the back; 'find a gap'."
+  },
+  {
+   "slot": "1929-06-15/speaker/wire",
+   "status": "KEEP",
+   "reason": "Lowry Monday; the wire and the pencil 'told to wear a tie'."
+  },
+  {
+   "slot": "1929-06-16/record/col1",
+   "status": "KEEP",
+   "reason": "Valve sale from 9 a.m. tomorrow; 640 tickets."
+  },
+  {
+   "slot": "1929-06-16/record/col2",
+   "status": "KEEP",
+   "reason": "Lowry at 10 a.m. tomorrow; the records from the Board at 7 a.m."
+  },
+  {
+   "slot": "1929-06-16/record/col3",
+   "status": "KEEP",
+   "reason": "Alley Pond dawn on Friday; sunrise 5:25 a.m. (the ear of the 21st agrees)."
+  },
+  {
+   "slot": "1929-06-16/record/ear",
+   "status": "KEEP",
+   "reason": "Weather; warmer, the heat run begins."
+  },
+  {
+   "slot": "1929-06-16/record/front",
+   "status": "KEEP",
+   "reason": "The capsule going under the floor, done yesterday at noon, so E1 is safe."
+  },
+  {
+   "slot": "1929-06-16/record/lead",
+   "status": "KEEP",
+   "reason": "Sealed with the solder at 11:42 a.m.; Abbot present nine minutes; 'That record is not in the box.'"
+  },
+  {
+   "slot": "1929-06-16/record/wire",
+   "status": "KEEP",
+   "reason": "WORS's thirty-ninth night (E8)."
+  },
+  {
+   "slot": "1929-06-16/speaker/cartoon",
+   "status": "KEEP",
+   "reason": "Alley Pond 'as our artist expects it': labelled ahead of the event, as the house rules require."
+  },
+  {
+   "slot": "1929-06-16/speaker/col1",
+   "status": "KEEP",
+   "reason": "Ask the Operator: 'the man who recorded it usually wins the next one'."
+  },
+  {
+   "slot": "1929-06-16/speaker/col2",
+   "status": "PROTECT",
+   "reason": "Where's WORS: the night clerk's sock, pin ninety-seven oiled. WORS carrier."
+  },
+  {
+   "slot": "1929-06-16/speaker/col3",
+   "status": "KEEP",
+   "reason": "Listening Lady at the sealing: 11:42 agrees with the Record."
+  },
+  {
+   "slot": "1929-06-16/speaker/ear",
+   "status": "KEEP",
+   "reason": "'Mind the gap.'"
+  },
+  {
+   "slot": "1929-06-16/speaker/lead",
+   "status": "KEEP",
+   "reason": "Alley Pond preview: fourteen machines, the Douglaston dairies, Mrs. Grieve 'may attend'."
+  },
+  {
+   "slot": "1929-06-16/speaker/section",
+   "status": "KEEP",
+   "reason": "Sunday plates: the Newtown class, a graduate who 'would like a job' (labour), the library, the East River open."
+  },
+  {
+   "slot": "1929-06-16/speaker/wire",
+   "status": "KEEP",
+   "reason": "The library's own record is in a drawer."
+  },
+  {
+   "slot": "1929-06-17/record/col1",
+   "status": "KEEP",
+   "reason": "Real standings; Ruth's fourteenth."
+  },
+  {
+   "slot": "1929-06-17/record/col2",
+   "status": "KEEP",
+   "reason": "Valve sale at 9 a.m. today (preview); four patrolmen."
+  },
+  {
+   "slot": "1929-06-17/record/col3",
+   "status": "KEEP",
+   "reason": "Pruett trial at 10 a.m. tomorrow, Justice Hagan; Mrs. Dorr to testify."
+  },
+  {
+   "slot": "1929-06-17/record/ear",
+   "status": "KEEP",
+   "reason": "Weather."
+  },
+  {
+   "slot": "1929-06-17/record/lead",
+   "status": "KEEP",
+   "reason": "Lowry hears counsel at 10 a.m. today (preview); 211, 38, 249 in 23 districts. Fixed figures."
+  },
+  {
+   "slot": "1929-06-17/record/wire",
+   "status": "KEEP",
+   "reason": "WORS's fortieth night (E8)."
+  },
+  {
+   "slot": "1929-06-17/speaker/col1",
+   "status": "KEEP",
+   "reason": "Lowry's four hours (10 a.m. to about 2), three polling places played, before 17:00; Duke on the steps."
+  },
+  {
+   "slot": "1929-06-17/speaker/col2",
+   "status": "KEEP",
+   "reason": "Babe's fourteenth 'reported as thunder'."
+  },
+  {
+   "slot": "1929-06-17/speaker/col3",
+   "status": "KEEP",
+   "reason": "Ask the Operator: the pips against the lobby clock, 'some lobbies run four minutes fast'. Tenants' lives; left as it stands."
+  },
+  {
+   "slot": "1929-06-17/speaker/ear",
+   "status": "KEEP",
+   "reason": "'Bring a barrow.'"
+  },
+  {
+   "slot": "1929-06-17/speaker/lead",
+   "status": "KEEP",
+   "reason": "The valve sale from nine, empty by four; a Corona widow borrows a coal horse. Trade and a woman's enterprise."
+  },
+  {
+   "slot": "1929-06-17/speaker/wire",
+   "status": "KEEP",
+   "reason": "Mr. Hollander's last valve in his pocket."
+  },
+  {
+   "slot": "1929-06-18/record/col1",
+   "status": "KEEP",
+   "reason": "58,200 valves sold yesterday; 80 cents the six by 5 p.m."
+  },
+  {
+   "slot": "1929-06-18/record/col2",
+   "status": "KEEP",
+   "reason": "Pruett tried at 10 a.m. today (preview); three justices."
+  },
+  {
+   "slot": "1929-06-18/record/col3",
+   "status": "KEEP",
+   "reason": "90 by Thursday; six more wagons at 55 cents. Summer heat."
+  },
+  {
+   "slot": "1929-06-18/record/ear",
+   "status": "KEEP",
+   "reason": "Weather."
+  },
+  {
+   "slot": "1929-06-18/record/lead",
+   "status": "KEEP",
+   "reason": "Lowry reserves to Thursday; P.S. 84, Astoria, played; Arbogast and Stahl; 'according to the court's record' (E7)."
+  },
+  {
+   "slot": "1929-06-18/record/wire",
+   "status": "KEEP",
+   "reason": "WORS's forty-first night (E8)."
+  },
+  {
+   "slot": "1929-06-18/speaker/col1",
+   "status": "KEEP",
+   "reason": "'The room, being sealed, declined to comment.'"
+  },
+  {
+   "slot": "1929-06-18/speaker/col2",
+   "status": "KEEP",
+   "reason": "Twenty-eight wagons; Duchess twice a day in her hat."
+  },
+  {
+   "slot": "1929-06-18/speaker/col3",
+   "status": "KEEP",
+   "reason": "Pun Derby: Mrs. Kranz's 'dead line'; the horse's 'Neigh'."
+  },
+  {
+   "slot": "1929-06-18/speaker/ear",
+   "status": "KEEP",
+   "reason": "'His walls testify.'"
+  },
+  {
+   "slot": "1929-06-18/speaker/lead",
+   "status": "RECUT",
+   "reason": "EDITION TIME. 'At ten past five the court found Mr. Pruett guilty' was in a 17:00 paper. The lead now ends with the justices out at press time. Mrs. Dorr's testimony, the kettle, the curtain and the adjuster's office are all kept. The deck's 'the court finds at ten past five' goes with it. The finding prints in the 19 June Record lead and Speaker col1 (kept).",
+   "proposed": {
+    "headline": "Mrs. Dorr's kitchen takes the stand, and Pruett can't hang up on it",
+    "deck": "Four minutes of the night of March 9 played to three justices; Mrs. Dorr knows her own voice, her kettle and her curtain; the court is still out at press time",
+    "body": "At eleven this morning Special Sessions played Mrs. Agnes Dorr's kitchen on the night of the fire, four minutes from Mr. Pruett's cellar, and then asked Mrs. Dorr whether it was her kitchen. She said it was. She knew the kettle. She knew her own voice saying 'the curtain, the curtain.' Then she said, 'I heard it once before, in the adjuster's office, when he told me no.' Mr. Pruett's counsel asked her no questions. The justices were still out when this paper went to press."
+   },
+   "source_sha": "ab1bb8e0fc"
+  },
+  {
+   "slot": "1929-06-18/speaker/wire",
+   "status": "RECUT",
+   "reason": "EDITION TIME. The fine and the payment at the window came after the finding at 5:10. The wire now holds on the waiting, and Mrs. Dorr has the last line. The 19 June Speaker col1 keeps 'paid... in silver'. Second reader, 16 Dec: cut the invented statement 'Mrs. Dorr says she ... can wait till supper' (no archive item has her saying it); the wait since March is kept as fact.",
+   "proposed": "LATE WIRE: Special Sessions is still out on Mr. Pruett. Mrs. Dorr has waited since March, and is waiting still.",
+   "source_sha": "6b9e631642"
+  },
+  {
+   "slot": "1929-06-19/record/col1",
+   "status": "KEEP",
+   "reason": "Atlas to reconsider Mrs. Dorr's claim 'without reference to any record'; Harsch given leave. The case's payoff for the tenant."
+  },
+  {
+   "slot": "1929-06-19/record/col2",
+   "status": "KEEP",
+   "reason": "Strand sails on the Cedric on 3 July; the word stays open."
+  },
+  {
+   "slot": "1929-06-19/record/col3",
+   "status": "KEEP",
+   "reason": "'Resent', thirteenth week; Senator Keel's fourth letter."
+  },
+  {
+   "slot": "1929-06-19/record/ear",
+   "status": "KEEP",
+   "reason": "Weather; 89 by the calendar (house rules: June heat)."
+  },
+  {
+   "slot": "1929-06-19/record/lead",
+   "status": "KEEP",
+   "reason": "Pruett convicted, fined 250 dollars, the system licensed in 30 days or disconnected; Mrs. Dorr at 11:06 a.m. (TIMING hit, kept: yesterday). First printed verdict after the 18 June fix."
+  },
+  {
+   "slot": "1929-06-19/record/wire",
+   "status": "KEEP",
+   "reason": "WORS's forty-second night (E8)."
+  },
+  {
+   "slot": "1929-06-19/speaker/col1",
+   "status": "KEEP",
+   "reason": "Pruett 'paid... in silver': now the Speaker's first report of the fine after the 18 June fix. 'The worst trade in Elmhurst.'"
+  },
+  {
+   "slot": "1929-06-19/speaker/col2",
+   "status": "KEEP",
+   "reason": "Strand, 'politely, in English'."
+  },
+  {
+   "slot": "1929-06-19/speaker/col3",
+   "status": "KEEP",
+   "reason": "Listening Lady on a Sunnyside roof last night: the proposal on the third roof down. Feeds the incident."
+  },
+  {
+   "slot": "1929-06-19/speaker/ear",
+   "status": "KEEP",
+   "reason": "'The ice man's whistling.'"
+  },
+  {
+   "slot": "1929-06-19/speaker/front",
+   "status": "KEEP",
+   "reason": "MOVING DAY: Queens on the fire escape, already happening last night (E1 safe)."
+  },
+  {
+   "slot": "1929-06-19/speaker/lead",
+   "status": "KEEP",
+   "reason": "WEEKLY INCIDENT, THE PARTICIPANTS' VIEW: eighty-nine at twenty to four (house rules' June heat), mattresses on the roofs last night, three floors singing to one baby, the Hum and the editor snoring."
+  },
+  {
+   "slot": "1929-06-19/speaker/wire",
+   "status": "KEEP",
+   "reason": "'Yours, again.'"
+  },
+  {
+   "slot": "1929-06-20/record/col1",
+   "status": "KEEP",
+   "reason": "Lowry gives decision at 10 a.m. today (preview); Duke not admitted."
+  },
+  {
+   "slot": "1929-06-20/record/col2",
+   "status": "KEEP",
+   "reason": "'Commission credit' against 'Refund', averaging 19 cents (agrees with 11 June)."
+  },
+  {
+   "slot": "1929-06-20/record/col3",
+   "status": "KEEP",
+   "reason": "Alley Pond at 4:50 a.m. tomorrow; 31 members, 14 machines."
+  },
+  {
+   "slot": "1929-06-20/record/ear",
+   "status": "KEEP",
+   "reason": "Weather."
+  },
+  {
+   "slot": "1929-06-20/record/lead",
+   "status": "RECUT",
+   "reason": "THE WEEK'S PUBLIC ACCOUNT, with an E1/E3 repair. The house rules set the 19 June heat at 89 (the weather calendar) and the body says 89, but the headline still said 91 and the deck 'Hottest day of the year' (91 and 92 were reached on 28-29 May). The headline and deck now agree with the body; the body is unchanged.",
+   "proposed": {
+    "headline": "Temperature reaches 89 at 3:40 p.m.; four prostrations; 410,000 at Rockaway",
+    "deck": "Hottest day since May; the Exchange logs 2,206 night calls, most asking that neighbors on the roofs be quieted; Board of Health advises against sleeping on the elevated's embankments",
+    "body": "The temperature reached 89 degrees at 3:40 p.m. yesterday at the Weather Bureau's station, the highest since May 31, and four persons were overcome in Queens, the police state. About 410,000 persons visited Rockaway Beach. The Queens Exchange logged 2,206 calls between 10 p.m. and 2 a.m., about twice the June figure, the greater part from subscribers asking that neighbors sleeping on roofs and fire escapes 'be asked to be quiet.' The Board of Health advises against sleeping on the elevated's embankments."
+   },
+   "source_sha": "93397472ed"
+  },
+  {
+   "slot": "1929-06-20/record/wire",
+   "status": "KEEP",
+   "reason": "WORS's forty-third night (E8)."
+  },
+  {
+   "slot": "1929-06-20/speaker/col1",
+   "status": "RECUT",
+   "reason": "WEEKLY INCIDENT, ROUTE DETAIL. The operator's account of last night's 2,200 calls is kept and given a closing beat. On one roof, the man who mends the water tank asks the sleepers to keep off his platform until he has been round at five. That is the tank platform's 05:00-09:00 washer round on the playable roof (TOON_QUARTER), and he is unnamed. The headline's 'Ninety-one' (today's forecast high) is dropped so it cannot be read against the Record's 89 for yesterday.",
+   "proposed": {
+    "headline": "Two thousand calls from the roofs, and the operator can't reach one",
+    "body": "The Exchange logged twenty-two hundred calls last night between ten and two, twice the usual, mostly people on roofs asking the operator to hush the next roof. She cannot reach a roof. On one, the man who mends the water tank asked the sleepers to keep their feet off his platform until he had been round at five. They did, mostly."
+   },
+   "source_sha": "2c040513d1"
+  },
+  {
+   "slot": "1929-06-20/speaker/col2",
+   "status": "KEEP",
+   "reason": "'Having lost a primary this morning': the 10 a.m. ruling, evening; nineteen cents."
+  },
+  {
+   "slot": "1929-06-20/speaker/col3",
+   "status": "KEEP",
+   "reason": "Ask the Operator on the birds: 'If you are a rooster, please hold.'"
+  },
+  {
+   "slot": "1929-06-20/speaker/ear",
+   "status": "KEEP",
+   "reason": "'The pencil wins.'"
+  },
+  {
+   "slot": "1929-06-20/speaker/lead",
+   "status": "KEEP",
+   "reason": "Lowry's ruling at ten: the vote is the mark, the room a witness; Feeney's handshake; Mr. Senn's 'ninety-one in the shade' (today's reading, evening)."
+  },
+  {
+   "slot": "1929-06-20/speaker/wire",
+   "status": "KEEP",
+   "reason": "The 23 polling places to Mr. Crane 'as a licensing matter'."
+  },
+  {
+   "slot": "1929-06-21/record/col1",
+   "status": "KEEP",
+   "reason": "Appellate recess on 28 June, the Riverhead seal undecided; Gorman's thirty-fifth."
+  },
+  {
+   "slot": "1929-06-21/record/col2",
+   "status": "KEEP",
+   "reason": "November to be counted on paper first; 'retrained again'. Pays the Pruitt-era 1,912 forward."
+  },
+  {
+   "slot": "1929-06-21/record/col3",
+   "status": "KEEP",
+   "reason": "Playgrounds open as sleeping grounds from 9 p.m. tonight (TIMING hit, kept: a preview); ice 55 cents, unchanged."
+  },
+  {
+   "slot": "1929-06-21/record/ear",
+   "status": "KEEP",
+   "reason": "Weather; sunrise 5:25, the longest day."
+  },
+  {
+   "slot": "1929-06-21/record/lead",
+   "status": "KEEP",
+   "reason": "Lowry's ruling yesterday: Dolan by 38; Feeney will not appeal."
+  },
+  {
+   "slot": "1929-06-21/record/wire",
+   "status": "KEEP",
+   "reason": "WORS's forty-fourth night (E8)."
+  },
+  {
+   "slot": "1929-06-21/speaker/col1",
+   "status": "RECUT",
+   "reason": "EDITION TIME. 'from four until half past five' was in a 17:00 paper. Party Line's wait now runs on past press time; the linoleum, Sergeant Moran and the clerk's saucer of water are kept. Protected cat; recut for the hour only.",
+   "proposed": {
+    "headline": "Party Line's twelfth Friday, and the heat puts her on hold under the counter",
+    "body": "Twelve Fridays. It was ninety in the parcel room, and Party Line waited for her tin under the counter, flat on the cool linoleum, from four o'clock on. No tin had come from Corona by press time. Sergeant Moran says the warrant is current. The clerk gave her a saucer of water."
+   },
+   "source_sha": "8a55bb4b28"
+  },
+  {
+   "slot": "1929-06-21/speaker/col2",
+   "status": "KEEP",
+   "reason": "Pun Derby week three: Mrs. Kranz wins; the horse second again."
+  },
+  {
+   "slot": "1929-06-21/speaker/col3",
+   "status": "KEEP",
+   "reason": "Feeney will not appeal; July on the porch with Duke and a fan."
+  },
+  {
+   "slot": "1929-06-21/speaker/ear",
+   "status": "KEEP",
+   "reason": "'The longest day. Twelve Fridays.'"
+  },
+  {
+   "slot": "1929-06-21/speaker/lead",
+   "status": "KEEP",
+   "reason": "Alley Pond at dawn that morning: forty-seven kinds, the milkman on the record for 1978, a frog. A woman with a parasol is not identified."
+  },
+  {
+   "slot": "1929-06-21/speaker/wire",
+   "status": "RECUT",
+   "reason": "EDITION TIME. 'She spent the whole of it waiting' claimed the rest of the longest day in a 17:00 paper. It now says she is spending it. Party Line; recut for the tense only.",
+   "proposed": "LATE WIRE: No tin for Party Line yet. The longest day of the year, and she is spending it waiting.",
+   "source_sha": "487e8dc8e5"
+  },
+  {
+   "slot": "1929-06-15/speaker/corner",
+   "status": "ADD",
+   "proposed": {
+    "headline": "Four seconds apart, and happy",
+    "body": "The two clocks across the Arcade, silent to each other since November, were wound together on Thursday by somebody who had read Dear Doc Latch. Both missed a beat. Both, the shopkeeper swears, ticked something like a laugh. They now keep time four seconds apart, happily."
+   },
+   "reason": "SOUVENIR (SPINE.md). PAYOFF of the 22 May Dear Doc Latch letter (a window clock in love with the other) and of the b01 corner. Points at the window clocks (touch: they miss a beat when wound). A reader's reward for keeping three issues. Review (Claude): Codex placed the two clocks at different positions in the Arcade, so they no longer share a window."
+  },
+  {
+   "slot": "1929-06-15/speaker/inkwell",
+   "status": "ADD",
+   "proposed": {
+    "headline": "The Ink Well: two dresses, one wedding",
+    "byline": "By Miss Della Pleat",
+    "body": "At a June wedding breakfast on Thursday this column arrived in the long black from Sunday Best and found Miss Delia Plume already in it. One of us had to be the background. This column was raised to know its duty and stood at the back by the cake; Miss Plume, who dances, danced, which a dress of that cut was made for and which this column has never once managed. The ears, this time, were this season's. It costs nothing to say so in print. It cost a great deal to stand by the cake."
+   },
+   "reason": "SOUVENIR (SPINE.md). DELIA AND DELLA (SPINE: 'two dresses at one party', through the year). The rivalry softens a step toward the b50 truce without reaching it. Della takes the background's place, which ties the column to the arbitration. Delia named once this week."
+  },
+  {
+   "slot": "1929-06-15/speaker/riddle",
+   "status": "ADD",
+   "proposed": {
+    "ask": "What has a lens in it, a corner bay at the top, and letters that went astray?",
+    "answer": "A tap lesson, beside the arcade machines, two till eight."
+   },
+   "reason": "SOUVENIR (SPINE.md). Answers 1929-06-14's ask with a place in the quarter."
+  },
+  {
+   "slot": "1929-06-16/speaker/riddle",
+   "status": "ADD",
+   "proposed": {
+    "ask": "What clicks twice, the second time very quietly, at a worktop before one?",
+    "answer": "Lost Letters, the top-floor corner bay."
+   },
+   "reason": "SOUVENIR (SPINE.md). Answers 1929-06-15's ask with a place in the quarter."
+  },
+  {
+   "slot": "1929-06-16/speaker/strip",
+   "status": "ADD",
+   "proposed": {
+    "title": "Around the Stoop",
+    "number": 32,
+    "panels": [
+     {
+      "staging": "Six in the morning and already hot. Nibs Kiln arrives with his brick carried in a folded paper, held well away.",
+      "lettering": "Hot off the kiln."
+     },
+     {
+      "staging": "The brick lands on the bundle. A thin curl of smoke rises from the top paper. Sylvie Loop's ears go straight up.",
+      "lettering": ""
+     },
+     {
+      "staging": "The bundle stands in a pail of water, the brick on top like an island. Sylvie folds on. Nibs sits in the shade.",
+      "lettering": "Ice is fifty-five cents. Water is free."
+     }
+    ]
+   },
+   "reason": "SOUVENIR (SPINE.md). Strip No. 32. The June heat (89 on the 19th) and ice at 55 cents: the household economy in three panels. One pun (Nibs Kiln's kiln). Hands out of frame."
+  },
+  {
+   "slot": "1929-06-17/record/inkaffairs",
+   "status": "ADD",
+   "proposed": {
+    "headline": "Background of a November portrait gives evidence",
+    "body": "At the second sitting of the background arbitration on Friday the board heard a resident of the quarter who appears behind the subject of a portrait printed by an evening paper on November 15 last. The witness stated that the sitting lasted eleven seconds and that the witness stood still for all eleven, not having been asked to move. The board will sit again on Friday."
+   },
+   "reason": "SOUVENIR (SPINE.md). THREAD BEAT, the arbitration's last sitting in this range (SPINE b30-32). Calls back the b01 plant (Rafe Splice's posed portrait with a second resident behind). The witness is not named and given no pronoun, so the earlier writers' letter stands. Award reserved to the Labor Day settlement (b43). Seam (Claude): no award reserved here; batches 33-35 carry the sittings of 21 Jun and 5 Jul and the September adjournment."
+  },
+  {
+   "slot": "1929-06-17/speaker/riddle",
+   "status": "ADD",
+   "proposed": {
+    "ask": "What is short in one leg, rocks when you lean, and is mended after eight at the quiet end?",
+    "answer": "A carrying case clasp at the pharmacy worktop, ten till one."
+   },
+   "reason": "SOUVENIR (SPINE.md). Answers 1929-06-16's ask with a place in the quarter."
+  },
+  {
+   "slot": "1929-06-18/record/notice",
+   "status": "ADD",
+   "proposed": {
+    "body": "Found: about a yard of shade, under the bodega awning on Sunday afternoon, unclaimed by four o'clock. It is being kept in the bodega cellar until called for."
+   },
+   "reason": "SOUVENIR (SPINE.md). The heat. A toon find, straight-faced: a Record that files shade as property. Points at the bodega awning."
+  },
+  {
+   "slot": "1929-06-18/speaker/corner",
+   "status": "ADD",
+   "proposed": {
+    "headline": "A second chair, for politeness",
+    "body": "The two skeletons in the Arcade's projection loft, who rattle back a tapped reel, have asked the projectionist for another chair. There are two of them and two chairs. They say the loft has felt crowded in the evenings since the spring, and that it is only polite."
+   },
+   "reason": "SOUVENIR (SPINE.md). SHADOW THREAD, a fair clue (b40 payoff: Sol's shadow works evenings at the projection loft). A discrepancy, not an explanation. Points at the projection-loft skeletons (touch: they rattle back a tapped reel)."
+  },
+  {
+   "slot": "1929-06-18/speaker/riddle",
+   "status": "ADD",
+   "proposed": {
+    "ask": "What is narrow, has a bay, and is full of time somebody borrowed?",
+    "answer": "The short-legged stool at the quiet end of the bar."
+   },
+   "reason": "SOUVENIR (SPINE.md). Answers 1929-06-17's ask with a place in the quarter."
+  },
+  {
+   "slot": "1929-06-18/speaker/serial",
+   "status": "ADD",
+   "proposed": {
+    "title": "The Background Man",
+    "chapter": 6,
+    "body": "Seven o'clock: a painted station, a painted train, the hero at his back with a telegram. 'Action.' Ferris stood. Then a pigeon from the rafters landed on the painted platform, and Ferris did what any man on any real platform would have done. He stepped aside for it, touched his hat to the lady behind him, looked at his watch and walked out of the frame toward a train that was not there. The camera went with him. Nobody had told it not to. When the director said 'Cut,' the hero stood alone in the station with his telegram, and Ferris was in the next shot. (To be continued.)"
+   },
+   "reason": "SOUVENIR (SPINE.md). Serial 3, chapter 6 (beat: the shot; he forgets to stand still and becomes the scene). Leaves chapter 7 (the rushes) to the next writer."
+  },
+  {
+   "slot": "1929-06-19/speaker/advice",
+   "status": "ADD",
+   "proposed": {
+    "headline": "Dear Doc Latch",
+    "letter": "Dear Doc Latch, since the heat came, persons unknown sleep on my tank platform, and at five I must step over eleven of them to reach the washers. They say it is the coolest roof in Queens. It is where I work. How do I put them off without being unkind? FIVE O'CLOCK, THE ROOF",
+    "answer": "Dear Five, you do not. You wake them one by one with the tin saucer and say good morning in time to it. A sleeper woken in rhythm goes quietly. A sleeper woken by a boot writes to the Speaker. By the third morning they will be setting their clocks by you. D. L."
+   },
+   "reason": "SOUVENIR (SPINE.md). The week's incident (roof sleepers; the 20 June operator's account ends with a tank mender keeping them off his platform). The letter comes the day before, from the mender, unnamed. Touch: the tin saucer on the tank platform, 05-09."
+  },
+  {
+   "slot": "1929-06-19/speaker/riddle",
+   "status": "ADD",
+   "proposed": {
+    "ask": "What window dries the borough's shirts above the suds, and sometimes taps back?",
+    "answer": "The narrow bay at Borrowed Time, over the clock stoop."
+   },
+   "reason": "SOUVENIR (SPINE.md). Answers 1929-06-18's ask with a place in the quarter."
+  },
+  {
+   "slot": "1929-06-20/record/notice",
+   "status": "ADD",
+   "proposed": {
+    "body": "Hat: sighted on Wednesday night on a roof on the arcade side among the sleepers, worn by one of them, who stated that it had been lent to him and could not say by whom."
+   },
+   "reason": "SOUVENIR (SPINE.md). Hat serial sighting, the last before the protected stretch (none 13 Jul - 1 Aug). The sleepers are the week's incident. No hat prop promised."
+  },
+  {
+   "slot": "1929-06-20/speaker/corner",
+   "status": "ADD",
+   "proposed": {
+    "headline": "Woken in two notes",
+    "body": "A roof sleeper rolled onto the washing line in the tank loft at four on Wednesday morning, an hour before anybody plucks it. The two barnyard players answered at once, a hen's note and a rooster's. The sleeper apologised to the hen. The rooster has not accepted."
+   },
+   "reason": "SOUVENIR (SPINE.md). The roof sleepers (the week's incident). Points at the barnyard players in the tank loft; their last corner was in May, a different month."
+  },
+  {
+   "slot": "1929-06-20/speaker/riddle",
+   "status": "ADD",
+   "proposed": {
+    "ask": "Where on the roof is it coolest by the sleepers' vote, and busiest at five?",
+    "answer": "The upper drying window at Model Laundry."
+   },
+   "reason": "SOUVENIR (SPINE.md). Answers 1929-06-19's ask with a place in the quarter."
+  },
+  {
+   "slot": "1929-06-21/speaker/interview",
+   "status": "ADD",
+   "proposed": {
+    "headline": "The Speaker sits down with Mr. Sol Pendle",
+    "body": "Mr. Sol Pendle received the Speaker on his stoop at Borrowed Time at four o'clock on the longest day, a stopped pendulum beside him and his hands behind his back. Asked how trade was in the heat, he said clocks run fast in summer and their owners slow, and the two cancel. Asked about his shadow's evenings, he paced twice before answering. 'It is home by morning. It is never late. It comes in after midnight smelling of hot carbon and will not say where it has been. I have stopped asking. A shadow is entitled to its evenings.'"
+   },
+   "reason": "SOUVENIR (SPINE.md). June's 'The Speaker Sits Down With'. SHADOW THREAD: a fair clue for b40 ('hot carbon' is the projection lamp, never said). Interview at four, before the 17:00 press. Sol's TOON_QUARTER stoop and hours (11-17); his remark is PROPOSED for Lily. Names this week: Delia Plume, Sol Pendle, once each."
+  },
+  {
+   "slot": "1929-06-21/speaker/riddle",
+   "status": "ADD",
+   "proposed": {
+    "ask": "What is the first thing on the stoop at four on the longest morning, and the last thing read at nine?",
+    "answer": "The tank platform on the roof. The washers come first."
+   },
+   "reason": "SOUVENIR (SPINE.md). Answers 1929-06-20's ask with a place in the quarter."
+  }
+ ],
+ "ledger": [
+  {
+   "thread": "clocks",
+   "date": "1929-06-15",
+   "slot": "speaker/corner",
+   "kind": "payoff",
+   "fact": "The window clocks wound together Thu 13 Jun; both missed a beat; now four seconds apart and happy."
+  },
+  {
+   "thread": "delia_della",
+   "date": "1929-06-15",
+   "slot": "speaker/inkwell",
+   "kind": "beat",
+   "fact": "Two dresses at one party: Della and Delia in the same long black at a wedding breakfast, Thu 13 Jun; Della stands at the back; 'this season's' ears."
+  },
+  {
+   "thread": "backgrounds",
+   "date": "1929-06-17",
+   "slot": "record/inkaffairs",
+   "kind": "beat",
+   "fact": "Second sitting Fri 14 Jun: the background of the 15 Nov portrait gives evidence (eleven seconds, stood still, not asked to move); award reserved until after the summer (Labor Day, b43)."
+  },
+  {
+   "thread": "shadow",
+   "date": "1929-06-18",
+   "slot": "speaker/corner",
+   "kind": "plant",
+   "fact": "Projection-loft skeletons ask for another chair: the loft 'crowded in the evenings since the spring'."
+  },
+  {
+   "thread": "serial3",
+   "date": "1929-06-18",
+   "slot": "speaker/serial",
+   "kind": "beat",
+   "fact": "Ch. 6: the pigeon; he walks out of frame and the camera follows."
+  },
+  {
+   "thread": "hat",
+   "date": "1929-06-20",
+   "slot": "record/notice",
+   "kind": "beat",
+   "fact": "Sighted Wed 19 Jun night on a roof on the arcade side, worn by a sleeper; 'lent'. Last sighting before the protected stretch."
+  },
+  {
+   "thread": "shadow",
+   "date": "1929-06-21",
+   "slot": "speaker/interview",
+   "kind": "plant",
+   "fact": "Sol Pendle: his shadow comes home after midnight 'smelling of hot carbon'; 'entitled to its evenings'."
+  },
+  {
+   "thread": "riddles",
+   "date": "1929-06-21",
+   "slot": "speaker/riddle",
+   "kind": "plant",
+   "fact": "answer due 1929-06-22: The morning bundle on the news stoop."
+  },
+  {
+   "thread": "strip",
+   "date": "1929-06-16",
+   "slot": "speaker/strip",
+   "kind": "beat",
+   "fact": "No. 32: the hot brick; the bundle in a pail; 'Ice is fifty-five cents. Water is free.'"
+  }
+ ],
+ "hooks": [
+  {
+   "date": "1929-06-15..21",
+   "kind": "scavenger",
+   "proposal": "The week's riddle answers (Lost Letters, case clasp, short stool, Borrowed Time's bay, Model Laundry window, tank platform, morning bundle) as a hunt.",
+   "needs": "Nothing printed promises it."
+  },
+  {
+   "date": "1929-06-21",
+   "kind": "appointment",
+   "proposal": "Sol Pendle on his stoop at 16:00 on the longest day, with an authored line about his shadow's evenings.",
+   "needs": "Lily's read of the line; not in copy."
+  }
+ ],
+ "photos": [],
+ "verify": [
+  "Projection-loft skeletons and their chairs (18 June corner): the loft's furniture as built.",
+  "The tank-loft washing line can be reached from where roof sleepers lie (20 June corner is copy only).",
+  "Sol Pendle's stoop at Borrowed Time with the stopped pendulum, 11-17 (21 June interview at 16:00).",
+  "Window clocks on the arcade side (15 June corner)."
+ ]
+}

@@ -1,0 +1,810 @@
+{
+ "batch": 3,
+ "status": "draft",
+ "theme": "Thanksgiving week. The Hum hearing at Borough Hall (Rastin's meter reads 41 in the chamber; Mrs. Oda hears nothing), the chambers result and the nine names at 10:31 with a lineman nobody wrote down, Byrd at Dunedin and Bay Shore in a coal lighter, the cutting at Whitestone, the snow night when the exchange was 'audibly still', Bryant's protest heard and lost, heaters for the contact shoes. Weekly incident: the 2,000 Thanksgiving dinners at the Vernon Boulevard hall. The Record gives the public account (28 Nov preview, cranberries at 11 cents the quart on the 29th); the Speaker that evening goes to the hall and credits the jars to Mr. Bram Clover, who sorts them at the bodega from six and carried the last case over. On the route he is at the low grocery shelf 06:00-10:00; turn a honey jar and he rises on tiptoe to keep his eyes level with the last bubble.",
+ "notes": "**Carry-over taken from batch 02.** The Record of 24 Nov, column 2, now prints the chambers result of the 23rd (10:06 to 11:40; the 9:48 wire in Mr. Pruitt's voice; the 10:31 telephone entry 'in another voice, not identified'; ledger to a handwriting examiner; the Board to name the room; adjourned to December 3). It replaces the 'cutting begins at 7 this morning' preview, whose facts stay in the Record ear the same morning (four and a half inches, cutting at 7) and in the Speaker's column that evening (140 men, five horses, a sixth engaged, 300 tons). The Record's wire of the 24th (nine names, sealed) now follows the result it depends on.\n\n**Edition-time fixes.**\n\n- **25 Nov, Record lead and Speaker lead:** a 06:00 paper cannot print the exchange's count 'between midnight and 6'. Both papers now count to 5 a.m. (the supervisor's 'audibly still' ran 1 to 5). 61,400 and 140,000 unchanged.\n- **27 Nov, Speaker lead and wire:** the 17:00 Speaker reported the Hum hearing's adjournment at 6:50 p.m. Now the hearing is still sitting at five (its own headline already said 'three hours in'). The adjournment and December 11 reach print in the Record of the 28th, which already has them.\n- **30 Nov, Record ear:** 'Low 18 at 7 a.m.' in a 06:00 paper becomes the forecast low. 'The second hard frost' becomes 'another hard frost': the 17 Nov ear already called the dawn of the 17th the second (batch 02 kept it), so this would be the third. Flag for Codex: one count across the year.\n- **Reverse slips (17:00 Speaker treating the afternoon as future):** 25 Nov col1 (Byrd moored at about 1:40 p.m. Queens time and the message played at 2:15, per the Record of the 26th) and 29 Nov lead (Hoover at noon, the dinners from noon). Both now past tense.\n\n**Kept with a reason:** 26 Nov Speaker col2 'At four today the Board will sit' is in progress at press time; the result runs on the 27th. 26 Nov Record lead: 6:40 a.m. New Zealand time is yesterday afternoon in Queens, as the lead says. 29 Nov Record lead: Hoover's message received at 5:30 a.m. is a pre-dawn wire and is to be played at noon; correct. 29 Nov col1 and col2 are previews.\n\n**Names:** Bram Clover (29 Nov, Speaker lead). Placement: the bodega's low grocery shelf; nothing explains it.\n\n**Souvenir layer (17 Dec, batches 02-08 writer).** New slots, all ADD: riddle x7, corner x3, notice x2, Ink Well, strip No. 3, Ink Affairs, serial ch. 3, letter, Dear Doc Latch, recipe, card No. 2, Stars. SPINE beats: Delia (Ink Well 24 Nov), the background's letter asking a fee (27 Nov), hat sighting (28 Nov). Names: Delia Plume (24 Nov), Rafe Splice (27 Nov letter), Bram Clover (card, 30 Nov; with the 29 Nov lead, twice). The recipe and the 25 Nov riddle point at his jars without naming him.",
+ "decisions": [
+  {
+   "slot": "1928-11-24/record/col1",
+   "status": "KEEP",
+   "reason": "The frost's week count: 1,106 bursts, 740 paid on the house records, two adjusters resigned. Closes the 17th's burst-pipe story (mending work, winter)."
+  },
+  {
+   "slot": "1928-11-24/record/col2",
+   "status": "REPLACE",
+   "reason": "CARRY-OVER FROM BATCH 02 (edition time). The chambers playing was on Friday the 23rd at 10, so the Record's first chance to print its result is today. All the fixed facts of the 23rd's Speaker lead are kept (10:06 to 11:40, 9:48 wire in Pruitt's voice, 10:31 'in another voice, not identified', ledger to an examiner, December 3). The ice-cutting preview this replaces is kept in today's ear and tonight's Speaker col2.",
+   "source_sha": "b00583b9b8",
+   "proposed": {
+    "headline": "Record played in chambers: Riverhead heard twice, second voice unknown",
+    "body": "The counting-room record was played in Justice Rourke's chambers from 10:06 to 11:40 yesterday. The Justice said it carries the Riverhead returns by wire at 9:48, in Mr. Pruitt's voice, and again by telephone at 10:31 'in another voice, not identified.' The ledger has gone to a handwriting examiner. The Board is to name everyone present at 10:31. Adjourned to December 3."
+   }
+  },
+  {
+   "slot": "1928-11-24/record/col3",
+   "status": "PROTECT",
+   "reason": "The Comptroller's list: Jackson Avenue's 38 lamps set on October 18, the 4,180 dollars 'not since located' found on the 17th. An unexplained trace answered only by the Ask the Operator of the 26th; report-only."
+  },
+  {
+   "slot": "1928-11-24/record/ear",
+   "status": "KEEP",
+   "reason": "Weather; now also the Record's only notice that cutting begins at 7 today (four and a half inches)."
+  },
+  {
+   "slot": "1928-11-24/record/lead",
+   "status": "PROTECT",
+   "reason": "Hum committee: 61 speakers, five minutes each, Dr. Emil Rastin and 'a witness who cannot hear it', Mrs. Oda. Hum carrier; fixed facts for the 27th and 28th."
+  },
+  {
+   "slot": "1928-11-24/record/wire",
+   "status": "KEEP",
+   "reason": "Nine names for 10:31, sealed. Now follows the chambers result in col2; unsealed on the 30th."
+  },
+  {
+   "slot": "1928-11-24/speaker/col1",
+   "status": "KEEP",
+   "reason": "Frost week in the Speaker's voice; 'The cellars never lie.'"
+  },
+  {
+   "slot": "1928-11-24/speaker/col2",
+   "status": "KEEP",
+   "reason": "Cutting begins at seven this morning (evening, correct); 'the sixth was asked whether he had ever worked in Dutch Kills' closes the Dutchman week. Carries the 300 tons the Record no longer prints today."
+  },
+  {
+   "slot": "1928-11-24/speaker/col3",
+   "status": "KEEP",
+   "reason": "Ask the Operator on the Thanksgiving game; 'the other lines keep themselves.' Sport and leisure."
+  },
+  {
+   "slot": "1928-11-24/speaker/drama",
+   "status": "KEEP",
+   "reason": "Photo drama 3, 'Love on the Trunk Line': operator courtship, the exchange as home life."
+  },
+  {
+   "slot": "1928-11-24/speaker/ear",
+   "status": "KEEP",
+   "reason": "Ice ear; 'cutting something besides excuses'."
+  },
+  {
+   "slot": "1928-11-24/speaker/editorial",
+   "status": "PROTECT",
+   "reason": "Grail's third Editor's Chair on Lilith (forty-one widows, the black bow, 'Pay no man twice', the lipstick spider). One of the 53; his bias stands, answered by his readers' 'charity'."
+  },
+  {
+   "slot": "1928-11-24/speaker/lead",
+   "status": "KEEP",
+   "reason": "Sixty-one speakers in the Speaker's voice; Mrs. Oda 'called for not hearing something'. Hum ambient, unexplained."
+  },
+  {
+   "slot": "1928-11-24/speaker/wire",
+   "status": "KEEP",
+   "reason": "'The Board seals faster than the Sound.'"
+  },
+  {
+   "slot": "1928-11-25/record/col1",
+   "status": "KEEP",
+   "reason": "Byrd 90 miles off Dunedin at 3:48 a.m.; a pre-dawn wire, correct for 06:00."
+  },
+  {
+   "slot": "1928-11-25/record/col2",
+   "status": "KEEP",
+   "reason": "Phonautograph Society: 180 pledged for Sunday 2 December; pays off on 6 Dec (176 records)."
+  },
+  {
+   "slot": "1928-11-25/record/col3",
+   "status": "KEEP",
+   "reason": "Trial stop at the Plaza at 10:05 yesterday; 'quieter when stopped'. Station life; Sunday stops from 2 Dec."
+  },
+  {
+   "slot": "1928-11-25/record/ear",
+   "status": "KEEP",
+   "reason": "Snow overnight, three inches; trolleys late on Vernon Boulevard."
+  },
+  {
+   "slot": "1928-11-25/record/front",
+   "status": "KEEP",
+   "reason": "Snow of the night just past; a night picture taken before press, no event after 06:00 shown."
+  },
+  {
+   "slot": "1928-11-25/record/lead",
+   "status": "RECUT",
+   "reason": "EDITION TIME. A 06:00 paper cannot carry the exchange's count to 6 a.m. The window becomes midnight to 5 (the supervisor's 'audibly still' ran 1 to 5); 61,400, 140,000, Miss Agnes Pohl, 290 tons and the watchman are all kept. The Speaker lead gets the same window.",
+   "source_sha": "fc05fc5e99",
+   "proposed": {
+    "headline": "Three inches of snow; quietest night on the exchange since 1924, 61,400 calls",
+    "deck": "Operators report the borough 'audibly still' between 1 and 5 a.m.; the only sustained traffic was to the ice house and the Record",
+    "body": "Three inches of snow fell on the borough between 9 last night and 3 this morning, and the Queens exchange reports the quietest night since the storm of February 1924: 61,400 calls between midnight and 5, against a usual 140,000. The night supervisor, Miss Agnes Pohl, entered the borough as 'audibly still' between 1 and 5. The only sustained traffic was to the Whitestone ice house, which cut 290 tons yesterday and kept a watchman on the field, and to this office."
+   }
+  },
+  {
+   "slot": "1928-11-25/record/wire",
+   "status": "KEEP",
+   "reason": "Fourteen volumes to Borough Hall by van; the utility's books for Tuesday."
+  },
+  {
+   "slot": "1928-11-25/speaker/cartoon",
+   "status": "KEEP",
+   "reason": "Sunday cartoon on the trial stop; 'We never left it.'"
+  },
+  {
+   "slot": "1928-11-25/speaker/col1",
+   "status": "RECUT",
+   "reason": "REVERSE SLIP. The ships moored at 6:40 a.m. New Zealand time, about 1:40 p.m. in Queens, and the message was played in the Record's window at 2:15 (Record, 26 Nov). A 17:00 paper cannot still have them ninety miles out. Now they are in; the dogs-before-warning joke and 'We believe him' are kept.",
+   "source_sha": "bacf52ea10",
+   "proposed": {
+    "headline": "Byrd in at Dunedin and the dogs get the breakwater; coal gets a rest",
+    "body": "The City of New York made Dunedin at dawn their time, which was after lunch ours, and the first thing ashore was to be ninety-five dogs on a breakwater, New Zealand not having been warned. The Record played his message in its window at a quarter past two. The coal held for the twenty-third time. We believe him."
+   }
+  },
+  {
+   "slot": "1928-11-25/speaker/col2",
+   "status": "KEEP",
+   "reason": "Listening Lady on the Society's 180; 'a hundred and eighty people being careful'."
+  },
+  {
+   "slot": "1928-11-25/speaker/col3",
+   "status": "KEEP",
+   "reason": "The trial stop; 'Weekdays, it keeps its opinion.'"
+  },
+  {
+   "slot": "1928-11-25/speaker/ear",
+   "status": "KEEP",
+   "reason": "'The hum under it like a cat under a quilt.'"
+  },
+  {
+   "slot": "1928-11-25/speaker/lead",
+   "status": "RECUT",
+   "reason": "EDITION TIME, matching the Record lead: the count runs midnight to five. One word changed; every joke kept.",
+   "source_sha": "bdff362924",
+   "proposed": {
+    "headline": "Snow puts the borough on mute; sixty-one thousand people still talking",
+    "deck": "Quietest night since 1924, says the exchange, which means a mere three calls a second; the ice house and this paper kept the lines warm",
+    "body": "It snowed, and Queens shut up, by its own standards. Sixty-one thousand calls between midnight and five, against the usual hundred and forty, and the night supervisor wrote 'audibly still' in the book, the nicest thing the exchange has ever said about us. Who was talking? The ice house, which cut 290 tons yesterday and had a man on the field all night counting them. And this office, which was talking to the ice house. The borough slept. The hum did not, and we had the window open."
+   }
+  },
+  {
+   "slot": "1928-11-25/speaker/section",
+   "status": "KEEP",
+   "reason": "Sunday snow plates: the hill, the first shovel, the milk, the quiet platform. Domestic and station life; no face identified."
+  },
+  {
+   "slot": "1928-11-25/speaker/wire",
+   "status": "KEEP",
+   "reason": "'The van made more noise.'"
+  },
+  {
+   "slot": "1928-11-26/record/col1",
+   "status": "KEEP",
+   "reason": "Athletic Club and Hoboken, no score in snow; 'contains mostly weather'."
+  },
+  {
+   "slot": "1928-11-26/record/col2",
+   "status": "KEEP",
+   "reason": "Bryant protest heard at 4 today; preview, correct."
+  },
+  {
+   "slot": "1928-11-26/record/col3",
+   "status": "KEEP",
+   "reason": "Valves 98, eggs 64, turkeys 48 (VIII.2 prices); 'the dollar sleeve by Christmas' sets a December watch."
+  },
+  {
+   "slot": "1928-11-26/record/ear",
+   "status": "KEEP",
+   "reason": "Snow lying on the north side of the streets."
+  },
+  {
+   "slot": "1928-11-26/record/front",
+   "status": "KEEP",
+   "reason": "The dogs ashore at Dunedin, landed on the afternoon of the 25th Queens time; E1 holds."
+  },
+  {
+   "slot": "1928-11-26/record/lead",
+   "status": "KEEP",
+   "reason": "Read in TIMING: 6:40 a.m. New Zealand time 'was yesterday afternoon in Queens', and the window playing was at 2:15 yesterday. Correct. Thirty-seven days out (E8)."
+  },
+  {
+   "slot": "1928-11-26/record/wire",
+   "status": "KEEP",
+   "reason": "Preview of tomorrow's hearing: chief engineer and two clerks carrying the books."
+  },
+  {
+   "slot": "1928-11-26/speaker/col1",
+   "status": "KEEP",
+   "reason": "Nil-nil in snow; 'So does the ground.'"
+  },
+  {
+   "slot": "1928-11-26/speaker/col2",
+   "status": "KEEP",
+   "reason": "The Board of Education's 4 p.m. sitting is in progress at the 17:00 press; 'Bryant's hopes are pinned on a cough.' The ruling runs on the 27th."
+  },
+  {
+   "slot": "1928-11-26/speaker/col3",
+   "status": "PROTECT",
+   "reason": "Ask the Operator: 'Who found the lamp money?' Answers the Comptroller's list of the 24th and says nobody will say. An unexplained trace; keep it unexplained."
+  },
+  {
+   "slot": "1928-11-26/speaker/ear",
+   "status": "KEEP",
+   "reason": "'The snow has gone gray, which is how Queens says it is Monday.'"
+  },
+  {
+   "slot": "1928-11-26/speaker/lead",
+   "status": "KEEP",
+   "reason": "Dunedin in the Speaker's voice; 'Two improvements, one day' ties Byrd's sailing to the Plaza stop on 2 Dec."
+  },
+  {
+   "slot": "1928-11-26/speaker/wire",
+   "status": "KEEP",
+   "reason": "'The books have never needed carrying before.'"
+  },
+  {
+   "slot": "1928-11-27/record/col1",
+   "status": "KEEP",
+   "reason": "Board of Education upholds Hanlon: 'neither wide nor good'. Closes the Bryant point."
+  },
+  {
+   "slot": "1928-11-27/record/col2",
+   "status": "KEEP",
+   "reason": "Listening Act set for January 9 at Albany; fee 'open'. Spine; pays off in January (batch 09)."
+  },
+  {
+   "slot": "1928-11-27/record/col3",
+   "status": "KEEP",
+   "reason": "Bay Shore missing 40 minutes, found in a coal lighter; message at 4:12 a.m. Pre-dawn wire."
+  },
+  {
+   "slot": "1928-11-27/record/ear",
+   "status": "KEEP",
+   "reason": "Borough Hall opens at 9; both hearings public."
+  },
+  {
+   "slot": "1928-11-27/record/lead",
+   "status": "PROTECT",
+   "reason": "The day's two hearings previewed (train at 10, Hum at 2). Hum carrier with fixed facts; correct tense for 06:00."
+  },
+  {
+   "slot": "1928-11-27/record/wire",
+   "status": "KEEP",
+   "reason": "Mr. Pruitt to attend the Hum hearing as an Astoria resident; the two serials touch without explaining each other."
+  },
+  {
+   "slot": "1928-11-27/speaker/col1",
+   "status": "KEEP",
+   "reason": "Transit hearing at ten this morning (evening, correct); 'adjourned to consider heaters' leads to the 28th."
+  },
+  {
+   "slot": "1928-11-27/speaker/col2",
+   "status": "KEEP",
+   "reason": "Bryant loses; 'Ask the Board of Elections.'"
+  },
+  {
+   "slot": "1928-11-27/speaker/col3",
+   "status": "PROTECT",
+   "reason": "Where's WORS? Two speakers ruled out of order for mentioning it. Mystery carrier; consistent with the hearing still sitting at five."
+  },
+  {
+   "slot": "1928-11-27/speaker/ear",
+   "status": "KEEP",
+   "reason": "'The hum had its day in court and did not take the stand.' True at five as well as after."
+  },
+  {
+   "slot": "1928-11-27/speaker/lead",
+   "status": "RECUT",
+   "reason": "EDITION TIME. The 17:00 Speaker reported the adjournment at 6:50 p.m. to December 11. Its own headline already says 'three hours in', so the copy now stops at five with the hearing still sitting. Rastin's 41 at 3:10 and Mrs. Oda are kept; the adjournment is in the Record of the 28th (kept).",
+   "source_sha": "d1266a187c",
+   "proposed": {
+    "headline": "Hum hearing: three hours in, the chamber hums along",
+    "deck": "Fourteen volumes say no change; Dr. Rastin's meter says 41 in the room itself; Mrs. Oda hears nothing and is believed; the speakers still going at five",
+    "body": "The utility opened at two with fourteen volumes, all saying no change. At 3:10 Dr. Rastin of Columbia set his meter on the committee table and it read 41, in the chamber, the first time the hum has been seen. Then Mrs. Oda of Steinway Street swore she could not hear it, and was believed by everyone, because she was the only person in the room not listening. At five the speakers were still coming, five minutes apiece. The chamber's record ran throughout. It hums too."
+   }
+  },
+  {
+   "slot": "1928-11-27/speaker/wire",
+   "status": "REPLACE",
+   "reason": "EDITION TIME. 'Adjourned to December 11' and the books going home happened after 6:50 p.m. The replacement holds the hearing at five and keeps the van and the hum.",
+   "source_sha": "92389580a6",
+   "proposed": "LATE WIRE: Still sitting at five, five minutes a speaker. The books wait for the van. The hum is not waiting for anybody."
+  },
+  {
+   "slot": "1928-11-28/record/col1",
+   "status": "KEEP",
+   "reason": "Heaters on the contact shoes by January 1; the record returned sealed 'at the passengers' request'."
+  },
+  {
+   "slot": "1928-11-28/record/col2",
+   "status": "KEEP",
+   "reason": "THE WEEK'S PUBLIC ACCOUNT, part 1: 2,000 dinners from noon tomorrow at the Vernon Boulevard hall, the proclamation at 11:45, Hoover at noon."
+  },
+  {
+   "slot": "1928-11-28/record/col3",
+   "status": "KEEP",
+   "reason": "Brandt the handwriting examiner by Saturday; nine names sealed; Pruitt at the Hum hearing silent."
+  },
+  {
+   "slot": "1928-11-28/record/ear",
+   "status": "KEEP",
+   "reason": "Thanksgiving forecast fair, high 38; agrees with the 29th."
+  },
+  {
+   "slot": "1928-11-28/record/lead",
+   "status": "PROTECT",
+   "reason": "Hum hearing result: 4 hours 50, 22 of 61 heard, both meters 41, the feeder test asked; adjourned to December 11. Now the first printed adjournment. Hum carrier."
+  },
+  {
+   "slot": "1928-11-28/record/wire",
+   "status": "KEEP",
+   "reason": "Utility: 'will not be interrupted for a test without cause'."
+  },
+  {
+   "slot": "1928-11-28/speaker/col1",
+   "status": "KEEP",
+   "reason": "Heaters; 'the first time anyone here has asked for less to be heard'."
+  },
+  {
+   "slot": "1928-11-28/speaker/col2",
+   "status": "KEEP",
+   "reason": "Ask the Operator: Flushing rings at ten past two on Thanksgiving. Domestic holiday life; 'If she has not rung by three she is not ringing.'"
+  },
+  {
+   "slot": "1928-11-28/speaker/col3",
+   "status": "KEEP",
+   "reason": "Brandt by Saturday; 'He has had practice.'"
+  },
+  {
+   "slot": "1928-11-28/speaker/ear",
+   "status": "KEEP",
+   "reason": "Thanksgiving tomorrow; hum ear."
+  },
+  {
+   "slot": "1928-11-28/speaker/lead",
+   "status": "KEEP",
+   "reason": "'Pull the switch': the feeder test the Hum thread carries into December. 'The cause is the point.'"
+  },
+  {
+   "slot": "1928-11-28/speaker/wire",
+   "status": "KEEP",
+   "reason": "'2,318 causes and a meter' (the petition count)."
+  },
+  {
+   "slot": "1928-11-29/record/col1",
+   "status": "KEEP",
+   "reason": "Read in TIMING: previews of games at 11 and 2; correct. Results on the 30th."
+  },
+  {
+   "slot": "1928-11-29/record/col2",
+   "status": "KEEP",
+   "reason": "Read in TIMING: the field 'closes today for the holiday', a state, not an event; 1,120 tons since Saturday. 'No horse has left the field without instruction.'"
+  },
+  {
+   "slot": "1928-11-29/record/col3",
+   "status": "KEEP",
+   "reason": "THE WEEK'S PUBLIC ACCOUNT, part 2: cranberries 11 cents the quart, the Arcade counter shut at noon, the booth telephone not for grace. The Speaker tonight follows the jars to the hall."
+  },
+  {
+   "slot": "1928-11-29/record/ear",
+   "status": "KEEP",
+   "reason": "Thanksgiving; 'The Record publishes; the counting house is closed.'"
+  },
+  {
+   "slot": "1928-11-29/record/lead",
+   "status": "KEEP",
+   "reason": "Read in TIMING: Hoover's 212 words received at 5:30 a.m. aboard the Maryland (a pre-dawn wire), to be played at noon. Real: Hoover's goodwill voyage on the Maryland, 1928."
+  },
+  {
+   "slot": "1928-11-29/record/wire",
+   "status": "KEEP",
+   "reason": "Byrd coaled; dogs walked on the hills."
+  },
+  {
+   "slot": "1928-11-29/speaker/col1",
+   "status": "KEEP",
+   "reason": "Listening Lady at the Feeneys' grace; the son-in-law's late amen 'is a position'. Ties to the Hum committee."
+  },
+  {
+   "slot": "1928-11-29/speaker/col2",
+   "status": "KEEP",
+   "reason": "Dutchman's apple and day off at the Vernon Avenue yard."
+  },
+  {
+   "slot": "1928-11-29/speaker/col3",
+   "status": "PROTECT",
+   "reason": "Where's WORS? The Ravenswood man who heard a waltz in August and thought everyone could hear it. Mystery carrier."
+  },
+  {
+   "slot": "1928-11-29/speaker/ear",
+   "status": "KEEP",
+   "reason": "Onion ear; 'One cent, same as ever' (price from papers.json)."
+  },
+  {
+   "slot": "1928-11-29/speaker/lead",
+   "status": "RECUT",
+   "reason": "WEEKLY INCIDENT, A PARTICIPANT'S VIEW, and a REVERSE SLIP. The 17:00 Speaker previewed the noon playing and the dinners as future. Now it reports from the hall, and the jars of cranberry are credited to Mr. Bram Clover, who sorts them on the bodega's low shelf from six (TOON_QUARTER) and carried the last case over: an ink resident at work on a holiday, not the joke. Route detail: Bram Clover at the bodega's low grocery shelf 06:00-10:00, honey jar and tiptoe. The closing price list and 'Not everything went up' are kept as the last line.",
+   "source_sha": "fdf3950783",
+   "proposed": {
+    "headline": "Turkey on the line, and the President-elect on the other one",
+    "deck": "Two hundred and twelve words from Mr. Hoover at sea, two thousand dinners on Vernon Boulevard, and the elevated stops for once",
+    "body": "Mr. Hoover sent 212 words from a battleship in the Pacific about gratitude and the harvest, and the Record played them to Jackson Avenue at noon. We were at the Vernon Boulevard hall, where the Legion and the Army fed two thousand. The cranberry came in jars sorted at six on the bodega's low shelf by Mr. Bram Clover, who carried the last case over himself. The elevated kept Sunday hours and stopped at the Plaza. Be thankful. The hum is 41, the valve is 98 and the Speaker is a cent. Not everything went up."
+   }
+  },
+  {
+   "slot": "1928-11-29/speaker/wire",
+   "status": "KEEP",
+   "reason": "'We are thankful for the dogs.'"
+  },
+  {
+   "slot": "1928-11-30/record/col1",
+   "status": "KEEP",
+   "reason": "Thanksgiving games: Newtown 13 Flushing 0, Club 7 Bayonne 7. 'No ruling was disputed.'"
+  },
+  {
+   "slot": "1928-11-30/record/col2",
+   "status": "KEEP",
+   "reason": "Hoover played twice to 400 bareheaded at 36 degrees; the Maryland's engines on the record. The Record's own account of the day."
+  },
+  {
+   "slot": "1928-11-30/record/col3",
+   "status": "KEEP",
+   "reason": "Sunday stop from 6 a.m. and the Society's ordinary day; 'The company has not replied.'"
+  },
+  {
+   "slot": "1928-11-30/record/ear",
+   "status": "RECUT",
+   "reason": "EDITION TIME. 'Low 18 at 7 a.m.' was printed before 6. Now the forecast low. 'The second hard frost' becomes 'another': the 17 Nov ear already named the dawn of the 17th the second, so the count is reconciled without choosing a number (flagged for Codex).",
+   "source_sha": "2736300f5d",
+   "proposed": "Clear and very cold. High 29. Low near 18 by 7 a.m., another hard frost. Pipes again."
+  },
+  {
+   "slot": "1928-11-30/record/lead",
+   "status": "PROTECT",
+   "reason": "The list unsealed at 2:15 yesterday: eight clerks and a New York Telephone lineman 'present to repair an instrument', name not recorded. A fixed serial fact; the lineman stays unnamed until the court finds him."
+  },
+  {
+   "slot": "1928-11-30/record/wire",
+   "status": "KEEP",
+   "reason": "Valves 99, eggs 64, coal 15 dollars (winter fuel climbs from 14.50 on the 13th); Byrd sails Sunday."
+  },
+  {
+   "slot": "1928-11-30/speaker/col1",
+   "status": "KEEP",
+   "reason": "Thanksgiving games; 'We put it down to the turkey.'"
+  },
+  {
+   "slot": "1928-11-30/speaker/col2",
+   "status": "KEEP",
+   "reason": "Hoover and the battleship's engines: 'We have heard the hum under better speeches than that.'"
+  },
+  {
+   "slot": "1928-11-30/speaker/col3",
+   "status": "KEEP",
+   "reason": "'The first thing the future hears from Queens will be the Interborough putting its brakes on.'"
+  },
+  {
+   "slot": "1928-11-30/speaker/ear",
+   "status": "KEEP",
+   "reason": "Evening: eighteen at seven is an observation by 17:00; correct."
+  },
+  {
+   "slot": "1928-11-30/speaker/lead",
+   "status": "KEEP",
+   "reason": "The lineman 'standing next to it with a screwdriver'; insinuates without answering. 'We do not say the lineman answered it.'"
+  },
+  {
+   "slot": "1928-11-30/speaker/wire",
+   "status": "KEEP",
+   "reason": "Prices and 'The lineman has till Monday, and so does the Board.'"
+  },
+  {
+   "slot": "1928-11-24/speaker/riddle",
+   "status": "ADD",
+   "proposed": {
+    "ask": "I hang loose in a lit window from three till seven, and one tug on me sets a whole rack rippling. What am I?",
+    "answer": "An oilcan, at the Hardware & Paint repair counter, ten till four."
+   },
+   "reason": "SOUVENIR (SPINE.md). Tomorrow's Answer. Della Pleat's touch, not named."
+  },
+  {
+   "slot": "1928-11-25/speaker/riddle",
+   "status": "ADD",
+   "proposed": {
+    "ask": "Turn me and my last bubble climbs, and a bear climbs with it, on tiptoe. Where do I stand?",
+    "answer": "The loose ribbon in Sunday Best's arcade window. Tug gently; the hem is held at both ends."
+   },
+   "reason": "SOUVENIR (SPINE.md). Tomorrow's Answer. Bram Clover's touch, not named (b03 already names him twice)."
+  },
+  {
+   "slot": "1928-11-26/speaker/riddle",
+   "status": "ADD",
+   "proposed": {
+    "ask": "I am round, I am turned to the light on Saturday mornings, and a silver shoe walks my spot up the wall. What am I?",
+    "answer": "On the bodega's low grocery shelf, six till ten in the morning. A honey jar."
+   },
+   "reason": "SOUVENIR (SPINE.md). Tomorrow's Answer. Mabel Glint's touch, not named."
+  },
+  {
+   "slot": "1928-11-27/speaker/riddle",
+   "status": "ADD",
+   "proposed": {
+    "ask": "Who am I? I hold the morning down at News & Cigars, and when I am lifted a gust gets out.",
+    "answer": "The polishing mirror at the Shoe Rebuilding bench, Saturdays from nine till eleven."
+   },
+   "reason": "SOUVENIR (SPINE.md). Tomorrow's Answer. Orlo Ream's touch, not named."
+  },
+  {
+   "slot": "1928-11-28/speaker/riddle",
+   "status": "ADD",
+   "proposed": {
+    "ask": "I click twice when I am mended: once for you, and once, much quieter, for the doctor. Where am I mended?",
+    "answer": "The paperweight at News & Cigars. Lift it between five and eight and mind the offcuts."
+   },
+   "reason": "SOUVENIR (SPINE.md). Tomorrow's Answer. Doc Latch's touch, not named."
+  },
+  {
+   "slot": "1928-11-29/speaker/riddle",
+   "status": "ADD",
+   "proposed": {
+    "ask": "I stand empty in the bodega window. Rock me, and a man sinks into a puddle to set me straight. What am I?",
+    "answer": "At the pharmacy worktop, ten till one. A carrying-case clasp; the second click is the one he listens for."
+   },
+   "reason": "SOUVENIR (SPINE.md). Tomorrow's Answer. Arlo Blot's touch, not named."
+  },
+  {
+   "slot": "1928-11-30/speaker/riddle",
+   "status": "ADD",
+   "proposed": {
+    "ask": "Roll me across a threshold and I come back square. What am I, and where is the threshold?",
+    "answer": "The empty display pedestal in the bodega. The window dresser is in from noon till six."
+   },
+   "reason": "SOUVENIR (SPINE.md). Tomorrow's Answer. Scuff's touch, not named."
+  },
+  {
+   "slot": "1928-11-24/speaker/inkwell",
+   "status": "ADD",
+   "proposed": {
+    "headline": "The Ink Well: the dancer's ears, reconsidered",
+    "byline": "By Miss Della Pleat",
+    "body": "A fortnight ago this column called Miss Delia Plume's ears last season's, and the bar has not let it forget. On Thursday they were this season's, or she made them so, worn long and late, and they finished her bow a full beat after she did. One does not apologise in fashion. One reconsiders, in print, once. Wednesday's snow found out every thin sole on the arcade side, and the shoe bench has a queue. Sunday Best has put up its winter velvet. This column declares its interest, and envies the velvet."
+   },
+   "reason": "SOUVENIR (SPINE.md). SPINE beat, Delia Plume's first appearances, and the Delia/Della rivalry: Della half-retracts the 10 Nov 'last season's ears' without apologising. Snow of the 21st (Record ear, 22 Nov). Names Delia once in b03."
+  },
+  {
+   "slot": "1928-11-24/speaker/corner",
+   "status": "ADD",
+   "proposed": {
+    "headline": "Eleven lids, no questions",
+    "body": "A captain who has never been seen with a ship stacks crates outside Left Luggage and steadies any lid that lifts. In Wednesday's snow one lid lifted eleven times. He steadied it eleven times. Nobody asked what was inside, and he would not have said."
+   },
+   "reason": "SOUVENIR (SPINE.md). Around the Corner. Points at the captain's crates outside Left Luggage (touch: he steadies a loose lid). No direction of travel for anything in the crates."
+  },
+  {
+   "slot": "1928-11-24/record/notice",
+   "status": "ADD",
+   "proposed": {
+    "body": "Found in the Arcade during Wednesday's snow: one footprint, size 9, without its foot. It is being kept indoors at Shoe Rebuilding, where it may be matched."
+   },
+   "reason": "SOUVENIR (SPINE.md). Lost and Found. Snow of the 21st (two inches). A toon find kept at a real shop."
+  },
+  {
+   "slot": "1928-11-25/speaker/strip",
+   "status": "ADD",
+   "proposed": {
+    "title": "Around the Stoop",
+    "number": 3,
+    "panels": [
+     {
+      "staging": "Three inches of overnight snow on the stoop. Only the twine loop shows. Sylvie Loop digs it out with her nose.",
+      "lettering": ""
+     },
+     {
+      "staging": "Nibs Kiln arrives, arms behind his back. The brick cradle beside him is empty and full of snow.",
+      "lettering": "(No brick?)"
+     },
+     {
+      "staging": "On the bundle sits a large snowball, tied round in a twine heart. Nibs regards it. Sylvie is delighted.",
+      "lettering": "It'll hold till it doesn't."
+     }
+    ]
+   },
+   "reason": "SOUVENIR (SPINE.md). Around the Stoop No. 3. The snow night of the 24th-25th (Record lead, 25 Nov). The snowball stands in for the brick; hands hidden. Drawn art owed."
+  },
+  {
+   "slot": "1928-11-26/record/inkaffairs",
+   "status": "ADD",
+   "proposed": {
+    "headline": "Snow carted from Jackson Avenue returns; Department enters it as removed",
+    "body": "Of the snow carted from the arcade side of Jackson Avenue on Sunday, eleven loads were back on the pavement by 4 p.m., the Department of Street Cleaning reports. The district superintendent has entered the snow as removed, a second removal requiring a second order. The loads have been left where they returned. The Department asks householders not to clear the pavement 'in a manner that encourages it.'"
+   },
+   "reason": "SOUVENIR (SPINE.md). Ink Affairs, week 3. The snow of the 24th-25th. Municipal business meeting cartoon physics with a straight face; no resident named. Counted in the 1 Jan Ink Almanac."
+  },
+  {
+   "slot": "1928-11-26/speaker/corner",
+   "status": "ADD",
+   "proposed": {
+    "headline": "The bath that danced off the snow",
+    "body": "The bath under the eaves on the roof has four feet and a drain chain, and when the chain moves it dances. Sunday's snow filled it to the rim. It danced anyway, slowly, and shed the lot onto the tank loft. The hen has complained."
+   },
+   "reason": "SOUVENIR (SPINE.md). Around the Corner. Points at the rooftop bath (touch: it dances when its drain chain moves)."
+  },
+  {
+   "slot": "1928-11-27/speaker/serial",
+   "status": "ADD",
+   "proposed": {
+    "title": "The Man Who Mislaid His Outline",
+    "chapter": 3,
+    "body": "The laundry was all steam and opinions. Mrs. Bracket's bucket was tipped into a copper with forty collars, and Mr. Inkpen spent an unpleasant quarter of an hour being boiled with them before he climbed out along a wooden paddle and lay on the drying rack to collect himself. A shirt hanging beside him, starched and empty, turned its cuffs his way. 'Lost your outline,' it said. 'I know the look. I lost my man in April.' It knew, it said, where outlines go when they go, and it would take him there. 'For a price,' said the shirt. 'I want to be worn again. By you, when you have edges.' He had nothing to shake on it with. The shirt shook for both of them. (To be continued.)"
+   },
+   "reason": "SOUVENIR (SPINE.md). Serial 1, chapter 3 of 13 (beat: out of the bucket at the laundry; a shirt with no man in it offers help, for a price)."
+  },
+  {
+   "slot": "1928-11-27/speaker/letter",
+   "status": "ADD",
+   "proposed": {
+    "headline": "A letter from behind the stool",
+    "body": "Sir, in your picture of the 15th, the one of Mr. Rafe Splice at the counter, I am the shape behind his shoulder. I was not asked. I was printed in every copy and paid nothing, which comes to nothing a copy. A man in front is called a portrait and a man behind is called a background, but it is the same exposure and the same ink. I ask a fee, and leave the figure to your conscience, if you print one.",
+    "signed": "A BACKGROUND, THE BAR"
+   },
+   "reason": "SOUVENIR (SPINE.md). SPINE beat, unpaid backgrounds (b03-04): the letter from the background of Rafe's 15 Nov portrait, asking a fee. The writer stays unnamed (supporting neighbour, or a resident the paper does not name). Names Rafe Splice once in b03. Depends on the 15 Nov plate printing (see verify)."
+  },
+  {
+   "slot": "1928-11-28/speaker/advice",
+   "status": "ADD",
+   "proposed": {
+    "headline": "Dear Doc Latch",
+    "letter": "Dear Doc Latch, a lady on the gallery tiles dances in step with me every evening. When I stop, she stops; when I turn, she turns. My friends say she is my reflection in a shop window. I say she has better timing. Is it love? STEADY, ABOVE SUNDAY BEST",
+    "answer": "Dear Steady, test her. Stand still on Thursday. If she dances on, it is love, or a draught. If she stands still with you, it is the window, which is also a kind of loyalty. Either way, step out with somebody who arrives by the door. D. L."
+   },
+   "reason": "SOUVENIR (SPINE.md). Dear Doc Latch, week 3: the first lonely heart, from one of the three flappers above Sunday Best (supporting neighbour, unnamed)."
+  },
+  {
+   "slot": "1928-11-28/record/notice",
+   "status": "ADD",
+   "proposed": {
+    "body": "Hat: sighted on Monday afternoon in Sunday Best's arcade window, on a stand among the evening wear, brim down. The shop declined to sell it, it not being stock."
+   },
+   "reason": "SOUVENIR (SPINE.md). Hat serial: fortnightly sighting (after 15 and 16 Nov). Sunday Best's window is on SPINE's list. No hat prop promised."
+  },
+  {
+   "slot": "1928-11-29/speaker/recipe",
+   "status": "ADD",
+   "proposed": {
+    "headline": "From the bodega shelf: cranberry that pops on cue",
+    "body": "A quart of cranberries, eleven cents this week, a cup of the bodega's sugar and a cup of water. Bring the water and sugar to a boil, put in the berries, and stand over them until they pop, which they do one at a time, like a congregation sitting down. Take it off the moment the last one goes. Turn the jar before you fill it, the way they are turned on the low shelf at six. Serves eight, or the stoop."
+   },
+   "reason": "SOUVENIR (SPINE.md). Recipe (odd week), Thanksgiving Day. Cranberries at 11 cents the quart (Record, 29 Nov) and the jars sorted on the bodega's low shelf (the 29th's Speaker lead credits Bram Clover; he is not named again here)."
+  },
+  {
+   "slot": "1928-11-29/speaker/corner",
+   "status": "ADD",
+   "proposed": {
+    "headline": "Playing along with the weather",
+    "body": "The counterman at Radio Service turned the dial on Tuesday and found a dance band. The two musicians above the shop tuned to it and played along through the ceiling. He turned again and found the weather report. They played along with that too. It was cloudy, in D."
+   },
+   "reason": "SOUVENIR (SPINE.md). Around the Corner. Points at the two animal musicians above Radio Service (touch: they tune to a touched dial)."
+  },
+  {
+   "slot": "1928-11-30/speaker/card",
+   "status": "ADD",
+   "proposed": {
+    "no": 2,
+    "of": 20,
+    "title": "The jar man of the low shelf",
+    "residents": [
+     {
+      "name": "Mr. Bram Clover",
+      "home": "the bodega loft, at the back window over the pantry",
+      "hours": "the bodega's low grocery shelf, six till ten in the morning, sorting the jars",
+      "greeting": "turn a honey jar and watch him rise on tiptoe to keep his eyes level with the last bubble",
+      "says": "A jar should face the way it will be eaten from."
+     }
+    ]
+   },
+   "reason": "SOUVENIR (SPINE.md). Meet the Neighbours No. 2 (KEEPSAKE calendar), the day after the Thanksgiving jars. Complete alone. Names Bram a second time in b03 (with the 29 Nov lead)."
+  },
+  {
+   "slot": "1928-11-30/speaker/stars",
+   "status": "ADD",
+   "proposed": {
+    "headline": "Stars of the Quarter",
+    "signs": [
+     "Aries: the conductor's punch is quicker than your temper. Board at the inner Forty-first Avenue stop before three.",
+     "Taurus: yesterday's jars are today's courage. The low shelf, before ten.",
+     "Gemini: you will be copied tonight. Tap your chair at the bar and see who answers.",
+     "Cancer: a crate outside Left Luggage wants steadying. So do you.",
+     "Leo: a coaster comes your way after seven. Stop it with grace.",
+     "Virgo: the polishing mirror is turned to the light on Saturday. Look your best at nine.",
+     "Libra: weigh the honey before you weigh your words.",
+     "Scorpio: the snow kept your secrets until Monday. Sweep your own step first.",
+     "Sagittarius: pluck the washing line on the roof once, never twice.",
+     "Capricorn: lend your time to a stopped pendulum. Borrowed Time, after eleven.",
+     "Aquarius: the gallery tiles remember every step. Dance one worth remembering.",
+     "Pisces: an empty pedestal in the bodega is an invitation. Rock it gently after noon."
+    ]
+   },
+   "reason": "SOUVENIR (SPINE.md). Stars of the Quarter (alternate Friday). Every line points at a real place or hour from the placements."
+  }
+ ],
+ "ledger": [
+  {
+   "thread": "delia_della",
+   "date": "1928-11-24",
+   "slot": "speaker/inkwell",
+   "kind": "beat",
+   "fact": "Della Pleat reconsiders Delia Plume's ears 'in print, once', without apologising."
+  },
+  {
+   "thread": "backgrounds",
+   "date": "1928-11-27",
+   "slot": "speaker/letter",
+   "kind": "beat",
+   "fact": "Letter from the shape behind Rafe Splice's shoulder in the 15 Nov portrait: unpaid, asks a fee, figure left to the Speaker's conscience. Signed 'A BACKGROUND, THE BAR'."
+  },
+  {
+   "thread": "hat",
+   "date": "1928-11-28",
+   "slot": "record/notice",
+   "kind": "beat",
+   "fact": "Sighted Mon 26 Nov, afternoon, in Sunday Best's arcade window among the evening wear, brim down; not stock."
+  },
+  {
+   "thread": "cards",
+   "date": "1928-11-30",
+   "slot": "speaker/card",
+   "kind": "beat",
+   "fact": "No. 2 of 20: Bram Clover."
+  },
+  {
+   "thread": "snow",
+   "date": "1928-11-26",
+   "slot": "record/inkaffairs",
+   "kind": "beat",
+   "fact": "Eleven loads of snow carted from the arcade side of Jackson Avenue on Sun 25 Nov returned by 4 p.m.; entered as removed."
+  },
+  {
+   "thread": "serial1",
+   "date": "1928-11-27",
+   "slot": "speaker/serial",
+   "kind": "beat",
+   "fact": "Ch. 3: the laundry; an empty shirt will lead him, for the price of being worn again."
+  },
+  {
+   "thread": "strip",
+   "date": "1928-11-25",
+   "slot": "speaker/strip",
+   "kind": "beat",
+   "fact": "No. 3: a snowball held down by a twine heart in place of the brick."
+  }
+ ],
+ "hooks": [
+  {
+   "date": "1928-11-30",
+   "kind": "decoration",
+   "proposal": "Card No. 2 (Bram Clover) pinned in the flat from the carpetbag.",
+   "needs": "A pin-up interaction; not in copy."
+  },
+  {
+   "date": "1928-11-27",
+   "kind": "penny",
+   "proposal": "Seed for the background pennies: the 27 Nov letter is the first claimant; a penny could later be found behind the stool at the quiet end of the bar.",
+   "needs": "Codex decides; the settlement is b43. Not in copy."
+  },
+  {
+   "date": "1928-11-24..30",
+   "kind": "scavenger",
+   "proposal": "The week's answers (oilcan, Sunday Best's ribbon, honey jar, polishing mirror, paperweight, case clasp, pedestal) as a hunt.",
+   "needs": "Nothing printed promises it."
+  }
+ ],
+ "photos": [
+  {
+   "date": "1928-11-30",
+   "slot": "speaker/feature (card plate, optional)",
+   "status": "not yet shot",
+   "subject": "Bram Clover at the bodega's low grocery shelf, Fri 30 Nov between 06:00 and 10:00, a honey jar in frame; a posed sitting is acceptable ('Posed for the Speaker'). No touch claimed."
+  }
+ ],
+ "verify": [
+  "Captain's crates outside Left Luggage; rooftop bath under the eaves with a drain chain; two musicians above Radio Service tuning to a touched dial.",
+  "The 27 Nov background letter and 4 Dec reply depend on the 15 Nov Rafe Splice plate printing with a second figure behind him. If that plate does not run, cut both (no letter about a picture nobody saw).",
+  "Hat on a stand in Sunday Best's arcade window: no hat prop promised.",
+  "Bram Clover at the low shelf 06-10 (card No. 2); the honey-jar tiptoe is an action claim held for live check.",
+  "Riddle answers: oilcan at Hardware & Paint, Sunday Best's loose ribbon (Della 15-19), polishing mirror at the shoe bench (Mabel, Saturdays 09-11), paperweight at News & Cigars, case clasp at the pharmacy worktop, bodega pedestal (Arlo 12-18), dry brush at the bodega threshold (Scuff 09-16)."
+ ]
+}

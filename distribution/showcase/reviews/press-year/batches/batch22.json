@@ -1,0 +1,854 @@
+{
+ "batch": 22,
+ "status": "draft",
+ "theme": "6 to 12 Apr 1929. The Jamaica marathon opens (51 couples, the house system recording every step), the license forms are run at Albany and reach Borough Hall on the 9th, WORS 1610 comes back for four nights and stops in mid-figure, the Yankees go north and take numbers in the batting order, the Beardstown levee holds, Bliss files against a landlord with no address, Dolan enters the primary, tax week begins, and Grail defends the Act. Weekly incident: the Bureau of Buildings' spring list of rear fire stairs (Record, 11 Apr, kept) names the iron stair of a reopened walk-up on the ash road. The Speaker of 12 Apr goes up it behind the Bureau's inspector, who tries every landing window and climbs the ladder to the roof. The route detail is the stair itself: its landings, one window to each, and the ladder to the roof.",
+ "notes": "**Edition-time fixes.** The Record is on sale at 06:00 and the Speaker at 17:00.\n\n- **6 Apr, Record wire:** reported the Yankees leaving St. Petersburg 'at 9:30 a.m.' in the 06:00 paper. Now a preview. The Speaker of 6 Apr (col2) reports the departure in the evening, kept.\n- **7 Apr, Record wire:** 'Forty-seven couples remained ... at 6 a.m.', the minute the paper went on sale. Moved to 5 a.m. (same pattern as batch 01's Kissena ice). The Speaker's wire of the 7th ('forty-seven couples at six this morning') stays true and is kept.\n- **12 Apr, Speaker lead (Party Line):** 'at six she got down again' in a 17:00 paper. Now she is in the window at press time and six o'clock is the forecast. Minimal recut of a protected carrier, as on 5 Apr (batch 21).\n\nRead and kept: the 7 Apr Record lead's 2 a.m. count; the 8 Apr WORS 'last night' and the wire's midnight to 3 a.m.; the 9 Apr forms 'reach Borough Hall today' (plan: forms delivered 9 April); the 10 Apr Bliss petition at 10:20 a.m. yesterday; the spelling bee at 4:10 p.m. yesterday in both papers of the 10th; the Beardstown crest at 1:40 p.m. reported by wire at 4 p.m. yesterday (12 Apr Record lead and front).\n\n**Names:** none this week.\n\n**Carry-over:** none out of this batch. The tax thread (Record 11 Apr col3, Speaker 11 Apr col3) runs on into batch 23; the next writer should check that batch's tax-night items for the same edition-time pattern.\n\n**Souvenir layer (17 Dec, batches 21-26):** New slots, all ADD: speaker riddle x7, crossword No. 5, Ink Well, corner x3, strip No. 22, serial ch. 9, Dear Doc Latch, interview (Delia Plume), card No. 11 (Mabel Glint) with an optional features plate (not yet shot); record Ink Affairs, notice x2. **Threads:** the background strike (6, 7, 8, 10, 11, 12 Apr, with the empty-background plate); Sol Pendle's shadow absent in the evenings (8 Apr, Record); Delia's case (11 Apr interview). **Names:** Della Pleat (byline, 6 Apr), Sylvie Loop and Nibs Kiln (strip, 7 Apr), Sol Pendle (8 Apr), Doc Latch (10 Apr), Delia Plume (11 Apr), Mabel Glint (12 Apr card and caption, two). **Seam:** the 6 Apr crossword omits the 2 Mar solution (batch 17's); add it at the seam.",
+ "decisions": [
+  {
+   "slot": "1929-04-06/record/ear",
+   "status": "KEEP",
+   "reason": "Weather; no fact of its own."
+  },
+  {
+   "slot": "1929-04-06/record/lead",
+   "status": "PROTECT",
+   "reason": "Hum carrier: 1,618 against 2,830 (E3), the fewest since January 21, Rastin's meter on 31st Street 'reads 41 cycles as before.' The Exchange 'cannot say' why: reports, never explains."
+  },
+  {
+   "slot": "1929-04-06/record/col1",
+   "status": "KEEP",
+   "reason": "Marathon serial: opens at 8 p.m. today (preview), 1,000 dollars, 'disputes will be played back' (the knee on the 8th, the final minute on the 24th and 28th)."
+  },
+  {
+   "slot": "1929-04-06/record/col2",
+   "status": "PROTECT",
+   "reason": "WORS carrier: the 23rd bar sails for Wales on the Berengaria at noon today (preview); 'on receipt' stays open."
+  },
+  {
+   "slot": "1929-04-06/record/col3",
+   "status": "PROTECT",
+   "reason": "Listening Act carrier: Form L-1's eleven questions, 'whether any bedroom is heard'; forms reach the boroughs Tuesday (the plan's 9 April). Agrees with the 5 Apr wire, now a preview."
+  },
+  {
+   "slot": "1929-04-06/record/wire",
+   "status": "RECUT",
+   "reason": "EDITION TIME. The Yankees left at 9:30 a.m., after the 06:00 Record was on sale. Now a preview. The departure and 'quiet' stay in the Speaker's col2 the same evening.",
+   "source_sha": "13ade9e7cd",
+   "proposed": "LATE WIRE: The Yankees leave St. Petersburg by special train at 9:30 a.m. today in their new uniforms, the club's operator states."
+  },
+  {
+   "slot": "1929-04-06/speaker/ear",
+   "status": "KEEP",
+   "reason": "Ear: 'The Hum is down. Don't wake it.'"
+  },
+  {
+   "slot": "1929-04-06/speaker/lead",
+   "status": "PROTECT",
+   "reason": "Hum carrier in the Speaker's voice: Queens has stopped ringing, 'That may be the adjustment.' Same counts as the Record (E8)."
+  },
+  {
+   "slot": "1929-04-06/speaker/col1",
+   "status": "KEEP",
+   "reason": "Marathon preview for tonight; Mr. Gant's trombone at home 'under guard'."
+  },
+  {
+   "slot": "1929-04-06/speaker/col2",
+   "status": "KEEP",
+   "reason": "The Yankees left at half past nine: the Speaker's evening account, now the only report of the departure. 'Something is on those backs' pays off on the 9th."
+  },
+  {
+   "slot": "1929-04-06/speaker/col3",
+   "status": "KEEP",
+   "reason": "Ask the Operator on licensing a parlor: the bedroom question, answered kindly. Listening Act in a reader's voice."
+  },
+  {
+   "slot": "1929-04-06/speaker/wire",
+   "status": "PROTECT",
+   "reason": "WORS carrier: Strand's record sailed at noon, before the 17:00 edition; 'Wales has been warned.' The Library's 'on receipt' stays open."
+  },
+  {
+   "slot": "1929-04-06/speaker/editorial",
+   "status": "PROTECT",
+   "reason": "Grail's Saturday Editor's Chair (one of 53): the forty-one husbands played on every house system. Follows the Record's account of the Act, Keel's amendment and forms not yet printed (house rules, 6 April editorial)."
+  },
+  {
+   "slot": "1929-04-06/speaker/drama",
+   "status": "KEEP",
+   "reason": "Saturday photo drama 'Ten Cents a Dance' on the marathon's opening night; 'the rent's in the thousand' is work and want without mockery."
+  },
+  {
+   "slot": "1929-04-07/record/ear",
+   "status": "KEEP",
+   "reason": "Weather; no fact of its own."
+  },
+  {
+   "slot": "1929-04-07/record/lead",
+   "status": "KEEP",
+   "reason": "Marathon serial: opened 8:04 p.m. yesterday, two couples out, 49 at 2 a.m. today. Overnight counts before 06:00 are correct."
+  },
+  {
+   "slot": "1929-04-07/record/col1",
+   "status": "KEEP",
+   "reason": "Phonautograph Society: twelve members ask for No. 23 'in its sleeve' on the 12th. Abbot's 'is safe' feeds the sealing of the 13th."
+  },
+  {
+   "slot": "1929-04-07/record/col2",
+   "status": "KEEP",
+   "reason": "Spring: 1,100 Jackson Heights window boxes, geraniums at 15 cents; the prize judged May 18 (batch 28). Domestic life in the plan's spring."
+  },
+  {
+   "slot": "1929-04-07/record/col3",
+   "status": "KEEP",
+   "reason": "Byrd: 'all well, 51 below' and the 'sound of dogs' behind each message. Keeps the pups alive without explaining the silence."
+  },
+  {
+   "slot": "1929-04-07/record/wire",
+   "status": "RECUT",
+   "reason": "EDITION TIME. A 6 a.m. count in a paper on sale at 6 a.m. (batch 01's Kissena rule). Moved to 5 a.m.; the Speaker's wire of the same day ('forty-seven couples at six this morning') stays true.",
+   "source_sha": "a29a961c96",
+   "proposed": "LATE WIRE: Forty-seven couples remained on the Arena floor at 5 a.m., the management states."
+  },
+  {
+   "slot": "1929-04-07/speaker/ear",
+   "status": "KEEP",
+   "reason": "Ear: 'Forty-nine couples are still up. Are you?'"
+  },
+  {
+   "slot": "1929-04-07/speaker/lead",
+   "status": "KEEP",
+   "reason": "Marathon in the Speaker's voice: the peanuts, Mrs. Corrigan dancing through her rests, 'the floor will be asked to testify.'"
+  },
+  {
+   "slot": "1929-04-07/speaker/col1",
+   "status": "PROTECT",
+   "reason": "WORS carrier: twenty-seven nights of dead air, the launch fishing; 'sincerely this time' answers the April Fool."
+  },
+  {
+   "slot": "1929-04-07/speaker/col2",
+   "status": "KEEP",
+   "reason": "The Listening Lady on the window-box census: the counting lady 'was told a great deal'. Answers the Record's col2 (E9)."
+  },
+  {
+   "slot": "1929-04-07/speaker/col3",
+   "status": "KEEP",
+   "reason": "Society serial: Grieve's 'safe from whom'; the chairs joke."
+  },
+  {
+   "slot": "1929-04-07/speaker/wire",
+   "status": "KEEP",
+   "reason": "Forty-seven at six and the peanut man sold out twice; the peanut man runs through the marathon wires."
+  },
+  {
+   "slot": "1929-04-07/speaker/section",
+   "status": "KEEP",
+   "reason": "Sunday section: chalked pavement, the model parachute (Codex's year markup), the marathon floor, the spring clear-out by cart. Spring and work in one row."
+  },
+  {
+   "slot": "1929-04-07/speaker/cartoon",
+   "status": "KEEP",
+   "reason": "Sunday cartoon on the marathon promoter; the money joke is at the promoter, not the dancers."
+  },
+  {
+   "slot": "1929-04-08/record/ear",
+   "status": "KEEP",
+   "reason": "Weather; no fact of its own."
+  },
+  {
+   "slot": "1929-04-08/record/lead",
+   "status": "PROTECT",
+   "reason": "WORS carrier: heard 11:04 to 11:13 p.m. last night, 'equal strength at every heading', the household on 61st Street asked not to speak to the set. Reports, never explains."
+  },
+  {
+   "slot": "1929-04-08/record/col1",
+   "status": "KEEP",
+   "reason": "Real exhibition games on the way north; Gehrig's two homers; both clubs due Friday."
+  },
+  {
+   "slot": "1929-04-08/record/col2",
+   "status": "KEEP",
+   "reason": "Marathon: 41 couples at the 30th hour, the knee played back. First use of 'disputes will be played back.'"
+  },
+  {
+   "slot": "1929-04-08/record/col3",
+   "status": "KEEP",
+   "reason": "Dolan's statement Wednesday; dates Feeney's declaration to April 3 (E8)."
+  },
+  {
+   "slot": "1929-04-08/record/wire",
+   "status": "PROTECT",
+   "reason": "WORS carrier: not heard midnight to 3 a.m. today; overnight, correct for 06:00."
+  },
+  {
+   "slot": "1929-04-08/speaker/ear",
+   "status": "KEEP",
+   "reason": "Ear: 'We checked the calendar twice', a nod to the April Fool."
+  },
+  {
+   "slot": "1929-04-08/speaker/lead",
+   "status": "PROTECT",
+   "reason": "WORS carrier in the Speaker's voice: 'this time it isn't our chimney'; 'It is the eighth.' Closes the April Fool loop."
+  },
+  {
+   "slot": "1929-04-08/speaker/col1",
+   "status": "KEEP",
+   "reason": "The Charleston boy who saw a three and a four: the numbers seen before the 9th's announcement."
+  },
+  {
+   "slot": "1929-04-08/speaker/col2",
+   "status": "KEEP",
+   "reason": "Marathon: the knee to playback; 'The knee ... is very sorry.'"
+  },
+  {
+   "slot": "1929-04-08/speaker/col3",
+   "status": "KEEP",
+   "reason": "Ask the Operator on Mr. Dolan: the operator 'hired to make the connection, not to improve the gentlemen'."
+  },
+  {
+   "slot": "1929-04-08/speaker/wire",
+   "status": "PROTECT",
+   "reason": "WORS carrier: the household went to bed 'without a word, as asked'."
+  },
+  {
+   "slot": "1929-04-09/record/ear",
+   "status": "KEEP",
+   "reason": "Warm, 71; spring."
+  },
+  {
+   "slot": "1929-04-09/record/lead",
+   "status": "KEEP",
+   "reason": "Real 1929: the Yankees numbered in the batting order (Combs 1 to Lazzeri 6), announced at Charlotte. The baseball spring building to opening day."
+  },
+  {
+   "slot": "1929-04-09/record/col1",
+   "status": "PROTECT",
+   "reason": "WORS carrier: the 22 bars and four seconds of silence. Never explains."
+  },
+  {
+   "slot": "1929-04-09/record/col2",
+   "status": "PROTECT",
+   "reason": "Listening Act carrier and the plan's 9 April delivery: 6,000 forms reach Borough Hall today (preview), 61 owners telephoned by 9 a.m. yesterday."
+  },
+  {
+   "slot": "1929-04-09/record/col3",
+   "status": "PROTECT",
+   "reason": "Hum carrier: St. Mary's minute measured at about 41 cycles; the pastor declines further comment."
+  },
+  {
+   "slot": "1929-04-09/record/wire",
+   "status": "KEEP",
+   "reason": "Marathon: 33 couples at the 54th hour, 2 a.m."
+  },
+  {
+   "slot": "1929-04-09/speaker/ear",
+   "status": "KEEP",
+   "reason": "Ear: 'The Babe is a number now.'"
+  },
+  {
+   "slot": "1929-04-09/speaker/lead",
+   "status": "KEEP",
+   "reason": "The numbers in the Speaker's voice: 'extension 3', Gehrig's silence; Brooklyn wears what it likes."
+  },
+  {
+   "slot": "1929-04-09/speaker/col1",
+   "status": "PROTECT",
+   "reason": "WORS carrier: four seconds is the length of the twenty-third bar, and of a breath. 'Wales, please note.'"
+  },
+  {
+   "slot": "1929-04-09/speaker/col2",
+   "status": "PROTECT",
+   "reason": "Listening Act carrier: the forms reach Borough Hall today; landlords 'never before been asked about bedrooms'."
+  },
+  {
+   "slot": "1929-04-09/speaker/col3",
+   "status": "PROTECT",
+   "reason": "Hum carrier: 'a number Queens has heard before'; the choir to add nothing."
+  },
+  {
+   "slot": "1929-04-09/speaker/wire",
+   "status": "KEEP",
+   "reason": "Marathon: the peanut man hires an assistant (running wire)."
+  },
+  {
+   "slot": "1929-04-10/record/ear",
+   "status": "KEEP",
+   "reason": "Rain; no fact of its own."
+  },
+  {
+   "slot": "1929-04-10/record/lead",
+   "status": "PROTECT",
+   "reason": "Signal Ground Rents and Bliss rent case: the petition filed at 10:20 a.m. yesterday, no address for service, the post office box 'not rented', hearing April 29 (batch 25)."
+  },
+  {
+   "slot": "1929-04-10/record/col1",
+   "status": "PROTECT",
+   "reason": "WORS carrier: three launches at three stations, 'at equal strength'."
+  },
+  {
+   "slot": "1929-04-10/record/col2",
+   "status": "KEEP",
+   "reason": "Marathon: 30 couples at the 78th hour; Corrigan and Gant 'slept in' their rests."
+  },
+  {
+   "slot": "1929-04-10/record/col3",
+   "status": "KEEP",
+   "reason": "Beardstown levee, two feet below the crown, its house system hearing seepage at three points; the flood serial to the crest on the 12th."
+  },
+  {
+   "slot": "1929-04-10/record/wire",
+   "status": "KEEP",
+   "reason": "The P.S. 84 spelling bee recorded by the school's system, ended 4:10 p.m. yesterday; the Speaker's lead tells it."
+  },
+  {
+   "slot": "1929-04-10/speaker/ear",
+   "status": "KEEP",
+   "reason": "Ear on the spelling bee."
+  },
+  {
+   "slot": "1929-04-10/speaker/lead",
+   "status": "KEEP",
+   "reason": "The spelling bee and the silent P: the record outranks the judges, the year's argument in a school hall. The P's silence is the last line."
+  },
+  {
+   "slot": "1929-04-10/speaker/col1",
+   "status": "PROTECT",
+   "reason": "Signal Ground Rents and Bliss case in the Speaker's voice: 'the coffee, at least, gets served.'"
+  },
+  {
+   "slot": "1929-04-10/speaker/col2",
+   "status": "PROTECT",
+   "reason": "WORS carrier: pin ninety-seven back up 'over the whole map'."
+  },
+  {
+   "slot": "1929-04-10/speaker/col3",
+   "status": "KEEP",
+   "reason": "Marathon: the house system hears Mrs. Corrigan snore 'in time'."
+  },
+  {
+   "slot": "1929-04-10/speaker/wire",
+   "status": "KEEP",
+   "reason": "Beardstown in the Speaker's voice: 'The water says nothing.'"
+  },
+  {
+   "slot": "1929-04-11/record/ear",
+   "status": "KEEP",
+   "reason": "Weather; no fact of its own."
+  },
+  {
+   "slot": "1929-04-11/record/lead",
+   "status": "PROTECT",
+   "reason": "WORS carrier: the fourth night ends at 11:16 p.m. 'in the middle of a figure'; the Woodside household 'said nothing to the set, as asked.'"
+  },
+  {
+   "slot": "1929-04-11/record/col1",
+   "status": "KEEP",
+   "reason": "Dolan enters the primary against Feeney: 'a president who hears what is under it.'"
+  },
+  {
+   "slot": "1929-04-11/record/col2",
+   "status": "PROTECT",
+   "reason": "WEEKLY INCIDENT, PUBLIC ACCOUNT, and an existing route item: the reopened walk-up on the ash road and its iron stair (landings at the sixth, fifth, fourth and second floors, a blank wall at the third, a ladder to the roof). The building is named only as the house rules allow; the third floor is never explained."
+  },
+  {
+   "slot": "1929-04-11/record/col3",
+   "status": "KEEP",
+   "reason": "Tax thread: returns due midnight Monday, the Jamaica office open evenings, 9,400 of 28,000 in. Runs to the 16 Apr count (batch 23)."
+  },
+  {
+   "slot": "1929-04-11/record/wire",
+   "status": "KEEP",
+   "reason": "Beardstown: a foot below the crown at midnight, 900 men."
+  },
+  {
+   "slot": "1929-04-11/speaker/ear",
+   "status": "KEEP",
+   "reason": "Ear: 'WORS stopped mid-sentence. So do we, sometimes.'"
+  },
+  {
+   "slot": "1929-04-11/speaker/lead",
+   "status": "KEEP",
+   "reason": "Dolan and Feeney in the Speaker's voice; Duke growls on the extension. Last line 'Bring cotton wool.'"
+  },
+  {
+   "slot": "1929-04-11/speaker/col1",
+   "status": "PROTECT",
+   "reason": "WORS carrier: stopped 'like a man who has just remembered something'."
+  },
+  {
+   "slot": "1929-04-11/speaker/col2",
+   "status": "KEEP",
+   "reason": "Marathon: the Bayside lady asleep against a pillar; 24 couples left."
+  },
+  {
+   "slot": "1929-04-11/speaker/col3",
+   "status": "KEEP",
+   "reason": "Tax thread in a reader's voice: the operator filed in January 'and has been insufferable since.' Pairs with the Record's col3 (E9)."
+  },
+  {
+   "slot": "1929-04-11/speaker/wire",
+   "status": "KEEP",
+   "reason": "Beardstown: 'Good levee.'"
+  },
+  {
+   "slot": "1929-04-12/record/ear",
+   "status": "KEEP",
+   "reason": "Weather; no fact of its own."
+  },
+  {
+   "slot": "1929-04-12/record/lead",
+   "status": "KEEP",
+   "reason": "Beardstown crest 1:40 p.m. yesterday, six inches below the crown, 1,200 men; Hardin's 140 families to the bluffs. Real spring flood season, reported by the levee's own house system."
+  },
+  {
+   "slot": "1929-04-12/record/col1",
+   "status": "PROTECT",
+   "reason": "WORS carrier: not heard last night; dates the mid-figure stop to April 10 (E8)."
+  },
+  {
+   "slot": "1929-04-12/record/col2",
+   "status": "KEEP",
+   "reason": "Society tonight on Grieve's fourth motion; the fifth copper case sealed tomorrow at 2 p.m. Previews, correct."
+  },
+  {
+   "slot": "1929-04-12/record/col3",
+   "status": "PROTECT",
+   "reason": "Sardine thread: Moran four hours at Lippman's counter, 'the hours the purchaser kept'; Marchetti's warrant outstanding."
+  },
+  {
+   "slot": "1929-04-12/record/wire",
+   "status": "KEEP",
+   "reason": "Marathon: 20 couples at the 126th hour."
+  },
+  {
+   "slot": "1929-04-12/record/front",
+   "status": "KEEP",
+   "reason": "Beardstown picture, yesterday's crest; men on the bank, no faces identified."
+  },
+  {
+   "slot": "1929-04-12/speaker/ear",
+   "status": "PROTECT",
+   "reason": "Party Line's Friday: 'WORS has hung up. Party Line has not.'"
+  },
+  {
+   "slot": "1929-04-12/speaker/lead",
+   "status": "RECUT",
+   "reason": "EDITION TIME, protected carrier. 'At six she got down again' in a paper on sale at 17:00. Minimal recut: she is still in the window at press time; six o'clock and the warm end of the board become the forecast. Moran's four hours at Lippman's, the Jamaica tin in the drawer and 'where Corona comes in' are kept.",
+   "source_sha": "f7e7800e4b",
+   "proposed": {
+    "headline": "Party Line keeps her Friday appointment, and the parcel post stands her up",
+    "deck": "Two Fridays without a tin; the Jamaica tin still in a police drawer; Sergeant Moran spends Thursday at a Corona grocer's waiting for a man in a lineman's cap who does not come",
+    "body": "At four this afternoon Party Line sat down at the parcel window of the Queens Exchange, as she has every Friday since November, and at press time she was still in it. Nothing had come. On Thursday Sergeant Moran sat four hours in Mr. Lippman's grocery on 104th Street, Corona, where a man in a lineman's cap bought one sardine every Thursday until February, and nobody came there either. The Jamaica tin is in the Sergeant's drawer. At six Party Line will take the warm end of the board, where Corona comes in."
+   }
+  },
+  {
+   "slot": "1929-04-12/speaker/col1",
+   "status": "PROTECT",
+   "reason": "WORS carrier: the launches 'heard the ferries'; pin ninety-seven stays 'everywhere'."
+  },
+  {
+   "slot": "1929-04-12/speaker/col2",
+   "status": "KEEP",
+   "reason": "Withdrawn in review (Codex, 16 Dec): the proposed inspector's climb up the ash-road walk-up's roof ladder gives readers evidence about a protected location. The original Beardstown item is kept."
+  },
+  {
+   "slot": "1929-04-12/speaker/col3",
+   "status": "KEEP",
+   "reason": "Society tonight; Grieve's speech recorded in advance 'so that she may be ruled out twice.'"
+  },
+  {
+   "slot": "1929-04-12/speaker/wire",
+   "status": "KEEP",
+   "reason": "Marathon: Mrs. Corrigan's second pair of shoes, Mr. Gant's patience."
+  },
+  {
+   "slot": "1929-04-06/speaker/riddle",
+   "status": "ADD",
+   "proposed": {
+    "ask": "What is lifted every morning against the wind and never once blows away?",
+    "answer": "The twine loop on the bundles at the news stoop. Lift it before nine."
+   },
+   "reason": "SOUVENIR (SPINE.md), batches 21-26. Tomorrow's Answer. Answer names a place, thing or neighbour a player can find (TOON_QUARTER)."
+  },
+  {
+   "slot": "1929-04-07/speaker/riddle",
+   "status": "ADD",
+   "proposed": {
+    "ask": "Who are we? Three of us live above a dress shop, and none of us will dance on the same tile twice.",
+    "answer": "The paperweight at News & Cigars, between five and eight. Lift it and mind the offcuts."
+   },
+   "reason": "SOUVENIR (SPINE.md), batches 21-26. Tomorrow's Answer. Answer names a place, thing or neighbour a player can find (TOON_QUARTER)."
+  },
+  {
+   "slot": "1929-04-08/speaker/riddle",
+   "status": "ADD",
+   "proposed": {
+    "ask": "What springs back with two answers when you press it once, and lives beside the machines?",
+    "answer": "The three dancers on the gallery tiles above Sunday Best, trading steps."
+   },
+   "reason": "SOUVENIR (SPINE.md), batches 21-26. Tomorrow's Answer. Answer names a place, thing or neighbour a player can find (TOON_QUARTER)."
+  },
+  {
+   "slot": "1929-04-09/speaker/riddle",
+   "status": "ADD",
+   "proposed": {
+    "ask": "What climbs the wall of a shoe shop on Saturday mornings without a foot to its name?",
+    "answer": "A sprung floorboard by the arcade machines. Press it after two in the afternoon."
+   },
+   "reason": "SOUVENIR (SPINE.md), batches 21-26. Tomorrow's Answer. Answer names a place, thing or neighbour a player can find (TOON_QUARTER)."
+  },
+  {
+   "slot": "1929-04-10/speaker/riddle",
+   "status": "ADD",
+   "proposed": {
+    "ask": "I have a key and no lock, a counter and no customer, and I am read through a lens.",
+    "answer": "A spot of light from the polishing mirror at the shoe bench. Tilt the mirror and it walks."
+   },
+   "reason": "SOUVENIR (SPINE.md), batches 21-26. Tomorrow's Answer. Answer names a place, thing or neighbour a player can find (TOON_QUARTER)."
+  },
+  {
+   "slot": "1929-04-11/speaker/riddle",
+   "status": "ADD",
+   "proposed": {
+    "ask": "What carries three saucers, takes no tips and lives at a hatch?",
+    "answer": "A blank brass tag at the Arcade key counter, between seven and ten in the morning."
+   },
+   "reason": "SOUVENIR (SPINE.md), batches 21-26. Tomorrow's Answer. Answer names a place, thing or neighbour a player can find (TOON_QUARTER)."
+  },
+  {
+   "slot": "1929-04-12/speaker/riddle",
+   "status": "ADD",
+   "proposed": {
+    "ask": "Rebus in words: the foot of a ladder, a can of oil and a hinge that sings two notes. Where?",
+    "answer": "The tray at the bar's service hatch, from four in the afternoon. Touch the rim."
+   },
+   "reason": "SOUVENIR (SPINE.md), batches 21-26. Tomorrow's Answer. Answer names a place, thing or neighbour a player can find (TOON_QUARTER)."
+  },
+  {
+   "slot": "1929-04-06/speaker/crossword",
+   "status": "ADD",
+   "proposed": {
+    "headline": "The Speaker's crossword",
+    "number": 5,
+    "grid": [
+     "##WHO",
+     "#THEN",
+     "THERE",
+     "EARS#",
+     "ATE##"
+    ],
+    "across": [
+     {
+      "n": 1,
+      "clue": "'___ am I?' this paper asks most evenings",
+      "answer": "WHO"
+     },
+     {
+      "n": 4,
+      "clue": "Now and ___: how two clocks on the arcade side keep time",
+      "answer": "THEN"
+     },
+     {
+      "n": 5,
+      "clue": "Not here, but ___: wherever the hat is when you look",
+      "answer": "THERE"
+     },
+     {
+      "n": 6,
+      "clue": "Detachable at will, say the underwriters; long, on a poodle",
+      "answer": "EARS"
+     },
+     {
+      "n": 7,
+      "clue": "What the luncheonette's customers did once the plates had sorted themselves",
+      "answer": "ATE"
+     }
+    ],
+    "down": [
+     {
+      "n": 1,
+      "clue": "'___ do the backgrounds stand now?' Nowhere in particular",
+      "answer": "WHERE"
+     },
+     {
+      "n": 2,
+      "clue": "His and ___: towels, and lately an outline",
+      "answer": "HERS"
+     },
+     {
+      "n": 3,
+      "clue": "Short legs on a stool at the quiet end of the bar",
+      "answer": "ONE"
+     },
+     {
+      "n": 4,
+      "clue": "'I'll have ___ one,' said the ear that reached the counter first",
+      "answer": "THAT"
+     },
+     {
+      "n": 5,
+      "clue": "Taken on the roof after one by a doctor who listens to clasps",
+      "answer": "TEA"
+     }
+    ],
+    "solution": "March's answers. Across: 1 LATCH, 4 ONION, 5 SCENE. Down: 1 LOOPS, 2 TWINE, 3 HINGE."
+   },
+   "reason": "SOUVENIR (SPINE.md), batches 21-26. The crossword, first Saturday of April (No. 5 of the year, after December, January, February and March). Grid validated by the checker; every clue points at the quarter or a thread (the hat, detachable ears, the outline, the stools, Doc Latch's tea). The `solution` to the 2 Mar puzzle is omitted here: batch 17 is another writer's, and it is filled at the seam. This puzzle's solution prints on 4 May. Seam (Claude): solution filled from batch 17's grid."
+  },
+  {
+   "slot": "1929-04-06/speaker/inkwell",
+   "status": "ADD",
+   "proposed": {
+    "headline": "The Ink Well: portraits with nothing behind them",
+    "byline": "By Miss Della Pleat",
+    "body": "With the backgrounds on strike, the borough's portraits come out bare at the back, and this column will say what nobody else will: the dresses look marvellous. For once nothing stands behind a good hem but air. Sunday Best's spring evening wear, black, long and unbothered, has never photographed better. And yet one misses a face in the crowd, the fellow who was always there. Pay them, somebody. Fashion needs a public."
+   },
+   "reason": "SOUVENIR (SPINE.md), batches 21-26. The Ink Well. The strike from the fashion desk: Della admits the backgrounds are the public. Sunday Best's window is hers (15-19)."
+  },
+  {
+   "slot": "1929-04-06/speaker/corner",
+   "status": "ADD",
+   "proposed": {
+    "headline": "Two at the bar, taking a chair's word for it",
+    "body": "The two dancers from Bias Cut who sit at the bar of an evening have taken to copying anyone who taps a chair. A gentleman tapped his in a temper on Thursday. They gave it back to him exactly, temper and all, and he apologised to the chair."
+   },
+   "reason": "SOUVENIR (SPINE.md), batches 21-26. Around the Corner. Points at the two dancers from Bias Cut (supporting neighbours; touch: they mirror a chair tap)."
+  },
+  {
+   "slot": "1929-04-07/speaker/strip",
+   "status": "ADD",
+   "proposed": {
+    "title": "Around the Stoop",
+    "number": 22,
+    "panels": [
+     {
+      "staging": "The news stoop. A tripod at the left edge, photographer out of frame. Sylvie Loop and Nibs Kiln pose stiffly before an empty street.",
+      "lettering": "Backgrounds on strike."
+     },
+     {
+      "staging": "Nibs steps round behind Sylvie and stands very still, filling the whole empty street with one small mouse.",
+      "lettering": ""
+     },
+     {
+      "staging": "Sylvie looks back over her shoulder at him. A single penny now sits in the empty brick cradle.",
+      "lettering": "Two cents a head, Nibs. I'll owe you one."
+     }
+    ]
+   },
+   "reason": "SOUVENIR (SPINE.md), batches 21-26. The strip, No. 22. The background strike at the stoop: Nibs becomes the background and is paid half the Association's ask. Hands hidden. Drawn art owed."
+  },
+  {
+   "slot": "1929-04-08/record/inkaffairs",
+   "status": "ADD",
+   "proposed": {
+    "headline": "Background players continue to withhold services; terms stated",
+    "body": "Members of the Ink Players' Association will continue to decline to stand behind any subject photographed or filmed in the borough until a fee is agreed. The Association's secretary stated so on Saturday at its meeting room at the bar, and gave the members' terms as two cents a head a picture. Two Astoria photographers report portraits taken since the withdrawal 'with nothing behind the sitter.' No photographer has agreed the fee."
+   },
+   "reason": "SOUVENIR (SPINE.md), batches 21-26. Ink Affairs. The background strike continues (SPINE b20-22), sober: terms, the meeting place at the bar (b09-14), the photographers' report. The fee asked (two cents) sets up the September settlement at a penny."
+  },
+  {
+   "slot": "1929-04-08/record/notice",
+   "status": "ADD",
+   "proposed": {
+    "body": "Mr. Sol Pendle, clock repairer, of Borrowed Time, states that since Wednesday his shadow has left him at about seven each evening. It is back when he opens at eleven. It is not reported lost."
+   },
+   "reason": "SOUVENIR (SPINE.md), batches 21-26. Lost and Found (not quite). SPINE b22-23: Sol Pendle reports his shadow absent in the evenings. The Record states, does not explain. Payoff b40 (projection loft) and the October correction. Sol's one naming this week."
+  },
+  {
+   "slot": "1929-04-09/speaker/corner",
+   "status": "ADD",
+   "proposed": {
+    "headline": "Fourteen lids and one that came back",
+    "body": "The captain who stacks crates outside Left Luggage steadied fourteen loose lids in Saturday's showers without once looking up. One lid got away and went twice round the stack. It came back on its own and lay down where it belonged. He did not look up for that either."
+   },
+   "reason": "SOUVENIR (SPINE.md), batches 21-26. Around the Corner. Points at the captain's crates outside Left Luggage (touch: he steadies a loose lid). Unnamed here; he is Cap Stan on the 10 May card. Saturday 6 Apr: showers (ear)."
+  },
+  {
+   "slot": "1929-04-09/speaker/serial",
+   "status": "ADD",
+   "proposed": {
+    "title": "Twelve Hours of Silver",
+    "chapter": 9,
+    "body": "Left had ridden on to the car barn and been handed in by a motorman who did not like the look of it. The lost-property clerk held it up, turned it over and consulted a ledger with no column for shoes. 'Gloves, umbrellas, hats,' he said, and wrote HATS. Left was set on a shelf between a bowler and a straw boater, who asked what it was in for. 'A mistake,' said Left. 'Same,' said the boater. At closing the clerk counted the hats and made it eleven. One of them, he noted, had a buckle. He did not look again. (To be continued.)"
+   },
+   "reason": "SOUVENIR (SPINE.md), batches 21-26. Serial 2, chapter 9 of 13 (SERIALS.md: Left at a lost-property counter, filed under 'Hats'). 'Car barn', not 'end of the line', so nothing in the serial reads as an edge. No resident appears."
+  },
+  {
+   "slot": "1929-04-10/speaker/advice",
+   "status": "ADD",
+   "proposed": {
+    "headline": "Dear Doc Latch",
+    "letter": "Dear Doc Latch, for years I have stood at the back of other people's pictures. Now my Association is on strike, and I find I do not know where to stand. In front feels rude, and at the side there is a draught. ON STRIKE, AT THE BAR",
+    "answer": "Dear On Strike, stand where you like and let the room arrange itself around you; it is what the people in front have always done. Practise ten minutes a day in a shop window. If you come over faint, sit down, and see me at the pharmacy worktop before one. D. L."
+   },
+   "reason": "SOUVENIR (SPINE.md), batches 21-26. Dear Doc Latch: a striking background asks where to stand. Carries the strike as a personal problem, not a punchline. Doc's worktop hours 10-13."
+  },
+  {
+   "slot": "1929-04-11/record/notice",
+   "status": "ADD",
+   "proposed": {
+    "body": "Lost from a wedding portrait taken in Astoria on Saturday: its background, fourteen persons and a potted palm. The palm has been returned. The photographer offers no reward."
+   },
+   "reason": "SOUVENIR (SPINE.md), batches 21-26. Lost and Found. The strike as a straight-faced loss (the 'empty background' photo requirement, in the Record's terms). The palm, not a member, came back; no reward is the economics."
+  },
+  {
+   "slot": "1929-04-11/speaker/interview",
+   "status": "ADD",
+   "proposed": {
+    "headline": "The Speaker sits down with Miss Delia Plume",
+    "body": "Miss Delia Plume dances between sets at the bar and is suing an Astoria studio over a lobby card. She received the Speaker at the end of the banquette on Tuesday, a glass on a coaster before her. Does the card look like her? 'It looks like my aunt, and my aunt can't dance.' Has the poster artist ever seen her? 'Once, from the back of a crowd. I was in the background that week.' Will she settle? 'When they draw me the right age. I'll sit for it any morning.' The band came back. She slid the coaster across to us and was gone before it stopped."
+   },
+   "reason": "SOUVENIR (SPINE.md), batches 21-26. The Speaker Sits Down With, April. Delia Plume's case runs: her career as dancer and extra (b02-12) and her terms ('draw me the right age'), which the redrawn card meets in b27. Her remarks are short and in her own voice (ruling press_resident_remarks_20261216), for Lily's read. Her touch (the coaster) closes it. Delia's one naming this week."
+  },
+  {
+   "slot": "1929-04-11/speaker/corner",
+   "status": "ADD",
+   "proposed": {
+    "headline": "Nineteen saucers, no arrests",
+    "body": "Two policemen, off duty and very round, who take their coffee at the Last Cup, caught nineteen saucers this week as they rolled off the counter, one of them behind the back. The saucers were released with a caution. The coffee was not touched."
+   },
+   "reason": "SOUVENIR (SPINE.md), batches 21-26. Around the Corner. Points at the two off-duty round policemen at Last Cup (touch: they catch rolling saucers). Neither patrols."
+  },
+  {
+   "slot": "1929-04-12/speaker/card",
+   "status": "ADD",
+   "proposed": {
+    "no": 11,
+    "of": 20,
+    "title": "The Saturday shine",
+    "residents": [
+     {
+      "name": "Miss Mabel Glint",
+      "home": "the rear room with the low sill, above Shoe Rebuilding on the arcade side",
+      "hours": "Saturday mornings, nine till eleven, at the shoe bench downstairs, learning to buff silver",
+      "greeting": "tilt the polishing mirror, and she will walk its spot of light up the wall one silver toe at a time",
+      "says": "Silver doesn't shine. It answers."
+     }
+    ]
+   },
+   "reason": "SOUVENIR (SPINE.md), batches 21-26. Meet the Neighbours No. 11 (KEEPSAKE calendar). Placement verbatim from TOON_QUARTER. Placed near the shoe-bench story of 14 Apr (existing, kept). Complete alone."
+  },
+  {
+   "slot": "1929-04-12/speaker/feature",
+   "status": "ADD",
+   "proposed": {
+    "paper": "speaker",
+    "date": "1929-04-12",
+    "treatment": "halftone",
+    "caption": "THE SATURDAY SHINE. Miss Mabel Glint at the shoe bench, posed for the Speaker last Saturday. The background is empty by arrangement with the Ink Players' Association."
+   },
+   "reason": "SOUVENIR (SPINE.md), batches 21-26. PICTURE (one features plate for this paper and date): the card's optional plate doubles as the strike's photo requirement (SPINE b20-22: the Speaker's pictures print with empty backgrounds). Mabel's second naming this week, with the card.",
+   "review": {
+    "shoot_status": "not yet shot",
+    "negative": "none yet",
+    "sitting": "Sat 6 Apr 1929 between 09:00 and 11:00, at the shoe bench in Shoe Rebuilding, posed. Nothing and nobody behind her: no supporting neighbour and no human patron in the exposure, so the strike shows.",
+    "claims": "Posed credit. The caption claims no act of buffing and names nobody else. Hands out of frame or hidden.",
+    "if_no_plate": "No feature. The card prints alone; a feature cannot print without its plate."
+   }
+  }
+ ],
+ "ledger": [
+  {
+   "thread": "backgrounds",
+   "date": "1929-04-08",
+   "slot": "record/inkaffairs",
+   "kind": "beat",
+   "fact": "Terms: two cents a head a picture, stated Sat 6 Apr at the Association's meeting room at the bar; two Astoria photographers report empty backgrounds."
+  },
+  {
+   "thread": "backgrounds",
+   "date": "1929-04-11",
+   "slot": "record/notice",
+   "kind": "beat",
+   "fact": "Astoria wedding portrait, Sat 6 Apr: fourteen persons and a potted palm lost from the background; the palm returned."
+  },
+  {
+   "thread": "backgrounds",
+   "date": "1929-04-12",
+   "slot": "speaker/feature",
+   "kind": "beat",
+   "fact": "Photo requirement: Mabel Glint posed at the shoe bench with an empty background 'by arrangement with the Ink Players' Association'."
+  },
+  {
+   "thread": "shadow",
+   "date": "1929-04-08",
+   "slot": "record/notice",
+   "kind": "beat",
+   "fact": "Sol Pendle: since Wed 3 Apr his shadow is absent after about 7 p.m.; with him when he opens at 11; not reported lost."
+  },
+  {
+   "thread": "delia_case",
+   "date": "1929-04-11",
+   "slot": "speaker/interview",
+   "kind": "beat",
+   "fact": "Delia: the card 'looks like my aunt'; the poster artist saw her once from the back of a crowd; she will settle 'when they draw me the right age' and will sit for it."
+  },
+  {
+   "thread": "serial2",
+   "date": "1929-04-09",
+   "slot": "speaker/serial",
+   "kind": "beat",
+   "fact": "Ch. 9: Left filed under HATS at lost property, between a bowler and a boater; eleven hats, one with a buckle."
+  },
+  {
+   "thread": "strip",
+   "date": "1929-04-07",
+   "slot": "speaker/strip",
+   "kind": "beat",
+   "fact": "No. 22: Nibs stands in as background; a penny in the cradle, one owed."
+  },
+  {
+   "thread": "cards",
+   "date": "1929-04-12",
+   "slot": "speaker/card",
+   "kind": "beat",
+   "fact": "No. 11 of 20: Mabel Glint."
+  },
+  {
+   "thread": "crossword",
+   "date": "1929-04-06",
+   "slot": "speaker/crossword",
+   "kind": "plant",
+   "fact": "No. 5. Solution prints 4 May: across WHO, THEN, THERE, EARS, ATE; down WHERE, HERS, ONE, THAT, TEA."
+  }
+ ],
+ "hooks": [
+  {
+   "date": "1929-04-06..12",
+   "kind": "scavenger",
+   "proposal": "The week's answers (twine loop, News & Cigars paperweight, gallery tiles, arcade floorboards, polishing mirror, key counter tags, bar service hatch) as a hunt.",
+   "needs": "Nothing printed promises it."
+  },
+  {
+   "date": "1929-04-07",
+   "kind": "penny",
+   "proposal": "First of the background pennies: a penny left in the stoop's brick cradle on 7 Apr, echoing the strip.",
+   "needs": "A one-day pickup at the cradle; not in copy. Codex decides with the September penny hook."
+  },
+  {
+   "date": "1929-04-12",
+   "kind": "decoration",
+   "proposal": "Card No. 11 pinned in the flat.",
+   "needs": "Pin-up interaction; not in copy."
+  },
+  {
+   "date": "1929-04-06",
+   "kind": "decoration",
+   "proposal": "The crossword filled in from the carpetbag.",
+   "needs": "A fill-in interaction; not in copy."
+  }
+ ],
+ "photos": [
+  {
+   "date": "1929-04-12",
+   "slot": "speaker/feature (card plate, optional)",
+   "status": "not yet shot",
+   "subject": "Mabel Glint at the shoe bench, Sat 6 Apr 09:00-11:00, posed ('posed for the Speaker last Saturday'). Empty background: no supporting neighbour or human patron in frame. Hands out of frame. If no negative, the card prints alone."
+  }
+ ],
+ "verify": [
+  "Mabel Glint at the shoe bench in Shoe Rebuilding on Saturdays 09-11; the polishing mirror's spot walks up the wall; her rear room has a low sill.",
+  "Sol Pendle on the Borrowed Time stoop 11-17; his shadow is drawn normally in play (the thread is print-only until August).",
+  "Two Bias Cut dancers at the bar mirror a chair tap; two round off-duty policemen at Last Cup catch saucers; the captain's crates outside Left Luggage.",
+  "Delia Plume at the far end of the banquette 19-23 with a coaster under a glass.",
+  "Riddle answers this week: twine loop (04-09), News & Cigars paperweight (05-08), gallery tiles, arcade floorboards (14-20), polishing mirror (Sat 09-11), key counter tags (07-10), bar service hatch tray (16-22)."
+ ]
+}

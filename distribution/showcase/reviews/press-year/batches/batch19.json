@@ -1,0 +1,803 @@
+{
+ "batch": 19,
+ "status": "draft",
+ "theme": "The stoppage week and the first of spring. The carters hold for seven days: 1,312 doors by hand on the first day, the Commission's sanding order on the 19th, and Biddy leading the wagons back at 6:01 on the 22nd. Around it: St. Patrick's parade recorded twice on the Library steps; Little America silent; both meters ruled into the Astoria works; the Ohio at Cairo; Dr. Strand's 23rd bar arriving in Wales as breath; the unsigned leases under the Arcade's eleven doors; and the Corona sardine. Weekly incident: Holmes Airport opens at Jackson Heights. The Speaker's account of the 17th is the participant's: the Arcade's lady photographer, one plate, tells the Borough President he is standing in it. The Record of the 18th gives the public account: 'two photographers asked to leave. One did so.' On the route, her Photo Supplies is in the Arcade. All three parts are Adela's protected public items and are kept exactly; the week's changes are all edition-time fixes.",
+ "notes": "**Edition-time fixes.** The Speaker is on sale at 17:00. Seven Speaker items this week were written either before that day's event or after it:\n\n- **16 Mar, col2 (the parade):** it said Mr. Abbot 'will set up at one today', but the parade passed the Library from 1:09 to 4:47 p.m. It is now past tense, and the 5 p.m. playback is a preview. The Record of the 17th reports the playback.\n- **16 Mar, wire:** 'Hallett's Point's drivers voted tonight'. The Record of the same morning has the vote at 9 p.m. the night before. Now 'last night'.\n- **17 Mar, wire:** the Byrd crews were heard at 9:04 p.m., after the 17:00 edition. Now a preview. The Record of the 18th (lead) and the Speaker of the 18th (lead) carry the call.\n- **18 Mar, col2 (Gorman's appeal):** it previewed a 10 a.m. argument in the evening paper. Now past tense. The court's reservation stays for the 19th (both papers).\n- **18 Mar, col3 (Lacey's meter ruling):** it previewed a 2 p.m. ruling in the evening paper. Now he 'sat at two', and the ruling 'had not reached us at press time'. The 19th's papers carry it (made at 2:20 p.m.).\n- **21 Mar, col2 (the Ohio):** 'stopped climbing ... late today' in a 17:00 paper. Now 'this afternoon'.\n- **22 Mar, lead (Party Line, protected):** it had the cat at the parcel window 'from four until six', past the 17:00 edition. The smallest fix: she sat down at four and was still there at press time. Everything else is kept: the deck, the Portland tin, the Corona grocers, the fourth Friday, the warrant and the lineman. The 'warm end of the board' is dropped here only; it stands on 3 and 29 Mar.\n\n**Read and kept (TIMING.md hits):** 17 Mar lead (the parade yesterday, and the playback at 5 p.m. yesterday); 18 Mar col1 (Holmes Airport 'on Saturday') and lead (9:04 p.m. yesterday); 19 Mar col3 (Cairo at 6 p.m. yesterday); 20 Mar Speaker lead (vote 'tonight', a preview); 21 Mar col1 (Bay Shore 'at 2 a.m. today', before the edition). The 22 Mar col2 sand 'from 3:40 a.m. today' is kept: it is written as the plan ('were to sand'), with the wagons at 6 a.m. still ahead.\n\n**Seam with batch 18:** the 16 Mar Record lead (two ice men treated, 1,312 doors) gives the public figures for Kit Coil's beat of the 15th.\n\n**Names:** none this week.\n\n**Carry-over out:** none.\n\n**Souvenir layer (w1520s, 17 Dec).** ADD: riddle x7, corner x3, notice x2 (hat in the coat check; the house measured with blinds drawn), Ink Affairs (the Bureau re-measures; the evening paper's figure 'taken during a train'), Ink Well (Della on the suit), interview (Delia Plume, the studio's answer), strip No. 19, serial ch. 6, Dear Doc Latch (Ivor's elbow, unnamed), recipe, Stars. **Names:** Delia Plume (16, 21 Mar); Kit Coil (20 Mar riddle answer); Sylvie and Nibs (strip). No replacements.",
+ "decisions": [
+  {
+   "slot": "1929-03-16/record/col1",
+   "status": "PROTECT",
+   "reason": "Hum: 3,906 night calls in seven nights against 1,210 in early March. The anchor for the 4,870 of 23 Mar (house rules: March's 4,870 stands)."
+  },
+  {
+   "slot": "1929-03-16/record/col2",
+   "status": "KEEP",
+   "reason": "St. Patrick's parade on Fifth Avenue at 1 p.m. today, 'the feast falling on Sunday'. Correct for Saturday 16 Mar 1929."
+  },
+  {
+   "slot": "1929-03-16/record/col3",
+   "status": "KEEP",
+   "reason": "Byrd crews to be heard tomorrow at 9 p.m.; Little America silent since the 14th."
+  },
+  {
+   "slot": "1929-03-16/record/ear",
+   "status": "KEEP",
+   "reason": "The parade at 1 p.m.; weather."
+  },
+  {
+   "slot": "1929-03-16/record/front",
+   "status": "KEEP",
+   "reason": "Roosevelt Avenue by hand on the stoppage's first day, yesterday; the caption matches the lead (E10)."
+  },
+  {
+   "slot": "1929-03-16/record/lead",
+   "status": "KEEP",
+   "reason": "The stoppage's first day: 1,312 doors, 41 hand-carts, about 300 buckets, two ice men treated for strains. The public figures behind Kit Coil's beat of the 15th (batch 18)."
+  },
+  {
+   "slot": "1929-03-16/record/wire",
+   "status": "KEEP",
+   "reason": "Hallett's Point drivers vote at 9 p.m. last night to stay out."
+  },
+  {
+   "slot": "1929-03-16/speaker/col1",
+   "status": "KEEP",
+   "reason": "Ask the Operator on the 3,906 calls; the Hum 'never asks for anybody, and never hangs up'."
+  },
+  {
+   "slot": "1929-03-16/speaker/col2",
+   "status": "RECUT",
+   "reason": "EDITION TIME. The 17:00 Speaker said Mr. Abbot 'will set up at one today'; the parade passed from 1:09 to 4:47 p.m. Now past tense, with the 5 p.m. playback as a preview; the Record reports it on the 17th. 'The comparison is umbrellas' stays last.",
+   "source_sha": "372eb0c8d2",
+   "proposed": {
+    "headline": "Society records the pipes again, to see which year was in better tune",
+    "body": "Mr. Abbot set up on the Library steps at one today, where he set up last year, and took the parade down again so that 1978 may compare the two. He plays both years back at five. He says the comparison is scientific. We say last year it rained, so the comparison is umbrellas."
+   }
+  },
+  {
+   "slot": "1929-03-16/speaker/col3",
+   "status": "KEEP",
+   "reason": "Little America off the air; 'We are keeping a lamp in the window anyway.'"
+  },
+  {
+   "slot": "1929-03-16/speaker/drama",
+   "status": "KEEP",
+   "reason": "Saturday photo drama 'Two Girls From Corona'; posed and credited."
+  },
+  {
+   "slot": "1929-03-16/speaker/ear",
+   "status": "KEEP",
+   "reason": "The parade; Speaker voice."
+  },
+  {
+   "slot": "1929-03-16/speaker/editorial",
+   "status": "PROTECT",
+   "reason": "Grail's Editor's Chair on the ash-dump rescue, one of the 53. He sneers 'we smell publicity', and the paid bill for nine children's shoes answers him in his own column: room for Grail to be wrong."
+  },
+  {
+   "slot": "1929-03-16/speaker/lead",
+   "status": "KEEP",
+   "reason": "The stoppage from the Speaker's side: thirteen hundred doors, two backs at St. John's, 'had nothing to add, and added it twice'."
+  },
+  {
+   "slot": "1929-03-16/speaker/wire",
+   "status": "RECUT",
+   "reason": "EDITION TIME. The drivers voted at 9 p.m. on the 15th (Record wire of this morning; Record of the 17th: 'on Friday night'). 'Tonight' becomes 'last night'; the joke is kept.",
+   "source_sha": "5df3b43a1b",
+   "proposed": "LATE WIRE: Hallett's Point's drivers voted last night to stay out. Their horses voted with their feet, which were up."
+  },
+  {
+   "slot": "1929-03-17/record/col1",
+   "status": "KEEP",
+   "reason": "Bay Shore has not heard the camp since 10:40 p.m. Thursday and listens from 8 p.m. to 2 a.m."
+  },
+  {
+   "slot": "1929-03-17/record/col2",
+   "status": "KEEP",
+   "reason": "The stoppage's second day; the Commission meets Tuesday."
+  },
+  {
+   "slot": "1929-03-17/record/col3",
+   "status": "PROTECT",
+   "reason": "Hum: the company blames 'the thaw in the ground'; Rastin 'had not measured the frost'."
+  },
+  {
+   "slot": "1929-03-17/record/ear",
+   "status": "KEEP",
+   "reason": "St. Patrick's Day; weather."
+  },
+  {
+   "slot": "1929-03-17/record/lead",
+   "status": "KEEP",
+   "reason": "The parade recorded at the Library steps; cheering 9 seconds shorter than 1928, the pipes 'somewhat louder', the playback at 5 p.m. yesterday to 400. Edition time sound."
+  },
+  {
+   "slot": "1929-03-17/record/wire",
+   "status": "KEEP",
+   "reason": "The crews at 9 p.m., the window open at 8:30; a preview."
+  },
+  {
+   "slot": "1929-03-17/speaker/cartoon",
+   "status": "KEEP",
+   "reason": "Sunday cartoon on the nine seconds; matches the lead."
+  },
+  {
+   "slot": "1929-03-17/speaker/col1",
+   "status": "KEEP",
+   "reason": "'It is a lawn': the thaw answered from the Speaker's own yard."
+  },
+  {
+   "slot": "1929-03-17/speaker/col2",
+   "status": "PROTECT",
+   "reason": "Where's WORS? The Maspeth reader has the word and will tell Pike only in person. A WORS carrier; the word stays unsaid."
+  },
+  {
+   "slot": "1929-03-17/speaker/col3",
+   "status": "PROTECT",
+   "reason": "THE WEEK'S INCIDENT, A PARTICIPANT'S VIEW: the Arcade's lady photographer at Holmes Airport with one plate, telling the Borough President to move; 'It is not plucky. We asked.' Adela's public item, untouched."
+  },
+  {
+   "slot": "1929-03-17/speaker/ear",
+   "status": "KEEP",
+   "reason": "Wear the green; Speaker voice."
+  },
+  {
+   "slot": "1929-03-17/speaker/front",
+   "status": "KEEP",
+   "reason": "THE PARADE MARCHES PAST TWICE; the caption matches the lead (E10), and the picture is yesterday's parade."
+  },
+  {
+   "slot": "1929-03-17/speaker/lead",
+   "status": "KEEP",
+   "reason": "Abbot plays 1928 and 1929 back to back at five yesterday; the crowd cheers last year 'all over again'."
+  },
+  {
+   "slot": "1929-03-17/speaker/section",
+   "status": "KEEP",
+   "reason": "Brown Section plates of the parade on Queens Boulevard and the Auxiliary in step; no unknown face is named."
+  },
+  {
+   "slot": "1929-03-17/speaker/wire",
+   "status": "RECUT",
+   "reason": "EDITION TIME. The crews were heard from Dunedin at 9:04 p.m., after the 17:00 edition. Now a preview; the call is reported in the Record and Speaker of the 18th. 'So did we' becomes 'So will we'. Second reader, 16 Dec: 'They will ask for news of the camp' put the content of the 9:04 p.m. call in the preview before it was heard (lesson b). Now only what was known at five: the 9 p.m. call (Record, 16 and 17 Mar) and the camp silent since Thursday (Record, 17 Mar col1).",
+   "source_sha": "85b335b5dd",
+   "proposed": "LATE WIRE: The Byrd ships' crews come through from Dunedin at nine tonight, and Little America has not been heard since Thursday. We have a question for them."
+  },
+  {
+   "slot": "1929-03-18/record/col1",
+   "status": "PROTECT",
+   "reason": "THE WEEK'S PUBLIC ACCOUNT: Holmes Airport (the real Jackson Heights field) opened at 2 p.m. on Saturday before about 6,000; 'Police asked two photographers to leave the field. One did so.' The Record's answer to the Speaker's photographer; Adela's thread."
+  },
+  {
+   "slot": "1929-03-18/record/col2",
+   "status": "KEEP",
+   "reason": "The appeal heard at 10 a.m. today, 40 minutes a side; a preview."
+  },
+  {
+   "slot": "1929-03-18/record/col3",
+   "status": "KEEP",
+   "reason": "Lacey rules at 2 p.m. today on the meter; a preview."
+  },
+  {
+   "slot": "1929-03-18/record/ear",
+   "status": "KEEP",
+   "reason": "Cloudy; weather."
+  },
+  {
+   "slot": "1929-03-18/record/lead",
+   "status": "KEEP",
+   "reason": "The crews heard from Dunedin at 9:04 p.m. yesterday for 22 minutes, 600 at the window; 'none since Thursday'."
+  },
+  {
+   "slot": "1929-03-18/record/wire",
+   "status": "KEEP",
+   "reason": "The stoppage continues from 6 a.m. today."
+  },
+  {
+   "slot": "1929-03-18/speaker/col1",
+   "status": "KEEP",
+   "reason": "Lazzeri can't eat while hearing himself pop up: the Yankees' recorded swings, a sport beat."
+  },
+  {
+   "slot": "1929-03-18/speaker/col2",
+   "status": "RECUT",
+   "reason": "EDITION TIME. The Speaker previewed a 10 a.m. argument at 17:00. Now past tense. The court's reservation of decision stays for the 19th, as in both papers. 'Eighty minutes about eleven seconds' is kept.",
+   "source_sha": "844fa4c6d0",
+   "proposed": {
+    "headline": "Eleven seconds of dead air go to appeal, and Gorman wants them live",
+    "body": "In Brooklyn this morning Mr. Gorman's counsel had forty minutes to argue that eleven sealed seconds of the Riverhead count should be heard, and the Board had forty to argue they should not. That is eighty minutes about eleven seconds. Mr. Marchetti, wanted, did not attend."
+   }
+  },
+  {
+   "slot": "1929-03-18/speaker/col3",
+   "status": "RECUT",
+   "reason": "EDITION TIME. The Speaker previewed Lacey's 2 p.m. ruling at 17:00. Now he sat at two, and his ruling (made at 2:20 p.m.) had not reached the Speaker by press time. It leads both papers on the 19th. Dr. Rastin's line and the company's silence stay last.",
+   "source_sha": "7ba65fe5b0",
+   "proposed": {
+    "headline": "Lacey decides which meter goes in, and the company wants its own reading",
+    "body": "Commissioner Lacey sat at two this afternoon to decide whether Mr. Venn takes Dr. Rastin's meter into the Astoria works or the light company's, which the company has kindly lent. His ruling had not reached us at press time. Dr. Rastin says he is happy for both to go. The company has not said whether it is."
+   }
+  },
+  {
+   "slot": "1929-03-18/speaker/ear",
+   "status": "KEEP",
+   "reason": "'The ice camp is quiet. So is the ice.'"
+  },
+  {
+   "slot": "1929-03-18/speaker/lead",
+   "status": "KEEP",
+   "reason": "The ships ring home 'at four minutes past nine last night'; Vera in Astoria 'went home pleased'."
+  },
+  {
+   "slot": "1929-03-18/speaker/wire",
+   "status": "KEEP",
+   "reason": "'The horses have asked that the stoppage be made permanent.'"
+  },
+  {
+   "slot": "1929-03-19/record/back1",
+   "status": "PROTECT",
+   "reason": "The Moon thread: an observatory says the Moon is the size it has always been. Report-only; the Moon's growth is never explained."
+  },
+  {
+   "slot": "1929-03-19/record/back2",
+   "status": "PROTECT",
+   "reason": "The Moon thread: the Ridgewood teacher's dime no longer covers it; 'grown tired in the arm'."
+  },
+  {
+   "slot": "1929-03-19/record/back3",
+   "status": "PROTECT",
+   "reason": "The Moon thread: the Bureau 'reports nothing unusual about the Moon, which it does not in any case forecast'."
+  },
+  {
+   "slot": "1929-03-19/record/back4",
+   "status": "PROTECT",
+   "reason": "The Moon thread: wanted, a larger blind for an east-side bedroom in Astoria; 'does not wish to discuss it'."
+  },
+  {
+   "slot": "1929-03-19/record/col1",
+   "status": "KEEP",
+   "reason": "Decision reserved; Justice Hollins asks whether the Board 'had itself heard the 11 seconds'. It had not."
+  },
+  {
+   "slot": "1929-03-19/record/col2",
+   "status": "KEEP",
+   "reason": "The Commission takes up the carters' letter at 11 a.m. today; delivery costs 'about doubled'; no horse down since 11 March."
+  },
+  {
+   "slot": "1929-03-19/record/col3",
+   "status": "KEEP",
+   "reason": "The Cairo levee station's house system 'hears the water on the levee face'; 48.6 feet at 6 p.m. yesterday. Opens the levee thread to New Madrid (24–27 Mar)."
+  },
+  {
+   "slot": "1929-03-19/record/ear",
+   "status": "KEEP",
+   "reason": "Cloudy; weather."
+  },
+  {
+   "slot": "1929-03-19/record/lead",
+   "status": "PROTECT",
+   "reason": "Hum: Lacey rules at 2:20 p.m. yesterday that both meters go in 'side by side', each read aloud by the other party, sealed until 2 April."
+  },
+  {
+   "slot": "1929-03-19/record/wire",
+   "status": "KEEP",
+   "reason": "702 calls on the night tone yesterday between 1 and 4 a.m."
+  },
+  {
+   "slot": "1929-03-19/speaker/col1",
+   "status": "KEEP",
+   "reason": "'The first levee in history to say so personally.'"
+  },
+  {
+   "slot": "1929-03-19/speaker/col2",
+   "status": "KEEP",
+   "reason": "'The justice said nothing for about eleven seconds. Nobody recorded it.'"
+  },
+  {
+   "slot": "1929-03-19/speaker/col3",
+   "status": "KEEP",
+   "reason": "Listening Lady: the Jackson Heights 3 a.m. supper for the tone. Leisure built around the Hum without explaining it."
+  },
+  {
+   "slot": "1929-03-19/speaker/ear",
+   "status": "KEEP",
+   "reason": "The Ohio and the Hum rising; Speaker voice."
+  },
+  {
+   "slot": "1929-03-19/speaker/lead",
+   "status": "PROTECT",
+   "reason": "Hum: 'two boys and one cake'; each side reads the other's meter; Duke not consulted. The Speaker's carrier of the ruling."
+  },
+  {
+   "slot": "1929-03-19/speaker/wire",
+   "status": "KEEP",
+   "reason": "'The thaw is not taking calls.'"
+  },
+  {
+   "slot": "1929-03-20/record/col1",
+   "status": "PROTECT",
+   "reason": "Listening Act: the Keel (bedrooms), Whitlock (adjusters) and Fogarty (confession) amendments. Keel's is the one the 6 April editorial follows (house rules)."
+  },
+  {
+   "slot": "1929-03-20/record/col2",
+   "status": "PROTECT",
+   "reason": "WORS carol: Strand to sing the 23rd bar by cable tomorrow at 2 p.m. from Broad Street."
+  },
+  {
+   "slot": "1929-03-20/record/col3",
+   "status": "KEEP",
+   "reason": "Valves at 82 cents, below December; Mr. Fass holds 300 sleeves in the cellar. The Arcade counter, on the route."
+  },
+  {
+   "slot": "1929-03-20/record/ear",
+   "status": "KEEP",
+   "reason": "'Spring begins tomorrow'; weather."
+  },
+  {
+   "slot": "1929-03-20/record/lead",
+   "status": "KEEP",
+   "reason": "The Commission orders sand by 5 a.m. for 30 days and drip trays from 74th to 82nd, without reference to the letter; the vote tonight."
+  },
+  {
+   "slot": "1929-03-20/record/wire",
+   "status": "KEEP",
+   "reason": "The Ohio at 49.3 feet at midnight, before the edition."
+  },
+  {
+   "slot": "1929-03-20/speaker/col1",
+   "status": "KEEP",
+   "reason": "'Father, forgive them. They are only amending.'"
+  },
+  {
+   "slot": "1929-03-20/speaker/col2",
+   "status": "KEEP",
+   "reason": "Ask the Operator: 'in case it is catching'. The operator's stake in the carol call."
+  },
+  {
+   "slot": "1929-03-20/speaker/col3",
+   "status": "KEEP",
+   "reason": "Mr. Fass's 300 sleeves bought at a dollar thirty, 'kept for sentimental reasons': the false economy of buying ahead (plan Feb–Apr)."
+  },
+  {
+   "slot": "1929-03-20/speaker/ear",
+   "status": "KEEP",
+   "reason": "'The Commission got there early, for once.'"
+  },
+  {
+   "slot": "1929-03-20/speaker/lead",
+   "status": "KEEP",
+   "reason": "The sand order 'word for word' what was asked; Biddy 'has not been told, in case it goes to her head'."
+  },
+  {
+   "slot": "1929-03-20/speaker/wire",
+   "status": "KEEP",
+   "reason": "The levee 'says it is fine'."
+  },
+  {
+   "slot": "1929-03-21/record/col1",
+   "status": "KEEP",
+   "reason": "Little America silent seven nights, stated at 2 a.m. today (before the edition); the Navy 'not concerned'."
+  },
+  {
+   "slot": "1929-03-21/record/col2",
+   "status": "PROTECT",
+   "reason": "The Signal Ground Rents and Bliss rent case: unsigned renewals under the eleven doors, 'no postman delivered them'. Protected."
+  },
+  {
+   "slot": "1929-03-21/record/col3",
+   "status": "PROTECT",
+   "reason": "WORS carol: Strand sings at 2 p.m. today; the bar 'takes about four seconds'. A preview."
+  },
+  {
+   "slot": "1929-03-21/record/ear",
+   "status": "KEEP",
+   "reason": "The first day of spring; weather."
+  },
+  {
+   "slot": "1929-03-21/record/lead",
+   "status": "KEEP",
+   "reason": "The carters vote 288 to 17 to resume from 6 a.m. tomorrow; a member will 'walk the avenue at 5 a.m. each day and look at the sand'; cost 4,100 dollars."
+  },
+  {
+   "slot": "1929-03-21/record/wire",
+   "status": "KEEP",
+   "reason": "The Ohio at 49.8 feet at 1 a.m., 'rising more slowly'."
+  },
+  {
+   "slot": "1929-03-21/speaker/col1",
+   "status": "KEEP",
+   "reason": "'The horses say the week was worth it.'"
+  },
+  {
+   "slot": "1929-03-21/speaker/col2",
+   "status": "RECUT",
+   "reason": "EDITION TIME. 'Late today' in a 17:00 paper puts the crest after press time. It becomes 'this afternoon'; nothing else changes.",
+   "source_sha": "afcc35780b",
+   "proposed": {
+    "headline": "The Ohio crests at Cairo, and the levee keeps up its end of the conversation",
+    "body": "The Ohio stopped climbing at Cairo this afternoon, at fifty feet and a bit, and the levee station wired it in, as it has every six hours all week. The levee has held. Several readers have asked whether they might hear its record of itself. The levee is in Illinois."
+   }
+  },
+  {
+   "slot": "1929-03-21/speaker/col3",
+   "status": "PROTECT",
+   "reason": "WORS carol: Strand sang at two this afternoon, before the edition, 'six minutes' money for four seconds that matter'. Wales's answer comes on the 22nd."
+  },
+  {
+   "slot": "1929-03-21/speaker/ear",
+   "status": "KEEP",
+   "reason": "'Nobody signed them. Spring is like that.'"
+  },
+  {
+   "slot": "1929-03-21/speaker/lead",
+   "status": "PROTECT",
+   "reason": "The rent case: eleven leases, no postman, no name. The luncheonette 'the best offer he ever had'; the toy shop's lease in the drawer with the dolls. Protected."
+  },
+  {
+   "slot": "1929-03-21/speaker/wire",
+   "status": "PROTECT",
+   "reason": "'The drawer was facing the door this morning.' The dolls' open serial."
+  },
+  {
+   "slot": "1929-03-22/record/col1",
+   "status": "PROTECT",
+   "reason": "The tin is a Portland sardine sold at three Corona grocers; no parcel since 22 February. A Party Line carrier."
+  },
+  {
+   "slot": "1929-03-22/record/col2",
+   "status": "KEEP",
+   "reason": "Sand from 3:40 a.m. and the wagons at 6, written as the plan ('were to sand'). The stoppage ends on its seventh day."
+  },
+  {
+   "slot": "1929-03-22/record/col3",
+   "status": "KEEP",
+   "reason": "About 40,000 palms ordered for Palm Sunday; the Passion by telephone. Seeds batch 20's misdelivered crate."
+  },
+  {
+   "slot": "1929-03-22/record/ear",
+   "status": "KEEP",
+   "reason": "Fair; weather."
+  },
+  {
+   "slot": "1929-03-22/record/lead",
+   "status": "PROTECT",
+   "reason": "WORS carol: Wales records 22 bars and 'the singer's breath and the line's own noise'; the Broad Street operator heard it sung."
+  },
+  {
+   "slot": "1929-03-22/record/wire",
+   "status": "KEEP",
+   "reason": "Biddy will take the first wagon under the El at 6 a.m.; a preview."
+  },
+  {
+   "slot": "1929-03-22/speaker/col1",
+   "status": "KEEP",
+   "reason": "Biddy leads them back at 6:01 on fresh sand; two hundred wagons by noon; 'Nobody slipped.' Closes the carters' thread from her side."
+  },
+  {
+   "slot": "1929-03-22/speaker/col2",
+   "status": "PROTECT",
+   "reason": "WORS carol: 'twenty-two bars and a breath'."
+  },
+  {
+   "slot": "1929-03-22/speaker/col3",
+   "status": "PROTECT",
+   "reason": "Where's WORS? Eleven nights of dead air; pins at 96."
+  },
+  {
+   "slot": "1929-03-22/speaker/ear",
+   "status": "KEEP",
+   "reason": "'Sardines for some.'"
+  },
+  {
+   "slot": "1929-03-22/speaker/lead",
+   "status": "RECUT",
+   "reason": "EDITION TIME, on a protected carrier, with the smallest change. The 17:00 paper had Party Line at the parcel window 'from four until six' and then moving on. At press time she can only have been sitting there still. The deck, the Portland tin, the three Corona grocers, the fourth Friday, the warrant and the lineman are kept word for word. The warm end of the board stands on 3 and 29 Mar.",
+   "source_sha": "231b0e760e",
+   "proposed": {
+    "headline": "D.A. traces the tin to Corona, and Party Line holds for a fourth Friday",
+    "deck": "Marchetti's empty tin is a Portland sardine sold at three Corona grocers and nowhere else; four o'clock comes and goes at the parcel window; the cat sits on, unanswered",
+    "body": "The empty tin in Mr. Marchetti's tool bag is a Portland, Maine, sardine sold at three grocers in Corona and nowhere else in Queens, the District Attorney says. The five tins that came to Party Line between Christmas and February 22 were postmarked Corona. This afternoon was the fourth Friday without one. Party Line sat down at the parcel window at four, and at press time she was sitting there still. The warrant is still out. So is the lineman."
+   }
+  },
+  {
+   "slot": "1929-03-22/speaker/wire",
+   "status": "KEEP",
+   "reason": "Two hundred wagons, not a horse down; 'it was never them'."
+  },
+  {
+   "slot": "1929-03-16/speaker/riddle",
+   "status": "ADD",
+   "proposed": {
+    "ask": "Two of us came from a dress shop, and we copy every chair that is tapped at the bar.",
+    "answer": "A hanger in the bar's coat check. Two skeletons play it like a triangle."
+   },
+   "reason": "SOUVENIR (SPINE.md). Answer names a findable place, thing or neighbour (TOON_QUARTER)."
+  },
+  {
+   "slot": "1929-03-17/speaker/riddle",
+   "status": "ADD",
+   "proposed": {
+    "ask": "What sings two notes at dawn, a hen's and a rooster's, whenever its line is plucked?",
+    "answer": "The two dancers from Bias Cut, at the bar of an evening. Tap a chair and watch."
+   },
+   "reason": "SOUVENIR (SPINE.md). Answer names a findable place, thing or neighbour (TOON_QUARTER)."
+  },
+  {
+   "slot": "1929-03-18/speaker/riddle",
+   "status": "ADD",
+   "proposed": {
+    "ask": "I am a sprung board beside the arcade machines, and I answer every step in double time.",
+    "answer": "The washing line by the tank loft. Pluck it gently; the hen starts early."
+   },
+   "reason": "SOUVENIR (SPINE.md). Answer names a findable place, thing or neighbour (TOON_QUARTER)."
+  },
+  {
+   "slot": "1929-03-19/speaker/riddle",
+   "status": "ADD",
+   "proposed": {
+    "ask": "What has a tail coiled for a spring and empty baskets for a living?",
+    "answer": "The sprung floorboard by the arcade machines, from two till eight. Press it; it answers twice."
+   },
+   "reason": "SOUVENIR (SPINE.md). Answer names a findable place, thing or neighbour (TOON_QUARTER)."
+  },
+  {
+   "slot": "1929-03-20/speaker/riddle",
+   "status": "ADD",
+   "proposed": {
+    "ask": "What has a rack of ladders downstairs and a dry room on top?",
+    "answer": "Mr. Kit Coil of Polar Ice, on the inner pavement, eight till noon."
+   },
+   "reason": "SOUVENIR (SPINE.md). Answer names a findable place, thing or neighbour (TOON_QUARTER)."
+  },
+  {
+   "slot": "1929-03-21/speaker/riddle",
+   "status": "ADD",
+   "proposed": {
+    "ask": "Which shop has the darkest window and the longest hem, and changes its evening at three?",
+    "answer": "Hardware & Paint. The dry room sits above the ladder rack."
+   },
+   "reason": "SOUVENIR (SPINE.md). Answer names a findable place, thing or neighbour (TOON_QUARTER)."
+  },
+  {
+   "slot": "1929-03-22/speaker/riddle",
+   "status": "ADD",
+   "proposed": {
+    "ask": "Who folds the news into a heart at dawn and will not say who it is for?",
+    "answer": "Sunday Best, on the arcade side. A fresh evening dress goes up at three."
+   },
+   "reason": "SOUVENIR (SPINE.md). Answer names a findable place, thing or neighbour (TOON_QUARTER)."
+  },
+  {
+   "slot": "1929-03-16/speaker/inkwell",
+   "status": "ADD",
+   "proposed": {
+    "headline": "The Ink Well: green on the avenue, and a dancer at law",
+    "byline": "By Miss Della Pleat",
+    "body": "The parade went by in green this afternoon, and tomorrow is the feast, so the Arcade has a ribbon in Sunday Best's window, this column's interest declared, and a green brick is rumoured at the news stoop. Miss Delia Plume has gone to law over the lobby card that drew her ten years older. This column has had words with Miss Plume about her ears, and will again. But no dancer should be aged by a stranger with a pencil. Her ears, this column maintains, are another matter."
+   },
+   "reason": "SOUVENIR (SPINE.md). The Ink Well. DELIA THREAD, the rival's verdict on the suit: the rivalry holds, the column takes her side. The green brick previews strip No. 19. The parade (1:09-4:47 p.m.) is before the 17:00 edition. Delia named (1 of 2 this week)."
+  },
+  {
+   "slot": "1929-03-17/speaker/corner",
+   "status": "ADD",
+   "proposed": {
+    "headline": "The plates go green",
+    "body": "At Saturday noon the three plates at the Arcade luncheonette shuffled into size order, as at every rush, and the smallest, on top, held still while the counterman laid a shamrock on it. It has not moved since. The other two are not Irish, and are taking it hard."
+   },
+   "reason": "SOUVENIR (SPINE.md). Points at the three luncheonette plates (touch: they shuffle into size order). The counterman is unnamed; nothing touches the rent case."
+  },
+  {
+   "slot": "1929-03-17/speaker/strip",
+   "status": "ADD",
+   "proposed": {
+    "title": "Around the Stoop",
+    "number": 19,
+    "panels": [
+     {
+      "staging": "St. Patrick's morning. Green twine on the bundles. Nibs Kiln beside the cradle; in it, a brick painted green.",
+      "lettering": ""
+     },
+     {
+      "staging": "Sylvie Loop leaning close to whisper, one ear cupped toward him.",
+      "lettering": "Sundays don't count in Lent, Nibs. The Father said."
+     },
+     {
+      "staging": "The green brick landing softly on Sylvie's head. Shamrocks and little hearts in the air. Nibs overjoyed.",
+      "lettering": "Four Sundays late!"
+     }
+    ]
+   },
+   "reason": "SOUVENIR (SPINE.md). Strip No. 19, Lent arc: Sundays are not counted in the forty days, so the brick flies; the canonical toss lands on her head, as the touch does. The joke is on four missed Sundays (Nos. 15-18). Hands out of frame."
+  },
+  {
+   "slot": "1929-03-18/record/inkaffairs",
+   "status": "ADD",
+   "proposed": {
+    "headline": "Bureau re-measures leaning frame house; a lower figure stands",
+    "body": "An inspector of the Bureau of Buildings re-measured on Friday the three-storey frame house on the arcade side under notice since March 11. He found it plumb at the ground floor, five-eighths of an inch out at the second floor and an inch and five-eighths at the eaves, in each case away from the elevated. A figure of two and a quarter inches printed by an evening paper was taken while a train was passing, the Bureau states, and is not accepted. The owner has engaged counsel."
+   },
+   "reason": "SOUVENIR (SPINE.md). Ink Affairs, Monday. HOUSE THREAD (SPINE b18-19) and THE FEUD's answer: the Record corrects 'an evening paper' without naming it. The lean grows with height, a fair clue for 'it was never the height, it was the view' (b23-24)."
+  },
+  {
+   "slot": "1929-03-19/record/notice",
+   "status": "ADD",
+   "proposed": {
+    "body": "Hat: sighted on Saturday night in the coat check at the bar, on a hook, with no coat beneath it. It declined a ticket and was gone before closing."
+   },
+   "reason": "SOUVENIR (SPINE.md). Hat serial, fortnightly sighting at a SPINE-listed spot (the bar coat check)."
+  },
+  {
+   "slot": "1929-03-19/speaker/corner",
+   "status": "ADD",
+   "proposed": {
+    "headline": "Eleven times to the third reel",
+    "body": "The projection-loft skeletons at the Arcade have seen the Astoria studio's new comedy eleven times. They tap back to the dancers in the third reel and say the one third from the left is younger on the screen than on her lobby card. Skeletons are good judges of age."
+   },
+   "reason": "SOUVENIR (SPINE.md). Points at the projection-loft skeletons (touch: they rattle back a tapped reel). DELIA THREAD by allusion only; she is not named here. The loft is also where Sol's shadow is found in b40; nothing here anticipates that."
+  },
+  {
+   "slot": "1929-03-19/speaker/serial",
+   "status": "ADD",
+   "proposed": {
+    "title": "Twelve Hours of Silver",
+    "chapter": 6,
+    "body": "Rain in a silver shoe is rain in a cup. They found a cobbler's with its grating up, slid inside and sat on the last shelf among the soles. In the dark an old boot cleared its throat. It had been waiting for heel tacks since the Armistice. 'You are going somewhere by midnight,' it said. 'I can tell. Shoes that are going somewhere by midnight always arrive at a quarter past. I have known eleven pairs. Not one made it on time.' Left said they would be the twelfth. Right asked what became of the eleven. The boot thought about it a long while. 'Matinees,' it said. (To be continued.)"
+   },
+   "reason": "SOUVENIR (SPINE.md). Serial 2, chapter 6 (SERIALS.md): rain; an old boot tells them about midnights. Its last word quietly forecasts the ending (ch. 11 fails at midnight, ch. 13 succeeds at a matinee)."
+  },
+  {
+   "slot": "1929-03-20/speaker/advice",
+   "status": "ADD",
+   "proposed": {
+    "headline": "Dear Doc Latch",
+    "letter": "Dear Doc Latch, my elbow seizes in the damp. My claim for it was refused as an act of ink, and I hear the underwriters are drafting a rider. Spring is coming. Should I wait for the rider, or for the dry weather? HINGED, HARDWARE & PAINT",
+    "answer": "Dear Hinged, wait for the dry weather; it is cheaper and comes sooner. Oil before ten, start beneath the awning on wet mornings, and read any rider twice, the second time for what it leaves out. D. L."
+   },
+   "reason": "SOUVENIR (SPINE.md). INSURANCE THREAD from the insured's side: Ivor Rivet's refused claim (b05-06), unnamed, after the hearing's rider (18 Feb). Plants his caution before he buys the policy in b44-46. Points at the Hardware & Paint awning (on wet days he starts beneath it)."
+  },
+  {
+   "slot": "1929-03-21/speaker/corner",
+   "status": "ADD",
+   "proposed": {
+    "headline": "The floorboard felt it first",
+    "body": "On the first day of spring the sprung floorboard by the arcade machines sprang twice before anybody stepped on it. The tap teacher who uses it says it was practising. Press it once and it gives your rhythm back, doubled. It has been waiting all winter for an excuse."
+   },
+   "reason": "SOUVENIR (SPINE.md). Points at the sprung floorboard by the arcade machines (Pip Tread's touch, 14-20; he is unnamed). One pun, on spring."
+  },
+  {
+   "slot": "1929-03-21/speaker/interview",
+   "status": "ADD",
+   "proposed": {
+    "headline": "The Speaker sits down with Miss Delia Plume",
+    "body": "We found Miss Delia Plume at the end of the banquette on Tuesday night, between sets. Asked her age, she slid a coaster under our glass and let her ears take the bow. The studio had answered her suit that afternoon: the card, it says, is 'a likeness, not a birth certificate.' 'I have stood at the back of eleven pictures,' she said. 'This is the first time anybody drew me carefully, and they drew me old.' She went back on at ten. She looked, if anything, younger."
+   },
+   "reason": "SOUVENIR (SPINE.md). Monthly interview (March). DELIA THREAD: the studio's answer and her own remark (press_resident_remarks_20261216; PROPOSED for Lily's read). 'At the back of eleven pictures' ties her to the unpaid backgrounds four days before the strike. Delia named (2 of 2 this week). Placement: banquette end, 19-23."
+  },
+  {
+   "slot": "1929-03-21/speaker/recipe",
+   "status": "ADD",
+   "proposed": {
+    "headline": "From the bodega shelf: one egg on rye, for two",
+    "body": "Eggs are fifty-one cents the dozen this week, so this is for two people and one egg. Toast two slices of the bodega's rye. Beat the egg with a spoon of milk and a pinch of salt and cook it slowly in butter, stirring, until it only just holds. Divide it fairly, which is the hard part. Cress on top, if the bodega has any. Eat it on the stoop, in the sun, if there is any of that."
+   },
+   "reason": "SOUVENIR (SPINE.md). Recipe, odd-week Thursday, the first day of spring. The 51 cents is the Record's egg price of 19 Mar; the economy shows without comment."
+  },
+  {
+   "slot": "1929-03-22/record/notice",
+   "status": "ADD",
+   "proposed": {
+    "body": "The frame house on the arcade side measured an inch and seven-eighths on Thursday. With the top-floor blinds drawn on the elevated side, at 1 p.m., it measured an inch and a half."
+   },
+   "reason": "SOUVENIR (SPINE.md). HOUSE THREAD: a discrepancy printed without comment. The blinds (Doc Latch's advice, 13 Mar) lessen the lean: the fair clue for the b23-24 payoff."
+  },
+  {
+   "slot": "1929-03-22/speaker/stars",
+   "status": "ADD",
+   "proposed": {
+    "headline": "Stars of the Quarter",
+    "signs": [
+     "Aries: spring has sprung a floorboard by the arcade machines. Press it after two.",
+     "Taurus: an egg goes further between two. The bodega opens at six.",
+     "Gemini: one outline, two of you. Leave by separate doors.",
+     "Cancer: a tray of three saucers passes at four. Touch the rim and listen.",
+     "Leo: a lobby card lies about you. Let your ears answer.",
+     "Virgo: a brass tag has a scratch on it. The key counter, before ten.",
+     "Libra: keep your blinds down on the elevated side, and you will stand straighter.",
+     "Scorpio: a clasp clicks twice at the pharmacy worktop. Wait for the quiet one.",
+     "Sagittarius: a basket man springs a hydrant. Give him room before noon.",
+     "Capricorn: tea on the roof at one. Somebody is listening to clasps beforehand.",
+     "Aquarius: a stool's short leg is steadied after eight. Rock it gently.",
+     "Pisces: palms on Sunday. One will be folded into a heart."
+    ]
+   },
+   "reason": "SOUVENIR (SPINE.md). Stars of the Quarter, alternate Friday. Each line points at a placed spot or hour; Gemini glances at the outline couple (b20), Libra at the house's blinds, Pisces at strip No. 20."
+  }
+ ],
+ "ledger": [
+  {
+   "thread": "house",
+   "date": "1929-03-18",
+   "slot": "record/inkaffairs",
+   "kind": "beat",
+   "fact": "Re-measured Fri 15 Mar: plumb at ground, 5/8 in. at second floor, 1 5/8 at the eaves, all away from the elevated; owner has engaged counsel."
+  },
+  {
+   "thread": "feud",
+   "date": "1929-03-18",
+   "slot": "record/inkaffairs",
+   "kind": "correction",
+   "fact": "Record: the evening paper's 2 1/4 in. was 'taken while a train was passing' and is not accepted."
+  },
+  {
+   "thread": "house",
+   "date": "1929-03-22",
+   "slot": "record/notice",
+   "kind": "plant",
+   "fact": "Thu 21 Mar: 1 7/8 in.; with top-floor blinds drawn on the elevated side at 1 p.m., 1 1/2 in. Fair clue for b23-24 ('it was the view')."
+  },
+  {
+   "thread": "delia",
+   "date": "1929-03-16",
+   "slot": "speaker/inkwell",
+   "kind": "beat",
+   "fact": "Della on the suit: 'no dancer should be aged by a stranger with a pencil.' Rivalry kept (the ears)."
+  },
+  {
+   "thread": "delia",
+   "date": "1929-03-21",
+   "slot": "speaker/interview",
+   "kind": "beat",
+   "fact": "Studio's answer Tue 19 Mar: the card is 'a likeness, not a birth certificate.' Delia: 'stood at the back of eleven pictures.'"
+  },
+  {
+   "thread": "insurance",
+   "date": "1929-03-20",
+   "slot": "speaker/advice",
+   "kind": "beat",
+   "fact": "Ivor (unnamed, 'HINGED, HARDWARE & PAINT'): claim refused as an act of ink; advised to read any rider twice. Feeds b44-46."
+  },
+  {
+   "thread": "hat",
+   "date": "1929-03-19",
+   "slot": "record/notice",
+   "kind": "beat",
+   "fact": "Sighted Sat 16 Mar at night in the bar coat check, on a hook, no coat; declined a ticket."
+  },
+  {
+   "thread": "serial2",
+   "date": "1929-03-19",
+   "slot": "speaker/serial",
+   "kind": "beat",
+   "fact": "Ch. 6: the cobbler's; the old boot: eleven pairs, none on time, 'Matinees.'"
+  },
+  {
+   "thread": "strip",
+   "date": "1929-03-17",
+   "slot": "speaker/strip",
+   "kind": "beat",
+   "fact": "No. 19: Sundays don't count in Lent; the green brick flies, four Sundays late."
+  }
+ ],
+ "hooks": [
+  {
+   "date": "1929-03-16..22",
+   "kind": "scavenger",
+   "proposal": "Riddle answers of the week: the coat-check hanger, the Bias Cut dancers, the tank-loft washing line, the sprung floorboard, Kit Coil, Hardware & Paint, Sunday Best.",
+   "needs": "Nothing printed promises it."
+  },
+  {
+   "date": "1929-03-21",
+   "kind": "decoration",
+   "proposal": "The interview clipping with Delia Plume kept as a flat decoration.",
+   "needs": "A pin-up interaction; not in copy."
+  }
+ ],
+ "photos": [],
+ "verify": [
+  "Projection loft over the Arcade picture-house; two skeletons and a reel.",
+  "Sprung floorboard by the arcade machines (Pip Tread 14-20).",
+  "Luncheonette's three plates; counterman.",
+  "Hardware & Paint awning (Ivor's wet-day start).",
+  "Delia Plume at the banquette end 19-23."
+ ]
+}

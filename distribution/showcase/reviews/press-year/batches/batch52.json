@@ -1,0 +1,1158 @@
+{
+ "batch": 52,
+ "status": "draft",
+ "theme": "The last eight days, 2-9 Nov 1929. Margin calls read kindly, valves at a dollar forty, the savings banks holding, the Moon new and the lettering due back, the Exchange's three-hour sessions, Walker re-elected with the wire and paper counts agreeing to the vote, the Society for the Prevention's 'Prevented', the Ash Man's covered heaps, Grail's Fenn found in the window, Party Line's thirty-two Fridays, and the Armistice silence to be recorded again on Monday. Weekly incident, already in the copy and left unchanged: the run on valves. The Record of 2 Nov prices them at a dollar forty, one box a customer (public account). The Speaker's lead that evening stands in the queue at News & Cigars in the Arcade at ten to eight, with a Corona man and a Woodhaven widow (participant's view). The News & Cigars counter is where the player buys the paper (route detail). The 9 Nov issue stays quiet; every serial is left open.",
+ "notes": "**Edition-time fixes.** The Speaker is on sale at 17:00 with no later refresh (Codex, 16 Dec).\n\n- **3 Nov, Speaker wire:** 'Jackson Avenue, Sunday evening: ... the terrier from P.S. 11, who left at six' is after the sale. Now 'Sunday, four o'clock', the terrier in front of the lit window; his leaving goes.\n- **5 Nov, Speaker wire:** 'Board of Elections, seven o'clock: the polls shut and the first wire return came in at four minutes past' is after the sale. Now a five o'clock preview: the line from Astoria tested, the paper clerks' pencils sharpened, the first return expected at 7:05 (the Record's own figure). The first returns reach print in the Record of the 6th (kept).\n- **9 Nov, Speaker wire, the year's last line:** 'Jackson Avenue, midnight' is after the sale. Now five o'clock: the window dark, the street emptying, the borough going home to supper, the Hum due at one. 'Still not our fault' stays the last words of the year. The quiet is kept.\n\n**Read and kept (TIMING.md hits):** 5 Nov Record col1 ('The Exchange is closed today', an announcement); 9 Nov Record col2 (4 p.m. and 4:06 p.m. yesterday) and lead ('closed today', an announcement). The 4 Nov Speaker wire ('Corona, eight o'clock') is read as eight in the morning, before the ten o'clock reopening; the 6 Nov Speaker wire is at noon; the 7 and 8 Nov wires are at two and half past two in the morning. The 6 Nov Record lead ('by 4 a.m.') and col2 (1:10 a.m.) are before the 06:00 sale. The 9 Nov Speaker lead's 6 to 6 at Dexter Park (2 p.m. kick-off) is over before 17:00.\n\n**November weather exceptions, reviewed.** The calendar ears stand as authored. The 2 Nov Record ear ('First frost at Jamaica') does not mention the eclipse of 1 Nov; the sky notice in `phenomena.json` (star_god) reports it in that paper, with the Bureau saying the only eclipse of the date was over Africa and the Boulevard reporting a figure. The Record of 3 Nov (back2) has the Moon new on Friday, which agrees with an eclipse of the Sun that morning. The Bureau's forecast of 4 Nov (back3: cloudy and cold through tomorrow, rain by evening) is contradicted by the 5 Nov ear ('Fair, cold'); kept as the Bureau's contradictory report. The 9 Nov ears ('Ice on the Sound by the month's end'; 'this year the Record agrees') close the year on batch 01's ice men without repeating it.\n\n**For Lily (not changed):** the 6 Nov Speaker back2 has the Speaker's man riding the last Corona train through the Steinway Tunnel and seeing 'a wall in fresh gray paint'. It belongs to the motorman Havlik carrier and is protected here, but a painted wall in the tunnel out of Queens may read as the line Lily has ruled out of the papers (14 Dec). It needs her ruling; no recut is proposed without it.\n\n**Names:** none this week. The last issue carries no new name.\n\n**Carry-over:** none; this is the last batch. Open at the year's end and left open: Riverhead's 11 seconds (January term), Hallam's reserved decision, Barclay 4420 and the clerk's 2,472 dollars, the 'resent' record, Strand's eighth card, the boy's four seconds (1978), Haskin and the Ditmars seal, WORS at Whitestone, the hut cat at the door, the Moon's lettering, the evening pause, Rusk's negatives ordinance (12 Nov), the Armistice comparison (11 Nov).\n\n**Souvenir layer, the Anniversary Number (17 Dec, PROPOSED):** riddles x8 (the 9 Nov riddle answers itself), corners x3, notices x3 (the hat comes home), crossword No. 12 with October's solution, two Ink Wells (2 and 9 Nov), the last strip, Ink Affairs (Ink Rider lapses, Ivor's policy referenced unnamed), serial ch. 10 (The end.), the last Dear Doc Latch, an interview with Sylvie Loop, the pocket map, the checklist card (8 Nov), and the shared photograph in both papers (9 Nov). The 9 Nov additions are quiet; every existing serial is still left open. **Names:** the checklist names all twenty once (8 Nov). Della Pleat's byline runs on 2 and 9 Nov: with the checklist that is two in any seven-day window of this eight-day batch. Arlo Blot (2 Nov), Sylvie Loop and Nibs Kiln (4 Nov interview), Doc Latch (6 Nov), each also on the checklist. Strip staging names Sylvie and Nibs as art direction only; the lettering never names them. **For Lily:** Rufus Fold is on the checklist as card No. 14, which BRIEF.md's lock (batches 28-29 only) would otherwise forbid.",
+ "decisions": [
+  {
+   "slot": "1929-11-02/record/col1",
+   "status": "PROTECT",
+   "reason": "The clerk received 412 dollars at 10:04 a.m. yesterday, now 2,472, and has written to the box. Rent case, left open."
+  },
+  {
+   "slot": "1929-11-02/record/col2",
+   "status": "PROTECT",
+   "reason": "Party Line's thirty-first Friday, at Position 12 until the morning shift. Carrier."
+  },
+  {
+   "slot": "1929-11-02/record/col3",
+   "status": "KEEP",
+   "reason": "THE WEEK'S PUBLIC ACCOUNT. Valves at a dollar forty the six, one box a customer, eggs 53 cents, Newark on night shifts (VIII.2). The Speaker's lead this evening is the queue."
+  },
+  {
+   "slot": "1929-11-02/record/ear",
+   "status": "KEEP",
+   "reason": "Calendar ear: first frost at Jamaica. The eclipse of 1 Nov is the sky notice's, printed beside it (phenomena.json, star_god)."
+  },
+  {
+   "slot": "1929-11-02/record/lead",
+   "status": "KEEP",
+   "reason": "21,640 margin calls placed, 7,310 read by operators; tone 'louder' on the five nights taken."
+  },
+  {
+   "slot": "1929-11-02/record/wire",
+   "status": "PROTECT",
+   "reason": "WORS 1610 'not heard' line from the Radio Division; a report-only carrier, never explained."
+  },
+  {
+   "slot": "1929-11-02/speaker/back1",
+   "status": "PROTECT",
+   "reason": "The evening pause and 'going round' to say the word; a mystery carrier, reported and never explained. The word on the wireless 'with her whole chest'; Mr. Lull in Scranton."
+  },
+  {
+   "slot": "1929-11-02/speaker/back2",
+   "status": "PROTECT",
+   "reason": "The evening pause and 'going round' to say the word; a mystery carrier, reported and never explained. 'It has to be done one at a time.'"
+  },
+  {
+   "slot": "1929-11-02/speaker/back3",
+   "status": "PROTECT",
+   "reason": "The evening pause and 'going round' to say the word; a mystery carrier, reported and never explained. Ask the Operator: 'It doesn't go down a wire. Somebody has got to come round.'"
+  },
+  {
+   "slot": "1929-11-02/speaker/back4",
+   "status": "PROTECT",
+   "reason": "The evening pause and 'going round' to say the word; a mystery carrier, reported and never explained. The widow who will come and sit, 'she brings her own tea'. A reader's own offer."
+  },
+  {
+   "slot": "1929-11-02/speaker/col1",
+   "status": "KEEP",
+   "reason": "The operators read the brokers' messages: 'exactly', says Mr. Arne; 'kindly', say the kitchens. Pays off the 'read gently' request of 28 Oct."
+  },
+  {
+   "slot": "1929-11-02/speaker/col2",
+   "status": "KEEP",
+   "reason": "The Hum's 3,290; 'Queens Light & Power has had seven' nights off."
+  },
+  {
+   "slot": "1929-11-02/speaker/col3",
+   "status": "KEEP",
+   "reason": "The Forest Hills bridge club back on the line; the broker 'told firmly to hold'. Pays off 2 and 26 Oct."
+  },
+  {
+   "slot": "1929-11-02/speaker/drama",
+   "status": "KEEP",
+   "reason": "Photo drama 'Margin Call', from a letter; posed and credited."
+  },
+  {
+   "slot": "1929-11-02/speaker/ear",
+   "status": "KEEP",
+   "reason": "Calendar ear: 'Valves the only thing going up.'"
+  },
+  {
+   "slot": "1929-11-02/speaker/editorial",
+   "status": "PROTECT",
+   "reason": "Grail's chair: Fenn found in the Record's window, 'the same window as last November'; the paper's new proprietor cannot be reached by telephone. One of the 53."
+  },
+  {
+   "slot": "1929-11-02/speaker/lead",
+   "status": "KEEP",
+   "reason": "THE WEEK'S PARTICIPANT VIEW AND ROUTE DETAIL. The queue for valves at News & Cigars in the Arcade at ten to eight this morning: a Corona man, a Woodhaven widow with no shares, 'bad news on a cold set is free'. The counter is the player's newsstand."
+  },
+  {
+   "slot": "1929-11-02/speaker/wire",
+   "status": "PROTECT",
+   "reason": "Port Washington, two o'clock this morning: the cat at the door, sitting nearer. WORS carrier."
+  },
+  {
+   "slot": "1929-11-03/record/back1",
+   "status": "PROTECT",
+   "reason": "Adela's name in the Moon (Lily's moon canon): observed and reported, never explained or answered. Nobody has come forward; 212 Adelas in the directory, not asked."
+  },
+  {
+   "slot": "1929-11-03/record/back2",
+   "status": "PROTECT",
+   "reason": "Adela's name in the Moon (Lily's moon canon): observed and reported, never explained or answered. The Moon new on Friday, which agrees with the eclipse of the Sun that morning; the lettering due back by Tuesday."
+  },
+  {
+   "slot": "1929-11-03/record/back3",
+   "status": "PROTECT",
+   "reason": "Adela's name in the Moon (Lily's moon canon): observed and reported, never explained or answered. The sign painter's opinion: one person, untrained, 'whose left side let go at the end'."
+  },
+  {
+   "slot": "1929-11-03/record/back4",
+   "status": "PROTECT",
+   "reason": "'Lost: a very good cup', Mrs. A., Woodside. An unclaimed thing left exactly as authored; it is not explained or answered."
+  },
+  {
+   "slot": "1929-11-03/record/col1",
+   "status": "KEEP",
+   "reason": "Real: three-hour sessions from 4 Nov 1929 and the Exchange closed on Election Day."
+  },
+  {
+   "slot": "1929-11-03/record/col2",
+   "status": "KEEP",
+   "reason": "Byrd: Gould's party 'on the first fair day'; the message concerned sledges."
+  },
+  {
+   "slot": "1929-11-03/record/col3",
+   "status": "KEEP",
+   "reason": "The churches record again; last Sunday's sermons 'were heard once, as intended'."
+  },
+  {
+   "slot": "1929-11-03/record/ear",
+   "status": "KEEP",
+   "reason": "Calendar ear."
+  },
+  {
+   "slot": "1929-11-03/record/front",
+   "status": "KEEP",
+   "reason": "A savings bank on Saturday, the day before this paper; a file of the week, no face identified."
+  },
+  {
+   "slot": "1929-11-03/record/lead",
+   "status": "KEEP",
+   "reason": "Savings banks: 381,000 dollars more in than out; Corona Mutual's callers 'asked to see the book and went away'."
+  },
+  {
+   "slot": "1929-11-03/record/wire",
+   "status": "KEEP",
+   "reason": "641 tone calls overnight."
+  },
+  {
+   "slot": "1929-11-03/speaker/cartoon",
+   "status": "KEEP",
+   "reason": "Sunday cartoon: forty years in the tea tin and the bank president asks how she does it."
+  },
+  {
+   "slot": "1929-11-03/speaker/col1",
+   "status": "PROTECT",
+   "reason": "Where's WORS? The Whitestone porch man in an overcoat; 'noted, which is a drawer'. Carrier."
+  },
+  {
+   "slot": "1929-11-03/speaker/col2",
+   "status": "PROTECT",
+   "reason": "Haskin 'for the property'; the postmaster raises his counter. Ditmars serial, open."
+  },
+  {
+   "slot": "1929-11-03/speaker/col3",
+   "status": "KEEP",
+   "reason": "Ask the Operator: the girls 'have agreed among themselves to forget it by Christmas'. 'Ask her to supper.'"
+  },
+  {
+   "slot": "1929-11-03/speaker/ear",
+   "status": "KEEP",
+   "reason": "Calendar ear: 'The banks are shut, and still standing.'"
+  },
+  {
+   "slot": "1929-11-03/speaker/lead",
+   "status": "KEEP",
+   "reason": "Queens checks its bank book at the kitchen table; the Woodhaven grandmother came twice."
+  },
+  {
+   "slot": "1929-11-03/speaker/section",
+   "status": "KEEP",
+   "reason": "Sunday plates: the balance, a district captain, last Thursday on Thirtieth Avenue, mud at Dexter Park. Dated as past."
+  },
+  {
+   "slot": "1929-11-03/speaker/wire",
+   "status": "RECUT",
+   "reason": "EDITION TIME. 'Jackson Avenue, Sunday evening ... the terrier from P.S. 11, who left at six' is after the 17:00 sale. Now 'Sunday, four o'clock' with the terrier in front of the lit window; his leaving at six goes.",
+   "source_sha": "5512868fef",
+   "proposed": "LATE WIRE: Jackson Avenue, Sunday, four o'clock: the Record's window lit for tomorrow's reopening, and nobody in front of it but the terrier from P.S. 11."
+  },
+  {
+   "slot": "1929-11-04/record/back1",
+   "status": "KEEP",
+   "reason": "Real: the women fliers who met at Curtiss Field on 2 Nov 1929 to form an association (26 present, 117 licensed)."
+  },
+  {
+   "slot": "1929-11-04/record/back2",
+   "status": "PROTECT",
+   "reason": "The Register's ground leases: Block 418, Lot 22 'term run, no instrument'. Part of the Signal Ground Rents case; reported, never explained."
+  },
+  {
+   "slot": "1929-11-04/record/back3",
+   "status": "KEEP",
+   "reason": "The Bureau's forecast of cloud and rain through tomorrow, contradicted by the fair Election Day ear of the 5th. Kept as the Bureau's contradictory report (November weather exception)."
+  },
+  {
+   "slot": "1929-11-04/record/back4",
+   "status": "KEEP",
+   "reason": "The Exchange back on short hours; turkeys firm at Wallabout ahead of Thanksgiving."
+  },
+  {
+   "slot": "1929-11-04/record/col1",
+   "status": "KEEP",
+   "reason": "Both counts side by side in 1,186 districts; the record not sealed 'unless there is reason'."
+  },
+  {
+   "slot": "1929-11-04/record/col2",
+   "status": "KEEP",
+   "reason": "Byrd: Gould leaves with five dog teams; 'The dogs were heard on the message.'"
+  },
+  {
+   "slot": "1929-11-04/record/col3",
+   "status": "KEEP",
+   "reason": "Valves at a dollar fifty; 300 boxes against 90 at a Jamaica dealer."
+  },
+  {
+   "slot": "1929-11-04/record/ear",
+   "status": "KEEP",
+   "reason": "Calendar ear."
+  },
+  {
+   "slot": "1929-11-04/record/lead",
+   "status": "KEEP",
+   "reason": "Long Island City 12 Richmond Hill 7; the League declines a hearing, 'the catch was seen'."
+  },
+  {
+   "slot": "1929-11-04/record/wire",
+   "status": "PROTECT",
+   "reason": "Barclay 4420 not rung last week. Rent case."
+  },
+  {
+   "slot": "1929-11-04/speaker/col1",
+   "status": "KEEP",
+   "reason": "'The first time this season the League has trusted its eyes.'"
+  },
+  {
+   "slot": "1929-11-04/speaker/col2",
+   "status": "KEEP",
+   "reason": "Byrd's dogs 'louder than the geologists'."
+  },
+  {
+   "slot": "1929-11-04/speaker/col3",
+   "status": "KEEP",
+   "reason": "Danko at the Armistice practice; 'he is listening for something'."
+  },
+  {
+   "slot": "1929-11-04/speaker/ear",
+   "status": "KEEP",
+   "reason": "Calendar ear: 'Somebody tell it.'"
+  },
+  {
+   "slot": "1929-11-04/speaker/lead",
+   "status": "KEEP",
+   "reason": "Real: 4 Nov 1929, the three-hour session down about sixteen; 'The ticker votes no.'"
+  },
+  {
+   "slot": "1929-11-04/speaker/wire",
+   "status": "KEEP",
+   "reason": "'Corona, eight o'clock' is read as eight in the morning, before the ten o'clock reopening: a broker's man given tea first."
+  },
+  {
+   "slot": "1929-11-05/record/col1",
+   "status": "KEEP",
+   "reason": "Monday's 257.7 in three hours; 'The Exchange is closed today' (TIMING hit read: an announcement)."
+  },
+  {
+   "slot": "1929-11-05/record/col2",
+   "status": "PROTECT",
+   "reason": "No eighth card from Strand; the Bangor postmaster asked. Strand serial, left open."
+  },
+  {
+   "slot": "1929-11-05/record/col3",
+   "status": "KEEP",
+   "reason": "3,840 margin calls after the session; the night positions back to ordinary work at midnight."
+  },
+  {
+   "slot": "1929-11-05/record/ear",
+   "status": "KEEP",
+   "reason": "Calendar ear: Election Day, polls 6 a.m. to 7 p.m. 'Fair' against the Bureau's cloudy forecast of the 4th."
+  },
+  {
+   "slot": "1929-11-05/record/lead",
+   "status": "PROTECT",
+   "reason": "Polls open at 6 a.m.; first wire returns expected at 7:05 p.m.; Riverhead's 1,912 and its sealed record. Fixed serial fact, a preview."
+  },
+  {
+   "slot": "1929-11-05/record/wire",
+   "status": "KEEP",
+   "reason": "662 tone calls overnight."
+  },
+  {
+   "slot": "1929-11-05/speaker/col1",
+   "status": "PROTECT",
+   "reason": "Where's WORS? Pike's men on the band tonight 'in case it has a candidate'. Carrier; a preview."
+  },
+  {
+   "slot": "1929-11-05/speaker/col2",
+   "status": "PROTECT",
+   "reason": "No eighth card; 'The porter wants to know who is holding the camera.' Strand serial."
+  },
+  {
+   "slot": "1929-11-05/speaker/col3",
+   "status": "KEEP",
+   "reason": "Ask the Operator: no voting by telephone; 'The polling place is the school with the flag.'"
+  },
+  {
+   "slot": "1929-11-05/speaker/ear",
+   "status": "KEEP",
+   "reason": "Calendar ear: 'Vote once.'"
+  },
+  {
+   "slot": "1929-11-05/speaker/front",
+   "status": "KEEP",
+   "reason": "'A QUEENS POLLING QUEUE' (house rules caption), no face identified."
+  },
+  {
+   "slot": "1929-11-05/speaker/lead",
+   "status": "KEEP",
+   "reason": "Queens at the polls today; the counts 'tonight', a preview. Real candidates (Walker, La Guardia, Thomas)."
+  },
+  {
+   "slot": "1929-11-05/speaker/wire",
+   "status": "RECUT",
+   "reason": "EDITION TIME. 'Seven o'clock: the polls shut and the first wire return came in at four minutes past' is after the 17:00 sale. Now a five o'clock preview: the line from Astoria tested, the paper clerks' pencils sharpened, the first return expected at five past seven (the Record's 7:05). The Record of the 6th has the count.",
+   "source_sha": "0f45077b15",
+   "proposed": "LATE WIRE: Board of Elections, five o'clock: the wire men have tested the line from Astoria twice, and the paper clerks have sharpened their pencils. The first return is expected at five past seven."
+  },
+  {
+   "slot": "1929-11-06/record/back1",
+   "status": "PROTECT",
+   "reason": "The second man in the cab of the last two Corona trains; Motorman Havlik asked to be one. A carrier, never explained."
+  },
+  {
+   "slot": "1929-11-06/record/back2",
+   "status": "PROTECT",
+   "reason": "The Extra, the Maspeth hen with nine wins, absent two nights last week. A carrier."
+  },
+  {
+   "slot": "1929-11-06/record/back3",
+   "status": "PROTECT",
+   "reason": "The Ash Man unseen since the frost, the Corona heaps covered with cloth not on the Department's books. A carrier."
+  },
+  {
+   "slot": "1929-11-06/record/back4",
+   "status": "PROTECT",
+   "reason": "The Society for the Prevention: 'Prevented', every 6 November since 1871. A carrier."
+  },
+  {
+   "slot": "1929-11-06/record/col1",
+   "status": "KEEP",
+   "reason": "Feeney re-elected by 2,140, both counts agreeing; 'this count, at least, I can hear'."
+  },
+  {
+   "slot": "1929-11-06/record/col2",
+   "status": "KEEP",
+   "reason": "1,800 at the window till 1:10 a.m., before 06:00; 'A terrier was present from 7 p.m. to midnight.'"
+  },
+  {
+   "slot": "1929-11-06/record/col3",
+   "status": "KEEP",
+   "reason": "Byrd's flight to wait on the depots; Gould 40 miles out."
+  },
+  {
+   "slot": "1929-11-06/record/ear",
+   "status": "KEEP",
+   "reason": "Calendar ear."
+  },
+  {
+   "slot": "1929-11-06/record/lead",
+   "status": "PROTECT",
+   "reason": "Real: Walker re-elected 5 Nov 1929 (867,522; 368,384; 175,697). The two Queens counts agree to the vote at 3:40 a.m.; the record not sealed. Riverhead's echo, left unanswered."
+  },
+  {
+   "slot": "1929-11-06/record/wire",
+   "status": "PROTECT",
+   "reason": "WORS 1610 'not heard' line from the Radio Division; a report-only carrier, never explained."
+  },
+  {
+   "slot": "1929-11-06/speaker/back1",
+   "status": "PROTECT",
+   "reason": "'Prevented', fifty-eight years running; 'it had not happened'. Carrier."
+  },
+  {
+   "slot": "1929-11-06/speaker/back2",
+   "status": "PROTECT",
+   "reason": "The last Corona train and the second motorman; Havlik's carrier. Flagged for Lily in the notes: the 'wall in fresh gray paint' in the Steinway Tunnel may read as the line she has ruled out of the papers. Not changed without her ruling."
+  },
+  {
+   "slot": "1929-11-06/speaker/back3",
+   "status": "PROTECT",
+   "reason": "The Extra on the gas bracket; Loft 9 asked to stop looking. Carrier."
+  },
+  {
+   "slot": "1929-11-06/speaker/back4",
+   "status": "PROTECT",
+   "reason": "The tall gentleman's muffler with cinders, 'It will be called for.' The Ash Man carrier; an unclaimed thing."
+  },
+  {
+   "slot": "1929-11-06/speaker/col1",
+   "status": "KEEP",
+   "reason": "Wednesday's twenty-five and a half points in three hours; 'They cannot answer anyway.'"
+  },
+  {
+   "slot": "1929-11-06/speaker/col2",
+   "status": "KEEP",
+   "reason": "Danko at the count from seven till midnight; he went home with Dr. Voight. The dog war's last turn but one."
+  },
+  {
+   "slot": "1929-11-06/speaker/col3",
+   "status": "KEEP",
+   "reason": "Ask the Operator: the paper clerks finished level, 'which the wire took personally'."
+  },
+  {
+   "slot": "1929-11-06/speaker/ear",
+   "status": "KEEP",
+   "reason": "Calendar ear: 'The wire and the paper agree. Hmm.'"
+  },
+  {
+   "slot": "1929-11-06/speaker/lead",
+   "status": "PROTECT",
+   "reason": "The counts agree to the vote, 'the only other time ... was at Riverhead'. The Speaker asks and is not answered; an open question kept open, no spoiler."
+  },
+  {
+   "slot": "1929-11-06/speaker/wire",
+   "status": "KEEP",
+   "reason": "Board of Elections at noon: the record unsealed and on the shelf; the Speaker has asked."
+  },
+  {
+   "slot": "1929-11-07/record/col1",
+   "status": "PROTECT",
+   "reason": "The box emptied a fifth time with the clerk's letter in it. Rent case, open."
+  },
+  {
+   "slot": "1929-11-07/record/col2",
+   "status": "PROTECT",
+   "reason": "Vault, week 33: open ten to four; 'Senator Rufus Keel has not come.' Carrier."
+  },
+  {
+   "slot": "1929-11-07/record/col3",
+   "status": "KEEP",
+   "reason": "Certified in 50 minutes; the evening contemporary's request 'received'."
+  },
+  {
+   "slot": "1929-11-07/record/ear",
+   "status": "KEEP",
+   "reason": "Calendar ear: rain."
+  },
+  {
+   "slot": "1929-11-07/record/lead",
+   "status": "KEEP",
+   "reason": "Real: 6 Nov 1929, the three-hour fall to about 232; 4,620 brokers' calls, read 'at an even pace'."
+  },
+  {
+   "slot": "1929-11-07/record/wire",
+   "status": "KEEP",
+   "reason": "688 tone calls overnight."
+  },
+  {
+   "slot": "1929-11-07/speaker/col1",
+   "status": "KEEP",
+   "reason": "'That request was received too.'"
+  },
+  {
+   "slot": "1929-11-07/speaker/col2",
+   "status": "KEEP",
+   "reason": "A chair beside the vault door, 'only by Mr. Pratt'."
+  },
+  {
+   "slot": "1929-11-07/speaker/col3",
+   "status": "PROTECT",
+   "reason": "'Whoever reads the company's mail does not, it seems, need the company's rent.' Rent case."
+  },
+  {
+   "slot": "1929-11-07/speaker/ear",
+   "status": "KEEP",
+   "reason": "Calendar ear."
+  },
+  {
+   "slot": "1929-11-07/speaker/lead",
+   "status": "KEEP",
+   "reason": "'Louder' every night taken since 6 Oct; Rastin's needle off its card; the third blanket, and a pillow."
+  },
+  {
+   "slot": "1929-11-07/speaker/wire",
+   "status": "PROTECT",
+   "reason": "Whitestone at half past two this morning: sixteen-ten heard again, saying nothing; the Division heard that too. Carrier."
+  },
+  {
+   "slot": "1929-11-08/record/col1",
+   "status": "KEEP",
+   "reason": "Thursday's 238.2; brokers' calls halved."
+  },
+  {
+   "slot": "1929-11-08/record/col2",
+   "status": "KEEP",
+   "reason": "Real: the Museum of Modern Art opened 8 Nov 1929 in the Heckscher Building; 'No record of the rooms will be kept.'"
+  },
+  {
+   "slot": "1929-11-08/record/col3",
+   "status": "PROTECT",
+   "reason": "41 requests refused to hear the four seconds; 'The boy has made no request.' Society serial, sealed for 1978."
+  },
+  {
+   "slot": "1929-11-08/record/ear",
+   "status": "KEEP",
+   "reason": "Calendar ear."
+  },
+  {
+   "slot": "1929-11-08/record/lead",
+   "status": "KEEP",
+   "reason": "The Armistice silence to be recorded again on Monday and compared with last year's: the year's first week answered, the comparison left to 11 Nov, past the last issue."
+  },
+  {
+   "slot": "1929-11-08/record/wire",
+   "status": "PROTECT",
+   "reason": "WORS 1610 'not heard' line from the Radio Division; a report-only carrier, never explained. The Whitestone listener's 2:30 a.m. report."
+  },
+  {
+   "slot": "1929-11-08/speaker/col1",
+   "status": "KEEP",
+   "reason": "'Last year nobody was waiting for a broker to ring. The elevated will not be observing.'"
+  },
+  {
+   "slot": "1929-11-08/speaker/col2",
+   "status": "KEEP",
+   "reason": "The Listening Lady's nephew at the private view; a Cezanne pear 'the quietest thing in New York'."
+  },
+  {
+   "slot": "1929-11-08/speaker/col3",
+   "status": "PROTECT",
+   "reason": "Ask the Operator on the four seconds: 'He says he was there.' Society serial; never described."
+  },
+  {
+   "slot": "1929-11-08/speaker/ear",
+   "status": "KEEP",
+   "reason": "Calendar ear: 'Wrap the cat.'"
+  },
+  {
+   "slot": "1929-11-08/speaker/front",
+   "status": "KEEP",
+   "reason": "'THIRTY-TWO FRIDAYS': the cat, a carrier picture."
+  },
+  {
+   "slot": "1929-11-08/speaker/lead",
+   "status": "PROTECT",
+   "reason": "Party Line's thirty-second Friday: one minute at Position 43 at four this afternoon. Carrier; 'So, we suspect, would Corona.'"
+  },
+  {
+   "slot": "1929-11-08/speaker/wire",
+   "status": "PROTECT",
+   "reason": "Port Washington at two this morning: the saucer empty, 'The cat ... does not take milk.' Carrier."
+  },
+  {
+   "slot": "1929-11-09/record/col1",
+   "status": "KEEP",
+   "reason": "The last issue stays quiet (plan): the Mayor's office asks householders to keep Monday's two minutes; the elevated 'which does not stop'."
+  },
+  {
+   "slot": "1929-11-09/record/col2",
+   "status": "PROTECT",
+   "reason": "The last issue stays quiet (plan): Party Line at Position 43 at 4:06 p.m. yesterday (TIMING hit read), then Position 12 until the morning shift. Carrier."
+  },
+  {
+   "slot": "1929-11-09/record/col3",
+   "status": "KEEP",
+   "reason": "The last issue stays quiet (plan): Bayside and Newtown at 2 p.m. today, a preview; 'hopes not to need it'."
+  },
+  {
+   "slot": "1929-11-09/record/ear",
+   "status": "KEEP",
+   "reason": "The last issue stays quiet (plan): calendar ear; 'Ice on the Sound by the month's end, the ice men say' closes on batch 01's ice men."
+  },
+  {
+   "slot": "1929-11-09/record/lead",
+   "status": "KEEP",
+   "reason": "The last issue stays quiet (plan): 4,710 tone calls, highest since March; margin calls down; 'the Stock Exchange closed today' (TIMING hits read: announcements)."
+  },
+  {
+   "slot": "1929-11-09/record/wire",
+   "status": "PROTECT",
+   "reason": "WORS 1610 'not heard' line from the Radio Division; a report-only carrier, never explained."
+  },
+  {
+   "slot": "1929-11-09/speaker/col1",
+   "status": "KEEP",
+   "reason": "The last issue stays quiet (plan): Danko keeps the two minutes; three owners, 'he will go where he likes'."
+  },
+  {
+   "slot": "1929-11-09/speaker/col2",
+   "status": "PROTECT",
+   "reason": "The last issue stays quiet (plan): twenty-eight nights at the hut door; 'Everybody is listening.' WORS carrier, open."
+  },
+  {
+   "slot": "1929-11-09/speaker/col3",
+   "status": "KEEP",
+   "reason": "The last issue stays quiet (plan): Ask the Operator: two engagements, an Elmhurst baby, a grandmother whose bank book is all still there."
+  },
+  {
+   "slot": "1929-11-09/speaker/ear",
+   "status": "KEEP",
+   "reason": "The last issue stays quiet (plan): 'this year the Record agrees'; calendar ear."
+  },
+  {
+   "slot": "1929-11-09/speaker/editorial",
+   "status": "PROTECT",
+   "reason": "Grail's last chair of the year: 'She has not been seen this week'; Miss Penrose leaves next Saturday; the black silk thread kept 'as evidence'. One of the 53, left open."
+  },
+  {
+   "slot": "1929-11-09/speaker/lead",
+   "status": "PROTECT",
+   "reason": "The last issue stays quiet (plan): the year's last Speaker lead: the 1,912 a year ago, the votes even this week, Ewald's money, the Senator, the eleven seconds and the four, 'We will be listening.' Every serial left open."
+  },
+  {
+   "slot": "1929-11-09/speaker/wire",
+   "status": "RECUT",
+   "reason": "EDITION TIME, LAST LINE OF THE YEAR. 'Jackson Avenue, midnight' is after the 17:00 sale. Now five o'clock: the window dark, the street emptying, the borough going home to supper, the Hum due at one. 'Still not our fault' stays the year's last words, and the quiet is kept.",
+   "source_sha": "215cd815ba",
+   "proposed": "LATE WIRE: Jackson Avenue, five o'clock: the Record's window dark, the street emptying, the borough going home to its supper, and the Hum due at one. Still not our fault."
+  },
+  {
+   "slot": "1929-11-02/speaker/riddle",
+   "status": "ADD",
+   "proposed": {
+    "ask": "I am the hydrant's hat, and a striped somebody lands on me with a basket. What am I?",
+    "answer": "Above Shoe Rebuilding, the first fanlight on the arcade side. The conductor lives there."
+   },
+   "reason": "SOUVENIR (SPINE.md). Tomorrow's Answer. This ask is answered on 3 Nov: The hydrant cap on the inner pavement, eight till noon (a findable place or thing, TOON_QUARTER)."
+  },
+  {
+   "slot": "1929-11-03/speaker/riddle",
+   "status": "ADD",
+   "proposed": {
+    "ask": "Black and white, a note in my name, and a mouse on my second floor, left. What am I?",
+    "answer": "The hydrant cap on the inner pavement, eight till noon. Mind the landing."
+   },
+   "reason": "SOUVENIR (SPINE.md). Tomorrow's Answer. This ask is answered on 4 Nov: The Blue Note, west branch (a findable place or thing, TOON_QUARTER)."
+  },
+  {
+   "slot": "1929-11-04/speaker/riddle",
+   "status": "ADD",
+   "proposed": {
+    "ask": "I am the tallest window over a dress shop, and the critic lives behind me. What am I?",
+    "answer": "The Blue Note, west branch. The tank mender lives on its second floor, left."
+   },
+   "reason": "SOUVENIR (SPINE.md). Tomorrow's Answer. This ask is answered on 5 Nov: The tall dormer over Sunday Best (a findable place or thing, TOON_QUARTER)."
+  },
+  {
+   "slot": "1929-11-05/speaker/riddle",
+   "status": "ADD",
+   "proposed": {
+    "ask": "I am a room over a side entrance, and my lodger keeps a shim up his sleeve. Where am I?",
+    "answer": "The tall dormer over Sunday Best. She hangs the window below it from three."
+   },
+   "reason": "SOUVENIR (SPINE.md). Tomorrow's Answer. This ask is answered on 6 Nov: The room over the Last Cup's side entrance (a findable place or thing, TOON_QUARTER)."
+  },
+  {
+   "slot": "1929-11-06/speaker/riddle",
+   "status": "ADD",
+   "proposed": {
+    "ask": "I am a loft over a delivery yard, and a straw gentleman keeps his clean scraps there.",
+    "answer": "The room over the Last Cup's side entrance. Its lodger mends stools at the bar after eight."
+   },
+   "reason": "SOUVENIR (SPINE.md). Tomorrow's Answer. This ask is answered on 7 Nov: The loft above Night Edition, over the delivery yard (a findable place or thing, TOON_QUARTER)."
+  },
+  {
+   "slot": "1929-11-07/speaker/riddle",
+   "status": "ADD",
+   "proposed": {
+    "ask": "Where does the honey bear sleep? Over the pantry, at the back, behind me.",
+    "answer": "The loft above Night Edition, over the delivery yard. Its lodger collects offcuts at five."
+   },
+   "reason": "SOUVENIR (SPINE.md). Tomorrow's Answer. This ask is answered on 8 Nov: The bodega loft, and its back window over the pantry (a findable place or thing, TOON_QUARTER)."
+  },
+  {
+   "slot": "1929-11-08/speaker/riddle",
+   "status": "ADD",
+   "proposed": {
+    "ask": "Who folds at four, brings a brick at five, and has done so every morning this year?",
+    "answer": "The bodega loft, and its back window over the pantry."
+   },
+   "reason": "SOUVENIR (SPINE.md). Tomorrow's Answer. This ask is answered on 9 Nov: The two who put this paper in your hand, at the news stoop (a findable place or thing, TOON_QUARTER)."
+  },
+  {
+   "slot": "1929-11-09/speaker/riddle",
+   "status": "ADD",
+   "proposed": {
+    "ask": "What is sold at News & Cigars at five, kept in a carpetbag, and needs no tomorrow to answer it? This paper.",
+    "answer": "The two who put this paper in your hand, at the news stoop. Card No. 1."
+   },
+   "reason": "SOUVENIR (SPINE.md), the Anniversary Number. The last riddle of the year answers itself in its final words, because no later edition exists. Its answer field answers 8 Nov: the news stoop, card No. 1."
+  },
+  {
+   "slot": "1929-11-03/speaker/corner",
+   "status": "ADD",
+   "proposed": {
+    "headline": "A quiet Saturday, and eleven sortings",
+    "body": "With the Stock Exchange shut on Saturday, the Arcade luncheonette did its best noon trade in a fortnight, and its three plates sorted themselves into size order eleven times. The counterman says they had been waiting for a quiet day to show off."
+   },
+   "reason": "SOUVENIR, Around the Corner. Points at the three luncheonette plates (touch: they shuffle into size order); the Exchange's closure of 1-2 Nov is existing copy."
+  },
+  {
+   "slot": "1929-11-05/speaker/corner",
+   "status": "ADD",
+   "proposed": {
+    "headline": "Two votes, and no saucer lost",
+    "body": "The two round policemen off duty at the Last Cup voted this morning one at a time, so that a rolling saucer could always be caught. Each caught the other's share while he was out. Neither will say how he voted. The saucers know, and are not saying either."
+   },
+   "reason": "SOUVENIR, Around the Corner. Points at the two round policemen at Last Cup, new month; Election Day (the polls' result is not reported)."
+  },
+  {
+   "slot": "1929-11-07/speaker/corner",
+   "status": "ADD",
+   "proposed": {
+    "headline": "A year old, and nobody has thanked it",
+    "body": "The Arcade clock turned a year old on Friday, with the Arcade, and kept the day to the second. This year it has carried a hat for some minutes, declined two hundred lanterns and been set by every watch in the quarter. Nobody has thanked it. Consider it done."
+   },
+   "reason": "SOUVENIR, Around the Corner. Points at the Arcade clock: the Arcade opened 1 Nov 1928 (10 Nov 1928 Record col3); calls back the hat sighting of 10 Oct and the lantern classified of 8 Oct. Anniversary week."
+  },
+  {
+   "slot": "1929-11-04/record/notice",
+   "status": "ADD",
+   "proposed": {
+    "body": "Found: a year's twine, wound in one ball, on the news stoop on Saturday. It is claimed by the folder, who states that she has not finished with it."
+   },
+   "reason": "SOUVENIR, Lost and Found. Anniversary week. Points at the news stoop and its twine loop (Sylvie Loop, unnamed here; she is on the card checklist and in the 4 Nov interview)."
+  },
+  {
+   "slot": "1929-11-06/record/notice",
+   "status": "ADD",
+   "proposed": {
+    "body": "Hat: no sighting since 28 October. The owner states that he has stopped looking."
+   },
+   "reason": "SOUVENIR, Lost and Found. HAT SERIAL: the fair clue for Saturday. He has stopped looking, so on the 9th 'He had not looked.'"
+  },
+  {
+   "slot": "1929-11-09/record/notice",
+   "status": "ADD",
+   "proposed": {
+    "body": "Hat: returned. It was on its owner's head. He had not looked."
+   },
+   "reason": "SOUVENIR, Lost and Found. PAYOFF, the hat serial (SPINE section 2, KEEPSAKE): the coordinator's exact words, in the last Record of the year. No physical hat is promised in the game."
+  },
+  {
+   "slot": "1929-11-02/speaker/inkwell",
+   "status": "ADD",
+   "proposed": {
+    "headline": "The Ink Well: a ribbon for the bodega, and the pedestal stands",
+    "byline": "By Miss Della Pleat",
+    "body": "The Merchants' Association judged the Hallowe'en windows on Thursday and gave its ribbon to the bodega, where Mr. Arlo Blot set one pumpkin on the pedestal that has wobbled since the Arcade opened. A year ago this column said that window wanted a firmer hand on the pedestal. It has had one. The five dollars that was to go with the ribbon was withdrawn on Tuesday; the ribbon is the same size. Sunday Best did not enter. This column hangs that window, and owns no pumpkin."
+   },
+   "reason": "CALENDAR, The Ink Well (Saturdays). Arlo Blot's window prize (SPINE section 3), paying off the 27 Oct corner and Della's first Ink Well (10 Nov 1928: 'wants a firmer hand on the pedestal'). The withdrawn five dollars is the crash, quietly."
+  },
+  {
+   "slot": "1929-11-09/speaker/inkwell",
+   "status": "ADD",
+   "proposed": {
+    "headline": "The Ink Well: a year of Saturdays",
+    "byline": "By Miss Della Pleat",
+    "body": "This column has kept a year of Saturdays. In that time the quarter has worn ice-men's mufflers, a borrowed tail, one outline between two, grey under lanterns, and its best at the bar on Thursdays. Sunday Best's window has been dressed afresh every afternoon at three. Its ribbon is still loose; leave it so. One pair of ears was misjudged here and has been forgiven. This column will be at the window on Monday at three, as usual."
+   },
+   "reason": "CALENDAR, The Ink Well (Saturdays). The last Ink Well, kept quiet for the last issue. Looks back without spoiling anything: the ice men (Rafe, Nov 1928), the tail Sol lends his pendulum, the outline couple, the truce."
+  },
+  {
+   "slot": "1929-11-06/speaker/advice",
+   "status": "ADD",
+   "proposed": {
+    "headline": "Dear Doc Latch",
+    "letter": "Dear Doc Latch, a year ago you told me to pay once and tip my early ear. I did, every day. The ear now arrives with the rest of me, and the counterman no longer serves it alone. Was it the ribbon? PUNCTUAL, STILL ARCADE SIDE",
+    "answer": "Dear Punctual, it was the tipping. An ear that is thanked learns to wait for company. Keep the ribbon on; it suits you both. This column has had a year of ears, tails, elbows and necks, and every one of them was attached in the ordinary sense, only more so. Before one, at the pharmacy worktop, as ever. D. L."
+   },
+   "reason": "CALENDAR, Dear Doc Latch (Wednesdays). The last Dear Doc Latch closes the column's first letter (PUNCTUAL, 14 Nov 1928) and quotes Doc's own testimony at the insurance hearing (SPINE section 2, b13-15)."
+  },
+  {
+   "slot": "1929-11-04/record/inkaffairs",
+   "status": "ADD",
+   "proposed": {
+    "headline": "Nineteen Ink Rider endorsements lapse in October for want of premium",
+    "body": "The Queens Mutual Casualty Company states that 19 Ink Rider endorsements in Queens lapsed in October for want of the premium, against two in September. The endorsement remains open to new applicants at the Hardware & Paint counter, the company states, and that of the counter's own hinge tuner is paid up. Claims for seized elbows are expected with the first frost."
+   },
+   "reason": "CALENDAR, Ink Affairs (Mondays, sober). INSURANCE THREAD after Ivor Rivet's endorsement (b45, 16 Sep: 36 cents a week on 12 dollars), referenced without his name: his holds while others lapse. 'Endorsements' and the company's full name follow b44's Ink Affairs. The economic pressure is left to show."
+  },
+  {
+   "slot": "1929-11-05/speaker/serial",
+   "status": "ADD",
+   "proposed": {
+    "title": "The Last Lantern",
+    "chapter": 10,
+    "body": "The old man said a lantern belongs where people stop. The boy said people stop for the papers. So on Sunday evening they carried it to the stoop where the papers are sold, and the paper man, who had a nail to spare, hung it over the bundles. It is there still. If you pass that stoop after dark you can read the headlines on it by its own light: a ball score, a wedding, the price of an overcoat, all upside down and a week old. Nobody takes it home. Everybody stops. (The end.)"
+   },
+   "reason": "CALENDAR, serial 4 'The Last Lantern', chapter 10 of 10 (SERIALS.md beat 10). No resident appears; nothing crosses any edge. The last chapter of the last serial: (The end.)"
+  },
+  {
+   "slot": "1929-11-03/speaker/strip",
+   "status": "ADD",
+   "proposed": {
+    "title": "Around the Stoop",
+    "number": 52,
+    "panels": [
+     {
+      "staging": "Five a.m., cold, a year on. The stoop lamp. Sylvie Loop folding, the twine loop curling ready beside her.",
+      "lettering": ""
+     },
+     {
+      "staging": "The brick on the bundle, Nibs Kiln stepping back from it. Sylvie has folded the twine into a heart around it.",
+      "lettering": ""
+     },
+     {
+      "staging": "Both sit on the step, the bundle between them. Across the way a shop clock stands at a quarter past five.",
+      "lettering": "Same time tomorrow."
+     }
+    ]
+   },
+   "reason": "CALENDAR, strip 'Around the Stoop' No. 52, staged with hands and paws out of frame (Lily's comic guideline). The last strip: the shop clock of strip No. 1, and an open ending. Drawn art owed."
+  },
+  {
+   "slot": "1929-11-07/speaker/map",
+   "status": "ADD",
+   "proposed": {
+    "headline": "The pocket map, No. 11: the quarter at five in the morning",
+    "number": 11,
+    "body": "Legend, by the clock. 4:00: the attic dormer over Night Edition lights first, and the bundles are folded on the news stoop. 5:00: the brick arrives at the stoop; offcuts are collected at News & Cigars; the tank mender climbs to the roof; the hen in the tank loft answers the washing line. 6:00: the Record on sale; the honey shelf turned at the bodega. 7:00: the streetcar at the inner stop takes its first fare. 8:00: ice baskets home along the inner pavement. Most of them will answer a good morning."
+   },
+   "reason": "CALENDAR, pocket map (first Thursday; art owed, the text is the legend). Anniversary week: a keepsake legend of who is where before the Record's sale, from TOON_QUARTER shifts, without names."
+  },
+  {
+   "slot": "1929-11-02/speaker/crossword",
+   "status": "ADD",
+   "proposed": {
+    "number": 12,
+    "grid": [
+     "TRAYS",
+     "O#W#T",
+     "PIANO",
+     "I#R#O",
+     "CHEAP"
+    ],
+    "across": [
+     {
+      "n": 1,
+      "clue": "Carried at the bar hatch, three saucers to a stride",
+      "answer": "TRAYS"
+     },
+     {
+      "n": 4,
+      "clue": "It saved its minor keys for Hallowe'en",
+      "answer": "PIANO"
+     },
+     {
+      "n": 5,
+      "clue": "Sound is this, and pictures are dear",
+      "answer": "CHEAP"
+     }
+    ],
+    "down": [
+     {
+      "n": 1,
+      "clue": "Something to talk about on the stoop",
+      "answer": "TOPIC"
+     },
+     {
+      "n": 2,
+      "clue": "Wide awake, like the hen in the tank loft at five",
+      "answer": "AWARE"
+     },
+     {
+      "n": 3,
+      "clue": "Where the bundles are folded at four",
+      "answer": "STOOP"
+     }
+    ],
+    "solution": "October's answers. Across: 1 TOAST, 4 GRILL, 5 REELS. Down: 1 TIGER, 2 ALIVE, 3 TILES.",
+    "headline": "The Speaker's crossword"
+   },
+   "reason": "CALENDAR, the crossword (first Saturday): a 5x5 with every word clued from the quarter. Prints October's solution (5 Oct, batch 48)."
+  },
+  {
+   "slot": "1929-11-04/speaker/interview",
+   "status": "ADD",
+   "proposed": {
+    "headline": "The Speaker sits down with Miss Sylvie Loop, at a quarter to five",
+    "body": "Miss Loop sits once a day, on the news stoop at a quarter to five, between the first bundle and the second, and she allowed us the step. She has folded every bundle this year. The secret? 'Fold toward the reader.' Mr. Nibs Kiln arrived at five, said nothing, and tossed a brick underarm, which landed on her head. Does it hurt? 'It's a paperweight. I'm the paper.' What will she do on Sunday? 'Fold.' And the Monday after? She looked at us as though we had asked what a Monday was for."
+   },
+   "reason": "INTERVIEW, 'The Speaker sits down with'. November's sit-down interview, for the Anniversary Number's week: the two from card No. 1 at their stoop. The landing brick is their touch in TOON_QUARTER. Her remarks are new resident remarks for Lily's read."
+  },
+  {
+   "slot": "1929-11-08/speaker/card",
+   "status": "ADD",
+   "proposed": {
+    "no": "Set",
+    "of": 20,
+    "title": "Meet the Neighbours: the set of twenty",
+    "checklist": [
+     {
+      "no": 1,
+      "name": "Sylvie Loop and Nibs Kiln",
+      "ran": "16 Nov 1928"
+     },
+     {
+      "no": 2,
+      "name": "Bram Clover",
+      "ran": "30 Nov 1928"
+     },
+     {
+      "no": 3,
+      "name": "Orlo Ream",
+      "ran": "14 Dec 1928"
+     },
+     {
+      "no": 4,
+      "name": "Ivor Rivet",
+      "ran": "28 Dec 1928"
+     },
+     {
+      "no": 5,
+      "name": "Sol Pendle",
+      "ran": "11 Jan 1929"
+     },
+     {
+      "no": 6,
+      "name": "Doc Latch",
+      "ran": "25 Jan 1929"
+     },
+     {
+      "no": 7,
+      "name": "Della Pleat",
+      "ran": "8 Feb 1929"
+     },
+     {
+      "no": 8,
+      "name": "Skip Punch",
+      "ran": "22 Feb 1929"
+     },
+     {
+      "no": 9,
+      "name": "Kit Coil",
+      "ran": "15 Mar 1929"
+     },
+     {
+      "no": 10,
+      "name": "Quill Trace",
+      "ran": "29 Mar 1929"
+     },
+     {
+      "no": 11,
+      "name": "Mabel Glint",
+      "ran": "12 Apr 1929"
+     },
+     {
+      "no": 12,
+      "name": "Arlo Blot",
+      "ran": "26 Apr 1929"
+     },
+     {
+      "no": 13,
+      "name": "Cap Stan",
+      "ran": "10 May 1929"
+     },
+     {
+      "no": 14,
+      "name": "Rufus Fold",
+      "ran": "31 May 1929"
+     },
+     {
+      "no": 15,
+      "name": "Pip Tread",
+      "ran": "14 Jun 1929"
+     },
+     {
+      "no": 16,
+      "name": "Kip Washer",
+      "ran": "28 Jun 1929"
+     },
+     {
+      "no": 17,
+      "name": "Delia Plume",
+      "ran": "12 Jul 1929"
+     },
+     {
+      "no": 18,
+      "name": "Scuff",
+      "ran": "9 Aug 1929"
+     },
+     {
+      "no": 19,
+      "name": "Moss of the roof garden",
+      "ran": "23 Aug 1929"
+     },
+     {
+      "no": 20,
+      "name": "Rafe Splice",
+      "ran": "13 Sep 1929"
+     }
+    ],
+    "says": "Tick the ones you have."
+   },
+   "reason": "SPECIAL, the Anniversary Number: the checklist card (KEEPSAKE.md calendar), the year's last Friday. All twenty numbered with the Friday each ran, so a reader can find a missing card in the carpetbag. No tracking is promised. Rufus Fold appears here as card No. 14, outside batches 28-29: flagged for Lily (BRIEF.md lock). The reader's card field needs a checklist variant (Codex)."
+  },
+  {
+   "slot": "1929-11-09/record/feature",
+   "status": "ADD",
+   "proposed": {
+    "paper": "record",
+    "date": "1929-11-09",
+    "treatment": "halftone",
+    "caption": "The news stoop at a quarter past five yesterday morning, with the morning bundles and the two who fold and weight them."
+   },
+   "reason": "SPECIAL, the Anniversary Number: THE FEUD ENDS. Both papers print the same photograph on 9 Nov, and neither credits the other (SPINE section 2). The Record's caption is sober and dated by the morning. Real negative required (photos list); no plate, no feature.",
+   "review": {
+    "shoot_status": "not yet shot",
+    "shoot_list": [
+     "The news stoop, Friday 8 Nov 1929, between 05:00 and 06:00, with Sylvie Loop (04-09) and Nibs Kiln (05-08) both present and the morning bundles on the step; one negative, used by both papers",
+     "Composed with hands and paws out of frame or hidden (Lily's comic guideline); the brick already on the bundle, not in flight",
+     "A posed sitting is acceptable; neither caption claims a candid"
+    ],
+    "claims": "Both captions describe one exposure. Neither credits a photographer or the other paper.",
+    "if_no_plate": "No feature on 9 Nov in either paper; the feud's ending then rests on the Speaker's existing ear ('this year the Record agrees') and is recorded in the ledger as unpaid."
+   }
+  },
+  {
+   "slot": "1929-11-09/speaker/feature",
+   "status": "ADD",
+   "proposed": {
+    "paper": "speaker",
+    "date": "1929-11-09",
+    "treatment": "halftone",
+    "caption": "THE STOOP, A YEAR ON. The two who put this paper in your hand, on Friday at a quarter past five."
+   },
+   "reason": "SPECIAL, the Anniversary Number: THE FEUD ENDS. The same exposure as the Record's of this morning, uncredited; the caption calls back card No. 1's title. The reader holding both copies finds the match; neither paper says so. Real negative required.",
+   "review": {
+    "shoot_status": "not yet shot",
+    "shoot_list": [
+     "The news stoop, Friday 8 Nov 1929, between 05:00 and 06:00, with Sylvie Loop (04-09) and Nibs Kiln (05-08) both present and the morning bundles on the step; one negative, used by both papers",
+     "Composed with hands and paws out of frame or hidden (Lily's comic guideline); the brick already on the bundle, not in flight",
+     "A posed sitting is acceptable; neither caption claims a candid"
+    ],
+    "claims": "Both captions describe one exposure. Neither credits a photographer or the other paper.",
+    "if_no_plate": "No feature on 9 Nov in either paper; the feud's ending then rests on the Speaker's existing ear ('this year the Record agrees') and is recorded in the ledger as unpaid."
+   }
+  }
+ ],
+ "ledger": [
+  {
+   "thread": "hat",
+   "date": "1929-11-06",
+   "slot": "record/notice",
+   "kind": "beat",
+   "fact": "No sighting since 28 Oct; the owner has stopped looking."
+  },
+  {
+   "thread": "hat",
+   "date": "1929-11-09",
+   "slot": "record/notice",
+   "kind": "payoff",
+   "fact": "'Hat: returned. It was on its owner's head. He had not looked.'"
+  },
+  {
+   "thread": "feud",
+   "date": "1929-11-09",
+   "slot": "record/feature + speaker/feature",
+   "kind": "payoff",
+   "fact": "Both papers print the same photograph of the news stoop (Fri 8 Nov, 5:15 a.m.); neither credits the other or says so. The feud ends."
+  },
+  {
+   "thread": "cards",
+   "date": "1929-11-08",
+   "slot": "speaker/card",
+   "kind": "payoff",
+   "fact": "The checklist: all twenty, numbered with the Friday each ran; 'Tick the ones you have.' No tracking promised."
+  },
+  {
+   "thread": "insurance",
+   "date": "1929-11-04",
+   "slot": "record/inkaffairs",
+   "kind": "beat",
+   "fact": "19 Ink Rider policies lapsed in October against 2 in September; the hinge tuner's own policy is paid to January."
+  },
+  {
+   "thread": "serial4",
+   "date": "1929-11-05",
+   "slot": "speaker/serial",
+   "kind": "payoff",
+   "fact": "Ch. 10: hung on the stoop where the papers are sold; you can read the headlines on it. (The end.)"
+  },
+  {
+   "thread": "crossword",
+   "date": "1929-11-02",
+   "slot": "speaker/crossword",
+   "kind": "beat",
+   "fact": "No. 12: TRAYS, PIANO, CHEAP / TOPIC, AWARE, STOOP; prints October's solution. November's solution is never printed (no later edition)."
+  },
+  {
+   "thread": "strip",
+   "date": "1929-11-03",
+   "slot": "speaker/strip",
+   "kind": "payoff",
+   "fact": "No. 52: 'Same time tomorrow.'"
+  },
+  {
+   "thread": "riddles",
+   "date": "1929-11-09",
+   "slot": "speaker/riddle",
+   "kind": "payoff",
+   "fact": "The last riddle answers itself: 'This paper.' No answer due; no later edition."
+  }
+ ],
+ "hooks": [
+  {
+   "date": "1929-11-08",
+   "kind": "decoration",
+   "proposal": "The checklist card pinned in the flat; kept cards could be ticked by the player.",
+   "needs": "A carpetbag 'clippings' view (KEEPSAKE.md); no tracking is promised in copy."
+  },
+  {
+   "date": "1929-11-09",
+   "kind": "decoration",
+   "proposal": "The two copies of the anniversary photograph, side by side in the carpetbag.",
+   "needs": "Nothing; both copies already reopen."
+  },
+  {
+   "date": "1929-11-07",
+   "kind": "decoration",
+   "proposal": "The 'quarter at five in the morning' pocket map pinned in the flat.",
+   "needs": "Drawn art."
+  },
+  {
+   "date": "1929-11-02..11-09",
+   "kind": "scavenger",
+   "proposal": "The week's riddle answers as a hunt: The hydrant cap on the inner pavement, eight till noon; The Blue Note, west branch; The tall dormer over Sunday Best; The room over the Last Cup's side entrance; The loft above Night Edition, over the delivery yard; The bodega loft, and its back window over the pantry; The two who put this paper in your hand, at the news stoop.",
+   "needs": "Nothing printed promises it; no tracking assumed."
+  }
+ ],
+ "photos": [
+  {
+   "date": "1929-11-09",
+   "slot": "record/feature AND speaker/feature (one negative)",
+   "status": "not yet shot",
+   "subject": "The news stoop, Fri 8 Nov 1929, 05:00-06:00, shot the day before so the 06:00 Record of the 9th can print it: Sylvie Loop and Nibs Kiln both present, morning bundles on the step, brick resting on the bundle. Hands and paws hidden. Posed sitting acceptable. One exposure for both papers; no credit line in either."
+  }
+ ],
+ "verify": [
+  "The news stoop: Sylvie Loop 04-09 and Nibs Kiln 05-08 both present at 05:15 on Fri 8 Nov for the shared plate.",
+  "The checklist card needs a reader variant: speaker.card with 'checklist' [{no, name, ran}] in place of 'residents'.",
+  "The 7 Nov map's hours against TOON_QUARTER shifts (Sylvie 04, Nibs and Orlo and Kip 05, Bram 06, Skip 07, Kit 08)."
+ ]
+}

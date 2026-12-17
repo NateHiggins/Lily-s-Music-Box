@@ -1,0 +1,987 @@
+{
+ "batch": 1,
+ "status": "draft",
+ "theme": "The opening week. The election count (Pruitt), Armistice silence, Byrd at sea, the Hum petition, first ice and the ice men's hiring, the Arcade's first full week. Weekly incident: the ice men are hired at Whitestone (Record, 14 Nov). The Speaker follows one of the hundred and forty home to his second job, the stools at a Long Island City counter, where the player can find Rafe Splice 20:00–23:00.",
+ "notes": "**Edition-time fixes (Codex, 16 Dec).** The Record is on sale at 06:00, so it cannot report that morning's events.\n\n- **11 Nov:** the Record's lead, the Hunters Point column and the front caption all reported the 11 a.m. silence and the 10:30 reading before they happened. They become morning previews.\n  - That evening's Speaker, which already has them, prints Borough Hall's 2 minutes 4 seconds and a cough, without its time.\n  - The cough's 1 minute 10 seconds is first printed in the Record on 12 Nov, in its comparison column (recut below).\n- **16 Nov:** the Record's lead reported Mr. Pruitt's 10 a.m. hearing, its 95 minutes and his 1 p.m. return to his desk. It becomes a preview.\n  - The Speaker of 16 Nov prints the 95 minutes that evening, but not his 1 p.m. return.\n  - Both move to the Record of 17 Nov, column 2, which batch 02 recuts; the return is first printed there.\n- **11 Nov, Kissena ice:** the Record's morning item is a forecast; the six o'clock measurement is first printed in that evening's Speaker.\n- **13 Nov:** the Pruitt statement 'filed at 10:20 a.m.' is kept. The 13 Nov Record body says 'yesterday', which places it on the 12th. The 12 Nov Speaker does not name Pruitt.\n\nAll the authored numbers, names and mysteries survive: 1,912, Riverhead, 212 buildings, 2:04, the cough, the 61 names, Room 14, the safe.\n\n**Names:** one resident this week (Rafe Splice, approved featured name). No placement beyond Queens is explained.\n\n**Codex review, 16 Dec:** Rafe is hired, not yet cutting; 12 Nov Speaker reads 'President-elect'; one in-game picture proposed for the 15 Nov Speaker feature, with a text fallback.\n\n**Codex desk return, 16 Dec (second pass):**\n- 10 Nov: Record col3 headline restored; the Speaker's Notre Dame item and the Operator's 'hello' recut for a five o'clock paper.\n- 11 Nov: the Record preview no longer names the cause of the 2:04; the cause goes with the result in the 12 Nov Record. The Kissena ice becomes a morning forecast; the six o'clock measurement is first printed in that evening's Speaker. File caption without 'Today, again.'\n- 13 Nov: 'filed at 10:20 yesterday morning'; the reception has one telephone, not two (the booth is installed on the 21st).\n- 15 Nov: the third coin box is an application ('asks for'); granted on the 17th.\n- 16 Nov: the unsourced Thursday statements by Mr. Gorman and Chairman Delaney are cut from the preview.\n- 14 Nov: Codex's copy for Rafe; first cut is on the 24th, after the hiring. The 15 Nov feature now has Codex's shoot notes, an Orlo reserve, and an empty-slot fallback.\n\n**Souvenir exemplar week (17 Dec):** this week sets the standard for the year (SPINE.md). New slots, all ADD: Record notice x5, Ink Affairs x1; Speaker corner x4, riddle x7, Ink Well, strip No. 1, serial ch. 1, Dear Doc Latch, recipe, card No. 1, Stars. Ledger, hooks, photos and in-play checks are in this file's `ledger`, `hooks`, `photos` and `verify` lists.",
+ "decisions": [
+  {
+   "slot": "1928-11-10/record/ear",
+   "status": "KEEP",
+   "reason": "Weather and the ice men's forecast; sets up the ice hiring of the 14th."
+  },
+  {
+   "slot": "1928-11-10/record/lead",
+   "status": "PROTECT",
+   "reason": "Opens the 1,912-vote / Pruitt election thread that runs to Justice Rourke; its numbers are fixed facts for the whole serial."
+  },
+  {
+   "slot": "1928-11-10/record/col1",
+   "status": "KEEP",
+   "reason": "Preview of the Armistice silence, correctly in the future tense on the day before."
+  },
+  {
+   "slot": "1928-11-10/record/col2",
+   "status": "KEEP",
+   "reason": "Byrd expedition serial; days out of Norfolk were reconciled by the house-rules sweep (E8)."
+  },
+  {
+   "slot": "1928-11-10/record/col3",
+   "status": "RECUT",
+   "source_sha": "51c75908a9",
+   "proposed": {
+    "headline": "Arcade's eleven shops report first full week",
+    "body": "The Vantry Arcade's tenants, open since the 1st, told the Chamber of Commerce that trade was 'satisfactory to brisk.' The rooms over the shops are let. The news and cigar stand sold out of the Record on three mornings. The luncheonette asks that customers not use its telephone to call the luncheonette."
+   },
+   "reason": "Rooms over the shops (plan, Nov-Jan: first wages, rooms above shops): one body clause says the upstairs rooms are let. Short headline restored. The sellouts lead to the 15th's application, the 17th's grant and the 22nd's trial report; the telephone stays the last line. Codex desk return, 16 Dec (PRESS_BATCH_01_EDITORIAL.md)."
+  },
+  {
+   "slot": "1928-11-10/record/wire",
+   "status": "KEEP",
+   "reason": "First mention of the Hum petition and the utility's denial; feeds the 13th and the committee of the 15th."
+  },
+  {
+   "slot": "1928-11-10/speaker/ear",
+   "status": "KEEP",
+   "reason": "Speaker voice answering the Record's ear; no fact of its own."
+  },
+  {
+   "slot": "1928-11-10/speaker/lead",
+   "status": "KEEP",
+   "reason": "The Speaker's bend of the Record lead (E9); 'within hearing' links the count to the hum."
+  },
+  {
+   "slot": "1928-11-10/speaker/col1",
+   "status": "KEEP",
+   "reason": "Evening preview of the silence; the elevated joke pays off in the 11th and 12th."
+  },
+  {
+   "slot": "1928-11-10/speaker/col2",
+   "status": "KEEP",
+   "reason": "Starts the Speaker's running 'sweater' joke about Byrd's coal (11th, 13th)."
+  },
+  {
+   "slot": "1928-11-10/speaker/col3",
+   "status": "RECUT",
+   "source_sha": "2a6ef1be93",
+   "proposed": {
+    "headline": "Ask the Operator: 'Is my husband at the Arcade?'",
+    "body": "Madam, the Operator connects calls; she does not locate husbands. However, a man answering your description bought two cigars and a Record at ten past twelve and asked the news stand not to mention it. We are not the news stand. If he has since bought this paper, hello."
+   },
+   "reason": "EDITION TIME. A noon customer could buy a Record but not the 17:00 Speaker. The Operator's breach of confidence is kept. Codex desk return, 16 Dec (PRESS_BATCH_01_EDITORIAL.md)."
+  },
+  {
+   "slot": "1928-11-10/speaker/wire",
+   "status": "KEEP",
+   "reason": "One-line hum joke; consistent with the utility's denial."
+  },
+  {
+   "slot": "1928-11-10/speaker/back1",
+   "status": "PROTECT",
+   "reason": "Mrs. Owen's hat: set-up for the photographer's correction in the Arcade window on the 12th (Adela's thread). The Speaker's bias is deliberate and is answered in print."
+  },
+  {
+   "slot": "1928-11-10/speaker/back2",
+   "status": "KEEP",
+   "reason": "Ask the Operator on the count; consistent with the Board's hold."
+  },
+  {
+   "slot": "1928-11-10/speaker/back3",
+   "status": "RECUT",
+   "source_sha": "caea0c27c3",
+   "proposed": {
+    "kind": "sport",
+    "headline": "Notre Dame comes to the Stadium, and Army brings the band",
+    "body": "Eighty thousand seats in the Bronx for Notre Dame and Army today. Our man drew the one behind the pillar. We shall have the shouting in full."
+   },
+   "reason": "EDITION TIME. 'Eighty thousand will sit ... today' read as a morning preview in a five o'clock paper. The joke is kept without guessing a result. Codex desk return, 16 Dec (PRESS_BATCH_01_EDITORIAL.md)."
+  },
+  {
+   "slot": "1928-11-10/speaker/back4",
+   "status": "KEEP",
+   "reason": "Rooms-to-let classified; home life in the first week. One classified a page (audit)."
+  },
+  {
+   "slot": "1928-11-10/speaker/editorial",
+   "status": "PROTECT",
+   "reason": "Grail's first Editor's Chair on Lilith (Alderman Doyle in the window). It is one of the 53 Saturday columns, and Grail's bias is retained by the plan."
+  },
+  {
+   "slot": "1928-11-10/speaker/drama",
+   "status": "KEEP",
+   "reason": "First photo drama, 'The Wrong Number'; the chain of 52 Saturdays starts here."
+  },
+  {
+   "slot": "1928-11-11/record/ear",
+   "status": "KEEP",
+   "reason": "Weather. A pre-dawn frost is reportable in a 06:00 paper."
+  },
+  {
+   "slot": "1928-11-11/record/lead",
+   "status": "REPLACE",
+   "source_sha": "70b19945e2",
+   "proposed": {
+    "headline": "Two minutes' silence at 11 today; 212 buildings to take it down",
+    "deck": "The elevated at Queensboro Plaza will run; the records to be compared at the Municipal Building from 2 p.m.",
+    "body": "The borough will observe the tenth Armistice silence at 11 a.m. today, and 212 public buildings will record it at the Mayor's request. A stenographer will sit with the courthouse record to enter any sound. The elevated at Queensboro Plaza will run as usual. The records will be compared at the Municipal Building from 2 p.m., the Mayor's office states."
+   },
+   "reason": "EDITION TIME. The 06:00 Record reported the 11 a.m. silence, its 2:04 and the cough before they happened. Now a morning preview with the 212; the four seconds are left to surprise. The cause (watch started at the courthouse bell, not the gun) goes with the result in the 12 Nov Record col1. That evening's Speaker (kept) prints the 2:04 and a cough without its time; the 1:10 is first printed on the 12th. Codex desk return, 16 Dec (PRESS_BATCH_01_EDITORIAL.md). Codex 16 Dec: deck capitalised."
+  },
+  {
+   "slot": "1928-11-11/record/col1",
+   "status": "RECUT",
+   "reason": "EDITION TIME. The reading was at 10:30 the same morning. Now a preview; the 61 names, the mislaid list, the 77th Division and the widows' record are all kept.",
+   "source_sha": "87c851f835",
+   "proposed": {
+    "headline": "Sixty-one names to be read from the Hunters Point stone at 10:30",
+    "body": "Alderman Feeney will read the names of the sixty-one men of the First Ward from the Hunters Point memorial at 10:30 this morning, from the stone itself, the parish having mislaid the list. Veterans of the 77th Division will stand in two ranks. The Legion post will record the reading for widows who cannot attend."
+   }
+  },
+  {
+   "slot": "1928-11-11/record/col2",
+   "status": "KEEP",
+   "reason": "Byrd heard at 3:52 a.m. This is a late overnight wire before the 06:00 edition, the same pattern as the other Byrd items."
+  },
+  {
+   "slot": "1928-11-11/record/col3",
+   "status": "RECUT",
+   "source_sha": "71698f6041",
+   "proposed": {
+    "headline": "Ice expected on the Flushing ponds; Sound still open",
+    "body": "The park keeper at Kissena Lake expects skim ice by morning if the cold holds, and will measure it with a rule. The Bowery Bay Ice Company says the Sound will not bear a horse for a month and will hire at Whitestone from Tuesday."
+   },
+   "reason": "EDITION TIME. The 06:00 paper reported a measurement made at 6 a.m. 'Dusk yesterday' would change the keeper's measurement, so the morning item becomes a forecast keeping the hiring and horse news. The six o'clock measurement is first printed in that evening's Speaker col3. Codex desk return, 16 Dec (PRESS_BATCH_01_EDITORIAL.md)."
+  },
+  {
+   "slot": "1928-11-11/record/wire",
+   "status": "KEEP",
+   "reason": "A preview of the Board's 9 a.m. sitting; correct tense for a morning paper."
+  },
+  {
+   "slot": "1928-11-11/record/front",
+   "status": "RECUT",
+   "source_sha": "0209c12a73",
+   "proposed": {
+    "paper": "record",
+    "date": "1928-11-11",
+    "form": "column",
+    "treatment": "halftone",
+    "caption": "From the Record's files: traffic halted at eleven on a Queens street corner, a former Armistice Day.",
+    "image": "res://assets/ui/newspaper/pictures/f_silence.webp"
+   },
+   "reason": "EDITION TIME (E1). A 06:00 picture cannot show today's halt. Codex inspected the street picture: it keeps a file label, with no guessed year and no 'Today, again.' Image unchanged. Codex desk return, 16 Dec (PRESS_BATCH_01_EDITORIAL.md)."
+  },
+  {
+   "slot": "1928-11-11/speaker/ear",
+   "status": "KEEP",
+   "reason": "Evening ear after the event; correct."
+  },
+  {
+   "slot": "1928-11-11/speaker/lead",
+   "status": "PROTECT",
+   "reason": "Now the first printed account of the measured silence: 2:04, the extra four seconds and a cough (the 'we know who' mystery), with no time given for the cough; its 1:10 first appears in the 12 Nov Record. The evening carrier after the Record's preview."
+  },
+  {
+   "slot": "1928-11-11/speaker/col1",
+   "status": "KEEP",
+   "reason": "Listening Lady at the silence; the Feeney reading was that morning, so evening is correct."
+  },
+  {
+   "slot": "1928-11-11/speaker/col2",
+   "status": "KEEP",
+   "reason": "Byrd and the sweater joke."
+  },
+  {
+   "slot": "1928-11-11/speaker/col3",
+   "status": "RECUT",
+   "source_sha": "f0c3698a35",
+   "proposed": {
+    "headline": "Ice makes its first appearance; ice men make their first excuses",
+    "body": "A quarter-inch on Kissena Lake and the ice companies are already explaining why your block will be small in July. The park keeper measured it at six this morning with a rule, which is the most careful measuring done in this borough since Tuesday's election. The Sound stays open. So does our complaint."
+   },
+   "reason": "The evening account now carries the six o'clock measurement, first printed here after the Record's morning forecast. The ice men's excuses and the election joke are kept. Codex desk return, 16 Dec (PRESS_BATCH_01_EDITORIAL.md)."
+  },
+  {
+   "slot": "1928-11-11/speaker/wire",
+   "status": "KEEP",
+   "reason": "The four seconds; evening, correct."
+  },
+  {
+   "slot": "1928-11-11/speaker/section",
+   "status": "KEEP",
+   "reason": "Sunday plates of the Armistice march, taken that morning; the evening Brown Section is correct. Leaves and poppies are neighbourhood life."
+  },
+  {
+   "slot": "1928-11-11/speaker/cartoon",
+   "status": "KEEP",
+   "reason": "Sunday cartoon on the silence and sponsors; matches the day."
+  },
+  {
+   "slot": "1928-11-12/record/ear",
+   "status": "KEEP",
+   "reason": "Weather; keeps the ice men honest."
+  },
+  {
+   "slot": "1928-11-12/record/lead",
+   "status": "PROTECT",
+   "reason": "Riverhead certification: a fixed fact of the Pruitt serial (4:15, seven hours ten, the clerk not named)."
+  },
+  {
+   "slot": "1928-11-12/record/col1",
+   "status": "RECUT",
+   "reason": "EDITION TIME carry-over. The Record's first chance to print the measured silence. Borough Hall's 2:04 comes with its cause (the clerk's watch started at the bell, not the gun), and the cough's 1:10 is first printed here. Separate sites kept; Manhattan's steamship stays in that evening's Speaker. Codex desk return, 16 Dec (PRESS_BATCH_01_EDITORIAL.md).",
+   "source_sha": "7501e09a0c",
+   "proposed": {
+    "headline": "Boroughs' silences compared; Queens 'second quietest,' Borough Hall at 2:04",
+    "body": "Five men compared the 212 records yesterday from 2 p.m. The Bronx was quietest. Queens came second on account of the elevated. Borough Hall ran 2 minutes 4 seconds, the clerk having started his watch at the courthouse bell instead of the gun. At 1 minute 10 seconds the courthouse stenographer entered a cough as 'unidentified.'"
+   }
+  },
+  {
+   "slot": "1928-11-12/record/col2",
+   "status": "KEEP",
+   "reason": "Borough sport (LIC v Bayonne); the referee and the householder's receiver are good world texture."
+  },
+  {
+   "slot": "1928-11-12/record/col3",
+   "status": "KEEP",
+   "reason": "The luncheonette's second telephone; pays off the 10th's gag and feeds the exchange counts of the 17th."
+  },
+  {
+   "slot": "1928-11-12/record/wire",
+   "status": "KEEP",
+   "reason": "Valve and egg prices beside each other (design rule: valves move like eggs)."
+  },
+  {
+   "slot": "1928-11-12/speaker/ear",
+   "status": "KEEP",
+   "reason": "Speaker ear; no conflict."
+  },
+  {
+   "slot": "1928-11-12/speaker/lead",
+   "status": "RECUT",
+   "source_sha": "30e80ff83f",
+   "proposed": {
+    "headline": "Riverhead rang twice, and 1,912 votes answered",
+    "deck": "Board certifies at 4:15; the clerk who answered both calls is 'not named,' so we have named him Twice",
+    "body": "The lost votes of Tuesday night were never lost. They were in Riverhead the whole time, counted once by wire, once by telephone and once more by a clerk being thorough. The Board sat seven hours and ten minutes to work that out, which is longer than Riverhead spent voting. Chairman Delaney played the counting-room record once, for the lawyers, and sealed it again, so the only people who have heard the clerk being thorough are paid not to laugh. Mr. Hoover remains President-elect. Riverhead remains on the line."
+   },
+   "reason": "CONSISTENCY. The 10 Nov papers have Mr. Hoover as President-elect ('will be President'). One word changed (Codex review, 16 Dec); 'Twice' and the set-up for Pruitt naming himself on the 13th are kept."
+  },
+  {
+   "slot": "1928-11-12/speaker/col1",
+   "status": "KEEP",
+   "reason": "The Speaker's version of the comparison; it carries the steamship the Record now trims."
+  },
+  {
+   "slot": "1928-11-12/speaker/col2",
+   "status": "PROTECT",
+   "reason": "The photographer's grease-pencil correction in the Arcade window: Adela's public presence, the main cast. Untouched."
+  },
+  {
+   "slot": "1928-11-12/speaker/col3",
+   "status": "KEEP",
+   "reason": "The luncheonette booth; answers the Record."
+  },
+  {
+   "slot": "1928-11-12/speaker/wire",
+   "status": "KEEP",
+   "reason": "Prices; 'buy the valves, they keep' is world rule VIII.2."
+  },
+  {
+   "slot": "1928-11-13/record/ear",
+   "status": "KEEP",
+   "reason": "Coal at 14.50 (winter fuel, plan Nov–Jan); feeds the 17th's 14.75."
+  },
+  {
+   "slot": "1928-11-13/record/lead",
+   "status": "RECUT",
+   "source_sha": "79186a08ac",
+   "proposed": {
+    "headline": "Count reopened: Board clerk swears Riverhead returns were received once only",
+    "deck": "Clerk files sworn statement at Jamaica office; asks that the sealed counting-room record be played in public",
+    "body": "Mr. Walter Pruitt, 34, receiving clerk at the Jamaica office, named himself yesterday as the clerk the Board of Elections did not name on Sunday, and swore that he received the Riverhead returns once only. His statement, filed at 10:20 yesterday morning, says he received them by wire at 9:48 on the night of the 6th, and that the telephone entry in the ledger is not in his hand. He asks that the sealed record of the counting room be played in open session. Chairman Delaney said the Board would 'consider the request at its convenience.'"
+   },
+   "reason": "Removes doubt about the day: the body's 'yesterday' already places Mr. Pruitt's statement on the 12th, and now its filing hour does too. The 12 Nov Speaker does not name him. Codex desk return, 16 Dec (PRESS_BATCH_01_EDITORIAL.md)."
+  },
+  {
+   "slot": "1928-11-13/record/col1",
+   "status": "PROTECT",
+   "reason": "Hum petition with 'three from a reopened walk-up on the ash road', the only sanctioned trace of the Orison's residents (design §2). Do not touch."
+  },
+  {
+   "slot": "1928-11-13/record/col2",
+   "status": "KEEP",
+   "reason": "Byrd's second ship; continuity of the serial."
+  },
+  {
+   "slot": "1928-11-13/record/col3",
+   "status": "KEEP",
+   "reason": "Interborough Sunday stopping; pays off on the 16th (the two-line letter)."
+  },
+  {
+   "slot": "1928-11-13/record/wire",
+   "status": "KEEP",
+   "reason": "Pruitt's statement in the safe; feeds the Speaker wire."
+  },
+  {
+   "slot": "1928-11-13/speaker/ear",
+   "status": "KEEP",
+   "reason": "Speaker ear on coal."
+  },
+  {
+   "slot": "1928-11-13/speaker/lead",
+   "status": "KEEP",
+   "reason": "Pruitt; the 'convenience' running joke."
+  },
+  {
+   "slot": "1928-11-13/speaker/col1",
+   "status": "KEEP",
+   "reason": "Petition; the hum never explained."
+  },
+  {
+   "slot": "1928-11-13/speaker/col2",
+   "status": "KEEP",
+   "reason": "Byrd; the dogs."
+  },
+  {
+   "slot": "1928-11-13/speaker/col3",
+   "status": "RECUT",
+   "source_sha": "df5ff11d80",
+   "proposed": {
+    "headline": "The Listening Lady: a wedding at St. Mary's, heard from the vestibule",
+    "body": "The Lady had no card, so she stood in the draft with the record and the rice. The bride said 'I do' at 11:14 and a man three pews back said 'well' in a tone the organ could not cover. The reception was at the Arcade luncheonette. One cake. One telephone. Both engaged."
+   },
+   "reason": "CONTINUITY. 'Two telephones' came eight days before the booth's installation (applied for on the 12th, installed on the 21st). The booth's first call keeps its payoff. The wedding observer and 11:14 are kept. Codex desk return, 16 Dec (PRESS_BATCH_01_EDITORIAL.md)."
+  },
+  {
+   "slot": "1928-11-13/speaker/wire",
+   "status": "KEEP",
+   "reason": "Safe joke; consistent."
+  },
+  {
+   "slot": "1928-11-14/record/ear",
+   "status": "KEEP",
+   "reason": "The gale; sets up two inches in the coves."
+  },
+  {
+   "slot": "1928-11-14/record/lead",
+   "status": "PROTECT",
+   "reason": "First draft of the Listening Act (Senator Harlan, $5, forty-one pages). The year's spine; its numbers are fixed."
+  },
+  {
+   "slot": "1928-11-14/record/col1",
+   "status": "PROTECT",
+   "reason": "First WORS 1610 sighting (the tug Margaret Doyle). A mystery carrier; report-only, never explained."
+  },
+  {
+   "slot": "1928-11-14/record/col2",
+   "status": "PROTECT",
+   "reason": "The Board refuses to play the record; Friday at 10 is set. A fixed fact of the serial."
+  },
+  {
+   "slot": "1928-11-14/record/col3",
+   "status": "KEEP",
+   "reason": "THE WEEK'S PUBLIC ACCOUNT. 140 men hired at Whitestone at 4 dollars a day. The Speaker follows one of them home tonight."
+  },
+  {
+   "slot": "1928-11-14/record/wire",
+   "status": "KEEP",
+   "reason": "Byrd heard; message about coal."
+  },
+  {
+   "slot": "1928-11-14/speaker/ear",
+   "status": "KEEP",
+   "reason": "The hum came back; never explained."
+  },
+  {
+   "slot": "1928-11-14/speaker/lead",
+   "status": "KEEP",
+   "reason": "The Speaker's account of the Listening Act."
+  },
+  {
+   "slot": "1928-11-14/speaker/col1",
+   "status": "PROTECT",
+   "reason": "'Where's WORS?' begins: the map and the 'sightings to this office' line. A mystery carrier."
+  },
+  {
+   "slot": "1928-11-14/speaker/col2",
+   "status": "KEEP",
+   "reason": "The Board's safe joke; consistent with the Record."
+  },
+  {
+   "slot": "1928-11-14/speaker/col3",
+   "status": "RECUT",
+   "reason": "WEEKLY INCIDENT, A PARTICIPANT'S VIEW. Of the 140 the Record counted, the Speaker follows one, hired Tuesday, who mends stools after dark. Hiring and cutting are separate events: the 14th Record expects cutting by the 1st, and the 23rd ear and 24th Record put the first cut at seven on the 24th. The hiring is not tied to any night's freeze. Placement is Queens only and never explained (ruling press_toons_beyond_mist_20261216). Route detail: the quiet end of the bar counter, 20:00-23:00. The last line is a new attributed remark for Lily to accept or cut. Retired: the Vernon Boulevard horse, a stray joke with no callback. Codex desk return, 16 Dec (PRESS_BATCH_01_EDITORIAL.md).",
+   "source_sha": "685948fa1d",
+   "proposed": {
+    "headline": "Four dollars by daylight, a short leg after dark",
+    "body": "The Bowery Bay people took on a hundred and forty men at Whitestone yesterday. The ice in the coves is two inches thick. One of the hundred and forty, Mr. Rafe Splice, mends counter stools in Long Island City after dark. He says the ice pays better than the sea did, and is no drier."
+   }
+  },
+  {
+   "slot": "1928-11-14/speaker/wire",
+   "status": "KEEP",
+   "reason": "Byrd; coal joke withheld."
+  },
+  {
+   "slot": "1928-11-14/speaker/front",
+   "status": "KEEP",
+   "reason": "THE WALLS HAVE IT, labelled as a Speaker composograph. The credited staged picture is allowed by the plan."
+  },
+  {
+   "slot": "1928-11-15/record/ear",
+   "status": "KEEP",
+   "reason": "Weather at the ice house."
+  },
+  {
+   "slot": "1928-11-15/record/lead",
+   "status": "PROTECT",
+   "reason": "Hum committee of three (Feeney, Albrecht, Lind) and the hearing on 27 Nov. Fixed serial facts."
+  },
+  {
+   "slot": "1928-11-15/record/col1",
+   "status": "KEEP",
+   "reason": "The third coin box; the Arcade on the playable route; granted on the 17th."
+  },
+  {
+   "slot": "1928-11-15/record/col2",
+   "status": "KEEP",
+   "reason": "Byrd's dogs (95 is a fixed count; the house rules hold all 95 to the end); Bay Shore the pup; the window on Jackson Avenue."
+  },
+  {
+   "slot": "1928-11-15/record/col3",
+   "status": "KEEP",
+   "reason": "Valves, eggs and flex at the Arcade counter (VIII.2 prices)."
+  },
+  {
+   "slot": "1928-11-15/record/wire",
+   "status": "KEEP",
+   "reason": "Pruitt engages counsel; the hearing 'unchanged'."
+  },
+  {
+   "slot": "1928-11-15/speaker/ear",
+   "status": "KEEP",
+   "reason": "The hum reads 41 (the canon figure)."
+  },
+  {
+   "slot": "1928-11-15/speaker/lead",
+   "status": "KEEP",
+   "reason": "The Speaker's committee story; Astoria's complaint."
+  },
+  {
+   "slot": "1928-11-15/speaker/col1",
+   "status": "RECUT",
+   "source_sha": "e0b7d72974",
+   "proposed": {
+    "headline": "News & Cigars asks for a third coin box. Two can't keep up",
+    "body": "News & Cigars asks for a third box on the curb because the two it has are empty of the Record by 7:15 and empty of us by six, the only count in this borough nobody is disputing. The proposed box would take cents only. We cost one. Do the sum, then do it for a friend."
+   },
+   "reason": "CONTINUITY. The box is still an application; the grant is Saturday's (17th). 'Coming' is withdrawn. No photograph of a third box. Codex desk return, 16 Dec (PRESS_BATCH_01_EDITORIAL.md). Codex 16 Dec: 'go dead by seven' contradicted the body's 7:15; the box is still proposed. The cents joke is kept."
+  },
+  {
+   "slot": "1928-11-15/speaker/col2",
+   "status": "KEEP",
+   "reason": "Bay Shore the pup; 'the horse left at coal'."
+  },
+  {
+   "slot": "1928-11-15/speaker/col3",
+   "status": "KEEP",
+   "reason": "Ask the Operator on valves; household economy."
+  },
+  {
+   "slot": "1928-11-15/speaker/wire",
+   "status": "KEEP",
+   "reason": "Lawyer, safe, door."
+  },
+  {
+   "slot": "1928-11-16/record/ear",
+   "status": "KEEP",
+   "reason": "Three inches in the coves."
+  },
+  {
+   "slot": "1928-11-16/record/lead",
+   "status": "REPLACE",
+   "source_sha": "b9b7dd5cfd",
+   "proposed": {
+    "headline": "Mr. Pruitt to be heard by the Board in private at 10 today",
+    "deck": "The Board declined on Tuesday to play the sealed counting-room record in public; the hearing is in Room 14",
+    "body": "Mr. Walter Pruitt, receiving clerk at the Jamaica office, will be heard by the Board of Elections at 10 a.m. today in Room 14, in private, with his counsel, Mr. Francis Gorman. Chairman Delaney set the hearing on Tuesday, when the Board declined to play the sealed counting-room record in public. The record remains in the Board's safe."
+   },
+   "reason": "EDITION TIME. The 06:00 Record reported Friday's private hearing as done. Now the morning preview, built only from the 14 Nov Record (the 5 p.m. announcement, Friday at 10, the safe). The newly attributed Thursday statements by Mr. Gorman and Chairman Delaney are cut: his request belongs to the report after the hearing. The Speaker that evening has the 95 minutes; the 1 p.m. return is first printed in the Record of the 17th (batch 02, with the 3:40 petition and the Tuesday hearing). Codex desk return, 16 Dec (PRESS_BATCH_01_EDITORIAL.md)."
+  },
+  {
+   "slot": "1928-11-16/record/col1",
+   "status": "KEEP",
+   "reason": "The utility opens its books to Lind; continues the Hum serial."
+  },
+  {
+   "slot": "1928-11-16/record/col2",
+   "status": "KEEP",
+   "reason": "Byrd: Nome over the side and recovered in eleven minutes."
+  },
+  {
+   "slot": "1928-11-16/record/col3",
+   "status": "KEEP",
+   "reason": "Newtown v Bryant preview; pays off on the 18th (the ball makes no sound)."
+  },
+  {
+   "slot": "1928-11-16/record/wire",
+   "status": "KEEP",
+   "reason": "The Interborough's two-line letter; set-up for the Speaker wire."
+  },
+  {
+   "slot": "1928-11-16/speaker/ear",
+   "status": "KEEP",
+   "reason": "Ice on the office window; Speaker voice."
+  },
+  {
+   "slot": "1928-11-16/speaker/lead",
+   "status": "PROTECT",
+   "reason": "Now the first printed account of Pruitt's 95 minutes, after the Record's preview. It does not give his 1 p.m. return, which is first printed in the Record of the 17th. The evening carrier, correct for 17:00."
+  },
+  {
+   "slot": "1928-11-16/speaker/col1",
+   "status": "KEEP",
+   "reason": "Utility books; 'bring his own chair'."
+  },
+  {
+   "slot": "1928-11-16/speaker/col2",
+   "status": "KEEP",
+   "reason": "Nome and the Board."
+  },
+  {
+   "slot": "1928-11-16/speaker/col3",
+   "status": "KEEP",
+   "reason": "Newtown-Bryant and the bruises; school sport and leisure."
+  },
+  {
+   "slot": "1928-11-16/speaker/wire",
+   "status": "KEEP",
+   "reason": "'Yours faithfully'; pays off the Record wire."
+  },
+  {
+   "slot": "1928-11-15/speaker/feature",
+   "status": "ADD",
+   "proposed": {
+    "paper": "speaker",
+    "date": "1928-11-15",
+    "treatment": "halftone",
+    "caption": "THE SECOND SHIFT. Mr. Rafe Splice, one of the hundred and forty hired at Whitestone, mends stools after dark. Posed for the Speaker on Wednesday."
+   },
+   "reason": "PICTURE, Lily's request via Codex, tied to the 14 Nov Rafe story. Codex's checked caption (both sizes) says why there are two shifts and credits the sitting. Codex owns the plate and its features entry; treatment is the reader's exact value 'halftone', and shoot status lives in the separate review field.",
+   "review": {
+    "shoot_status": "internal proof exists (Codex, 16 Dec): a posed editorial portrait, not a candid; no game data changed",
+    "negative": "C:/ov/reports/orison_showcase/qa/v4/windows68aPortrait/posed-9-profile.png (print: posed-9-profile-print.png)",
+    "page_proofs": "C:/ov/reports/orison_showcase/qa/v4/windows68aPrint/proof-1280.png, proof-800.png",
+    "sitting": "The game's NPC moved for the picture only to the counter at 21:00 on 14 Nov 1928, then put back. Stool, a second resident and a seated human patron in the same exposure. Candid angles at the live wing mark rejected: stage equipment across him.",
+    "claims": "Posed credit kept. The caption claims no act of repair and no shim contact.",
+    "if_no_plate": "No feature. The 14 Nov column stands alone; a feature cannot print without its plate."
+   }
+  },
+  {
+   "slot": "1928-11-10/record/notice",
+   "status": "ADD",
+   "proposed": {
+    "body": "Found: one shadow, gentleman's, medium, near the Arcade steps at dusk on Thursday. Answers to a whistle. Apply at News & Cigars."
+   },
+   "reason": "SOUVENIR (SPINE.md), exemplar week. Lost and Found opens. The Record prints a toon loss as municipal fact. Plants the shadow thread."
+  },
+  {
+   "slot": "1928-11-10/speaker/corner",
+   "status": "ADD",
+   "proposed": {
+    "headline": "Two clocks, one opinion",
+    "body": "Two clocks across the Arcade from each other lost a beat apiece this week, both on the same tick. They have been wound by hand and spoken to severely. They now keep perfect time, and are not speaking to each other."
+   },
+   "reason": "SOUVENIR (SPINE.md), exemplar week. Points at the two window clocks (supporting neighbours; touch: they miss a beat when wound). Review (Claude): Codex placed the two clocks at different positions in the Arcade, so they no longer share a window."
+  },
+  {
+   "slot": "1928-11-10/speaker/riddle",
+   "status": "ADD",
+   "proposed": {
+    "ask": "What has two hands and a face, is never late for work, and never leaves the Arcade?"
+   },
+   "reason": "SOUVENIR (SPINE.md), exemplar week. First riddle; no answer field on the first day."
+  },
+  {
+   "slot": "1928-11-10/speaker/inkwell",
+   "status": "ADD",
+   "proposed": {
+    "headline": "The Ink Well: the Arcade dresses for its first full week",
+    "byline": "By Miss Della Pleat",
+    "body": "The Arcade has had a week to find its feet, and some of its windows have found them. Sunday Best hangs its evening wear like a promise kept, long and black and steady at the hem; this column declares an interest. The bodega's window wants a firmer hand on the pedestal. At the bar on Thursday Miss Delia Plume danced between sets in last season's ears, beautifully. One forgives a dancer anything but standing still."
+   },
+   "reason": "SOUVENIR (SPINE.md), exemplar week. The Ink Well opens: a toon as journalist. Della Pleat hangs Sunday Best's window herself, hence the declared interest. Plants the Delia and Della rivalry."
+  },
+  {
+   "slot": "1928-11-11/speaker/corner",
+   "status": "ADD",
+   "proposed": {
+    "headline": "Two minutes off the shelf",
+    "body": "At eleven this morning, for two whole minutes, the Arcade luncheonette's three plates did not shuffle once. They have sorted themselves into size order at every noon rush since the Arcade opened, smallest on top. The counterman noticed. He says they knew."
+   },
+   "reason": "SOUVENIR (SPINE.md), exemplar week. The quiet Sunday. Points at the luncheonette plates (touch: they shuffle into size order). Respectful, no joke on the silence itself."
+  },
+  {
+   "slot": "1928-11-11/speaker/riddle",
+   "status": "ADD",
+   "proposed": {
+    "ask": "What climbs to the roof at five in the morning with a pocketful of washers, and comes down with none?",
+    "answer": "A clock in the Arcade. There are two, across the way from each other, and they disagree on the details."
+   },
+   "reason": "SOUVENIR (SPINE.md), exemplar week.  Review (Claude): Codex placed the two clocks at different positions in the Arcade, so they no longer share a window."
+  },
+  {
+   "slot": "1928-11-11/speaker/strip",
+   "status": "ADD",
+   "proposed": {
+    "title": "Around the Stoop",
+    "number": 1,
+    "panels": [
+     {
+      "staging": "Eleven o'clock. The news stoop, empty but for one bundle. Nibs Kiln stands beside it, a brick held behind his back.",
+      "lettering": ""
+     },
+     {
+      "staging": "The whole street still. Sylvie Loop on the step, ears up. Nibs does not move. A shop clock across the way at two minutes past.",
+      "lettering": "(Two minutes.)"
+     },
+     {
+      "staging": "The brick sits square on the bundle. Nibs steps back from it. Sylvie has folded the twine into a heart around it.",
+      "lettering": "Some mornings a brick is a paperweight."
+     }
+    ]
+   },
+   "reason": "SOUVENIR (SPINE.md), exemplar week. The strip begins: Sylvie Loop and Nibs Kiln at the news stoop. Staged with hands out of frame (Lily's comic guideline). Drawn art owed."
+  },
+  {
+   "slot": "1928-11-12/record/notice",
+   "status": "ADD",
+   "proposed": {
+    "body": "Lost: one hat, derby, black, size 7, on Jackson Avenue on Saturday, when it left its owner. Last seen going round a corner of its own accord. Reward for news, not for the hat."
+   },
+   "reason": "SOUVENIR (SPINE.md), exemplar week. The hat serial begins (returns 9 Nov 1929). No physical hat is promised in the game."
+  },
+  {
+   "slot": "1928-11-12/record/inkaffairs",
+   "status": "ADD",
+   "proposed": {
+    "headline": "Underwriters to exclude 'members detachable at will'",
+    "body": "The Queens Mutual Casualty Company has notified its agents that policies written after December 1 will exclude 'any member detachable at the will of the insured,' including ears, tails and, in one stated case, a head. The company states that claims of this class rose from two last year to forty-one this year, 'the borough's population having changed in character.' Agents are to ask applicants to demonstrate."
+   },
+   "reason": "SOUVENIR (SPINE.md), exemplar week. Ink Affairs opens, sober. Plants the insurance thread. The economic pressure is left to show."
+  },
+  {
+   "slot": "1928-11-12/speaker/riddle",
+   "status": "ADD",
+   "proposed": {
+    "ask": "I am punched every morning and never once hit back. What am I?",
+    "answer": "Mr. Kip Washer, the tank mender, on the roof tank. He says yesterday's was too easy."
+   },
+   "reason": "SOUVENIR (SPINE.md), exemplar week. "
+  },
+  {
+   "slot": "1928-11-13/record/notice",
+   "status": "ADD",
+   "proposed": {
+    "body": "The shadow found near the Arcade steps has been claimed. The claimant was asked to stand in the light, and did. It fitted."
+   },
+   "reason": "SOUVENIR (SPINE.md), exemplar week. Shadow thread beat. The October correction will say it was Sol Pendle's."
+  },
+  {
+   "slot": "1928-11-13/speaker/corner",
+   "status": "ADD",
+   "proposed": {
+    "headline": "The car that kneels",
+    "body": "The streetcar that rests at the inner Forty-first Avenue stop kneels for its step, and has done so this week for every passenger but one, a gentleman in spats who said he could manage. He could not. The car waited for him anyway."
+   },
+   "reason": "SOUVENIR (SPINE.md), exemplar week. Points at the living streetcar (touch: it kneels for its step)."
+  },
+  {
+   "slot": "1928-11-13/speaker/riddle",
+   "status": "ADD",
+   "proposed": {
+    "ask": "What has a hem, two sleeves and a waist, and goes out every night without its owner?",
+    "answer": "A streetcar ticket, at the inner Forty-first Avenue stop. Ask the conductor about the one that jammed."
+   },
+   "reason": "SOUVENIR (SPINE.md), exemplar week. "
+  },
+  {
+   "slot": "1928-11-13/speaker/serial",
+   "status": "ADD",
+   "proposed": {
+    "title": "The Man Who Mislaid His Outline",
+    "chapter": 1,
+    "body": "Mr. Lucius Inkpen, bookkeeper, woke at seven and found himself, as usual, in bed. His outline was not. The pillow held a dent the shape of a man and no man around it. He was all middle and no edge, like a puddle that had been taught arithmetic. He rose carefully, for without an outline a man can go anywhere, including under doors, and he did not trust himself. On the mat lay a sign-painter's card, face down. On the back, in a hand he did not know: DO NOT LOOK FOR IT. Naturally he went out to look for it. (To be continued.)"
+   },
+   "reason": "SOUVENIR (SPINE.md), exemplar week. Serial 1, chapter 1 of 13 (synopsis in SPINE.md section 7)."
+  },
+  {
+   "slot": "1928-11-14/speaker/advice",
+   "status": "ADD",
+   "proposed": {
+    "headline": "Dear Doc Latch",
+    "letter": "Dear Doc Latch, my left ear arrives at the luncheonette a full second before the rest of me, and orders. The counterman serves it. Am I to pay twice? PUNCTUAL, ARCADE SIDE",
+    "answer": "Dear Punctual, pay once and tip the ear. An early ear is a sign of appetite, not illness. Tie a ribbon round it on weekdays so it can be recognised, and if it ever arrives after you, see me at the pharmacy worktop before one. D. L."
+   },
+   "reason": "SOUVENIR (SPINE.md), exemplar week. Dear Doc Latch opens: a toon advice columnist. His hours (10-13 at the pharmacy worktop) are from the placements."
+  },
+  {
+   "slot": "1928-11-14/speaker/riddle",
+   "status": "ADD",
+   "proposed": {
+    "ask": "What has four legs, one of them short, and is never asked to dance?",
+    "answer": "An evening dress in the Arcade window. A fresh one goes up at three."
+   },
+   "reason": "SOUVENIR (SPINE.md), exemplar week. "
+  },
+  {
+   "slot": "1928-11-15/record/notice",
+   "status": "ADD",
+   "proposed": {
+    "body": "Hat: sighted on Tuesday on the bodega awning, upside down and full of rain. The owner asks that it be left to dry."
+   },
+   "reason": "SOUVENIR (SPINE.md), exemplar week. Hat serial."
+  },
+  {
+   "slot": "1928-11-15/speaker/corner",
+   "status": "ADD",
+   "proposed": {
+    "headline": "The Record's shadow, measured",
+    "body": "The Record says Tuesday's claimant stood in the light and his shadow 'fitted.' The Speaker went round with a tape. It is half an inch long in the heel and walks a step behind on corners. We do not say it is the wrong shadow. We say it is somebody's."
+   },
+   "reason": "SOUVENIR (SPINE.md), exemplar week. The feud's first flashpoint: the Speaker measures the Record's fact. Fair clue for the October correction."
+  },
+  {
+   "slot": "1928-11-15/speaker/riddle",
+   "status": "ADD",
+   "proposed": {
+    "ask": "What is black and white and read all over the stoop by six?",
+    "answer": "A bar stool. There is always one, at the quiet end of the bar."
+   },
+   "reason": "SOUVENIR (SPINE.md), exemplar week. "
+  },
+  {
+   "slot": "1928-11-15/speaker/recipe",
+   "status": "ADD",
+   "proposed": {
+    "headline": "From the bodega shelf: honey toast for a cold stoop",
+    "body": "Toast two slices of the bodega's rye until they argue back. Spread the butter thin and the honey thick, from the jar on the low shelf, the one Mr. Bram Clover turns so the last bubble rises. Cut each slice in three. Eat one, give one to whoever folded your paper, and keep one for whoever brought the brick. Serves the stoop at six in the morning."
+   },
+   "reason": "SOUVENIR (SPINE.md), exemplar week. Recipes open (odd weeks). Points at the honey jar on the low shelf (Bram Clover, 06-10)."
+  },
+  {
+   "slot": "1928-11-16/record/notice",
+   "status": "ADD",
+   "proposed": {
+    "body": "Hat: sighted on Thursday at five in the morning on the platform of a roof tank. The mender put a washer in it for safekeeping."
+   },
+   "reason": "SOUVENIR (SPINE.md), exemplar week. Hat serial."
+  },
+  {
+   "slot": "1928-11-16/speaker/riddle",
+   "status": "ADD",
+   "proposed": {
+    "ask": "What weighs nothing going home and a great deal coming out?",
+    "answer": "This paper, on the news stoop. Tonight's card shows the two who put it there."
+   },
+   "reason": "SOUVENIR (SPINE.md), exemplar week. Answer to the 17 Nov riddle prints in batch 02: 'An ice basket. Ask anyone on the inner pavement.'"
+  },
+  {
+   "slot": "1928-11-16/speaker/card",
+   "status": "ADD",
+   "proposed": {
+    "no": 1,
+    "of": 20,
+    "title": "The two who put this paper in your hand",
+    "residents": [
+     {
+      "name": "Miss Sylvie Loop",
+      "home": "the attic dormer over Night Edition",
+      "hours": "the news stoop, four till nine in the morning, folding the bundles",
+      "greeting": "lift the twine loop and watch her whiskers follow it",
+      "says": "A paper folded right reads itself."
+     },
+     {
+      "name": "Mr. Nibs Kiln",
+      "home": "the little window over the bindery at Spine & Son",
+      "hours": "the same stoop, five till eight, bringing the paperweights",
+      "greeting": "tap the empty brick cradle, but only when Miss Loop is there",
+      "says": "Nothing. He throws underarm. Miss Loop does not mind."
+     }
+    ]
+   },
+   "reason": "SOUVENIR (SPINE.md), exemplar week. Meet the Neighbours No. 1. Complete alone; the checklist card on 8 Nov 1929 completes the set (no tracking promised)."
+  },
+  {
+   "slot": "1928-11-16/speaker/stars",
+   "status": "ADD",
+   "proposed": {
+    "headline": "Stars of the Quarter",
+    "signs": [
+     "Aries: your temper is a pressed spring. Try the floorboards by the arcade machines after two.",
+     "Taurus: a jar wants turning. The bodega opens early.",
+     "Gemini: two of you will disagree in a shop window. Let the clocks settle it.",
+     "Cancer: home is where the plates sort themselves. Lunch at noon.",
+     "Leo: somebody will admire your shoes on Saturday morning. Let them.",
+     "Virgo: straighten one brush. Notice who straightens the next.",
+     "Libra: balance three saucers before you balance the books.",
+     "Scorpio: a stool is short. So is your patience. Both mend after eight.",
+     "Sagittarius: ride the car that kneels, and thank it.",
+     "Capricorn: climb early. The tank platform at five is quieter than you.",
+     "Aquarius: pluck the washing line gently. Somebody is sleeping.",
+     "Pisces: a shadow is following you. Check that it is your own."
+    ]
+   },
+   "reason": "SOUVENIR (SPINE.md), exemplar week. Stars of the Quarter opens (alternate Fridays). Every line points at a real place or hour from the placements."
+  }
+ ],
+ "ledger": [
+  {
+   "thread": "shadow",
+   "date": "1928-11-10",
+   "slot": "record/notice",
+   "kind": "plant",
+   "fact": "A gentleman's shadow found at the Arcade steps at dusk on Thursday 8 Nov; answers to a whistle."
+  },
+  {
+   "thread": "shadow",
+   "date": "1928-11-13",
+   "slot": "record/notice",
+   "kind": "beat",
+   "fact": "Claimed; it 'fitted' (the October correction will say it was Sol Pendle's, wrongly claimed)."
+  },
+  {
+   "thread": "shadow",
+   "date": "1928-11-15",
+   "slot": "speaker/corner",
+   "kind": "plant",
+   "fact": "Speaker measures it: half an inch long in the heel, a step behind on corners. 'It is somebody's.'"
+  },
+  {
+   "thread": "hat",
+   "date": "1928-11-12",
+   "slot": "record/notice",
+   "kind": "plant",
+   "fact": "Black derby, size 7, left its owner on Jackson Avenue Sat 10 Nov."
+  },
+  {
+   "thread": "hat",
+   "date": "1928-11-15",
+   "slot": "record/notice",
+   "kind": "beat",
+   "fact": "Sighted Tue 13 Nov on the bodega awning, full of rain."
+  },
+  {
+   "thread": "hat",
+   "date": "1928-11-16",
+   "slot": "record/notice",
+   "kind": "beat",
+   "fact": "Sighted Thu 15 Nov, 5 a.m., roof tank platform; the mender put a washer in it."
+  },
+  {
+   "thread": "insurance",
+   "date": "1928-11-12",
+   "slot": "record/inkaffairs",
+   "kind": "plant",
+   "fact": "Queens Mutual excludes 'members detachable at will' from 1 Dec; 2 claims last year, 41 this year."
+  },
+  {
+   "thread": "backgrounds",
+   "date": "1928-11-15",
+   "slot": "speaker/feature",
+   "kind": "plant",
+   "fact": "Rafe's posed portrait shows a second resident in the background, unpaid."
+  },
+  {
+   "thread": "delia_della",
+   "date": "1928-11-10",
+   "slot": "speaker/inkwell",
+   "kind": "plant",
+   "fact": "Della Pleat: Delia Plume danced 'in last season's ears'."
+  },
+  {
+   "thread": "feud",
+   "date": "1928-11-15",
+   "slot": "speaker/corner",
+   "kind": "beat",
+   "fact": "Speaker measures the Record's 'fitted' shadow."
+  },
+  {
+   "thread": "serial1",
+   "date": "1928-11-13",
+   "slot": "speaker/serial",
+   "kind": "beat",
+   "fact": "Ch. 1: Lucius Inkpen wakes without his outline; a sign-painter's card says DO NOT LOOK FOR IT."
+  },
+  {
+   "thread": "strip",
+   "date": "1928-11-11",
+   "slot": "speaker/strip",
+   "kind": "beat",
+   "fact": "No. 1: the brick set down gently during the two minutes."
+  },
+  {
+   "thread": "cards",
+   "date": "1928-11-16",
+   "slot": "speaker/card",
+   "kind": "beat",
+   "fact": "No. 1 of 20: Sylvie Loop and Nibs Kiln."
+  },
+  {
+   "thread": "riddles",
+   "date": "1928-11-16",
+   "slot": "speaker/riddle",
+   "kind": "plant",
+   "fact": "Riddle due an answer on 17 Nov: 'An ice basket. Ask anyone on the inner pavement.'"
+  }
+ ],
+ "hooks": [
+  {
+   "date": "1928-11-10..16",
+   "kind": "scavenger",
+   "proposal": "The week's seven riddle answers are places in the quarter (shop-window clocks, roof tank, inner 41st Avenue stop, Arcade window, bar stools, news stoop, inner pavement). Visiting them could be a hunt.",
+   "needs": "Nothing printed promises it; no tracking assumed."
+  },
+  {
+   "date": "1928-11-10",
+   "kind": "coupon",
+   "proposal": "The Ink Well shown at Sunday Best's window for a ribbon (flat decoration).",
+   "needs": "A ribbon item and a counter interaction; not in copy."
+  },
+  {
+   "date": "1928-11-16",
+   "kind": "decoration",
+   "proposal": "Card No. 1 pinned on the flat's wall from the carpetbag.",
+   "needs": "A pin-up interaction; not in copy."
+  },
+  {
+   "date": "1928-11-14",
+   "kind": "appointment",
+   "proposal": "Doc Latch at the pharmacy worktop before one reads the reader's letter (an extra line in his existing touch response).",
+   "needs": "An authored line for Lily's read; not in copy."
+  }
+ ],
+ "photos": [
+  {
+   "date": "1928-11-15",
+   "slot": "speaker/feature",
+   "status": "internal proof exists",
+   "subject": "Rafe Splice, posed portrait at the counter (see batch01 decision)."
+  },
+  {
+   "date": "1928-11-16",
+   "slot": "speaker/feature (card plate, optional)",
+   "status": "not yet shot",
+   "subject": "Sylvie Loop and Nibs Kiln at the news stoop, Fri 16 Nov between 05:00 and 08:00, both present; a posed sitting is acceptable ('Posed for the Speaker'). No brick in flight claimed."
+  }
+ ],
+ "verify": [
+  "Two window clocks: TOON_QUARTER places them in 'Shops and bodega' without a shop; confirm they read as 'a shop window on the arcade side'.",
+  "The three luncheonette plates: confirm the luncheonette is the Arcade's.",
+  "Living streetcar resting at the inner 41st Avenue stop, kneeling for its step.",
+  "Hat sighting spots (bodega awning, a roof tank platform) are places a player can see; no hat prop is promised.",
+  "Doc Latch at the pharmacy worktop 10-13; Della Pleat hangs evening wear in the arcade window 15-19; Delia Plume between sets at the bar 19-23.",
+  "Bram Clover's honey jar on the bodega's low grocery shelf, 06-10.",
+  "Stars lines: tap floorboards by the arcade machines (Pip Tread 14-20), three saucers (Rufus Fold's tray, 16-22), washing line answered by the tank-loft players."
+ ]
+}

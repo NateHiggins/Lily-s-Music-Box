@@ -1,0 +1,747 @@
+{
+ "batch": 10,
+ "status": "draft",
+ "theme": "The valve famine. The Newark glass shop burns (Record, 12 Jan); the Arcade restores its limit of two and dealers' stocks fall from 2,400 sleeves to 410; the exchange counts 19 days of spares and asks Newark for priority. Around it: the ice men recalled when a horse stands on the Whitestone field, the Kissena races at last, the Kellogg treaty ratified 85 to 1 on copper, the Listening Act reported, Popeye's first strip, the Voss doll, and Party Line's third tin wrapped in the Speaker's fur-coat page. Weekly incident: the queue of 340 outside Fogel's Radio in Jamaica from 5 a.m. on the 17th (Speaker lead 17 Jan, Record lead 18 Jan). The participant is Doc Latch, two hundred and sixth in the line, who carries his valve case home empty. On the route he mends carrying cases at the pharmacy worktop 10:00-13:00; the player taps a clasp and hears it close more quietly.",
+ "notes": "**Edition-time read.** No change needed for edition time this week.\n\n**Timing hits read and kept** (`TIMING.md`):\n- 12 Jan Record lead: the fire broke out at 2:28 p.m. *yesterday*; the 11 Jan Speaker carried it at 17:00.\n- 12 Jan Record wire: used valves at 9 p.m. the night before.\n- 13 Jan Record wire: Little America at 9:50 p.m., a late wire.\n- 16 Jan Record lead: the vote at 1:07 p.m. and the sealing at 4:40 p.m. are *yesterday's*. The 15 Jan Speaker at 17:00 reports the sealing 20 minutes after it; kept.\n- 18 Jan Record col1: the President's signing at 12:30 p.m. *yesterday*; the 17 Jan Speaker carries it 'this afternoon'.\n- 17 Jan Speaker lead: the Fogel's queue formed from 5 a.m. and sold out at 6:40 a.m. the same morning, reported at 17:00. Correct.\n\n**One retirement for retrospective knowledge.** The 18 Jan Ask the Operator on spinach winked at Popeye's later spinach, which the strip did not have in January 1929. Popeye's debut itself (17 Jan 1929, Thimble Theatre) is a real event and is kept in both papers.\n\n**Names:** Doc Latch, 18 Jan (approved featured name; placement above Otis & Son, repairs carrying cases at the pharmacy worktop 10-13). He appears in Jamaica; how he got there is never said.\n\n**Carry-over:** none.\n\n**Held alternate (editor's review):** the Doc Latch valve-queue item proposed for 18 Jan Speaker col1 is withdrawn there to keep the funnies-sailor beat. Its text, for a future slot: {\"headline\": \"Two hundred and sixth in the Jamaica line goes home with an empty case\", \"body\": \"Doc Latch, who mends carrying cases at a pharmacy worktop, joined the line outside Fogel's before five yesterday with a case of his own for the valves. He was two hundred and sixth. He carried it home empty and oiled the clasp on the way. It now shuts more quietly than anything in his rooms except the set.\"}\n\n**Souvenir layer (17 Dec, writer for batches 09-14).** Souvenir ADDs: riddle x7, corner x3, notice x2, Ink Affairs, Ink Well, strip No. 10, serial ch. 10, Dear Doc Latch, letter (Cap Stan). Threads: second cat again (14 Jan) and the Speaker's count (15 Jan, the January feud flashpoint); Delia to the Astoria studio (12, 14 Jan); Association's second meeting called (16 Jan). Names: Delia Plume (12 Jan), Cap Stan (18 Jan). No REPLACE.",
+ "decisions": [
+  {
+   "slot": "1929-01-12/record/col1",
+   "status": "KEEP",
+   "reason": "The limit of two restored at 3:10 p.m.; agrees with the Speaker's 'ten past three'."
+  },
+  {
+   "slot": "1929-01-12/record/col2",
+   "status": "KEEP",
+   "reason": "Week's count at the Record's window, 2,900; the sixth pup left to readers (pays off 15 Jan)."
+  },
+  {
+   "slot": "1929-01-12/record/col3",
+   "status": "KEEP",
+   "reason": "Lasko pleads; trial set for February 18, a fixed date."
+  },
+  {
+   "slot": "1929-01-12/record/ear",
+   "status": "KEEP",
+   "reason": "'The thaw is over'; the frost the Bureau promised arrives."
+  },
+  {
+   "slot": "1929-01-12/record/lead",
+   "status": "PROTECT",
+   "reason": "The Newark fire: 2:28 to 7:40 p.m., six alarms, 640 hands out, six weeks to resume. Fixed facts of the valve famine to 8 Feb."
+  },
+  {
+   "slot": "1929-01-12/record/wire",
+   "status": "KEEP",
+   "reason": "Used valves 12 to 30 cents in a day; the famine in one line (TIMING hit read: 9 p.m. last night)."
+  },
+  {
+   "slot": "1929-01-12/speaker/back1",
+   "status": "PROTECT",
+   "reason": "The Hum at forty-one and Professor Lull's sleep advice. Hum carrier, report only."
+  },
+  {
+   "slot": "1929-01-12/speaker/back2",
+   "status": "PROTECT",
+   "reason": "'Received': Mr. Krol's dim room, the cup and the backs. A carrier that is never explained (feeds the precinct notice of 5 Feb)."
+  },
+  {
+   "slot": "1929-01-12/speaker/back3",
+   "status": "KEEP",
+   "reason": "The mattress pun contest; Restwell and Lull, reader authorship."
+  },
+  {
+   "slot": "1929-01-12/speaker/back4",
+   "status": "KEEP",
+   "reason": "Classified, a lost night's sleep; one classified a page."
+  },
+  {
+   "slot": "1929-01-12/speaker/col1",
+   "status": "KEEP",
+   "reason": "'We suggest Static'; pays off with its 41 votes on the 15th."
+  },
+  {
+   "slot": "1929-01-12/speaker/col2",
+   "status": "KEEP",
+   "reason": "Lasko pleads in the Speaker's voice; the calm spaniel."
+  },
+  {
+   "slot": "1929-01-12/speaker/col3",
+   "status": "PROTECT",
+   "reason": "The tall woman in the long fur coat getting off at Corona. Carrier: the page wraps Party Line's third tin (18 Jan) and Sergeant Moran keeps it."
+  },
+  {
+   "slot": "1929-01-12/speaker/drama",
+   "status": "KEEP",
+   "reason": "Photo drama 'Sister Knows Best'; the chain of Saturdays."
+  },
+  {
+   "slot": "1929-01-12/speaker/ear",
+   "status": "KEEP",
+   "reason": "Speaker ear; winter back 'in a temper'."
+  },
+  {
+   "slot": "1929-01-12/speaker/editorial",
+   "status": "PROTECT",
+   "reason": "Grail's Editor's Chair on Lilith (the married teachers reinstated). One of the 53."
+  },
+  {
+   "slot": "1929-01-12/speaker/front",
+   "status": "KEEP",
+   "reason": "'VALVES GO UP': the glass shop picture, captioned to the fire reported that afternoon and morning."
+  },
+  {
+   "slot": "1929-01-12/speaker/lead",
+   "status": "KEEP",
+   "reason": "The Speaker's fire story; 'Turn it on when there is something worth hearing' is the week's household advice."
+  },
+  {
+   "slot": "1929-01-12/speaker/wire",
+   "status": "KEEP",
+   "reason": "'By Monday a valve will be a dowry.'"
+  },
+  {
+   "slot": "1929-01-13/record/col1",
+   "status": "KEEP",
+   "reason": "Recall at 7 a.m. tomorrow; Mr. Pratt's horse 'which stood' pays off the 10th."
+  },
+  {
+   "slot": "1929-01-13/record/col2",
+   "status": "PROTECT",
+   "reason": "The Hum and the rate joined for Tuesday at 10. Hum carrier."
+  },
+  {
+   "slot": "1929-01-13/record/col3",
+   "status": "KEEP",
+   "reason": "Stocks 2,400 to 1,060 in a day; 'nothing before February'."
+  },
+  {
+   "slot": "1929-01-13/record/ear",
+   "status": "KEEP",
+   "reason": "Ice making again at Whitestone."
+  },
+  {
+   "slot": "1929-01-13/record/lead",
+   "status": "PROTECT",
+   "reason": "The Elmhurst Vosses return a doll that 'began saying seven'; half price refunded, the word 'not for the paper'. Fixed doll-serial facts; the surname is left exactly as written."
+  },
+  {
+   "slot": "1929-01-13/record/wire",
+   "status": "KEEP",
+   "reason": "Little America at 9:50 p.m.; the pup still unnamed."
+  },
+  {
+   "slot": "1929-01-13/speaker/cartoon",
+   "status": "KEEP",
+   "reason": "The horse reports before the foreman."
+  },
+  {
+   "slot": "1929-01-13/speaker/col1",
+   "status": "KEEP",
+   "reason": "The horse 'looking pleased with itself'; answers the Record."
+  },
+  {
+   "slot": "1929-01-13/speaker/col2",
+   "status": "PROTECT",
+   "reason": "Hum and half cent in one sitting; 'bring your own tuning fork'. Hum carrier."
+  },
+  {
+   "slot": "1929-01-13/speaker/col3",
+   "status": "PROTECT",
+   "reason": "Where's WORS? A Maspeth encore not recorded for want of a valve. WORS carrier that also reads the famine."
+  },
+  {
+   "slot": "1929-01-13/speaker/ear",
+   "status": "KEEP",
+   "reason": "'The horses are being asked to stand on it.'"
+  },
+  {
+   "slot": "1929-01-13/speaker/lead",
+   "status": "KEEP",
+   "reason": "The doll in the Speaker's voice, facing the wall; sets the back shelf of 30 Jan."
+  },
+  {
+   "slot": "1929-01-13/speaker/section",
+   "status": "KEEP",
+   "reason": "Sunday plates of the valve men and an evening without the set; home life in the famine."
+  },
+  {
+   "slot": "1929-01-13/speaker/wire",
+   "status": "KEEP",
+   "reason": "Kellogg Tuesday; the Speaker outlaws Mondays."
+  },
+  {
+   "slot": "1929-01-14/record/col1",
+   "status": "KEEP",
+   "reason": "Club five lose in a cold armory; borough sport."
+  },
+  {
+   "slot": "1929-01-14/record/col2",
+   "status": "KEEP",
+   "reason": "The postponed races held: Brehm's mile in 3:21. Pays off 6 Jan."
+  },
+  {
+   "slot": "1929-01-14/record/col3",
+   "status": "KEEP",
+   "reason": "Senate vote at 1 p.m. tomorrow; real date."
+  },
+  {
+   "slot": "1929-01-14/record/ear",
+   "status": "KEEP",
+   "reason": "Cutting resumes at 7."
+  },
+  {
+   "slot": "1929-01-14/record/lead",
+   "status": "KEEP",
+   "reason": "Exchange 19 days of spares, elevated 30; both ask Newark for priority. The public frame of the famine."
+  },
+  {
+   "slot": "1929-01-14/record/wire",
+   "status": "KEEP",
+   "reason": "21 valve failures on Sunday against 9."
+  },
+  {
+   "slot": "1929-01-14/speaker/col1",
+   "status": "KEEP",
+   "reason": "Armory boiler; answers the Record."
+  },
+  {
+   "slot": "1929-01-14/speaker/col2",
+   "status": "KEEP",
+   "reason": "Kissena races; 'in case Flushing argues'."
+  },
+  {
+   "slot": "1929-01-14/speaker/col3",
+   "status": "KEEP",
+   "reason": "Ask the Operator on making valves last; household economy in the famine."
+  },
+  {
+   "slot": "1929-01-14/speaker/ear",
+   "status": "KEEP",
+   "reason": "Speaker ear."
+  },
+  {
+   "slot": "1929-01-14/speaker/lead",
+   "status": "KEEP",
+   "reason": "'Talk less, the operators ask. It is the first time they have asked.' Sets the three-minute request of 24 Jan."
+  },
+  {
+   "slot": "1929-01-14/speaker/wire",
+   "status": "KEEP",
+   "reason": "Tomorrow's two hearings."
+  },
+  {
+   "slot": "1929-01-15/record/back1",
+   "status": "KEEP",
+   "reason": "Frances Perkins named Industrial Commissioner; real appointment, dates as settled by the house rules."
+  },
+  {
+   "slot": "1929-01-15/record/back2",
+   "status": "KEEP",
+   "reason": "Sidewalk ice hearing notice; civic texture."
+  },
+  {
+   "slot": "1929-01-15/record/back3",
+   "status": "KEEP",
+   "reason": "Coal markets; winter fuel (plan Nov-Jan)."
+  },
+  {
+   "slot": "1929-01-15/record/back4",
+   "status": "KEEP",
+   "reason": "Weather column; agrees with the ear."
+  },
+  {
+   "slot": "1929-01-15/record/col1",
+   "status": "KEEP",
+   "reason": "The copper master to be cut at 1 p.m. today; preview."
+  },
+  {
+   "slot": "1929-01-15/record/col2",
+   "status": "PROTECT",
+   "reason": "Mr. Abbot to answer on record No. 23 on Friday. Maspeth serial, stays open."
+  },
+  {
+   "slot": "1929-01-15/record/col3",
+   "status": "KEEP",
+   "reason": "The pup named Jackson for the Avenue, 1,212 of 3,090; Static 41. Pays off the Speaker's joke."
+  },
+  {
+   "slot": "1929-01-15/record/ear",
+   "status": "KEEP",
+   "reason": "Ice ten inches."
+  },
+  {
+   "slot": "1929-01-15/record/lead",
+   "status": "PROTECT",
+   "reason": "Preview of the joint Hum and rate hearing: 2,318 signatures, the 1913 cellar record, the one-page answer. Hum carrier."
+  },
+  {
+   "slot": "1929-01-15/record/wire",
+   "status": "KEEP",
+   "reason": "Valves 1 dollar 20, 72 sleeves."
+  },
+  {
+   "slot": "1929-01-15/speaker/col1",
+   "status": "PROTECT",
+   "reason": "The hearing in the Speaker's voice, 'the room hummed politely'. Hum carrier; adjourned to the 29th."
+  },
+  {
+   "slot": "1929-01-15/speaker/col2",
+   "status": "KEEP",
+   "reason": "Static's 41 votes, 'a figure of some significance'; light Hum echo, unexplained."
+  },
+  {
+   "slot": "1929-01-15/speaker/col3",
+   "status": "KEEP",
+   "reason": "Valves and eggs; 'the pawnbroker is selling'."
+  },
+  {
+   "slot": "1929-01-15/speaker/ear",
+   "status": "KEEP",
+   "reason": "'War outlawed at one o'clock'; written at 17:00, correct."
+  },
+  {
+   "slot": "1929-01-15/speaker/lead",
+   "status": "KEEP",
+   "reason": "The ratification 85 to 1 on copper; real vote (15 Jan 1929, Blaine the nay)."
+  },
+  {
+   "slot": "1929-01-15/speaker/wire",
+   "status": "PROTECT",
+   "reason": "The roll of open questions, the Hum 'always' answering. Carrier line; no answers given."
+  },
+  {
+   "slot": "1929-01-16/record/col1",
+   "status": "PROTECT",
+   "reason": "Hum hearing adjourned; 'no tone at any frequency'; Dr. Rastin for the 29th. Carrier."
+  },
+  {
+   "slot": "1929-01-16/record/col2",
+   "status": "PROTECT",
+   "reason": "Listening Act report at noon, consent and resent in parallel columns. Carrier."
+  },
+  {
+   "slot": "1929-01-16/record/col3",
+   "status": "KEEP",
+   "reason": "Alderman Rusk's negatives ordinance; withdrawn on the 24th. Photograph thread."
+  },
+  {
+   "slot": "1929-01-16/record/ear",
+   "status": "KEEP",
+   "reason": "Ice eleven inches."
+  },
+  {
+   "slot": "1929-01-16/record/lead",
+   "status": "KEEP",
+   "reason": "Ratification at 1:07 p.m., master sealed at 4:40 p.m., 6 minutes 12 seconds (TIMING hit read: yesterday)."
+  },
+  {
+   "slot": "1929-01-16/record/wire",
+   "status": "KEEP",
+   "reason": "Abbot answers Friday at 8."
+  },
+  {
+   "slot": "1929-01-16/speaker/col1",
+   "status": "PROTECT",
+   "reason": "Where's WORS? Nine seconds and the stove. WORS carrier, report only."
+  },
+  {
+   "slot": "1929-01-16/speaker/col2",
+   "status": "KEEP",
+   "reason": "Ask the Operator: seventeen days of spares; keep it short."
+  },
+  {
+   "slot": "1929-01-16/speaker/col3",
+   "status": "KEEP",
+   "reason": "Listening Lady on Rusk 'asking after them all by number'; sets his resignation."
+  },
+  {
+   "slot": "1929-01-16/speaker/ear",
+   "status": "KEEP",
+   "reason": "Speaker ear."
+  },
+  {
+   "slot": "1929-01-16/speaker/lead",
+   "status": "PROTECT",
+   "reason": "'It is the record.' The committee's report in the Speaker's voice. Listening Act carrier."
+  },
+  {
+   "slot": "1929-01-16/speaker/wire",
+   "status": "KEEP",
+   "reason": "'The peace record runs six minutes twelve.'"
+  },
+  {
+   "slot": "1929-01-17/record/col1",
+   "status": "KEEP",
+   "reason": "Popeye's first appearance in Thimble Theatre, 17 Jan 1929. A real event, sober and without hindsight."
+  },
+  {
+   "slot": "1929-01-17/record/col2",
+   "status": "PROTECT",
+   "reason": "WORS 1610 heard nine seconds off Hell Gate; the stove failed at 1:41. Carrier."
+  },
+  {
+   "slot": "1929-01-17/record/col3",
+   "status": "KEEP",
+   "reason": "The 42 men to winter; ships north next month."
+  },
+  {
+   "slot": "1929-01-17/record/ear",
+   "status": "KEEP",
+   "reason": "Snow flurries by evening."
+  },
+  {
+   "slot": "1929-01-17/record/lead",
+   "status": "PROTECT",
+   "reason": "Act reported five to two; Voight and Cassidy dissent; Burkhardt's print Tuesday. Fixed Listening Act facts."
+  },
+  {
+   "slot": "1929-01-17/record/wire",
+   "status": "KEEP",
+   "reason": "40 sleeves at 1 dollar 25."
+  },
+  {
+   "slot": "1929-01-17/speaker/col1",
+   "status": "KEEP",
+   "reason": "Popeye in the Speaker's voice; 'We expect he will not last' is the paper being wrong in period, not hindsight."
+  },
+  {
+   "slot": "1929-01-17/speaker/col2",
+   "status": "KEEP",
+   "reason": "Coolidge signs 'this afternoon' (12:30 p.m.); the recorded cough."
+  },
+  {
+   "slot": "1929-01-17/speaker/col3",
+   "status": "KEEP",
+   "reason": "Listening Lady: the bride writes to the twelfth. The famine in a home."
+  },
+  {
+   "slot": "1929-01-17/speaker/ear",
+   "status": "KEEP",
+   "reason": "'A sailor came in on the funnies' tide.'"
+  },
+  {
+   "slot": "1929-01-17/speaker/lead",
+   "status": "KEEP",
+   "reason": "THE WEEK'S FIRST ACCOUNT. Fogel's queue from 5 a.m., 120 sleeves, gone by 6:40, written at 17:00. Doc Latch's view follows tomorrow."
+  },
+  {
+   "slot": "1929-01-17/speaker/wire",
+   "status": "KEEP",
+   "reason": "Snow; the sailor used to it."
+  },
+  {
+   "slot": "1929-01-18/record/col1",
+   "status": "KEEP",
+   "reason": "The President signs at 12:30 p.m. yesterday; recorded with the master."
+  },
+  {
+   "slot": "1929-01-18/record/col2",
+   "status": "PROTECT",
+   "reason": "Party Line's third parcel wrapped in the Speaker of the 12th. Party Line carrier."
+  },
+  {
+   "slot": "1929-01-18/record/col3",
+   "status": "PROTECT",
+   "reason": "Society meets on No. 23 tonight. Maspeth serial."
+  },
+  {
+   "slot": "1929-01-18/record/ear",
+   "status": "KEEP",
+   "reason": "Snow, then much colder."
+  },
+  {
+   "slot": "1929-01-18/record/front",
+   "status": "KEEP",
+   "reason": "The Jamaica queue 'since five', a picture of yesterday's line in a 06:00 paper (E1). No face identified."
+  },
+  {
+   "slot": "1929-01-18/record/lead",
+   "status": "KEEP",
+   "reason": "THE WEEK'S PUBLIC ACCOUNT. 340 from 5 a.m. at Fogel's, 120 sleeves, sold out 6:40, two patrolmen, dealers at 410. Fixed counts the Speaker and Doc Latch use."
+  },
+  {
+   "slot": "1929-01-18/record/wire",
+   "status": "KEEP",
+   "reason": "Ice on the Astoria third rail after 9 p.m.; first sign of the stall of 20 Jan."
+  },
+  {
+   "slot": "1929-01-18/speaker/col1",
+   "status": "KEEP",
+   "reason": "Ask the Operator on the 'new sailor in the funnies': the design brief's January beat (the sailor's first strip, 17 Jan), unnamed. Kept in review. The writer's Doc Latch valve-queue item is held as an alternate in this batch's notes."
+  },
+  {
+   "slot": "1929-01-18/speaker/col2",
+   "status": "KEEP",
+   "reason": "Marchetti's room let to a baker; 'Every room in Queens hums.' The toolbag to the 104th."
+  },
+  {
+   "slot": "1929-01-18/speaker/col3",
+   "status": "KEEP",
+   "reason": "Fogel's sells out in forty minutes; used valves 50 cents at noon."
+  },
+  {
+   "slot": "1929-01-18/speaker/ear",
+   "status": "KEEP",
+   "reason": "'Cold enough to stop a clock.'"
+  },
+  {
+   "slot": "1929-01-18/speaker/lead",
+   "status": "PROTECT",
+   "reason": "Party Line's third tin and the fur-coat page; Sergeant Moran keeps it. Carrier."
+  },
+  {
+   "slot": "1929-01-18/speaker/wire",
+   "status": "KEEP",
+   "reason": "Third rail; 'the trains never listen'."
+  },
+  {
+   "slot": "1929-01-12/speaker/riddle",
+   "status": "ADD",
+   "proposed": {
+    "ask": "What is mended on a bench, buffed on a Saturday morning and danced in on a Saturday night?",
+    "answer": "Polar Ice. Its empty baskets come home along the inner pavement before noon."
+   },
+   "reason": "SOUVENIR (SPINE.md). Tomorrow's Answer, daily."
+  },
+  {
+   "slot": "1929-01-13/speaker/riddle",
+   "status": "ADD",
+   "proposed": {
+    "ask": "Who are we? Two of us in the loft above the screen. We have seen every picture to the end and never sat down.",
+    "answer": "A silver shoe, at the bench in Shoe Rebuilding. There is a pupil on Saturdays from nine."
+   },
+   "reason": "SOUVENIR (SPINE.md). Tomorrow's Answer, daily."
+  },
+  {
+   "slot": "1929-01-14/speaker/riddle",
+   "status": "ADD",
+   "proposed": {
+    "ask": "What is tied in a loop at four, folded into a heart by nine, and never once posted?",
+    "answer": "The two skeletons in the Arcade's projection loft. Tap a reel and they tap it back."
+   },
+   "reason": "SOUVENIR (SPINE.md). Tomorrow's Answer, daily."
+  },
+  {
+   "slot": "1929-01-15/speaker/riddle",
+   "status": "ADD",
+   "proposed": {
+    "ask": "Who am I? I sell both papers, hold no opinions, and keep a paperweight that is never mine.",
+    "answer": "The twine on the morning bundles, at the news stoop. Lift the loop and see who follows it."
+   },
+   "reason": "SOUVENIR (SPINE.md). Tomorrow's Answer, daily."
+  },
+  {
+   "slot": "1929-01-16/speaker/riddle",
+   "status": "ADD",
+   "proposed": {
+    "ask": "What room is kept dry, above the ladders, for a gentleman who squeaks in the rain?",
+    "answer": "News & Cigars. The paperweight there sits on the clean offcuts until eight."
+   },
+   "reason": "SOUVENIR (SPINE.md). Tomorrow's Answer, daily."
+  },
+  {
+   "slot": "1929-01-17/speaker/riddle",
+   "status": "ADD",
+   "proposed": {
+    "ask": "Two of us live over the wireless shop and need no valves at all. Who are we?",
+    "answer": "The dry room above the ladder rack at Hardware & Paint. On wet days its tenant starts under the awning."
+   },
+   "reason": "SOUVENIR (SPINE.md). Tomorrow's Answer, daily."
+  },
+  {
+   "slot": "1929-01-18/speaker/riddle",
+   "status": "ADD",
+   "proposed": {
+    "ask": "What kneels without praying and waits without complaining?",
+    "answer": "The two musicians above Radio Service. Touch a dial in the shop and they tune to it."
+   },
+   "reason": "SOUVENIR (SPINE.md). Tomorrow's Answer, daily."
+  },
+  {
+   "slot": "1929-01-13/speaker/corner",
+   "status": "ADD",
+   "proposed": {
+    "headline": "The rooster is late",
+    "body": "The cold came back on Saturday and froze the washing line by the tank loft as stiff as a rail. The tank mender plucked it at dawn anyway. The hen answered on time. The rooster answered eleven minutes later, from underneath the hen. Nobody blames him."
+   },
+   "reason": "SOUVENIR (SPINE.md). Around the Corner. Points at the barnyard players in the tank loft (touch: a plucked line, two answering notes). The cold returns on the 12th (ears)."
+  },
+  {
+   "slot": "1929-01-15/speaker/corner",
+   "status": "ADD",
+   "proposed": {
+    "headline": "The Record's second cat, counted",
+    "body": "The Record reports a second cat on Borrowed Time's step at dusk. We stood across the street on Monday from half past four and saw one cat, the proprietor, lock up at five under the lamp. Behind him on the shutter: nothing at all. Under a lamp, that is news."
+   },
+   "reason": "SOUVENIR (SPINE.md). Around the Corner. THE FEUD, January flashpoint; SHADOW THREAD fair clue. The Speaker counts the Record's fact (notices of 10 and 14 Jan) and prints a discrepancy without explaining it: no shadow behind the proprietor at lock-up. It pays off in the b49-50 correction (the second cat was Sol Pendle's shadow going to work). Sol is not named (he is at his weekly limit in b09 and stays unnamed here by design)."
+  },
+  {
+   "slot": "1929-01-17/speaker/corner",
+   "status": "ADD",
+   "proposed": {
+    "headline": "Nothing in the crates but crates",
+    "body": "The captain who stacks crates outside Left Luggage was asked on Tuesday, by a gentleman with a silent set, whether any of them held valves. He opened every lid, steadied every one and closed them again. Rope, string and a doorknob. The gentleman bought the doorknob, for company."
+   },
+   "reason": "SOUVENIR (SPINE.md). Around the Corner. Points at the captain's crates outside Left Luggage (touch: he steadies a loose lid). The valve famine (Newark fire, 11 Jan) seen from the quarter."
+  },
+  {
+   "slot": "1929-01-14/record/notice",
+   "status": "ADD",
+   "proposed": {
+    "body": "The second cat was seen again at dusk on Saturday on Borrowed Time's step, against the shutter. No prints in the frost; it did not come to a saucer, but came once to a whistle."
+   },
+   "reason": "SOUVENIR (SPINE.md). Lost and Found (Record front notice). SHADOW THREAD, b10 beat. 'Came once to a whistle' echoes the 10 Nov notice (the shadow found at the Arcade steps 'answers to a whistle'): a fair link for the obsessive reader, unexplained. Frost from the 12th (ears)."
+  },
+  {
+   "slot": "1929-01-16/record/notice",
+   "status": "ADD",
+   "proposed": {
+    "body": "Ink Players' Association: members meet at the bar on Thursday at four, before the band. Persons who appear in the backs of pictures are welcome, and are asked to come in by the front."
+   },
+   "reason": "SOUVENIR (SPINE.md). Lost and Found (Record front notice). INK PLAYERS' ASSOCIATION, b09-14: notice of the second meeting (reported by the Speaker, 19 Jan)."
+  },
+  {
+   "slot": "1929-01-14/record/inkaffairs",
+   "status": "ADD",
+   "proposed": {
+    "headline": "Astoria studio engages ink extras at five dollars the day",
+    "body": "The motion picture studio at Astoria engaged 40 ink performers on Wednesday as extras in a ballroom scene, at 5 dollars the day against 7 dollars 50 for its other extras, the difference being stated as the cost of additional lamps. Both companies are photographed on one negative. The Ink Players' Association has written to the studio asking to see the lamps."
+   },
+   "reason": "SOUVENIR (SPINE.md). Ink Affairs (Record, Mondays). DELIA PLUME's b10-12 setting and the Association's first grievance. The economics are left to show (SPINE section 8); one negative records both casts (Bible VIII.5.q). The studio is in Queens. Delia is not named here; the Ink Well named her on the 12th."
+  },
+  {
+   "slot": "1929-01-12/speaker/inkwell",
+   "status": "ADD",
+   "proposed": {
+    "headline": "The Ink Well: forty in a ballroom, and one pair of ears",
+    "byline": "By Miss Della Pleat",
+    "body": "Miss Delia Plume has gone to the studio at Astoria as one of forty dancers in a ballroom, and dances at the bar at night as if she had not. The gowns, I hear, are hired by the dozen and fitted by the gross. Miss Plume wears hers as if it had been cut for her and then apologised. This column has said hard things about her ears. It says one soft thing now: the studio has engaged forty dancers and will photograph one. Winter came back this morning. Wear wool, and be seen anyway."
+   },
+   "reason": "SOUVENIR (SPINE.md). The Ink Well (Saturdays), a toon as journalist. DELIA PLUME, b10 beat: an extra at the Astoria studio (SPINE section 2), with the Delia and Della rivalry turned briefly generous. Delia's one naming in b10. The cold returns on the 12th (ears)."
+  },
+  {
+   "slot": "1929-01-16/speaker/advice",
+   "status": "ADD",
+   "proposed": {
+    "headline": "Dear Doc Latch",
+    "letter": "Dear Doc Latch, my husband has put our set away for want of valves, and now he talks to me in the evenings. What am I to do? QUIET, ARCADE SIDE",
+    "answer": "Dear Quiet, listen. A man who has not talked in the evening since the set came in has years of news saved up, and most of it is about you. Give him a week. If he runs dry, the two musicians above Radio Service will tune to any dial you touch, and you can go and hear them together. D. L."
+   },
+   "reason": "SOUVENIR (SPINE.md). Dear Doc Latch (Wednesdays). The valve famine (Newark fire, 11 Jan) as domestic life. Points at the radio-shop musicians (touch: they tune to a dial)."
+  },
+  {
+   "slot": "1929-01-15/speaker/serial",
+   "status": "ADD",
+   "proposed": {
+    "title": "The Man Who Mislaid His Outline",
+    "chapter": 10,
+    "body": "The door was opened at nine by Mr. Vell, the sign-painter, in an apron stiff with every colour but one. He looked at Mr. Inkpen, then at the window, then back again, as a tailor looks at a customer who has brought his own cloth. 'You'll be wanting that,' he said. 'Everybody does.' He explained nothing. He made tea and explained nothing over it. When the cups were empty he opened a ledger and wrote a figure that Mr. Inkpen, being a bookkeeper, could not help admiring. 'Wages,' said Mr. Vell. 'Hold still in the window, eight till six. There's a vacancy. You'd be next to yourself.' (To be continued.)"
+   },
+   "reason": "SOUVENIR (SPINE.md). The Tuesday serial, chapter 10 of 13 (SERIALS.md beat kept). No resident appears; nothing in it is a clue."
+  },
+  {
+   "slot": "1929-01-13/speaker/strip",
+   "status": "ADD",
+   "proposed": {
+    "title": "Around the Stoop",
+    "number": 10,
+    "panels": [
+     {
+      "staging": "Frost on the stoop at five. The brick is frozen into its cradle. Nibs Kiln leans on it with his whole back.",
+      "lettering": ""
+     },
+     {
+      "staging": "Sylvie Loop breathes on it, one long white cloud. Nibs breathes too, a shorter one.",
+      "lettering": "(Huff.)"
+     },
+     {
+      "staging": "The brick comes loose and lands on the bundle. Two small clouds rise from the stoop together.",
+      "lettering": "Frost is a brick that has not woken up."
+     }
+    ]
+   },
+   "reason": "SOUVENIR (SPINE.md). The Sunday strip, No. 10: Sylvie Loop and Nibs Kiln at the news stoop, hands out of frame or hidden (Lily's comic guideline). Drawn art owed. The cold returns (ears, 12-13 Jan)."
+  },
+  {
+   "slot": "1929-01-18/speaker/letter",
+   "status": "ADD",
+   "proposed": {
+    "headline": "A letter: the quarter has no valves to lose",
+    "body": "Sir, valves are a dollar thirty and the borough's sets are going quiet. I carry the evening bundles and can report that the quarter has hardly noticed. We have two musicians over Radio Service who tune to a touched dial, a piano at the bar that answers a key, and a washing line on the roof that answers in two notes. If Newark burns again, send Queens round. We will play it something.",
+    "signed": "CAP STAN, the evening bundles"
+   },
+   "reason": "SOUVENIR (SPINE.md). CELEBRITIES: Cap Stan writes to the editor (SPINE section 3), his one naming in b10. The valve famine (Fogel's queue, 17 Jan, $1.30) from the quarter, pointing at three touchable things. No travel is given: 'send Queens round' invites, it does not direct."
+  }
+ ],
+ "ledger": [
+  {
+   "thread": "shadow",
+   "date": "1929-01-14",
+   "slot": "record/notice",
+   "kind": "beat",
+   "fact": "Second cat again Sat 12 Jan at dusk, against the shutter; no prints in the frost; no saucer; 'came once to a whistle' (echoes 10 Nov)."
+  },
+  {
+   "thread": "shadow",
+   "date": "1929-01-15",
+   "slot": "speaker/corner",
+   "kind": "plant",
+   "fact": "Speaker watches Mon 14 Jan from 4:30: one cat, the proprietor, locks up at five; 'behind him on the shutter we saw nothing at all'."
+  },
+  {
+   "thread": "feud",
+   "date": "1929-01-15",
+   "slot": "speaker/corner",
+   "kind": "beat",
+   "fact": "January flashpoint: the Speaker counts the Record's second cat and finds one cat and no shadow."
+  },
+  {
+   "thread": "delia",
+   "date": "1929-01-12",
+   "slot": "speaker/inkwell",
+   "kind": "beat",
+   "fact": "Delia Plume an extra at the Astoria studio, one of forty dancers in a ballroom; dances at the bar at night."
+  },
+  {
+   "thread": "delia",
+   "date": "1929-01-14",
+   "slot": "record/inkaffairs",
+   "kind": "beat",
+   "fact": "Astoria studio engaged 40 ink extras Wed 9 Jan at $5 a day against $7.50 for other extras, 'additional lamps'; one negative; Association asks to see the lamps."
+  },
+  {
+   "thread": "backgrounds",
+   "date": "1929-01-16",
+   "slot": "record/notice",
+   "kind": "beat",
+   "fact": "Association's second meeting called: the bar, Thu 17 Jan at four."
+  },
+  {
+   "thread": "serial1",
+   "date": "1929-01-15",
+   "slot": "speaker/serial",
+   "kind": "beat",
+   "fact": "Ch. 10: Mr. Vell explains nothing and offers wages to stand in the window as a stencil, 'next to yourself'."
+  },
+  {
+   "thread": "strip",
+   "date": "1929-01-13",
+   "slot": "speaker/strip",
+   "kind": "beat",
+   "fact": "No. 10: the brick frozen into its cradle, breathed loose."
+  }
+ ],
+ "hooks": [
+  {
+   "date": "1929-01-15",
+   "kind": "arcade",
+   "proposal": "At dusk at Borrowed Time a player who looks at the shutter behind Sol Pendle as he locks up sees no shadow (Jan-Oct only).",
+   "needs": "A shadow toggle on Sol's lock-up; Codex's call. Copy promises nothing."
+  }
+ ],
+ "photos": [],
+ "verify": [
+  "The captain's crates outside Left Luggage open to a loose lid (corner 17 Jan; hat 6 Feb).",
+  "Two musicians above Radio Service tune to a touched dial (letter 18 Jan; advice 16 Jan)."
+ ]
+}

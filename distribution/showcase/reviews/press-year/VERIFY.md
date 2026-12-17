@@ -1,0 +1,201 @@
+# Checks in play for Codex
+
+Evidence class: **INERT**. Compiled from the batch files (each batch's `verify` list). Proposed for Lily's read; nothing here is in game data.
+
+- b01: Two window clocks: TOON_QUARTER places them in 'Shops and bodega' without a shop; confirm they read as 'a shop window on the arcade side'.
+- b01: The three luncheonette plates: confirm the luncheonette is the Arcade's.
+- b01: Living streetcar resting at the inner 41st Avenue stop, kneeling for its step.
+- b01: Hat sighting spots (bodega awning, a roof tank platform) are places a player can see; no hat prop is promised.
+- b01: Doc Latch at the pharmacy worktop 10-13; Della Pleat hangs evening wear in the arcade window 15-19; Delia Plume between sets at the bar 19-23.
+- b01: Bram Clover's honey jar on the bodega's low grocery shelf, 06-10.
+- b01: Stars lines: tap floorboards by the arcade machines (Pip Tread 14-20), three saucers (Rufus Fold's tray, 16-22), washing line answered by the tank-loft players.
+- b02: Two off-duty round policemen at Last Cup catching saucers (action claim held for live check, Codex 17 Dec).
+- b02: Barnyard players in the tank loft answering a plucked washing line; the line is touchable from the roof.
+- b02: Delia Plume 19-23 at the end of the banquette: coaster caught under a glass, silent bow, ears finish it.
+- b02: The luncheonette booth telephone: is a booth present in the built Arcade luncheonette? If not, the 21 Nov riddle and 22 Nov notice still read as news but point at no fixture.
+- b02: Riddle answers: tin saucer on the tank platform (Kip Washer 05-09), stopped pendulum on Borrowed Time's stoop (Sol Pendle 11-17), sprung floorboard by the arcade machines (Pip Tread 14-20).
+- b03: Captain's crates outside Left Luggage; rooftop bath under the eaves with a drain chain; two musicians above Radio Service tuning to a touched dial.
+- b03: The 27 Nov background letter and 4 Dec reply depend on the 15 Nov Rafe Splice plate printing with a second figure behind him. If that plate does not run, cut both (no letter about a picture nobody saw).
+- b03: Hat on a stand in Sunday Best's arcade window: no hat prop promised.
+- b03: Bram Clover at the low shelf 06-10 (card No. 2); the honey-jar tiptoe is an action claim held for live check.
+- b03: Riddle answers: oilcan at Hardware & Paint, Sunday Best's loose ribbon (Della 15-19), polishing mirror at the shoe bench (Mabel, Saturdays 09-11), paperweight at News & Cigars, case clasp at the pharmacy worktop, bodega pedestal (Arlo 12-18), dry brush at the bodega threshold (Scuff 09-16).
+- b04: Map No. 1 places all in the Arcade: Sunday Best's window, gallery tiles, projection loft, arcade machines and sprung boards, key counter, luncheonette (plates, booth), the two clocks at their separate positions, Hardware & Paint repair counter, the third coin box on the wall. Confirm each is inside the Arcade as built; drop any that is not.
+- b04: Crossword renderer: 5x5 grid with blocks, numbered clues.
+- b04: Riddle answers: Skip Punch at the inner 41st Avenue stop 07-15; brick cradle at the news stoop; blank brass tag at the arcade key counter (Quill 07-10); washing line by the tank loft; hydrant on the inner pavement (Kit 08-12); gallery tiles; projection-loft reel.
+- b05: Mabel Glint at the shoe bench on Saturday 8 Dec, 09-11 (her shift is Saturdays only).
+- b05: Two Bias Cut dancers at the bar mirroring a chair tap.
+- b05: The streetcar at the inner 41st Avenue stop kneeling: action claim held for live check.
+- b05: Ivor Rivet beneath the Hardware & Paint awning on wet days (placement); the snow of 12 Dec counts as wet.
+- b05: Orlo Ream at News & Cigars 05-08 (card No. 3).
+- b05: Riddle answers: coat-check hangers at the bar, Radio Service dial, rooftop bath, the bar's service hatch tray (16-22), crates at Left Luggage, third coin box, Last Cup policemen.
+- b06: The conductor's punch at the inner 41st Avenue stop (Skip Punch's touch; he is not named).
+- b06: Layout: the 20 Dec corner (correction) must print in visibly larger type than the 17 Dec corner (misprint).
+- b06: Riddle answers: arcade machines, Night Edition attic dormer, Model Laundry upper drying window, Hardware & Paint awning, Spine & Son bindery window, Lost Letters top-floor bay, first fanlight above Shoe Rebuilding.
+- b07: Ivor Rivet at the repair counter 10-16 (card No. 4); dry room above the ladder rack.
+- b07: Christmas ornament card: drawn art owed; one printed item in the Speaker of 24 Dec, not a numbered card.
+- b07: Cap Stan carries the evening bundle (KEEPSAKE): confirm his built role before the 25 Dec letter prints.
+- b07: The bar coat check (hat sighting, 27 Dec): no hat prop promised.
+- b07: Riddle answers: Blue Note west branch, Bias Cut window above the awning, Otis & Son double window, under the bodega's inner stair (Scuff), Hardware & Paint dry room, Polar Ice left sash.
+- b08: Map No. 2 places: bodega window and pedestal, low shelf, inner stair, threshold, Polar Ice, the hydrant, the inner 41st Avenue stop, News & Cigars and the news stoop. Confirm they can be drawn in one street cutaway without inventing adjacency; otherwise split the drawing.
+- b08: Riddle answers: Rafe Splice at the quiet end of the bar counter 20-23, Della Pleat's tall dormer over Sunday Best, Borrowed Time's narrow bay, the delivery yard behind Night Edition, Mabel Glint's rear room behind Shoe Rebuilding, the bodega loft window, the three luncheonette plates.
+- b09: The practice upright at the bar and its side wall; the band's corner exists or is implied (the map of 7 Feb numbers it).
+- b09: Borrowed Time's step and shutter are lit by a lamp at dusk (the second-cat notices and the 15 Jan corner).
+- b09: The bar's coat check (hat sighting, 9 Jan) and the rooftop bath's drain chain under the eaves.
+- b09: Card No. 5 brings Sol Pendle to three namings in b09 (col3 and its caption on 8 Jan, card on 11 Jan). Lily may treat the caption as part of the 8 Jan item, or the card may run captionless that week; flagged, not changed.
+- b10: The captain's crates outside Left Luggage open to a loose lid (corner 17 Jan; hat 6 Feb).
+- b10: Two musicians above Radio Service tune to a touched dial (letter 18 Jan; advice 16 Jan).
+- b11: Hydrant cap on the inner pavement within Kit Coil's spring (hat, 22 Jan; last riddle, 15 Feb).
+- b11: The water tank carries chalked standings, or the corner of 22 Jan reads as print-only.
+- b12: Gallery tiles above Sunday Best: the three flappers trade steps (corner 27 Jan); the outline couple is print-only unless Codex places them.
+- b12: The polishing mirror's reflected spot walks up the wall at the shoe bench (notice 1 Feb).
+- b13: Projection-loft skeletons tap a reel back (corner 7 Feb). The loft is the b40 payoff place: keep it reachable.
+- b13: Map No. 3: coat check left of the street door, counter with a quiet end, service hatch, banquette, band's corner, side-wall upright. Adjust numbering to the built bar.
+- b14: News & Cigars offcuts and paperweight (Orlo Ream 05-08); sprung floorboards by the arcade machines (Pip Tread 14-20).
+- b14: Window clocks on the arcade side (lonely hearts letter and riddle, 14 Feb).
+- b15: Practice upright against the bar's side wall; echo touch.
+- b15: Two off-duty round policemen at Last Cup; rolling saucers.
+- b15: Rooftop bath under the eaves with a drain chain.
+- b15: Sunday Best's window has an evening-wear stand a hat could sit on.
+- b15: Bodega's inner stair (Scuff's blanket beneath it).
+- b15: Skip Punch above Shoe Rebuilding, first fanlight; inner 41st Avenue stop 07-15.
+- b15: Polishing mirror at the shoe bench, Saturdays 09-11; hydrant cap outside Polar Ice on the inner pavement.
+- b16: Captain's crates outside Left Luggage, loose lid.
+- b16: Two animal musicians above Radio Service; dial touch.
+- b16: Two dancers from Bias Cut mirror a chair tap at the bar.
+- b16: Bar service hatch tray (Rufus Fold's touch, unnamed here; his name is reserved to b28-29).
+- b16: Lost Letters' top-floor corner bay; rooftop bath; tin saucer on the roof tank platform.
+- b17: The Arcade picture-house: a lobby-card frame a player can see (the card itself is owed art).
+- b17: The arcade clock (hat sighting 3 Mar).
+- b17: Gallery tiles above Sunday Best; three flappers.
+- b17: Coat-check skeletons and a hanger at the bar.
+- b17: Map legend: every numbered spot in the bar placed as described; band's instruments and sightlines clear.
+- b17: Shoe Rebuilding has a wall and sill where a reflection could climb.
+- b17: Display pedestal in the bodega window (Arlo Blot, 12-18).
+- b18: A three-storey frame house on the arcade side with a view of the elevated, NOT the ash-road walk-up; if none is built, Lily/Codex to pick one or the thread moves.
+- b18: Tank loft barnyard players and the washing line.
+- b18: Roof tank platform at 05:00 (Kip Washer).
+- b18: Kit Coil above Polar Ice, left sash; baskets 08-12.
+- b19: Projection loft over the Arcade picture-house; two skeletons and a reel.
+- b19: Sprung floorboard by the arcade machines (Pip Tread 14-20).
+- b19: Luncheonette's three plates; counterman.
+- b19: Hardware & Paint awning (Ivor's wet-day start).
+- b19: Delia Plume at the banquette end 19-23.
+- b20: Arcade key counter is the Vantry Arcade's (the 24 Mar Record names 'the Vantry Arcade's key counter'; TOON_QUARTER places Quill Trace's counter in the arcade). Lily to confirm, as batch 20's notes already ask.
+- b20: Strike plate: no ink resident in the background (see photos).
+- b20: Stopped pendulum on the stoop of Borrowed Time (Sol 11-17); honey jars by the bodega window.
+- b20: News & Cigars offcuts 05-08 (Orlo Ream, unnamed); Quill Trace at Lost Letters' top-floor corner bay.
+- b21: A three-storey frame house on the arcade side that could read as the leaning house (and a lower building beside it for 23 Apr). If none is built, the thread stays print-only; it must never be the ash-road walk-up.
+- b21: Rooftop bath under the eaves dances when its drain chain moves; barnyard players in the tank loft answer the washing line.
+- b21: Pocket map (4 Apr): News & Cigars, luncheonette, key counter, arcade machines, Sunday Best's window, gallery tiles, projection loft and Hardware & Paint read as 'the arcade side'; the legend claims no spatial order.
+- b21: Delia Plume between sets at the far end of the bar's banquette, 19-23; no lobby card prop is promised.
+- b21: Riddle answers: honey jar on the bodega low shelf (06-10), captain's crates outside Left Luggage, Borrowed Time pendulum (11-17), Shoe Rebuilding bench, coat-check hanger, Skip Punch at the inner 41st Avenue stop (07-15), twine loop at the news stoop.
+- b22: Mabel Glint at the shoe bench in Shoe Rebuilding on Saturdays 09-11; the polishing mirror's spot walks up the wall; her rear room has a low sill.
+- b22: Sol Pendle on the Borrowed Time stoop 11-17; his shadow is drawn normally in play (the thread is print-only until August).
+- b22: Two Bias Cut dancers at the bar mirror a chair tap; two round off-duty policemen at Last Cup catch saucers; the captain's crates outside Left Luggage.
+- b22: Delia Plume at the far end of the banquette 19-23 with a coaster under a glass.
+- b22: Riddle answers this week: twine loop (04-09), News & Cigars paperweight (05-08), gallery tiles, arcade floorboards (14-20), polishing mirror (Sat 09-11), key counter tags (07-10), bar service hatch tray (16-22).
+- b23: The living streetcar at the inner 41st Avenue stop kneels for its step (a lower kneel before rain is copy only).
+- b23: Bar coat check with hooks (hat sighting, no prop promised).
+- b23: Riddle answers this week: bodega display pedestal (12-18), bodega threshold brush (Scuff 09-16), quiet-end stool (Rafe 20-23), tank-loft washing line, arcade window ribbon (15-19), hydrant cap on the inner pavement by Polar Ice (Kit 08-12), Doc Latch at the pharmacy worktop (10-13).
+- b23: Two window clocks on the arcade side (lonely-hearts letter).
+- b24: The coat-check skeletons play a hanger like a triangle; Arlo Blot at the bodega window 12-18 and the empty display pedestal.
+- b24: A one-storey building beside the frame house (if the house is built).
+- b24: Riddle answers this week: rooftop bath drain chain, Radio Service dial and the musicians above, Bias Cut pair mirror a chair tap, pharmacy worktop carrying case (10-13), the window over Spine & Son's bindery, tin saucer on the tank platform (05-09).
+- b25: Hardware & Paint has a counter a player can stand at (Ivor Rivet's repair counter, 10-16); the Ink Rider is print-only unless the coupon hook is built.
+- b25: Bar cutaway (2 May): banquette far end (Delia 19-23), quiet-end stools (Rafe 20-23), service hatch tray (16-22), coat check, practice upright against the side wall, Bias Cut pair, bandstand sightlines.
+- b25: Two animal musicians above Radio Service tune to a touched dial.
+- b25: Gallery tiles above Sunday Best are where the outline couple can be pictured (three flappers trade steps there; the couple is copy only).
+- b26: Cap Stan (the captain): resting place outside Left Luggage with crates and a loose lid; no shift hours in the placement (quarter.gd PEOPLE row 25 has none), so the card says 'most of the day'. Confirm, or give a home for the card.
+- b26: Ivor Rivet at the Hardware & Paint repair counter 10-16; oilcan touch frees wrist, elbow and shoulder with two descending notes.
+- b26: Barnyard players in the tank loft answer a plucked washing line; two window clocks on the arcade side.
+- b26: Riddle answers this week: banquette coaster (19-23), Model Laundry upper drying window (Pip Tread's home), news stoop brick cradle (05-08), gallery tiles, Scuff's folded blanket under the bodega's inner stair, the Arcade picture-house's projection loft and its reel, luncheonette plates.
+- b27: The Arcade steps can hold a small standing crowd of supporting figures without blocking the route (11 May notice is copy only; no crowd is promised).
+- b27: Delia Plume's coaster touch at the end of the bar banquette, 19-23 (17 May interview).
+- b27: Radio Service's two animal musicians tune to a touched dial (17 May corner).
+- b27: Stars 17 May: every touch and hour against TOON_QUARTER (coaster, honey jar, window clocks, brick cradle, polishing mirror Saturday 09-11, brush, tray, oilcan, streetcar, brass tag, tin saucer, pendulum).
+- b28: Moss of the roof garden: the standings are chalked on the roof tank (21 May corner). If no chalk decal is built, the corner still reads as news, but card No. 19 depends on it.
+- b28: Kit Coil 'plays short' for a sandlot nine: SPINE's career; no in-game diamond is promised.
+- b28: Coat-check skeletons at the bar play a hanger like a triangle (23 May corner).
+- b28: Hardware & Paint repair counter has an oil tray (23 May notice).
+- b29: Rufus Fold: home 'the rear sash at Last Cup'; TOON_QUARTER lists two Last Cup positions (Rufus at -111,44; Rafe at 51,93). Confirm the card's wording reads right in play.
+- b29: Rooftop bath under the eaves dances when its drain chain moves (30 May corner).
+- b29: Last Cup's two round policemen catch saucers (27 May corner).
+- b30: The Arcade has a picture-house door where a queue can stand, below the projection loft (2 June plate, 4 June corner, 6 June map).
+- b30: The arcade clock is visible from the key counter (6 June hat notice; 2 June riddle answer).
+- b30: Pocket map order (steps, News & Cigars, clock over key counter, picture-house door, projection loft, arcade machines, gallery tiles, Sunday Best window) against the built Arcade.
+- b30: The shoe bench's polishing mirror walks a reflected spot up the wall (4 June notice).
+- b30: Captain's crates outside Left Luggage with a loose lid (1 June corner).
+- b31: Which supporting neighbours read as 'the couple of the gallery tiles' (distinct from the three flappers who trade steps there).
+- b31: Bias Cut's two dancers mirror a chair tap at the bar (9 June corner).
+- b31: Luncheonette plates sort into size order under a fingertip (13 June corner).
+- b31: Pip Tread card: Model Laundry upper drying window; 14-20 beside the arcade machines; sprung floorboard.
+- b32: Projection-loft skeletons and their chairs (18 June corner): the loft's furniture as built.
+- b32: The tank-loft washing line can be reached from where roof sleepers lie (20 June corner is copy only).
+- b32: Sol Pendle's stoop at Borrowed Time with the stopped pendulum, 11-17 (21 June interview at 16:00).
+- b32: Window clocks on the arcade side (15 June corner).
+- b33: The rooftop bath under the eaves: is it on the same roof as the roof sleepers/tank platform? The corner says only 'under the eaves'.
+- b33: Captain stacking crates outside Left Luggage, steadying a loose lid.
+- b33: Borrowed Time's front stoop as the place a found 'tick' is held (Sol Pendle 11-17; no prop promised).
+- b33: Hat sighting spot: the bar coat check (two skeletons; no hat prop promised).
+- b33: Mabel Glint at the shoe bench Saturday 09-11, the polishing mirror; Kip Washer card details (Blue Note west branch, second floor left; tin saucer).
+- b34: Pocket map: shopfront order and homes from TOON_QUARTER coordinates at y=67 (Blue Note west branch -81, Polar Ice -30, Bias Cut 45, Sunday Best 81, Lost Letters 93, Night Edition 117). Confirm these read as one row with the upstairs windows visible. Every home named is a featured resident's; none is named in the legend.
+- b34: Two animal musicians above Radio Service tune to a touched dial (no 1610 reference intended).
+- b34: Two off-duty policemen at Last Cup catch rolling saucers.
+- b34: Dry brush at the bodega threshold, set square (Scuff 09-16).
+- b34: Della Pleat and Delia Plume at the bar on the evening of 4 Jul: Della's shift ends 19:00 and Delia's starts 19:00; the corner places both there at about 9:45 p.m. as guests/performer. No in-play dress prop is promised.
+- b35: Three flappers above Sunday Best trading steps on the gallery tiles.
+- b35: Two window clocks on the arcade side, wound, miss a beat.
+- b35: Delia Plume card: Bias Cut window above the awning; bar 19-23 at the end of the banquette; coaster touch.
+- b35: Crossword: 'Rebuilt on the arcade side' assumes Shoe Rebuilding is on the arcade side (Skip Punch's home is 'above Shoe Rebuilding, arcade side').
+- b36: Sheets turned in the Model Laundry's upper drying window to shade the step below (no new prop promised; only if a sheet hangs there).
+- b36: Streetcar at the inner stop kneeling for its step.
+- b37: Empty ice baskets stacked by the hydrant outside Polar Ice before eleven (Kit Coil 08-12).
+- b38: Two dancers from Bias Cut mirror a chair tap at the bar.
+- b38: Hat sighting: the streetcar step at the inner 41st Avenue stop (no hat prop promised).
+- b38: Honey jar on the bodega low shelf, the last bubble (Bram Clover 06-10).
+- b39: Rooftop bath under the eaves dances when its drain chain moves; hydrant cap on the inner pavement outside Polar Ice is where Kit Coil springs (08-12).
+- b39: Coat-check skeletons: the touch is a hanger played like a triangle; riddle copy says 'touch a hanger'.
+- b39: Polar Ice has a loading door that could shade a waiting resident (Ink Affairs 5 Aug); if not, cut 'of its loading door'.
+- b39: Arcade picture-house has a row F and runs a 'second house'; if seats are not lettered in play, the glove notice and the Ink Well of 10 Aug lose 'row F' together.
+- b40: Arcade projection loft: two skeletons tap back a reel; the interview adds a shadow turn between reels (copy only; no visual promised).
+- b40: Oilcan at the Hardware & Paint repair counter, 10-16: two descending notes from elbow and shoulder.
+- b40: Two musicians above Radio Service tune to a touched dial.
+- b41: Moss of the roof garden has no shift in TOON_QUARTER: confirm a morning presence among roof pots and the sports-page lines before the card prints 'mornings'.
+- b41: Two dancers from Bias Cut mirror a chair tap at the bar.
+- b41: Loose ribbon on the evening rack in the Arcade window (Della Pleat 15-19).
+- b42: Delia Plume at the end of the banquette 19-23 for the portrait; dog muzzle and ears kept; gown reads in frame.
+- b42: Conductor's punch at the inner 41st Avenue stop, 07-15; brick cradle needs both stoop workers present.
+- b42: Three luncheonette plates and an empty ice basket on the inner pavement as answers.
+- b43: The 4 Sep corner promises to print the Record's notice 'twice the size': the reader must render that corner's quoted notice larger, or the line becomes 'We print its notice again here'.
+- b43: Map No. 9 legend (the Arcade cut away): projection loft, picture-house, gallery tiles over Sunday Best, the evening rack, sprung floorboard, key counter, luncheonette plates; all present in the built Arcade?
+- b43: Parcel lift at Left Luggage; the loft above Night Edition over the delivery yard; Model Laundry's upper drying window; the rear room with a low sill over Shoe Rebuilding, as places a player can see.
+- b44: Twelve cents a week per member named is new: check it against the Ink Rider advertisement of b25-26 (another writer's range); if that names a figure, the 9 Sep Ink Affairs, 11 Sep Doc Latch (thirty-six cents) and 16 Sep interview follow it.
+- b44: Spine & Son bindery window, Lost Letters top-floor corner bay, Hardware & Paint dry room, the corner room above the bodega (Arlo Blot's home): visible from the street. Riddle answers name rooms by their tenants' work, never their names.
+- b45: Ivor Rivet's wage of twelve dollars a week is new canon for Lily's read.
+- b45: Blue Note west branch second-floor-left window is visible from the roof (Kip Washer's recorded line 'I can see my kitchen from here!').
+- b45: The bodega loft's back window over the pantry and the arcade machines (cabinet inputs clear of the tap lesson) as riddle answers; News & Cigars' two coin boxes (granted 17 Nov 1928).
+- b46: Bias Cut: two dancers from Bias Cut mirror a chair tap at the bar; Bias Cut has a stair (23 Sep notice).
+- b46: The Arcade steps at dusk and the picture-house above them (24 Sep corner).
+- b46: News & Cigars offcuts at five, and the gust that empties a sleeve (26 Sep corner).
+- b46: The rooftop bath under the eaves, lidded (26 Sep notice; Dear Doc Latch of 18 Sep, b45).
+- b46: Pip Tread's tap pupils beside the arcade machines (21 Sep Ink Well): confirm lessons read as a school with pupils, or soften to 'lessons'.
+- b47: Streetcar step at the inner 41st Avenue stop, 07:40 (hat sighting, 3 Oct); Skip Punch's shift 07-15.
+- b47: Polar Ice as the basket returner's employer (30 Sep Ink Affairs); Kit Coil's shift is unchanged (08-12), only his pay basis.
+- b47: The arcade key counter's brass tags and drawer pulls (29 Sep corner).
+- b47: Radio Service musicians tune to a touched dial (3 Oct corner).
+- b47: The 3 Oct roof map: water tank (Moss's chalk), tank platform and tin saucer, tank loft, washing line, the bath under the eaves, Doc Latch's tea after one; all on the one roof.
+- b48: Moss's standings chalked on the water tank (5 Oct corner).
+- b48: Spine & Son's bindery (8 Oct notice); the luncheonette counter (10 Oct notice).
+- b49: Sol Pendle's shadow and the projection loft: the correction relies on batch 40's beat (the shadow works evenings in the projection loft and sends Sol half its pay) and batch 09-10's 'second cat' notice. Check both ledgers at the seam; the copy says only 'in January'.
+- b49: Kip Washer's tank platform has a hatch (13 Oct corner).
+- b49: The Arcade clock has a visible minute hand a hat could rest on (17 Oct notice); no hat prop is promised.
+- b49: The frame house on the arcade side (14 Oct Ink Affairs) is not the ash-road walk-up.
+- b50: The window clocks at 7:52-7:53 p.m. on 21 Oct (22 Oct corner); the Record's times.
+- b50: The Delia/Della truce sits beside the 17 Oct Listening Lady (Mabel Glint's silver shoes) without contradicting it.
+- b51: Arlo Blot's pedestal in the bodega window: a pumpkin on it for Hallowe'en week would be a dressing change (Codex's call); the copy stands without it.
+- b51: The bar coat check has pegs (30 Oct hat sighting).
+- b51: The practice upright's Hallowe'en minor keys, 21:00-02:40 (1 Nov notice and corner); bar hours that night.
+- b51: Projection-loft skeletons answer in taps (31 Oct interview).
+- b52: The news stoop: Sylvie Loop 04-09 and Nibs Kiln 05-08 both present at 05:15 on Fri 8 Nov for the shared plate.
+- b52: The checklist card needs a reader variant: speaker.card with 'checklist' [{no, name, ran}] in place of 'residents'.
+- b52: The 7 Nov map's hours against TOON_QUARTER shifts (Sylvie 04, Nibs and Orlo and Kip 05, Bram 06, Skip 07, Kit 08).

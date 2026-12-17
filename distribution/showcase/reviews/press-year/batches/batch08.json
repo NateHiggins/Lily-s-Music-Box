@@ -1,0 +1,775 @@
+{
+ "batch": 8,
+ "status": "draft",
+ "theme": "The turn of the year. Byrd's 61 words from the Bay of Whales played eleven times to 2,000 in the snow; Little America named; Party Line's sardines from Corona, twice, in the same hand; the last train fitted with shoe heaters; the Hum petitioners' 2,140 names against the utility's one page; Roosevelt sworn; the Governor's message silent on the Listening Act; Riverhead received afresh, wire and paper agreeing to the vote with eleven seconds over; WORS off Hell Gate; the valves come back from Newark. Weekly incident, already in the archive and kept whole, with the emphasis on the station: New Year's midnight before the Phonautograph Society's forty recorders. The Record gives the public account (1 Jan: 31,000 at the three centers, nine arrests, 'one concerning a coal horse'); the Speaker gives the street's view the same evening (the coal horse up the Jamaica Avenue steps, 'which the horse had not agreed to'); the Record of 2 Jan finds Queens loudest for eleven seconds because of a train at Queensboro Plaza, and the front of 1 Jan pictures the Plaza at midnight. No ink resident is named this week.",
+ "notes": "**Edition-time fix.**\n\n- **29 Dec, Record ear:** 'Ice cutting resumed at Whitestone at 7' in a 06:00 paper; the men were recalled for 7 a.m. that day (Record, 28 Dec). Now 'resumes'.\n\n**Kept with a reason:** 29 Dec lead (played from 10:14 last night until 1:30 a.m.). 31 Dec col2 (the last train fitted 'in the early hours of this morning', before 06:00). 1 Jan lead (the elevated ran until 4 a.m.) and wire (records delivered by 3:10 a.m.). 2 Jan col2 and 3 Jan col1 are previews. 4 Jan lead (10:02 a.m. yesterday, read in TIMING).\n\n**'The Barrier'** appears in kept Byrd items here (30 Dec col2, 30 Dec Speaker col1, 1 Jan Speaker col2) as the real 1928 name of the Ross Ice Shelf. Kept as printed by the editor's ruling of 16 Dec (real 1929 geography).\n\n**Carry-over into batch 09:** none. Justice Rourke rules on Monday 7 January; the Record of the 7th must preview it and the result belongs to the Speaker of the 7th or the Record of the 8th. The Listening Act hearing is 10 a.m. on the 9th.\n\n**Names:** none this week.\n\n**Souvenir layer (17 Dec, batches 02-08 writer).** New slots, all ADD: riddle x7, corner x3, notice x2, Ink Well, strip No. 8, Ink Affairs (31 Dec), the Ink Almanac (Speaker 31 Dec: the year's stars and a corner of the year's stars; Record 1 Jan: the year in figures), serial ch. 8, Dear Doc Latch, pocket map No. 2 (3 Jan). Names: Delia Plume (29 Dec Ink Well, 31 Dec corner), Rafe Splice (30 Dec riddle answer), Della Pleat (31 Dec riddle answer), Ivor Rivet and Bram Clover (31 Dec corner), Mabel Glint (3 Jan riddle answer), each at most twice. **Carry-over into batch 09:** the 5 Jan riddle answer is due (ledger), and the 5 Jan crossword prints No. 1's solution.",
+ "decisions": [
+  {
+   "slot": "1928-12-29/record/col1",
+   "status": "KEEP",
+   "reason": "Week's coal count: 6,050 deliveries, 3,940 by horse, the trucks idle on Christmas Eve for want of drivers; Dutchman's 61 loads. Winter fuel and odd hours."
+  },
+  {
+   "slot": "1928-12-29/record/col2",
+   "status": "KEEP",
+   "reason": "39 of 40 fitted; no ice delay in the week."
+  },
+  {
+   "slot": "1928-12-29/record/col3",
+   "status": "PROTECT",
+   "reason": "Dr. Matthias Strand has played the WORS carol three times and 'gave no opinion.' WORS carrier; the answer never comes."
+  },
+  {
+   "slot": "1928-12-29/record/ear",
+   "status": "RECUT",
+   "reason": "EDITION TIME. The 210 men were recalled for 7 a.m. on the 29th (Record, 28 Dec), so the 06:00 ear cannot say cutting 'resumed'. Now 'resumes'.",
+   "source_sha": "3acf818332",
+   "proposed": "Snow flurries. High 25. Ice cutting resumes at Whitestone at 7."
+  },
+  {
+   "slot": "1928-12-29/record/lead",
+   "status": "KEEP",
+   "reason": "Byrd's first message from the Bay of Whales, 61 words, played at 10:14 last night to 2,000 and eleven times until 1:30 a.m. Before the edition; real expedition arrival (late December 1928)."
+  },
+  {
+   "slot": "1928-12-29/record/wire",
+   "status": "KEEP",
+   "reason": "Marchetti not found; Rourke sits January 7."
+  },
+  {
+   "slot": "1928-12-29/speaker/col1",
+   "status": "KEEP",
+   "reason": "'Mr. Keller is thinking of selling a truck and buying a horse.'"
+  },
+  {
+   "slot": "1928-12-29/speaker/col2",
+   "status": "PROTECT",
+   "reason": "'Or he does, and is keeping us on hold.' WORS carrier."
+  },
+  {
+   "slot": "1928-12-29/speaker/col3",
+   "status": "KEEP",
+   "reason": "'We have stopped riding hungry.'"
+  },
+  {
+   "slot": "1928-12-29/speaker/drama",
+   "status": "KEEP",
+   "reason": "Photo drama 8, 'The Night Operator': the operator who never left the line till the doctor came. The exchange as neighbour."
+  },
+  {
+   "slot": "1928-12-29/speaker/ear",
+   "status": "KEEP",
+   "reason": "'To hear a man say he was cold.'"
+  },
+  {
+   "slot": "1928-12-29/speaker/editorial",
+   "status": "PROTECT",
+   "reason": "Grail's year-end Editor's Chair: ten villains, all Lilith; the women buying two copies; Miss Penrose. One of the 53."
+  },
+  {
+   "slot": "1928-12-29/speaker/lead",
+   "status": "KEEP",
+   "reason": "The window crowd in the Speaker's voice; 'By the tenth so could the policeman.'"
+  },
+  {
+   "slot": "1928-12-29/speaker/wire",
+   "status": "KEEP",
+   "reason": "'The ledger is keeping its own counsel.'"
+  },
+  {
+   "slot": "1928-12-30/record/col1",
+   "status": "PROTECT",
+   "reason": "Party Line's parcel postmarked Corona, December 27, no sender. Protected cat; the sender stays unknown."
+  },
+  {
+   "slot": "1928-12-30/record/col2",
+   "status": "KEEP",
+   "reason": "Little America named (real, late December 1928); message at 3:10 a.m. yesterday. 'The Barrier' is the real 1928 name, left as authored."
+  },
+  {
+   "slot": "1928-12-30/record/col3",
+   "status": "KEEP",
+   "reason": "Used valves 35 cents; 'listen sparingly'. VIII.2 prices."
+  },
+  {
+   "slot": "1928-12-30/record/ear",
+   "status": "KEEP",
+   "reason": "Twelve inches."
+  },
+  {
+   "slot": "1928-12-30/record/lead",
+   "status": "KEEP",
+   "reason": "New Year's Eve preview: trains every eight minutes to 4 a.m., 600 police to three centers, Times Square by wire, the Society's 40 parties; gunfire 'audible in evidence.'"
+  },
+  {
+   "slot": "1928-12-30/record/wire",
+   "status": "KEEP",
+   "reason": "Cutting resumes Monday at Willets Point; 1,400 tons yesterday. First wages back."
+  },
+  {
+   "slot": "1928-12-30/speaker/cartoon",
+   "status": "KEEP",
+   "reason": "Sunday cartoon: 'who has my helmet.'"
+  },
+  {
+   "slot": "1928-12-30/speaker/col1",
+   "status": "KEEP",
+   "reason": "'There is no operator yet. They will want one.'"
+  },
+  {
+   "slot": "1928-12-30/speaker/col2",
+   "status": "KEEP",
+   "reason": "'Aim for the morning instead.'"
+  },
+  {
+   "slot": "1928-12-30/speaker/col3",
+   "status": "KEEP",
+   "reason": "'Good advice for the whole year.'"
+  },
+  {
+   "slot": "1928-12-30/speaker/ear",
+   "status": "KEEP",
+   "reason": "'Do something you would like recorded.'"
+  },
+  {
+   "slot": "1928-12-30/speaker/front",
+   "status": "PROTECT",
+   "reason": "FAN MAIL: the sardines from Corona, no return address. Protected cat; the parcel pictured, no face."
+  },
+  {
+   "slot": "1928-12-30/speaker/lead",
+   "status": "PROTECT",
+   "reason": "'Nobody in Corona sent a cat sardines. Corona is very sure.' Protected cat; the sender unguessed."
+  },
+  {
+   "slot": "1928-12-30/speaker/section",
+   "status": "KEEP",
+   "reason": "Sunday plates of the last week: the Flushing line rehearsing, Father Time with the Elks' sash, the Jamaica Arms, the last leaf. No face identified."
+  },
+  {
+   "slot": "1928-12-30/speaker/wire",
+   "status": "KEEP",
+   "reason": "'Happy New Year, Sound.'"
+  },
+  {
+   "slot": "1928-12-31/record/col1",
+   "status": "KEEP",
+   "reason": "Club 35, Jersey City 22; Dillon 17; five won, four lost at the turn of the year."
+  },
+  {
+   "slot": "1928-12-31/record/col2",
+   "status": "KEEP",
+   "reason": "The fortieth train fitted 'in the early hours of this morning', before 06:00; closes the heater thread begun 28 Nov."
+  },
+  {
+   "slot": "1928-12-31/record/col3",
+   "status": "KEEP",
+   "reason": "Times Square by wire from 11:30 tonight, then Byrd once more; the Society at midnight. Preview."
+  },
+  {
+   "slot": "1928-12-31/record/ear",
+   "status": "KEEP",
+   "reason": "Low 17 at midnight: the forecast for tonight."
+  },
+  {
+   "slot": "1928-12-31/record/lead",
+   "status": "PROTECT",
+   "reason": "2,140 householders and Hesse's 1913 cellar filed; the utility's one page denies 'any tone at any frequency'; the Commission at 10 a.m. on January 15. Hum carrier; never explained."
+  },
+  {
+   "slot": "1928-12-31/record/wire",
+   "status": "PROTECT",
+   "reason": "Signal Ground Rents ends the year owing 28 dollars. Protected rent case."
+  },
+  {
+   "slot": "1928-12-31/speaker/col1",
+   "status": "KEEP",
+   "reason": "The Listening Lady's year in one sentence, 'and repeats none of it, except in this column, nightly, for a penny.' Lists without answering."
+  },
+  {
+   "slot": "1928-12-31/speaker/col2",
+   "status": "KEEP",
+   "reason": "'Bring earplugs or bring a petition, but bring something.'"
+  },
+  {
+   "slot": "1928-12-31/speaker/col3",
+   "status": "KEEP",
+   "reason": "'Who had heard it already through the wall.'"
+  },
+  {
+   "slot": "1928-12-31/speaker/ear",
+   "status": "KEEP",
+   "reason": "'Wrap up, ring out.'"
+  },
+  {
+   "slot": "1928-12-31/speaker/lead",
+   "status": "KEEP",
+   "reason": "New Year's Eve preview at 17:00; 'The walls are listening, and they are sentimental.'"
+  },
+  {
+   "slot": "1928-12-31/speaker/wire",
+   "status": "KEEP",
+   "reason": "'Marchetti, the ground rent and WORS 1610: still no answer from any of you.' Three open serials, left open."
+  },
+  {
+   "slot": "1929-01-01/record/col1",
+   "status": "KEEP",
+   "reason": "Roosevelt sworn at noon today (1 Jan 1929, real), succeeding Smith. Preview."
+  },
+  {
+   "slot": "1929-01-01/record/col2",
+   "status": "KEEP",
+   "reason": "First hut raised at Little America; greetings to the families. Message at 2:40 a.m. yesterday."
+  },
+  {
+   "slot": "1929-01-01/record/col3",
+   "status": "KEEP",
+   "reason": "Newark reopens tomorrow; 400 sleeves Thursday; used valves 40 cents; eggs 64."
+  },
+  {
+   "slot": "1929-01-01/record/ear",
+   "status": "KEEP",
+   "reason": "'The year came in clear at midnight.'"
+  },
+  {
+   "slot": "1929-01-01/record/front",
+   "status": "KEEP",
+   "reason": "Midnight at Queens Plaza, six hours before the edition: E1 holds. THE WEEK'S ROUTE DETAIL, the station at the turn of the year."
+  },
+  {
+   "slot": "1929-01-01/record/lead",
+   "status": "KEEP",
+   "reason": "THE WEEK'S PUBLIC ACCOUNT. 31,000 at the three centers; nine arrests, 'one concerning a coal horse'; no gunfire recorded; the elevated every eight minutes to 4 a.m. All before 06:00."
+  },
+  {
+   "slot": "1929-01-01/record/wire",
+   "status": "KEEP",
+   "reason": "Forty records delivered by 3:10 a.m.; 'Mr. Abbot will not play them until all are compared.'"
+  },
+  {
+   "slot": "1929-01-01/speaker/col1",
+   "status": "KEEP",
+   "reason": "Roosevelt at noon today, reported at 17:00; 'the Listening Act is waiting by the door.'"
+  },
+  {
+   "slot": "1929-01-01/speaker/col2",
+   "status": "KEEP",
+   "reason": "'The dogs send theirs to the seals.' 'The Barrier' left as authored."
+  },
+  {
+   "slot": "1929-01-01/speaker/col3",
+   "status": "KEEP",
+   "reason": "Ask the Operator: the resolutions at 12:40 and 12:55; 'Your building, however, is not so discreet.'"
+  },
+  {
+   "slot": "1929-01-01/speaker/ear",
+   "status": "KEEP",
+   "reason": "'Every head in Queens is louder than the Hum.'"
+  },
+  {
+   "slot": "1929-01-01/speaker/lead",
+   "status": "KEEP",
+   "reason": "THE WEEK'S PARTICIPANT VIEW: the street's midnight, the coal horse up the Jamaica Avenue steps 'which the horse had not agreed to', 'The headaches are at home.'"
+  },
+  {
+   "slot": "1929-01-01/speaker/wire",
+   "status": "KEEP",
+   "reason": "'Fair is fair.'"
+  },
+  {
+   "slot": "1929-01-02/record/col1",
+   "status": "KEEP",
+   "reason": "Roosevelt sworn before 2,000; the Legislature at noon today; Harlan 'after the 9th.'"
+  },
+  {
+   "slot": "1929-01-02/record/col2",
+   "status": "KEEP",
+   "reason": "Newark reopens at 7 this morning with 640 hands; first truck at 3 p.m. Previews."
+  },
+  {
+   "slot": "1929-01-02/record/col3",
+   "status": "KEEP",
+   "reason": "All 40 records in by 3:10 a.m. yesterday, the Far Rockaway party last, 'having walked from the beach.'"
+  },
+  {
+   "slot": "1929-01-02/record/ear",
+   "status": "KEEP",
+   "reason": "Milder; eleven inches."
+  },
+  {
+   "slot": "1929-01-02/record/lead",
+   "status": "KEEP",
+   "reason": "Midnight records of 212 buildings compared, as for the Armistice silence (pays off batch 01's 212); Queens loudest for eleven seconds because of a train at Queensboro Plaza. The station closes the week's incident."
+  },
+  {
+   "slot": "1929-01-02/record/wire",
+   "status": "KEEP",
+   "reason": "Riverhead by wire at 10 tomorrow and paper at 2."
+  },
+  {
+   "slot": "1929-01-02/speaker/col1",
+   "status": "KEEP",
+   "reason": "The Governor's message (farms, water power, roads) silent on the Listening Act; 'The committee room is listening already.'"
+  },
+  {
+   "slot": "1929-01-02/speaker/col2",
+   "status": "KEEP",
+   "reason": "'The pawnbroker on Jackson Avenue is said to have gone very quiet.'"
+  },
+  {
+   "slot": "1929-01-02/speaker/col3",
+   "status": "PROTECT",
+   "reason": "Where's WORS? The Kate Fallon off Hell Gate, 'as if from under the keel.' Mystery carrier."
+  },
+  {
+   "slot": "1929-01-02/speaker/ear",
+   "status": "KEEP",
+   "reason": "'Already behind on its bills.'"
+  },
+  {
+   "slot": "1929-01-02/speaker/lead",
+   "status": "KEEP",
+   "reason": "'Manhattan says it was not trying.'"
+  },
+  {
+   "slot": "1929-01-02/speaker/wire",
+   "status": "KEEP",
+   "reason": "'Same ballots, second opinion.'"
+  },
+  {
+   "slot": "1929-01-03/record/col1",
+   "status": "KEEP",
+   "reason": "Preview of Riverhead at 10 and 2 today; the warrant outstanding."
+  },
+  {
+   "slot": "1929-01-03/record/col2",
+   "status": "KEEP",
+   "reason": "The first truck at 3:20 p.m. yesterday with 1,100 sleeves, 400 for the Arcade; the limit lifted at 8 this morning (a preview)."
+  },
+  {
+   "slot": "1929-01-03/record/col3",
+   "status": "PROTECT",
+   "reason": "Mr. Peter Sloane of the Kate Fallon, WORS at 2:04 a.m. on the 1st; Pike on the 4 p.m. tide, nothing. Mystery carrier."
+  },
+  {
+   "slot": "1929-01-03/record/ear",
+   "status": "KEEP",
+   "reason": "Soft ice off Willets Point."
+  },
+  {
+   "slot": "1929-01-03/record/lead",
+   "status": "KEEP",
+   "reason": "The Legislature convenes; the Governor's message silent on the Act; Pell's request 'under consideration by the custodian, who is looking for it.'"
+  },
+  {
+   "slot": "1929-01-03/record/wire",
+   "status": "KEEP",
+   "reason": "Twenty-four above at Little America; the dogs 'too warm to work.'"
+  },
+  {
+   "slot": "1929-01-03/speaker/col1",
+   "status": "KEEP",
+   "reason": "'The pawnbroker is selling neckties.'"
+  },
+  {
+   "slot": "1929-01-03/speaker/col2",
+   "status": "PROTECT",
+   "reason": "Pike 'heard the river, a ferry and his own teeth.' WORS carrier."
+  },
+  {
+   "slot": "1929-01-03/speaker/col3",
+   "status": "KEEP",
+   "reason": "Listening Lady: the Sunnyside proposal heard twice; 'The first had the elevated in it.' Home life."
+  },
+  {
+   "slot": "1929-01-03/speaker/ear",
+   "status": "KEEP",
+   "reason": "'Watching the sky with both eyes.'"
+  },
+  {
+   "slot": "1929-01-03/speaker/lead",
+   "status": "PROTECT",
+   "reason": "Riverhead twice: the eleven seconds 'and nobody asked what was in them'; Pruitt's and Marchetti's names in neither. Fixed serial facts; the eleven seconds stay unexplained."
+  },
+  {
+   "slot": "1929-01-03/speaker/wire",
+   "status": "KEEP",
+   "reason": "'A committee room, not a trunk.'"
+  },
+  {
+   "slot": "1929-01-04/record/col1",
+   "status": "PROTECT",
+   "reason": "A second parcel 'in the same hand', postmarked Corona, January 2. Protected cat."
+  },
+  {
+   "slot": "1929-01-04/record/col2",
+   "status": "KEEP",
+   "reason": "260 sleeves after the limit lifted at 8:05; used valves 15 cents; eggs 62. Closes the valve famine."
+  },
+  {
+   "slot": "1929-01-04/record/col3",
+   "status": "KEEP",
+   "reason": "The Senate on the Kellogg treaty, Borah opening (January 1929, real); the vote to be recorded 'for the treaty archive.'"
+  },
+  {
+   "slot": "1929-01-04/record/ear",
+   "status": "KEEP",
+   "reason": "Cutting slowed."
+  },
+  {
+   "slot": "1929-01-04/record/lead",
+   "status": "PROTECT",
+   "reason": "Riverhead afresh: wire at 10:02, paper at 2:05, 4 minutes 11 against 4 minutes, 'is not a vote'; Pruitt 'in neither'; Rourke rules Monday. Read in TIMING: yesterday. Fixed serial facts."
+  },
+  {
+   "slot": "1929-01-04/record/wire",
+   "status": "KEEP",
+   "reason": "Forty-one tons hauled by dog team since Monday."
+  },
+  {
+   "slot": "1929-01-04/speaker/col1",
+   "status": "KEEP",
+   "reason": "'It is long enough to say a good deal, Mr. Chairman.'"
+  },
+  {
+   "slot": "1929-01-04/speaker/col2",
+   "status": "KEEP",
+   "reason": "'Nobody is buying them second-hand.'"
+  },
+  {
+   "slot": "1929-01-04/speaker/col3",
+   "status": "KEEP",
+   "reason": "'So the future can hear who said aye.'"
+  },
+  {
+   "slot": "1929-01-04/speaker/ear",
+   "status": "KEEP",
+   "reason": "'So is the price of valves.'"
+  },
+  {
+   "slot": "1929-01-04/speaker/lead",
+   "status": "PROTECT",
+   "reason": "Party Line's second parcel: 'the Speaker does not guess about Corona in a month like this.' Protected cat; the sender stays unguessed."
+  },
+  {
+   "slot": "1929-01-04/speaker/wire",
+   "status": "KEEP",
+   "reason": "'It was not forty.'"
+  },
+  {
+   "slot": "1928-12-29/speaker/riddle",
+   "status": "ADD",
+   "proposed": {
+    "ask": "Who am I? I roll a little wedge down my forearm, and no stool at the quiet end has wobbled since I came.",
+    "answer": "Polar Ice. The room above, left sash, is the basket man's."
+   },
+   "reason": "SOUVENIR (SPINE.md). Tomorrow's Answer. Who-am-I. Names Rafe Splice on 30 Dec (b08, once)."
+  },
+  {
+   "slot": "1928-12-30/speaker/riddle",
+   "status": "ADD",
+   "proposed": {
+    "ask": "Who am I? I live in a tall dormer over the best clothes on the arcade side, and on Saturdays I write about yours.",
+    "answer": "Mr. Rafe Splice, at the quiet end of the bar counter, eight till eleven."
+   },
+   "reason": "SOUVENIR (SPINE.md). Tomorrow's Answer. Who-am-I. Names Della Pleat on 31 Dec (b08, once)."
+  },
+  {
+   "slot": "1928-12-31/speaker/riddle",
+   "status": "ADD",
+   "proposed": {
+    "ask": "What do you live on if you mend clocks and are never paid on time? Name the shop with the narrow bay.",
+    "answer": "Miss Della Pleat, in the tall dormer over Sunday Best. Her column is in Saturday's paper."
+   },
+   "reason": "SOUVENIR (SPINE.md). Tomorrow's Answer. Sol Pendle's home, not named (his card is 11 Jan)."
+  },
+  {
+   "slot": "1929-01-01/speaker/riddle",
+   "status": "ADD",
+   "proposed": {
+    "ask": "Where do the bundles come in before the cat folds them, watched by a straw man from his loft?",
+    "answer": "Borrowed Time. The narrow bay upstairs is the clock mender's."
+   },
+   "reason": "SOUVENIR (SPINE.md). Tomorrow's Answer. Orlo Ream's loft, not named."
+  },
+  {
+   "slot": "1929-01-02/speaker/riddle",
+   "status": "ADD",
+   "proposed": {
+    "ask": "Behind a shop that rebuilds soles is a room whose sill is low enough for a shoe to step over. Whose room?",
+    "answer": "The delivery yard behind Night Edition. The loft above it has the best view of the morning."
+   },
+   "reason": "SOUVENIR (SPINE.md). Tomorrow's Answer. Names Mabel Glint on 3 Jan (b08, once)."
+  },
+  {
+   "slot": "1929-01-03/speaker/riddle",
+   "status": "ADD",
+   "proposed": {
+    "ask": "Over the pantry at the back of the bodega, a window looks down on the jars. Who looks out of it?",
+    "answer": "Miss Mabel Glint's, behind Shoe Rebuilding. She is at the bench on Saturday mornings."
+   },
+   "reason": "SOUVENIR (SPINE.md). Tomorrow's Answer. Bram Clover's home, not named."
+  },
+  {
+   "slot": "1929-01-04/speaker/riddle",
+   "status": "ADD",
+   "proposed": {
+    "ask": "Three of us sit in a stack at the Arcade luncheonette and will not rest until the smallest is on top. What are we?",
+    "answer": "The honey man, from the bodega loft. He is at the low shelf by six."
+   },
+   "reason": "SOUVENIR (SPINE.md). Tomorrow's Answer. Last riddle of the range; answer due 5 Jan (ledger)."
+  },
+  {
+   "slot": "1928-12-29/speaker/inkwell",
+   "status": "ADD",
+   "proposed": {
+    "headline": "The Ink Well: the year's best-dressed, by one who dressed some of them",
+    "byline": "By Miss Della Pleat",
+    "body": "Eight Saturdays of this column are enough to judge a year by. Best-dressed window: Sunday Best's, every day at three, by an interested party. Best ears: Miss Delia Plume's, conceded. Best silver: the Saturday shoe bench. Best hat: the one nobody is wearing, last reported on a hook at the bar. Best-dressed gentleman: the conductor at the inner Forty-first Avenue stop, whose ears have stood up straight through every frost. On New Year's Eve this column will be in black, as it is every evening, and expects to be copied."
+   },
+   "reason": "SOUVENIR (SPINE.md). The Ink Well, year's end. Concedes Delia's ears after the misprint (rivalry continues; the truce is b50). The hat line follows the 27 Dec sighting. Names Delia once in b08."
+  },
+  {
+   "slot": "1928-12-29/speaker/corner",
+   "status": "ADD",
+   "proposed": {
+    "headline": "The case of the hundred and fifth saucer",
+    "body": "The two off-duty policemen at the Last Cup have caught every saucer that rolled off the counter since the frost, a hundred and four by their own count. On Thursday one got past them. They have asked for the case to be reopened."
+   },
+   "reason": "SOUVENIR (SPINE.md). Around the Corner. The round policemen again, in a new month (17 Nov was November)."
+  },
+  {
+   "slot": "1928-12-30/speaker/strip",
+   "status": "ADD",
+   "proposed": {
+    "title": "Around the Stoop",
+    "number": 8,
+    "panels": [
+     {
+      "staging": "The last Sunday of the year. Light snow. Sylvie Loop ties the last bundle; the brick cradle is empty.",
+      "lettering": ""
+     },
+     {
+      "staging": "Nibs Kiln arrives, arms behind his back, and sets in the cradle the same chipped brick as every strip before.",
+      "lettering": "(Same brick?)"
+     },
+     {
+      "staging": "The twine heart round the old brick. The two sit side by side on the step, looking out at the snow.",
+      "lettering": "Same brick."
+     }
+    ]
+   },
+   "reason": "SOUVENIR (SPINE.md). Around the Stoop No. 8, the year's last Sunday. Continuity: the same brick since No. 1. Hands hidden. Drawn art owed."
+  },
+  {
+   "slot": "1928-12-31/record/inkaffairs",
+   "status": "ADD",
+   "proposed": {
+    "headline": "Detachable-member claims at 58 for the year; State department receives letters",
+    "body": "Claims of the detachable class closed the year at 58 with the Queens Mutual Casualty Company, against 2 in 1927, the company's year-end statement shows. None has been paid since December 1. The State Insurance Department has received eleven letters on the exclusion and on the phrase 'act of ink,' and will decide in the new year whether to hold a hearing. The company states that it 'welcomes clarity.'"
+   },
+   "reason": "SOUVENIR (SPINE.md). Ink Affairs, year's end. The insurance thread's sober total (41 by 12 Nov; 58 by the year's end) and the plant for the State Insurance Department hearing (b13-15)."
+  },
+  {
+   "slot": "1928-12-31/speaker/stars",
+   "status": "ADD",
+   "proposed": {
+    "headline": "The Ink Almanac: the year's stars",
+    "signs": [
+     "Aries: a hard spring and a sprung floor. Learn the step by the arcade machines before Easter.",
+     "Taurus: your year is in jars. Face them the way they will be eaten from.",
+     "Gemini: two clocks, two opinions. Be wound gently and lose only one beat.",
+     "Cancer: you will move house twice in your head and never in fact. Lunch at noon.",
+     "Leo: a picture will be unkind to somebody you admire. Admire them anyway.",
+     "Virgo: a brush laid square begins a year well. The bodega threshold, mornings.",
+     "Libra: three saucers, one stride. Balance comes after four.",
+     "Scorpio: an underwriter will disappoint you in writing. Keep the letter.",
+     "Sagittarius: ride the kneeling car once a month and thank it on the step.",
+     "Capricorn: the tank platform at five is the year's best seat.",
+     "Aquarius: a shadow will keep late hours this year. Leave a light on for it.",
+     "Pisces: something lost this autumn has been at home all along. Look nearer."
+    ]
+   },
+   "reason": "SOUVENIR (SPINE.md). SPECIAL, the Ink Almanac (Speaker, 31 Dec): the year's stars as a twelve-month forecast. Each sign nudges to a real place or hour. Fair clues, never solutions: Leo (the lobby card, b17-19), Scorpio (the claim), Aquarius (the shadow's evening job, b40), Pisces (the hat, 9 Nov 1929)."
+  },
+  {
+   "slot": "1928-12-31/speaker/corner",
+   "status": "ADD",
+   "proposed": {
+    "headline": "The Almanac's stars of 1928",
+    "body": "Best turn between sets: Miss Delia Plume, with a coaster. Best two notes: Mr. Ivor Rivet, fourth on the Christmas Eve bill and in tune with every door he mends. Best jars: Mr. Bram Clover's, faced right at six every morning. Best background: unpaid, and writing letters."
+   },
+   "reason": "SOUVENIR (SPINE.md). SPECIAL, the Ink Almanac's 'year's stars' as celebrities. Celebrates three residents' careers and keeps the backgrounds thread awake. Names Delia (second in b08), Ivor and Bram once each in b08. No review of the Christmas Eve bill itself; Ivor's billing is from 22 and 24 Dec."
+  },
+  {
+   "slot": "1929-01-01/record/inkaffairs",
+   "status": "ADD",
+   "proposed": {
+    "headline": "The Ink Almanac for 1929: the arcade side's year in figures",
+    "body": "Compiled from this paper's notices and the public offices. Shadows found, one; claimed, one. Hats lost, one; sighted, five times; returned, none. Claims of the detachable class, 58; paid since December 1, none. Pipes that burst and were found whole, three. Snow returned to the pavement unassisted, eleven loads. Coin boxes on the Arcade wall, three, one certified silent. Sunrise on January 1, 7:20 a.m."
+   },
+   "reason": "SOUVENIR (SPINE.md). SPECIAL, the Ink Almanac (Record, 1 Jan). Sober tables of the toon year from the Record's own items: shadow (10, 13 Nov), hat (12 Nov; sightings 15, 16, 28 Nov, 12, 27 Dec), insurance (31 Dec), pipes (19 Nov), snow (26 Nov), coin box (22 Nov). No joke."
+  },
+  {
+   "slot": "1929-01-01/record/notice",
+   "status": "ADD",
+   "proposed": {
+    "body": "Found on Jackson Avenue by the Arcade after midnight: one cheer, small, which went on after the crowd had gone home. It is being kept at News & Cigars, quietly."
+   },
+   "reason": "SOUVENIR (SPINE.md). Lost and Found, New Year's morning (events after midnight, before 06:00)."
+  },
+  {
+   "slot": "1929-01-01/speaker/serial",
+   "status": "ADD",
+   "proposed": {
+    "title": "The Man Who Mislaid His Outline",
+    "chapter": 8,
+    "body": "He came home on New Year's Eve with nothing to show, and found Mrs. Bracket waiting on the landing with her needles. She had heard from the laundry, she said. She was sorry about the bucket. She had been knitting since Boxing Day. It was an edge, a whole one, of soft wool, long enough to go round a bookkeeper with a little over for the collar. She put it round him there on the mat. It fitted well enough, and for the first time in weeks he felt himself firm up inside it. Then he caught sight of himself in the hall glass. The edge was red. Bookkeepers are not red. And under the front door, as the bells began, slid a second card. (To be continued.)"
+   },
+   "reason": "SOUVENIR (SPINE.md). Serial 1, chapter 8 of 13 (beat: Mrs. Bracket knits a temporary edge; the wrong colour). The second card leads to chapter 9's shut shop."
+  },
+  {
+   "slot": "1929-01-02/speaker/advice",
+   "status": "ADD",
+   "proposed": {
+    "headline": "Dear Doc Latch",
+    "letter": "Dear Doc Latch, I resolved on Monday night to stop bouncing in the new year. I lasted until twelve o'clock exactly, when a train went over the Plaza and I went with it, a foot. Is my resolution broken, or only bent? SPRUNG, INNER PAVEMENT",
+    "answer": "Dear Sprung, bent. A resolution is like a floorboard: the good ones give a little and come back. Bounce at home and on the gallery tiles, where it is admired, and hold still on the stoop, where it upsets the bundles. If you cannot stop at all, see me at the pharmacy worktop before one. D. L."
+   },
+   "reason": "SOUVENIR (SPINE.md). Dear Doc Latch, New Year. The bounce found on the inner pavement (Record, 19 Nov) writes in; the train at the Plaza at the stroke matches the Record of 2 Jan."
+  },
+  {
+   "slot": "1929-01-02/speaker/corner",
+   "status": "ADD",
+   "proposed": {
+    "headline": "Restacked for the new year",
+    "body": "The captain outside Left Luggage has stacked his crates for the new year in a new order, tallest at the back, and steadied every lid twice. Asked what is in them, he said what he always says, which is nothing at all, and steadied another."
+   },
+   "reason": "SOUVENIR (SPINE.md). Around the Corner. The captain's crates in a new month (24 Nov was November). Nothing leaves; no direction given."
+  },
+  {
+   "slot": "1929-01-03/speaker/map",
+   "status": "ADD",
+   "proposed": {
+    "headline": "The Speaker's pocket map, No. 2: from the bodega to the stoop",
+    "number": 2,
+    "body": "1. The bodega window and its empty pedestal. The dresser is in from noon till six. 2. The low grocery shelf. Jars faced from six till ten. 3. The inner stair. A folded blanket underneath; the brushes come home here. 4. The threshold. Brushes are laid square to it, nine till four. 5. Polar Ice. Empty baskets come back along the inner pavement from eight. 6. The hydrant. Mind the rebound. 7. The inner Forty-first Avenue stop. The car kneels for its step. 8. News & Cigars and the news stoop. Bundles from four, bricks from five, offcuts till eight."
+   },
+   "reason": "SOUVENIR (SPINE.md). Pocket map No. 2 (first Thursday of January). The legend is the text; the drawing is owed. Every place is a placement; no directions are printed.",
+   "art": "A street-level cutaway of the bodega (window, low shelf, inner stair, threshold) and the pavement beyond it to Polar Ice, the hydrant, the inner Forty-first Avenue stop and the news stoop, each marked by a numbered circle (numerals set as type). Small silhouettes only, no hands. Shows the built street's own frontages and nothing beyond them; positions from the built scene (Codex)."
+  },
+  {
+   "slot": "1929-01-04/record/notice",
+   "status": "ADD",
+   "proposed": {
+    "body": "Lost: the last minute of 1928, from a clock in the arcade, which struck twelve at 11:59 and has kept a minute ahead since. Finder asked to return it before the clock is next wound."
+   },
+   "reason": "SOUVENIR (SPINE.md). Lost and Found. One of the two arcade clocks (touch: they miss a beat when wound), at the year's turn."
+  }
+ ],
+ "ledger": [
+  {
+   "thread": "almanac",
+   "date": "1929-01-01",
+   "slot": "record/inkaffairs",
+   "kind": "beat",
+   "fact": "Ink Almanac figures: shadows 1 found/1 claimed; hat 1 lost, 5 sightings, 0 returned; detachable claims 58, none paid since 1 Dec; 3 pipes whole; 11 loads of snow; 3 coin boxes, 1 silent; sunrise 7:20."
+  },
+  {
+   "thread": "insurance",
+   "date": "1928-12-31",
+   "slot": "record/inkaffairs",
+   "kind": "plant",
+   "fact": "58 detachable-class claims for 1928 (2 in 1927); State Insurance Department has 11 letters on the exclusion and on 'act of ink' and will decide in the new year on a hearing."
+  },
+  {
+   "thread": "shadow",
+   "date": "1928-12-31",
+   "slot": "speaker/stars",
+   "kind": "plant",
+   "fact": "Almanac, Aquarius: 'a shadow will keep late hours this year' (fair clue for b40)."
+  },
+  {
+   "thread": "hat",
+   "date": "1928-12-31",
+   "slot": "speaker/stars",
+   "kind": "plant",
+   "fact": "Almanac, Pisces: 'something lost this autumn has been at home all along'."
+  },
+  {
+   "thread": "delia_career",
+   "date": "1928-12-31",
+   "slot": "speaker/stars",
+   "kind": "plant",
+   "fact": "Almanac, Leo: 'a picture will be unkind to somebody you admire' (the lobby card, b17-19)."
+  },
+  {
+   "thread": "delia_della",
+   "date": "1928-12-29",
+   "slot": "speaker/inkwell",
+   "kind": "beat",
+   "fact": "Della concedes 'Best ears: Miss Delia Plume's'."
+  },
+  {
+   "thread": "backgrounds",
+   "date": "1928-12-31",
+   "slot": "speaker/corner",
+   "kind": "beat",
+   "fact": "Almanac: 'Best background: unpaid, and writing letters.'"
+  },
+  {
+   "thread": "bounce",
+   "date": "1929-01-02",
+   "slot": "speaker/advice",
+   "kind": "payoff",
+   "fact": "The bounce of 19 Nov writes to Doc Latch as SPRUNG, INNER PAVEMENT; the Plaza train at midnight (Record, 2 Jan)."
+  },
+  {
+   "thread": "map",
+   "date": "1929-01-03",
+   "slot": "speaker/map",
+   "kind": "beat",
+   "fact": "Pocket map No. 2: from the bodega to the stoop, eight places."
+  },
+  {
+   "thread": "serial1",
+   "date": "1929-01-01",
+   "slot": "speaker/serial",
+   "kind": "beat",
+   "fact": "Ch. 8: Mrs. Bracket's knitted edge is red; a second card slides under the door."
+  },
+  {
+   "thread": "strip",
+   "date": "1928-12-30",
+   "slot": "speaker/strip",
+   "kind": "beat",
+   "fact": "No. 8: the same brick as every strip."
+  },
+  {
+   "thread": "riddles",
+   "date": "1929-01-04",
+   "slot": "speaker/riddle",
+   "kind": "plant",
+   "fact": "Answer due 5 Jan: 'The three plates at the Arcade luncheonette. They sort themselves by size at every noon rush.'"
+  }
+ ],
+ "hooks": [
+  {
+   "date": "1929-01-03",
+   "kind": "decoration",
+   "proposal": "Pocket map No. 2 pinned beside No. 1.",
+   "needs": "Drawn map; pin-up interaction."
+  },
+  {
+   "date": "1928-12-31",
+   "kind": "scavenger",
+   "proposal": "The Almanac's twelve stars as a year-long list of places to visit by month.",
+   "needs": "Nothing printed promises it."
+  }
+ ],
+ "photos": [],
+ "verify": [
+  "Map No. 2 places: bodega window and pedestal, low shelf, inner stair, threshold, Polar Ice, the hydrant, the inner 41st Avenue stop, News & Cigars and the news stoop. Confirm they can be drawn in one street cutaway without inventing adjacency; otherwise split the drawing.",
+  "Riddle answers: Rafe Splice at the quiet end of the bar counter 20-23, Della Pleat's tall dormer over Sunday Best, Borrowed Time's narrow bay, the delivery yard behind Night Edition, Mabel Glint's rear room behind Shoe Rebuilding, the bodega loft window, the three luncheonette plates."
+ ]
+}

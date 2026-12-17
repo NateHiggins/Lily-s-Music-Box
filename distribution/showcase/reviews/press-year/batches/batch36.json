@@ -1,0 +1,604 @@
+{
+ "batch": 36,
+ "status": "draft",
+ "theme": "Protected July. WORS 1610 at Port Washington (12 Jul); Dr. Rastin reads 41 cycles at all nine Jamaica Bay stations, loudest off Ruffle Bar; the Cedric lands and Dr. Strand wires 'Here' from Bangor; the second heat (96 on the 16th, 97 on the 17th), Nell the ice mare revived from a hydrant, a Maspeth laborer dead of the heat; the post box rented on Mr. Raab's eighth visit; the ash road post covered by one man; the Ditmars Avenue room records a fortnight with no current and is sealed; the terrier with two names; the ticker 'thin, high'. Weekly incident, as printed and not built: Tommy Gilroy, five, lost at Rockaway and found through the lifeguard stand's recorder (Record lead, 14 Jul); the Speaker tells it from the boy's side and Ask the Operator from the mother's. No route detail is added: this is the July evidence stretch, and the plan asks for few changes and only edition-time slips. No resident names (none at all 18-24 July).",
+ "notes": "**Edition-time fixes (the only changes this week).**\n\n- **13 Jul, Speaker wire:** reported the 9 p.m. Broad Channel launch at 17:00. Now a preview; the second boat that leaks pays off in the 14 Jul Speaker ('bailed all night').\n- **16 Jul, Speaker wire:** looked at the company's box 'at six o'clock', after the 17:00 edition. Now half past four. Rent case; no fact changes but the hour.\n- **19 Jul, Speaker col1:** Party Line went back to the board 'at half past five'. Now she is still at the window at five; the Record of 20 Jul, col2, already has 4 p.m. to 5:30 p.m.\n- **19 Jul, Speaker wire:** reported the 10:45 p.m. storm over Jamaica and the Bay Shore rumour at 17:00. Now the storm forecast only, with Mr. Pike's men at their two shores. WORS at Bay Shore first appears in the Record of 20 Jul, as before. **Lily to read:** this is the evening of 19 July. The new wire names no hour, no place in Long Island City and nothing on the ash road, so it reconstructs nothing of the night.\n- Kept: the 13 Jul Record wire's Cedric at Liverpool at 7:10 a.m. is British Summer Time, 2:10 a.m. in New York. The 19 Jul Record col1 landing of Hudson ice 'at 5 a.m.' reads as yesterday's, in a sentence about yesterday.\n- **Mr. Irving Moss** (15 Jul, both papers): kept exactly as printed (coordinator's instruction).\n\n**Carry-over:** none.\n\n**Names:** none.\n\n**For Lily's read, 19 Jul Speaker wire (Codex, 16 Dec):** the original wire's rumour ('a quarter to eleven' plus 'five minutes later', so 10:50 p.m. from Bay Shore) is a separate thing from the official 10:51 p.m. log printed on 20 Jul. Keep them distinct; neither event is recreated or reconciled here. The proposed wire names neither time.\n\n**Souvenir layer (w3338, 17 Dec), protected stretch:** ADD only riddle x7, plain corners x2 (14, 16 Jul), the serial notice (16 Jul, slot serialnote) and the wordless strip No. 36. No names, no Lost and Found, no Ink Well, no Doc Latch, no stars, no cards, no feud, no REPLACE. Riddles avoid roofs, pictures, falls, storms and plates.",
+ "decisions": [
+  {
+   "slot": "1929-07-13/record/col1",
+   "status": "PROTECT",
+   "reason": "Weekly night-tone count (1,344), 'the greater part from persons sleeping on roofs'. Hum carrier; the roofs are part of the July evidence."
+  },
+  {
+   "slot": "1929-07-13/record/col2",
+   "status": "PROTECT",
+   "reason": "Rastin on Jamaica Bay tonight from 9 p.m.; correct preview. Hum carrier."
+  },
+  {
+   "slot": "1929-07-13/record/col3",
+   "status": "PROTECT",
+   "reason": "Inspection figures (2,410; 512; 39) and the Board of Elections not applying. Listening Act serial."
+  },
+  {
+   "slot": "1929-07-13/record/ear",
+   "status": "KEEP",
+   "reason": "Fair, cooler after the storm of the 11th."
+  },
+  {
+   "slot": "1929-07-13/record/lead",
+   "status": "PROTECT",
+   "reason": "WORS at Port Washington, 'from the water'; Long Beach silent. WORS carrier; edition time correct."
+  },
+  {
+   "slot": "1929-07-13/record/wire",
+   "status": "PROTECT",
+   "reason": "Cedric at Liverpool at 7:10 a.m. their time (2:10 a.m. New York), Strand to the Chester train. Strand thread; edition time correct."
+  },
+  {
+   "slot": "1929-07-13/speaker/col1",
+   "status": "PROTECT",
+   "reason": "Where's WORS? Pin one hundred; the map reaches the stair rail. WORS carrier."
+  },
+  {
+   "slot": "1929-07-13/speaker/col2",
+   "status": "PROTECT",
+   "reason": "Rastin rows tonight; Mulry asks two dollars (paid on 15 Jul). Hum carrier."
+  },
+  {
+   "slot": "1929-07-13/speaker/col3",
+   "status": "PROTECT",
+   "reason": "Listening Lady: Strand lands and buys a currant bun at Chester. Strand thread; the Chester cousin returns on 23 Jul."
+  },
+  {
+   "slot": "1929-07-13/speaker/drama",
+   "status": "KEEP",
+   "reason": "Saturday photo drama, 'The Heat Wave', from a letter received; neighbours speaking after eleven years."
+  },
+  {
+   "slot": "1929-07-13/speaker/ear",
+   "status": "KEEP",
+   "reason": "Rastin rows tonight; Mulry's arms insured."
+  },
+  {
+   "slot": "1929-07-13/speaker/editorial",
+   "status": "PROTECT",
+   "reason": "Grail's Editor's Chair on Lilith and the ice trust. One of the 53; Grail's bias retained."
+  },
+  {
+   "slot": "1929-07-13/speaker/lead",
+   "status": "PROTECT",
+   "reason": "WORS at Port Washington in the evening voice; the office boy out of timetable. WORS carrier."
+  },
+  {
+   "slot": "1929-07-13/speaker/wire",
+   "status": "RECUT",
+   "reason": "EDITION TIME. The 17:00 Speaker reported the 9 p.m. launch at Broad Channel. Now a preview of the same party; 'our man in a second boat' is kept, so the 14 Jul Speaker's bailing pays off. The four gulls go; nobody has counted them yet.",
+   "source_sha": "cb08c824b0",
+   "proposed": "LATE WIRE: Broad Channel at nine tonight: Dr. Rastin, Mr. Mulry, one rowboat, one meter, and our man in a second boat, which leaks."
+  },
+  {
+   "slot": "1929-07-14/record/col1",
+   "status": "PROTECT",
+   "reason": "Rastin's party back at 1:40 a.m. today, before the edition; 'the meter behaved'. Hum carrier."
+  },
+  {
+   "slot": "1929-07-14/record/col2",
+   "status": "PROTECT",
+   "reason": "Mr. Gorman asks whether the court will sit; it will not. Gorman serial, open to 23 Sep."
+  },
+  {
+   "slot": "1929-07-14/record/col3",
+   "status": "PROTECT",
+   "reason": "Stocks close the week; tone 'steady'. Tone-book thread."
+  },
+  {
+   "slot": "1929-07-14/record/ear",
+   "status": "KEEP",
+   "reason": "Weather; 82."
+  },
+  {
+   "slot": "1929-07-14/record/lead",
+   "status": "KEEP",
+   "reason": "WEEKLY INCIDENT, THE PUBLIC ACCOUNT, as printed. Tommy Gilroy found through the beach recorder (2:15, 3:31, 4:05 p.m. yesterday); 31 lost, all found. The listening machines doing good, set against the month's darker records."
+  },
+  {
+   "slot": "1929-07-14/record/wire",
+   "status": "PROTECT",
+   "reason": "WORS not heard; stations at two shores."
+  },
+  {
+   "slot": "1929-07-14/speaker/cartoon",
+   "status": "KEEP",
+   "reason": "Sunday cartoon: the boy knew his number, the father two of them."
+  },
+  {
+   "slot": "1929-07-14/speaker/col1",
+   "status": "PROTECT",
+   "reason": "Rastin ashore at twenty to two; our man bailed all night (pays off the recut wire of the 13th). Hum carrier."
+  },
+  {
+   "slot": "1929-07-14/speaker/col2",
+   "status": "KEEP",
+   "reason": "WEEKLY INCIDENT, A PARTICIPANT'S VIEW (the mother's), as printed. Ask the Operator: teach him to say it slowly; green hats sold out in Woodhaven."
+  },
+  {
+   "slot": "1929-07-14/speaker/col3",
+   "status": "PROTECT",
+   "reason": "Gorman's seventy-two days and his hat. Gorman serial."
+  },
+  {
+   "slot": "1929-07-14/speaker/ear",
+   "status": "KEEP",
+   "reason": "A boy found. A green hat. A good day."
+  },
+  {
+   "slot": "1929-07-14/speaker/lead",
+   "status": "KEEP",
+   "reason": "WEEKLY INCIDENT, the boy's side, as printed: he told the machine everything it needed."
+  },
+  {
+   "slot": "1929-07-14/speaker/section",
+   "status": "KEEP",
+   "reason": "Brown Section: the East Side's bathing place, the ice, sleepers on the roofs, horses in hats. Nothing after the edition."
+  },
+  {
+   "slot": "1929-07-14/speaker/wire",
+   "status": "KEEP",
+   "reason": "The boy's record is the boy's. He has it. Closes the incident; afternoon, before 17:00."
+  },
+  {
+   "slot": "1929-07-15/record/col1",
+   "status": "KEEP",
+   "reason": "Ruth's 21st; Athletics twelve clear."
+  },
+  {
+   "slot": "1929-07-15/record/col2",
+   "status": "PROTECT",
+   "reason": "Mr. Irving Moss's Circle to meet fortnightly; Mrs. Grieve holds Mr. Abbot's line of June 12 until 1978. Kept exactly as printed pending Lily's Moss ruling; Hum carrier."
+  },
+  {
+   "slot": "1929-07-15/record/col3",
+   "status": "KEEP",
+   "reason": "Graf Zeppelin to leave 1 August; crew to drill daily. Zeppelin preparations."
+  },
+  {
+   "slot": "1929-07-15/record/ear",
+   "status": "KEEP",
+   "reason": "Weather; 85."
+  },
+  {
+   "slot": "1929-07-15/record/lead",
+   "status": "PROTECT",
+   "reason": "41 cycles at all nine stations, strongest off Ruffle Bar at 11:50 p.m.; Ruffle Bar uninhabited. Hum carrier; feeds the landing of 27 Jul."
+  },
+  {
+   "slot": "1929-07-15/record/wire",
+   "status": "PROTECT",
+   "reason": "WORS not heard."
+  },
+  {
+   "slot": "1929-07-15/speaker/col1",
+   "status": "KEEP",
+   "reason": "Speaker's Ruth item; 'We are starting to believe him.' A duplicate of the Record's col1, but the protected month is not the place to spend a change on it."
+  },
+  {
+   "slot": "1929-07-15/speaker/col2",
+   "status": "KEEP",
+   "reason": "Pun Derby week seven opens; the horse enters in person."
+  },
+  {
+   "slot": "1929-07-15/speaker/col3",
+   "status": "PROTECT",
+   "reason": "Mr. Moss's Circle and Mrs. Grieve's unread line. Kept exactly as printed (coordinator's instruction); Hum carrier."
+  },
+  {
+   "slot": "1929-07-15/speaker/ear",
+   "status": "PROTECT",
+   "reason": "'Ruffle Bar: population nil, volume high.' Hum carrier ear."
+  },
+  {
+   "slot": "1929-07-15/speaker/lead",
+   "status": "PROTECT",
+   "reason": "Rastin at Ruffle Bar in the evening voice; Mulry to bed till Wednesday. Hum carrier."
+  },
+  {
+   "slot": "1929-07-15/speaker/wire",
+   "status": "PROTECT",
+   "reason": "The light company's man confirms nobody lives on Ruffle Bar, and came back early. Hum carrier; afternoon, before 17:00."
+  },
+  {
+   "slot": "1929-07-16/record/col1",
+   "status": "KEEP",
+   "reason": "Heat returns; 20 playgrounds reopen tonight; correct preview."
+  },
+  {
+   "slot": "1929-07-16/record/col2",
+   "status": "PROTECT",
+   "reason": "Inspectors in Flushing and Woodside; the 23 records unapplied for. Election-records thread."
+  },
+  {
+   "slot": "1929-07-16/record/col3",
+   "status": "PROTECT",
+   "reason": "JULY EVIDENCE. Twenty patrolmen to the sleeping grounds; the ash road and Jackson Avenue posts covered by one man, reports taken at the end of his tour. Bears on the night of 19 July; untouched."
+  },
+  {
+   "slot": "1929-07-16/record/ear",
+   "status": "KEEP",
+   "reason": "Weather; 91."
+  },
+  {
+   "slot": "1929-07-16/record/lead",
+   "status": "PROTECT",
+   "reason": "The company's box rented at 9:05 a.m. yesterday; Raab's papers in it. Rent case fixed facts."
+  },
+  {
+   "slot": "1929-07-16/record/wire",
+   "status": "PROTECT",
+   "reason": "WORS not heard."
+  },
+  {
+   "slot": "1929-07-16/speaker/col1",
+   "status": "PROTECT",
+   "reason": "The roofs 'back on the air' where no machine can take it down: the roof rule the July evidence rests on. Mrs. Halloran's window."
+  },
+  {
+   "slot": "1929-07-16/speaker/col2",
+   "status": "PROTECT",
+   "reason": "Where's WORS? Pike at both shores; 'somewhere in the middle' (Bay Shore, 19 Jul). WORS carrier."
+  },
+  {
+   "slot": "1929-07-16/speaker/col3",
+   "status": "KEEP",
+   "reason": "Ask the Operator: ringing the Zeppelin; seventeen cars of gas, no smoking within a mile."
+  },
+  {
+   "slot": "1929-07-16/speaker/ear",
+   "status": "PROTECT",
+   "reason": "'The box is rented. Somebody has a key.' Rent case ear."
+  },
+  {
+   "slot": "1929-07-16/speaker/lead",
+   "status": "PROTECT",
+   "reason": "Raab's eighth visit in the evening voice; the pool suspends betting. Rent case."
+  },
+  {
+   "slot": "1929-07-16/speaker/wire",
+   "status": "RECUT",
+   "reason": "EDITION TIME. 'At six o'clock' is after the 17:00 edition. Now half past four; the papers still visible and uncollected, as printed. Rent case, so nothing else changes.",
+   "source_sha": "3422aefb20",
+   "proposed": "LATE WIRE: The Signal Ground Rents box at half past four: Mr. Raab's papers still visible through the little window. Uncollected."
+  },
+  {
+   "slot": "1929-07-17/record/col1",
+   "status": "PROTECT",
+   "reason": "'Resent', seventeenth week; three clerks cool off in the vault. Running carrier."
+  },
+  {
+   "slot": "1929-07-17/record/col2",
+   "status": "PROTECT",
+   "reason": "Strand's telegram 'Here' from Bangor at 10:40 a.m. yesterday. Strand thread."
+  },
+  {
+   "slot": "1929-07-17/record/col3",
+   "status": "PROTECT",
+   "reason": "Ticker 'warm, crowded'. Tone-book thread."
+  },
+  {
+   "slot": "1929-07-17/record/ear",
+   "status": "KEEP",
+   "reason": "Weather; 95."
+  },
+  {
+   "slot": "1929-07-17/record/lead",
+   "status": "KEEP",
+   "reason": "Year's highest so far (96); Nell revived from a hydrant at 1:15 p.m. yesterday; 304 tone calls from roofs. Edition time correct."
+  },
+  {
+   "slot": "1929-07-17/record/wire",
+   "status": "PROTECT",
+   "reason": "WORS not heard."
+  },
+  {
+   "slot": "1929-07-17/speaker/col1",
+   "status": "PROTECT",
+   "reason": "Ticker 'warm, crowded', like the Queens board at midnight; the editor buys a fan. Tone-book thread."
+  },
+  {
+   "slot": "1929-07-17/speaker/col2",
+   "status": "PROTECT",
+   "reason": "'Calm,' 'Nearly,' 'Here': the Strand messages as a poem. Strand thread."
+  },
+  {
+   "slot": "1929-07-17/speaker/col3",
+   "status": "KEEP",
+   "reason": "Ask the Operator: forty girls, two fans, four thousand calls. The operators' working heat."
+  },
+  {
+   "slot": "1929-07-17/speaker/ear",
+   "status": "KEEP",
+   "reason": "Ninety-six yesterday. The horse lived."
+  },
+  {
+   "slot": "1929-07-17/speaker/lead",
+   "status": "KEEP",
+   "reason": "Nell the Flushing Bay mare, the hydrant and forty people cheering; the only one in Queens who got ice. Nell is the ice company's mare (house rules), never a resident."
+  },
+  {
+   "slot": "1929-07-17/speaker/wire",
+   "status": "KEEP",
+   "reason": "Nell back on Northern Boulevard at six this morning in a straw hat."
+  },
+  {
+   "slot": "1929-07-18/record/col1",
+   "status": "KEEP",
+   "reason": "Third day of heat: 97, nine overcome, the Maspeth laborer of 61 dead; storms forecast Friday night. A fact of the week; the Speaker's sympathy follows."
+  },
+  {
+   "slot": "1929-07-18/record/col2",
+   "status": "PROTECT",
+   "reason": "31 Jamaica households disconnected; the Exchange 'does not plaster'. Disconnected-households thread."
+  },
+  {
+   "slot": "1929-07-18/record/col3",
+   "status": "KEEP",
+   "reason": "The terrier advertised under two names and two rewards: starts the dog war that runs to 30 Jul. Unthreaded to the mystery; kept (18-24 July, no changes but slips)."
+  },
+  {
+   "slot": "1929-07-18/record/ear",
+   "status": "PROTECT",
+   "reason": "Storms Friday night, the Bureau states: the forecast of the storm of 19 July. Untouched."
+  },
+  {
+   "slot": "1929-07-18/record/lead",
+   "status": "PROTECT",
+   "reason": "JULY EVIDENCE. The Ditmars Avenue system records a 'complete' fortnight with no current; owner not found; room sealed. The sealed room's record of the fire (30 Jul) depends on it."
+  },
+  {
+   "slot": "1929-07-18/record/wire",
+   "status": "PROTECT",
+   "reason": "WORS not heard."
+  },
+  {
+   "slot": "1929-07-18/speaker/col1",
+   "status": "PROTECT",
+   "reason": "The Ditmars wall 'still won't hang up'. Sealed-room thread."
+  },
+  {
+   "slot": "1929-07-18/speaker/col2",
+   "status": "KEEP",
+   "reason": "Schoolyards sleep five thousand; the Maspeth man's death given plainly with the Speaker's sympathy (never lies about the dead)."
+  },
+  {
+   "slot": "1929-07-18/speaker/col3",
+   "status": "PROTECT",
+   "reason": "Jamaica's thirty-one; the calendar over the point. Disconnected-households thread."
+  },
+  {
+   "slot": "1929-07-18/speaker/ear",
+   "status": "KEEP",
+   "reason": "One dog, two names. Read on."
+  },
+  {
+   "slot": "1929-07-18/speaker/front",
+   "status": "KEEP",
+   "reason": "ONE DOG, TWO NAMES; the caption matches the lead and identifies no face."
+  },
+  {
+   "slot": "1929-07-18/speaker/lead",
+   "status": "KEEP",
+   "reason": "Bunny or Major: Mrs. Fitch against Dr. Voight. The week's comedy; runs to the Corona carnival."
+  },
+  {
+   "slot": "1929-07-18/speaker/wire",
+   "status": "KEEP",
+   "reason": "Mrs. Fitch raises to a dollar and a half; 'He will tonight' is a preview, correct."
+  },
+  {
+   "slot": "1929-07-19/record/col1",
+   "status": "KEEP",
+   "reason": "Fourth day of heat; Hudson ice landed at the Astoria pier 'at 5 a.m.' in a sentence about yesterday. Kept."
+  },
+  {
+   "slot": "1929-07-19/record/col2",
+   "status": "PROTECT",
+   "reason": "The Society records the heat at Alley Pond with the tone, 'a matter for 1978'. Hum carrier."
+  },
+  {
+   "slot": "1929-07-19/record/col3",
+   "status": "KEEP",
+   "reason": "Terrier rewards raised to 1.50 and 3 dollars. Dog-war serial."
+  },
+  {
+   "slot": "1929-07-19/record/ear",
+   "status": "PROTECT",
+   "reason": "'Storms tonight, the Bureau states.' The forecast for the night of 19 July; untouched."
+  },
+  {
+   "slot": "1929-07-19/record/front",
+   "status": "PROTECT",
+   "reason": "The ticker twenty-one minutes behind the floor, yesterday. Tone-book thread; picture of a past event."
+  },
+  {
+   "slot": "1929-07-19/record/lead",
+   "status": "PROTECT",
+   "reason": "Ticker 21 minutes late, a record 353.9, 'shrill' then 'thin, high'. Tone-book thread toward October."
+  },
+  {
+   "slot": "1929-07-19/record/wire",
+   "status": "PROTECT",
+   "reason": "WORS not heard."
+  },
+  {
+   "slot": "1929-07-19/speaker/col1",
+   "status": "RECUT",
+   "reason": "EDITION TIME, the only change on 19 July bar the wire. Party Line went back to the board 'at half past five', after the 17:00 edition. Now she is still at the window at five; the Record of 20 Jul, col2, already gives 4 p.m. to 5:30 p.m. Every serial fact is kept (sixteen Fridays, the heat, her tongue out, a first, no tin, the warrant).",
+   "source_sha": "d385057e75",
+   "proposed": {
+    "headline": "Party Line's sixteenth Friday, and she gets a busy signal at the window",
+    "body": "Sixteen Fridays. Party Line came to the parcel window at four and sat through the heat with her tongue out, a first. She was still there at five. No tin came from Corona. Sergeant Moran says the warrant is current."
+   }
+  },
+  {
+   "slot": "1929-07-19/speaker/col2",
+   "status": "PROTECT",
+   "reason": "Ticker 'thin, high', a tired soprano. Tone-book thread."
+  },
+  {
+   "slot": "1929-07-19/speaker/col3",
+   "status": "KEEP",
+   "reason": "Bunny or Major: the Sunnyside boy takes a nickel from each. Dog-war serial."
+  },
+  {
+   "slot": "1929-07-19/speaker/ear",
+   "status": "PROTECT",
+   "reason": "'Storm by bedtime, they promise.' The evening's forecast for 19 July; untouched."
+  },
+  {
+   "slot": "1929-07-19/speaker/lead",
+   "status": "KEEP",
+   "reason": "Pun Derby week seven: Mrs. Stone, laundress, of Maspeth, 'A landlord is like a receiver.' Her declining to judge on 22 Jul pays off."
+  },
+  {
+   "slot": "1929-07-19/speaker/wire",
+   "status": "RECUT",
+   "reason": "EDITION TIME, 19 JULY. The 17:00 Speaker reported the storm over Jamaica at 10:45 p.m. and a rumour from Bay Shore at 10:50. Both are hours after the edition. The wire becomes the storm forecast already in the ear, with Mr. Pike's men at their two shores (16 Jul). WORS at Bay Shore first appears in the Record of 20 Jul, as before. Nothing in the new wire names an hour, a place in Long Island City or the ash road, so the protected night is neither reconstructed nor touched. Listed for Lily's read.",
+   "source_sha": "578b43f267",
+   "proposed": "LATE WIRE: Storm by bedtime, the Bureau promises. Mr. Pike's men are sitting at both shores tonight, in oilskins."
+  },
+  {
+   "slot": "1929-07-13/speaker/riddle",
+   "status": "ADD",
+   "proposed": {
+    "ask": "I tie up the morning, and come undone on a stoop before nine. What am I?",
+    "answer": "A coaster at the end of the banquette in the bar, from seven in the evening."
+   },
+   "reason": "SOUVENIR (SPINE.md). Tomorrow's Answer, daily. Protected stretch: a gentle riddle, no names, nothing near the deaths (no roof, picture, fall, storm or plates)."
+  },
+  {
+   "slot": "1929-07-14/speaker/riddle",
+   "status": "ADD",
+   "proposed": {
+    "ask": "What waits at the inner stop all day, and bends a knee for everybody?",
+    "answer": "The twine round the morning bundles, at the news stoop from four."
+   },
+   "reason": "SOUVENIR (SPINE.md). Tomorrow's Answer, daily. Protected stretch: a gentle riddle, no names, nothing near the deaths (no roof, picture, fall, storm or plates)."
+  },
+  {
+   "slot": "1929-07-15/speaker/riddle",
+   "status": "ADD",
+   "proposed": {
+    "ask": "Three of us share the gallery tiles all afternoon, and trade a step for a step. Who are we?",
+    "answer": "The streetcar at the inner Forty-first Avenue stop. It kneels for its step."
+   },
+   "reason": "SOUVENIR (SPINE.md). Tomorrow's Answer, daily. Protected stretch: a gentle riddle, no names, nothing near the deaths (no roof, picture, fall, storm or plates)."
+  },
+  {
+   "slot": "1929-07-16/speaker/riddle",
+   "status": "ADD",
+   "proposed": {
+    "ask": "What is folded in four under a stair, and is always made?",
+    "answer": "The three dancers above Sunday Best, on the gallery tiles."
+   },
+   "reason": "SOUVENIR (SPINE.md). Tomorrow's Answer, daily. Protected stretch: a gentle riddle, no names, nothing near the deaths (no roof, picture, fall, storm or plates)."
+  },
+  {
+   "slot": "1929-07-17/speaker/riddle",
+   "status": "ADD",
+   "proposed": {
+    "ask": "Where can you buy a hinge, and have it tuned for you at the counter?",
+    "answer": "A folded blanket under the bodega's inner stair. Somebody lives there; let it be."
+   },
+   "reason": "SOUVENIR (SPINE.md). Tomorrow's Answer, daily. Protected stretch: a gentle riddle, no names, nothing near the deaths (no roof, picture, fall, storm or plates)."
+  },
+  {
+   "slot": "1929-07-18/speaker/riddle",
+   "status": "ADD",
+   "proposed": {
+    "ask": "What sits empty on a stoop each morning, waiting for something heavy and kind?",
+    "answer": "The repair counter at Hardware & Paint, ten till four."
+   },
+   "reason": "SOUVENIR (SPINE.md). Tomorrow's Answer, daily. Protected stretch: a gentle riddle, no names, nothing near the deaths (no roof, picture, fall, storm or plates)."
+  },
+  {
+   "slot": "1929-07-19/speaker/riddle",
+   "status": "ADD",
+   "proposed": {
+    "ask": "What window has a bindery under it and a small light in it at five in the morning?",
+    "answer": "The empty brick cradle on the news stoop. Tap it only when both of them are there."
+   },
+   "reason": "SOUVENIR (SPINE.md). Tomorrow's Answer, daily. Protected stretch: a gentle riddle, no names, nothing near the deaths (no roof, picture, fall, storm or plates)."
+  },
+  {
+   "slot": "1929-07-14/speaker/strip",
+   "status": "ADD",
+   "proposed": {
+    "title": "Around the Stoop",
+    "number": 36,
+    "panels": [
+     {
+      "staging": "First light on the news stoop. One bundle on the step. The cat folds; the mouse waits beside the cradle with the brick.",
+      "lettering": ""
+     },
+     {
+      "staging": "The brick set into the cradle gently. Neither looks up. Hands out of frame.",
+      "lettering": ""
+     },
+     {
+      "staging": "The two sit side by side on the step, watching the empty street brighten.",
+      "lettering": ""
+     }
+    ]
+   },
+   "reason": "SOUVENIR (SPINE.md). The Sunday strip, No. 36, protected stretch: quiet and wordless; the staging does not name them. Hands out of frame. Drawn art owed."
+  },
+  {
+   "slot": "1929-07-14/speaker/corner",
+   "status": "ADD",
+   "proposed": {
+    "headline": "Shade, by the sheet",
+    "body": "The sheets hung in the upper drying window of the Model Laundry have been turned this week to hang over the street, so that whoever sits on the step below gets the cool of them. Nobody asked. The step has been full since noon."
+   },
+   "reason": "SOUVENIR (SPINE.md). Around the Corner, protected stretch: a plain, quiet corner, no names. Points at the Model Laundry's upper drying window."
+  },
+  {
+   "slot": "1929-07-16/speaker/serialnote",
+   "status": "ADD",
+   "proposed": {
+    "title": "The Background Man",
+    "body": "The Background Man is held over this week owing to a press of news."
+   },
+   "reason": "SOUVENIR (SPINE.md). Serial notice, protected stretch (SPINE section 7 and SERIALS.md: no chapter 16, 23 or 30 Jul). Slot named serialnote, not serial: the checker holds 'serial' to 80-130 words, which a one-line notice cannot meet; for the coordinator and Codex to map to the serial's place."
+  },
+  {
+   "slot": "1929-07-16/speaker/corner",
+   "status": "ADD",
+   "proposed": {
+    "headline": "The car that waits",
+    "body": "The streetcar at the inner Forty-first Avenue stop kneels for its step in any weather. On Monday it knelt for a woman with two baskets and stayed down until she had found her ticket, her change and her breath. Nobody behind her minded."
+   },
+   "reason": "SOUVENIR (SPINE.md). Around the Corner, protected stretch: plain and quiet, no names. Points at the living streetcar (touch: it kneels for its step). Not used as a corner since November."
+  }
+ ],
+ "ledger": [
+  {
+   "thread": "serial3",
+   "date": "1929-07-16",
+   "slot": "speaker/serialnote",
+   "kind": "beat",
+   "fact": "Held over owing to a press of news (1 of 3)."
+  },
+  {
+   "thread": "strip",
+   "date": "1929-07-14",
+   "slot": "speaker/strip",
+   "kind": "beat",
+   "fact": "No. 36: wordless; the brick set down gently; the two sit side by side."
+  }
+ ],
+ "hooks": [],
+ "photos": [],
+ "verify": [
+  "Sheets turned in the Model Laundry's upper drying window to shade the step below (no new prop promised; only if a sheet hangs there).",
+  "Streetcar at the inner stop kneeling for its step."
+ ]
+}

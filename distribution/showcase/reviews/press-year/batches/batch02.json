@@ -1,0 +1,774 @@
+{
+ "batch": 2,
+ "status": "draft",
+ "theme": "The first hard frost and the mending it brings. Pruitt's hearing goes to court (Justice Rourke, the record played in chambers on Friday 23rd), Dutchman the Percheron walks home to the Vernon Avenue coal yard and is bought back, the Plaza stall, Newtown 7 Bryant 6 and the ball that makes no sound, WORS on a crystal set, Feeney's daughter marries a lineman before the Hum hearing. Weekly incident: the third coin box is bolted to the Arcade wall and passes as 'silent in operation' (Record, 22 Nov). The Speaker credits the man who made it silent, Mr. Ivor Rivet, who tunes hinges at the Hardware & Paint repair counter; on the route he is there 10:00-16:00, and a squeeze of the oilcan frees his wrist, elbow and shoulder in two descending notes.",
+ "notes": "**Carry-over taken from batch 01.** The Record of 17 Nov, column 2, now prints Mr. Pruitt's private hearing of the 16th (10 a.m., Room 14, 95 minutes, back at his desk at 1 p.m.) ahead of the 3:40 p.m. petition, which it already had.\n\n**Edition-time fixes.**\n\n- **18 Nov, Record wire:** 'did not stop this morning' in a 06:00 paper. Now a preview ('will not stop this morning'). The Speaker wire that evening keeps the result.\n- **23 Nov, Record lead:** reported the 10:06-11:40 playing in chambers 'this morning' (Friday the 23rd, the date Justice Rourke set on the 20th). It becomes the morning preview. The Speaker lead and wire that evening carry the result (kept).\n- **23 Nov, Record wire:** the Board's answer about the room at 10:31 follows the playing. Replaced by a preview line on who attends.\n- **23 Nov, Record col3:** Byrd's message 'played in the Record's window at noon' becomes 'will be played at noon'. The message was heard at 4:02 a.m., so its four minutes stand.\n- **21 Nov, Speaker lead:** the reverse slip. The 17:00 paper said Dutchman 'goes on the Sound today', though the Record of the 22nd has him tried at 10 a.m. on the 21st. Now past tense.\n\n**Kept with a reason:** 17 Nov Record ear ('Low 19 at 6 a.m. again') reads as the desk's forecast for the dawn, and the Codex markup already settled 'second hard frost'. 17 Nov lead, 20 Nov lead and 22 Nov lead all date their events to yesterday or later today; correct.\n\n**Carry-over into batch 03:** the Record of 24 Nov must print the chambers result that the 23rd's lead no longer carries: 10:06 to 11:40, the wire at 9:48 in Mr. Pruitt's voice, the telephone entry at 10:31 'in another voice, not identified', the ledger to a handwriting examiner, the Board to name the room at 10:31 'when it has consulted its own record', adjourned to December 3.\n\n**Names:** Ivor Rivet (22 Nov, Speaker col3). His placement is the Hardware & Paint repair counter; nothing explains it.\n\n**Souvenir layer (17 Dec, batches 02-08 writer).** New slots, all ADD: riddle x7 (17 Nov carries the seam answer, 'An ice basket'), corner x3, notice x2, Ink Well, strip No. 2, Ink Affairs, serial ch. 2, Dear Doc Latch. SPINE beat: Delia Plume's first appearance (22 Nov corner). Names in the new copy: Delia Plume (22 Nov). With Ivor Rivet (22 Nov col3) the week names two residents once each. Bylines (Della Pleat, D. L.) are standing furniture and not counted.",
+ "decisions": [
+  {
+   "slot": "1928-11-17/record/col1",
+   "status": "KEEP",
+   "reason": "Weekly exchange count (2,204,116, 61 misconnections, 14 to the luncheonette, Codex's 'fourteen' markup). The luncheonette's wrong numbers pay off in the booth telephone of the 21st."
+  },
+  {
+   "slot": "1928-11-17/record/col2",
+   "status": "RECUT",
+   "reason": "CARRY-OVER FROM BATCH 01 (edition time). The Record's first chance to print Friday's private hearing: 10 a.m., Room 14, 95 minutes, back at his desk at 1 p.m., and the Board's answer due Monday (as the 16 Nov Speaker has it). The 3:40 p.m. petition and Tuesday at 10 before Justice Rourke are kept.",
+   "source_sha": "bce17776ce",
+   "proposed": {
+    "headline": "Mr. Pruitt heard 95 minutes in private; counsel then petitions for the record",
+    "body": "Mr. Walter Pruitt was heard by the Board of Elections in Room 14 from 10 a.m. yesterday, in private, for 95 minutes, and was back at his desk at 1 p.m. The Board will answer on Monday. At 3:40 p.m. Mr. Francis Gorman petitioned for an order to produce the sealed record in chambers, returnable before Justice Rourke on Tuesday at 10."
+   }
+  },
+  {
+   "slot": "1928-11-17/record/col3",
+   "status": "KEEP",
+   "reason": "The third coin box granted on the 'no sound' condition; sets up the weekly incident on the 22nd (fitted and entered as 'silent in operation')."
+  },
+  {
+   "slot": "1928-11-17/record/ear",
+   "status": "KEEP",
+   "reason": "Read in TIMING context: 'Low 19 at 6 a.m. again' is the desk's forecast for the dawn of the 17th, and 'a second hard frost' is Codex's markup wording. No slip."
+  },
+  {
+   "slot": "1928-11-17/record/front",
+   "status": "KEEP",
+   "reason": "A burst main on the morning of the 16th, printed on the 17th; E1 holds. Winter fuel and mending (plan, Nov-Jan)."
+  },
+  {
+   "slot": "1928-11-17/record/lead",
+   "status": "KEEP",
+   "reason": "First hard frost of the 16th (19 degrees at 6 a.m. yesterday, 340 bursts before noon): correct for a 06:00 paper. The adjusters' house records are world rule; coal to 14.75 continues the 13th's 14.50."
+  },
+  {
+   "slot": "1928-11-17/record/wire",
+   "status": "KEEP",
+   "reason": "Preview of Newtown-Bryant at 2 today; the result runs on the 18th."
+  },
+  {
+   "slot": "1928-11-17/speaker/col1",
+   "status": "KEEP",
+   "reason": "The Speaker's bend of the exchange count; 'It was us' on the 41-minute hold is the last-line joke."
+  },
+  {
+   "slot": "1928-11-17/speaker/col2",
+   "status": "KEEP",
+   "reason": "Speaker's account of the petition; 'a judge's door opens from the inside' answers the Board's shut door of the 16th."
+  },
+  {
+   "slot": "1928-11-17/speaker/col3",
+   "status": "KEEP",
+   "reason": "Coin-box joke ('a coin box that makes no sound takes no coins'); set-up the weekly incident answers on the 22nd."
+  },
+  {
+   "slot": "1928-11-17/speaker/drama",
+   "status": "KEEP",
+   "reason": "Photo drama 2, 'The Lodger's Secret': a lodger talking to 'Sixteen-Ten' at ten nightly. A WORS echo that reports and never explains; rooms-and-lodgers is home life (plan, rooms above shops)."
+  },
+  {
+   "slot": "1928-11-17/speaker/ear",
+   "status": "KEEP",
+   "reason": "Frost ear; 'the hum did not shiver once' keeps the Hum ambient without explaining it."
+  },
+  {
+   "slot": "1928-11-17/speaker/editorial",
+   "status": "PROTECT",
+   "reason": "Grail's second Editor's Chair on Lilith (Doyle resigns; the proposed curfew). One of the 53; his bias is retained and answered by the ladies' clubs line."
+  },
+  {
+   "slot": "1928-11-17/speaker/lead",
+   "status": "KEEP",
+   "reason": "Burst-pipe story with the Ravenswood householder heard at 11:52 saying it would hold; the cellars testifying is the house-record premise at its best."
+  },
+  {
+   "slot": "1928-11-17/speaker/wire",
+   "status": "KEEP",
+   "reason": "Evening wire on the game at two; 'every mother in the stand' is the Speaker's ambient-recording joke."
+  },
+  {
+   "slot": "1928-11-18/record/col1",
+   "status": "KEEP",
+   "reason": "Byrd at 40 south, heard at 2:58 a.m.: a pre-dawn wire, correct for 06:00. The Navy withholding the message is a serial beat."
+  },
+  {
+   "slot": "1928-11-18/record/col2",
+   "status": "KEEP",
+   "reason": "The Phonautograph Society's 'one ordinary Sunday' for 1978; pays off on 6 Dec (176 records in a copper case at Borough Hall)."
+  },
+  {
+   "slot": "1928-11-18/record/col3",
+   "status": "KEEP",
+   "reason": "The Sound sets; the eleven-acre field staked. Feeds Dutchman's trial on the 21st and the cutting from the 24th."
+  },
+  {
+   "slot": "1928-11-18/record/ear",
+   "status": "KEEP",
+   "reason": "Weather; skim ice to the Throgs Neck light agrees with col3."
+  },
+  {
+   "slot": "1928-11-18/record/lead",
+   "status": "KEEP",
+   "reason": "Newtown 7, Bryant 6 (17 Nov 1928 fixture as authored); the ground record holds 'the crowd and the whistle but not the ball'. Pays off in Bryant's protest of the 23rd."
+  },
+  {
+   "slot": "1928-11-18/record/wire",
+   "status": "RECUT",
+   "reason": "EDITION TIME. A 06:00 Record cannot report that the elevated 'did not stop this morning' on a Sunday. Now the preview; the Speaker wire carries the result that evening. December 2 kept.",
+   "source_sha": "2506d3fb13",
+   "proposed": "LATE WIRE: The elevated at Queensboro Plaza will not stop this morning. It stops from December 2."
+  },
+  {
+   "slot": "1928-11-18/speaker/cartoon",
+   "status": "KEEP",
+   "reason": "Sunday cartoon on the disputed point; 'the ground has retained counsel' is the house-record premise."
+  },
+  {
+   "slot": "1928-11-18/speaker/col1",
+   "status": "KEEP",
+   "reason": "Byrd in the gale; 'Not even coal' continues the running coal joke."
+  },
+  {
+   "slot": "1928-11-18/speaker/col2",
+   "status": "KEEP",
+   "reason": "Listening Lady at the Phonautograph Society; 'Nineteen seventy-eight gets the radiator.' Leisure and a society of amateurs."
+  },
+  {
+   "slot": "1928-11-18/speaker/col3",
+   "status": "KEEP",
+   "reason": "Ice men stake the field; the horse 'Wednesday, if it has an opinion, Tuesday' sets up Dutchman's walk on Tuesday the 20th."
+  },
+  {
+   "slot": "1928-11-18/speaker/ear",
+   "status": "KEEP",
+   "reason": "Speaker ear; Bryant's skin joke ties weather to sport."
+  },
+  {
+   "slot": "1928-11-18/speaker/lead",
+   "status": "KEEP",
+   "reason": "The Speaker's account of the silent ball; a different angle from the Record (E9)."
+  },
+  {
+   "slot": "1928-11-18/speaker/section",
+   "status": "KEEP",
+   "reason": "Sunday plates of the game of the 17th, published the day after: E1 holds. 'The coat is her brother's' is domestic texture; no face identified."
+  },
+  {
+   "slot": "1928-11-18/speaker/wire",
+   "status": "KEEP",
+   "reason": "Evening wire: the result the Record now previews."
+  },
+  {
+   "slot": "1928-11-19/record/col1",
+   "status": "KEEP",
+   "reason": "Athletic Club 20, Paterson 0 on Sunday; the Jackson Avenue householder 'spoken to' closes the 12 Nov receiver gag."
+  },
+  {
+   "slot": "1928-11-19/record/col2",
+   "status": "KEEP",
+   "reason": "Landlords against the Listening Act fee; Tully's 'tax on walls' feeds Harlan's 3 dollars on the 22nd."
+  },
+  {
+   "slot": "1928-11-19/record/col3",
+   "status": "KEEP",
+   "reason": "Valves 97 cents, eggs 63, coal 14.75 at the Arcade hardware counter (VIII.2 prices; winter fuel)."
+  },
+  {
+   "slot": "1928-11-19/record/ear",
+   "status": "KEEP",
+   "reason": "Weather; snow by Wednesday agrees with the 21st."
+  },
+  {
+   "slot": "1928-11-19/record/lead",
+   "status": "KEEP",
+   "reason": "The Plaza stall at 7:52 yesterday (Sunday 18th): correct for Monday 06:00. Opens the Transit Commission matter of the 27th."
+  },
+  {
+   "slot": "1928-11-19/record/wire",
+   "status": "KEEP",
+   "reason": "Preview of the Board's 11 a.m. statement, which the 20th reports."
+  },
+  {
+   "slot": "1928-11-19/speaker/col1",
+   "status": "KEEP",
+   "reason": "Athletic Club; 'we know what the secretary weighs' is the last line."
+  },
+  {
+   "slot": "1928-11-19/speaker/col2",
+   "status": "KEEP",
+   "reason": "Landlords; 'the first time a Queens landlord has defended a tenant's wall' (rent thread in the Speaker's voice)."
+  },
+  {
+   "slot": "1928-11-19/speaker/col3",
+   "status": "KEEP",
+   "reason": "Ask the Operator on valve prices; household economy, answers the Record's col3 (E9)."
+  },
+  {
+   "slot": "1928-11-19/speaker/ear",
+   "status": "KEEP",
+   "reason": "'The elevated is running, which is news'; follows the stall."
+  },
+  {
+   "slot": "1928-11-19/speaker/front",
+   "status": "KEEP",
+   "reason": "ON HOLD AT THE PLAZA, the stall of the 18th printed on the 19th: E1 holds."
+  },
+  {
+   "slot": "1928-11-19/speaker/lead",
+   "status": "KEEP",
+   "reason": "The stall in the Speaker's voice; 'nobody could feel their feet' and the 27th hearing."
+  },
+  {
+   "slot": "1928-11-19/speaker/wire",
+   "status": "KEEP",
+   "reason": "Preview of the Board at eleven; the safe joke runs from the 13th."
+  },
+  {
+   "slot": "1928-11-20/record/back1",
+   "status": "KEEP",
+   "reason": "Professor Tobias Lull's sleep instruction on WLIC begins (Monday night, the 19th). A running radio voice who is named first in May (Codex markup)."
+  },
+  {
+   "slot": "1928-11-20/record/back2",
+   "status": "KEEP",
+   "reason": "The almanac's 'Emergence due 12 Oct. next; once only': the year's longest set-up, report-only."
+  },
+  {
+   "slot": "1928-11-20/record/back3",
+   "status": "KEEP",
+   "reason": "Library tide tables in 'an unknown overcoat'; a quiet notice that sits beside the almanac without explaining it."
+  },
+  {
+   "slot": "1928-11-20/record/back4",
+   "status": "KEEP",
+   "reason": "A light sleeper wants a room west of Steinway Street: rooms to let (plan, rooms above shops) and the Hum felt at home."
+  },
+  {
+   "slot": "1928-11-20/record/col1",
+   "status": "KEEP",
+   "reason": "Lind's own meter reads 41 cycles in four cellars; the Hum carrier. Reports and never explains."
+  },
+  {
+   "slot": "1928-11-20/record/col2",
+   "status": "PROTECT",
+   "reason": "WORS 1610 on a crystal set with no valve, 9:20 p.m. Sunday; a mystery carrier, report-only."
+  },
+  {
+   "slot": "1928-11-20/record/col3",
+   "status": "KEEP",
+   "reason": "Turkeys 47 cents, 2,000 Thanksgiving dinners on the 29th, proclamation recorded at 11:45; sets up Thanksgiving week."
+  },
+  {
+   "slot": "1928-11-20/record/ear",
+   "status": "KEEP",
+   "reason": "Weather; snow tomorrow afternoon agrees with the 21st and 22nd."
+  },
+  {
+   "slot": "1928-11-20/record/lead",
+   "status": "KEEP",
+   "reason": "Board refuses the record at 11:04 yesterday (94 words); petition 'returnable at 10 this morning' is a correct preview. Read in TIMING: no slip."
+  },
+  {
+   "slot": "1928-11-20/record/wire",
+   "status": "KEEP",
+   "reason": "Byrd out of the gale at 3:15 a.m.; pre-dawn wire."
+  },
+  {
+   "slot": "1928-11-20/speaker/col1",
+   "status": "KEEP",
+   "reason": "Lind's 41 in the Speaker's voice; 'Nobody asked the plant.'"
+  },
+  {
+   "slot": "1928-11-20/speaker/col2",
+   "status": "PROTECT",
+   "reason": "Where's WORS? The crystal-set sighting; mystery carrier."
+  },
+  {
+   "slot": "1928-11-20/speaker/col3",
+   "status": "KEEP",
+   "reason": "Turkey prices; the Mayor's recorded proclamation joke."
+  },
+  {
+   "slot": "1928-11-20/speaker/ear",
+   "status": "KEEP",
+   "reason": "Hum ear (41 in our office too)."
+  },
+  {
+   "slot": "1928-11-20/speaker/lead",
+   "status": "KEEP",
+   "reason": "Board refuses Pruitt; introduces Mr. Hiram Bodkin, the Board's counsel through Rourke; 'Mr. Pruitt sat at his desk throughout, receiving.'"
+  },
+  {
+   "slot": "1928-11-20/speaker/wire",
+   "status": "KEEP",
+   "reason": "Byrd and the coal joke."
+  },
+  {
+   "slot": "1928-11-21/record/col1",
+   "status": "KEEP",
+   "reason": "Rourke orders the record to chambers Friday at 10 (the 23rd); a fixed serial fact."
+  },
+  {
+   "slot": "1928-11-21/record/col2",
+   "status": "KEEP",
+   "reason": "The booth telephone connected; first call to the counter eleven feet away. Arcade on the playable route; pays off the 12th."
+  },
+  {
+   "slot": "1928-11-21/record/col3",
+   "status": "KEEP",
+   "reason": "Transit staff play the stall record (51 minutes); fourteen passengers sign for the 27th."
+  },
+  {
+   "slot": "1928-11-21/record/ear",
+   "status": "KEEP",
+   "reason": "Weather; snow by afternoon."
+  },
+  {
+   "slot": "1928-11-21/record/lead",
+   "status": "KEEP",
+   "reason": "Dutchman walks seven miles to the Vernon Avenue coal yard at 5 a.m. yesterday. Winter fuel (plan); pays off on the 23rd when the yard buys him back and 25 Dec when he stops at eleven houses."
+  },
+  {
+   "slot": "1928-11-21/record/wire",
+   "status": "KEEP",
+   "reason": "Byrd 600 miles from New Zealand; serial continuity."
+  },
+  {
+   "slot": "1928-11-21/speaker/back1",
+   "status": "KEEP",
+   "reason": "Lull on WLIC; 'loosen our collar'. Running radio voice."
+  },
+  {
+   "slot": "1928-11-21/speaker/back2",
+   "status": "PROTECT",
+   "reason": "Mrs. Gerda Albers 'received between one word and the next': an unexplained carrier (the lady in blue). Report-only; never explained."
+  },
+  {
+   "slot": "1928-11-21/speaker/back3",
+   "status": "KEEP",
+   "reason": "Ask the Operator on spelling the Emergence; 'eleven months yet' agrees with 12 Oct."
+  },
+  {
+   "slot": "1928-11-21/speaker/back4",
+   "status": "PROTECT",
+   "reason": "The overcoat 'worn once, to a party', which 'smells faintly of nothing at all'; sits beside Mrs. Albers' reception. An oblique carrier; one classified a page."
+  },
+  {
+   "slot": "1928-11-21/speaker/col1",
+   "status": "KEEP",
+   "reason": "Rourke's three days; 'We shall be in the corridor.'"
+  },
+  {
+   "slot": "1928-11-21/speaker/col2",
+   "status": "KEEP",
+   "reason": "The proprietor rings his own counter; luncheonette on the route."
+  },
+  {
+   "slot": "1928-11-21/speaker/col3",
+   "status": "KEEP",
+   "reason": "Fourteen passengers heard twice; the record says worse."
+  },
+  {
+   "slot": "1928-11-21/speaker/ear",
+   "status": "KEEP",
+   "reason": "Dutchman knew the road; weather ear."
+  },
+  {
+   "slot": "1928-11-21/speaker/front",
+   "status": "KEEP",
+   "reason": "HE KNEW THE NUMBER: the walk of the 20th, printed the 21st. E1 holds."
+  },
+  {
+   "slot": "1928-11-21/speaker/lead",
+   "status": "RECUT",
+   "reason": "EDITION TIME, the reverse slip. The 17:00 Speaker said Dutchman 'goes on the Sound today', but the Record of the 22nd has him walked onto the cove ice at 10 a.m. on the 21st. Now past tense; the trolley deck, the right side of the bridge and 'We give it till Thursday' are kept.",
+   "source_sha": "e1faa387f2",
+   "proposed": {
+    "headline": "Horse hangs up on Whitestone, calls at his old number",
+    "deck": "Dutchman, nineteen hundred pounds of opinion, walks seven miles home to Dutch Kills before breakfast; the ice men came for him by trolley",
+    "body": "The Bowery Bay company bought a horse on Monday and lost him on Tuesday. Dutchman let himself out at five and walked to the Vernon Avenue coal yard, where he worked three years ago and where, in his view, he still does. He crossed the Flushing bridge on the right side, which is more than the ice vans manage. Mr. Keller found him at the gate at twenty to eight, waiting to be let in. They put him on the Sound this morning. We give it till Thursday."
+   }
+  },
+  {
+   "slot": "1928-11-21/speaker/wire",
+   "status": "KEEP",
+   "reason": "Byrd: 'The dogs can smell sheep.'"
+  },
+  {
+   "slot": "1928-11-22/record/col1",
+   "status": "KEEP",
+   "reason": "Harlan's fee 'may be 3 dollars'; Tully 'the principle, not the figure'. Listening Act spine."
+  },
+  {
+   "slot": "1928-11-22/record/col2",
+   "status": "KEEP",
+   "reason": "Dutchman tried at 10 a.m. yesterday on four inches; cutting Saturday with 140 men (the hired men of the 14th)."
+  },
+  {
+   "slot": "1928-11-22/record/col3",
+   "status": "KEEP",
+   "reason": "THE WEEK'S PUBLIC ACCOUNT. The third box fitted at 2 p.m. yesterday and entered by the inspector as 'silent in operation'. The Speaker tonight credits who made it silent."
+  },
+  {
+   "slot": "1928-11-22/record/ear",
+   "status": "KEEP",
+   "reason": "Snow ended, 2 inches; agrees with the forecast of the 20th and 21st."
+  },
+  {
+   "slot": "1928-11-22/record/lead",
+   "status": "KEEP",
+   "reason": "Feeney's daughter married at 11 a.m. yesterday (the 21st): correct for 06:00, read in TIMING. Sets the Hum committee's conflict before the 27th."
+  },
+  {
+   "slot": "1928-11-22/record/wire",
+   "status": "KEEP",
+   "reason": "The record moved from the safe to chambers under escort (yesterday); sets up the 23rd."
+  },
+  {
+   "slot": "1928-11-22/speaker/col1",
+   "status": "KEEP",
+   "reason": "Harlan's two dollars; landlords 'would like it to keep going'."
+  },
+  {
+   "slot": "1928-11-22/speaker/col2",
+   "status": "KEEP",
+   "reason": "Dutchman on the ice; 'which holds until he learns chains. A week.' Pays off on the 23rd."
+  },
+  {
+   "slot": "1928-11-22/speaker/col3",
+   "status": "RECUT",
+   "reason": "WEEKLY INCIDENT, A PARTICIPANT'S VIEW. The Record counts the fifty cents and the inspector's entry; the Speaker credits the hand that made the box silent. Mr. Ivor Rivet tunes hinges at the Hardware & Paint repair counter (TOON_QUARTER), so the flap's hinge is his work: mending work (plan, Nov-Jan) and an ink resident with a trade, not a punchline. Route detail: Ivor Rivet at the repair counter 10:00-16:00; squeeze his oilcan and his wrist, elbow and shoulder sound two descending notes. 'Holds us from five' and 'A third box shamed them' are kept.",
+   "source_sha": "4c53c8a6a2",
+   "proposed": {
+    "headline": "Third box goes up and says nothing, the first silent thing on Jackson Avenue",
+    "body": "Fifty cents went through it before an inspector and the box never made a sound. The credit goes to Mr. Ivor Rivet of the Hardware & Paint repair counter, who tuned the flap's hinge with an oilcan and a good ear. It holds us from five. The other two boxes are to be oiled, by him. A third box shamed them."
+   }
+  },
+  {
+   "slot": "1928-11-22/speaker/ear",
+   "status": "KEEP",
+   "reason": "'The hum does not take snow days'; ambient Hum."
+  },
+  {
+   "slot": "1928-11-22/speaker/lead",
+   "status": "KEEP",
+   "reason": "The Alderman's daughter 'marries into the load books'; the Lady's ivory and the groom's expression. Hum committee set-up."
+  },
+  {
+   "slot": "1928-11-22/speaker/wire",
+   "status": "KEEP",
+   "reason": "Record under escort; 'Not that clerk.'"
+  },
+  {
+   "slot": "1928-11-23/record/col1",
+   "status": "KEEP",
+   "reason": "Coal yard buys Dutchman back for 210 dollars yesterday; 'the horse has made his position clear.' Winter fuel; Dutchman returns on 25 Dec."
+  },
+  {
+   "slot": "1928-11-23/record/col2",
+   "status": "KEEP",
+   "reason": "Bryant's protest; the full Board on Monday; 'contains no ball'."
+  },
+  {
+   "slot": "1928-11-23/record/col3",
+   "status": "RECUT",
+   "reason": "EDITION TIME. Byrd heard at 4:02 a.m. is a pre-dawn wire, but the message 'played in the Record's window at noon' had not been played at 06:00. Now 'will be played at noon'; its four minutes stand, the message having been received.",
+   "source_sha": "a14fcd99ce",
+   "proposed": {
+    "headline": "Byrd's ships to make Dunedin on Monday; dogs to be landed first",
+    "body": "The Navy's Bay Shore station heard the City of New York at 4:02 a.m., 300 miles from Dunedin, New Zealand, where the ships will coal. The 95 dogs are to be landed first for exercise. Commander Byrd's message, four minutes long, will be played in the Record's window at noon."
+   }
+  },
+  {
+   "slot": "1928-11-23/record/ear",
+   "status": "KEEP",
+   "reason": "Weather; cutting tomorrow agrees with col2 of the 22nd."
+  },
+  {
+   "slot": "1928-11-23/record/lead",
+   "status": "REPLACE",
+   "reason": "EDITION TIME. Justice Rourke set Friday the 23rd at 10 for the playing; the 06:00 Record reported it 'this morning' from 10:06 to 11:40 with the second voice. It becomes the morning preview. The result stays in that evening's Speaker (kept) and reaches the Record on the 24th (batch 03 carry-over). No new fact: the 9:48 wire and the telephone entry 'not in his hand' are from the 13th, Bodkin from the 20th. The deck no longer reports the playing before 10. Codex second desk check, 16 Dec.",
+   "source_sha": "711df0e427",
+   "proposed": {
+    "headline": "Sealed counting-room record to be played in Justice Rourke's chambers at 10",
+    "deck": "To be played once before counsel and Mr. Pruitt; the clerk swears he took Riverhead by wire at 9:48 and that the ledger's telephone entry is not in his hand",
+    "body": "The sealed counting-room record of the night of November 6 will be played once in Justice Thaddeus Rourke's chambers at 10 this morning, before counsel and Mr. Walter Pruitt. The Board of Elections removed it from its safe to the chambers under escort yesterday. Mr. Pruitt has sworn that he received the Riverhead returns by wire at 9:48 and that the telephone entry in the ledger is not in his hand. Mr. Francis Gorman appears for him, Mr. Hiram Bodkin for the Board."
+   }
+  },
+  {
+   "slot": "1928-11-23/record/wire",
+   "status": "REPLACE",
+   "reason": "EDITION TIME. The Board's answer about naming the room at 10:31 follows the playing and moves with it to the Record of the 24th (batch 03). In its place a morning line on who will be in chambers, from facts already printed (21st and 22nd).",
+   "source_sha": "d108127c99",
+   "proposed": "LATE WIRE: Mr. Pruitt will attend the playing in chambers at 10 with Mr. Gorman. The record is to be played once."
+  },
+  {
+   "slot": "1928-11-23/speaker/col1",
+   "status": "KEEP",
+   "reason": "Dutchman bought back; 'He never wanted the Sound.' Closes the horse's week."
+  },
+  {
+   "slot": "1928-11-23/speaker/col2",
+   "status": "KEEP",
+   "reason": "Bryant and 'the ball that made no sound'."
+  },
+  {
+   "slot": "1928-11-23/speaker/col3",
+   "status": "PROTECT",
+   "reason": "Where's WORS? No sightings; the boy wants his set back; the Division's drawer is 'listening'. Mystery carrier."
+  },
+  {
+   "slot": "1928-11-23/speaker/ear",
+   "status": "KEEP",
+   "reason": "Evening ear after the playing; correct at 17:00."
+  },
+  {
+   "slot": "1928-11-23/speaker/lead",
+   "status": "PROTECT",
+   "reason": "Now the first printed account of the chambers playing: the 9:48 wire in Pruitt's voice, the 10:31 telephone 'not identified', the ledger to a handwriting man, the Board to name the room. Fixed serial facts; the 94 minutes match 10:06 to 11:40."
+  },
+  {
+   "slot": "1928-11-23/speaker/wire",
+   "status": "KEEP",
+   "reason": "The Board will name the room 'when it has consulted its own record'; evening, correct."
+  },
+  {
+   "slot": "1928-11-17/speaker/riddle",
+   "status": "ADD",
+   "proposed": {
+    "ask": "I am tapped at dawn above every roof on the arcade side, and I answer with heels that are not mine. What am I?",
+    "answer": "An ice basket. Ask anyone on the inner pavement."
+   },
+   "reason": "SOUVENIR (SPINE.md). Tomorrow's Answer. Kip Washer's touch, not named. The answer answers batch 01's 16 Nov riddle (set at the seam)."
+  },
+  {
+   "slot": "1928-11-18/speaker/riddle",
+   "status": "ADD",
+   "proposed": {
+    "ask": "Take two and drop its last letter; take nine and drop its first. Put them together and you tie up the morning.",
+    "answer": "The tin saucer on the roof tank platform. Tap it between five and nine and listen to the heels."
+   },
+   "reason": "SOUVENIR (SPINE.md). Tomorrow's Answer. Rebus: TW + INE."
+  },
+  {
+   "slot": "1928-11-19/speaker/riddle",
+   "status": "ADD",
+   "proposed": {
+    "ask": "I am stepped on all afternoon beside the arcade machines, and I give back twice what I am given. What am I?",
+    "answer": "Twine, on the news stoop at four in the morning. The cat with the loop is particular about it."
+   },
+   "reason": "SOUVENIR (SPINE.md). Tomorrow's Answer. Pip Tread's board, not named."
+  },
+  {
+   "slot": "1928-11-20/speaker/riddle",
+   "status": "ADD",
+   "proposed": {
+    "ask": "I swing for a living, but this week I stopped. On a stoop where they mend time, somebody lends me a tail. What am I?",
+    "answer": "A sprung floorboard beside the arcade machines. The tap lessons run from two till eight."
+   },
+   "reason": "SOUVENIR (SPINE.md). Tomorrow's Answer. Sol Pendle's touch, not named."
+  },
+  {
+   "slot": "1928-11-21/speaker/riddle",
+   "status": "ADD",
+   "proposed": {
+    "ask": "What rang eleven feet on Tuesday morning, and was answered by the man who rang it?",
+    "answer": "The stopped pendulum on Borrowed Time's stoop. Repairs from eleven till five, tail included."
+   },
+   "reason": "SOUVENIR (SPINE.md). Tomorrow's Answer. News riddle on the Record and Speaker of 21 Nov."
+  },
+  {
+   "slot": "1928-11-22/speaker/riddle",
+   "status": "ADD",
+   "proposed": {
+    "ask": "Slide me down the banquette after seven, and a pair of long ears will take a bow on my behalf. What am I?",
+    "answer": "The new booth telephone at the Arcade luncheonette. Its first call went to the counter."
+   },
+   "reason": "SOUVENIR (SPINE.md). Tomorrow's Answer. Delia Plume's touch; answer printed 23 Nov."
+  },
+  {
+   "slot": "1928-11-23/speaker/riddle",
+   "status": "ADD",
+   "proposed": {
+    "ask": "My first is pressed from olives; my second holds peaches. Squeeze me at a repair counter and two notes come out.",
+    "answer": "A coaster, at the end of the banquette in the bar, between sets."
+   },
+   "reason": "SOUVENIR (SPINE.md). Tomorrow's Answer. Rebus: OIL + CAN. Ivor Rivet's touch, not named."
+  },
+  {
+   "slot": "1928-11-17/speaker/inkwell",
+   "status": "ADD",
+   "proposed": {
+    "headline": "The Ink Well: nineteen degrees, and who dressed for it",
+    "byline": "By Miss Della Pleat",
+    "body": "Nineteen degrees at dawn on Friday, and the arcade side came out in everything it owns. The three ladies of the gallery tiles danced in galoshes and made it look intended, which is the whole of fashion. The coat check at the bar was full by ten; a coat that cannot find a hook should have stayed home. Ears are worn under the hat this week, which is sensible and a loss to the street. Sunday Best's window has gone to wool at the hem. This column declares its usual interest, and its usual approval."
+   },
+   "reason": "SOUVENIR (SPINE.md). The Ink Well, week 2. The first hard frost of the 17th's Record lead, seen as fashion. Points at the gallery tiles (flappers), the bar's coat check and Sunday Best's window (Della's own, hence the declared interest). No resident named in the body."
+  },
+  {
+   "slot": "1928-11-17/speaker/corner",
+   "status": "ADD",
+   "proposed": {
+    "headline": "Saucers released with a warning",
+    "body": "Two policemen, off duty and very round, took their coffee at the Last Cup in the frost this week and caught every saucer that rolled off the counter, eleven in all. Neither has made an arrest. The saucers were released with a warning."
+   },
+   "reason": "SOUVENIR (SPINE.md). Around the Corner. Points at the two off-duty round policemen at Last Cup (touch: they catch rolling saucers). From KEEPSAKE's first-week bank, unused in batch 01. They sit and drink; nothing about patrols."
+  },
+  {
+   "slot": "1928-11-18/speaker/strip",
+   "status": "ADD",
+   "proposed": {
+    "title": "Around the Stoop",
+    "number": 2,
+    "panels": [
+     {
+      "staging": "Before dawn, frost on the news stoop. Sylvie Loop, ears flat, breathes a cloud on the stiff twine loop to soften it.",
+      "lettering": ""
+     },
+     {
+      "staging": "Nibs Kiln arrives, arms behind his back. The brick he sets in the cradle is furred white with frost.",
+      "lettering": "(It's been out all night.)"
+     },
+     {
+      "staging": "Both breathe on the brick together. Steam rises. Sylvie's whiskers have frosted into two neat curls.",
+      "lettering": "Warm brick, cold news."
+     }
+    ]
+   },
+   "reason": "SOUVENIR (SPINE.md). Around the Stoop No. 2. The frost of the 16th-17th at the stoop. Hands hidden (arms behind his back; no hands on the brick). Drawn art owed."
+  },
+  {
+   "slot": "1928-11-19/record/inkaffairs",
+   "status": "ADD",
+   "proposed": {
+    "headline": "Three pipes on the arcade side found whole after bursting",
+    "body": "Three pipes on the arcade side burst at about 3:10 a.m. on Friday and were whole again by 3:12, adjusters for the Queens Mutual Casualty Company report from the cellar records. Each record holds what one adjuster calls 'a sound like somebody putting something back.' No claim has been paid on the three, the policies covering bursts and not their reversal. The householders have not claimed."
+   },
+   "reason": "SOUVENIR (SPINE.md). Ink Affairs, week 2. Rides on the 17th's lead (adjusters playing back cellars to fix the hour of each burst). Cartoon physics as an underwriter's finding; the insurance thread's second sober beat. No resident named."
+  },
+  {
+   "slot": "1928-11-19/speaker/corner",
+   "status": "ADD",
+   "proposed": {
+    "headline": "Two notes back from the tank loft",
+    "body": "Two barnyard players in the tank loft on the roof answer the washing line at dawn: pluck it once and two notes come back, a hen's and a rooster's. Since the frost the line rings like a fiddle string. Pluck it gently. The hen has an early start."
+   },
+   "reason": "SOUVENIR (SPINE.md). Around the Corner. Points at the barnyard players in the tank loft (touch: they answer a plucked line). KEEPSAKE's banked item, with the frost."
+  },
+  {
+   "slot": "1928-11-19/record/notice",
+   "status": "ADD",
+   "proposed": {
+    "body": "Found on the inner pavement outside Polar Ice on Saturday: one bounce, rubber, still going. It has been put in an empty ice basket to rest. Apply at Polar Ice."
+   },
+   "reason": "SOUVENIR (SPINE.md). Lost and Found. A toon find at a real spot (the inner pavement, Polar Ice's baskets). The bounce returns as Doc Latch's correspondent on 2 Jan."
+  },
+  {
+   "slot": "1928-11-20/speaker/serial",
+   "status": "ADD",
+   "proposed": {
+    "title": "The Man Who Mislaid His Outline",
+    "chapter": 2,
+    "body": "Without an outline, Mr. Inkpen found, a door is no obstacle. He went under his as a draught goes, and spread himself thinly on the landing to think. This was a mistake. Mrs. Bracket, his landlady, came up the stairs at half past seven with her mop, saw a dark spill the shape of nothing in particular, and said what landladies say about tenants who spill. He tried to explain. Without the edge of a mouth his words came out as a faint gurgle, which she took for the plumbing. Three firm strokes, and he was in the bucket with yesterday's soap. The lid went on. He heard her say 'Laundry,' and the bucket began to go downstairs. (To be continued.)"
+   },
+   "reason": "SOUVENIR (SPINE.md). Serial 1, chapter 2 of 13 (SERIALS.md beat: out under the door; mopped into a bucket)."
+  },
+  {
+   "slot": "1928-11-21/speaker/advice",
+   "status": "ADD",
+   "proposed": {
+    "headline": "Dear Doc Latch",
+    "letter": "Dear Doc Latch, when I sneeze, my nose goes on ahead. Since the frost it goes farther. On Monday it reached the bodega before I did and bought a lemon on my account. I am grateful it came back, but I am out a lemon. FOLLOWING, ARCADE SIDE",
+    "answer": "Dear Following, a nose that runs errands is a healthy nose with initiative. Tie a bow round it in cold weather so the bodega knows whose it is, and settle the lemons weekly. Do not mention it to your underwriter. If it ever comes back with change, see me at the pharmacy worktop before one. D. L."
+   },
+   "reason": "SOUVENIR (SPINE.md). Dear Doc Latch, week 2. A neighbour's detachable member, answered kindly; 'do not mention it to your underwriter' is the insurance thread seen from the reader's side. Doc's hours (10-13, pharmacy worktop) from the placements."
+  },
+  {
+   "slot": "1928-11-22/speaker/corner",
+   "status": "ADD",
+   "proposed": {
+    "headline": "The coaster never wins",
+    "body": "Slide a coaster down the banquette at the bar between sets, and Miss Delia Plume will stop it under a glass without looking, bow, and let her ears finish the bow for her. They take a beat longer. The band waits. Nobody has yet seen the coaster win."
+   },
+   "reason": "SOUVENIR (SPINE.md). SPINE beat, Delia Plume's first appearances (b02-04): the dancer at the bar between sets, in the Speaker's voice. Her placement and touch (19-23, end of the banquette, coaster caught under a glass, silent bow, ears finish it). Names Delia once this week."
+  },
+  {
+   "slot": "1928-11-22/record/notice",
+   "status": "ADD",
+   "proposed": {
+    "body": "Found in the Arcade luncheonette's new booth on Wednesday afternoon: one hiccup, small, a gentleman's. It sounds when the instrument is lifted. Apply at the counter, eleven feet away."
+   },
+   "reason": "SOUVENIR (SPINE.md). Lost and Found. Rides on the booth telephone (connected at 9:15 on Tuesday the 20th per the Record of the 21st, first call to the counter eleven feet away); a toon find in a real place, reported on the morning after."
+  }
+ ],
+ "ledger": [
+  {
+   "thread": "delia_career",
+   "date": "1928-11-22",
+   "slot": "speaker/corner",
+   "kind": "beat",
+   "fact": "Delia Plume's first Speaker appearance: dancer between sets at the bar, the coaster caught under a glass."
+  },
+  {
+   "thread": "insurance",
+   "date": "1928-11-19",
+   "slot": "record/inkaffairs",
+   "kind": "beat",
+   "fact": "Queens Mutual adjusters find three pipes that burst at 3:10 and were whole at 3:12 (Fri 16 Nov); no claim paid, none made."
+  },
+  {
+   "thread": "insurance",
+   "date": "1928-11-21",
+   "slot": "speaker/advice",
+   "kind": "plant",
+   "fact": "Doc Latch: a sneezing nose that runs errands; 'Do not mention it to your underwriter.'"
+  },
+  {
+   "thread": "serial1",
+   "date": "1928-11-20",
+   "slot": "speaker/serial",
+   "kind": "beat",
+   "fact": "Ch. 2: under the door; mopped into a bucket by Mrs. Bracket, bound for the laundry."
+  },
+  {
+   "thread": "strip",
+   "date": "1928-11-18",
+   "slot": "speaker/strip",
+   "kind": "beat",
+   "fact": "No. 2: the frosted brick, warmed by breath."
+  },
+  {
+   "thread": "bounce",
+   "date": "1928-11-19",
+   "slot": "record/notice",
+   "kind": "plant",
+   "fact": "A rubber bounce found on the inner pavement outside Polar Ice, resting in an ice basket (pays off as Doc Latch's 2 Jan correspondent)."
+  }
+ ],
+ "hooks": [
+  {
+   "date": "1928-11-17..23",
+   "kind": "scavenger",
+   "proposal": "The week's riddle answers (ice basket, tin saucer, twine, sprung floorboard, pendulum, booth telephone, coaster) as a hunt.",
+   "needs": "Nothing printed promises it; no tracking assumed."
+  },
+  {
+   "date": "1928-11-22",
+   "kind": "performance",
+   "proposal": "Delia Plume's coaster catch as the corner describes it: the touch she already has, at the end of the banquette 19-23.",
+   "needs": "Her existing touch; no new interaction."
+  },
+  {
+   "date": "1928-11-21",
+   "kind": "appointment",
+   "proposal": "Doc Latch at the pharmacy worktop before one has an authored line about runaway noses.",
+   "needs": "An authored line for Lily's read; not in copy."
+  }
+ ],
+ "photos": [],
+ "verify": [
+  "Two off-duty round policemen at Last Cup catching saucers (action claim held for live check, Codex 17 Dec).",
+  "Barnyard players in the tank loft answering a plucked washing line; the line is touchable from the roof.",
+  "Delia Plume 19-23 at the end of the banquette: coaster caught under a glass, silent bow, ears finish it.",
+  "The luncheonette booth telephone: is a booth present in the built Arcade luncheonette? If not, the 21 Nov riddle and 22 Nov notice still read as news but point at no fixture.",
+  "Riddle answers: tin saucer on the tank platform (Kip Washer 05-09), stopped pendulum on Borrowed Time's stoop (Sol Pendle 11-17), sprung floorboard by the arcade machines (Pip Tread 14-20)."
+ ]
+}
