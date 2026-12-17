@@ -1053,14 +1053,18 @@ func _update_hint() -> void:
 		if _hint_target==_scope: action += "    •    %s   Telescope"%use
 		elif _hint_target==_bot: action = "%s / %s   Ask Vantry to change the sky"%[use,sky]
 		elif _stop_holds(): action = str(_stops[_sky_index].title)+"    •    "+action
-		_roof_hint.text = (
-			action
-			+ (
-				"    •    Walk off or press %s to jump" % move
-				if place.z < FRONT_JUMP_ZONE_Z
-				else "    •    Jump by the STREET sign"
-			)
-		)
+		if place.z < FRONT_JUMP_ZONE_Z:
+			# The rail is an action point. Keep weather controls on the
+			# instruments themselves when the player is aiming at one.
+			var jump := "%s   Jump" % move
+			if not has_method("show_park_guide"):
+				_roof_hint.text = action + "    •    Walk off or press %s to jump" % move
+			elif _hint_target != null or _stop_holds():
+				_roof_hint.text = action + "    •    " + jump
+			else:
+				_roof_hint.text = jump
+		else:
+			_roof_hint.text = action + "    •    Jump by the STREET sign"
 
 func _guide_jump(pos: Vector3) -> void:
 	_jump_beacon.hide()

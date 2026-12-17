@@ -257,13 +257,21 @@ func _weld(root: Node3D, parts: Array[MeshInstance3D]) -> ArrayMesh:
 		var faces: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
 		var order: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
 		var first := vertices.size()
-		for i in points.size():
-			vertices.append(placed * points[i])
-			normals.append((facing * faces[i]).normalized())
-			colors.append(color)
-			finishes.append(finish)
-		for index in order:
-			indices.append(first + index)
+		vertices.append_array(placed * points)
+		for i in faces.size():
+			faces[i] = (facing * faces[i]).normalized()
+		normals.append_array(faces)
+		var tints := PackedColorArray()
+		tints.resize(points.size())
+		tints.fill(color)
+		colors.append_array(tints)
+		var coats := PackedVector2Array()
+		coats.resize(points.size())
+		coats.fill(finish)
+		finishes.append_array(coats)
+		for i in order.size():
+			order[i] += first
+		indices.append_array(order)
 	var arrays_out := []
 	arrays_out.resize(Mesh.ARRAY_MAX)
 	arrays_out[Mesh.ARRAY_VERTEX] = vertices

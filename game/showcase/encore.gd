@@ -37,6 +37,7 @@ var theatres: Array[Control] = []
 var bill: Dictionary
 var bill_time := 0.
 var house_bill := Label.new()
+var following_game := false
 var rain_layer := false
 var arrivals := PackedStringArray()
 
@@ -511,7 +512,7 @@ func walk(delta: float) -> void:
 	target = _aim()
 	frontage.read_until=maxf(0.,frontage.read_until-delta)
 	sign_index=frontage.sightline(player.camera) if target<0 else -1
-	house_bill.visible = not arrivals.is_empty() and at.z>37. and at.z<42. and heading>.5 and target<0 and sign_index<0 and shops.hint=="" and bill_time<5.3
+	house_bill.visible = not following_game and not arrivals.is_empty() and at.z>37. and at.z<42. and heading>.5 and target<0 and sign_index<0 and shops.hint=="" and bill_time<5.3
 	if house_bill.visible:
 		bill_time += delta
 		house_bill.modulate.a = 1.-smoothstep(3.8,5.3,bill_time)
@@ -535,6 +536,9 @@ func walk(delta: float) -> void:
 		hint = post.creatures.floor_movement_hint()
 	elif (at.z < 41. and heading < -.5) or (at.z > 55. and at.z < 57.62 and absf(at.x-START.x)<.46 and heading > .5):
 		hint = "Street" if at.z < 41. and _street_open() else "Harukiya"
+	elif following_game:
+		# Keep local interactions and exits, but do not advertise another machine.
+		hint = ""
 	elif counter.current >= 0:
 		hint = str(counter.catalog[counter.tracks[counter.current]].title)
 	elif absf(at.x-14.)<1.2 and absf(heading)>.8 and not arrivals.is_empty() and not house_bill.visible and at.z>37. and at.z<55. and player.camera.global_basis.z.y<.45:
@@ -564,7 +568,10 @@ func pause() -> void:
 # Once paid, retries during the same visit remain free as in normal play.
 func _solo_game(purse: Node, which: int) -> bool:
 	if not purse.pay(which):
+		if purse.pennies > 0:
+			counter.save_error_until = Time.get_ticks_msec() + 2100
 		return false
+	counter.save_error_until = 0
 	counter.solo_credit = Callable()
 	return true
 
@@ -608,9 +615,13 @@ func handle(event: InputEvent) -> bool:
 			if counter.club_game(target) and purse != null:
 				counter.solo_credit = _solo_game.bind(purse, target)
 				counter.open(target)
+			elif purse != null and target == Counter.HUSH and purse.pennies > 0:
+				# A failed launch never debits the saved wallet.
+				counter.open(target)
+				if counter.result == "" and not purse.pay(target):
+					counter.close()
 			elif purse == null or purse.pay(target):
 				counter.open(target)
-				if purse != null and target==Counter.HUSH and counter.result!="": purse.pennies+=1
 		elif post.creatures.aim_target() == "Tardi": post.creatures.interact()
 		elif is_instance_valid(ink_hall) and ink_hall.offered(): ink_hall.invite()
 		else:

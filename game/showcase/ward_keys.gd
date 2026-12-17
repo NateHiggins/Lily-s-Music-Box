@@ -26,17 +26,40 @@ var hold = 0.
 var notice = ""
 
 
+# During the Overlook lesson either end starts a new attempt. Leave all
+# other five-note improvisations (including the music rooms) unrestricted.
+const ROW = [4, 7, 12, 9, 2]
+var guide_deck = false
+var row_finished_at = -1
+
+func _lesson(pitch):
+	if not pending.is_empty():
+		var next = pending.size() if pending.front() == ROW.front() else 4 - pending.size()
+		if pitch == ROW[next]:
+			return true
+	pending.clear()
+	if pitch in [ROW.front(), ROW.back()]:
+		return true
+	notice = "Start at either end. Walk across all 5 keys."
+	return false
+
 func collect(run, pitch):
 	if hold <= 0. or run[0][0].origin != source:
 		pending.clear()
 	source = run[0][0].origin
-	pending.append(pitch)
 	hold = 5.
+	if guide_deck and not _lesson(pitch):
+		return
+	pending.append(pitch)
 	if pending.size()==5:
 		phrase = pending.duplicate()
 		seeking = true
 		pending.clear()
-		notice = "5 notes saved   •   Ask someone for a music room"
+		if guide_deck:
+			row_finished_at = note_count[0] + 1
+			notice = "All 5 keys!"
+		else:
+			notice = "5 notes saved   •   Ask someone for a music room"
 	else:
 		notice = "Step on 5 piano keys   •   %d / 5" % pending.size()
 

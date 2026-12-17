@@ -53,6 +53,7 @@ var background: ColorRect
 var street_air: Environment
 var club_air: Environment
 var credit_song: Label
+var credit_rhythm: Label
 var card: CenterContainer
 var prior_disable_3d := false
 var saved_buses := {}
@@ -102,8 +103,13 @@ func start(runtime: OrisonV2RuntimeRoot, viewer: PlayerController, backstage := 
 	var mic := room.find_child("CondenserMic", true, false) as Node3D
 	if mic != null:
 		# Keep the upright upstage with the boom over the piano rim.
-		mic.global_position = room.to_global(Vector3(-3.17, -2.58, 37.52))
+		mic.global_position = room.to_global(Vector3(-3.55, -2.58, 37.49))
 		mic.global_rotation.y = room.global_rotation.y + PI
+		# Leave the vocal sightline clear and park the interval horn by the amplifier.
+		var horn := mic.get_parent().get_node_or_null("Gramophone") as Node3D
+		if horn != null:
+			horn.global_position = room.to_global(Vector3(-3.98, -2.58, 35.51))
+			horn.global_rotation.y = room.global_rotation.y + 2.28
 	director = LiveSet.new()
 	add_child(director)
 	director.setup(room, world, player.camera, screen)
@@ -271,6 +277,7 @@ func _cue_band() -> void:
 		if not preload("res://showcase/cloudburst.gd").arrange(session,director,show_id):
 			_stage_fault("Score and recording disagree for " + selection())
 			return
+	session.curtain_call = true
 	director.score_exteriors(show_id)
 	get_parent().concert_sky(show_id)
 	post.before_show = false
@@ -635,10 +642,11 @@ func _fade_walk_on_title(delta: float) -> void:
 	if walk_on_title == null:
 		return
 	if act in [Act.HOUSE, Act.APPROACH]:
+		var seconds := roundi(director.duration)
 		walk_on_details.text = (
 			"Live show   ·   %s   ·   Walk between shots   ·   %s   Pause"
 			% [
-				"%d:%02d" % [floori(director.duration / 60.), roundi(director.duration) % 60],
+				"%d:%02d" % [floori(seconds / 60.), seconds % 60],
 				InputDevice.pick("Esc", "Start")
 			]
 		)
@@ -652,6 +660,12 @@ func _fade_walk_on_title(delta: float) -> void:
 func _build_walk_on_title() -> void:
 	walk_on_title = VBoxContainer.new()
 	walk_on_title.add_theme_constant_override("separation", 4)
+	# Keep this lower third legible across the door lights and moving dresses.
+	walk_on_title.draw.connect(func():
+		var area := Rect2(Vector2.ZERO, walk_on_title.size).grow_individual(18, 8, 22, 10)
+		walk_on_title.draw_rect(area, Color("#100d16c9"))
+		walk_on_title.draw_rect(Rect2(area.position, Vector2(3, area.size.y)), Color("#ffd9a8"))
+	)
 	screen.add_child(walk_on_title)
 	walk_on_title.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
 	walk_on_title.offset_left = 72
@@ -799,8 +813,21 @@ func _show_credits(problem := "", return_to_floor := false) -> void:
 	background.show()
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	_play_city_tail()
+	_present_bill(problem)
+
+
+func _refresh_bill() -> void:
+	# The same card stays mounted when the street poster books another show.
+	var harmony: bool = show_id == "pull_up_a_chair" or (
+		not storm_set and not Calendar.arrangement(show_id).voices.lily.is_empty()
+	)
+	credit_song.text = "“" + selection() + "”"
+	credit_rhythm.text = ("Lily  ·  bass and voice" if harmony else "Lily  ·  bass") + "     /     Stacy  ·  drums"
+
+
+func _present_bill(problem: String) -> void:
 	if is_instance_valid(card):
-		credit_song.text = "“"+selection()+"”"
+		_refresh_bill()
 		card.show()
 		explore_button.grab_focus()
 		return
@@ -825,9 +852,10 @@ func _show_credits(problem := "", return_to_floor := false) -> void:
 		_line(column, problem, 18, Color("#ffadae"))
 	_line(column, "Please Stay on the Line", 50, Color("#ffb9c2"), FilmTitle)
 	_line(column, "A game by Lily Fern Higgins", 28, Color("#a1e6db"))
-	credit_song = _line(column, "“"+selection()+"”", 31, Color("#ffd6db"), FilmTitle)
+	credit_song = _line(column, "", 31, Color("#ffd6db"), FilmTitle)
 	_line(column, "Adela Voss  ·  piano and voice", 26)
-	_line(column, ("Lily  ·  bass and voice" if show_id == "pull_up_a_chair" or (not storm_set and not Calendar.arrangement(show_id).voices.lily.is_empty()) else "Lily  ·  bass")+"     /     Stacy  ·  drums", 26)
+	credit_rhythm = _line(column, "", 26)
+	_refresh_bill()
 	_line(column, "Thank you for spending an evening at the Orison.", 30)
 	_line(column, "Open to Godot development and technical art roles", 26)
 	_line(column, _contact_text().trim_prefix("Lily Fern Higgins  ·  "), 26, Color("#a1e6db"))

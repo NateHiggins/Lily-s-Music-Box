@@ -162,18 +162,31 @@ func _gleam(delta: float) -> void:
 		set_process(false)
 
 
-func focus(player) -> String:
-	if not is_visible_in_tree() or owned.is_empty():
-		return ""
+func _shelf_point(player) -> Vector3:
+	if not is_visible_in_tree():
+		return Vector3.INF
 	# Intersect the eye ray with the front of the shelves in cabinet space.
 	var eye := to_local(player.camera.global_position)
 	var ray: Vector3 = global_basis.inverse() * -player.camera.global_basis.z
 	if ray.z > -.1 or eye.z < .15:
-		return ""
+		return Vector3.INF
 	var distance := (.159 - eye.z) / ray.z
 	if distance < 0. or distance > 2.65:
+		return Vector3.INF
+	return eye + ray * distance
+
+
+func facing_case(player) -> bool:
+	var hit := _shelf_point(player)
+	return absf(hit.x) <= .88 and absf(hit.y) <= .68
+
+
+func focus(player) -> String:
+	if owned.is_empty():
 		return ""
-	var hit := eye + ray * distance
+	var hit := _shelf_point(player)
+	if not hit.is_finite():
+		return ""
 	for key in owned:
 		var offset: Vector3 = hit - _marks[key]
 		if absf(offset.x) <= .206 and absf(offset.y) <= .2075:

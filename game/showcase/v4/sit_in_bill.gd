@@ -39,6 +39,9 @@ func update(jam):
 		sets.refusal = false
 		inform(jam, "No seat   •   Finish your game or check the list")
 	for i in range(0, sets.BYTES, sets.WIDTH):
+		if (sets.mine < 0 and sets.needs_partner(s, i)
+				and not sets.needs_partner(previous, i)):
+			note = "One part open   •   %s   /   " % sets.VENUES[floori(i / sets.WIDTH)] + Device.pick("Home → Tab", "L3 → RB")
 		if s[i] == 1 and sets.mine < 0 and (previous.is_empty() or previous[i] == 0):
 			var spot = sets.VENUES[floori(i / 24.)]
 			note = "Sit In   •   %s   /   " % spot + Device.pick("Home → Tab", "L3 → RB")
@@ -100,6 +103,9 @@ func hint(jam, pad):
 	var go = "A" if pad else "Enter"
 	if sets.data[local] == 0:
 		return go + "   Start a band here   •   Others can join"
+	if sets.needs_partner(sets.data, local):
+		return ("Walk within 6 m to play" if sets.distance(jam, local) > sets.RADIUS
+			else go + "   Play the missing part")
 	if sets.data[local] != 1:
 		return "Band playing   •   F7   Dance nearby"
 	return ("Get within 6 m of the band to join" if sets.distance(jam, local) > sets.RADIUS
@@ -134,7 +140,10 @@ func directory(c, jam, pad):
 		var state = ["Open stage", "Join now", "Playing", "Finale"][s[i]]
 		var detail = "You are here" if here else ""
 		if s[i]:
-			state += "   •   %d" % s[i+1]
+			if sets.needs_partner(s, i):
+				state = "One part open"
+			else:
+				state += "   •   %d" % s[i+1]
 			detail = "%ds" % s[i+2]
 			if here:
 				detail += "    " + _range(jam, i)
@@ -173,6 +182,8 @@ func live(c, jam, pad, opened):
 		c.line(Vector2(0, 54), "%d players   •   Set ends in %ds   /   %s" % [
 			s[i+1], s[i+2], exit], c.JADE, 15)
 	else:
+		if sets.needs_partner(s, i):
+			team = "Waiting for a partner"
 		c.line(Vector2(0, 27), "%d / 3    %s    •    %s    •    %ds" % [
 			s[i+3], part, team, s[i+2]], c.CREAM, 17)
 		_score(c, jam, s[i+20], s[i+21], s[i+23], opened)
@@ -181,6 +192,8 @@ func live(c, jam, pad, opened):
 			help = "Match your notes to the lights"
 		elif pad:
 			help = "← →   Pick    A   On/off    X   Instrument"
+		if sets.needs_partner(s, i):
+			help = "Keep your part. A player can join here."
 		c.line(Vector2(0, 96), help + "     /     " + exit, c.CREAM, 15, 580)
 	c.draw_set_transform_matrix(Transform2D.IDENTITY)
 

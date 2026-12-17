@@ -25,6 +25,22 @@ func install(host,world) -> void:
 	for draw in shop.find_children("*","MeshInstance3D",true,false):
 		if draw.get_meta("authored_record_id","") in ["counter_scale_head","counter_scale_column","counter_scale_base"]:
 			draw.hide()
+		# Use only the opaque architectural boxes. Keep glass, the door,
+		# cutouts and moving fixtures open to the street in both directions.
+		if draw.get_meta("authored_record_id", "") in [
+			"left_party_wall", "right_party_wall", "shop_floor", "shop_ceiling",
+			"facade_left_pier", "facade_right_pier", "facade_head",
+			"left_bulkhead", "right_bulkhead"
+		]:
+			var box: AABB = draw.get_aabb().grow(-.012)
+			if box.has_volume():
+				var solid := BoxOccluder3D.new()
+				solid.size = box.size
+				var screen := OccluderInstance3D.new()
+				screen.name = "GroceryScreen"
+				screen.occluder = solid
+				screen.position = box.get_center()
+				draw.add_child(screen)
 	shop.add_child(self)
 	front = street.bar.to_local(global_position)
 	add_child(stock)
@@ -157,6 +173,36 @@ var drop_start := Vector3.ZERO
 var drop_end := Vector3.ZERO
 var was_inside := false
 
+# A foil crown and dairy seal on the single sealed quart. Build before
+# duplicating the grip model so the same bottle reaches the counter.
+func _delivery_seal(jar: Node3D) -> void:
+	var red := Color("ae1824")
+	var gold := Color("efb844")
+	var crown := tin(jar,Vector3.UP*.327,.106,.032,red)
+	crown.name = "RedCap"
+	tin(jar,Vector3.UP*.312,.108,.006,gold)
+	tin(jar,Vector3.UP*.344,.075,.003,MILK)
+	tin(jar,Vector3.UP*.346,.056,.003,red)
+	tin(jar,Vector3.UP*.133,.143,.109,red)
+	for edge in [.081,.185]:
+		tin(jar,Vector3.UP*edge,.145,.006,gold)
+	# Four rays on both sides of the band, readable without colour.
+	for yaw in [-PI*.35, PI*.65]:
+		var face := joint(jar,Vector3.UP*.133,yaw)
+		var seal := form(face,Vector3(0,0,.071),Vector3(.069,.069,.006),MILK)
+		seal.rotation.z = PI*.25
+		form(face,Vector3(0,0,.075),Vector3(.036,.036,.005),INK).rotation.z = PI*.25
+		form(face,Vector3(0,0,.079),Vector3(.013,.073,.004),gold)
+		form(face,Vector3(0,0,.080),Vector3(.057,.013,.004),gold)
+	# The enamel shelf ticket stays put when the player picks up the quart.
+	var plate := joint(self,jar.position + Vector3(-.208,-.060,-.044),-PI*.5)
+	plate.name = "DairyTicket"
+	form(plate,Vector3(0,.035,-.042),Vector3(.27,.045,.086),INK)
+	form(plate,Vector3.ZERO,Vector3(.34,.14,.018),gold)
+	form(plate,Vector3(0,0,.011),Vector3(.321,.122,.009),red)
+	stock.label("MILK",plate.position + Vector3(-.019,0,0),-PI*.5,.252)
+
+
 func _dress() -> void:
 	var provisions := preload("res://showcase/bodega_provisions.gd").new()
 	add_child(provisions)
@@ -168,7 +214,7 @@ func _dress() -> void:
 	# The only mobile bottle is sealed and distinct from the arguing four.
 	loose=bottle(self,Vector3(1.6,1.14,-4.796),false)
 	loose.name="DeliveryQuart"
-	tin(loose,Vector3.UP*.113,.14,.063,INK)
+	_delivery_seal(loose)
 	milk=loose
 	brush=feather_duster()
 	for item in [milk,brush]:

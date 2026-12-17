@@ -73,6 +73,45 @@ class CardTests(unittest.TestCase):
     def balances(self):
         return self.house.cards(self.a), self.house.cards(self.b)
 
+    def test_trade_slip_is_personal_and_survives_restart(self):
+        def slip(seat):
+            return self.send(seat, 0, 0x59, rev=0)[5]
+
+        self.earn(self.a, 0, 4)
+        self.assertEqual(slip(self.a), 100)
+        ticket = self.offer(4)
+        self.assertEqual(self.send(self.b, h.ACCEPT, 4, ticket)[5], 1)
+        self.assertEqual((slip(self.a), slip(self.b)), (179, 154))
+        self.house.db.close()
+        self.start()
+        before = self.balances()
+        self.assertEqual((slip(self.a), slip(self.b)), (179, 154))
+        ticket = self.offer(0)
+        self.assertEqual(self.send(self.b, h.CANCEL, target=ticket)[5], 1)
+        self.assertEqual((slip(self.a), slip(self.b)), (179, 154))
+        self.assertEqual(self.balances(), before)
+        third = self.join(b"c" * 32)
+        self.assertEqual(slip(third), 100)
+        self.assertEqual(self.send(third, 0, 0x59, target=self.a, rev=0)[5], 0)
+        ticket = self.offer(0)
+        self.assertEqual(self.send(self.b, h.ACCEPT, 0, ticket)[5], 1)
+        self.assertEqual((slip(self.a), slip(self.b)), (155, 150))
+        self.assertEqual(self.house.db.execute("SELECT COUNT(*) FROM last_exchange").fetchone(), (2,))
+        self.club.open_house = True
+        self.assertEqual(slip(self.a), 0)
+
+    def test_decline_after_royalty_keeps_card_with_sender(self):
+        self.earn(self.a, 0, 0)
+        before = self.balances()
+        ticket = self.offer()
+        rev = self.house.stats(self.b)[0]
+        self.house.royalty([self.b], 1)
+        self.assertNotEqual(self.house.stats(self.b)[0], rev)
+        self.assertEqual(self.send(self.b, h.CANCEL, target=ticket, rev=rev)[5], 1)
+        self.assertFalse(self.house.pending)
+        self.assertNotEqual(self.send(self.b, h.ACCEPT, target=ticket)[5], 1)
+        self.assertEqual(self.balances(), before)
+
     def test_cabinet_awards_are_independent_of_wallet_and_capped(self):
         self.assertEqual(self.balances(), (bytes(6), bytes(6)))
         self.assertEqual(self.house.cards(1000), bytes(6))
@@ -129,6 +168,8 @@ class CardTests(unittest.TestCase):
         self.b = self.join(b"b" * 32)
         self.assertEqual(self.balances(), (bytes([0, 1, 0, 0, 0, 0]), bytes([0, 0, 0, 1, 0, 0])))
         self.assertEqual((self.house.honors(self.a), self.house.honors(self.b)), (8, 2))
+        self.assertEqual(self.send(self.a, 0, 0x59, rev=0)[5], 175)
+        self.assertEqual(self.send(self.b, 0, 0x59, rev=0)[5], 165)
 
     def test_cancel_block_pause_distance_and_expiry(self):
         self.earn(self.a, 0)

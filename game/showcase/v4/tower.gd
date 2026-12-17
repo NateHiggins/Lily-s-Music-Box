@@ -194,9 +194,11 @@ func local_press(key):
 		var slip = payslip()
 		if not bag.finished.has(slip) and bag.memory.writable:
 			bag.finished[slip] = 1
-			bag.pennies += 1
-			bag.memory.checkpoint(bag)
-			say("Station fee   +1¢", 2, 3.)
+			if bag.settle(1):
+				say("Station fee   +1¢", 2, 3.)
+			else:
+				bag.finished.erase(slip)
+				say("Couldn’t save. Try again.", 2)
 		else:
 			say("Encore", 2)
 		local_no = (local_no + 1) % CALLS.size()

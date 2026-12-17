@@ -49,6 +49,7 @@ var post_enabled = false
 var post_opening = 0
 var lift = preload("res://showcase/v4/lift_link.gd").new()
 var lift_enabled = false
+var call_board = false
 var lift_opening = 0
 var cabinets = [wyrm, paper, midway, relevo, orbit, memory, post_sort, lift]
 var orbit_enabled = false
@@ -73,6 +74,7 @@ var _road_sent = 0.
 var _road_service = false
 var _road_pending = false
 var _next_probe = 0x57
+var _tried_calls = false
 var _cards_enabled = false
 var outing = PackedByteArray()
 var daily_key = 0
@@ -281,6 +283,7 @@ var partner = 0
 var ticket = 0
 var command = PackedByteArray()
 var processing_order = false
+var slip_pending := false
 const Album = preload("res://showcase/v4/card_album.gd")
 const CARD_GIVE = 60
 const CARD_SWAP = 61
@@ -759,7 +762,34 @@ func _invite_guest(selected):
 	until_time = age + 3.
 
 
+func _last_trade(code: int) -> String:
+	if code == 100:
+		return "No trades on file yet."
+	if code < 101 or code > 184 or code == 149:
+		return "No trade slip here. Check your collection."
+	var cards := code > 149
+	var width := 6 if cards else 7
+	var pair := code - (149 if cards else 100)
+	var gave := floori(float(pair) / width)
+	var got := pair % width
+	var parts := PackedStringArray()
+	if gave:
+		parts.append("Gave " + (Album.PINS[gave-1][0] if cards else ITEMS[gave-1]))
+	if got:
+		parts.append("Got " + (Album.PINS[got-1][0] if cards else ITEMS[got-1]))
+	return ("Last cards" if cards else "Last trade") + "   •   " + "   •   ".join(parts)
+
+
 func control(k, selected, shifted = false):
+	if k == KEY_F8 and shifted and not open_house and not direction and not editing:
+		if seat and not processing_order and command.is_empty() and not phone.target:
+			command.resize(10)
+			command.fill(0)
+			command[1] = 0x59
+			shelf = true
+			cards_open = false
+			notice = ""
+		return true
 	if open_house and sets.mine >= 0 and k in [KEY_B, KEY_F9, KEY_F10, KEY_J]:
 		notice = "Finish the set or press Home then Backspace to leave"
 		until_time = age + 3.
@@ -1062,11 +1092,13 @@ func stop():
 	_sky_request.clear()
 	sky_prize.clear()
 	_next_probe = 0x57
+	_tried_calls = false
 	_cards_enabled = false
 	memory_enabled = false
 	parlour_enabled = false
 	post_enabled = false
 	lift_enabled = false
+	call_board = false
 	memory_opening = 0
 	post_opening = 0
 	lift_opening = 0
@@ -1086,6 +1118,7 @@ func stop():
 	confirmed_id = PackedByteArray()
 	expected_id = PackedByteArray()
 	command.clear()
+	slip_pending = false
 	buffer.clear()
 	post = Songpost.new()
 	pressings = Pressings.new()
@@ -1123,11 +1156,13 @@ func fail():
 	_sky_request.clear()
 	sky_prize.clear()
 	_next_probe = 0x57
+	_tried_calls = false
 	_cards_enabled = false
 	memory_enabled = false
 	parlour_enabled = false
 	post_enabled = false
 	lift_enabled = false
+	call_board = false
 	memory_opening = 0
 	post_opening = 0
 	lift_opening = 0
@@ -1267,6 +1302,11 @@ func snapshot(data):
 	placed = household[6]
 	stamps = household[7]
 	var status = household[8]
+	if slip_pending:
+		slip_pending = false
+		if shelf and not household[9]:
+			notice = _last_trade(status)
+			until_time = age + 6.
 	desk.reply(status)
 	var postal_order = processing_order and post.pending != 0
 	if processing_order:
@@ -1598,7 +1638,7 @@ func step(delta, pose, look, _time, paused = false):
 			extra += 15
 		if _cards_enabled:
 			extra += 7 + int(open_house and memory_enabled) + int(open_house and post_enabled)
-			extra += int(open_house and lift_enabled)
+			extra += int(open_house and lift_enabled) + int(call_board)
 		if buffer.size() + n > HEADER + 28 * CAP + extra:
 			fail()
 			return
@@ -1663,8 +1703,9 @@ func step(delta, pose, look, _time, paused = false):
 		var moth_bill = memory_enabled and open_house
 		var post_bill = post_enabled and open_house
 		var lift_bill = lift_enabled and open_house
+		var read_calls = call_board
 		if book:
-			suffix += 7 + int(moth_bill) + int(post_bill) + int(lift_bill)
+			suffix += 7 + int(moth_bill) + int(post_bill) + int(lift_bill) + int(call_board)
 		var spark = _avenue_service and bool(buffer[7] & 16)
 		if spark:
 			suffix += 15
@@ -1696,7 +1737,9 @@ func step(delta, pose, look, _time, paused = false):
 				memory_enabled = _cards_enabled and _next_probe >= 0x54 and bool(response[7] & 4)
 				parlour_enabled = memory_enabled and _next_probe >= 0x55 and bool(response[7] & 2)
 				post_enabled = parlour_enabled and _next_probe >= 0x56
-				lift_enabled = post_enabled and _next_probe == 0x57
+				lift_enabled = post_enabled and _next_probe >= 0x57
+				call_board = open_house and lift_enabled and _next_probe == 0x58
+				dreams.directory = call_board
 				if not orbit_enabled and _next_probe > 0x50:
 					_next_probe -= 1
 					_probed = false
@@ -1757,6 +1800,11 @@ func step(delta, pose, look, _time, paused = false):
 				if lift_opening not in [0, 0x21, 0x31, 0x32, 0x41, 0x42, 0x43]:
 					fail()
 					return
+			if read_calls:
+				dreams.openings = take(1)[0]
+				if dreams.openings > 63:
+					fail()
+					return
 			if not expected_id.is_empty():
 				expected_id = PackedByteArray()
 				notice = "Back in the club   •   %d¢   •   F8   Your collection" % coins
@@ -1781,6 +1829,7 @@ func step(delta, pose, look, _time, paused = false):
 		queued_chorus = false
 		sets.reset(self)
 		dreams.release()
+		dreams.openings = 0
 		walk.clear()
 		for link in cabinets:
 			if link.active():
@@ -1875,10 +1924,14 @@ func step(delta, pose, look, _time, paused = false):
 			command.fill(0)
 			processing_order = false
 		gallery_pending = false
-		if room_poll and not command[0]:
+		slip_pending = processing_order and not command[0] and command[1] == 0x59
+		if room_poll and not command[0] and not slip_pending:
 			gallery_poll()
 		if not _probed and not processing_order and not command[0] and not command[1]:
-			# Try the lift, mail room, visits, Memory, cards, roads, then the live calendar.
+			# Ask about shared calls on the first public poll only. Older clubs fall back to the lift.
+			if open_house and _next_probe == 0x57 and not _tried_calls:
+				_next_probe = 0x58
+				_tried_calls = true
 			# A legacy club answers unknown no-ops with its ordinary reply.
 			command.fill(0)
 			command[1] = _next_probe

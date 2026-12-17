@@ -174,9 +174,12 @@ func post_text(site):
 
 func pass_letter():
 	if current == letter_to:
+		if not shop.get_parent().errands.settle(1):
+			banner = "Couldn’t save. Keep the letter and try again."
+			life = 3.
+			return true
 		delivered += 1
 		write_reply()
-		shop.get_parent().errands.pennies += 1
 		receipts[current.key] = letter_from.address
 		banner = "+1¢   •   " + post_text(current)[1]
 		current.sign.text = ("ENCORE" if current.kind == 10 and paid.has(current.key)
@@ -702,6 +705,10 @@ func handle(event):
 	if focus == 3 and expected != 3 and (current == letter_to or progress == 0) and pass_letter():
 		return true
 	if focus == 3 and expected == 3:
+		if not paid.has(current.key) and not shop.get_parent().errands.settle(2):
+			banner = "Couldn’t save. Try again."
+			life = 3.
+			return true
 		room.celebrate()
 		progress = 0
 		if not outbox.has(current.key):
@@ -714,7 +721,6 @@ func handle(event):
 		if not paid.has(current.key):
 			paid[current.key] = true
 			stamps[current.kind] = true
-			shop.get_parent().errands.pennies += 2
 			current.sign.text = "DONE   •   " + current.address
 			banner = "+2¢    /    %d of 12 trades    •    %s" % [stamps.size(), room.card[4]]
 			if room.kind == 10:

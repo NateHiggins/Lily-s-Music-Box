@@ -161,6 +161,7 @@ class SharedCabinet:
 
     abandoned = ABANDONED
     wait_seconds = 20.
+    flexible = False
 
     def __init__(self, house):
         if self.ledger is not None:  # Free exhibitions have no claim or wallet table.
@@ -198,6 +199,11 @@ class SharedCabinet:
         if not self.roles:
             self.phase = 0
         elif role != AUDIENCE and self.phase <= PLAYING:
+            # A departing last volunteer leaves a free control. Keep the
+            # original deadline. Never renumber hands or transfer the lead.
+            if (self.flexible and self.phase == WAITING and role != STEER
+                    and not any(r != AUDIENCE and r > role for r in self.roles.values())):
+                return
             self.finish(self.abandoned, time.monotonic() if now is None else now)
 
     def prune(self, club, now):
@@ -209,8 +215,6 @@ class SharedCabinet:
             self.sequence.clear()
             self.phase = 0
             return
-        if self.phase == WAITING and now >= self.deadline:
-            self.finish(self.abandoned, now)
         for seat in tuple(self.roles):
             row = club.rows.get(seat)
             if (
@@ -220,6 +224,24 @@ class SharedCabinet:
                 or now - min(self.touched[seat], club.last[seat]) >= HEARTBEAT
             ):
                 self.leave(seat, now)
+
+        # At closing time count only live players after pruning. No observer
+        # becomes a player, and a private invitation keeps its exact size.
+        if self.phase == WAITING and now >= self.deadline:
+            players = sum(role != AUDIENCE for role in self.roles.values())
+            if self.flexible and players >= 2:
+                self.capacity = players
+                # Rebuild team-dependent pieces (lift routes, turn order,
+                # runner obstacles) before controls unlock. Keep seat IDs,
+                # roles, generation and input sequence numbers unchanged.
+                self.new_game()
+                self.count_down(now)
+            else:
+                self.finish(self.abandoned, now)
+
+    def count_down(self, now):
+        self.phase = COUNTDOWN
+        self.start = self.deadline = now + 3.
 
     def join(self, house, seat, kind, now):
         # Plain JOIN fills any open control. An explicit trio or quartet
@@ -253,9 +275,7 @@ class SharedCabinet:
             occupied = sum(r != AUDIENCE for r in self.roles.values())
             role = PLAYERS[occupied]
             if occupied + 1 == self.capacity:
-                self.phase = COUNTDOWN
-                self.start = now + 3.
-                self.deadline = self.start
+                self.count_down(now)
         else:
             return False
         self.roles[seat] = role

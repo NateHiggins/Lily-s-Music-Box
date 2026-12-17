@@ -175,8 +175,14 @@ func _counter() -> void:
 func _chime(parent: Node3D, hz: float) -> void:
 	sounds.append(make_bell(parent,hz))
 
-static func make_bell(parent: Node3D, hz: float) -> AudioStreamPlayer3D:
-	var audio := AudioStreamPlayer3D.new()
+# Only the PCM is shared. Each lamp, machine and instrument still owns a
+# separate spatial player, so the same note can overlap at different points.
+static var _bell_samples := {}
+
+
+static func _bell_wave(hz: float) -> AudioStreamWAV:
+	if _bell_samples.has(hz):
+		return _bell_samples[hz]
 	var wav := AudioStreamWAV.new()
 	wav.format=AudioStreamWAV.FORMAT_16_BITS
 	wav.mix_rate=22050
@@ -188,7 +194,16 @@ static func make_bell(parent: Node3D, hz: float) -> AudioStreamPlayer3D:
 		var y := (sin(a)+.32*sin(2.69*a)+.19*sin(4.17*a))*exp(-14.*t)*minf(t*600.,1.)
 		samples.encode_s16(i*2,roundi(y*15800))
 	wav.data=samples
-	audio.stream=wav
+	# Bound retained samples to 2 MiB even if a new instrument varies pitch.
+	if _bell_samples.size() >= 128:
+		_bell_samples.erase(_bell_samples.keys()[0])
+	_bell_samples[hz] = wav
+	return wav
+
+
+static func make_bell(parent: Node3D, hz: float) -> AudioStreamPlayer3D:
+	var audio := AudioStreamPlayer3D.new()
+	audio.stream=_bell_wave(hz)
 	audio.volume_db=-21.
 	audio.max_distance=6.
 	audio.unit_size=1.4

@@ -217,6 +217,10 @@ class ReturnTests(ClubCase):
         host = self.send(self.a)
         self.assertEqual((host.owned, host.coins, host.direction), (2, 2, 0))
 
+        self.assertEqual(self.send(self.a, item=0x59, rev=0).result, 109)
+        self.assertEqual(self.send(self.b, item=0x59, rev=0).result, 115)
+        self.assertEqual(self.send(self.b, item=0x59, rev=1).result, 0)
+
     def test_visitor_returns_without_invitation_or_shared_roll(self):
         ticket = self.duet()
         self.drop(self.b)

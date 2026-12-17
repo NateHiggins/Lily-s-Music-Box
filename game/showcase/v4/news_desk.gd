@@ -280,8 +280,15 @@ func _browse(direction):
 		return
 	if archives.size() < 2:
 		return
-	var index = archives.find(_bookmark)
-	_show_copy(archives[posmod(index + direction, archives.size())])
+	_open_kept(archives.find(_bookmark) + direction, direction, archives.size() - 1)
+
+
+# Keep receipts intact if an edition is missing from this installation.
+func _open_kept(start, direction, count):
+	for offset in range(count):
+		if _show_copy(archives[posmod(start + offset * direction, archives.size())]):
+			return
+	wallet.tell("No other pages found." if active() else "Pages are missing. Your papers are saved.")
 
 
 func buy(paper):
@@ -294,14 +301,13 @@ func buy(paper):
 		wallet.tell("Next delivery pending.")
 		return
 	if _collecting(paper):
-		wallet.fetched = true
-		wallet.selected = -1
-		wallet.tell("Paid by " + wallet.client + "   ·   Paper in your bag")
-		wallet.memory.checkpoint(wallet)
+		if wallet.collect_order():
+			wallet.tell("Paid by " + wallet.client + "   ·   Paper in your bag")
 		return
 	var key = paper + ":" + day
 	if key in archives:
-		_show_copy(key)
+		if not _show_copy(key):
+			wallet.tell("Pages are missing. No charge.")
 		return
 	if wallet.pennies < COST[paper]:
 		wallet.tell("%s costs %d¢   ·   Earn 3¢ on an errand" % [TITLES[paper], COST[paper]])
@@ -351,7 +357,7 @@ func _input(event):
 			not wallet.has_good(SLOT) and (use or key in [KEY_ENTER, KEY_SPACE])
 		):
 			get_viewport().set_input_as_handled()
-			_show_copy(_bookmark if _bookmark in archives else archives.back())
+			_open_kept(archives.find(_bookmark), -1, archives.size())
 		return
 	var click = event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT
 	var shop = key == KEY_G or pad == JOY_BUTTON_DPAD_DOWN

@@ -36,9 +36,9 @@ static func subtitle(speaker: String) -> CanvasLayer:
 	var name_label := strip.find_child("Speaker", true, false) as Label
 	if name_label != null:
 		name_label.text = speaker
-	var backing := StyleBoxFlat.new()
-	backing.bg_color = Color("100f19cf")
-	backing.set_corner_radius_all(5)
-	strip._line.add_theme_stylebox_override("normal",backing)
-	strip._speaker.add_theme_stylebox_override("normal",backing)
+	# VantrySubtitle owns the adjustable backing on each cue. Keep a clean
+	# letter edge over lit windows even if the player turns the band off.
+	for label in [strip._line, strip._speaker]:
+		label.add_theme_color_override("font_outline_color", Color.BLACK)
+		label.add_theme_constant_override("outline_size", 7)
 	return strip

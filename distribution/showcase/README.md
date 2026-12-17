@@ -7,6 +7,16 @@ python distribution/showcase/build.py $baseDir $payloadDir --exhibits $exhibitDi
 ISCC "/DPayload=$payloadDir" "/DOutput=$releaseDir" distribution/showcase/windows.iss
 ```
 
+For V4, first generate the eight procedural surface sets in a new scratch folder outside the game. Use Python with NumPy 2.5.1 and Pillow 12.3.0. Import that project with the Windows 4.7.1 editor through the shared Godot queue. Use a fresh destination folder for each build.
+
+```powershell
+python -B distribution/showcase/generate_v4_finishes.py $finishProject
+# Queue the editor with --headless --editor --import --path $finishProject
+python -B distribution/showcase/build.py $baseDir $payloadDir --exhibits $exhibitDir --hushbreakers $hushbreakersDir --v4 --finish-project $finishProject
+```
+
+The builder checks the 24 source hashes, Godot source and import stamps and matching Windows resource paths. It omits the old payloads and checks the new bytes after packing. Reuse the isolated project for subsequent builds with the same recipe hashes.
+
 The builder reads the three fitted performance tops from the Godot import cache in `game`. If those imports are stale, supply `--wardrobe-project $wardrobeProject` pointing to the matching Godot project root. Its glTF documents and binary geometry must match the checkout. The builder checks Godot’s source and scene digests, then reads the finished pack back to verify the required files, including the ink city and band models.
 
 For the encore branch, supply the private approved Hushbreakers showcase/playtest directory (revision f01885c2). The packer verifies both files and copies `Hushbreakers.pck` and its license notices in `NOTICES.txt` alongside the executable. Keep these files together and outside source control. Leave Build 25 in its own directory.

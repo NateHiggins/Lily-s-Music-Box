@@ -144,6 +144,56 @@ class OpenTests(unittest.TestCase):
             self.wait_leave(visitor)
         self.assertEqual(self.club.house.db.execute("SELECT count(*) FROM desk_case").fetchone(), (4,))
 
+    def test_short_teams_start_at_closing_bell_on_every_machine(self):
+        # Same sockets visit every machine. A spectator never takes a control.
+        guests = [self.login(i) for i in range(1, 5)]
+        locations = {op: z for op, z, _ in GAMES}
+        locations.update({46: 39.655, 47: 35.545, 68: 31.325, 69: 45.585})
+        self.assertEqual(set(locations), set(self.club.cabinets))
+        for op, machine in self.club.cabinets.items():
+            def send(index, kind, serial=0):
+                return self.exchange(guests[index], command=ACTION.pack(op, kind, serial, 0),
+                                     z=locations[op], dial=1 << 18, tail=len(machine.off))[2]
+
+            for requested, present in ((3, 2), (4, 2), (4, 3)):
+                with self.subTest(machine=op, requested=requested, present=present):
+                    first = send(0, 11 if requested == 3 else 12)
+                    serial = int.from_bytes(first[:4], "little")
+                    self.assertGreater(serial, 0)
+                    self.assertEqual(send(3, 2)[5], 3)
+                    for i in range(1, present):
+                        self.assertEqual(send(i, 1)[4], 1)
+                    with self.club.lock:
+                        self.assertEqual(machine.capacity, requested)
+                        machine.deadline = time.monotonic()
+                    for i in [*range(present), 3]:
+                        frame = send(i, 3, serial)
+                        self.assertEqual(frame[:4], first[:4])
+                        self.assertEqual((frame[4], frame[5]), (2, (1, 2, 4, 3)[i]))
+                        at = 11 if op == 39 else 7 if op == 46 else 8
+                        self.assertEqual(frame[at] >> 4, 7 if present == 3 else 0)
+                        if op == 44:
+                            self.assertEqual(frame[9], (1 << present) - 1)
+                    with self.club.lock:
+                        self.assertEqual(machine.capacity, present)
+                        machine.start = time.monotonic() - .1
+                    for i in range(present):
+                        self.assertEqual(send(i, 3, serial)[4], 3)
+                    for i in [*range(present), 3]:
+                        self.exchange(guests[i])
+                    self.assertFalse(machine.roles)
+
+    def test_waiting_spectator_cannot_start_a_game_alone_with_host(self):
+        a, watcher = self.login(1), self.login(2)
+        def issue(sock, kind, token=0):
+            return self.exchange(sock, command=ACTION.pack(39, kind, token, 0),
+                                 z=41.685, dial=1 << 18, tail=400)[2]
+        token = int.from_bytes(issue(a, 12)[:4], "little")
+        self.assertEqual(issue(watcher, 2)[5], 3)
+        with self.club.lock:
+            self.club.wyrm.deadline = time.monotonic()
+        self.assertEqual(issue(a, 3, token)[4], 7)
+
     def test_chorus_cadence_consent_and_next_round(self):
         a, b, late = self.login(1), self.login(2), self.login(3)
         seat, home, _, lobby = self.exchange(a, ENROL)

@@ -32,6 +32,9 @@ const LIST = {
 }
 const MAX_COUNT = 99
 const LIMIT = 99999
+const THANKS = ["pinwheel", "cat", "music_box"]
+var thanked = 0
+var last_thanks = ""
 var path = ""
 var balance = 0
 var stock = {}
@@ -43,6 +46,15 @@ var revision = 0
 
 
 func restore(file):
+	# A different profile must not inherit friends or a writable flag.
+	balance = 0
+	thanked = 0
+	last_thanks = ""
+	can_save = false
+	given = {}
+	best = {}
+	stock = {}
+	hidden = []
 	path = file
 	var book = ConfigFile.new()
 	var status = book.load(path)
@@ -63,14 +75,55 @@ func restore(file):
 			var memo = given if field == "friends" else best
 			for key in book.get_section_keys(field):
 				memo[key] = clampi(int(book.get_value(field, key, 0)), 0, LIMIT)
+	thanked = clampi(int(book.get_value("strip", "thanks", 0)), 0, THANKS.size())
 	can_save = true
 	revision += 1
+	# Old books already have hashed names. Catch up once, without a new gift.
+	if friend_count() >= 3 * (thanked + 1) and thanked < THANKS.size():
+		_commit(balance, stock, hidden, given, best)
+
+
+func friend_count() -> int:
+	return _count(given)
+
+
+func _count(friends) -> int:
+	var total = 0
+	for key in friends:
+		if friends[key] > 0 and key.length() == 64 and key.is_valid_hex_number(false):
+			total += 1
+	return total
+
+
+func next_present(toys, step):
+	if step >= THANKS.size():
+		return ""
+	for choice in [THANKS[step]] + STALLS[0] + STALLS[1]:
+		if not toys.has(choice):
+			return choice
+	for choice in STALLS[3]:
+		if toys.get(choice, 0) < MAX_COUNT:
+			return choice
+	return ""
 
 
 func _commit(coins, toys, packed, friends, wins):
 	if not can_save:
 		return false
 	var book = ConfigFile.new()
+	# Save the spent gift, new friend and return present in the same rename.
+	var paid = thanked
+	var present = ""
+	if paid < THANKS.size() and _count(friends) >= 3 * (paid + 1):
+		toys = toys.duplicate()
+		while paid < THANKS.size() and _count(friends) >= 3 * (paid + 1):
+			var prize = next_present(toys, paid)
+			if not prize:
+				break
+			toys[prize] = toys.get(prize, 0) + 1
+			present = prize
+			paid += 1
+	book.set_value("strip", "thanks", paid)
 	book.set_value("strip", "version", 1)
 	book.set_value("strip", "balance", coins)
 	for key in toys:
@@ -81,10 +134,10 @@ func _commit(coins, toys, packed, friends, wins):
 		book.set_value("friends", key, friends[key])
 	for key in wins:
 		book.set_value("wins", key, wins[key])
-	if book.save(path + ".tmp") != OK:
+	if not preload("res://showcase/v4/profile_write.gd").commit(path, book):
 		return false
-	if DirAccess.rename_absolute(path + ".tmp", path) != OK:
-		return false
+	thanked = paid
+	last_thanks = present
 	balance = coins
 	stock = toys
 	hidden = packed
@@ -138,7 +191,7 @@ func use(id, friend = ""):
 		return _commit(balance, stock, packed, given, best)
 	var friends = given.duplicate()
 	if id in STALLS[2]:
-		if friend.is_empty():
+		if friend.strip_edges().is_empty():
 			return false
 		var key = friend.sha256_text()
 		friends[key] = mini(LIMIT, 1 + friends.get(key, 0))

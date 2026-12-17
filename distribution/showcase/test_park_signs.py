@@ -32,6 +32,17 @@ class ParkSigns(unittest.TestCase):
                         self.assertLessEqual(len(words), 44)
                         self.assertLessEqual(len(words.split()), 12)
 
+    def test_solo_story_prices(self):
+        pages = {title: " ".join(" ".join(row[1:]) for row in rows)
+                 for title, *rows in self.pages}
+        story = pages["Story walk"]
+        self.assertNotIn("Both tap", story)
+        for price in ("5¢", "1¢", "2¢"):
+            self.assertIn(price, story)
+        self.assertIn("1¢ from your bag", pages["Vantry Arcade"])
+        self.assertIn("1¢ from your evening purse", pages["Rings and bells"])
+        self.assertIn("either end", pages["The Overlook"])
+
     def test_prize_book(self):
         # The booth, picture book, pocket and shelf must agree on prices,
         # pictures and the key. C is already bound to crouch.

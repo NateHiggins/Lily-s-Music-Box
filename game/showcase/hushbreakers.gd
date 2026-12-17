@@ -36,7 +36,17 @@ static func mount() -> bool:
 		if not FileAccess.file_exists(path) or FileAccess.get_sha256(path) != SHA256:
 			return false
 		mounted = ProjectSettings.load_resource_pack(path,false)
+		# The guest pack has its own UID table. The host keeps its table
+		# when mounting, so resolve this verified pack's entry explicitly.
+		if mounted:
+			_register_script("uid://cp8poth4e20py", "res://main.gd")
+			_register_script("uid://diydlq4ijdgdy", "res://shell.gd")
 	return mounted
+
+static func _register_script(uid: String, path: String) -> void:
+	var entry := ResourceUID.text_to_id(uid)
+	if not ResourceUID.has_id(entry):
+		ResourceUID.add_id(entry, path)
 
 static func make_view() -> SubViewport:
 	var canvas := SubViewport.new()

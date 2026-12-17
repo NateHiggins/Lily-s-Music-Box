@@ -5,7 +5,8 @@ const WEEK = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", 
 const EXTRA = "1929-10-24"
 const EXPECTED = {
 	"dates": 365, "releases": 730, "issues": 730, "leaves": 1512, "editorials": 53,
-	"backs_with_copy": 60, "supplements": 52, "sunday_images": 208, "extras": 1
+	"backs_with_copy": 60, "supplements": 52, "sunday_images": 208, "extras": 1,
+	"strips": 52, "puzzles": 12, "fronts": 87, "prints": 11, "cards": 22, "serials": 49
 }
 var folder = OS.get_environment("ORISON_SHOWCASE_QA").replace("\\", "/").trim_suffix("/")
 var counts = {}
@@ -21,6 +22,10 @@ func _initialize():
 	if folder.is_empty() or not OS.get_user_data_dir().replace("\\", "/").begins_with(folder + "/"):
 		quit(9)
 		return
+	if FileAccess.file_exists(folder + "/media.zip"):
+		if not ProjectSettings.load_resource_pack(folder + "/media.zip"):
+			quit(8)
+			return
 	run.call_deferred()
 
 
@@ -60,6 +65,14 @@ func run():
 				if leaf > 0:
 					reader._flip(1)
 				_leaf(paper, row, leaf)
+				if leaf == 1 and (reader._extras.get("features", {}).get("image", "").begins_with("res://data/newspapers/plates/") or paper == "speaker" and day in ["1928-11-15","1929-01-08","1929-03-15","1929-03-26","1929-09-19","1928-11-10","1928-12-01","1928-12-25"]):
+					await _proof("press-"+paper+"-"+day)
+				if leaf == 1 and paper == "speaker" and day in ["1928-11-11","1928-12-01","1928-12-24"]:
+					for run_item in reader._runs:
+						if run_item[0] is Dictionary:
+							reader._scroll(run_item[1].position.y-80.)
+							await _proof("insert-"+day)
+							break
 				if paper == "record" and day == EXTRA and leaf == 0:
 					await _proof("record-extra")
 				if paper == "speaker" and day == "1928-12-23" and leaf == 2:
@@ -115,6 +128,9 @@ func _leaf(paper, row, leaf):
 		_problem("printed date missing")
 	var issue = row[paper]
 	if leaf == 0:
+		if reader._extras.has("fronts"):
+			counts.fronts += 1
+			_require(reader._extras.fronts, ["caption"])
 		_require(issue, ["ear", "wire"])
 		_require(issue.get("lead", {}), ["headline", "deck", "body"])
 		_columns(issue, 3)
@@ -124,6 +140,29 @@ func _leaf(paper, row, leaf):
 				_problem("missing editorial heading")
 			counts.editorials += 1
 	elif leaf == 1:
+		for field in ["inkwell","inkaffairs","serial","serialnote","recipe","interview","tuckin","letter","tradeslip","map"]:
+			if issue.has(field):
+				_require(issue[field], ["body"])
+		if issue.has("serial"):
+			counts.serials += 1
+		if issue.has("card"):
+			_require(issue.card, ["title"])
+			counts.cards += 1
+		if issue.has("strip"):
+			counts.strips += 1
+			if reader._runs.filter(func(r):return r[0] is Dictionary and r[0].has("marks")).size() != 3:
+				_problem("strip layout")
+		if issue.has("crossword"):
+			counts.puzzles += 1
+			_require(issue.crossword, ["solution"])
+			if not reader._runs.any(func(r):return r[0] is Dictionary and r[0].has("grid")):
+				_problem("puzzle layout")
+		var photo = reader._extras.get("features", {})
+		if photo.get("image","").begins_with("res://data/newspapers/plates/"):
+			counts.prints += 1
+			_require(photo, ["caption"])
+			if not reader._runs.any(func(r):return r[0] is ImageTexture):
+				_problem("missing print")
 		if issue.has("back"):
 			_columns(issue.back, 4)
 			_require(issue.back, ["foot"])

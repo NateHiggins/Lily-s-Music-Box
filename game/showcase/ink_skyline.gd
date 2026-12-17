@@ -143,10 +143,43 @@ func _river():
 		var dress=cast(laundry,"Petticoat",Vector3((j-2)*.377,.98,0))
 		box(dress,0,-.154,0,.156,.33,.04,"Pearl")
 		cast(dress,"Parasol",Vector3(0,-.384,0),.29)
+		# A line of little frocks. Stagger each open vowel along the line.
+		for side in [-1,1]:
+			var sleeve=ball(dress,.086*side,-.072,0,.083,.109,.081)
+			sleeve.rotation.z=.43*side
+			box(dress,.059*side,-.004,.027,.018,.075,.025,"Nickel")
+			var collar=ball(dress,.029*side,-.058,.022,.071,.032,.021,"Black")
+			collar.rotation.z=.34*side
+		box(dress,0,-.297,.022,.158,.024,.018)
+		face(dress,0,-.146,.024,1.22)
+		var vowel=ball(dress,0,-.225,.024,.06,.025,.014,"Black")
+		cues.append(func():
+			var note=.5+.5*cos(TAU*b-j*.94)
+			vowel.scale.y=.014+.055*note*(.45+.55*phrase)
+			vowel.scale.x=.069-.025*note)
 		cues.append(func():dress.rotation.z=.61*sin(PI*b+j*.58))
 	var boat=cast(bridge,"Tug",Vector3(570,5.97,74),3.)
 	ball(boat,0,.29,0,4.1,1.1,1.43,"Black")
 	box(boat,0,.84,0,1.68,.79,1.06,"Pearl")
+	# The roof view becomes a portrait in August. Keep the rim and
+	# portholes on the curved hull even as the whole boat rocks.
+	ball(boat,0,.43,0,4.04,.105,1.42,"Pearl")
+	for x in [-1.38,-.97,-.56,.56,.97,1.38]:
+		var z=.715*sqrt(1.-pow(x/2.05,2.))
+		ball(boat,x,.26,z,.168,.168,.074,"Nickel")
+		ball(boat,x,.26,z+.033,.10,.10,.031,"Black")
+	box(boat,0,1.255,0,1.98,.104,1.31)
+	box(boat,0,1.325,0,1.86,.046,1.19,"Pearl")
+	for side in [-1,1]:
+		box(boat,side*.746,.976,.537,.125,.388,.037)
+		box(boat,side*.746,.973,.559,.072,.275,.016,"Nickel")
+	# A whistled reply to the piano. A white lip reads against the hull.
+	ball(boat,.12,.666,.617,.296,.176,.115,"Pearl")
+	var whistle_lips=ball(boat,.12,.666,.678,.196,.105,.038,"Black")
+	cues.append(func():whistle_lips.scale.y=.042+.102*phrase)
+	bar(boat,Vector3(-.35,1.32,0),Vector3(-.35,1.91,0),.32)
+	bar(boat,Vector3(-.35,1.71,0),Vector3(-.35,1.79,0),.334,"Pearl")
+	bar(boat,Vector3(-.35,1.89,0),Vector3(-.35,1.97,0),.399)
 	cast(boat,"Pipe",Vector3(-.35,1.22,0),1.51)
 	notes(boat,Vector3(-.35,2.76,0),1.36)
 	face(boat,.12,.92,.55,4.33)

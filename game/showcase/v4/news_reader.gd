@@ -4,6 +4,7 @@ extends CanvasLayer
 signal closed
 signal browse(direction: int)
 
+var _ink = preload("res://showcase/v4/press_ink.gd").new()
 const Night = preload("res://showcase/v4/night_edition.gd")
 const BASE = "res://data/newspapers/"
 const FACE = preload("res://assets/fonts/eb_garamond/EBGaramond[wght].ttf")
@@ -264,6 +265,23 @@ func _front(y):
 	y = _plate(_extras.get("fronts", {}), y)
 	y = _text(lead.body, y)
 	y = _rule(y, 2., INK)
+	if paper_id == "speaker":
+		var corner = _copy.get("corner")
+		if corner is Dictionary and corner.get("body"):
+			y = _heading("Around the Corner", y)
+			y = _text(corner.get("headline", ""), y, 1.38 if corner.get("large") else 1.12, FAT)
+			y = _rule(_text(corner.body, y), 1., _accent)
+		var riddle = _copy.get("riddle")
+		if riddle is Dictionary and (riddle.get("ask") or riddle.get("answer")):
+			if riddle.get("ask"):
+				y = _heading("Tomorrow’s Answer", y)
+				y = _text(riddle.ask, y, 1.05, FAT, INK, true)
+			if riddle.get("answer"):
+				y = _text("Yesterday’s answer — " + riddle.answer, y, .95, SLANT, SECOND, true)
+			y = _rule(y, 2., _accent)
+	elif _copy.get("notice") is Dictionary and _copy.notice.get("body"):
+		y = _heading("Lost and Found", y)
+		y = _rule(_text(_copy.notice.body, y), 2., INK)
 	y = _columns(_copy.columns, y)
 	if _copy.has("editorial"):
 		y = _rule(y, 2., _accent)
@@ -305,9 +323,15 @@ func _plate(photo, y):
 	if not photo:
 		return y
 	var path = photo.get("image", "")
-	if not path.begins_with("res://assets/ui/newspaper/") or not ResourceLoader.exists(path):
-		return y
-	var art = load(path) as Texture2D
+	var art: Texture2D
+	if path.begins_with(BASE + "plates/") and path.simplify_path() == path and FileAccess.file_exists(path):
+		var image = Image.new()
+		var bytes = FileAccess.get_file_as_bytes(path)
+		var result = image.load_webp_from_buffer(bytes) if path.ends_with(".webp") else image.load_png_from_buffer(bytes)
+		if result == OK:
+			art = ImageTexture.create_from_image(image)
+	elif path.begins_with("res://assets/ui/newspaper/") and ResourceLoader.exists(path):
+		art = load(path) as Texture2D
 	if not art:
 		return y
 	var scale_by = minf(_width / art.get_width(), .47 * _clip.size.y * zoom / art.get_height())
@@ -315,6 +339,70 @@ func _plate(photo, y):
 	var rect = Rect2(Vector2((_clip.size.x - size.x) * .5, y).round(), size)
 	_runs.append([art, rect, Color("f4e6c9")])
 	return _text(photo.caption, y + size.y + 6., .9, SLANT, INK, true)
+
+
+func _souvenirs(y):
+	var card = _copy.get("card", {})
+	if card.has("checklist"):
+		y = _heading(card.title, y)
+		for entry in card.checklist:
+			y = _text("%02d     %s    •    %s" % [int(entry.no), entry.name, entry.ran], y)
+		y = _text(card.says, y, 1., SLANT)
+	elif card.get("kind") == "ornament":
+		y = _heading(card.title, y)
+		y = _figure(card, y, .6)
+		y = _text(card.back, y, 1., SLANT, INK, true)
+		y = _text(card.cut, y, .9, FACE, SECOND, true)
+	for key in ["strip", "inkwell", "inkaffairs", "serial", "serialnote", "interview",
+			"recipe", "letter", "tradeslip", "tuckin", "advice", "advice2", "advice3",
+			"stars", "map", "crossword"]:
+		if not _copy.has(key):
+			continue
+		var item = _copy[key]
+		y = _rule(y, 2., _accent)
+		var title = item.get("headline", item.get("title", ""))
+		if key == "strip":
+			title += "    •    No. %d" % int(item.number)
+		if key == "serial":
+			title += "    •    Chapter %d" % int(item.chapter)
+		y = _heading(title, y)
+		y = _text(item.get("byline", ""), y, .92, SLANT, SECOND, true)
+		y = _text(item.get("body", ""), y)
+		y = _text(item.get("signed", ""), y, .94, FAT)
+		y = _text(item.get("letter", ""), y, 1., SLANT)
+		y = _text(item.get("answer", ""), y)
+		for sign in item.get("signs", []):
+			y = _text(sign, y)
+		if key == "strip":
+			y = _strip(item.panels, y)
+		elif key == "crossword":
+			y = _figure(item, y, 1.)
+			for direction in ["across", "down"]:
+				y = _text(direction.capitalize(), y, 1.08, FAT, _accent)
+				for clue in item[direction]:
+					y = _text("%d.  %s" % [int(clue.n), clue.clue], y)
+			y = _text(item.solution, y, .92, SLANT, SECOND)
+	return y
+
+
+func _figure(item, y, aspect):
+	var w = minf(_width - 4., _font_px * 13.)
+	_runs.append([item, Rect2(_margin + (_width - w)*.5, y+4, w, w*aspect)])
+	return y+w*aspect+12.
+
+
+func _strip(panels, y):
+	var stack = _width < 29.*_font_px
+	var w = minf(_width-4., 16.*_font_px) if stack else floorf((_width-24.)/3.)
+	var bottom = y
+	for i in panels.size():
+		var x = (_width-w)*.5 if stack else 2.+i*(w+10.)
+		var top = (bottom if stack else y)+4.
+		var panel = panels[i].duplicate()
+		panel.beat = i
+		_runs.append([panel, Rect2(_margin+x, top, w, w*.6)])
+		bottom = maxf(bottom, _text(panel.lettering, top+w*.6+6., .95, SLANT, INK, true, x, w))
+	return bottom + 6.
 
 
 func _back(y):
@@ -326,6 +414,19 @@ func _back(y):
 			y = _plate(photo, y)
 		y = _text(drama.next, y, .9, SLANT, INK, true)
 	y = _plate(_extras.get("features", {}), y)
+	var card = _copy.get("card")
+	if paper_id == "speaker" and card is Dictionary and card.get("residents") is Array and card.residents:
+		y = _rule(y, 2., _accent)
+		y = _heading("Meet the Neighbours    •    No. %02d" % int(card.no), y)
+		y = _text(card.title, y, 1.12, SLANT, INK, true)
+		for resident in card.residents:
+			y = _rule(y)
+			y = _text(resident.name, y, 1.18, FAT, _accent)
+			y = _text(resident.home + "   •   " + resident.hours, y, .95, FAT)
+			y = _text(resident.greeting, y)
+			y = _text(resident.says, y, 1., SLANT, SECOND)
+		y = _rule(y, 2., _accent)
+	y = _souvenirs(y)
 	var back = _copy.get("back", {})
 	y = _columns(back.get("columns", []), y)
 	y = _plate(_extras.get("cartoons", {}), y)
@@ -360,6 +461,8 @@ func _impression():
 	for item in _runs:
 		if item[0] == null:
 			_print.draw_rect(item[1], item[2])
+		elif item[0] is Dictionary:
+			_ink.imprint(_print, item[0], item[1], FAT)
 		elif item[0] is int:
 			_night.imprint(_print, item[0], item[1], FAT)
 		elif item[0] is Texture2D:

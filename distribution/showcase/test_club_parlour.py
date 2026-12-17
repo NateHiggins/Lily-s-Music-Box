@@ -147,6 +147,33 @@ class ParlourTests(unittest.TestCase):
         self.empty(a, b, c)
         self.gather(b, c)
 
+    def test_pair_shares_only_while_both_are_live_inside_4b(self):
+        a, b = self.seats(2)
+        for op, item, target in ((BUY, 5, 0), (PLACE, 5, 0), (PUNCH, 0, 63)):
+            self.assertEqual(a.flat(op, item, target), 1)
+        a.view()
+        self.assertEqual(a.act(INVITE, target=b.seat), 1)
+        key = a.home[-1]
+        self.assertEqual(b.act(ACCEPT, target=key), 1)
+        a.flat()
+        b.flat()
+        for away, waiting in ((b, a), (a, b)):
+            for pose, flags in ((cards.INSIDE, 4), ((cards.INSIDE[0], (6.1, -73.8, -3.6)), 0)):
+                away.view(pose, flags=flags, dial=host.ROOM)
+                self.assertFalse(away.visible)
+                waiting.flat()
+                self.assertNotIn(away.seat, waiting.visible)
+                for player in (a, b):
+                    self.assertEqual(player.detail, (VISIT, 0, 0, 0))
+                self.assertEqual(b.notes, bytes(32))
+                away.flat()
+                waiting.flat()
+                self.assertEqual(b.notes[0], 63)
+                for player in (a, b):
+                    self.assertEqual(player.visible, {a.seat, b.seat})
+                    self.assertEqual(player.home[-1], key)
+                    self.assertEqual(player.detail[:3], (VISIT, 1, 32))
+
     def test_public_preserves_openings_byte_but_never_admits_visitors(self):
         a, b = self.seats(2, public=True)
         for cmd in (NONE, MEMORY, PARLOUR, NONE):

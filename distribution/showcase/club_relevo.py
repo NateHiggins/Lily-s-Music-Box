@@ -48,16 +48,21 @@ class Cabinet(SharedCabinet):
             self.phase == WAITING or self.phase == COUNTDOWN and now < self.start
         ):
             return False
-        joined = super().join(house, seat, kind, now)
-        if joined and self.phase in (WAITING, COUNTDOWN):
-            self.players = sum(1 << PLAYERS.index(r) for r in self.roles.values() if r != AUDIENCE)
-        return joined
+        return super().join(house, seat, kind, now)
+
+    @property
+    def players(self):
+        # After the bell the tape keeps the original input lanes even as
+        # people close the result screen at different times.
+        if self.phase in (COUNTDOWN, PLAYING, CLOSED, TIMEOUT):
+            return (1 << self.capacity) - 1
+        return sum(1 << PLAYERS.index(r) for r in self.roles.values() if r != AUDIENCE)
 
     def new_game(self):
         self.tape = deque(maxlen=HISTORY)
         self.held = bytearray(4)
         self.pending = [deque() for _ in PLAYERS]
-        self.players = self.finished = 0
+        self.finished = 0
         self.active = [0] * 4
         self.actions = [0] * 4
 

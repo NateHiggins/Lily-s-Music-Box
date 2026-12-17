@@ -99,6 +99,45 @@ class PaperTests(glass.ClubSockets, unittest.TestCase):
             self.assertEqual(newcomer.result(timeout=4).send(WATCH).role, 3)
         self.assertEqual(self.a.send(POLL, start.generation).audience, 1)
 
+    def test_arrival_group_commits_together_or_all_retry(self):
+        house = self.server.club.house
+        entries = [(hashlib.sha256(bytes([i]) * 32).digest(), bytes([i]) * 32)
+                   for i in range(51, 59)]
+        ready = threading.Event()
+        wait_for = house._admissions.wait_for
+
+        def waiting(predicate, timeout):
+            if len(house._arrivals) == len(entries):
+                ready.set()
+            return wait_for(predicate, timeout)
+
+        def wave():
+            ready.clear()
+            with patch.object(house._admissions, "wait_for", waiting), ThreadPoolExecutor(8) as pool:
+                # Simulate a writer already in flight until all eight are queued.
+                with house._admissions:
+                    house._saving = True
+                jobs = [pool.submit(house.enrol, *pair) for pair in entries]
+                try:
+                    self.assertTrue(ready.wait(3))
+                finally:
+                    with house._admissions:
+                        house._saving = False
+                        house._admissions.notify_all()
+                return [j.exception(timeout=5) for j in jobs]
+
+        house.db.execute("CREATE TRIGGER pause_arrivals BEFORE INSERT ON resident "
+                         "WHEN (SELECT COUNT(*) FROM resident) >= 5 "
+                         "BEGIN SELECT RAISE(ABORT, 'storage error'); END")
+        with patch.object(house, "_save_arrivals", wraps=house._save_arrivals) as save:
+            self.assertTrue(all(isinstance(err, ValueError) for err in wave()))
+            self.assertEqual(save.call_count, 1)
+            self.assertTrue(all(house.key(k) is None for k, _ in entries))
+            house.db.execute("DROP TRIGGER pause_arrivals")
+            self.assertEqual(wave(), [None] * len(entries))
+            self.assertEqual(save.call_count, 2)
+            self.assertTrue(all(house.key(k) == secret for k, secret in entries))
+
     def test_fresh_challenges_can_only_create_one_household(self):
         house = self.server.club.house
         key = bytes([77]) * 32

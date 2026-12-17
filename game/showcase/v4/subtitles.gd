@@ -9,6 +9,9 @@ var receipt
 var entered = ""
 var arrival = 0.
 var last_size = Vector2.ZERO
+var band := ColorRect.new()
+var band_text := ""
+var band_size := Vector2.ZERO
 
 
 func _ready():
@@ -25,6 +28,9 @@ func _ready():
 	add_theme_color_override("font_shadow_color", Color("06040cda"))
 	add_theme_constant_override("shadow_offset_y", 2)
 	add_theme_constant_override("shadow_outline_size", 5)
+	band.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	band.show_behind_parent = true
+	add_child(band)
 	hide()
 
 
@@ -81,7 +87,6 @@ func walking(d, zone):
 	var words = ""
 	if zone == "roof":
 		words = suppress(d._roof_hint)
-		d._jump_beacon.self_modulate.a = 1. if pinned else 0.
 		if d._roof_panel.visible:
 			return ""
 		if (
@@ -167,6 +172,19 @@ func _clear_prompt():
 
 
 func _process(dt):
+	# Let the existing rail marker share the first objective's fade. Keep it
+	# off the title, photo, bag and guide pages even when F1 is pinned.
+	if bill.demo and bill.demo.roof_active and is_instance_valid(bill.demo._jump_beacon):
+		var alpha = 0.
+		if bill.visible and not bill.menu and not bill.daily.showing and not get_tree().paused:
+			if pinned:
+				alpha = 1.
+			elif bill.table.connected and not bill.demo.stand.jam.net and (
+				bill.table.state.chapter == 0
+				or (bill.table.mode == bill.table.SOLO and bill.table.state.chapter == 8 and bill.table.state.cases < 6)
+			):
+				alpha = smoothstep(0., .42, bill.consult)
+		bill.demo._jump_beacon.self_modulate.a = alpha
 	if not bill.visible or not bill.demo or bill.demo._closing or bill.daily.showing:
 		hide()
 		return
@@ -201,6 +219,7 @@ func _process(dt):
 	if (
 		(is_instance_valid(d.street_scene) and d.street_scene.house.reel.visible)
 		or bill.shared_card()
+		or (d.stand.dedicated and (d.stand.jam.dreams.active() or bill.marquee.showing))
 		or (zone == "bar" and bill.table.state.chapter == 7 and bill.table.connected and not pinned)
 	):
 		_clear_prompt()
@@ -247,14 +266,15 @@ func _process(dt):
 	if (
 		not pinned
 		and d.book.timer > 0.
+		and not d.call_reward_visible()
 		and zone != "performance"
 	):
-		words = d.book.toast
+		words = d.book.toast_text(bill.Device.is_pad())
 		keep = true
 	if d.stand.dedicated and jam.walk.guiding(d, jam):
 		var route = d.memorial.hint
 		if route and (d.memorial.touring or bill.consult > 0.):
-			words = route + ("\n" + d.book.toast if d.book.timer > 0. else "")
+			words = route + ("\n" + d.book.toast_text(bill.Device.is_pad()) if d.book.timer > 0. else "")
 			keep = true
 			booking_visible = true
 	if d.cinema.notice > 0. and not playing_box and not d._scoping:
@@ -314,7 +334,11 @@ func _process(dt):
 		words = d.street_scene.house.prize_hint
 		keep = true
 		playing_box = true
-	if not playing_box and not booking_visible and (pinned or not keep):
+	# At a tenant's telephone the personal action belongs beside the club
+	# invitation. Never replace it with an unrelated daily destination.
+	if zone == "orison" and d.stand.dedicated and (jam.dreams.room >= 0 or bill.marquee.route(d) >= 0):
+		keep = true
+	elif not playing_box and not booking_visible and (pinned or not keep):
 		var daily = bill.daily.hint(bill)
 		if daily:
 			if pinned and words and not "\n" in words:
@@ -325,7 +349,8 @@ func _process(dt):
 	if words != previous:
 		previous = words
 		# Each tick changes the countdown text. Keep its ink at full opacity.
-		age = .14 if playing_box or booking_visible else 0.
+		var directing = zone == "orison" and d.stand.dedicated and bill.marquee.route(d) >= 0
+		age = .14 if playing_box or booking_visible or directing else 0.
 		text = words.replace("•", "·").strip_edges()
 	age += dt
 	var screen = get_viewport_rect().size
@@ -340,6 +365,23 @@ func _process(dt):
 		offset_bottom = -screen.y * .065
 	modulate.a = smoothstep(0., .14, age) * (1. if keep else 1. - smoothstep(3.8, 4.55, age))
 	visible = text != "" and modulate.a > 0.
+	if visible:
+		_fit_band()
+
+
+func _fit_band():
+	band.color = Color(Color("100d16"), SubtitleStyle.background())
+	if text == band_text and size == band_size:
+		return
+	band_text = text
+	band_size = size
+	var px := get_theme_font_size("font_size")
+	var font := get_theme_font("font")
+	var width := font.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+	var rows := maxi(1, get_line_count())
+	var height := rows * get_line_height() + (rows - 1) * get_theme_constant("line_spacing")
+	band.size = Vector2(minf(size.x, width) + px * 1.6, height + px * .6).ceil()
+	band.position = Vector2((size.x - band.size.x) * .5, size.y - height - px * .3).round()
 
 
 func voice_active(d):

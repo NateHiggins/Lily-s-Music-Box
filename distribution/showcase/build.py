@@ -21,6 +21,72 @@ ROOT = Path(__file__).resolve().parents[2]
 CHUNK = 4 * 1024 * 1024
 
 
+def repaired_costume(original, imported):
+    """Keep the qualified export's meshes and metadata. Only block 1 holds the stale decal UID."""
+    def span(data):
+        magic, mode, block, size, first, second = struct.unpack_from("<4s5I", data)
+        if magic != b"RSCC" or block != 4096 or mode != 2:
+            raise ValueError("Unexpected Godot costume compression")
+        start = 16 + 4 * (size // block + 1) + first
+        return start, start + second
+    a, b = span(original)
+    c, d = span(imported)
+    return original[:20] + struct.pack("<I", d - c) + original[24:a] + imported[c:d] + original[b:]
+
+
+# The decompressed scenes must differ by exactly the 8 bytes of the decal ID.
+# v4_outfit_delta.gd checks this independently in Godot. Reject changed sources.
+CAST_REPAIRS = {
+    "mae_kessler__c_over.gltf-880d04e9e1620d220322a944c7c8e1c0.scn": (
+        "63d24a80238417b5c01305bd8a98814b7a28a1348c9440af956af4064005197e",
+        "a1870dcb1ce4467ea1e854f8197b5d2d9ab46ea51094ce53097529f623869c30"),
+    "teresa_vale__b_over.gltf-a3560a3bb2103f0fb828773433882753.scn": (
+        "50900228a8a666bd6fae595b9b934c3357afe4becd3582146628d1c5b2d74473",
+        "db440b906dfa62d32e019d0a04087906b3a900ee91c569ec92ca3ceabefdfbd2"),
+}
+
+
+def cast_repairs(src, members):
+    index = {m.path: m for m in members}
+    for name, (before, after) in CAST_REPAIRS.items():
+        path = ".godot/imported/" + name
+        member = index["res://" + path]
+        src.seek(member.offset)
+        original = read_exact(src, member.size)
+        digest = hashlib.sha256(original).hexdigest()
+        if digest == after:
+            continue
+        if digest != before:
+            raise ValueError(f"Review new base costume {name}")
+        fixed = repaired_costume(original, (ROOT / "game" / path).read_bytes())
+        if hashlib.sha256(fixed).hexdigest() != after:
+            raise ValueError(f"Recheck imported decal block for {name} in Godot")
+        yield path, fixed
+
+
+def v4_native_notices(folder):
+    """Bind the shared attribution to both actual Windows DLLs before shipping."""
+    sdk = set()
+    for component, source in (("hose_math", ROOT / "game/native/hose_math"),
+                              ("voice_input", Path(__file__).parent / "receiver")):
+        record = json.loads((source / "build_manifest.json").read_text(encoding="utf8"))
+        dll = folder / f"orison_{component}.windows.x86_64.dll"
+        if hashlib.sha256(dll.read_bytes()).hexdigest() != record["binary_sha256"]:
+            raise ValueError(f"Review unrecognized native library {dll.name}")
+        sdk.add((record["sdk_commit"], record["sdk_library_sha256"]))
+    if len(sdk) != 1:
+        raise ValueError("Review the different Godot C++ libraries before sharing credits")
+    original = (folder / "THIRD_PARTY_NOTICES.txt").read_bytes()
+    for title in (b"GODOT-CPP", b"LLVM libcxx", b"LLVM libcxxabi", b"LLVM libunwind"):
+        if title + b" (hose_math native library)" not in original:
+            raise ValueError(f"Review missing or changed native notice {title!r}")
+    return original + (
+        b"\r\n\r\nV4 WINDOWS NATIVE LIBRARIES\r\n"
+        b"The Godot C++ and LLVM runtime notices above also cover the Windows\r\n"
+        b"voice input library (orison_voice_input) alongside orison_hose_math.\r\n"
+    )
+
+
 def copy_play_guide(destination):
     folder = Path(__file__).parent
     launcher = "Open House rehearsal.cmd"
@@ -30,7 +96,7 @@ def copy_play_guide(destination):
     text = controls.replace("**", "").replace("### ", "").strip()
     (destination / "Club and control reference.txt").write_text(text + "\n", encoding="utf-8-sig")
     cards = json.loads((ROOT / "game/showcase/v4/park_rides.json").read_text(encoding="utf8"))
-    lines = ["ORISON    •    HOW TO PLAY", "", "Pick 1 to play alone. Press / at the main menu for pictures.",
+    lines = ["ORISON    •    HOW TO PLAY", "", "Choose Play solo with Enter, A or a click. Pick How to play for pictures.",
              "In town, press Esc or Start. Pick How to play.", "Use the arrow keys or the pad to turn the page.",
              "These are the start keys. You can change keys in Settings.", ""]
     for n, (title, *signs) in enumerate(cards, 1):
@@ -52,12 +118,12 @@ def field(data):
 
 V4_SCRIPTS = (
     "negative.gd", "negative_stage.gd", "negative_car.gd", "negative_audio.gd", "negative_tableaux.gd",
-    "evening.gd", "cinema.gd", "concert.gd", "neighbour.gd", "playbill.gd",
+    "evening.gd", "cinema.gd", "concert.gd", "neighbour.gd", "playbill.gd", "station_guide.gd",
     "subtitles.gd", "skywatch.gd", "world.gd", "souvenir.gd", "arrange_room.gd", "enamel_plate.gd",
     "enamel_works.gd", "local.gd", "duplex.gd", "line_art.gd", "party_button.gd", "atelier.gd",
     "gramophone.gd", "pressings.gd", "record_player.gd",
-    "news_desk.gd", "news_stands.gd", "news_reader.gd", "press_call.gd", "night_edition.gd",
-    "closet.gd", "costume.gd", "trail.gd", "afterglow.gd", "plaza.gd",
+    "news_desk.gd", "news_stands.gd", "news_reader.gd", "press_ink.gd", "press_call.gd", "night_edition.gd",
+    "profile_write.gd", "closet.gd", "costume.gd", "trail.gd", "afterglow.gd", "plaza.gd",
     "pit.gd", "musician.gd", "my_part.gd", "bandstand.gd", "club.gd", "incident.gd",
     "handset.gd", "phone.gd", "switchboard.gd", "wyrm_link.gd",
     "cabinet_link.gd", "paper_link.gd", "paper_deck.gd", "midway_link.gd", "midway_deck.gd", "orbit_link.gd",
@@ -107,7 +173,7 @@ def project_settings(original, v4=False):
         values[key] = counted(stream)
     for key, text in {
         "application/config/version": "4.0-preview" if v4 else "1.0",
-        "application/config/name": "Orison - Private Table" if v4 else "Orison - Roof to Harukiya",
+        "application/config/name": "Please Stay on the Line" if v4 else "Orison - Roof to Harukiya",
         "application/config/custom_user_dir_name": "OrisonV4Private" if v4 else "OrisonRoofToHarukiya",
         "application/run/main_scene": "res://showcase/v4.tscn" if v4 else "res://showcase/main.tscn",
     }.items():
@@ -200,7 +266,7 @@ def visitor_outfits():
     return json.loads(re.sub(r",\s*}", "}", block.group(1)))
 
 
-def copy_showcase_base(src, out, members, base):
+def copy_showcase_base(src, out, members, base, *, v4=False, finishes=()):
     # Imported textures have separate metadata and payloads. Preserve a
     # payload whenever even one retained import points at it.
     cast_source = (ROOT / "game/showcase/bar.gd").read_text(encoding="utf-8")
@@ -224,6 +290,11 @@ def copy_showcase_base(src, out, members, base):
     for row in members:
         name = row.path.removeprefix("res://")
         remove = name.startswith(("assets/dream/incarnations/", "assets/memory_art/"))
+        # Unused campaign title bed. No source master recorded. Let the
+        # shared-import pass below retain any payload still needed elsewhere.
+        if v4 and name in ("assets/audio/music/title/three_am_radiator.ogg",
+                           "assets/audio/music/title/three_am_radiator.ogg.import"):
+            remove = True
         if name.startswith("assets/characters/cast/"):
             remove = name.split("/")[3] not in cast
         if name.startswith("assets/ui/comics/strips/"):
@@ -235,6 +306,12 @@ def copy_showcase_base(src, out, members, base):
             metadata = read_exact(src, row.size)
             target = discarded_imports if remove else required_imports
             target.update(p.decode() for p in re.findall(rb'"(res://\.godot/imported/[^"]+)"', metadata))
+    # Omit the actual bytes as well as the directory entry for each replacement.
+    # Keep the original .import path and UID used by the compiled rooms.
+    replaced = {"res://" + name for name, _ in finishes}
+    if not replaced <= (required_imports & {row.path for row in members}) or len(replaced) != len(finishes):
+        raise ValueError("V4 finish paths disagree with the Windows base")
+    omitted.update(replaced)
     omitted.update(discarded_imports - required_imports)
     src.seek(0)
     out.write(read_exact(src, base))
@@ -333,7 +410,32 @@ def wardrobe_resources(game, project):
         yield scene, imported
 
 
-def build(base_dir, destination, exhibits, hushbreakers, wardrobe_project=None, v4=False):
+def finish_resources(project):
+    """Check the original V4 recipes against the Windows-only Godot imports."""
+    if project is None:
+        raise ValueError("For V4, supply --finish-project as described in distribution/showcase/README.md")
+    sources = json.loads(Path(__file__).with_name("v4_finish_sources.json").read_bytes())
+    if len(sources) != 24:
+        raise ValueError("Incomplete V4 finish source inventory")
+    for source, sha in sources.items():
+        raw = (project / source).read_bytes()
+        if hashlib.sha256(raw).hexdigest() != sha:
+            raise ValueError("Wrong procedural surface " + source)
+        meta = (project / (source + ".import")).read_text()
+        paths = re.findall(r'^path.bptc="res://([^"]+)"', meta, re.M)
+        if len(paths) != 1 or not re.fullmatch(
+                r"\.godot/imported/" + re.escape(Path(source).name) + r"-[0-9a-f]{32}\.bptc\.ctex", paths[0]):
+            raise ValueError("Expected one Windows texture for " + source)
+        binary = project / paths[0]
+        stamp = binary.with_suffix("").with_suffix(".md5").read_text()
+        for key, data in (("source", raw), ("dest", binary.read_bytes())):
+            if f'{key}_md5="{hashlib.md5(data, usedforsecurity=False).hexdigest()}"' not in stamp:
+                raise ValueError(f"Stale finish {key} for {source}")
+        yield paths[0], binary
+
+
+def build(base_dir, destination, exhibits, hushbreakers, wardrobe_project=None, v4=False, finish_project=None):
+    finishes = list(finish_resources(finish_project)) if v4 else []
     # Ship only the approved showcase/playtest payload, outside the public tree.
     files = {
         "Hushbreakers.pck": "60447dc2cdd97fa989056ea472b980fb0c2f7aa4dcb7e9eff82449fc53f6b0b4",
@@ -380,7 +482,7 @@ def build(base_dir, destination, exhibits, hushbreakers, wardrobe_project=None, 
                 "scope_commentary.gd", "scope_city_sights.gd", "scope_sky_sights.gd", "scope_lines.json")
     if v4:
         required += private_payload(scene_dir)
-        required += ("human_skin.gd", "skin_response.png", "skin_grain.png",
+        required += ("bodega_stock.res", "human_skin.gd", "skin_response.png", "skin_grain.png",
                      "stage_couture.gd", "stage_silk.gdshader", "midnight_adela_voss.stage",
                      "midnight_lily.stage", "midnight_stacy.stage")
         from receiver.build import verify_dll
@@ -409,14 +511,19 @@ def build(base_dir, destination, exhibits, hushbreakers, wardrobe_project=None, 
             entry = ("res://native/receiver/" + descriptor.name).encode()
             if entry not in entries:
                 entries.append(entry)
-        originals = copy_showcase_base(src, out, members, base)
-        supplemental = outfits.copy()
+        originals = copy_showcase_base(src, out, members, base, v4=v4, finishes=finishes)
+        for name, replacement in finishes:
+            with replacement.open("rb") as resource:
+                put_member(out, originals, name, resource)
+        supplemental = outfits + finishes
         def put(name, resource):
             put_member(out, originals, name, resource)
             if name.endswith((".gd", ".tscn")):
                 supplemental.append((name, ROOT / "game" / name))
         put("project.binary", io.BytesIO(settings))
         if v4:
+            for path, fixed in cast_repairs(src, members):
+                put(path, io.BytesIO(fixed))
             put(extension_list, io.BytesIO(b"\n".join(entries) + b"\n"))
             put("native/receiver/" + descriptor.name, io.BytesIO(descriptor.read_bytes()))
         # Use the preview's current world factory with the original imported
@@ -431,6 +538,7 @@ def build(base_dir, destination, exhibits, hushbreakers, wardrobe_project=None, 
                 put(path, resource)
         for script in ("scripts/building/orison_v2_gateway_ashlar_arch.gd",
                        "scripts/building/orison_v2_fitting_collision_cache.gd",
+                       "scripts/building/orison_v2_ground.gd",
                        "scripts/building/orison_v2_bar_region.gd",
                        "scripts/building/WeatherManager.gd",
                        "scripts/game/prologue_death_skyline.gd", "scripts/game/prologue_temporal_sky.gd",
@@ -447,6 +555,18 @@ def build(base_dir, destination, exhibits, hushbreakers, wardrobe_project=None, 
                        "scripts/ui/controls_remap_panel.gd"):
             with (ROOT / "game" / script).open("rb") as resource:
                 put(script, resource)
+        if v4:
+            # Refresh the press even when the base predates the editorial year.
+            press = ROOT / "game/data/newspapers"
+            photos = json.loads((press / "pictures.json").read_text(encoding="utf-8"))
+            prints = {entry["image"].removeprefix("res://data/newspapers/plates/")
+                      for entry in photos["features"]
+                      if entry["image"].startswith("res://data/newspapers/plates/")}
+            if any(Path(name).name != name or Path(name).suffix not in {".png", ".webp"} for name in prints):
+                raise ValueError("Invalid newspaper print")
+            for path in sorted(press.glob("*.json")) + [press / "plates" / name for name in sorted(prints)]:
+                with path.open("rb") as resource:
+                    put(path.relative_to(ROOT / "game").as_posix(), resource)
         calendar = json.loads((scene_dir / "season.json").read_text(encoding="utf-8"))
         if len(calendar) != 12:
             raise ValueError("Incomplete performance calendar")
@@ -536,6 +656,8 @@ def build(base_dir, destination, exhibits, hushbreakers, wardrobe_project=None, 
     shutil.copyfile(Path(__file__).with_name("employment-contact.txt"), destination / "employment-contact.txt")
     for name in ("orison_hose_math.windows.x86_64.dll", "LICENSE.txt", "THIRD_PARTY_NOTICES.txt"):
         shutil.copyfile(base_dir / name, destination / name)
+    if v4:
+        (destination / "THIRD_PARTY_NOTICES.txt").write_bytes(v4_native_notices(destination))
 
 
 if __name__ == "__main__":
@@ -545,5 +667,6 @@ if __name__ == "__main__":
     parser.add_argument("--exhibits", type=Path, required=True)
     parser.add_argument("--hushbreakers", type=Path, required=True)
     parser.add_argument("--wardrobe-project", type=Path, help="Godot project containing matching stage top imports")
+    parser.add_argument("--finish-project", type=Path, help="Isolated imported V4 surfaces (required for --v4)")
     parser.add_argument("--v4", action="store_true", help="Opt in to the V4 multiplayer preview")
     build(**vars(parser.parse_args()))

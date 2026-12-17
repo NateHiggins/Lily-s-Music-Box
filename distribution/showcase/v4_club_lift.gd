@@ -87,14 +87,20 @@ func _open_shift():
 	for size in [3, 4, 2]:
 		await _click(JOY_BUTTON_LEFT_SHOULDER)
 		verify(second.requested == size and first.requested == 2, "LB picks %d seats" % size)
+	var short_team = FileAccess.file_exists(folder + "/short-team")
+	if short_team:
+		await tap(root, KEY_TAB)
+		await tap(root, KEY_TAB)
+		verify(first.requested == 4, "ask for four before the closing bell")
+	var advertised = 0x41 if short_team else 0x21
 	await tap(root, KEY_F9)
 	verify(
 		await until(func(): return first.phase == 1 and first.role == 1, 3.),
 		"F9 opens a shared shift"
 	)
 	verify(
-		await until(func(): return b.lift_opening == 0x21, 3.),
-		"one free Run the Car seat on the Open House board"
+		await until(func(): return b.lift_opening == advertised, 3.),
+		"Run the Car lists the right number of seats"
 	)
 	if failures:
 		return
@@ -112,10 +118,16 @@ func _open_shift():
 	var free = func(): return not second.active() and not first.audience and first.phase == 1
 	verify(await until(free, 3.), "watcher leaves the invitation open")
 	await _click(JOY_BUTTON_X)
+	if short_team:
+		var together_waiting = func(): return first.filled == 2 and second.filled == 2 and first.phase == 1 and second.phase == 1
+		verify(await until(together_waiting, 3.), "two players waiting for four")
+		verify(first.lobby().contains("Start in") and second.lobby().contains("Start in"), "both players see the bell time")
+		await together("lift-short-team")
 	verify(
-		await until(func(): return first.phase == 2 and second.phase == 2, 3.),
-		"X accepts the invitation"
+		await until(func(): return first.phase == 2 and second.phase == 2, 94. if short_team else 3.),
+		"both players reach countdown"
 	)
+	verify(first.team == 2 and second.team == 2, "both clients use two controls")
 	verify(
 		(
 			first.role == 1 and second.role == 2

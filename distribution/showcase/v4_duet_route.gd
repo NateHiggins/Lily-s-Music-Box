@@ -8,6 +8,9 @@ var trains = []
 var stages = []
 var journeys = []
 var drift = 0.
+var dance_samples = 0
+var worst_clock_error = 0.
+var lost_playback = 0
 
 
 func route_pair():
@@ -233,15 +236,16 @@ func dance():
 		return
 	await create_timer(4.).timeout
 	await together("duet")
-	drift = absf(demo.record.get_playback_position() - sun.record.get_playback_position())
+	_sample_dance()
 	verify(
 		demo.record.playing and sun.record.playing and drift < .4,
 		"local playheads on the same dance"
 	)
 	verify(
-		await until(func(): return minf(demo.table.state.time, sun.table.state.time) > 16., 22.),
+		await until(_sample_dance, 22.),
 		"dream dial opens"
 	)
+	verify(dance_samples > 1 and lost_playback == 0 and drift < .4 and worst_clock_error < .4, "continuous duet sync")
 	await together("dial")
 	for seat in Table.DREAM:
 		await act(seat)
@@ -249,6 +253,21 @@ func dance():
 	verify(
 		demo.table.next_call() == 0 and sun.table.next_call() == 0, "shared route sends both to 2A"
 	)
+
+
+func _sample_dance():
+	var moon_at = demo.record.get_playback_position()
+	var sun_at = sun.record.get_playback_position()
+	drift = maxf(drift, absf(moon_at - sun_at))
+	for city in cities:
+		var error = absf(city.record.get_playback_position() - city.table.state.time)
+		worst_clock_error = maxf(worst_clock_error, error)
+		if not city.record.playing and not city.record.stream_paused:
+			lost_playback += 1
+			if lost_playback == 1:
+				print("Stopped dance at ", city.table.state.time, " seat ", city.table.seat)
+	dance_samples += 1
+	return minf(demo.table.state.time, sun.table.state.time) > 16.
 
 
 func home():
@@ -283,6 +302,9 @@ func _save_checks():
 		"stages": stages,
 		"journeys": journeys,
 		"dance_delta": drift,
+		"dance_samples": dance_samples,
+		"worst_clock_error": worst_clock_error,
+		"lost_playback": lost_playback,
 		"status": "FAIL" if failures else "PASS"
 	}
 	file.store_string(JSON.stringify(data, "  "))

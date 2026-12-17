@@ -398,6 +398,12 @@ func _landmark(local: Vector3) -> String:
 		if alignment > best:
 			best = alignment
 			clue = signs[i]
+	# The first errand already supplies a live bearing. Show the storefront
+	# landmark here instead of sending the player into a different building.
+	if not grocery_found and not zoom and local.distance_to(bar.to_local(landing)) < 4.5:
+		var session = get_parent().get("table")
+		if session and session.connected and session.state.chapter == 0:
+			return "Half Baked   •   Look for the green OPEN sign"
 	if clue not in signs.slice(1) and not house.has_visited and not zoom and local.distance_to(bar.to_local(landing))<4.5 and _walk_time<13.:
 		var bearing=origin_2d.direction_to(places[0])
 		var direction="straight ahead" if facing.dot(bearing)>.78 else ("behind you" if facing.dot(bearing)<-.78 else ("to your left" if facing.cross(bearing)<0. else "to your right"))

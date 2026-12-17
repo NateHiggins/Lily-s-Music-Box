@@ -18,6 +18,7 @@ var _transport: Node3D
 var _contacts: RefCounted
 var _poses := {}
 var _performing := false
+var curtain_call := false
 var _room: OrisonV2BarRegion
 var _standing := {}
 var _transition := 0
@@ -191,6 +192,23 @@ func reset() -> void:
 	_clear()
 
 
+# Keep instrument contacts and mouth cues on the unaltered song clock.
+# The seated players acknowledge the room a fraction after the bassist.
+func _acknowledge(id: String, state: Dictionary, seconds: float) -> void:
+	var remaining := float(_transport.score.duration) - seconds
+	if remaining > 1.6:
+		return
+	var delay := .0 if id == "lily" else .075 if id == "adela_voss" else .13
+	var t := 1.6 - remaining - delay
+	var dip := smoothstep(.0, .56, t) * (1. - smoothstep(.72, 1.31, t))
+	var pose: Dictionary = state.pose_data
+	# The pianist already leans over the keyboard. Let the upright pair
+	# lead from the spine instead of curling their necks into the instruments.
+	pose.spine.forward += dip * (10. if id == "adela_voss" else 17.)
+	pose.head.nod = float(pose.head.get("nod", 0.)) + 12. * dip
+	state.gaze_weight *= 1. - .92 * dip
+
+
 func _seek(seconds: float) -> void:
 	_contacts.seconds = seconds
 	var heads := {}
@@ -216,6 +234,8 @@ func _seek(seconds: float) -> void:
 			state.gaze_weight = lerpf(float(state.gaze_weight), .55, cue)
 		state.pose = "trio_live"
 		state.pose_data = _motion.pose(id, seconds)
+		if curtain_call:
+			_acknowledge(id, state, seconds)
 		state.life = LIFE
 		state.expression = _motion.face(id, seconds, "adela_voss" if cue > .5 else str(look.kind))
 		_poses[id].seek(seconds, state)

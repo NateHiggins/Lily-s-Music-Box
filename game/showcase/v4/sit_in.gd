@@ -109,6 +109,11 @@ func distance(jam, index):
 	return jam.here[1].distance_to(centre(data, index))
 
 
+static func needs_partner(frame, i):
+	# A live part with only one musician is reserved until the short timer ends.
+	return i >= 0 and frame.size() == BYTES and frame[i] == 2 and frame[i+1] == 1
+
+
 func available(jam):
 	if mine >= 0:
 		return LEAVE
@@ -118,6 +123,6 @@ func available(jam):
 		return 0
 	if not data[i]:
 		return START
-	if data[i] == 1 and distance(jam, i) <= RADIUS:
+	if (data[i] == 1 or needs_partner(data, i)) and distance(jam, i) <= RADIUS:
 		return JOIN
 	return 0

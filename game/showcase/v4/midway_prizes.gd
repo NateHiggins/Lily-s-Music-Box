@@ -342,7 +342,12 @@ func activate():
 		if is_instance_valid(aimed) and aimed == original and bank.use(id, recipient):
 			close(true)
 			_give(id)
-			_notify(title + "   →   " + recipient + "   ♥")
+			var prize = bank.last_thanks
+			if prize:
+				var where = " in 4B!" if bank.is_toy(prize) else " in My prizes!"
+				_notify(recipient + "   ♥   Your friends left a " + Bank.LIST[prize][0] + where)
+			else:
+				_notify(title + "   →   " + recipient + "   ♥")
 		else:
 			note = "Try again by your friend."
 	else:
@@ -466,6 +471,31 @@ func text(x, y, label, px, color, width, headline = false):
 	draw_string(font,Vector2(x,y),label,HORIZONTAL_ALIGNMENT_CENTER,width+1.,fit,color)
 
 
+func _friend_card():
+	var total = bank.friend_count()
+	var step = bank.thanked
+	var prize = bank.next_present(bank.stock, step)
+	draw_rect(Rect2(24,323,366,80),Color("f1d18d"))
+	if prize:
+		Sign.new(self,Vector2(61,362),27.).paint(Bank.LIST[prize][2])
+		var goal = 3 * (step + 1)
+		text(98,346,"%d of %d friends" % [total,goal],17,INK,280,true)
+		if total >= goal:
+			text(98,370,"Make room for a prize.",16,RED,280)
+		elif not buying and recipient and bank.given.has(recipient.sha256_text()):
+			text(98,370,"Try a new friend for a stamp.",16,RED,280)
+		else:
+			text(98,370,"Win a " + Bank.LIST[prize][0],16,RED,280)
+		for i in goal:
+			var point = Vector2(238 + (i - (goal - 1) * .5) * 22,387)
+			draw_circle(point,7,SEA if i < total else CREAM)
+			draw_arc(point,7,0,TAU,16,INK,1.5,true)
+	else:
+		Sign.new(self,Vector2(61,362),27.).paint("gift")
+		text(98,355,"%d friends" % total,19,INK,280,true)
+		text(98,384,"Thank you!" if step == Bank.THANKS.size() else "Use a firework to make room.",16,RED,280)
+
+
 func _draw():
 	var zoom = _zoom()
 	draw_set_transform((size - BOOK_SIZE*zoom)*.5,0.,Vector2.ONE*zoom)
@@ -497,6 +527,8 @@ func _draw():
 		if have and bank.is_toy(id):
 			tag = "Packed" if id in bank.hidden else "In 4B"
 		text(296,y+29,tag,17,GOLD if i == picked else RED,86)
+	if tab == 2:
+		_friend_card()
 	var id = item()
 	var row = Bank.LIST[id]
 	Sign.new(self,Vector2(539,211),70.).paint(row[2])

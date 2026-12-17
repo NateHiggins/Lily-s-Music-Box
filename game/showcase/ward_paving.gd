@@ -7,6 +7,9 @@ const CELL = 32.
 
 static func install(blockout):
 	var start = Time.get_ticks_usec()
+	# Consume the temporary cache once. A replaced mesh always reads its own data.
+	var surfaces = blockout.get_meta("paving_surfaces", {})
+	blockout.remove_meta("paving_surfaces")
 	var count = 0
 	var batches = 0
 	for path in ["Ground/orison_ground", "CityFoundations/city_foundations"]:
@@ -49,7 +52,7 @@ static func install(blockout):
 			if group.size() < 3:
 				continue
 			var origin = Vector3((key[0] + .5) * CELL, 0, (key[1] + .5) * CELL)
-			var mesh = combine(group, origin)
+			var mesh = combine(group, origin, surfaces)
 			if not mesh:
 				continue
 			var batch = MeshInstance3D.new()
@@ -73,10 +76,12 @@ static func install(blockout):
 	print("PAVING ", count, " patches in ", batches, " batches, us ", Time.get_ticks_usec() - start)
 
 
-static func combine(group, origin):
+static func combine(group, origin, surfaces = {}):
 	var merged = []
 	for draw in group:
-		var arrays = draw.mesh.surface_get_arrays(0)
+		var cached = surfaces.get(draw.mesh.get_instance_id())
+		# Translation and index rebasing must stay local to this draw.
+		var arrays = cached.duplicate() if cached != null else draw.mesh.surface_get_arrays(0)
 		if not arrays[Mesh.ARRAY_INDEX] is PackedInt32Array or arrays[Mesh.ARRAY_INDEX].is_empty():
 			return null
 		for slot in range(Mesh.ARRAY_MAX):

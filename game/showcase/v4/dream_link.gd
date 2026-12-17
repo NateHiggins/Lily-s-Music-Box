@@ -12,6 +12,10 @@ var line = preload("res://showcase/v4/duplex.gd").new()
 var role = 0
 var paused = false
 var waiting = false
+const DOORS = ["2A", "4A", "2C", "5B", "3B", "6C"]
+var directory = false
+var openings = 0
+var listed = false
 var room = -1
 var helper = false
 var pad_used = false
@@ -51,6 +55,7 @@ func leave(note = ""):
 	if active():
 		_withdraw = true
 	_calling = -1
+	listed = false
 	_probe = false
 	_generation = 0
 	_sequence = 0
@@ -64,6 +69,8 @@ func leave(note = ""):
 
 func reset():
 	leave()
+	directory = false
+	openings = 0
 	room = -1
 	waiting = false
 	_discard = false
@@ -140,6 +147,8 @@ func action(event, bill, club):
 			_calling = room
 			_probe = not helper
 			message = ""
+	elif line.ready == 1 and directory and not helper and not paused:
+		listed = true
 	elif line.ready == 3 and not paused and _device == NO_DEVICE:
 		_device = device
 		_pressed = true
@@ -177,6 +186,8 @@ func request(packet, command):
 		bits |= 128
 	if _rest:
 		bits |= 64
+	elif listed and line.ready == 1:
+		bits |= 16 | 32
 	elif line.ready == 3 and not paused:
 		bits |= (16 if _device != NO_DEVICE else 0) | (32 if _pressed else 0)
 	command[1] = bits
@@ -289,12 +300,21 @@ func draw(bill, top):
 	var text = bill.pair_text("F7   Help with this call" if helper else "F7   Answer together")
 	if active() and _probe:
 		text = "Checking for a past call…"
+	elif active() and directory and line.ready == 1 and not helper:
+		var exit = "Y" if pad_used else "N"
+		var ask = "RB" if pad_used else "F7"
+		text = ("Help posted for " + DOORS[room] if listed else
+			"Waiting   ·   " + ask + "   Ask the club for help at " + DOORS[room])
+		text += "   ·   " + exit + "   Hang up"
 	elif active():
 		text = "Waiting for a partner   ·   %s   Hang up" % ("Y" if pad_used else "N")
 	elif message and Time.get_ticks_msec() < _until:
 		text = message
 	else:
-		text += "   ·   Both use the same phone"
+		if openings & (1 << room):
+			text = bill.pair_text("F7   Join the call at " + DOORS[room])
+		else:
+			text += "   ·   Both use the same phone"
 	bill.plate(Rect2(top - Vector2(264, 10), Vector2(528, 44)))
 	bill.line(top + Vector2.DOWN * 12, text, bill.CREAM, 17, 504)
 	return true

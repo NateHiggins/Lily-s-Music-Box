@@ -188,6 +188,52 @@ class StreetSets(unittest.TestCase):
         self.now += 1.5
         self.assertEqual(self.send(self.c)[0], OFF)
 
+    def test_disconnect_refill_keeps_verse_and_restarts_hold(self):
+        pair = [self.a, self.b]
+        score = self.begin(pair)
+        self.play(pair, score=score)
+        cards = self.play(pair, 4, score)
+        score = {seat: card[8:10] for seat, card in cards.items()}
+        self.play(pair, score=score)
+        self.play(pair, 3, score)
+        self.club.leave(self.a)
+        solo = self.play([self.b], 5, score)[self.b]
+        self.assertEqual(solo[:5], (2, 1, 15, 2, self.b))
+        self.assertEqual(solo[8:], (*score[self.b], 1, 0))
+        self.assertEqual(self.send(self.c, JOIN, xyz=(7, 0, 0))[0][8], 255)
+        self.assertEqual(self.send(self.c, JOIN, zone=1)[0][8], 255)
+        replacement = self.send(self.c, JOIN)[0]
+        self.assertEqual(replacement[:5], (2, 2, 108, 2, self.b))
+        self.assertEqual(replacement[8:10], score[self.a])
+        self.assertEqual(self.send(self.d, JOIN)[0][8], 255)
+        pair = [self.b, self.c]
+        score[self.c] = score[self.a]
+        for verse in (2, 3):
+            self.play(pair, score=score)
+            self.assertEqual(self.play(pair, 3.75, score)[self.b][11], 15)
+            cards = self.play(pair, .25, score)
+            score = {seat: card[8:10] for seat, card in cards.items()}
+        self.assertEqual(cards[self.c][:4], (3, 2, 10, 3))
+
+    def test_missing_partner_times_out_and_respects_blocks(self):
+        self.begin(self.people[:2])
+        self.assertEqual(self.play([self.a], 1.5)[self.a][:3], (2, 1, 20))
+        block = ACTION.pack(BLOCK, 0, 0, self.a)
+        self.assertEqual(self.send(self.c, command=block)[0], OFF)
+        self.assertEqual(self.send(self.c, JOIN)[0], OFF)
+        self.assertEqual(self.play([self.a], 20)[self.a], OFF)
+        self.assertEqual(self.send(self.b, JOIN)[0], OFF)
+
+    def test_returning_partner_does_not_extend_the_show(self):
+        self.begin(self.people[:2])
+        self.play(self.people[:2], 115)
+        self.club.leave(self.b)
+        self.assertEqual(self.send(self.a)[0][2], 5)
+        again = self.arrive(2, returning=True)
+        self.assertEqual(self.send(again)[0][8], 255)
+        self.assertEqual(self.send(again, JOIN)[0][8], 3)
+        self.assertEqual(self.play([self.a, again], 5)[self.a], OFF)
+
     def test_no_perpetual_calls(self):
         self.send(self.a, POST)
         self.assertEqual(self.play([self.a], 100)[self.a], OFF)

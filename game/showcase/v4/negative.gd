@@ -30,6 +30,28 @@ var showing_print = false
 var warning = ""
 var viewfinder = 0
 var roof_cover = false
+var covered_view: Viewport
+
+
+# Only the live rooftop shot exposes the world. Stop submitting the hidden city
+# while the paper theatre fills the frame. The portrait has its own viewport.
+func _cover_city():
+	var view = get_viewport()
+	if not view.disable_3d:
+		covered_view = view
+		view.disable_3d = true
+
+
+func _uncover_city():
+	if is_instance_valid(covered_view):
+		covered_view.disable_3d = false
+	covered_view = null
+
+
+func _exit_tree():
+	_uncover_city()
+
+
 var exposed_time = -1.
 var announce = 0.
 
@@ -78,7 +100,7 @@ func save_visit():
 	var file = ConfigFile.new()
 	file.set_value("ride", "still", still)
 	file.set_value("ride", "print", print_data)
-	if file.save(FILE) != OK:
+	if not preload("res://showcase/v4/profile_write.gd").commit(FILE, file):
 		demo.book.toast = "Could not save the picture. Available this visit."
 		demo.book.timer = 5.
 	fresh = false
@@ -149,6 +171,7 @@ func begin(print_only = false):
 	sound = Sound.new()
 	add_child(sound)
 	show()
+	_cover_city()
 	if print_only:
 		beat = "print"
 		t = 0.
@@ -166,6 +189,7 @@ func fit():
 
 
 func leave(keep = false):
+	_uncover_city()
 	if not visible:
 		return
 	if not showing_print:
@@ -234,6 +258,7 @@ func cut(i):
 	if beat == "phone":
 		sound.cue("ring")
 	if beat == "roof" and live_roof:
+		_uncover_city()
 		roof_cover = demo.gloves.visible
 	if beat == "roof" and not live_roof:
 		leave(true)
@@ -347,9 +372,12 @@ func _input(event):
 		return
 	get_viewport().set_input_as_handled()
 	Device.observe(event)
+	# New arrivals often try to walk in the carriage. Only an explicit skip
+	# should mark that first ride seen before reaching the rooftop.
+	var walk_away = not paused_reel and (not fresh or beat == "roof")
 	if event is InputEventJoypadMotion:
 		if (
-			event.axis in [JOY_AXIS_LEFT_X, JOY_AXIS_LEFT_Y]
+			walk_away and event.axis in [JOY_AXIS_LEFT_X, JOY_AXIS_LEFT_Y]
 			and absf(event.axis_value) > .62
 			and t > .4
 		):
@@ -357,7 +385,7 @@ func _input(event):
 		return
 	if not event.is_pressed() or event.is_echo():
 		return
-	if k in [KEY_ESCAPE, KEY_W, KEY_A, KEY_S, KEY_D] or j == JOY_BUTTON_B:
+	if k == KEY_ESCAPE or j == JOY_BUTTON_B or (walk_away and k in [KEY_W, KEY_A, KEY_S, KEY_D]):
 		leave(beat == "roof")
 		return
 	if not showing_print and (k == KEY_P or j == JOY_BUTTON_START):

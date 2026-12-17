@@ -1,6 +1,9 @@
 """Mixed-version clients crossing the same avenue on live club connections."""
+from concurrent.futures import ThreadPoolExecutor
 import struct
+import threading
 import unittest
+from unittest.mock import patch
 
 from club_house import ACTION, BLOCK, NONE, STREET
 import orison_club as host
@@ -177,6 +180,65 @@ class AvenueWire(unittest.TestCase):
                 if trip[2] & 8 and trip[-1] == 0:
                     return number
         self.fail("No vehicle stopped for a walker")
+
+    def test_fast_forwarding_traffic_does_not_expire_a_live_socket(self):
+        self.start(True)
+        self.a.view(cmd=QUERY)
+        self.b.view(cmd=QUERY)
+        waiting = threading.Event()
+        read = host.read_exact
+        with self.club.lock:
+            peer = self.club.connections[self.b.seat]
+
+        def observe(sock, size, deadline=None):
+            if sock is peer and size == host.ROW.size:
+                waiting.set()
+            return read(sock, size, deadline)
+
+        with patch.object(host, "read_exact", observe):
+            self.b.view()
+            self.assertTrue(waiting.wait(2))
+            self.clock.now += 20.
+            self.a.view(HERE)
+            self.assertEqual(len(self.b.view()), 292)
+
+    def test_full_house_burst_while_two_walkers_keep_moving(self):
+        self.start(True)
+        self.a.view(cmd=QUERY)
+        self.b.view(cmd=QUERY)
+        # Wait for every fresh profile to arrive before allowing a single save.
+        gate = threading.Barrier(host.LIMIT - 1, timeout=5)
+        ready = threading.Event()
+        enrol = self.club.house.enrol
+
+        def queued(identity, key):
+            gate.wait()
+            if not ready.wait(5):
+                raise AssertionError("walkers stalled during admission")
+            enrol(identity, key)
+
+        def enter(number):
+            visitor = self.connect(number)
+            visitor.view(cmd=QUERY)
+            self.assertEqual(len(visitor.view()), 292)
+            return visitor
+
+        with patch.object(self.club.house, "enrol", queued), ThreadPoolExecutor(host.LIMIT - 2) as workers:
+            arrivals = [workers.submit(enter, i) for i in range(3, host.LIMIT + 1)]
+            try:
+                gate.wait()
+                for _ in range(3):
+                    self.clock.now += .1
+                    self.assertEqual(len(self.a.view(HERE)), 292)
+                    self.assertEqual(len(self.b.view()), 292)
+            finally:
+                ready.set()
+            everyone = [self.a, self.b] + [f.result() for f in arrivals]
+        self.assertEqual(len({v.seat for v in everyone}), host.LIMIT)
+        self.assertEqual(len(set(self.club.house.people.values())), host.LIMIT)
+        frame = self.a.view(HERE)
+        for visitor in everyone[1:]:
+            self.assertEqual(visitor.view(), frame)
 
     def test_arrivals_keep_a_stopped_driver_until_walker_leaves(self):
         self.start(True)

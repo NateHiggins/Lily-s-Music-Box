@@ -156,11 +156,12 @@ func nearest():
 func collect():
 	if reach < .75 or not drops.has(target):
 		return
+	if not wallet.settle(1):
+		return
 	pickup = drops[target]
 	origin = pickup.global_position
 	point=wallet.demo.player.camera.unproject_position(origin)/get_viewport().get_visible_rect().size
 	reach = 0.
-	wallet.pennies += 1
 	wallet.tell("+1¢   ·   Found " + SITES[area][target % 10][0], 2.4)
 	previous[area] = target
 	recent[area] = clock + 150.

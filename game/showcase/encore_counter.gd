@@ -92,6 +92,7 @@ var _club_pad := false
 var _showing_round := false
 var _last_cells := PackedByteArray()
 var _short_change := 0.
+var save_error_until := 0
 var _stamp := ArcadeStamp.new()
 var _turned := false
 var _wyrm_tickets := 0
@@ -528,6 +529,7 @@ func close() -> void:
 		running = false
 	mode = -1
 	solo_credit = Callable()
+	save_error_until = 0
 	_short_change = 0.
 	_shared_board = false
 	_last_cells.clear()
@@ -827,6 +829,12 @@ func _fit_guide() -> void:
 func _refresh() -> void:
 	var old := guide.text
 	_refresh_text()
+	if save_error_until > Time.get_ticks_msec() and solo_credit.is_valid():
+		var message := "Couldn’t save. No charge. Try again."
+		if mode == WYRM:
+			detail.text = message
+		else:
+			guide.text = message + "    ·    " + _keys("Esc   Back", "B   Back")
 	if old != guide.text or (mode == MOTH and _stamp.picture != _picture()):
 		_fit_guide()
 

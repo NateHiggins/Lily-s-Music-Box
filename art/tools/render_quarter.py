@@ -7,7 +7,6 @@ from pathlib import Path
 
 import numpy as np
 import soundfile as sf
-from kokoro_onnx import Kokoro
 
 ROOT = Path(__file__).resolve().parents[2] / "game/showcase"
 RATE = 24000
@@ -77,6 +76,8 @@ def envelope():
 
 
 def main(booth):
+    from kokoro_onnx import Kokoro
+
     os.environ["ONNX_PROVIDER"] = "CPUExecutionProvider"
     model = Kokoro(str(booth/"kokoro-v1.0.onnx"), str(booth/"voices-v1.0.bin"))
     dest = ROOT/"quarter_voice"

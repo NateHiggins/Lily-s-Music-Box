@@ -45,6 +45,7 @@ var players = [[], []]
 var anchors = {}
 var save_path = SAVE
 var pending_homes = {}
+var unreadable_home := ""
 var retry_home_in = 0.
 var state = fresh_state()
 var street_age = 0.
@@ -235,9 +236,35 @@ func peer_out(_id):
 	message = ("" if mode == HOST else "Check invite or reopen with F4")
 
 
+# Older evenings only stored chapter and purse. An empty ConfigFile can load
+# successfully, so require both before promoting any generation.
+func _read_home(path):
+	var file = ConfigFile.new()
+	if not FileAccess.file_exists(path) or file.load(path) != OK:
+		return null
+	var full = file.has_section_key("party", "full_checkpoint")
+	for key in HOME_KEYS:
+		if not file.has_section_key("party", key):
+			if full or key in ["chapter", "purse"]:
+				return null
+		elif typeof(file.get_value("party", key)) != TYPE_INT:
+			return null
+	return file
+
+
+# Wardrobe previews run before the player chooses a table. Read committed
+# history without writing to either generation or opening a session.
+func preview_home():
+	if save_path == "":
+		return null
+	var primary = _read_home(save_path)
+	return primary if primary != null else _read_home(save_path + ".bak")
+
+
 # Keep a failed checkpoint separate from the session. A guest borrows the
 # host's state, and that state must never enter a local retry or a local save.
 func _load_home():
+	unreadable_home = ""
 	if save_path == "":
 		return
 	var file = ConfigFile.new()
@@ -245,20 +272,19 @@ func _load_home():
 		file = pending_homes[save_path]
 		message = SAVE_WARNING
 		retry_home_in = 0.
-	elif FileAccess.file_exists(save_path):
-		if file.load(save_path) != OK:
-			message = SAVE_WARNING
-			return
-	elif FileAccess.file_exists(save_path + ".bak"):
-		# The host stopped between the two sides of Windows file replacement.
-		# Ignore a half-written .tmp. Restore only a previously committed file.
-		if file.load(save_path + ".bak") != OK or not file.has_section("party"):
-			message = SAVE_WARNING
-			return
-		for key in HOME_KEYS:
-			file.set_value("party", key, int(file.get_value("party", key, 0)))
-		pending_homes[save_path] = file
-		_flush_home()
+	elif FileAccess.file_exists(save_path) or FileAccess.file_exists(save_path + ".bak"):
+		file = _read_home(save_path)
+		if file == null:
+			# Ignore an abandoned .tmp. Only a committed backup can repair a save.
+			file = _read_home(save_path + ".bak")
+			if file == null:
+				unreadable_home = save_path
+				message = SAVE_WARNING
+				return
+			for key in HOME_KEYS:
+				file.set_value("party", key, file.get_value("party", key, 0))
+			pending_homes[save_path] = file
+			_flush_home()
 	for key in HOME_KEYS:
 		state[key] = int(file.get_value("party", key, 0))
 
@@ -266,7 +292,12 @@ func _load_home():
 func remember():
 	if save_path == "" or mode not in [SOLO, HOST]:
 		return
+	if unreadable_home == save_path:
+		message = SAVE_WARNING
+		return
 	var file = ConfigFile.new()
+	# A short write ending after the balance must not pass as a legacy save.
+	file.set_value("party", "full_checkpoint", true)
 	for key in HOME_KEYS:
 		file.set_value("party", key, state[key])
 	pending_homes[save_path] = file
@@ -304,12 +335,20 @@ func _replace_home(file):
 	var backup = save_path + ".bak"
 	if FileAccess.file_exists(save_path):
 		var digest = FileAccess.get_sha256(save_path)
-		if (
-			digest == ""
-			or DirAccess.dir_exists_absolute(backup)
-			or DirAccess.copy_absolute(save_path, backup) != OK
-			or FileAccess.get_sha256(backup) != digest
-		):
+		if digest == "":
+			return false
+		var keep = backup
+		if _read_home(save_path) == null:
+			# Never rotate a damaged primary over the last readable checkpoint.
+			if _read_home(backup) == null:
+				return false
+			keep = save_path + ".damaged-" + digest
+		if DirAccess.dir_exists_absolute(keep):
+			return false
+		if keep == backup or not FileAccess.file_exists(keep):
+			if DirAccess.copy_absolute(save_path, keep) != OK:
+				return false
+		if FileAccess.get_sha256(keep) != digest:
 			return false
 	if DirAccess.rename_absolute(temp, save_path) == OK:
 		return true
@@ -603,6 +642,15 @@ func receive():
 			away = data[6]
 			last_frame = age
 		packet_count += 1
+
+
+# Interpolate between host packets for presentation only. The campaign still
+# checks actions and opens the dial against the last confirmed time.
+func dance_time() -> float:
+	var lead := 0.
+	if mode == GUEST and connected and newest >= 0 and not trains.hold:
+		lead = clampf(age - last_frame, 0., .12)
+	return state.time + lead
 
 
 func cue():

@@ -203,7 +203,7 @@ func dress(delta, zone, speed):
 	body.play(row, jam.clock)
 	var dance = fmod(jam.clock, 16.) if row[6] else -1.
 	if table.connected and table.state.chapter == 7 and zone == "bar":
-		dance = table.state.time
+		dance = table.dance_time()
 		if table.mode == table.SOLO and is_instance_valid(demo.neighbour):
 			var toward = demo.neighbour.global_position - player.global_position
 			row[2] = atan2(-toward.x, -toward.z)
@@ -282,7 +282,14 @@ func solo_partner(feet):
 	var across = -demo.player.global_basis.z
 	if mode == Mode.DIRECTOR and bar.post.entry.distance_to(feet) < .85:
 		across = bar.room.global_basis.x
-	return ["bar", feet + across * 1.38, atan2(across.x, across.z), false, false, 0]
+	var offset = across * (1.38 if mode == Mode.DIRECTOR else 1.85)
+	# The red door opens beside a projecting wall. Ease the outstretched
+	# glove into the aisle only when the player faces in from the sill.
+	var frame = bar.room.global_basis
+	var gap = bar.room.to_local(feet).distance_to(bar.post.threshold)
+	var into_room = smoothstep(.75, .98, across.dot(-frame.x))
+	offset -= frame.z * (.42 * into_room * (1. - smoothstep(.9, 2.1, gap)))
+	return ["bar", feet + offset, atan2(offset.x, offset.z), false, false, 0]
 
 
 func carriage(pivot, rail, framing):
@@ -516,7 +523,7 @@ func direct(pivot, scale_factor):
 	if demo.bar_scene and demo.bar_scene.act == demo.bar_scene.Act.LIVE:
 		return stage_shot(pivot, scale_factor)
 	if table.connected and table.state.chapter == 7 and demo.district() == "bar":
-		return ensemble(pivot, demo.neighbour, table.state.time, scale_factor)
+		return ensemble(pivot, demo.neighbour, table.dance_time(), scale_factor)
 	if demo.memorial.seated >= 0:
 		return ensemble(
 			pivot, demo.neighbour, 1.5 + .85 * sin(demo.bill.elapsed * .24), scale_factor

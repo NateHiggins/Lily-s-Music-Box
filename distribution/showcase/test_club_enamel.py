@@ -115,7 +115,8 @@ class EnamelTests(unittest.TestCase):
         return Reply(home[0], home[1], home[5], home[9], header[5], header[8])
 
     def home(self, seat, op=0, target=0, *, zone=HIDDEN, item=0):
-        return self.send(seat, op, target, zone=zone, dial=ROOM, item=item)
+        pos = (4.84, -73.8, -3.6) if zone == FLAT else PRESS
+        return self.send(seat, op, target, zone=zone, dial=ROOM, item=item, pos=pos)
 
     def commission(self, seat, design):
         first = self.send(seat, ENAMEL, design)
@@ -251,6 +252,9 @@ class EnamelTests(unittest.TestCase):
         self.assertEqual(self.home(self.b, zone=FLAT).serial, 4 | (19 << 3))
         self.assertEqual(self.home(self.c, zone=FLAT).serial, 4)
         self.home(self.a, zone=FLAT)
+        # A delayed flat label on the workshop pose cannot reveal the host's plate.
+        outside = self.send(self.b, pos=PRESS, zone=FLAT, dial=ROOM)
+        self.assertEqual((outside.serial, outside.tracks), (4 | (19 << 3), SILENCE))
         visited = self.home(self.b, zone=FLAT)
         self.assertEqual((visited.serial, visited.tracks), (4 | (512 << 3), SILENCE))
         self.assertEqual(

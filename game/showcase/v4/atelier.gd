@@ -1,5 +1,12 @@
 extends Control
 ## Flip through the whole casting book, including locked silhouettes.
+const Device = preload("res://showcase/input_device.gd")
+const PAD_ACTION = {
+	JOY_BUTTON_DPAD_UP: KEY_UP, JOY_BUTTON_DPAD_DOWN: KEY_DOWN,
+	JOY_BUTTON_DPAD_LEFT: KEY_LEFT, JOY_BUTTON_DPAD_RIGHT: KEY_RIGHT,
+	JOY_BUTTON_LEFT_SHOULDER: KEY_Q, JOY_BUTTON_RIGHT_SHOULDER: KEY_E,
+	JOY_BUTTON_A: KEY_ENTER, JOY_BUTTON_B: KEY_ESCAPE,
+}
 const Closet = preload("res://showcase/v4/closet.gd")
 const Avatar = preload("res://showcase/v4/neighbour.gd")
 const ROWS = ["Company", "Form", "Height", "Build", "Costume", "Detail", "Gender"]
@@ -118,8 +125,13 @@ func _input(e):
 	if not visible:
 		return
 	get_viewport().set_input_as_handled()
+	Device.observe(e)
+	var k = 0
 	if e is InputEventKey and e.pressed:
-		var k = e.keycode if e.keycode else e.physical_keycode
+		k = e.keycode if e.keycode else e.physical_keycode
+	elif e is InputEventJoypadButton and e.pressed:
+		k = PAD_ACTION.get(e.button_index, 0)
+	if k:
 		match k:
 			KEY_ESCAPE, KEY_F5:
 				close()
@@ -206,7 +218,7 @@ func _draw():
 	draw_ellipse_shadow(at + Vector2(0, 171))
 	draw_texture_rect(view.get_texture(), Rect2(-358, -213, 336, 420), false)
 	label_at(-190, 206, form[1], 23, c.CREAM, 356)
-	label_at(-190, 237, "Turn   ·   Drag or Q / E", 15, c.JADE, 356)
+	label_at(-190, 237, Device.pick("Turn   ·   Drag or Q / E", "Turn   ·   LB / RB"), 15, c.JADE, 356)
 	var options = [
 		Closet.GROUP[form[2]],
 		form[1],
@@ -252,12 +264,12 @@ func _draw():
 	label_at(
 		185,
 		215,
-		"Enter   Wear this look" if open_form else "Preview only",
+		Device.pick("Enter   Wear this look", "A   Wear this look") if open_form else "Preview only",
 		19,
 		c.INK if open_form else c.CREAM,
 		337
 	)
-	label_at(185, 254, "↑ ↓   Row   •   ← →   Change   •   Esc   Cancel", 15, c.CREAM, 355)
+	label_at(185, 254, Device.pick("↑ ↓   Row   •   ← →   Change   •   Esc   Cancel", "↑ ↓   Row   •   ← →   Change   •   B   Cancel"), 15, c.CREAM, 355)
 	draw_set_transform(Vector2.ZERO, 0., Vector2.ONE)
 
 

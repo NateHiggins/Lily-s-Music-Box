@@ -109,6 +109,14 @@ def play(index, path, port, code):
             receipts.append(dict(generation=f.generation, lead=f.lead, role=f.role, wallet=player.coins,
                                  polls=queries, duration=round(f.age, 3)))
             player.ordinary()
+            question = player.delivery(case)
+            check(not player.rows, "private question exposed a roster")
+            if first:
+                check(not question.generation, "helper received a private question")
+            else:
+                check(question.generation == f.generation and question.case == case
+                      and question.reserved == 1 and question.flags == DONE,
+                      "missing personal question")
         barrier.wait(timeout=10)
         return dict(pid=os.getpid(), seat=player.seat, calls=receipts)
 
@@ -150,9 +158,19 @@ def run(path):
                   == COUNT, "persisted purses")
             check(db.execute("SELECT COUNT(*) FROM dream_prize").fetchone()[0]
                   == 6 * COUNT, "persisted rewards")
+            check(db.execute("SELECT COUNT(*) FROM dream_balance").fetchone()[0] == 0,
+                  "paid cases still owe pennies")
+            pending = db.execute(
+                "SELECT episode, generation FROM dream_delivery WHERE pending=1"
+            ).fetchall()
+            check(Counter(pending) == Counter(
+                (episode, call["generation"]) for row in rows
+                for episode, call in enumerate(row["calls"]) if call["role"] == 1
+            ), "private questions changed across restart")
         finally:
             again.house.db.close()
     return dict(status="PASS", release=path.as_posix(), clients=rows, pairs=len(pairs),
+                pending_questions=len(pending), unpaid=0,
                 server={p.name: digest(p) for p in path.glob("*.py")},
                 helpers={n: digest(Path(__file__).with_name(n)) for n in (
                     "dream_party.py", "paper_gallery.py", "test_club_dreams.py", "test_club_wyrm.py"

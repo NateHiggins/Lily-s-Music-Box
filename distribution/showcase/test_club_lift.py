@@ -3,6 +3,7 @@
 import struct
 from typing import NamedTuple
 import unittest
+from unittest.mock import patch
 
 from club_house import ACTION, BLOCK, STREET
 import test_club_avenue_wire as avenue
@@ -257,6 +258,40 @@ class OpenLiftTests(unittest.TestCase):
         watcher = self.lift(guests[-1], WATCH)[1]
         self.assertEqual((watcher.phase, watcher.role, watcher.attendance), (COUNTDOWN, 3, 0xc1))
         self.assertEqual(watcher.anonymous(), watcher)
+
+    def test_two_players_finish_after_third_disconnects_at_bell(self):
+        clock = glass.Clock()
+        clock.sleep = lambda _: None
+        with patch.object(glass.host, "time", clock):
+            guests = [self.login(i) for i in range(1, 4)]
+            first = self.lift(guests[0], JOIN4)[1]
+            self.lift(guests[1], JOIN)
+            last, _ = self.lift(guests[2], JOIN)
+            guests[2].close()
+            public.OpenTests.wait_leave(self, last)
+
+            def send(index, kind=POLL, word=0):
+                _, _, raw, _ = self.exchange(
+                    guests[index], 192, ACTION.pack(LIFT, kind, first.generation, word),
+                    dial=glass.DIAL, tail=38, z=45.585)
+                return Frame(*WIRE.unpack(raw))
+
+            for _ in range(90):
+                clock.now += 1.
+                frame = send(0)
+                self.assertEqual(send(1), frame._replace(role=2))
+            self.assertEqual((frame.phase, frame.capacity), (COUNTDOWN, 2))
+            for tick in range(78):
+                clock.now += 1.
+                frame = send(0)
+                self.assertEqual(send(1), frame._replace(role=2))
+                if frame.phase != PLAY:
+                    continue
+                for i, rider in enumerate(frame.calls()):
+                    self.assertNotEqual(rider.origin % 2, rider.destination % 2)
+                    if rider.stop + 1 not in frame.stops:
+                        send(rider.stop % 2, SEND, control(rider, tick * 3 + i + 1))
+            self.assertEqual((frame.phase, frame.served, frame.stairs), (WIN, 3, 0))
 
     def test_tenth_opening_needs_exact_lift_probe(self):
         owner, partner = self.login(1), self.login(2)

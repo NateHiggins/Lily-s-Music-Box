@@ -318,7 +318,9 @@ func _shop():
 		return
 	var reader = news.reader
 	verify(reader.page_count() == 3, "Sunday supplement included")
+	_sunday_riddle()
 	await _pad(JOY_BUTTON_DPAD_RIGHT)
+	await _sunday_strip("news-paid-strip")
 	await _pad(JOY_BUTTON_DPAD_RIGHT)
 	verify(
 		reader.page_index == 2 and "Sunday Picture Section" in reader.page_text
@@ -342,6 +344,7 @@ func _shop():
 	await _pad(JOY_BUTTON_RIGHT_SHOULDER)
 	if not await _reading("speaker", SUNDAY, "next-issue"):
 		return
+	await _kept_pages()
 	await _close(true)
 	await press(KEY_ENTER)
 	await _regain()
@@ -357,6 +360,57 @@ func _shop():
 	verify(not news.active(), "punchboard never opens a newspaper")
 	await shot("news-punchboard")
 	_balance("ledger", 0, 2, true)
+
+
+func _sunday_riddle():
+	var text = news.reader.page_text
+	verify("I am a cut across the grain" in text and "The Blue Note's west branch" in text,
+		"December 23 question and December 22 answer printed together")
+
+
+func _sunday_strip(label):
+	var reader = news.reader
+	var panels = reader._runs.filter(func(item): return item[0] is Dictionary and item[0].has("marks"))
+	verify(reader.page_index == 1 and panels.size() == 3 and "Around the Stoop" in reader.page_text
+		and "No. 7" in reader.page_text and "Just what I wanted." in reader.page_text,
+		"December 23 strip and three illustrated panels")
+	if panels.size() == 3:
+		reader._scroll(panels[0][1].position.y - 80.)
+		await shot(label)
+
+
+func _kept_pages():
+	# Temporary editions only. Keep all real purchases and save files unchanged.
+	var reader = news.reader
+	var copies = news.archives
+	news.archives = [copies[0], "speaker:1929-02-30", copies[1]]
+	var morning = news._edition(SATURDAY).record
+	var evening = news._edition(SUNDAY).speaker
+	var old_morning = morning.duplicate(true)
+	var old_evening = evening.duplicate(true)
+	morning.notice = {"body": "One shoe. Left."}
+	evening.corner = {"headline": "Two steps", "body": "A shoe waits for its mate."}
+	evening.riddle = {"ask": "What runs in pairs?", "answer": "The station clock."}
+	evening.card = {"no": 7, "title": "Two of a kind", "residents": [
+		{"name":"Left", "home":"Stairs", "hours":"Nine", "greeting":"Tap once.", "says":"After you."},
+		{"name":"Right", "home":"Landing", "hours":"Ten", "greeting":"Tap twice.", "says":"No, after you."}
+	]}
+	await press(KEY_COMMA)
+	verify(reader.date == SATURDAY and "One shoe. Left." in reader.page_text,
+		"previous skips missing issue and prints notice")
+	await _pad(JOY_BUTTON_RIGHT_SHOULDER)
+	verify(reader.date == SUNDAY and "Two steps" in reader.page_text
+		and "What runs in pairs?" in reader.page_text and "Yesterday’s answer — The station clock." in reader.page_text,
+		"next skips missing issue and keeps question and answer distinct")
+	await press(KEY_RIGHT)
+	verify("No. 07" in reader.page_text and "Tap once." in reader.page_text
+		and "No, after you." in reader.page_text and "Advertisements" in reader.page_text
+		and reader.page_count() == 3, "two residents share the back with ads and preserve Sunday pages")
+	await shot("news-sample-card")
+	verify(news.archives.size() == 3 and wallet.pennies == 0, "missing receipt retained and no charge")
+	news.archives = copies
+	news._edition(SATURDAY).record = old_morning
+	news._edition(SUNDAY).speaker = old_evening
 
 
 func _restore_purchases():
@@ -415,6 +469,10 @@ func _client_order():
 	news.archives = wallet.memory.papers
 
 
+func story_scope():
+	return ["v4_news_route", "Staged approaches and dates, solo purchases, disk restore and isolated favour."]
+
+
 func _save_checks():
 	var receipt = FileAccess.open(folder + "/runtime_contract.json", FileAccess.WRITE)
 	var sources = {
@@ -424,8 +482,8 @@ func _save_checks():
 	}
 	receipt.store_string(JSON.stringify({
 		"schema_version": 2, "kind": "runtime_contract", "selector": "v4",
-		"production_runtime": false, "suite": "v4_news_route",
-		"scope": "Staged approaches and dates, solo purchases, disk restore and isolated favour.",
+		"production_runtime": false, "suite": story_scope()[0],
+		"scope": story_scope()[1],
 		"source": sources, "outlets": stands_seen, "balances": samples, "checks": checks,
 		"status": "PASS" if not failures else "FAIL"
 	}, "  "))

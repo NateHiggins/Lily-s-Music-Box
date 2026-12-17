@@ -37,7 +37,7 @@
    "date": "1928-11-11",
    "form": "column",
    "treatment": "halftone",
-   "caption": "The two minutes, on a Queens street corner. Traffic halted at eleven.",
+   "caption": "From the Record's files: traffic halted at eleven on a Queens street corner, a former Armistice Day.",
    "image": "res://assets/ui/newspaper/pictures/f_silence.webp"
   },
   {
@@ -221,7 +221,7 @@
    "date": "1929-02-24",
    "form": "column",
    "treatment": "halftone",
-   "caption": "The ships clear of the pack. Forty-two men stay behind.",
+   "caption": "From the Record's files: the expedition's ships in the pack. Forty-two men stay behind.",
    "image": "res://assets/ui/newspaper/pictures/f_pack_ice.webp"
   },
   {
@@ -229,7 +229,7 @@
    "date": "1929-03-04",
    "form": "column",
    "treatment": "halftone",
-   "caption": "Inauguration Day. A wet crowd at the Capitol before the oath, far from the portico.",
+   "caption": "From the Record's files: a wet crowd at the Capitol, far from the portico. Mr. Hoover takes the oath there today; rain is forecast.",
    "image": "res://assets/ui/newspaper/pictures/f_oath_rain.webp"
   },
   {
@@ -431,14 +431,6 @@
    "treatment": "halftone",
    "caption": "NO CREAM. The borough rings every fountain, and gets a cold reception.",
    "image": "res://assets/ui/newspaper/pictures/f_soda.webp"
-  },
-  {
-   "paper": "record",
-   "date": "1929-07-02",
-   "form": "column",
-   "treatment": "halftone",
-   "caption": "An inspector's first call, with a cold welcome in Elmhurst.",
-   "image": "res://assets/ui/newspaper/pictures/f_inspectors.webp"
   },
   {
    "paper": "speaker",
@@ -695,6 +687,14 @@
    "treatment": "halftone",
    "caption": "THIRTY-TWO FRIDAYS. Party Line holds, and Corona still has not returned her call.",
    "image": "res://assets/ui/newspaper/pictures/f_cat_alone.webp"
+  },
+  {
+   "paper": "record",
+   "date": "1929-07-03",
+   "form": "column",
+   "treatment": "halftone",
+   "caption": "At an Elmhurst door on the first day of the inspection.",
+   "image": "res://assets/ui/newspaper/pictures/f_inspectors.webp"
   }
  ],
  "features": [
@@ -718,6 +718,83 @@
    "treatment": "halftone",
    "caption": "FREMONT STREET, 1929. The company of 'Mind the Teacup.' The camera crew asked the tall one to step back.",
    "image": "res://assets/ui/newspaper/pictures/ft_fremont_company.webp"
+  },
+  {
+   "paper": "speaker",
+   "date": "1928-11-15",
+   "treatment": "halftone",
+   "caption": "THE SECOND SHIFT. Mr. Rafe Splice, one of the hundred and forty hired at Whitestone, mends stools after dark. Posed for the Speaker on Wednesday.",
+   "image": "res://data/newspapers/plates/second-shift.png"
+  },
+  {
+   "paper": "speaker",
+   "date": "1929-01-08",
+   "treatment": "halftone",
+   "caption": "OPEN AIR REPAIRS. Mr. Sol Pendle outside the ice shop, Monday afternoon.",
+   "image": "res://data/newspapers/plates/open-air.webp"
+  },
+  {
+   "paper": "speaker",
+   "date": "1929-03-15",
+   "treatment": "halftone",
+   "caption": "THE BASKETS GO HOME. Mr. Kit Coil on the Polar Ice round, Thursday morning.",
+   "image": "res://data/newspapers/plates/baskets.webp"
+  },
+  {
+   "paper": "speaker",
+   "date": "1929-03-26",
+   "treatment": "halftone",
+   "caption": "BEHIND NOBODY. The arcade at noon on Monday, the first day of the background strike. The signs are still at work.",
+   "image": "res://data/newspapers/plates/behind-nobody.webp"
+  },
+  {
+   "paper": "speaker",
+   "date": "1929-09-19",
+   "treatment": "halftone",
+   "caption": "COAL WEATHER. Scuff in the bodega aisle, Wednesday.",
+   "image": "res://data/newspapers/plates/coal-weather.webp"
+  },
+  {
+   "paper": "speaker",
+   "date": "1929-04-12",
+   "treatment": "halftone",
+   "caption": "THE SATURDAY SHINE. Miss Mabel Glint turns the mirror on the Speaker. Posed last Saturday.",
+   "image": "res://data/newspapers/plates/saturday-shine.webp"
+  },
+  {
+   "paper": "speaker",
+   "date": "1929-06-13",
+   "treatment": "halftone",
+   "caption": "TWO TILL EIGHT. Mr. Pip Tread in the arcade, Wednesday. Posed for the Speaker.",
+   "image": "res://data/newspapers/plates/two-till-eight.webp"
+  },
+  {
+   "paper": "speaker",
+   "date": "1929-08-02",
+   "treatment": "halftone",
+   "caption": "HELD DOWN. Mr. Nibs Kiln at the Long Island City news stoop on Friday morning. Posed for the Speaker.",
+   "image": "res://data/newspapers/plates/held-down.webp"
+  },
+  {
+   "paper": "speaker",
+   "date": "1929-08-24",
+   "treatment": "halftone",
+   "caption": "AT HER OWN AGE. Miss Delia Plume between sets on Friday. Posed for the Speaker.",
+   "image": "res://data/newspapers/plates/between-sets.webp"
+  },
+  {
+   "paper": "speaker",
+   "date": "1929-11-09",
+   "treatment": "halftone",
+   "caption": "THE STOOP, A YEAR ON. The two who put this paper in your hand, on Friday at a quarter past five. Posed for the Speaker.",
+   "image": "res://data/newspapers/plates/year-on.webp"
+  },
+  {
+   "paper": "record",
+   "date": "1929-11-09",
+   "treatment": "halftone",
+   "caption": "Miss Sylvie Loop and Mr. Nibs Kiln at the news stoop, posed at a quarter past five yesterday morning.",
+   "image": "res://data/newspapers/plates/year-on.webp"
   }
  ],
  "dramas": [
@@ -2833,7 +2910,7 @@
    "pictures": [
     {
      "image": "res://assets/ui/newspaper/pictures/b_290929_0.webp",
-     "caption": "The ice man goes to three days a week. Steinway Street notices."
+     "caption": "The ice man's last week of daily rounds. Steinway Street notices."
     },
     {
      "image": "res://assets/ui/newspaper/pictures/b_290929_1.webp",

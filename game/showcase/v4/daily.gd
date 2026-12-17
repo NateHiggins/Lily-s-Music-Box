@@ -98,9 +98,18 @@ func _seal():
 		return
 	if _stamped and (not peer or _album.get_value("marks", str(day), 0) == 2):
 		return
-	_album.set_value("marks", str(day), 2 if peer else 1)
-	_stamped = _album.save(_path) == OK
-	if not _stamped:
+	var key = str(day)
+	var prior = _album.get_value("marks", key, 0)
+	_album.set_value("marks", key, 2 if peer else 1)
+	if preload("res://showcase/v4/profile_write.gd").commit(_path, _album):
+		_stamped = true
+	else:
+		# Keep the solo stamp if an upgrade to a duet couldn't be saved.
+		if prior:
+			_album.set_value("marks", key, prior)
+		else:
+			_album.erase_section_key("marks", key)
+		_stamped = prior != 0
 		_retry_save = 15.
 		notify("Stamp did not save.")
 
@@ -227,7 +236,11 @@ func update(c, dt):
 		showing = false
 	if not _ready_once and available(c):
 		_ready_once = true
-		if not peer and not _queue_count:
+		# Leave the first errand clear. End and the pinned guide still work.
+		var guiding = not d.stand.jam.net and c.table.mode == c.table.SOLO and (
+			c.table.state.chapter == 0 or (c.table.state.chapter == 8 and c.table.state.cases < 6)
+		)
+		if not guiding and not peer and not _queue_count:
 			notify("Today   ·   " + page.spot)
 	_guest(c, dt)
 

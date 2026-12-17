@@ -46,6 +46,7 @@ var elapsed := 0.
 var shared_seconds := -1.
 var stamp := INF
 var waiting := {}
+var _loading := {}
 var pending_id := ""
 var current_ids := []
 var previous_hour := -1
@@ -266,6 +267,13 @@ func _exchange(bag, slot, id, old):
 
 
 func _ready_to_wear(id):
+	if not _request_outfit(id):
+		return false
+	collect_outfits()
+	return not refused.has(id) and not waiting[id].values().has(null)
+
+
+func _request_outfit(id):
 	if not waiting.has(id):
 		var model = CastBodies.cast_model(id)
 		var files = [model]
@@ -278,19 +286,31 @@ func _ready_to_wear(id):
 				push_error("Missing visitor resource " + path)
 				return false
 			waiting[id][path] = null
-	for path in waiting[id]:
-		if waiting[id][path] != null:
-			continue
-		match ResourceLoader.load_threaded_get_status(path):
-			ResourceLoader.THREAD_LOAD_IN_PROGRESS:
-				return false
-			ResourceLoader.THREAD_LOAD_LOADED:
-				waiting[id][path] = ResourceLoader.load_threaded_get(path)
-			_:
-				refused[id] = true
-				push_error("Failed visitor import " + path)
-				return false
+			_loading[path] = id
 	return true
+
+
+# A shift can go offstage while its model is still arriving. Each accepted
+# request needs a matching get even when the player has left the promenade.
+func collect_outfits(retiring := false):
+	if _loading.is_empty() and not retiring:
+		return
+	for path in _loading.keys():
+		if not retiring and ResourceLoader.load_threaded_get_status(path) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+			continue
+		var id = _loading[path]
+		_loading.erase(path)
+		var piece = ResourceLoader.load_threaded_get(path)
+		if retiring or not waiting.has(id):
+			continue
+		if piece == null:
+			refused[id] = true
+			push_error("Failed visitor import " + path)
+		else:
+			waiting[id][path] = piece
+	if retiring:
+		waiting.clear()
+		pending_id = ""
 
 
 static func gesture(actor, moving, speaking, place, viewer, delta):

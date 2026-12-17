@@ -1,11 +1,13 @@
 extends "res://showcase/main.gd"
 ## Opt-in entry point. V3 owns all venue transitions and personal decisions.
+const StationGuide = preload("res://showcase/v4/station_guide.gd")
 const SessionTable = preload("res://showcase/v4/evening.gd")
 const GardenLink = preload("res://showcase/v4/garden_link.gd")
 const GardenArt = preload("res://showcase/v4/garden_blooms.gd")
 # Keep regulars in the wings or behind balcony seats, clear of the stage.
 const HOUSE_MARKS = {
-	2: Vector3(1.12, -2.8, 30.17),
+	# Outside the last stool and the permit insert's camera path.
+	2: Vector3(1.78, -2.8, 30.94),
 	13: Vector3(-4.32, -2.8, 34.74),
 	41: Vector3(-3.83, 0., 31.48),
 	42: Vector3(-2.68, 0., 31.48)
@@ -150,8 +152,42 @@ func book_show(id: String) -> void:
 	super(id)
 
 
+func _marquee_status(subject: String) -> String:
+	return subject
+
+
+func _draw_arrival_tip(board: Control):
+	# Keep the left side clear for the title and any startup error.
+	var title: Label = board.get_parent().get_node("MarqueeTitle")
+	var x = maxf(board.size.x - 490., title.offset_left + title.get_minimum_size().x + 24.)
+	if startup_refused or x + 420. > board.size.x:
+		return
+	var stage = loading_progress.value
+	var page = 1 if stage < 3 else 0
+	var item = 1 if stage < 5 else (2 if stage < 9 else 3)
+	var row = board.get_meta("pages")[page][item]
+	var font = ThemeDB.fallback_font
+	for line in [row[2], row[3]]:
+		if x + 94. + font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1., 18).x > board.size.x - 12.:
+			return
+	preload("res://showcase/v4/park_signs.gd").new(board, Vector2(x + 38, 73), 35.).paint(row[0])
+	board.draw_string(font, Vector2(x + 94, 52), row[1], HORIZONTAL_ALIGNMENT_LEFT, 360., 22, Color("ffc65d"))
+	for i in 2:
+		board.draw_string(font, Vector2(x + 94, 81 + i * 26), row[i + 2], HORIZONTAL_ALIGNMENT_LEFT, 360., 18, Color("fff0cc"))
+
+
 func _ready():
 	super()
+	# The pause book mounts later. Share its actual first two pages.
+	var tips = Control.new()
+	tips.name = "ArrivalTips"
+	tips.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tips.set_meta("pages", JSON.parse_string(FileAccess.get_file_as_string(park_guide.MAP)))
+	loading_caption.get_parent().add_child(tips)
+	tips.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	tips.draw.connect(_draw_arrival_tip.bind(tips))
+	loading_progress.value_changed.connect(tips.queue_redraw.unbind(1))
+	loading_caption.minimum_size_changed.connect(tips.queue_redraw)
 	process_physics_priority = 80
 	get_tree().process_frame.connect(pause_heartbeat)
 	var layer = CanvasLayer.new()
@@ -171,7 +207,8 @@ func _ready():
 			pending_reply = personal
 		for i in personal:
 			book.award(8 + i, true)
-	if table.save_path != "" and history.load(table.save_path) == OK:
+	history = table.preview_home()
+	if history != null:
 		var reached = int(history.get_value("party", "chapter", 0))
 		if int(history.get_value("party", "tour", 0)) > 0:
 			reached = 8
@@ -348,13 +385,14 @@ func sample_player():
 				table.trains.install(rail, table.seat)
 			table.anchors.station = rail.to_global(Vector3(31., 0, -4.2))
 		var piano = house.exterior.galleries.piano
-		if zone == "overlook":
+		var lesson = zone == "overlook" and table.connected and table.state.chapter in [4, 5] and not stand.jam.net
+		if piano.guide_deck != lesson:
+			piano.pause_phrase()
+			piano.guide_deck = lesson
+		if lesson:
 			if deck_count < 0:
 				deck_count = piano.note_count[0]
-			if (
-				piano.note_count[0] - deck_count >= 5
-				and piano.phrase in [[4, 7, 12, 9, 2], [2, 9, 12, 7, 4]]
-			):
+			if piano.row_finished_at >= deck_count + 5:
 				found_song = true
 		else:
 			deck_count = -1
@@ -372,12 +410,7 @@ func sample_player():
 func distance_label(target):
 	var gap = target - player.global_position
 	var local = player.global_basis.inverse() * gap
-	var direction = "ahead"
-	if local.z > absf(local.x):
-		direction = "behind"
-	elif absf(local.x) > absf(local.z) * .6:
-		direction = "left" if local.x < 0. else "right"
-	return "   •   %dm %s" % [roundi(gap.length()), direction]
+	return StationGuide.bearing(local)
 
 
 func mix_call(active, club_line = null):
@@ -490,7 +523,12 @@ func _process(delta):
 			_refresh_matinee(w, delta)
 	if calls_dirty and Time.get_ticks_msec() >= retry_calls_at:
 		save_calls()
-	book.timer = maxf(0., book.timer - delta)
+	# Dialogue takes the entire subtitle lane. Preserve the remaining solo
+	# unlock time until the player can actually read it.
+	if book.timer > 0. and not call_reward_visible() and not (
+		table.mode == table.SOLO and book.toast.begins_with("F5") and bill.cues.voice_active(self)
+	):
+		book.timer = maxf(0., book.timer - delta)
 	bill.elapsed += delta
 	bill.signal_time = maxf(0., bill.signal_time - delta)
 	bill.queue_redraw()
@@ -537,7 +575,10 @@ func _process(delta):
 			book.award(20)
 	if not table.mode:
 		if is_instance_valid(street_scene) and is_instance_valid(street_scene.house):
-			street_scene.house.guide_partner(-1)
+			var destination = bill.marquee.route(self) if stand.dedicated else -1
+			if destination >= 0:
+				street_scene.house.partner_key = bill.pair_text("F7")
+			street_scene.house.guide_partner(destination, destination >= 0)
 		if stand.dedicated and stand.jam.net:
 			var dreams = stand.jam.dreams
 			dreams.finish(self)
@@ -629,13 +670,20 @@ func _process(delta):
 		if table.anchors.has(mark) and p[0] in ["street", "shop"]
 		else ""
 	)
+	if s.chapter == 8 and table.mode == SessionTable.SOLO and p[0] == "street":
+		bill.bearing = distance_label(street_scene.house.gate)
+	bill.station_cue = ""
+	bill.station_mark = Vector3.INF
+	if following and table.mode == SessionTable.SOLO and not stand.jam.net and p[0] == "street" and s.chapter in [4, 6] and table.anchors.has("station"):
+		var station = street_scene.house.exterior.railway
+		var route = StationGuide.lead(station.to_local(p[1]), s.chapter == 6)
+		if route:
+			bill.station_mark = route[0]
+			bill.station_cue = route[1]
+			bill.bearing = distance_label(station.to_global(route[0]))
 	var other = table.players[1 - table.seat]
 	if table.mode == SessionTable.SOLO and s.chapter == 7 and p[0] == "bar":
-		other = (
-			cinema.solo_partner(p[1])
-			if cinema.mode == cinema.Mode.DIRECTOR
-			else ["bar", p[1] - player.global_basis.z * 1.85, float(p[2] + PI), false, false, 0]
-		)
+		other = cinema.solo_partner(p[1])
 	bill.peer_hint = "A Nickel’s Worth of Trouble"
 	if table.mode == SessionTable.HOST and not table.connected:
 		bill.peer_hint = "Host   •   " + host_address() + "    /    Invite   " + table.invite
@@ -655,7 +703,7 @@ func _process(delta):
 	furnishing(delta, s)
 	if table.connected and s.cases > 0 and p[0] in ["street", "arcade"]:
 		bill.peer_hint += "   •   F8   Walk   %d / 6" % memorial.count
-	elif s.chapter == 8 and not bill.box_near and table.line.id < 0:
+	elif s.chapter == 8 and not bill.box_near and table.line.id < 0 and s.purse >= 2 and s.stock < 6:
 		bill.peer_hint += "   •   Furnish 4B for 2¢"
 	if (
 		not other.is_empty()
@@ -690,7 +738,7 @@ func _process(delta):
 				and other[1].distance_to(memorial.sitting_at(bench, 1 - table.seat)) < .45
 			)
 		neighbour.follow(
-			delta, other, s.owner == 1 - table.seat, s.time if s.chapter == 7 else -1., sitting
+			delta, other, s.owner == 1 - table.seat, table.dance_time() if s.chapter == 7 else -1., sitting
 		)
 	elif neighbour:
 		neighbour.hide()
@@ -702,16 +750,32 @@ func _process(delta):
 		var bell = bells[(s.chapter + s.beat + table.line.count) % 4]
 		bell.global_position = player.camera.global_position
 		bell.play()
-	if s.chapter == 7 and p[0] == "bar" and table.connected and not table.away and s.time < 68.:
-		if not record.stream:
-			record.stream = AudioStreamOggVorbis.load_from_file("res://showcase/high_heels.ogg")
-		if (
-			record.stream
-			and (not record.playing or absf(record.get_playback_position() - s.time) > .52)
-		):
-			record.play(s.time)
-	elif record.playing:
-		record.stop()
+	_sync_dance(s.chapter == 7 and p[0] == "bar" and table.connected)
+
+
+func _sync_dance(active: bool):
+	var beat := table.dance_time()
+	if not active or beat >= 68.:
+		if record.playing or record.stream_paused:
+			record.stop()
+			record.stream_paused = false
+		return
+	if table.trains.hold:
+		if record.playing:
+			record.stream_paused = true
+		return
+	if record.stream_paused:
+		record.stream_paused = false
+	if not record.stream:
+		record.stream = AudioStreamOggVorbis.load_from_file("res://showcase/high_heels.ogg")
+	if not record.stream:
+		return
+	# The mixer runs in real time even when rendering stalls. Leave room for
+	# both listeners' error and a packet interval within the 400 ms pair limit.
+	if not record.playing:
+		record.play(beat)
+	elif absf(record.get_playback_position() - beat) > .125:
+		record.seek(beat)
 
 
 func host_address():
@@ -767,6 +831,15 @@ func track_calls(house):
 		save_calls()
 
 
+# The wardrobe unlock starts during the end card. Let the tenant's
+# receipt play first and keep the wardrobe notice for the walk out.
+func call_reward_visible():
+	if not is_instance_valid(street_scene) or not book.toast.begins_with("F5"):
+		return false
+	var house = street_scene.house
+	return house.active and (house.hold > 0. or (house.reel.visible and house.reel.stage == "end"))
+
+
 func save_calls():
 	var file = ConfigFile.new()
 	file.set_value("calls", "completed", personal)
@@ -783,6 +856,10 @@ func save_calls():
 
 
 func private_plate():
+	# New designs and their penny share one wallet commit. Existing owners
+	# retain the old enamel file until they choose a replacement.
+	if is_instance_valid(errands) and errands.memory.plate:
+		return errands.memory.plate
 	if personal_sign < 0:
 		var enamel = ConfigFile.new()
 		personal_sign = 0
@@ -798,12 +875,9 @@ func fit_private_plate(design):
 		return false
 	if design == private_plate():
 		return false
-	var enamel = ConfigFile.new()
-	enamel.set_value("shop", "plate", design)
-	if enamel.save(enamel_path) != OK:
+	if not errands.stamp_plate(design):
 		return false
 	personal_sign = design
-	errands.pennies -= 1
 	return true
 
 
@@ -831,6 +905,7 @@ func lettering():
 	if is_instance_valid(bar_scene) and bar_scene.post and bar_scene.post.encore:
 		var arcade = bar_scene.post.encore
 		arcade.counter.bind_club(club, arcade.target)
+		arcade.following_game = club != null and club.open_house and (bill.marquee.showing or bill.marquee.follow >= 0)
 		var shops = bar_scene.post.encore.shops
 		if not shops.press:
 			shops.press = preload("res://showcase/v4/enamel_works.gd").new()

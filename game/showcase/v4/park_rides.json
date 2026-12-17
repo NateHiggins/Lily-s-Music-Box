@@ -21,17 +21,17 @@
     ["cloud","Pick a sky","Look at Vantry, the flying bot.","Press E or A. Pick a sky or a time."],
     ["scope","See the city","Walk up to the big lens.","Press E or A to look through it."],
     ["cloud","Come back to now","Go outside after your trip.","Press L to see today’s sky."],
-    ["arrow","Jump down","Walk to the edge over the street.","Jump off. The street will catch you!"]
+    ["arrow","Step off","Follow the arrow to the street.","Walk off. The street will catch you!"]
   ],
   ["Around town",
     ["paper","Read the news","Look for EXTRA. Pick a paper.","Record costs 2¢. Loud Speaker costs 1¢."],
     ["shop","Buy a gift","Visit the shops in the arcade.","Press G or ↓ on the pad. Check the price."],
     ["book","Open your bag","Press I or the right stick.","Press Enter or A to take a toy out."],
-    ["train","Ride for free","Go up the steps at Eastern Plaza.","Stand in the open door for the Overlook."]
+    ["train","Ride for free","Go up the steps at Eastern Plaza.","Walk on at the Overlook sign."]
   ],
   ["Penny jobs",
     ["pal","Ask for a job","Walk up to a friend.","Press G or ↓ on the pad to ask."],
-    ["coin","Get paid","Go back to the same friend.","Press G or ↓ to get 3¢."],
+    ["coin","Get paid","Go back to the same friend.","Press G or ↓. Get 3¢ for your bag."],
     ["paper","Read it again","Open your bag. Pick the paper slot.","Press F or X to read."],
     ["note","Play for a friend","Go out on the street.","Press M or ↑ on the pad for music."]
   ],
@@ -42,7 +42,7 @@
     ["brush","Help out","Look for the duster by the till.","Look for the broom. Give it a tickle."]
   ],
   ["Vantry Arcade",
-    ["game","Pick a game","Walk up. Press E or A.","Check the price. Most games cost 1¢."],
+    ["game","Pick a game","Walk up. Press E or A.","Most games cost 1¢ from your bag."],
     ["coin","Penny Cup","Press Tab to pick 1 to 4 players.","With pals, take turns of 1 minute each."],
     ["game","Play in a club","Pick 2 to 4 seats with Tab or LB.","Use F9 to join. F10 lets you watch."],
     ["camera","Moth Hunt","At the booth, tap F or X. Aim.","Snap with Enter or A. Get 3 moths!"]
@@ -57,7 +57,7 @@
     ["ring","Brass Orbit","Aim with ← →. Hold Space or A.","Let go to toss. Try for the star."],
     ["pinball","Paper Jam","Hold Space or A. Let go to start.","Tap A and D or LB and RB to flip."],
     ["stack","Wyrm Stack","Steer with the arrows. Eat gold.","Space or A sends pink to the left."],
-    ["lamp","Lamp game · Solo or pair","After milk, pay 1¢. Moon goes first.","Tap F7 or RB to light all 6."]
+    ["lamp","Lamp game · Solo or pair","Pay 1¢ from your evening purse.","Tap F7 or RB. Light all 6 lamps."]
   ],
   ["More penny games",
     ["bird","The Gilded Moth","Pick with Q or E. Or tap RB.","In the maze, tilt to roll to gold."],
@@ -90,7 +90,7 @@
     ["coin","Keep the Change","Drag a coin to a ring.","Let go on SAFE."]
   ],
   ["The Overlook",
-    ["keys","Floor piano","Step on the five big keys.","Play them back the other way."],
+    ["keys","Floor piano","Start at either end. Walk all 5 keys.","Miss one? Try again from an end."],
     ["bird","Sing with the bird","Walk the keys. Face the rail.","Wait for the bird to sing."],
     ["radio","WORN tower","Read the four letters.","Tap them in order. Then tap AIR."],
     ["flower","Roof garden","Pick 3 flowers to match the card.","Go to the basket. Tap WRAP."]
@@ -102,10 +102,10 @@
     ["keys","Play the organ","Walk on the white pedals.","Try the bells with a pal."]
   ],
   ["Story walk",
-    ["milk","First, get the milk","At Half Baked, press F7 or RB.","Take the milk to the till."],
-    ["light","Light the lamps","Play in the arcade. Then take the train.","Meet at the Overlook. Tap F7 or RB."],
-    ["keys","Play the floor","Walk all 5 keys. Tap F7 or RB.","Head back to Harukiya."],
-    ["duet","Have a dance","Stand close. Both tap F7 or RB.","Hit 8 lights. Then go to the phones."]
+    ["milk","Milk run · Half Baked","Find the red cap. Tap F7 or RB.","Tap again at the gold till for 5¢."],
+    ["light","Vantry Arcade","Pay 1¢ from your purse. Light 6 dots.","Ride the free train to the Overlook."],
+    ["keys","Play the floor","Tap F7 or RB. Walk all 5 keys.","Tap again for 1¢. Ride back."],
+    ["duet","Dance at Harukiya","Tap F7 or RB. Wait for the lights.","Tap 8 times for 2¢. Go to the Orison."]
   ],
   ["Jobs by the train",
     ["flower","Plant shop","Help with 3 kinds of plants.","See the shop helper when you finish."],
@@ -145,7 +145,7 @@
   ],
   ["Your look and home",
     ["pal","Change your look","Press F5. Use the arrows to pick.","Enter puts it on. Esc goes back."],
-    ["home","Furnish 4B · 2¢","F8 opens the shelf. Pick with , or .","Enter buys it. In 4B, Enter sets it up."],
+    ["home","4B · Club shelf","F8 opens the shelf. Pick with , or .","Enter buys it. In 4B, Enter sets it up."],
     ["disc","Spin a record","Click a lit cover. Slide the disc up.","Click to set it on the player."],
     ["keys","Music box","Set it up in 4B. Press H.","Use , and . to move. Tap 1 to 6 for notes."]
   ],
@@ -174,10 +174,10 @@
     ["phone","Give your answer","Use the arrows to pick.","Space or A picks. Esc or B waits."]
   ],
   ["When you get back",
-    ["phone","Your own call","Find a phone at the Orison.","Press E to start on your own."],
-    ["arrow","Take a walk","After the calls, look for new sights.","Try F8 on a solo walk."],
-    ["seat","Sit down · Club","Face a bench. Press O or RB.","Look around from your seat."],
-    ["pal","Join again · Club","Lost your link? Press F4.","Press R or X to try again."]
+    ["phone","Your own call","Find a phone at the Orison.","Press E or A to start on your own."],
+    ["arrow","Take a walk","Finish a call. Go out to the street.","Tap F8 or RB to start a walk."],
+    ["home","Build a town · 4B","Find the little town in your flat.","Tap F7 or RB to add a piece for 2¢."],
+    ["seat","Club seats and links","Face a bench. Press O or RB to sit.","Lost your link? Press F4, then R or X."]
   ],
   ["Ticket time",
     ["ticket","Win tickets","Play well to win 1 to 3 tickets.","Beat ¡Relevo! for 5."],
@@ -195,7 +195,7 @@
     ["candy","Pick a treat","At PRIZES, go to Gifts.","Pick a treat. Buy one with tickets."],
     ["pal","Find a friend","Find a pal who needs help.","Look at them. Press Insert."],
     ["gift","Give it away","Pick a gift. Check the name.","Press Enter or A to give it."],
-    ["balloons","Keep a few","Each gift is good for one friend.","Save some for your next walk!"]
+    ["balloons","Get a gift back","Give gifts to 3 different pals.","Try 6 pals, then 9!"]
   ],
   ["Light the sky",
     ["stars","Pick a show","Buy fireworks at PRIZES.","Try gold stars for 1 ticket."],

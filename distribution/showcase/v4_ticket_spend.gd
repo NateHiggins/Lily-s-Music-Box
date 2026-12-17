@@ -120,6 +120,39 @@ func _display():
 	verify(prizes.shelf.is_visible_in_tree() and prizes.shelf.owned.size() == decor.size(),
 		"purchased toys displayed in 4B")
 	await shot("earned-room")
+	var spot = Vector3(4.84, 10.28, -3.42)
+	await place(h, spot, h.to_local(prizes.shelf.to_global(Vector3(.618, 0, .159))))
+	verify(prizes.shelf.focus(demo.player) == "" and h.prize_hint.contains("My prizes")
+		and demo.bill.objective() == "", "empty slot has only a local shelf cue")
+	await shot("empty-slot")
+	if failures: return
+	await press(KEY_E)
+	verify(paused and prizes.visible and not prizes.buying and not h.reel.visible,
+		"empty slot opens prizes without starting a replay")
+	if failures: return
+	await tap(KEY_ESCAPE)
+	await place(h, spot, h.to_local(prizes.shelf.prize_at("duck")))
+	verify(prizes.shelf.focus(demo.player) == "duck" and h.prize_hint != ""
+		and demo.bill.objective() == "", "toy focus hides the remote errand")
+	await shot("duck-slot")
+	if failures: return
+	await press(KEY_E)
+	verify(paused and prizes.visible and prizes.item() == "duck" and not h.reel.visible,
+		"occupied slot selects the duck")
+	if failures: return
+	await tap(KEY_ESCAPE)
+	await place(h, spot, Vector3(3.2, 11.9, -4.2))
+	verify(h.prize_hint == "" and demo.bill.objective().contains("Half Baked"),
+		"turning away restores the errand")
+	await shot("shelf-away")
+	var ids = {}
+	for frame in h.home_prints:
+		if frame.texture:
+			ids[frame.get_meta("performance", "")] = true
+	verify(ids.size() == 8 and ids.has(road.poster.get_meta("performance")), "eight unique framed bills include the street booking")
+	for side in [-1, 1]:
+		await place(h, Vector3(3., 10.28, -4.05), Vector3(3. + side * 2.8, 12.27, -4.05))
+		await shot("gallery" + str(side))
 	var saved = Book.new()
 	saved.restore(bank.path)
 	verify(saved.balance == 0 and saved.stock == decor

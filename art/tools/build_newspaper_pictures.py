@@ -136,7 +136,7 @@ def res_of(cut: dict, folder: str = "pictures") -> str:
     return f"{RES}/{folder}/{cut['id']}.webp"
 
 
-def write_data(book: dict) -> None:
+def picture_index(book: dict) -> dict:
     data: dict = {"fronts": [], "features": [], "dramas": [], "sections": []}
     for section in SECTIONS:
         for item in book.get(section, []):
@@ -148,17 +148,36 @@ def write_data(book: dict) -> None:
     for section in book.get("sections", []):
         data["sections"].append({"paper": section.get("paper", "speaker"), "date": section["date"],
                                  "pictures": [{"image": res_of(p["cut"]), "caption": p["caption"]} for p in section["pictures"]]})
-    DATA.write_text(json.dumps(data, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    # Camera prints are already developed. They have no generator jobs or cuts.
+    occupied = {(row["date"], row["paper"]) for row in data["features"]}
+    for plate in book.get("game_plates", []):
+        key = (plate["date"], plate["paper"])
+        name = plate["image"].removeprefix("res://data/newspapers/plates/")
+        if key in occupied or pathlib.Path(name).name != name or not (DATA.parent / "plates" / name).is_file():
+            raise ValueError(f"Duplicate or missing newspaper plate: {plate['image']}")
+        occupied.add(key)
+        data["features"].append(plate)
+    return data
+
+
+def write_data(book: dict) -> None:
+    DATA.write_text(json.dumps(picture_index(book), indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cuts", type=pathlib.Path)
+    parser.add_argument("--check", action="store_true", help="Compare the picture book to the game without writing files")
     parser.add_argument("--jobs", type=pathlib.Path)
     parser.add_argument("--seeds", type=int, default=3)
     parser.add_argument("--book", type=pathlib.Path, default=BOOK)
     args = parser.parse_args()
     book = json.loads(args.book.read_text(encoding="utf-8"))
+    if args.check:
+        if picture_index(book) != json.loads(DATA.read_bytes()):
+            raise SystemExit("Newspaper picture book and game index disagree")
+        print("Newspaper picture index matches the source book.")
+        return
     if args.jobs:
         write_jobs(book, args.jobs, args.seeds)
         return

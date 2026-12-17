@@ -1,6 +1,7 @@
 """Persistent, server-owned 4B collections. The club lock serializes commands."""
 
 from array import array
+from concurrent.futures import Future
 from contextlib import closing
 from itertools import combinations
 from typing import NamedTuple
@@ -10,6 +11,7 @@ import math
 import secrets
 import sqlite3
 import struct
+import threading
 import time
 
 import club_desk
@@ -132,6 +134,9 @@ class Offer(NamedTuple):
 class House:
     def __init__(self, path):
         self.database = path / "house.sqlite"
+        self._admissions = threading.Condition()
+        self._arrivals = {}
+        self._saving = False
         self.db = sqlite3.connect(self.database, check_same_thread=False)
         # Local records only. The game connection must keep reading while a
         # newcomer commits on a separate socket worker.
@@ -139,6 +144,8 @@ class House:
         self.db.execute("PRAGMA synchronous=FULL")
         self.db.executescript("""
             CREATE TABLE IF NOT EXISTS club(id INTEGER PRIMARY KEY, salt BLOB);
+            CREATE TABLE IF NOT EXISTS last_exchange(
+                owner BLOB PRIMARY KEY, slip INTEGER NOT NULL CHECK(slip BETWEEN 101 AND 184));
             CREATE TABLE IF NOT EXISTS midway_honor(
                 owner BLOB PRIMARY KEY, flags INTEGER NOT NULL CHECK(flags BETWEEN 1 AND 31));
             CREATE TABLE IF NOT EXISTS midway_card(
@@ -225,27 +232,56 @@ class House:
         return row[0] if row else None
 
     @staticmethod
-    def _create(db, identity, answer):
-        if not hmac.compare_digest(hashlib.sha256(answer).digest(), identity):
-            raise ValueError("registration")
-        with db:
-            row = db.execute(
-                "INSERT INTO resident(id,secret) VALUES(?,?) ON CONFLICT(id) DO NOTHING",
-                (identity, answer),
-            )
-            # Two fresh challenges can race. Only the insert winner can sit.
-            if row.rowcount != 1:
-                raise ValueError("already registered")
+    def _insert(db, identity, answer):
+        row = db.execute(
+            "INSERT INTO resident(id,secret) VALUES(?,?) ON CONFLICT(id) DO NOTHING",
+            (identity, answer),
+        )
+        return row.rowcount == 1
+
+    def _save_arrivals(self, batch, timeout):
+        # This writer is independent of both the game connection and club
+        # lock. Keep FULL durability but pay one disk flush per waiting group.
+        uri = self.database.resolve().as_uri() + "?mode=rw"
+        with closing(sqlite3.connect(uri, uri=True, timeout=timeout)) as writer:
+            writer.execute("PRAGMA synchronous=FULL")
+            with writer:
+                return [self._insert(writer, ident, key) for ident, key in batch.values()]
 
     def enrol(self, identity, answer):
-        # Outside the club lock. Never use the game connection or edit seats here.
-        uri = self.database.resolve().as_uri() + "?mode=rw"
-        try:
-            with closing(sqlite3.connect(uri, uri=True)) as writer:
-                writer.execute("PRAGMA synchronous=FULL")
-                self._create(writer, identity, answer)
-        except sqlite3.Error as exc:
-            raise ValueError("registration unavailable") from exc
+        if not hmac.compare_digest(hashlib.sha256(answer).digest(), identity):
+            raise ValueError("registration")
+        deadline = time.monotonic() + 5.
+        result = Future()
+        with self._admissions:
+            self._arrivals[result] = identity, answer
+            # While one worker commits, the others form the next group.
+            # Any waiter can serve it. Every request gets its own outcome.
+            if not self._admissions.wait_for(lambda: result.done() or not self._saving, 5.):
+                self._arrivals.pop(result, None)
+                raise ValueError("registration unavailable")
+            if not result.done():
+                self._saving = True
+                batch, self._arrivals = self._arrivals, {}
+            else:
+                batch = None
+        if batch:
+            outcomes = [None] * len(batch)
+            try:
+                outcomes = self._save_arrivals(batch, max(0., deadline - time.monotonic()))
+            except (sqlite3.Error, OSError):
+                # No entrant receives a success before the entire commit.
+                pass
+            finally:
+                with self._admissions:
+                    for request, saved in zip(batch, outcomes):
+                        request.set_result(saved)
+                    self._saving = False
+                    self._admissions.notify_all()
+        if result.result() is None:
+            raise ValueError("registration unavailable")
+        if not result.result():
+            raise ValueError("already registered")
 
     def register(self, seat, identity, answer, nonce, *, created=False):
         key = self.key(identity)
@@ -255,7 +291,11 @@ class House:
             if key is None or not hmac.compare_digest(key, answer):
                 raise ValueError("registration")
         elif key is None:
-            self._create(self.db, identity, answer)
+            if not hmac.compare_digest(hashlib.sha256(answer).digest(), identity):
+                raise ValueError("registration")
+            with self.db:
+                if not self._insert(self.db, identity, answer):
+                    raise ValueError("already registered")
         elif not hmac.compare_digest(hmac.digest(key, nonce, "sha256"), answer):
             raise ValueError("return")
         if club_desk.suspended(self.db, identity):
@@ -429,6 +469,20 @@ class House:
         self.db.execute("UPDATE resident SET rev=rev+1 WHERE id=?", (owner,))
         return 1
 
+    def _write_slips(self, offer):
+        # Only the most recent completed exchange. No partner, time or ticket.
+        # Write both views inside the same transaction as the inventories.
+        cards = offer.kind in CARD_OFFERS
+        base, width = (149, 6) if cards else (100, 7)
+        give = offer.item + 1
+        take = 0 if offer.kind in (GIVE, CARD_GIVE) else offer.kind - (CARD_SWAP if cards else SWAP) + 1
+        self.db.executemany(
+            "INSERT INTO last_exchange(owner,slip) VALUES(?,?) "
+            "ON CONFLICT(owner) DO UPDATE SET slip=excluded.slip",
+            [(self.people[offer.sender], base + give * width + take),
+             (self.people[offer.receiver], base + take * width + give)],
+        )
+
     def card_trade(self, sender, receiver, item, kind, *, settle=False):
         # Validate again on consent, not just at the proposal. A card kept
         # on display remains there even when the owner gives away a spare.
@@ -513,7 +567,7 @@ class House:
             host = visit.sender
             if (
                 now >= visit.expires
-                or (self.party(visit) and not self.in_room(club, seat, now))
+                or not self.in_room(club, seat, now)
                 or not {host, seat} <= self.arrived
                 or self.apart(seat, host)
                 or now - club.last[host] >= 1.5
@@ -887,18 +941,11 @@ class House:
         return 1
 
     def sharing(self, club, visit, now, seat=None):
-        if self.party(visit):
-            return visit.kind == VISIT and bool(
-                self.in_room(club, visit.receiver if seat is None else seat, now)
-            )
-        # An accepted visit can wait for a room to load or a pause to end.
-        # Only two live players in the flat can exchange decor, music or pins.
-        return visit.kind == VISIT and all(
-            n in self.arrived
-            and now - club.last[n] < 1.5
-            and club.rows[n][5] == FLAT
-            and not club.rows[n][6] & 4
-            for n in (visit.sender, visit.receiver)
+        # A paused or out-of-bounds pair follows the same privacy rules
+        # as a parlour. Keep consent so a live visit can resume.
+        viewer = visit.receiver if seat is None else seat
+        return visit.kind == VISIT and self.visit(viewer) == visit and bool(
+            self.in_room(club, viewer, now)
         )
 
     def arrange(self, seat, row, item, rev, stop, pending):
@@ -1186,9 +1233,6 @@ class House:
     def dispatch(self, club, seat, job, op, counter, target, now):
         if target != job.ticket:
             return 2
-        if op == CANCEL:
-            self.cancel(seat)
-            return 1
         pair = job.sender, job.receiver
         bill = job.freight
         if (
@@ -1288,6 +1332,11 @@ class House:
             if now >= gift.expires:
                 self.cancel(seat)
         result = 0
+        # Exact private read-only probe. No new bytes on older connections.
+        if not club.open_house and raw == ACTION.pack(0, 0x59, 0, 0):
+            slip = self.db.execute("SELECT slip FROM last_exchange WHERE owner=?",
+                                   (self.people[seat],)).fetchone()
+            result = slip[0] if slip else 100
         if op and op != FILE_REPORT and gift and gift.kind == RING:
             self.ringing.pop(gift.sender, None)
         if not op and gift and gift.kind == RING and seat in self.pending:
@@ -1296,14 +1345,16 @@ class House:
             with self.db:
                 # Lock before checking revisions and both stocks, including
                 # when another server process shares this home database.
-                if (op in CARD_OFFERS or op == CARD_SHOW
-                        or (op == ACCEPT and gift and gift.kind in CARD_OFFERS)):
+                settling = op == ACCEPT and gift and (
+                    gift.kind in CARD_OFFERS or gift.kind == GIVE or SWAP <= gift.kind < INVITE
+                )
+                if op in CARD_OFFERS or op in (CARD_SHOW, GIVE) or SWAP <= op < INVITE or settling:
                     if not self.db.in_transaction:
                         self.db.execute("BEGIN IMMEDIATE")
                 if op == FILE_REPORT:
                     result = self.file_report(club, seat, i, rev, target, now)
-                elif op == CANCEL and self.party(gift):
-                    # Leaving a group still works with the turntable open.
+                elif op == CANCEL:
+                    # Allow withdrawal even with the turntable open.
                     result = self.apply(club, seat, op, i, rev, target, now, in_room)
                 elif op in PRESSING_OPS or (pressings is not None and op != BLOCK):
                     result = (
@@ -1327,6 +1378,8 @@ class House:
                     )
                 else:
                     result = self.apply(club, seat, op, i, rev, target, now, in_room)
+                if result == 1 and settling:
+                    self._write_slips(gift)
             # Posting is separate consent, never inherited by a replacement.
             if result == 1 and op in (ENAMEL, PIN):
                 if op == PIN and target:
@@ -1334,7 +1387,7 @@ class House:
                 else:
                     club.pins.pop(seat, None)
             # Publish to both screens only after both account writes commit.
-            if result == 1 and op == ACCEPT and gift and gift.kind in CARD_OFFERS:
+            if result == 1 and settling:
                 self.cancel(seat)
             if result == 1 and op == DISPATCH and gift and gift.item == 5:
                 self.freight_paid.update((gift.sender, gift.receiver))
@@ -1444,15 +1497,15 @@ class House:
     def apply(self, club, seat, op, i, rev, target, now, in_room=False):
         if op in (BLOCK, RESTORE):
             return self.separate(club, seat, op, target)
-        version, coins, owned, placed, _ = self.stats(seat)
         gift = self.pending.get(seat)
-        # A royalty may arrive between the last snapshot and a withdrawal.
-        # Only the matching job can be stopped, and no funds change hands.
-        if gift and (gift.kind in (PITCH, PRESS) or self.party(gift)) and op == CANCEL:
-            if target != gift.ticket:
+        # A royalty changes the balance but cannot revoke the right to leave.
+        # The exact ticket protects a newer offer from a delayed withdrawal.
+        if op == CANCEL:
+            if not gift or target != gift.ticket:
                 return 2
             self.cancel(seat)
             return 1
+        version, coins, owned, placed, _ = self.stats(seat)
         if rev != version:
             return 2
         if op == GATHER:
@@ -1522,9 +1575,7 @@ class House:
                 return 7
         bit = 1 << i
         identity = self.people[seat]
-        if op == CANCEL and gift and target == gift.ticket:
-            self.cancel(seat)
-        elif (
+        if (
             op == ACCEPT
             and gift
             and gift.receiver == seat
@@ -1571,7 +1622,6 @@ class House:
                 "UPDATE resident SET owned=owned+?-?,rev=rev+1 WHERE id=?",
                 (bit, payment, identity),
             )
-            self.cancel(seat)
             return 1
         elif gift and (gift.kind != VISIT or op not in (BUY, PLACE, PACK)):
             return 3

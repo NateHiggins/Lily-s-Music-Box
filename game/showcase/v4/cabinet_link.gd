@@ -7,6 +7,7 @@ const SEATS = [1, 2, 4, 5] # 3 is the old spectator channel.
 var team = 2
 var filled = 0
 var requested = 2
+var _open_house = false
 var action_code
 var machine_name = ""
 var waiting = false
@@ -60,6 +61,8 @@ func billing(pad):
 
 
 func lobby():
+	if _open_house and filled >= 2 and phase == 1:
+		return "%d/%d   ·   Start in %ds" % [filled, team, seconds]
 	return "%d/%d players   ·   %ds" % [filled, team, seconds]
 
 
@@ -108,6 +111,7 @@ func reset():
 
 
 func update(jam, place, paused):
+	_open_house = jam.open_house
 	if note and Time.get_ticks_msec() >= _show_until:
 		note = ""
 	_can_play = (

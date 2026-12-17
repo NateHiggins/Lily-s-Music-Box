@@ -143,8 +143,18 @@ func run() -> void:
 	quit(failures)
 
 
-const Table = preload("res://showcase/v4/evening.gd")
-var guest = Table.new()
+# Resolve after mounting the test package. A preload here pins the base
+# client's save reader even when the overlay supplies a newer one.
+var Table:
+	get:
+		if Table == null:
+			Table = load("res://showcase/v4/evening.gd")
+		return Table
+var guest:
+	get:
+		if guest == null:
+			guest = Table.new()
+		return guest
 var waving = false
 var visitor = ["roof", Vector3.ZERO, 0., false, false, 0]
 var line
@@ -384,7 +394,23 @@ func switch_seats():
 	verify(demo.table.state.stock == 3 and demo.table.state.purse == 1, "personal household intact")
 
 
+func story_scope():
+	return ["v4_walk", "V4 player and scripted ENet guest"]
+
+
 func _save_checks():
+	# Collect after the route so startup measurements do not include file I/O.
+	if is_instance_valid(demo) and is_instance_valid(demo.get("world")):
+		var skyline = demo.world.find_child("CityHorizon", true, false)
+		if skyline and skyline.has_meta("window_optical_preparation_ms"):
+			print("SKYLINE windows ms ", skyline.get_meta("window_optical_preparation_ms"),
+				" collision parts ", skyline.collision_parts, " out of reach ", skyline.unreachable_parts)
+		var milestones = demo.world.get("startup_milestones")
+		if milestones is Array and not milestones.is_empty():
+			var startup = FileAccess.open(folder + "/startup.json", FileAccess.WRITE)
+			if startup:
+				startup.store_string(JSON.stringify(milestones, "  "))
+				startup.close()
 	var receipt = FileAccess.open(folder + "/runtime_contract.json", FileAccess.WRITE)
 	receipt.store_string(
 		JSON.stringify(
@@ -393,8 +419,8 @@ func _save_checks():
 				"kind": "runtime_contract",
 				"selector": "v4",
 				"production_runtime": false,
-				"suite": "v4_walk",
-				"scope": "V4 player and scripted ENet guest",
+				"suite": story_scope()[0],
+				"scope": story_scope()[1],
 				"source": {"probe": FileAccess.get_sha256(get_script().resource_path)},
 				"checks": checks,
 				"status": "PASS" if not failures else "FAIL"

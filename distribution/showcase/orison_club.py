@@ -14,6 +14,7 @@ import socketserver
 import struct
 import threading
 import time
+from time import monotonic as network_clock
 
 import club_desk
 import club_open
@@ -79,6 +80,7 @@ MEMORY_QUERY = ACTION.pack(0, 0x54, 0, 0)
 PARLOUR_QUERY = ACTION.pack(0, 0x55, 0, 0)
 POST_QUERY = ACTION.pack(0, 0x56, 0, 0)
 LIFT_QUERY = ACTION.pack(0, 0x57, 0, 0)
+CALL_QUERY = ACTION.pack(0, 0x58, 0, 0)
 ROW = struct.Struct("<IffffBBB5B")
 # After the local record: radio slot, serial, origin, audience, leading
 # venue, number of requests for it and the frozen on-air arrangement.
@@ -153,7 +155,8 @@ def read_exact(sock, size, deadline=None):
     buf = bytearray()
     while len(buf) < size:
         if deadline is not None:
-            remaining = deadline - time.monotonic()
+            # Network budgets measure elapsed time even during accelerated world tests.
+            remaining = deadline - network_clock()
             if remaining <= 0:
                 raise TimeoutError("incomplete club packet")
             sock.settimeout(remaining)
@@ -870,6 +873,7 @@ class Club:
         if open_house:
             for machine in self.cabinets.values():
                 machine.wait_seconds = 90.
+                machine.flexible = True
         self.rows = {}
         self.card_seats = set()
         self.parlour = set()
@@ -932,7 +936,7 @@ class Club:
             self.trim_fleets(time.monotonic())
             if self.chorus:
                 self.chorus.leave(seat)
-                self.sets.leave(seat)
+                self.sets.leave(seat, lost_at=time.monotonic())
             self.lines.hang_up(seat)
             for cabinet in self.cabinets.values():
                 cabinet.leave(seat)
@@ -1406,13 +1410,15 @@ class Club:
         return (0x4C << 24) | (self.house.honors(seat) << 12)
 
     def exchange(self, seat, raw, command=None, cue=None, ticket=None, pcm=b"", social=0,
-                 daily=None, roads=False, avenue=False, cards=False, memory=False, post=False, lift=False):
+                 daily=None, roads=False, avenue=False, cards=False, memory=False, post=False, lift=False,
+                 directory=False):
         # Bit 7 asks for a Sit In insert after this reply's 32-byte bill.
         # Only the exact no-op query gets a capability bit. Orbit-aware
         # clients can then request a fifth opening inside the same 32 bytes.
         # .56 and .57 reuse the .55 capabilities. Each also opts into
         # one further opening on the public bill after negotiation.
-        parlour_query = command in (PARLOUR_QUERY, POST_QUERY, LIFT_QUERY)
+        parlour_query = command in (PARLOUR_QUERY, POST_QUERY, LIFT_QUERY) or (
+            self.open_house and command == CALL_QUERY)
         memory_query = parlour_query or command == MEMORY_QUERY
         card_query = memory_query or command == CARD_QUERY
         avenue_query = card_query or command == AVENUE_QUERY
@@ -1704,7 +1710,7 @@ class Club:
                     and seat not in self.house.pending and seat not in groups
                     and seat not in self.billiards.players
                 ):
-                    glass = self.dreams.answer(self, seat, dream, now)
+                    glass = self.dreams.answer(self, seat, dream, now, directory)
                 else:
                     self.dreams.leave(seat)
                     glass = club_dreams.OFF
@@ -1810,7 +1816,11 @@ class Club:
             if ticket is not None:
                 extra += status
             visit = self.house.visit(seat)
-            room = self.house.in_room(self, seat, now) if zone == FLAT and self.house.party(visit) else None
+            room = self.house.in_room(self, seat, now) if zone == FLAT else None
+            # Older pairs expect their own pose while waiting for the host.
+            if (zone == FLAT and not room and visit and not self.house.party(visit)
+                    and now < visit.expires and in_flat(row)):
+                room = {seat}
             heard = self.footsteps(row, dial, now)
             visible = []
             for number, other in self.rows.items():
@@ -1820,8 +1830,7 @@ class Club:
                     and zone != HIDDEN
                     and other[5] == zone
                     and groups.get(seat) == groups.get(number)
-                    and (zone != FLAT or (number in room if room is not None else
-                                          visit and self.house.visit(number) == visit))
+                    and (zone != FLAT or number in room)
                     and now - self.last[number] < 1.5
                     and math.dist(row[1:4], other[1:4]) < 58
                 ):
@@ -1931,6 +1940,8 @@ class Club:
                     book += bytes([club_open.opening(self.post_sort, self, seat)])
                 if lift:
                     book += bytes([club_open.opening(self.lift, self, seat)])
+                if directory:
+                    book += bytes([self.dreams.openings(self.house, seat, now)])
             spark = self.sky_prizes(row, command, groups, now) if avenue else b""
             header = HEADER.pack(
                 seat,
@@ -1965,7 +1976,7 @@ class Player(socketserver.BaseRequestHandler):
             # Handshake in the bounded worker, never on the accept thread.
             if self.server.tls:
                 conn = self.server.tls.wrap_socket(conn, server_side=True)
-            deadline = time.monotonic() + 5. if club.open_house else None
+            deadline = network_clock() + 5. if club.open_house else None
             challenge = club.house.salt + secrets.token_bytes(24)
             conn.sendall(challenge)
             if not hmac.compare_digest(
@@ -1986,11 +1997,13 @@ class Player(socketserver.BaseRequestHandler):
                 club.house.enrol(identity, answer)
             with club.lock:
                 club.house.register(seat, identity, answer, challenge, created=fresh)
+                if not fresh:
+                    club.dreams.collect(club.house, seat)
                 club.connections[seat] = conn
             conn.settimeout(12)
-            live = roads = avenue = cards = memory = post = lift = False
+            live = roads = avenue = cards = memory = post = lift = directory = False
             while True:
-                deadline = time.monotonic() + 12. if club.open_house else None
+                deadline = network_clock() + 12. if club.open_house else None
                 packet = read_exact(conn, ROW.size, deadline)
                 command = read_exact(conn, ACTION.size, deadline)
                 if club.open_house and command[0] == club_voice.VOICE:
@@ -2004,9 +2017,10 @@ class Player(socketserver.BaseRequestHandler):
                 social = read_exact(conn, 1, deadline)[0] if club.open_house else 0
                 daily = read_exact(conn, 1, deadline)[0] if live else None
                 conn.sendall(club.exchange(seat, packet, command, cue, ticket, pcm,
-                                           social, daily, roads, avenue, cards, memory, post, lift))
+                                           social, daily, roads, avenue, cards, memory, post, lift, directory))
                 # Change framing only after replying to the exact capability probe.
-                lift = lift or command == LIFT_QUERY
+                directory = directory or (club.open_house and command == CALL_QUERY)
+                lift = lift or directory or command == LIFT_QUERY
                 post = post or lift or command == POST_QUERY
                 memory = memory or post or command in (MEMORY_QUERY, PARLOUR_QUERY)
                 cards = cards or memory or command == CARD_QUERY

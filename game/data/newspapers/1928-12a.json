@@ -51,6 +51,65 @@
     "editorial": {
      "headline": "A doctor diagnoses Lilith, and she returns the favor",
      "body": "We engaged Dr. Felix Amsel, late of Vienna, to explain this Lilith to our readers, and on Tuesday at the Elks' Hall he did: a classic case of feminine excitability, he said, brought on by too much reading and too little marriage. The lecture was a triumph until the hall's own system, which records every word spoken in the room, was asked by a lady in the gallery to play back the doctor's fees. It played his voice telling a partner that he bills the nerves of shopgirls at three dollars and the nerves of their employers at nothing. The lady left a black glove on his lectern. We stand by Dr. Amsel's science. We have asked him to stand by his bills."
+    },
+    "riddle": {
+     "ask": "Who am I? I make holes for a living, my ears do the overtime, and I am never late at the inner Forty-first Avenue stop.",
+     "answer": "A dry brush, and the bodega's threshold. Whoever fetches it lays it exactly parallel, nine till four."
+    },
+    "crossword": {
+     "number": 1,
+     "grid": [
+      "TREES",
+      "R#A#K",
+      "EXTRA",
+      "A#E#T",
+      "DANCE"
+     ],
+     "across": [
+      {
+       "n": 1,
+       "clue": "Oaks and elms, or what the Plaza will be selling by the twenty-fourth",
+       "answer": "TREES"
+      },
+      {
+       "n": 4,
+       "clue": "One who stands behind the hero, paid or not",
+       "answer": "EXTRA"
+      },
+      {
+       "n": 5,
+       "clue": "What a poodle does between sets at the bar",
+       "answer": "DANCE"
+      }
+     ],
+     "down": [
+      {
+       "n": 1,
+       "clue": "Step on a stair, or a lesson by the arcade machines",
+       "answer": "TREAD"
+      },
+      {
+       "n": 2,
+       "clue": "What two thousand dinners were, at the Vernon Boulevard hall",
+       "answer": "EATEN"
+      },
+      {
+       "n": 3,
+       "clue": "Do it on Kissena Lake when the keeper's rule allows",
+       "answer": "SKATE"
+      }
+     ],
+     "solution": "No solution this month: this is the Speaker's first puzzle. Its answers print with January's, on 5 January.",
+     "headline": "The Speaker's five-by-five"
+    },
+    "inkwell": {
+     "headline": "The Ink Well: the Christmas windows go up",
+     "byline": "By Miss Della Pleat",
+     "body": "The arcade lit its Christmas windows this week, and a window is a promise a shop makes in public. The bodega's dresser has put one pedestal in the middle and nothing on it, which is either very brave or not finished. The hardware counter has stacked its crystal sets like a wedding cake; one hopes they go before they set. Sunday Best has hung one black gown under one white star and left it there. This column declares its interest and says only that it is the best window on the side. Modesty is for people with worse windows."
+    },
+    "corner": {
+     "headline": "The step that came back changed",
+     "body": "Three flappers who live above Sunday Best trade steps on the gallery tiles every evening, one step each, passed along like a secret. On Thursday the third step came back changed. Nobody will say who altered it. The tiles are not talking, though one has been heard to squeak."
     }
    }
   },
@@ -101,7 +160,42 @@
       "body": "The ponds opened at noon and by half past two a boy had found the thin bit at the outlet. Fourteen skaters lay down hand to ankle and had him out in four minutes, wet, blue and furious. Five inches is the posted figure. Skate in the middle."
      }
     ],
-    "wire": "LATE WIRE: The telephone company has sent the judge a sealed letter. Opens at ten Monday. The lineman's name is in an envelope, which is more than it was in the ledger."
+    "wire": "LATE WIRE: The telephone company has sent the judge a sealed letter. Opens at ten Monday. The lineman's name is in an envelope, which is more than it was in the ledger.",
+    "riddle": {
+     "ask": "Full, I hold a brick. Empty, I hold an argument. Tap me only when the cat is in. What am I?",
+     "answer": "Mr. Skip Punch, conductor, at the inner Forty-first Avenue stop from seven till three."
+    },
+    "strip": {
+     "title": "Around the Stoop",
+     "number": 4,
+     "panels": [
+      {
+       "lettering": "(Sunday.)",
+       "marks": [
+        "brick",
+        "paper",
+        "snow"
+       ]
+      },
+      {
+       "lettering": "",
+       "marks": [
+        "brick",
+        "heart",
+        "flight"
+       ]
+      },
+      {
+       "lettering": "Sunday weight.",
+       "marks": [
+        "brick",
+        "paper",
+        "high",
+        "quiet"
+       ]
+      }
+     ]
+    }
    }
   },
   {
@@ -128,7 +222,14 @@
       "body": "Justice Rourke will open the New York Telephone Company's sealed letter, which names its lineman present in the Jamaica counting room at 10:31 on November 6, at the opening of this morning's hearing on Mr. Pruitt's petition. Mr. Brandt will be heard."
      }
     ],
-    "wire": "LATE WIRE: Fourteen degrees at 6 a.m. Coal yards report 900 orders before 8."
+    "wire": "LATE WIRE: Fourteen degrees expected by 6 a.m., the coldest morning of the season.",
+    "inkaffairs": {
+     "headline": "Queens Mutual's exclusion in force; 63 applicants asked to demonstrate",
+     "body": "Agents of the Queens Mutual Casualty Company asked 63 applicants on the arcade side to demonstrate on Saturday, the first day of its exclusion of 'members detachable at will,' the company reports. Fifty-eight detached a member, four declined and one detached his hat, which was not accepted as a member. Policies written before December 1 are unaffected, the company states, 'save as to acts of ink, which were never covered.'"
+    },
+    "notice": {
+     "body": "Found at the Hardware & Paint repair counter on Friday: one squeak, from a door hinge, in good condition. The door is now silent and does not want it back."
+    }
    },
    "speaker": {
     "ear": "Fourteen degrees. High 27. The coal man is the most popular person in Queens and knows it.",
@@ -147,11 +248,15 @@
       "body": "Thirty-one to twenty-four at the Jackson Avenue armory on Saturday, thirteen hundred in the gallery and every one of them on the armory's record shouting at the referee. Bayonne next Saturday. Bring a coat; the armory heats nothing but the argument."
      },
      {
-      "headline": "Lineman's name in an envelope; the judge opens it at ten",
-      "body": "The telephone company has put its man's name in a sealed letter, as though he were a ballot. Justice Rourke opens it at ten this morning in front of everybody. We have a man in the corridor and another on the stairs, in case he runs."
+      "headline": "Lineman's name out of the envelope and on its way to Corona",
+      "body": "The telephone company put its man's name in a sealed letter, as though he were a ballot. Justice Rourke opened it at ten this morning in front of everybody, and by tea a process server was in Corona with a subpoena. We have a man in the corridor and another on the stairs, in case he runs."
      }
     ],
-    "wire": "LATE WIRE: Nine hundred coal orders before eight. The coal man has stopped taking calls and started taking bids."
+    "wire": "LATE WIRE: Nine hundred coal orders before eight. The coal man has stopped taking calls and started taking bids.",
+    "riddle": {
+     "ask": "I am brass and I say nothing, yet under a lens my one small scratch tells which drawer I belong to. Where am I kept?",
+     "answer": "The brick cradle at the news stoop, five till eight. It is empty more often than you would think."
+    }
    }
   },
   {
@@ -201,7 +306,20 @@
       "body": "Shore to shore from Whitestone to the Throgs Neck light, the first time since 1920, and the ferry has been laid up. The ice is seven inches. A man from College Point walked to the Bronx at noon to prove it, and is there now."
      }
     ],
-    "wire": "LATE WIRE: Byrd is 210 miles south, on a rope. The rope is holding. So is the coal."
+    "wire": "LATE WIRE: Byrd is 210 miles south, on a rope. The rope is holding. So is the coal.",
+    "riddle": {
+     "ask": "Pluck me once and two answer: one lays and one crows. Where am I strung?",
+     "answer": "At the arcade key counter, seven till ten. A blank brass tag; the lens is somebody else's."
+    },
+    "serial": {
+     "title": "The Man Who Mislaid His Outline",
+     "chapter": 4,
+     "body": "The shirt walked him through the back streets at dusk, sleeves first, and Mr. Inkpen flowed along the gutter beside it, careful at the drains. They stopped at a cobbler's bench where the shoes wait overnight on a long shelf, toes to the wall. 'Ask the brogues,' said the shirt. 'Brogues remember everyone.' The brogues, a brown pair with a bad heel, considered him for some time. 'A man came in a fortnight ago,' said the left one, 'with exactly your edges and none of your middle. He wanted heels.' 'He walked oddly,' said the right. 'Flat, as if he were drawn on something.' 'Where did he go?' The brogues exchanged a look. 'To the pictures,' they said. (To be continued.)"
+    },
+    "corner": {
+     "headline": "The Speaker answers its background",
+     "body": "Last week's letter from behind the stool asks a fee for appearing in our picture of the 15th. The Speaker has never paid a background; they come free with the foreground. The writer says others agree with him. We have not seen them. They were standing behind him."
+    }
    }
   },
   {
@@ -251,7 +369,16 @@
       "body": "Four hundred and eighty miles south and still on the rope, and the Commander reports a wandering albatross following since Monday. Sailors say it is lucky. The dogs say it is lunch. The coal, for once, did not come up."
      }
     ],
-    "wire": "LATE WIRE: The utility filed a 'schedule' today and will not say which. We have a guess, and it ends in cents."
+    "wire": "LATE WIRE: The utility filed a 'schedule' today and will not say which. We have a guess, and it ends in cents.",
+    "riddle": {
+     "ask": "I am short, capped and never thirsty in December, and a striped gentleman with baskets springs off me. What am I?",
+     "answer": "The washing line by the tank loft on the roof. Pluck it gently; the hen starts early."
+    },
+    "advice": {
+     "headline": "Dear Doc Latch",
+     "letter": "Dear Doc Latch, I am a skeleton in the coat check at the bar. The coats this winter are so heavy that I have begun to lean. My colleague says I am tired. I have never been tired; I have nothing to be tired with. What is it? HUNG UP, THE BAR",
+     "answer": "Dear Hung Up, you are not tired, you are popular. A coat check carries the whole winter on its shoulders, and yours are excellent ones. Ask the management for a second hook, play the hangers on the hour to keep loose, and on your evening off come to the pharmacy worktop before one. D. L."
+    }
    }
   },
   {
@@ -278,7 +405,10 @@
       "body": "The Vantry Arcade's hardware counter reports 61 crystal sets sold since Saturday, one more than its stock, and has wired Newark for 100 more. The six-sleeve of receiving valves holds at 99 cents. Eggs are 64 cents at Dutch Kills market; coal 15 dollars."
      }
     ],
-    "wire": "LATE WIRE: Byrd's ships 690 miles south of Dunedin. Albatross still following. Dogs well."
+    "wire": "LATE WIRE: Byrd's ships 690 miles south of Dunedin. Albatross still following. Dogs well.",
+    "notice": {
+     "body": "Lost: one tick, from a clock under repair on the stoop at Borrowed Time, on Tuesday afternoon. The clock now goes tock, tock. Finder asked to return it to the stoop between eleven and five."
+    }
    },
    "speaker": {
     "ear": "Gray, and snow maybe. High 31. The meter's running, and from January it runs faster.",
@@ -301,7 +431,16 @@
       "body": "Sir, because the boy on 31st Street heard something on his and the whole of Astoria wants one. Sixty-one sold in five days, one more than in stock, which the counter cannot explain either. Newark is sending a hundred. Valves ninety-nine. A cent off a dollar."
      }
     ],
-    "wire": "LATE WIRE: Byrd's albatross is still following him. The utility's rate rise is following us. Only one of them is lucky."
+    "wire": "LATE WIRE: Byrd's albatross is still following him. The utility's rate rise is following us. Only one of them is lucky.",
+    "riddle": {
+     "ask": "What is laid in squares over the arcade, and never keeps still after dark?",
+     "answer": "The hydrant on the inner pavement. The empty ice baskets come home past it from eight."
+    },
+    "map": {
+     "headline": "The Speaker's pocket map, No. 1: the Arcade by lamplight",
+     "number": 1,
+     "body": "1. Sunday Best's window. Evening wear goes up from three.\n2. The gallery tiles. Three flappers trade steps after dark.\n3. The projection loft. Tap a reel and two skeletons tap back.\n4. The arcade machines. Tap lessons on the sprung boards beside them, two till eight; leave the handles clear.\n5. The key counter. Blank brass tags, seven till ten.\n6. The luncheonette. Three plates, sorted at noon, and one booth telephone.\n7. The two clocks. They are not on speaking terms; find them separately.\n8. Hardware & Paint, the repair counter. Hinges tuned ten till four.\n9. The third coin box, on the wall. Silent in operation."
+    }
    }
   },
   {
@@ -351,14 +490,26 @@
       "body": "The Weather Bureau says nine on Sunday morning, the coldest December since 1917, and asks you to call on the old people next door. Call. Take coal. Keep the stove door shut at night. Pipes will be talking by Monday."
      }
     ],
-    "wire": "LATE WIRE: The bill went to Signal Ground Rents Inc. by the four o'clock post. The Borough paid the stamp. Of course it did."
+    "wire": "LATE WIRE: The bill went to Signal Ground Rents Inc. by the four o'clock post. The Borough paid the stamp. Of course it did.",
+    "riddle": {
+     "ask": "I go round in the dark for a living. Tap me, and two gentlemen with nothing under their coats tap back. What am I?",
+     "answer": "The gallery tiles. The three ladies who live above Sunday Best wear them smooth."
+    },
+    "interview": {
+     "headline": "The Speaker sits down with Miss Delia Plume, between sets",
+     "body": "We sat at the end of the banquette, which is hers from seven till eleven, and she did not sit at all. Miss Plume dances between the band's sets at the bar, unbilled, and prefers it: 'Billed, they expect you. Unbilled, they look up.' Of the Ink Well she said only that she reads it on Saturdays, standing. Her ambition is the pictures, 'somewhere toward the front, where the light is.' A coaster came down the banquette while we talked. She stopped it under a glass without looking, bowed, and let her ears finish. The interview was over. The coaster had been ours."
+    },
+    "corner": {
+     "headline": "The best audience in the Arcade",
+     "body": "Two skeletons in the Arcade's projection loft tap a reel back if you tap it first. The projectionist calls them his best audience. They never cough, never talk through the picture, and stay to the end, which in their case can be a long time."
+    }
    }
   },
   {
    "date": "1928-12-08",
    "weekday": "Saturday",
    "record": {
-    "ear": "Clear and very cold. High 21. Low 10 at 7 a.m. Ice at Whitestone nine inches.",
+    "ear": "Clear and very cold. High 21. Low near 10 by 7 a.m. Ice at Whitestone nine inches.",
     "lead": {
      "headline": "Ice cutter dies of blood poisoning; 410 men on the Sound stop work an hour",
      "deck": "Mr. Michael Hanrahan, 31, of College Point, cut by a saw on the Bowery Bay field on the 1st; funeral Monday at St. Fidelis at 10",
@@ -378,7 +529,7 @@
       "body": "Commander Byrd reports from 900 miles south of Dunedin that the City of New York will be cast off by the Eleanor Bolling at the edge of the pack ice and taken in by the whaler C. A. Larsen. The albatross left on Thursday."
      }
     ],
-    "wire": "LATE WIRE: Ten degrees at 7 a.m. Nine expected tomorrow. The Health Department's telephone is open all night."
+    "wire": "LATE WIRE: Ten degrees expected by 7 a.m., nine tomorrow. The Health Department's telephone is open all night."
    },
    "speaker": {
     "ear": "Ten degrees at seven, and the milk is frozen on the step. High 21.",
@@ -430,6 +581,19 @@
       }
      ],
      "foot": "The Loud Speaker. If it happened, we heard it."
+    },
+    "riddle": {
+     "ask": "I am bent wire and nothing else, yet I ring like a triangle when the right attendant plays me. Where do I hang?",
+     "answer": "A reel in the Arcade's projection loft. The two skeletons there never miss a cue."
+    },
+    "inkwell": {
+     "headline": "The Ink Well: silver on a Saturday morning",
+     "byline": "By Miss Della Pleat",
+     "body": "On Saturday mornings the shoe bench has a pupil. Miss Mabel Glint comes at nine to learn to buff silver, and by eleven the polishing mirror has walked a spot of light up the wall and back on the toe of one shoe. This column went to watch and stayed to be dazzled, which it does not admit often. Silver is the winter's colour; it is the only one that looks warmer than it is. Ten degrees this morning, and nobody on the arcade side was wearing anything thin but an excuse."
+    },
+    "corner": {
+     "headline": "One chair, two answers",
+     "body": "Tap a chair at the bar and the two dancers from Bias Cut tap it back exactly, one of them left for right. A gentleman tried a waltz on Thursday and got two waltzes back, going opposite ways. He has asked for a third dancer, to settle it."
     }
    }
   },
@@ -437,11 +601,11 @@
    "date": "1928-12-09",
    "weekday": "Sunday",
    "record": {
-    "ear": "Clear and bitter. High 19. Low 8 at 6:30 a.m. Wind northwest, moderate.",
+    "ear": "Clear and bitter. High 19. Low 9 or lower by dawn. Wind northwest, moderate.",
     "lead": {
-     "headline": "Eight degrees at dawn, the coldest December morning in Queens since 1917",
-     "deck": "Exchange carries 312,000 calls by 9 a.m.; Health Department reports two deaths from exposure and 140 calls on frozen stoves; Sound ice ten inches",
-     "body": "The thermometer at the Long Island City courthouse read 8 degrees at 6:30 this morning, the lowest December reading since 1917. The Queens exchange carried 312,000 calls by 9 a.m., most of them to coal yards, plumbers and the Health Department, which reports 140 calls on frozen stoves and two deaths from exposure, both of men without lodging, at the Hunters Point piers. The Sound ice measured ten inches at Whitestone. Some 3,000 skated on the Flushing ponds yesterday afternoon."
+     "headline": "Nine degrees or lower expected at dawn, the coldest December since 1917",
+     "deck": "Health Department keeps its telephone open through the night for frozen stoves; Sound ice ten inches; 3,000 on the Flushing ponds",
+     "body": "The Weather Bureau expected the thermometer at the Long Island City courthouse to fall to 9 degrees or lower by dawn today, which would be the lowest December reading in the borough since 1917. The Health Department kept its telephone open through the night for frozen stoves and asks householders to look in on elderly neighbors. The Sound ice measured ten inches at Whitestone yesterday, and some 3,000 skated on the Flushing ponds in the afternoon."
     },
     "columns": [
      {
@@ -480,7 +644,40 @@
       "body": "Mr. Tully's association meets tomorrow night in Jamaica and members are asked to bring their building system's installation papers, if they have any. Most systems in Queens went in before anybody wrote anything down. The papers will be brief. The meeting will not."
      }
     ],
-    "wire": "LATE WIRE: Party Line the exchange cat has moved to position 42. The supervisor says 41 'went cold.'"
+    "wire": "LATE WIRE: Party Line the exchange cat has moved to position 42. The supervisor says 41 'went cold.'",
+    "riddle": {
+     "ask": "Turn me a hair at the counter and two musicians upstairs tune to whatever I find. What am I?",
+     "answer": "In the coat check at the bar. The skeletons keep time on the hangers."
+    },
+    "strip": {
+     "title": "Around the Stoop",
+     "number": 5,
+     "panels": [
+      {
+       "lettering": "",
+       "marks": [
+        "paper",
+        "heart",
+        "snow",
+        "high"
+       ]
+      },
+      {
+       "lettering": "(Out of the oven.)",
+       "marks": [
+        "brick",
+        "music"
+       ]
+      },
+      {
+       "lettering": "Some mornings a brick is a stove.",
+       "marks": [
+        "brick",
+        "quiet"
+       ]
+      }
+     ]
+    }
    }
   },
   {
@@ -507,7 +704,14 @@
       "body": "The funeral of Mr. Michael Hanrahan will be held at 10 a.m. today at St. Fidelis, College Point. The three ice companies close their Sound fields until 1 p.m. The family fund at the Record's counter and the company office stood at 641 dollars last night."
      }
     ],
-    "wire": "LATE WIRE: The Hum committee sits tomorrow at 2 p.m. at Borough Hall. Thirty-nine speakers remain."
+    "wire": "LATE WIRE: Yesterday's 8 degrees at 6:30 a.m. was the lowest December reading since 1917. Two men without lodging died of exposure at the Hunters Point piers.",
+    "inkaffairs": {
+     "headline": "Car at the inner Forty-first Avenue stop kneels through the cold morning",
+     "body": "The streetcar resting at the inner Forty-first Avenue stop remained on its knees from first light until 9:10 a.m. on Sunday, when the thermometer stood near 8 degrees, the conductor reports. Passengers boarded it kneeling and were carried as usual. The Transit Commission has no rule for a car that kneels by preference and has asked the conductor for a written account. The car rose when the sun reached its step."
+    },
+    "notice": {
+     "body": "Found at the Shoe Rebuilding bench on Saturday morning: one reflection, round and bright, last seen walking up the wall. It is being kept face down until claimed."
+    }
    },
    "speaker": {
     "ear": "Twelve degrees and an inch more ice. High 24. The valve is a dollar. We told you.",
@@ -530,7 +734,11 @@
       "body": "Michael Hanrahan's funeral is at ten at St. Fidelis. The three fields close until one, so there will be no saws on the Sound this morning. His family's fund stands at six hundred and forty-one dollars. Our counter is still open."
      }
     ],
-    "wire": "LATE WIRE: The hum gets its second hearing tomorrow at two. Thirty-nine speakers. The hum is not speaking."
+    "wire": "LATE WIRE: The hum gets its second hearing tomorrow at two. Thirty-nine speakers. The hum is not speaking.",
+    "riddle": {
+     "ask": "I sleep under the eaves on four feet, and if you move my chain I dance. What am I?",
+     "answer": "A dial at Radio Service. The two musicians above the shop tune to it."
+    }
    }
   },
   {
@@ -563,8 +771,8 @@
     "ear": "Gray and cold. High 27. The hum's day in court resumes at two, and it still has no lawyer.",
     "lead": {
      "headline": "Hum hearing back on the line at two, and the utility's 'no' goes first",
-     "deck": "Thirty-nine Astorians still waiting to speak; the Alderman wants the hum tried alongside the rate rise, where the company cannot hang up on it",
-     "body": "The committee sits again at two with thirty-nine speakers left from the 27th, and the first thing read will be Mr. Ober's letter saying the company will not switch off Astoria for ten minutes to measure a tone it does not make. Then the Astorians. Then the Alderman, who wants the Public Service Commission to hear the hum in the same room as the half-cent rise, on the principle that a company asking for more money ought to be able to hear something."
+     "deck": "Thirty-nine Astorians waiting to speak; the Alderman wants the hum tried alongside the rate rise, where the company cannot hang up on it",
+     "body": "The committee sat again at two with thirty-nine speakers left from the 27th, and the first thing read was Mr. Ober's letter saying the company will not switch off Astoria for ten minutes to measure a tone it does not make. Then the Astorians, still going as we went to press. Then the Alderman, who wants the Public Service Commission to hear the hum in the same room as the half-cent rise, on the principle that a company asking for more money ought to be able to hear something."
     },
     "columns": [
      {
@@ -580,7 +788,16 @@
       "body": "The eleven shops stay open till nine every night to Christmas Eve and till ten on Saturdays, the luncheonette serving to the last. No crystal sets till Thursday. If he says he was at the Arcade buying you a crystal set, Madam, he was not."
      }
     ],
-    "wire": "LATE WIRE: Byrd has changed tow at the pack edge, from his own ship to a whaler. A transfer, as the operator says."
+    "wire": "LATE WIRE: Byrd has changed tow at the pack edge, from his own ship to a whaler. A transfer, as the operator says.",
+    "riddle": {
+     "ask": "Touch my rim at the bar's service hatch after four, and three saucers go round on one long stride. What am I?",
+     "answer": "The bath on the roof, under the eaves. It dances when its drain chain moves."
+    },
+    "serial": {
+     "title": "The Man Who Mislaid His Outline",
+     "chapter": 5,
+     "body": "The picture-house had a queue, and Mr. Inkpen, who had no ticket and no outline, went in under the rope. Inside it was dark, which suited him; nobody notices a man with no edges in the dark. The shirt took an empty seat. On the screen a gentleman in a top hat was being chased by a bear. Behind the bear, in the painted street, stood a flat black figure in the shape of a bookkeeper, doing nothing. Mr. Inkpen leaned forward. The figure leaned forward. He tilted his head. So did the figure. He rose from his seat. Up in the painted street, an outline that was certainly his rose too, and the whole house turned round to look at him. (To be continued.)"
+    }
    }
   },
   {
@@ -607,7 +824,10 @@
       "body": "St. Rita's parish, Long Island City, holds the first rehearsal of its Christmas pageant tomorrow at 4 p.m., with 62 children. Father Ignatius Kerrigan says the record will be played back to the children and their parents at 7 in the parish hall."
      }
     ],
-    "wire": "LATE WIRE: Queens Light & Power says it 'was not invited to attend, having already written.'"
+    "wire": "LATE WIRE: Queens Light & Power says it 'was not invited to attend, having already written.'",
+    "notice": {
+     "body": "Hat: sighted on Monday morning on top of one of the clocks in the arcade, crown up. It had gone by the noon rush. The owner's particulars are with News & Cigars."
+    }
    },
    "speaker": {
     "ear": "Snow this afternoon. High 29. The hum was played from 1913 last night, and it had not changed its tune.",
@@ -630,7 +850,16 @@
       "body": "Sixty-two children rehearse the Christmas pageant at four tomorrow, and the parish will play it back to them and their parents at seven. Father Kerrigan believes the shepherds will learn from hearing themselves. Father Kerrigan has not heard sixty-two children before."
      }
     ],
-    "wire": "LATE WIRE: The utility was not at the hearing, 'having already written.' So, in 1913, had the baker."
+    "wire": "LATE WIRE: The utility was not at the hearing, 'having already written.' So, in 1913, had the baker.",
+    "riddle": {
+     "ask": "A captain with no ship stacks me outside a door that keeps forgotten things. What am I?",
+     "answer": "A waiter's tray, at the bar's service hatch, from four in the afternoon."
+    },
+    "advice": {
+     "headline": "Dear Doc Latch",
+     "letter": "Dear Doc Latch, I am a clock in the arcade. Whenever I am wound I lose a beat, and another clock in the arcade loses one at the same moment and says I started it. We have not spoken since the Armistice. Is it catching? TICKING, ARCADE",
+     "answer": "Dear Ticking, a missed beat is not an illness; it is a breath, and wound things need one. That you both breathe at once shows you were made by careful people. Speak first; you are the one who wrote. If you ever lose two, the clock mender on Borrowed Time's stoop sees patients from eleven till five. D. L."
+    }
    }
   },
   {
@@ -680,7 +909,19 @@
       "body": "The horse stops at eleven houses he served in 1925 without being asked, and nine of them still want coal. At the other two he waits a minute and walks on. Mr. Keller says Dutchman never had a wrong number in his life, only a stale one."
      }
     ],
-    "wire": "LATE WIRE: The judge has ordered the handwriting man to compare the postcard with the 10:31 entry. Report by Monday. We are holding."
+    "wire": "LATE WIRE: The judge has ordered the handwriting man to compare the postcard with the 10:31 entry. Report by Monday. We are holding.",
+    "riddle": {
+     "ask": "I take cents and say nothing about it, and I am bolted to the Arcade wall. What am I?",
+     "answer": "A crate, outside Left Luggage. The captain steadies the loose lids himself."
+    },
+    "recipe": {
+     "headline": "From the bodega shelf: oats for an eight-degree stoop",
+     "body": "A cup of the bodega's rolled oats, two of water and a pinch of salt. Bring the water to a boil, stir in the oats, and let them mutter on a low flame for ten minutes while you find your gloves. Finish with a spoon of honey from the low shelf, turned first so the last bubble rises, and a little top milk if the bottle has not frozen. Serves one before the bundles and one after."
+    },
+    "corner": {
+     "headline": "An elbow at a right angle, and a claim by hand",
+     "body": "Mr. Ivor Rivet began yesterday under the Hardware & Paint awning, as on any wet day. By three the snow found his elbow anyway; it stuck at a right angle. He finished two doors one-armed. His claim went to the underwriter this morning, by hand. The other one."
+    }
    }
   },
   {
@@ -727,10 +968,45 @@
      },
      {
       "headline": "Society gets 816 calls for 1978 and orders a second box; future overbooked",
-      "body": "The copper case is full and Mr. Abbot has ordered another one, saying the Society did not anticipate the borough. Nobody ever does. Eight hundred and sixteen records in eight days, and the Lady hears there are forty about the luncheonette's coffee."
+      "body": "The copper case is full and Mr. Abbot has ordered another, saying the Society did not anticipate the borough. Nobody ever does. One record, from Mr. Orlo Ream, is ten minutes of the News & Cigars stoop at five in the morning: twine, bundles and the first customer. The Lady hears forty are about the luncheonette's coffee."
      }
     ],
-    "wire": "LATE WIRE: The handwriting man has the postcard and the ledger side by side. Monday. Nobody breathe."
+    "wire": "LATE WIRE: The handwriting man has the postcard and the ledger side by side. Monday. Nobody breathe.",
+    "riddle": {
+     "ask": "Two round gentlemen sit at the Last Cup and arrest nothing but saucers. What are they drinking?",
+     "answer": "The third coin box on the Arcade wall, silent in operation. It holds this paper from five."
+    },
+    "card": {
+     "no": 3,
+     "of": 20,
+     "title": "The man who keeps the clean scraps",
+     "residents": [
+      {
+       "name": "Mr. Orlo Ream",
+       "home": "the loft above Night Edition, overlooking the delivery yard",
+       "hours": "News & Cigars, five till eight in the morning, collecting clean offcuts",
+       "greeting": "lift the paperweight; a gust empties one sleeve, and he catches the blank scraps in his hat",
+       "says": "Every scrap was nearly a page."
+      }
+     ]
+    },
+    "stars": {
+     "headline": "Stars of the Quarter",
+     "signs": [
+      "Aries: your joints will argue with the weather. Start under an awning.",
+      "Taurus: the cold suits honey, not haste. The bodega opens at six.",
+      "Gemini: two dancers will copy you, one backwards. Tap a chair at the bar after seven.",
+      "Cancer: a skeleton in the coat check will mind your coat. Mind his hanger.",
+      "Leo: a gown changes in a lit window at three. Be passing.",
+      "Virgo: a dry brush rolled across the bodega threshold comes back straight. Be the brush.",
+      "Libra: a key without a door is still a key. The arcade key counter, before ten.",
+      "Scorpio: the offcuts at News & Cigars are clean before eight. So should you be.",
+      "Sagittarius: tap a reel in the projection loft. Somebody will tap back.",
+      "Capricorn: the tin saucer on the tank platform rings truest at five.",
+      "Aquarius: the musicians above Radio Service tune to any station you find. Find a kind one.",
+      "Pisces: a clock will lose a beat for you. Forgive it; you lose them too."
+     ]
+    }
    }
   },
   {
@@ -757,7 +1033,10 @@
       "body": "The New York Telephone Company has granted the Queens exchange supervisor's request that the gray cat living at position 42 of the switchboard be kept 'for the control of mice,' and allowed a saucer. The operators report she has disconnected no call since Tuesday."
      }
     ],
-    "wire": "LATE WIRE: Byrd's ships at 67 south, through the heaviest pack. Coal within estimate. Ross Sea expected before Christmas."
+    "wire": "LATE WIRE: Byrd's ships at 67 south, through the heaviest pack. Coal within estimate. Ross Sea expected before Christmas.",
+    "notice": {
+     "body": "Found on the banquette at the bar after the last set on Thursday: one ear, long, curled, a dancer's. It was claimed before the first set on Friday, the owner having missed it."
+    }
    },
    "speaker": {
     "ear": "Cold and clear. High 28. The Sound is a warehouse now, and the ice men are rich men in wet boots.",
@@ -784,6 +1063,19 @@
     "editorial": {
      "headline": "Silk-stockinged sabotage at Cutler's window",
      "body": "Cutler's Department Store dressed its great Christmas window on Tuesday night. On Wednesday morning the shoppers of Main Street found, among the dolls and the electric trains, the store's own wage ledgers, open, tied with silk ribbon, showing two hundred shopgirls owed four months' overtime at ten cents an hour. Above them a sign in red lipstick: The dolls are paid better. The manager, Mr. Oakes, wept. The girls were paid by Friday. This paper notes that a window is the store's property, that Christmas is the store's season, and that shopgirls who wanted their overtime could have asked politely, as shopgirls have asked politely every year since the store opened. We recommend that they continue. A polite request ought not to expire merely because it has gone unanswered."
+    },
+    "riddle": {
+     "ask": "I take pennies, I light up, and I let a frog give lessons beside me. What am I?",
+     "answer": "Coffee, at the Last Cup, where two off-duty policemen catch every saucer that rolls."
+    },
+    "inkwell": {
+     "headline": "The Ink Well: late hours, and a darker glove",
+     "byline": "By Miss Della Pleat",
+     "body": "The arcade keeps late hours until Christmas Eve, and so must a wardrobe. What does well at three looks tired at nine under the electric light. This column advises a darker glove after six and a shorter hem on the gallery tiles, where the three ladies have taken to dancing for the shoppers. The muff is back. It was never away; it was in a drawer, thinking. Sunday Best's window has changed its gown for the week. This column, which dressed it, declares an interest and a sore back."
+    },
+    "corner": {
+     "headline": "Forty jams, none dropped",
+     "body": "The conductor at the inner Forty-first Avenue stop clears a jammed punch with one ear and catches the paper disc with the other. In this week's cold the punch has jammed forty times. He has dropped none. The passengers have taken to jamming it on purpose."
     }
    }
   }

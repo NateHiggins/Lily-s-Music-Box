@@ -6,6 +6,7 @@ var visiting_patrons: Array:
 	get: return programme.patrons
 const PhotoFixture := preload("res://scripts/props/photo_darkroom_light.gd")
 var _load_window_closed := false
+var _cast_stock: Array[Resource] = []
 # Composition adds nodes all through its long stages. As one arrives, at most
 # every 250 ms of wall time, answer the window, so Windows does not mark the
 # build Not Responding. No process or physics tick runs.
@@ -139,7 +140,9 @@ func _ready() -> void:
 	if startup_failed: return
 	if await _stop_between_stages(): return
 	await _mount_route()
-	if startup_failed or _load_window_closed: return
+	if startup_failed or _load_window_closed:
+		_cast_stock.clear()
+		return
 	print("SHOWCASE WORLD mounted player, street, carrier ",Time.get_ticks_msec())
 	var lamp_air := preload("res://scripts/building/orison_v2_lamp_atmosphere.gd").new()
 	lamp_air.name = "LampAtmosphere"
@@ -175,7 +178,9 @@ func _ready() -> void:
 	commensals.compose(self,_blockout,layout)
 	print("SHOWCASE WORLD installed visible fixture stock ",Time.get_ticks_msec())
 	if await _stop_between_stages(): return
-	if not _mount_guests():
+	var guests_ok := _mount_guests()
+	_cast_stock.clear()
+	if not guests_ok:
 		return
 	if await _stop_between_stages(): return
 	atmosphere.bind_weather(self)
@@ -231,6 +236,7 @@ func _stop_between_stages() -> bool:
 	return _load_window_closed
 
 func _refuse(part: String) -> void:
+	_cast_stock.clear()
 	startup_failed = true
 	startup_failure_reason = "Showcase could not mount " + part
 	push_error(startup_failure_reason)
@@ -355,7 +361,15 @@ func _mount_route() -> void:
 		startup_failed=true;push_error("ORISON V2 RUNTIME: first-person hose arm refused");return
 	player_avatar.refresh_hand()
 	if await _stop_between_stages(): return
-	if not _compose_exterior():
+	# Read in parallel with this synchronous stage. Drain every request before
+	# the next yield, even if the exterior refuses to mount.
+	_blockout.set_meta("paving_surfaces", {})
+	var pending := _warm_cast()
+	var exterior_ok := _compose_exterior()
+	for path in pending:
+		if ResourceLoader.load_threaded_get_status(path) != ResourceLoader.THREAD_LOAD_INVALID_RESOURCE:
+			_cast_stock.append(ResourceLoader.load_threaded_get(path))
+	if not exterior_ok:
 		startup_failed = true
 		push_error("ORISON V2 RUNTIME: exterior composition failed")
 		return
@@ -371,6 +385,31 @@ func _mount_route() -> void:
 		return
 	print("SHOWCASE WORLD Vantry flight ready ",Time.get_ticks_msec())
 	player.carried_device = service_set_carrier
+
+# Start only the models booked for this visit. All scene creation, fitting and
+# seating stay on the main thread with the existing native dressers.
+func _warm_cast() -> Array[String]:
+	var pending: Array[String] = []
+	if DisplayServer.get_name() == "headless":
+		return pending
+	for guest: String in visiting_patrons:
+		var model := CastBodies.model_for(guest)
+		if CastBodies.is_cast_path(model):
+			_request_costume(pending, model, VenueGuest.EVENING_CLOTHES.get(guest, []))
+	const Staff := preload("res://scripts/characters/harukiya_cast.gd")
+	for id: String in ["lily", "stacy"]:
+		_request_costume(pending, "res://assets/characters/%s/%s.gltf" % [id, id], Staff.PARTS)
+	_request_costume(pending, CastBodies.cast_model("adela_voss"), ["p_top", "p_feet", "p_head"])
+	return pending
+
+func _request_costume(pending: Array[String], model: String, pieces: Array) -> void:
+	var paths: Array[String] = [model]
+	for piece: String in pieces:
+		paths.append(model.get_basename() + "__" + piece + ".gltf")
+	for path in paths:
+		if not pending.has(path) and ResourceLoader.exists(path):
+			if ResourceLoader.load_threaded_request(path, "PackedScene") == OK:
+				pending.append(path)
 
 func _mount_guests() -> bool:
 	seat_gestures = preload("res://scripts/player/seat_gestures.gd").new()

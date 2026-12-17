@@ -27,6 +27,7 @@ class Dream:
         self.generation = generation
         self.previous = 0
         self.expiry = now + WAIT
+        self.listed = False
         self.last = [now]
         self.sequence = [1]
         self.paused = [False]
@@ -171,6 +172,14 @@ class Switchboard:
                 "owner BLOB NOT NULL, episode INTEGER NOT NULL CHECK(episode BETWEEN 0 AND 5),"
                 "PRIMARY KEY(owner, episode))"
             )
+            # An existing prize with no balance is fully paid. Older saves did
+            # not record partial awards, so never infer a debt from a stamp.
+            house.db.execute(
+                "CREATE TABLE IF NOT EXISTS dream_balance("
+                "owner BLOB NOT NULL, episode INTEGER NOT NULL CHECK(episode BETWEEN 0 AND 5),"
+                "due INTEGER NOT NULL CHECK(due BETWEEN 1 AND 3), PRIMARY KEY(owner,episode),"
+                "FOREIGN KEY(owner,episode) REFERENCES dream_prize(owner,episode))"
+            )
             # One slot per resident and phone. Keep its high-water mark after
             # delivery so even an old ACK replayed across a restart is harmless.
             house.db.execute(
@@ -211,10 +220,24 @@ class Switchboard:
             elif line.frozen(now):
                 line.freeze(now)
 
-    def join(self, house, seat, episode, helper, now):
-        # Dict insertion order is invitation order. Multiple pairs can
-        # use a tenant's telephone without seeing or steering other calls.
-        for other, line in self.active.items():
+    def openings(self, house, viewer, now):
+        # Only the six apartment bits. Neither identity nor the number of
+        # callers at a given phone is part of the public reply.
+        result = 0
+        for seat, line in self.active.items():
+            if (line.listed and seat != viewer and len(line.seats) == 1
+                    and now < line.expiry and not line.frozen(now)
+                    and not house.apart(viewer, seat)):
+                result |= 1 << line.episode
+        return result
+
+    def join(self, house, seat, episode, helper, now, directory=False):
+        # A posted request takes priority on the public bill. Keep arrival
+        # order within each category and preserve the old private queue.
+        candidates = self.active.items()
+        if directory:
+            candidates = sorted(candidates, key=lambda pair: not pair[1].listed)
+        for other, line in candidates:
             if (len(line.seats) == 1 and line.episode == episode
                     and not (helper and line.helpers[0]) and not line.frozen(now)
                     and not house.apart(seat, other)):
@@ -223,7 +246,49 @@ class Switchboard:
         return Dream(episode, seat, helper, self.number(), now)
 
     @staticmethod
-    def settle(house, line, now):
+    def _pay(house, seat, episode):
+        # The caller holds the write transaction for both the wallet and debt.
+        owner = house.people[seat]
+        key = owner, episode
+        row = house.db.execute(
+            "SELECT due FROM dream_balance WHERE owner=? AND episode=?", key
+        ).fetchone()
+        if not row:
+            return 0
+        amount = min(row[0], 240 - house.stats(seat)[1])
+        if amount <= 0:
+            return 0
+        house.db.execute(
+            "UPDATE resident SET pennies=pennies+?,rev=rev+1 WHERE id=?", (amount, owner)
+        )
+        if amount == row[0]:
+            house.db.execute("DELETE FROM dream_balance WHERE owner=? AND episode=?", key)
+        else:
+            house.db.execute(
+                "UPDATE dream_balance SET due=due-? WHERE owner=? AND episode=?", (amount, *key)
+            )
+        return amount
+
+    @classmethod
+    def collect(cls, house, seat):
+        # Called after authentication. No partner, question or story data is needed.
+        try:
+            episodes = house.db.execute(
+                "SELECT episode FROM dream_balance WHERE owner=? ORDER BY episode",
+                (house.people[seat],),
+            ).fetchall()
+            if not episodes or house.stats(seat)[1] >= 240:
+                return 0
+            with house.db:
+                if not house.db.in_transaction:
+                    house.db.execute("BEGIN IMMEDIATE")
+                return sum(cls._pay(house, seat, episode) for episode, in episodes)
+        except sqlite3.Error:
+            # A failed deposit must not prevent sign-in. Retry on next return.
+            return 0
+
+    @classmethod
+    def settle(cls, house, line, now):
         paid = [0, 0]
         with house.db:
             if not house.db.in_transaction:
@@ -239,19 +304,16 @@ class Switchboard:
                         "WHERE excluded.generation > dream_delivery.generation",
                         (owner, line.episode, line.generation),
                     )
-                price = min(3, 240 - house.stats(seat)[1])
-                if price <= 0:
-                    continue
                 claim = house.db.execute(
                     "INSERT INTO dream_prize(owner,episode) VALUES(?,?) "
                     "ON CONFLICT(owner,episode) DO NOTHING", (owner, line.episode)
                 )
                 if claim.rowcount:
                     house.db.execute(
-                        "UPDATE resident SET pennies=pennies+?,rev=rev+1 WHERE id=?",
-                        (price, owner),
+                        "INSERT INTO dream_balance(owner,episode,due) VALUES(?,?,3)",
+                        (owner, line.episode),
                     )
-                    paid[role] = price
+                paid[role] = cls._pay(house, seat, line.episode)
         line.paid = paid
         line.holds[:] = False, False
         line.expiry = now + RECEIPT
@@ -283,7 +345,7 @@ class Switchboard:
                 pass
         return REPLY.pack(row[0], episode, 3, 0, 0, 0, 4, 0, 1, 0., 0., 0.)
 
-    def answer(self, club, seat, command, now):
+    def answer(self, club, seat, command, now, directory=False):
         self.prune(club, now)
         op, bits, generation, seq = ACTION.unpack(command)
         episode = bits & 7
@@ -299,7 +361,8 @@ class Switchboard:
             if (self.generation >= 0xffffffff or line or generation
                     or seq != 1 or bits & (HELD | STRIKE | PAUSE)):
                 return OFF
-            line = self.join(club.house, seat, episode, bool(bits & HELPER), now)
+            line = self.join(club.house, seat, episode, bool(bits & HELPER), now,
+                             directory and club.open_house)
             self.active[seat] = line
             return line.reply(line.seats.index(seat), now)
         if not line or line.episode != episode or not generation:
@@ -317,6 +380,12 @@ class Switchboard:
             line.previous = 0
             line.clock = now
             bits &= ~(HELD | STRIKE)
+        # Explicit second press while alone on a negotiated Open House line.
+        # Only the caller who needs a partner can post. No repeated extensions.
+        if (directory and club.open_house and len(line.seats) == 1 and not line.listed
+                and not line.helpers[0] and bits == (episode | HELD | STRIKE)):
+            line.listed = True
+            line.expiry = now + 120.
         line.input(role, bits, now)
         if line.done:
             try:

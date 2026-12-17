@@ -9,7 +9,15 @@ const Device = preload("res://showcase/input_device.gd")
 const DREAM = preload("res://showcase/dream_reel.gd")
 var card_consent = 0
 var table
-var menu = true
+var menu = true:
+	set(value):
+		menu = value
+		if not value:
+			network_page = false
+			pick_row = 0
+			if saved_pointer >= 0:
+				Input.mouse_mode = saved_pointer
+				saved_pointer = -1
 var cues = preload("res://showcase/v4/subtitles.gd").new()
 var consult = 0.
 var state_key = []
@@ -77,9 +85,120 @@ func _bill_priority():
 		_bill_index = -1
 
 
+# Keep setup out of the first visit. Existing numeric shortcuts still work.
+var network_page = false
+var pick_row = 0
+var saved_pointer = -1
+
+
+func _front():
+	return menu and not input_ip and not table.mode and not demo.stand.jam.net and not demo.stand.offline()
+
+
+func _pointer():
+	if _front() and visible:
+		if saved_pointer < 0:
+			saved_pointer = Input.mouse_mode
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	elif saved_pointer >= 0:
+		Input.mouse_mode = saved_pointer
+		saved_pointer = -1
+
+
+func _rows():
+	if network_page:
+		return [
+			[KEY_2, "Host a pair"], [KEY_3, "Join a pair"],
+			[KEY_4, "Host a band"], [KEY_5, "Join a band"],
+			[KEY_6, "Join a club"], [KEY_8, "Open House"], [KEY_ESCAPE, "Back"]
+		]
+	return [
+		[KEY_1, "Play solo"], [KEY_F5, "My look"],
+		[KEY_SLASH, "How to play"], [KEY_TAB, "Multiplayer   ·   Preview"],
+		[KEY_F2, "Settings"], [KEY_ESCAPE, "Quit"]
+	]
+
+
+func _button_box(i):
+	var step = 32 if network_page else 34
+	return Rect2(size * .5 + Vector2(-166, -99 + step * i),
+		Vector2(332, step - 4))
+
+
+func _title(mid):
+	heading(mid + Vector2.UP * 139, "Multiplayer Preview" if network_page else "Please Stay on the Line")
+	line(mid + Vector2.UP * 113, "Use a trusted network. Bring your own host." if network_page
+		else "A   N I C K E L ’ S   W O R T H   O F   T R O U B L E", JADE, 14)
+	var rows = _rows()
+	for i in rows.size():
+		var box = _button_box(i)
+		var selected = i == pick_row
+		var tint = INK if selected else CREAM
+		draw_rect(box, CREAM if selected else Color("30233b"))
+		if selected:
+			draw_rect(box.grow(1), Color("bc8447"), false, 1.)
+		var center = box.get_center()
+		line(center + Vector2.DOWN * 6, rows[i][1], tint, 17, 250)
+		if selected:
+			for side in [-1, 1]:
+				var spot = center + Vector2.RIGHT * side * 144
+				draw_rect(Rect2(spot - Vector2.ONE * 3, Vector2.ONE * 6), Color("994329"))
+	if not network_page:
+		line(mid + Vector2.DOWN * 122, ["Ride the train into town." if demo.negative.fresh and demo.roof_active else "Explore the city at your own pace.",
+			"Choose your toon and outfit.", "See the controls and games.", "Play on a local network.",
+			"Adjust the screen, sound and controls.", "Ask before closing the game."][pick_row], JADE, 16)
+	line(mid + Vector2.DOWN * 155, table.message if table.message else Device.pick(
+		"↑ ↓   Choose     ·     Enter   Select", "D-pad   Choose     ·     A   Select"), CORAL, 15, 550)
+
+
+func _front_key(event):
+	var rows = _rows()
+	var k = 0
+	if event is InputEventMouse:
+		for i in rows.size():
+			if _button_box(i).has_point(event.position):
+				if event is InputEventMouseMotion and event.relative.length_squared() > 0:
+					pick_row = i
+				if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+					pick_row = i
+					k = KEY_ENTER
+				break
+	elif event is InputEventJoypadButton and event.pressed:
+		k = {JOY_BUTTON_DPAD_DOWN: KEY_DOWN, JOY_BUTTON_DPAD_UP: KEY_UP,
+			JOY_BUTTON_A: KEY_ENTER, JOY_BUTTON_B: KEY_ESCAPE}.get(event.button_index, 0)
+	elif event is InputEventKey and event.pressed and not event.echo:
+		k = event.keycode if event.keycode else event.physical_keycode
+	if not k:
+		return 0
+	Device.observe(event)
+	if k in [KEY_UP, KEY_DOWN]:
+		pick_row = posmod(pick_row + (1 if k == KEY_DOWN else -1), rows.size())
+		return -1
+	if k in [KEY_ENTER, KEY_KP_ENTER]:
+		k = rows[pick_row][0]
+	if k == KEY_TAB or (network_page and k == KEY_ESCAPE):
+		network_page = not network_page
+		pick_row = 0 if network_page else 3
+		return -1
+	if k == KEY_ESCAPE:
+		demo.confirm_quit()
+		return -1
+	if k == KEY_F2:
+		demo.show_controls()
+		return -1
+	if k == KEY_SLASH:
+		demo.show_park_guide()
+		return -1
+	if k in [KEY_3, KEY_5, KEY_6, KEY_8]:
+		network_page = true
+		pick_row = [KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_8].find(k)
+	return k
+
+
 func _process(dt):
+	_pointer()
 	daily.update(self, dt)
-	marquee.update(demo.stand)
+	marquee.update(demo.stand, demo)
 	_bill_priority()
 	consult = maxf(0., consult - dt)
 	if not visible or menu:
@@ -88,6 +207,13 @@ func _process(dt):
 	# A doorway is scenery. Open the guide for progress, connection changes
 	# or a newly reachable action, even if we never changed rooms.
 	var key = [table.mode, table.connected, table.state.chapter, table.away, table.next_call()]
+	# Start the short direction cue when feet touch down, after the fall.
+	if table.mode == table.SOLO and table.state.chapter in [0, 3, 4, 8]:
+		var street = demo.street_scene
+		var walking = zone == "street" and is_instance_valid(street) and street.phase == street.Phase.WALK
+		key.append(walking)
+	if table.mode == table.SOLO and table.state.chapter in [4, 6]:
+		key.append(station_mark)
 	if jam.net:
 		key = ["club", jam.seat, jam.message, jam.here[0] if jam.here else ""]
 		if demo.stand.dedicated:
@@ -124,7 +250,7 @@ func actionable():
 		1:
 			return table.paired("shop", 2.75)
 		2:
-			return table.can_deliver(table.seat)
+			return table.can_deliver(table.seat) and not _register_behind()
 		4:
 			return zone == "overlook" and table.paired("overlook", 14.)
 		5:
@@ -182,6 +308,8 @@ var zone = ""
 var signal_time = 0.
 var peer_hint = ""
 var bearing = ""
+var station_cue = ""
+var station_mark = Vector3.INF
 var elapsed = 0.
 var box_near = false
 var art = preload("res://showcase/v4/line_art.gd").new()
@@ -232,6 +360,9 @@ func _draw():
 	if menu:
 		draw_rect(Rect2(Vector2.ZERO, size), Color("080519a5"))
 		plate(Rect2(mid - Vector2(306, 185), Vector2(612, 370)))
+		if _front():
+			_title(mid)
+			return
 		heading(mid + Vector2.UP * 132, "A Nickel’s Worth of Trouble")
 		line(
 			mid + Vector2.UP * 100,
@@ -340,9 +471,10 @@ func _draw():
 		if (
 			demo.stand.dedicated and not cues.pinned
 			and demo.stand.jam.watching_cabinet()
+			and not marquee.showing and marquee.follow < 0
 		):
 			return
-		if demo.stand.dedicated and demo.stand.jam.dreams.draw(self, top):
+		if demo.stand.dedicated and not marquee.showing and demo.stand.jam.dreams.draw(self, top):
 			return
 		if marquee.paint(self, top):
 			return
@@ -416,11 +548,14 @@ func _draw():
 		return
 	var side = table.seat
 	var role = "MOON" if side == 0 else "SUN"
-	var partner = "Solo" if table.mode == 1 else ("Together" if table.connected else "Waiting")
+	var partner = "Together" if table.connected else "Waiting"
 	plate(Rect2(top - Vector2(289, 12), Vector2(578, 88)))
 	line(
 		top + Vector2.DOWN * 13,
 		(
+			Device.pick("Evening purse   •   %d¢     F4 Menu    F5 Look    F6 Wave",
+				"Evening purse   •   %d¢     Start   Menu") % s.purse
+			if table.mode == table.SOLO else
 			"%s    /    %s    •    %d¢ joint purse    •    F4 Table    F5 Look    F6 Wave"
 			% [role, partner, s.purse]
 		),
@@ -437,7 +572,7 @@ func _draw():
 			table.message
 			if table.message != ""
 			else (
-				demo.book.toast
+				demo.book.toast_text(Device.is_pad())
 				if demo.book.timer > 0. and table.connected and table.line.id < 0
 				else pair_text(peer_hint)
 			)
@@ -458,8 +593,8 @@ func _draw():
 func caption(top, text):
 	if text.is_empty():
 		return
-	if not opportunity and table.state.chapter == 0:
-		text += "    ·    F1 Guide"
+	if not opportunity and table.state.chapter == 0 and zone != "roof":
+		text += Device.pick("    ·    F1 Guide", "    ·    Start   ›   How to play")
 	var font = ThemeDB.fallback_font
 	var width = size.x * .88
 	var px = clampi(roundi(size.y * .024), 16, 42)
@@ -467,6 +602,10 @@ func caption(top, text):
 	px = maxi(px, 10)
 	var at = top + Vector2(-width * .5, px)
 	var fade = smoothstep(0., .42, consult)
+	var span = minf(width, font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x)
+	var pad = Vector2(px * .8, px * .3)
+	var box = Rect2(top - Vector2(span * .5, font.get_ascent(px) - px), Vector2(span, font.get_height(px)))
+	draw_rect(box.grow_individual(pad.x, pad.y, pad.x, pad.y), Color(INK, fade * SubtitleStyle.background()))
 	draw_string_outline(font, at, text, HORIZONTAL_ALIGNMENT_CENTER, width, px, maxi(3, roundi(px * .16)), Color(INK, fade))
 	draw_string(font, at, text, HORIZONTAL_ALIGNMENT_CENTER, width, px, Color(Color("fff1d4"), fade))
 
@@ -485,6 +624,15 @@ func objective():
 	return pair_text(_objective())
 
 
+# A short reach can span both sides of the aisle. Keep the forgiving
+# interaction radius, but guide the player to look at the actual handoff.
+func _register_behind():
+	if table.mode != table.SOLO or zone != "shop" or not table.anchors.has("till"):
+		return false
+	var gap = table.anchors.till - demo.player.global_position
+	return demo.player.global_basis.z.dot(gap) > .1
+
+
 func _objective():
 	if zone == "performance":
 		return "Harukiya   •   Rejoin the table after the set"
@@ -496,14 +644,24 @@ func _objective():
 		return "Waiting for a pal   •   F4   Menu"
 	if demo.memorial.hint != "":
 		return demo.memorial.hint
+	# The shelf already carries the local action in the lower caption.
+	if zone == "orison" and demo.street_scene.house.prize_hint and not cues.pinned and not box_near:
+		return ""
 	var s = table.state
 	var mine = s.owner == table.seat
+	var solo = table.mode == table.SOLO
+	if solo and zone == "street" and s.chapter in [4, 6] and station_cue:
+		return station_cue + bearing
 	match s.chapter:
 		0:
 			if zone == "roof":
-				return "Jump to the street and find Half Baked"
+				if demo.world.adapter.root.to_local(demo.player.global_position).z < demo.FRONT_JUMP_ZONE_Z:
+					return "Walk off the edge. The street will catch you!"
+				return "Follow the arrow to the street. Find Half Baked."
 			if table.can_lift(table.seat):
-				return "F7   Take the milk"
+				return "F7   Take the milk with the red cap"
+			if solo and zone == "shop":
+				return "Find the red cap on the milk shelf" + bearing
 			return "Find the milk at Half Baked" + bearing
 		1:
 			if not mine:
@@ -512,10 +670,18 @@ func _objective():
 		2:
 			if not mine:
 				return "Walk to the till with your pal"
+			if _register_behind():
+				return "Turn around. Find the gold register."
 			if table.can_deliver(table.seat):
-				return "F7   Give the milk"
-			return "Take the milk to the till" + bearing
+				return "F7   Give the milk to the gold register"
+			return "Take the milk to the gold register" + bearing
 		3:
+			if solo:
+				if zone != "arcade":
+					if zone == "shop":
+						return "Evening purse   •   %d¢   •   Cross the street to Vantry Arcade" % s.purse
+					return "Go to Vantry Arcade   •   1¢" + bearing
+				return "F7   Start the relay   •   1¢" if not s.beat else "F7   Light the next dot"
 			if zone == "arcade" and not table.paired("arcade"):
 				return "Stand by your pal"
 			return (
@@ -524,6 +690,10 @@ func _objective():
 				else "Go to Vantry Arcade   •   1¢ for two" + bearing
 			)
 		4:
+			if solo and zone == "arcade":
+				return "Evening purse   •   %d¢   •   Go outside for the train" % s.purse
+			if solo and zone == "overlook":
+				return "F7   Check in"
 			return (
 				("F7   Check in" if table.paired("overlook", 14.) else "Meet your partner on the Overlook")
 				if zone == "overlook"
@@ -532,10 +702,14 @@ func _objective():
 		5:
 			if actionable():
 				return "F7   Save the song"
-			if zone == "overlook" and not table.paired("overlook", 14.):
+			if not solo and zone == "overlook" and not table.paired("overlook", 14.):
 				return "Meet your partner on the Overlook"
-			return "Step on all 5 keys at the Overlook"
+			return "Walk across all 5 keys. Start at either end." if zone == "overlook" else "Step on all 5 keys at the Overlook"
 		6:
+			if solo:
+				if zone == "overlook":
+					return "Ride back to Eastern Plaza for the dance"
+				return "F7   Start dancing" if zone == "bar" else "Go dancing at Harukiya" + bearing
 			if zone == "bar" and not table.paired("bar", 3.):
 				return "Dance   •   Come closer to your partner"
 			if s.beat & (1 << table.seat):
@@ -548,6 +722,8 @@ func _objective():
 				else "Meet inside Harukiya for a dance" + bearing
 			)
 		7:
+			if solo:
+				return "High Heels on Polished Oak" if s.time < 16. else "F7   Light the next dot"
 			return (
 				"High Heels on Polished Oak   •   Stay together"
 				if s.time < 16.
@@ -564,11 +740,24 @@ func _objective():
 			if box_near:
 				if s.stock >= 6:
 					return "4B   •   You built the whole town!"
+				if s.purse < 2:
+					var earn = "Finish a call for 3¢" if s.cases < 6 else "Play the evening again"
+					return "Need %d¢ more   •   %s" % [2 - s.purse, earn]
 				return (
 					("F7   Add " if table.seat == 0 else "Moon can add ")
 					+ preload("res://showcase/v4/souvenir.gd").STOCK[s.stock]
 					+ "   •   2¢"
 				)
+			if solo and s.cases < 6:
+				var flat = DREAM.UNIT[s.cases]
+				if zone == "bar":
+					return "Evening purse   •   %d¢   •   Go to the Orison for %s" % [s.purse, flat]
+				if zone == "roof":
+					if demo.world.adapter.root.to_local(demo.player.global_position).z < demo.FRONT_JUMP_ZONE_Z:
+						return "Walk off the edge. The street will catch you!"
+					return "Follow the arrow to the street. Find the Orison door."
+				if zone == "street":
+					return "Orison   •   Take the lift to %s" % flat + bearing
 			var next = table.next_call()
 			if next >= 0 and next < 6:
 				if table.room in ["line" + str(next), "answered"]:
@@ -579,7 +768,7 @@ func _objective():
 				)
 			if s.cases >= 6 or next == 6:
 				if table.can_replay():
-					return "Six calls answered   ·   Moon can replay with Shift + F7"
+					return "Six calls answered   ·   Shift + F7   Play again" if solo else "Six calls answered   ·   Moon can replay with Shift + F7"
 				return "Six calls answered"
 			return (
 				"Orison   •   %s   %s   /   %d of 6 resolved"
@@ -677,7 +866,14 @@ func _input(event):
 			consult = 5.
 			get_viewport().set_input_as_handled()
 			return
-	if menu and not input_ip and event is InputEventJoypadButton and event.pressed and event.button_index==JOY_BUTTON_A:
+	var chosen = _front_key(event) if _front() else 0
+	if chosen == -1 or (_front() and event is InputEventMouse and not chosen):
+		get_viewport().set_input_as_handled()
+		return
+	if menu and input_ip and event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_B:
+		chosen = KEY_ESCAPE
+		Device.observe(event)
+	if not chosen and menu and not input_ip and event is InputEventJoypadButton and event.pressed and event.button_index==JOY_BUTTON_A:
 		Device.observe(event)
 		demo.stand.clear()
 		menu = table.start(table.SOLO) != OK
@@ -703,8 +899,8 @@ func _input(event):
 					consult = 0.
 					get_viewport().set_input_as_handled()
 					return
-	if event is InputEventKey and event.pressed and not event.echo:
-		var k = event.keycode if event.keycode else event.physical_keycode
+	if chosen or (event is InputEventKey and event.pressed and not event.echo):
+		var k = chosen if chosen else (event.keycode if event.keycode else event.physical_keycode)
 		if k == KEY_F1 and not menu:
 			cues.pinned = not cues.pinned
 			consult = 0.
@@ -1131,11 +1327,13 @@ func draw_jam(top):
 			tip = "[ Select   •   Shift [ Undo last block   •   F8 Collection"
 		if jam.shelf:
 			tip = (
-				"4B   /   %d¢      <    %s    >      %d / 6    •    F8 Close"
+				"4B  %d¢   < %s >   %d/6  •  F8 Close"
 				% [jam.coins, jam.ITEMS[jam.item], jam.item + 1]
 			)
 			if jam.cards_ready:
-				tip += "   •   Tab Cards"
+				tip += "  •  Tab Cards"
+			if not jam.open_house and not jam.direction:
+				tip += "  •  Shift F8 Slip"
 		if jam.direction and jam.kind >= 7 and jam.kind < jam.INVITE:
 			tip = "Trade with seat %d" % jam.partner
 		if not jam.shelf and not jam.direction and jam.press_street():
@@ -1185,7 +1383,7 @@ func draw_jam(top):
 		if caption != "":
 			info = caption
 		elif demo.book.timer > 0.:
-			info = demo.book.toast
+			info = demo.book.toast_text(Device.is_pad())
 		var direction = jam.walk.prompt(demo, jam)
 		if direction and (not band.selected or demo.memorial.hint):
 			tip = direction

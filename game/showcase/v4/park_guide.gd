@@ -18,6 +18,7 @@ var button
 var direct = false
 var panel
 var pad = false
+var bookmark = ""
 
 
 func mount(card):
@@ -38,6 +39,18 @@ func _follow_settings():
 
 
 func browse(shortcut = false):
+	# Follow the solo route once per stage. Keep the reader's own page
+	# between visits until the next stage starts.
+	var world = get_tree().current_scene
+	var title = "Welcome"
+	if world and world.get("table") and world.table.mode == world.table.SOLO and not world.roof_active:
+		title = "Story walk" if world.table.state.chapter < 8 else "When you get back"
+	if bookmark != title:
+		bookmark = title
+		for i in pages.size():
+			if pages[i][0] == title:
+				page = i
+				break
 	direct = shortcut
 	pad = preload("res://showcase/input_device.gd").pick("k","p") == "p"
 	panel.stack.hide()

@@ -94,6 +94,15 @@ class GalleryTests(glass.ClubSockets, unittest.TestCase):
         self.assertEqual(self.a.send(POLL, g).audience, 0xB0)
         self.assertEqual(other.send(JOIN).role, 5)
 
+    def test_private_invitation_keeps_requested_team_size(self):
+        token = self.a.send(JOIN4).generation
+        self.b.send(JOIN)
+        for _ in range(20):
+            self.clock.now += 1.
+            frame = self.a.send(POLL, token)
+            self.b.send(POLL, token)
+        self.assertEqual(frame.phase, glass.ABANDONED)
+
     def test_watcher_leaving_and_late_fourth_player(self):
         c, d, watcher = self.connect(3), self.connect(4), self.connect(5)
         g = self.a.send(JOIN4).generation

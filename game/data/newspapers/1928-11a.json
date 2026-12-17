@@ -21,10 +21,13 @@
      },
      {
       "headline": "Arcade's eleven shops report first full week",
-      "body": "The Vantry Arcade's tenants, open since the 1st, told the Chamber of Commerce that trade was 'satisfactory to brisk.' The news and cigar stand sold out of the Record on three mornings. The luncheonette asks that customers not use its telephone to call the luncheonette."
+      "body": "The Vantry Arcade's tenants, open since the 1st, told the Chamber of Commerce that trade was 'satisfactory to brisk.' The rooms over the shops are let. The news and cigar stand sold out of the Record on three mornings. The luncheonette asks that customers not use its telephone to call the luncheonette."
      }
     ],
-    "wire": "LATE WIRE: Queens Light & Power denies any change in load following the Astoria residents' petition on the low tone heard in the ward since September."
+    "wire": "LATE WIRE: Queens Light & Power denies any change in load following the Astoria residents' petition on the low tone heard in the ward since September.",
+    "notice": {
+     "body": "Found: one shadow, gentleman's, medium, near the Arcade steps at dusk on Thursday. Answers to a whistle. Apply at News & Cigars."
+    }
    },
    "speaker": {
     "ear": "Cold enough to hear your teeth. High 44, if you believe the Record.",
@@ -44,7 +47,7 @@
      },
      {
       "headline": "Ask the Operator: 'Is my husband at the Arcade?'",
-      "body": "Madam, the Operator connects calls; she does not locate husbands. However, a man answering your description bought two cigars and a Record at ten past twelve and asked the news stand not to mention it. We are not the news stand. He also bought this paper, so hello."
+      "body": "Madam, the Operator connects calls; she does not locate husbands. However, a man answering your description bought two cigars and a Record at ten past twelve and asked the news stand not to mention it. We are not the news stand. If he has since bought this paper, hello."
      }
     ],
     "wire": "LATE WIRE: The Hum is not our fault either.",
@@ -67,7 +70,7 @@
       {
        "kind": "sport",
        "headline": "Notre Dame comes to the Stadium, and Army brings the band",
-       "body": "Eighty thousand will sit in the Bronx today to watch Notre Dame and Army settle nothing in particular. Our man has a seat behind a pillar and a very good ear. Any shouting will be reported in full."
+       "body": "Eighty thousand seats in the Bronx for Notre Dame and Army today. Our man drew the one behind the pillar. We shall have the shouting in full."
       },
       {
        "kind": "classified",
@@ -76,6 +79,18 @@
       }
      ],
      "foot": "The Speaker. Read it before somebody reads it to you."
+    },
+    "corner": {
+     "headline": "Two clocks, one opinion",
+     "body": "Two clocks across the Arcade from each other lost a beat apiece this week, both on the same tick. They have been wound by hand and spoken to severely. They now keep perfect time, and are not speaking to each other."
+    },
+    "riddle": {
+     "ask": "What has two hands and a face, is never late for work, and never leaves the Arcade?"
+    },
+    "inkwell": {
+     "headline": "The Ink Well: the Arcade dresses for its first full week",
+     "byline": "By Miss Della Pleat",
+     "body": "The Arcade has had a week to find its feet, and some of its windows have found them. Sunday Best hangs its evening wear like a promise kept, long and black and steady at the hem; this column declares an interest. The bodega's window wants a firmer hand on the pedestal. At the bar on Thursday Miss Delia Plume danced between sets in last season's ears, beautifully. One forgives a dancer anything but standing still."
     }
    }
   },
@@ -85,22 +100,22 @@
    "record": {
     "ear": "Overcast and calm. High 41. Light frost on the Flushing meadows before dawn.",
     "lead": {
-     "headline": "Two minutes' silence observed at 11; 212 buildings take it down",
-     "deck": "Borough Hall's record runs 2 minutes 4 seconds; Queensboro Plaza elevated entered as 'not silent'",
-     "body": "The borough observed the tenth Armistice silence at 11 a.m. under a low sky, and 212 public buildings recorded it as the Mayor's office had asked. At Borough Hall the silence was taken down at 2 minutes 4 seconds, the clerk of the works having started his watch at the courthouse bell rather than the gun. The courthouse record contains a cough at 1 minute 10 seconds, entered by the stenographer as 'unidentified.' The boroughs will be compared at the Municipal Building from 2 p.m. today."
+     "headline": "Two minutes' silence at 11 today; 212 buildings to take it down",
+     "deck": "The elevated at Queensboro Plaza will run; the records to be compared at the Municipal Building from 2 p.m.",
+     "body": "The borough will observe the tenth Armistice silence at 11 a.m. today, and 212 public buildings will record it at the Mayor's request. A stenographer will sit with the courthouse record to enter any sound. The elevated at Queensboro Plaza will run as usual. The records will be compared at the Municipal Building from 2 p.m., the Mayor's office states."
     },
     "columns": [
      {
-      "headline": "Wreaths laid at Hunters Point memorial; 61 names read from the stone",
-      "body": "The names of the sixty-one men of the First Ward were read at 10:30 by Alderman Feeney from the stone itself, the parish having mislaid the list. Veterans of the 77th Division stood in two ranks. The Legion post recorded the reading for the widows who could not attend."
+      "headline": "Sixty-one names to be read from the Hunters Point stone at 10:30",
+      "body": "Alderman Feeney will read the names of the sixty-one men of the First Ward from the Hunters Point memorial at 10:30 this morning, from the stone itself, the parish having mislaid the list. Veterans of the 77th Division will stand in two ranks. The Legion post will record the reading for widows who cannot attend."
      },
      {
       "headline": "Byrd expedition crosses the Tropic of Capricorn; coal 'within estimate'",
       "body": "The Navy's Bay Shore station heard the City of New York at 3:52 a.m., south of the Tropic of Capricorn in fair weather. Commander Byrd reports coal within estimate and the dogs in health. The message ran five minutes and was played once to the press. No reply was asked for."
      },
      {
-      "headline": "First ice reported on the Flushing ponds; Sound still open",
-      "body": "Skim ice a quarter-inch thick was found on Kissena Lake at 6 a.m. by the park keeper, who measured it with a rule. The Bowery Bay Ice Company says the Sound will not bear a horse for a month and will hire at Whitestone from Tuesday."
+      "headline": "Ice expected on the Flushing ponds; Sound still open",
+      "body": "The park keeper at Kissena Lake expects skim ice by morning if the cold holds, and will measure it with a rule. The Bowery Bay Ice Company says the Sound will not bear a horse for a month and will hire at Whitestone from Tuesday."
      }
     ],
     "wire": "LATE WIRE: The Board of Elections will sit at 9 a.m. today. The clerks have been asked to bring their own records."
@@ -123,10 +138,49 @@
      },
      {
       "headline": "Ice makes its first appearance; ice men make their first excuses",
-      "body": "A quarter-inch on Kissena Lake and the ice companies are already explaining why your block will be small in July. The park keeper measured it with a rule, which is the most careful measuring done in this borough since Tuesday's election. The Sound stays open. So does our complaint."
+      "body": "A quarter-inch on Kissena Lake and the ice companies are already explaining why your block will be small in July. The park keeper measured it at six this morning with a rule, which is the most careful measuring done in this borough since Tuesday's election. The Sound stays open. So does our complaint."
      }
     ],
-    "wire": "LATE WIRE: Four seconds of silence are unaccounted for. If found, return to Borough Hall."
+    "wire": "LATE WIRE: Four seconds of silence are unaccounted for. If found, return to Borough Hall.",
+    "corner": {
+     "headline": "Two minutes off the shelf",
+     "body": "At eleven this morning, for two whole minutes, the Arcade luncheonette's three plates did not shuffle once. They have sorted themselves into size order at every noon rush since the Arcade opened, smallest on top. The counterman noticed. He says they knew."
+    },
+    "riddle": {
+     "ask": "What climbs to the roof at five in the morning with a pocketful of washers, and comes down with none?",
+     "answer": "A clock in the Arcade. There are two, across the way from each other, and they disagree on the details."
+    },
+    "strip": {
+     "title": "Around the Stoop",
+     "number": 1,
+     "panels": [
+      {
+       "lettering": "",
+       "marks": [
+        "brick",
+        "paper",
+        "clock"
+       ]
+      },
+      {
+       "lettering": "(Two minutes.)",
+       "marks": [
+        "heart",
+        "clock",
+        "high",
+        "quiet"
+       ]
+      },
+      {
+       "lettering": "Some mornings a brick is a paperweight.",
+       "marks": [
+        "brick",
+        "paper",
+        "heart"
+       ]
+      }
+     ]
+    }
    }
   },
   {
@@ -141,8 +195,8 @@
     },
     "columns": [
      {
-      "headline": "Boroughs' silences compared at Municipal Building; Queens 'second quietest'",
-      "body": "The 212 records of Sunday's silence were heard in sequence yesterday from 2 p.m. by a committee of five. The Bronx was found quietest and Queens second, the margin laid to the elevated. Manhattan's record contains a steamship. The committee recommends the comparison be made annually."
+      "headline": "Boroughs' silences compared; Queens 'second quietest,' Borough Hall at 2:04",
+      "body": "Five men compared the 212 records yesterday from 2 p.m. The Bronx was quietest. Queens came second on account of the elevated. Borough Hall ran 2 minutes 4 seconds, the clerk having started his watch at the courthouse bell instead of the gun. At 1 minute 10 seconds the courthouse stenographer entered a cough as 'unidentified.'"
      },
      {
       "headline": "Long Island City eleven beaten 13 to 6 at Dutch Kills; 3,000 attend",
@@ -153,14 +207,21 @@
       "body": "The Vantry Arcade luncheonette has asked the Queens exchange for a second instrument, in a booth by the door, after its own line was found engaged 41 times on Saturday by persons calling the luncheonette from the luncheonette. The exchange says a booth can be fitted by the 20th."
      }
     ],
-    "wire": "LATE WIRE: Valves, six for 94 cents at the Arcade hardware counter; eggs 61 cents the dozen."
+    "wire": "LATE WIRE: Valves, six for 94 cents at the Arcade hardware counter; eggs 61 cents the dozen.",
+    "notice": {
+     "body": "Lost: one hat, derby, black, size 7, on Jackson Avenue on Saturday, when it left its owner. Last seen going round a corner of its own accord. Reward for news, not for the hat."
+    },
+    "inkaffairs": {
+     "headline": "Underwriters to exclude 'members detachable at will'",
+     "body": "The Queens Mutual Casualty Company has notified its agents that policies written after December 1 will exclude 'any member detachable at the will of the insured,' including ears, tails and, in one stated case, a head. The company states that claims of this class rose from two last year to forty-one this year, 'the borough's population having changed in character.' Agents are to ask applicants to demonstrate."
+    }
    },
    "speaker": {
     "ear": "Bright and windy. High 46. The Sound is still wet.",
     "lead": {
      "headline": "Riverhead rang twice, and 1,912 votes answered",
      "deck": "Board certifies at 4:15; the clerk who answered both calls is 'not named,' so we have named him Twice",
-     "body": "The lost votes of Tuesday night were never lost. They were in Riverhead the whole time, counted once by wire, once by telephone and once more by a clerk being thorough. The Board sat seven hours and ten minutes to work that out, which is longer than Riverhead spent voting. Chairman Delaney played the counting-room record once, for the lawyers, and sealed it again, so the only people who have heard the clerk being thorough are paid not to laugh. Mr. Hoover remains President. Riverhead remains on the line."
+     "body": "The lost votes of Tuesday night were never lost. They were in Riverhead the whole time, counted once by wire, once by telephone and once more by a clerk being thorough. The Board sat seven hours and ten minutes to work that out, which is longer than Riverhead spent voting. Chairman Delaney played the counting-room record once, for the lawyers, and sealed it again, so the only people who have heard the clerk being thorough are paid not to laugh. Mr. Hoover remains President-elect. Riverhead remains on the line."
     },
     "columns": [
      {
@@ -176,7 +237,11 @@
       "body": "The Arcade luncheonette has ordered a booth telephone because customers keep ringing the counter from the counter. Forty-one times on Saturday. The booth will be by the door, so you can now call the luncheonette from outside it, which the management calls progress and we call a short walk."
      }
     ],
-    "wire": "LATE WIRE: Valves six for 94 cents, eggs 61. Buy the valves; they keep."
+    "wire": "LATE WIRE: Valves six for 94 cents, eggs 61. Buy the valves; they keep.",
+    "riddle": {
+     "ask": "I am punched every morning and never once hit back. What am I?",
+     "answer": "Mr. Kip Washer, the tank mender, on the roof tank. He says yesterday's was too easy."
+    }
    }
   },
   {
@@ -187,7 +252,7 @@
     "lead": {
      "headline": "Count reopened: Board clerk swears Riverhead returns were received once only",
      "deck": "Clerk files sworn statement at Jamaica office; asks that the sealed counting-room record be played in public",
-     "body": "Mr. Walter Pruitt, 34, receiving clerk at the Jamaica office, named himself yesterday as the clerk the Board of Elections did not name on Sunday, and swore that he received the Riverhead returns once only. His statement, filed at 10:20 a.m., says he received them by wire at 9:48 on the night of the 6th, and that the telephone entry in the ledger is not in his hand. He asks that the sealed record of the counting room be played in open session. Chairman Delaney said the Board would 'consider the request at its convenience.'"
+     "body": "Mr. Walter Pruitt, 34, receiving clerk at the Jamaica office, named himself yesterday as the clerk the Board of Elections did not name on Sunday, and swore that he received the Riverhead returns once only. His statement, filed at 10:20 yesterday morning, says he received them by wire at 9:48 on the night of the 6th, and that the telephone entry in the ledger is not in his hand. He asks that the sealed record of the counting room be played in open session. Chairman Delaney said the Board would 'consider the request at its convenience.'"
     },
     "columns": [
      {
@@ -203,7 +268,10 @@
       "body": "The Interborough told the Transit Commission yesterday that Sunday morning service at Queensboro Plaza would be made to stop from December 2, following the Mayor's office's note on the Armistice record. The commission asked whether the trains would also be quieter. The company said it would reply by letter."
      }
     ],
-    "wire": "LATE WIRE: Mr. Pruitt's statement has been placed in the Board's safe with the record it refers to."
+    "wire": "LATE WIRE: Mr. Pruitt's statement has been placed in the Board's safe with the record it refers to.",
+    "notice": {
+     "body": "The shadow found near the Arcade steps has been claimed. The claimant was asked to stand in the light, and did. It fitted."
+    }
    },
    "speaker": {
     "ear": "Rain coming. High 48. Coal is up, and so are we.",
@@ -223,10 +291,23 @@
      },
      {
       "headline": "The Listening Lady: a wedding at St. Mary's, heard from the vestibule",
-      "body": "The Lady had no card, so she stood in the draft with the record and the rice. The bride said 'I do' at 11:14 and a man three pews back said 'well' in a tone the organ could not cover. The reception was at the Arcade luncheonette: two telephones, one cake."
+      "body": "The Lady had no card, so she stood in the draft with the record and the rice. The bride said 'I do' at 11:14 and a man three pews back said 'well' in a tone the organ could not cover. The reception was at the Arcade luncheonette. One cake. One telephone. Both engaged."
      }
     ],
-    "wire": "LATE WIRE: Mr. Pruitt's statement is in the safe with the record. So is the Board's convenience."
+    "wire": "LATE WIRE: Mr. Pruitt's statement is in the safe with the record. So is the Board's convenience.",
+    "corner": {
+     "headline": "The car that kneels",
+     "body": "The streetcar that rests at the inner Forty-first Avenue stop kneels for its step, and has done so this week for every passenger but one, a gentleman in spats who said he could manage. He could not. The car waited for him anyway."
+    },
+    "riddle": {
+     "ask": "What has a hem, two sleeves and a waist, and goes out every night without its owner?",
+     "answer": "A streetcar ticket, at the inner Forty-first Avenue stop. Ask the conductor about the one that jammed."
+    },
+    "serial": {
+     "title": "The Man Who Mislaid His Outline",
+     "chapter": 1,
+     "body": "Mr. Lucius Inkpen, bookkeeper, woke at seven and found himself, as usual, in bed. His outline was not. The pillow held a dent the shape of a man and no man around it. He was all middle and no edge, like a puddle that had been taught arithmetic. He rose carefully, for without an outline a man can go anywhere, including under doors, and he did not trust himself. On the mat lay a sign-painter's card, face down. On the back, in a hand he did not know: DO NOT LOOK FOR IT. Naturally he went out to look for it. (To be continued.)"
+    }
    }
   },
   {
@@ -272,11 +353,20 @@
       "body": "Chairman Delaney says the counting-room record will not be played in public 'at this time,' and that Mr. Pruitt may say his piece on Friday at ten in private. The Board's safe, he adds, is not a public building. It has a better record than most of them, and better hours."
      },
      {
-      "headline": "Ice men hired at four dollars; the Sound starts to set, and so does the price",
-      "body": "A hundred and forty men went on at Whitestone yesterday and two inches of ice went on in the coves overnight, the first time this season that labor and raw material have turned up in the same week. The Bowery Bay company wants horses. We know one on Vernon Boulevard with a grudge against Sundays."
+      "headline": "Four dollars by daylight, a short leg after dark",
+      "body": "The Bowery Bay people took on a hundred and forty men at Whitestone yesterday. The ice in the coves is two inches thick. One of the hundred and forty, Mr. Rafe Splice, mends counter stools in Long Island City after dark. He says the ice pays better than the sea did, and is no drier."
      }
     ],
-    "wire": "LATE WIRE: Byrd heard again at 3:40 a.m. We will not tell you what about."
+    "wire": "LATE WIRE: Byrd heard again at 3:40 a.m. We will not tell you what about.",
+    "advice": {
+     "headline": "Dear Doc Latch",
+     "letter": "Dear Doc Latch, my left ear arrives at the luncheonette a full second before the rest of me, and orders. The counterman serves it. Am I to pay twice? PUNCTUAL, ARCADE SIDE",
+     "answer": "Dear Punctual, pay once and tip the ear. An early ear is a sign of appetite, not illness. Tie a ribbon round it on weekdays so it can be recognised, and if it ever arrives after you, see me at the pharmacy worktop before one. D. L."
+    },
+    "riddle": {
+     "ask": "What has four legs, one of them short, and is never asked to dance?",
+     "answer": "An evening dress in the Arcade window. A fresh one goes up at three."
+    }
    }
   },
   {
@@ -303,7 +393,10 @@
       "body": "The Arcade hardware counter lists a six-sleeve of standard receiving valves at 96 cents, up two since Monday, which the counterman lays to the cold and the Newark works' seasonal shift. Eggs are 62 cents the dozen at Dutch Kills market. Silk flex 9 cents a yard, rubber 3."
      }
     ],
-    "wire": "LATE WIRE: Mr. Pruitt has engaged counsel. The Board's hearing of Friday is 'unchanged.'"
+    "wire": "LATE WIRE: Mr. Pruitt has engaged counsel. The Board's hearing of Friday is 'unchanged.'",
+    "notice": {
+     "body": "Hat: sighted on Tuesday on the bodega awning, upside down and full of rain. The owner asks that it be left to dry."
+    }
    },
    "speaker": {
     "ear": "Cold and clear. High 37. The hum reads 41, same as ever; the thermometer wishes it could say so.",
@@ -314,8 +407,8 @@
     },
     "columns": [
      {
-      "headline": "Third coin box coming; the first two keep going dead by seven",
-      "body": "News & Cigars wants a third box on the curb because the two it has are empty of the Record by 7:15 and empty of us by six, the only count in this borough nobody is disputing. The new box takes cents only. We cost one. Do the sum, then do it for a friend."
+      "headline": "News & Cigars asks for a third coin box. Two can't keep up",
+      "body": "News & Cigars asks for a third box on the curb because the two it has are empty of the Record by 7:15 and empty of us by six, the only count in this borough nobody is disputing. The proposed box would take cents only. We cost one. Do the sum, then do it for a friend."
      },
      {
       "headline": "Byrd's pup christened Bay Shore; first clear reception of the voyage",
@@ -326,7 +419,19 @@
       "body": "Sir, because you buy more of them when it gets cold, and because the counterman has read the thermometer. Two cents a sleeve since Monday. Keep a spare in the drawer, not the window, where the glass tells the street what you can afford. Nobody writes in about eggs, which are also up."
      }
     ],
-    "wire": "LATE WIRE: Mr. Pruitt has a lawyer. The Board has a safe. Friday has a door."
+    "wire": "LATE WIRE: Mr. Pruitt has a lawyer. The Board has a safe. Friday has a door.",
+    "corner": {
+     "headline": "The Record's shadow, measured",
+     "body": "The Record says Tuesday's claimant stood in the light and his shadow 'fitted.' The Speaker went round with a tape. It is half an inch long in the heel and walks a step behind on corners. We do not say it is the wrong shadow. We say it is somebody's."
+    },
+    "riddle": {
+     "ask": "What is black and white and read all over the stoop by six?",
+     "answer": "A bar stool. There is always one, at the quiet end of the bar."
+    },
+    "recipe": {
+     "headline": "From the bodega shelf: honey toast for a cold stoop",
+     "body": "Toast two slices of the bodega's rye until they argue back. Spread the butter thin and the honey thick, from the jar on the low shelf, the one Mr. Bram Clover turns so the last bubble rises. Cut each slice in three. Eat one, give one to whoever folded your paper, and keep one for whoever brought the brick. Serves the stoop at six in the morning."
+    }
    }
   }
  ]

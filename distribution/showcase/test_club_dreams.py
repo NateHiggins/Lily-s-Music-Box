@@ -464,6 +464,56 @@ class DreamTests(glass.ClubSockets, unittest.TestCase):
         self.assertEqual((self.a.poll().paid, self.b.poll().paid), (0, 2))
         self.assertEqual((self.a.coins, self.b.coins), (240, 240))
 
+    def test_return_collects_only_unpaid_pennies_without_replaying_a_case(self):
+        club = self.server.club
+        with club.lock, club.house.db as db:
+            db.executemany("UPDATE resident SET pennies=? WHERE id=?",
+                           [(239, club.house.people[self.a.seat]), (240, club.house.people[self.b.seat])])
+        self.pair(5, helper=1)
+        token = self.a.tap().generation
+        self.assertTrue(self.b.tap().flags & DONE)
+        self.assertEqual((self.a.poll().paid, self.b.poll().paid), (1, 0))
+        self.restart()
+        self.assertEqual((self.a.coins, self.b.coins), (240, 240))
+        for i, expected in enumerate(((240, 240), (238, 239), (236, 237))):
+            for player in (self.a, self.b):
+                player.ordinary(ACTION.pack(BUY, i, player.revision, 0))
+                self.assertEqual(player.result, 1)
+            self.restart()
+            self.assertEqual((self.a.coins, self.b.coins), expected)
+        self.assertEqual(self.a.delivery(5), self.receipt(5, token))
+        self.assertEqual(self.b.delivery(5), OFF)
+        self.pair(5, helper=1)
+        self.a.tap()
+        self.b.tap()
+        self.assertEqual((self.a.poll().paid, self.b.poll().paid), (0, 0))
+
+    def test_return_deposit_rolls_back_and_legacy_prize_stays_paid(self):
+        club = self.server.club
+        with club.lock, club.house.db as db:
+            owner = club.house.people[self.a.seat]
+            # Episode five is a pre-update stamp. Only the two newer calls owe money.
+            db.executemany("INSERT INTO dream_prize VALUES(?,?)",
+                           [(owner, n) for n in (1, 2, 5)])
+            db.executemany("INSERT INTO dream_balance VALUES(?,?,?)",
+                           [(owner, 1, 2), (owner, 2, 3)])
+            db.execute("CREATE TRIGGER failed_deposit BEFORE DELETE ON dream_balance "
+                       "WHEN old.episode=2 BEGIN SELECT RAISE(ABORT, 'interrupted'); END")
+        self.restart()
+        self.assertEqual((self.a.coins, self.b.coins), (4, 4))
+        club = self.server.club
+        with club.lock, club.house.db as db:
+            self.assertEqual(db.execute("SELECT sum(due) FROM dream_balance").fetchone(), (5,))
+            db.execute("DROP TRIGGER failed_deposit")
+        self.restart()
+        self.assertEqual((self.a.coins, self.b.coins), (9, 4))
+        self.pair(5)
+        self.a.tap()
+        self.b.tap()
+        self.assertEqual((self.a.poll().paid, self.b.poll().paid), (0, 3))
+        self.restart()
+        self.assertEqual((self.a.coins, self.b.coins), (9, 7))
+
     def test_full_club_forms_eight_independent_pairs_at_one_phone(self):
         callers = [self.a, self.b] + [self.connect(n) for n in range(3, 17)]
         gate = threading.Barrier(16, timeout=4)

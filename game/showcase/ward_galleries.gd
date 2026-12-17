@@ -80,16 +80,45 @@ func clear_of_walkers(w, at):
 	return true
 
 
+# The paths beyond 210 m are already surveyed. Lift the scenery over them
+# one surface at a time while the visitor is still upstairs. Furniture and
+# markets need the actual street routes, so they stay in install().
+var _surveyed := false
+var _surfaces := []
+var _windows := []
+
+
+func prepare_paths(native: Node, budget_usec := 0) -> bool:
+	var deadline := Time.get_ticks_usec() + budget_usec
+	if not _surveyed:
+		_surveyed = true
+		var zones = {}
+		for r in ROWS:
+			zones.get_or_add(str(r[0]), []).append(r)
+		for node in native.find_children("t*__*", "MeshInstance3D", true, false):
+			var tile = str(node.name).get_slice("__", 0).trim_prefix("t")
+			if zones.has(tile) and node.mesh and node.mesh.get_surface_count() == 1:
+				_surfaces.append([node, zones[tile]])
+		_windows = native.find_children("Panes_*", "MultiMeshInstance3D", true, false)
+		_surfaces.reverse()
+		_windows.reverse()
+	while not _surfaces.is_empty() or not _windows.is_empty():
+		if budget_usec > 0 and Time.get_ticks_usec() >= deadline:
+			return false
+		if not _surfaces.is_empty():
+			var work = _surfaces.pop_back()
+			if is_instance_valid(work[0]):
+				open_base(work[0], work[1])
+		else:
+			var batch = _windows.pop_back()
+			if is_instance_valid(batch):
+				lift_glass(batch)
+	return true
+
+
 func install(ward, native):
-	var zones = {}
-	for r in ROWS:
-		zones.get_or_add(str(r[0]),[]).append(r)
-	for node in native.find_children("t*__*", "MeshInstance3D", true, false):
-		var tile = str(node.name).get_slice("__",0).trim_prefix("t")
-		if zones.has(tile) and node.mesh and node.mesh.get_surface_count()==1:
-			open_base(node,zones[tile])
-	for batch in native.find_children("Panes_*","MultiMeshInstance3D",true,false):
-		lift_glass(batch)
+	# An immediate skip may leave work pending. Finish it exactly once.
+	prepare_paths(native)
 	for r in ROWS:
 		gallery(ward,r)
 		ward.flush(116.)

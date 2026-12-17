@@ -12,6 +12,7 @@ var neighbourhood_path := ""
 var pause_card: PauseCard
 var orchestra
 var street_scene: Node
+var _galleries := preload("res://showcase/ward_galleries.gd").new()
 var bar_scene: Node
 var parked_bar: Node
 var bar_pose: Transform3D
@@ -34,6 +35,9 @@ func _create_world() -> OrisonV2RuntimeRoot:
 	venue_world.name = "OrisonV2Runtime"
 	return venue_world
 
+
+func _marquee_status(subject: String) -> String:
+	return "Roof to Harukiya    /    " + subject
 
 func _ready() -> void:
 	# A controller connected at launch speaks first (once per process).
@@ -95,7 +99,7 @@ func _ready() -> void:
 	loading_caption.name = "MarqueeStatus"
 	loading_caption.add_theme_color_override("font_color", Color("#a5e0d6"))
 	loading_caption.add_theme_font_size_override("font_size", 20)
-	loading_caption.text = "Roof to Harukiya    /    Loading the city"
+	loading_caption.text = _marquee_status("Loading the city")
 	lower.add_child(loading_caption)
 	loading_caption.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
 	loading_caption.offset_left = 44
@@ -124,7 +128,15 @@ func _build() -> void:
 		await RenderingServer.frame_post_draw
 		if _closing:
 			return
+	# The standalone client bypasses the campaign title, which normally starts
+	# streaming the skyline. The native exterior collects the requests at mount.
+	var horizon := preload("res://scripts/building/orison_v2_city_horizon_warmup.gd")
+	var count := horizon.request()
+	print("SHOWCASE preloading skyline scenes ", count)
 	await super()
+	if count > 0 and not horizon.requested().is_empty():
+		# An early startup refusal may never reach exterior composition.
+		horizon.release()
 
 # The release composes its city synchronously. Present the title between real
 # construction events while holding offscreen 3D views, as in the native veil.
@@ -149,7 +161,7 @@ func _refresh_loading(node: Node) -> void:
 	if last != "" and subject != last_caption:
 		last_caption = subject
 		print("SHOWCASE MARQUEE ", marks.size(), " ", subject)
-	loading_caption.text = "Roof to Harukiya    /    " + subject
+	loading_caption.text = _marquee_status(subject)
 	loading_progress.value = mini(marks.size(), 10)
 	# Frames arrive only between construction events, so the push is set from
 	# wall time rather than tweened: 1.0 to 1.05 over the ~30 s startup.
@@ -249,7 +261,7 @@ var first_visit := false
 func _venue_progress(step: int, caption: String) -> void:
 	# This setup is synchronous. Present each completed stage before
 	# the next expensive build, keeping the unfinished world under cover.
-	loading_caption.text = "Roof to Harukiya    /    " + caption
+	loading_caption.text = _marquee_status(caption)
 	loading_progress.value = step
 	print("SHOWCASE MARQUEE ", step, " ", caption)
 	var screen := get_viewport()
@@ -292,7 +304,7 @@ func _prepare_venue() -> void:
 	print("VENUE READY ms ",Time.get_ticks_msec()-since)
 
 func _reveal_roof(curtain: CanvasLayer) -> void:
-	loading_caption.text = "Roof to Harukiya    /    Raising the curtain"
+	loading_caption.text = _marquee_status("Raising the curtain")
 	loading_progress.value = loading_progress.max_value
 	for frame in 3:
 		await RenderingServer.frame_post_draw
@@ -306,6 +318,7 @@ func _reveal_roof(curtain: CanvasLayer) -> void:
 	curtain.queue_free()
 	_setup_errands()
 	ready_for_input = true
+	get_tree().process_frame.connect(_prepare_street_paths)
 	player.set_physics_process(true)
 
 # Include every facade reachable inside the new mist ring. Change only the
@@ -386,8 +399,17 @@ func _direct_arcade() -> void:
 	street_scene.hud.hide()
 	_start_bar(true)
 
+func _prepare_street_paths() -> void:
+	if not _closing and roof_active and is_instance_valid(world):
+		var city: Node = world.get_node_or_null("Midground")
+		if city and not _galleries.prepare_paths(city, 1600):
+			return
+	get_tree().process_frame.disconnect(_prepare_street_paths)
+
+
 func _start_street() -> void:
 	street_scene = Street.new()
+	street_scene.house.exterior.galleries = _galleries
 	add_child(street_scene)
 	street_scene.bar_entered.connect(_start_bar)
 	street_scene.arcade_entered.connect(_start_bar.bind(true))

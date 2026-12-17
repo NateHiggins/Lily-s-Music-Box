@@ -551,10 +551,35 @@ func place(point, yaw):
 	player.reset_physics_interpolation()
 
 
+# Reuse the street's print run, including month changes made outside the bar.
+# The two stair duplicates have offsets 0 and 1, just like the street pair.
+const HOME_FRAME_SCALE := .74
+var home_prints: Array[Sprite3D] = []
+
+
+func _hang_playbills():
+	if not is_instance_valid(shop.poster):
+		return
+	var display = shop.poster.get_parent()
+	if not display or not display.get("sheets"):
+		return
+	var offsets = [0, 1, -1, -2, -3, -4, -5, -6]
+	for sheet in display.sheets:
+		var index = offsets.find(sheet.get_meta("offset", 99))
+		if index < 0 or not sheet.texture or index >= home_prints.size():
+			continue
+		var print_face = home_prints[index]
+		print_face.texture = sheet.texture
+		print_face.pixel_size = HOME_FRAME_SCALE * minf(.416 / sheet.texture.get_width(), .615 / sheet.texture.get_height())
+		print_face.set_meta("performance", sheet.get_meta("performance", ""))
+		offsets[index] = null
+
+
 func enter(home = false):
 	if not built:
 		build()
 		prepare_car()
+	_hang_playbills()
 	active = true
 	has_visited = true
 	show()
@@ -604,7 +629,7 @@ func _answered(won):
 	shop.get_parent().errands.pennies += 3
 	hold = 4.
 	message = (
-		"+3¢   •   Purse  %d¢    /    Waking cell    •    %s"
+		"+3¢   •   Carpetbag  %d¢    /    Waking cell    •    %s"
 		% [shop.get_parent().errands.pennies, memories[open_case]]
 	)
 	refresh()
@@ -778,19 +803,21 @@ func update(delta):
 		var pin = prize_wall.pin_focus(player)
 		line = use + "   See pin   •   " + prize_wall.kiosk.PINS[pin][0]
 		prize_hint = line
+	elif address == 6 and is_instance_valid(prize_wall) and prize_wall.facing_case(player):
+		line = "Look at a prize" if prize_wall.visiting else use + "   My prizes"
+		prize_hint = line
 	elif address == 6:
 		line = (
 			"4B    •    "
 			+ memories[open_case]
 			+ "    /    "
 			+ task
-			+ "\nPlay again   •   "
-			+ ("D-pad" if shop.pad_hints else "← → / wheel")
-			+ "   "
-			+ Dream.PEOPLE[rehearsal]
-			+ "     "
+			+ "\n"
 			+ use
-			+ "   Start"
+			+ "   Practice with "
+			+ Dream.PEOPLE[rehearsal]
+			+ "   •   No pay"
+			+ (("   •   " + ("D-pad" if shop.pad_hints else "← → / wheel") + "   Pick") if open_case > 0 else "")
 		)
 	elif address >= 0:
 		line = Dream.PEOPLE[address] + "   /   "
@@ -851,6 +878,11 @@ func handle(e):
 				prize_wall.open_toy(player)
 				return true
 			return false
+		# A gap between prizes must never launch a bedroom replay.
+		if is_instance_valid(prize_wall) and prize_wall.facing_case(player):
+			if use and not prize_wall.visiting:
+				prize_wall.kiosk.browse(false, true)
+			return use
 		if key in [KEY_LEFT, KEY_RIGHT] or pad in [JOY_BUTTON_DPAD_LEFT, JOY_BUTTON_DPAD_RIGHT]:
 			rehearsal = posmod(
 				rehearsal + (-1 if key == KEY_LEFT or pad == JOY_BUTTON_DPAD_LEFT else 1),
@@ -939,6 +971,42 @@ func dress_hall(n, y):
 	script(signs[n], Vector3(-5.78, y + 1.86, 0), 1.7, PI * .5)
 
 
+# Matched pairs of press clippings, in Dream.PEOPLE order. The wall nearest
+# the bed is private, the wall above the washstand faces the visitor.
+const TENANT_PRINTS = [
+	["pen", "oath_rain", "nave", "silence"],
+	["ticker", "plaza", "graf_city", "hats_wire"],
+	["night_board", "montauk", "lightning", "lanterns"],
+	["rowing", "boardwalk", "stadium", "soda"],
+	["by_hand", "ice_field", "frost", "lamps_out"],
+	["dawn_marsh", "mountains", "windows", "fire_escape"],
+]
+
+
+func _tenant_gallery(i, x, y, side):
+	var center = y + 2.15
+	for j in 2:
+		var id = TENANT_PRINTS[i][j + (2 if side > 0 else 0)]
+		var picture = load("res://assets/ui/newspaper/pictures/f_" + id + ".webp") as Texture2D
+		var z = -5.00 + j * 1.54
+		var trim = [2, 1, 2, 7, 3, 0][i]
+		block(x + side * 2.877, center, z, .063, .94, 1.28, 0)
+		block(x + side * 2.835, center, z, .028, .88, 1.22, trim)
+		block(x + side * 2.817, center, z, .016, .817, 1.155, 5)
+		block(x + side * 2.805, center, z, .010, .699, 1.013, 6)
+		var plate := Sprite3D.new()
+		plate.name = "Print_" + id
+		plate.texture = picture
+		plate.pixel_size = minf(.985 / picture.get_width(), .675 / picture.get_height())
+		plate.position = Vector3(x + side * 2.795, center, z)
+		plate.rotation.y = -side * PI * .5
+		plate.double_sided = false
+		plate.transparent = false
+		plate.shaded = true
+		plate.visibility_range_end = 9.
+		add_child(plate)
+
+
 func studio(i, x, y):
 	# Textile selvedge, patched floorboards, two-tone wall rail and steam pipes.
 	for side in [-1, 1]:
@@ -951,11 +1019,26 @@ func studio(i, x, y):
 			block(x + side * 2.839, y + .615, -2.16 - .59 * j, .02, .687, .38, 0)
 		for j in 14:
 			block(x + side * 1.32, y + .031, -3. + j * -.255, .085, .01, .099, 8)
-		for j in 4:
-			var z = -5.16 + j * .74
-			block(x + side * 2.877, y + 2.07, z, .063, .814, .59, 0)
-			block(x + side * 2.835, y + 2.07, z, .028, .724, .5, 2)
-			block(x + side * 2.817, y + 2.07, z, .016, .65, .444, 8 if (j + i) % 2 else 11)
+		if i != 6:
+			_tenant_gallery(i, x, y, side)
+		else:
+			# Leave the span above the miniature skyline clear of its gilded top rail.
+			var frame_scale := HOME_FRAME_SCALE
+			var frame_y = y + 2.49
+			for j in 4:
+				var z = -5.16 + j * .74
+				block(x + side * 2.877, frame_y, z, .063, .814 * frame_scale, .59 * frame_scale, 0)
+				block(x + side * 2.835, frame_y, z, .028, .724 * frame_scale, .5 * frame_scale, 2)
+				block(x + side * 2.817, frame_y, z, .016, .65 * frame_scale, .444 * frame_scale, 8 if (j + i) % 2 else 11)
+				var print_face := Sprite3D.new()
+				print_face.position = Vector3(x + side * 2.803, frame_y, z)
+				print_face.rotation.y = -side * PI * .5
+				print_face.double_sided = false
+				print_face.transparent = false
+				print_face.shaded = true
+				print_face.visibility_range_end = 8.
+				add_child(print_face)
+				home_prints.append(print_face)
 		for j in 7:
 			var xc = x + side * (1.23 + j * .079)
 			block(

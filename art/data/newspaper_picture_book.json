@@ -370,7 +370,7 @@
    "date": "1928-11-11",
    "form": "column",
    "treatment": "halftone",
-   "caption": "The two minutes, on a Queens street corner. Traffic halted at eleven.",
+   "caption": "From the Record's files: traffic halted at eleven on a Queens street corner, a former Armistice Day.",
    "cut": {
     "id": "f_silence",
     "prompt": "men in overcoats standing bareheaded on a Queens street holding their hats, stopped wagon behind them, November morning",
@@ -806,7 +806,7 @@
    "date": "1929-02-24",
    "form": "column",
    "treatment": "halftone",
-   "caption": "The ships clear of the pack. Forty-two men stay behind.",
+   "caption": "From the Record's files: the expedition's ships in the pack. Forty-two men stay behind.",
    "cut": {
     "id": "f_pack_ice",
     "prompt": "wooden barque sailing ship working through broken pack ice, grey sea, no people",
@@ -822,7 +822,7 @@
    "date": "1929-03-04",
    "form": "column",
    "treatment": "halftone",
-   "caption": "Inauguration Day. A wet crowd at the Capitol before the oath, far from the portico.",
+   "caption": "From the Record's files: a wet crowd at the Capitol, far from the portico. Mr. Hoover takes the oath there today; rain is forecast.",
    "cut": {
     "id": "f_oath_rain",
     "prompt": "great crowd under black umbrellas in heavy rain seen from far behind, a domed building tiny in the distance",
@@ -934,7 +934,7 @@
    "date": "1929-04-04",
    "form": "column",
    "treatment": "halftone",
-   "caption": "The Governor's pen, 3:15 p.m. Licences required from July.",
+   "caption": "The Governor's pen, 3:15 p.m. Licenses required from July.",
    "cut": {
     "id": "f_pen",
     "prompt": "a man's hand signing a long document with a dip pen on a big desk, inkwell, close up, no writing visible",
@@ -1095,7 +1095,7 @@
    "date": "1929-05-15",
    "form": "wide",
    "treatment": "halftone",
-   "caption": "THE GREY COAT, and all the Speaker's man could get of him.",
+   "caption": "THE GRAY COAT, and all the Speaker's man could get of him.",
    "cut": {
     "id": "f_grey_coat",
     "prompt": "a tall man in a long grey overcoat and hat seen from behind, walking away down a courthouse corridor, face unseen, motion blur",
@@ -1232,22 +1232,6 @@
     "height": 832,
     "shown": 1024,
     "seed": 2
-   }
-  },
-  {
-   "paper": "record",
-   "date": "1929-07-02",
-   "form": "column",
-   "treatment": "halftone",
-   "caption": "An inspector's first call, with a cold welcome in Elmhurst.",
-   "cut": {
-    "id": "f_inspectors",
-    "prompt": "two men in suits with bags and a meter standing at a tenement door, a housewife with folded arms blocking the way",
-    "style": "photo",
-    "width": 1216,
-    "height": 832,
-    "shown": 512,
-    "seed": 0
    }
   },
   {
@@ -1825,6 +1809,22 @@
     "shown": 1024,
     "seed": 5
    }
+  },
+  {
+   "paper": "record",
+   "date": "1929-07-03",
+   "form": "column",
+   "treatment": "halftone",
+   "caption": "At an Elmhurst door on the first day of the inspection.",
+   "cut": {
+    "id": "f_inspectors",
+    "prompt": "two men in suits with bags and a meter standing at a tenement door, a housewife with folded arms blocking the way",
+    "style": "photo",
+    "width": 1216,
+    "height": 832,
+    "shown": 512,
+    "seed": 0
+   }
   }
  ],
  "features": [
@@ -2064,7 +2064,7 @@
   {
    "paper": "speaker",
    "date": "1928-12-01",
-   "title": "The Burglar and the Parlour",
+   "title": "The Burglar and the Parlor",
    "byline": "Posed by Speaker players, as told to the Drama Editor",
    "next": "Next Saturday: another true account. Letters to the Drama Editor.",
    "stills": [
@@ -3464,7 +3464,7 @@
    "next": "Next Saturday: another true account. Letters to the Drama Editor.",
    "stills": [
     {
-     "caption": "\"Licence, Madam? For the wall?\"",
+     "caption": "\"License, Madam? For the wall?\"",
      "cut": {
       "id": "d_290706_0",
       "style": "drama",
@@ -3488,7 +3488,7 @@
      }
     },
     {
-     "caption": "\"I'll put it down as a draught.\"",
+     "caption": "\"I'll put it down as a draft.\"",
      "cut": {
       "id": "d_290706_2",
       "style": "drama",
@@ -3909,7 +3909,7 @@
   {
    "paper": "speaker",
    "date": "1929-09-21",
-   "title": "The Wrong Parlour",
+   "title": "The Wrong Parlor",
    "byline": "Posed by Speaker players. The names have been changed, and the wallpaper",
    "next": "Next Saturday: another true account. Letters to the Drama Editor.",
    "stills": [
@@ -5352,7 +5352,7 @@
      }
     },
     {
-     "caption": "He has a licence for nothing yet, and flies his model parachute anyway.",
+     "caption": "He has a license for nothing yet, and flies his model parachute anyway.",
      "cut": {
       "id": "b_290407_1",
       "style": "gravure",
@@ -5988,7 +5988,7 @@
      }
     },
     {
-     "caption": "He has rung St. Mary's for thirty years, without a licence.",
+     "caption": "He has rung St. Mary's for thirty years, without a license.",
      "cut": {
       "id": "b_290630_1",
       "style": "gravure",
@@ -6669,7 +6669,7 @@
    "date": "1929-09-29",
    "pictures": [
     {
-     "caption": "The ice man goes to three days a week. Steinway Street notices.",
+     "caption": "The ice man's last week of daily rounds. Steinway Street notices.",
      "cut": {
       "id": "b_290929_0",
       "style": "gravure",
@@ -6982,6 +6982,85 @@
      }
     }
    ]
+  }
+ ],
+ "game_plates": [
+  {
+   "paper": "speaker",
+   "date": "1928-11-15",
+   "treatment": "halftone",
+   "caption": "THE SECOND SHIFT. Mr. Rafe Splice, one of the hundred and forty hired at Whitestone, mends stools after dark. Posed for the Speaker on Wednesday.",
+   "image": "res://data/newspapers/plates/second-shift.png"
+  },
+  {
+   "paper": "speaker",
+   "date": "1929-01-08",
+   "treatment": "halftone",
+   "caption": "OPEN AIR REPAIRS. Mr. Sol Pendle outside the ice shop, Monday afternoon.",
+   "image": "res://data/newspapers/plates/open-air.webp"
+  },
+  {
+   "paper": "speaker",
+   "date": "1929-03-15",
+   "treatment": "halftone",
+   "caption": "THE BASKETS GO HOME. Mr. Kit Coil on the Polar Ice round, Thursday morning.",
+   "image": "res://data/newspapers/plates/baskets.webp"
+  },
+  {
+   "paper": "speaker",
+   "date": "1929-03-26",
+   "treatment": "halftone",
+   "caption": "BEHIND NOBODY. The arcade at noon on Monday, the first day of the background strike. The signs are still at work.",
+   "image": "res://data/newspapers/plates/behind-nobody.webp"
+  },
+  {
+   "paper": "speaker",
+   "date": "1929-09-19",
+   "treatment": "halftone",
+   "caption": "COAL WEATHER. Scuff in the bodega aisle, Wednesday.",
+   "image": "res://data/newspapers/plates/coal-weather.webp"
+  },
+  {
+   "paper": "speaker",
+   "date": "1929-04-12",
+   "treatment": "halftone",
+   "caption": "THE SATURDAY SHINE. Miss Mabel Glint turns the mirror on the Speaker. Posed last Saturday.",
+   "image": "res://data/newspapers/plates/saturday-shine.webp"
+  },
+  {
+   "paper": "speaker",
+   "date": "1929-06-13",
+   "treatment": "halftone",
+   "caption": "TWO TILL EIGHT. Mr. Pip Tread in the arcade, Wednesday. Posed for the Speaker.",
+   "image": "res://data/newspapers/plates/two-till-eight.webp"
+  },
+  {
+   "paper": "speaker",
+   "date": "1929-08-02",
+   "treatment": "halftone",
+   "caption": "HELD DOWN. Mr. Nibs Kiln at the Long Island City news stoop on Friday morning. Posed for the Speaker.",
+   "image": "res://data/newspapers/plates/held-down.webp"
+  },
+  {
+   "paper": "speaker",
+   "date": "1929-08-24",
+   "treatment": "halftone",
+   "caption": "AT HER OWN AGE. Miss Delia Plume between sets on Friday. Posed for the Speaker.",
+   "image": "res://data/newspapers/plates/between-sets.webp"
+  },
+  {
+   "paper": "speaker",
+   "date": "1929-11-09",
+   "treatment": "halftone",
+   "caption": "THE STOOP, A YEAR ON. The two who put this paper in your hand, on Friday at a quarter past five. Posed for the Speaker.",
+   "image": "res://data/newspapers/plates/year-on.webp"
+  },
+  {
+   "paper": "record",
+   "date": "1929-11-09",
+   "treatment": "halftone",
+   "caption": "Miss Sylvie Loop and Mr. Nibs Kiln at the news stoop, posed at a quarter past five yesterday morning.",
+   "image": "res://data/newspapers/plates/year-on.webp"
   }
  ]
 }

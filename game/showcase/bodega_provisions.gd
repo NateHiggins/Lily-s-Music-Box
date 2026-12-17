@@ -8,8 +8,8 @@ extends Node3D
 ## x = 2.08. Everything stays inside x >= 1.55 and z -3.04..-1.18.
 ## The pieces are modelled as small parts and then baked into one mesh per
 ## finish (six draw calls), coloured by vertex.
-## Static dressing: no collision, no sound, no process and no files beyond
-## this script. Call setup() once after add_child().
+## Static dressing. The release carries prebuilt surfaces. A changed recipe
+## or missing library falls back to building them here.
 
 const WALL := 2.08
 
@@ -36,12 +36,17 @@ var _weave: Texture2D
 var _grain: Texture2D
 
 
-func setup() -> void:
+const STOCK := "res://showcase/bodega_stock.res"
+
+
+func setup(use_stock := true) -> void:
 	if _built:
 		return
 	_built = true
 	_weave = _relief(.09, 1.6)
 	_grain = _relief(.03, .9)
+	if use_stock and ResourceLoader.exists(STOCK) and _mount_stock():
+		return
 	_shelf()
 	_mill()
 	_garlic()
@@ -180,23 +185,41 @@ func _bake() -> void:
 		var base := batch.points.size()
 		var turn := place.basis
 		var slope := turn.inverse().transposed()
+		# Transform each primitive as a block. Reuse the decoded buffers so a
+		# corner never needs a temporary four-float array of its own.
 		var count := points.size()
+		batch.points.append_array(place * points)
+		var colors := PackedColorArray()
+		colors.resize(count)
+		colors.fill(finish.albedo_color)
+		batch.colors.append_array(colors)
+		uvs.resize(count)
+		batch.uvs.append_array(uvs)
+		var available := tangents.size()
+		tangents.resize(count * 4)
 		for i in count:
-			batch.points.append(place * points[i])
-			batch.normals.append((slope * normals[i]).normalized())
-			batch.colors.append(finish.albedo_color)
-			batch.uvs.append(uvs[i] if i < uvs.size() else Vector2.ZERO)
-			if tangents.size() >= (i + 1) * 4:
-				var along := (turn * Vector3(tangents[i * 4], tangents[i * 4 + 1], tangents[i * 4 + 2])).normalized()
-				batch.tangents.append_array(PackedFloat32Array([along.x, along.y, along.z, tangents[i * 4 + 3]]))
+			normals[i] = (slope * normals[i]).normalized()
+			var k := i * 4
+			if k + 4 <= available:
+				var along := (turn * Vector3(tangents[k], tangents[k+1], tangents[k+2])).normalized()
+				tangents[k] = along.x
+				tangents[k+1] = along.y
+				tangents[k+2] = along.z
 			else:
-				batch.tangents.append_array(PackedFloat32Array([1., 0., 0., 1.]))
+				tangents[k] = 1.
+				tangents[k+1] = 0.
+				tangents[k+2] = 0.
+				tangents[k+3] = 1.
+		batch.normals.append_array(normals)
+		batch.tangents.append_array(tangents)
 		if indices.is_empty():
+			indices.resize(count)
 			for i in count:
-				batch.indices.append(base + i)
+				indices[i] = base + i
 		else:
-			for index in indices:
-				batch.indices.append(base + index)
+			for i in indices.size():
+				indices[i] += base
+		batch.indices.append_array(indices)
 	for child in get_children():
 		remove_child(child)
 		child.free()
@@ -212,15 +235,40 @@ func _bake() -> void:
 		surface[Mesh.ARRAY_INDEX] = batch.indices
 		var mesh := ArrayMesh.new()
 		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, surface)
-		var baked := MeshInstance3D.new()
-		baked.visibility_range_end = 27.
-		baked.visibility_range_end_margin = 2.
-		baked.name = "Provisions_" + kind
-		baked.mesh = mesh
-		baked.material_override = _shared(kind)
-		if kind == "glass":
-			baked.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		add_child(baked)
+		_display(kind, mesh)
+
+
+func _mount_stock() -> bool:
+	var library := load(STOCK) as MeshLibrary
+	if library == null:
+		return false
+	var source := FileAccess.get_file_as_string(get_script().resource_path)
+	if library.get_meta("recipe", "") != source.replace("\r\n", "\n").sha256_text():
+		return false
+	var kinds := ["wood", "metal", "cloth", "matte", "gloss", "glass"]
+	var ids := library.get_item_list()
+	if ids.size() != kinds.size():
+		return false
+	for id in ids:
+		var kind := library.get_item_name(id)
+		if kind not in kinds or not library.get_item_mesh(id):
+			return false
+		kinds.erase(kind)
+	for id in ids:
+		_display(library.get_item_name(id), library.get_item_mesh(id))
+	return true
+
+
+func _display(kind: String, mesh: Mesh) -> void:
+	var baked := MeshInstance3D.new()
+	baked.visibility_range_end = 27.
+	baked.visibility_range_end_margin = 2.
+	baked.name = "Provisions_" + kind
+	baked.mesh = mesh
+	baked.material_override = _shared(kind)
+	if kind == "glass":
+		baked.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(baked)
 
 
 # ------------------------------------------------------------------ makers

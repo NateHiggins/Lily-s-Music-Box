@@ -57,11 +57,13 @@ class TestHouse(unittest.TestCase):
         if rev is None:
             rev = self.h.stats(seat)[0]
         cmd = ACTION.pack(op, index, rev, target)
-        row = ROW.pack(0, x, y, 0, 0, zone, flags, 0, 255, 0, 0, 0, 0)
+        xyz = (4.84, -73.8, -3.6) if zone == FLAT else (x, y, 0)
+        row = ROW.pack(0, *xyz, 0, zone, flags, 0, 255, 0, 0, 0, 0)
         return HOME.unpack_from(self.club.exchange(seat, row, cmd), HEADER.size)
 
     def music(self, seat, op=0, i=0, target=0, zone=255, rev=None, flag=ROOM):
-        row = ROW.pack(flag, 0, 0, 0, 0, zone, 0, 0, 255, 0, 0, 0, 0)
+        xyz = (4.84, -73.8, -3.6) if zone == FLAT else (0, 0, 0)
+        row = ROW.pack(flag, *xyz, 0, zone, 0, 0, 255, 0, 0, 0, 0)
         reply = self.club.exchange(
             seat,
             row,
@@ -374,6 +376,23 @@ class TestHouse(unittest.TestCase):
         self.assertEqual(self.send(self.b)[2], 4)
         self.assertFalse(self.h.pending)
 
+    def test_swap_withdrawal_survives_royalty_but_accept_needs_fresh_stock(self):
+        a, b = self.a, self.b
+        self.send(a, BUY, 1)
+        self.send(b, BUY, 2)
+        old = self.send(a, SWAP + 2, 1, b)[-1]
+        ra, rb = self.h.stats(a)[0], self.h.stats(b)[0]
+        self.h.royalty([a, b], 1)
+        self.assertNotEqual(self.h.stats(a)[0], ra)
+        self.assertEqual(self.send(b, ACCEPT, 1, old, rev=rb)[5], 2)
+        self.assertEqual(self.send(a, CANCEL, 1, old, rev=ra)[5], 1)
+        self.assertFalse(self.h.pending)
+        new = self.send(a, SWAP + 2, 1, b)[-1]
+        self.assertEqual(self.send(a, CANCEL, 1, old, rev=ra)[5], 2)
+        self.assertEqual(self.h.pending[b].ticket, new)
+        self.assertNotEqual(self.send(b, ACCEPT, 1, old)[5], 1)
+        self.assertEqual([self.h.stats(s)[2] for s in (a, b)], [2, 4])
+
     def test_swap_interrupted_on_second_write(self):
         import sqlite3
 
@@ -387,8 +406,30 @@ class TestHouse(unittest.TestCase):
             self.send(self.b, ACCEPT, 0, serial)
         self.assertEqual([self.h.stats(i)[2] for i in (self.a, self.b)], [1, 4])
 
+    def test_swap_failed_commit_preserves_both_inventories_and_offer(self):
+        self.send(self.a, BUY, 0)
+        self.send(self.b, BUY, 2)
+        ticket = self.send(self.a, SWAP + 2, 0, self.b)[-1]
+        before = [self.h.stats(s) for s in (self.a, self.b)]
+        # The trigger permits both writes, then the deferred check fails at COMMIT.
+        self.h.db.executescript("""
+            PRAGMA foreign_keys=ON;
+            CREATE TABLE approval (id INTEGER PRIMARY KEY);
+            CREATE TABLE audit (id INTEGER REFERENCES approval(id) DEFERRABLE INITIALLY DEFERRED);
+            CREATE TRIGGER reject_swap AFTER UPDATE OF owned ON resident
+            BEGIN INSERT INTO audit VALUES(1); END;
+        """)
+        with self.assertRaises(sqlite3.IntegrityError):
+            self.send(self.b, ACCEPT, 0, ticket)
+        self.assertEqual([self.h.stats(s) for s in (self.a, self.b)], before)
+        self.assertFalse(self.h.db.execute("SELECT * FROM last_exchange").fetchall())
+        for s in (self.a, self.b):
+            self.assertEqual(self.h.pending[s].ticket, ticket)
+        self.assertEqual(self.send(self.a, CANCEL, 0, ticket)[5], 1)
+        self.assertFalse(self.h.pending)
+
     def private(self, seat):
-        row = ROW.pack(0, 0, 0, 0, 0, FLAT, 8, 255, 0, 4, 2, 0, 0)
+        row = ROW.pack(0, 4.84, -73.8, -3.6, 0, FLAT, 8, 255, 0, 4, 2, 0, 0)
         reply = self.club.exchange(seat, row, NONE)
         count = HEADER.unpack_from(reply)[2]
         return count, DETAIL.unpack_from(reply, HEADER.size + HOME.size)

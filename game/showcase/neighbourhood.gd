@@ -5,6 +5,7 @@ var save_path := PATH
 var greetings := {}
 var helped := {}
 var papers := []
+var plate := 0
 var previous := ""
 var writable := true
 var timer := 0.
@@ -19,14 +20,26 @@ func snapshot(bag):
 	}
 	if papers:
 		data.papers = papers
+	if plate:
+		data.plate = plate
 	return JSON.stringify(data)
 
 
 func restore(bag):
-	for path in [save_path, save_path + ".tmp", save_path + ".bak"]:
+	# An interrupted purchase is not a receipt. Prefer a committed generation.
+	# Only consult a legacy .tmp when neither generation exists.
+	var paths = [save_path, save_path + ".bak"]
+	if not FileAccess.file_exists(save_path) and not FileAccess.file_exists(save_path + ".bak"):
+		paths.append(save_path + ".tmp")
+	var found := false
+	for path in paths:
 		if not FileAccess.file_exists(path):
 			continue
-		var data = JSON.parse_string(FileAccess.get_file_as_string(path))
+		found = true
+		var json := JSON.new()
+		if json.parse(FileAccess.get_file_as_string(path)) != OK:
+			continue
+		var data = json.data
 		if not data is Dictionary or not data.has("version"):
 			continue
 		if data.version != 1:
@@ -40,6 +53,9 @@ func restore(bag):
 		for id in data.goods:
 			if id is float and int(id) in range(12):
 				bag.owned[int(id)] = true
+		var design = data.get("plate")
+		if design is float and design >= 1 and design <= 512 and design == floorf(design):
+			plate = int(design)
 		papers.clear()
 		if data.get("papers") is Array:
 			for key in data.papers.slice(0, 730):
@@ -64,6 +80,8 @@ func restore(bag):
 		if path == save_path:
 			previous = snapshot(bag)
 		return
+	# Keep the last unreadable copy intact. A new household has no files.
+	writable = not found
 
 
 func valid_paper(key: String) -> bool:
@@ -87,25 +105,33 @@ func tick(bag, delta):
 		checkpoint(bag)
 
 
-func checkpoint(bag):
+func checkpoint(bag) -> bool:
 	if not writable:
-		return
+		return false
 	var text = snapshot(bag)
 	if text == previous:
-		return
-	var file = FileAccess.open(save_path + ".tmp", FileAccess.WRITE)
+		return true
+	var pending = save_path + ".writing"
+	var file = FileAccess.open(pending, FileAccess.WRITE)
 	if file:
 		file.store_string(text)
 		file.flush()
 		file.close()
-	if not file or FileAccess.get_file_as_string(save_path + ".tmp") != text:
+	if not file or FileAccess.get_file_as_string(pending) != text:
 		push_warning("Could not save neighbourhood")
-		return
-	var dir = DirAccess.open("user://")
-	if previous != "" and dir.file_exists(save_path):
-		if dir.file_exists(save_path + ".bak"):
-			dir.remove(save_path + ".bak")
-		if dir.rename(save_path, save_path + ".bak") != OK:
-			return
-	if dir.rename(save_path + ".tmp", save_path) == OK:
+		return false
+	if FileAccess.file_exists(save_path):
+		var digest = FileAccess.get_sha256(save_path)
+		if digest.is_empty():
+			return false
+		# A recovered household must not rotate the broken file over its backup.
+		var keep = save_path + (".bak" if previous != "" else ".damaged-" + digest)
+		if DirAccess.dir_exists_absolute(keep):
+			return false
+		if not FileAccess.file_exists(keep) or FileAccess.get_sha256(keep) != digest:
+			if DirAccess.copy_absolute(save_path, keep) != OK or FileAccess.get_sha256(keep) != digest:
+				return false
+	if DirAccess.rename_absolute(pending, save_path) == OK:
 		previous = text
+		return true
+	return false

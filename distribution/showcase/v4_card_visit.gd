@@ -176,6 +176,25 @@ func _offer(index, kind, left, right):
 	return not failures
 
 
+func _slip(city, expected):
+	var jam = city.stand.jam
+	var view = city.get_viewport()
+	for down in [true, false]:
+		var event = InputEventKey.new()
+		event.keycode = KEY_F8
+		event.physical_keycode = KEY_F8
+		event.shift_pressed = true
+		event.pressed = down
+		view.push_input(event, true)
+		await process_frame
+	verify(await until(func(): return jam.shelf and jam.caption(0) == expected, 4.), expected)
+	if failures:
+		print("SLIP ACTUAL ", jam.caption(0), " ", jam.notice)
+	else:
+		await together("slip-" + str(events.size()))
+	await _put_away(city)
+
+
 func _offers():
 	if not await _pick_card(demo, 0):
 		return
@@ -218,7 +237,7 @@ func _offers():
 		"Midway for Paper Jam changes both albums together"
 	)
 	_record("swap completed")
-	await _put_away(demo)
+	await _slip(demo, "Last cards   •   Gave Lily’s Midway   •   Got Paper Jam")
 
 
 func _visible(city):
@@ -357,6 +376,7 @@ func _reconnect():
 		"returning guest retains their received cards, trade and display"
 	)
 	_record("rejoined")
+	await _slip(sun, "Last cards   •   Gave Paper Jam   •   Got Lily’s Midway")
 
 
 func _save_checks():

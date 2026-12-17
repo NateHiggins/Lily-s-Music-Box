@@ -173,14 +173,44 @@ func tell(words, seconds := 3.4):
 	remaining = seconds
 
 
-func pay(which):
-	if which == 1:
-		return true
-	if pennies < 1:
+# Save the balance and related goods or errand in a single generation.
+# The caller restores any related fields before returning on failure.
+func settle(delta_coins):
+	if pennies + delta_coins < 0:
 		tell("No pennies left. Ask someone for a job.")
 		return false
-	pennies -= 1
-	return true
+	pennies += delta_coins
+	if memory.checkpoint(self):
+		return true
+	pennies -= delta_coins
+	tell("Couldn’t save. Try again.")
+	return false
+
+
+func pay(which):
+	return which == 1 or settle(-1)
+
+
+func stamp_plate(design: int) -> bool:
+	var current = memory.plate
+	if design < 1 or design > 512 or current == design:
+		return false
+	memory.plate = design
+	if settle(-1):
+		return true
+	memory.plate = current
+	return false
+
+
+func collect_order():
+	var hand = selected
+	fetched = true
+	selected = -1
+	if settle(0):
+		return true
+	fetched = false
+	selected = hand
+	return false
 
 
 func visit():
@@ -191,6 +221,11 @@ func visit():
 			var n = Shifts.favour(client, int(finished.get(client, 0)), JOBS.size())
 			order = JOBS[n]
 			fetched = false
+			if not settle(0):
+				client = ""
+				order = -1
+				address = -1
+				return
 			tell(client + "   “" + LINES[n] + "”", 4.5)
 		elif client != nearby or address != location:
 			tell("First help " + client + " in " + PLACES[address] + ".")
@@ -199,30 +234,45 @@ func visit():
 		elif selected != order:
 			tell("Open the carpetbag. Take " + Bag.NAMES[order] + ".")
 		else:
-			pennies += 3
-			finished[client] = int(finished.get(client, 0)) + 1
-			var tune = dedicate(client,order)
-			var host = ["Sunday Best B161","Rent Party H91","Night Press H94","Night Press H114"][tune.house]
-			tell(client+"   +3¢   •   “Play "+tune.title+" for me?”\n♫   "+host+"   /   "+Device.pick("M","D-pad ↑")+" on the street",5.4)
+			var who = client
+			var item = order
+			var prior = finished.get(who)
+			finished[who] = int(finished.get(who, 0)) + 1
 			client = ""
 			order = -1
 			address = -1
 			selected = -1
 			fetched = false
+			if not settle(3):
+				client = who
+				order = item
+				address = location
+				selected = item
+				fetched = true
+				if prior == null:
+					finished.erase(who)
+				else:
+					finished[who] = prior
+				return
+			var tune = dedicate(who,item)
+			var host = ["Sunday Best B161","Rent Party H91","Night Press H94","Night Press H114"][tune.house]
+			tell(who+"   +3¢   •   “Play "+tune.title+" for me?”\n♫   "+host+"   /   "+Device.pick("M","D-pad ↑")+" on the street",5.4)
 	elif merchant >= 0:
 		if news and merchant == 3:
 			news.buy("speaker")
 		elif order == merchant and not fetched:
-			fetched = true
-			selected = -1
+			if not collect_order():
+				return
 			tell("Paid by " + client + "   ·   " + Bag.NAMES[order] + " packed")
 		elif has_good(merchant):
 			tell("Already in your carpetbag.")
 		elif pennies < 1:
 			tell("Ask a neighbour for a job. Earn 3¢.")
 		else:
-			pennies -= 1
 			owned[merchant] = true
+			if not settle(-1):
+				owned.erase(merchant)
+				return
 			tell(Bag.NAMES[merchant] + " packed    −1¢")
 
 
@@ -474,11 +524,15 @@ func find_target():
 
 
 func _exit_tree():
+	shifts.collect_outfits(true)
 	if demo != null:
 		memory.checkpoint(self)
 
 
 func _process(delta):
+	if demo._closing:
+		return
+	shifts.collect_outfits()
 	memory.tick(self, delta)
 	if news and news.active():
 		return

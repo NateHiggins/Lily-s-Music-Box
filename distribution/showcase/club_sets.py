@@ -17,6 +17,7 @@ GATHER, PLAY, CURTAIN = range(1, 4)
 STALE = 1.5
 INVITATION, COUNT_IN, SHOW, BOW = 100, 5, 120, 10
 HOLD = 4
+REFILL = 20
 # Instrument and three eight-step masks, low bit first. Bass and brushes
 # establish a pulse even in a duet. Clarinet and bell answer on the gaps.
 # Larger bands add short pickups. Swap pairs for seats nine through sixteen
@@ -66,16 +67,21 @@ class Band:
         self.start = None
         self.seats = {}  # Insertion order gives the next leader if someone steps away.
         self.parts = {}
+        self.vacancy = None
         self.verse = 0
         self.in_tune = 0
         self.since = None
 
     def add(self, club, seat, now):
         self.seats[seat] = (club.house.people[seat], now)
-        if len(self.seats) == 2:
+        if self.vacancy:
+            self.parts[seat] = self.vacancy[1]
+            self.vacancy = None
+            self.since = None
+        elif len(self.seats) == 2:
             self.start = now + COUNT_IN
 
-    def drop(self, seat):
+    def drop(self, seat, lost_at=None):
         if seat not in self.seats:
             return
         del self.seats[seat]
@@ -84,8 +90,14 @@ class Band:
         if self.phase == PLAY:
             # No hold time carries across a change of personnel.
             self.since = None
-            if len(self.seats) < 2:
-                self.seats.clear()
+            part = self.parts.pop(seat)
+            if len(self.seats) == 1:
+                if lost_at is None:
+                    self.seats.clear()
+                else:
+                    # One missing connection, one optional substitute. The
+                    # show clock keeps running and the survivor keeps playing.
+                    self.vacancy = (min(self.end, lost_at + REFILL), part)
 
     def visible(self, club, seat):
         return all(not club.house.apart(seat, other) for other in self.seats)
@@ -99,7 +111,9 @@ class Band:
                 or not available(club, seat, now) or club.rows[seat][5] != zone
                 or math.dist(club.rows[seat][1:4], self.centre) > 6.8 + POSE_EPS
             ):
-                self.drop(seat)
+                self.drop(seat, now if now - stamp >= STALE else None)
+        if self.vacancy and now >= self.vacancy[0]:
+            self.seats.clear()
         if caller in self.seats:
             self.seats[caller] = (club.house.people[caller], now)
         # A new block withdraws its author. It can't eject a target
@@ -125,7 +139,7 @@ class Band:
             row, part = club.rows[seat], self.parts[seat]
             if (row[6] >> 4, row[7]) == (part[0], part[self.verse]):
                 self.in_tune += 1
-        if self.in_tune != len(self.seats):
+        if self.vacancy or self.in_tune != len(self.seats):
             self.since = None
         elif self.since is None:
             self.since = now
@@ -140,6 +154,8 @@ class Band:
 
     def card(self, seat, now):
         end = self.start if self.phase == GATHER and self.start is not None else self.end
+        if self.vacancy:
+            end = self.vacancy[0]
         instrument, mask = 255, 0
         if seat in self.seats:
             if self.phase == GATHER:
@@ -165,9 +181,9 @@ class Sessions:
     def members(self):
         return {seat for band in self.bands.values() for seat in band.seats}
 
-    def leave(self, seat):
+    def leave(self, seat, lost_at=None):
         for zone, band in tuple(self.bands.items()):
-            band.drop(seat)
+            band.drop(seat, lost_at)
             if not band.seats:
                 del self.bands[zone]
 
@@ -190,7 +206,8 @@ class Sessions:
             self.repost[owner] = now + 10
             band = self.bands[zone] = Band(point, now)
         elif (
-            not band or band.phase != GATHER or len(band.seats) >= len(CHART)
+            not band or (band.phase != GATHER and not band.vacancy)
+            or len(band.seats) >= len(CHART)
             or math.dist(point, band.centre) > 6.0 + POSE_EPS or not band.visible(club, seat)
         ):
             return

@@ -107,8 +107,11 @@ func answer(i, resident, bag):
 	memory.greetings[part.name] = count + 1
 	if showing and not memory.helped.has(part.name):
 		memory.helped[part.name] = true
-		bag.pennies += 1
-		bag.tell("%s   ·   +1¢   ·   %d / %d favours" % [part.name, memory.helped.size(), rows.size()])
+		if bag.settle(1):
+			bag.tell("%s   ·   +1¢   ·   %d / %d favours" % [part.name, memory.helped.size(), rows.size()])
+		else:
+			memory.helped.erase(part.name)
+			last_show = -1
 	elif take == 0 and not memory.helped.has(part.name):
 		var key_hint = preload("res://showcase/input_device.gd").pick("E", "A")
 		bag.tell(key_hint + "   Ask " + part.name + " for a hint", 2.6)

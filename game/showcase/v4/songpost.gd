@@ -105,7 +105,7 @@ func store(sample, keep):
 	var cfg = ConfigFile.new()
 	cfg.set_value("cards", "filed", sample)
 	cfg.set_value("cards", "album", keep)
-	if cfg.save(file_path) != OK:
+	if not preload("res://showcase/v4/profile_write.gd").commit(file_path, cfg):
 		say("Could not save this postcard")
 		return false
 	private_sample = sample

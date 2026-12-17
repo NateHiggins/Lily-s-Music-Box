@@ -584,17 +584,30 @@ func advance(delta):
 			hint = "North end   •   Hold right mouse or RT to zoom"
 		if hint.is_empty():
 			hint = "Step on all 5 keys   •   Ride back under the roof"
-	elif point.y < 1. and point.distance_to(Vector3(31., 0, -4.2)) < 7.:
-		hint = "Eastern Plaza   •   Go up for a free train ride"
-	elif point.y > 2. and point.x > 28. and point.x < 104. and point.z > -7. and point.z < 24.:
-		if point.y < 8.:
-			hint = "Take the first stairs to the free train"
-		elif point.z > 12.:
-			hint = "Go back to the landing for the free train"
-		elif point.y < 15.:
-			hint = "Take the stairs in the middle of the platform"
-		else:
-			hint = "Walk onto the train at the Overlook sign"
+	else:
+		hint = _station_hint(point)
+
+
+func _station_hint(point: Vector3) -> String:
+	var foot := point.y < 1. and point.distance_to(Vector3(31., 0, -4.2)) < 7.
+	var stairs := point.y > 2. and point.x > 28. and point.x < 104. and point.z > -7. and point.z < 24.
+	if not foot and not stairs:
+		return ""
+	# Boarding and platform actions take precedence in advance(). Once the
+	# solo visitor heads home, the guide above points down these same stairs.
+	if ward.v4_streets:
+		var session = ward.row.conductor.demo.table
+		if session.mode == session.SOLO and session.state.chapter == 6:
+			return "Harukiya   •   Look for the red lantern" if foot else "Eastern Plaza   •   Stairs down to the street"
+	if foot:
+		return "Eastern Plaza   •   Go up for a free train ride"
+	if point.y < 8.:
+		return "Take the first stairs to the free train"
+	if point.z > 12.:
+		return "Go back to the landing for the free train"
+	if point.y < 15.:
+		return "Take the stairs in the middle of the platform"
+	return "Walk onto the train at the Overlook sign"
 
 
 func progress_at(seconds):

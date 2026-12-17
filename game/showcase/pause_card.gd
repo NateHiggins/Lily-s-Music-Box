@@ -21,6 +21,7 @@ var settings_button: Button
 var controls := VBoxContainer.new()
 var volume: HSlider
 var sensitivity: HSlider
+var shade: HSlider
 var from_roof := false
 var controls_changed := false
 var stack: VBoxContainer
@@ -93,6 +94,7 @@ func _ready() -> void:
 	controls.add_theme_constant_override("separation", 10)
 	volume = _slider("Master volume", 0, 100, Prefs.volume)
 	sensitivity = _slider("Look speed", 25, 200, Prefs.sensitivity)
+	shade = _slider("Subtitle shade", 0, 100, Prefs.caption_shade())
 	display_button = _button(controls, "", _toggle_display)
 	_display_label()
 	controls_button = _button(controls, "Controls", open_remap)
@@ -124,6 +126,8 @@ func _slider(caption: String, low: int, high: int, initial: int) -> HSlider:
 		if slider == volume:
 			Prefs.volume = int(value)
 			Prefs.apply_volume()
+		elif slider == shade:
+			Prefs.set_caption_shade(int(value))
 		else:
 			Prefs.sensitivity = int(value))
 	return slider
@@ -139,6 +143,7 @@ func _toggle_display() -> void:
 func _defaults() -> void:
 	volume.value = 100
 	sensitivity.value = 100
+	shade.value = Prefs.CAPTION_DEFAULT
 	if not Prefs.fullscreen: _toggle_display()
 
 func open_controls(roof: bool) -> void:

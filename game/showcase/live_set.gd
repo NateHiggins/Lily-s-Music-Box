@@ -3,6 +3,10 @@ extends Camera3D
 ## cutting back to a listener never changes their position or gaze.
 signal floor_changed(walking: bool)
 
+const CITY_FAR := 3200.0
+# The back bar fills these frames. Avoid drawing the streets behind its wall.
+const COUNTER_INSERTS := ["fizz", "dance", "till", "toast", "smoke"]
+
 # Each mark is in seconds on the performance transport. The negative space
 # between phrases is the visitor's: walk the room and choose an angle.
 const EDIT := [
@@ -23,8 +27,8 @@ var exterior_frames := {}
 var skyline: Node3D
 const ROOF_ACTS := {
 	# Relative to the scaled actor pivot. Keep the camera above the roof.
-	"Tank":[.19,2.36], "Chorus":[.67,2.23], "Clock":[0.,2.16],
-	"Insomniac":[.82,3.05], "Playbill":[.62,3.35], "Tug":[.78,4.12]
+	"Tank":[.19,2.36], "Chorus":[.69,1.48], "Clock":[0.,2.16],
+	"Insomniac":[.82,3.05], "Playbill":[.62,3.35], "Tug":[.83,2.87]
 }
 
 func is_outside(i: int) -> bool:
@@ -35,6 +39,9 @@ func score_exteriors(id: String) -> void:
 	# Copy only the cut records. Never mutate the shared seasonal score.
 	exterior_frames = preload("res://showcase/programme.gd").NIGHTS[id][3]
 	cuts = cuts.duplicate()
+	# Open the final phrase to all three players without moving its downbeat.
+	if cuts[-1][1] in ["duet", "drums"]:
+		cuts[-1] = [cuts[-1][0], "bow"]
 	if id=="a_threat_in_the_blue" and cuts[6][1]=="duet": cuts[6]=[cuts[6][0],"drums"]
 	for i: int in exterior_frames:
 		assert(cuts[i][1] != "floor")
@@ -70,7 +77,7 @@ func setup(venue: Node3D, city: Node3D, eye: Camera3D, screen: CanvasLayer) -> v
 	cull_mask = eye.cull_mask
 	outdoor_precipitation = eye.get_cull_mask_value(19)
 	near = .035
-	far = 3200.0
+	far = CITY_FAR
 	veil = ColorRect.new()
 	veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	veil.color = Color("#0d0714")
@@ -98,6 +105,7 @@ func begin(lights: Node3D) -> void:
 
 
 func finish() -> void:
+	far = CITY_FAR
 	for spot: SpotLight3D in stage_rims:
 		spot.light_energy = stage_rims[spot]
 		spot.light_color = rim_colors[spot]
@@ -134,6 +142,7 @@ func sample(seconds: float) -> void:
 	if index != mark:
 		mark = index
 		var outside := is_outside(index)
+		far = 12.0 if not outside and shot in COUNTER_INSERTS else CITY_FAR
 		environment = null if outside else player_eye.environment
 		set_cull_mask_value(19,outside and outdoor_precipitation)
 		if walking != (shot == "floor"):
@@ -189,7 +198,9 @@ func sample(seconds: float) -> void:
 			if is_instance_valid(actor):
 				var framing: Array = ROOF_ACTS[shot]
 				var height := float(framing[0])
-				_frame(actor,Vector3(-.73+1.46*travel,height+.18,float(framing[1])),
+				# Look down over the wheelhouse to clear the far elevated line.
+				var lift := 1.24 if shot == "Tug" else (1.18 if shot == "Chorus" else .18)
+				_frame(actor,Vector3(-.73+1.46*travel,height+lift,float(framing[1])),
 					Vector3(0,height,0),40.)
 			else: _bridge("river",travel)
 		elif shot == "marquee":
@@ -219,7 +230,8 @@ func sample(seconds: float) -> void:
 		"smoke":
 			_frame(room,Vector3(-.65-.19*u,-1.40,30.82),Vector3(-.85,-1.53+.013*u,30.04),35.-2.*u)
 		"permit":
-			_frame(room,Vector3(.69+.25*u,-1.36,30.77),Vector3(.927,-1.515,30.),36.-2.*u)
+			# Track inside the hanging lamp so its face never covers the conductor.
+			_frame(room,Vector3(.54+.14*u,-1.29,30.49),Vector3(.89,-1.52,30.04),46.+3.*u)
 		"fan":
 			_frame(room,Vector3(-1.8+.65*u,-1.92,30.92),Vector3(-1.51,-1.17,29.97),35.,.06*(1.-2.*u))
 		"dance":

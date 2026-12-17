@@ -135,7 +135,14 @@ func save_profile():
 	f.set_value("stage", "stamps", earned)
 	f.set_value("stage", "look", outfit)
 	f.set_value("stage", "gender", gender)
-	return f.save(file) == OK
+	return preload("res://showcase/v4/profile_write.gd").commit(file, f)
+
+
+# Keep the stored unlock marker intact while the call receipt is playing.
+func toast_text(pad):
+	if pad and toast.begins_with("F5   New   •   "):
+		return "My look   •   " + toast.trim_prefix("F5   New   •   ")
+	return toast
 
 
 func award(i, quiet = false):
