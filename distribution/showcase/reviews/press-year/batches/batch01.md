@@ -381,7 +381,7 @@ All the authored numbers, names and mysteries survive: 1,912, Riverhead, 212 bui
 
 ### 1928-11-12/speaker/riddle • ADD
 
-*Why:* SOUVENIR (SPINE.md), exemplar week. 
+*Why:* SOUVENIR (SPINE.md), exemplar week.
 
 **Proposed** (0 words):
 
@@ -407,7 +407,7 @@ All the authored numbers, names and mysteries survive: 1,912, Riverhead, 212 bui
 
 ### 1928-11-13/speaker/riddle • ADD
 
-*Why:* SOUVENIR (SPINE.md), exemplar week. 
+*Why:* SOUVENIR (SPINE.md), exemplar week.
 
 **Proposed** (0 words):
 
@@ -433,7 +433,7 @@ All the authored numbers, names and mysteries survive: 1,912, Riverhead, 212 bui
 
 ### 1928-11-14/speaker/riddle • ADD
 
-*Why:* SOUVENIR (SPINE.md), exemplar week. 
+*Why:* SOUVENIR (SPINE.md), exemplar week.
 
 **Proposed** (0 words):
 
@@ -459,7 +459,7 @@ All the authored numbers, names and mysteries survive: 1,912, Riverhead, 212 bui
 
 ### 1928-11-15/speaker/riddle • ADD
 
-*Why:* SOUVENIR (SPINE.md), exemplar week. 
+*Why:* SOUVENIR (SPINE.md), exemplar week.
 
 **Proposed** (0 words):
 
