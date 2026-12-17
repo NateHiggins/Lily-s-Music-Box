@@ -1,0 +1,816 @@
+{
+ "batch": 17,
+ "status": "draft",
+ "theme": "Hoover's inauguration, 4 March 1929: the Exchange holds the Washington trunks, 41,000 parlors listen, and a cough falls between 'faithfully' and 'execute'. Around it: the Jones Law, the Listening Act through the Assembly 87 to 59, the Flushing ash-dump fire under Corona's parlors, Party Line's empty Friday and Moran's hat, the Hum engineer named, and valves under a dollar. Weekly incident, on credit and bylines: the Record of 5 Mar prints the oath in full, cough in brackets (the public account). The Speaker of the 6th credits the hand that got it to the reader: Sylvie Loop, who folds the morning bundles on the news stoop. The operators' own view of the oath hour is the Speaker of the 4th. On the route, Sylvie Loop is on the news stoop 04–09. Lift the twine loop and she folds it into a heart around the delivered brick.",
+ "notes": "**Edition-time fixes.**\n\n- **4 Mar, Record front:** the 06:00 caption showed 'a wet crowd at the Capitol before the oath', the oath being that noon in Washington. It becomes a file picture with no guessed year. The caption still matches the image (a wet crowd far from the portico). Today's oath and the forecast rain are named.\n\n**Read and kept (TIMING.md hits):** 2 Mar wire (Lasko at 7 a.m. yesterday); 5 Mar col1 (Assembly 'at 11 this morning', a preview) and col2 (fire at 8:20 p.m. last night); 6 Mar wire (Harlan at 6 p.m. yesterday); 7 Mar col3 (9:30 p.m. Tuesday). The 4 Mar wire's rain 'at 2:10 a.m.' falls before the edition. The Speaker of 5 Mar has the Act passing 'at twenty to four this afternoon', before its 17:00 edition.\n\n**Byrd's 'barrier'.** The quoted Little America message names the Ross Ice Barrier, real 1929 geography. By the editor's ruling it is kept as printed (KEEP).\n\n**Names:** Sylvie Loop (approved featured name), 6 Mar, Speaker col3. She works in Queens; nothing explains how she got there. The courtesy title 'Miss' is the Speaker's house style; if Lily prefers no title for her, drop it.\n\n**Carry-over out:** none.\n\n**Souvenir layer (w1520s, 17 Dec).** ADD: riddle x7, corner x4, notice x2, Ink Affairs (the tuner finds nothing wrong), Ink Well (the lobby card), Delia's letter, crossword No. 4, map (the bar), recipe, strip No. 17, serial ch. 4, Dear Doc Latch (two window clocks), Stars. **Names:** Delia Plume (2 Mar, 7 Mar); Sylvie Loop (strip, plus the existing 6 Mar col3), Nibs Kiln (strip). **Crossword seam:** February's solution (No. 3, batch 13, 2 Feb) is not yet written; the `solution` field is left for the seam and must be added before print. No replacements.",
+ "decisions": [
+  {
+   "slot": "1929-03-02/record/col1",
+   "status": "KEEP",
+   "reason": "Week's count: 23 horses down, nine lame in the thaw's ruts; the 15 March deadline restated (E8 anchor)."
+  },
+  {
+   "slot": "1929-03-02/record/col2",
+   "status": "PROTECT",
+   "reason": "Hum: Mr. Aldous Venn named as the Commission's engineer; Duke 'under consideration'. Fixed for 28 Mar."
+  },
+  {
+   "slot": "1929-03-02/record/col3",
+   "status": "KEEP",
+   "reason": "Greenpoint's tone on four nights; the complaint 'referred to Queens', the bureaucratic loop."
+  },
+  {
+   "slot": "1929-03-02/record/ear",
+   "status": "KEEP",
+   "reason": "Rain forecast at Washington on Monday, as fell."
+  },
+  {
+   "slot": "1929-03-02/record/lead",
+   "status": "KEEP",
+   "reason": "The Exchange holds its Washington trunks from 11:30 a.m. Monday. The 212 public buildings echo November's silence; Taft is to administer the oath (as in fact, 4 Mar 1929)."
+  },
+  {
+   "slot": "1929-03-02/record/wire",
+   "status": "KEEP",
+   "reason": "Lasko back at the Corona gasworks at 7 a.m. yesterday; work after the verdict."
+  },
+  {
+   "slot": "1929-03-02/speaker/col1",
+   "status": "KEEP",
+   "reason": "Listening Lady: the Kew Gardens luncheon with an empty chair for the President, paid off on the 4th ('Bless you')."
+  },
+  {
+   "slot": "1929-03-02/speaker/col2",
+   "status": "KEEP",
+   "reason": "Venn named; 'The dog is considering the Commission.'"
+  },
+  {
+   "slot": "1929-03-02/speaker/col3",
+   "status": "PROTECT",
+   "reason": "Where's WORS? A fourth launch off North Beach; readers' sums disagree. A WORS carrier."
+  },
+  {
+   "slot": "1929-03-02/speaker/drama",
+   "status": "KEEP",
+   "reason": "Saturday photo drama 'Beneath the El': the carters' thread as a posed true account, the mare Dolly and 'We won you sand'. It foretells the sand of 20 Mar without explaining anything."
+  },
+  {
+   "slot": "1929-03-02/speaker/ear",
+   "status": "KEEP",
+   "reason": "Washington expects rain; Speaker voice."
+  },
+  {
+   "slot": "1929-03-02/speaker/editorial",
+   "status": "PROTECT",
+   "reason": "Grail's Editor's Chair, 'She gave up nothing for Lent'. The clergy's replies answer him in his own column (Father Daly's coal bills, Rabbi Stern on the old Lilith), so Grail is printed being wrong, as the season plan asks."
+  },
+  {
+   "slot": "1929-03-02/speaker/lead",
+   "status": "KEEP",
+   "reason": "The Speaker's inaugural preview; 'Bring an umbrella to your parlor.'"
+  },
+  {
+   "slot": "1929-03-02/speaker/wire",
+   "status": "KEEP",
+   "reason": "'The coat did not report for work'; the fur coat refrain."
+  },
+  {
+   "slot": "1929-03-03/record/col1",
+   "status": "KEEP",
+   "reason": "The Stations of the Cross by telephone from nine parishes; 3,100 heard them (10 Mar) and 3,800 the next week (22 Mar)."
+  },
+  {
+   "slot": "1929-03-03/record/col2",
+   "status": "KEEP",
+   "reason": "The Phonautograph Society to record the oath in three parlors for the fifth copper case."
+  },
+  {
+   "slot": "1929-03-03/record/col3",
+   "status": "KEEP",
+   "reason": "Coolidge signed the Jones Law (real, 2 Mar 1929): five years and 10,000 dollars. Inspector Kane: instructions 'unchanged'."
+  },
+  {
+   "slot": "1929-03-03/record/ear",
+   "status": "KEEP",
+   "reason": "Rain; weather."
+  },
+  {
+   "slot": "1929-03-03/record/lead",
+   "status": "PROTECT",
+   "reason": "Listening Act third reading Tuesday at 11; the Burkhardt amendment; Tully's 40 gallery seats; the Clerk's machine at the door for the voice of 22 Jan."
+  },
+  {
+   "slot": "1929-03-03/record/wire",
+   "status": "KEEP",
+   "reason": "1,140 calls booked to Washington; the Speaker's wire answers it."
+  },
+  {
+   "slot": "1929-03-03/speaker/cartoon",
+   "status": "KEEP",
+   "reason": "Sunday cartoon on the Clerk's machine; matches the lead."
+  },
+  {
+   "slot": "1929-03-03/speaker/col1",
+   "status": "KEEP",
+   "reason": "The Act on Tuesday; 'None of them has been yet.'"
+  },
+  {
+   "slot": "1929-03-03/speaker/col2",
+   "status": "KEEP",
+   "reason": "The Society 'will bottle the oath three ways'; 'it will be the furniture'."
+  },
+  {
+   "slot": "1929-03-03/speaker/col3",
+   "status": "KEEP",
+   "reason": "Ask the Operator: 'The operator, however, will hear everything.' The operators' stake in the oath hour."
+  },
+  {
+   "slot": "1929-03-03/speaker/ear",
+   "status": "KEEP",
+   "reason": "'Resting its voice for Monday'; Speaker voice."
+  },
+  {
+   "slot": "1929-03-03/speaker/lead",
+   "status": "PROTECT",
+   "reason": "Party Line's first Friday without a tin, the warm end of the board 'where the Corona calls come in', the tin with 'the wrong string'. A protected carrier."
+  },
+  {
+   "slot": "1929-03-03/speaker/section",
+   "status": "KEEP",
+   "reason": "Brown Section plates of Queens reading about the oath before it happens. The captions show preparations, not the event (E1)."
+  },
+  {
+   "slot": "1929-03-03/speaker/wire",
+   "status": "KEEP",
+   "reason": "The 1,140 calls are 'people wishing to say they were listening'."
+  },
+  {
+   "slot": "1929-03-04/record/col1",
+   "status": "KEEP",
+   "reason": "Athletic Club closes 12–8; St. John's heard every game since 2 February."
+  },
+  {
+   "slot": "1929-03-04/record/col2",
+   "status": "KEEP",
+   "reason": "Yankee pitchers at St. Petersburg; Huggins orders the workouts recorded. The thread runs to the two trunks of 24 Mar."
+  },
+  {
+   "slot": "1929-03-04/record/col3",
+   "status": "KEEP",
+   "reason": "Second marathon on 6 April, 31 couples; Mrs. Corrigan's partner 'to be named', paid off on 13 Mar."
+  },
+  {
+   "slot": "1929-03-04/record/ear",
+   "status": "KEEP",
+   "reason": "Cloudy in Queens and rain at Washington; weather."
+  },
+  {
+   "slot": "1929-03-04/record/front",
+   "status": "RECUT",
+   "reason": "EDITION TIME (E1). A 06:00 picture cannot show the crowd 'before the oath' of today's noon ceremony in Washington. Caption it as a file picture, with no guessed year (Codex, 16 Dec). It still matches the image: a wet crowd far from the portico.",
+   "source_sha": "486f80b4a3",
+   "proposed": {
+    "caption": "From the Record's files: a wet crowd at the Capitol, far from the portico. Mr. Hoover takes the oath there today; rain is forecast."
+   }
+  },
+  {
+   "slot": "1929-03-04/record/lead",
+   "status": "KEEP",
+   "reason": "Mr. Hoover takes the oath today (real, 4 Mar 1929, Taft on the east portico). The schools, the courts and the Exchange; a correct preview."
+  },
+  {
+   "slot": "1929-03-04/record/wire",
+   "status": "KEEP",
+   "reason": "Rain began at Washington at 2:10 a.m., before the 06:00 edition."
+  },
+  {
+   "slot": "1929-03-04/speaker/col1",
+   "status": "KEEP",
+   "reason": "Kew Gardens says 'Bless you' to the empty chair at the cough; pays off the 2nd."
+  },
+  {
+   "slot": "1929-03-04/speaker/col2",
+   "status": "KEEP",
+   "reason": "Jones Law: 'what was a fine on Friday'. The precinct's unchanged instructions."
+  },
+  {
+   "slot": "1929-03-04/speaker/col3",
+   "status": "KEEP",
+   "reason": "THE WEEK'S INCIDENT, THE OPERATORS' VIEW: 206 calls for sickness, nine for fire and one from Ridgewood about the cough. The Record confirms the counts on the 5th."
+  },
+  {
+   "slot": "1929-03-04/speaker/ear",
+   "status": "KEEP",
+   "reason": "'The President is wet through. So are we.'"
+  },
+  {
+   "slot": "1929-03-04/speaker/lead",
+   "status": "KEEP",
+   "reason": "The oath heard in 41,000 parlors, and a cough nobody owns. Never attributed; 'it belongs to nobody'."
+  },
+  {
+   "slot": "1929-03-04/speaker/wire",
+   "status": "KEEP",
+   "reason": "The clerk counting coughs, paid off at 39 on 9 Mar."
+  },
+  {
+   "slot": "1929-03-05/record/col1",
+   "status": "PROTECT",
+   "reason": "Listening Act read 'at 11 a.m. today', a correct preview; Oakes's barn amendment."
+  },
+  {
+   "slot": "1929-03-05/record/col2",
+   "status": "KEEP",
+   "reason": "The Flushing ash-dump fire found at 8:20 p.m. yesterday; 'in the ash, not on it'. Starts the week-long fire."
+  },
+  {
+   "slot": "1929-03-05/record/col3",
+   "status": "KEEP",
+   "reason": "The Exchange carried the inaugural without fault, 216 calls, one 'concerning the cough'."
+  },
+  {
+   "slot": "1929-03-05/record/ear",
+   "status": "KEEP",
+   "reason": "Clearing and colder; weather."
+  },
+  {
+   "slot": "1929-03-05/record/lead",
+   "status": "PROTECT",
+   "reason": "THE WEEK'S PUBLIC ACCOUNT: the oath printed in full from the Exchange's trunk, 34 seconds, '(a cough)', '(Rain.)', unattributed. Fixed text the Speaker counts against."
+  },
+  {
+   "slot": "1929-03-05/record/wire",
+   "status": "KEEP",
+   "reason": "Smoke at Elmhurst at 1:10 a.m., before the edition."
+  },
+  {
+   "slot": "1929-03-05/speaker/col1",
+   "status": "KEEP",
+   "reason": "The Speaker's count: one cough in the oath, 38 in the address. 'Which the Record did not [print]' sets up the folder's view on the 6th."
+  },
+  {
+   "slot": "1929-03-05/speaker/col2",
+   "status": "KEEP",
+   "reason": "The ash fire; 'Corona has taken its washing in.'"
+  },
+  {
+   "slot": "1929-03-05/speaker/col3",
+   "status": "KEEP",
+   "reason": "Ask the Operator: 'Who coughed?' 411 callers. The operator 'asks that neither be counted'."
+  },
+  {
+   "slot": "1929-03-05/speaker/ear",
+   "status": "KEEP",
+   "reason": "'Somebody tell the ash it is Lent.'"
+  },
+  {
+   "slot": "1929-03-05/speaker/lead",
+   "status": "PROTECT",
+   "reason": "The Assembly passes the Act 87 to 59 at twenty to four, before the 17:00 edition. Tully's forty leave, and none is the voice."
+  },
+  {
+   "slot": "1929-03-05/speaker/wire",
+   "status": "KEEP",
+   "reason": "Harlan: 'when it is quiet enough to hear anything'."
+  },
+  {
+   "slot": "1929-03-06/record/col1",
+   "status": "KEEP",
+   "reason": "Second day of the fire; 108th Street's systems take down 'a crackling, like frying'."
+  },
+  {
+   "slot": "1929-03-06/record/col2",
+   "status": "KEEP",
+   "reason": "Valves at 98 cents, the first price under a dollar since January; eggs at 48, 'Lent having raised them'. The Record keeps the figures the Speaker's replaced column carried."
+  },
+  {
+   "slot": "1929-03-06/record/col3",
+   "status": "PROTECT",
+   "reason": "Hum: Venn enters on 28 March at 9 a.m.; Duke declined, 'the order naming one instrument'."
+  },
+  {
+   "slot": "1929-03-06/record/ear",
+   "status": "KEEP",
+   "reason": "Smoke over Corona and Elmhurst; weather."
+  },
+  {
+   "slot": "1929-03-06/record/lead",
+   "status": "PROTECT",
+   "reason": "Listening Act passed 87 to 59 at 3:40 p.m.; the amendments; to Harlan's committee. Fixed serial facts."
+  },
+  {
+   "slot": "1929-03-06/record/wire",
+   "status": "KEEP",
+   "reason": "Harlan at 6 p.m. yesterday: 'in its turn'."
+  },
+  {
+   "slot": "1929-03-06/speaker/col1",
+   "status": "KEEP",
+   "reason": "Harlan's room 'has no house system. He had it taken out.' Set-up for 26–28 Mar."
+  },
+  {
+   "slot": "1929-03-06/speaker/col2",
+   "status": "KEEP",
+   "reason": "Duke barred; 'lay down facing Astoria', which recurs on 28–29 Mar."
+  },
+  {
+   "slot": "1929-03-06/speaker/col3",
+   "status": "REPLACE",
+   "reason": "THE WEEK'S INCIDENT, A PARTICIPANT'S VIEW (credit and bylines, plan Feb–Apr). The Record printed the oath; the Speaker credits the hand that folded it. Sylvie Loop's work is ordinary and hers: the morning bundles on the news stoop, 04–09. The route detail: lift the twine loop and she folds it into a heart around the delivered brick. Her placement is Queens only and never explained (ruling press_toons_beyond_mist_20261216). Retired from this slot: the valves-under-a-dollar column. The Record's column 2 the same day keeps its figures, and the Speaker's lead of the 8th carries the valves story on. The 'omelette' line is the only loss.",
+   "source_sha": "7647ff9c0e",
+   "proposed": {
+    "headline": "The oath went out at four in the morning, under a twine heart",
+    "body": "Before anybody read Mr. Hoover's oath in yesterday's Record, somebody folded it. Miss Sylvie Loop folds the morning bundles on the news stoop from four, and loops the twine into a heart round the brick that holds them down. She read the oath twice as she folded. She says the cough is quieter in print, being in brackets."
+   }
+  },
+  {
+   "slot": "1929-03-06/speaker/ear",
+   "status": "KEEP",
+   "reason": "'It is Lent all week in Corona.'"
+  },
+  {
+   "slot": "1929-03-06/speaker/lead",
+   "status": "KEEP",
+   "reason": "The ash fire's second day; the crackle 'like bacon' to a Corona that gave up meat for Lent."
+  },
+  {
+   "slot": "1929-03-06/speaker/wire",
+   "status": "KEEP",
+   "reason": "The Woodhaven reader makes it forty coughs; paid off by the sneeze on the 7th."
+  },
+  {
+   "slot": "1929-03-07/record/col1",
+   "status": "PROTECT",
+   "reason": "WORS carol: Strand posts 22 bars, 'not nearly enough'. Leads to the 23rd bar (21–26 Mar)."
+  },
+  {
+   "slot": "1929-03-07/record/col2",
+   "status": "KEEP",
+   "reason": "Harlan's committee sets no date; Burkhardt sits outside from 3 until 6."
+  },
+  {
+   "slot": "1929-03-07/record/col3",
+   "status": "KEEP",
+   "reason": "Byrd serial: 300 miles from Dunedin, 24 below, and the sun 'low over the barrier', the real Ross Ice Barrier (Editor's ruling: real 1929 geography, kept as printed). Played to 190 at the window."
+  },
+  {
+   "slot": "1929-03-07/record/ear",
+   "status": "KEEP",
+   "reason": "Smoke over Corona; weather."
+  },
+  {
+   "slot": "1929-03-07/record/lead",
+   "status": "KEEP",
+   "reason": "Six acres, 'twelve feet down', 30 water carts; the Health Department 'does not require' eleven householders' records."
+  },
+  {
+   "slot": "1929-03-07/record/wire",
+   "status": "PROTECT",
+   "reason": "Moran at the Exchange at 4 p.m. yesterday with the supervisor of Position 43. A Party Line carrier."
+  },
+  {
+   "slot": "1929-03-07/speaker/col1",
+   "status": "KEEP",
+   "reason": "'The families say they did not require the crackling either.'"
+  },
+  {
+   "slot": "1929-03-07/speaker/col2",
+   "status": "KEEP",
+   "reason": "Burkhardt on Harlan's bench; 'The bench was very attentive.'"
+  },
+  {
+   "slot": "1929-03-07/speaker/col3",
+   "status": "PROTECT",
+   "reason": "Where's WORS? Pin 95, figures heard over a Steinway reader's inaugural playback. A WORS carrier."
+  },
+  {
+   "slot": "1929-03-07/speaker/ear",
+   "status": "KEEP",
+   "reason": "Smoke and a crackle; Speaker voice."
+  },
+  {
+   "slot": "1929-03-07/speaker/front",
+   "status": "KEEP",
+   "reason": "SERGEANT MORAN CALLS, marked 'Posed': a credited staged picture, allowed by the plan; matches the lead (E10)."
+  },
+  {
+   "slot": "1929-03-07/speaker/lead",
+   "status": "PROTECT",
+   "reason": "Moran's forty minutes at Position 43; Party Line asleep on his hat. Protected; nothing solved."
+  },
+  {
+   "slot": "1929-03-07/speaker/wire",
+   "status": "KEEP",
+   "reason": "The coughs agreed at 39; 'The reader had counted a sneeze.'"
+  },
+  {
+   "slot": "1929-03-08/record/col1",
+   "status": "KEEP",
+   "reason": "Gorman's 46-page brief, argued 18 Mar; the Marchetti warrant."
+  },
+  {
+   "slot": "1929-03-08/record/col2",
+   "status": "KEEP",
+   "reason": "The fire 'under control but not out' on its fourth day; the crackling 'fainter, but there'."
+  },
+  {
+   "slot": "1929-03-08/record/col3",
+   "status": "KEEP",
+   "reason": "The Society meets at 8 tonight on record No. 23; 14 and 14 with Abbot's casting vote."
+  },
+  {
+   "slot": "1929-03-08/record/ear",
+   "status": "KEEP",
+   "reason": "Milder; weather."
+  },
+  {
+   "slot": "1929-03-08/record/lead",
+   "status": "KEEP",
+   "reason": "Newark's third shift and the sleeve at 92 cents. Mr. Jacob Fass of the Arcade counter, on the route, says customers 'buy one sleeve again, not six'. Two Jackson Avenue dealers have closed (the pawnbroker of 19 Feb)."
+  },
+  {
+   "slot": "1929-03-08/record/wire",
+   "status": "KEEP",
+   "reason": "Lasko applies for his overcoat at 3 p.m. yesterday; returned on 11 Mar."
+  },
+  {
+   "slot": "1929-03-08/speaker/col1",
+   "status": "KEEP",
+   "reason": "The overcoat and the fur: 'It is still nobody's.'"
+  },
+  {
+   "slot": "1929-03-08/speaker/col2",
+   "status": "KEEP",
+   "reason": "Abbot's casting call; Mrs. Grieve 'is bringing her own chair'."
+  },
+  {
+   "slot": "1929-03-08/speaker/col3",
+   "status": "KEEP",
+   "reason": "Ask the Operator: the 6:07 call from Kissena Park about 'something in a tree'. It sets up the robin recorded at 6:07 a.m. (Record, 9 Mar)."
+  },
+  {
+   "slot": "1929-03-08/speaker/ear",
+   "status": "KEEP",
+   "reason": "'Spring is on the line. Hold, please.'"
+  },
+  {
+   "slot": "1929-03-08/speaker/lead",
+   "status": "KEEP",
+   "reason": "Ninety-two cents a sleeve; the used-valve man goes into eggs, 'eggs break quieter'. Pays off the pawnbroker of 19 Feb."
+  },
+  {
+   "slot": "1929-03-08/speaker/wire",
+   "status": "PROTECT",
+   "reason": "Strand's 22 bars and 'a twenty-third that will not go on paper'. A WORS carrier."
+  },
+  {
+   "slot": "1929-03-02/speaker/riddle",
+   "status": "ADD",
+   "proposed": {
+    "ask": "What starts the morning straight and finishes it as a heart?",
+    "answer": "The stool with the short leg, at the quiet end of the bar. It is steadied nightly."
+   },
+   "reason": "SOUVENIR (SPINE.md). Answer names a findable place, thing or neighbour (TOON_QUARTER)."
+  },
+  {
+   "slot": "1929-03-03/speaker/riddle",
+   "status": "ADD",
+   "proposed": {
+    "ask": "I am a little window. Below me books are sewn; behind me a mouse looks out.",
+    "answer": "The twine on the news stoop, folded round the delivered brick by nine."
+   },
+   "reason": "SOUVENIR (SPINE.md). Answer names a findable place, thing or neighbour (TOON_QUARTER)."
+  },
+  {
+   "slot": "1929-03-04/speaker/riddle",
+   "status": "ADD",
+   "proposed": {
+    "ask": "What stands empty in a window, rocks when it is touched, and is steadied by a lean?",
+    "answer": "The little window over the bindery at Spine & Son. Its tenant is out by five."
+   },
+   "reason": "SOUVENIR (SPINE.md). Answer names a findable place, thing or neighbour (TOON_QUARTER)."
+  },
+  {
+   "slot": "1929-03-05/speaker/riddle",
+   "status": "ADD",
+   "proposed": {
+    "ask": "Turn me and my last bubble rises, and somebody soft stands on tiptoe to watch it.",
+    "answer": "The display pedestal in the bodega window. Rock it between noon and six."
+   },
+   "reason": "SOUVENIR (SPINE.md). Answer names a findable place, thing or neighbour (TOON_QUARTER)."
+  },
+  {
+   "slot": "1929-03-06/speaker/riddle",
+   "status": "ADD",
+   "proposed": {
+    "ask": "I have reels and an audience of two, and neither of them has eaten in years.",
+    "answer": "A honey jar on the bodega's low shelf. Turn it between six and ten."
+   },
+   "reason": "SOUVENIR (SPINE.md). Answer names a findable place, thing or neighbour (TOON_QUARTER)."
+  },
+  {
+   "slot": "1929-03-07/speaker/riddle",
+   "status": "ADD",
+   "proposed": {
+    "ask": "What slides along the bar and is caught under a glass by a long pair of ears?",
+    "answer": "The projection loft over the Arcade picture-house. Tap a reel; two skeletons tap back."
+   },
+   "reason": "SOUVENIR (SPINE.md). Answer names a findable place, thing or neighbour (TOON_QUARTER)."
+  },
+  {
+   "slot": "1929-03-08/speaker/riddle",
+   "status": "ADD",
+   "proposed": {
+    "ask": "Three of us share one floor and never once tread on it alone.",
+    "answer": "A coaster, at the end of the bar's banquette, between sets. Slide it."
+   },
+   "reason": "SOUVENIR (SPINE.md). Answer names a findable place, thing or neighbour (TOON_QUARTER)."
+  },
+  {
+   "slot": "1929-03-02/speaker/inkwell",
+   "status": "ADD",
+   "proposed": {
+    "headline": "The Ink Well: ten years on a lobby card",
+    "byline": "By Miss Della Pleat",
+    "body": "The Astoria studio's new comedy has had its lobby cards in the Arcade picture-house frame since Thursday, and Miss Delia Plume is on one, third from the left, drawn ten years older than she is. This column has said her ears were last season's. It never said last decade's. The poster artist has given her a matron's chin and a careful hem. The ears, to be fair, he left alone. They were the one part of her he could not improve."
+   },
+   "reason": "SOUVENIR (SPINE.md). The Ink Well. DELIA THREAD, the lobby card (SPINE b17-19), first printed by her rival, which keeps the Delia and Della rivalry alive and puts it on her side. The defendant-to-be is the studio's poster artist, never 'her animator'. Delia named (1 of 2 this week)."
+  },
+  {
+   "slot": "1929-03-02/speaker/crossword",
+   "status": "ADD",
+   "proposed": {
+    "headline": "The Quarter Crossword, No. 4",
+    "grid": [
+     "LATCH",
+     "O#W#I",
+     "ONION",
+     "P#N#G",
+     "SCENE"
+    ],
+    "across": [
+     {
+      "n": 1,
+      "clue": "What keeps a carrying case shut; a doctor of the quarter answers to it",
+      "answer": "LATCH"
+     },
+     {
+      "n": 4,
+      "clue": "Lent's best friend in the bodega soup pot",
+      "answer": "ONION"
+     },
+     {
+      "n": 5,
+      "clue": "What the Astoria studio shoots, one take at a time",
+      "answer": "SCENE"
+     }
+    ],
+    "down": [
+     {
+      "n": 1,
+      "clue": "What the twine makes on the news stoop before it makes a heart",
+      "answer": "LOOPS"
+     },
+     {
+      "n": 2,
+      "clue": "It ties the morning bundles",
+      "answer": "TWINE"
+     },
+     {
+      "n": 3,
+      "clue": "Tuned at the Hardware & Paint repair counter, ten till four",
+      "answer": "HINGE"
+     }
+    ],
+    "solution": "February's answers. Across: 1 STOOL, 4 EATEN, 5 TUNES. Down: 1 SLEET, 2 OFTEN, 3 LINES.",
+    "number": 4
+   },
+   "reason": "SOUVENIR (SPINE.md). Crossword No. 4, first Saturday of March. Every answer points at the quarter (Doc Latch's clasps, the bodega, the studio, the stoop's twine, Ivor Rivet's hinges). February's solution is owed at the seam: see notes. Seam (Claude): solution filled from batch 13's grid."
+  },
+  {
+   "slot": "1929-03-03/speaker/strip",
+   "status": "ADD",
+   "proposed": {
+    "title": "Around the Stoop",
+    "number": 17,
+    "panels": [
+     {
+      "staging": "Rain on the stoop. The brick sits in its cradle on the bundles. Nibs Kiln beside it under a folded-newspaper hat.",
+      "lettering": ""
+     },
+     {
+      "staging": "A gust lifts the top sheet. The brick holds everything else down. Sylvie Loop, soaked, gazes at it adoringly.",
+      "lettering": "It works without being thrown!"
+     },
+     {
+      "staging": "Nibs, newspaper hat drooping, looks anxiously up and down the empty street.",
+      "lettering": "Don't tell anybody."
+     }
+    ]
+   },
+   "reason": "SOUVENIR (SPINE.md). Strip No. 17, Lent arc. Rain is the 3 Mar ear. Hands out of frame."
+  },
+  {
+   "slot": "1929-03-04/record/inkaffairs",
+   "status": "ADD",
+   "proposed": {
+    "headline": "Tuner finds 'nothing wrong' with the bar's upright; minor keys still absent",
+    "body": "A tuner from a Steinway Street house examined the practice upright at the bar on Friday from 11 a.m. to 1:40 p.m., at the management's request, and found its 88 keys sound and its strings at pitch. His fee was 3 dollars. Asked by the band to play a minor chord, he did so, and the instrument sounded it major. He states that 'there is nothing wrong with the piano,' and that the remainder 'is a matter for the band.'"
+   },
+   "reason": "SOUVENIR (SPINE.md). Ink Affairs, Monday. PIANO THREAD, the tuner finds nothing wrong (SPINE b15-17). Reported the Monday after the Friday visit; the tuner is unnamed. The thread then rests until Hallowe'en (b51)."
+  },
+  {
+   "slot": "1929-03-05/record/notice",
+   "status": "ADD",
+   "proposed": {
+    "body": "Hat: sighted on Sunday at noon beneath the arcade clock, sheltering from the rain. It stayed until the hour struck, then left."
+   },
+   "reason": "SOUVENIR (SPINE.md). Hat serial, fortnightly sighting at a SPINE-listed spot (the arcade clock). Sunday's rain is the 3 Mar ear. No direction given."
+  },
+  {
+   "slot": "1929-03-05/speaker/corner",
+   "status": "ADD",
+   "proposed": {
+    "headline": "Three dance through the oath",
+    "body": "Yesterday at noon, while the borough held its breath for Mr. Hoover, the three dancers on the gallery tiles above Sunday Best kept dancing without music, every radio being busy. They heard the cough, and worked it into the routine. It is now the best step they have."
+   },
+   "reason": "SOUVENIR (SPINE.md). Points at the three flappers on the gallery tiles (touch: they trade steps). The cough is the 4 Mar oath, reported in the Speaker of the 4th; this is the next evening."
+  },
+  {
+   "slot": "1929-03-05/speaker/serial",
+   "status": "ADD",
+   "proposed": {
+    "title": "Twelve Hours of Silver",
+    "chapter": 4,
+    "body": "The gentleman was a Mr. Septimus Wendle, and he wanted the shoes for a costume ball on Saturday. 'I go as Mercury,' he told the pawnbroker. 'Winged feet. These will do with a little paint.' Left went rigid in the tissue paper. Paint. On silver. Right, who had never been called Mercury, thought it sounded rather fine. They were carried home under Mr. Wendle's arm and set on his mantel between a bust of somebody and a clock that did not go. Left spent the night planning an escape. Right spent it admiring the bust. At dawn Mr. Wendle came down with a pot of gold paint and a very small brush. (To be continued.)"
+   },
+   "reason": "SOUVENIR (SPINE.md). Serial 2, chapter 4 (SERIALS.md): sold to a gentleman for a costume ball; Left furious, Right flattered. Mr. Septimus Wendle is invented for the serial and named after nobody in the archive."
+  },
+  {
+   "slot": "1929-03-06/speaker/corner",
+   "status": "ADD",
+   "proposed": {
+    "headline": "A clean bill for the upright",
+    "body": "The tuner says the upright at the bar is in perfect health. The band says so is a man who only ever laughs. Since Friday it has played everything in C major, beautifully. The band has started writing blues in major keys. They are very short."
+   },
+   "reason": "SOUVENIR (SPINE.md). PIANO THREAD, the band's view of the tuner's finding (Record, 4 Mar). The practice upright is pointed at once in Feb (16 Feb) and once in March."
+  },
+  {
+   "slot": "1929-03-06/speaker/advice",
+   "status": "ADD",
+   "proposed": {
+    "headline": "Dear Doc Latch",
+    "letter": "Dear Doc Latch, I share a shop window with another clock. We were made the same year and have never once agreed. Lately I find I lose a beat only when she does. Is this love, or a fault in the spring? SLOW BY ONE, ARCADE SIDE",
+    "answer": "Dear Slow, it is both, and the second is easier to mend. Keep the repairer away from either of you. Two clocks that lose the same beat are keeping time together, which is more than most marriages manage. D. L."
+   },
+   "reason": "SOUVENIR (SPINE.md). Dear Doc Latch, lonely hearts. A letter from one of the two window clocks (touch: they miss a beat when wound). The marriage line glances at the outline couple without naming the case."
+  },
+  {
+   "slot": "1929-03-07/speaker/letter",
+   "status": "ADD",
+   "proposed": {
+    "headline": "A letter: ten years I never had",
+    "body": "Sir, the lobby card in the Arcade picture-house frame shows a dancer third from the left in the Astoria studio's new comedy. She is me, and she is ten years older than I am. I danced that scene in one afternoon. I did not age in it. I am told a lobby card is only a picture. So is every lobby card, and people believe every one. DELIA PLUME, above Bias Cut."
+   },
+   "reason": "SOUVENIR (SPINE.md). Letter. DELIA THREAD in her own voice (press_resident_remarks_20261216; PROPOSED for Lily's read). It argues the harm, which the Record's suit report of 11 Mar puts in figures. No animator; the card is the studio's. Delia named (2 of 2 this week)."
+  },
+  {
+   "slot": "1929-03-07/speaker/map",
+   "status": "ADD",
+   "proposed": {
+    "headline": "The pocket map: the bar, from the door to the quiet end",
+    "body": "Enter and keep left of the band, whose instruments stay where they stand. 1. The coat check: two skeletons, a hanger played like a triangle. 2. The end of the banquette: a dancer between sets, seven till eleven; slide a coaster. 3. The service hatch: three saucers on one tray, from four; touch the rim. 4. The side wall: the practice upright, asleep, major keys only. 5. The quiet end of the counter: the short-legged stool, steadied eight till eleven. 6. A table for two from Bias Cut; tap a chair."
+   },
+   "reason": "SOUVENIR (SPINE.md). Pocket map, first Thursday. A cutaway of the bar, all placements from TOON_QUARTER; nobody named. Art owed; this is the legend. Pins the piano thread's instrument for the reader."
+  },
+  {
+   "slot": "1929-03-07/speaker/recipe",
+   "status": "ADD",
+   "proposed": {
+    "headline": "From the bodega shelf: honey oats for a long cold walk",
+    "body": "Bring a pint of milk and water, half and half, to the boil and rain in a cup of oats. Stir ten minutes. Off the heat, add a pinch of salt and a spoon of honey from the jar on the bodega's low shelf, the one whose last bubble is still rising. Eat it standing, at six, before carrying anything. If the carters stop on the fifteenth, a great many people will be carrying things."
+   },
+   "reason": "SOUVENIR (SPINE.md). Recipe, odd-week Thursday. Points at the honey jar on the bodega's low shelf (Bram Clover, 06-10, unnamed). The carters' 15 March deadline is the Record's of 22 Feb."
+  },
+  {
+   "slot": "1929-03-08/record/notice",
+   "status": "ADD",
+   "proposed": {
+    "body": "Found on Saturday last, on the wall of Shoe Rebuilding: one reflection, small and oval, walking upward. It left by the sill. The shoe bench reports no mirror missing."
+   },
+   "reason": "SOUVENIR (SPINE.md). Lost and Found. Points at the polishing mirror at the shoe bench (Mabel Glint's Saturday touch, 09-11; she is not named)."
+  },
+  {
+   "slot": "1929-03-08/speaker/corner",
+   "status": "ADD",
+   "proposed": {
+    "headline": "Nothing to check",
+    "body": "The two skeletons in the bar's coat check have taken in few coats this week, the evenings being mild. To keep their hand in they play a hanger like a triangle, once for every customer who arrives without a coat. Thursday was the warmest yet. The hanger is exhausted."
+   },
+   "reason": "SOUVENIR (SPINE.md). Points at the coat-check skeletons (touch: they play a hanger like a triangle). Mild evenings from the 7-8 Mar ears. Their notice stops in September (SPINE section 8); nothing here anticipates it."
+  },
+  {
+   "slot": "1929-03-08/speaker/stars",
+   "status": "ADD",
+   "proposed": {
+    "headline": "Stars of the Quarter",
+    "signs": [
+     "Aries: a dancer's ears will finish what you started. The banquette, after seven.",
+     "Taurus: honey loosens in March. Turn the jar before ten.",
+     "Gemini: two dancers will copy you exactly. Tap a chair, then be careful what you tap.",
+     "Cancer: a hen in the tank loft has news. Pluck the line gently.",
+     "Leo: you will be drawn older than you are. Sue nobody yet.",
+     "Virgo: a basket comes home empty along the inner pavement. Carry nothing back with it.",
+     "Libra: the upright plays only in major. Whistle the rest yourself.",
+     "Scorpio: a crate lid wants steadying outside Left Luggage.",
+     "Sagittarius: the car at the inner stop kneels. Thank it before three.",
+     "Capricorn: a washer too many on the roof. Ask at five.",
+     "Aquarius: the dial above Radio Service turns faster this month. Keep up.",
+     "Pisces: a reflection walks up a wall on Saturday. Follow it as far as the sill."
+    ]
+   },
+   "reason": "SOUVENIR (SPINE.md). Stars of the Quarter, alternate Friday. Each line points at a placed spot or hour; Leo glances at the lobby card without a name."
+  }
+ ],
+ "ledger": [
+  {
+   "thread": "delia",
+   "date": "1929-03-02",
+   "slot": "speaker/inkwell",
+   "kind": "plant",
+   "fact": "Lobby card of the Astoria studio's new comedy in the Arcade picture-house frame since Thu 28 Feb; Delia third from the left, drawn ten years older. Della: 'It never said last decade's.'"
+  },
+  {
+   "thread": "delia",
+   "date": "1929-03-07",
+   "slot": "speaker/letter",
+   "kind": "beat",
+   "fact": "Delia's letter: she danced the scene in one afternoon; 'people believe every one.'"
+  },
+  {
+   "thread": "piano",
+   "date": "1929-03-04",
+   "slot": "record/inkaffairs",
+   "kind": "beat",
+   "fact": "Tuner (Steinway Street house) Fri 1 Mar 11 a.m.-1:40 p.m.: 88 keys sound, strings at pitch, fee 3 dollars; a minor chord sounds major; 'nothing wrong with the piano.' Thread rests to b51."
+  },
+  {
+   "thread": "piano",
+   "date": "1929-03-06",
+   "slot": "speaker/corner",
+   "kind": "beat",
+   "fact": "Band writing blues in major keys; 'very short.'"
+  },
+  {
+   "thread": "hat",
+   "date": "1929-03-05",
+   "slot": "record/notice",
+   "kind": "beat",
+   "fact": "Sighted Sun 3 Mar at noon beneath the arcade clock, in the rain; left when the hour struck."
+  },
+  {
+   "thread": "serial2",
+   "date": "1929-03-05",
+   "slot": "speaker/serial",
+   "kind": "beat",
+   "fact": "Ch. 4: Mr. Septimus Wendle buys them for a costume ball as Mercury; gold paint at dawn."
+  },
+  {
+   "thread": "strip",
+   "date": "1929-03-03",
+   "slot": "speaker/strip",
+   "kind": "beat",
+   "fact": "No. 17: the brick works without being thrown."
+  }
+ ],
+ "hooks": [
+  {
+   "date": "1929-03-07",
+   "kind": "decoration",
+   "proposal": "The pocket map of the bar pinned in the flat.",
+   "needs": "Drawn art and a pin-up interaction; not in copy."
+  },
+  {
+   "date": "1929-03-02",
+   "kind": "arcade",
+   "proposal": "The lobby card visible in the Arcade picture-house frame from 28 Feb until the studio redraws it (b24-27).",
+   "needs": "A card prop and a dated swap; drawn art owed; not in copy."
+  },
+  {
+   "date": "1929-03-02..08",
+   "kind": "scavenger",
+   "proposal": "Riddle answers of the week: stool with the short leg, twine, the bindery window, display pedestal, honey jar, projection loft, coaster.",
+   "needs": "Nothing printed promises it."
+  }
+ ],
+ "photos": [],
+ "verify": [
+  "The Arcade picture-house: a lobby-card frame a player can see (the card itself is owed art).",
+  "The arcade clock (hat sighting 3 Mar).",
+  "Gallery tiles above Sunday Best; three flappers.",
+  "Coat-check skeletons and a hanger at the bar.",
+  "Map legend: every numbered spot in the bar placed as described; band's instruments and sightlines clear.",
+  "Shoe Rebuilding has a wall and sill where a reflection could climb.",
+  "Display pedestal in the bodega window (Arlo Blot, 12-18)."
+ ]
+}

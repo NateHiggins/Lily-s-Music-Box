@@ -1,0 +1,790 @@
+{
+ "batch": 15,
+ "status": "draft",
+ "theme": "Lent opens and the trials of February. The Lasko trial (the Hale parlor admitted, played and cross-examined), the Chicago garage record and Burkhardt's amendment, the Jamaica marathon's end and award, the ice war on the Sound (35, 32, 30 cents), Greenpoint hearing the Hum, Byrd's ships leaving 42 men, and Biddy the Corona Ice mare down under the El, which starts the carters' letter. Weekly incident: the first new Newark valves reach the Arcade. The Record previews the truck on the 18th and counts 340 sleeves gone by 2:15 p.m. on the 19th. The Speaker of the 19th takes the other side of the counter: the Jackson Avenue pawnbroker who marks used valves down to 30 cents. On the route, the Arcade's hardware counter is where the sleeves were sold. Both halves already existed; nothing was displaced to build it.",
+ "notes": "**Edition-time fixes.**\n\n- **17 Feb, Record col1 (Steinway church):** the 06:00 paper said the sermon *was read* by telephone 'today'. It becomes 'will read ... this morning'. The valve queue (fourth on Newark's list) is kept; it pays off on 24 Feb (batch 16).\n- **17 Feb, Speaker lead (pastoral letter):** the 17:00 paper still said the faithful 'will be asked' at that morning's Masses. The tense now matches an evening paper ('were asked'). Every joke and the landlords' last line are kept.\n\n**Read and kept (TIMING.md hits):** 16 Feb lead (2:05 p.m. yesterday); 17 Feb wire (Little America at 9:45 p.m. last night); 19 Feb lead (jury sworn 4:40 p.m. yesterday); 20 Feb col3 and wire (Pratt at 4 p.m. and Haig at 9 p.m., both yesterday); 21 Feb wire and Speaker lead (Biddy at 7:10 p.m. last night); 22 Feb wire (Bowery Bay at 10 p.m. last night). Each reports the previous day.\n\n**Carry-over in:** batch 14's notes (read after it landed) declare no carry-over; they confirm that Lasko's Monday (18 Feb) is previewed correctly on 15 Feb. The 16 Feb wire (Gorman's appeal) and lead (the Chicago inquest) follow the 15 Feb items as kept there.\n\n**Carry-over out:** none. The carters' letter (17 Feb), the 15 March deadline (22 Feb) and Biddy run on through batches 16–19 unchanged.\n\n**Names:** none this week.\n\n**Souvenir layer (w1520s, 17 Dec).** ADD: riddle x7, corner x3, notice x2, Ink Affairs (the insurance hearing closes, decision reserved, rider invited by 1 May), Ink Well, strip No. 15 (Lent arc opens), serial ch. 2, Dear Doc Latch (the band's piano), recipe, card No. 8 Skip Punch, Stars. **Names:** Doc Latch (18 Feb, Record); Skip Punch (22 Feb, card); Sylvie Loop and Nibs Kiln (strip). **Seam in:** the 16 Feb riddle has no answer field (filled at the seam from batch 14's last riddle). The insurance item refers to Doc Latch's testimony without re-quoting it, so batch 13-14's wording governs. No replacements.",
+ "decisions": [
+  {
+   "slot": "1929-02-16/record/col1",
+   "status": "KEEP",
+   "reason": "The Jamaica marathon ends: the Dunns at 11:52 p.m., 243 hours 50 minutes, Mrs. Corrigan alone until 12:30 a.m., all before the 06:00 edition. Feeds the award (18th–19th) and Mrs. Corrigan's April marathon with a trombonist."
+  },
+  {
+   "slot": "1929-02-16/record/col2",
+   "status": "KEEP",
+   "reason": "Week's count: the harvest closed at 88,900 tons, 1,100 short. Mr. Pratt's 'in price, or in sawdust' sets up the ice war of the 19th–23rd and the summer contracts."
+  },
+  {
+   "slot": "1929-02-16/record/col3",
+   "status": "KEEP",
+   "reason": "Byrd's ships to sail Tuesday, leaving 42 men; played to 340 at the Record's window, the running neighbourhood ritual that peaks with 600 on 18 Mar."
+  },
+  {
+   "slot": "1929-02-16/record/ear",
+   "status": "KEEP",
+   "reason": "Weather; the Monday thaw matches the rain of the 18th."
+  },
+  {
+   "slot": "1929-02-16/record/lead",
+   "status": "PROTECT",
+   "reason": "The Clark Street garage record (the real St. Valentine's Day killings, 14 Feb 1929) played in open session. Feeds Burkhardt's amendment (18th) and Harlan's refusal (21st). The voices stay unidentified; nothing is explained."
+  },
+  {
+   "slot": "1929-02-16/record/wire",
+   "status": "KEEP",
+   "reason": "Gorman appeals Justice Rourke's order; the appeal is dated on 26 Feb and argued on 18 Mar."
+  },
+  {
+   "slot": "1929-02-16/speaker/col1",
+   "status": "KEEP",
+   "reason": "The Speaker declines to describe the garage record: its restraint about the dead (design §4), set against Grail's editorial the same day."
+  },
+  {
+   "slot": "1929-02-16/speaker/col2",
+   "status": "KEEP",
+   "reason": "Ask the Operator on the prize; the band joke prepares Mrs. Corrigan's 'unfinished business with a band' (25 Feb)."
+  },
+  {
+   "slot": "1929-02-16/speaker/col3",
+   "status": "PROTECT",
+   "reason": "Where's WORS? at 81 pins, and Mr. Pike's empty box of pins. A WORS 1610 carrier; the count runs to 82 on the 20th."
+  },
+  {
+   "slot": "1929-02-16/speaker/drama",
+   "status": "KEEP",
+   "reason": "Saturday photo drama 'The Marathon Baby', posed and credited to the Speaker players; matches the week's marathon."
+  },
+  {
+   "slot": "1929-02-16/speaker/ear",
+   "status": "KEEP",
+   "reason": "Speaker ear on the marathon; no fact of its own."
+  },
+  {
+   "slot": "1929-02-16/speaker/editorial",
+   "status": "PROTECT",
+   "reason": "Grail's Editor's Chair on Lilith's black-lace valentine, one of the 53. Mrs. Gorski's letter lets a reader contradict him in his own column, the season's room for Grail to be wrong."
+  },
+  {
+   "slot": "1929-02-16/speaker/lead",
+   "status": "KEEP",
+   "reason": "The Speaker's account of the marathon's end, 'last night' correct for the evening. 'The Kings have still not noticed' starts the band thread."
+  },
+  {
+   "slot": "1929-02-16/speaker/wire",
+   "status": "KEEP",
+   "reason": "Answers the Record's wire on Gorman's appeal; the Board's silence 'higher up'."
+  },
+  {
+   "slot": "1929-02-17/record/col1",
+   "status": "RECUT",
+   "reason": "EDITION TIME. The 06:00 Sunday Record said the sermon 'was read' by telephone 'today', hours before the service. Now a preview. The 212 shut-ins, the fifth Sunday and the fourth place on Newark's valve list are kept; the valve arrives on 24 Feb.",
+   "source_sha": "4de3a34d92",
+   "proposed": {
+    "headline": "Steinway church to read by telephone a fifth Sunday; fourth for a valve",
+    "body": "Members of the First Reformed Church of Steinway will read the sermon by telephone this morning to its 212 shut-ins for a fifth Sunday. The Newark works resumed making on Monday; the church is fourth on its list for a fifty-watt output valve, the Rev. Martin Ostrander says."
+   }
+  },
+  {
+   "slot": "1929-02-17/record/col2",
+   "status": "KEEP",
+   "reason": "Lasko trial preview: Judge Conklin rules at 10 tomorrow on the parlor record. 'The fur coat has not been found' is the serial's refrain to 12 Mar."
+  },
+  {
+   "slot": "1929-02-17/record/col3",
+   "status": "KEEP",
+   "reason": "Carters count 21 horses down since 1 December, four under the El; the letter to the Transit Commission opens the carters' thread that closes on 22 Mar."
+  },
+  {
+   "slot": "1929-02-17/record/ear",
+   "status": "KEEP",
+   "reason": "Weather; rain Monday, as fell."
+  },
+  {
+   "slot": "1929-02-17/record/lead",
+   "status": "KEEP",
+   "reason": "The Diocese's Lenten letter, read 'this morning' as a preview (Ash Wednesday fell on 13 Feb 1929). 'Operators not bound' recurs on 3, 10 and 22 Mar."
+  },
+  {
+   "slot": "1929-02-17/record/wire",
+   "status": "KEEP",
+   "reason": "Little America at 9:45 p.m. last night, before the edition; the pups aboard to say goodbye."
+  },
+  {
+   "slot": "1929-02-17/speaker/cartoon",
+   "status": "KEEP",
+   "reason": "Sunday cartoon on giving up listening for Lent; matches both leads."
+  },
+  {
+   "slot": "1929-02-17/speaker/col1",
+   "status": "KEEP",
+   "reason": "Listening Lady: the Forest Hills hostess's Lenten hour. Pays off on 14 Mar when she switches back on."
+  },
+  {
+   "slot": "1929-02-17/speaker/col2",
+   "status": "KEEP",
+   "reason": "Feder against the parlor, a preview; 'the only witness who stayed awake'."
+  },
+  {
+   "slot": "1929-02-17/speaker/col3",
+   "status": "KEEP",
+   "reason": "The Speaker's answer to the carters' count (E9); the horses 'have opinions', paid off on 18 Mar."
+  },
+  {
+   "slot": "1929-02-17/speaker/ear",
+   "status": "KEEP",
+   "reason": "Lent ear; Speaker voice."
+  },
+  {
+   "slot": "1929-02-17/speaker/lead",
+   "status": "RECUT",
+   "reason": "EDITION TIME. The 17:00 paper said the faithful 'will be asked' at that morning's Masses. Only the tense changes. The thirty-eight churches, the operator's switchboard joke and the landlords' last line are kept.",
+   "source_sha": "9d41f60e86",
+   "proposed": {
+    "headline": "Diocese asks Queens to hang up on the house for an hour a night in Lent",
+    "deck": "The pastoral letter wants the system switched off each evening and the ears kept in custody; operators excused, being paid to hear",
+    "body": "This morning in thirty-eight Queens churches the faithful were asked to give up, for Lent, the one thing nobody in Queens has ever given up: listening. One hour a night, the letter says, switch off the house. Hear nothing that is not yours. The operators are excused, since they hear for a living, and one of them told us she would gladly give it up if the Diocese would take her switchboard for forty days. Several landlords have asked whether the letter applies to landlords. It does."
+   }
+  },
+  {
+   "slot": "1929-02-17/speaker/section",
+   "status": "KEEP",
+   "reason": "Brown Section plates: Lent, the soup sister, the Jamaica floor and Friday's trade. Neighbourhood life; no unknown face is named."
+  },
+  {
+   "slot": "1929-02-17/speaker/wire",
+   "status": "KEEP",
+   "reason": "Jackson the pup bites a sailor; Jackson stays behind (19th) and is 'in charge' by 15 Mar."
+  },
+  {
+   "slot": "1929-02-18/record/col1",
+   "status": "KEEP",
+   "reason": "LIC Athletic Club five 31–27, Dillon 14; St. John's Hospital listening, the season's thread to 4 Mar."
+  },
+  {
+   "slot": "1929-02-18/record/col2",
+   "status": "KEEP",
+   "reason": "Conklin rules at 10 this morning; correct preview."
+  },
+  {
+   "slot": "1929-02-18/record/col3",
+   "status": "KEEP",
+   "reason": "THE WEEK'S INCIDENT, SET-UP: the first Newark sleeves reach counters this morning at 1 dollar 10, the Arcade holding orders for 340. Sold out by 2:15 p.m. (19th)."
+  },
+  {
+   "slot": "1929-02-18/record/ear",
+   "status": "KEEP",
+   "reason": "Rain and river fog; weather."
+  },
+  {
+   "slot": "1929-02-18/record/lead",
+   "status": "PROTECT",
+   "reason": "Listening Act carrier: Burkhardt's amendment, Tully's 'convicts the building', third reading set for 5 Mar, and the gallery voice of 22 Jan still unidentified (the word 'resent' returns on 27 Mar)."
+  },
+  {
+   "slot": "1929-02-18/record/wire",
+   "status": "KEEP",
+   "reason": "Marathon award at noon; a preview."
+  },
+  {
+   "slot": "1929-02-18/speaker/col1",
+   "status": "KEEP",
+   "reason": "The St. John's patients send the team marks out of ten: neighbours as critics and authors."
+  },
+  {
+   "slot": "1929-02-18/speaker/col2",
+   "status": "KEEP",
+   "reason": "The Dunns take the prize at noon, before the 17:00 edition. Mrs. Corrigan's six hours on copper sets up her April entry."
+  },
+  {
+   "slot": "1929-02-18/speaker/col3",
+   "status": "KEEP",
+   "reason": "Burkhardt against Tully; 'what sentence a garage receives' is the Speaker's last line."
+  },
+  {
+   "slot": "1929-02-18/speaker/ear",
+   "status": "KEEP",
+   "reason": "'The parlor is in court today'; Speaker voice."
+  },
+  {
+   "slot": "1929-02-18/speaker/lead",
+   "status": "KEEP",
+   "reason": "Conklin admits the parlor at 10:04 and the jury is in by 4:40, both before the evening edition. 'A room is a witness when it is the only one present.'"
+  },
+  {
+   "slot": "1929-02-18/speaker/wire",
+   "status": "KEEP",
+   "reason": "The valves reach the Arcade at nine and Queens talks louder: the Speaker's beat of the week's incident."
+  },
+  {
+   "slot": "1929-02-19/record/back1",
+   "status": "PROTECT",
+   "reason": "The Interborough's Corona line 'has the stations shown on its maps and no others', though nobody asked. It seeds the platform that isn't there (Conductor Moriarty, 23 Mar). A report-only carrier."
+  },
+  {
+   "slot": "1929-02-19/record/back2",
+   "status": "KEEP",
+   "reason": "The Maspeth homing club's 'Loft 9' hen, homing from an unaccountable direction; pays off as 'the Extra' at Trenton (23 Mar)."
+  },
+  {
+   "slot": "1929-02-19/record/back3",
+   "status": "KEEP",
+   "reason": "Sanitation finds the Corona heaps sorted nine feet high, with no complaint on file. It seeds the ash fire (4 Mar) and the pickers' 'Ash Man' (23 Mar) without explaining either."
+  },
+  {
+   "slot": "1929-02-19/record/back4",
+   "status": "KEEP",
+   "reason": "The Society for the Prevention's dues notice, a deadpan running classified; its thanks to a Flushing member come on 23 Mar."
+  },
+  {
+   "slot": "1929-02-19/record/col1",
+   "status": "KEEP",
+   "reason": "Hallett's Point offers 35 cents; opens the ice war. Bowery Bay 'will not follow a price into the river'."
+  },
+  {
+   "slot": "1929-02-19/record/col2",
+   "status": "KEEP",
+   "reason": "The 1,000-dollar prize to the Dunns at noon yesterday; Mrs. Corrigan's records."
+  },
+  {
+   "slot": "1929-02-19/record/col3",
+   "status": "KEEP",
+   "reason": "THE WEEK'S PUBLIC ACCOUNT: the Arcade's hardware counter sells its 340 sleeves by 2:15 p.m. at 1 dollar 10, with no limit, and used valves fall to 30 cents. The counter is on the playable route."
+  },
+  {
+   "slot": "1929-02-19/record/ear",
+   "status": "KEEP",
+   "reason": "Clearing and colder; weather."
+  },
+  {
+   "slot": "1929-02-19/record/lead",
+   "status": "PROTECT",
+   "reason": "The Hale parlor admitted at 10:04 a.m. and the jury sworn at 4:40 p.m.: fixed facts of the Lasko serial (56 talesmen, two hours ten minutes, 'a room is a witness'). The fur coat refrain."
+  },
+  {
+   "slot": "1929-02-19/record/wire",
+   "status": "KEEP",
+   "reason": "Byrd's ships to sail at noon local time; the departure is reported on the 20th."
+  },
+  {
+   "slot": "1929-02-19/speaker/col1",
+   "status": "KEEP",
+   "reason": "Moran testifies this morning; Feder's 'lineman's string' plants the waxed cord without explaining it."
+  },
+  {
+   "slot": "1929-02-19/speaker/col2",
+   "status": "KEEP",
+   "reason": "THE WEEK'S INCIDENT, ANOTHER VIEW: the Jackson Avenue pawnbroker marks his used valves down to 30 cents and 'is looking for another line of work'. Pays off on 8 Mar when two dealers close and one goes into eggs."
+  },
+  {
+   "slot": "1929-02-19/speaker/col3",
+   "status": "KEEP",
+   "reason": "Ask the Operator on the ice men's telephone; household economy in the ice war."
+  },
+  {
+   "slot": "1929-02-19/speaker/ear",
+   "status": "KEEP",
+   "reason": "Ice at 35 cents; Speaker voice."
+  },
+  {
+   "slot": "1929-02-19/speaker/lead",
+   "status": "KEEP",
+   "reason": "The Speaker's ice war; 'Somebody will blink' pays off with Bowery Bay at 30 cents on the 22nd."
+  },
+  {
+   "slot": "1929-02-19/speaker/wire",
+   "status": "KEEP",
+   "reason": "Jackson stays behind; 'He has a job' pays off as 'Jackson in charge' (15 Mar)."
+  },
+  {
+   "slot": "1929-02-20/record/col1",
+   "status": "KEEP",
+   "reason": "Moran's two hours; Feder's waxed lacing cord, objection sustained. The record is played at 10 today."
+  },
+  {
+   "slot": "1929-02-20/record/col2",
+   "status": "KEEP",
+   "reason": "The ships leave the Bay of Whales; 42 men remain; reported at 9:50 p.m. last night."
+  },
+  {
+   "slot": "1929-02-20/record/col3",
+   "status": "KEEP",
+   "reason": "Whitestone cuts to 32 cents. Mr. Pratt was seen at the Whitestone office from 4 to 4:40 p.m. yesterday, with no explanation given."
+  },
+  {
+   "slot": "1929-02-20/record/ear",
+   "status": "KEEP",
+   "reason": "Fair and cold; weather."
+  },
+  {
+   "slot": "1929-02-20/record/lead",
+   "status": "PROTECT",
+   "reason": "Hum carrier: Greenpoint's 64 names, Haig's 'no hum in Kings County', and Rastin asked to read (he reads 41 on the 21st). The Hum is never explained."
+  },
+  {
+   "slot": "1929-02-20/record/wire",
+   "status": "KEEP",
+   "reason": "Haig at 9 p.m. last night: 'listened at Greenpoint and heard Queens'."
+  },
+  {
+   "slot": "1929-02-20/speaker/col1",
+   "status": "KEEP",
+   "reason": "The parlor heard this morning, before the evening edition: a clock, a dog, a window at the 51st minute."
+  },
+  {
+   "slot": "1929-02-20/speaker/col2",
+   "status": "KEEP",
+   "reason": "Ice war; 'We would pay well for that room's record' ties the price fight to the listening world."
+  },
+  {
+   "slot": "1929-02-20/speaker/col3",
+   "status": "PROTECT",
+   "reason": "Where's WORS? pin 82, the first from Brooklyn. A WORS carrier."
+  },
+  {
+   "slot": "1929-02-20/speaker/ear",
+   "status": "KEEP",
+   "reason": "Brooklyn and Queens; Speaker voice."
+  },
+  {
+   "slot": "1929-02-20/speaker/lead",
+   "status": "KEEP",
+   "reason": "The Speaker's Greenpoint story: 'never before been told it lives in the wrong borough'. The Hum is unexplained."
+  },
+  {
+   "slot": "1929-02-20/speaker/wire",
+   "status": "KEEP",
+   "reason": "Haig 'heard Queens'; answers the Record's wire."
+  },
+  {
+   "slot": "1929-02-21/record/col1",
+   "status": "KEEP",
+   "reason": "The Farewell Address to be read tomorrow at noon (Washington's Birthday) and recorded for the Phonautograph Society's 1978 case."
+  },
+  {
+   "slot": "1929-02-21/record/col2",
+   "status": "PROTECT",
+   "reason": "Rastin reads 41 cycles, the canon figure, at the Brooklyn end of the Greenpoint Avenue bridge, 1:20 a.m. yesterday."
+  },
+  {
+   "slot": "1929-02-21/record/col3",
+   "status": "KEEP",
+   "reason": "Harlan declines to hear Chicago, which fixes his character before 27 Mar, when his own room records a word."
+  },
+  {
+   "slot": "1929-02-21/record/ear",
+   "status": "KEEP",
+   "reason": "Snow by evening: the two inches of the 22nd."
+  },
+  {
+   "slot": "1929-02-21/record/lead",
+   "status": "PROTECT",
+   "reason": "The Hale parlor record played; 'Not this one either'; Hale identifies clock and dog. Fixed serial facts."
+  },
+  {
+   "slot": "1929-02-21/record/wire",
+   "status": "KEEP",
+   "reason": "Public account of Biddy's fall at 7:10 p.m. last night, 50 minutes down under the El. Starts the carters' meeting (22nd) and the stoppage (15–22 Mar)."
+  },
+  {
+   "slot": "1929-02-21/speaker/col1",
+   "status": "KEEP",
+   "reason": "Feder cross-examines Hale this morning; 'a short point, made at length'."
+  },
+  {
+   "slot": "1929-02-21/speaker/col2",
+   "status": "KEEP",
+   "reason": "Rastin and Haig; 'the meter does not face anything'."
+  },
+  {
+   "slot": "1929-02-21/speaker/col3",
+   "status": "KEEP",
+   "reason": "Farewell preview; the operators 'have heard longer, most Sundays'."
+  },
+  {
+   "slot": "1929-02-21/speaker/ear",
+   "status": "KEEP",
+   "reason": "'Ask any horse'; points at the lead."
+  },
+  {
+   "slot": "1929-02-21/speaker/front",
+   "status": "KEEP",
+   "reason": "DOWN UNDER THE EL; the caption matches the lead on the same front (E10)."
+  },
+  {
+   "slot": "1929-02-21/speaker/lead",
+   "status": "KEEP",
+   "reason": "The participant's view of the carters' thread: Biddy named, her driver, two patrolmen and a trolley crew with sacks and ashes. The 22nd horse. She leads the wagons back on 22 Mar."
+  },
+  {
+   "slot": "1929-02-21/speaker/wire",
+   "status": "KEEP",
+   "reason": "Biddy eats; the carters' meeting at eight, a preview."
+  },
+  {
+   "slot": "1929-02-22/record/col1",
+   "status": "KEEP",
+   "reason": "Farewell at noon today; the 197th anniversary is correct (born 1732). Banks and the Exchange closed."
+  },
+  {
+   "slot": "1929-02-22/record/col2",
+   "status": "KEEP",
+   "reason": "Hale 'could not say'; the People rest at 3:50 p.m. yesterday."
+  },
+  {
+   "slot": "1929-02-22/record/col3",
+   "status": "KEEP",
+   "reason": "Brooklyn declines the Greenpoint petitioners; Lacey rules Tuesday (26th)."
+  },
+  {
+   "slot": "1929-02-22/record/ear",
+   "status": "KEEP",
+   "reason": "Two inches of snow and the holiday; matches the Speaker's lead."
+  },
+  {
+   "slot": "1929-02-22/record/lead",
+   "status": "KEEP",
+   "reason": "The carters at Woodside Hall until 11:20 p.m.: 310 men and the 15 March deadline. It carries the thread to the stoppage of 15 Mar."
+  },
+  {
+   "slot": "1929-02-22/record/wire",
+   "status": "KEEP",
+   "reason": "Bowery Bay at 30 cents at 10 p.m. last night, closing the week's ice war."
+  },
+  {
+   "slot": "1929-02-22/speaker/col1",
+   "status": "KEEP",
+   "reason": "The carters' ultimatum; 'The El has not replied. It is dripping.'"
+  },
+  {
+   "slot": "1929-02-22/speaker/col2",
+   "status": "KEEP",
+   "reason": "Bowery Bay at thirty; 'July will tell' is a promise the summer keeps."
+  },
+  {
+   "slot": "1929-02-22/speaker/col3",
+   "status": "KEEP",
+   "reason": "Greenpoint 'does not want the Hum, it merely has it'."
+  },
+  {
+   "slot": "1929-02-22/speaker/ear",
+   "status": "KEEP",
+   "reason": "Washington's Birthday; Speaker voice."
+  },
+  {
+   "slot": "1929-02-22/speaker/lead",
+   "status": "KEEP",
+   "reason": "The Farewell at noon in 44 minutes to 1,400 in snow, for the 1978 case; the evening account is correct."
+  },
+  {
+   "slot": "1929-02-22/speaker/wire",
+   "status": "KEEP",
+   "reason": "Filed 'under goodbyes'; the Society's case."
+  },
+  {
+   "slot": "1929-02-16/speaker/riddle",
+   "status": "ADD",
+   "proposed": {
+    "ask": "I hold the morning down and never read a word of it. I am made of clay and I fit a cradle. What am I?",
+    "answer": "The hydrant cap on the inner pavement. A tiger with an ice basket springs to it in the mornings."
+   },
+   "reason": "SOUVENIR (SPINE.md). First riddle of the range; answer field omitted (filled at the seam). Seam (Claude): answer filled from the previous range's ledger."
+  },
+  {
+   "slot": "1929-02-17/speaker/riddle",
+   "status": "ADD",
+   "proposed": {
+    "ask": "I swing for a living, but I am out of work until somebody lends me a tail. What am I?",
+    "answer": "The brick on the news stoop. Its cradle is empty again by eight."
+   },
+   "reason": "SOUVENIR (SPINE.md). Answer names a findable place, thing or neighbour (TOON_QUARTER)."
+  },
+  {
+   "slot": "1929-02-18/speaker/riddle",
+   "status": "ADD",
+   "proposed": {
+    "ask": "What gets a shine on Saturday mornings and walks up a wall without a foot to its name?",
+    "answer": "The stopped pendulum on the stoop of Borrowed Time. Nudge it between eleven and five."
+   },
+   "reason": "SOUVENIR (SPINE.md). Answer names a findable place, thing or neighbour (TOON_QUARTER)."
+  },
+  {
+   "slot": "1929-02-19/speaker/riddle",
+   "status": "ADD",
+   "proposed": {
+    "ask": "What wears a cap but has no head, and is jumped on more often than it is walked round?",
+    "answer": "The spot of light from the polishing mirror at the shoe bench. Saturdays, nine till eleven."
+   },
+   "reason": "SOUVENIR (SPINE.md). Answer names a findable place, thing or neighbour (TOON_QUARTER)."
+  },
+  {
+   "slot": "1929-02-20/speaker/riddle",
+   "status": "ADD",
+   "proposed": {
+    "ask": "I sleep against a wall and speak only when spoken to, and lately only when I am in a good mood.",
+    "answer": "The hydrant cap outside Polar Ice, on the inner pavement. Stand clear between eight and noon."
+   },
+   "reason": "SOUVENIR (SPINE.md). Answer names a findable place, thing or neighbour (TOON_QUARTER)."
+  },
+  {
+   "slot": "1929-02-21/speaker/riddle",
+   "status": "ADD",
+   "proposed": {
+    "ask": "Three of us wait at the counter at noon, and we always end up in order of size. What are we?",
+    "answer": "The practice upright at the bar. The band has a petition; the piano has an opinion."
+   },
+   "reason": "SOUVENIR (SPINE.md). Answer names a findable place, thing or neighbour (TOON_QUARTER)."
+  },
+  {
+   "slot": "1929-02-22/speaker/riddle",
+   "status": "ADD",
+   "proposed": {
+    "ask": "I cannot tell a lie, but I can tell the time, and the two of us never tell it alike.",
+    "answer": "The three plates at the Arcade luncheonette. Touch the top one; the smallest always wins."
+   },
+   "reason": "SOUVENIR (SPINE.md). Answer names a findable place, thing or neighbour (TOON_QUARTER)."
+  },
+  {
+   "slot": "1929-02-16/speaker/corner",
+   "status": "ADD",
+   "proposed": {
+    "headline": "The band asks the piano to sign",
+    "body": "The band at the bar has spent the week collecting signatures on the lid of the practice upright, asking that it be examined. It has played no minor key since January. Fourteen customers signed, and the drummer twice. The piano was offered the pen last. It declined, cheerfully, in C."
+   },
+   "reason": "SOUVENIR (SPINE.md). Piano thread (b15-17): the band's petition is drafted. Points at the practice upright against the bar's side wall (touch: it echoes a depressed key). The Record of 25 Feb counts the signatures."
+  },
+  {
+   "slot": "1929-02-16/speaker/inkwell",
+   "status": "ADD",
+   "proposed": {
+    "headline": "The Ink Well: the Arcade gives up its fringe for Lent",
+    "byline": "By Miss Della Pleat",
+    "body": "Lent came to the Arcade on Wednesday, and the gallery tiles above Sunday Best noticed first. The three dancers who trade steps there have given up fringe until Easter; their Charleston now goes by with nothing following it, which is honest but bare. Sunday Best's window, this column's interest declared, had nothing to give up, being in black already. The bodega has put its honey at the front of the low shelf, where a fasting borough can see it and suffer. Valentines are over. Keep the good ones in a drawer."
+   },
+   "reason": "SOUVENIR (SPINE.md). The Ink Well, Saturday. Lent (Ash Wednesday 13 Feb) as fashion. Points at the flappers on the gallery tiles and Bram Clover's honey shelf, both unnamed. Della's declared interest in Sunday Best repeats batch01's convention."
+  },
+  {
+   "slot": "1929-02-17/speaker/strip",
+   "status": "ADD",
+   "proposed": {
+    "title": "Around the Stoop",
+    "number": 15,
+    "panels": [
+     {
+      "staging": "Five in the morning, first Sunday of Lent. A brick sits in the cradle on the news stoop. Nibs Kiln stands well back from it.",
+      "lettering": ""
+     },
+     {
+      "staging": "Sylvie Loop, ears up, looks from the empty sky to the full cradle. Nibs stands very straight.",
+      "lettering": "No brick this morning, Nibs?"
+     },
+     {
+      "staging": "Nibs walking off, a halo of steam over his collar. The twine is folded into a heart round the cradle anyway.",
+      "lettering": "Lent. Forty days. He means it."
+     }
+    ]
+   },
+   "reason": "SOUVENIR (SPINE.md). Strip No. 15. Opens a six-week Lent arc: Nibs gives up throwing. Hands out of frame; the heart is shown folded, not being folded. Drawn art owed."
+  },
+  {
+   "slot": "1929-02-18/record/inkaffairs",
+   "status": "ADD",
+   "proposed": {
+    "headline": "Insurance hearing on detachable members closes; decision reserved",
+    "body": "The State Insurance Department closed on Friday its hearing on the Queens Mutual Casualty Company's exclusion of 'members detachable at will.' The Deputy Superintendent reserved decision. He stated from the chair that the Department 'cannot oblige a company to insure what the insured may take off and put back,' and invited the companies to file by May 1 the form of a separate rider 'for members of that class.' The testimony of Doc Latch, of the pharmacy worktop, stands in the record without reply."
+   },
+   "reason": "SOUVENIR (SPINE.md). Ink Affairs, Monday. INSURANCE THREAD, the end of the hearing (SPINE b13-15). Decision reserved; the rider invited by 1 May plants the Ink Rider of b25-26. Doc Latch's testimony (b13-14) is referred to, not re-quoted, so it cannot contradict the earlier writer's wording. No official is named."
+  },
+  {
+   "slot": "1929-02-19/record/notice",
+   "status": "ADD",
+   "proposed": {
+    "body": "Hat: sighted on Sunday in Sunday Best's window, on the evening-wear stand, in place of the hat that belongs there. It left before it could be priced."
+   },
+   "reason": "SOUVENIR (SPINE.md). Hat serial, fortnightly sighting at a SPINE-listed spot (Sunday Best's window)."
+  },
+  {
+   "slot": "1929-02-19/speaker/corner",
+   "status": "ADD",
+   "proposed": {
+    "headline": "Two round men give up sugar",
+    "body": "The two off-duty policemen who take coffee at Last Cup have given up sugar for Lent, and on Monday, in the rain, caught every saucer that rolled off the counter anyway, nine in all. Asked whether that was a hardship, the larger said no. The hardship was the coffee."
+   },
+   "reason": "SOUVENIR (SPINE.md). Points at the two round policemen at Last Cup (touch: they catch rolling saucers). Off duty, as placed; nothing about patrols. Monday's rain is the 18 Feb ear."
+  },
+  {
+   "slot": "1929-02-19/speaker/serial",
+   "status": "ADD",
+   "proposed": {
+    "title": "Twelve Hours of Silver",
+    "chapter": 2,
+    "body": "From the pawnshop window the shoes saw the street wake up. Left counted hours. There were not many, and she counted them twice, because Miss Opal Strand-Gay had a show to dance and nothing silver to dance it in. Right counted the other shoes in the window: two pairs of brogues, a riding boot with no partner, and a satin slipper that had plainly been to Albany. 'We are the best thing in here,' said Right. 'We are the only thing in here that is wanted somewhere else,' said Left. At noon the door bell rang, and somebody very small came in. (To be continued.)"
+   },
+   "reason": "SOUVENIR (SPINE.md). Serial 2, chapter 2 (SERIALS.md): Left counts the hours; Right counts the other shoes and is not impressed. Ends on the child's entrance (ch. 3)."
+  },
+  {
+   "slot": "1929-02-20/speaker/advice",
+   "status": "ADD",
+   "proposed": {
+    "headline": "Dear Doc Latch",
+    "letter": "Dear Doc Latch, our practice upright at the bar has played nothing in a minor key since January. Major keys, perfectly. We have a slow number half finished and a petition fully signed. Is it ill, or merely happy? THE BAND, SIDE WALL",
+    "answer": "Dear Band, I mend clasps, not pianos, but I know a held breath when I hear one. Have a tuner look at it before you blame its heart. If he finds nothing, play it something slow and leave the lid up overnight. D. L."
+   },
+   "reason": "SOUVENIR (SPINE.md). Dear Doc Latch, Wednesday. Piano thread: the band's view, and the advice that sends for the tuner (Record, 4 Mar). 'A held breath' is a fair clue to the Hallowe'en payoff ('It was saving them up')."
+  },
+  {
+   "slot": "1929-02-21/record/notice",
+   "status": "ADD",
+   "proposed": {
+    "body": "Found on Tuesday beneath the bodega's inner stair: one echo, repeating the last word of every sentence spoken near it. It may be claimed by anyone able to give the sentence."
+   },
+   "reason": "SOUVENIR (SPINE.md). Lost and Found, a toon find. Points at the bodega's inner stair (Scuff's folded blanket is beneath it; he is not named)."
+  },
+  {
+   "slot": "1929-02-21/speaker/corner",
+   "status": "ADD",
+   "proposed": {
+    "headline": "A full bath on the roof",
+    "body": "The bath that sleeps under the roof's eaves filled itself to the line in Monday's rain and has not been emptied. When a wind stirs its drain chain it dances anyway, carefully, like a man with a full glass. The tank mender says it is waiting for a towel."
+   },
+   "reason": "SOUVENIR (SPINE.md). Points at the rooftop bath (touch: it dances when its drain chain moves). Monday's rain is the 18 Feb ear."
+  },
+  {
+   "slot": "1929-02-21/speaker/recipe",
+   "status": "ADD",
+   "proposed": {
+    "headline": "From the bodega shelf: a Lenten onion soup",
+    "body": "Slice four of the bodega's onions thin and cook them slowly in a spoon of butter until they give up and turn gold, which takes longer than Lent feels. Add a quart of water, salt, and a heel of rye to thicken. Simmer half an hour. Ladle it over a second heel, toasted. It costs about nine cents and serves four, or two who have walked the inner pavement all morning."
+   },
+   "reason": "SOUVENIR (SPINE.md). Recipe, odd-week Thursday. Lenten and cheap; the price is the economy, not the joke. Points at the bodega's shelf and the inner pavement."
+  },
+  {
+   "slot": "1929-02-22/speaker/card",
+   "status": "ADD",
+   "proposed": {
+    "no": 8,
+    "of": 20,
+    "title": "The conductor at the inner stop",
+    "residents": [
+     {
+      "name": "Mr. Skip Punch",
+      "home": "above Shoe Rebuilding, on the arcade side, behind the first fanlight",
+      "hours": "the streetcar at the inner Forty-first Avenue stop, seven in the morning till three",
+      "greeting": "flick the punch handle; one long ear lifts the jammed paper disc and the other catches it",
+      "says": "A clean punch is a kindness. Nobody likes a ragged hole."
+     }
+    ]
+   },
+   "reason": "SOUVENIR (SPINE.md). Meet the Neighbours No. 8 (KEEPSAKE calendar): Skip Punch, a card first; his story follows on 31 Mar (batch 21 wire). Complete alone. Placement from TOON_QUARTER."
+  },
+  {
+   "slot": "1929-02-22/speaker/stars",
+   "status": "ADD",
+   "proposed": {
+    "headline": "Stars of the Quarter",
+    "signs": [
+     "Aries: a ticket jams. Take it to the inner Forty-first Avenue stop before three.",
+     "Taurus: you will want the honey before the bodega wants to sell it. Six o'clock.",
+     "Gemini: two clocks disagree. Side with neither; it is a holiday.",
+     "Cancer: Lent finds you at the luncheonette. Let the smallest plate win.",
+     "Leo: a long-eared dancer owes you a bow. The banquette's end, after seven.",
+     "Virgo: set one brush square to the bodega threshold and see who approves.",
+     "Libra: weigh nothing on Saturday. Tilt the mirror at the shoe bench instead.",
+     "Scorpio: the upright at the bar keeps a secret in a minor key. Do not pry.",
+     "Sagittarius: spring a hydrant on the inner pavement before noon, or watch one sprung.",
+     "Capricorn: the roof tank at five wants an early rhythm. Tap the tin saucer.",
+     "Aquarius: rain by Tuesday. The bath under the eaves has room.",
+     "Pisces: the saucers at Last Cup roll toward you. Two round men will catch them first."
+    ]
+   },
+   "reason": "SOUVENIR (SPINE.md). Stars of the Quarter, alternate Friday. Every line points at a placed spot or hour (shoe-bench mirror is Saturday 09-11; Tuesday rain is the 26 Feb ear)."
+  }
+ ],
+ "ledger": [
+  {
+   "thread": "insurance",
+   "date": "1929-02-18",
+   "slot": "record/inkaffairs",
+   "kind": "beat",
+   "fact": "State Insurance Department hearing closed Fri 15 Feb; decision reserved; companies invited to file a separate rider 'for members of that class' by 1 May (plants the Ink Rider, b25-26)."
+  },
+  {
+   "thread": "piano",
+   "date": "1929-02-16",
+   "slot": "speaker/corner",
+   "kind": "beat",
+   "fact": "Band collecting signatures on the upright's lid; 14 customers and the drummer twice. No minor key since January."
+  },
+  {
+   "thread": "piano",
+   "date": "1929-02-20",
+   "slot": "speaker/advice",
+   "kind": "plant",
+   "fact": "Doc Latch: 'a held breath'; have a tuner look before blaming its heart. Fair clue for b51 ('It was saving them up')."
+  },
+  {
+   "thread": "hat",
+   "date": "1929-02-19",
+   "slot": "record/notice",
+   "kind": "beat",
+   "fact": "Sighted Sun 17 Feb in Sunday Best's window on the evening-wear stand."
+  },
+  {
+   "thread": "serial2",
+   "date": "1929-02-19",
+   "slot": "speaker/serial",
+   "kind": "beat",
+   "fact": "Ch. 2: Left counts hours, Right counts the window; a child comes in."
+  },
+  {
+   "thread": "strip",
+   "date": "1929-02-17",
+   "slot": "speaker/strip",
+   "kind": "plant",
+   "fact": "No. 15: Nibs gives up throwing the brick for Lent (arc through No. 20; Easter is No. 21)."
+  },
+  {
+   "thread": "cards",
+   "date": "1929-02-22",
+   "slot": "speaker/card",
+   "kind": "beat",
+   "fact": "No. 8 of 20: Skip Punch."
+  }
+ ],
+ "hooks": [
+  {
+   "date": "1929-02-16..22",
+   "kind": "scavenger",
+   "proposal": "The week's riddle answers (brick, pendulum, shoe-bench mirror light, hydrant cap, practice upright, luncheonette plates) as a hunt.",
+   "needs": "Nothing printed promises it; no tracking assumed."
+  },
+  {
+   "date": "1929-02-20",
+   "kind": "appointment",
+   "proposal": "Doc Latch at the pharmacy worktop before one has an extra authored line about the bar's piano ('a held breath').",
+   "needs": "An authored line for Lily's read; not in copy."
+  },
+  {
+   "date": "1929-02-22",
+   "kind": "decoration",
+   "proposal": "Card No. 8 (Skip Punch) pinned in the flat from the carpetbag.",
+   "needs": "A pin-up interaction; not in copy."
+  }
+ ],
+ "photos": [
+  {
+   "date": "1929-02-22",
+   "slot": "speaker/feature (card plate, optional)",
+   "status": "not yet shot",
+   "subject": "Skip Punch at the inner 41st Avenue stop, Fri 22 Feb between 07:00 and 15:00, beside the resting streetcar; a posed sitting is acceptable ('Posed for the Speaker'). Ears and punch in frame; hands hidden."
+  }
+ ],
+ "verify": [
+  "Practice upright against the bar's side wall; echo touch.",
+  "Two off-duty round policemen at Last Cup; rolling saucers.",
+  "Rooftop bath under the eaves with a drain chain.",
+  "Sunday Best's window has an evening-wear stand a hat could sit on.",
+  "Bodega's inner stair (Scuff's blanket beneath it).",
+  "Skip Punch above Shoe Rebuilding, first fanlight; inner 41st Avenue stop 07-15.",
+  "Polishing mirror at the shoe bench, Saturdays 09-11; hydrant cap outside Polar Ice on the inner pavement."
+ ]
+}
